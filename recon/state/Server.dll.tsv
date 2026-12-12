@@ -213,6 +213,7 @@ MemoryIO.obj	?SeekTo@CMemoryIO@@UAEHK@Z	0x2c1f0	48	EXACT_MATCH	recon/libs/stdlit
 MemoryIO.obj	?Write@CMemoryIO@@UAEHPAXK@Z	0x2c020	336	EXACT_MATCH	recon/libs/stdlith/MemoryIO.cpp
 MoveObject.obj	?ChangeObjectDimensions@@YAKPAUMoveState@@AAV?$_CVector@M@@HH@Z	0x17a10	489	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?CheckIntersectOnMovement@@YAHPAUMoveState@@PAVDObject@@@Z	0x173b0	1241	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
+MoveObject.obj	?CollideAgainstObjects@@YAXPAUMoveState@@AAV?$_CVector@M@@1@Z	0x166e0	514	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?CollideAgainstWorld@@YAHPAUMoveState@@PAUWorldBsp_t@@PAVDObject@@AAV?$_CVector@M@@3HH@Z	0x16454	352	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?DetachObjectStanding@@YAXPAVDObject@@@Z	0x15b99	52	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?DetachObjectsStandingOn@@YAXPAVDObject@@@Z	0x15bcd	53	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp

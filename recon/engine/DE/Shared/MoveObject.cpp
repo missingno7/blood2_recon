@@ -30,6 +30,9 @@
 //   MaybeCollide, DoSolidWMCollision, DoSolidBBoxCollision, CheckIntersectOnMovement, IsWorldModel); Client.exe
 //   (/O2) inlines them where VC5's budget allows, Server.dll (/O1) keeps out-of-line copies after the first user.
 
+// OURS: inferred CRT order follows released basedefs_de.h and basetypes_de.h.
+// The two sqrt calls in CollideAgainstObjects depend on this order in VC5 /O1.
+#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "servermgr_lt1.h"
