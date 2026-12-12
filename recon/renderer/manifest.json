@@ -1351,27 +1351,6 @@
    ]
   },
   {
-   "source": "recon/renderer/common/appheaders_inl.cpp",
-   "object": "appheaders_inl_ih",
-   "modules": [
-    "d3d.ren@sdk24.2a"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "INL_SET_IH"
-    ]
-   },
-   "functions": {
-    "d3d.ren@sdk24.2a": {
-     "MatVMul_InPlace_H": "0x23ef0"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include",
-    "recon/libs/appheaders"
-   ]
-  },
-  {
    "source": "recon/renderer/common/appheaders_inl_o1.cpp",
    "modules": [
     "d3d.ren",
@@ -2696,7 +2675,9 @@
     "d3d.ren@sdk24.2a": {
      "ours_DrawDebugModelBounds_269b0": "0x24950",
      "ours_ModelDebugClipSegment": "0x23fb0",
-     "ours_DrawModelDebugPerimeterEdge": "0x26390"
+     "ours_DrawModelDebugPerimeterEdge": "0x26390",
+     "MatVMul_InPlace_H": "0x23ef0",
+     "r_DisableTexture": "0x248a0"
     }
    },
    "include_dirs": [
@@ -2712,8 +2693,7 @@
     ]
    },
    "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT"
    }
   },
   {

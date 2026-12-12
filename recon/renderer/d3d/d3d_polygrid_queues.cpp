@@ -183,7 +183,8 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
     return 1;
 }
 
-static inline void r_DisableTexture()
+// SDK 0x2849d and debug bounds at 0x2497c share the 0x248a0 unbind.
+inline void r_DisableTexture()
 {
     if (g_pBoundTextures[g_NormalTextureStage])
     {
