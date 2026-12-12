@@ -26,10 +26,17 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <math.h>
-#include "servermgr_lt1.h"
+// OURS: include order and GetLMessage call sites inferred. See packet.h for the LT1 accessor.
+// The shared slot types now work without the identity casts discussed in impl_common.h.
+#define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
+#include "bdefs.h"
+#include "StdLith.h"
+#include "dsys.h"
+#include "ServerMgr.h"
 #include "physics_lt.h"
 #include "common_de.h"
 #include "impl_common.h"
+#include "stringmgr.h"
 #include "counter.h"
 #include "s_Object.h"
 #include "server_extradata.h"
@@ -269,7 +276,6 @@ inline DBOOL IsObjectInBsp(DObject *pObj)       {return pObj->m_pBspLinks != NUL
 // Externals.
 // ---------------------------------------------------------------------------------------------
 extern float    g_CV_DebugMaxDims;          // Server.dll 0x47ce8 "DebugMaxDims" (A name)
-extern int      g_bAutoDeactivate;          // Server.dll 0x4eec8
 
 int         ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);         // impl_common.cpp 0xf351 (S)
 DDWORD      ic_EndCounter(DCounter *pCounter);                           // 0xf90f (S)
@@ -307,18 +313,7 @@ void        sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList 
 DRESULT     sm_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwParam, DDWORD flags);  // 0xd4b2 (S)
 FileEntry*  sf_GetFileList(ServerFileMgr *pMgr, char *pDirName);        // 0x206ed (S)
 void        BPrint(char *pMsg, ...);                                     // 0x27f6e (S)
-void        cc_HandleCommand(ConsoleState *pState, char *pCommand);
-void        cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue);
-DECommandVar* cc_FindConsoleVar(ConsoleState *pState, char *pName);
 int         cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
-BYTE*       str_FormatString(CBindModuleType *hModule, int messageCode, va_list *pList, int *pLen);
-void        str_FreeStringBuffer(BYTE *pBuffer);
-HSTRING     str_CreateString(BYTE *pBuffer);
-HSTRING     str_CreateStringAnsi(char *pString);
-HSTRING str_CopyString(HSTRING hString);
-int         str_CompareStrings(HSTRING hString1, HSTRING hString2);
-int         str_CompareStringsUpper(HSTRING hString1, HSTRING hString2);
-char* str_GetStringData(HSTRING hString);
 
 // Sphere / cone searches (statics; the counters are reported by ServerMgr.cpp).
 DDWORD      g_SphereFindTicks;              // Server.dll 0x4f58c (ours: name)
@@ -743,7 +738,7 @@ DRESULT ServerCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 
 DRESULT ServerCommonLT::CreateMessage(LMessage* &pMsg)
 {
-    pMsg = &m_pServerMgr->GetPacket()->m_Message;
+    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
 	return LT_OK;
 }
 
@@ -938,7 +933,7 @@ HMESSAGEWRITE LTServerDE::StartMessageToObject(LPBASECLASS pSender, HOBJECT hSen
 
     if(pSender && hSendTo)
     {
-        pMsg = &m_pServerMgr->GetPacket()->m_Message;
+        pMsg = m_pServerMgr->GetPacket()->GetLMessage();
         MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOOBJECT;
         MSGINFO(pMsg)->m_hSender = pSender->m_hObject;
         MSGINFO(pMsg)->m_hObject = hSendTo;
@@ -953,7 +948,7 @@ HMESSAGEWRITE LTServerDE::StartMessage(HCLIENT hSendTo, DBYTE messageID)
 {
     LMessage *pMsg;
 
-    pMsg = &m_pServerMgr->GetPacket()->m_Message;
+    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
     MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOCLIENT;
     MSGINFO(pMsg)->m_hClient = hSendTo;
     MSGINFO(pMsg)->m_MsgID = messageID;
@@ -966,7 +961,7 @@ DRESULT LTServerDE::StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, 
 
     if(pSender && hWrite)
     {
-        pMsg = &m_pServerMgr->GetPacket()->m_Message;
+        pMsg = m_pServerMgr->GetPacket()->GetLMessage();
         MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOSERVER;
         MSGINFO(pMsg)->m_MsgID = messageID;
         MSGINFO(pMsg)->m_hSender = pSender->m_hObject;
@@ -984,7 +979,7 @@ HMESSAGEWRITE LTServerDE::StartInstantSpecialEffectMessage(DVector *pPos)
     if(!pPos)
         RETURN_ERROR(2, ServerDE::StartInstantSpecialEffectMessage, NULL);
 
-    pMsg = &m_pServerMgr->GetPacket()->m_Message;
+    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
     MSGINFO(pMsg)->m_MsgType = MSGTYPE_INSTANTSFX;
     MSGINFO(pMsg)->m_Pos = *pPos;
 	return pMsg;
@@ -997,7 +992,7 @@ HMESSAGEWRITE LTServerDE::StartSpecialEffectMessage(LPBASECLASS pObject)
     if(!pObject)
         RETURN_ERROR(2, ServerDE::StartSpecialEffectMessage, NULL);
 
-    pMsg = &m_pServerMgr->GetPacket()->m_Message;
+    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
     MSGINFO(pMsg)->m_MsgType = MSGTYPE_OBJECTSFX;
     MSGINFO(pMsg)->m_hObject = pObject->m_hObject;
 	return pMsg;
@@ -1009,7 +1004,7 @@ HMESSAGEWRITE LTServerDE::StartHMessageWrite()
 
     pPacket = m_pServerMgr->GetPacket();
     pPacket->Init(0x2000, 0x400);
-    return &pPacket->m_Message;
+    return pPacket->GetLMessage();
 }
 
 DRESULT LTServerDE::EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags)
@@ -1497,13 +1492,13 @@ void si_SetupServerDE(ServerDE *pServerDE)
     pServerDE->GetVarValueString = si_GetVarValueString;
     pServerDE->IsCommandOn = si_IsCommandOn;
     pServerDE->GetRotationVectorsFromMatrix = ic_GetRotationVectorsFromMatrix;
-    pServerDE->UpperStrcmp = (DBOOL (*)(char*, char*))ic_UpperStrcmp;
+    pServerDE->UpperStrcmp = ic_UpperStrcmp;
     pServerDE->RotateAroundAxis = ic_RotateAroundAxis;
     pServerDE->EulerRotateX = ic_EulerRotateX;
     pServerDE->EulerRotateY = ic_EulerRotateY;
     pServerDE->EulerRotateZ = ic_EulerRotateZ;
     pServerDE->AlignRotation = ic_AlignRotation;
-    pServerDE->InterpolateRotation = (DRESULT (*)(DRotation*, DRotation*, DRotation*, float))ic_InterpolateRotation;
+    pServerDE->InterpolateRotation = ic_InterpolateRotation;
     pServerDE->GetLastCollision = si_GetLastCollision;
     pServerDE->SetupTransformationMatrix = ic_SetupTransformationMatrix;
     pServerDE->SetupTranslationMatrix = ic_SetupTranslationMatrix;
@@ -1555,7 +1550,7 @@ void si_SetupServerDE(ServerDE *pServerDE)
     pServerDE->GetModelCommandString = si_GetModelCommandString;
     pServerDE->GetModelNodeHideStatus = ic_GetModelNodeHideStatus;
     pServerDE->SetModelNodeHideStatus = si_SetModelNodeHideStatus;
-    pServerDE->GetModelNodeTransform = (DBOOL (*)(HOBJECT, char*, DVector*, DRotation*))ic_GetModelNodeTransform;
+    pServerDE->GetModelNodeTransform = ic_GetModelNodeTransform;
     pServerDE->GetAttachedModelNodeTransform = si_GetAttachedModelNodeTransform;
     pServerDE->GetAnimIndex = ic_GetAnimIndex;
     pServerDE->SetModelAnimation = si_SetModelAnimation;

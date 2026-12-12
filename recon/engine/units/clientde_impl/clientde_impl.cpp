@@ -22,6 +22,8 @@
 // Ours: comments, the CI* world views, the g_Render member globals' names, g_Ticks_Lighting.
 
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
+// OURS: include order and GetLMessage call sites inferred. See packet.h for the LT1 accessor.
+#define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "clientmgr_lt1.h"
 // OURS: direct owner of the dsi render API; original LT1 include placement is uncertain.
 #include "dsys.h"
@@ -33,6 +35,7 @@
 #include "concommand.h"
 #include "stringmgr.h"
 #include "physics_lt.h"
+#include "impl_common.h"
 #include "moveobject.h"
 #include "struct_bank.h"
 #include "de_objects_lt1.h"
@@ -82,7 +85,6 @@ DRESULT	ci_StartOptimized2D();
 DRESULT	ci_EndOptimized2D();
 DRESULT	ci_End3D();
 FileEntry*	ci_GetFileList(char *pDirName);
-void	ic_FreeFileList(FileEntry *pHead);
 DRESULT	ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
 DRESULT	ci_ReadConfigFile(char *pFilename);
 DRESULT	ci_WriteConfigFile(char *pFilename);
@@ -139,7 +141,6 @@ DRESULT	ci_UnregisterConsoleProgram(char *pName);
 HCONSOLEVAR	ci_GetConsoleVar(char *pName);
 float	ci_GetVarValueFloat(HCONSOLEVAR hVar);
 char*	ci_GetVarValueString(HCONSOLEVAR hVar);
-void	ic_StartCounter(struct DCounter_t *pCounter);
 DDWORD	ic_EndCounter(struct DCounter_t *pCounter);
 DRESULT	ci_SetGlobalPanTexture(DDWORD index, char *pFilename);
 DRESULT	ci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale);
@@ -166,12 +167,6 @@ DBOOL	ci_IsCommandOn(int commandNum);
 void		ci_RunConsoleString(char *pString);
 LPCLIENTSHELLDE	ci_GetClientShell();
 HLOCALOBJ	ci_GetClientObject();
-void	ic_EulerRotateX(DRotation *pRotation, float amount);
-void	ic_EulerRotateY(DRotation *pRotation, float amount);
-void	ic_EulerRotateZ(DRotation *pRotation, float amount);
-void	ic_RotateAroundAxis(DRotation *pRotation, DVector *pAxis, float amount);
-void	ic_AlignRotation(DRotation *pRotation, DVector *pVector, DVector *pUp);
-DRESULT	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);
 void	ci_GetGlobalLightScale(DVector *pScale);
 void	ci_SetGlobalLightScale(DVector *pScale);
 void	ci_OffsetGlobalLightScale(DVector *pOffset);
@@ -230,14 +225,8 @@ void		ci_SetLightRadius(HLOCALOBJ hObj, float radius);
 DBOOL	ci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode);
 DDWORD	ci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize);
 DRESULT	ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly);
-DRESULT	ic_GetNextModelNode(HLOCALOBJ hObject, HMODELNODE hNode, HMODELNODE *pNext);
-DRESULT	ic_GetModelNodeName(HLOCALOBJ hObject, HMODELNODE hNode, char *pName, DDWORD maxLen);
-DRESULT	ic_GetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL *bHidden);
-DRESULT	ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden);
-DBOOL	ic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot);
 DDWORD	ci_GetModelAnimation(HLOCALOBJ hObj);
 void	ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);
-HMODELANIM	ic_GetAnimIndex(HOBJECT hObj, char *pAnimName);
 DRESULT	ci_ResetModelAnimation(HLOCALOBJ hObj);
 DDWORD	ci_GetModelPlaybackState(HLOCALOBJ hObj);
 DBOOL	ci_GetModelLooping(HLOCALOBJ hObj);
@@ -1230,7 +1219,7 @@ HMESSAGEWRITE LTClientDE::StartMessage(DBYTE messageID)
 	pPacket = m_pClientMgr->GetPacket();
 	if(pPacket)
 	{
-		LMessageImpl *pMsg = &pPacket->m_Message;
+		LMessage *pMsg = pPacket->GetLMessage();
 		MSGINFO(pMsg)->m_MsgID = messageID;
 		return pMsg;
 	}
@@ -1261,7 +1250,7 @@ HMESSAGEWRITE LTClientDE::StartHMessageWrite()
 
 	pPacket = m_pClientMgr->GetPacket();
 	pPacket->Init(8192, MAX_PACKET_LEN);
-	return &pPacket->m_Message;
+	return pPacket->GetLMessage();
 }
 
 
