@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["NetMgr.obj!?CheckUnguaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z","impl_common.obj!?ic_EncodeCompressWorldPosition@@YAXPAUCompWorldPos@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z","impl_common.obj!?ic_EulerRotateX@@YAXPAUDRotation_t@@M@Z","impl_common.obj!?ic_GetPerpendicularVector@@YAXPAV?$_CVector@M@@00@Z"]}

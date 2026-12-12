@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The third CPacketRef has no explicit access in debug beyond its real constructor and destructor. Names and the reference spelling are inferred. No publication. Object and local names, layout, include order and array spelling are inferred. Release binaries are the only oracle."}

@@ -554,7 +554,11 @@ inline void d3d_SetFPState()
 // Names for globals whose original names have not been established. The slots and
 // stores are visible in the two LT1 frame bodies; cross-unit meaning remains open.
 WORD g_CurFrameCode;
+#ifdef RENDERER_D3D
+WORD g_TagObjectFrameCode; // OURS. Shared with world_visibility.cpp at retail D3D 0x52a58.
+#else
 WORD g_CurObjectFrameCode;
+#endif
 FrameRenderContext *g_FrameRenderContext; // OURS: slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc +0x34.
 void *g_pWorldBounds;
 DVector g_FrameLightColor;
@@ -563,7 +567,11 @@ DVector g_FrameLightScale255;
 DVector g_FrameLightScaleNormalized;
 FramePackedColor g_FrameLightColorPacked;
 uint8 g_FrameByte_52a14; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+#ifdef RENDERER_D3D
+uint8 ours_ModelColorBias; // OURS. Camera fog adjustment read by d3d_model_core.cpp at 0x11975.
+#else
 uint8 g_FrameLightSampleValue; // OURS: camera fog-table byte from CoolFog (d3d 0x10052550, read at 0x11975).
+#endif
 int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
 
 int g_FrameSequenceCounter; // OURS: increment-only frame sequence slot at 0x10052c80.
@@ -621,8 +629,59 @@ static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
         *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
 }
 
-// BINARY_GUIDED, B2 d3d 0x135c0 (instruction sequence reproduced 2026-10-12; the frame slots of the
-// CoolFog temporaries still differ) / soft 0x1a40. Statement order follows the native stores: the
+#ifdef RENDERER_D3D
+// OURS name and signature inferred from the Mac w_DoFogLookup call in r_InitFrame.
+// Sampler adapted from 3d_ops.cpp. ICL inlines it with separate interpolation arrays.
+static inline uint8 ours_FrameFog(FrameFogTable *pTable, DVector *position)
+{
+    DVector fSamplePt;
+    DVector vInv;
+    float samples[8];
+    float ySamples[2];
+    float xySamples[2];
+    int gridCoords[3];
+    uint8 *pBase;
+
+    fSamplePt.x = position->x - pTable->m_Min.x;
+    fSamplePt.y = position->y - pTable->m_Min.y;
+    fSamplePt.z = position->z - pTable->m_Min.z;
+    fSamplePt.x *= 0.0025f;
+    fSamplePt.y *= 0.0025f;
+    fSamplePt.z *= 0.0025f;
+
+    gridCoords[0] = (int)fSamplePt.x;
+    gridCoords[1] = (int)fSamplePt.y;
+    gridCoords[2] = (int)fSamplePt.z;
+
+    fSamplePt.x = fSamplePt.x - (float)floor(fSamplePt.x);
+    fSamplePt.y = fSamplePt.y - (float)floor(fSamplePt.y);
+    fSamplePt.z = fSamplePt.z - (float)floor(fSamplePt.z);
+    vInv.x = 1.0f - fSamplePt.x;
+    vInv.y = 1.0f - fSamplePt.y;
+    vInv.z = 1.0f - fSamplePt.z;
+
+    pBase = &pTable->m_pData[gridCoords[2]*pTable->m_XSizeTimesYSize + gridCoords[1]*pTable->m_Dims[0] + gridCoords[0]];
+    samples[0] = pBase[pTable->m_Dims[0]];
+    samples[1] = pBase[pTable->m_Dims[0] + 1];
+    samples[2] = pBase[0];
+    samples[3] = pBase[1];
+    pBase += pTable->m_XSizeTimesYSize;
+    samples[4] = pBase[pTable->m_Dims[0]];
+    samples[5] = pBase[pTable->m_Dims[0] + 1];
+    samples[6] = pBase[0];
+    samples[7] = pBase[1];
+
+    ySamples[0] = samples[2] * vInv.y + samples[0] * fSamplePt.y;
+    ySamples[1] = samples[3] * vInv.y + samples[1] * fSamplePt.y;
+    xySamples[0] = ySamples[0] * vInv.x + ySamples[1] * fSamplePt.x;
+    ySamples[0] = samples[6] * vInv.y + samples[4] * fSamplePt.y;
+    ySamples[1] = samples[7] * vInv.y + samples[5] * fSamplePt.y;
+    xySamples[1] = ySamples[0] * vInv.x + ySamples[1] * fSamplePt.x;
+    return (uint8)(int)(xySamples[0] * vInv.z + xySamples[1] * fSamplePt.z);
+}
+#endif
+
+// BINARY_GUIDED, B2 d3d 0x135c0 / soft 0x1a40. Statement order follows the native stores. The
 // AVP2-Reconstructed d3d_InitFrame (assets/external/gh_avp2_recon common_draw.cpp) supplies the
 // context-first clear, the VEC_COPY / scale-on-the-global light block and the packed-color reads.
 // CoolFog samples the LT1 FogTable_t of the main world (MainWorld_t +0x08: data, dims,
@@ -630,7 +689,9 @@ static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
 // (255 - sample) / 4. Field and global names are OURS labels.
 int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 {
+#ifndef RENDERER_D3D
     FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
+#endif
     FrameRenderContext *pContext;
     uint32 i;
 
@@ -639,6 +700,10 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 
     ++g_FrameSequenceCounter; // OURS: frame sequence counter at the observed +1 store.
     g_pClipVerts = pClipScratch;
+#ifdef RENDERER_D3D
+    // OURS. Deferring this view until first use preserves the ICL CoolFog stack layout.
+    FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
+#endif
     g_pSceneDesc = (LMSceneDesc *)pDesc;
     g_pPanningSkyInfo = (PanningSkyInfo *)((uint8 *)g_pStruct + 0xe0); // RenderStruct::m_GlobalPans, offset verified in r_common.h.
 
@@ -672,11 +737,19 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
         g_pWorldBsp = 0;
     }
 
+#ifdef RENDERER_D3D
+    g_TagObjectFrameCode = (WORD)pDesc->m_FrameTicks;
+#else
     g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
+#endif
 
     // CoolFog: fog-table byte at the camera, 1/400 world-unit grid (constant 0.0025f at d3d 0x572bc).
     if (g_CV_CoolFog)
     {
+#ifdef RENDERER_D3D
+        ours_ModelColorBias = (uint8)((255 - ours_FrameFog(
+            &((FrameMainWorld *)g_pMainWorld)->m_FogTable, &pDesc->m_Pos)) / 4);
+#else
         FrameFogTable *pTable = &((FrameMainWorld *)g_pMainWorld)->m_FogTable;
         DVector fSamplePt;
         float samples[8];
@@ -733,6 +806,7 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
         finalVal += xySamples[1] * fSamplePt.z;
 
         g_FrameLightSampleValue = (uint8)((255 - (uint8)(int)finalVal) / 4);
+#endif
     }
 
     g_ClipMask = 0x3f;
@@ -750,6 +824,24 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 
     g_nWorldPoliesProcessed = 0;
     g_nWorldPoliesDrawn = 0;
+#ifdef RENDERER_D3D
+    // OURS. Retail D3D clear order follows the counter addresses used by the drawing routines.
+    g_nParticlesDrawn = 0;
+    g_nModelTrisDrawn = 0;
+    g_FrameStat_52a08 = 0;
+    g_nLightTests = 0;
+    g_nClipTests = 0;
+    g_nLightRejections = 0;
+    g_nSkyPortals = 0;
+    g_nSkyPolies = 0;
+    g_nNumObjectDynamicLights = 0;
+    g_nHardwareTriangles = 0;
+    g_nTextureUploads = 0;
+    g_nTextureChanges = 0;
+    g_TriAreaDrawn = 0.0f;
+    g_nLightmapUploads = 0;
+    g_nLightmapUploadFailures = 0;
+#else
     g_nModelTrisDrawn = 0;
     g_nParticlesDrawn = 0;
     g_nClipTests = 0;
@@ -765,6 +857,7 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     g_TriAreaDrawn = 0.0f;
     g_nNumObjectDynamicLights = 0;
     g_FrameStat_52a08 = 0;
+#endif
 
     // LockPVS suppresses the per-frame BSP lookup; otherwise the current camera path is queried.
     if (g_pWorldBsp)
