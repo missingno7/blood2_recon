@@ -65,12 +65,12 @@ TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
  DDWORD nMipmaps,DDWORD *pAllocSize,DDWORD *pTextureDataSize,DDWORD *pAlphaDataSize)
 {
  TextureData_t *pRet;
- TextureMipData *pMip;
  DDWORD i,size,width,height,allocSize;
  DDWORD textureDataSize,alphaDataSize;
  DBYTE *pOutData,*pOutAlpha;
 
- textureDataSize=alphaDataSize=0;
+ textureDataSize=0;
+ alphaDataSize=0;
  width=baseWidth;
  height=baseHeight;
  for(i=0;i<nMipmaps;i++) {
@@ -87,6 +87,8 @@ TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
  pRet=(TextureData_t*)dalloc(allocSize);
  if(!pRet) return DNULL;
 
+ pRet->m_AllocSize=allocSize;
+ pRet->m_Link.m_pData=pRet;
  pRet->m_ResType=LT_RESTYPE_DTX;
  pRet->m_Header.m_IFlags=DTX_SECTIONSFIXED;
  pRet->m_Header.m_UserFlags=0;
@@ -94,8 +96,6 @@ TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
  pRet->m_Header.m_BaseWidth=(unsigned short)baseWidth;
  pRet->m_Header.m_BaseHeight=(unsigned short)baseHeight;
  pRet->m_Header.m_Version=CURRENT_DTX_VERSION;
- pRet->m_AllocSize=allocSize;
- pRet->m_Link.m_pData=pRet;
  pRet->m_pSections=DNULL;
  pRet->m_Header.m_nSections=0;
  pRet->m_Header.m_ExtraLong[0]=pRet->m_Header.m_ExtraLong[1]=pRet->m_Header.m_ExtraLong[2]=0;
@@ -105,12 +105,11 @@ TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
  width=baseWidth;
  height=baseHeight;
  for(i=0;i<nMipmaps;i++) {
-  pMip=&pRet->m_Mips[i];
-  pMip->m_Width=width;
-  pMip->m_Height=height;
-  pMip->m_Pitch=width;
-  pMip->m_Data=pOutData;
-  pMip->m_AlphaMask=pOutAlpha;
+  pRet->m_Mips[i].m_Width=width;
+  pRet->m_Mips[i].m_Height=height;
+  pRet->m_Mips[i].m_Pitch=width;
+  pRet->m_Mips[i].m_Data=pOutData;
+  pRet->m_Mips[i].m_AlphaMask=pOutAlpha;
   size=width*height;
   pOutData+=size;
   if(bAlphaMasks) {
@@ -135,7 +134,7 @@ DRESULT dtx_Create(DStream *pStream,DEPalMgr_t *pPalMgr,TextureData_t **ppOut,in
  DtxSection *pSection;
  DtxPaletteBlock palette;
  DEPalette *pPalette;
- DBYTE *pData;
+ DBYTE *pData,*pAlphaData; // OURS name for the separate alpha cursor
 
  STREAM_READ(hdr);
  if(hdr.m_ResType!=LT_RESTYPE_DTX)
@@ -157,7 +156,11 @@ DRESULT dtx_Create(DStream *pStream,DEPalMgr_t *pPalMgr,TextureData_t **ppOut,in
  memcpy(&pRet->m_Header,&hdr,sizeof(DtxHeader));
  pData=(DBYTE*)pRet+sizeof(TextureData_t)-sizeof(TextureMipData)+hdr.m_nMipmaps*sizeof(TextureMipData);
  pStream->Read(pData,textureDataSize);
- if(hdr.m_IFlags&DTX_ALPHAMASK) pStream->Read(pData+textureDataSize,alphaDataSize);
+ if(hdr.m_IFlags&DTX_ALPHAMASK) {
+  // OURS: Shogo Mac 135ad4-135b04 repeats the flag test to select the alpha pointer here.
+  pAlphaData=(hdr.m_IFlags&DTX_ALPHAMASK)?pData+textureDataSize:DNULL;
+  pStream->Read(pAlphaData,alphaDataSize);
+ }
 
  if(hdr.m_IFlags&DTX_SECTIONSFIXED) {
   if(bLoadSections) {

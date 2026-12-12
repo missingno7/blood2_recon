@@ -1364,6 +1364,8 @@ dsys_interface.obj	?dsi_SetupMessage@@YAKPADHK0@Z	0x214a0	272	EXACT_MATCH	recon/
 dsys_interface.obj	?dsi_ShutdownRender@@YAKK@Z	0x21e40	80	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_Term@@YAXXZ	0x21620	64	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_UnloadResourceModule@@YAXXZ	0x21660	32	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
+dtxmgr.obj	?dtx_Alloc@@YAPAUTextureData_t@@KKHKPAK00@Z	0x22520	352	EXACT_MATCH	recon/engine/DE/Shared/dtxmgr.cpp
+dtxmgr.obj	?dtx_Create@@YAKPAVDStream@@PAUDEPalMgr_t@@PAPAUTextureData_t@@H@Z	0x22680	816	EXACT_MATCH	recon/engine/DE/Shared/dtxmgr.cpp
 dtxmgr.obj	?dtx_Destroy@@YAXPAUTextureData_t@@@Z	0x229b0	160	EXACT_MATCH	recon/engine/DE/Shared/dtxmgr.cpp
 dutil.obj	?du_UpperStrcmp@@YAHPBD0@Z	0x22a50	80	EXACT_MATCH	recon/engine/units/dutil/dutil.cpp
 effects.obj	?InitPan@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22aa0	80	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
