@@ -1613,7 +1613,7 @@
    ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT /DD3D_SDK242"
    },
    "functions": {
     "d3d.ren": {

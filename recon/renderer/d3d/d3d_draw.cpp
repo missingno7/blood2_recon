@@ -974,3 +974,13 @@ void d3d_InitPolyDrawPools()
 	sb_Init2(&g_ObjectQueueBank, 0x18, 0x80, 0x300);
 	g_pTLVertexBuffer = 0;
 }
+
+#ifdef D3D_SDK242
+// OURS name and provisional TU with the scene caller. SDK r_InitFrame passes the camera
+// position and ignores the result. The target at 0x364f0 returns 1 unconditionally.
+// Other callbacks share its bytes. The original source identity is uncertain.
+int ours_FramePosition(DVector *position)
+{
+    return 1;
+}
+#endif

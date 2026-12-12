@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"After Encode alone fixes +124 only. Both decoders at end lose the protected 1648-byte Client decoder. Keeping the reader and its inline decoder together preserves it. Forward 34174 and up 34173 versus 33947 and 33946 previously. Client mat 34053 versus 34059."}

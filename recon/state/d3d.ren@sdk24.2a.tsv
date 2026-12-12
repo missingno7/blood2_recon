@@ -15,6 +15,7 @@ common_draw.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/render
 common_draw.obj	?r_ClearLitPolyList@@YAXXZ	0x14a00	96	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonInit@@YAXXZ	0x14aa0	80	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonTerm@@YAXXZ	0x14a60	48	EXACT_MATCH	recon/renderer/common/common_draw.cpp
+common_draw.obj	?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z	0x14b00	2192	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z	0x15390	6720	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x16dd0	304	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitLitPolyList@@YAXXZ	0x14af0	16	EXACT_MATCH	recon/renderer/common/common_draw.cpp
@@ -65,6 +66,7 @@ d3d_draw.obj	?d3d_InitPolyDrawPools@@YAXXZ	0x19c70	128	EXACT_MATCH	recon/rendere
 d3d_draw.obj	?d3d_RenderScene@@YAHPAUSceneDesc@@@Z	0x19290	2416	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_SetD3DTransformStates@@YAXXZ	0x191c0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_TermPolyDrawPools@@YAXXZ	0x19c00	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?ours_FramePosition@@YAHPAV?$_CVector@M@@@Z	0x364f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawFlatPolies@@YAXXZ	0x18b60	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawLightAddPoly@@YAXPAV?$_CVector@M@@@Z	0x18bb0	960	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_EndDrawWorld@@YAXH@Z	0x19080	112	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp

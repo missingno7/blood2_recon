@@ -145,20 +145,38 @@ extern int ours_ClassifyShadowTriangle_08610(uint32, uint32 *, TLVertex *, TLVer
 
 static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, uint32 alphaDiffuse)
 {
-    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
+    // OURS. Direct global matrix access lets ICL schedule the two projected rows
+    // independently of the temporary stores. Retail emits X first and SDK emits Y first.
     DVector projected;
     float w;
-    w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
+    w = 1.0f / (
+        g_ViewParams.m_DeviceTimesProjection.m[3][0] * dest->m_Vec.x +
+        g_ViewParams.m_DeviceTimesProjection.m[3][1] * dest->m_Vec.y +
+        g_ViewParams.m_DeviceTimesProjection.m[3][2] * dest->m_Vec.z +
+        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
     dest->rhw = w;
-    // BINARY_GUIDED: snapshot row 1 after rhw, before the local X store; native hoists its four loads.
-    // OURS: coefficient names; reverse producer order gives the native ascending matrix-load sequence.
-    float y3=m->m[1][3], y2=m->m[1][2], y1=m->m[1][1], y0=m->m[1][0];
-    projected.x = (m->m[0][0]*dest->m_Vec.x + m->m[0][1]*dest->m_Vec.y + m->m[0][2]*dest->m_Vec.z + m->m[0][3]) * w;
-    projected.y = (y0*dest->m_Vec.x + y1*dest->m_Vec.y + y2*dest->m_Vec.z + y3) * w;
+    projected.x = (
+        g_ViewParams.m_DeviceTimesProjection.m[0][0] * dest->m_Vec.x +
+        g_ViewParams.m_DeviceTimesProjection.m[0][1] * dest->m_Vec.y +
+        g_ViewParams.m_DeviceTimesProjection.m[0][2] * dest->m_Vec.z +
+        g_ViewParams.m_DeviceTimesProjection.m[0][3]) * w;
+    projected.y = (
+        g_ViewParams.m_DeviceTimesProjection.m[1][0] * dest->m_Vec.x +
+        g_ViewParams.m_DeviceTimesProjection.m[1][1] * dest->m_Vec.y +
+        g_ViewParams.m_DeviceTimesProjection.m[1][2] * dest->m_Vec.z +
+        g_ViewParams.m_DeviceTimesProjection.m[1][3]) * w;
     dest->m_Vec.z += bias;
-    w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
+    w = 1.0f / (
+        g_ViewParams.m_DeviceTimesProjection.m[3][0] * dest->m_Vec.x +
+        g_ViewParams.m_DeviceTimesProjection.m[3][1] * dest->m_Vec.y +
+        g_ViewParams.m_DeviceTimesProjection.m[3][2] * dest->m_Vec.z +
+        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
     dest->rhw = w;
-    dest->m_Vec.z = (m->m[2][0]*dest->m_Vec.x + m->m[2][1]*dest->m_Vec.y + m->m[2][2]*dest->m_Vec.z + m->m[2][3]) * w;
+    dest->m_Vec.z = (
+        g_ViewParams.m_DeviceTimesProjection.m[2][0] * dest->m_Vec.x +
+        g_ViewParams.m_DeviceTimesProjection.m[2][1] * dest->m_Vec.y +
+        g_ViewParams.m_DeviceTimesProjection.m[2][2] * dest->m_Vec.z +
+        g_ViewParams.m_DeviceTimesProjection.m[2][3]) * w;
     dest->m_Vec.x = projected.x;
     dest->m_Vec.y = projected.y;
     dest->color = alphaDiffuse;

@@ -185,6 +185,7 @@ d3d_model_shadow_geometry.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	reco
 d3d_model_shadow_geometry.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_geometry.obj	?DoClip@@YAHAAVFarZClip@@AAPAVTLVertex@@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_geometry.obj	?DoClip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
+d3d_model_shadow_geometry.obj	?ours_ModelShadowGeometry_06d10@@YAXK@Z	0x6d10	6160	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_no_clip.obj	?ours_ClassifyShadowTriangle_08610@@YAHKPAKPAVTLVertex@@11@Z	0x8610	896	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_model_shadow_no_clip.obj	?ours_ModelShadowNoClip_08990@@YAXK@Z	0x8990	1280	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_model_shadow_no_clip.obj	?ours_ModelShadowProject_08520@@YAXPAV?$_CVector@M@@PAVTLVertex@@M@Z	0x8520	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp

@@ -483,6 +483,9 @@ struct FrameRenderContext
 {
     uint8 m_Unknown00[0x0c];
     WORD m_CurFrameCode;                    // +0x0c
+#ifdef D3D_SDK242
+    int m_PositionPending;                  // OURS. SDK +0x10, cleared after the camera-position call.
+#endif
 };
 struct FrameDLink
 {
@@ -681,6 +684,11 @@ static inline uint8 ours_FrameFog(FrameFogTable *pTable, DVector *position)
 }
 #endif
 
+#ifdef D3D_SDK242
+// OURS. SDK 0x14df6 passes the scene position to the constant-return routine at 0x364f0.
+extern int ours_FramePosition(DVector *position);
+#endif
+
 // BINARY_GUIDED, B2 d3d 0x135c0 / soft 0x1a40. Statement order follows the native stores. The
 // AVP2-Reconstructed d3d_InitFrame (assets/external/gh_avp2_recon common_draw.cpp) supplies the
 // context-first clear, the VEC_COPY / scale-on-the-global light block and the packed-color reads.
@@ -729,6 +737,13 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
                 r_ResetFrameWorldCodes((FrameWorldBsp *)*((FrameMainWorld *)g_pMainWorld)->m_ppWorldModels[i]);
         }
         ++pContext->m_CurFrameCode;
+#ifdef D3D_SDK242
+        if (pContext->m_PositionPending)
+        {
+            ours_FramePosition(&pDesc->m_Pos);
+            pContext->m_PositionPending = 0;
+        }
+#endif
     }
     else
     {
