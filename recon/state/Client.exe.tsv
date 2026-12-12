@@ -1659,6 +1659,7 @@ model_ops.obj	?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z	0x
 model_ops.obj	?model_ParseCommandString@@YAXPAUModel_t@@@Z	0x38ad0	336	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 model_ops.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x38a70	96	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 model_ops.obj	?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z	0x37940	2448	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
+model_ops.obj	_$E2	0x382e0	16	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 motion.obj	?CalcMotion@@YAHPAUMotionInfo_t@@@Z	0x38c20	2928	EXACT_MATCH	recon/engine/units/engine_avp2/motion.cpp
 musicdriver.obj	?music_ConsolePrint@@YAXPADZZ	0x3e7a0	64	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
 musicdriver.obj	?music_InitDriver@@YAHPADPAUSMusicMgr_t@@@Z	0x3e7e0	192	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp

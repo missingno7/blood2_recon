@@ -1,0 +1,393 @@
+{
+ "manifest_delta": {
+  "sha256": "07046a2b0e721ab602244abdaaf6d5b6a4bee9ac9c5c1b2150256bec78b17ec7",
+  "identity": "031580f15975a6ed46bc00d96720356b19dd06703adf392f942c689fd1df8680",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "abc472ee822dcad8ad798ebd341391df1063d51d53c0f3365cfe03ff17966f93"
+   },
+   "candidate_sha256": "0ad90526915699d6977c526f06fddd1ff51414e043124dfb758f7d26e61c3841",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Client.exe",
+     "reason": "The 16-byte section is generic. Use the zero-addend DIR32 from the retained model_ops recursive interpolation body, bound to this class-3 COFF symbol only. The fixed-base image has no HIGHLOW table. Require the original VA at 0x37959 and both qualified bindings, retain the neighbouring section. The contiguous stubs end at model_GetNodeTransform. Verify E2 before E3.",
+     "old": {
+      "tu": "recon/engine/DE/Shared/model_ops.cpp",
+      "object": "model_ops.obj",
+      "symbol": "_$E2",
+      "fact": null,
+      "row": [
+       "CONTENT_EQUIVALENT_AMBIGUOUS",
+       null,
+       16
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/DE/Shared/model_ops.cpp",
+      "object": "model_ops.obj",
+      "symbol": "_$E2",
+      "fact": [
+       "functions",
+       "_$E2",
+       "0x382e0"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x382e0",
+       16
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+       "rva": "0x382e0",
+       "size": 16,
+       "sha256": "499f1f307c1cb989f968a6b7fcaec591e1828877223d0b0e7e8e8b76cde8c9ca",
+       "prefix": "c3909090909090909090909090909090",
+       "suffix": "c3909090909090909090909090909090",
+       "highlow": [],
+       "references": {
+        "0x382e0": [],
+        "0x382f0": [
+         [
+          "E8",
+          "0x28ae6"
+         ],
+         [
+          "E8",
+          "0x28f27"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Client.exe",
+        "ClientMgr.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0xdfa0",
+        16
+       ],
+       [
+        "Client.exe",
+        "FullIntersectLine.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x240c0",
+        10
+       ],
+       [
+        "Client.exe",
+        "Helpers.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x687f0",
+        16
+       ],
+       [
+        "Client.exe",
+        "MoveObject.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x39790",
+        16
+       ],
+       [
+        "Client.exe",
+        "NetMgr.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x3e8e0",
+        16
+       ],
+       [
+        "Client.exe",
+        "Packet.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x42680",
+        16
+       ],
+       [
+        "Client.exe",
+        "SoundInstance.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x5ea30",
+        16
+       ],
+       [
+        "Client.exe",
+        "collision.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x122b0",
+        16
+       ],
+       [
+        "Client.exe",
+        "de_file.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x187f0",
+        16
+       ],
+       [
+        "Client.exe",
+        "de_mainworld.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x19560",
+        16
+       ],
+       [
+        "Client.exe",
+        "de_objects.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x1c730",
+        16
+       ],
+       [
+        "Client.exe",
+        "dhashtable.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x1e450",
+        16
+       ],
+       [
+        "Client.exe",
+        "dprintf.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x6b4c0",
+        16
+       ],
+       [
+        "Client.exe",
+        "engine_vars.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x23180",
+        16
+       ],
+       [
+        "Client.exe",
+        "input.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x2c660",
+        16
+       ],
+       [
+        "Client.exe",
+        "model_ops.obj",
+        "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z",
+        "EXACT_MATCH",
+        "0x382f0",
+        1632
+       ],
+       [
+        "Client.exe",
+        "s_client.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x48df0",
+        16
+       ],
+       [
+        "Client.exe",
+        "serverde_impl.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x4e3c0",
+        16
+       ],
+       [
+        "Client.exe",
+        "text_mgr.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x670c0",
+        16
+       ],
+       [
+        "Client.exe",
+        "timemgr.obj",
+        "_$E2",
+        "EXACT_MATCH",
+        "0x67b80",
+        16
+       ]
+      ],
+      "caller": [
+       "model_ops.obj",
+       "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z",
+       "0x37959"
+      ]
+     }
+    }
+   ]
+  },
+  "revalidation": {
+   "submitted_base": {
+    "recon/engine/manifest.json": "b40ba5863bb0b6db5abf520c4df2d203af7f24079813cce60fad45afdff95963"
+   },
+   "current_base": {
+    "recon/engine/manifest.json": "abc472ee822dcad8ad798ebd341391df1063d51d53c0f3365cfe03ff17966f93"
+   },
+   "submitted_identity": "f2880f5c6a3fc1d3d121dad1669ed996f2df076dcff05532292d8be7f4d458fb"
+  },
+  "manifest_sha256": "20f2ca5d2132d7471d8cc2d0dd0d2ba134268dffea94e38a4c0a42a32288e870",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/engine/DE/Shared/model_ops.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Client.exe",
+    "model_ops.obj",
+    "_$E2"
+   ],
+   "accepted": null,
+   "baseline": [
+    "CONTENT_EQUIVALENT_AMBIGUOUS",
+    null,
+    16
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x382e0",
+    16
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Client.exe",
+     "model_ops.obj",
+     "_$E2"
+    ],
+    "unmasked": 16,
+    "dir32": 0,
+    "rel32": 0,
+    "checks_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "code_sha256": "499f1f307c1cb989f968a6b7fcaec591e1828877223d0b0e7e8e8b76cde8c9ca",
+    "relocations_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "caller_reference": [
+     "FIXED_DIR32",
+     "0x37959",
+     "e0824300",
+     "model_ops.obj!_$E2"
+    ]
+   }
+  ],
+  "inputs_sha256": "e3a8095b7102d9dedac1c7a25ba1dc44b19acf890223d48b5714b65805c7a213",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "9770bc5b1d086dc0edf6c09427e02791de22850a6b866152c5fe90caa6d3f0b6"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "d964f157cd0241d09e0c0c8f4d853619de78ba518ff42093f16caa9daa5f72f0"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "d964f157cd0241d09e0c0c8f4d853619de78ba518ff42093f16caa9daa5f72f0"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 26,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1694
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 70,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 18,
+    "IGNORED": 20,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2347
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 161
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 72,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 298
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 143
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/engine/manifest.json": "20f2ca5d2132d7471d8cc2d0dd0d2ba134268dffea94e38a4c0a42a32288e870"
+  },
+  "record": "recon/engine/corrections/031580f15975a6ed46bc00d96720356b19dd06703adf392f942c689fd1df8680.json"
+ }
+}
