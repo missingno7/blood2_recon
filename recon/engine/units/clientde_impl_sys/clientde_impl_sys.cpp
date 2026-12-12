@@ -548,14 +548,16 @@ static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD y;
 	DDWORD width = (DDWORD)(pSrcRect->right - pSrcRect->left);
 	DDWORD height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
-	WORD *pSrcLine = pSrc + pSrcRect->top * srcPitch + pSrcRect->left;
-	WORD *pDestLine = pDest + pDestRect->top * destPitch + pDestRect->left;
+	DDWORD bytesPerLine = width << 1;
+
+	pSrc += pSrcRect->left + pSrcRect->top * srcPitch;
+	pDest += pDestRect->left + pDestRect->top * destPitch;
 
 	for(y = 0; y < height; ++y)
 	{
-		memcpy(pDestLine, pSrcLine, width * sizeof(WORD));
-		pSrcLine += srcPitch;
-		pDestLine += destPitch;
+		memcpy(pDest, pSrc, bytesPerLine);
+		pSrc += srcPitch;
+		pDest += destPitch;
 	}
 
 	return LT_OK;
@@ -1402,10 +1404,10 @@ static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
 static inline HDECOLOR cis_ConvertWordToColor(WORD pixel)
 {
  if(!g_pCisRenderStruct->GetBufferFormat())
-  return (g_ColorScale5To8[(pixel>>11)&0x1f]<<16) |
+  return (g_ColorScale5To8[pixel>>11]<<16) |
          (g_ColorScale5To8[(pixel>>6)&0x1f]<<8) |
           g_ColorScale5To8[pixel&0x1f];
- return (g_ColorScale5To8[(pixel>>10)&0x1f]<<16) |
+ return (g_ColorScale5To8[pixel>>10]<<16) |
         (g_ColorScale5To8[(pixel>>5)&0x1f]<<8) |
          g_ColorScale5To8[pixel&0x1f];
 }
@@ -1611,22 +1613,31 @@ static DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor) {
  CisSurface *pDest=(CisSurface*)hDest;
  DDWORD pitch;
  if(!g_pCisRenderStruct) RETURN_ERROR(1,FillRect,LT_NOTINITIALIZED);
+ WORD color=cis_ConvertColor(hColor);
  if(!pDest) RETURN_ERROR(1,FillRect,DE_INVALIDPARAMS);
  if(pRect) {
   tempRect.left=tempRect.top=0; tempRect.right=pDest->m_Width; tempRect.bottom=pDest->m_Height;
-  if(!cis_RectIntersection((LTRect*)&theRect,(LTRect*)&tempRect,(LTRect*)pRect)) return LT_OK;
+  int bIsInside=cis_RectIntersection((LTRect*)&theRect,(LTRect*)&tempRect,(LTRect*)pRect);
+  if(!bIsInside) return LT_OK;
  } else { theRect.left=theRect.top=0; theRect.right=pDest->m_Width; theRect.bottom=pDest->m_Height; }
- WORD color=cis_ConvertColor(hColor);
  WORD *pData=cis_LockSurface(pDest,pitch);
- if(!pData) RETURN_ERROR(1,FillRect,LT_ERROR);
- WORD *pLine=pData+theRect.top*pitch+theRect.left;
- for(int y=theRect.top;y<theRect.bottom;y++) {
-  WORD *pPos=pLine;
-  for(int x=theRect.left;x<theRect.right;x++) *pPos++=color;
-  pLine+=pitch;
+ if(pData)
+ {
+  DDWORD height=theRect.bottom-theRect.top;
+  DDWORD width=theRect.right-theRect.left;
+  WORD *pLine=pData+theRect.top*pitch+theRect.left;
+  for(DDWORD y=0;y<height;y++)
+  {
+   WORD *pPos=pLine;
+   WORD *pEnd=pLine+width; // OURS local name
+   while(pPos<pEnd)
+    *pPos++=color;
+   pLine+=pitch;
+  }
+  cis_UnlockSurface(pDest);
+  return LT_OK;
  }
- cis_UnlockSurface(pDest);
- return LT_OK;
+ RETURN_ERROR(1,FillRect,LT_ERROR);
 }
 
 static DRESULT cis_GetEngineHook(char *pName,void **pData)
