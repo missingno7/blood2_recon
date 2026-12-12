@@ -3371,15 +3371,17 @@ static void si_SetLightRadius(HOBJECT hObj, float radius)
 // Models.
 // ---------------------------------------------------------------------------------------------
 
+// OURS: object and tracker locals in the model accessors follow Shogo debug 0x55f5f..0x5629d.
 static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)
 {
+    DObject *pObj = hObj;
     // OURS: model view; retained model local follows Shogo 2.2 debug + AVP2 ancestry.
     SIModel *pModel;
 
-    if(!hObj || !pStr || hObj->m_ObjectType != OT_MODEL)
+    if(!pObj || !pStr || pObj->m_ObjectType != OT_MODEL)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
 
-    pModel = (SIModel*)SIMODEL(hObj)->m_pModel;
+    pModel = (SIModel*)ToModel(pObj)->m_AnimTracker.m_pModel;
     if(!pModel->m_CommandString)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
 
@@ -3400,35 +3402,41 @@ static DRESULT si_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bH
 
 static void si_SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim)
 	{
+    DObject *pObj = hObj;
     AnimTracker *pTracker;
 
-    if(hObj->m_ObjectType == OT_MODEL)
+    if(pObj->m_ObjectType == OT_MODEL)
 		{
-        pTracker = &ToModel(hObj)->m_AnimTracker;
+        pTracker = &ToModel(pObj)->m_AnimTracker;
         if(hAnim != trk_GetCurAnim(pTracker))
         {
-            trk_SetCurAnim(pTracker, hAnim, (hObj->m_Flags & FLAG_ANIMTRANSITION) != 0);
-		SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
+            trk_SetCurAnim(pTracker, hAnim, (pObj->m_Flags & FLAG_ANIMTRANSITION) != 0);
+		SetObjectChangeFlags(g_pServerMgr, pObj, CF_MODELINFO);
 		}
 	}
 }
 
 static HMODELANIM si_GetModelAnimation(HOBJECT hObj)
 {
-    if(hObj->m_ObjectType == OT_MODEL)
-        return trk_GetCurAnim(&ToModel(hObj)->m_AnimTracker);
+    DObject *pObj = hObj;
+    if(pObj->m_ObjectType == OT_MODEL)
+    {
+        AnimTracker *pTracker = &ToModel(pObj)->m_AnimTracker;
+        return trk_GetCurAnim(pTracker);
+    }
 
     return (HMODELANIM)-1;
 }
 
 static DRESULT si_ResetModelAnimation(HOBJECT hObj)
 {
-    if(hObj && hObj->m_ObjectType == OT_MODEL)
+    DObject *pObj = hObj;
+    if(pObj && pObj->m_ObjectType == OT_MODEL)
 	{
         // OURS: tracker local inferred from the Shogo debug build.
-        AnimTracker *pTracker = &ToModel(hObj)->m_AnimTracker;
+        AnimTracker *pTracker = &ToModel(pObj)->m_AnimTracker;
         trk_Reset(pTracker);
-		SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
+		SetObjectChangeFlags(g_pServerMgr, pObj, CF_MODELINFO);
         return LT_OK;
 	}
 
@@ -3437,10 +3445,11 @@ static DRESULT si_ResetModelAnimation(HOBJECT hObj)
 
 static DDWORD si_GetModelPlaybackState(HOBJECT hObj)
 {
-    if(hObj->m_ObjectType == OT_MODEL)
+    DObject *pObj = hObj;
+    if(pObj->m_ObjectType == OT_MODEL)
     {
         // OURS: tracker local inferred from the Shogo debug build.
-        AnimTracker *pTracker = &ToModel(hObj)->m_AnimTracker;
+        AnimTracker *pTracker = &ToModel(pObj)->m_AnimTracker;
         if(trk_IsStopped(pTracker))
             return MS_PLAYDONE;
 }
@@ -3450,26 +3459,28 @@ static DDWORD si_GetModelPlaybackState(HOBJECT hObj)
 
 static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)
 {
+    DObject *pObj = hObj;
     AnimTracker *pTracker;
 
-    if(hObj->m_ObjectType == OT_MODEL)
+    if(pObj->m_ObjectType == OT_MODEL)
 {
-        pTracker = &ToModel(hObj)->m_AnimTracker;
+        pTracker = &ToModel(pObj)->m_AnimTracker;
         if(((pTracker->m_Flags & AT_LOOPING) != 0) != (bLoop != 0))
 	{
             trk_SetLooping(pTracker, bLoop);
-		SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
+		SetObjectChangeFlags(g_pServerMgr, pObj, CF_MODELINFO);
 			}
 		}
 	}
 
 static DBOOL si_GetModelLooping(HOBJECT hObj)
 {
+    DObject *pObj = hObj;
     AnimTracker *pTracker;
 
-    if(hObj->m_ObjectType == OT_MODEL)
+    if(pObj->m_ObjectType == OT_MODEL)
     {
-        pTracker = &ToModel(hObj)->m_AnimTracker;
+        pTracker = &ToModel(pObj)->m_AnimTracker;
         return (pTracker->m_Flags & AT_LOOPING) != 0;
 }
 
@@ -3514,13 +3525,14 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
 
     pOldModel = NULL;
     if(hObj->m_ObjectType == OT_MODEL)
-        pOldModel = (SIModel*)SIMODEL(hObj)->m_pModel;
+        pOldModel = (SIModel*)ToModel(hObj)->m_AnimTracker.m_pModel;
 
     cPacket = packet_Get();
 
     // Reinitialize the object's extra data with the new files.
     memset(&theStruct, 0, sizeof(theStruct));
-    VEC_SET(theStruct.m_Scale, 1.0f, 1.0f, 1.0f);
+    // OURS: scale initialization inferred from both builds and the packet write inlining.
+    theStruct.m_Scale.Init(1.0f, 1.0f, 1.0f);
     theStruct.m_Rotation.m_Spin = 1.0f;
     strncpy(theStruct.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
     strncpy(theStruct.m_SkinName, pSkinName ? pSkinName : g_EmptyString, MAX_CS_FILENAME_LEN);
@@ -3536,9 +3548,9 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
 
     // Tell the clients that know about the object.
     cPacket->ResetWrite();
-    cPacket->WriteType((D_WORD)hObj->m_ObjectID);
-    cPacket->WriteType((D_WORD)hObj->sd->m_pFile->m_FileID);
-    cPacket->WriteType(hObj->sd->m_pSkin ? (D_WORD)hObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
+    cPacket->WriteWord((D_WORD)hObj->m_ObjectID);
+    cPacket->WriteWord((D_WORD)hObj->sd->m_pFile->m_FileID);
+    cPacket->WriteWord(hObj->sd->m_pSkin ? (D_WORD)hObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
     pHead = &g_pServerMgr->m_Clients.m_Head;
     for(pLink=pHead->m_pNext; pLink != pHead; pLink=pLink->m_pNext)
 			{
@@ -3550,7 +3562,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     // Move the attachments to the new model's nodes.
     if(pOldModel)
     {
-        pNewModel = (SIModel*)SIMODEL(hObj)->m_pModel;
+        pNewModel = (SIModel*)ToModel(hObj)->m_AnimTracker.m_pModel;
         for(pCur=hObj->m_Attachments; pCur; pCur=pCur->m_pNext)
         {
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)

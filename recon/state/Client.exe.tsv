@@ -2144,6 +2144,7 @@ serverde_impl.obj	?si_SetModelLooping@@YAXPAVDObject@@D@Z	0x54880	288	EXACT_MATC
 serverde_impl.obj	?si_SetModelNodeHideStatus@@YAKPAVDObject@@PADD@Z	0x54480	272	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetNextUpdate@@YAXPAVDObject@@M@Z	0x537e0	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetObjectColor@@YADPAVDObject@@MMMM@Z	0x53450	160	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_SetObjectFilenames@@YAKPAVDObject@@PAD1@Z	0x54a60	816	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetObjectFlags@@YAXPAVDObject@@K@Z	0x538f0	336	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetObjectPos@@YAXPAVDObject@@PAV?$_CVector@M@@@Z	0x538d0	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetObjectRotation@@YAKPAVDObject@@PAUDRotation_t@@@Z	0x53b70	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
