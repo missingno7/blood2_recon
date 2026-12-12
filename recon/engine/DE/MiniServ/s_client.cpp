@@ -21,6 +21,9 @@
 //   only); ShouldSendToClients skips objects the current PVS visit already added.
 // Ours: the edits, layouts marked OURS, the message ID names marked OURS and all comments.
 #include <string.h>
+// OURS: expose the LT1 packet accessors used below. The exact set of typed call sites is inferred.
+#define __PACKET_ACCESSORS__
+#define __LMESSAGE_PACKET_ACCESSORS__
 #define __S_CLIENT_CPP__            // OURS: TU-context guard (servermgr_lt1.h)
 #include "servermgr_lt1.h"
 #include "impl_common.h"
@@ -284,8 +287,8 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
                 if(pBsp->m_Portals[iPortal].m_Flags)
 				{
 					cPacket->ResetWrite();
-                    cPacket->WriteType((D_WORD)iPortal);
-                    cPacket->WriteType((DBYTE)pBsp->m_Portals[iPortal].m_Flags);
+                    cPacket->WriteWord((D_WORD)iPortal);
+                    cPacket->WriteByte((DBYTE)pBsp->m_Portals[iPortal].m_Flags);
 					SendToClient(pServerMgr, pClient, SMSG_PORTALFLAGS, cPacket, FALSE, MESSAGE_GUARANTEED);
 				}
 			}
@@ -336,7 +339,7 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
         if(!pClient->m_pAttachmentParent)
 		{
 			cPacket->ResetWrite();
-			cPacket->WriteType(pClient->m_pObject->m_ObjectID);
+			cPacket->WriteWord(pClient->m_pObject->m_ObjectID);
 			SendToClient(pServerMgr, pClient, SMSG_CLIENTOBJECTID, cPacket, TRUE, MESSAGE_GUARANTEED);
 		}
 
@@ -358,8 +361,8 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 		{
 			pSoundTrack = (CSoundTrack*)pCur->m_pData;
 			pInfo = &pClient->m_ObjInfos[GetLinkID(pSoundTrack->m_pIDLink)];
-			pInfo->m_nSoundFlags = 0;
 			pInfo->m_ChangeFlags = CF_NEWOBJECT | CF_POSITION;
+			pInfo->m_nSoundFlags = 0;
 		}
 
 		pClient->m_State = CLIENT_INWORLD;
@@ -386,10 +389,10 @@ void sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient)
         if(pLight->m_Object.m_Flags & FLAG_FOGLIGHT)
         {
             cPacket->ResetWrite();
-            cPacket->WriteType(pLight->m_Object.m_Pos.x);
-            cPacket->WriteType(pLight->m_Object.m_Pos.y);
-            cPacket->WriteType(pLight->m_Object.m_Pos.z);
-            cPacket->WriteType(pLight->m_LightRadius);
+            cPacket->WriteFloat(pLight->m_Object.m_Pos.x);
+            cPacket->WriteFloat(pLight->m_Object.m_Pos.y);
+            cPacket->WriteFloat(pLight->m_Object.m_Pos.z);
+            cPacket->WriteFloat(pLight->m_LightRadius);
             SendToClient(pServerMgr, pClient, SMSG_FOGLIGHT, cPacket, FALSE, MESSAGE_GUARANTEED);
         }
     }
@@ -588,9 +591,9 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
 	pClient->m_ObjInfos = (ObjInfo*)dalloc(sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
 	memset(pClient->m_ObjInfos, 0, sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
 
-    pClient->m_VirtualID = (D_WORD)-1;
 	pClient->m_ConnectionID = id;
     pClient->m_pObject = NULL;
+    pClient->m_VirtualID = (D_WORD)-1;
     pClient->m_Unk_24 = 35.0f;
 
 	// Find a free ID.
@@ -625,13 +628,13 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
 
 	// MUST BE FIRST.  Send them the protocol version.
 	cPacket->ResetWrite();
-    cPacket->WriteType((DDWORD)LT_NET_PROTOCOL_VERSION);
+    cPacket->WriteDWord((DDWORD)LT_NET_PROTOCOL_VERSION);
 	SendToClient(pServerMgr, pClient, SMSG_NETPROTOCOLVERSION, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 	// Send them their ID.
 	cPacket->ResetWrite();
-	cPacket->WriteType(pClient->m_ClientID);
-    cPacket->WriteType((DBYTE)bIsLocal);
+	cPacket->WriteWord(pClient->m_ClientID);
+    cPacket->WriteByte((DBYTE)bIsLocal);
 	SendToClient(pServerMgr, pClient, SMSG_YOURID, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 	// Tell the file transfer about the files.
@@ -706,8 +709,8 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
             pStream = pServerMgr->m_pCompressStreams[i];
 
             cPacket->ResetWrite();
-            cPacket->WriteType((DBYTE)COMPRESSIONTABLE_START);
-            cPacket->WriteType((DBYTE)i);
+            cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_START);
+            cPacket->WriteByte((DBYTE)i);
             SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
 
             fileLen = pStream->GetLen();
@@ -724,8 +727,8 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
                 pStream->Read(buf, sendSize);
 
                 cPacket->ResetWrite();
-                cPacket->WriteType((DBYTE)COMPRESSIONTABLE_DATA);
-                cPacket->WriteType((DBYTE)i);
+                cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_DATA);
+                cPacket->WriteByte((DBYTE)i);
                 cPacket->WriteRaw(buf, (D_WORD)sendSize);
                 SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
 
@@ -733,8 +736,8 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
             }
 
             cPacket->ResetWrite();
-            cPacket->WriteType((DBYTE)COMPRESSIONTABLE_END);
-            cPacket->WriteType((DBYTE)i);
+            cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_END);
+            cPacket->WriteByte((DBYTE)i);
             SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
         }
     }
@@ -1005,8 +1008,8 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		}
 
 		cPacket->ResetWrite();
-		cPacket->WriteType(pServerMgr->m_GameTime);
-        cPacket->WriteType((D_WORD)pServerMgr->m_pWorldFile->m_FileID);
+		cPacket->WriteFloat(pServerMgr->m_GameTime);
+        cPacket->WriteWord((D_WORD)pServerMgr->m_pWorldFile->m_FileID);
 		SendToClient(pServerMgr, pClient, SMSG_LOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 		// Alrighty.. wait till we get the acknowledgement back.
@@ -1125,13 +1128,6 @@ inline void UpdateMeasure(PacketMeasure *pMeasure, CPacket *pPacket)
 
 // Sends the packet and starts a new one if it doesn't have room for nRoomNeeded more bytes (always if
 // nRoomNeeded is -1). Returns TRUE if it sent the packet. Guaranteed updates may go out compressed.
-// OURS: active packet-write forwarding helper; native helper existence and name are unknown.
-template <class T>
-inline void sclient_WriteType(CPacket *pPacket, const T &value)
-{
-    pPacket->WriteType(value);
-}
-
 BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRoomNeeded)
 {
     DBYTE compressedID;
@@ -1166,7 +1162,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRo
         MESSAGE_GUARANTEED);
 
     pPacket->ResetWrite();
-    sclient_WriteType(pPacket, (DBYTE)0);
+    pPacket->WriteByte((DBYTE)0);
     pInfo->m_nPacketsSent++;
     return TRUE;
 }
@@ -1189,6 +1185,9 @@ inline BOOL ShouldSendToClients(DObject *pObj)
     return pObj->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode;
 }
 
+
+// OURS: Shogo Mac WriteUnguaranteedInfo calls ToModel. Body and location inferred.
+inline ModelInstance *ToModel(DObject *pObj) { return (ModelInstance*)pObj; }
 
 // Writes the position, rotation and animation of an object that sends them unguaranteed.
 inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pObjInfo)
@@ -1218,7 +1217,7 @@ inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pOb
 
     sm_FlushUpdate(pInfo, pInfo->m_cUnguaranteed, SMSG_UNGUARANTEEDUPDATE, 17);
 
-    pInfo->m_cUnguaranteed->WriteType((D_WORD)(pObj->m_ObjectID | flags));
+    pInfo->m_cUnguaranteed->WriteWord((D_WORD)(pObj->m_ObjectID | flags));
 
     if(flags & UUF_POS)
         ic_WriteCompressWorldPosition(pInfo->m_cUnguaranteed, &pObj->m_Pos, pInfo->m_pServerMgr->m_pWorld);
@@ -1230,13 +1229,13 @@ inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pOb
 
     if(flags & UUF_ANIMINFO)
     {
-        pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
+        pTracker = &ToModel(pObj)->m_AnimTracker;
 
         animInfo = (DBYTE)(pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims);
         if(pTracker->m_Flags & AT_LOOPING)
             animInfo |= 0x80;
 
-        pInfo->m_cUnguaranteed->WriteType(animInfo);
+        pInfo->m_cUnguaranteed->WriteByte(animInfo);
     }
 }
 
@@ -1310,8 +1309,8 @@ void VisibleObjectCallback(DObject *pObj, void *pUser)
 // Mark the end of the update info.
 void WriteEndUpdateInfo(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket)
 {
-    sclient_WriteType(pPacket, (D_WORD)ID_TIMESTAMP);
-		sclient_WriteType(pPacket, pServerMgr->m_GameTime);
+    pPacket->WriteWord((D_WORD)ID_TIMESTAMP);
+		pPacket->WriteFloat(pServerMgr->m_GameTime);
 }
 
 
@@ -1328,11 +1327,11 @@ void sm_ProcessNagledPackets(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client *
         for(j=0; j < 2; j++)
 		{
 			pBuf = &pClient->m_PacketBufs[i][j];
-            if(pBuf->m_pPacket->m_DataLen - 1 > 0)
+            if(pBuf->m_pPacket->NumBytesWritten() > 0)
 			{
-                if(pBuf->m_pPacket->m_DataLen - 1 < pDest->NumBytesAvailableToWrite())
+                if(pBuf->m_pPacket->NumBytesWritten() < pDest->NumBytesToWrite())
 				{
-                    pDest->WriteRaw(&pBuf->m_pPacket->m_Data.GetArray()[1], (D_WORD)(pBuf->m_pPacket->m_DataLen - 1));
+                    pDest->WriteRaw(&pBuf->m_pPacket->GetData()[1], (D_WORD)(pBuf->m_pPacket->NumBytesWritten()));
 				}
 				else
 				{
@@ -1343,7 +1342,7 @@ void sm_ProcessNagledPackets(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client *
 			}
 		}
 
-        pDest->WriteType((DBYTE)0);
+        pDest->WriteByte((DBYTE)0);
 	}
 }
 
@@ -1371,11 +1370,11 @@ void WriteObjectRemoves(UpdateInfo *pInfo, SentList_t *pPrevList)
 			// Write the object removes header if necessary.
             if(nRemoves == 0)
 			{
-                pInfo->m_cPacket->WriteType((DBYTE)0);
-                pInfo->m_cPacket->WriteType((DBYTE)UPDATESUB_OBJECTREMOVES);
+                pInfo->m_cPacket->WriteByte((DBYTE)0);
+                pInfo->m_cPacket->WriteByte((DBYTE)UPDATESUB_OBJECTREMOVES);
 			}
 
-			pInfo->m_cPacket->WriteType(*pCurID);
+			pInfo->m_cPacket->WriteWord(*pCurID);
 			++nRemoves;
 
 			// Find this record...
@@ -1760,10 +1759,10 @@ void sm_TellClientAboutSky(CServerMgr *pServerMgr, Client *pClient)
     cPacket = packet_Get();
 
     cPacket->WriteRaw(&pServerMgr->m_SkyDef, sizeof(pServerMgr->m_SkyDef));
-    cPacket->WriteType((D_WORD)MAX_SKYOBJECTS);
+    cPacket->WriteWord((D_WORD)MAX_SKYOBJECTS);
 	for(i=0; i < MAX_SKYOBJECTS; i++)
 	{
-        cPacket->WriteType(pServerMgr->m_SkyObjects[i]);
+        cPacket->WriteWord(pServerMgr->m_SkyObjects[i]);
 	}
 
     SendToClient(pServerMgr, pClient, SMSG_SKYDEF, cPacket, FALSE, MESSAGE_GUARANTEED);
