@@ -8,6 +8,7 @@
 
 #ifndef __COUNTER_H__
 #define __COUNTER_H__
+#include "basetypes_de.h"
 
 // You can start a counter in its constructor with these.
 #define CSTART_NONE     0

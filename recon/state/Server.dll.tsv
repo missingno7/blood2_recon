@@ -669,6 +669,7 @@ de_file.obj	_$E6	0x5148	20	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
 de_file.obj	_$E7	0x5168	15	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
 de_file.obj	_$E8	0x515c	12	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
 de_file.obj	_$E9	0x513e	10	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
+de_mainworld.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x7caf	92	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x7d0b	83	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_BuildSurfacePolyLists@@YAXPAUWorldBsp_t@@@Z	0x6f92	75	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_CalcBoundingSpheres@@YAXPAUWorldBsp_t@@@Z	0x6d3b	599	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp

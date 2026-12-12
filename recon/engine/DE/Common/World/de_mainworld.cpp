@@ -27,10 +27,10 @@
 // Verified (scripts/build_engine.py): Server.dll 27 of 28 EXACT (MatVMul COMDAT open);
 //   Client.exe 29 of 30 EXACT (w_TransformWorldModel open).
 
+#include "counter.h"
 #include "bdefs.h"
 #include <string.h>
 #include "de_memory.h"
-#include "counter.h"
 #include "de_world_lt1.h"
 
 // Layout check (OURS; TU context, see the header comment).
