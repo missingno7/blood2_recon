@@ -156,6 +156,66 @@ def workload():
                     yield f'PID {pid} (reconstruction command)'
 
 
+def process_locations():
+    """Yield process command lines and working directories when available.
+
+    psutil is optional; the POSIX fallback reads procfs, while Windows uses the
+    existing native process enumerator for command lines when psutil is unavailable.
+    """
+    try:
+        import psutil
+    except ImportError:
+        psutil = None
+    if psutil is not None:
+        for process in psutil.process_iter(('pid', 'cmdline', 'cwd')):
+            if process.info['pid'] == os.getpid():
+                continue
+            try:
+                cmd = ' '.join(process.info.get('cmdline') or [])
+                cwd = process.info.get('cwd')
+                yield process.info['pid'], cmd, cwd
+            except (psutil.Error, OSError):
+                # Access denied or a process race means its lane cannot be cleared.
+                yield process.info.get('pid'), None, None
+        return
+    if os.name == 'nt':
+        # Native fallback includes reconstruction interpreters and compilers.
+        for pid, name, cmd in windows_processes():
+            if pid != os.getpid():
+                yield pid, cmd, None
+        return
+    listing = subprocess.check_output(['ps', '-eo', 'pid=,comm=,args='], text=True)
+    for row in listing.splitlines():
+        fields = row.split(None, 2)
+        if not fields or int(fields[0]) == os.getpid():
+            continue
+        pid = int(fields[0])
+        try:
+            cwd = os.readlink(f'/proc/{pid}/cwd')
+        except OSError:
+            cwd = None
+        yield pid, fields[2] if len(fields) > 2 else '', cwd
+
+
+def lane_process_matches(root, lane, locations=None):
+    """Processes whose command line names this lane path or whose cwd is inside it."""
+    lane_path = key((root / 'candidates' / lane).resolve())
+    relative = re.compile(r'(?<![A-Za-z0-9_.-])candidates[/\\]' + re.escape(lane)
+                          + r'(?=$|[/\\\s"\';,])', re.I)
+    matches = []
+    for pid, cmd, cwd in (process_locations() if locations is None else locations):
+        cmd = cmd or ''
+        cwd_key = key(cwd) if cwd else ''
+        by_cwd = bool(cwd_key and (cwd_key == lane_path or cwd_key.startswith(lane_path + '/')))
+        if relative.search(cmd) or by_cwd:
+            matches.append((pid, cmd, cwd))
+    return matches
+
+
+def lane_process_references(root, lane, locations=None):
+    return bool(lane_process_matches(root, lane, locations))
+
+
 def live_lock(path):
     try:
         if reparse(path.lstat()):
@@ -444,7 +504,8 @@ def published_winner(root, paths, catalog, blobs):
     return False
 
 
-def lane_plan(root, lane, entries, primary, catalog, blobs, now, protected, keep):
+def lane_plan(root, lane, entries, primary, catalog, blobs, now, protected, keep,
+              process_matches):
     files = [rel for rel, info in entries.items() if not stat.S_ISDIR(info.st_mode) or reparse(info)]
     if (not stat.S_ISDIR(entries[primary].st_mode) or lane in {'_archive', 'sibling-survey'}
             or any(key(primary) == p or key(primary).startswith(p + '/')
@@ -456,6 +517,8 @@ def lane_plan(root, lane, entries, primary, catalog, blobs, now, protected, keep
         return 'modified in the last 24 h', {}, []
     if lane in catalog.active:
         return 'latest claim or handoff still active', {}, []
+    if process_matches:
+        return 'running process references lane', {}, []
     if any(rel.casefold().endswith('.lock') and live_lock(root / rel) for rel in files):
         return 'live or unreadable lane lock', {}, []
     if catalog.errors:
@@ -563,6 +626,7 @@ class Plan:
     guard: dict = field(default_factory=dict)
     head: bytes = b''
     index: set = field(default_factory=set)
+    process_refs: dict = field(default_factory=dict)
 
     def category(self, category, primary, entries, moves, deletes, prune=()):
         delete_set = set(deletes)
@@ -600,6 +664,7 @@ def make_plan(root, keep=(), now=None):
         except (OSError, subprocess.SubprocessError, ValueError) as exc:
             plan.notes.append(f'Baseline identity unavailable, baseline trees retained ({exc}).')
     catalog = read_catalog(root, blobs, baseline)
+    process_locations_snapshot = list(process_locations())
     plan.notes.extend(catalog.errors)
     # A Git submodule or embedded repository can own files absent from the outer index.
     for name in ('candidates', 'build'):
@@ -612,8 +677,11 @@ def make_plan(root, keep=(), now=None):
             for folder, items in sorted(groups(entries, name).items()):
                 primary = f'candidates/{folder}'
                 lane = folder.casefold()
+                process_matches = lane_process_matches(root, lane, process_locations_snapshot)
+                if process_matches:
+                    plan.process_refs[folder] = process_matches
                 reason, moves, deletes = lane_plan(root, lane, items, primary, catalog, blobs,
-                                                    now, protected, keep)
+                                                    now, protected, keep, process_matches)
                 if reason:
                     plan.refused[folder] = reason
                 plan.category('candidates (lanes)', primary, items, moves, deletes,
@@ -678,16 +746,19 @@ def checked_file(root, rel, expected):
 
 def apply(plan):
     root = plan.root
-    busy = plan.busy or busy_reasons(root)
-    if busy:
-        raise RuntimeError('housekeeping blocked: ' + '; '.join(busy))
     if git(root, 'rev-parse', 'HEAD') != plan.head or index_paths(root) != plan.index:
         raise RuntimeError('Git HEAD or indexed paths changed during planning')
     if stamps(inventory(root, 'recon/results')) != stamps(plan.guard):
         raise RuntimeError('result tree changed during planning')
     for primary, entries, moves, deletes, prune in plan.changes:
-        if busy := busy_reasons(root):
-            raise RuntimeError('housekeeping stopped: ' + '; '.join(busy))
+        busy = busy_reasons(root)
+        is_lane = primary.startswith('candidates/') and primary != 'candidates/_archive'
+        if busy and not is_lane:
+            # Build retention remains idle-only. Skip it while workers or a compiler
+            # slot are active, after any already-safe lane retirements.
+            continue
+        if is_lane and lane_process_references(root, primary.split('/', 1)[1]):
+            raise RuntimeError(f'housekeeping stopped: running process references lane {primary}')
         if stamps(inventory(root, primary)) != stamps(entries):
             raise RuntimeError(f'tree changed during housekeeping: {primary}')
         # Finish preserving this lane before deleting any of its output. Exclusive
@@ -753,8 +824,9 @@ def report(plan, applied=False):
               'Archive counts are included in kept totals. Byte counts are logical file sizes.',
               'Links and junctions are not traversed. Only candidates and build are counted.']
     if plan.busy:
-        lines += ['', '**Cleanup blocked.** The table forecasts the idle-checkout plan. '
-                  'Zero files are eligible for immediate removal while work is running.', '']
+        lines += ['', '**Work is running.** Lane retirements shown in the table are eligible '
+                  'when their lane is independently proven inactive. Build retention is idle-only; '
+                  'its counts are an idle-window forecast.', '']
         lines.extend(f'- {reason}' for reason in plan.busy)
     if plan.notes:
         lines += ['', '## Notes', ''] + [f'- {note}' for note in plan.notes]
@@ -766,6 +838,12 @@ def report(plan, applied=False):
         lines += ['', '<details><summary>Names and reasons</summary>', '']
         lines.extend(f'- `{lane}` · {reason}' for lane, reason in sorted(plan.refused.items()))
         lines += ['', '</details>']
+    if plan.process_refs:
+        lines += ['', '## Process-referenced lanes', '']
+        for lane, processes in sorted(plan.process_refs.items()):
+            for pid, cmd, cwd in processes:
+                preview = (cmd or f'<no command line; cwd={cwd or "unavailable"}>')[:120]
+                lines.append(f'- `{lane}` · PID {pid if pid is not None else "?"} · `{preview}`')
     return '\n'.join(lines)
 
 
@@ -787,9 +865,6 @@ def main():
         if Path(os.fsdecode(git(root, 'rev-parse', '--show-toplevel').strip())).resolve() != root:
             raise ValueError('--root must be a Git checkout root')
         plan = make_plan(root, read_keep(root, args.keep))
-        if args.apply and plan.busy:
-            print(report(plan))
-            return 1
         if args.apply:
             apply(plan)
         print(report(plan, applied=args.apply))
