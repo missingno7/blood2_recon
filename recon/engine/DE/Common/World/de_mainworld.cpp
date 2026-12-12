@@ -24,7 +24,7 @@
 //   The static prototype block, the compile-time layout checks (LT1_CHECKOFFSET, typedefs only, no
 //   code) and the position of w_ReadClientData (right before its only user) are the context that
 //   makes both images' code; the real header set of the original TU is unknown.
-// Verified (scripts/build_engine.py): Server.dll 26 of 28 EXACT (w_LightLightTable, MatVMul COMDAT open);
+// Verified (scripts/build_engine.py): Server.dll 27 of 28 EXACT (MatVMul COMDAT open);
 //   Client.exe 28 of 30 EXACT (w_LightLightTable, w_TransformWorldModel open).
 
 #include "bdefs.h"
@@ -833,12 +833,13 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 	DVector newColor;
 	DRGBColor *pData, color;
 
-	ranges[0][0] = (int)((pPos->x - radius - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
-	ranges[0][1] = (int)((pPos->x + radius - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
-	ranges[1][0] = (int)((pPos->y - radius - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y);
-	ranges[1][1] = (int)((pPos->y + radius - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y);
-	ranges[2][0] = (int)((pPos->z - radius - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z);
-	ranges[2][1] = (int)((pPos->z + radius - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z);
+	// OURS: group the radius bounds before the grid conversion, as in Shogo Mac 0x50c90..0x50d68.
+	ranges[0][0] = (int)(((pPos->x - radius) - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
+	ranges[0][1] = (int)(((pPos->x + radius) - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
+	ranges[1][0] = (int)(((pPos->y - radius) - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y);
+	ranges[1][1] = (int)(((pPos->y + radius) - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y);
+	ranges[2][0] = (int)(((pPos->z - radius) - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z);
+	ranges[2][1] = (int)(((pPos->z + radius) - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z);
 
 	for (i=0; i < 3; i++)
 		{
@@ -864,7 +865,8 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 				distSqr = VEC_DISTSQR(pt, *pPos);
 				if (distSqr < radiusSqr)
 				{
-					scale = 1.0f - (float)sqrt(distSqr) / radius;
+					// OURS: normalized distance precedes the subtraction (Shogo Mac 0x50fa8..0x50fb0).
+					scale = 1.0f - ((float)sqrt(distSqr) / radius);
 
 					pData = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
 					color = *pData;
