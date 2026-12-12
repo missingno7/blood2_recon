@@ -16,15 +16,15 @@ images' first-party code, so it can only grow by proving more of the original. R
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| LithTech engine client (Client.exe) | `██████████████████████████░░░░`  86.9% | 2,200 / 2,316 | 368,279 / 423,690 |
+| LithTech engine client (Client.exe) | `██████████████████████████░░░░`  87.2% | 2,202 / 2,316 | 369,431 / 423,690 |
 | LithTech engine server (Server.dll) | `████████████████████████████░░`  94.5% | 1,527 / 1,579 | 180,576 / 191,114 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░`  18.3% | 275 / 539 | 29,648 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | ADPCM codec (ima.dll) | `█████████████████████████████░`  95.7% | 84 / 85 | 6,552 / 6,847 |
-| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `█████████████████████████████░`  98.0% | — | 1,300,841 / 1,327,907 |
-| **LithTech engine, renderers and drivers** | `████████████████████████░░░░░░`  81.4% | 4,835 / 5,268 | 867,394 / 1,066,013 |
-| **Whole game (engine + game code)** | `███████████████████████████░░░`  90.6% | — | 2,168,235 / 2,393,920 |
+| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████`  99.5% | — | 1,321,801 / 1,327,923 |
+| **LithTech engine, renderers and drivers** | `████████████████████████░░░░░░`  81.5% | 4,837 / 5,268 | 868,546 / 1,066,013 |
+| **Whole game (engine + game code)** | `███████████████████████████░░░`  91.5% | — | 2,190,347 / 2,393,936 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-12); CRT/MFC objects are not counted.
