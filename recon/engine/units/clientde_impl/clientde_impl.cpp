@@ -3540,6 +3540,12 @@ DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
 }
 
 
+// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
+inline BOOL IsServerObject(DObject *pObj)
+{
+	return pObj->sd != NULL;
+}
+
 // Walks the BSP down to the leaf the point is in, collecting the client containers it is inside (Shogo Mac
 // name; static, Client.exe 0xab90). Client objects precede the server's in the node lists: the walk goes
 // backwards and stops at the first server object (serverde_impl.cpp's walks forward).
@@ -3561,7 +3567,7 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 		for(pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)
 		{
 			pObj = (DObject*)pCur->m_pData;
-			if(pObj->sd)
+			if(IsServerObject(pObj))
 				break;
 
 			if(pObj->m_ObjectType == OT_CONTAINER)
@@ -3571,7 +3577,8 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 				{
 					distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Pos);
 					radius = pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
-					if(distSqr < radius*radius)
+					// OURS: float conversion inferred from both Client x87 schedules.
+					if(distSqr < (float)(radius*radius))
 					{
 						MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);
 						if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))

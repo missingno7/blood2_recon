@@ -816,6 +816,7 @@ clientde_impl.obj	?StartQuery@LTClientDE@@UAEKPAD@Z	0x5da0	96	EXACT_MATCH	recon/
 clientde_impl.obj	?UpdateMovement@Eng_CPhysicsLT@@UAEKPAVMoveInfo@@@Z	0x4ed0	192	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?UpdateQuery@LTClientDE@@UAEKXZ	0x5e00	80	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ	0xb000	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl.obj	?_RecurseAndFindContainers@@YAKPAUFastNode_t@@PAV?$_CVector@M@@PAPAVDObject@@K@Z	0xab90	576	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_AddParticles@@YAXPAVDObject@@KPAV?$_CVector@M@@11111MM@Z	0xa300	80	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_AddSongToPlayList@@YADPAD0@Z	0x7fa0	128	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_AddSurfaceEffect@@YAKPAUSurfaceEffectDesc_t@@@Z	0x9010	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
@@ -2008,6 +2009,7 @@ serverde_impl.obj	?StartMessageToServer@LTServerDE@@UAEKPAUBaseClass_t@@KPAPAVLM
 serverde_impl.obj	?StartSpecialEffectMessage@LTServerDE@@UAEPAVLMessage@@PAUBaseClass_t@@@Z	0x4f280	96	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ	0xb000	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?_FindProp@@YAPAUPropEntry_t@@PAD@Z	0x51130	112	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?_RecurseAndFindContainers@@YAKPAUFastNode_t@@PAV?$_CVector@M@@PAPAVDObject@@K@Z	0x54eb0	592	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?_SetNumProp@@YAXPAUGenericProp_t@@M@Z	0x51520	80	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_AddObjectToList@@YAPAUObjectLink_t@@PAUObjectList_t@@PAVDObject@@@Z	0x4f920	80	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_AddObjectToSky@@YAKPAVDObject@@K@Z	0x51c00	192	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

@@ -135,8 +135,8 @@ struct SIMainWorld
 // WorldData (WorldModel data): the original and the transformed BSP.
 struct SIWorldData
 {
-    WorldBsp    *m_pOriginalBsp;    // +0x00
-    WorldBsp    *m_pWorldBsp;       // +0x04
+    SIWorldBsp  *m_pOriginalBsp;    // +0x00
+    SIWorldBsp  *m_pWorldBsp;       // +0x04
 };
 
 // Model animation key frame (ModelAnim +0x34 points at the current one).
@@ -175,7 +175,7 @@ struct SIModel                      // Model_t
 struct SIContainer                  // ContainerInstance_t
 {
     DObject     m_Object;
-    WorldData   *m_pWorldData;      // +0x128
+    SIWorldData *m_pWorldData;      // +0x128
     BYTE        m_Unk_12C[0x16c - 0x12c];
     DMatrix     m_BackTransform;    // +0x16c world -> container space
     D_WORD      m_ContainerCode;    // +0x1ac
@@ -3648,6 +3648,12 @@ static DDWORD si_GetContainedObjects(HOBJECT hContainer, HOBJECT *pObjectList, D
     return nObjects;
 }
 
+// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
+inline BOOL IsServerObject(DObject *pObj)
+{
+    return pObj->sd != NULL;
+}
+
 static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)
 {
     DVector localPt;
@@ -3666,7 +3672,7 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
         for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
         {
             pObj = (DObject*)pCur->m_pData;
-            if(!pObj->sd)
+            if(!IsServerObject(pObj))
                 break;
 
             if(pObj->m_ObjectType == OT_CONTAINER)
@@ -3675,11 +3681,12 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
                 if(pContainer->m_pWorldData)
                 {
                     distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);
-                    radius = SIBSP(pContainer->m_pWorldData->m_pOriginalBsp)->m_RootNode->m_Radius;
-                    if(distSqr < radius*radius)
+                    radius = pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
+                    // OURS: float conversion inferred from both Client x87 schedules.
+                    if(distSqr < (float)(radius*radius))
                     {
                         MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);
-                        if(!ci_IsPointInsideBSP(SIBSP(((SIWorldData*)pContainer->m_pWorldData)->m_pWorldBsp)->m_RootNode, &localPt))
+                        if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))
                         {
                             pList[nFound] = pObj;
                             nFound++;
