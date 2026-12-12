@@ -51,6 +51,7 @@
 #include "de_file.h"
 #include "counter.h"
 #include "impl_common.h"
+#include "stringmgr.h"
 
 // ---------------------------------------------------------------------------------------------
 // Views (OURS) of the engine structures this TU reads; offsets [STRICT] from its code.
@@ -187,7 +188,6 @@ IC_CHECKOFFSET(DObject, m_Dims, 0xb8)
 IC_CHECKOFFSET(ModelInstance, m_AnimTracker, 0x12c)
 IC_CHECKOFFSET(ModelInstance, m_HiddenNodes, 0x17c)
 
-void str_FreeString(HSTRING hString);
 void gr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// Server.dll 0xe2c6 (debug-build name, atlas)
 
 
@@ -233,6 +233,14 @@ public:
 typedef _CMatrix<float>			CMatrix;
 typedef _COrientationA<float>	COrientation;
 
+
+// OURS: local form of the same object conversion as S_Net. Shogo debug
+// 0x29e1 is used by SharedCommonLT and by the model node helpers below.
+inline ModelInstance *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance*)pObject;
+}
 
 // Engine functions used here (OURS: declared locally; the original saw them through the engine headers).
 void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2, DDWORD frame1,
@@ -285,7 +293,7 @@ DRESULT SharedCommonLT::GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HM
 		RETURN_ERROR(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS);
 	}
 
-	pInstance = reinterpret_cast<ModelInstance*>(hObject);
+	pInstance = ToModel(hObject);
 	if(hAnim >= pInstance->m_AnimTracker.m_pModel->m_nAnims)
 	{
 		RETURN_ERROR_PARAM(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS, "invalid hAnim");
@@ -318,6 +326,8 @@ DRESULT SharedCommonLT::CreateMessage(LMessage* &pMsg)
 
 // ------------------------------------------------------------------ //
 // PhysicsLT.
+// OURS: object aliases inferred from separate Shogo debug locals at
+// 0x24cdc, 0x24d3e, 0x24e70, 0x2504e and 0x251e3. Local names are ours.
 // ------------------------------------------------------------------ //
 
 DRESULT PhysicsLT::GetFrictionCoefficient(HOBJECT hObj, float &coeff)
@@ -325,7 +335,8 @@ DRESULT PhysicsLT::GetFrictionCoefficient(HOBJECT hObj, float &coeff)
 	if(!hObj)
 		RETURN_ERROR(2, PhysicsLT::GetFrictionCoefficient, DE_INVALIDPARAMS);
 
-	coeff = hObj->m_FrictionCoefficient;
+	DObject *pObj = hObj;
+	coeff = pObj->m_FrictionCoefficient;
 	return LT_OK;
 }
 
@@ -334,7 +345,8 @@ DRESULT PhysicsLT::SetFrictionCoefficient(HOBJECT hObj, float coeff)
 	if(!hObj)
 		RETURN_ERROR(2, PhysicsLT::SetFrictionCoefficient, DE_INVALIDPARAMS);
 
-	hObj->m_FrictionCoefficient = coeff;
+	DObject *pObj = hObj;
+	pObj->m_FrictionCoefficient = coeff;
 	return LT_OK;
 }
 
@@ -360,7 +372,8 @@ DRESULT PhysicsLT::GetVelocity(HOBJECT hObj, DVector *pVel)
 {
 	if(hObj && pVel)
 	{
-		VEC_COPY(*pVel, hObj->m_Velocity);
+		DObject *pObj = hObj;
+		VEC_COPY(*pVel, pObj->m_Velocity);
 		return LT_OK;
 	}
 
@@ -398,7 +411,7 @@ DRESULT PhysicsLT::SetObjectMass(HOBJECT hObj, float mass)
 
 DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 {
-	DObject *pStandingOn;
+	DObject *pObj, *pStandingOn;
 	WorldBsp_t *pBsp;
 
 	if(!hObj || !pInfo)
@@ -406,25 +419,27 @@ DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 		RETURN_ERROR(2, PhysicsLT::GetStandingOn, DE_INVALIDPARAMS);
 	}
 
+	pObj = hObj;
+
 	// Stopping velocity only applies when MID_TOUCHNOTIFY is sent.
 	pInfo->m_vStopVel.Init();
 
 	// Check if we are standing on something...
-	if((pStandingOn = hObj->m_pStandingOn) != DNULL)
+	if((pStandingOn = pObj->m_pStandingOn) != DNULL)
 	{
 		// Check if it is a world poly...
-		if(hObj->m_pNodeStandingOn)
+		if(pObj->m_pNodeStandingOn)
 		{
-			pBsp = hObj->m_pNodeStandingOn->m_pWorldBsp;
-			VEC_COPY(pInfo->m_Plane.m_Normal, hObj->m_pNodeStandingOn->m_pPlane->m_Normal);
-			pInfo->m_Plane.m_Dist = hObj->m_pNodeStandingOn->m_pPlane->m_Dist;
-			pInfo->m_hObject = hObj->m_pNodeStandingOn->m_pWorldBsp->m_WorldObjects[m_ClientServerType];
-			pInfo->m_hPoly = (hObj->m_pNodeStandingOn - pBsp->m_Polies) | ((DDWORD)pBsp->m_Index << 16);
+			pBsp = pObj->m_pNodeStandingOn->m_pWorldBsp;
+			VEC_COPY(pInfo->m_Plane.m_Normal, pObj->m_pNodeStandingOn->m_pPlane->m_Normal);
+			pInfo->m_Plane.m_Dist = pObj->m_pNodeStandingOn->m_pPlane->m_Dist;
+			pInfo->m_hObject = pObj->m_pNodeStandingOn->m_pWorldBsp->m_WorldObjects[m_ClientServerType];
+			pInfo->m_hPoly = (pObj->m_pNodeStandingOn - pBsp->m_Polies) | ((DDWORD)pBsp->m_Index << 16);
 		}
 		// It's an object...
 		else
 		{
-			pInfo->m_Plane.m_Normal.Init(0.0f, 1.0f, 0.0f);
+			VEC_SET(pInfo->m_Plane.m_Normal, 0.0f, 1.0f, 0.0f);
 			pInfo->m_Plane.m_Dist = pStandingOn->m_Pos.y + pStandingOn->m_Dims.y;
 			pInfo->m_hObject = pStandingOn;
 			pInfo->m_hPoly = 0;
@@ -446,7 +461,8 @@ DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pDims)
 		RETURN_ERROR(2, PhysicsLT::GetObjectDims, DE_INVALIDPARAMS);
 	}
 
-	*pDims = hObj->m_Dims;
+	DObject *pObj = hObj;
+	*pDims = pObj->m_Dims;
 	return LT_OK;
 }
 
@@ -462,7 +478,7 @@ void ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)
 
 	if(!pRef)
 	{
-		tempRef.Init(0, 1, 0);
+		VEC_SET(tempRef, 0, 1, 0);
 		pRef = &tempRef;
 	}
 
@@ -580,6 +596,7 @@ int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint)
 // Model nodes.
 // ------------------------------------------------------------------ //
 
+ModelAnim*	model_FindAnim(Model *pModel, char *pName);		// Server.dll 0x151d0 (two arguments in 2.1)
 BOOL		om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex);	// 0x1adac
 DDWORD		om_GetNumHiddenNodes(ModelInstance *pInstance);		// 0x1ad8e
 
@@ -599,14 +616,18 @@ BOOL ic_FindModelNode(Model *pModel, char *pNodeName, DDWORD *pNodeIndex)
 	return FALSE;
 }
 
+// OURS: the two setup functions use tracker locals as in Shogo debug
+// 0x2599d and 0x25c82. GetAnimIndex also has a tracker at 0x277af.
 void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot)
 {
 	DMatrix mInstance, mNode;
 	DVector	up, right, forward;
+	AnimTracker *pTracker;
 	Model *pModel;
 	float mag;
 
-	pModel = pInstance->m_AnimTracker.m_pModel;
+	pTracker = &pInstance->m_AnimTracker;
+	pModel = pTracker->m_pModel;
 
 	gr_SetupTransformation(&pInstance->m_Object.m_Pos, (float*)&pInstance->m_Object.m_Rotation,
 		&pInstance->m_Object.m_Scale, &mInstance);
@@ -615,17 +636,15 @@ void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector 
 	mInstance.m[2][2] = -mInstance.m[2][2];
 	mInstance.m[3][2] = -mInstance.m[3][2];
 
-	model_GetNodeTransform(pModel, pInstance->m_AnimTracker.m_pPrevAnim, pInstance->m_AnimTracker.m_pCurAnim,
-		pInstance->m_AnimTracker.m_PrevFrame, pInstance->m_AnimTracker.m_CurFrame,
-		pInstance->m_AnimTracker.m_Percent, iNode, &mInstance, &mNode);
+	model_GetNodeTransform(pModel, pTracker->m_pPrevAnim, pTracker->m_pCurAnim,
+		pTracker->m_PrevFrame, pTracker->m_CurFrame,
+		pTracker->m_Percent, iNode, &mInstance, &mNode);
 	mNode.m[0][2] = -mNode.m[0][2];
 	mNode.m[1][2] = -mNode.m[1][2];
 	mNode.m[2][2] = -mNode.m[2][2];
 	mNode.m[3][2] = -mNode.m[3][2];
 
-	pPos->x = mNode.m[0][3];
-	pPos->y = mNode.m[1][3];
-	pPos->z = mNode.m[2][3];
+	VEC_SET(*pPos, mNode.m[0][3], mNode.m[1][3], mNode.m[2][3]);
 
 	// Take the scale out of the rotation.
 	if(pInstance->m_Object.m_Scale.x != 1.0f || pInstance->m_Object.m_Scale.y != 1.0f ||
@@ -647,22 +666,23 @@ void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector 
 
 DBOOL ic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot)
 {
-    ModelInstance *pInstance;
+	DObject *pObj = hObj;
+	AnimTracker *pTracker;
 	Model *pModel;
 	DDWORD iNode;
 
-	if(!hObj || hObj->m_ObjectType != OT_MODEL)
+	if(!pObj || pObj->m_ObjectType != OT_MODEL)
 		return FALSE;
 
-	pInstance = (ModelInstance*)hObj;
-	pModel = pInstance->m_AnimTracker.m_pModel;
-	if(!pInstance->m_AnimTracker.m_pCurAnim)
+	pTracker = &ToModel(pObj)->m_AnimTracker;
+	pModel = pTracker->m_pModel;
+	if(!pTracker->m_pCurAnim)
 		return FALSE;
 
 	if(!ic_FindModelNode(pModel, pNodeName, &iNode))
 		return FALSE;
 
-	ic_SetupModelNodeTransform(pInstance, iNode, pPos, pRot);
+	ic_SetupModelNodeTransform(ToModel(pObj), iNode, pPos, pRot);
 	return TRUE;
 }
 
@@ -670,9 +690,11 @@ void ic_SetupModelNodeTransform2(ModelInstance *pInstance, DVector *pPos, DRotat
 	DVector *pScale, DDWORD iNode, DMatrix *pMat)
 {
 	DMatrix mInstance;
+	AnimTracker *pTracker;
 	Model *pModel;
 
-	pModel = pInstance->m_AnimTracker.m_pModel;
+	pTracker = &pInstance->m_AnimTracker;
+	pModel = pTracker->m_pModel;
 
 	gr_SetupTransformation(pPos, (float*)pRot, pScale, &mInstance);
 	mInstance.m[0][2] = -mInstance.m[0][2];
@@ -680,9 +702,9 @@ void ic_SetupModelNodeTransform2(ModelInstance *pInstance, DVector *pPos, DRotat
 	mInstance.m[2][2] = -mInstance.m[2][2];
 	mInstance.m[3][2] = -mInstance.m[3][2];
 
-	model_GetNodeTransform(pModel, pInstance->m_AnimTracker.m_pPrevAnim, pInstance->m_AnimTracker.m_pCurAnim,
-		pInstance->m_AnimTracker.m_PrevFrame, pInstance->m_AnimTracker.m_CurFrame,
-		pInstance->m_AnimTracker.m_Percent, iNode, &mInstance, pMat);
+	model_GetNodeTransform(pModel, pTracker->m_pPrevAnim, pTracker->m_pCurAnim,
+		pTracker->m_PrevFrame, pTracker->m_CurFrame,
+		pTracker->m_Percent, iNode, &mInstance, pMat);
 	pMat->m[0][2] = -pMat->m[0][2];
 	pMat->m[1][2] = -pMat->m[1][2];
 	pMat->m[2][2] = -pMat->m[2][2];
@@ -912,14 +934,22 @@ void ic_EncodeCompressWorldPosition(CompWorldPos *pPos, DVector *pVal, MainWorld
 {
 	DDWORD xVal, yVal, zVal, extra;
 
-	xVal = (DDWORD)((pVal->x - pWorld->m_ExtentsMin.x) * pWorld->m_ExtentsDiffInv.x * 65536.0f);
-	yVal = (DDWORD)((pVal->y - pWorld->m_ExtentsMin.y) * pWorld->m_ExtentsDiffInv.y * 65536.0f);
-	zVal = (DDWORD)((pVal->z - pWorld->m_ExtentsMin.z) * pWorld->m_ExtentsDiffInv.z * 65536.0f);
+	// OURS: separate float results before scaling in Shogo debug 0x26802.
+	float xPercent, yPercent, zPercent;
+	xPercent = (pVal->x - pWorld->m_ExtentsMin.x) * pWorld->m_ExtentsDiffInv.x;
+	yPercent = (pVal->y - pWorld->m_ExtentsMin.y) * pWorld->m_ExtentsDiffInv.y;
+	zPercent = (pVal->z - pWorld->m_ExtentsMin.z) * pWorld->m_ExtentsDiffInv.z;
 
-	extra = (xVal | yVal | zVal) >> 16;
-	pPos->m_Pos[0] = (D_WORD)xVal;
-	pPos->m_Pos[1] = (D_WORD)yVal;
-	pPos->m_Pos[2] = (D_WORD)zVal;
+	xVal = (DDWORD)(xPercent * 65536.0f);
+	yVal = (DDWORD)(yPercent * 65536.0f);
+	zVal = (DDWORD)(zPercent * 65536.0f);
+
+	extra = xVal >> 16;
+	extra |= yVal >> 16;
+	extra |= zVal >> 16;
+	pPos->m_Pos[0] = (D_WORD)(xVal & 0xFFFF);
+	pPos->m_Pos[1] = (D_WORD)(yVal & 0xFFFF);
+	pPos->m_Pos[2] = (D_WORD)(zVal & 0xFFFF);
 	pPos->m_Extra = (DBYTE)extra;
 }
 
@@ -941,23 +971,24 @@ void ic_WriteCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *p
 void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 {
 	DDWORD pos[3];
-	DVector vPercent;
+	float vPercent[3];
 
 	pos[0] = pPacket->ReadWord();
 	pos[1] = pPacket->ReadWord();
 	pos[2] = pPacket->ReadWord();
 
-	vPercent.x = (float)pos[0] / 65536.0f;
-	vPercent.y = (float)pos[1] / 65536.0f;
-	vPercent.z = (float)pos[2] / 65536.0f;
+	vPercent[0] = (float)pos[0] / 65536.0f;
+	vPercent[1] = (float)pos[1] / 65536.0f;
+	vPercent[2] = (float)pos[2] / 65536.0f;
 
-	// Scale the percentages back into the world's extents.
-	pPos->x = (pWorld->m_ExtentsMax.x - pWorld->m_ExtentsMin.x) * vPercent.x
-		+ pWorld->m_ExtentsMin.x;
-	pPos->y = (pWorld->m_ExtentsMax.y - pWorld->m_ExtentsMin.y) * vPercent.y
-		+ pWorld->m_ExtentsMin.y;
-	pPos->z = (pWorld->m_ExtentsMax.z - pWorld->m_ExtentsMin.z) * vPercent.z
-		+ pWorld->m_ExtentsMin.z;
+	// OURS: VEC_INDEX inferred from the three pairs of separate minimum loads
+	// in Server 0xfea7 and the matching component accesses in Client 0x2a6c0.
+	VEC_INDEX(*pPos, 0) = VEC_INDEX(pWorld->m_ExtentsMin, 0) +
+		(VEC_INDEX(pWorld->m_ExtentsMax, 0) - VEC_INDEX(pWorld->m_ExtentsMin, 0)) * vPercent[0];
+	VEC_INDEX(*pPos, 1) = VEC_INDEX(pWorld->m_ExtentsMin, 1) +
+		(VEC_INDEX(pWorld->m_ExtentsMax, 1) - VEC_INDEX(pWorld->m_ExtentsMin, 1)) * vPercent[1];
+	VEC_INDEX(*pPos, 2) = VEC_INDEX(pWorld->m_ExtentsMin, 2) +
+		(VEC_INDEX(pWorld->m_ExtentsMax, 2) - VEC_INDEX(pWorld->m_ExtentsMin, 2)) * vPercent[2];
 }
 
 
@@ -1049,9 +1080,10 @@ void ic_WriteCompressRotation(CPacket *pPacket, DRotation *pRot)
 
 inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
+	// OURS: local order inferred from both VC5 builds.
+	BOOL bFlip;
 	DMatrix mat;
 	DVector right, up, forward;
-	BOOL bFlip;
 
 	if(bytes[0] < 0)
 	{
@@ -1160,13 +1192,14 @@ void ic_AlignRotation(DRotation *pRot, DVector *pVector, DVector *pUp)
 
 DRESULT ic_GetNextModelNode(HOBJECT hObject, HMODELNODE hNode, HMODELNODE *pNext)
 {
+	DObject *pObj = hObject;
 	Model *pModel;
 	DDWORD index;
 
-	if(!hObject || hObject->m_ObjectType != OT_MODEL)
+	if(!pObj || pObj->m_ObjectType != OT_MODEL)
 		RETURN_ERROR(1, GetNextModelNode, DE_INVALIDPARAMS);
 
-	pModel = ((ModelInstance*)hObject)->m_AnimTracker.m_pModel;
+	pModel = ToModel(pObj)->m_AnimTracker.m_pModel;
 
 	if(hNode == INVALID_MODEL_NODE)
 		index = (DDWORD)-1;
@@ -1186,11 +1219,12 @@ DRESULT ic_GetNextModelNode(HOBJECT hObject, HMODELNODE hNode, HMODELNODE *pNext
 
 DRESULT ic_GetModelNodeName(HOBJECT hObject, HMODELNODE hNode, char *pName, DDWORD maxLen)
 {
+	DObject *pObj = hObject;
 	Model *pModel;
 
-	if(hNode && maxLen && hObject && hObject->m_ObjectType == OT_MODEL)
+	if(hNode && maxLen && pObj && pObj->m_ObjectType == OT_MODEL)
 	{
-		pModel = ((ModelInstance*)hObject)->m_AnimTracker.m_pModel;
+		pModel = ToModel(pObj)->m_AnimTracker.m_pModel;
 		if(hNode >= pModel->m_nNodes)
 			RETURN_ERROR(1, GetNextModelNode, DE_INVALIDPARAMS);
 
@@ -1203,28 +1237,32 @@ DRESULT ic_GetModelNodeName(HOBJECT hObject, HMODELNODE hNode, char *pName, DDWO
 
 DRESULT ic_GetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL *pHidden)
 {
+	DObject *pObj = hObj;
+	ModelInstance *pInstance;
 	DDWORD iNode, index;
 
-	if(!hObj || hObj->m_ObjectType != OT_MODEL)
+	if(!pObj || pObj->m_ObjectType != OT_MODEL)
 		RETURN_ERROR(1, GetModelNodeHideStatus, DE_INVALIDPARAMS);
 
-	if(!ic_FindModelNode(((ModelInstance*)hObj)->m_AnimTracker.m_pModel, pNodeName, &iNode))
+	pInstance = ToModel(pObj);
+	if(!ic_FindModelNode(pInstance->m_AnimTracker.m_pModel, pNodeName, &iNode))
 		RETURN_ERROR(1, GetModelNodeHideStatus, DE_NODENOTFOUND);
 
-	*pHidden = (DBOOL)om_IsModelNodeHidden((ModelInstance*)hObj, iNode, &index);
+	*pHidden = (DBOOL)om_IsModelNodeHidden(pInstance, iNode, &index);
 	return LT_OK;
 }
 
 DRESULT ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)
 {
-    ModelInstance *pInstance;
+	DObject *pObj = hObj;
+	ModelInstance *pInstance;
 	DDWORD iNode, index, nHidden;
 	DBYTE *pOldList;
 
-	pInstance = (ModelInstance*)hObj;
-	if(!hObj || hObj->m_ObjectType != OT_MODEL)
+	if(!pObj || pObj->m_ObjectType != OT_MODEL)
 		RETURN_ERROR(1, SetModelNodeHideStatus, DE_INVALIDPARAMS);
 
+	pInstance = ToModel(pObj);
 	if(!ic_FindModelNode(pInstance->m_AnimTracker.m_pModel, pNodeName, &iNode))
 		RETURN_ERROR(1, SetModelNodeHideStatus, DE_NODENOTFOUND);
 
@@ -1256,7 +1294,6 @@ DRESULT ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)
 	return LT_OK;
 }
 
-ModelAnim*	model_FindAnim(Model *pModel, char *pName);		// Server.dll 0x151d0 (two arguments in 2.1)
 
 // ----------------------------------------------------------------------- //
 // Looks thru the model animations and finds one with the given number.
@@ -1265,13 +1302,16 @@ ModelAnim*	model_FindAnim(Model *pModel, char *pName);		// Server.dll 0x151d0 (t
 
 HMODELANIM ic_GetAnimIndex(HOBJECT hObj, char *pAnimName)
 {
+	DObject *pObj = hObj;
+	AnimTracker *pTracker;
 	Model *pModel;
 	ModelAnim *pAnim;
 
-	if(!hObj || hObj->m_ObjectType != OT_MODEL)
+	if(!pObj || pObj->m_ObjectType != OT_MODEL)
 		return (HMODELANIM)-1;
 
-	pModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
+	pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
+	pModel = pTracker->m_pModel;
 	pAnim = model_FindAnim(pModel, pAnimName);
 
 	if(pAnim)

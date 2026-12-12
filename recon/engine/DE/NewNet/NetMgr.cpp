@@ -1110,26 +1110,31 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 // and packet groups. Returns TRUE if the packet was one of them.
 BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 {
-	CPacketRef cPong, cResend;
+	// OURS: Shogo 2.2 debug 0x3ce67..0x3ce7a constructs three packet references,
+	// released in reverse order at 0x3d3d7..0x3d3ea and on the early return.
+	// cPacket is the third lifetime (-0x68), with no explicit access in the debug body.
+	// Local names and the incoming packet reference spelling are inferred.
+	CPacketRef cPong, cResend, cPacket;
+	CPacket &packet = *pPacket;
 	DBYTE subType;
 	D_WORD pingID, groupLen;
 	DDWORD ackFrame, nRequested, i, frame;
 	DDWORD requested[16];
 	CQueuedPacket *pQueued;
 
-	if(pPacket->GetPacketID() != 1)
+	if(packet.GetPacketID() != 1)
 		return FALSE;
 
-	subType = pPacket->ReadByte();
+	subType = packet.ReadByte();
 	if(subType == 0)
 	{
 		// Ack.
 		id->m_AckWait = 0.0f;
 
 		// Ping request?
-		if(pPacket->ReadByte())
+		if(packet.ReadByte())
 		{
-			pingID = pPacket->ReadWord();
+			pingID = packet.ReadWord();
 
 			cPong = packet_Get();
 			cPong->ResetWrite();
@@ -1137,32 +1142,32 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 			cPong->WriteByte(2);
 			cPong->WriteWord(pingID);
 			SendPacket(cPong, id, 0);
-	}
+		}
 
-		ackFrame = pPacket->ReadDWord();
-		id->m_HighestFrame = pPacket->ReadDWord();
+		ackFrame = packet.ReadDWord();
+		id->m_HighestFrame = packet.ReadDWord();
 
 		// The frames the other side is missing.
 		nRequested = 0;
-		while(pPacket->NumBytesToRead() >= sizeof(DDWORD))
+		while(packet.NumBytesToRead() >= sizeof(DDWORD))
 		{
-			requested[nRequested++] = pPacket->ReadDWord();
+			requested[nRequested++] = packet.ReadDWord();
 			if(nRequested >= 8)
 				break;
-}
+		}
 
 		if(ackFrame != (DDWORD)-1)
-{
+		{
 			AddQueueToFreeList(id->m_SendQueue, ackFrame);
 			NetDebugOut2(id, 2, "Got an ack on frame %d", ackFrame);
-}
+		}
 
 		cResend = packet_Get();
 		cResend->SetPacketID(1);
 		cResend->WriteByte(3);
 
 		for(i=0; i < nRequested; i++)
-{
+		{
 			frame = requested[i];
 
 			pQueued = FindFrameInList(id->m_SendQueue, frame);
@@ -1179,7 +1184,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 						id->m_pDriver->SendPacket(cResend->GetData(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
 						cResend->ResetWrite();
 						cResend->WriteByte(3);
-}
+					}
 
 					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_Unk_10 + 2))
 					{
@@ -1195,7 +1200,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 				++pQueued->m_Unk_14;
 			}
 			else
-{
+			{
 				NetDebugOut(2, "Error in SUB_ACK: missing requested packet %d", frame);
 			}
 		}
@@ -1211,7 +1216,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	else if(subType == 2)
 	{
 		// Ping reply.
-		if(pPacket->ReadWord() == id->m_PingID)
+		if(packet.ReadWord() == id->m_PingID)
 		{
 			id->m_Ping = id->m_PingCounter.EndMS() / 1000.0f;
 			id->m_Ping -= m_FrameTime * g_PingFrameTimeScale;
@@ -1222,13 +1227,13 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	else if(subType == 3)
 	{
 		// Packet group: unpack the subpackets into the ready queue.
-		while(pPacket->NumBytesToRead() >= sizeof(D_WORD))
+		while(packet.NumBytesToRead() >= sizeof(D_WORD))
 		{
-			groupLen = pPacket->ReadWord();
-			if((int)groupLen <= pPacket->NumBytesToRead())
+			groupLen = packet.ReadWord();
+			if((int)groupLen <= packet.NumBytesToRead())
 			{
 				pQueued = GetFreeQueuedPacket(groupLen);
-				pPacket->ReadRaw(pQueued->m_pData, groupLen);
+				packet.ReadRaw(pQueued->m_pData, groupLen);
 				pQueued->m_Unk_10 = groupLen;
 				id->m_Unk4CQueue.AddTail(pQueued);
 			}
