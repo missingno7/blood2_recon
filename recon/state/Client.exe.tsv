@@ -1503,6 +1503,7 @@ input.obj	?input_IsDeviceEnabled@@YAHPAD@Z	0x2fc70	32	EXACT_MATCH	recon/engine/u
 input.obj	?input_IsInitted@@YAHPAUInputMgr@@@Z	0x2ca70	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_ListDevices@@YAXPAUInputMgr@@@Z	0x2ca80	64	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_PlayJoystickEffect@@YAJPAUInputMgr@@PADMM@Z	0x6c0b0	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_ReadInput@@YAXPAUInputMgr@@PAEQAM@Z	0x2cf10	2592	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_SaveBindings@@YAXPAU_iobuf@@@Z	0x2eba0	720	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_ScaleTrigger@@YAHPAUInputMgr@@PAD1MMMM@Z	0x2e9b0	496	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_SetupDeviceFormats@@YAHPAUDeviceDef@@@Z	0x2d9b0	880	EXACT_MATCH	recon/engine/units/input_win/input.cpp

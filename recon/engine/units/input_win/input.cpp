@@ -1072,8 +1072,8 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 							(pTrigger->m_Rate * (float)nAppliedTime);
 
 						// OURS: subtract arm first (image: jbe to the reset arm).
-						if (pTrigger->m_AccumulatedTime > dwFrameDelta) {
-							pTrigger->m_AccumulatedTime -= dwFrameDelta;
+						if (pTrigger->m_AccumulatedTime > nAppliedTime) {
+							pTrigger->m_AccumulatedTime -= nAppliedTime;
 						} else {
 							pTrigger->m_bRateInitialized = FALSE;
 							pTrigger->m_LastSample = (int32)
@@ -1085,7 +1085,9 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 
 					// OURS: LTCLAMP (this file's macro) loads m_DataMin first as the image does; the image compares the
 					// pre-centre offset with a double 0.0 (fcomp qword).
-					addAmt = LTCLAMP((float)pTrigger->m_State * 0.0001f, pTrigger->m_DataMin, pTrigger->m_DataMax);
+					float fCurTriggerState = (float)pTrigger->m_State;
+					fCurTriggerState *= 0.0001f;
+					addAmt = LTCLAMP(fCurTriggerState, pTrigger->m_DataMin, pTrigger->m_DataMax);
 
 					if (pTrigger->m_fRangeScalePreCenterOffset != 0.0) {
 						if (addAmt <= pTrigger->m_fRangeScalePreCenter) {
