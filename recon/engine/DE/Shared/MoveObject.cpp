@@ -604,13 +604,13 @@ inline BOOL DoObjectsIntersect(DObject *pObj1, DObject *pObj2,
 	pWorldModel = NULL;
 	if(pObj1->HasWorldModel() && !(pObj1->m_Flags & FLAG_BOXPHYSICS))
 	{
-		pWorldModel = (WorldModelInstance*)pObj1;
+		pWorldModel = ToWorldModel(pObj1);
 		pOtherMinBox = pObj2MinBox;
 		pOtherMaxBox = pObj2MaxBox;
 	}
 	else if(pObj2->HasWorldModel() && !(pObj2->m_Flags & FLAG_BOXPHYSICS))
 	{
-		pWorldModel = (WorldModelInstance*)pObj2;
+		pWorldModel = ToWorldModel(pObj2);
 		pOtherMinBox = pObj1MinBox;
 		pOtherMaxBox = pObj1MaxBox;
 	}
@@ -828,7 +828,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// See if the blocker collides with the mover at any point during the move...
 		if(CollideAgainstWorld(pState,
-			((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pOriginalBsp, 
+			(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp, 
 			pTestObj,
 			pos1,
 			pos2, 
@@ -889,7 +889,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// Move the object into the worldobject to see how far it can get...
 		if(CollideAgainstWorld(pState, 
-			((WorldModelInstance*)pTestObj)->m_pWorldData->m_pOriginalBsp, 
+			(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp, 
 			pState->m_pObj,
 			startPos, pos2, 
 			!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
@@ -1608,11 +1608,11 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 
 void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 {
+	WorldData *pWorldData;
 	DVector pos1, pos2;
-	DVector dir, min, max, vTemp;
+	DVector min, max;
 	BOOL bRet;
 	MoveState moveState;
-	WorldData *pWorldData;
 
 	// Only server objects.
 	if(!pTestObj->sd)
@@ -1636,6 +1636,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 		VEC_COPY(pos2, pTestObj->m_Pos);
 		MatVMul_H(&pos1, pState->m_pWMObjectTransform, &pos2);
 
+		DVector dir;
 		VEC_SUB(dir, pos1, pos2);
 		if(VEC_MAGSQR(dir) < 0.001f)
 			return;
@@ -1657,6 +1658,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 		}
 			
 		// Setup fake velocity for the collision response.
+		DVector vTemp;
 		VEC_COPY(vTemp, pTestObj->m_Velocity);
 		VEC_SUB(pTestObj->m_Velocity, pos2, pos1);
 		bRet = CollideAgainstWorld(pState, 

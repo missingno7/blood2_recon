@@ -1,0 +1,357 @@
+{
+ "manifest_delta": {
+  "sha256": "e8cea6fc6290c67a2b9588020eb0ca9fa5b6c6927ca5e45cb502edaa8e11256f",
+  "identity": "22db9783f28648d951c1cb91dba1bc4557819f6bd897a2e3a5a7e45c3f2b03f7",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "ecda0f9b7d051a4ca8bd850f950307c57050173055afb8d63f829add95f6df6d"
+   },
+   "candidate_sha256": "5fd9164da1baacea24a05bcf415af5d5419cfb4506dbc7fd4d35762a182f284d",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Client.exe",
+     "old": {
+      "tu": "recon/engine/units/engine_avp2/shellnet.cpp",
+      "object": "shellnet.obj",
+      "symbol": "??0ObjectCreateStruct_t@@QAE@XZ",
+      "fact": [
+       "ignore",
+       "??0ObjectCreateStruct_t@@QAE@XZ",
+       null
+      ],
+      "row": [
+       "IGNORED",
+       null,
+       16
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/units/engine_avp2/shellnet.cpp",
+      "object": "shellnet.obj",
+      "symbol": "??0ObjectCreateStruct_t@@QAE@XZ",
+      "fact": [
+       "functions",
+       "??0ObjectCreateStruct_t@@QAE@XZ",
+       "0x3b960"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x3b960",
+       16
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+       "rva": "0x3b960",
+       "size": 16,
+       "sha256": "29f4ac27c274a9f1c52a282cbe6f8a57ec6e073cc0936fc0a2cbac85290fbfd4",
+       "prefix": "8bc1c390909090909090909090909090",
+       "suffix": "8bc1c390909090909090909090909090",
+       "highlow": [],
+       "references": {
+        "0x3b960": [
+         [
+          "E8",
+          "0xf371"
+         ],
+         [
+          "E8",
+          "0x3b087"
+         ],
+         [
+          "E8",
+          "0x3cb3b"
+         ],
+         [
+          "E8",
+          "0x59733"
+         ]
+        ],
+        "0x3b970": [
+         [
+          "E8",
+          "0x3abb1"
+         ],
+         [
+          "E8",
+          "0x3cac0"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Client.exe",
+        "ClientMgr.obj",
+        "??0SkyDef_t@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x3b960",
+        16
+       ],
+       [
+        "Client.exe",
+        "MoveObject.obj",
+        "??0CollideInfo@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x3b960",
+        16
+       ],
+       [
+        "Client.exe",
+        "MoveObject.obj",
+        "?CollideAgainstWorld@@YAHPAUMoveState@@PAUWorldBsp_t@@PAVDObject@@AAV?$_CVector@M@@3HH@Z",
+        "EXACT_MATCH",
+        "0x3b730",
+        560
+       ],
+       [
+        "Client.exe",
+        "MoveObject.obj",
+        "?DoSolidBBoxCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2@Z",
+        "EXACT_MATCH",
+        "0x3b970",
+        1232
+       ]
+      ],
+      "caller": [
+       "shellnet.obj",
+       "?OnUpdatePacket@@YAKPAVCClientShell@@PAVCPacket@@@Z",
+       "0x59734"
+      ]
+     },
+     "reason": "An ignored external constructor with no retained definition of that name is called by strict shellnet OnUpdatePacket, E8 59733 to 3b960. The identical 16-byte section already retained as CollideInfo and SkyDef_t is also its exact folded target. The other raw hit at 6469f is not the call target. Claim only the same extent, no new physical bytes."
+    }
+   ]
+  },
+  "revalidation": {
+   "submitted_base": {
+    "recon/engine/manifest.json": "b40ba5863bb0b6db5abf520c4df2d203af7f24079813cce60fad45afdff95963"
+   },
+   "current_base": {
+    "recon/engine/manifest.json": "ecda0f9b7d051a4ca8bd850f950307c57050173055afb8d63f829add95f6df6d"
+   },
+   "submitted_identity": "cceb9774a130cab953a51db801a60c3f5a610a9d5019895d06fc74cd674502d4"
+  },
+  "manifest_sha256": "4f0310876a6f2e739665237767f210752d9e257acd67fe32652c6a94fe148935",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/engine/units/engine_avp2/shellnet.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [
+   {
+    "op": 1,
+    "module": "Client.exe",
+    "obj": "shellnet.obj",
+    "tu": "recon/engine/units/engine_avp2/shellnet.cpp",
+    "functions": {
+     "??0ObjectCreateStruct_t@@QAE@XZ": "0x3b960"
+    },
+    "shared": {
+     "??0ObjectCreateStruct_t@@QAE@XZ": [
+      "??0SkyDef_t@@QAE@XZ (recon/engine/units/managers/ClientMgr.cpp)",
+      "??0CollideInfo@@QAE@XZ (recon/engine/DE/Shared/MoveObject.cpp)"
+     ]
+    }
+   }
+  ],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Client.exe",
+    "MoveObject.obj",
+    "?DoSolidWMCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2HAAH@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    2144
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x3aed0",
+    2144
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "shellnet.obj",
+    "??0ObjectCreateStruct_t@@QAE@XZ"
+   ],
+   "accepted": null,
+   "baseline": [
+    "IGNORED",
+    null,
+    16
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x3b960",
+    16
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Client.exe",
+     "shellnet.obj",
+     "??0ObjectCreateStruct_t@@QAE@XZ"
+    ],
+    "unmasked": 16,
+    "dir32": 0,
+    "rel32": 0,
+    "checks_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "code_sha256": "29f4ac27c274a9f1c52a282cbe6f8a57ec6e073cc0936fc0a2cbac85290fbfd4",
+    "relocations_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "caller_reference": [
+     "E8",
+     "0x59733"
+    ],
+    "fold": {
+     "retained": [
+      [
+       "Client.exe",
+       "ClientMgr.obj",
+       "??0SkyDef_t@@QAE@XZ"
+      ],
+      [
+       "Client.exe",
+       "MoveObject.obj",
+       "??0CollideInfo@@QAE@XZ"
+      ]
+     ],
+     "extent": [
+      "0x3b960",
+      16
+     ],
+     "bound": [
+      "??0CollideInfo@@QAE@XZ",
+      "??0ObjectCreateStruct_t@@QAE@XZ"
+     ],
+     "physical_gain": 0,
+     "checks": [],
+     "selection": 2,
+     "flags": 1615859744,
+     "code_sha256": "29f4ac27c274a9f1c52a282cbe6f8a57ec6e073cc0936fc0a2cbac85290fbfd4",
+     "relocations_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+   },
+   {
+    "key": [
+     "Client.exe",
+     "MoveObject.obj",
+     "?DoSolidWMCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2HAAH@Z"
+    ],
+    "peer": true,
+    "code_sha256": "9931aa55de1e5b4750727006636a42ea38d7a2eb8c7c8e4b86c7cebc244133e3",
+    "relocations_sha256": "e3f1a1d68ab881f99c8426655c2c7312463d26d631e6fc013435e47285d0a522"
+   }
+  ],
+  "inputs_sha256": "4422cdf7b5041ec46130eb0f05691529361b8b83730d71a93bb79e17e89e220f",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "5fe5a6ac232f94d406bba41676db4a50d09eada49f6e209fd989b5e886de4b84"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "873d163565259013498e991409564033a5550a39ab31254bce0fe1db4c217459"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "873d163565259013498e991409564033a5550a39ab31254bce0fe1db4c217459"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 26,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1694
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 69,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 17,
+    "IGNORED": 19,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2350
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 161
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 72,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 298
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 143
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/engine/DE/Shared/MoveObject.cpp": "62ac98fb69095cc309fc2b3470bab90d0204efbdc8e85e2a1dedfe2a92e808ab",
+   "recon/engine/manifest.json": "4f0310876a6f2e739665237767f210752d9e257acd67fe32652c6a94fe148935"
+  },
+  "record": "recon/engine/corrections/22db9783f28648d951c1cb91dba1bc4557819f6bd897a2e3a5a7e45c3f2b03f7.json"
+ }
+}

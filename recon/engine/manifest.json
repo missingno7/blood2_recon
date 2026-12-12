@@ -5313,14 +5313,14 @@
      "?OnPreloadListPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5c360",
      "?SwitchModelAnim@@YAKPAVCClientShell@@PAUModelInstance_t@@KKHH@Z": "0x5a320",
      "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z": "0x5cd70",
-     "?ReadType@CPacket@@QAEMM@Z": "0x5cda0"
+     "?ReadType@CPacket@@QAEMM@Z": "0x5cda0",
+     "??0ObjectCreateStruct_t@@QAE@XZ": "0x3b960"
     }
    },
    "ignore": {
     "Client.exe": [
      "?WriteType@CPacket@@QAEXE@Z",
-     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
-     "??0ObjectCreateStruct_t@@QAE@XZ"
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
    "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame).",

@@ -352,6 +352,7 @@ MoveObject.obj	?DoBoxesIntersect@@YAHAAV?$_CVector@M@@000M@Z	0x3a750	144	EXACT_M
 MoveObject.obj	?DoNonsolidCollision@@YAXPAVSMoveAbstract@@PAVDObject@@1@Z	0x3ae30	160	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?DoObjectsIntersect@@YAHPAVDObject@@0PAV?$_CVector@M@@111MPAH@Z	0x3ad50	224	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?DoSolidBBoxCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2@Z	0x3b970	1232	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
+MoveObject.obj	?DoSolidWMCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2HAAH@Z	0x3aed0	2144	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?FindObjectsInMovement@@YAXPAUMoveState@@PAUFastNode_t@@PAPAVDObject@@AAH@Z	0x3ce80	368	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?GetSmallestPushaway@@YAXAAV?$_CVector@M@@0000AAH@Z	0x3be40	176	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?GrowDim@@YAXPAUMoveState@@HAAM@Z	0x3d2f0	640	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
@@ -2182,6 +2183,7 @@ shellbind.obj	?sb_GetBindModule@@YAPAVCBindModuleType@@PAUShellBindModule@@@Z	0x
 shellbind.obj	?sb_GetShellFunctions@@YAXPAUShellBindModule@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z	0x59070	32	EXACT_MATCH	recon/engine/units/engine_avp2/shellbind.cpp
 shellbind.obj	?sb_LoadModule@@YAHPAD0PAPAUShellBindModule@@HPAH@Z	0x58f20	304	EXACT_MATCH	recon/engine/units/engine_avp2/shellbind.cpp
 shellbind.obj	?sb_UnloadShellModule@@YAXPAUShellBindModule@@@Z	0x59050	32	EXACT_MATCH	recon/engine/units/engine_avp2/shellbind.cpp
+shellnet.obj	??0ObjectCreateStruct_t@@QAE@XZ	0x3b960	16	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	??1?$SmartPointer@VCPacket@@@@QAE@XZ	0x491c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0x5cd70	48	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?DisconnectNotify@CClientShell@@UAEXPAVCBaseConn@@@Z	0x590c0	64	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
