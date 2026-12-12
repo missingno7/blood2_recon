@@ -5,8 +5,14 @@ oracles: never patch, transplant code, or use placement tricks. Running the unmo
 an isolated test environment (compatibility wrapper allowed, e.g. dgVoodoo2) for behavioural comparison
 and trace collection is permitted; its code never enters reconstructed builds and never replaces or weakens
 strict matching (docs/seed_pass/renderer.md, addendum). Only EXACT_MATCH and
-FUNCTION_MATCH_STRICT count. Never weaken verification. No invented asm, volatile, pragmas,
-declspec or dead code. Preserve provenance; label invented names/comments and uncertainty.
+FUNCTION_MATCH_STRICT count. Never weaken verification. Original binaries are the only immutable
+evidence. Manifests, locators, extents, identities, classifications, verifier code and accepted claims
+are interpretations: correct a demonstrated error with `promote.py --correction` (docs/CORRECTIONS.md),
+never preserve it. Every consequential source choice needs a witness independent of the score it
+changes (corresponding source, debug/Mac/Linux bodies, ancestry or native effect). A construct whose
+only justification is its effect on compiler state (counter, budget, allocation, placement) stays
+diagnostic. Authentic asm, volatile, pragma, declspec and pack are allowed with a recorded witness
+(docs/WORKFLOW.md evidence register). Preserve provenance; label invented names/comments and uncertainty.
 
 1. Get a coherent task: `python scripts/agent/context.py next`. Choose the largest region whose
    compile/oracle feedback remains interpretable. One lead owns a TU/cluster; sub-agents use
@@ -27,7 +33,9 @@ declspec or dead code. Preserve provenance; label invented names/comments and un
 
 Workers never hand-edit canonical recon source, manifests, provenance, or `recon/state/*.tsv`.
 Full builds / the promotion gate alone regenerate accepted rows without weakening parent claims.
-Only the designated integrator publishes; the coordinator reviews and commits. Never commit,
+Only the designated integrator publishes; the coordinator reviews and commits. The integrator
+decides promote, reject and correct under these rules; the owner decides policy, scope, disclosure
+and spending. Never commit,
 push, reset, stash or rewrite history. Never delete a journal: use `promote.py --recover`.
 Do not touch assets, other workers' scratch, or constitution rules without an explicit brief.
 Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
