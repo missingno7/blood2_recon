@@ -9,7 +9,8 @@ import evidence as E
 import ledgercheck
 import transaction as T
 import knowledge as K
-from search import parse_rvas, with_rvas, candidate_tree, region_candidate, region_feedback, failure_summary
+from search import (parse_rvas, with_rvas, prepare_candidate, region_feedback, failure_summary,
+                    review_changes, review_images, write_review)
 
 
 def normalized_object(path):
@@ -226,6 +227,13 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         cand_man = unit['manifest'] if unit else man if region else with_rvas(man,tu,sym,rv)[0]
         report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
 
+        # Stage and validate the submission under the promotion lock before any compiler runs.
+        croot = gate.enter_context(S.tree(man=cand_man, overrides=unit and unit['files'], label='accept-cand'))
+        if unit:
+            A.delta_tree(croot, unit)
+        private = {rel for t in scope['tus'] for rel in A.private_files(croot, cand_man, t)}
+        files, _, _, _ = prepare_candidate(croot, cand_man if region else man, scope, winner, patch, unit)
+
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
             B = S.build(broot, pin_rev=pin_rev)
@@ -242,128 +250,111 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 gate.enter_context(ledgercheck.reviewed_moves({}, kept))
                 report['manifest_delta'] = A.delta_record(unit, moves, kept)
 
-            # 2. candidate text in scratch
-            with S.tree(man=cand_man, overrides=unit and unit['files'], label='accept-cand') as croot:
-                if unit: A.delta_tree(croot, unit)
-                originals = {}
-                files, data, kind = None, None, None
-                pre = {}
-                private = {rel for t in scope['tus'] for rel in A.private_files(croot,cand_man,t)}
-                for rel in private:
-                    pre[rel] = (croot / rel).read_bytes()
+            # Shared/created headers: gains and losses are counted over every consumer TU (all suites); the
+            # strict-peer, NOT_LINKED/IGNORED, vtable and conflict protections below are image-wide anyway.
+            shared = sorted(set(files) - private)
+            if shared:
+                consumers = A.affected_tus(croot, shared)
+                report['shared_headers'] = shared
+                report['affected_tus'] = [A.tu_key(t) for t in consumers]
                 if region:
-                    files,data,kind,artifact = region_candidate(croot,cand_man,scope,winner,patch)
-                    if unit: A.delta_defined(croot, unit)
-                else:
-                    files,data,kind = candidate_tree(croot,man,tu,sym,winner,patch)
-                if kind == 'body':
-                    A.acceptance_syntax_body(data.decode('latin-1'))
-                elif kind in ('source','region_source'):
-                    A.acceptance_syntax_patch([{'old': pre[A.tu_text_path(tu)].decode('latin-1'), 'new': data.decode('latin-1'),
-                                                'file': A.tu_text_path(tu)}])
-                else:
-                    A.acceptance_syntax_patch(A.load_patch(winner)['edits'])
-                originals = {rel: pre.get(rel) or ((broot / rel).read_bytes() if (broot / rel).exists() else None)
-                             for rel in files}
-                # Shared/created headers: gains and losses are counted over every consumer TU (all suites); the
-                # strict-peer, NOT_LINKED/IGNORED, vtable and conflict protections below are image-wide anyway.
-                shared = sorted(set(files) - private)
-                if shared:
-                    consumers = A.affected_tus(croot, shared)
-                    report['shared_headers'] = shared
-                    report['affected_tus'] = [A.tu_key(t) for t in consumers]
-                    if region:
-                        tus = list(scope['tus']) + [t for t in consumers if t not in scope['tus']]
-                        fn = dict(fn, tus=tus, modules={m: {} for t in tus for m in t['modules']})
-                plain = dict(files)
-                publish = dict(files)
-                if unit:
-                    A.acceptance_syntax_patch([{'old': '', 'new': b.decode('latin-1'), 'file': rel} for rel, b in unit['files'].items()])
-                    plain.update(unit['files'])
-                    publish.update(unit['files'])
-                    publish.update(dict.fromkeys(unit['deleted']))
-                if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in publish):
-                    raise RuntimeError('Candidate edits outside ordinary reconstructed source trees')
-                if rv or unit:
-                    publish[A.MANIFEST.relative_to(A.ROOT).as_posix()] = manifest_bytes(cand_man)[1]
-                    # Driver fragments are merged for experiments; publication must not duplicate them.
-                    for p in A.MANIFEST.parent.glob('manifest*.json'):
-                        if p != A.MANIFEST: publish[p.relative_to(A.ROOT).as_posix()] = None
-                # 3. clean candidate build
-                C = S.build(croot, pin_rev=pin_rev)
-                if C['rc']:
-                    raise RuntimeError('Candidate tree does not build cleanly:\n%s' % failure_summary(C['log']))
-                if unit: A.delta_inert(unit, C['status'])         # a locator of no emitted row does nothing: refuse before the repro build
-                gained, weakened, per = target_gate(B['status'], C['status'], fn)
-                report['target'] = per
-                if weakened:
-                    retained = retain_refusal('target-weakens', inputs=inputs, baseline=broot, candidate=croot)
-                    raise RuntimeError('Target weakens in %s: %s\nRefusal evidence: %s' % (weakened, per, retained))
-                if not gained and not allow_neutral:
-                    raise RuntimeError('Target gains strictness in no module: %s' % per)
-                bad = protect(B['status'], C['status'], fn) + ledgercheck.compare(ledgercheck.expand(ledger), C['status'])
-                if bad:
-                    retained = retain_refusal('strict-peers', inputs=inputs, baseline=broot, candidate=croot)
-                    raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
-                report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
-                if region:
-                    report['region_feedback'] = region_feedback(C,B,scope)[0]
+                    tus = list(scope['tus']) + [t for t in consumers if t not in scope['tus']]
+                    fn = dict(fn, tus=tus, modules={m: {} for t in tus for m in t['modules']})
+            plain = dict(files)
+            publish = dict(files)
+            if unit:
+                plain.update(unit['files'])
+                publish.update(unit['files'])
+                publish.update(dict.fromkeys(unit['deleted']))
+            if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in publish):
+                raise RuntimeError('Candidate edits outside ordinary reconstructed source trees')
+            if rv or unit:
+                publish[A.MANIFEST.relative_to(A.ROOT).as_posix()] = manifest_bytes(cand_man)[1]
+                # Driver fragments are merged for experiments; publication must not duplicate them.
+                for p in A.MANIFEST.parent.glob('manifest*.json'):
+                    if p != A.MANIFEST: publish[p.relative_to(A.ROOT).as_posix()] = None
+            # 3. clean candidate build
+            C = S.build(croot, pin_rev=pin_rev)
+            if C['rc']:
+                raise RuntimeError('Candidate tree does not build cleanly:\n%s' % failure_summary(C['log']))
+            if unit: A.delta_inert(unit, C['status'])         # a locator of no emitted row does nothing: refuse before the repro build
+            gained, weakened, per = target_gate(B['status'], C['status'], fn)
+            report['target'] = per
+            if weakened:
+                retained = retain_refusal('target-weakens', inputs=inputs, baseline=broot, candidate=croot)
+                raise RuntimeError('Target weakens in %s: %s\nRefusal evidence: %s' % (weakened, per, retained))
+            if not gained and not allow_neutral:
+                raise RuntimeError('Target gains strictness in no module: %s' % per)
+            bad = protect(B['status'], C['status'], fn) + ledgercheck.compare(ledgercheck.expand(ledger), C['status'])
+            if bad:
+                retained = retain_refusal('strict-peers', inputs=inputs, baseline=broot, candidate=croot)
+                raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
+            report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
+            if region:
+                report['region_feedback'] = region_feedback(C,B,scope)[0]
 
-                # 4. reproducibility from the stored form, independent clean tree
-                overrides = dict(plain)
-                with S.tree(man=cand_man, overrides=overrides, label='accept-repro') as rroot:
-                    if unit: A.delta_tree(rroot, unit)
-                    for rel, new in plain.items():
-                        if (rroot / rel).read_bytes() != new:
-                            raise RuntimeError('Stored form of %s differs from the verified text' % rel)
-                    R = S.build(rroot, pin_rev=pin_rev)
-                    if R['rc'] or reproducibility_status(R['status']) != reproducibility_status(C['status']):
-                        retained = retain_refusal('stored-reproduction', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
-                        raise RuntimeError('Strict/protected facts or row statuses are not reproducible from a clean stored-form tree\nRefusal evidence: ' + retained)
-                    if not same_object_inventory(C['objects'], R['objects']):
-                        retained = retain_refusal('object-inventory', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
-                        raise RuntimeError('Object inventory differs between clean candidate builds\nRefusal evidence: ' + retained)
+            # 4. reproducibility from the stored form, independent clean tree
+            overrides = dict(plain)
+            with S.tree(man=cand_man, overrides=overrides, label='accept-repro') as rroot:
+                if unit: A.delta_tree(rroot, unit)
+                for rel, new in plain.items():
+                    if (rroot / rel).read_bytes() != new:
+                        raise RuntimeError('Stored form of %s differs from the verified text' % rel)
+                R = S.build(rroot, pin_rev=pin_rev)
+                if R['rc'] or reproducibility_status(R['status']) != reproducibility_status(C['status']):
+                    retained = retain_refusal('stored-reproduction', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
+                    raise RuntimeError('Strict/protected facts or row statuses are not reproducible from a clean stored-form tree\nRefusal evidence: ' + retained)
+                if not same_object_inventory(C['objects'], R['objects']):
+                    retained = retain_refusal('object-inventory', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
+                    raise RuntimeError('Object inventory differs between clean candidate builds\nRefusal evidence: ' + retained)
 
-                # 6. publish
-                changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))
-                if changed:
-                    raise RuntimeError('Canonical inputs changed during acceptance: %s' % changed[:8])
-                if (A.STATUS.read_bytes() if A.STATUS.exists() else None) != status_before:
-                    raise RuntimeError('analysis/engine_recon_status.json changed during acceptance')
-                for suite in A.suites.SUITES:
-                    ledger = ledgercheck.updated(ledger, C['status'], suite, croot)
-                publish.update(ledgercheck.state_files(ledger))
-                changes = []
-                for rel, new in sorted(publish.items()):
-                    p = A.ROOT / rel
-                    old = p.read_bytes() if p.exists() else None
-                    if old != new:
-                        changes.append((rel, old, new))
-                for suite in A.suites.SUITES:
-                    rel = 'analysis/' + suite + '_recon_status.json'
-                    p = A.ROOT / rel
-                    mods = A.suites.manifest(suite, croot)['modules']
-                    detail = {m:v for m,v in C['status'].items() if m in mods}
-                    changes.append((rel, p.read_bytes() if p.exists() else None, json.dumps(detail, indent=1).encode()))
-                report['publish'] = [c[0] for c in changes]
-                report['verdict'] = {'gained_in': gained, 'per_module': per}
-                if verify_only:
-                    report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
-                    report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion-check', 'report':report}))
-                    return report
-                T.publish(changes, failpoint=failpoint)
-                ledgercheck.status_report(apply=True)
-                # The clean candidate build is the published tree: keep the baseline cache current for rankings.
-                try:
-                    report['baseline_cache'] = E.seed(C, A.canonical_inputs(pin_rev), pin_rev)
-                except Exception as e:                 # advisory cache only; publication already succeeded
-                    report['baseline_cache'] = 'not seeded: %s' % e
-                report['result'] = 'PROMOTED %s (%s): %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
-                                   'reproducibility and ledger protected.' % (
-                                       sym, A.tu_key(tu) if len(scope['tus']) == 1 else '%d TUs' % len(scope['tus']), 'strict in ' + ', '.join(gained) if gained
-                                       else 'no new strict rows (neutral maintenance)')
-                report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion', 'report':report}))
+            # 6. publish
+            changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))
+            if changed:
+                raise RuntimeError('Canonical inputs changed during acceptance: %s' % changed[:8])
+            if (A.STATUS.read_bytes() if A.STATUS.exists() else None) != status_before:
+                raise RuntimeError('analysis/engine_recon_status.json changed during acceptance')
+            for suite in A.suites.SUITES:
+                ledger = ledgercheck.updated(ledger, C['status'], suite, croot)
+            sources = dict(publish)
+            publish.update(ledgercheck.state_files(ledger))
+            changes = []
+            for rel, new in sorted(publish.items()):
+                p = A.ROOT / rel
+                old = p.read_bytes() if p.exists() else None
+                if old != new:
+                    changes.append((rel, old, new))
+            for suite in A.suites.SUITES:
+                rel = 'analysis/' + suite + '_recon_status.json'
+                p = A.ROOT / rel
+                mods = A.suites.manifest(suite, croot)['modules']
+                detail = {m:v for m,v in C['status'].items() if m in mods}
+                changes.append((rel, p.read_bytes() if p.exists() else None, json.dumps(detail, indent=1).encode()))
+            report['publish'] = [c[0] for c in changes]
+            report['verdict'] = {'gained_in': gained, 'per_module': per}
+            review = {'variant': Path(winner).stem, 'changes': review_changes(sources),
+                      'images': review_images(B['status'], C['status'], C['status']), 'protected': 'passed'}
+            if verify_only:
+                report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
+                path = K.write_receipt({'version':1, 'kind':'promotion-check', 'report':report})
+                report['result_file'] = str(path)
+                report['review_card'] = str(write_review(path, scope['id'], [review]))
                 return report
+            T.publish(changes, failpoint=failpoint)
+            ledgercheck.status_report(apply=True)
+            # The clean candidate build is the published tree: keep the baseline cache current for rankings.
+            try:
+                report['baseline_cache'] = E.seed(C, A.canonical_inputs(pin_rev), pin_rev)
+            except Exception as e:                 # advisory cache only; publication already succeeded
+                report['baseline_cache'] = 'not seeded: %s' % e
+            report['result'] = 'PROMOTED %s (%s): %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
+                               'reproducibility and ledger protected.' % (
+                                   sym, A.tu_key(tu) if len(scope['tus']) == 1 else '%d TUs' % len(scope['tus']), 'strict in ' + ', '.join(gained) if gained
+                                   else 'no new strict rows (neutral maintenance)')
+            path = K.write_receipt({'version':1, 'kind':'promotion', 'report':report})
+            report['result_file'] = str(path)
+            report['review_card'] = str(write_review(path, scope['id'], [review]))
+            return report
 
 
 def main(argv):

@@ -77,12 +77,12 @@ def run_compiler(cmd, **kw):
 
 
 def toolchain_env(tc, dx):
-    key = (tc, dx)
+    base = dict(os.environ)
+    key = (tc, dx, tuple(sorted(base.items())))
     if key in _env_cache:
         return _env_cache[key]
     script = os.path.join(ROOT, 'scripts', 'env', tc + '.cmd')
     cmd = 'call "%s" >nul && ' % script
-    base = dict(os.environ)
     base['B2_DXSDK'] = dx or ''        # env scripts prepend C:\tools\<dx>\{INCLUDE,LIB} when set
     out = subprocess.run('cmd /d /c "%s set"' % cmd, capture_output=True, text=True, shell=False, env=base)
     if out.returncode:

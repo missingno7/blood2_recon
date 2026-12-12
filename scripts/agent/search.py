@@ -1,7 +1,8 @@
 """Private ordinary-source or function-body experiments; compact tracked history; whole-module verification. Use --suite engine|renderer|drivers."""
-import argparse, contextlib, json, os, re, sys
+import argparse, contextlib, difflib, json, os, re, sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
@@ -9,6 +10,65 @@ import evidence as E
 import progress as G
 import knowledge as K
 import compiler_kb as KB
+
+
+@contextlib.contextmanager
+def lane_outputs(directory):
+    if directory is None:
+        yield
+        return
+    lane = directory.resolve()
+    oracle = A.suites.oracle_root().resolve()
+    if (A.ROOT.is_relative_to(lane) or
+        any(lane.is_relative_to(A.ROOT / d) for d in ('assets', 'oracle', 'recon', 'analysis', 'scripts', '.git')) or
+        (oracle != A.ROOT and lane.is_relative_to(oracle))):
+        raise ValueError('--lane-dir must be a private directory outside canonical inputs: %s' % lane)
+    agent = lane / 'build' / 'agent'
+    tmp = agent / 'tmp'
+    experiments = lane / 'recon' / 'experiments'
+    for path in (agent, tmp, agent / 'baseline', agent / 'objcache', agent / 'locks',
+                 agent / 'knowledge-inputs.sqlite', agent / 'knowledge-index.json',
+                 experiments / 'patches', experiments / 'bodies', lane / 'receipts'):
+        if path.resolve() != path:
+            raise ValueError('--lane-dir output must not traverse a link: %s' % path)
+    previous = A.LANE_DIR, A.AGENT, A.TMP, A.EXPERIMENTS, E.BASELINES, E.OBJCACHE, E.SHARED_BASELINES
+    A.LANE_DIR, A.AGENT, A.TMP, A.EXPERIMENTS = lane, agent, tmp, experiments
+    E.SHARED_BASELINES = tuple(dict.fromkeys((E.BASELINES, oracle / 'build' / 'agent' / 'baseline')))
+    E.BASELINES, E.OBJCACHE = agent / 'baseline', agent / 'objcache'
+    try:
+        yield
+    finally:
+        A.LANE_DIR, A.AGENT, A.TMP, A.EXPERIMENTS, E.BASELINES, E.OBJCACHE, E.SHARED_BASELINES = previous
+
+
+def search_receipt(receipt):
+    if A.LANE_DIR is None:
+        return K.write_receipt(receipt), None
+    path = K.receipt_path(receipt.get('lane', 'worker'))
+    expanded = A.LANE_DIR / 'receipts' / (path.stem + '.expanded.json')
+    raw = A.json_bytes(receipt)
+    K.write_immutable(expanded, raw)
+    reference = expanded.relative_to(A.ROOT).as_posix() if expanded.is_relative_to(A.ROOT) else str(expanded)
+    handoff = {'version': 1, 'kind': 'handoff', 'search_kind': receipt['kind'],
+               'suite': receipt['suite'], 'lane': receipt['lane'][:80],
+               'full_receipt': reference, 'full_receipt_sha256': A.sha(raw),
+               'candidate_count': len(receipt.get('summaries', receipt['observations'])),
+               'baseline': receipt.get('baseline', receipt.get('environment', {}).get('baseline')),
+               'baseline_artifact': receipt.get('baseline_artifact')}
+    if 'scope' in receipt:
+        handoff.update(scope=receipt['scope'], source_identity=receipt['source_identity'],
+                       handoff={'status': 'working',
+                                'next_discriminator': str(receipt['handoff'].get('next_discriminator') or '')[:500]})
+        handoff['frontier'] = [{k: row[k] for k in ('candidate', 'effective_output')}
+                               for row in receipt['handoff'].get('strict_safe_frontier', ())]
+    else:
+        handoff.update(obj=receipt['obj'], function=receipt['function'])
+    # Keep the shared handoff self-contained and bounded, with no writes to the shared fact store.
+    if len(A.json_bytes(handoff)) > 6000:
+        handoff.pop('source_identity', None)
+    if len(A.json_bytes(handoff)) > 6000:
+        raise ValueError('Lane handoff path or scope exceeds the receipt budget')
+    return K.write_receipt(handoff, path, shared=set()), expanded
 
 
 def failure_summary(log):
@@ -50,13 +110,13 @@ def with_rvas(man, tu, sym, rvas):
 
 def candidate_tree(root, man, tu, sym, path, patch):
     """Apply a candidate to populated scratch ROOT; returns ({relpath: new bytes}, candidate bytes, kind)."""
+    data = Path(path).read_bytes()
     if patch:
-        p = A.load_patch(path)
+        p = A.patch_value(data)
         files = A.apply_patch(root, man, tu, p)
-        data, kind = Path(path).read_bytes(), 'tu_patch'
+        kind = 'tu_patch'
         created = [rel for rel in files if not (Path(root) / rel).exists()]
     else:
-        data = Path(path).read_bytes()
         if A.sanitized(data.decode('latin-1')).strip().startswith('{'):
             body = A.fragment(path)
             files = A.overlay_body(root, man, tu, sym, body)
@@ -126,7 +186,6 @@ def source_artifact(tu, before, after):
     Context expands only to distinguish repeated source text. Replay is asserted before
     storage, using the existing sequential private-patch format.
     """
-    import difflib
     current, desired = before.decode('latin-1'), after.decode('latin-1')
     edits=[]
     while current != desired:
@@ -163,7 +222,8 @@ def region_candidate(root, man, scope, path, patch=False):
         files = {rel:data} if old != data else {}
         artifact = source_artifact(tu,old,data) if files else None
         return files,data,'region_source',artifact
-    value = A.load_patch(path)
+    data = Path(path).read_bytes()
+    value = A.patch_value(data)
     private = {rel for t in scope['tus'] for rel in A.private_files(root,man,t)}
     new_files = {A.tu_text_path(t) for t in scope['tus'] if A.tu_key(t) in scope.get('created', ())}
     files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True, new_files=new_files)
@@ -172,7 +232,90 @@ def region_candidate(root, man, scope, path, patch=False):
         (root/rel).parent.mkdir(parents=True, exist_ok=True)
         (root/rel).write_bytes(b)
     A.verify_created(root, created)
-    return files,Path(path).read_bytes(),'region_patch',value
+    return files,data,'region_patch',value
+
+
+def prepare_candidate(root, man, scope, path, patch, unit=None):
+    """Apply one frozen submission to a clean tree and run the acceptance text checks."""
+    tu = scope['tus'][0]
+    if scope['kind'] == 'function':
+        files, data, kind = candidate_tree(root, man, tu, scope['functions'][0]['symbol'], path, patch)
+        artifact = A.patch_value(data) if patch else None
+    else:
+        files, data, kind, artifact = region_candidate(root, man, scope, path, patch)
+    if patch:
+        A.acceptance_syntax_patch(artifact['edits'])
+    elif kind == 'body':
+        A.acceptance_syntax_body(data.decode('latin-1'))
+    else:
+        A.acceptance_syntax_patch([{'file': rel, 'old': (A.ROOT / rel).read_bytes().decode('latin-1'),
+                                    'new': new.decode('latin-1')} for rel, new in files.items()])
+    if unit:
+        A.delta_defined(root, unit)
+        A.acceptance_syntax_patch([{'file': rel, 'old': '', 'new': new.decode('latin-1')}
+                                   for rel, new in unit['files'].items()])
+    return files, data, kind, artifact
+
+
+def preflight_candidates(stack, paths, man, scope, patch, keep, label, unit=None, scratch_man=None):
+    prepared = []
+    for path in paths:
+        candidate = contextlib.ExitStack()
+        try:
+            with candidate:
+                root = candidate.enter_context(S.tree(keep=keep, label=label, man=scratch_man,
+                                                        overrides=unit and unit['files']))
+                if unit:
+                    A.delta_tree(root, unit)
+                files, data, kind, artifact = prepare_candidate(root, man, scope, path, patch, unit)
+                prepared.append((path, root, (files, data, kind, artifact), None))
+                stack.enter_context(candidate.pop_all())
+        except (ValueError, FileNotFoundError) as err:
+            prepared.append((path, None, None, str(err)[:1800]))
+    return prepared
+
+
+def review_changes(files):
+    """Count changed lines by content while retaining the actual file set."""
+    counts = {}
+    for rel, data in sorted(files.items()):
+        p = A.ROOT / rel
+        prior = p.read_bytes() if p.is_file() else None
+        if prior == data:
+            continue
+        before = [body for body, _ in A._source_lines(prior or b'')]
+        after = [body for body, _ in A._source_lines(data or b'')]
+        added = removed = 0
+        for op, lo, hi, start, stop in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+            if op != 'equal':
+                added += stop - start
+                removed += hi - lo
+        counts[rel] = {'added': added, 'removed': removed}
+    return counts
+
+
+def review_images(before, after, modules):
+    counts = {}
+    for module in modules:
+        gains, losses = S.peer_delta(before, after, module)
+        counts[module] = {'gains': len(gains), 'losses': len(losses)}
+    return counts
+
+
+def write_review(path, scope, candidates):
+    lines = ['# Review card', '', 'Scope ' + scope, '', 'Receipt ' + path.name]
+    for c in candidates:
+        lines += ['', '## ' + c['variant'], '', 'Protected facts ' + c.get('protected', 'not checked')]
+        if c.get('error'):
+            lines += ['', 'Refused before verification', '', ' '.join(c['error'].split())]
+        if c.get('changes') or c.get('images'):
+            lines.append('')
+        for rel, delta in c.get('changes', {}).items():
+            lines.append('- `%s` +%d/-%d lines' % (rel, delta['added'], delta['removed']))
+        for mod, delta in c.get('images', {}).items():
+            lines.append('- %s +%d/-%d strict symbol rows' % (mod, delta['gains'], delta['losses']))
+    card = path.with_suffix('.review.md')
+    return K.write_immutable(card, ('\n'.join(lines) + '\n').encode())
 
 
 def region_feedback(candidate, base, scope):
@@ -314,13 +457,16 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     scope = A.resolve_scope(tu_hint=tu_hint,cluster=cluster)
     if unit: scope = A.delta_scope(scope,unit)
     man = unit['manifest'] if unit else A.manifest()
+    inputs = A.canonical_inputs(pin_rev)
+    prepared = preflight_candidates(gate, paths, man, scope, patch, keep, 'region-search', unit,
+                                    unit and unit['manifest'])
     prior = K.index()
     negative = {fn['obj']+'!'+fn['symbol']:K.guard_family(fn,meta,prior) for fn in scope['functions']}
     negative = {fn:families for fn,families in negative.items() if families}
     if negative and not quiet: print('Relevant prior families: '+json.dumps(negative),flush=True)
-    inputs = A.canonical_inputs(pin_rev)
-    base = E.baseline(inputs,pin_rev=pin_rev)
-    kept = A.delta_kept(unit,base['status']) if unit else {}
+    has_valid = any(root is not None for _, root, _, _ in prepared)
+    base = E.baseline(inputs,pin_rev=pin_rev) if has_valid else {}
+    kept = A.delta_kept(unit,base['status']) if unit and has_valid else {}
     gate.enter_context(A.ledgercheck.reviewed_moves({},kept))
     prior = K.index()
     analysis_id = A.digest([A.sha(Path(__file__).read_bytes()),A.sha(Path(K.__file__).read_bytes())])
@@ -330,97 +476,111 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     if not isinstance(round_id,int) or round_id<1: raise ValueError('Round must be a positive integer')
     recent = {}
     records, summaries, artifacts, output_ids = [], [], {}, set()
-    if unit:
+    reviews = []
+    if unit and has_valid:
         delta_id = E.put('patches',A.json_bytes({'manifest_delta':unit['value'],
                          'files':{rel:b.decode('latin-1') for rel,b in unit['files'].items()}}),'.json')
         artifacts[delta_id] = {'kind':'manifest_delta','files':sorted(unit['files'])}
-    for path in paths:
-        with S.tree(keep=keep,label='region-search',man=unit and unit['manifest'],overrides=unit and unit['files']) as root:
-            if unit: A.delta_tree(root,unit)
-            files,data,kind,artifact = region_candidate(root,man,scope,path,patch)
-            if unit: A.delta_defined(root,unit)
-            private_identity = A.digest({rel:A.sha(b) for rel,b in files.items() if rel not in {t['source'] for t in scope['tus']}})
-            aid = E.put('patches',A.json_bytes(artifact),'.json') if artifact else None
-            if aid: artifacts[aid] = {'kind':'region_patch','files':sorted(files)}
-            local = None
-            local_builds = []
-            # Multiple owning TUs are compiled together; stage-one evidence stays local.
-            for tu in scope['tus']:
-                local = S.build(root,modules=list(scope['modules']),cache=E.OBJCACHE,pin_rev=pin_rev,tu_filter=tu['source'])
-                local_builds.append(local)
-                if local['rc']: break
-            if local and local['rc']:
-                summaries.append({'variant':Path(path).stem,'outcome':'local_build_error','error':failure_summary(local['log'])})
-                continue
-            try:
-                if unit: A.delta_inert(unit,*[b['status'] for b in local_builds])     # a locator of no emitted row does nothing
-            except ValueError as e:
-                message = str(e)
-                outcome = ('not_linked_unconfirmed' if 'NOT_LINKED_UNCONFIRMED' in message else
-                           'invalid_not_linked_declaration' if 'declare_not_linked' in message or
-                           'declares not_linked' in message else 'inert_locator')
-                summaries.append({'variant':Path(path).stem,'outcome':outcome,'error':message[:1800]})
-                continue
-            from promote import object_identity
-            # Objects of every claimed TU, code + data + relocations, under the same baseline.
-            region_id = A.digest({m:{obj:object_identity(root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj)
-                                for obj in {A.tu_obj(t) for t in scope['tus']} if (root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj).exists()}
-                               for m in scope['modules']})
-            if unit: region_id = A.digest({'objects':region_id,'manifest_delta':unit['identity']})
-            reusable = next((r for r in previous_receipts
-                             if r.get('kind')=='region-search' and r.get('scope')==scope['id'] and
-                             r.get('analysis_identity')==analysis_id and r.get('baseline')==base['digest'] and
-                             any(s.get('region_output_id')==region_id and s.get('private_header_identity')==private_identity
-                                 for s in r.get('summaries',[]))),None)
-            rejected = local_discriminator(local_builds,base,scope)
-            if (region_id,private_identity) in recent:
-                feedback,observed = recent[region_id,private_identity]
-                observed = json.loads(json.dumps(observed))
-                stage,build = 'identical-region/regression-reused',None
-            elif rejected:
-                feedback,observed = region_feedback(rejected,base,scope)
-                feedback['known_strict_byte_losses'] = rejected['known_strict_byte_losses']
-                feedback['uncertainty'] = rejected['uncertainty']
-                stage,build = 'local-TU/accepted-byte-loss',None
-                recent[region_id,private_identity] = feedback,json.loads(json.dumps(observed))
-            elif reusable:
-                feedback = next(s['feedback'] for s in reusable['summaries'] if s.get('region_output_id')==region_id and
-                                s.get('private_header_identity')==private_identity)
-                observed = [r for r in reusable['observations'] if r.get('region_output_id')==region_id]
-                observed = json.loads(json.dumps(observed))
-                stage = 'identical-region/regression-reused'
-                build = None
-            else:
-                build = S.build(root,modules=list(scope['modules']),cache=E.OBJCACHE,pin_rev=pin_rev)
-                feedback,observed = region_feedback(build,base,scope)
-                stage = 'whole-module/regression-checked'
-                recent[region_id,private_identity] = feedback,json.loads(json.dumps(observed))
-            stages = local_builds + ([build] if build else [])
-            summary = {'variant':Path(path).stem,'candidate_sha256':aid,'region_output_id':region_id,
-                       'feedback':feedback,'stage':stage,'build':{'seconds':sum(b['seconds'] for b in stages),
-                       'cache':{k:sum(b['cache'][k] for b in stages) for k in ('hits','misses')},
-                       'stages':len(stages)}}
-            summary['private_header_identity'] = private_identity
-            summaries.append(summary)
-            for r in observed:
-                r.update(variant=Path(path).stem,candidate_sha256=aid,candidate_kind='region_patch',
-                         family=meta.get('family','unspecified'),prediction=meta.get('prediction'),falsifier=meta.get('falsifier'),
-                         round=round_id,region_output_id=region_id,verification_context=base['digest'],outcome='observed',
-                         **{k:meta[k] for k in ('verdict','new_discriminator','new_evidence','blocker','conclusion','model','tokens',
-                                             'bounded_discriminator','reentry_condition','compiler_search') if k in meta})
-                r['effective_output_id'] = K.output_identity(r['modules'])
-                r['new_effective_output'] = bool(r['effective_output_id']) and r['effective_output_id'] not in prior['outputs'] and r['effective_output_id'] not in output_ids
-                output_ids.add(r['effective_output_id'])
-                records.append(r)
-            if A.canonical_inputs(pin_rev)!=inputs: raise RuntimeError('Canonical inputs changed during region search')
+    for path, root, entry, error in prepared:
+        review = {'variant': Path(path).stem}
+        reviews.append(review)
+        if error is not None:
+            review['error'] = error
+            summaries.append(dict(review, outcome='rejected', stage='preflight'))
+            continue
+        files,data,kind,artifact = entry
+        changed = {**unit['files'], **dict.fromkeys(unit['deleted'])} if unit else {}
+        changed.update(files)
+        review['changes'] = review_changes(changed)
+        private_identity = A.digest({rel:A.sha(b) for rel,b in files.items() if rel not in {t['source'] for t in scope['tus']}})
+        aid = E.put('patches',A.json_bytes(artifact),'.json') if artifact else None
+        if aid: artifacts[aid] = {'kind':'region_patch','files':sorted(files)}
+        local = None
+        local_builds = []
+        # Multiple owning TUs are compiled together; stage-one evidence stays local.
+        for tu in scope['tus']:
+            local = S.build(root,modules=list(scope['modules']),cache=E.OBJCACHE,pin_rev=pin_rev,tu_filter=tu['source'])
+            local_builds.append(local)
+            if local['rc']: break
+        if local and local['rc']:
+            summaries.append({'variant':Path(path).stem,'outcome':'local_build_error','error':failure_summary(local['log'])})
+            continue
+        try:
+            if unit: A.delta_inert(unit,*[b['status'] for b in local_builds])     # a locator of no emitted row does nothing
+        except ValueError as e:
+            message = str(e)
+            outcome = ('not_linked_unconfirmed' if 'NOT_LINKED_UNCONFIRMED' in message else
+                       'invalid_not_linked_declaration' if 'declare_not_linked' in message or
+                       'declares not_linked' in message else 'inert_locator')
+            summaries.append({'variant':Path(path).stem,'outcome':outcome,'error':message[:1800]})
+            continue
+        from promote import object_identity
+        # Objects of every claimed TU, code + data + relocations, under the same baseline.
+        region_id = A.digest({m:{obj:object_identity(root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj)
+                            for obj in {A.tu_obj(t) for t in scope['tus']} if (root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj).exists()}
+                           for m in scope['modules']})
+        if unit: region_id = A.digest({'objects':region_id,'manifest_delta':unit['identity']})
+        reusable = next((r for r in previous_receipts
+                         if r.get('kind')=='region-search' and r.get('scope')==scope['id'] and
+                         r.get('analysis_identity')==analysis_id and r.get('baseline')==base['digest'] and
+                         base.get('artifact') and r.get('baseline_artifact')==base['artifact'] and
+                         any(s.get('region_output_id')==region_id and s.get('private_header_identity')==private_identity
+                             for s in r.get('summaries',[]))),None)
+        rejected = local_discriminator(local_builds,base,scope)
+        if (region_id,private_identity) in recent:
+            feedback,observed = recent[region_id,private_identity]
+            observed = json.loads(json.dumps(observed))
+            stage,build = 'identical-region/regression-reused',None
+        elif rejected:
+            feedback,observed = region_feedback(rejected,base,scope)
+            feedback['known_strict_byte_losses'] = rejected['known_strict_byte_losses']
+            feedback['uncertainty'] = rejected['uncertainty']
+            stage,build = 'local-TU/accepted-byte-loss',None
+            recent[region_id,private_identity] = feedback,json.loads(json.dumps(observed))
+        elif reusable:
+            feedback = next(s['feedback'] for s in reusable['summaries'] if s.get('region_output_id')==region_id and
+                            s.get('private_header_identity')==private_identity)
+            observed = [r for r in reusable['observations'] if r.get('region_output_id')==region_id]
+            observed = json.loads(json.dumps(observed))
+            stage = 'identical-region/regression-reused'
+            build = None
+        else:
+            build = S.build(root,modules=list(scope['modules']),cache=E.OBJCACHE,pin_rev=pin_rev)
+            feedback,observed = region_feedback(build,base,scope)
+            stage = 'whole-module/regression-checked'
+            recent[region_id,private_identity] = feedback,json.loads(json.dumps(observed))
+        stages = local_builds + ([build] if build else [])
+        summary = {'variant':Path(path).stem,'candidate_sha256':aid,'region_output_id':region_id,
+                   'feedback':feedback,'stage':stage,'build':{'seconds':sum(b['seconds'] for b in stages),
+                   'cache':{k:sum(b['cache'][k] for b in stages) for k in ('hits','misses')},
+                   'stages':len(stages)}}
+        summary['private_header_identity'] = private_identity
+        summaries.append(summary)
+        review['images'] = {m: {'gains': len(v['whole_module_gains']), 'losses': len(v['whole_module_losses'])}
+                            for m, v in feedback['images'].items()}
+        review['protected'] = ('failed' if feedback['protected_failures'] else 'passed'
+                               if feedback['strict_safe_exploratory'] else 'incomplete')
+        for r in observed:
+            r.update(variant=Path(path).stem,candidate_sha256=aid,candidate_kind='region_patch',
+                     family=meta.get('family','unspecified'),prediction=meta.get('prediction'),falsifier=meta.get('falsifier'),
+                     round=round_id,region_output_id=region_id,verification_context=base['digest'],outcome='observed',
+                     **{k:meta[k] for k in ('verdict','new_discriminator','new_evidence','blocker','conclusion','model','tokens',
+                                         'bounded_discriminator','reentry_condition','compiler_search') if k in meta})
+            r['effective_output_id'] = K.output_identity(r['modules'])
+            r['new_effective_output'] = bool(r['effective_output_id']) and r['effective_output_id'] not in prior['outputs'] and r['effective_output_id'] not in output_ids
+            output_ids.add(r['effective_output_id'])
+            records.append(r)
+        if A.canonical_inputs(pin_rev)!=inputs: raise RuntimeError('Canonical inputs changed during region search')
+    if A.canonical_inputs(pin_rev)!=inputs: raise RuntimeError('Canonical inputs changed during region search')
     receipt = {'version':1,'kind':'region-search','scope':scope['id'],'scope_kind':scope['kind'],
-               'suite':A.SUITE,'baseline':base['digest'],'analysis_identity':analysis_id,
+               'suite':A.SUITE,'baseline':base.get('digest'),'baseline_artifact':base.get('artifact'),
+               'baseline_source':base.get('source'),'analysis_identity':analysis_id,
                'source_identity':{t['source']:inputs.get(t['source']) for t in scope['tus']},
                **({'manifest_delta':A.delta_record(unit,moves,kept)} if unit else {}),
                'lane':meta.get('lane','region-owner'),'model':meta.get('model'),'tokens':meta.get('tokens'),
                'round':round_id,'matching_negative_knowledge':negative,
                'observations':records,'summaries':summaries,'artifacts':artifacts,
-               'handoff':{'claimed_region':scope['id'],'baseline_identity':base['digest'],
+               'handoff':{'claimed_region':scope['id'],'baseline_identity':base.get('digest'),
                           'current_source_identity':{t['source']:inputs.get(t['source']) for t in scope['tus']},
                           'candidate_identity':list(artifacts),'tested_hypothesis':meta,
                           'strict_safe_frontier':K.region_frontier([('this result',{'summaries':summaries})]),
@@ -429,8 +589,11 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
                           'blockers':meta.get('blocker'),'next_discriminator':meta.get('next_discriminator'),
                           'status':'working',
                           'ungated_work':meta.get('ungated_work'),'last_verified_checkpoint':'exploratory whole-module checks; no publication'}}
-    path = K.write_receipt(receipt)
+    path, expanded = search_receipt(receipt)
+    review_path = write_review(expanded or path, scope['id'], reviews)
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
+           'review_card': str(review_path),
+           **({'expanded_receipt': str(expanded)} if expanded else {}),
            **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept),
                                  'located':sum(len(x['functions']) for x in unit['located']),
                                  'folded':sum(len(x['functions']) for x in unit['folded']),
@@ -446,6 +609,11 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
 
 def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas=None, keep=False, pin_rev=None,
            quiet=False):
+    with contextlib.ExitStack() as prep:
+        return _search(func, paths, patch, tu_hint, meta, insight, rvas, keep, pin_rev, quiet, prep)
+
+
+def _search(func, paths, patch, tu_hint, meta, insight, rvas, keep, pin_rev, quiet, prep):
     A.ensure_consistent()
     man = A.manifest()
     fn = A.resolve(func, None, tu_hint, man)
@@ -457,13 +625,15 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
     rv = parse_rvas(rvas, fn)
     scratch_man, _ = with_rvas(man, tu, sym, rv)
     inputs = A.canonical_inputs(pin_rev)
-    base = E.baseline(inputs, pin_rev=pin_rev)
+    scope = {'kind': 'function', 'tus': [tu], 'functions': [fn]}
+    prepared = preflight_candidates(prep, paths, man, scope, patch, keep, 'search', scratch_man=scratch_man)
+    base = E.baseline(inputs, pin_rev=pin_rev) if any(root is not None for _, root, _, _ in prepared) else {}
     prior = E.history(sym, fn['obj'])
     round_id = meta.get('round') or max([r.get('round') or 0 for r in prior] + [0]) + 1
     if not isinstance(round_id, int) or round_id < 1:
         raise ValueError('Round must be a positive integer')
     environment = {'function': sym, 'tu': A.tu_key(tu), 'tu_entry': A.digest(tu), 'canonical_inputs': A.inputs_digest(inputs),
-                   'baseline': base['digest'], 'tools': base.get('tools'), 'pin_rev': pin_rev, 'rvas': {k: hex(v) for k, v in rv.items()},
+                   'baseline': base.get('digest'), 'tools': base.get('tools'), 'pin_rev': pin_rev, 'rvas': {k: hex(v) for k, v in rv.items()},
                     'search_tools': {n: A.sha((A.SCRIPTS / 'agent' / n).read_bytes())
                                      for n in ('search.py', 'scratch.py', 'agentlib.py', 'progress.py')}}
     env_id = A.digest(environment)
@@ -471,69 +641,85 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
     analysis_id = A.digest([A.sha(Path(__file__).read_bytes()),A.sha(Path(K.__file__).read_bytes())])
     observed = set(all_history['outputs'])
     reusable = [r for rr in all_history['histories'].values() for r in rr
-                if r.get('verification_context') == base['digest'] and r.get('analysis_identity') == analysis_id and
-                   r.get('tu_output_id') and r.get('modules')]
-    records = []
+                if base.get('artifact') and r.get('verification_context') == base['digest'] and r.get('baseline_artifact') == base['artifact'] and
+                   r.get('analysis_identity') == analysis_id and
+                   r.get('tu_output_id') and r.get('modules') and 'review' in r and r.get('build', {}).get('rc') == 0]
+    records, reviews = [], []
     with A.exclusive(A.AGENT / 'locks' / ('search-%s.lock' % A.slug(sym))):
         if E.history(sym, fn['obj']) != prior:
             raise RuntimeError('History changed; retry the round')
-        for path in paths:
+        for path, root, entry, error in prepared:
+            review = {'variant': Path(path).stem}
+            reviews.append(review)
             record = {'function': sym, 'suite': A.SUITE, 'obj': fn['obj'], 'tu': A.tu_key(tu), 'round': round_id, 'variant': Path(path).stem,
                       'parent': meta.get('parent'), 'family': meta.get('family', 'unspecified'),
                       'description': meta.get('description', Path(path).name), 'prediction': meta.get('prediction'),
                       'falsifier': meta.get('falsifier'), 'environment': env_id,
-                      'verification_context': base['digest'],
+                      'verification_context': base.get('digest'),
+                      'baseline_artifact': base.get('artifact'),
                       'analysis_identity':analysis_id,
                       **{k:meta[k] for k in ('verdict','new_discriminator','new_evidence','blocker','conclusion',
                                            'bounded_discriminator','reentry_condition','compiler_search') if k in meta}}
             try:
-                with S.tree(man=scratch_man, keep=keep, label='search') as root:
-                    original_source = (root / A.tu_text_path(tu)).read_bytes()
-                    files, data, kind = candidate_tree(root, man, tu, sym, path, patch)
-                    record['candidate_kind'] = kind
-                    record['submitted_sha256'] = A.sha(data)
-                    if kind == 'source' and files:
-                        data = A.json_bytes(source_artifact(tu, original_source, files[A.tu_text_path(tu)]))
-                        record['candidate_kind'] = 'tu_patch'
-                    if files or kind == 'body':
-                        artifact_patch = record['candidate_kind'] == 'tu_patch'
-                        record['candidate_sha256'] = E.put('patches' if artifact_patch else 'bodies', data, '.json' if artifact_patch else '.cpp')
-                    record['files'] = sorted(files)
-                    record['private_header_identity'] = A.digest({rel:A.sha(b) for rel,b in files.items() if rel!=A.tu_text_path(tu)})
-                    # Local TU compilation rejects compiler errors cheaply. Only an identical
-                    # whole-TU object under the same baseline/proof context can reuse regression
-                    # evidence. Equal target bytes alone never imply unchanged peers.
-                    local = S.build(root, modules=list(fn['modules']), cache=E.OBJCACHE, pin_rev=pin_rev,
-                                    tu_filter=tu['source'])
-                    if keep:
-                        record['scratch'] = str(root)
-                    if local['rc'] or not all(local['objects'].get(m, {}).get(fn['obj']) for m in fn['modules']):
-                        record.update(outcome='compile_error', compiler_error=failure_summary(local['log']), stage='local-TU')
+                if error is not None:
+                    raise ValueError(error)
+                files, data, kind, _ = entry
+                review['changes'] = review_changes(files)
+                record['candidate_kind'] = kind
+                record['submitted_sha256'] = A.sha(data)
+                if kind == 'source' and files:
+                    original_source = (A.ROOT / A.tu_text_path(tu)).read_bytes()
+                    data = A.json_bytes(source_artifact(tu, original_source, files[A.tu_text_path(tu)]))
+                    record['candidate_kind'] = 'tu_patch'
+                if files or kind == 'body':
+                    artifact_patch = record['candidate_kind'] == 'tu_patch'
+                    record['candidate_sha256'] = E.put('patches' if artifact_patch else 'bodies', data, '.json' if artifact_patch else '.cpp')
+                record['files'] = sorted(files)
+                record['private_header_identity'] = A.digest({rel:A.sha(b) for rel,b in files.items() if rel!=A.tu_text_path(tu)})
+                # Local TU compilation rejects compiler errors cheaply. Only an identical
+                # whole-TU object under the same baseline/proof context can reuse regression
+                # evidence. Equal target bytes alone never imply unchanged peers.
+                local = S.build(root, modules=list(fn['modules']), cache=E.OBJCACHE, pin_rev=pin_rev,
+                                tu_filter=tu['source'])
+                if keep:
+                    record['scratch'] = str(root)
+                if local['rc'] or not all(local['objects'].get(m, {}).get(fn['obj']) for m in fn['modules']):
+                    record.update(outcome='compile_error', compiler_error=failure_summary(local['log']), stage='local-TU')
+                else:
+                    from promote import object_identity
+                    record['tu_output_id'] = A.digest({m:object_identity(local['objects'][m][fn['obj']]) for m in fn['modules']})
+                    reuse = next((r for r in reusable if r['tu_output_id'] == record['tu_output_id'] and
+                                  r['obj'] == fn['obj'] and r['function'] == sym and
+                                  r.get('private_header_identity') == record['private_header_identity']), None)
+                    if reuse:
+                        record['modules'] = reuse['modules']
+                        record['review'] = reuse['review']
+                        record['reuse_ref'] = reuse.get('ref')
+                        record['build'] = {'rc': 0, 'seconds': local['seconds'], 'cache': local['cache']}
+                        record['stage'] = 'identical-TU/regression-reused'
                     else:
-                        from promote import object_identity
-                        record['tu_output_id'] = A.digest({m:object_identity(local['objects'][m][fn['obj']]) for m in fn['modules']})
-                        reuse = next((r for r in reusable if r['tu_output_id'] == record['tu_output_id'] and
-                                      r['obj'] == fn['obj'] and r['function'] == sym and
-                                      r.get('private_header_identity') == record['private_header_identity']), None)
-                        if reuse:
-                            record['modules'] = reuse['modules']
-                            record['reuse_ref'] = reuse.get('ref')
-                            record['build'] = {'rc': 0, 'seconds': local['seconds'], 'cache': local['cache']}
-                            record['stage'] = 'identical-TU/regression-reused'
-                        else:
-                            b = S.build(root, modules=list(fn['modules']), cache=E.OBJCACHE, pin_rev=pin_rev)
-                            record['modules'] = respond(b, base, fn, man, sym, scratch_man)
-                            record['build'] = {'rc': b['rc'], 'seconds': local['seconds'] + b['seconds'],
-                                              'cache': {k:local['cache'][k] + b['cache'][k] for k in ('hits','misses')}}
-                            record['stage'] = 'whole-module/regression-checked'
-                            reusable.append(record)
-                        record['effective_output_id'] = K.output_identity(record['modules'])
-                        record['outcome'] = 'observed'
-                        record['new_effective_output'] = bool(record['effective_output_id']) and record['effective_output_id'] not in observed
-                        record['duplicate_refs'] = all_history['outputs'].get(record['effective_output_id'], [])[:3]
-                        observed.add(record['effective_output_id'])
+                        b = S.build(root, modules=list(fn['modules']), cache=E.OBJCACHE, pin_rev=pin_rev)
+                        record['modules'] = respond(b, base, fn, man, sym, scratch_man)
+                        from promote import protect
+                        baseline = {m: base['status'][m] for m in fn['modules']}
+                        bad = protect(baseline, b['status'], {}) + A.ledgercheck.compare(baseline, b['status'])
+                        record['review'] = {'images': review_images(baseline, b['status'], fn['modules']),
+                                            'protected': 'failed' if bad else 'incomplete' if b['rc'] else 'passed'}
+                        record['build'] = {'rc': b['rc'], 'seconds': local['seconds'] + b['seconds'],
+                                          'cache': {k:local['cache'][k] + b['cache'][k] for k in ('hits','misses')}}
+                        record['stage'] = 'whole-module/regression-checked'
+                        reusable.append(record)
+                    record['effective_output_id'] = K.output_identity(record['modules'])
+                    record['outcome'] = 'observed'
+                    record['new_effective_output'] = bool(record['effective_output_id']) and record['effective_output_id'] not in observed
+                    record['duplicate_refs'] = all_history['outputs'].get(record['effective_output_id'], [])[:3]
+                    observed.add(record['effective_output_id'])
+                    review.update(record['review'])
             except ValueError as e:                 # candidate does not apply (span, patch base, private rule)
                 record.update(outcome='rejected', error=str(e)[:1000])
+                if error is not None:
+                    record['stage'] = 'preflight'
+                    review['error'] = error
             changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))
             if changed:
                 raise RuntimeError('Canonical inputs changed during scratch search: %s' % changed[:8])
@@ -556,11 +742,15 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
         for r in records:
             r.update(productive_round=productive, productivity_rule=G.PRODUCTIVITY_RULE,
                      insight=insight, stagnant_rounds=stagnant)
-        receipt = K.write_receipt({'version': 1, 'kind': 'search', 'suite': A.SUITE, 'obj': fn['obj'],
+        receipt, expanded = search_receipt({'version': 1, 'kind': 'search', 'suite': A.SUITE, 'obj': fn['obj'],
                      'function': sym, 'lane': meta.get('lane', 'worker'), 'environment': environment,
+                     'baseline_artifact': base.get('artifact'), 'baseline_source': base.get('source'),
                      'model':meta.get('model'),'tokens':meta.get('tokens'),
                      'observations': records})
-    result = {'function': sym, 'round': round_id, 'variants': len(records), 'result_file': str(receipt),
+    review_path = write_review(expanded or receipt, A.tu_key(tu), reviews)
+    result = {'function': sym, 'scope': A.tu_key(tu), 'round': round_id, 'variants': len(records), 'result_file': str(receipt),
+              'review_card': str(review_path),
+              **({'expanded_receipt': str(expanded)} if expanded else {}),
               'effective_groups': len({r.get('effective_output_id') for r in records if r.get('effective_output_id')}),
               'pareto_variants': pareto(records), 'productive': productive, 'novel_output': novel_output,
               'stagnant_rounds': stagnant, 'productivity_rule': G.PRODUCTIVITY_RULE,
@@ -582,13 +772,14 @@ def main(argv):
     ap.add_argument('--insight')
     ap.add_argument('--rva', action='append')
     ap.add_argument('--keep', action='store_true', help='keep the scratch trees (paths in the history record)')
+    ap.add_argument('--lane-dir', type=Path, help='keep archives, full receipts and build scratch in this private directory')
     ap.add_argument('--pin-rev', help='use build_engine.py/engverify.py as committed at this git revision')
     ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
     ap.add_argument('--manifest-delta', type=Path, help='reviewed TU structure change (JSON, agentlib.apply_delta) '
                     'applied with a --tu/--cluster region candidate')
     a = ap.parse_args(argv)
     A.configure(a.suite)
-    region = bool(a.cluster or (a.tu and Path(a.items[0]).exists()))
+    region = bool(a.cluster or (a.tu and (len(a.items) == 1 or Path(a.items[0]).exists())))
     function = None if region else a.items[0]
     candidates = [Path(x) for x in (a.items if region else a.items[1:])]
     paths = []
@@ -599,11 +790,15 @@ def main(argv):
     meta = A.read_json(a.meta) if a.meta else None
     if a.manifest_delta and not region:
         ap.error('--manifest-delta needs a --tu/--cluster region candidate')
-    if region:
-        if a.rva: ap.error('Region --rva needs a reviewed manifest edit; use FUNC --rva')
-        search_region(paths,a.tu,a.cluster,a.patch,meta,a.keep,a.pin_rev,delta=a.manifest_delta)
-    else:
-        search(function,paths,a.patch,a.tu,meta,a.insight,a.rva,a.keep,a.pin_rev)
+    with lane_outputs(a.lane_dir):
+        if region:
+            if a.rva: ap.error('Region --rva needs a reviewed manifest edit; use FUNC --rva')
+            _, result = search_region(paths,a.tu,a.cluster,a.patch,meta,a.keep,a.pin_rev,delta=a.manifest_delta)
+            variants = result['summaries']
+        else:
+            variants, _ = search(function,paths,a.patch,a.tu,meta,a.insight,a.rva,a.keep,a.pin_rev)
+    if all(v.get('stage') == 'preflight' for v in variants):
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

@@ -107,12 +107,18 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=
     if tu_filter:
         cmd += ['--tu', tu_filter]
     t0 = time.time()
-    r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout)
+    env = None
+    if A.LANE_DIR is not None:
+        temp = str(Path(root) / 'temp')
+        Path(temp).mkdir(exist_ok=True)
+        env = dict(os.environ, TEMP=temp, TMP=temp, PYTHONDONTWRITEBYTECODE='1')
+    r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout, env=env)
     if r.returncode or not out.exists():
         raise RuntimeError('scratch build worker failed (%d): %s %s' % (r.returncode, r.stdout[-3000:], r.stderr[-3000:]))
     res = json.loads(out.read_text())
     res['seconds'] = round(time.time() - t0, 1)
     res['tools'] = tool_identity(root)
+    res['build_root'] = str(Path(root).resolve())
     res['status'] = {}
     for suite in A.suites.SUITES:
         res['status'].update(A.read_status(Path(root) / 'analysis' / (suite + '_recon_status.json')))

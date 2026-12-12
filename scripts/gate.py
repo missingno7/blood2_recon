@@ -17,10 +17,13 @@ Oracle bytes never feed compilation or linking. With --promote an accepted patch
 recon/patches/<series>/<name>.patch; then re-run scripts/measure.py to refresh match_status.json.
 """
 import argparse, glob, json, os, shutil, struct, subprocess, sys
+from pathlib import Path
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
 import mktree
-from measure import TARGETS
+import suites
+from measure import TARGETS, target_oracle
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PY = sys.executable
@@ -76,15 +79,31 @@ def main(argv):
     ap.add_argument('--only', action='append')
     ap.add_argument('--name')
     ap.add_argument('--promote', action='store_true')
+    ap.add_argument('--lane-dir', type=Path, help='fresh private directory for a nonpublishing diagnostic')
+    ap.add_argument('--out', help='diagnostic report path inside --lane-dir')
+    ap.add_argument('--patch-backend', choices=('patch', 'git'), default='patch',
+                    help='git is an exploratory fallback for private diagnostics only')
     a = ap.parse_args(argv)
+    if a.lane_dir and a.promote:
+        ap.error('--lane-dir is for nonpublishing diagnostics')
+    if not a.lane_dir and (a.out or a.patch_backend != 'patch'):
+        ap.error('--out and alternate patch application require --lane-dir')
+    with mktree.private_output(a.lane_dir, a.out, 'gate.json') as (lane, report):
+        return run(a, lane, report)
+
+
+def run(a, lane, report):
     targets = [t for t in TARGETS if not a.only or t[0] in a.only]
-    g = os.path.join(ROOT, 'build', 'gate')
-    if os.path.exists(g):
+    if not targets:
+        raise ValueError('No game targets selected')
+    targets = [(*t[:4], target_oracle(t[4], lane)) for t in targets]
+    g = str(lane / 'gate') if lane else os.path.join(ROOT, 'build', 'gate')
+    if not lane and os.path.exists(g):
         shutil.rmtree(g)
-    base = mktree.make(a.series, a.upto, dst=os.path.join(g, 'src_base'))
-    cand = mktree.make(a.series, a.upto, dst=os.path.join(g, 'src_cand'))
-    r = subprocess.run([mktree.GIT_PATCH, '-p1', '--binary', '-d', cand, '-i', os.path.abspath(a.candidate)],
-                       capture_output=True, text=True)
+    materialize = {'pristine': suites.input_path('assets/blood2src'), 'backend': a.patch_backend} if lane else {}
+    base = mktree.make(a.series, a.upto, dst=os.path.join(g, 'src_base'), **materialize)
+    cand = mktree.make(a.series, a.upto, dst=os.path.join(g, 'src_cand'), **materialize)
+    r = mktree.apply_patch(a.candidate, cand, backend=a.patch_backend)
     if r.returncode:
         raise SystemExit('REJECT: candidate does not apply\n' + r.stdout + r.stderr)
     B = build_and_compare(base, os.path.join(g, 'base'), targets, a)
@@ -121,10 +140,16 @@ def main(argv):
         verdict.append('no FUNCTION_MATCH gained')
     print('gained %d:' % len(gained), gained[:30])
     print('lost %d:' % len(lost), lost[:30])
+    if report:
+        path = Path(report)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({'passed': not verdict, 'patch_backend': a.patch_backend,
+                                    'exploratory': a.patch_backend != 'patch',
+                                    'gained': gained, 'lost': lost, 'refusals': verdict}, indent=1))
     if verdict:
         print('REJECT:', '; '.join(verdict))
         return 1
-    print('ACCEPT')
+    print('ACCEPT' if a.patch_backend == 'patch' else 'ACCEPT (exploratory Git patch application)')
     if a.promote:
         if not a.name:
             raise SystemExit('--promote needs --name NNNN-title')

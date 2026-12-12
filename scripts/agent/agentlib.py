@@ -17,6 +17,7 @@ TMP = AGENT / 'tmp'
 EXPERIMENTS = ROOT / 'recon' / 'experiments'       # tracked compact reasoning and winning source
 RESULTS = ROOT / 'recon' / 'results'
 KNOWLEDGE = ROOT / 'recon' / 'knowledge'
+LANE_DIR = None                                    # search-only output override
 MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
 STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
 import suites, ledgercheck
@@ -219,6 +220,12 @@ def tu_text_path(tu): return tu['source'].replace(chr(92), '/')
 def find_tu(man, key):
     hits = [t for t in man['translation_units'] if key in (tu_key(t), t['source'], tu_obj(t), tu_text_path(t))
             or tu_obj(t).lower() == key.lower() or os.path.basename(t['source']).lower() == key.lower()]
+    if not hits and '/' not in key and '\\' not in key:
+        hits = [t for t in man['translation_units']
+                if key.lower() in (Path(tu_text_path(t)).stem.lower(), Path(tu_obj(t)).stem.lower())]
+    if len(hits) > 1:
+        raise ValueError('TU %r: %d manifest entries match; choose %s' %
+                         (key, len(hits), ', '.join('%s (%s)' % (tu_key(t), tu_obj(t)) for t in hits)))
     if len(hits) != 1:
         raise ValueError('TU %r: %d manifest entries match' % (key, len(hits)))
     return hits[0]
@@ -259,6 +266,8 @@ def canonical_inputs(pin_rev=None):
     if inventory.exists(): out['analysis/engine_functions.json'] = sha(inventory.read_bytes())
     migrations = ROOT / 'recon' / 'ledger_identity_migrations.tsv'      # strict-row identity corrections (ledgercheck)
     if migrations.exists(): out['recon/ledger_identity_migrations.tsv'] = sha(migrations.read_bytes())
+    approved = ROOT / 'recon' / 'approved_directives.tsv'
+    if approved.exists(): out['recon/approved_directives.tsv'] = sha(approved.read_bytes())
     for s in PROOF_SCRIPTS:
         if pin_rev and s in ('build_engine.py', 'engverify.py'):
             out['scripts/' + s] = 'pinned:' + pin_rev     # the build reads the committed copy
@@ -951,11 +960,15 @@ def affected_tus(root, rels, graph=None):
 # candidates
 
 def load_patch(path):
-    p = read_json(path)
-    if not isinstance(p.get('edits'), list) or not p['edits']:
+    return patch_value(Path(path).read_bytes())
+
+
+def patch_value(data):
+    p = json.loads(data.decode('utf-8'))
+    if not isinstance(p, dict) or not isinstance(p.get('edits'), list) or not p['edits']:
         raise ValueError('Empty TU patch')
     for e in p['edits']:
-        if not all(isinstance(e.get(k), str) for k in ('file', 'old', 'new')):
+        if not isinstance(e, dict) or not all(isinstance(e.get(k), str) for k in ('file', 'old', 'new')):
             raise ValueError('Each patch edit needs file/old/new strings (and base_sha256)')
     return p
 
@@ -975,6 +988,8 @@ def apply_edits(root, edits, private, allow_dormant=False, new_files=()):
     texts, originals, created, reachable = {}, {}, [], []
     for e in edits:
         rel = e['file'].replace('\\', '/')
+        if not rel or ':' in rel or Path(rel).is_absolute() or '..' in Path(rel).parts:
+            raise ValueError('Patch path must be relative to the source tree: %s' % rel)
         if rel not in texts:
             if e.get('create'):
                 if (root / rel).exists() or e['old'] or e.get('base_sha256') or not (
@@ -1001,8 +1016,9 @@ def apply_edits(root, edits, private, allow_dormant=False, new_files=()):
             originals[rel] = data
         elif rel in created:
             raise ValueError('A created header takes exactly one edit: %s' % rel)
-        if not e['old'] or texts[rel].count(e['old']) != 1:
-            raise ValueError('Patch old text must occur exactly once in %s' % rel)
+        matches = texts[rel].count(e['old']) if e['old'] else 0
+        if matches != 1:
+            raise ValueError('Patch old text must occur exactly once in %s (found %d)' % (rel, matches))
         texts[rel] = texts[rel].replace(e['old'], e['new'], 1)
     files = {rel: t.encode('latin-1') for rel, t in texts.items()}
     for rel, data in files.items():
