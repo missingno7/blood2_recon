@@ -35,9 +35,14 @@
 #define __LT1_PACKET_MEMBERS__
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <math.h>
 
+// OURS: the packet uses CMLLNode. The released list header supplies
+// ASSERT before bdefs, as in the StdLith list include in shellnet.cpp.
+#include <windows.h>
+#include "MultiLinkList.h"
 #include "bdefs.h"
 #include "StdLith.h"
 #include "de_memory.h"
@@ -45,11 +50,12 @@
 #include "common_de.h"
 #include "physics_lt.h"
 #include "packet.h"
-#include "quat_lt1.h"
-#include "matrix_ops.h"
 #include "de_file.h"
 #include "counter.h"
 #include "impl_common.h"
+// OURS: math include order inferred from the standalone quaternion helpers.
+#include "quat_lt1.h"
+#include "matrix_ops.h"
 #include "stringmgr.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -996,6 +1002,58 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 // 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).
 #define ROTATION_COMPRESS_LIMIT 0.999f
 
+// OURS: inline definition placement inferred from the two VC5 builds.
+// Shogo debug emits an out-of-line copy at 0x26e39 after its reader.
+inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
+{
+	// OURS: local order inferred from both VC5 builds.
+	BOOL bFlip;
+	DMatrix mat;
+	DVector right, up, forward;
+
+	if(bytes[0] < 0)
+	{
+		bytes[0] = -bytes[0];
+
+		bFlip = FALSE;
+		if(bytes[1] < 0)
+		{
+			bytes[1] = -bytes[1];
+			bFlip = TRUE;
+		}
+
+		ic_UncompressSuperRotation(bytes, &up, &forward);
+
+		VEC_NORM(up);
+		VEC_NORM(forward);
+
+		if(bFlip)
+		{
+			VEC_NEGATE(up, up);
+		}
+	}
+	else
+	{
+		forward.y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
+		forward.x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
+		forward.z = (float)bytes[2] / 127.0f;
+
+		up.x = (float)bytes[3] / 127.0f;
+		up.y = (float)bytes[4] / 127.0f;
+		up.z = (float)bytes[5] / 127.0f;
+	}
+
+	// Fixup.
+	VEC_CROSS(right, forward, up);
+	VEC_CROSS(forward, up, right); // This ensures that all 3 are orthogonal.
+	VEC_NORM(right);
+	VEC_NORM(forward);
+	VEC_CROSS(up, right, forward);
+
+	Mat_SetBasisVectors(&mat, &right, &up, &forward);
+	quat_ConvertFromMatrix((float*)pRot, mat.m);
+}
+
 void ic_EncodeCompressRotation(DRotation *pRot, CompRot *pCompRot)
 {
 	DMatrix mat;
@@ -1080,57 +1138,6 @@ void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)
 	}
 
 	ic_UncompressRotation(compRot.m_Bytes, pRot);
-}
-
-// OURS: order relative to the reader follows Shogo debug 0x26e39.
-inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
-{
-	// OURS: local order inferred from both VC5 builds.
-	BOOL bFlip;
-	DMatrix mat;
-	DVector right, up, forward;
-
-	if(bytes[0] < 0)
-	{
-		bytes[0] = -bytes[0];
-
-		bFlip = FALSE;
-		if(bytes[1] < 0)
-		{
-			bytes[1] = -bytes[1];
-			bFlip = TRUE;
-		}
-
-		ic_UncompressSuperRotation(bytes, &up, &forward);
-
-		VEC_NORM(up);
-		VEC_NORM(forward);
-
-		if(bFlip)
-		{
-			VEC_NEGATE(up, up);
-		}
-	}
-	else
-	{
-		forward.y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
-		forward.x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
-		forward.z = (float)bytes[2] / 127.0f;
-
-		up.x = (float)bytes[3] / 127.0f;
-		up.y = (float)bytes[4] / 127.0f;
-		up.z = (float)bytes[5] / 127.0f;
-	}
-
-	// Fixup.
-	VEC_CROSS(right, forward, up);
-	VEC_CROSS(forward, up, right); // This ensures that all 3 are orthogonal.
-	VEC_NORM(right);
-	VEC_NORM(forward);
-	VEC_CROSS(up, right, forward);
-
-	Mat_SetBasisVectors(&mat, &right, &up, &forward);
-	quat_ConvertFromMatrix((float*)pRot, mat.m);
 }
 
 void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)
