@@ -183,7 +183,7 @@ def _artifact(key):
 
 def _guard_source(base, data, rel):
     A.preserve_line_endings(base, data, rel)
-    A.acceptance_syntax_patch([{'file': rel, 'old': base.decode('latin-1'), 'new': data.decode('latin-1')}])
+    A.core_source_syntax({rel: (base, data)})
 
 
 def _retained(value, name, selector, scope, rel, base):

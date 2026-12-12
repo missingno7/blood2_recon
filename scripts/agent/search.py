@@ -108,7 +108,7 @@ def with_rvas(man, tu, sym, rvas):
     return man, t
 
 
-def candidate_tree(root, man, tu, sym, path, patch):
+def candidate_tree(root, man, tu, sym, path, patch, originals=None):
     """Apply a candidate to populated scratch ROOT; returns ({relpath: new bytes}, candidate bytes, kind)."""
     data = Path(path).read_bytes()
     if patch:
@@ -127,6 +127,8 @@ def candidate_tree(root, man, tu, sym, path, patch):
             files, kind = {rel: data}, 'source'
     files = {rel: b for rel, b in files.items()
              if not (Path(root) / rel).exists() or (Path(root) / rel).read_bytes() != b}   # no-op edits dropped
+    if originals is not None:
+        originals.update({rel: (root / rel).read_bytes() if (root / rel).is_file() else b'' for rel in files})
     for rel, b in files.items():
         (Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)
         (Path(root) / rel).write_bytes(b)
@@ -204,7 +206,7 @@ def source_artifact(tu, before, after):
     return {'tu':A.tu_key(tu),'edits':edits}
 
 
-def region_candidate(root, man, scope, path, patch=False):
+def region_candidate(root, man, scope, path, patch=False, originals=None):
     """Whole TU source or hash-checked edits across the claimed TUs/private headers, the shared headers of the
     dependency graph and created headers (agentlib.apply_edits); other files are refused.
     """
@@ -218,6 +220,8 @@ def region_candidate(root, man, scope, path, patch=False):
         rel = A.tu_text_path(tu)
         old = (root/rel).read_bytes()
         A.preserve_line_endings(old, data, rel)
+        if originals is not None:
+            originals[rel] = old
         (root/rel).write_bytes(data)
         files = {rel:data} if old != data else {}
         artifact = source_artifact(tu,old,data) if files else None
@@ -228,6 +232,8 @@ def region_candidate(root, man, scope, path, patch=False):
     new_files = {A.tu_text_path(t) for t in scope['tus'] if A.tu_key(t) in scope.get('created', ())}
     files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True, new_files=new_files)
     files = {rel:b for rel,b in files.items() if not (root/rel).exists() or (root/rel).read_bytes()!=b}
+    if originals is not None:
+        originals.update({rel: (root / rel).read_bytes() if (root / rel).is_file() else b'' for rel in files})
     for rel,b in files.items():
         (root/rel).parent.mkdir(parents=True, exist_ok=True)
         (root/rel).write_bytes(b)
@@ -237,23 +243,23 @@ def region_candidate(root, man, scope, path, patch=False):
 
 def prepare_candidate(root, man, scope, path, patch, unit=None):
     """Apply one frozen submission to a clean tree and run the acceptance text checks."""
+    root = Path(root)
     tu = scope['tus'][0]
+    originals = {}
     if scope['kind'] == 'function':
-        files, data, kind = candidate_tree(root, man, tu, scope['functions'][0]['symbol'], path, patch)
+        files, data, kind = candidate_tree(root, man, tu, scope['functions'][0]['symbol'], path, patch, originals)
         artifact = A.patch_value(data) if patch else None
     else:
-        files, data, kind, artifact = region_candidate(root, man, scope, path, patch)
-    if patch:
-        A.acceptance_syntax_patch(artifact['edits'])
-    elif kind == 'body':
-        A.acceptance_syntax_body(data.decode('latin-1'))
-    else:
-        A.acceptance_syntax_patch([{'file': rel, 'old': (A.ROOT / rel).read_bytes().decode('latin-1'),
-                                    'new': new.decode('latin-1')} for rel, new in files.items()])
+        files, data, kind, artifact = region_candidate(root, man, scope, path, patch, originals)
+    changes = {rel: (originals[rel], new) for rel, new in files.items()}
     if unit:
         A.delta_defined(root, unit)
-        A.acceptance_syntax_patch([{'file': rel, 'old': '', 'new': new.decode('latin-1')}
-                                   for rel, new in unit['files'].items()])
+        changes.update({rel: (b'', (root / rel).read_bytes()) for rel in unit['files']})
+        changes.update({rel: ((A.ROOT / rel).read_bytes(), b'') for rel in unit['deleted']})
+    reconfigured = bool(unit and any(op['op'] in ('add_tu', 'remove_tu', 'drop_modules', 'set_flags')
+                                     for op in unit['value']['ops']))
+    A.core_source_syntax(changes, root, bodies=[data.decode('latin-1')] if kind == 'body' else (),
+                         reconfigured=reconfigured)
     return files, data, kind, artifact
 
 

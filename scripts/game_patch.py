@@ -7,6 +7,7 @@ from pathlib import Path
 import agentlib as A
 from build import PROJECTS
 from dsp import Dsp
+from measure import target_oracle
 
 HEADER = re.compile(rb'([ab])/([a-zA-Z0-9_][a-zA-Z0-9_ .-]*(?:/[a-zA-Z0-9_][a-zA-Z0-9_ .-]*)*)')
 HUNK = re.compile(rb'@@ -[0-9]+(?:,([0-9]+))? \+[0-9]+(?:,([0-9]+))? @@(?: .*)?')
@@ -127,11 +128,12 @@ def project_scope(tree, targets):
     return sources, reachable
 
 
-def validate_patch(base, candidate, files, baseline, targets, diagnostic=False):
+def validate_patch(base, candidate, files, baseline, targets, diagnostic=False, macro_dirs=()):
     """Scope and check the final byte-level edits, including newly reachable headers."""
     base, candidate = Path(base).resolve(), Path(candidate).resolve()
-    after = snapshot(candidate)
-    changed = {p.casefold(): p for p in baseline.keys() | after.keys() if baseline.get(p) != after.get(p)}
+    candidate_hashes = snapshot(candidate)
+    changed = {p.casefold(): p for p in baseline.keys() | candidate_hashes.keys()
+               if baseline.get(p) != candidate_hashes.get(p)}
     if changed.keys() != {p.casefold() for p in files}:
         raise ValueError('Applied changes differ from declared patch paths: ' +
                          str(sorted(changed.keys() ^ {p.casefold() for p in files})))
@@ -143,7 +145,7 @@ def validate_patch(base, candidate, files, baseline, targets, diagnostic=False):
                                  candidate / rel, candidate)
     sources, _ = project_scope(base, targets)
     _, new_headers = project_scope(candidate, targets)
-    edits = []
+    edits = {}
     dormant = []
     for path, create in files.items():
         key = path.casefold()
@@ -161,9 +163,42 @@ def validate_patch(base, candidate, files, baseline, targets, diagnostic=False):
             raise ValueError('Patch may edit only ordinary source text: ' + rel)
         if not create:
             A.preserve_line_endings(before, after, rel)
-        edits.append({'file': 'assets/blood2src/' + rel, 'old': before.decode('latin-1'),
-                      'new': after.decode('latin-1')})
-    A.acceptance_syntax_patch(edits)
+        if key not in projects:
+            edits['assets/blood2src/' + rel] = before, after
+
+    scopes = {}
+
+    def scope(tree, target):
+        key = tree, target[0]
+        if key not in scopes:
+            scopes[key] = set().union(*project_scope(tree, [target]))
+        return scopes[key]
+
+    def configurations(path):
+        rel = path.removeprefix('assets/blood2src/').casefold()
+        return {f'{t[0]}|{t[2]}': target_oracle(t[4], True) for t in targets if rel in scope(candidate, t)}
+
+    def related_sources(path):
+        rel = path.removeprefix('assets/blood2src/').casefold()
+        peers = set().union(*(scope(candidate, t) | scope(base, t) for t in targets
+                              if rel in scope(candidate, t) or rel in scope(base, t)))
+        for actual in candidate_hashes:
+            if actual.casefold() in peers:
+                yield 'assets/blood2src/' + actual, (candidate / actual).read_bytes()
+
+    def new_configurations():
+        added = defaultdict(list)
+        for t in targets:
+            for rel in scope(candidate, t) - scope(base, t):
+                added[rel].append(t)
+        for actual in candidate_hashes:
+            if actual.casefold() in added:
+                images = {f'{t[0]}|{t[2]}': target_oracle(t[4], True) for t in added[actual.casefold()]}
+                yield 'assets/blood2src/' + actual, (candidate / actual).read_bytes(), images
+
+    A.acceptance_syntax(edits, configurations=configurations, macro_dirs=[base, *macro_dirs],
+                        related_sources=related_sources, new_configurations=new_configurations,
+                        reconfigured=bool(projects & changed.keys()))
     if dormant and not diagnostic:
         raise ValueError('Dormant header edits (no built TU reaches them): ' + ', '.join(dormant))
     return dormant

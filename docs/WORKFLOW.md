@@ -125,11 +125,52 @@ LTGUIMgr's VC5 CodeView type-server record. For neutral maintenance, pass `--all
 The shared promotion journal publishes the patch and `analysis/match_status.json` together.
 Use `scripts/agent/promote.py --recover` to recover an interrupted publication.
 
-Promotion refuses candidates that introduce `asm`/`volatile`/`#pragma`/`__declspec` tokens. The only exception is
-an exact directive line recorded for that exact source file in `recon/approved_directives.tsv` (path, directive,
-owner approval, evidence receipt). Rows are added only on an explicit owner decision backed by binary evidence,
-e.g. the optimization-off `#pragma optimize("", off)`/`on` pair around r_InitFrustrum2 (2026-10-12). They never
-relax strict verification.
+Core, library and released-game gates compare complete before-and-after files, including all
+edits in a patch. They track assembly blocks, volatile qualifications, attributes, and pragmas
+by lexical owner and conditional arm. Pack pairs and optimization islands also bind the range
+whose settings they change. Comments, formatting and keywords in literals carry no syntax quota.
+A function submission supplies one braced body with the signature kept in the enclosing TU.
+Use a scoped TU patch for directives that can affect preprocessing outside the body.
+
+Introductions, replacements, moves and new image/config uses require a matching record in
+`recon/syntax_evidence.json`.
+An unchanged construct keeps its existing standing. A removal cannot pay for an introduction,
+and removing one half of a recognized pair changes the surviving half and requires review.
+The gate refuses newly unresolved scope, computed includes and macro expansions with a reason.
+Changes involving a header fragment that leaves packing or optimization state in its caller
+require review of the affected source and restoration in the preprocessed consumer.
+It inspects direct constructs in replacement lists and tracks transitive aliases and token-pasting
+risks, including definitions from the available build headers. Use historical preprocessed
+consumers to review cases whose binding or scope the lexical check cannot establish.
+
+Each record identifies the checkout-relative path, owning symbol or type, affected image/config
+IDs, full normalized construct, lexical range SHA-256, final multiplicity, witness, negative
+control, reviewer and hash-pinned receipt. Core configs use the manifest module ID and game
+configs use `target|configuration`. A refusal for a missing record includes the normalized
+construct and range digest. `receipt` and other artifact references take `root` (`repo` or
+`oracle`), `path`, and the SHA-256 of those exact file bytes. The integrator reviews the bound
+source range and controls before changing the register. A reviewed record authorizes the
+specified construct in that scope and configuration. Strict credit still requires binary proof.
+
+Standing criteria cover import/export attributes with native names or ordinals checked against
+the corresponding export table or IAT, and historical pack push/pop pairs with measured layout
+and restoration in affected consumers. They also cover historical `once` and `warning` pragmas,
+`comment(lib, ...)` for a pinned historical dependency, and volatile qualifications required by
+a corresponding historical or external declaration. Record the witness and the contrary control
+for each use. The integrator reviews bounded assembly with corresponding historical source plus
+native evidence, or a distinctive repeated native idiom plus contrary historical compiler tests.
+Record operands, effects, and ABI. Assembler byte directives and transliterated compiler output
+remain inadmissible. An optimization island needs evidence for the changed mode, restored state,
+and the surrounding optimized peers. The migrated r_InitFrustrum2 pair covers exactly that
+function in four renderer configurations. Refer policy exceptions to the owner.
+
+Use `witness.kind` and `witness.detail` to describe the basis for the record. Pin corresponding
+headers, external declarations and assembly/optimization artifacts under `witness.artifact`.
+Store the pack restoration control in `witness.restoration` and a `comment(lib, ...)` archive pin
+in `witness.dependency`. Assembly and optimization records describe their boundary and effects
+in `witness.scope_and_effects`. For `declspec`, give each affected config a native binding in
+`witness.bindings` with `image_sha256`, the export/import `name` or `ordinal`, and the `dll` for
+imports. An ordinal-only binding also names the corresponding `declaration`.
 
 BareList source closure uses `python scripts/agent/promote.py --library BareList
 candidates/my-lane/BareList.cpp --allow-neutral`. This additive library path runs the normal

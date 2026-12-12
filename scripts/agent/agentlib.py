@@ -20,7 +20,7 @@ KNOWLEDGE = ROOT / 'recon' / 'knowledge'
 LANE_DIR = None                                    # search-only output override
 MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
 STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
-import suites, ledgercheck
+import suites, ledgercheck, syntax_gate
 SUITE = 'engine'
 STATE = ROOT / 'recon' / 'state'
 
@@ -40,7 +40,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
                  'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py', 'agent/correction.py',
-                 'agent/transaction.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
+                 'agent/transaction.py', 'agent/syntax_gate.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
                  'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py', 'agent/message_resource_gate.py']
 
 
@@ -269,8 +269,8 @@ def canonical_inputs(pin_rev=None):
     if inventory.exists(): out['analysis/engine_functions.json'] = sha(inventory.read_bytes())
     migrations = ROOT / 'recon' / 'ledger_identity_migrations.tsv'      # strict-row identity corrections (ledgercheck)
     if migrations.exists(): out['recon/ledger_identity_migrations.tsv'] = sha(migrations.read_bytes())
-    approved = ROOT / 'recon' / 'approved_directives.tsv'
-    if approved.exists(): out['recon/approved_directives.tsv'] = sha(approved.read_bytes())
+    register = ROOT / syntax_gate.REGISTER
+    if register.exists(): out[syntax_gate.REGISTER] = sha(register.read_bytes())
     for s in PROOF_SCRIPTS:
         if pin_rev and s in ('build_engine.py', 'engverify.py'):
             out['scripts/' + s] = 'pinned:' + pin_rev     # the build reads the committed copy
@@ -802,54 +802,70 @@ def fragment(path):
     return text[lo:hi + 1]
 
 
-FORBIDDEN = re.compile(r'\b(?:__asm|_asm|asm|volatile|__declspec|__pragma|_Pragma)\b|#\s*pragma\b')
+def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
+                      new_configurations=None, reconfigured=False):
+    return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
+                               register=ROOT / syntax_gate.REGISTER, configurations=configurations,
+                               macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
+                               related_sources=related_sources, new_configurations=new_configurations,
+                               reconfigured=reconfigured)
 
 
-def forbidden_tokens(text):
-    """Invented asm / volatile / pragma / declspec tokens (counted on comment-free text)."""
-    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', text), flags=re.S)
-    return [m.group(0) for m in FORBIDDEN.finditer(plain)]
+def syntax_include_dirs(specs):
+    from build import toolchain_env
+    for tc, dx in sorted(set(specs), key=str):
+        yield from (Path(d) for d in toolchain_env(tc, dx).get('INCLUDE', '').split(';') if d)
 
 
-def acceptance_syntax_body(body):
-    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', body), flags=re.S)
-    if '#' in plain or forbidden_tokens(body):
-        raise ValueError('Candidate bodies may not contain preprocessor directives or invented asm/volatile/'
-                         'pragma/declspec: %s' % (forbidden_tokens(body) or ['#'])[:5])
+def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
+    """Find evidence obligations across the build consumers, including shared headers."""
+    if not changes and not reconfigured:
+        return acceptance_syntax({}, configurations=lambda _: {}, bodies=bodies)
+    root = Path(ROOT if root is None else root)
+    manifests = {s: suites.manifest(s, root) for s in suites.SUITES}
+    modules = {m: cfg for man in manifests.values() for m, cfg in man['modules'].items()}
+    by_tu = {(suite, tu_key(t)): t for suite, man in manifests.items() for t in man['translation_units']}
 
+    @functools.lru_cache(maxsize=2)
+    def graph(final):
+        tree = root if final else ROOT
+        # Source search can compare an in-memory final TU before writing it.
+        overrides = {rel: after for rel, (_, after) in changes.items()} if final and tree == ROOT else None
+        return dependency_graph(tree, overrides) if overrides else dependency_graph(tree)
 
-APPROVED_DIRECTIVES = ROOT / 'recon' / 'approved_directives.tsv'
+    def configurations(path):
+        return {m: suites.input_path(modules[m]['image']) for t in graph(True).get(path, ()) for m in by_tu[t]['modules']}
 
+    def related_sources(path):
+        related = set()
+        for final in (False, True):
+            dependencies = graph(final)
+            peers = dependencies.get(path, set())
+            related.update(rel for rel, consumers in dependencies.items() if rel.startswith(SOURCE_TREES) and consumers & peers)
+        for rel in sorted(related):
+            if (root / rel).is_file():
+                yield rel, (root / rel).read_bytes()
 
-def approved_directives(path):
-    """Owner-approved, evidence-backed directive lines for one source file (recon/approved_directives.tsv:
-    path, exact directive line, approval, evidence). Only these exact lines may be introduced."""
-    if not path or not APPROVED_DIRECTIVES.is_file():
-        return []
-    rel = Path(path).as_posix()
-    rows = []
-    for line in APPROVED_DIRECTIVES.read_text(encoding='utf-8').splitlines()[1:]:
-        cols = line.split('\t')
-        if len(cols) >= 4 and cols[0] == rel and cols[1].strip() and cols[2].strip() and cols[3].strip():
-            rows.append(cols[1].strip())
-    return rows
+    def new_configurations():
+        previous = {(suite, tu_key(t)): set(t['modules']) for suite in suites.SUITES
+                    for t in suites.manifest(suite, ROOT)['translation_units']}
+        old_graph = graph(False)
+        for rel in graph(True):
+            if not rel.startswith(SOURCE_TREES):
+                continue
+            old_modules = {m for t in old_graph.get(rel, ()) for m in previous[t]}
+            added = {m: path for m, path in configurations(rel).items() if m not in old_modules}
+            if added:
+                yield rel, (root / rel).read_bytes(), added
 
-
-def _directive_lines(text, directive):
-    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', text), flags=re.S)
-    return sum(1 for l in plain.splitlines() if l.strip() == directive)
-
-
-def acceptance_syntax_patch(edits):
-    """A patch may restructure (includes, declarations), but may not introduce asm/volatile/pragma tokens,
-    except the exact owner-approved directive lines recorded for that file in recon/approved_directives.tsv."""
-    for e in edits:
-        added = len(forbidden_tokens(e['new'])) - len(forbidden_tokens(e['old']))
-        if added > 0:
-            allowed = sum(max(0, _directive_lines(e['new'], d) - _directive_lines(e['old'], d)) * len(forbidden_tokens(d))
-                          for d in approved_directives(e.get('file')))
-            if added > allowed:
-                raise ValueError('Patch introduces asm/volatile/pragma/declspec tokens: %s' % forbidden_tokens(e['new'])[:5])
+    dirs = {ROOT / tree for tree in SOURCE_TREES}
+    dirs.update(Path(suites.input_path(d)) for man in manifests.values() for d in external_include_dirs(man))
+    specs = {(cfg['toolchain'], cfg.get('dx')) for cfg in modules.values() if 'toolchain' in cfg}
+    specs.update((tc, modules[m].get('dx')) for tu in by_tu.values() for m, tc in tu.get('toolchain', {}).items())
+    dirs.update(syntax_include_dirs(specs))
+    return acceptance_syntax(changes, configurations=configurations, macro_dirs=dirs, bodies=bodies,
+                             related_sources=related_sources, new_configurations=new_configurations,
+                             reconfigured=reconfigured)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -861,23 +877,25 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"]+)[>"]', re.M)
 def include_closure(root, src, incdirs, cache=None):
     """Files under ROOT reachable through #include from SRC (resolution: including file's directory for
     "..." includes, then the include directories in order). Files outside ROOT are not followed."""
-    return include_closure_many(root, [src], incdirs)
+    return include_closure_many(root, [src], incdirs, cache)
 
 
-def include_closure_many(root, sources, incdirs):
+def include_closure_many(root, sources, incdirs, cache=None):
     """Union of include closures for sources using the same include search directories."""
     root = Path(root).resolve()
     seen, todo = set(), [Path(src).resolve() for src in sources]
+    cache = {} if cache is None else cache
     while todo:
         p = todo.pop()
         if p in seen:
             continue
         seen.add(p)
-        try:
-            text = p.read_text(encoding='latin-1')
-        except OSError:
-            continue
-        for kind, name in INCLUDE.findall(text):
+        if p not in cache:
+            try:
+                cache[p] = syntax_gate.include_names(p.read_bytes().decode('latin-1'))
+            except OSError:
+                cache[p] = []
+        for kind, name in cache[p]:
             cands = ([p.parent] if kind == '"' else []) + [Path(d) for d in incdirs]
             for d in cands:
                 q = (d / name)
@@ -930,15 +948,17 @@ SOURCE_TREES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/lib
 HEADER_SUFFIXES = ('.h', '.hpp', '.inl')
 
 
-def dependency_graph(root):
+def dependency_graph(root, overrides=None):
     """{relpath: {(suite, TU key)}}: every file under ROOT reachable through #include from a manifest TU of any
     suite (TU texts included). The same include resolution as private_files/closures."""
     root = Path(root)
     out = {}
+    cache = {(root / rel).resolve(): syntax_gate.include_names(data.decode('latin-1'))
+             for rel, data in (overrides or {}).items()}
     for suite in suites.SUITES:
         m = suites.manifest(suite, root)
         for t in m['translation_units']:
-            for f in include_closure(root, root / tu_text_path(t), tu_include_dirs(root, m, t)):
+            for f in include_closure(root, root / tu_text_path(t), tu_include_dirs(root, m, t), cache):
                 out.setdefault(f, set()).add((suite, tu_key(t)))
     return out
 

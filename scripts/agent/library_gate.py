@@ -107,8 +107,6 @@ def promote(winner,allow_neutral=False):
     if not allow_neutral: raise ValueError('BareList source closure adds no core ledger claim; use --allow-neutral')
     A.ensure_consistent()
     source=Path(winner).read_bytes()
-    old=(A.ROOT/BL.SOURCE).read_bytes() if (A.ROOT/BL.SOURCE).exists() else None
-    A.acceptance_syntax_patch([{'old':(old or b'').decode('latin-1'),'new':source.decode('latin-1')}])
     metadata={'kind':'first-party-source-library','library':'BareList','source':BL.SOURCE,
               'header':'recon/libs/misc/common/BareList.h','header_sha256':HEADER_SHA,
               'oracle':LIBRARY_ORACLE,'oracle_sha256':LIBRARY_SHA,'methods':METHODS,
@@ -120,6 +118,11 @@ def promote(winner,allow_neutral=False):
     with A.exclusive(A.LOCK):
         if A.RECOVERY_LOCK.exists(): raise RuntimeError('Publication recovery is in progress')
         inputs=A.canonical_inputs();external=game_inputs();ledger=L.load()
+        old=(A.ROOT/BL.SOURCE).read_bytes() if (A.ROOT/BL.SOURCE).exists() else b''
+        A.acceptance_syntax({BL.SOURCE: (old, source)},
+                            configurations=lambda _: {'BareList.lib': A.suites.input_path(LIBRARY_ORACLE)},
+                            macro_dirs=[A.ROOT / 'recon/libs', Path(A.suites.input_path('assets/blood2src/Misc')),
+                                        *A.syntax_include_dirs([('msvc5_sp3', 'dx6sdk')])])
         if A.sha((A.ROOT/'recon/libs/misc/common/BareList.h').read_bytes())!=HEADER_SHA:
             raise RuntimeError('BareList header changed')
         with S.tree(label='library-base') as broot:
