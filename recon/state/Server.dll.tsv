@@ -884,6 +884,7 @@ impl_common.obj	?ic_SetupTranslationFromMatrix@@YAXPAV?$_CVector@M@@PAUDMatrix@@
 impl_common.obj	?ic_SetupTranslationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0xf8b0	21	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_StartCounter@@YAXPAUDCounter_t@@@Z	0xf904	11	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_UncompressRotation@@YAXPADPAUDRotation_t@@@Z	0x10232	645	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_UncompressSuperRotation@@YAXPADPAV?$_CVector@M@@1@Z	0x10095	194	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_UpperStrcmp@@YADPAD0@Z	0xfb79	16	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_WriteCompressRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z	0x101aa	35	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_WriteCompressVector@@YAXPAVCPacket@@PAV?$_CVector@M@@@Z	0xfb89	379	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp

@@ -996,20 +996,6 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 // 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).
 #define ROTATION_COMPRESS_LIMIT 0.999f
 
-inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
-{
-	float t;
-
-	forward->x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
-	forward->y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
-	forward->z = (float)bytes[2] / 127.0f;
-
-	// Compressed.. figure out the up vector.
-	VEC_SET(*up, forward->x, forward->y+50.0f, forward->z); // Here's our fake up vector.
-	t = -VEC_DOT(*forward, *up) / VEC_MAGSQR(*forward);
-	VEC_ADDSCALED(*up, *up, *forward, t);
-}
-
 void ic_EncodeCompressRotation(DRotation *pRot, CompRot *pCompRot)
 {
 	DMatrix mat;
@@ -1078,6 +1064,25 @@ void ic_WriteCompressRotation(CPacket *pPacket, DRotation *pRot)
 	ic_ReallyWriteCompressRotation(pPacket, &compRot);
 }
 
+void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)
+{
+	CompRot compRot;
+
+	compRot.m_Bytes[0] = (char)pPacket->ReadByte();
+	compRot.m_Bytes[1] = (char)pPacket->ReadByte();
+	compRot.m_Bytes[2] = (char)pPacket->ReadByte();
+
+	if(compRot.m_Bytes[0] >= 0)
+	{
+		compRot.m_Bytes[3] = (char)pPacket->ReadByte();
+		compRot.m_Bytes[4] = (char)pPacket->ReadByte();
+		compRot.m_Bytes[5] = (char)pPacket->ReadByte();
+	}
+
+	ic_UncompressRotation(compRot.m_Bytes, pRot);
+}
+
+// OURS: order relative to the reader follows Shogo debug 0x26e39.
 inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
 	// OURS: local order inferred from both VC5 builds.
@@ -1128,24 +1133,6 @@ inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 	quat_ConvertFromMatrix((float*)pRot, mat.m);
 }
 
-void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)
-{
-	CompRot compRot;
-
-	compRot.m_Bytes[0] = (char)pPacket->ReadByte();
-	compRot.m_Bytes[1] = (char)pPacket->ReadByte();
-	compRot.m_Bytes[2] = (char)pPacket->ReadByte();
-
-	if(compRot.m_Bytes[0] >= 0)
-	{
-		compRot.m_Bytes[3] = (char)pPacket->ReadByte();
-		compRot.m_Bytes[4] = (char)pPacket->ReadByte();
-		compRot.m_Bytes[5] = (char)pPacket->ReadByte();
-	}
-
-	ic_UncompressRotation(compRot.m_Bytes, pRot);
-}
-
 void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)
 {
 	DMatrix mat;
@@ -1171,8 +1158,9 @@ void ic_ReadYRotation(CPacket *pPacket, DRotation *pRot)
 
 void ic_AlignRotation(DRotation *pRot, DVector *pVector, DVector *pUp)
 {
-	DMatrix mat;
+	// OURS: local order inferred from Shogo debug 0x27270 and VC5.
 	DVector forward, right, up;
+	DMatrix mat;
 
 	// Get a frame of reference.
 	ic_BuildFrameOfReference(pVector, pUp, &right, &up, &forward);
@@ -1402,6 +1390,22 @@ void ic_FreeFileList(FileEntry *pList)
 	}
 }
 
+
+// OURS: inline helper placement inferred from the LT1 declaration order
+// and the two VC5 builds. The debug build emits this helper by its caller.
+inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
+{
+	float t;
+
+	forward->x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
+	forward->y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
+	forward->z = (float)bytes[2] / 127.0f;
+
+	// Compressed.. figure out the up vector.
+	VEC_SET(*up, forward->x, forward->y+50.0f, forward->z); // Here's our fake up vector.
+	t = -VEC_DOT(*forward, *up) / VEC_MAGSQR(*forward);
+	VEC_ADDSCALED(*up, *up, *forward, t);
+}
 
 float ic_Random(float min, float max)
 {
