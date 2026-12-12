@@ -1,7 +1,8 @@
 """Build + measure every source-available target against its oracle; write analysis/match_status.json.
 
 Usage:
-  python scripts/measure.py [--series b2_21] [--tc msvc5_sp3] [--link-tc TC] [--dx dx6sdk] [--only NAME] [--no-build]
+  python scripts/measure.py [--series b2_21] [--tc msvc5_sp3] [--link-tc TC] [--stock-link-host]
+                            [--dx dx6sdk] [--only NAME] [--no-build]
 
 This is the single authoritative measurement of source-available modules. For each target it records:
   - whole-file / identical-except-timestamps / header-region / Rich identity
@@ -41,6 +42,7 @@ def main(argv):
     ap.add_argument('--series', default='b2_21')
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--link-tc')
+    ap.add_argument('--stock-link-host', action='store_true', help='measure with the previous linker host selection')
     ap.add_argument('--dx', default='dx6sdk')
     ap.add_argument('--only', action='append')
     ap.add_argument('--no-build', action='store_true')
@@ -63,6 +65,7 @@ def main(argv):
 
 def run(a, lane, report):
     tag = a.tc + ('+' + a.link_tc if a.link_tc else '')
+    build_tag = tag + ('-stock' if a.stock_link_host else '')
     if lane:
         src = mktree.make(a.series, dst=str(lane / 'src'), pristine=suites.input_path('assets/blood2src'),
                           backend=a.patch_backend)
@@ -85,13 +88,15 @@ def run(a, lane, report):
     for name, proj, cfg, outname, oracle in TARGETS:
         if a.only and name not in a.only:
             continue
-        bdir = os.path.join(output, tag, name)
+        bdir = os.path.join(output, build_tag, name)
         oracle = target_oracle(oracle, lane)
         if not a.no_build:
             cmd = [sys.executable, os.path.join(ROOT, 'scripts', 'build.py'), proj, cfg, '--tc', a.tc,
                    '--dx', a.dx, '--src', src, '--out', bdir, '--map']
             if a.link_tc:
                 cmd += ['--link-tc', a.link_tc]
+            if a.stock_link_host:
+                cmd += ['--stock-link-host']
             if proj in ('cshell','object'):
                 import build_barelist
                 if os.path.isfile(os.path.join(ROOT,build_barelist.SOURCE)):
@@ -111,7 +116,7 @@ def run(a, lane, report):
                 cmd += ['--lib-first', lt]
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode:
-                status[name] = {'state': 'BUILD_FAILED', 'log': r.stdout[-2000:]}
+                status[name] = {'state': 'BUILD_FAILED', 'log': (r.stdout + r.stderr)[-2000:]}
                 print(name, 'BUILD_FAILED'); continue
         built = os.path.join(bdir, outname)
         mp = os.path.splitext(built)[0] + '.map'
@@ -141,7 +146,7 @@ def run(a, lane, report):
         status[name] = {
             'project': proj, 'config': cfg,
             'oracle': os.path.relpath(oracle, suites.oracle_root() if lane else ROOT).replace('\\', '/'),
-            'toolchain': tag, 'state': state,
+            'toolchain': tag, 'link_host_selection': 'stock' if a.stock_link_host else 'configured', 'state': state,
             'identical_except_timestamps': rep['identical_except_timestamps'],
             'rich_identical': rep['rich_identical'], 'header_diffs': rep['header_diffs'],
             'sections': {k: {'identical': v.get('identical'), 'vsize': v.get('vsize')} for k, v in rep['sections'].items()},

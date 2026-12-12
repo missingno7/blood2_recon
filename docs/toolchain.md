@@ -61,6 +61,27 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   different tied permutations and map survivor owners under the two hosts. Full traces,
   hashes, strict diagnostic results and limits: `docs/experiments/2026-10-18-crossproject/xp-link/REPORT.md` and its
   `measurements.json`, `icf-oracle.json`, `summary.json`.
+- **[OWNER DECISION, PROVISIONAL, 2026-12-12]** The default VC5 SP3 game build uses the historical
+  linker host for Object.lto (2.1 and Nightmare) and the standalone servers (Blood2sv and B2NmSrv).
+  Both CShell and CRes configurations use the stock host. Switch all game targets to the historical
+  host once the LTGUIMgr residue is resolved and a strict comparison under that host preserves
+  the 2.1 `CLTGUIFadeItemCtrl` deleting destructor. That function became ambiguous in the
+  all-historical, source-built CShell control.
+- **[EVIDENCE, 2026-12-12]** The `candidates/astra-object/series/CENSUS.md`, `profile.json` and
+  `audit.json` experiment on the two game source patches and selected host reproduced 59/59 Object
+  imports and 375/375 server imports with fixed response input order. It measured 100% strict
+  function bytes for both Objects and 99.82% for both servers. The combined eight-image game gate
+  recorded 363 new strict names and zero losses, including 17 gains from the source patches alone.
+  With the series held fixed through 0005, the three-round game gate recorded 346 new strict names,
+  zero losses and reproducible candidate images across all eight targets. Every compiler object
+  agreed between hosts after COFF timestamp normalization. This run used the private Git patch
+  backend to materialize the series because GNU patch could not start in the sandbox.
+- `scripts/build.py` holds the per-project switch and checks the SHA-256 pins from the host
+  control for SP3 `VC/BIN/link.exe` and `VC/REDIST/msvcrt.dll`. It runs byte-identical copies with an
+  empty `link.exe.local` in a fresh directory under `build/link-host/`, removed after the link.
+  The compiler and resource compiler use the existing toolchain environment. Explicit alternative
+  linker toolchains and `B2_LINK_DIR` overrides retain their diagnostic behavior. For a fixed-source
+  comparison, use `scripts/measure.py --stock-link-host` and `scripts/gate.py --compare-link-hosts`.
 - **[EVIDENCE]** Rich counts/order are unchanged by this CRT switch: CShell has 456 unmarked
   modules, one Cvtres500 1668 module and one Linker510 7303 export object; Blood2sv has 889
   unmarked modules plus one Cvtres500 1668 module and no export stamp. Moving `.res` from
