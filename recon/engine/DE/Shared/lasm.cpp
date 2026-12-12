@@ -202,9 +202,12 @@ void lasm_OURSPushFloatConstant(LAsmMgr_t *mgr)
 extern "C" double pow(double, double);
 void internal_Pow(LAsmMgr_t *mgr)
 {
-    float exponent = lasm_PopFloat();
-    float base = lasm_PopFloat();
-    lasm_PushFloat((float)pow((double)base, (double)exponent));
+    // OURS: operands and array spelling inferred. Shogo debug 0x2baab and Linux
+    // 0x6991c store the exponent one float above the base, popping it first.
+    float operands[2];
+    operands[1] = lasm_PopFloat();
+    operands[0] = lasm_PopFloat();
+    lasm_PushFloat((float)pow((double)operands[0], (double)operands[1]));
 }
 
 // OURS: return-stack views inferred from Blood II instruction/data references; the Shogo 
@@ -560,32 +563,36 @@ static void internal_PushConsoleVar()
     g_lasm_frame.code = (unsigned short *)((char *)g_lasm_frame.code + 4);
 }
 
-// OURS descriptive names; native bodies pop right then left and push one numeric result.
-// Native evidence (both images): an 8-byte frame holds the first popped float at the LVar_t value word
-// (offset 4), so the right operand is kept in an LVar_t-shaped local.
+// OURS descriptive names and operand grouping. Shogo Windows debug 0x2b7ae,
+// 0x2b88b, 0x2b8b4 and 0x2b8dd store both pops at -4 then -8. As in Pow,
+// the right operand is the higher float. Original array spelling unknown.
 void internal_Add(LAsmMgr_t *)
 {
-    LVar_t right;
-    right.value.float_value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() + right.value.float_value);
+    float operands[2];
+    operands[1] = lasm_PopFloat();
+    operands[0] = lasm_PopFloat();
+    lasm_PushFloat(operands[0] + operands[1]);
 }
 void internal_Sub(LAsmMgr_t *)
 {
-    LVar_t right;
-    right.value.float_value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() - right.value.float_value);
+    float operands[2];
+    operands[1] = lasm_PopFloat();
+    operands[0] = lasm_PopFloat();
+    lasm_PushFloat(operands[0] - operands[1]);
 }
 void internal_Mul(LAsmMgr_t *)
 {
-    LVar_t right;
-    right.value.float_value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() * right.value.float_value);
+    float operands[2];
+    operands[1] = lasm_PopFloat();
+    operands[0] = lasm_PopFloat();
+    lasm_PushFloat(operands[0] * operands[1]);
 }
 void internal_Div(LAsmMgr_t *)
 {
-    LVar_t right;
-    right.value.float_value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() / right.value.float_value);
+    float operands[2];
+    operands[1] = lasm_PopFloat();
+    operands[0] = lasm_PopFloat();
+    lasm_PushFloat(operands[0] / operands[1]);
 }
 
 // OURS: push helper inferred from the Shogo debug body 0x2b6be (the debug build calls it from every push opcode and
