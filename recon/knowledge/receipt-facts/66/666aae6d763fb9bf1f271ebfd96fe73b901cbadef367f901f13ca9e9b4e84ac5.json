@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Earlier helper placement and stack-order changes displaced both images. Including stdio before string as a control also closes the Server row, but retaining the existing engine header chain removes the duplicate direct include. No artificial declarations or order sweep."}

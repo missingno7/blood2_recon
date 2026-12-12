@@ -29,9 +29,9 @@ struct WorldPoly
     uint8 unknown00[0x10];
     Surface *surface; // +0x10
     uint8 unknown14[0x2c];
-    WORD vertexCount;
-    WORD extraVertexCount;
-    SPolyVertex vertices[1];
+    WORD m_nVertices;
+    WORD m_nExtraVertices;
+    SPolyVertex m_Vertices[1];
 };
 struct SharedTexture
 {
@@ -52,7 +52,7 @@ struct PolyQ
 };
 
 typedef char OursSPolyVertex24[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char OursWorldPolyVertexOffset[(offsetof(WorldPoly,vertices)==0x44)?1:-1];
+typedef char OursWorldPolyVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char OursPlainVertex32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char OursSurfaceTexture48[(offsetof(Surface,texture)==0x48)?1:-1];
 typedef char OursSharedTextureQueue18[(offsetof(SharedTexture,queuedPolies)==0x18)?1:-1];
@@ -64,8 +64,19 @@ typedef char OursPolyQueueNextOffset[(offsetof(PolyQ,next)==0x14)?1:-1];
 extern uint32 g_ClipMask;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
+#ifdef D3D_SDK242
+// OURS. The SDK queue flush writes two offsets and two scales at 0x482d4..0x482e3.
+// Its polygon loop hoists all four values. The shared world-stage globals remain separate.
+struct OursPanningUV { float offset[2], scale[2]; };
+static OursPanningUV s_Pan;
+#define g_PanningSkyUOffset s_Pan.offset[0]
+#define g_PanningSkyVOffset s_Pan.offset[1]
+#define g_PanningSkyUScale s_Pan.scale[0]
+#define g_PanningSkyVScale s_Pan.scale[1]
+#else
 extern float g_PanningSkyUScale, g_PanningSkyVScale;
 extern float g_PanningSkyUOffset, g_PanningSkyVOffset;
+#endif
 extern TLVertex *g_pClipVerts;
 extern IDirect3DDevice3 *g_pD3DDevice;
 extern int g_nWorldPoliesDrawn;
@@ -221,12 +232,30 @@ inline int r_BindSDKCloud(SharedTexture *pShared)
 #define r_BindPanningCloud(pShared, stage)	r_BindSDKCloud(pShared)
 #endif
 
+#ifdef D3D_SDK242
+#include "d3d_worldpoly_verts.h"
+#include "d3d_gouraud_lights.h"
+// Same SDK camera transform as d3d_worldpoly_singlepass.cpp.
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+{
+    DMatrix *pMat = &pParams->m_mView;
+    DVector *pSrc = &pVert->m_Vec;
+    float x, y, z;
+
+    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
+    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
+    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+    pSrc->x = x;
+    pSrc->y = y;
+    pSrc->z = z;
+}
+#else
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
+#endif
 extern int d3d_SetTLVertexBufferSize(int);
 
-#ifndef D3D_SDK242
 // The world-poly transform/clip/project and queue helpers of the dual-pass unit (d3d_world_lightmap_dualpass.cpp),
 // fully inlined here (no out-of-line copies of TransformClipProject / r_QueueTexturePoly in this unit). The
 // ProjectVertexToScreen copy the body calls is this unit's: B2 keeps it at 0xaaf0, between the body and
@@ -240,7 +269,42 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
     pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
 
+#ifdef D3D_SDK242
+#include "d3d_clipper.h"
+// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in d3d_sky_objects.cpp.
+// Keep both results before updating the caller. The count is read first in this spelling.
+static inline int ours_ClipPanningPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+{
+	TLVertex *pVerts, *pOut;
+	int nVerts;
+	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+
+	pOut = g_pClipVerts;
+	pVerts = *ppVerts;
+	nVerts = *pnVerts;
+
+	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+		return 0;
+
+	int count = nVerts;
+	TLVertex *result = pVerts;
+	*ppVerts = result;
+	*pnVerts = count;
+	return 1;
+}
+#else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+#endif
 
 inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
 {
@@ -265,7 +329,11 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         ++pVert;
     }
 
+#ifdef D3D_SDK242
+    if(!ours_ClipPanningPolygon(g_ClipMask, ppVertices, pnVertices))
+#else
     if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+#endif
         return 0;
 
     pVert = *ppVertices;
@@ -312,14 +380,13 @@ inline void ours_CopyDwords(void *pDest, void *pSrc, uint32 count)
         repne movsd
     }
 }
-#else
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+
+#ifndef D3D_SDK242
+#include "d3d_clipper.h"
 #endif
 
-#include "d3d_clipper.h"
-
+// SDK 0xbaf0 shares this loop and the existing queue copy (repne movsd at 0xc3f5).
 // OURS: one polygon body reached from r_DrawPanningSkyPolies at RVA 0x9430 (static: -Qip register entry, no stub).
-#ifndef D3D_SDK242
 static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
 {
     TLVertex localVertices[30];
@@ -379,90 +446,6 @@ static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
         ++g_nWorldPoliesDrawn;
     }
 }
-#else
-void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
-{
-    // The native 0x50e0 scalar-array constructor only returns ECX in EAX;
-    // leaving this automatic array uninitialized preserves those untouched fields.
-    TLVertex localVertices[30];
-    TLVertex *vertices=localVertices;
-    SPolyVertex *source;
-    int count, i;
-    Surface *surface;
-    SharedTexture *shared;
-    TextureQ *textureQueue;
-    PolyQ *polyQueue;
-
-    d3d_GetPolyVertices(poly,&source,&count);
-    for(i=0;i<count;++i,++source,++vertices)
-    {
-        DVector *position=source->position;
-        vertices->m_Vec=*position;
-        vertices->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];
-        vertices->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];
-        vertices->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];
-        vertices->rgb.a=g_FrameByte_52a14;
-        vertices->tu=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;
-        vertices->tv=(position->z+g_PanningSkyVOffset)*g_PanningSkyVScale;
-    }
-    vertices=localVertices;
-
-    d3d_ApplyGouraudPolyLights(poly,vertices,count);
-    if(g_ClipMask)
-    {
-        for(i=0;i<count;++i)
-            r_TransformFlatClipVertex(&vertices[i],&g_ViewParams);
-        if(!d3d_ClipPolygon(g_ClipMask,&vertices,&count))
-            return;
-        for(i=0;i<count;++i)
-            ProjectVertexToScreen(&vertices[i],&g_ViewParams);
-    }
-    else
-    {
-        DMatrix *fullTransform=&g_ViewParams.m_FullTransform;
-        for(i=0;i<count;++i)
-            vertices[i].rhw=MatVMul_InPlace_H(fullTransform,&vertices[i].m_Vec);
-    }
-
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-        (LPVOID)vertices,count,
-        D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
-
-    // Native post-draw list bookkeeping retains the SharedTexture's per-frame
-    // TextureQ and inserts this WorldPoly's range in its head-linked list.
-    surface=poly->surface;
-    shared=surface->texture;
-    textureQueue=shared->queuedPolies[0];
-    if(!textureQueue)
-    {
-        textureQueue=(TextureQ *)sb_Allocate(&g_TextureQBank);
-        textureQueue->m_pTexture=shared;
-        shared->queuedPolies[0]=textureQueue;
-        textureQueue->m_pPolies=0;
-        textureQueue->m_pNext=g_LMQHead;
-        g_LMQHead=textureQueue;
-    }
-    polyQueue=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    polyQueue->next=textureQueue->m_pPolies;
-    textureQueue->m_pPolies=polyQueue;
-    polyQueue->poly=poly;
-    polyQueue->firstVertex=(uint32)g_VertexQCount;
-    polyQueue->vertexCount=(uint32)count;
-    polyQueue->wasClipped=(vertices!=localVertices)?1:0;
-    polyQueue->clipMask=g_ClipMask;
-
-    if(g_VertexQCount+count>g_nTLVertexBuffer)
-    {
-        if(!d3d_SetTLVertexBufferSize(g_nTLVertexBuffer+count+0x5dc))
-            return;
-    }
-    memcpy(g_pTLVertexBuffer+g_VertexQCount,vertices,(size_t)count*sizeof(TLVertex));
-    g_VertexQCount+=count;
-    ++g_nWorldPoliesDrawn;
-}
-
-#endif
-
 // OURS API label; call-linked to r_DrawPanningSkyPolies at B2 RVA 0x9430.
 // The established texture binder and UV updater own their measured cache and
 // texture-load paths; the flush still drains queued polys when no cloud binds.

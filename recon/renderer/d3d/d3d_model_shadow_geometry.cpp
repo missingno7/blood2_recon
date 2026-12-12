@@ -1,13 +1,12 @@
 // OURS: temporary version-specific visibility at the existing TU seam. The SDK needs the measured helper
 // bodies inline; the retail path retains its proven out-of-line owners. The attempted native TU merge is
 // rejected for non-bijective literal-pool bindings, not hidden by ignores or verifier changes.
-// BINARY_DECOMPILED, UNPROVEN reconstruction of B2.1 d3d.ren 0x6d10..0x851f.
+// BINARY_DECOMPILED reconstruction of B2.1 d3d.ren 0x6d10..0x851f and SDK 0x8590..0x97af.
 // Native 6,160-byte aligned extent; this proposal completes the clipping, projection and batching body.
 // OURS: names and source packaging. Shared clippers retain their released/Jupiter ancestry via d3d_clipper.h.
 // Starting source context: current canonical TU plus the HOT-pinned candidates/claude-1017/msg/g1_S0_F012.cpp.
 // Corrections here follow the retail native walk: reversed triangle pointer array, signed visibility,
 // mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
-// The remaining two-byte x87 result-slot residue is UNPROVEN; see this lane's REPORT.md.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -28,7 +27,12 @@ extern OursModelData *ours_ModelCurrentData;  // measured B2 +0x1005241c
 extern int ours_ModelFrame;                // measured B2 +0x10052410
 extern void *ours_ModelBuffer94B;             // measured B2 +0x10052374: pointer table
 extern uint8 *ours_ModelNodeVisibility;       // measured B2 +0x100523a4
+#ifdef D3D_SDK242
+// OURS. SDK collects the model total at 0x48340, as in d3d_model_shadow_no_clip.cpp.
+extern int ours_ModelTriangleAccumulator;
+#else
 extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04
+#endif
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;        // measured B2 +0x10053238
 extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x1004e108
 
@@ -38,7 +42,7 @@ extern uint32 g_ClipMask;                           // B2 +0x10052554
 extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec
 extern TLVertex *g_pClipVerts;                      // B2 +0x10052558
 extern int g_nClipTests;                            // B2 +0x100529f8
-// Written-unproven ordinary-source restatement of native 0x8520. Its measured
+// Ordinary-source restatement of native 0x8520. Its measured
 // argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
 // Native computes x/y with the unadjusted reciprocal W, then adds source.z and
 // bias and uses that value in both the adjusted W and row-2 Z numerator.
@@ -69,7 +73,9 @@ extern void ours_ModelShadowProject_08520(DVector *, TLVertex *, float);
 // Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
 
 #ifdef D3D_SDK242
-inline int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
+// OURS. The SDK inlined exits carry 1 and 2 in AL. Retail uses the external int helper.
+typedef uint8 OursShadowClassification;
+static inline OursShadowClassification ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {
     unsigned int inside;
@@ -137,6 +143,7 @@ inline int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
 }
 
 #else
+typedef int OursShadowClassification;
 extern int ours_ClassifyShadowTriangle_08610(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
 #endif
 
@@ -217,27 +224,26 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
     float rz[3];
     DVector pt0, pt1, pt2;
 
+    vertexMap = (TLVertex **)ours_ModelBuffer94B;
     pFace = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) + ours_ModelFrame * 2;
     pFaceEnd = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) +
         *(uint32 *)((uint8 *)ours_ModelCurrentData + 0xa0);
     nFaces = pFaceEnd - pFace;
     bias = 0.0f - ours_ShadowZRange4e108;
-    vertexMap = (TLVertex **)ours_ModelBuffer94B;
     pBatchEnd = &batch[1500];
     pBatch = batch;
     biasStep = ours_ShadowZRange4e108 / ((nFaces * 3) >> 2);
 
-    while(nFaces)
+    for (; nFaces--; ++pFace)
     {
         if((signed char)ours_ModelNodeVisibility[pFace->visibilityIndex09])
         {
-
-        v[0] = vertexMap[pFace->vertex[2]];
-        v[1] = vertexMap[pFace->vertex[1]];
-        v[2] = vertexMap[pFace->vertex[0]];
-        switch(ours_ClassifyShadowTriangle_08610(g_ClipMask, &clipPlanes, v[0], v[1], v[2]))
-        {
-            case 0:
+            v[0] = vertexMap[pFace->vertex[2]];
+            v[1] = vertexMap[pFace->vertex[1]];
+            v[2] = vertexMap[pFace->vertex[0]];
+            OursShadowClassification classification = ours_ClassifyShadowTriangle_08610(g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
+            if (!classification)
+            {
                 SHADOW_FACING(v[0], v[1], v[2], bFacing);
                 if(bFacing)
                 {
@@ -251,24 +257,28 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
                     pBatch += 3;
                     if(pBatch == pBatchEnd)
                     {
+#ifdef D3D_SDK242
+                        ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+#else
                         g_nModelTrisDrawn += (pBatch - batch) / 3;
+#endif
                         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, 1500, (DWORD)0x1c);
                         pBatch = batch;
                     }
                 }
-                break;
-
-            case 2:
+            }
+            else if (classification == 2)
+            {
                 VEC_COPY(pBatch[0].m_Vec, v[0]->m_Vec);
                 VEC_COPY(pBatch[1].m_Vec, v[1]->m_Vec);
                 VEC_COPY(pBatch[2].m_Vec, v[2]->m_Vec);
                 pVerts = pBatch;
                 nVerts = 3;
                 if(!d3d_ClipPolygon(clipPlanes, &pVerts, &nVerts))
-                    break;
+                    continue;
                 SHADOW_FACING(&pVerts[0], &pVerts[1], &pVerts[2], bFacing);
                 if(!bFacing)
-                    break;
+                    continue;
                 {
                     TLVertex *pVert;
                     TLVertex *pPolyEnd = pVerts + nVerts;
@@ -280,27 +290,31 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
                 bias += biasStep;
                 if(pBatch + (nVerts - 2) * 3 >= pBatchEnd)
                 {
+#ifdef D3D_SDK242
+                    ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+#else
                     g_nModelTrisDrawn += (pBatch - batch) / 3;
+#endif
                     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
                     pBatch = batch;
                 }
                 for(--nVerts, i = 1; i < nVerts; i++)
                 {
-                    pBatch[0] = pVerts[0];
-                    pBatch[1] = pVerts[i];
-                    pBatch[2] = pVerts[i + 1];
-                    pBatch += 3;
+                    *pBatch++ = pVerts[0];
+                    *pBatch++ = pVerts[i];
+                    *pBatch++ = pVerts[i + 1];
                 }
-                break;
+            }
         }
-        }
-        ++pFace;
-        --nFaces;
     }
 
     if(pBatch != batch)
     {
+#ifdef D3D_SDK242
+        ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+#else
         g_nModelTrisDrawn += (pBatch - batch) / 3;
+#endif
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
     }
 }
