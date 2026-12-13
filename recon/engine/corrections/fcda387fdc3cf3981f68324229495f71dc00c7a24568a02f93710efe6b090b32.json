@@ -1,0 +1,469 @@
+{
+ "manifest_delta": {
+  "sha256": "36b3f34bae7b594ed1c9ae387eb6f46094893be74324952d86b2492cdcea7bc5",
+  "identity": "fcda387fdc3cf3981f68324229495f71dc00c7a24568a02f93710efe6b090b32",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "718b6c075fc0862d2a6fb697d14dc2e7f0a403445f81409c9680358600489686"
+   },
+   "candidate_sha256": "0f1f1a547640900696342da7bcf38327ffecfbe2613ad539e5590826a1d88b09",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Server.dll",
+     "reason": "OURS: VC5 decorations inferred from reconstructed declarations. The retail Server and Client PE images contain neither spelling and lack COFF symbol tables. Node+0x10 is loaded as Leaf in de_mainworld.cpp; de_world_lt1.h locates FastNode at +0x28. Shogo Mac 0x9d6c and Linux 0xb0c70 read +0x10, and VisitPVS (Mac 0x55e64 and Linux 0x5700c) consumes a leaf with a list count at +0x2c. The AddVisibleObjects callback consumes the fast-node object list and retains its separate signature.",
+     "old": {
+      "tu": "recon/engine/DE/MiniServ/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+      "fact": [
+       "functions",
+       "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+       "0x1d0b5"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x1d0b5",
+       79
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/DE/MiniServ/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+      "fact": [
+       "functions",
+       "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+       "0x1d0b5"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x1d0b5",
+       79
+      ]
+     },
+     "accepted": [
+      "EXACT_MATCH",
+      "0x1d0b5",
+      79
+     ],
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+       "rva": "0x1d0b5",
+       "size": 79,
+       "sha256": "a0c5748dc134890a5d00ce94a514f9d077d4bea276f75759d3f3b9a2b370e950",
+       "prefix": "8b5424088b4c24045633f6f60103753b",
+       "suffix": "0158eb0233c08b4c812cebc08bc65ec3",
+       "highlow": [
+        "0x1d0ea"
+       ],
+       "references": {
+        "0x1d0b5": [
+         [
+          "E8",
+          "0x1ce38"
+         ],
+         [
+          "E8",
+          "0x2833c"
+         ],
+         [
+          "E8",
+          "0x28591"
+         ]
+        ],
+        "0x1d104": [
+         [
+          "E8",
+          "0x1cd0c"
+         ],
+         [
+          "E8",
+          "0x28314"
+         ],
+         [
+          "E8",
+          "0x28540"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Server.dll",
+        "ServerMgr.obj",
+        "??0VisitPVSRequest@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x1d104",
+        41
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "??0VisitPVSRequest@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x1d104",
+        41
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+        "EXACT_MATCH",
+        "0x1d0b5",
+        79
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "?sm_UpdateClientInWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z",
+        "EXACT_MATCH",
+        "0x1ccea",
+        971
+       ]
+      ],
+      "caller": null
+     }
+    },
+    {
+     "op": "correct",
+     "module": "Server.dll",
+     "reason": "OURS: VC5 decorations inferred from reconstructed declarations. The retail Server and Client PE images contain neither spelling and lack COFF symbol tables. Node+0x10 is loaded as Leaf in de_mainworld.cpp; de_world_lt1.h locates FastNode at +0x28. Shogo Mac 0x9d6c and Linux 0xb0c70 read +0x10, and VisitPVS (Mac 0x55e64 and Linux 0x5700c) consumes a leaf with a list count at +0x2c. The AddVisibleObjects callback consumes the fast-node object list and retains its separate signature.",
+     "old": {
+      "tu": "recon/engine/DE/MiniServ/ServerMgr.cpp",
+      "object": "ServerMgr.obj",
+      "symbol": "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+      "fact": [
+       "ignore",
+       "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+       null
+      ],
+      "row": [
+       "IGNORED",
+       "0x1d0b5",
+       79
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/DE/MiniServ/ServerMgr.cpp",
+      "object": "ServerMgr.obj",
+      "symbol": "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+      "fact": [
+       "ignore",
+       "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+       null
+      ],
+      "row": [
+       "IGNORED",
+       "0x1d0b5",
+       79
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+       "rva": "0x1d0b5",
+       "size": 79,
+       "sha256": "a0c5748dc134890a5d00ce94a514f9d077d4bea276f75759d3f3b9a2b370e950",
+       "prefix": "8b5424088b4c24045633f6f60103753b",
+       "suffix": "0158eb0233c08b4c812cebc08bc65ec3",
+       "highlow": [
+        "0x1d0ea"
+       ],
+       "references": {
+        "0x1d0b5": [
+         [
+          "E8",
+          "0x1ce38"
+         ],
+         [
+          "E8",
+          "0x2833c"
+         ],
+         [
+          "E8",
+          "0x28591"
+         ]
+        ],
+        "0x1d104": [
+         [
+          "E8",
+          "0x1cd0c"
+         ],
+         [
+          "E8",
+          "0x28314"
+         ],
+         [
+          "E8",
+          "0x28540"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Server.dll",
+        "ServerMgr.obj",
+        "??0VisitPVSRequest@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x1d104",
+        41
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "??0VisitPVSRequest@@QAE@XZ",
+        "EXACT_MATCH",
+        "0x1d104",
+        41
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+        "EXACT_MATCH",
+        "0x1d0b5",
+        79
+       ],
+       [
+        "Server.dll",
+        "s_client.obj",
+        "?sm_UpdateClientInWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z",
+        "EXACT_MATCH",
+        "0x1ccea",
+        971
+       ]
+      ],
+      "caller": null
+     }
+    }
+   ]
+  },
+  "manifest_sha256": "848e17e7656ae278f4439baab47c8018868669e370dac4157bc126859e85f618",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/engine/DE/MiniServ/s_client.cpp",
+   "recon/engine/DE/MiniServ/ServerMgr.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [
+   {
+    "op": 1,
+    "tu": "recon/engine/DE/MiniServ/s_client.cpp",
+    "obj": "s_client.obj",
+    "renames": {
+     "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z": "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+    },
+    "modules": [
+     "Server.dll"
+    ]
+   },
+   {
+    "op": 2,
+    "tu": "recon/engine/DE/MiniServ/ServerMgr.cpp",
+    "obj": "ServerMgr.obj",
+    "renames": {
+     "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z": "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+    },
+    "modules": [
+     "Server.dll"
+    ]
+   }
+  ],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Server.dll",
+    "ServerMgr.obj",
+    "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "IGNORED",
+    "0x1d0b5",
+    79
+   ],
+   "candidate": null
+  },
+  {
+   "key": [
+    "Server.dll",
+    "ServerMgr.obj",
+    "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+   ],
+   "accepted": null,
+   "baseline": null,
+   "candidate": [
+    "IGNORED",
+    "0x1d0b5",
+    79
+   ]
+  },
+  {
+   "key": [
+    "Server.dll",
+    "s_client.obj",
+    "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+   ],
+   "accepted": [
+    "EXACT_MATCH",
+    "0x1d0b5",
+    79
+   ],
+   "baseline": [
+    "EXACT_MATCH",
+    "0x1d0b5",
+    79
+   ],
+   "candidate": null
+  },
+  {
+   "key": [
+    "Server.dll",
+    "s_client.obj",
+    "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+   ],
+   "accepted": null,
+   "baseline": null,
+   "candidate": [
+    "EXACT_MATCH",
+    "0x1d0b5",
+    79
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Server.dll",
+     "s_client.obj",
+     "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+    ],
+    "unmasked": 75,
+    "dir32": 1,
+    "rel32": 0,
+    "checks_sha256": "a24e94df3caf1071629265e6aab236a442b6d0be9c16f26c3801976a4eda930d",
+    "code_sha256": "e6d1a836567d87846d06372be93a20c72748fb3d632963d03af97d1cea2c8eb3",
+    "relocations_sha256": "4597989f3f610ed5ea4a1a58be0ca03fb68a9b55c6c8d2ae10a5655eb947b027"
+   },
+   {
+    "key": [
+     "Server.dll",
+     "ServerMgr.obj",
+     "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
+    ],
+    "status": "IGNORED",
+    "row_sha256": "74767c2c8718a9cb3fb48f50ce65910eb4b4bce7bf0af4004e893d4a173fdeaf",
+    "code_sha256": "e6d1a836567d87846d06372be93a20c72748fb3d632963d03af97d1cea2c8eb3",
+    "relocations_sha256": "2d29f883d510b1bae41ccfd06052013f34a277f35ce6c857156557aeafb3cefd"
+   }
+  ],
+  "inputs_sha256": "7ba92ab012eb53ea60bfd7c17a2f61e227da1cb8b7d870bc418f2f6d26430490",
+  "builds": [
+   {
+    "compiled": 394,
+    "cache": {
+     "hits": 0,
+     "misses": 394
+    },
+    "proof_sha256": "8721d5a6dd1bac94cce98ce043710636d3c6f2acbc080f9820bfe668cb4372f6"
+   },
+   {
+    "compiled": 394,
+    "cache": {
+     "hits": 0,
+     "misses": 394
+    },
+    "proof_sha256": "fea0fe0a6cf5aef40d0e138d38336b4b3e072ffae4ccea49b3c63db57058f228"
+   },
+   {
+    "compiled": 394,
+    "cache": {
+     "hits": 0,
+     "misses": 394
+    },
+    "proof_sha256": "fea0fe0a6cf5aef40d0e138d38336b4b3e072ffae4ccea49b3c63db57058f228"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 22,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1704
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "IGNORED": 19,
+    "UNPROVEN": 34,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 11,
+    "EXACT_MATCH": 2395
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 161
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 59,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 16,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 347
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 143
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/engine/DE/MiniServ/ServerMgr.cpp": "fdc5aed5f03ebd358566e369bc3bf57c0fd188580200676e0b3e1327f7d67143",
+   "recon/engine/DE/MiniServ/s_client.cpp": "1e65aefb118c5e57f963a658d888ecc0773a206c5cda107ac618cf0d6e6ea288",
+   "recon/engine/DE/Common/World/visit_pvs.cpp": "83b55afdc7829e1817260741bf98987a4de78d08eac0cfcbdce577b12dc5933e",
+   "recon/engine/include/engine_avp2/de_world_lt1.h": "a8f7a3ef6fc0c4b95e443c02aac4d0ec0a699b7248dccd57977bff8bc8c9fff1",
+   "recon/engine/manifest.json": "848e17e7656ae278f4439baab47c8018868669e370dac4157bc126859e85f618"
+  },
+  "record": "recon/engine/corrections/fcda387fdc3cf3981f68324229495f71dc00c7a24568a02f93710efe6b090b32.json"
+ }
+}

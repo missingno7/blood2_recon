@@ -3286,8 +3286,8 @@
    },
    "ignore": {
     "Server.dll": [
-     "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
-     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+     "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
     ]
    },
    "include_dirs": [
@@ -4358,10 +4358,10 @@
      "?sm_FTCloseFn@@YAXPAUFTServ_t@@PAVDStream@@@Z": "0x1be7d",
      "?sm_FTCantOpenFileFn@@YAHPAUFTServ_t@@PAD@Z": "0x1be99",
      "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z": "0x1ca0d",
-     "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z": "0x1d0b5",
      "_$E3": "0x1d365",
      "_$E2": "0x1d36f",
-     "?sm_RemoveObjectFromSky@@YAKPAVCServerMgr@@PAVDObject@@@Z": "0x1d4d1"
+     "?sm_RemoveObjectFromSky@@YAKPAVCServerMgr@@PAVDObject@@@Z": "0x1d4d1",
+     "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z": "0x1d0b5"
     },
     "Client.exe": {
      "?NumBytesToWrite@CPacket@@QAEHXZ": "0x46210",

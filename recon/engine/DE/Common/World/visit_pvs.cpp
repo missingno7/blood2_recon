@@ -16,7 +16,7 @@ struct UserPortal_t;
 
 struct VisitPVSRequest
 {
-    FastNode_t *m_pViewNode;
+    Leaf_t *m_pViewNode;
     DDWORD m_pWorldBsp;
     void (*m_ObjectCallback)(DObject *, void *);
     void (*m_LeafCallback)(Leaf_t *, void *);
@@ -222,11 +222,11 @@ void VisitPVS(VisitPVSRequest *pRequest)
     int i;
     g_pVisBufEnd = &objectBuffer[5000];
     g_pCurVisitRequest = pRequest;
-    if(pRequest->m_pViewNode && ((Leaf *)pRequest->m_pViewNode)->m_nLeafLists > 0)
+    if(pRequest->m_pViewNode && pRequest->m_pViewNode->m_nLeafLists > 0)
     {
-        for(iList = 0; iList < ((Leaf *)pRequest->m_pViewNode)->m_nLeafLists; ++iList)
+        for(iList = 0; iList < pRequest->m_pViewNode->m_nLeafLists; ++iList)
         {
-            pList = &((Leaf *)pRequest->m_pViewNode)->m_LeafLists[iList];
+            pList = &pRequest->m_pViewNode->m_LeafLists[iList];
             if(iList != 0)
             {
                 pPortal = &((WorldBsp *)pRequest->m_pWorldBsp)->m_Portals[pList->m_PortalID];

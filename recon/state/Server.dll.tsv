@@ -1208,7 +1208,7 @@ s_client.obj	??1UpdateInfo@@QAE@XZ	0x1d38d	57	EXACT_MATCH	recon/engine/DE/MiniSe
 s_client.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@PAV1@@Z	0xe1c2	35	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?AddVisibleObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x1d12d	67	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
-s_client.obj	?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z	0x1d0b5	79	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
+s_client.obj	?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z	0x1d0b5	79	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?IsClientInTrouble@@YAHPAUClient_t@@@Z	0x1d31d	72	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?NumBytesToWrite@CPacket@@QAEHXZ	0xb204	18	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?Release@CSoundTrack@@QAEXPAE@Z	0x1c2a7	45	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp

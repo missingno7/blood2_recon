@@ -2190,7 +2190,7 @@ struct VisitPVSRequest
         m_pUserData = NULL;
     }
 
-    FastNode_t      *m_pViewNode;   // +0x00
+    Leaf_t          *m_pViewNode;   // +0x00
     DDWORD          m_Unk_04;       // +0x04 the world BSP (sm_IterateVisList)
     VisitObjectFn   m_ObjectCallback;   // +0x08
     VisitLeafFn     m_LeafCallback; // +0x0c
@@ -2209,17 +2209,17 @@ struct Node_t
     DDWORD          m_Unk_04;
     DPlane          *m_pPlane;      // +0x08
     DDWORD          m_Unk_0C;
-    FastNode_t      *m_pFastNode;   // +0x10
+    Leaf_t          *m_pLeaf;       // +0x10
     BYTE            m_Unk_14[0x2c - 0x14];
     Node_t          *m_Sides[2];    // +0x2c back, front
 };
 #define NF_IN       1
 #define NF_OUT      2
 
-// The BSP leaf's node containing the point (world.h inline; Client.exe expands it here).
-inline FastNode_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
+// The BSP leaf containing the point (world.h inline; Client.exe expands it here).
+inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
 {
-    FastNode_t *pRet;
+    Leaf_t *pRet;
     float dot;
 
     pRet = NULL;
@@ -2228,8 +2228,8 @@ inline FastNode_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
         if(pRoot->m_Flags & (NF_IN | NF_OUT))
             return pRet;
 
-        if(pRoot->m_pFastNode)
-            pRet = pRoot->m_pFastNode;
+        if(pRoot->m_pLeaf)
+            pRet = pRoot->m_pLeaf;
 
         dot = DIST_TO_PLANE(*pPoint, *pRoot->m_pPlane);
         pRoot = *(pRoot->m_Sides + (dot >= -0.0001f));
@@ -2244,7 +2244,7 @@ void        sm_ActivateObject(DObject *pObj, void *pUser);
 void sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj)
 {
 	VisitPVSRequest request;
-	FastNode_t *pNode;
+	Leaf_t *pNode;
 
 	if(g_bAutoDeactivate && pServerMgr->m_pWorld)
 	{
@@ -2355,7 +2355,7 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 	VisitPVSRequest request;
 	SendToVisibleInfo info;
 	Client *pClient;
-	FastNode_t *pNode; // OURS name; separate FindPointInTree result in original Shogo ELF.
+	Leaf_t *pNode; // OURS name; separate FindPointInTree result in original Shogo ELF.
 
 	if(pServerMgr->m_Clients.m_nElements)
 	{

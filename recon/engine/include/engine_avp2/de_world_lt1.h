@@ -114,7 +114,7 @@ typedef struct Node_t
     DPlane          *m_pPlane;          // +0x08
     D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
     D_WORD          m_Unknown0E;
-    Leaf            *m_pLeaf;           // +0x10
+    Leaf_t          *m_pLeaf;           // +0x10
     struct WorldBsp_t *m_pWorldBsp;     // +0x14
     DVector         m_Center;           // +0x18
     float           m_Radius;           // +0x24
