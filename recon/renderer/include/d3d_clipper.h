@@ -387,7 +387,7 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 	int nVerts;
 	T *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
 
-#ifdef D3D_CLIPPER_SDK_TEMPLATES
+#if defined(D3D_CLIPPER_SDK_TEMPLATES) || defined(D3D_CLIPPER_VERTEX_ACCESSOR)
 	pOut = T::GetClipVerts();
 #else
 	pOut = g_pClipVerts;

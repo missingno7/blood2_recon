@@ -93,10 +93,68 @@ extern float g_TextureUVScale[2][2];
 #define LIGHTMAP_UV_SCALE(iStage, i)	g_TextureUVScale[iStage][i]
 #endif
 
+#ifdef D3D_SDK242
+// SDK 0xe340+0xd expands the vertex selection from d3d_worldpoly_verts.h.
+// Shogo Mac r_ReallyDrawLMDualPass calls r_GetPolyVertices at 0x15b148.
+extern int		g_CV_FixTJunc;		// 0x10052c58 "FixTJunc"
+
+// The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
+inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
+{
+	if(g_CV_FixTJunc)
+	{
+		*ppVertices = &pPoly->m_Vertices[pPoly->m_nVertices];
+		*pnVertices = pPoly->m_nExtraVertices;
+	}
+	else
+	{
+		*ppVertices = pPoly->m_Vertices;
+		*pnVertices = pPoly->m_nVertices;
+	}
+}
+#else
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
+#endif
 extern int d3d_SetTLVertexBufferSize(int);
 extern int d3d_BindLightmap(LMPoly *);
+#ifdef D3D_SDK242
+// SDK cached bind from d3d_bsp_segment_query.cpp. The two paths each use it
+// for both fallback cases. SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
+struct CachedLightmapPage
+{
+    uint32 m_Unknown00[2];
+    uint32 m_MemoryBytes;          // +0x08
+    uint32 m_FrameCode;            // +0x0c
+    uint32 m_Unknown10;
+    LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
+};
+extern LPDIRECT3DDEVICE3 g_pD3DDevice;
+extern RenderStruct *g_pStruct;
+extern RTexture *g_pBoundTextures[2];              // 0x10053560
+extern int g_LightmapTextureStage;                 // 0x10053078
+extern WORD g_CurFrameCode;                        // 0x10052a5c
+
+inline int r_BindCachedLightmap(WorldPoly *pPoly)
+{
+    CachedLightmapPage *pPage = (CachedLightmapPage *)pPoly->m_pCachedPage;
+
+    if(!pPage)
+        return 0;
+    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+        return 1;
+
+    if(pPage->m_FrameCode != g_CurFrameCode)
+    {
+        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
+        pPage->m_FrameCode = g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    return 1;
+}
+#else
 extern int r_BindCachedLightmap(WorldPoly *pPoly);
+#endif
 extern void r_QueueFlatPoly(WorldPoly *);
 
 // The camera transform and the screen projection of a clipped vertex. Inline here (c840 expands both); the kept
@@ -105,14 +163,24 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
+    float x, y;
+#ifndef D3D_SDK242
+    float z;
+#endif
 
     x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
     y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
+    // Shogo Mac r_TransformPoint at 0x15c04c..54 stores Z before X and Y.
+#ifdef D3D_SDK242
+    pSrc->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+#else
     z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+#endif
     pSrc->x = x;
     pSrc->y = y;
+#ifndef D3D_SDK242
     pSrc->z = z;
+#endif
 }
 
 inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
@@ -152,6 +220,43 @@ HaveQueue:
     return pPolyQ;
 }
 
+#ifdef D3D_SDK242
+// c740: the lightmap pass vertices (position, frame light colour, lightmap UVs). RHW and specular are not written.
+static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+{
+    while(nVertices > 0)
+    {
+        VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
+        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->SetTCoordsRaw(pSource->m_LMU, pSource->m_LMV);
+        ++pSource;
+        ++pOut;
+        --nVertices;
+    }
+}
+
+// c780: position and frame light colour with the dynamic lightmap UVs (the surface's lightmap axes from the poly's
+// lightmap origin, 1/20 texel scale and half-texel offset, the stage-0 UV scale).
+static inline void BuildDynamicLightmapVertices(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+{
+    DVector delta;
+    while(nVertices > 0)
+    {
+        --nVertices;
+        VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
+        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        pOut->SetTCoordsRaw(
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*0.05f + 0.5f) * g_LightmapUVScale[1],
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*0.05f + 0.5f) * g_LightmapUVScale[0]);
+        ++pSource;
+        ++pOut;
+    }
+}
+
+// c840 (out-of-line copy): camera-transform, clip and project the polygon, or put it through the full matrix when
+// no clip planes are set. OURS: every caller passes 0 as the fourth argument and the copy does not read it.
+#else
 // c740: the lightmap pass vertices (position, frame light colour, lightmap UVs). RHW and specular are not written.
 static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
@@ -202,6 +307,58 @@ static inline void BuildDynamicLightmapVertices(WorldPoly *pPoly, TLVertex *pOut
 
 // c840 (out-of-line copy): camera-transform, clip and project the polygon, or put it through the full matrix when
 // no clip planes are set. OURS: every caller passes 0 as the fourth argument and the copy does not read it.
+#endif
+#ifdef D3D_SDK242
+// Mac 0x15bbd8 and 0x15bc88 call the translate policy on both paths.
+// The two paths share the success return at 0x15bc9c. SDK 0xe110 is the
+// retained copy called from 0xe340+0x797. Names and packaging are OURS.
+struct TCoord_Translate
+{
+    template<class V> static void HandleTCoords(V *v) { v->TranslateTCoords(); }
+};
+struct TCoord_NoTranslate
+{
+    template<class V> static void HandleTCoords(V *) {}
+};
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            TCoord_Translate::HandleTCoords(pVert);
+            ++pVert;
+        }
+    }
+    else
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            r_TransformFlatClipVertex(pVert, pParams);
+            ++pVert;
+        }
+
+        if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+            return 0;
+
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            ProjectVertexToScreen(pVert, pParams);
+            TCoord_Translate::HandleTCoords(pVert);
+            ++pVert;
+        }
+    }
+    return 1;
+}
+
+#else
 inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
 {
     TLVertex *pVert;
@@ -237,11 +394,38 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     return 1;
 }
 
+#endif
+#ifdef D3D_SDK242
+// Shogo Mac 0x15be24 calls TLVertex::GetClipVerts. This SDK unit
+// uses the accessor with the six external plane functions at 0x97b0..0xa5a0.
+#define D3D_CLIPPER_VERTEX_ACCESSOR
+#endif
 #include "d3d_clipper.h"	// OURS: shared frustum clippers and d3d_ClipPolygon dispatcher (see the header)
 
 // ca40 / cae0: the dynamic lightmap UVs of placed vertices. Both callers pass stage 0, which -Qip propagates into
 // the bodies (absolute g_TextureUVScale[0] operands). Native has two identical copies with their own constant
 // packets (ca40 for the clipped path, cae0 for the vertex-buffer path), so these are two helpers (names ours).
+#ifdef D3D_SDK242
+// Shogo Mac 0x15b1d0 and 0x15b43c use Translate and NoTranslate respectively.
+// SDK +0x226/+0x22c load the U then V scales from 0x49544 and 0x49540.
+template<class TC>
+inline void r_SetupLitLMTCoords(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, TC *pTranslate)
+{
+    DVector delta;
+    while(nVertices > 0)
+    {
+        --nVertices;
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        pOut->SetTCoordsRaw(
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*0.05f + 0.5f) * g_LightmapUVScale[1],
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*0.05f + 0.5f) * g_LightmapUVScale[0]);
+        TC::HandleTCoords(pOut);
+        ++pSource;
+        ++pOut;
+    }
+}
+
+#else
 static inline void SetDynamicLightmapUVs(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, int iStage)
 {
     while(nVertices > 0)
@@ -292,6 +476,7 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly *pPoly, TLVertex *pOut, 
     }
 }
 
+#endif
 // Copies count dwords. OURS name; a strongly supported reconstruction of an inline-asm helper, not proven source:
 // the vertex-queue copies of this unit (d3d.ren 0xe22d) and of the panning sky (0xaac0) are the only `repne movsd`
 // (f2 a5) in d3d.ren (ICL's own block copies are `rep movsd`, f3 a5, 97 sites), with the operands staged in stack
@@ -322,8 +507,13 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
 
     if(g_ClipMask)
     {
+        // Mac 0x15b168 and 0x15b1e8 reload the current pointer for both copies.
         pVertices = localVertices;
+#ifdef D3D_SDK242
+        CopyLightmapVertices(pVertices, pSource, nVertices);
+#else
         CopyLightmapVertices(localVertices, pSource, nVertices);
+#endif
         if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
         {
             if(pPoly->m_pLightLinks)
@@ -332,14 +522,22 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
                 {
                     if(pVertices == localVertices)
                     {
+#ifdef D3D_SDK242
+                        r_SetupLitLMTCoords(pPoly, pVertices, pSource, nVertices, (TCoord_Translate *)0);
+#else
                         SetDynamicLightmapUVs(pPoly, pVertices, pSource, nVertices, 0);
+#endif
                     }
                     else
                     {
                         // Clipping moved the vertices: rebuild them with the dynamic lightmap UVs and clip again.
                         nVertices = nSource;
                         pVertices = localVertices;
+#ifdef D3D_SDK242
+                        BuildDynamicLightmapVertices(pPoly, pVertices, pSource, nVertices);
+#else
                         BuildDynamicLightmapVertices(pPoly, localVertices, pSource, nVertices);
+#endif
                         if(!TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
                             return;
                     }
@@ -394,7 +592,11 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
         {
             if(d3d_BindLightmap((LMPoly *)pPoly))
             {
+#ifdef D3D_SDK242
+                r_SetupLitLMTCoords(pPoly, pVertices, pSource, nVertices, (TCoord_NoTranslate *)0);
+#else
                 SetVertexBufferLightmapUVs(pPoly, pVertices, pSource, nVertices, 0);
+#endif
             }
             else if(!r_BindCachedLightmap(pPoly))
             {

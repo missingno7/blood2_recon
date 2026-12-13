@@ -284,7 +284,10 @@ d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x21f20	112	EXACT_MATCH	recon/
 d3d_world_gouraud.obj	?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z	0x21470	2608	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x213b0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_light_add.obj	?ours_AddDynamicLightToWorldBsp@@YAXPAULTObject@@@Z	0x21f90	1216	EXACT_MATCH	recon/renderer/d3d/d3d_world_light_add.cpp
+d3d_world_lightmap_dualpass.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
+d3d_world_lightmap_dualpass.obj	?TransformClipProject@@YAHPAPAVTLVertex@@PAHPAUViewParams@@H@Z	0xe110	560	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0xb800	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
+d3d_world_lightmap_dualpass.obj	?r_DrawLMDualPass@@YAXPAUWorldPoly@@@Z	0xe340	3968	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_visibility_storage.obj	?Init@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKG@Z	0x36450	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	?SetSize@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHK@Z	0x36370	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	?_InitArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXG@Z	0x28170	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
