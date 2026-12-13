@@ -5,7 +5,49 @@
    "toolchain": "msvc5_sp3",
    "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
    "flags_evidence": "bindmgr.cpp: all functions match only with /O1 (not /O2, /Os+/Oy+/Ob1+/Gy, /Od); /G5 indistinguishable so far; _MBCS: stringmgr.cpp uses the <tchar.h> MBCS mappings (Shogo 2.2 debug build calls the out-of-line _tcsinc/_tcscmp/_tcsicmp inline wrappers); assumed project-wide (AppWizard default), codegen-neutral elsewhere so far",
-   "include_dirs": []
+   "include_dirs": [],
+   "classifications": {
+    "0x2e070": {
+     "size": 821,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2e760": {
+     "size": 14,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2e7b0": {
+     "size": 10,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2e7ba": {
+     "size": 10,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2ecb0": {
+     "size": 5,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2ecb5": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2efd0": {
+     "size": 7,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x3c2f0": {
+     "size": 113,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2c940": {
+     "size": 14,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2c9d0": {
+     "size": 16,
+     "state": "THIRD_PARTY_EXTERNAL"
+    }
+   }
   },
   "Client.exe": {
    "image": "assets/b2.1/Client.exe",

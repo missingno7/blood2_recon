@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Complete section 0x2e7b0 (20 bytes). Both DIR32 references name __OP_EXPjmptab at 0x4d47a in the 90-byte 87tran.obj data section at 0x4d440. REL32 destinations __ctrandisp1 at 0x2f8bb and __cintrindisp1 at 0x2f6fe agree with 87cdisp.obj at 0x2f6c0. The atan2 dispatch offsets and table disagree. Blood II 2.0 repeats the pair at 0x2e770."}
