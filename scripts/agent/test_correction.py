@@ -466,6 +466,48 @@ class TestCorrection(unittest.TestCase):
             b['status'][M]['results'].append(other)
         self.review(base).check(cand)
 
+    def paired_rename(self):
+        self.strict_old()
+        self.op['new'].update(symbol='g', fact=['functions', 'g', '0x1008'])
+        self.man['translation_units'][1]['ignore'] = {M: [S]}
+        ignored = dict(row(S, 0x1008, 8, 'v.obj'), status='IGNORED')
+        copy_op = deepcopy(self.op)
+        copy_op['accepted'] = None
+        for side_name, name in [('old', S), ('new', 'g')]:
+            copy_op[side_name].update(tu=V, object='v.obj', symbol=name,
+                                      fact=['ignore', name, None], row=C.fact(ignored))
+        self.value['ops'].insert(0, copy_op)
+        base, cand = self.build(self.old), self.build(row('g', 0x1008, 8))
+        base['status'][M]['results'].append(ignored)
+        cand['status'][M]['results'].append(dict(ignored, func='g', qfunc='g'))
+        self.enterContext(patch.object(C, 'section', side_effect=lambda _, k: Section(k[2], DATA).fixture()))
+        return base, cand
+
+    def test_ignored_copy_and_strict_definition_can_be_renamed_together(self):
+        base, cand = self.paired_rename()
+        self.assertEqual(len(self.review(base).check(cand)), 2)
+
+    def test_ignored_rename_requires_same_strict_definition(self):
+        base, cand = self.paired_rename()
+        peer = cand['status'][M]['results'][1]
+        for change in (dict(func='h', qfunc='h'), dict(status='UNPROVEN'),
+                       dict(status='FUNCTION_MATCH_STRICT'), dict(rva='0x1009'), dict(size=7)):
+            with self.subTest(change=change):
+                candidate = deepcopy(cand)
+                changed = dict(peer, **change)
+                candidate['status'][M]['results'][1] = changed
+                self.op['new'].update(symbol=changed['func'], row=C.fact(changed),
+                                      fact=['functions', changed['func'], changed['rva']])
+                with self.assertRaisesRegex(ValueError, 'retained strict external'):
+                    self.review(base).check(candidate)
+
+    def test_ignored_rename_refuses_dropped_definition(self):
+        base, cand = self.paired_rename()
+        self.op['new'] = dict(self.op['old'], row=None, fact=None)
+        del cand['status'][M]['results'][1]
+        with self.assertRaisesRegex(ValueError, 'retained strict external'):
+            self.review(base).check(cand)
+
     def test_vtables_conflicts_and_unrelated_protected_rows(self):
         for issue in ('conflict', 'vtable', 'size'):
             base, cand = self.build(self.old), self.build(self.new)

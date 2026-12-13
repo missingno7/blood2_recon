@@ -854,6 +854,21 @@ class Review:
         require(key_ in affected, 'unrelated alias correction')
         return proof
 
+    def kept_renamed_copy(self, old_key, new_key, rows, extent):
+        m, ob, sym = new_key
+        for op in self.ops:
+            a, b = key(op, 'old'), key(op, 'new')
+            if a != (m, b[1], old_key[2]) or b != (m, a[1], sym) or b[1] == ob:
+                continue
+            old, new = op['old'], op['new']
+            if old['tu'] != new['tu'] or (old['fact'] and old['fact'][::2]) != (new['fact'] and new['fact'][::2]):
+                continue
+            row = rows.get(b)
+            if (_extent(row) == extent and row.get('qfunc') == sym and
+                    fact(self.accepted.get(a)) == fact(self.before.get(a)) == fact(row)):
+                return True
+        return False
+
     def check_one(self, op, build, rows):
         a, b = key(op, 'old'), key(op, 'new')
         old, new, claim = self.before.get(a), rows.get(b), self.accepted.get(a)
@@ -881,6 +896,9 @@ class Review:
         kept_copy = external and any(k[0] == m and k[1] != ob and k[2] == sym and _extent(r) == (start, size)
                                      and r.get('qfunc') == sym and k not in self.keys and
                                      fact(self.accepted.get(k)) == fact(r) for k, r in rows.items())
+        if (not kept_copy and external and status == 'IGNORED' and old and old['status'] == 'IGNORED'
+                and a != b and a[:2] == b[:2] and op['old']['tu'] == op['new']['tu']):
+            kept_copy = self.kept_renamed_copy(a, b, rows, (start, size))
         target, caller_name = start, sym if external else ob + '!' + sym
         dual = ev['idiom'] == 'icl-stack-register'
         if dual:
