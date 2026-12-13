@@ -46,6 +46,82 @@
     "0x2c9d0": {
      "size": 16,
      "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2c280": {
+     "size": 10,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2c28a": {
+     "size": 10,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2da60": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2da70": {
+     "size": 55,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2deb0": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2dec0": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2f5a0": {
+     "size": 30,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x30500": {
+     "size": 40,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x30530": {
+     "size": 54,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x30570": {
+     "size": 40,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x334c0": {
+     "size": 114,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x33750": {
+     "size": 114,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x369c0": {
+     "size": 8,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x380a0": {
+     "size": 24,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x380c0": {
+     "size": 24,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x38120": {
+     "size": 56,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x38350": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x3a490": {
+     "size": 32,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x3a4b0": {
+     "size": 32,
+     "state": "THIRD_PARTY_EXTERNAL"
     }
    }
   },
