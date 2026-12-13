@@ -1,6 +1,7 @@
 """Synthetic PE and COFF fixtures. No historical tools, game bytes or canonical writes."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -699,6 +700,127 @@ class TestCorrection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'library member'):
             C.check_inventory(dict(self.op['classification'], new='THIRD_PARTY_EXTERNAL'),
                               self.man, M, K, 0x1008, 8, {}, {})
+
+
+class TestInventoryCorrection(unittest.TestCase):
+    MODULE = 'Server.dll'
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(A.configure, A.SUITE)
+        self.root = root = Path(tmp.name)
+        agent = root / 'build/agent'
+        self.enterContext(patch.multiple(A, ROOT=root, LOCK=agent/'promotion.lock',
+            JOURNAL=agent/'promotion.json', RECOVERY_LOCK=agent/'recovery.lock',
+            RESULTS=root/'recon/results', KNOWLEDGE=root/'recon/knowledge'))
+        self.enterContext(patch.object(A.suites, 'oracle_root', return_value=root))
+        self.enterContext(patch.object(A, 'canonical_inputs', return_value={}))
+        self.enterContext(patch.object(P.S, 'build', side_effect=AssertionError('inventory ran a source build')))
+        self.enterContext(patch.object(C.pefile, 'PE', side_effect=Image))
+        self.enterContext(patch.dict(os.environ, {'B2_TOOLS': str(root)}))
+        A.configure('engine')
+        self.manifest = dict(modules={self.MODULE: {'image': self.MODULE}}, translation_units=[
+            dict(source='peer.cpp', functions={self.MODULE: {'peer': '0x2ecc0'}},
+                 not_linked={self.MODULE: ['missing']}, ignore={self.MODULE: ['ignored']})])
+        A.MANIFEST.parent.mkdir(parents=True)
+        A.MANIFEST.write_text(json.dumps(self.manifest))
+        self.ledger = {'images': {self.MODULE: [['peer.obj', 'peer', '0x2ecc0', 188, EXACT, 'peer.cpp']]}}
+        for rel, data in L.state_files(self.ledger).items():
+            self.state_path = root / rel
+            self.state_path.parent.mkdir(parents=True)
+            self.state_path.write_bytes(data)
+        A.STATUS.parent.mkdir()
+        A.STATUS.write_text(json.dumps({self.MODULE: {'vtables': {'peer': '0x40000'}, 'results': []}}))
+
+        # eng17 geometry over synthetic section contents. The peer begins just after the two strchr fragments.
+        spans = [(0x2e070, 821, 'memmove.obj', 0x2e070, 821), (0x2e760, 14, 'atox.obj', 0x2e760, 16),
+                 (0x2e7b0, 10, '87ctran.obj', 0x2e7b0, 20), (0x2e7ba, 10, '87ctran.obj', 0x2e7b0, 20),
+                 (0x2ecb0, 5, 'strchr.obj', 0x2ecb0, 204), (0x2ecb5, 11, 'strchr.obj', 0x2ecb0, 204),
+                 (0x2efd0, 7, 'trnsctrl.obj', 0x2efd0, 7), (0x3c2f0, 113, 'wcstombs.obj', 0x3c2f0, 128),
+                 (0x2c940, 14, 'delete.obj', 0x2c940, 16), (0x2c9d0, 16, 'new.obj', 0x2c9d0, 16)]
+        members, text = {}, bytearray(0x3c370 - 0x1000)
+        for start, size, member, base, length in spans:
+            if member in members:
+                continue
+            body = bytes([len(members) + 1]) * length
+            reloc = b''
+            linked = body
+            if member == 'new.obj':
+                body = b'\xe8' + bytes(4) + body[5:]
+                linked = b'\xe8' + struct.pack('<i', -0x245) + body[5:]
+                reloc = struct.pack('<IIH', 1, 0, 20)
+            symbol = struct.pack('<8sIhHBB', b'target', 0, 0, 0, 2, 0) if reloc else b''
+            header = struct.pack('<HHIIIHH', 0x14c, 1, 0, 60 + length + len(reloc), bool(symbol), 0, 0)
+            section = struct.pack('<8sIIIIIIHHI', b'.text', 0, 0, length, 60, 60 + length, 0,
+                                  bool(reloc), 0, 0x20)
+            members[member] = header + section + body + reloc + symbol
+            text[base - 0x1000:base - 0x1000 + length] = linked
+        archive = b'!<arch>\n' + b''.join(
+            f'{member + "/":16}{"":32}{len(body):<10}`\n'.encode() + body + b'\n' * (len(body) % 2)
+            for member, body in members.items())
+        lib = root / 'msvc5_sp3/VC/LIB/LIBCMT.LIB'
+        lib.parent.mkdir(parents=True)
+        lib.write_bytes(archive)
+        self.enterContext(patch.object(C, 'VC5_LIBCMT_SHA', A.sha(archive)))
+        self.image = root / self.MODULE
+        self.image.write_bytes(text)
+        self.ops = [dict(op='classify', module=self.MODULE, reason='eng17 fixture',
+                         classification=dict(rva=hex(start), size=size, old='UNKNOWN', new='THIRD_PARTY_EXTERNAL'),
+                         evidence=dict(archive='LIBCMT.LIB', member=member, section=1,
+                                       section_rva=hex(base), image_sha256=A.sha(text)))
+                    for start, size, member, base, _ in spans]
+        inv = [dict(module=self.MODULE, rva=hex(start), size=size, state='UNKNOWN') for start, size, *_ in spans]
+        (root/'analysis/engine_functions.json').write_text(json.dumps(dict(functions=inv)))
+        self.path = root / 'eng17.json'
+
+    def run_inventory(self, verify_only=True):
+        self.path.write_text(json.dumps(dict(version=1, suite='engine', base=A.manifest_identity(), ops=self.ops)))
+        return P.promote(None, None, correction=self.path, verify_only=verify_only, allow_neutral=True)
+
+    def test_eng17_check_and_journal(self):
+        paths = (A.MANIFEST, self.state_path, A.STATUS)
+        before = [p.read_bytes() for p in paths]
+        check = self.run_inventory()
+        proof = check['correction']['proofs']
+        self.assertEqual(len(proof), 10)
+        self.assertEqual(sum(p['classification']['size'] for p in proof), 1021)
+        self.assertEqual(proof[-1]['fixups'], 1)
+        record = self.root/check['correction']['record']
+        self.assertFalse(record.exists())
+        self.assertEqual([p.read_bytes() for p in paths], before)
+        self.run_inventory(verify_only=False)
+        self.assertEqual(json.loads(record.read_bytes())['row_changes'], [])
+        new = json.loads(A.MANIFEST.read_bytes())
+        self.assertEqual(len(new['modules'][self.MODULE].pop('classifications')), 10)
+        self.assertEqual(new, self.manifest)
+        self.assertEqual([p.read_bytes() for p in paths[1:]], before[1:])
+        self.assertFalse(A.JOURNAL.exists())
+
+    def test_missing_member_refuses(self):
+        self.ops[-1]['evidence']['member'] = 'absent.obj'
+        with self.assertRaisesRegex(ValueError, 'no matching archive member'):
+            self.run_inventory()
+
+    def test_member_literal_mismatch_refuses(self):
+        data = bytearray(self.image.read_bytes())
+        data[0x2ecc0 - 0x1000] ^= 1  # Outside the fragment, still inside its containing section.
+        self.image.write_bytes(data)
+        for op in self.ops:
+            op['evidence']['image_sha256'] = A.sha(data)
+        with self.assertRaisesRegex(ValueError, 'COFF bytes differ'):
+            self.run_inventory()
+
+    def test_strict_overlap_refuses(self):
+        self.ledger['images'][self.MODULE][0][2] = '0x2ecbf'
+        self.state_path.write_bytes(next(iter(L.state_files(self.ledger).values())))
+        with self.assertRaisesRegex(ValueError, 'overlaps a strict row'):
+            self.run_inventory()
+
+    def test_mixed_record_refuses(self):
+        self.ops.append({'op': 'correct', 'module': self.MODULE})
+        with self.assertRaisesRegex(ValueError, 'requires only classify ops'):
+            self.run_inventory()
 
 
 class TestAlias(unittest.TestCase):
