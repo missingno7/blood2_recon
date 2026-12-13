@@ -5,6 +5,7 @@ A baseline and two fresh builds decide the result. See docs/CORRECTIONS.md.
 """
 import collections
 import json
+import os
 import re
 import struct
 from pathlib import Path
@@ -161,19 +162,23 @@ def apply_op(man, op, report, number):
     return src, dst
 
 
-def classify(cfg, module, change):
+LIBRARY_STATES = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
+# VC5 SP3, also pinned by pecompare._fixed_coff_literals.
+VC5_LIBCMT_SHA = '200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3'
+
+
+def classify(cfg, module, change, inventory=None):
     """Change the attribution used for inventory/coverage, never the verifier's library bindings."""
     require(isinstance(change, dict) and set(change) == {'rva', 'size', 'old', 'new'}, 'bad classification')
     rva = change['rva']
     addr(rva)
-    inventory = Path(A.suites.input_path('analysis/engine_functions.json'))
-    rows = [r for r in json.loads(inventory.read_bytes())['functions']
-            if r['module'] == module and r['rva'] == rva]
+    if inventory is None:
+        inventory = json.loads(Path(A.suites.input_path('analysis/engine_functions.json')).read_bytes())['functions']
+    rows = [r for r in inventory if r['module'] == module and r['rva'] == rva]
     require(len(rows) == 1 and rows[0]['size'] == change['size'] and
             A.suites.inventory_state(rows[0], cfg) == change['old'], 'stale inventory attribution')
-    libraries = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
-    require(change['new'] in libraries + ('SYMBOLS_ONLY', 'UNKNOWN') and
-            (change['new'] in libraries or change['old'] in libraries) and
+    require(change['new'] in LIBRARY_STATES + ('SYMBOLS_ONLY', 'UNKNOWN') and
+            (change['new'] in LIBRARY_STATES or change['old'] in LIBRARY_STATES) and
             change['new'] != change['old'], 'bad new classification')
     cfg.setdefault('classifications', {})[rva] = dict(size=change['size'], state=change['new'])
 
@@ -228,7 +233,7 @@ def section(build, k):
     return hits[0]
 
 
-def check_section(native, start, size, sec):
+def check_section(native, start, size, sec, *, require_pe_sites=False):
     o, i, fs, data, mask = sec
     require(len(data) == size and (not fs or fs[0][1] == 0), 'trimmed or shifted COFF section')
     image = native.pe.get_data(start, size)
@@ -243,7 +248,7 @@ def check_section(native, start, size, sec):
         if typ == 6:
             absolute.add(start + off)
     require(sites == {j for j, keep in enumerate(mask) if not keep}, 'unexplained masked bytes')
-    if native.highlow:
+    if native.highlow or require_pe_sites:
         absolute -= {start+p for p in coff_alias.exception_offsets(o, i, data, image)}
         require(absolute == {x for x in native.highlow if start-3 <= x < start + size}, 'PE/COFF fixups disagree')
 
@@ -443,6 +448,100 @@ def check_inventory(change, man, m, dst, start, size, accepted, current):
         t = next(t for t in man['translation_units'] if A.tu_obj(t) == dst[1])
         require(bool(t.get('lib') or t.get('library')) == (change['new'] == 'FIRST_PARTY_LIBRARY'),
                 'classification disagrees with source library ownership')
+
+
+def inventory_archive(name, state):
+    """Use repository pins for both archive identity and ownership."""
+    if name == 'LIBCMT.LIB' and state == 'THIRD_PARTY_EXTERNAL':
+        path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'msvc5_sp3/VC/LIB/LIBCMT.LIB'
+        expected = VC5_LIBCMT_SHA
+    elif name == 'BareList.lib' and state == 'FIRST_PARTY_LIBRARY':
+        from library_gate import LIBRARY_ORACLE, LIBRARY_SHA
+        path, expected = Path(A.suites.input_path(LIBRARY_ORACLE)), LIBRARY_SHA
+    else:
+        raise ValueError('Correction: no pinned archive for %r as %s' % (name, state))
+    data = path.read_bytes()
+    require(A.sha(data) == expected, 'archive hash differs from repository pin: ' + name)
+    return expected, coff.read_archive(data)
+
+
+def inventory_member(native, change, witness, archive):
+    """Re-read the complete containing .text contribution, including bytes outside a fragment."""
+    sha, members = archive
+    name = witness['member']
+    bodies = [body for member, body in members if member == name]
+    require(len(bodies) == 1, 'no matching archive member: ' + name)
+    obj = coff.CoffObj(bodies[0])
+    require(obj.machine == 0x14c, 'archive member is not x86 COFF: ' + name)
+    index = witness['section'] - 1
+    sec = next(((data, mask) for i, _, _, data, mask in objmatch.patterns(obj) if i == index), None)
+    require(sec is not None, 'no matching code section in archive member: ' + name)
+    data, mask = sec
+    start = addr(change['rva'])
+    base = addr(witness['section_rva'])
+    offset = start - base
+    require(0 <= offset and offset + change['size'] <= len(data) and
+            any(mask[offset:offset + change['size']]), 'classification lacks literal bytes within archive section')
+    complete = native.span(base, len(data), [])
+    # Archive fragments can precede the first function symbol, as in strchr.obj.
+    check_section(native, base, len(data), (obj, index, (), data, mask), require_pe_sites=True)
+    return dict(archive=witness['archive'], archive_sha256=sha, member=name, member_sha256=A.sha(bodies[0]),
+                section=index + 1, section_rva=hex(base), section_size=len(data), section_sha256=complete['sha256'],
+                fixups=len(list(obj.relocs(index))), native=native.span(start, change['size'], []))
+
+
+def stage_inventory(path, ledger, current):
+    """Stage only module classification overrides in their owning manifest files."""
+    raw = Path(path).read_bytes()
+    value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=A._once)
+    require(isinstance(value, dict) and value.get('version') == 1 and value.get('suite') == A.SUITE and
+            set(value) <= {'version', 'suite', 'base', 'description', 'ops'}, 'bad inventory-only header')
+    ops = value.get('ops')
+    require(isinstance(ops, list) and ops and all(isinstance(op, dict) and op.get('op') == 'classify' for op in ops),
+            'inventory-only correction requires only classify ops')
+    base = A.manifest_identity()
+    require(base and value.get('base') == base, 'stale inventory-only manifest base')
+    files = {rel: (A.ROOT / rel).read_bytes() for rel in base}
+    require(all(A.sha(data) == base[rel] for rel, data in files.items()), 'manifest changed while reading')
+    manifests = {rel: json.loads(data, object_pairs_hook=A._once) for rel, data in files.items()}
+    inventory = json.loads(Path(A.suites.input_path('analysis/engine_functions.json')).read_bytes())['functions']
+    strict = L.rows(L.expand(ledger))
+    extents = collections.defaultdict(list)
+    for rows in (strict, L.rows(current)):
+        for (module, _, _), row in rows.items():
+            if _strict(row):
+                extents[module].append(_extent(row))
+    touched, proofs, images, archives = set(), [], {}, {}
+    for op in ops:
+        require(set(op) == {'op', 'module', 'classification', 'reason', 'evidence'} and
+                isinstance(op['reason'], str) and op['reason'].strip(), 'bad inventory-only op')
+        module, change, ev = op['module'], op['classification'], op['evidence']
+        owners = [rel for rel, man in manifests.items() if module in man.get('modules', {})]
+        require(len(owners) == 1, 'expected one manifest for image %r' % module)
+        rel = owners[0]
+        cfg = manifests[rel]['modules'][module]
+        classify(cfg, module, change, inventory)
+        state = change['new']
+        require(state in LIBRARY_STATES, 'inventory-only correction must attribute bytes to a library')
+        start, size = addr(change['rva']), change['size']
+        require(type(size) is int and size > 0, 'bad inventory extent')
+        require(not any(start <= rv < start + size or rv <= start < rv + length
+                        for rv, length in extents[module]), 'inventory span overlaps a strict row: %s %s' % (module, hex(start)))
+        require(isinstance(ev, dict) and set(ev) == {'archive', 'member', 'section', 'section_rva', 'image_sha256'} and
+                all(isinstance(ev[k], str) and ev[k] for k in ('archive', 'member')) and
+                type(ev['section']) is int and ev['section'] > 0, 'bad archive witness')
+        if module not in images:
+            images[module] = Native(A.suites.input_path(cfg['image']))
+        native = images[module]
+        require(native.sha == ev['image_sha256'], 'original image hash differs from witness')
+        key = ev['archive'], state
+        if key not in archives:
+            archives[key] = inventory_archive(*key)
+        proof = inventory_member(native, change, ev, archives[key])
+        proofs.append(dict(module=module, classification=change, **proof))
+        touched.add(rel)
+    changes = [(rel, files[rel], (json.dumps(manifests[rel], indent=1) + '\n').encode()) for rel in sorted(touched)]
+    return raw, value, changes, proofs
 
 
 def _strict(r):

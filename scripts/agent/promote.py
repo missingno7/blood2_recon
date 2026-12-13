@@ -198,6 +198,48 @@ def emitted_target(sym, fn):
 def manifest_bytes(man_new):
     return A.MANIFEST.read_bytes(), (json.dumps(man_new, indent=1) + '\n').encode()
 
+
+def promote_inventory(path, verify_only, allow_neutral, failpoint):
+    """Publish only inventory overrides and their evidence under the promotion lock."""
+    from correction import stage_inventory
+
+    if not allow_neutral:
+        raise ValueError('Inventory-only corrections need --allow-neutral')
+    inputs = A.canonical_inputs()
+    status_paths = [A.ROOT / 'analysis' / (s + '_recon_status.json') for s in A.suites.SUITES]
+    before = {p: p.read_bytes() if p.exists() else None for p in status_paths}
+    current = {m: rows for data in before.values() if data is not None for m, rows in json.loads(data).items()}
+    ledger = ledgercheck.load(A.ROOT)
+    raw, value, changes, proofs = stage_inventory(path, ledger, current)
+    identity = A.sha(raw)
+    record = 'recon/%s/corrections/%s.json' % (A.SUITE, identity)
+    report = {
+        'scope': 'native inventory', 'kind': 'inventory-only', 'tus': [], 'row_changes': [],
+        'strict_rows': {m: len(rows) for m, rows in ledger['images'].items()},
+        'correction': {'record': record, 'sha256': identity, 'content': value, 'proofs': proofs,
+                       'inputs_sha256': A.inputs_digest(inputs), 'outputs': {rel: A.sha(new) for rel, _, new in changes}},
+        'publish': [rel for rel, _, _ in changes] + [record],
+    }
+    if (A.ROOT / record).exists():
+        raise RuntimeError('Correction record already exists: ' + record)
+    changes.append((record, None, (json.dumps(report, indent=1) + '\n').encode()))
+    if A.changed_inputs(inputs, A.canonical_inputs()) or any(
+            (p.read_bytes() if p.exists() else None) != data for p, data in before.items()):
+        raise RuntimeError('Canonical inputs changed during inventory correction')
+    kind = 'promotion-check' if verify_only else 'promotion'
+    if verify_only:
+        report['result'] = 'Inventory correction check passed. Canonical files are unchanged.'
+    else:
+        T.publish(changes, failpoint=failpoint)
+        report['result'] = 'Published inventory correction ' + identity
+    receipt = K.write_receipt({'version': 1, 'kind': kind, 'report': report})
+    report['result_file'] = str(receipt)
+    review = {'variant': Path(path).stem, 'protected': 'unchanged',
+              'images': {m: {'gains': 0, 'losses': 0} for m in ledger['images']}}
+    report['review_card'] = str(write_review(receipt, report['scope'], [review]))
+    return report
+
+
 def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None, delta=None, correction=None):
     A.ensure_consistent()
     if A.RECOVERY_LOCK.exists():
@@ -205,6 +247,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
     with A.exclusive(A.LOCK), contextlib.ExitStack() as gate:
         if A.RECOVERY_LOCK.exists():
             raise RuntimeError('Promotion recovery in progress')
+        if correction and not (tu_hint or cluster):
+            if func or winner or patch or rvas or pin_rev or delta:
+                raise ValueError('Inventory-only corrections take no candidate or other delta options')
+            return promote_inventory(correction, verify_only, allow_neutral, failpoint)
         inputs = A.canonical_inputs(pin_rev)
         status_before = A.STATUS.read_bytes() if A.STATUS.exists() else None
         man = A.manifest()
@@ -447,8 +493,8 @@ def main(argv):
     ap.add_argument('--correction', type=Path, help='evidence-backed interpretation correction (docs/CORRECTIONS.md)')
     a = ap.parse_args(argv)
     A.configure(a.suite)
-    if a.correction and (a.recover or a.library or a.resources or a.manifest_delta or a.pin_rev or a.rva or not (a.tu or a.cluster)):
-        ap.error('--correction needs --tu/--cluster, a candidate and current tools, without other delta options')
+    if a.correction and (a.recover or a.library or a.resources or a.manifest_delta or a.pin_rev or a.rva):
+        ap.error('--correction needs current proof tools and excludes other delta options')
     if a.manifest_delta and (a.recover or a.library or a.resources or a.rva or not (a.tu or a.cluster)):
         ap.error('--manifest-delta needs --tu/--cluster and the winning candidate, without --rva/--library/--resources')
     if a.recover:
@@ -472,7 +518,8 @@ def main(argv):
         from library_gate import promote as promote_library
         print(json.dumps(promote_library(a.winner,a.allow_neutral),indent=1))
         return
-    if (not a.function and not a.tu and not a.cluster) or not a.winner:
+    if not (a.correction and not (a.tu or a.cluster)) and (
+            (not a.function and not a.tu and not a.cluster) or not a.winner):
         ap.error('Supply FUNC and the winning candidate')
     r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral,cluster=a.cluster,
                 delta=a.manifest_delta, correction=a.correction)

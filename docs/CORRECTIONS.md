@@ -15,6 +15,20 @@ python -B scripts/agent/test_correction.py
 
 The check produces an immutable receipt and a review card. It leaves the canonical source, manifest, state and published corrections alone. The receipt's `publish` and `correction.record` paths describe the proposed transaction. To publish an independently reviewed candidate, the integrator runs the gate once without `--verify-only`. Use `--allow-neutral` when there is no target gain, including a pure retraction or rename. Supply the unchanged complete TU as winner for a metadata-only change. Multi-TU edits use the ordinary hash-checked patch and comma-separated TU scope. No combination with `--rva`, `--pin-rev`, other delta ops, resource or library closure gates.
 
+## Inventory-only library attribution
+
+For native inventory spans outside the strict ledger, run from the worktree root with the usual oracle inputs available.
+
+```powershell
+python -B scripts/agent/promote.py --correction PATH.json --allow-neutral --verify-only
+```
+
+Use a version 1 record with `suite`, the exact current `base` from `agentlib.manifest_identity()`, and a nonempty `ops` array. The command takes the record as its sole input. Every op has `op: "classify"`, `module`, `reason`, and `classification` with canonical hex `rva`, byte `size`, current `old` state, and `new` set to `FIRST_PARTY_LIBRARY` or `THIRD_PARTY_EXTERNAL`. Each op also has `evidence` with `archive`, the exact archive `member` name, a one-based COFF `section`, the original `section_rva`, and `image_sha256`. `section_rva` is the start of the full contribution, including any bytes before the proposed span.
+
+The gate loads the archive using its repository ownership and SHA-256 pin. The supported pins are the VC5 SP3 `LIBCMT.LIB` for third-party code and the released `BareList.lib` for first-party code. It compares all literal bytes of the complete section with the original image, checks the PE HIGHLOW sites against COFF fixups, and checks that the proposed span fits inside the section and contains literal bytes. This establishes inventory attribution at relocation-masked quality. The coverage change grants zero strict credit.
+
+The gate refuses overlap with strict rows and stages only module classification overrides. It checks canonical input identities and journals the changed manifests with the evidence record. The inventory path runs without a source build because the overrides affect coverage alone. Verify-only writes the usual check receipt and review card. The integrator publishes with the same command after removing `--verify-only`.
+
 ## Record format
 
 [The complete example](../recon/experiments/corrections/sdk-d3d-sky.json) is machine checked. Select the suite with `agentlib.configure` before using its helpers. The version 1 header contains `suite`, `base` from `agentlib.manifest_identity()`, `candidate_sha256` over the submitted bytes and a nonempty `ops` list. A complete replacement TU may also pin `source_sha256` over the original file. Each op has these fields.
