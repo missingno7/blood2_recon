@@ -32,6 +32,8 @@
 static DWORD WINAPI StreamingThreadProc(void *pParam);
 
 
+// OURS: Client construction and teardown both install the RefObj table at RVA
+// 0x7fbd8. Its deleting destructor shares RVA 0x3f340 with the Packet.cpp copy.
 CSoundMgr::CSoundMgr()
 {
 	m_hDigDriver = DNULL;

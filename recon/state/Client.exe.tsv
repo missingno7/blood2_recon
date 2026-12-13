@@ -664,6 +664,7 @@ SoundMgr.obj	??0CLocalSoundInstance@@QAE@XZ	0x63690	32	EXACT_MATCH	recon/engine/
 SoundMgr.obj	??0CSoundMgr@@QAE@XZ	0x60760	768	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	??1CSoundMgr@@QAE@XZ	0x60a60	144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	??_GCPacket@@UAEPAXI@Z	0x3fe70	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
+SoundMgr.obj	??_GRefObj@@UAEPAXI@Z	0x3f340	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?AddRef@RefObj@@UAEXXZ	0x3f310	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Clear@?$CMoArray@EVDefaultCache@@@@AAEXXZ	0x211e0	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z	0x62a70	240	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp

@@ -510,7 +510,8 @@
      "?Resume@CSoundMgr@@QAEKXZ": "0x633b0",
      "?SetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z": "0x63400",
      "?GetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z": "0x63610",
-     "??0CLocalSoundInstance@@QAE@XZ": "0x63690"
+     "??0CLocalSoundInstance@@QAE@XZ": "0x63690",
+     "??_GRefObj@@UAEPAXI@Z": "0x3f340"
     }
    },
    "ignore": {
