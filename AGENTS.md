@@ -1,6 +1,7 @@
 ﻿# Reconstruction working contract
 
-Read `docs/GOALS.md`, `README.md`, then `docs/WORKFLOW.md`. Shipping binaries are read-only
+Workers read `docs/QUICKSTART.md` and open `docs/WORKFLOW.md` sections only as linked; the coordinator
+and integrator read `docs/GOALS.md`, `README.md`, then `docs/WORKFLOW.md`. Shipping binaries are read-only
 oracles: never patch, transplant code, or use placement tricks. Running the unmodified original game in
 an isolated test environment (compatibility wrapper allowed, e.g. dgVoodoo2) for behavioural comparison
 and trace collection is permitted; its code never enters reconstructed builds and never replaces or weakens
