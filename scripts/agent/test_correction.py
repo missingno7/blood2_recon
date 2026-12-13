@@ -752,8 +752,9 @@ class TestInventoryCorrection(unittest.TestCase):
                 reloc = struct.pack('<IIH', 1, 0, 20)
             symbol = struct.pack('<8sIhHBB', b'target', 0, 0, 0, 2, 0) if reloc else b''
             header = struct.pack('<HHIIIHH', 0x14c, 1, 0, 60 + length + len(reloc), bool(symbol), 0, 0)
+            flags = 0x500020 if member == 'delete.obj' else 0x20
             section = struct.pack('<8sIIIIIIHHI', b'.text', 0, 0, length, 60, 60 + length, 0,
-                                  bool(reloc), 0, 0x20)
+                                  bool(reloc), 0, flags)
             members[member] = header + section + body + reloc + symbol
             text[base - 0x1000:base - 0x1000 + length] = linked
         archive = b'!<arch>\n' + b''.join(
@@ -800,6 +801,78 @@ class TestInventoryCorrection(unittest.TestCase):
     def test_missing_member_refuses(self):
         self.ops[-1]['evidence']['member'] = 'absent.obj'
         with self.assertRaisesRegex(ValueError, 'no matching archive member'):
+            self.run_inventory()
+
+    def dinput_fixture(self):
+        path = self.root / 'dx5sdk/LIB/dinput.lib'
+        path.parent.mkdir(parents=True)
+        base, length, off = 0x683e0, 728, 724
+        data = b'\x11' * off + bytes(4)
+        reloc = struct.pack('<IIH', off, 0, 6)
+        symbol = struct.pack('<8sIhHBB', b'array', 0, 1, 0, 3, 0)
+        header = struct.pack('<HHIIIHH', 0x14c, 1, 0, 60 + length + len(reloc), 1, 0, 0)
+        section = struct.pack('<8sIIIIIIHHI', b'.text', 0, 0, length, 60, 60 + length, 0, 1, 0, 0x20)
+        body = header + section + data + reloc + symbol + struct.pack('<I', 4)
+        path.write_bytes(b'!<arch>\n' + f'{"dilib3.obj/":16}{"":32}{len(body):<10}`\n'.encode() +
+                         body + b'\n' * (len(body) % 2))
+        self.enterContext(patch.object(C, 'DX5_DINPUT_SHA', A.sha(path.read_bytes())))
+        end, following = base + length, 0x686c0
+        image = bytearray(following + 16 - 0x1000)
+        image[base-0x1000:end-0x1000] = data[:off] + struct.pack('<I', 0x400000 + base)
+        image[end-0x1000:following-0x1000] = b'\xcc' * (following-end)
+        image[following-0x1000:] = self.image.read_bytes()[0x2c940-0x1000:0x2c950-0x1000]
+        self.image.write_bytes(image)
+
+        class FixedImage(Image):
+            OPTIONAL_HEADER = SimpleNamespace(ImageBase=0x400000, DATA_DIRECTORY=[
+                SimpleNamespace(VirtualAddress=0, Size=0)] * 6)
+            FILE_HEADER = SimpleNamespace(Characteristics=1)
+
+        self.enterContext(patch.object(C.pefile, 'PE', side_effect=FixedImage))
+        spans = [(base, 281), (0x68500, 121), (0x68580, 288), (0x686a0, 26)]
+        self.ops = [dict(op='classify', module=self.MODULE, reason='DINPUT fixture',
+                         classification=dict(rva=hex(start), size=size, old='UNKNOWN', new='THIRD_PARTY_EXTERNAL'),
+                         evidence=dict(archive='DINPUT.LIB', member='dilib3.obj', section=1,
+                                       section_rva=hex(base), image_sha256=A.sha(image))) for start, size in spans]
+        self.ops[-1]['evidence']['next'] = dict(state='THIRD_PARTY_EXTERNAL', archive='LIBCMT.LIB',
+                                               member='delete.obj', section=1, section_rva=hex(following))
+        inv_path = self.root/'analysis/engine_functions.json'
+        inv = [dict(module=self.MODULE, rva=hex(start), size=size, state='UNKNOWN') for start, size in spans]
+        inv.append(dict(module=self.MODULE, rva=hex(following), size=16, state='THIRD_PARTY_EXTERNAL'))
+        inv_path.write_text(json.dumps(dict(functions=inv)))
+        return path, end
+
+    def test_pinned_dinput_accepts_bounded_padding(self):
+        self.dinput_fixture()
+        proofs = self.run_inventory()['correction']['proofs']
+        proof = proofs[-1]
+        self.assertEqual(proof['archive'], 'DINPUT.LIB')
+        self.assertEqual(sum(p['native']['size'] for p in proofs), 714)
+        self.assertEqual(proof['padding']['native']['size'], 2)
+        self.assertEqual(proof['padding']['fill'], 'cc')
+        self.assertEqual(proof['next']['member'], 'delete.obj')
+        self.assertEqual(proof['fixed_dir32'], {'0x686b4': {'symbol':'array','target':'0x683e0'}})
+
+    def test_unpinned_dinput_refuses(self):
+        path, _ = self.dinput_fixture()
+        path.write_bytes(path.read_bytes() + b'altered')
+        with self.assertRaisesRegex(ValueError, 'archive hash differs from repository pin'):
+            self.run_inventory()
+
+    def test_non_fill_padding_refuses(self):
+        _, end = self.dinput_fixture()
+        image = bytearray(self.image.read_bytes())
+        image[end-0x1000+2] = 0x90  # Outside the classified row, inside the claimed gap.
+        self.image.write_bytes(image)
+        for op in self.ops:
+            op['evidence']['image_sha256'] = A.sha(image)
+        with self.assertRaisesRegex(ValueError, 'not documented CC fill'):
+            self.run_inventory()
+
+    def test_padding_without_following_witness_refuses(self):
+        self.dinput_fixture()
+        del self.ops[-1]['evidence']['next']
+        with self.assertRaisesRegex(ValueError, 'needs a verified following member'):
             self.run_inventory()
 
     def test_member_literal_mismatch_refuses(self):

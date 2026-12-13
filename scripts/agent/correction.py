@@ -165,6 +165,13 @@ def apply_op(man, op, report, number):
 LIBRARY_STATES = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
 # VC5 SP3, also pinned by pecompare._fixed_coff_literals.
 VC5_LIBCMT_SHA = '200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3'
+DX5_DINPUT_SHA = '4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211'
+STDLITH_SHA = '573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee'
+INVENTORY_FILL = b'\xcc'
+# DirectX 5 dinput.h DEFINE_GUID values share the last 12 bytes.
+DINPUT_GUIDS = dict(zip(
+    ('XAxis', 'YAxis', 'ZAxis', 'RxAxis', 'RyAxis', 'RzAxis', 'Slider', 'POV'),
+    (0xa36d02e0, 0xa36d02e1, 0xa36d02e2, 0xa36d02f4, 0xa36d02f5, 0xa36d02e3, 0xa36d02e4, 0xa36d02f2)))
 
 
 def classify(cfg, module, change, inventory=None):
@@ -455,6 +462,12 @@ def inventory_archive(name, state):
     if name == 'LIBCMT.LIB' and state == 'THIRD_PARTY_EXTERNAL':
         path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'msvc5_sp3/VC/LIB/LIBCMT.LIB'
         expected = VC5_LIBCMT_SHA
+    elif name == 'DINPUT.LIB' and state == 'THIRD_PARTY_EXTERNAL':
+        path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'dx5sdk/LIB/dinput.lib'
+        expected = DX5_DINPUT_SHA
+    elif name == 'StdLith.lib' and state == 'FIRST_PARTY_LIBRARY':
+        path = Path(A.suites.input_path('assets/blood2src/Misc/StdLith.lib'))
+        expected = STDLITH_SHA
     elif name == 'BareList.lib' and state == 'FIRST_PARTY_LIBRARY':
         from library_gate import LIBRARY_ORACLE, LIBRARY_SHA
         path, expected = Path(A.suites.input_path(LIBRARY_ORACLE)), LIBRARY_SHA
@@ -465,7 +478,29 @@ def inventory_archive(name, state):
     return expected, coff.read_archive(data)
 
 
-def inventory_member(native, change, witness, archive):
+def dinput_fixed_sites(native, obj, index, base, data):
+    """Resolve the fixed-base DirectInput data operands against the SDK GUIDs and local array."""
+    symbols = {s['index']: s for s in obj.symbols}
+    sites = {}
+    for off, sym, typ in obj.relocs(index):
+        require(typ == 6 and 0 <= off <= len(data) - 4 and data[off:off+4] == bytes(4),
+                'unsupported fixed-base DINPUT fixup')
+        target = struct.unpack('<I', native.pe.get_data(base + off, 4))[0] - native.base
+        symbol = symbols[sym]
+        name = symbol['name']
+        guid = DINPUT_GUIDS.get(name.removeprefix('_GUID_'))
+        if symbol['section'] == 0 and name.startswith('_GUID_') and guid is not None:
+            literal = struct.pack('<I', guid) + bytes.fromhex('f3c9cf11bfc7444553540000')
+            require(target >= 0 and native.pe.get_data(target, len(literal)) == literal,
+                    'fixed-base DINPUT GUID differs: ' + name)
+        else:
+            require(symbol['section'] == index + 1 and 0 <= symbol['value'] < len(data)
+                    and target == base + symbol['value'], 'fixed-base DINPUT local pointer differs: ' + name)
+        sites[hex(base + off)] = dict(symbol=name, target=hex(target))
+    return sites
+
+
+def inventory_member(native, witness, archive):
     """Re-read the complete containing .text contribution, including bytes outside a fragment."""
     sha, members = archive
     name = witness['member']
@@ -477,17 +512,29 @@ def inventory_member(native, change, witness, archive):
     sec = next(((data, mask) for i, _, _, data, mask in objmatch.patterns(obj) if i == index), None)
     require(sec is not None, 'no matching code section in archive member: ' + name)
     data, mask = sec
-    start = addr(change['rva'])
     base = addr(witness['section_rva'])
-    offset = start - base
-    require(0 <= offset and offset + change['size'] <= len(data) and
-            any(mask[offset:offset + change['size']]), 'classification lacks literal bytes within archive section')
     complete = native.span(base, len(data), [])
     # Archive fragments can precede the first function symbol, as in strchr.obj.
-    check_section(native, base, len(data), (obj, index, (), data, mask), require_pe_sites=True)
-    return dict(archive=witness['archive'], archive_sha256=sha, member=name, member_sha256=A.sha(bodies[0]),
-                section=index + 1, section_rva=hex(base), section_size=len(data), section_sha256=complete['sha256'],
-                fixups=len(list(obj.relocs(index))), native=native.span(start, change['size'], []))
+    fixed_dinput = native.fixed and witness['archive'] == 'DINPUT.LIB'
+    check_section(native, base, len(data), (obj, index, (), data, mask), require_pe_sites=not fixed_dinput)
+    proof = dict(archive=witness['archive'], archive_sha256=sha, member=name, member_sha256=A.sha(bodies[0]),
+                 section=index + 1, section_rva=hex(base), section_size=len(data), section_sha256=complete['sha256'],
+                 fixups=len(list(obj.relocs(index))))
+    alignment_code = (obj.sections[index]['flags'] >> 20) & 0xf
+    if 1 <= alignment_code <= 14:
+        proof['section_alignment'] = 1 << (alignment_code - 1)
+    if fixed_dinput:
+        proof['fixed_dir32'] = dinput_fixed_sites(native, obj, index, base, data)
+    return proof, mask
+
+
+def inventory_padding(native, left_end, right, start, end):
+    span = native.span(left_end, right - left_end, [])
+    fill = native.pe.get_data(left_end, right - left_end)
+    require(len(fill) == right - left_end and fill == INVENTORY_FILL * len(fill)
+            and not any(left_end - 3 <= site < right for site in native.highlow),
+            'library padding is not documented CC fill')
+    return dict(gap=span, fill=INVENTORY_FILL.hex(), native=native.span(start, end - start, []))
 
 
 def stage_inventory(path, ledger, current):
@@ -512,6 +559,16 @@ def stage_inventory(path, ledger, current):
             if _strict(row):
                 extents[module].append(_extent(row))
     touched, proofs, images, archives = set(), [], {}, {}
+
+    def member(native, ev, state):
+        require(isinstance(ev, dict) and set(ev) == {'archive', 'member', 'section', 'section_rva'} and
+                all(isinstance(ev[k], str) and ev[k] for k in ('archive', 'member')) and
+                type(ev['section']) is int and ev['section'] > 0, 'bad archive witness')
+        key = ev['archive'], state
+        if key not in archives:
+            archives[key] = inventory_archive(*key)
+        return inventory_member(native, ev, archives[key])
+
     for op in ops:
         require(set(op) == {'op', 'module', 'classification', 'reason', 'evidence'} and
                 isinstance(op['reason'], str) and op['reason'].strip(), 'bad inventory-only op')
@@ -527,17 +584,36 @@ def stage_inventory(path, ledger, current):
         require(type(size) is int and size > 0, 'bad inventory extent')
         require(not any(start <= rv < start + size or rv <= start < rv + length
                         for rv, length in extents[module]), 'inventory span overlaps a strict row: %s %s' % (module, hex(start)))
-        require(isinstance(ev, dict) and set(ev) == {'archive', 'member', 'section', 'section_rva', 'image_sha256'} and
-                all(isinstance(ev[k], str) and ev[k] for k in ('archive', 'member')) and
-                type(ev['section']) is int and ev['section'] > 0, 'bad archive witness')
+        require(isinstance(ev, dict) and 'image_sha256' in ev, 'bad archive witness')
         if module not in images:
             images[module] = Native(A.suites.input_path(cfg['image']))
         native = images[module]
         require(native.sha == ev['image_sha256'], 'original image hash differs from witness')
-        key = ev['archive'], state
-        if key not in archives:
-            archives[key] = inventory_archive(*key)
-        proof = inventory_member(native, change, ev, archives[key])
+        proof, mask = member(native, {k: v for k, v in ev.items() if k not in ('image_sha256', 'next')}, state)
+        base = addr(proof['section_rva'])
+        end, left_end = start + size, base + len(mask)
+        require(base <= start < left_end and any(mask[start-base:min(end, left_end)-base]),
+                'classification lacks literal bytes within archive section')
+        if end > left_end:
+            right_ev = ev.get('next')
+            require(isinstance(right_ev, dict) and right_ev.get('state') in LIBRARY_STATES,
+                    'library padding needs a verified following member')
+            right_proof, _ = member(native, {k: v for k, v in right_ev.items() if k != 'state'}, right_ev['state'])
+            right = addr(right_proof['section_rva'])
+            alignment = right_proof.get('section_alignment')
+            require(alignment and right == ((left_end + alignment - 1) & -alignment),
+                    'padding does not reach the following member at its COFF alignment')
+            require(left_end < end <= right and any(
+                row['module'] == module and addr(row['rva']) == right and
+                A.suites.inventory_state(row, cfg) == right_ev['state'] for row in inventory),
+                'padding must end before a verified adjacent library owner')
+            require(not any(rv < right and left_end < rv + length for rv, length in extents[module]),
+                    'library padding overlaps a strict row')
+            proof['padding'] = inventory_padding(native, left_end, right, left_end, end)
+            proof['next'] = right_proof
+        else:
+            require('next' not in ev, 'unused padding witness')
+        proof['native'] = native.span(start, min(end, left_end) - start, [])
         proofs.append(dict(module=module, classification=change, **proof))
         touched.add(rel)
     changes = [(rel, files[rel], (json.dumps(manifests[rel], indent=1) + '\n').encode()) for rel in sorted(touched)]

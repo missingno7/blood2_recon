@@ -40,14 +40,18 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
     idx = K.index()
     region = idx['targets'].get(cluster) if cluster else None
     if region and region.get('kind')=='region' and not region.get('sources'):
+        module = region['modules'][0]
+        spans = K._union((int(m['rva'],16), int(m['rva'],16) + m['size'])
+                         for m in region['members'] if m.get('size'))
         return {'scope':cluster,'kind':'cluster','owning_tus':[], 'images':region['modules'],
                 'functions':region['members'], 'ancestry':region.get('seed_support'),
-                'unresolved_native_bytes':'Unwritten extents: inspect referenced atlas/seed evidence',
-                'blockers':['Confirm source/TU ownership and interfaces before compiling a candidate'],
+                'unresolved_native_bytes':{module:sum(end-start for start,end in spans)},
+                'blockers':['Confirm source/TU ownership and interfaces before compiling a candidate'] if region['members'] else [],
                 'uncertainty':region.get('uncertainty'),'claim':idx.get('claims',{}).get(cluster),
                 'more':'--seed: ancestry records are referenced in analysis/leverage.json; integration must establish ownership'}
     scope = A.resolve_scope(tu_hint=tu_hint,cluster=cluster)
     ledger = A.ledgercheck.load()
+    coverage = K.native_coverage(ledger)
     full = {}
     for suite in A.suites.SUITES:
         full.update(A.read_status(A.ROOT/'analysis'/(suite+'_recon_status.json')))
@@ -65,13 +69,18 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
                           'last generated/expected' if observed else 'manifest locator; not an emitted-body claim' if anchor else
                           'no emitted result or native locator',
                       'size':accepted.get(m,{}).get('size',observed.get('size'))}
-            if m not in accepted and located and observed.get('status') not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED'):
-                if located:
-                    native.setdefault(m,{})[located] = S.original_size(m,int(located,16)) or observed.get('size',0)
+            status = per[m]['status']
+            pending = (m not in accepted and status not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED')
+                       and (status != 'NOT_EMITTED' or located)
+                       and not coverage.resolved(m, fn['symbol'], observed, anchor))
+            per[m]['unresolved'] = bool(pending)
+            if pending and located:
+                start = int(located,16)
+                size = coverage.sizes.get((m, start)) or S.original_size(m,start) or 0
+                native.setdefault(m,[]).extend(coverage.remaining(m, start, size))
         row = {'function':fn['symbol'],'object':fn['obj'],'images':per}
         rows.append(row)
-        if any(not v['accepted'] and v['status'] not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED') and
-               (v['status']!='NOT_EMITTED' or v['rva']) for v in per.values()):
+        if any(v['unresolved'] for v in per.values()):
             k = K.record(fn,idx,ledger)
             unresolved.append({'target':k['id'],'function':fn['symbol'],'declaration':A.undecorate(fn['symbol']),'object':fn['obj'],
                                'residuals':k.get('residuals',{}),'residual_current':k.get('residual_current',False),
@@ -93,7 +102,8 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
            'strict_safe_region_frontier':idx.get('region_frontiers',{}).get(scope['id'],[]) if unresolved else [],
            'interfaces':[{'file':t['source'],'direct_includes':[name for _,name in A.INCLUDE.findall((A.ROOT/t['source']).read_bytes().decode('latin-1'))]}
                          for t in scope['tus']],
-           'functions':rows,'unresolved_native_bytes':{m:sum(rr.values()) for m,rr in native.items()},
+           'functions':rows,'unresolved_native_bytes':{m:sum(end-start for start,end in K._union(rr))
+                                                      for m,rr in native.items()},
            'opportunity_scope':'Explicit native locators, deduplicated by image/RVA; NOT_EMITTED anchors remain source/compilation work, never proof of an emitted body',
            'unresolved':unresolved if more else [{k:v for k,v in r.items() if k not in ('families','frontier','insights')}
                  | {'frontier':[{'candidate':f.get('candidate_sha256'),'unsafe':f['unsafe'],'ref':f['ref']} for f in r['frontier']],

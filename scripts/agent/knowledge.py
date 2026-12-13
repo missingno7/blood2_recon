@@ -4,6 +4,8 @@ Workers write immutable receipts, never shared target records. The ignored index
 content-keyed fold of reviewed knowledge + receipts + accepted claims, not another truth.
 """
 import copy, datetime, json, re, uuid
+from bisect import bisect_right
+from collections import defaultdict
 from pathlib import Path
 import agentlib as A
 import progress as G
@@ -12,6 +14,82 @@ import receipts as R
 CLASSES = ('structural source', 'prototype/type', 'declaration/TU context', 'inlining decision',
            'register allocation', 'branch layout', 'scheduling', 'x87 operand order',
            'commutative addressing', 'relocation/layout', 'data ownership', 'linker artifact', 'unknown')
+
+LIBRARY_STATES = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
+
+
+def _union(spans):
+    merged = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        elif start < end:
+            merged.append((start, end))
+    return merged
+
+
+class NativeCoverage:
+    """Projection of accepted physical coverage for advisory scheduling."""
+    def __init__(self, ledger, inventory, configs):
+        spans = defaultdict(list)
+        self.sizes, self.copies = {}, defaultdict(set)
+        for module, rows in ledger['images'].items():
+            for _, symbol, rva, size, state, _ in rows:
+                if state in A.STRICT and size > 0:
+                    start = int(rva, 16)
+                    spans[module].append((start, start + size))
+                    self.copies[module, symbol].add((start, size))
+        for row in inventory:
+            module, start, size = row['module'], int(row['rva'], 16), row['size']
+            self.sizes[module, start] = size
+            if size > 0 and A.suites.inventory_state(row, configs.get(module, {})) in LIBRARY_STATES:
+                spans[module].append((start, start + size))
+        self.spans = {m: _union(rows) for m, rows in spans.items()}
+        self.ends = {m: [end for _, end in rows] for m, rows in self.spans.items()}
+
+    def remaining(self, module, start, size):
+        end = start + size
+        rows = self.spans.get(module, ())
+        i = bisect_right(self.ends.get(module, ()), start)
+        while i < len(rows) and rows[i][0] < end:
+            left, right = rows[i]
+            if start < left:
+                yield start, left
+            start = right
+            i += 1
+        if start < end:
+            yield start, end
+
+    def region_members(self, module, members):
+        for member in members:
+            start = int(member['rva'], 16)
+            size = member.get('size') or self.sizes.get((module, start))
+            if size is None:
+                yield member  # No extent evidence. Preserve the lead without adding bytes.
+                continue
+            for left, right in self.remaining(module, start, size):
+                result = dict(member, rva=hex(left), size=right-left)
+                if left != start or right != start + size:
+                    result['inventory_rva'] = member['rva']
+                yield result
+
+    def resolved(self, module, symbol, observation, locator=None):
+        rva = observation.get('rva') or observation.get('expected') or locator
+        if rva:
+            start = int(rva, 16) if isinstance(rva, str) else rva
+            # Only a native extent can close a located target. The emitted size may differ.
+            size = self.sizes.get((module, start))
+            return bool(size) and not any(self.remaining(module, start, size))
+        if observation.get('status') in ('IGNORED', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED'):
+            return True
+        return (observation.get('status', 'NOT_EMITTED') == 'NOT_EMITTED'
+                and symbol.startswith('?') and len(self.copies.get((module, symbol), ())) == 1)
+
+
+def native_coverage(ledger):
+    path = Path(A.suites.input_path('analysis/engine_functions.json'))
+    inventory = A.read_json(path).get('functions', []) if path.is_file() else []
+    return NativeCoverage(ledger, inventory, A.suites.inventory_modules(A.ROOT))
 
 
 def paths():
@@ -251,7 +329,8 @@ def index(rebuild=False):
         for p in ingest:
             value = inputs.read(p)
             _ingest(p, value, targets, histories, outputs, clusters, claims, regions)
-        value = _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity)
+        value = _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity,
+                      native_coverage(ledger))
         value.update(identity=ident, _environment=environment, _last_source=list(I.order(source[-1])) if source else None)
         A.write_json(cache, value)
         inputs.complete()
@@ -310,8 +389,11 @@ def _ingest(p, value, targets, histories, outputs, clusters, claims, regions):
         if r.get('effective_output_id'):
             outputs.setdefault(r['effective_output_id'], []).append({'target': tid, 'ref': r['ref']})
 
-def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity):
+def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity, coverage):
     base_targets, base_clusters = copy.deepcopy(targets), copy.deepcopy(clusters)
+    locators = {(module, A.tu_obj(tu), symbol): rva
+                for suite in A.suites.SUITES for tu in A.suites.manifest(suite, A.ROOT)['translation_units']
+                for module, symbols in tu.get('functions', {}).items() for symbol, rva in symbols.items()}
     for tid, rr in histories.items():
         r = rr[-1]
         k = targets.setdefault(tid, {'id': tid, 'suite': r['suite'], 'obj': r['obj'],
@@ -325,7 +407,11 @@ def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_
                 k['candidate_residuals'] = {m:v['residual'] for m,v in row['modules'].items() if v.get('residual')}
                 if k['candidate_residuals']: break
     for tid, k in targets.items():
-        if k.get('kind') == 'region': continue
+        if k.get('kind') == 'region':
+            members = k.get('members', [])
+            k['members'] = list(coverage.region_members(k['modules'][0], members))
+            k['closed'] = bool(members) and not k['members']
+            continue
         claim = accepted(ledger, k['obj'], k['function'])
         k['accepted'] = claim
         source = str(k.get('tu') or '').split('@')[0]
@@ -342,7 +428,25 @@ def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_
                 # Their absence from the last full unresolved inventory closes HOT.
                 modules = set(claim)
             k['modules'] = sorted(modules)
-        k['closed'] = bool(modules) and modules <= set(claim)
+        observations = k.get('observations', {})
+        historically_emitted = {m for r in histories.get(tid, ()) for m, row in (r.get('modules') or {}).items()
+                                if row.get('status') not in ('NOT_EMITTED', 'IGNORED', 'NOT_LINKED',
+                                                             'NOT_LINKED_UNCONFIRMED', 'MISSING')}
+        done = set(claim)
+        for module in modules - done:
+            observed = observations.get(module, {})
+            has_body = module in k.get('residuals', {}) or module in historically_emitted
+            status = observed.get('status') or ('UNPROVEN' if has_body else 'NOT_EMITTED')
+            locator = locators.get((module, k['obj'], k['function']))
+            # A strict copy in another image only closes an unlocated, nonemitted side
+            # of this same TU. Distinct emitted bodies still need their own evidence.
+            absent_side = (claim and status == 'NOT_EMITTED' and
+                           not (locator or observed.get('rva') or observed.get('expected')))
+            if absent_side or coverage.resolved(module, k['function'], dict(observed, status=status), locator):
+                done.add(module)
+        k['resolved_modules'] = sorted(done)
+        k['closed'] = bool(modules) and modules <= done
+        k['residuals'] = {m: r for m, r in k.get('residuals', {}).items() if m not in done}
         if k['closed']:
             k['frontier'] = []
         for module, r in (k.get('residuals') or {}).items():
@@ -352,6 +456,9 @@ def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_
                 c = clusters.setdefault(cid, {'id': cid, 'kind': 'cluster', 'class': r['class'], 'members': []})
                 member = {'target': tid, 'module': module}
                 if member not in c.setdefault('members', []): c['members'].append(member)
+    for cluster in clusters.values():
+        cluster['members'] = [m for m in cluster.get('members', [])
+                              if m['module'] not in targets.get(m['target'], {}).get('resolved_modules', ())]
     value = {'targets': targets, 'histories': histories,
              'outputs': outputs, 'clusters': clusters, 'claims':claims,
              '_base_targets':base_targets, '_base_clusters':base_clusters, '_regions':regions,
@@ -372,7 +479,7 @@ def record(fn, idx=None, ledger=None):
                           'suite': A.SUITE, 'obj': fn['obj'], 'tu': fn['tu']['source']}))
     k['accepted'] = accepted(ledger or A.ledgercheck.load(), fn['obj'], fn['symbol'])
     k['modules'] = list(fn['modules'])
-    k['closed'] = set(fn['modules']) <= set(k['accepted'])
+    k['closed'] = set(fn['modules']) <= (set(k['accepted']) | set(k.get('resolved_modules', ())))
     k['shared_insights'] = [insight for c in idx['clusters'].values()
                            if any(m['target'] == tid for m in c.get('members', []))
                            for insight in c.get('insights', [])]
@@ -421,7 +528,8 @@ def _next_ranking_evidence():
     """Return current source-candidate coverage and native sizes for advisory task ranking."""
     import leverage as L
     import evidence as E
-    leverage = A.read_json(A.ROOT / 'analysis/leverage.json')
+    local = A.ROOT / 'analysis/leverage.json'
+    leverage = A.read_json(local if local.is_file() else A.suites.input_path('analysis/leverage.json'))
     clusters, named = {}, {}
     for row in leverage.get('functions', []):
         key = (row.get('module'), row.get('cluster'))
@@ -493,7 +601,7 @@ def next_tasks(capability=None):
     cluster_bytes, compiled_rvas, module_priority = _next_ranking_evidence()
     tasks, clustered = [], set()
     owned = {c['scope'] for c in idx.get('claims',{}).values() if c['status'] not in ('returned','closed','released')}
-    native = {(m,r[2]) for m,rr in A.ledgercheck.load()['images'].items() for r in rr}
+    coverage = native_coverage(A.ledgercheck.load())
     for cid, c in idx['clusters'].items():
         members = [m for m in c.get('members', []) if not idx['targets'].get(m['target'], {}).get('closed') and
                    (not idx['targets'].get(m['target'],{}).get('blockers') or c.get('new_evidence')) and
@@ -516,12 +624,15 @@ def next_tasks(capability=None):
                     'why': k['bounded_discriminator']}
             tasks.append(_task_reason(task, 0) | {'_rank_band': 2, '_rank_subband': 0})
         elif k.get('kind') == 'region' and k.get('seed_support'):
-            if k.get('members') and all((k['modules'][0],m['rva']) in native for m in k['members']): continue
             if any(source in owned for source in k.get('sources',[])): continue
             module = (k.get('modules') or [None])[0]
             label = k.get('tu') or k.get('subsystem')
-            rows = cluster_bytes.get((module, label), [])
-            no_source = sum(size for rva, size in rows if (module, rva) not in compiled_rvas)
+            candidates = cluster_bytes.get((module, label), [])
+            rows = [(rva, spans) for rva, size in candidates
+                    if (spans := list(coverage.remaining(module, rva, size)))]
+            if candidates and not rows: continue
+            no_source = sum(end - start for start, end in _union(
+                span for rva, spans in rows if (module, rva) not in compiled_rvas for span in spans))
             any_compiled = any((module, rva) in compiled_rvas for rva, _ in rows)
             routes = (k.get('seed_support') or {}).get('routes') or {}
             has_support = any(routes.get(route, 0) for route in ('SEED_NEAR', 'SEED_RELATED', 'BINARY_GUIDED'))

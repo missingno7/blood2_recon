@@ -298,6 +298,58 @@ class ObjectCacheTests(Base):
 
 
 class NextTaskRankingTests(Base):
+    def test_next_excludes_covered_extents_and_counts_only_unresolved_bytes(self):
+        renderer, client = 'd3d.ren', 'Client.exe'
+        ledger = {'images': {
+            renderer: [['unit.obj','entry','0x17d80',0x40,'EXACT_MATCH','unit.cpp']],
+            client: [['console.obj','constructor','0x15d80',64,'EXACT_MATCH','console.cpp']],
+        }}
+        inventory = [{'module':client,'rva':'0x68500','size':24,'state':'THIRD_PARTY_EXTERNAL'}]
+        coverage = K.NativeCoverage(ledger, inventory, {})
+        cases = {
+            (renderer,'register entry'): [(0x17d8c,41)],
+            (client,'library'): [(0x68500,24)],
+            (client,'constructor alias'): [(0x15d80,50)],
+            (client,'partly covered'): [(0x68510,16),(0x68518,8)],
+        }
+        targets = {label: dict(kind='region', modules=[module], tu=label, sources=[],
+                               seed_support={'routes':{'BINARY_GUIDED':1}})
+                   for module, label in cases}
+        with mock.patch.object(K,'index',return_value={'targets':targets,'clusters':{}}), \
+             mock.patch.object(K,'_next_ranking_evidence',return_value=(cases,set(),{})), \
+             mock.patch.object(K,'native_coverage',return_value=coverage), \
+             mock.patch.object(A.ledgercheck,'load',return_value=ledger), \
+             mock.patch.object(A,'read_json',return_value={'capabilities':{'synthesis':{}}}):
+            [task] = K.next_tasks()
+        self.assertEqual(task['scope'],'partly covered')
+        self.assertEqual(task['no_source_bytes'],8)
+        self.assertEqual(list(coverage.region_members(client,[{'rva':'0x68510','size':16}])),
+                         [{'rva':'0x68518','size':8,'inventory_rva':'0x68510'}])
+
+    def test_fold_closes_an_unlocated_nonemitted_copy_and_keeps_a_distinct_locator(self):
+        client = 'Client.exe'
+        symbol = '??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z'
+        ctor = '??0VisitPVSRequest@@QAE@XZ'
+        ledger = {'images': {
+            client: [['shellnet.obj',symbol,'0x5cd70',48,'EXACT_MATCH','shellnet.cpp']],
+            'Server.dll': [['ServerMgr.obj',ctor,'0x1d104',41,'EXACT_MATCH','ServerMgr.cpp']],
+        }}
+        coverage = K.NativeCoverage(ledger, [], {})
+        targets = {key: dict(obj=obj, function=symbol, modules=[client], blockers=['old'],
+                             observations={client:{'status':'NOT_EMITTED','rva':rva}},
+                             residuals={client:{'class':'unknown'}})
+                   for key, obj, rva in [('missing','ServerMgr.obj',None),('distinct','other.obj','0x70000')]}
+        targets['ctor'] = dict(obj='ServerMgr.obj', function=ctor, modules=[client,'Server.dll'],
+                               observations={client:{'status':'NOT_EMITTED'}})
+        clusters = {'shared':{'members':[{'target':key,'module':client} for key in targets]}}
+        with mock.patch.object(A.suites,'manifest',return_value={'translation_units':[]}):
+            idx = K._fold(targets,{}, {},clusters,{}, {},ledger,'build',coverage)
+        self.assertTrue(idx['targets']['missing']['closed'])
+        self.assertEqual(idx['targets']['missing']['residuals'],{})
+        self.assertFalse(idx['targets']['distinct']['closed'])
+        self.assertTrue(idx['targets']['ctor']['closed'])
+        self.assertEqual(idx['clusters']['shared']['members'],[{'target':'distinct','module':client}])
+
     def test_current_emitted_header_helper_is_written_without_manifest_anchor(self):
         source=self.tmp/'helper.cpp'
         source.write_text('ordinary source')
@@ -930,6 +982,15 @@ class LedgerTests(Base):
 
 
 class RegionTests(Base):
+    def test_unwritten_packet_reports_only_unresolved_fragments(self):
+        import context
+        region = dict(kind='region', modules=['Client.exe'],
+                      members=[{'rva':'0x68518','size':8,'inventory_rva':'0x68510'}])
+        with mock.patch.object(K,'index',return_value={'targets':{'region':region}}):
+            packet = context.region_packet(cluster='region')
+        self.assertEqual(packet['functions'],region['members'])
+        self.assertEqual(packet['unresolved_native_bytes'],{'Client.exe':8})
+
     def test_missing_native_anchor_stays_hot_without_inventing_emitted_or_unlocated_bytes(self):
         import context
         tu=A.find_tu(A.manifest(),'Huffman.cpp');obj=A.tu_obj(tu)
@@ -942,6 +1003,7 @@ class RegionTests(Base):
         # The anchor must stay unaccepted whatever the live ledger holds (Decode itself became strict in d2586d48).
         with mock.patch.object(K,'index',return_value=index), \
              mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
+             mock.patch.object(K,'native_coverage',return_value=K.NativeCoverage({'images':{}},[],{})), \
              mock.patch.object(A,'resolve_scope',return_value=scope), \
              mock.patch.object(A,'read_status',return_value=full), \
              mock.patch.object(K,'record',side_effect=lambda fn,*args:{'id':fn['symbol']}), \
