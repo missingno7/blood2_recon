@@ -1,0 +1,10 @@
+0000 mov eax, ecx                                      0000 mov eax, ecx
+0002 mov byte ptr [0x490397], 0                        0002 mov byte ptr [0x490397], 0
+0009 mov byte ptr [0x490396], 1                        0009 mov byte ptr [0x490396], 1
+0010 mov byte ptr [0x490392], 2                        0010 mov byte ptr [0x490392], 2
+0017 mov byte ptr [0x490393], 3                        0017 mov byte ptr [0x490393], 3
+001e mov byte ptr [0x490391], 4                        001e mov byte ptr [0x490391], 4
+0025 mov byte ptr [0x490390], 5                        0025 mov byte ptr [0x490390], 5
+002c mov byte ptr [0x490394], 6                        002c mov byte ptr [0x490394], 6
+0033 mov byte ptr [0x490395], 7                        0033 mov byte ptr [0x490395], 7
+003a ret                                               003a ret 

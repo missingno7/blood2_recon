@@ -1,0 +1,33 @@
+0000 push ecx                                          0000 push ecx
+0001 push esi                                          0001 push esi
+0002 mov esi, ecx                                      0002 mov esi, ecx
+0004 lea edx, [esp + 4]                                0004 lea edx, [esp + 4]
+0008 mov ecx, dword ptr [esi + 4]                      0008 mov ecx, dword ptr [esi + 4]
+000b push edx                                          000b push edx
+000c mov eax, dword ptr [ecx]                          000c mov eax, dword ptr [ecx]
+000e call dword ptr [eax + 0xc]                        000e call dword ptr [eax + 0xc]
+0011 mov eax, dword ptr [esp + 4]                      0011 mov eax, dword ptr [esp + 4]
+0015 mov ecx, dword ptr [esp + 0xc]                    0015 mov ecx, dword ptr [esp + 0xc]
+0019 mov edx, dword ptr [esi + 8]                      0019 mov edx, dword ptr [esi + 8]
+001c push eax                                          001c push eax
+001d push ecx                                          001d push ecx
+001e push edx                                          001e push edx
+001f call 0x2a6c0                                      001f call 0x2a6c0
+0024 mov eax, dword ptr [esi + 8]                      0024 mov eax, dword ptr [esi + 8]
+0027 xor ecx, ecx                                      0027 xor ecx, ecx
+0029 xor edx, edx                                      0029 xor edx, edx
+002b add esp, 0xc                                      002b add esp, 0xc
+002e mov cx, word ptr [eax + 0x38]                     002e mov cx, word ptr [eax + 0x34]
+0032 mov dx, word ptr [eax + 0x34]                     0032 mov dx, word ptr [eax + 0x38]
+0036 sub edx, ecx                                      0036 sub ecx, edx
+0038 test edx, edx                                     0038 test ecx, ecx
+003a jg 0x3403c                                        003a jg 0x3403c
+003c mov dl, byte ptr [eax + 0x40]                     003c mov dl, byte ptr [eax + 0x40]
+003f mov ecx, 1                                        003f mov ecx, 1
+0044 test cl, dl                                       0044 test cl, dl
+0046 jne 0x3403c                                       0046 jne 0x3403c
+0048 mov word ptr [eax + 0x38], cx                     0048 mov word ptr [eax + 0x38], cx
+004c xor eax, eax                                      004c xor eax, eax
+004e pop esi                                           004e pop esi
+004f pop ecx                                           004f pop ecx
+0050 ret 4                                             0050 ret 4

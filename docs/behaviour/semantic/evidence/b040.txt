@@ -1,0 +1,2 @@
+0000 call 0xb050                                       0000 call 0xb050
+0005 jmp 0xb060                                        0005 jmp 0xb060

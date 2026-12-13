@@ -1,0 +1,22 @@
+client	server	bytes	instructions	different_bytes	classification
+0x6c660	0x2deb0	11	4	2	probable CRT via Server.dll counterpart
+0x6c670	0x2dec0	11	4	2	probable CRT via Server.dll counterpart
+0x6ca30	0x2da60	11	4	2	probable CRT via Server.dll counterpart
+0x6ce50	0x2e760	14	5	0	probable CRT via Server.dll counterpart
+0x6d6a0	0x2da70	55	23	4	probable CRT via Server.dll counterpart
+0x6ea10	0x2ecb0	5	3	0	probable CRT via Server.dll counterpart
+0x6ea15	0x2ecb5	11	4	0	probable CRT via Server.dll counterpart
+0x6ed30	0x2efd0	7	4	0	probable CRT via Server.dll counterpart
+0x6f170	0x2f5a0	30	11	3	probable CRT via Server.dll counterpart
+0x70480	0x30500	40	17	4	probable CRT via Server.dll counterpart
+0x704b0	0x30530	54	20	13	probable CRT via Server.dll counterpart
+0x704f0	0x30570	40	17	4	probable CRT via Server.dll counterpart
+0x73240	0x334c0	114	40	14	probable CRT via Server.dll counterpart
+0x734f0	0x33750	114	40	14	probable CRT via Server.dll counterpart
+0x78c10	0x380a0	24	8	4	probable CRT via Server.dll counterpart
+0x78c30	0x380c0	24	8	4	probable CRT via Server.dll counterpart
+0x78c90	0x38120	56	21	2	probable CRT via Server.dll counterpart
+0x78ec0	0x38350	11	4	2	probable CRT via Server.dll counterpart
+0x7bfe0	0x3a490	32	13	4	probable CRT via Server.dll counterpart
+0x7c000	0x3a4b0	32	13	4	probable CRT via Server.dll counterpart
+0x7d480	0x3c2f0	113	43	28	probable CRT via Server.dll counterpart

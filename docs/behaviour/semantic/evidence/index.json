@@ -1,0 +1,1010 @@
+[
+ {
+  "key": "1820-NetMgr",
+  "rva": "0x1820",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXE@Z",
+  "obj": "NetMgr.obj",
+  "bytes": 323,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 3,
+  "first": "0x65",
+  "unknown": 0,
+  "sha": "a9371222c8e6bb0c532769e47019f054a5e751c0ba4405234e4554a8fd606f95",
+  "lines": 17
+ },
+ {
+  "key": "3200",
+  "rva": "0x3200",
+  "image": "Client.exe",
+  "name": "?RunClientApp@@YAHPAXPAVCmdLineArgs@@@Z",
+  "obj": "client.obj",
+  "bytes": 900,
+  "size": 912,
+  "insns": [
+   299,
+   301
+  ],
+  "diffs": 608,
+  "first": "0x36",
+  "unknown": 0,
+  "sha": "88ebc5496db8f7f8d35b7b30f8e42522c4576df2de8af81e7fe99608bdff3018",
+  "lines": 236
+ },
+ {
+  "key": "b020",
+  "rva": "0xb020",
+  "image": "Client.exe",
+  "name": "_$E2",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 5,
+  "size": 16,
+  "insns": [
+   1,
+   1
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "b030",
+  "rva": "0xb030",
+  "image": "Client.exe",
+  "name": "_$E1",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 1,
+  "size": 16,
+  "insns": [
+   1,
+   1
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "b040",
+  "rva": "0xb040",
+  "image": "Client.exe",
+  "name": "_$E7",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 10,
+  "size": 16,
+  "insns": [
+   2,
+   2
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "b050",
+  "rva": "0xb050",
+  "image": "Client.exe",
+  "name": "_$E4",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 13,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "b060",
+  "rva": "0xb060",
+  "image": "Client.exe",
+  "name": "_$E6",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 14,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "b070",
+  "rva": "0xb070",
+  "image": "Client.exe",
+  "name": "_$E5",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 13,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 0
+ },
+ {
+  "key": "dc10",
+  "rva": "0xdc10",
+  "image": "Client.exe",
+  "name": "?cis_RestoreSurface@@YAHPAVCisSurface@@@Z",
+  "obj": "clientde_impl_sys.obj",
+  "bytes": 496,
+  "size": 496,
+  "insns": [
+   182,
+   182
+  ],
+  "diffs": 14,
+  "first": "0x1a7",
+  "unknown": 0,
+  "sha": "0bff339156723b5b7e5c18b2c236e12cfe127a90a045c50116a786b2474e0fa5",
+  "lines": 15
+ },
+ {
+  "key": "102c0-tcpdriver",
+  "rva": "0x102c0",
+  "image": "Client.exe",
+  "name": "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+  "obj": "tcpdriver.obj",
+  "bytes": 192,
+  "size": 192,
+  "insns": [
+   77,
+   77
+  ],
+  "diffs": 3,
+  "first": "0x40",
+  "unknown": 0,
+  "sha": "592e0f6a90b125d6b199f9a722ec1c66d454d24514d69ba1ab92011f805197b5",
+  "lines": 17
+ },
+ {
+  "key": "102c0-ftserv",
+  "rva": "0x102c0",
+  "image": "Client.exe",
+  "name": "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+  "obj": "ftserv.obj",
+  "bytes": 192,
+  "size": 192,
+  "insns": [
+   77,
+   77
+  ],
+  "diffs": 3,
+  "first": "0x40",
+  "unknown": 0,
+  "sha": "fa9e1804df44cdc5467ed79be5a743fe43eb62552174f79799654a6868399c53",
+  "lines": 17
+ },
+ {
+  "key": "15cd0",
+  "rva": "0x15cd0",
+  "image": "Client.exe",
+  "name": "_$E4",
+  "obj": "console.obj",
+  "bytes": 10,
+  "size": 16,
+  "insns": [
+   2,
+   2
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "656ece200accc898641d6b521d2efe399e381269024b6cba2dc39f5ed4b33c55",
+  "lines": 0
+ },
+ {
+  "key": "15d60",
+  "rva": "0x15d60",
+  "image": "Client.exe",
+  "name": "_$E3",
+  "obj": "console.obj",
+  "bytes": 14,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "656ece200accc898641d6b521d2efe399e381269024b6cba2dc39f5ed4b33c55",
+  "lines": 0
+ },
+ {
+  "key": "15d70",
+  "rva": "0x15d70",
+  "image": "Client.exe",
+  "name": "_$E2",
+  "obj": "console.obj",
+  "bytes": 13,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "656ece200accc898641d6b521d2efe399e381269024b6cba2dc39f5ed4b33c55",
+  "lines": 0
+ },
+ {
+  "key": "16870",
+  "rva": "0x16870",
+  "image": "Client.exe",
+  "name": "?con_DrawBorderedRect@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z",
+  "obj": "console.obj",
+  "bytes": 518,
+  "size": 576,
+  "insns": [
+   190,
+   210
+  ],
+  "diffs": 435,
+  "first": "0x0",
+  "unknown": 0,
+  "sha": "656ece200accc898641d6b521d2efe399e381269024b6cba2dc39f5ed4b33c55",
+  "lines": 309
+ },
+ {
+  "key": "1c100",
+  "rva": "0x1c100",
+  "image": "Client.exe",
+  "name": "?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z",
+  "obj": "de_mainworld.obj",
+  "bytes": 781,
+  "size": 784,
+  "insns": [
+   304,
+   300
+  ],
+  "diffs": 370,
+  "first": "0x1a",
+  "unknown": 0,
+  "sha": "3bce17e24d9752331771c42d8f943f231c5061cb50108a7a8021b15805bc16db",
+  "lines": 119
+ },
+ {
+  "key": "22dc0",
+  "rva": "0x22dc0",
+  "image": "Client.exe",
+  "name": "?Rotate_Update@@YAHPAUSurfaceData_t@@PAX@Z",
+  "obj": "effects.obj",
+  "bytes": 547,
+  "size": 560,
+  "insns": [
+   186,
+   186
+  ],
+  "diffs": 430,
+  "first": "0x2",
+  "unknown": 0,
+  "sha": "ba79673ae751fe31ff63414c575514ef8499115f765d7fecdd0a58b239fb9c5c",
+  "lines": 296
+ },
+ {
+  "key": "235e0-serverde_impl",
+  "rva": "0x235e0",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXG@Z",
+  "obj": "serverde_impl.obj",
+  "bytes": 333,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 1,
+  "first": "0x6d",
+  "unknown": 0,
+  "sha": "9ac1816833ec990a1f7c08061261428fee17a31b2051162aa4c52bf69bf1fa56",
+  "lines": 7
+ },
+ {
+  "key": "235e0-ftclient",
+  "rva": "0x235e0",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXG@Z",
+  "obj": "ftclient.obj",
+  "bytes": 333,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 3,
+  "first": "0x69",
+  "unknown": 0,
+  "sha": "4bf34aae1137ab5bfabb28eb059ef1416d75f88391606daee1477620faa6c127",
+  "lines": 17
+ },
+ {
+  "key": "23f70-NetMgr",
+  "rva": "0x23f70",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXK@Z",
+  "obj": "NetMgr.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 1,
+  "first": "0x6d",
+  "unknown": 0,
+  "sha": "a9371222c8e6bb0c532769e47019f054a5e751c0ba4405234e4554a8fd606f95",
+  "lines": 7
+ },
+ {
+  "key": "23f70-s_client",
+  "rva": "0x23f70",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXK@Z",
+  "obj": "s_client.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 1,
+  "first": "0x6d",
+  "unknown": 0,
+  "sha": "6c62cd1e5e46e33445b04c5abf0d326025acfe9c22dc36832c8c790719b06f85",
+  "lines": 7
+ },
+ {
+  "key": "23f70",
+  "rva": "0x23f70",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXK@Z",
+  "obj": "S_Net.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 1,
+  "first": "0x6d",
+  "unknown": 0,
+  "sha": "3da6b31d13febfcfe25617bbc2dc5b6d85333511a37b0e83cb4d0ded623041e0",
+  "lines": 7
+ },
+ {
+  "key": "23f70-ftserv",
+  "rva": "0x23f70",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXK@Z",
+  "obj": "ftserv.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 1,
+  "first": "0x6d",
+  "unknown": 0,
+  "sha": "fa9e1804df44cdc5467ed79be5a743fe43eb62552174f79799654a6868399c53",
+  "lines": 7
+ },
+ {
+  "key": "27220",
+  "rva": "0x27220",
+  "image": "Client.exe",
+  "name": "_$E4",
+  "obj": "gamemath.obj",
+  "bytes": 10,
+  "size": 16,
+  "insns": [
+   2,
+   2
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "45100496c91391052f77c807be79ba3038a55e6c49b1ff5fcb92c8fffc7fab3a",
+  "lines": 0
+ },
+ {
+  "key": "27230",
+  "rva": "0x27230",
+  "image": "Client.exe",
+  "name": "_$E1",
+  "obj": "gamemath.obj",
+  "bytes": 10,
+  "size": 16,
+  "insns": [
+   2,
+   2
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "45100496c91391052f77c807be79ba3038a55e6c49b1ff5fcb92c8fffc7fab3a",
+  "lines": 0
+ },
+ {
+  "key": "27240",
+  "rva": "0x27240",
+  "image": "Client.exe",
+  "name": "_$E3",
+  "obj": "gamemath.obj",
+  "bytes": 14,
+  "size": 16,
+  "insns": [
+   4,
+   4
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "45100496c91391052f77c807be79ba3038a55e6c49b1ff5fcb92c8fffc7fab3a",
+  "lines": 0
+ },
+ {
+  "key": "27250",
+  "rva": "0x27250",
+  "image": "Client.exe",
+  "name": "_$E2",
+  "obj": "gamemath.obj",
+  "bytes": 10,
+  "size": 16,
+  "insns": [
+   2,
+   2
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "45100496c91391052f77c807be79ba3038a55e6c49b1ff5fcb92c8fffc7fab3a",
+  "lines": 0
+ },
+ {
+  "key": "27260",
+  "rva": "0x27260",
+  "image": "Client.exe",
+  "name": "??0Math@@QAE@XZ",
+  "obj": "gamemath.obj",
+  "bytes": 59,
+  "size": 64,
+  "insns": [
+   10,
+   10
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "45100496c91391052f77c807be79ba3038a55e6c49b1ff5fcb92c8fffc7fab3a",
+  "lines": 0
+ },
+ {
+  "key": "28a40",
+  "rva": "0x28a40",
+  "image": "Client.exe",
+  "name": "?ic_SetupModelNodeTransform@@YAXPAUModelInstance_t@@KPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+  "obj": "impl_common.obj",
+  "bytes": 1015,
+  "size": 1024,
+  "insns": [
+   292,
+   291
+  ],
+  "diffs": 237,
+  "first": "0x2",
+  "unknown": 0,
+  "sha": "b88e47ebadf5226e220af0d493a3df4bc4891241dad31a8fcf4cdf3feadc422e",
+  "lines": 135
+ },
+ {
+  "key": "28fe0",
+  "rva": "0x28fe0",
+  "image": "Client.exe",
+  "name": "?ic_SetupRotationFromMatrix@@YAXPAUDRotation_t@@PAUDMatrix@@@Z",
+  "obj": "impl_common.obj",
+  "bytes": 335,
+  "size": 368,
+  "insns": [
+   108,
+   115
+  ],
+  "diffs": 275,
+  "first": "0x6",
+  "unknown": 0,
+  "sha": "b88e47ebadf5226e220af0d493a3df4bc4891241dad31a8fcf4cdf3feadc422e",
+  "lines": 127
+ },
+ {
+  "key": "29290",
+  "rva": "0x29290",
+  "image": "Client.exe",
+  "name": "?ic_SetupEuler@@YAKPAUDRotation_t@@MMM@Z",
+  "obj": "impl_common.obj",
+  "bytes": 729,
+  "size": 704,
+  "insns": [
+   221,
+   213
+  ],
+  "diffs": 279,
+  "first": "0x166",
+  "unknown": 0,
+  "sha": "b88e47ebadf5226e220af0d493a3df4bc4891241dad31a8fcf4cdf3feadc422e",
+  "lines": 131
+ },
+ {
+  "key": "31a80",
+  "rva": "0x31a80",
+  "image": "Client.exe",
+  "name": "_$E2",
+  "obj": "intersect_line.obj",
+  "bytes": 1,
+  "size": 16,
+  "insns": [
+   1,
+   1
+  ],
+  "diffs": 0,
+  "first": "-",
+  "unknown": 0,
+  "sha": "a15f5471b773393f006e17a4909eea1fb82db587a914cc2b21116e30e6ffa4a7",
+  "lines": 0
+ },
+ {
+  "key": "33940",
+  "rva": "0x33940",
+  "image": "Client.exe",
+  "name": "?ReadByteFL@LMessageImpl@@UAEKAAE@Z",
+  "obj": "lmessage.obj",
+  "bytes": 169,
+  "size": 176,
+  "insns": [
+   59,
+   59
+  ],
+  "diffs": 4,
+  "first": "0x89",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "339f0",
+  "rva": "0x339f0",
+  "image": "Client.exe",
+  "name": "?ReadWordFL@LMessageImpl@@UAEKAAG@Z",
+  "obj": "lmessage.obj",
+  "bytes": 175,
+  "size": 176,
+  "insns": [
+   59,
+   59
+  ],
+  "diffs": 4,
+  "first": "0x8f",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "33dd0",
+  "rva": "0x33dd0",
+  "image": "Client.exe",
+  "name": "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z",
+  "obj": "lmessage.obj",
+  "bytes": 61,
+  "size": 64,
+  "insns": [
+   25,
+   25
+  ],
+  "diffs": 4,
+  "first": "0x1e",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "33e10",
+  "rva": "0x33e10",
+  "image": "Client.exe",
+  "name": "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+  "obj": "lmessage.obj",
+  "bytes": 409,
+  "size": 416,
+  "insns": [
+   133,
+   133
+  ],
+  "diffs": 4,
+  "first": "0x174",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "33fb0",
+  "rva": "0x33fb0",
+  "image": "Client.exe",
+  "name": "?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+  "obj": "lmessage.obj",
+  "bytes": 63,
+  "size": 64,
+  "insns": [
+   24,
+   24
+  ],
+  "diffs": 4,
+  "first": "0x1e",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "33ff0",
+  "rva": "0x33ff0",
+  "image": "Client.exe",
+  "name": "?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+  "obj": "lmessage.obj",
+  "bytes": 83,
+  "size": 96,
+  "insns": [
+   33,
+   33
+  ],
+  "diffs": 4,
+  "first": "0x31",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "342a0",
+  "rva": "0x342a0",
+  "image": "Client.exe",
+  "name": "?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z",
+  "obj": "lmessage.obj",
+  "bytes": 212,
+  "size": 224,
+  "insns": [
+   84,
+   84
+  ],
+  "diffs": 4,
+  "first": "0xac",
+  "unknown": 0,
+  "sha": "8c378ae5c4c846b4112654609a89951dda4038a62194e6f5c714205dc4e24061",
+  "lines": 13
+ },
+ {
+  "key": "3bef0",
+  "rva": "0x3bef0",
+  "image": "Client.exe",
+  "name": "?CheckIntersectOnMovement@@YAHPAUMoveState@@PAVDObject@@@Z",
+  "obj": "MoveObject.obj",
+  "bytes": 3929,
+  "size": 3936,
+  "insns": [
+   1132,
+   1132
+  ],
+  "diffs": 6,
+  "first": "0xbb",
+  "unknown": 0,
+  "sha": "a9a7186b6703eb967a442d6d2c7ac812271077f41d0e6c20d77b1abe58717d81",
+  "lines": 9
+ },
+ {
+  "key": "475d0",
+  "rva": "0x475d0",
+  "image": "Client.exe",
+  "name": "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z",
+  "obj": "s_client.obj",
+  "bytes": 587,
+  "size": 592,
+  "insns": [
+   214,
+   214
+  ],
+  "diffs": 3,
+  "first": "0x168",
+  "unknown": 0,
+  "sha": "6c62cd1e5e46e33445b04c5abf0d326025acfe9c22dc36832c8c790719b06f85",
+  "lines": 17
+ },
+ {
+  "key": "47b10",
+  "rva": "0x47b10",
+  "image": "Client.exe",
+  "name": "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z",
+  "obj": "s_client.obj",
+  "bytes": 578,
+  "size": 592,
+  "insns": [
+   199,
+   199
+  ],
+  "diffs": 4,
+  "first": "0x167",
+  "unknown": 0,
+  "sha": "6c62cd1e5e46e33445b04c5abf0d326025acfe9c22dc36832c8c790719b06f85",
+  "lines": 19
+ },
+ {
+  "key": "491d0-s_client",
+  "rva": "0x491d0",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXM@Z",
+  "obj": "s_client.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 3,
+  "first": "0x69",
+  "unknown": 0,
+  "sha": "6c62cd1e5e46e33445b04c5abf0d326025acfe9c22dc36832c8c790719b06f85",
+  "lines": 17
+ },
+ {
+  "key": "491d0",
+  "rva": "0x491d0",
+  "image": "Client.exe",
+  "name": "?WriteType@CPacket@@QAEXM@Z",
+  "obj": "S_Net.obj",
+  "bytes": 331,
+  "size": 336,
+  "insns": [
+   120,
+   120
+  ],
+  "diffs": 4,
+  "first": "0x69",
+  "unknown": 0,
+  "sha": "3da6b31d13febfcfe25617bbc2dc5b6d85333511a37b0e83cb4d0ded623041e0",
+  "lines": 19
+ },
+ {
+  "key": "582a0",
+  "rva": "0x582a0",
+  "image": "Client.exe",
+  "name": "?sm_SetPortalFlags@@YAKPAVCServerMgr@@PADK@Z",
+  "obj": "ServerMgr.obj",
+  "bytes": 420,
+  "size": 608,
+  "insns": [
+   147,
+   200
+  ],
+  "diffs": 402,
+  "first": "0x5",
+  "unknown": 0,
+  "sha": "52517e61ac77ee3d88bfadd3e2f51d9b0417be3cb0305fa4cbbc8336677acbb4",
+  "lines": 222
+ },
+ {
+  "key": "279a",
+  "rva": "0x279a",
+  "image": "Server.dll",
+  "name": "?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z",
+  "obj": "collision.obj",
+  "bytes": 437,
+  "size": 437,
+  "insns": [
+   158,
+   158
+  ],
+  "diffs": 14,
+  "first": "0x4f",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 22
+ },
+ {
+  "key": "2ee8",
+  "rva": "0x2ee8",
+  "image": "Server.dll",
+  "name": "?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z",
+  "obj": "collision.obj",
+  "bytes": 1161,
+  "size": 1159,
+  "insns": [
+   344,
+   343
+  ],
+  "diffs": 791,
+  "first": "0x132",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 129
+ },
+ {
+  "key": "3503",
+  "rva": "0x3503",
+  "image": "Server.dll",
+  "name": "?FitIntoPushawayPlanes@@YAXXZ",
+  "obj": "collision.obj",
+  "bytes": 440,
+  "size": 440,
+  "insns": [
+   147,
+   147
+  ],
+  "diffs": 5,
+  "first": "0xf6",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 20
+ },
+ {
+  "key": "36bb",
+  "rva": "0x36bb",
+  "image": "Server.dll",
+  "name": "?AddAndMoveBack@@YAXPAUDPlane_t@@0M@Z",
+  "obj": "collision.obj",
+  "bytes": 245,
+  "size": 245,
+  "insns": [
+   82,
+   82
+  ],
+  "diffs": 10,
+  "first": "0x3f",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 16
+ },
+ {
+  "key": "37b0",
+  "rva": "0x37b0",
+  "image": "Server.dll",
+  "name": "?StairStepCollide2@@YAXGPAUCollideInfo@@@Z",
+  "obj": "collision.obj",
+  "bytes": 716,
+  "size": 716,
+  "insns": [
+   217,
+   217
+  ],
+  "diffs": 36,
+  "first": "0x73",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 33
+ },
+ {
+  "key": "3c19",
+  "rva": "0x3c19",
+  "image": "Server.dll",
+  "name": "?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z",
+  "obj": "collision.obj",
+  "bytes": 463,
+  "size": 463,
+  "insns": [
+   178,
+   178
+  ],
+  "diffs": 2,
+  "first": "0xae",
+  "unknown": 0,
+  "sha": "c9cc5acc756d6430a919875691d0573ca29430d2305d51167ef6003501b4e9b2",
+  "lines": 9
+ },
+ {
+  "key": "7caf-model_construct",
+  "rva": "0x7caf",
+  "image": "Server.dll",
+  "name": "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+  "obj": "model_construct.obj",
+  "bytes": 92,
+  "size": 92,
+  "insns": [
+   34,
+   34
+  ],
+  "diffs": 14,
+  "first": "0xe",
+  "unknown": 0,
+  "sha": "7ccf3cf20fd309d2c8b68216dcda5def66ee34870b9361d2de51029eae20e3e9",
+  "lines": 34
+ },
+ {
+  "key": "8670-model_ops",
+  "rva": "0x8670",
+  "image": "Server.dll",
+  "name": "?MatMul@@YAXPAUDMatrix@@00@Z",
+  "obj": "model_ops.obj",
+  "bytes": 532,
+  "size": 532,
+  "insns": [
+   196,
+   196
+  ],
+  "diffs": 11,
+  "first": "0x1b",
+  "unknown": 0,
+  "sha": "fd3d465072821e34951bbe3c0d94fc77db0672647504ce39737a5ead86ef1794",
+  "lines": 13
+ },
+ {
+  "key": "8670",
+  "rva": "0x8670",
+  "image": "Server.dll",
+  "name": "?MatMul@@YAXPAUDMatrix@@00@Z",
+  "obj": "de_objects.obj",
+  "bytes": 532,
+  "size": 532,
+  "insns": [
+   196,
+   196
+  ],
+  "diffs": 11,
+  "first": "0x1b",
+  "unknown": 0,
+  "sha": "17c120fcc287437d7958fb2fd310328b1d3565afcdfadd4778a5357bf8d316ac",
+  "lines": 13
+ },
+ {
+  "key": "b204-NetMgr",
+  "rva": "0xb204",
+  "image": "Server.dll",
+  "name": "?NumBytesToWrite@CPacket@@QAEHXZ",
+  "obj": "NetMgr.obj",
+  "bytes": 18,
+  "size": 18,
+  "insns": [
+   7,
+   7
+  ],
+  "diffs": 5,
+  "first": "0x2",
+  "unknown": 0,
+  "sha": "a53b7f3386a3795b7145799e3b9acce45e66a81ceec2c5442a8e0acf6f9fc497",
+  "lines": 9
+ },
+ {
+  "key": "1134d",
+  "rva": "0x1134d",
+  "image": "Server.dll",
+  "name": "?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z",
+  "obj": "intersect_line.obj",
+  "bytes": 577,
+  "size": 577,
+  "insns": [
+   213,
+   213
+  ],
+  "diffs": 8,
+  "first": "0xa1",
+  "unknown": 0,
+  "sha": "2cc1e11abc2d96cd0f8078ad4193f2843517f41bd37977b5e4ffac8b475c5926",
+  "lines": 26
+ }
+]

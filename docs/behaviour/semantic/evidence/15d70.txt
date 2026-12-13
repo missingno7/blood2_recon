@@ -1,0 +1,4 @@
+0000 xor eax, eax                                      0000 xor eax, eax
+0002 mov dword ptr [0x48feb4], eax                     0002 mov dword ptr [0x48feb4], eax
+0007 mov dword ptr [0x48feb0], eax                     0007 mov dword ptr [0x48feb0], eax
+000c ret                                               000c ret 

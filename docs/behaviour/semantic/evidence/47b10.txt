@@ -1,0 +1,199 @@
+0000 push ebx                                          0000 push ebx
+0001 push ebp                                          0001 push ebp
+0002 mov ebp, dword ptr [esp + 0x10]                   0002 mov ebp, dword ptr [esp + 0x10]
+0006 push esi                                          0006 push esi
+0007 push edi                                          0007 push edi
+0008 mov eax, dword ptr [ebp + 0x124]                  0008 mov eax, dword ptr [ebp + 0x124]
+000e mov ax, word ptr [eax + 0x4a]                     000e mov ax, word ptr [eax + 0x4a]
+0012 test al, 7                                        0012 test al, 7
+0014 je 0x47d4d                                        0014 je 0x47d4d
+001a xor ebx, ebx                                      001a xor ebx, ebx
+001c xor esi, esi                                      001c xor esi, esi
+001e test al, 2                                        001e test al, 2
+0020 je 0x47b37                                        0020 je 0x47b37
+0022 mov esi, 0x4000                                   0022 mov esi, 0x4000
+0027 test al, 4                                        0027 test al, 4
+0029 je 0x47b51                                        0029 je 0x47b51
+002b mov ecx, dword ptr [ebp + 0x28]                   002b mov ecx, dword ptr [ebp + 0x28]
+002e test ch, 8                                        002e test ch, 8
+0031 je 0x47b4b                                        0031 je 0x47b4b
+0033 or esi, 0x8000                                    0033 or esi, 0x8000
+0039 jmp 0x47b51                                       0039 jmp 0x47b51
+003b or esi, 0x2000                                    003b or esi, 0x2000
+0041 test al, 1                                        0041 test al, 1
+0043 je 0x47b5b                                        0043 je 0x47b5b
+0045 or esi, 0x1000                                    0045 or esi, 0x1000
+004b mov edi, dword ptr [esp + 0x14]                   004b mov edi, dword ptr [esp + 0x14]
+004f push 0x11                                         004f push 0x11
+0051 push 0xa                                          0051 push 0xa
+0053 mov ecx, dword ptr [edi + 0xc]                    0053 mov ecx, dword ptr [edi + 0xc]
+0056 push ecx                                          0056 push ecx
+0057 push edi                                          0057 push edi
+0058 call 0x475d0                                      0058 call 0x475d0
+005d mov dx, word ptr [ebp + 0x68]                     005d mov dx, word ptr [ebp + 0x68]
+0061 mov ecx, dword ptr [edi + 0xc]                    0061 mov ecx, dword ptr [edi + 0xc]
+0064 add esp, 0x10                                     0064 add esp, 0x10
+0067 or dx, si                                         0067 or dx, si
+006a push edx                                          006a push edx
+006b call 0x235e0                                      006b call 0x235e0
+0070 test esi, 0x4000                                  0070 test esi, 0x4000
+0076 je 0x47ba1                                        0076 je 0x47ba1
+0078 mov eax, dword ptr [edi]                          0078 mov eax, dword ptr [edi]
+007a lea edx, [ebp + 0x38]                             007a lea edx, [ebp + 0x38]
+007d mov ecx, dword ptr [eax + 0x19c]                  007d mov ecx, dword ptr [eax + 0x19c]
+0083 mov eax, dword ptr [edi + 0xc]                    0083 mov eax, dword ptr [edi + 0xc]
+0086 push ecx                                          0086 push ecx
+0087 push edx                                          0087 push edx
+0088 push eax                                          0088 push eax
+0089 call 0x2a690                                      0089 call 0x2a690
+008e add esp, 0xc                                      008e add esp, 0xc
+0091 test esi, 0x8000                                  0091 test esi, 0x8000
+0097 je 0x47bb8                                        0097 je 0x47bb8
+0099 mov edx, dword ptr [edi + 0xc]                    0099 mov edx, dword ptr [edi + 0xc]
+009c lea ecx, [ebp + 0x44]                             009c lea ecx, [ebp + 0x44]
+009f push ecx                                          009f push ecx
+00a0 push edx                                          00a0 push edx
+00a1 call 0x2b850                                      00a1 call 0x2b850
+00a6 jmp 0x47bcd                                       00a6 jmp 0x47bcd
+00a8 test esi, 0x2000                                  00a8 test esi, 0x2000
+00ae je 0x47bd0                                        00ae je 0x47bd0
+00b0 mov ecx, dword ptr [edi + 0xc]                    00b0 mov ecx, dword ptr [edi + 0xc]
+00b3 lea eax, [ebp + 0x44]                             00b3 lea eax, [ebp + 0x44]
+00b6 push eax                                          00b6 push eax
+00b7 push ecx                                          00b7 push ecx
+00b8 call 0x2af30                                      00b8 call 0x2af30
+00bd add esp, 8                                        00bd add esp, 8
+00c0 test esi, 0x1000                                  00c0 test esi, 0x1000
+00c6 je 0x47d4d                                        00c6 je 0x47d4d
+00cc mov edx, dword ptr [ebp + 0x140]                  00cc mov edx, dword ptr [ebp + 0x140]
+00d2 mov ecx, dword ptr [ebp + 0x15c]                  00d2 mov ecx, dword ptr [ebp + 0x15c]
+00d8 mov eax, dword ptr [edx + 0xf4]                   00d8 mov eax, dword ptr [edx + 0xf4]
+00de sub ecx, eax                                      00de sub ecx, eax
+00e0 mov eax, 0x8d3dcb09                               00e0 mov eax, 0x8d3dcb09
+00e5 imul ecx                                          00e5 imul ecx
+00e7 add edx, ecx                                      00e7 add edx, ecx
+00e9 sar edx, 6                                        00e9 sar edx, 6
+00ec mov eax, edx                                      00ec mov eax, edx
+00ee shr eax, 0x1f                                     00ee shr eax, 0x1f
+00f1 add edx, eax                                      00f1 add edx, eax
+00f3 mov al, byte ptr [ebp + 0x148]                    00f3 mov al, byte ptr [ebp + 0x148]
+00f9 test al, 2                                        00f9 test al, 2
+00fb mov byte ptr [esp + 0x18], dl                     00fb mov byte ptr [esp + 0x18], dl
+00ff je 0x47c18                                        00ff je 0x47c18
+0101 or dl, 0x80                                       0101 or dl, 0x80
+0104 mov byte ptr [esp + 0x18], dl                     0104 mov byte ptr [esp + 0x18], dl
+0108 mov esi, dword ptr [edi + 0xc]                    0108 mov esi, dword ptr [edi + 0xc]
+010b xor eax, eax                                      010b xor eax, eax
+010d xor ecx, ecx                                      010d xor ecx, ecx
+010f mov ax, word ptr [esi + 0x38]                     010f mov ax, word ptr [esi + 0x38]
+0113 mov cx, word ptr [esi + 0x36]                     0113 mov cx, word ptr [esi + 0x36]
+0117 inc eax                                           0117 inc eax
+0118 cmp eax, ecx                                      0118 cmp eax, ecx
+011a jae 0x47d13                                       011a jae 0x47d13
+0120 mov eax, dword ptr [esi + 0x54]                   0120 mov eax, dword ptr [esi + 0x54]
+0123 xor ecx, ecx                                      0123 xor ecx, ecx
+0125 mov cx, word ptr [esi + 0x34]                     0125 mov cx, word ptr [esi + 0x34]
+0129 inc ecx                                           0129 inc ecx
+012a cmp ecx, eax                                      012a cmp ecx, eax
+012c jb 0x47cfa                                        012c jb 0x47cfa
+0132 mov edi, dword ptr [esi + 0x54]                   0132 mov edi, dword ptr [esi + 0x54]
+0135 cmp word ptr [esi + 0x58], bx                     0135 cmp word ptr [esi + 0x58], bx
+0139 lea eax, [edi + 1]                                0139 lea eax, [edi + 1]
+013c mov dword ptr [esp + 0x14], eax                   013c mov dword ptr [esp + 0x14], eax
+0140 jne 0x47cbe                                       0140 jne 0x47cbe
+0142 xor edx, edx                                      0142 xor edx, edx
+0144 mov dx, word ptr [esi + 0x5a]                     0144 mov dx, word ptr [esi + 0x5a]
+0148 add eax, edx                                      0148 add eax, edx
+014a push eax                                          014a push eax
+014b call 0x1c720                                      014b call 0x1c720
+0150 mov ebp, eax                                      0150 mov ebp, eax
+0152 add esp, 4                                        0152 add esp, 4
+0155 cmp ebp, ebx                                      0155 cmp ebp, ebx
+0157 je 0x47ce4                                        0157 je 0x47ce4
+0159 xor eax, eax                                      0159 xor eax, eax
+015b cmp edi, ebx                                      015b cmp edi, ebx
+015d jbe 0x47c7f                                       015d jbe 0x47c7f
+015f mov ecx, dword ptr [esi + 0x50]                   015f mov ecx, dword ptr [esi + 0x50]
+0162 inc eax                                           0162 inc eax
+0163 cmp eax, edi                                      0163 cmp eax, edi
+0165 mov dl, byte ptr [ecx + eax - 1]                  0165 mov dl, byte ptr [eax + ecx - 1]
+0169 mov byte ptr [eax + ebp - 1], dl                  0169 mov byte ptr [ebp + eax - 1], dl
+016d jb 0x47c6f                                        016d jb 0x47c6f
+016f mov ecx, dword ptr [esi + 0x54]                   016f mov ecx, dword ptr [esi + 0x54]
+0172 mov eax, edi                                      0172 mov eax, edi
+0174 cmp edi, ecx                                      0174 cmp edi, ecx
+0176 jae 0x47c9a                                       0176 jae 0x47c9a
+0178 mov ecx, dword ptr [esi + 0x50]                   0178 mov ecx, dword ptr [esi + 0x50]
+017b inc eax                                           017b inc eax
+017c mov dl, byte ptr [ecx + eax - 1]                  017c mov dl, byte ptr [eax + ecx - 1]
+0180 mov byte ptr [eax + ebp], dl                      0180 mov byte ptr [eax + ebp], dl
+0183 mov ecx, dword ptr [esi + 0x54]                   0183 mov ecx, dword ptr [esi + 0x54]
+0186 cmp eax, ecx                                      0186 cmp eax, ecx
+0188 jb 0x47c88                                        0188 jb 0x47c88
+018a mov eax, dword ptr [esi + 0x50]                   018a mov eax, dword ptr [esi + 0x50]
+018d cmp eax, ebx                                      018d cmp eax, ebx
+018f je 0x47cb1                                        018f je 0x47cb1
+0191 push eax                                          0191 push eax
+0192 call 0x17bf0                                      0192 call 0x17bf0
+0197 add esp, 4                                        0197 add esp, 4
+019a mov dword ptr [esi + 0x50], ebx                   019a mov dword ptr [esi + 0x50], ebx
+019d mov word ptr [esi + 0x58], bx                     019d mov word ptr [esi + 0x58], bx
+01a1 mov ax, word ptr [esi + 0x5a]                     01a1 mov ax, word ptr [esi + 0x5a]
+01a5 mov dword ptr [esi + 0x50], ebp                   01a5 mov dword ptr [esi + 0x50], ebp
+01a8 mov word ptr [esi + 0x58], ax                     01a8 mov word ptr [esi + 0x58], ax
+01ac jmp 0x47cd7                                       01ac jmp 0x47cd7
+01ae mov eax, edi                                      01ae mov eax, edi
+01b0 cmp eax, edi                                      01b0 cmp eax, edi
+01b2 jbe 0x47cd3                                       01b2 jbe 0x47cd3
+01b4 mov ecx, dword ptr [esi + 0x50]                   01b4 mov ecx, dword ptr [esi + 0x50]
+01b7 add ecx, eax                                      01b7 add ecx, eax
+01b9 dec eax                                           01b9 dec eax
+01ba cmp eax, edi                                      01ba cmp eax, edi
+01bc mov dl, byte ptr [ecx - 1]                        01bc mov dl, byte ptr [ecx - 1]
+01bf mov byte ptr [ecx], dl                            01bf mov byte ptr [ecx], dl
+01c1 ja 0x47cc4                                        01c1 ja 0x47cc4
+01c3 dec word ptr [esi + 0x58]                         01c3 dec word ptr [esi + 0x58]
+01c7 mov eax, dword ptr [esi + 0x54]                   01c7 mov eax, dword ptr [esi + 0x54]
+01ca inc eax                                           01ca inc eax
+01cb mov dword ptr [esi + 0x54], eax                   01cb mov dword ptr [esi + 0x54], eax
+01ce mov eax, dword ptr [esi + 0x50]                   01ce mov eax, dword ptr [esi + 0x50]
+01d1 mov byte ptr [eax + edi], bl                      01d1 mov byte ptr [edi + eax], bl
+01d4 mov eax, dword ptr [esi + 0x54]                   01d4 mov eax, dword ptr [esi + 0x54]
+01d7 xor ecx, ecx                                      01d7 xor ecx, ecx
+01d9 mov cx, word ptr [esi + 0x34]                     01d9 mov cx, word ptr [esi + 0x34]
+01dd inc ecx                                           01dd inc ecx
+01de cmp ecx, eax                                      01de cmp ecx, eax
+01e0 jae 0x47c42                                       01e0 jae 0x47c42
+01e6 mov dl, byte ptr [esp + 0x18]                     01e6 mov dl, byte ptr [esp + 0x18]
+01ea mov ecx, dword ptr [esi + 0x50]                   01ea mov ecx, dword ptr [esi + 0x50]
+01ed xor eax, eax                                      01ed xor eax, eax
+01ef mov ax, word ptr [esi + 0x38]                     01ef mov ax, word ptr [esi + 0x38]
+01f3 mov byte ptr [ecx + eax], dl                      01f3 mov byte ptr [ecx + eax], dl
+01f6 inc word ptr [esi + 0x38]                         01f6 inc word ptr [esi + 0x38]
+01fa inc word ptr [esi + 0x34]                         01fa inc word ptr [esi + 0x34]
+01fe pop edi                                           01fe pop edi
+01ff pop esi                                           01ff pop esi
+0200 pop ebp                                           0200 pop ebp
+0201 pop ebx                                           0201 pop ebx
+0202 ret                                               0202 ret 
+0203 push 1                                            0203 push 1
+0205 call 0x21490                                      0205 call 0x21490
+020a mov eax, dword ptr [0x48ed90]                     020a mov eax, dword ptr [0x48ed90]
+020f add esp, 4                                        020f add esp, 4
+0212 cmp eax, 1                                        0212 cmp eax, 1
+0215 jl 0x47d45                                        0215 jl 0x47d45
+0217 mov edx, dword ptr [0x4850d0]                     0217 mov edx, dword ptr [0x4850d0]
+021d push 0x485168                                     021d push 0x485168
+0222 push 0x48515c                                     0222 push 0x48515c
+0227 push 0x485148                                     0227 push 0x485148
+022c push edx                                          022c push edx
+022d call 0x22460                                      022d call 0x22460
+0232 add esp, 0x10                                     0232 add esp, 0x10
+0235 mov eax, dword ptr [esi + 0x40]                   0235 mov eax, dword ptr [esi + 0x40]
+0238 or al, 4                                          0238 or al, 4
+023a mov dword ptr [esi + 0x40], eax                   023a mov dword ptr [esi + 0x40], eax
+023d pop edi                                           023d pop edi
+023e pop esi                                           023e pop esi
+023f pop ebp                                           023f pop ebp
+0240 pop ebx                                           0240 pop ebx
+0241 ret                                               0241 ret 

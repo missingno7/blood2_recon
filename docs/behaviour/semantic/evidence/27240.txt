@@ -1,0 +1,4 @@
+0000 push 0x427250                                     0000 push 0x427250
+0005 call 0x6cb40                                      0005 call 0x6cb40
+000a add esp, 4                                        000a add esp, 4
+000d ret                                               000d ret 

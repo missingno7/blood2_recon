@@ -1,0 +1,115 @@
+0000 mov ecx, dword ptr [esp + 8]                      0000 mov ecx, dword ptr [esp + 8]
+0004 sub esp, 0xc                                      0004 sub esp, 0x14
+0007 fld dword ptr [ecx]                               0007 fld dword ptr [ecx]
+0009 fadd dword ptr [ecx + 0x28]                       0009 fadd dword ptr [ecx + 0x28]
+000c fadd dword ptr [ecx + 0x14]                       000c fadd dword ptr [ecx + 0x14]
+000f fsub dword ptr [0x47f9ac]                         000f fsub dword ptr [0x47f9ac]
+0015 fcom dword ptr [0x47f9b0]                         0015 fcom dword ptr [0x47f9b0]
+001b fnstsw ax                                         001b fnstsw ax
+001d test ah, 1                                        001d test ah, 1
+0020 je 0x290f0                                        0020 je 0x2910e
+0026 fstp st(0)                                        0026 fstp st(0)
+0028 fld dword ptr [ecx + 0x14]                        0028 fld dword ptr [ecx + 0x14]
+002b fcomp dword ptr [ecx]                             002b fcomp dword ptr [ecx]
+002d push edi                                          002d push edi
+002e push esi                                          002e push esi
+002f xor esi, esi                                      002f xor esi, esi
+0031 push ebp                                          0031 push ebp
+0032 push ebx                                          0032 push ebx
+0033 fnstsw ax                                         0033 mov dword ptr [esp + 0x10], esi
+0035 test ah, 0x41                                     0037 fnstsw ax
+0038 jne 0x2901f                                       0039 test ah, 0x41
+003a mov esi, 1                                        003c jne 0x29027
+003f fld dword ptr [ecx + 0x28]                        003e mov esi, 1
+0042 lea eax, [esi + esi*4]                            0043 mov dword ptr [esp + 0x10], esi
+0045 fcomp dword ptr [ecx + eax*4]                     0047 fld dword ptr [ecx + 0x28]
+0048 fnstsw ax                                         004a lea eax, [esi + esi*4]
+004a test ah, 0x41                                     004d fcomp dword ptr [ecx + eax*4]
+004d jne 0x29034                                       0050 fnstsw ax
+004f mov esi, 2                                        0052 test ah, 0x41
+0054 mov eax, dword ptr [esi*4 + 0x488298]             0055 jne 0x29040
+005b lea ebx, [esi + esi*4]                            0057 mov esi, 2
+005e lea edx, [eax*4]                                  005c mov dword ptr [esp + 0x10], esi
+0065 lea edi, [eax + eax*4]                            0060 lea eax, [esi*4]
+0068 mov dword ptr [esp + 0x14], edx                   0067 lea ebx, [esi + esi*4]
+006c mov edx, dword ptr [edx + 0x488298]               006a mov dword ptr [esp + 0x1c], eax
+0072 fld dword ptr [ecx + edi*4]                       006e mov eax, dword ptr [eax + 0x488298]
+0075 lea ebp, [edx*4]                                  0074 fld dword ptr [0x47f9b4]
+007c mov dword ptr [esp + 0x10], ebp                   007a lea edx, [eax*4]
+0080 lea ebp, [edx + edx*4]                            0081 lea edi, [eax + eax*4]
+0083 mov edi, dword ptr [esp + 0x10]                   0084 mov dword ptr [esp + 0x18], edx
+0087 fadd dword ptr [ecx + ebp*4]                      0088 mov edx, dword ptr [edx + 0x488298]
+008a fld dword ptr [0x47f9b4]                          008e lea ebp, [edx*4]
+0090 fxch st(1)                                        0095 mov dword ptr [esp + 0x14], ebp
+0092 fsubr dword ptr [ecx + ebx*4]                     0099 lea ebp, [edx + edx*4]
+0095 add edi, eax                                      009c fld dword ptr [ecx + ebp*4]
+0097 lea ecx, [esi*4]                                  009f fadd dword ptr [ecx + edi*4]
+009e mov dword ptr [esp + 0x18], edi                   00a2 mov edi, dword ptr [esp + 0x14]
+00a2 mov edi, dword ptr [esp + 0x14]                   00a6 add edi, eax
+00a6 fsub dword ptr [0x47f9ac]                         00a8 fsubr dword ptr [ecx + ebx*4]
+00ac lea ebx, [eax + ecx]                              00ab mov dword ptr [esp + 0x20], edi
+00af mov eax, dword ptr [esp + 0x10]                   00af mov edi, dword ptr [esp + 0x18]
+00b3 lea ebp, [edx + edi]                              00b3 mov ecx, dword ptr [esp + 0x10]
+00b6 add edi, esi                                      00b7 fsub dword ptr [0x47f9ac]
+00b8 fsqrt                                             00bd lea ebp, [edx + edi]
+00ba add esi, eax                                      00c0 add edi, esi
+00bc mov eax, dword ptr [esp + 0x20]                   00c2 mov esi, dword ptr [esp + 0x1c]
+00c0 add edx, ecx                                      00c6 mov dword ptr [esp + 0x1c], edi
+00c2 fxch st(1)                                        00ca fsqrt 
+00c4 fdiv st(1)                                        00cc lea edi, [eax + esi]
+00c6 fxch st(1)                                        00cf mov eax, dword ptr [esp + 0x14]
+00c8 fmul dword ptr [0x47f9b4]                         00d3 add edx, esi
+00ce fstp dword ptr [eax + ecx]                        00d5 lea ebx, [ecx + eax]
+00d1 mov ecx, dword ptr [esp + 0x18]                   00d8 mov ecx, dword ptr [esp + 0x28]
+00d5 mov eax, dword ptr [esp + 0x24]                   00dc mov eax, dword ptr [esp + 0x2c]
+00d9 fld dword ptr [eax + ecx*4]                       00e0 fxch st(1)
+00dc fsub dword ptr [eax + ebp*4]                      00e2 fdiv st(1)
+00df mov ecx, dword ptr [esp + 0x20]                   00e4 fxch st(1)
+00e3 fmul st(1)                                        00e6 fmul dword ptr [0x47f9b4]
+00e5 fstp dword ptr [ecx + 0xc]                        00ec fstp dword ptr [ecx + esi]
+00e8 fld dword ptr [eax + ebx*4]                       00ef mov ecx, dword ptr [esp + 0x20]
+00eb fadd dword ptr [eax + edi*4]                      00f3 mov esi, dword ptr [esp + 0x1c]
+00ee mov edi, dword ptr [esp + 0x14]                   00f7 fld dword ptr [eax + ecx*4]
+00f2 pop ebx                                           00fa fsub dword ptr [eax + ebp*4]
+00f3 pop ebp                                           00fd mov ecx, dword ptr [esp + 0x28]
+00f4 fmul st(1)                                        0101 fmul st(1)
+00f6 fstp dword ptr [ecx + edi]                        0103 fstp dword ptr [ecx + 0xc]
+00f9 fld dword ptr [eax + esi*4]                       0106 fld dword ptr [eax + esi*4]
+00fc fadd dword ptr [eax + edx*4]                      0109 fadd dword ptr [eax + edi*4]
+00ff mov edx, dword ptr [esp + 8]                      010c mov esi, dword ptr [esp + 0x18]
+0103 pop esi                                           0110 fmul st(1)
+0104 pop edi                                           0112 fstp dword ptr [ecx + esi]
+0105 fmul st(1)                                        0115 fld dword ptr [eax + edx*4]
+0107 fstp dword ptr [ecx + edx]                        0118 fadd dword ptr [eax + ebx*4]
+010a fstp st(0)                                        011b mov edx, dword ptr [esp + 0x14]
+010c add esp, 0xc                                      011f pop ebx
+010f ret                                               0120 pop ebp
+0110 fsqrt                                             0121 pop esi
+0112 mov eax, dword ptr [esp + 0x10]                   0122 fmul st(1)
+0116 fld dword ptr [0x47f9b4]                          0124 pop edi
+011c fdiv st(1)                                        0125 fstp dword ptr [ecx + edx]
+011e fxch st(1)                                        0128 fstp st(0)
+0120 fmul dword ptr [0x47f9b4]                         012a add esp, 0x14
+0126 fstp dword ptr [eax + 0xc]                        012d ret 
+0129 fld dword ptr [ecx + 0x24]                        012e fsqrt 
+012c fsub dword ptr [ecx + 0x18]                       0130 mov eax, dword ptr [esp + 0x18]
+012f fmul st(1)                                        0134 fld dword ptr [0x47f9b4]
+0131 fstp dword ptr [eax]                              013a fdiv st(1)
+0133 fld dword ptr [ecx + 8]                           013c fxch st(1)
+0136 fsub dword ptr [ecx + 0x20]                       013e fmul dword ptr [0x47f9b4]
+0139 fmul st(1)                                        0144 fstp dword ptr [eax + 0xc]
+013b fstp dword ptr [eax + 4]                          0147 fld dword ptr [ecx + 0x24]
+013e fld dword ptr [ecx + 0x10]                        014a fsub dword ptr [ecx + 0x18]
+0141 fsub dword ptr [ecx + 4]                          014d fmul st(1)
+0144 fmul st(1)                                        014f fstp dword ptr [eax]
+0146 fstp dword ptr [eax + 8]                          0151 fld dword ptr [ecx + 8]
+0149 fstp st(0)                                        0154 fsub dword ptr [ecx + 0x20]
+014b add esp, 0xc                                      0157 fmul st(1)
+014e ret                                               0159 fstp dword ptr [eax + 4]
+                                                       015c fld dword ptr [ecx + 0x10]
+                                                       015f fsub dword ptr [ecx + 4]
+                                                       0162 fmul st(1)
+                                                       0164 fstp dword ptr [eax + 8]
+                                                       0167 fstp st(0)
+                                                       0169 add esp, 0x14
+                                                       016c ret 

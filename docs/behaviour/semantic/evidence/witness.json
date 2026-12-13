@@ -1,0 +1,97 @@
+{
+  "scope": "OURS. Fork behaviour proposals. Canonical flags, private full TU compiles. Patches retain the strict Client expressions. VC5 emits the native Server grouping without intervening memory rounding. No promotion or strict claim.",
+  "witness": {
+    "collision": {
+      "source": "recon/engine/units/engine_avp2/collision.cpp",
+      "base": "83f734c78311bc714651e723f082c52a711146e2046a2890dbe53283b2e530c3",
+      "candidate": "c8ecc2d97b6714b0163948e5305c53cb28d922826d07c7b4ffc2f7f2888d7122",
+      "patch": "collision.patch.json",
+      "evidence": {
+        "Client.exe": {
+          "object": "terms/Client.exe-collision.obj",
+          "sha256": "bd588443f88f6d15d6ba0249649fa02bd19464ac64cce164297f31c48807998d",
+          "unchanged_functions": 32,
+          "changes": []
+        },
+        "Server.dll": {
+          "object": "terms/Server.dll-collision.obj",
+          "sha256": "07431aefd9b43ddf52e507f2f04ade61a87fd892708d2d0c7c3a2ee63547ec07",
+          "unchanged_functions": 33,
+          "changes": [
+            {
+              "rva": "0x279a",
+              "symbol": "?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z",
+              "native": "First byte +0x4f. The first Y/Z swap only commutes a pair. At +0x13b..0x14e native divides the non-slide correction by (X+Z)+Y for direction dot plane normal. Object divides by (X+Y)+Z.",
+              "effect": "A small or cancelling denominator can change the intersection fraction and final non-sliding position.",
+              "native_bytes": 437,
+              "emitted_before": 437,
+              "emitted_after": 437,
+              "probe": "terms/Server.dll-0x279a.asm"
+            },
+            {
+              "rva": "0x2ee8",
+              "symbol": "?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z",
+              "native": "First byte +0x132. +0x16b sphere distance uses (Y+Z)+X vs (X+Z)+Y. +0x3aa start distance uses (Z+Y)+X vs (X+Y)+Z. Subtract plane distance after each sum. Classifier table and child indexing agree.",
+              "effect": "Radius comparisons can cull a different side. The > -0.001f test can reverse traversal and hit order.",
+              "native_bytes": 1161,
+              "emitted_before": 1159,
+              "emitted_after": 1163,
+              "probe": "terms/Server.dll-0x2ee8.asm"
+            },
+            {
+              "rva": "0x3503",
+              "symbol": "?FitIntoPushawayPlanes@@YAXXZ",
+              "native": "First byte +0xf6. +0xff..0x119 computes each corner dot as (X+Z)+Y vs (X+Y)+Z before subtracting plane distance. EDX base changes by four but still addresses the same corner.",
+              "effect": "The minimum distance can cross 0.09f or change the 0.1f minus minimum push, affecting penetration recovery.",
+              "native_bytes": 440,
+              "emitted_before": 440,
+              "emitted_after": 440,
+              "probe": "terms/Server.dll-0x3503.asm"
+            },
+            {
+              "rva": "0x37b0",
+              "symbol": "?StairStepCollide2@@YAXGPAUCollideInfo@@@Z",
+              "native": "First byte +0x73. Native +0x6e sphere test uses (Y+X)+Z vs (Y+Z)+X. +0xdd velocity plus offset dot normal uses (X+Z)+Y vs (Y+Z)+X. Same normal.y > 0.3f and velocity dot <= 0 gates.",
+              "effect": "Can visit a different side or accept a different floor contact at a step.",
+              "native_bytes": 716,
+              "emitted_before": 716,
+              "emitted_after": 718,
+              "probe": "terms/Server.dll-0x37b0.asm"
+            }
+          ]
+        }
+      }
+    },
+    "intersect_line": {
+      "source": "recon/engine/DE/Common/World/intersect_line.cpp",
+      "base": "0058cd3245544defab2b31872d769d414470f6e5974aed252b908ac89c8c60b4",
+      "candidate": "157adfb0c52677cebb6758178af069386d2940b6f50428ceaff2d28d88d6065c",
+      "patch": "intersect_line.patch.json",
+      "evidence": {
+        "Client.exe": {
+          "object": "server/Client.exe-intersect_line.obj",
+          "sha256": "7710df316ceafbb25b345df41ee8291662e5eb532e3a703a0f890c1fb7deb11d",
+          "unchanged_functions": 4,
+          "changes": []
+        },
+        "Server.dll": {
+          "object": "server/Server.dll-intersect_line.obj",
+          "sha256": "2df2e46b28657de3cbbad1570df4c512930582f53b1bffba12553ab99d5f10d6",
+          "unchanged_functions": 4,
+          "changes": [
+            {
+              "rva": "0x1134d",
+              "symbol": "?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z",
+              "native": "First byte +0xa1. First endpoint only commutes Y and Z. Native +0xb7..0xcc uses (Z+X)+Y for the second endpoint vs (Y+X)+Z, then subtracts plane distance. Same signed 0.1f tolerances.",
+              "effect": "May change side classification, the split fraction or which polygon the line hits.",
+              "native_bytes": 577,
+              "emitted_before": 577,
+              "emitted_after": 577,
+              "probe": "server/Server.dll-0x1134d.asm"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

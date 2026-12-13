@@ -1,0 +1,82 @@
+0000 push ebp                                          0000 push ebp
+0001 mov ebp, esp                                      0001 mov ebp, esp
+0003 sub esp, 0xc                                      0003 sub esp, 0xc
+0006 fld dword ptr [0x1004e970]                        0006 fld dword ptr [0x1004e970]
+000c fld dword ptr [0x1004e97c]                        000c fld dword ptr [0x1004e97c]
+0012 fsub st(1)                                        0012 fsub st(1)
+0014 fld dword ptr [0x1004e980]                        0014 fld dword ptr [0x1004e980]
+001a fsub dword ptr [0x1004e974]                       001a fsub dword ptr [0x1004e974]
+0020 mov edx, dword ptr [ebp + 8]                      0020 mov edx, dword ptr [ebp + 8]
+0023 mov eax, dword ptr [0x1004e948]                   0023 mov eax, dword ptr [0x1004e948]
+0028 push esi                                          0028 push esi
+0029 cmp eax, 0x14                                     0029 cmp eax, 0x14
+002c push edi                                          002c push edi
+002d fstp dword ptr [ebp - 8]                          002d fstp dword ptr [ebp - 8]
+0030 fld dword ptr [0x1004e978]                        0030 fld dword ptr [0x1004e978]
+0036 fld dword ptr [0x1004e984]                        0036 fld dword ptr [0x1004e984]
+003c fsub st(1)                                        003c fsub st(1)
+003e fld dword ptr [ebp - 8]                           003e fld st(0)
+0041 fmul dword ptr [edx + 4]                          0040 fmul dword ptr [edx + 8]
+0044 fld st(1)                                         0043 fld dword ptr [ebp - 8]
+0046 fmul dword ptr [edx + 8]                          0046 fmul dword ptr [edx + 4]
+0049 faddp st(1)                                       0049 faddp st(1)
+004b fld st(3)                                         004b fld dword ptr [edx]
+004d fmul dword ptr [edx]                              004d fmul st(4)
+004f faddp st(1)                                       004f faddp st(1)
+0051 fsubr dword ptr [ebp + 0x10]                      0051 fsubr dword ptr [ebp + 0x10]
+0054 fld dword ptr [ebp + 0x10]                        0054 fld dword ptr [ebp + 0x10]
+0057 fsub st(1)                                        0057 fsub st(1)
+0059 fdivr st(1)                                       0059 fdivr st(1)
+005b fchs                                              005b fchs 
+005d fstp st(1)                                        005d fstp st(1)
+005f fld st(3)                                         005f fld st(3)
+0061 fmul st(1)                                        0061 fmul st(1)
+0063 fadd st(5)                                        0063 fadd st(5)
+0065 fstp dword ptr [0x1004e97c]                       0065 fstp dword ptr [0x1004e97c]
+006b fld dword ptr [ebp - 8]                           006b fld dword ptr [ebp - 8]
+006e fmul st(1)                                        006e fmul st(1)
+0070 fadd dword ptr [0x1004e974]                       0070 fadd dword ptr [0x1004e974]
+0076 fstp dword ptr [0x1004e980]                       0076 fstp dword ptr [0x1004e980]
+007c fld st(1)                                         007c fld st(1)
+007e fmul st(1)                                        007e fmul st(1)
+0080 fadd st(3)                                        0080 fadd st(3)
+0082 fstp dword ptr [0x1004e984]                       0082 fstp dword ptr [0x1004e984]
+0088 fstp st(0)                                        0088 fstp st(0)
+008a fstp st(0)                                        008a fstp st(0)
+008c fstp st(0)                                        008c fstp st(0)
+008e fstp st(0)                                        008e fstp st(0)
+0090 fstp st(0)                                        0090 fstp st(0)
+0092 jge 0x37ac                                        0092 jge 0x37ac
+0094 mov esi, dword ptr [ebp + 0xc]                    0094 mov esi, dword ptr [ebp + 0xc]
+0097 test esi, esi                                     0097 test esi, esi
+0099 je 0x376d                                         0099 je 0x376d
+009b xor edi, edi                                      009b xor edi, edi
+009d test eax, eax                                     009d test eax, eax
+009f jle 0x376d                                        009f jle 0x376d
+00a1 mov ecx, 0x1004ea70                               00a1 mov ecx, 0x1004ea70
+00a6 cmp dword ptr [ecx], esi                          00a6 cmp dword ptr [ecx], esi
+00a8 je 0x37ac                                         00a8 je 0x37ac
+00aa inc edi                                           00aa inc edi
+00ab add ecx, 0x14                                     00ab add ecx, 0x14
+00ae cmp edi, eax                                      00ae cmp edi, eax
+00b0 jl 0x3761                                         00b0 jl 0x3761
+00b2 mov edi, dword ptr [edx]                          00b2 mov edi, dword ptr [edx]
+00b4 lea ecx, [eax + eax*4]                            00b4 lea ecx, [eax + eax*4]
+00b7 shl ecx, 2                                        00b7 shl ecx, 2
+00ba inc eax                                           00ba inc eax
+00bb mov dword ptr [ecx + 0x1004ea60], edi             00bb mov dword ptr [ecx + 0x1004ea60], edi
+00c1 mov edi, dword ptr [edx + 4]                      00c1 mov edi, dword ptr [edx + 4]
+00c4 mov dword ptr [ecx + 0x1004ea64], edi             00c4 mov dword ptr [ecx + 0x1004ea64], edi
+00ca mov edi, dword ptr [edx + 8]                      00ca mov edi, dword ptr [edx + 8]
+00cd mov dword ptr [ecx + 0x1004ea68], edi             00cd mov dword ptr [ecx + 0x1004ea68], edi
+00d3 mov edx, dword ptr [edx + 0xc]                    00d3 mov edx, dword ptr [edx + 0xc]
+00d6 mov dword ptr [ecx + 0x1004ea6c], edx             00d6 mov dword ptr [ecx + 0x1004ea6c], edx
+00dc cmp eax, 1                                        00dc cmp eax, 1
+00df mov dword ptr [ecx + 0x1004ea70], esi             00df mov dword ptr [ecx + 0x1004ea70], esi
+00e5 mov dword ptr [0x1004e948], eax                   00e5 mov dword ptr [0x1004e948], eax
+00ea jle 0x37ac                                        00ea jle 0x37ac
+00ec call 0x3503                                       00ec call 0x3503
+00f1 pop edi                                           00f1 pop edi
+00f2 pop esi                                           00f2 pop esi
+00f3 leave                                             00f3 leave 
+00f4 ret                                               00f4 ret 
