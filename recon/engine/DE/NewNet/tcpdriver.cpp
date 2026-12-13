@@ -88,6 +88,11 @@ extern void dsi_PrintToConsole(char *, ...);
 inline CBaseDriver::CBaseDriver() { m_Bandwidth=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
 
+// OURS: Client TCPDriver construction and destruction install the CBaseDriver
+// and OursBaseService tables at RVAs 0x7f8d0 and 0x7f93c. Their deleting
+// destructors share the DPlayDriver2 addresses 0x1ecb0 and 0x1f730.
+// TCPNetSession teardown installs the NetSession table at 0x7f8c8, whose
+// first slot also points to the TCPNetSession deleting destructor at 0x1ecd0.
 class TCPDriver : public CBaseDriver
 {
 public:

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["tcpdriver.obj!??_GOursBaseService@@UAEPAXI@Z","tcpdriver.obj!??_GCBaseDriver@@UAEPAXI@Z","tcpdriver.obj!??_GNetSession@@UAEPAXI@Z"],"losses":[]},"Server.dll":{"gains":[],"losses":[]}}}
