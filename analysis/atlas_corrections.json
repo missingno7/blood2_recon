@@ -1,5 +1,68 @@
 {
   "Client.exe": {
+    "0x33940": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadByteFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 1 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12a6e in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadByteFL@LMessageImpl@@UAEKAAE@Z"
+    },
+    "0x339f0": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadWordFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 2 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12ab0 in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadWordFL@LMessageImpl@@UAEKAAG@Z"
+    },
+    "0x33e10": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadVectorFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 8 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12c2b in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z"
+    },
+    "0x33fb0": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadCompVectorFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 9 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12c73 in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z"
+    },
+    "0x33ff0": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadCompPosFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 10 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12c91 in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z"
+    },
+    "0x342a0": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadMessageFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 13 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12d3a in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z"
+    },
+    "0x33dd0": {
+      "tu": "lmessage.cpp",
+      "name": "LMessageImpl::ReadObjectFL",
+      "evidence": "Blood II 2.1 Client.exe LMessageImpl vtable RVA 0x7fbf8 slot 14 (zero based, Release at 0), released recon/libs/appheaders/lmessage.h:60-78. Same slot at Server.dll 0x426a0 points to EXACT_MATCH 0x12c07 in lmessage.obj. Client strict reader anchors include slots 3, 7, 11 and 12. Owner in recon/engine/manifest.json. Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "confidence": "Released interface method, reconstructed class and TU labels from AVP2 lineage. Original Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z"
+    },
+    "0xdc10": {
+      "tu": "clientde_impl_sys.cpp",
+      "name": "cis_RestoreSurface",
+      "evidence": "Client.exe EXACT_MATCH cis_RestoreSurfaces (0xdbc0) calls here at 0xdbe5. The body calls exact cis_DeleteSurfaceBackupBuffer at 0xdd6f -> 0xb530 and ends before exact cis_RendererGoingAway (0xde00). All three in clientde_impl_sys.obj. See clientde_impl_sys.cpp:1036,1133. OURS function and TU labels. Native Windows spelling unknown.",
+      "confidence": "OURS function and TU labels. Native Windows spelling unknown.",
+      "ours_reconstruction_symbol": "?cis_RestoreSurface@@YAHPAVCisSurface@@@Z"
+    },
+    "0x26b0": {
+      "tu": "C_Util.cpp",
+      "name": "cm_MoveObject(CClientMgr*, DObject*, _CVector<float>*, int)",
+      "evidence": "Client.exe EXACT_MATCH cm_RelocateObject calls here at 0x25e0. Native call at 0x2829 to exact ShowBadRadius (0x2570). Flanked by exact cm_UpdateModelDims (0x25f0) and cm_RotateObject (0x2860), all C_Util.obj. See C_Util.cpp:555,570 and Mac Shogo sibling symbol. Sibling signature retained. TU from Mac Shogo and native call graph, Windows filename uncertain.",
+      "confidence": "Sibling signature retained. TU from Mac Shogo and native call graph, Windows filename uncertain.",
+      "ours_reconstruction_symbol": "?cm_MoveObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@H@Z"
+    },
     "0x1060": {
       "tu": "animtracker.cpp",
       "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent",
