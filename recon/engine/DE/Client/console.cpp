@@ -28,16 +28,16 @@ struct TextLine { TextLine *prev, *next; uint32 color; char text[256]; };
 #include "dsys.h"
 
 struct RenderStruct_t;
-struct ConsoleRenderView {
-    BYTE unknown00[0x34];
-    int width, height;
-    BYTE unknown3c[0xa4-0x3c];
-    int (*format)();
-    BYTE unknowna8[0xc4-0xa8];
-    DBOOL (*lock)(int,int,int,int,void **,long *);
-    void (*unlock)();
-};
-typedef char ConsoleRenderLockOffset[(offsetof(ConsoleRenderView,lock)==0xc4)?1:-1];
+#include "StdLith.h"
+#include "de_memory.h"
+#include "nexus.h"
+#include "render_host_lt1.h"
+// OURS: the client manager embeds CSoundMgr. Use the LT1 file manager's
+// FileIdentifier_t in soundbuffer.h as in C_Util.cpp.
+#include "../../include/client_filemgr/client_filemgr_lt1.h"
+#include "../../include/managers/clientmgr_client_deps_lt1.h"
+#include "../../include/managers/clientmgr_lt1.h"
+#include "../../include/engine_avp2/interface_helpers.h"
 struct CConsole;
 class CConCommandBox {
 public:
@@ -140,8 +140,7 @@ typedef char ConsoleBoxOffset[(offsetof(CConsole,commandBox)==0x268)?1:-1];
 typedef char ConsoleHandlerOffset[(offsetof(CConsole,commandHandler)==0x390)?1:-1];
 extern ConsoleState g_ClientConsoleState;
 HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *);
-DRESULT cis_DeleteSurface(HSURFACE);
-struct ClientMgrConsolePrefix { void *messageHelper; ClientDE *clientDE; };
+
 
 static void con_TermFont(CConsole *);
 static void con_TermCommandList(CConsole *);
@@ -157,6 +156,52 @@ static void con_DrawBorderedRect(RenderStruct_t *,DWORD,DWORD,DRect);
 
 static CConsole g_Console;
 
+// Shared by the text and border paths (Shogo Mac 76e74, 76c64 and 76c74).
+// OURS: COLORREF channel masks inferred from Client 15f10 and 16870.
+static inline WORD con_ColorrefToWord(DWORD color,RenderStruct_t *pRender)
+{
+    if(pRender->GetBufferFormat()==1)
+        return (WORD)(((color&0xf8)<<7)|((color&0xf800)>>6)|((color&0xf80000)>>19));
+    return (WORD)(((color&0xf8)<<8)|((color&0xfc00)>>5)|((color&0xf80000)>>19));
+}
+
+// Shogo Mac 76ba8. The C++ loops model the spans. The exact Win32
+// implementation of the stores in Client 16870 is still unknown.
+static inline void con_WordFill(WORD *dest,WORD color,uint32 count)
+{
+    if((count&3)==0)
+    {
+        count >>= 1;
+        uint32 packed=((uint32)color<<16)|color;
+        uint32 *out=(uint32 *)dest;
+        while(count--) *out++=packed;
+    }
+    else while(count--) *dest++=color;
+}
+
+// OURS: Windows name uncertain. Mac con_BorderedRectangle at 76c64ff uses the same helpers.
+static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
+{
+    WORD fillPixel=con_ColorrefToWord(fill,pRender);
+    WORD borderPixel=con_ColorrefToWord(border,pRender);
+    WORD *row;
+    long pitch;
+    if(!pRender->LockScreen(rect.left,rect.top,rect.right,rect.bottom,(void **)&row,&pitch)) return;
+    uint32 pitchWords=((uint32)pitch)>>1;
+    uint32 width=rect.right-rect.left,height=rect.bottom-rect.top;
+    con_WordFill(row,borderPixel,width);
+    con_WordFill(row+(height-1)*pitchWords,borderPixel,width);
+    row+=pitchWords;
+    for(uint32 y=0;y<height-2;++y)
+    {
+        row[0]=borderPixel;
+        row[width-1]=borderPixel;
+        con_WordFill(row+1,fillPixel,width-2);
+        row+=pitchWords;
+    }
+    pRender->UnlockScreen();
+}
+
 static unsigned long con_GetTextWidth(char *text, WORD *widths)
 {
     unsigned long width=0;
@@ -164,40 +209,23 @@ static unsigned long con_GetTextWidth(char *text, WORD *widths)
     return width;
 }
 
+// OURS: Client 15f10 and Shogo Mac 76f38-76ff8 skip clipped glyphs
+// without advancing x. Source and destination step independently per row.
 static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRect,
                       DWORD color, WORD *fontPixels, int fontPitch,
                       WORD *glyphOffsets, WORD *glyphWidths, WORD fontHeight)
 {
-    ConsoleRenderView *render=(ConsoleRenderView *)pRender;
-	WORD pixelColor;
-	int screenFormat = render->format();
-
-	// Native format code 1 uses 1555 packing; every other value uses 565.
-	// The channel expressions preserve the observed bit layout exactly.
-	if (screenFormat == 1)
-	{
-		pixelColor = (WORD)(((color >> 19) & 0x001f) |
-		                    ((color >> 6) & 0x03e0) |
-		                    ((color & 0x00f8) << 7));
-	}
-	else
-	{
-		pixelColor = (WORD)(((color >> 19) & 0x001f) |
-		                    ((color >> 5) & 0x07e0) |
-		                    ((color & 0x00f8) << 8));
-	}
-
+	WORD pixelColor = con_ColorrefToWord(color,pRender);
 	int textLength = (int)strlen(text);
-	int textY = clipRect->top;
-	if (textY < 0 || clipRect->bottom >= render->height ||
-	    textY + (int)fontHeight >= render->height)
+	if (clipRect->top < 0 || clipRect->bottom >= (int)pRender->m_Height ||
+	    clipRect->top + (int)fontHeight >= (int)pRender->m_Height)
 	{
 		return;
 	}
 
 	WORD *screenPixels;
 	long screenPitch;
-	if (!render->lock(clipRect->left, clipRect->top,
+	if (!pRender->LockScreen(clipRect->left, clipRect->top,
 	                  clipRect->right, clipRect->bottom,
 	                  (void **)&screenPixels, &screenPitch))
 	{
@@ -205,7 +233,6 @@ static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRec
 	}
 
 	// Both native pitches are byte counts; the source and destination are WORDs.
-	int fontPitchWords = fontPitch >> 1; // Matches the native arithmetic SAR.
 	unsigned int screenPitchWords = ((unsigned int)screenPitch) >> 1; // Native SHR.
 
 	int x = 0;
@@ -216,30 +243,30 @@ static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRec
 		if (ch < 0)
 			continue;
 
-		WORD glyphWidth = glyphWidths[(unsigned char)ch];
-		int nextX = x + (int)glyphWidth;
+		int glyphWidth = glyphWidths[ch];
+		int nextX = x + glyphWidth;
+		if (x < 0 || nextX >= (int)pRender->m_Width)
+			continue;
 
-		// The native tests the glyph's left and right edges against screen width.
-		// A clipped positive glyph advances x; the rectangle right is only passed
-		// to lock and is not used for this per-glyph test.
-		if (x < 0 || nextX >= render->width) { x=nextX; continue; }
-
+		WORD *line = screenPixels + x; // OURS local name
 		for (int row = 0; row < (int)fontHeight; ++row)
 		{
-			WORD glyphOffset = glyphOffsets[(unsigned char)ch];
-			WORD *src = fontPixels + glyphOffset + row * fontPitchWords;
-			WORD *dst = screenPixels + x + row * screenPitchWords;
-			for (int column = 0; column < (int)glyphWidth; ++column)
+			WORD *src = fontPixels + glyphOffsets[ch] + row * (fontPitch >> 1);
+			WORD *dst = line;
+			for (int column = 0; column < glyphWidth; ++column)
 			{
-				if (src[column] != 0)
-					dst[column] = pixelColor;
+				if (*src)
+					*dst = pixelColor;
+				++dst;
+				++src;
 			}
+			line += screenPitchWords;
 		}
 
-		x = nextX;
+		x += glyphWidth;
 	}
 
-	render->unlock();
+	pRender->UnlockScreen();
 }
 
 static void con_AllocateTextLines(CConsole *p)
@@ -357,45 +384,6 @@ static void con_TermCommandList(CConsole *p)
 static void con_FreeBackground(CConsole *p)
 {
     if(p->background) { cis_DeleteSurface(p->background); p->background=0; }
-}
-static WORD con_PackColor(ConsoleRenderView *render,DWORD color)
-{
-    if(render->format()==1)
-        return (WORD)(((color>>19)&31)|((color>>6)&0x3e0)|((color&0xf8)<<7));
-    return (WORD)(((color>>19)&31)|((color>>5)&0x7e0)|((color&0xf8)<<8));
-}
-static void con_FillWords(WORD *dest,uint32 count,WORD color)
-{
-    if((count&3)==0)
-    {
-        uint32 packed=((uint32)color<<16)|color;
-        uint32 *out=(uint32 *)dest;
-        for(uint32 i=0;i<count/2;++i) out[i]=packed;
-    }
-    else for(uint32 i=0;i<count;++i) dest[i]=color;
-}
-// OURS name: native16870 is a two-color rectangle with a one-pixel border.
-static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
-{
-    ConsoleRenderView *render=(ConsoleRenderView *)pRender;
-    WORD fillPixel=con_PackColor(render,fill);
-    WORD borderPixel=con_PackColor(render,border);
-    void *pixels;
-    long pitch;
-    if(!render->lock(rect.left,rect.top,rect.right,rect.bottom,&pixels,&pitch)) return;
-    uint32 width=rect.right-rect.left,height=rect.bottom-rect.top;
-    uint32 pitchWords=((uint32)pitch)>>1;
-    WORD *row=(WORD *)pixels;
-    con_FillWords(row,width,borderPixel);
-    con_FillWords(row+(height-1)*pitchWords,width,borderPixel);
-    row+=pitchWords;
-    for(uint32 y=0;y<height-2;++y)
-    {
-        row[0]=row[width-1]=borderPixel;
-        con_FillWords(row+1,width-2,fillPixel);
-        row+=pitchWords;
-    }
-    render->unlock();
 }
 static inline int con_GetTextLineBox(CConsole *p,uint32 index,DRect *rect)
 {
@@ -536,15 +524,6 @@ void con_CycleCommandsBack()
     strncpy(g_Console.commandBox.text, g_Console.history[index].text, 256);
 }
 
-// OURS: ordinary-C++ body hypothesis for Client.exe RVA 0x15f10 (454 bytes).
-// Field names below are role labels for parent normalization, not recovered
-// original identifiers. Assumes the parent-provided RenderStruct/DRect ABI.
-//
-// Assumed RenderStruct offsets from the native listing:
-//   width +0x34, height +0x38, format() +0xa4,
-//   lock(left,top,right,bottom,WORD**,int*) +0xc4, unlock() +0xc8.
-// DRect role offsets: left +0, top +4, right +8, bottom +0xc.
-
 void con_CycleCommandsForward()
 {
     int index = ++g_Console.historyPosition;
@@ -555,7 +534,7 @@ void con_CycleCommandsForward()
 
 void con_Draw()
 {
-    ClientDE *client=((ClientMgrConsolePrefix *)g_ClientGlob.m_pClientMgr)->clientDE;
+    ClientDE *client=(ClientDE *)g_ClientGlob.m_pClientMgr->m_pClientDE;
     if(!g_Console.fontPixels || !g_Console.render) return;
     if(g_Console.background)
         client->ScaleSurfaceToSurface(client->GetScreenSurface(),g_Console.background,&g_Console.rect,NULL);

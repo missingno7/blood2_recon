@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Use vtable slots to disambiguate sibling readers. Reject a uniform version account if there are opposite-direction changes and old headers leave the target untouched."}

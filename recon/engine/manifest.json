@@ -5637,7 +5637,10 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable",
     "recon/engine/include/load_pcx"
-   ]
+   ],
+   "cflags": {
+    "Client.exe": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE /I..\\..\\..\\libs\\packet /I..\\..\\include\\engine_avp2"
+   }
   },
   {
    "source": "recon/engine/DE/NewNet/DPlayDriver2.cpp",

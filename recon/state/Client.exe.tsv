@@ -1145,6 +1145,7 @@ console.obj	?con_CycleCommandsBack@@YAXXZ	0x16740	64	EXACT_MATCH	recon/engine/DE
 console.obj	?con_CycleCommandsForward@@YAXXZ	0x16780	80	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_Draw@@YAXXZ	0x167d0	160	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_DrawSmall@@YAXH@Z	0x16b90	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	?con_DrawTextLine@@YAXPAURenderStruct_t@@PADPAUDRect_t@@KPAGH33G@Z	0x15f10	464	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_DrawTextLines@@YAXPAUCConsole@@H@Z	0x16a80	272	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_FreeBackground@@YAXPAUCConsole@@@Z	0x16330	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_GetTextWidth@@YAKPADPAG@Z	0x15ee0	48	EXACT_MATCH	recon/engine/DE/Client/console.cpp
