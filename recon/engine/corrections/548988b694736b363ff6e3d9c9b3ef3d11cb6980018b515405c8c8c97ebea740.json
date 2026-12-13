@@ -1,0 +1,617 @@
+{
+ "scope": "native inventory",
+ "kind": "inventory-only",
+ "tus": [],
+ "row_changes": [],
+ "strict_rows": {
+  "Client.exe": 2394,
+  "d3d.ren": 394,
+  "d3d.ren@sdk24.2a": 347,
+  "ima.dll": 92,
+  "Server.dll": 1704,
+  "soft.ren": 161,
+  "soft.ren@sdk24.2a": 143,
+  "softsnd.dll": 182
+ },
+ "correction": {
+  "record": "recon/engine/corrections/548988b694736b363ff6e3d9c9b3ef3d11cb6980018b515405c8c8c97ebea740.json",
+  "sha256": "548988b694736b363ff6e3d9c9b3ef3d11cb6980018b515405c8c8c97ebea740",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "7d786d9239500f3361357216fece14bbfe6d27fcd6a8dae947a0c6615220ac28"
+   },
+   "ops": [
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x683e0",
+      "size": 281,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "DX5 DINPUT.LIB dilib3.obj joystick object array and c_dfDIJoystick descriptor. Complete literals and fixed-base references are checked against the retail Client.",
+     "evidence": {
+      "archive": "DINPUT.LIB",
+      "member": "dilib3.obj",
+      "section": 1,
+      "section_rva": "0x683e0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x68500",
+      "size": 121,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "DX5 DINPUT.LIB dilib3.obj joystick object array and c_dfDIJoystick descriptor. Complete literals and fixed-base references are checked against the retail Client.",
+     "evidence": {
+      "archive": "DINPUT.LIB",
+      "member": "dilib3.obj",
+      "section": 1,
+      "section_rva": "0x683e0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x68580",
+      "size": 288,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "DX5 DINPUT.LIB dilib3.obj joystick object array and c_dfDIJoystick descriptor. Complete literals and fixed-base references are checked against the retail Client.",
+     "evidence": {
+      "archive": "DINPUT.LIB",
+      "member": "dilib3.obj",
+      "section": 1,
+      "section_rva": "0x683e0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x686a0",
+      "size": 26,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "DX5 DINPUT.LIB dilib3.obj joystick object array and c_dfDIJoystick descriptor. Complete literals and fixed-base references are checked against the retail Client.",
+     "evidence": {
+      "archive": "DINPUT.LIB",
+      "member": "dilib3.obj",
+      "section": 1,
+      "section_rva": "0x683e0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+      "next": {
+       "state": "FIRST_PARTY_LIBRARY",
+       "archive": "StdLith.lib",
+       "member": ".\\Release\\struct_bank.obj",
+       "section": 3,
+       "section_rva": "0x686c0"
+      }
+     }
+    }
+   ],
+   "description": "DirectX 5 DINPUT joystick format in the retail Client. The final inventory row contains 24 member bytes and two verified linker fill bytes."
+  },
+  "proofs": [
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x683e0",
+     "size": 281,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "DINPUT.LIB",
+    "archive_sha256": "4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211",
+    "member": "dilib3.obj",
+    "member_sha256": "59898a3e0954e48903a158ab27fc453fac5fdc4b44868c85f9694c84b5ffe4e2",
+    "section": 1,
+    "section_rva": "0x683e0",
+    "section_size": 728,
+    "section_sha256": "b6aeb6714ccb0254ec73d8bd43270d3ce88fc2a49f4989a9ad40a3929f67835c",
+    "fixups": 13,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x683e0": {
+      "symbol": "_GUID_XAxis",
+      "target": "0x80d00"
+     },
+     "0x683f0": {
+      "symbol": "_GUID_YAxis",
+      "target": "0x80d10"
+     },
+     "0x68400": {
+      "symbol": "_GUID_ZAxis",
+      "target": "0x80d20"
+     },
+     "0x68410": {
+      "symbol": "_GUID_RxAxis",
+      "target": "0x80d30"
+     },
+     "0x68420": {
+      "symbol": "_GUID_RyAxis",
+      "target": "0x80d40"
+     },
+     "0x68430": {
+      "symbol": "_GUID_RzAxis",
+      "target": "0x80d50"
+     },
+     "0x68440": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68450": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68460": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68470": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68480": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68490": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x686b4": {
+      "symbol": "_c_rgodfDIJoy$S22754",
+      "target": "0x683e0"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x683e0",
+     "size": 281,
+     "sha256": "5348e246cd4473eab30468ab9131d17dfba11dc8f3e156e810e0a862bbffa1de",
+     "prefix": "000d48000000000003ffff8000010000",
+     "suffix": "ffff800000000000000000350000000c",
+     "highlow": [],
+     "references": {
+      "0x683e0": [],
+      "0x684f9": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x68500",
+     "size": 121,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "DINPUT.LIB",
+    "archive_sha256": "4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211",
+    "member": "dilib3.obj",
+    "member_sha256": "59898a3e0954e48903a158ab27fc453fac5fdc4b44868c85f9694c84b5ffe4e2",
+    "section": 1,
+    "section_rva": "0x683e0",
+    "section_size": 728,
+    "section_sha256": "b6aeb6714ccb0254ec73d8bd43270d3ce88fc2a49f4989a9ad40a3929f67835c",
+    "fixups": 13,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x683e0": {
+      "symbol": "_GUID_XAxis",
+      "target": "0x80d00"
+     },
+     "0x683f0": {
+      "symbol": "_GUID_YAxis",
+      "target": "0x80d10"
+     },
+     "0x68400": {
+      "symbol": "_GUID_ZAxis",
+      "target": "0x80d20"
+     },
+     "0x68410": {
+      "symbol": "_GUID_RxAxis",
+      "target": "0x80d30"
+     },
+     "0x68420": {
+      "symbol": "_GUID_RyAxis",
+      "target": "0x80d40"
+     },
+     "0x68430": {
+      "symbol": "_GUID_RzAxis",
+      "target": "0x80d50"
+     },
+     "0x68440": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68450": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68460": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68470": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68480": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68490": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x686b4": {
+      "symbol": "_c_rgodfDIJoy$S22754",
+      "target": "0x683e0"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x68500",
+     "size": 121,
+     "sha256": "034a61a00835626c5467c16278316758e51444ad3f0f567bf9920ebd1aabdc8b",
+     "prefix": "00000000360000000cffff8000000000",
+     "suffix": "ffff8000000000000000003d0000000c",
+     "highlow": [],
+     "references": {
+      "0x68500": [],
+      "0x68579": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x68580",
+     "size": 288,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "DINPUT.LIB",
+    "archive_sha256": "4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211",
+    "member": "dilib3.obj",
+    "member_sha256": "59898a3e0954e48903a158ab27fc453fac5fdc4b44868c85f9694c84b5ffe4e2",
+    "section": 1,
+    "section_rva": "0x683e0",
+    "section_size": 728,
+    "section_sha256": "b6aeb6714ccb0254ec73d8bd43270d3ce88fc2a49f4989a9ad40a3929f67835c",
+    "fixups": 13,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x683e0": {
+      "symbol": "_GUID_XAxis",
+      "target": "0x80d00"
+     },
+     "0x683f0": {
+      "symbol": "_GUID_YAxis",
+      "target": "0x80d10"
+     },
+     "0x68400": {
+      "symbol": "_GUID_ZAxis",
+      "target": "0x80d20"
+     },
+     "0x68410": {
+      "symbol": "_GUID_RxAxis",
+      "target": "0x80d30"
+     },
+     "0x68420": {
+      "symbol": "_GUID_RyAxis",
+      "target": "0x80d40"
+     },
+     "0x68430": {
+      "symbol": "_GUID_RzAxis",
+      "target": "0x80d50"
+     },
+     "0x68440": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68450": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68460": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68470": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68480": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68490": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x686b4": {
+      "symbol": "_c_rgodfDIJoy$S22754",
+      "target": "0x683e0"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x68580",
+     "size": 288,
+     "sha256": "db5b397b0c91a12bd05b4841d437dc1a8bdbb59ba5cf96c3aed991d302090846",
+     "prefix": "000000003e0000000cffff8000000000",
+     "suffix": "000000004f0000000cffff8000000000",
+     "highlow": [],
+     "references": {
+      "0x68580": [],
+      "0x686a0": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x686a0",
+     "size": 26,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "DINPUT.LIB",
+    "archive_sha256": "4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211",
+    "member": "dilib3.obj",
+    "member_sha256": "59898a3e0954e48903a158ab27fc453fac5fdc4b44868c85f9694c84b5ffe4e2",
+    "section": 1,
+    "section_rva": "0x683e0",
+    "section_size": 728,
+    "section_sha256": "b6aeb6714ccb0254ec73d8bd43270d3ce88fc2a49f4989a9ad40a3929f67835c",
+    "fixups": 13,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x683e0": {
+      "symbol": "_GUID_XAxis",
+      "target": "0x80d00"
+     },
+     "0x683f0": {
+      "symbol": "_GUID_YAxis",
+      "target": "0x80d10"
+     },
+     "0x68400": {
+      "symbol": "_GUID_ZAxis",
+      "target": "0x80d20"
+     },
+     "0x68410": {
+      "symbol": "_GUID_RxAxis",
+      "target": "0x80d30"
+     },
+     "0x68420": {
+      "symbol": "_GUID_RyAxis",
+      "target": "0x80d40"
+     },
+     "0x68430": {
+      "symbol": "_GUID_RzAxis",
+      "target": "0x80d50"
+     },
+     "0x68440": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68450": {
+      "symbol": "_GUID_Slider",
+      "target": "0x80d60"
+     },
+     "0x68460": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68470": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68480": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x68490": {
+      "symbol": "_GUID_POV",
+      "target": "0x80d90"
+     },
+     "0x686b4": {
+      "symbol": "_c_rgodfDIJoy$S22754",
+      "target": "0x683e0"
+     }
+    },
+    "padding": {
+     "gap": {
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+      "rva": "0x686b8",
+      "size": 8,
+      "sha256": "3d2f424783df5853c8d7121b1371650c04241f318e1b0cd46bedbc805b9164c3",
+      "prefix": "cccccccccccccccc",
+      "suffix": "cccccccccccccccc",
+      "highlow": [],
+      "references": {
+       "0x686b8": [],
+       "0x686c0": [
+        [
+         "E8",
+         "0x4087"
+        ],
+        [
+         "E8",
+         "0x4097"
+        ],
+        [
+         "E8",
+         "0xb967"
+        ],
+        [
+         "E8",
+         "0xf363"
+        ],
+        [
+         "E8",
+         "0x10818"
+        ],
+        [
+         "E8",
+         "0x10836"
+        ],
+        [
+         "E8",
+         "0x1c802"
+        ],
+        [
+         "E8",
+         "0x23755"
+        ],
+        [
+         "E8",
+         "0x3eb3d"
+        ],
+        [
+         "E8",
+         "0x41ff4"
+        ],
+        [
+         "E8",
+         "0x42004"
+        ],
+        [
+         "E8",
+         "0x55981"
+        ],
+        [
+         "E8",
+         "0x60771"
+        ],
+        [
+         "E8",
+         "0x60787"
+        ],
+        [
+         "E8",
+         "0x6079a"
+        ],
+        [
+         "E8",
+         "0x607ad"
+        ],
+        [
+         "E8",
+         "0x607c3"
+        ],
+        [
+         "E8",
+         "0x608a1"
+        ],
+        [
+         "E8",
+         "0x608c2"
+        ],
+        [
+         "E8",
+         "0x608e0"
+        ],
+        [
+         "E8",
+         "0x608fe"
+        ],
+        [
+         "E8",
+         "0x6091f"
+        ],
+        [
+         "E8",
+         "0x61475"
+        ],
+        [
+         "E8",
+         "0x61493"
+        ],
+        [
+         "E8",
+         "0x614b4"
+        ],
+        [
+         "E8",
+         "0x6150f"
+        ],
+        [
+         "E8",
+         "0x61530"
+        ],
+        [
+         "E8",
+         "0x68720"
+        ]
+       ]
+      }
+     },
+     "fill": "cc",
+     "native": {
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+      "rva": "0x686b8",
+      "size": 2,
+      "sha256": "e3966e3275be536a16092ec0cadf1638f718218e616fbbe8ff1c5e67fff4def2",
+      "prefix": "cccc",
+      "suffix": "cccc",
+      "highlow": [],
+      "references": {
+       "0x686b8": [],
+       "0x686ba": []
+      }
+     }
+    },
+    "next": {
+     "archive": "StdLith.lib",
+     "archive_sha256": "573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee",
+     "member": ".\\Release\\struct_bank.obj",
+     "member_sha256": "c5e50b905705fbff84e336016529e3724bd720ff3a392ef3af8fa80a7b91b877",
+     "section": 3,
+     "section_rva": "0x686c0",
+     "section_size": 80,
+     "section_sha256": "feb3c4df9532ff2543c4f37db97b387c1f10e3d09f5ae1f92a899e5802c15607",
+     "fixups": 0,
+     "section_alignment": 16
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x686a0",
+     "size": 24,
+     "sha256": "c5fa93c659687c9d9b8b1eb1055d111bd08b7e2fce4514a4e3b5064425ff2996",
+     "prefix": "18000000100000000100000050000000",
+     "suffix": "01000000500000002c000000e0834600",
+     "highlow": [],
+     "references": {
+      "0x686a0": [],
+      "0x686b8": []
+     }
+    }
+   }
+  ],
+  "inputs_sha256": "b80fa65eec3051b3bbe7d2bf32257118cdcbe049f57e5324b2d16c3d12a99c5b",
+  "outputs": {
+   "recon/engine/manifest.json": "718b6c075fc0862d2a6fb697d14dc2e7f0a403445f81409c9680358600489686"
+  }
+ },
+ "publish": [
+  "recon/engine/manifest.json",
+  "recon/engine/corrections/548988b694736b363ff6e3d9c9b3ef3d11cb6980018b515405c8c8c97ebea740.json"
+ ]
+}

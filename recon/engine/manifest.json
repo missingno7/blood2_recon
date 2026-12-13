@@ -130,7 +130,25 @@
    "toolchain": "msvc5_sp3",
    "cflags": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
    "flags_evidence": "bindmgr.cpp: all 4 functions match Client.exe only with /O2 (not /O1, not /Ot /Oi /Oy /Ob1); /G5 indistinguishable so far (coordinator, 2026-10); DE_CLIENT_COMPILE (name: Jupiter seed): shared engine sources print/do client-only work in Client.exe (concommand.cpp cc_LASMDebugPrint calls the console at Client 0x16bb0, the Server.dll copy does not)",
-   "include_dirs": []
+   "include_dirs": [],
+   "classifications": {
+    "0x683e0": {
+     "size": 281,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x68500": {
+     "size": 121,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x68580": {
+     "size": 288,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x686a0": {
+     "size": 26,
+     "state": "THIRD_PARTY_EXTERNAL"
+    }
+   }
   }
  },
  "include_dirs": [
