@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"VC5 SP3 /O2 c2 reassigns copied locals by scanning the previous symbol ID low ten bits in ascending order at each inline step. For unequal buckets the lower bucket gets the lower new ID."}

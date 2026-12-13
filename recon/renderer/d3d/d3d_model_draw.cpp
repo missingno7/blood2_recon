@@ -60,22 +60,28 @@ struct UVPair_t
 // The first reference switches between two distinct stack objects, the next is shared,
 // and the last is a TLVertex. The paired bodies copy UVs from the transformed
 // vertex or the face. Neither writes specular. No callback address is passed.
+// Shogo Mac 0x14d36c/0x14d3f0 and 0x14d488/0x14d528 distinguish the two
+// setters. The environment paths read TV and TU. SDK policy names are OURS.
 struct OursModelEnv
 {
 	void GetTCoords(TLVertex *out, TLVertex *in, UVPair_t *)
 	{
-		float u = in->tu, v = in->tv;
-		out->tu = u;
-		out->tv = v;
+		out->SetTCoords(in->TU(), in->TV());
+	}
+	void GetTCoordsRaw(TLVertex *out, TLVertex *in, UVPair_t *)
+	{
+		out->SetTCoordsRaw(in->TU(), in->TV());
 	}
 };
 struct OursModelNormal
 {
 	void GetTCoords(TLVertex *out, TLVertex *, UVPair_t *uv)
 	{
-		float u = uv->u, v = uv->v;
-		out->tu = u;
-		out->tv = v;
+		out->SetTCoords(uv->u, uv->v);
+	}
+	void GetTCoordsRaw(TLVertex *out, TLVertex *, UVPair_t *uv)
+	{
+		out->SetTCoordsRaw(uv->u, uv->v);
 	}
 };
 struct OursModelNoSpecular
@@ -221,38 +227,53 @@ int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 // the temporary after storing the adjusted rhw. The three repeated global row loads
 // also occur in the SDK shadow projection. Shogo Mac SW-Renderer 0x10d24 uses
 // the same temporary and copy sequence at 0x10e30..0x10e4c. Local names are OURS.
-inline void r_ProjectWithBias(TLVertex *dest, DVector *source, float bias)
+// Same SDK projection template as drawsprite.cpp. Shogo Mac 0x151fdc calls
+// the second template, which copies XYZ then calls HandleTCoords at 0x15216c.
+class TCoord_NoTranslate
+{
+public:
+    template<class V> static void HandleTCoords(V *) {}
+};
+template<class V, class TC>
+inline void r_ProjectWithBias2(V *dest, DVector *source, float bias, TC *coords)
 {
     float w, z;
     DVector v;
     w = 1.0f / (
-        g_ViewParams.m_DeviceTimesProjection.m[3][0] * source->x +
-        g_ViewParams.m_DeviceTimesProjection.m[3][1] * source->y +
-        g_ViewParams.m_DeviceTimesProjection.m[3][2] * source->z +
+        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
+        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
+        source->z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
         g_ViewParams.m_DeviceTimesProjection.m[3][3]);
     v.x = w * (
-        g_ViewParams.m_DeviceTimesProjection.m[0][0] * source->x +
-        g_ViewParams.m_DeviceTimesProjection.m[0][1] * source->y +
-        g_ViewParams.m_DeviceTimesProjection.m[0][2] * source->z +
+        source->x * g_ViewParams.m_DeviceTimesProjection.m[0][0] +
+        source->y * g_ViewParams.m_DeviceTimesProjection.m[0][1] +
+        source->z * g_ViewParams.m_DeviceTimesProjection.m[0][2] +
         g_ViewParams.m_DeviceTimesProjection.m[0][3]);
     v.y = w * (
-        g_ViewParams.m_DeviceTimesProjection.m[1][0] * source->x +
-        g_ViewParams.m_DeviceTimesProjection.m[1][1] * source->y +
-        g_ViewParams.m_DeviceTimesProjection.m[1][2] * source->z +
+        source->x * g_ViewParams.m_DeviceTimesProjection.m[1][0] +
+        source->y * g_ViewParams.m_DeviceTimesProjection.m[1][1] +
+        source->z * g_ViewParams.m_DeviceTimesProjection.m[1][2] +
         g_ViewParams.m_DeviceTimesProjection.m[1][3]);
     z = source->z + bias;
     w = 1.0f / (
-        g_ViewParams.m_DeviceTimesProjection.m[3][0] * source->x +
-        g_ViewParams.m_DeviceTimesProjection.m[3][1] * source->y +
-        g_ViewParams.m_DeviceTimesProjection.m[3][2] * z +
+        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
+        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
+        z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
         g_ViewParams.m_DeviceTimesProjection.m[3][3]);
     v.z = w * (
-        g_ViewParams.m_DeviceTimesProjection.m[2][0] * source->x +
-        g_ViewParams.m_DeviceTimesProjection.m[2][1] * source->y +
-        g_ViewParams.m_DeviceTimesProjection.m[2][2] * z +
+        source->x * g_ViewParams.m_DeviceTimesProjection.m[2][0] +
+        source->y * g_ViewParams.m_DeviceTimesProjection.m[2][1] +
+        z * g_ViewParams.m_DeviceTimesProjection.m[2][2] +
         g_ViewParams.m_DeviceTimesProjection.m[2][3]);
     dest->rhw = w;
-    dest->m_Vec = v;
+    VEC_COPY(dest->m_Vec, v);
+    TC::HandleTCoords(dest);
+}
+
+template<class V>
+void r_ProjectWithBias(V *dest, DVector *source, float bias)
+{
+    r_ProjectWithBias2(dest, source, bias, (TCoord_NoTranslate*)NULL);
 }
 
 // The d3d_clipper.h d3d_ClipPolygon sequence (genuine r_ClipPoly shape), inline here.
@@ -434,7 +455,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 
 #ifdef D3D_SDK242
 #define MODEL_UV coords.GetTCoords
-#define MODEL_RAW_UV coords.GetTCoords
+#define MODEL_RAW_UV coords.GetTCoordsRaw
 #define MODEL_SPECULAR specular.GetSpecular
 #else
 #define MODEL_UV fnTCoords
@@ -479,6 +500,8 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 // share the loop, varying only the UV source. Keep the existing fallback names
 // for the face-UV entries at 0x2bb0 and 0x5df0. Their environment peers are
 // at 0x1150 and 0x4650. Both advance the UV cursor before the triangle cursor.
+// Shogo Mac 0x1517ec/0x1517f4 projects the saved point then translates UVs.
+// TLVertex::TranslateTCoords is empty for D3D.
 #define MODEL_PROJECT_BIASED_FAN() \
 	V *pProj, *pProjEnd; \
 	DVector vTemp; \
@@ -487,6 +510,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	{ \
 		vTemp = pProj->m_Vec; \
 		r_ProjectWithBias(pProj, &vTemp, 7.0f); \
+		pProj->TranslateTCoords(); \
 	}
 
 #define MODEL_PROJECT_FAN() \
