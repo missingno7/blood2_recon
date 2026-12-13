@@ -6,6 +6,10 @@
 #include "ours_d3d_texture_queue.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#ifdef D3D_SDK242
+// SDK 0x4d150..17f holds the plane template constants and the batch reciprocal.
+#define D3D_CLIPPER_SDK_TEMPLATES
+#endif
 #include "d3d_clipper.h"	// shared clippers and the d3d_ClipPolygon dispatcher, inlined into 0xe680
 #include <stddef.h>
 #include <string.h>
@@ -91,9 +95,36 @@ extern RTexture *g_pBoundTextures[2];
 extern int g_CV_LightmapsOnly;
 extern int g_VertexQCount;                    // B2 RVA 0x53054.
 extern uint32 g_UnknownRenderState52c6c;       // OURS label for the state selector read at 0xe2e0.
+#ifdef D3D_SDK242
+// SDK 0xf5e0 inlines vertex selection, view transform and projection.
+// Same helper bodies as d3d_world_gouraud.cpp. Names are OURS.
+#include "d3d_worldpoly_verts.h"
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+{
+    DMatrix *pMat = &pParams->m_mView;
+    DVector *pSrc = &pVert->m_Vec;
+    float x, y, z;
+
+    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
+    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
+    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+    pSrc->x = x;
+    pSrc->y = y;
+    pSrc->z = z;
+}
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+{
+    float reciprocalZ = 1.0f / pVert->m_Vec.z;
+    pVert->rhw = reciprocalZ;
+    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
+}
+#else
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#endif
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 struct QueuedObject;
 extern void d3d_FreeObjectQueue(QueuedObject *);
@@ -117,7 +148,8 @@ static int r_CachedFullbrite(SharedTexture *shared,RTexture *bound)
 }
 
 // The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+// Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
+// success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
 inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
 {
     TLVertex *pVert;
@@ -131,28 +163,30 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
             pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
-        return 1;
     }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
+    else
     {
-        r_TransformFlatClipVertex(pVert, pParams);
-        ++pVert;
-    }
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            r_TransformFlatClipVertex(pVert, pParams);
+            ++pVert;
+        }
 
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
+        if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+            return 0;
 
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        ProjectVertexToScreen(pVert, pParams);
-        ++pVert;
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            ProjectVertexToScreen(pVert, pParams);
+            ++pVert;
+        }
     }
     return 1;
 }
 
+#ifndef D3D_SDK242
 // OURS name: the scaled UV pair of a rebuilt vertex. Native stores both through one load of the (address-taken)
 // vertex cursor, tu then tv, which a store sequence written in the caller does not give (it reloads the cursor).
 inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
@@ -160,58 +194,7 @@ inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
     pVert->tu=u;
     pVert->tv=v;
 }
-
-// One queued polygon (inline: native 0xe680 expands it into the batch loop together with the d3d_ClipPolygon
-// dispatcher and its six clippers). The cached fast route reuses the TL buffer positions and only rewrites diffuse
-// and UVs; the rebuild route copies the WorldPoly positions, forces white and clips/projects as needed.
-inline void r_DrawCachedWorldPoly(TLVertex *pLocal, PolyQ *pItem)
-{
-    SPolyVertex *pSource;
-    int nSourceVertices, i;
-    float u, v;
-    TLVertex *pVertices, *pTLVertices, *pCur;
-
-    d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
-    if(pItem->m_bRebuildFromPoly)
-    {
-        // Counted with i-- (native copies the count edx -> eax -> ecx; for(;i;--i) loads it straight into the counter).
-        for(pVertices=pLocal,i=nSourceVertices;i--;)
-        {
-            pVertices->m_Vec.x=pSource->m_pPosition->x;
-            pVertices->m_Vec.y=pSource->m_pPosition->y;
-            pVertices->m_Vec.z=pSource->m_pPosition->z;
-            v=CACHED_VSCALE*pSource->m_V;
-            u=pSource->m_U*CACHED_USCALE;
-            r_SetCachedVertexUV(pVertices,u,v);
-            pVertices->color=0xffffffff;
-            ++pVertices;
-            ++pSource;
-        }
-        pVertices=pLocal;
-        g_ClipMask=pItem->m_ClipMask;
-        if(TransformClipProject(&pVertices,&nSourceVertices,&g_ViewParams,0))
-            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-                pVertices,(DWORD)nSourceVertices,0x1c);
-    }
-    else
-    {
-        pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
-        pCur=pTLVertices;
-        i=pItem->m_nTLVertices;
-        while(i--)
-        {
-            u=pSource->m_U*CACHED_USCALE;
-            v=CACHED_VSCALE*pSource->m_V;
-            pCur->tu=u;
-            pCur->tv=v;
-            pCur->color=0xffffffff;
-            ++pCur;
-            ++pSource;
-        }
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-            pTLVertices,(DWORD)pItem->m_nTLVertices,0x1c);
-    }
-}
+#endif
 
 // OURS role label for native 0xe680: a static register entry (TextureQ* in EAX from 0xe2b0). Its PolyQ nodes
 // are returned to the private queue free chain after each drawn or culled polygon.
@@ -221,8 +204,65 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
     PolyQ *pItem, *pNext;
     for(pItem=pBatch->m_pPolies;pItem;pItem=pNext)
     {
+        // Shogo Mac r_DrawOverlayPolyList (0x15c26c) processes the polygon here.
         pNext=pItem->m_pNext;
-        r_DrawCachedWorldPoly(local,pItem);
+        SPolyVertex *pSource;
+        int nSourceVertices, i;
+#ifndef D3D_SDK242
+        float u, v;
+#endif
+        TLVertex *pVertices, *pTLVertices, *pCur;
+
+        d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
+        if(pItem->m_bRebuildFromPoly)
+        {
+            // Counted with i-- (native copies the count edx -> eax -> ecx; for(;i;--i) loads it straight into the counter).
+            for(pVertices=local,i=nSourceVertices;i--;)
+            {
+                pVertices->m_Vec.x=pSource->m_pPosition->x;
+                pVertices->m_Vec.y=pSource->m_pPosition->y;
+                pVertices->m_Vec.z=pSource->m_pPosition->z;
+#ifdef D3D_SDK242
+                // Shogo Mac r_DrawOverlayPolyList 0x15c354, SDK +0x128..+0x145.
+                pVertices->SetTCoordsRaw(pSource->m_U*CACHED_USCALE, pSource->m_V*CACHED_VSCALE);
+#else
+                v=CACHED_VSCALE*pSource->m_V;
+                u=pSource->m_U*CACHED_USCALE;
+                r_SetCachedVertexUV(pVertices,u,v);
+#endif
+                pVertices->color=0xffffffff;
+                ++pVertices;
+                ++pSource;
+            }
+            pVertices=local;
+            g_ClipMask=pItem->m_ClipMask;
+            if(TransformClipProject(&pVertices,&nSourceVertices,&g_ViewParams,0))
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                    pVertices,(DWORD)nSourceVertices,0x1c);
+        }
+        else
+        {
+            pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
+            pCur=pTLVertices;
+            i=pItem->m_nTLVertices;
+            while(i--)
+            {
+#ifdef D3D_SDK242
+                // Shogo Mac r_DrawOverlayPolyList 0x15c49c, SDK +0x89..+0xa9.
+                pCur->SetTCoords(pSource->m_U*CACHED_USCALE, pSource->m_V*CACHED_VSCALE);
+#else
+                u=pSource->m_U*CACHED_USCALE;
+                v=CACHED_VSCALE*pSource->m_V;
+                pCur->tu=u;
+                pCur->tv=v;
+#endif
+                pCur->color=0xffffffff;
+                ++pCur;
+                ++pSource;
+            }
+            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                pTLVertices,(DWORD)pItem->m_nTLVertices,0x1c);
+        }
         sb_Free(&g_ObjectQueueBank,pItem);
     }
 }

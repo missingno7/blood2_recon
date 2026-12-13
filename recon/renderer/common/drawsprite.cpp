@@ -759,6 +759,8 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 // The world-poly transform/clip/project helper (as in d3d_world_cached.cpp), inlined into the rotatable body: native
 // 0x2f0fd.. (flat-clip transform loop, d3d_ClipPolygon expansion, projection loop) and 0x30430.. (no clip flags: the
 // in-place homogeneous transform).
+// Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
+// success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
 inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
 {
     TLVertex *pVert;
@@ -772,24 +774,25 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
             pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
-        return 1;
     }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
+    else
     {
-        r_TransformFlatClipVertex(pVert, pParams);
-        ++pVert;
-    }
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            r_TransformFlatClipVertex(pVert, pParams);
+            ++pVert;
+        }
 
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
+        if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+            return 0;
 
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        ProjectVertexToScreen(pVert, pParams);
-        ++pVert;
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            ProjectVertexToScreen(pVert, pParams);
+            ++pVert;
+        }
     }
     return 1;
 }
