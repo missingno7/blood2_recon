@@ -2708,6 +2708,11 @@
       "ref": "candidates/codex-c2counter/REPORT.md (Codex compiler study, 2026-10-18)"
      },
      {
+      "function": "Blood II CPacket byte Insert, SP3 /O2, equal high keys and IDs <65536. For op 290 leaf h, set A=h XOR 0x122. Pointer is SIB base on the two copy loads if A>i and on the final insert if A>index. Within 221 IDs of both, all three choices are inverse bit 8 of h. The first copy store separately uses allocator tPtr>i. 64/64 emitted directions across seven TUs including 40 strict. 17 isolated single-byte causal flips. See VC5-RA-08 for nested clone order.",
+      "image": "Client.exe",
+      "ref": "recon/results/20261213T000632890653Z-worker-7e77617f3f08.json"
+     },
+     {
       "function": "WriteEndUpdateInfo / CSoundMgr::Update: the SIBs are decided by the ids of Dynarray.h `_i` (CMoArray::Insert) and `_tPtr` (_AllocateTArray); reversing those inputs in memory makes both exact with no other change [c2.exe: sort 0x40922a, comparator 0x408d58, keys 0x4071f1/0x405301/0x4053bf, address formation 0x410f45]",
       "image": "Client.exe",
       "ref": "candidates/codex-c2colour/REPORT.md (Codex compiler study, 2026-10-18)"
