@@ -14,6 +14,18 @@
 #define __LT1_PACKET_MEMBERS__ // OURS: typed CPacket writes as in S_Net.
 #define __NETMGR_DRIVER_CALLS__ // This TU calls the existing RateTracker::Update API.
 #define __CLIENTSHELL_METHODS__
+#define __CLIENTMGR_IMPL__
+#define __CLIENTSHELL_WORLD__
+#include "bdefs.h"
+#include "dlink.h"
+struct SharedTexture {
+    DDWORD m_Tagged; void *m_pEngineData; void *m_pRenderData;
+    DLink m_Link; DDWORD m_Unk18[2]; struct FileIdentifier_t *m_pFile;
+};
+#include "servermgr_lt1.h"
+// OURS: shared FileRef_t and FileIdentifier_t as in AVP2 cutil.cpp and soundbuffer.h.
+#include "../../include/client_filemgr/client_filemgr_lt1.h"
+#include "../../include/engine_avp2/soundmgr.h"
 #include "cutil_clientmgr_lt1.h"
 #include "dsys.h"
 #include "client_time_data.h"
@@ -79,7 +91,7 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
     bSend = FALSE;
     if(bRateChanged || nCommands > MAX_UPDATE_COMMANDS ||
        m_nLastCommands != nToSave ||
-       ((CPacket*)(m_SoundMgr + (0x840 - 0x284)))->NumBytesWritten() > 0 ||
+       m_SoundMgr.m_SoundUpdatePacket.NumBytesWritten() > 0 ||
        memcmp(m_Unk_FA4, pCommands, nToSave) != 0)
         bSend = TRUE;
     else if(m_TimeSinceUpdate > 0.2f && !IsConnectionFucked(idSendTo))
@@ -89,10 +101,10 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
     {
         cPacket->SetPacketID(CMSG_UPDATE_UNGUARANTEED);
 
-        if(!cPacket->Append(*(CPacket*)(m_SoundMgr + (0x840 - 0x284))))
+        if(!cPacket->Append(m_SoundMgr.m_SoundUpdatePacket))
         {
-       ((CPacket*)(m_SoundMgr + (0x840 - 0x284)))->SetPacketID(CMSG_SOUNDUPDATE);
-            pNetMgr->SendPacket((CPacket*)(m_SoundMgr + (0x840 - 0x284)), idSendTo, 0);
+       m_SoundMgr.m_SoundUpdatePacket.SetPacketID(CMSG_SOUNDUPDATE);
+            pNetMgr->SendPacket(&m_SoundMgr.m_SoundUpdatePacket, idSendTo, 0);
         }
 
         pNetMgr->SendPacket(cPacket, idSendTo, 0);
@@ -143,12 +155,6 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 #include <string.h>
 #include <stddef.h>
 
-struct SharedTexture {
-    DDWORD m_Tagged; void *m_pEngineData; void *m_pRenderData;
-    DLink m_Link; DDWORD m_Unk18[2]; struct FileIdentifier_t *m_pFile;
-};
-struct FileRef_t { int m_Type; char *m_Name; D_WORD m_ID; };
-struct FileIdentifier_t { void *m_pData; };
 struct SurfaceEffectReg_OURS {
     void *m_Init,*m_Update,*m_Term; SurfaceEffectReg_OURS *m_pNext; char m_Name[1];
 };
@@ -177,9 +183,7 @@ struct CUtilWorldView_OURS {
     BYTE m_Unk00[4]; WorldBsp_t *m_pMainBsp; BYTE m_Unk08[0xa0-8];
     WorldData **m_pWorldModels; DDWORD m_nWorldModels;
 };
-struct CUtilShellView_OURS { BYTE m_Unk00[0x94]; CUtilWorldView_OURS *m_pWorld; };
 struct CUtilSurfaceView_OURS { BYTE m_Unk00[0x48]; SharedTexture *m_pTexture; BYTE m_Unk4C[0x5c-0x4c]; };
-struct CUtilBspView_OURS { BYTE m_Unk00[0x20]; CUtilSurfaceView_OURS *m_pSurfaces; DDWORD m_nSurfaces; };
 typedef struct ObjectTypeFns_t {
     void *m_Fn0; void *m_Fn1;
     DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
@@ -411,7 +415,7 @@ SharedTexture *cm_AddSharedTexture(CClientMgr *pMgr,FileRef_t *pRef)
         if(!t->m_pRenderData) { r_BindTexture(t); cm_OnTextureBound(pMgr); }
         return t;
     }
-    t=(SharedTexture *)sb_Allocate((StructBank *)pMgr->m_Unk_C94);
+    t=pMgr->m_SharedTextureBank.Allocate();
     // Native allocation path has no null guard before memset.
     memset(t,0,sizeof(SharedTexture));
     dl_AddHead(&pMgr->m_SharedTextures,&t->m_Link,t);
@@ -423,7 +427,7 @@ void cm_FreeSharedTexture(CClientMgr *pMgr,SharedTexture *t)
 {
     dl_Remove(&t->m_Link); --pMgr->m_SharedTextures.m_nElements;
     if(t->m_pFile) t->m_pFile->m_pData=NULL;
-    r_UnbindTexture(t); sb_Free((StructBank *)pMgr->m_Unk_C94,t);
+    r_UnbindTexture(t); pMgr->m_SharedTextureBank.Free(t);
 }
 void cm_FreeSharedTextures(CClientMgr *pMgr)
 {
@@ -446,10 +450,12 @@ void cm_TagUsedTextures(CClientMgr *pMgr)
 {
     DDWORD i; DLink *head,*p;
     if(pMgr->m_pCurShell) {
-        CUtilWorldView_OURS *w=((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld;
+        MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
         if(w) {
-            _TagWorldBspTextures(w->m_pMainBsp);
-            for(i=0;i<w->m_nWorldModels;++i) _TagWorldBspTextures(*(WorldBsp_t **)w->m_pWorldModels[i]);
+            _TagWorldBspTextures(w->m_pWorldBsp);
+            // OURS: the shared MainWorld_t still has an opaque range at +0xa0.
+            CUtilWorldView_OURS *models=(CUtilWorldView_OURS *)w;
+            for(i=0;i<models->m_nWorldModels;++i) _TagWorldBspTextures(*(WorldBsp_t **)models->m_pWorldModels[i]);
         }
     }
     head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
@@ -468,8 +474,7 @@ void cm_TagUsedTextures(CClientMgr *pMgr)
 }
 void _TagWorldBspTextures(WorldBsp_t *pBsp)
 {
-    CUtilBspView_OURS *b=(CUtilBspView_OURS *)pBsp;
-    for(DDWORD i=0;i<b->m_nSurfaces;++i) TagTexture(b->m_pSurfaces[i].m_pTexture);
+    for(DDWORD i=0;i<pBsp->m_nSurfaces;++i) TagTexture(((CUtilSurfaceView_OURS *)pBsp->m_Surfaces)[i].m_pTexture);
 }
 // Form: AVP2 src/client/cutil.cpp cm_BindUnboundTextures (list walk from m_SharedTextures.m_Head).
 void cm_BindUnboundTextures(CClientMgr *pMgr)
@@ -536,11 +541,11 @@ void cm_ScaleObject(CClientMgr *pMgr,DObject *o,DVector *scale)
 {
     BOOL changed=!(scale->x==o->m_Scale.x && scale->y==o->m_Scale.y && scale->z==o->m_Scale.z);
     o->m_Scale=*scale;
-    CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
+    MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         float radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
         DVector *pos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
-        obj_AddNodeObjToBsp(w->m_pMainBsp,o,pos,radius);
+        obj_AddNodeObjToBsp(w->m_pWorldBsp,o,pos,radius);
     }
     if(changed && o->m_ObjectType==OT_MODEL) cm_UpdateModelDims(pMgr,(ModelInstance *)o);
 }
@@ -559,25 +564,35 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
     if(o->m_ClientFlags&CF_DONTSETDIMS) return;
     CUtilAnimInfoView_OURS *anim=((CUtilModelView_OURS *)o)->m_pCurAnim;
     if(!anim || !pMgr->m_pCurShell) return;
-    CUtilWorldView_OURS *w=((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld;
+    MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
     if(!w) return;
-    state.Setup(w->m_pMainBsp,pMgr->m_MoveAbstract,o,o->m_BPriority);
+    state.Setup(w->m_pWorldBsp,pMgr->m_MoveAbstract,o,o->m_BPriority);
     DVector dims=anim->m_Dims;
     dims.x*=o->m_Scale.x; dims.y*=o->m_Scale.y; dims.z*=o->m_Scale.z;
     ChangeObjectDimensions(&state,dims,FALSE,TRUE);
 }
-// OURS: Client.exe 0x26b0 native copies pos member-wise (VEC_COPY); the bounding box is formed with VEC_SUB/VEC_ADD.
+// OURS: Shogo Mac cm_MoveObject constructs diff before testing force,
+// then uses by-value vector operators for the two bounds.
 void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
 {
-    if(!force) { DVector diff=o->m_Pos-*pos; if(diff.MagSqr()<0.001f) return; }
-    VEC_COPY(o->m_Pos,*pos); VEC_SUB(o->m_MinBox,o->m_Pos,o->m_Dims); VEC_ADD(o->m_MaxBox,o->m_Pos,o->m_Dims);
-    CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
+    DVector diff;
+    if(!force) {
+        VEC_SUB(diff,o->m_Pos,*pos);
+        if(VEC_MAGSQR(diff)<0.001f) return;
+    }
+    VEC_COPY(o->m_Pos,*pos);
+    o->m_MinBox=o->m_Pos-o->m_Dims;
+    o->m_MaxBox=o->m_Pos+o->m_Dims;
+    MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
-        if(o->HasWorldModel() && ((WorldModelInstance *)o)->m_pWorldData) RetransformWorldModel((WorldModelInstance *)o);
+        if(o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) {
+            WorldModelInstance *instance=(WorldModelInstance *)o; // OURS name
+            if(instance->m_pWorldData) RetransformWorldModel(instance);
+        }
         o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
         if(o->m_Radius>3000.0f) ShowBadRadius(o,o->m_Radius);
         DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
-        obj_AddNodeObjToBsp(w->m_pMainBsp,o,actualPos,o->m_Radius);
+        obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }
 }
 // Form: Client.exe 2.1 cm_RotateObject; m_Rotation copied member-wise (VEC_COPY + spin), and the
@@ -585,7 +600,7 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
 void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
 {
     VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
-    CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
+    MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
 }
 // Form: Client.exe 2.1 cm_MoveAndRotateObject; pos and rotation copied member-wise (VEC_COPY + spin) and the
@@ -593,11 +608,11 @@ void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
 void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *rotation)
 {
     VEC_COPY(o->m_Pos,*pos); VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
-    CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
+    MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
         DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
         o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
-        obj_AddNodeObjToBsp(w->m_pMainBsp,o,actualPos,o->m_Radius);
+        obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }
 }

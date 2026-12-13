@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"VC5 defers all seven earlier static On* callbacks until after InitServerNetHandlers in both images, preserving sections 35/37..51 and 32/34..46. Katana and both Shogo ports support early definition. Client loses 3 and Server 4, still no K/M."}

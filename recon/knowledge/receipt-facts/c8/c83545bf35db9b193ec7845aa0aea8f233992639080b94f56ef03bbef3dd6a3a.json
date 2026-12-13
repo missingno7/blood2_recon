@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The first callee of UpdateObjects at 1974 is the sprite surface update at 1bf0, matching Mac 8b7e0 to 8b538 and spr_UpdateTracker. Moving this 96-byte helper from cobject_wave into the native C_Util gap preserves all 35 rows in whole-module search. No movement gain. Combined full manager again loses 1820 at +65. Original TU attribution inferred."}

@@ -24,6 +24,7 @@ class CSoundInstance;
 
 // FileIdentifier (client file manager): tag name FileIdentifier_t from the Mac symbol
 // CreateBuffer__9CSoundMgrFR16FileIdentifier_tUl; member names AVP2 client_filemgr.h.
+#ifndef OURS_CLIENT_FILEMGR_LT1_H
 struct FileIdentifier_t
 {
 	void		*m_pData;		// 0x00 [STRICT CSoundMgr::CreateBuffer]
@@ -35,6 +36,7 @@ struct FileIdentifier_t
 	DBYTE		m_Flags;		// 0x19
 	char		*m_Filename;	// 0x1c [STRICT CSoundMgr::Term]
 };
+#endif
 
 #define TYPECODE_SOUND		4
 

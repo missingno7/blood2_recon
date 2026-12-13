@@ -57,6 +57,7 @@ C_Util.obj	?cm_FreeSharedTexture@@YAXPAVCClientMgr@@PAUSharedTexture@@@Z	0x2070	
 C_Util.obj	?cm_FreeSharedTextures@@YAXPAVCClientMgr@@@Z	0x20c0	64	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_FreeUnusedSharedTextures@@YAXPAVCClientMgr@@@Z	0x2340	64	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_MoveAndRotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@PAUDRotation_t@@@Z	0x28c0	192	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
+C_Util.obj	?cm_MoveObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@H@Z	0x26b0	432	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_ProcessError@@YAKPAVCClientMgr@@K@Z	0x1dc0	160	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_RelocateObject@@YAXPAVCClientMgr@@PAVDObject@@@Z	0x25d0	32	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_RotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAUDRotation_t@@@Z	0x2860	96	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp

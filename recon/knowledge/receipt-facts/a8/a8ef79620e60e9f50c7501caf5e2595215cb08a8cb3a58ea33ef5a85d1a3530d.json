@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Earlier callback definitions without forward declarations should still emit immediately after InitServerNetHandlers. Test if this also recovers K and M without losses."}
