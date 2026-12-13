@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"DirectEngine debug ima.dll 2e10 stores both WORDs without setter calls. Blood2 Misc/FastArray.h 405-412 uses direct writes. Linux Shogo cdaudio.dll 96f0 and 9900 plus SetSize mangling constrain the policy and order."}

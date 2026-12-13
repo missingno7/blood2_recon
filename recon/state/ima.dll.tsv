@@ -56,6 +56,7 @@ ima.obj	??1?$CGLinkedList@PAVCSection@@@@QAE@XZ	0x1ae0	16	EXACT_MATCH	recon/driv
 ima.obj	??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ	0x1d20	48	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	??1CImaMgr@@QAE@XZ	0x1a90	80	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	??1CPlayList@@QAE@XZ	0x1c80	160	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
+ima.obj	?AddPlayList@CJukeBox@@QAEPAVCPlayList@@PAD@Z	0x1af0	304	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?SetSize@?$CMoArray@PAXVDefaultCache@@@@QAEHK@Z	0x1c20	96	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_AddSongToList@@YADPAX0@Z	0x14c0	304	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_ConvertBoundaryFlags@@YAKK@Z	0x13d0	64	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp

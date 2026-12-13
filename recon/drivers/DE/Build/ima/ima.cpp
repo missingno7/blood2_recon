@@ -14,6 +14,8 @@
 // Third-party: the IMA engine itself (IMUSIC25/MSYNTH25/IMRT25) stays external (ImaMgr wraps it).
 //------------------------------------------------------------------------------------------------
 #include "ImaMgr.h"
+// OURS: JukeBox.h uses the driver-local Dynarray.h reconstruction for the
+// inline constructor scheduling difference noted there (see Dynarray.h for evidence).
 #include "JukeBox.h"
 #include "musicmgr.h"
 #include "client_de.h"

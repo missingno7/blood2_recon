@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Shared client_filemgr_lt1.h replaces duplicate FileRef_t and ClientFileMgr_t declarations used by cis_LoadPcx, with unchanged conversion code. Client dc10+1a7 shr edx,3 now matches (496 B) but 10 strict peers lost, 56 to 47 locally. Adding interface_helpers and typed managers loses 13-17 peers. No winner."}
