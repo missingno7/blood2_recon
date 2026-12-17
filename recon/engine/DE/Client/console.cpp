@@ -165,18 +165,30 @@ static inline WORD con_ColorrefToWord(DWORD color,RenderStruct_t *pRender)
     return (WORD)(((color&0xf8)<<8)|((color&0xfc00)>>5)|((color&0xf80000)>>19));
 }
 
-// Shogo Mac 76ba8. The C++ loops model the spans. The exact Win32
-// implementation of the stores in Client 16870 is still unknown.
+// Shogo Mac 76ba8 fills the spans in C++. Client 16870 has three inlined copies
+// of `repne stosd` and `repne stosw`, which VC5 never emits: inline assembly.
 static inline void con_WordFill(WORD *dest,WORD color,uint32 count)
 {
     if((count&3)==0)
     {
         count >>= 1;
-        uint32 packed=((uint32)color<<16)|color;
-        uint32 *out=(uint32 *)dest;
-        while(count--) *out++=packed;
+        uint32 packed=color|((uint32)color<<16);
+        __asm {
+            mov ecx, count
+            mov eax, packed
+            mov edi, dest
+            repne stosd
+        }
     }
-    else while(count--) *dest++=color;
+    else
+    {
+        __asm {
+            mov ecx, count
+            mov ax, color
+            mov edi, dest
+            repne stosw
+        }
+    }
 }
 
 // OURS: Windows name uncertain. Mac con_BorderedRectangle at 76c64ff uses the same helpers.
@@ -184,13 +196,13 @@ static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border
 {
     WORD fillPixel=con_ColorrefToWord(fill,pRender);
     WORD borderPixel=con_ColorrefToWord(border,pRender);
-    WORD *row;
     long pitch;
+    WORD *row;
     if(!pRender->LockScreen(rect.left,rect.top,rect.right,rect.bottom,(void **)&row,&pitch)) return;
     uint32 pitchWords=((uint32)pitch)>>1;
     uint32 width=rect.right-rect.left,height=rect.bottom-rect.top;
     con_WordFill(row,borderPixel,width);
-    con_WordFill(row+(height-1)*pitchWords,borderPixel,width);
+    con_WordFill(row+pitchWords*(height-1),borderPixel,width);
     row+=pitchWords;
     for(uint32 y=0;y<height-2;++y)
     {

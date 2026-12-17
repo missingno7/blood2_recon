@@ -254,6 +254,114 @@
         "path": "recon/results/20261114T145325913026Z-sol-d3d-lightmap-67a8a1369088.json",
         "sha256": "4b068121ca27c92e60f0a3c3c827c630d945a5040ef9fc10d87af2f4dd1f0a8b"
       }
+    },
+    {
+      "path": "recon/engine/DE/Client/console.cpp",
+      "owner": "con_WordFill",
+      "kind": "asm",
+      "images": [
+        "Client.exe"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "ecx",
+            ",",
+            "count"
+          ],
+          [
+            "mov",
+            "eax",
+            ",",
+            "packed"
+          ],
+          [
+            "mov",
+            "edi",
+            ",",
+            "dest"
+          ],
+          [
+            "repne",
+            "stosd"
+          ]
+        ]
+      ],
+      "range_sha256": "998e4dcfc668f0e622ea64e10efa7cd929c8979dd64228469e1ae9b56ef580ce",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "oracle",
+          "path": "assets/b2.1/Client.exe",
+          "sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+        },
+        "scope_and_effects": "Loads count, the packed color pair and the destination, then stores exactly count dwords. Writes ECX, EAX and EDI; no call and no other memory.",
+        "detail": "Client.exe 2.1 has exactly three repne stosd (f2 ab: 0x16984, 0x169d0, 0x16a41), each followed by a repne stosw (f2 66 ab: 0x16992, 0x169de, 0x16a4f), all inside con_DrawBorderedRect 0x16870: the three expansions of one inline helper. Client.exe 1.0 and 2.0 have the same three pairs. The compiler's own fills are rep stos (f3 ab). ours_FillDwords in d3d_model_core.cpp is the same idiom. The helper name follows the Shogo Mac call structure; no corresponding historical source was found. recon/results/20261217T082347293816Z-worker-7220424f727c.json"
+      },
+      "negative_control": "208 VC5 SP3 compiles of console.cpp (26 C++ spellings of the helper, 8 flag sets) emit F3 fills, loops or a memset call, never F2. This is a bounded negative result.",
+      "reviewer": "Owner approved 2026-12-17 (the two inline assembly blocks in con_WordFill; rule 2026-10-13: code most likely originally asm is written as asm)",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261217T082347293816Z-worker-7220424f727c.json",
+        "sha256": "62d98e6cfbeda21e1460002d31427ea0f169f5a49dee93af3f25c3afb372d1f5"
+      }
+    },
+    {
+      "path": "recon/engine/DE/Client/console.cpp",
+      "owner": "con_WordFill",
+      "kind": "asm",
+      "images": [
+        "Client.exe"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "ecx",
+            ",",
+            "count"
+          ],
+          [
+            "mov",
+            "ax",
+            ",",
+            "color"
+          ],
+          [
+            "mov",
+            "edi",
+            ",",
+            "dest"
+          ],
+          [
+            "repne",
+            "stosw"
+          ]
+        ]
+      ],
+      "range_sha256": "e3cb1314bf59ae37b198c0e5281f6ba3595a532bcde7ef95f17d3e668f9988ef",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "oracle",
+          "path": "assets/b2.1/Client.exe",
+          "sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+        },
+        "scope_and_effects": "Loads count, the color and the destination, then stores exactly count words. Writes ECX, EAX and EDI; no call and no other memory.",
+        "detail": "Client.exe 2.1 has exactly three repne stosd (f2 ab: 0x16984, 0x169d0, 0x16a41), each followed by a repne stosw (f2 66 ab: 0x16992, 0x169de, 0x16a4f), all inside con_DrawBorderedRect 0x16870: the three expansions of one inline helper. Client.exe 1.0 and 2.0 have the same three pairs. The compiler's own fills are rep stos (f3 ab). ours_FillDwords in d3d_model_core.cpp is the same idiom. The helper name follows the Shogo Mac call structure; no corresponding historical source was found. recon/results/20261217T082347293816Z-worker-7220424f727c.json"
+      },
+      "negative_control": "208 VC5 SP3 compiles of console.cpp (26 C++ spellings of the helper, 8 flag sets) emit F3 fills, loops or a memset call, never F2. This is a bounded negative result.",
+      "reviewer": "Owner approved 2026-12-17 (the two inline assembly blocks in con_WordFill; rule 2026-10-13: code most likely originally asm is written as asm)",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261217T082347293816Z-worker-7220424f727c.json",
+        "sha256": "62d98e6cfbeda21e1460002d31427ea0f169f5a49dee93af3f25c3afb372d1f5"
+      }
     }
   ]
 }

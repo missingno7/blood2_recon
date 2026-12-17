@@ -590,7 +590,7 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
             if(instance->m_pWorldData) RetransformWorldModel(instance);
         }
         o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
-        if(o->m_Radius>3000.0f) ShowBadRadius(o,o->m_Radius);
+        if(o->m_Radius>2000.0f) ShowBadRadius(o,o->m_Radius);
         DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }

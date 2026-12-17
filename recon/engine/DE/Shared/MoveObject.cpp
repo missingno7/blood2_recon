@@ -430,11 +430,11 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 		if(!(flags & MO_TELEPORT))
 		{
 			// Don't move along axes that barely changed.
-			if(fabs(vDelta.x) < 0.001)
+			if(fabs(vDelta.x) < 0.001f)
 				vDelta.x = 0.0f;
-			if(fabs(vDelta.y) < 0.001)
+			if(fabs(vDelta.y) < 0.001f)
 				vDelta.y = 0.0f;
-			if(fabs(vDelta.z) < 0.001)
+			if(fabs(vDelta.z) < 0.001f)
 				vDelta.z = 0.0f;
 
 			VEC_ADD(P1, startPos, vDelta);

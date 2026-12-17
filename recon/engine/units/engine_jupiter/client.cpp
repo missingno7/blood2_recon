@@ -156,7 +156,8 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
     memset(pGlob, 0, sizeof(*pGlob));
     nExitValue = 0;
 
-    if (cl_FindArg("DebugStructBanks", pArgs->m_Argc, pArgs->m_Argv))
+    pArg = cl_FindArg("DebugStructBanks", pArgs->m_Argc, pArgs->m_Argv);
+    if (pArg)
         g_bDebugStructBanks = TRUE;
 
     bOutOfMemory = FALSE;
@@ -191,8 +192,8 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
     if (!pGlob->m_WndCaption)
         pGlob->m_WndCaption = "LithTech";
 
-    pGlob->m_bBreakOnError =
-        cl_FindArg("breakonerror", pArgs->m_Argc, pArgs->m_Argv) != NULL;
+    pArg = cl_FindArg("breakonerror", pArgs->m_Argc, pArgs->m_Argv);
+    pGlob->m_bBreakOnError = pArg != NULL;
 
     wndclass.style = CS_HREDRAW | CS_VREDRAW;
     wndclass.lpfnWndProc = MainWndProc;
@@ -227,7 +228,11 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
         ShowWindow(pGlob->m_hMainWnd, SW_SHOWNORMAL);
         UpdateWindow(pGlob->m_hMainWnd);
 
-        while (pGlob->m_pClientMgr->Update() == LT_OK) {
+        while (1) {
+            DRESULT dResult = pGlob->m_pClientMgr->Update();
+            if (dResult != LT_OK)
+                break;
+
             if (g_CV_HighPriority) {
                 dsi_PrintToConsole("Setting process to high priority");
                 SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
@@ -236,10 +241,10 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
             if (g_bShowRunningTime) {
                 DWORD elapsedMS = timeGetTime() - g_EngineStartMS;
                 dsi_PrintToConsole("Running for %.1f seconds",
-                         (double)elapsedMS * 0.001f);
+                         elapsedMS * 0.001f);
             }
 
-            if (!g_bNullRender && !pGlob->m_bLostFocus) {
+            if (!g_bNullRender && !g_ClientGlob.m_bLostFocus) {
                 GetWindowRect(pGlob->m_hMainWnd, &wndRect);
                 SetCursorPos((wndRect.right - wndRect.left) / 2,
                              (wndRect.bottom - wndRect.top) / 2);
@@ -258,15 +263,17 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
     }
 
 END_MAINLOOP:
-    if (pGlob->m_ExitMessage[0]) {
-        r_TermRender(pGlob->m_pClientMgr, 2);
-        dsi_MessageBox(pGlob->m_ExitMessage, pGlob->m_WndCaption);
+    if (pGlob) {
+        if (pGlob->m_ExitMessage[0]) {
+            r_TermRender(pGlob->m_pClientMgr, 2);
+            dsi_MessageBox(pGlob->m_ExitMessage, pGlob->m_WndCaption);
+        }
+
+        pGlob->m_bProcessWindowMessages = FALSE;
+
+        if (pGlob->m_pClientMgr)
+            delete pGlob->m_pClientMgr;
     }
-
-    pGlob->m_bProcessWindowMessages = FALSE;
-
-    if (pGlob->m_pClientMgr)
-        delete pGlob->m_pClientMgr;
 
     dsi_Term();
 
