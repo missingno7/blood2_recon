@@ -8,7 +8,7 @@
 // Blood II 2.0, LithTech SDK 24.2a and Shogo 2.x).
 // ORIGINAL names: MusicDLLSetup (export), the string literals. OURS: the ima_* function names (the
 // pattern of the sibling driver cdaudio.dll, whose symbols name its slots cdaudio_Init,
-// cdaudio_CreateSong, ... -- build/candidates/shogo_linux/symbols/cdaudio.dll.nm.txt), globals,
+// cdaudio_CreateSong, ... -- Shogo symbols, cdaudio.dll.nm.txt), globals,
 // locals, comments.
 // Provenance: DEBUG_BUILD_GUIDED for every function; release-only deltas marked "Release delta".
 // Third-party: the IMA engine itself (IMUSIC25/MSYNTH25/IMRT25) stays external (ImaMgr wraps it).

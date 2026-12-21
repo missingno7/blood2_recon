@@ -599,7 +599,7 @@ def _task_reason(task, no_source_bytes):
 def next_tasks(capability=None):
     idx = index()
     route_file = A.ROOT / 'recon/routing.json'       # local choice of worker per task class; optional
-    routes = A.read_json(route_file)['capabilities'] if route_file.is_file() else {}
+    workers = A.read_json(route_file)['capabilities'] if route_file.is_file() else {}
     cluster_bytes, compiled_rvas, module_priority = _next_ranking_evidence()
     tasks, clustered = [], set()
     owned = {c['scope'] for c in idx.get('claims',{}).values() if c['status'] not in ('returned','closed','released')}
@@ -661,7 +661,7 @@ def next_tasks(capability=None):
         task = {'scope': tu, 'granularity': 'TU', 'capability': 'synthesis',
                 'why': 'Recover shared source and declaration context with a TU owner', 'members': members}
         tasks.append(_task_reason(task, 0) | {'_rank_band': 1, '_rank_subband': 1})
-    tasks = [t | {'route': routes.get(t['capability'])} for t in tasks
+    tasks = [t | {'route': workers.get(t['capability'])} for t in tasks
              if not capability or t['capability'] == capability]
     tasks = sorted(tasks, key=lambda t: (
         t['_rank_band'], t['_rank_subband'],

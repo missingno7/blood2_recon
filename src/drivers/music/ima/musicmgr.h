@@ -7,7 +7,7 @@
 // member names and comments follow the descendant header (Jupiter / Talon musicmgr.h,
 // assets/external/gh_avp2_recon/include/musicmgr.h: same order and offsets, LTBOOL there = DBOOL
 // (char) here). The struct tag SMusicMgr_t is ORIGINAL (manglings cdaudio_Init__FP11SMusicMgr_t and
-// cdaudio_PlayList__FPvT0cUl of the sibling LT1 driver in build/candidates/shogo_linux|shogo_mac
+// cdaudio_PlayList__FPvT0cUl of the sibling LT1 driver in Shogo symbols
 // symbols also confirm the DBOOL = char parameters). Location of the original header unknown
 // (file name from the descendant).
 // Provenance: SIBLING_SOURCE_GUIDED (names) + BINARY_DECOMPILED (layout).

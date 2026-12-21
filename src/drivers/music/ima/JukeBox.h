@@ -6,7 +6,7 @@
 // GetPlayList line 155). Class and method names CJukeBox, CPlayList, Init, Term, AddPlayList,
 // GetPlayList, RemovePlayList, SetCurPlayList, GetName, AddSong, GetSong, GetNumSongs, GetCurSong,
 // SetCurSong, SetLooping are ORIGINAL (symbols of the same header compiled into the Shogo Linux
-// cdaudio.dll and the Shogo Mac binary, build/candidates/shogo_linux|shogo_mac/symbols); parameter
+// cdaudio.dll and the Shogo Mac binary, Shogo symbols); parameter
 // types from their manglings (AddSong(void*, unsigned long), GetSong(unsigned long, void*)).
 // OURS: member variable names, GetCurPlayList / GetCurSongData / GetLooping names, comments.
 // Release layout (Oct 1998, assets/b2.1/ima.dll): CPlayList 0x124 bytes, the debug build's MFC

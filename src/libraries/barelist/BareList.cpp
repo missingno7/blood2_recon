@@ -1,4 +1,4 @@
-// Notice of the original file: NOTICE:		Copyright (c) 1995, MONOLITH, Inc.
+// Notice of the original file: Copyright (c) 1995, MONOLITH, Inc.
 // OURS: source reconstruction candidate, guided by the three surviving NOLF Shared/BareList.cpp descendants.
 // The exact Blood II released BareList.h supplies all original class layouts and method ABI declarations.
 #include "BareList.h"

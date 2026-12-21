@@ -88,7 +88,7 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/server",
-    "build/src/b2_21/AppHeaders",
+    "src/engine/public",
     "build/engine_evidence/os_ltdev/image/appheaders",
     "src/drivers/audio/dsndmgr"
    ],
