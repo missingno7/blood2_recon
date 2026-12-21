@@ -426,6 +426,7 @@ src/renderer/d3d/d3d_model_module_lifecycle.cpp	project	GPL-2.0-or-later		0	14	0
 src/renderer/d3d/d3d_model_pose.cpp	project	GPL-2.0-or-later		1	12	11
 src/renderer/d3d/d3d_model_quat.cpp	adapted	GPL-2.0-or-later		37	41	37
 src/renderer/d3d/d3d_model_shadow_geometry.cpp	project	GPL-2.0-or-later		0	0	1
+src/renderer/d3d/d3d_model_shadow_geometry.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_model_shadow_helpers.cpp	project	GPL-2.0-or-later		0	12	0
 src/renderer/d3d/d3d_model_shadow_no_clip.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_objectqueues.cpp	project	GPL-2.0-or-later		0	19	16

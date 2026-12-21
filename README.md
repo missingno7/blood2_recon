@@ -22,25 +22,25 @@ original game data. That port has not started. This repository is the verified b
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| LithTech engine client (Client.exe) | `█████████████████████████████░`  97.7% | 2,275 / 2,291 | 412,610 / 422,165 |
-| LithTech engine server (Server.dll) | `█████████████████████████████░`  97.6% | 1,542 / 1,550 | 184,835 / 189,406 |
+| LithTech engine client (Client.exe) | `█████████████████████████████░`  98.0% | 2,282 / 2,291 | 413,782 / 422,165 |
+| LithTech engine server (Server.dll) | `██████████████████████████████`  98.4% | 1,545 / 1,550 | 186,454 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.3% | 4,939 / 5,214 | 917,397 / 1,062,780 |
-| **Whole game (engine + game code)** | `████████████████████████████░░`  93.9% | — | 2,245,240 / 2,390,623 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.6% | 4,949 / 5,214 | 920,188 / 1,062,780 |
+| **Whole game (engine + game code)** | `████████████████████████████░░`  94.0% | — | 2,248,031 / 2,390,623 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
-- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-12); CRT/MFC objects are not counted.
+- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-21); CRT/MFC objects are not counted.
 - SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 143 strict functions, 26,576 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 
 <!-- progress:end -->
 
-To update the table, run `scripts/engine_inventory.py` and `scripts/measure.py`, then `scripts/readme_progress.py`.
+To update the table, run `scripts/measure.py`, then `scripts/readme_progress.py`.
 
 ## What you need
 
@@ -49,7 +49,7 @@ This repository holds source code, tools and documentation. It does not contain 
 | To do this | You need |
 |---|---|
 | Read or study the source | Nothing else |
-| Compile and verify it | Windows, Python 3.11 or later with `capstone` and `pefile`, the compilers in [docs/toolchain.md](docs/toolchain.md), and the files of a legally obtained copy of Blood II 2.1 in `assets/` ([layout and hashes](docs/provenance.md)) |
+| Compile and verify it | Windows, Python 3.11 or later with `capstone` and `pefile`, the compilers in [docs/toolchain.md](docs/toolchain.md), and files from a legally obtained copy of Blood II 2.1 and its expansion in `assets/` ([list with hashes](docs/provenance.md#files-the-builds-need)) |
 
 The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the renderers. The scripts look for them in `C:\tools`; set
 `B2_TOOLS` to use another directory.
@@ -71,6 +71,8 @@ The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the 
 ## Build and verify
 
 ```
+pip install -r requirements.txt
+python scripts/inventory.py         # once: unpack the original game modules
 python scripts/build_engine.py      # Client.exe and Server.dll functions
 python scripts/build_renderer.py    # renderers
 python scripts/build_drivers.py     # sound and music drivers
