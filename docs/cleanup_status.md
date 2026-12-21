@@ -36,7 +36,7 @@ These limits apply to the matching build only. A port with a modern compiler can
 ## Open
 
 - 956 local engine declarations have not been tried with the shared header. Of those that were tried, nearly all change the code.
-- Seven engine functions, three in the client and four in the server, are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
+- Three engine functions, one in the client and two in the server, are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
 - Most of the software renderer is not reconstructed. The port does not need it.
 
 ## Next

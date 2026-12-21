@@ -7,25 +7,31 @@
 // any additional shared-header claims.
 
 #include <string.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <windows.h>
+#include "StdLith.h"       // StructBank and the sb_* functions for leaf links.
+
+// Opaque types needed by the PolyGrid, node and leaf views.
+class SharedTexture;
+struct Leaf_t;
+struct WorldPoly_t;
+struct LeafList_t;
+
+#include "dsys.h"          // Win32 engine interface, via the platform selector.
 #include "bdefs.h"
 #include "servermgr_lt1.h"
-#include "world_fast_node.h"
-// Released client record definitions are required by the protected PolyGrid view.
-#include "client_de.h"
-class SharedTexture; // OURS forward declaration required by the protected object view.
-#include "de_objects_lt1.h"
-#include "matrix_ops.h"
 // The unit includes the inline quaternion helpers: Client.exe inlines quat_ConvertToMatrix into
 // obj_SetupWorldModelTransform (0x1ce10), and Server.dll keeps this unit's out-of-line copy at
 // 0x8532 inside its span (sharing the 1.0f constant 0x42334 with the MatVMul_InPlace_H copy 0x8884).
 #include "quat_lt1.h"
 
-struct WorldBsp_t;
-struct Node_t;
-struct FastNode_t;
-struct Leaf_t;
-struct WorldPoly_t;
-struct LeafList_t;
+#include "world_fast_node.h"
+// Released client record definitions are required by the protected PolyGrid view.
+#include "client_de.h"
+#include "de_objects_lt1.h"
+#include "matrix_ops.h"
+
 extern FastNode_t *FASTNODE_IN;
 extern FastNode_t *FASTNODE_OUT;
 
@@ -222,7 +228,7 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 // Server 0x811b: EXACT with the extents form below. OURS, from the Shogo debug body (0x1482b): the
 // half extents are one DVector local (ext [ebp-0x4c], between pts and mat) with ext.y = 127.0f,
 // and the eight corners copy its components; the AVP2 seed's halfX/halfZ float intermediates change historical compiler output.
-// Client 0x1c9d0: 49 of 620 bytes differ (inlined MatVMul_InPlace_H x87 operand grouping; open).
+// AVP2 de_nodes.cpp initializes each corner as a triple. Use the LT1 VEC_SET form.
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 {
 	DVector pts[8];
@@ -234,14 +240,14 @@ void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 	ext.y = 127.0f;
 	ext.z = (float)pGrid->m_Height * 0.5f;
 
-	pts[0].x = -ext.x; pts[0].y = -ext.y; pts[0].z = -ext.z;
-	pts[1].x =  ext.x; pts[1].y = -ext.y; pts[1].z = -ext.z;
-	pts[2].x =  ext.x; pts[2].y =  ext.y; pts[2].z = -ext.z;
-	pts[3].x = -ext.x; pts[3].y =  ext.y; pts[3].z = -ext.z;
-	pts[4].x = -ext.x; pts[4].y = -ext.y; pts[4].z =  ext.z;
-	pts[5].x =  ext.x; pts[5].y = -ext.y; pts[5].z =  ext.z;
-	pts[6].x =  ext.x; pts[6].y =  ext.y; pts[6].z =  ext.z;
-	pts[7].x = -ext.x; pts[7].y =  ext.y; pts[7].z =  ext.z;
+	VEC_SET(pts[0], -ext.x, -ext.y, -ext.z);
+	VEC_SET(pts[1], ext.x, -ext.y, -ext.z);
+	VEC_SET(pts[2], ext.x, ext.y, -ext.z);
+	VEC_SET(pts[3], -ext.x, ext.y, -ext.z);
+	VEC_SET(pts[4], -ext.x, -ext.y, ext.z);
+	VEC_SET(pts[5], ext.x, -ext.y, ext.z);
+	VEC_SET(pts[6], ext.x, ext.y, ext.z);
+	VEC_SET(pts[7], -ext.x, ext.y, ext.z);
 
 	gr_SetupTransformation(&pGrid->m_Pos, (float *)&pGrid->m_Rotation,
 		&pGrid->m_Scale, &mat);
@@ -333,9 +339,6 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 // written inline here with LT1 matrix helpers, as the native code (Server 0x838a, Client 0x1ce10)
 // shows. Local view field names/layout beyond existing DObject and DMatrix evidence are OURS.
 
-
-struct WorldModelInstance_t;
-
 struct OriginalWorldBspTransformView
 {
 	BYTE        m_Unk_00[0x11c];
@@ -410,9 +413,6 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 // pass exactly (destination, format, va_list) to a three-argument formatter,
 // consistent with vsprintf. Source ownership in Blood II remains uncertain;
 // see evidence.md before placing this definition in a canonical TU.
-#include <stdio.h>
-#include <stdarg.h>
-#include <windows.h>
 
 void DebugOut(char *pMsg, ...)
 {

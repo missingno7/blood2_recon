@@ -1,4 +1,4 @@
-# Open engine functions: what is known (2026-12-21)
+# Open engine functions: what is known (2026-12-22)
 
 Diagnoses of the two matching rounds of 2026-12-21 for functions that are still not exact. Their statements are right: all
 match exactly in the other program, apart from helpers that exist in one program only. What differs is operand order, register choice or address form, which Visual C++ 5
@@ -9,6 +9,21 @@ Do not repeat the forms listed as failed. New work needs new evidence about the 
 `cis_RestoreSurface` (Client 0xdc10) was on this list. It matched once clientde_impl_sys.cpp used the shared surface, renderer and file
 headers instead of its own copies of their declarations. `w_TransformWorldModel` (Client 0x1c100) matched once the functions before it had
 the forms that Shogo's debug and Linux programs show, and five layout checks of ours were out of the file.
+
+## Ruled out for all of them: how the compiler was called
+Three theories were measured on 2026-12-21, because options and file lists belong to a project and could differ between the two programs:
+- 41 option variants on the six files with open functions, in both programs (/Zi /Z7 /Zd /Gm /FR /Fr /FD /YX and combinations, /GX /GR /GF /MD
+  /Ob1 /Ob2 /Oi /Oy- /Op /Oa /Ow /G3 to /G6 /W4 /J /Zp8 /vmg and others). No variant gains a function. /Zi, /Z7, /FR, /GX and, in two files, /YX
+  lose accepted ones, so the options in the manifest are confirmed.
+- One `cl` call for all files of a program, as the IDE did it ("Generating Code..." once), in alphabetical and in address order (94 Client
+  files, 50 Server files, those with the default options). Every accepted function stays exact and no open one becomes exact.
+- The length of the source path, which another VC5 SP3 project reports as an influence: 20 lengths (up to 140 characters longer) of
+  collision.cpp, MoveObject.cpp and intersect_line.cpp in both programs. No function changes.
+
+## A release ASSERT uses a symbol number
+The game's own `StdLithDefs.h` defines ASSERT as `assert`, which is `((void)0)` in a release build. One such statement moves every later function of
+the file by one name (measured on MoveObject.cpp), while the empty ASSERT of our `bdefs.h` costs nothing. The Shogo Mac program calls its assert
+handler with the source line at each site, so the sites can be read there. Add one only with such a site.
 
 ## Client 0x23f70 WriteType<DWORD>: the linked copy is open
 The original program took this function from ftserv.obj (it follows fts_MaybeSendDataBlock). Our ftserv copy differs in one address-form byte.
@@ -38,52 +53,35 @@ Third round: the cause sits earlier. Live range 45 is a spare freed at boundary 
 with bMoved, nIterations, bPushAway, bCollide and bWorldModel. Withholding that one free entry at rebuild 9 in replay gives all 3929 bytes.
 137 uniform shifts (0 to 4096) never changed this function. Failed: shared node headers, AVP2 prototype order, CRT order, no physics_lt.h,
 template Norm, non-inline Check or CollideAgainstWorld, scoped destination, byte flag. Needed: evidence of a different local lifetime.
+Fourth round (2026-12-22): at rebuild 10 the pieces of split ranges take numbers in this order: three flags, constant 1 three times, constant 0 four
+times, bStopped twice, then the Delta pointer, the MaxBox pointer and the offset. Exactly one more piece before those three gives the original
+order. `(!bClosestIsT1 || m_Delta[i] > 0.0f)` in the second block does it and leaves one wrong jump, so it is a diagnosis only. 92 tie flips and
+6,326 generated variants gave nothing. Look for a source form that adds one flow edge or one use of a constant without leaving code.
 
-## Client 0x28a40 ic_SetupModelNodeTransform
-+0 sub esp,a8h vs a4h. Spill slots change at +2dc, then +30c lea ebp,[eax+edi] vs add edi,eax.
-Inlined quat_ConvertFromMatrix events 3224/3277 compare mNode 33723 XOR index IDs 34725..7 XOR live-range keys.
-A diagnostic +6 to live ranges 514/510/537 flips both and reproduces all 1015 bytes. Linux 66d64 local order has no effect.
-Debug 25974, Mac 6308c and Linux support basis extraction and float-pointer conversion. Tracker getters, flip method, shared
-object/world/model views, component stores, Init, Mag, Cross and returning division fail the target or peers.
-DVector /= on both axes (Jupiter coordinate_frame.cpp normalization idiom) leaves 18 bytes and keeps Server f3df.
-With animtracker.h at the model section it gives 1015/1015 but loses Client Apply, AlignRotation, EulerRotateX, SetupEuler,
-UncompressRotation and Server Apply. The include alone lacks a use here. Rejected even as a source hypothesis for publication.
-Third round: this function and `ic_SetupRotationFromMatrix` match together in one variant (shared world and object headers, the Linux order
-of the two decoders), which loses Client ic_InterpolateRotation and ic_UncompressRotation and Server ic_UncompressSuperRotation.
-Late shifts fix the model, early shifts fix the rotation; no uniform shift 0..127 before the functions fixes both.
-Compiler-counter replay with +1 at Interpolate, -2 at Super and -13 or -11 at Uncompress gives both and keeps all 141 other exact copies in
-that file, so the bodies are right and only declaration positions are missing. The +10h array with stride 34h in GetStandingOn is Node_t,
-not WorldPoly_t.
+## Matched on 2026-12-22: ic_SetupModelNodeTransform, ic_SetupRotationFromMatrix, Server MatMul, Server IntersectLine
+No statement of the four functions changed. The declarations before them did, each with its own evidence:
+- `dsys_interface.h` includes the engine base types after the client-only `ClientGlob`, as Jupiter's kernel header does. This is a genuine
+  difference of 9 or 10 names between the two programs, the one MatMul and IntersectLine needed.
+- `de_world_lt1.h` is split. `de_bsp_lt1.h` has the BSP, nodes, leaves, polies and world data; the full header adds the main world and the
+  loader, as AVP2 separates `de_world.h` and `de_mainworld.h`. An earlier split lost 15 functions because of the typedef `WorldPingFn`: the
+  load callback is now declared in the record, like the effect callbacks above it.
+- impl_common.cpp uses these headers and `dobject_lt1.h` instead of its own copies of the world and object views, has no repeated prototypes, and
+  places each rotation decoder before its first caller (AVP2, and the order of the copies in Server.dll).
+- de_objects.cpp has its system headers and `StdLith.h` at the top. intersect_line.cpp includes the engine's base headers, the BSP and the objects.
+  The callback and request types are in `intersect_line_lt1.h`, as in Jupiter's `intersect_line.h`.
 
-## Client 0x28fe0 ic_SetupRotationFromMatrix
-+4 sub esp,0ch vs 14h. Ours is 365 bytes, retail 335. The extra spills come from the order of the matrix subscripts. Three groups of key
-comparisons decide it: events 3590, 4072 and 4125, built from pMat 33779 and the inlined i, j, k 34748..34750. Forcing all three gives all
-335 bytes. Debug 28740, Mac 639b4, Linux 672aa and NOLF ltquatbase.cpp agree with the body.
-Needed for both: the original declaration list between Counter, the math headers and the decoders. More uniform sweeps have poor prospects.
+Weak points, inferred only: the exact include order of de_objects.cpp and intersect_line.cpp (no sibling has the whole list), the order of the local
+`i` in ic_GetFileList, the macro in ic_ReadCompressWorldPosition and the missing casts in the rotation reader.
 
-## Server 0x8670 MatMul
-Likely owner de_objects.obj: its neighbours 0x838a, 0x8647 and 0x8884 are that object's. Our model_ops and de_objects copies share the same
-11 differing bytes, +1b to +25. Retail adds the products of the first dot as 1,2,0,3, ours as 1,2,3,0. Client 1d2d0 is exact.
-Reversing comparisons 2725 (1756fh, 1756ch) and 2727 (1020142h, 1020140h) in replay gives all 532 bytes. The preprocessed text up to MatMul
-is identical in both programs, and uniform shifts 0..127 that fix Server (54, 58, 62, 118, 122, 126) never overlap those that keep Client.
-Failed: Mac/Jupiter column order, AVP2 and Jupiter include order. Needed: evidence that the two programs compiled a different prefix.
-
-## Server 0x1134d IntersectLine
-+9f fld [ebp-10h] vs [ebp-14h]. Eight bytes differ. Retail dot orders ZYX/ZXY vs YZX/YXZ, after the callback.
-Early products use root XOR endpoint IDs. Late keys use 1ec/1f0/1ed XOR 30381 or 30382. Client 31440 has the same baseline keys.
-Replay -2 or -4 fixes Server but costs Client and peers. Debug 2aac0 and Linux 56644 support the current body.
-FullIntersectLine callback, types and prototypes with/without dobject_lt1 and the Jupiter system header closure all fail.
-For the observed +9 client-only system delta, replay of distinct two-pass dot orders over 128 residues with/without prototype
-found no Server success preserving Client's dot order. No evidence for a different source split.
+General lesson: a private copy of a shared structure in a .cpp file is the first suspect when a right body does not match. Next come repeated
+prototypes and the place of a client-only block.
 
 ## Server collision.cpp
 Offsets are function-relative, native then candidate. Counts exclude relocation bytes. See winner/Server.dll for paired listings.
 - 0x279a DoPointCollision, 14/397. +0x4d fld [ebp-24h] vs fld [ebp-28h]. Both 437 bytes, 21 fld and 11 fstp each. Two Y/Z sorts differ. Scoping t or delaying dir broke Client.
 - 0x2ee8 ClipBoxIntoTree2, 611/883. +0x130 je +0x434 vs je +0x432. At +0x151 mov edx,[edx] vs fld [g_WholeSphere.m_Center.x]. Native 1161 bytes, candidate 1159.
 - Shogo local dot and CountAdder order did not close Clip. Reversing sphere comparisons 4593/4594 still leaves 608 differing bytes. Investigate node addressing and control flow before further dot changes.
-- 0x1134d IntersectLine, 8 to 20/549 from the shared declaration. +0xa5 fld [ebp-14h] vs fld [ebp-18h]. Baseline first difference was +0x9f. No walker edits included.
-- Scoping either side or intersectionT to the split closes all 577 Server bytes but loses Client 0x31440. Scoping both preserves Client and leaves Server open. Walker API and system includes failed joint retention.
-- causal.py isolated pairs 2527/2680 (Point) and 510/539 (Line) in jointS/lineW replay. Each pair removes all respective unmasked differences in isolation.
+- causal.py isolated the pair 2527/2680 (Point) in replay. It removes all unmasked differences.
 - Stopped without an independent witness for further declaration changes preserving both images. Compiler replays and losing variants are excluded from the patch.
 
 Third round:
@@ -94,8 +92,11 @@ Third round:
   of 17 to 31 names would satisfy both; today it is 1.
 - 0x279a DoPointCollision: matches in both programs with a shift of 10 or 22 names between them, but each time at least four Server functions
   are lost, first DoInterObjectCollisionResponse. Filters by those peers leave 23 and 25 as possible shifts.
-- 0x1134d IntersectLine: needs the Server names 9 lower and the Client names unchanged. One variant does that without any loss: a header of
-  ours that hides the object layer of de_world_lt1.h behind a switch and declares six world functions that the file does not use. It is not
-  accepted, because its contents are chosen by their count and no sibling shows such a header. The order RayStack, then InsideConvex is
-  Jupiter's. A real split of the header into two files lost 15 functions.
-- What would help all three: a real list of the declarations that only one of the two programs saw (DE_CLIENT_COMPILE).
+
+Fourth round (2026-12-22). D is the number of a name in the Client minus its number in the Server, now 1:
+- The Mac program has no ASSERT in any function of this file, so release ASSERT statements are no source of names here.
+- DoPointCollision cannot match at D = 1 by reordering its own ten locals: `dir` and `intersectPlane` would have to be 16 names apart.
+- At D = 7 (Server 6 names lower) it matches, and only StairStepCollide2 is lost, if MoveToFrontside also stands before CollideWithWorld and
+  DoObjectCollisionResponse is declared before CalculateCollisionResponse. Neither move has a witness, and no source of the 6 names is known.
+- ClipBoxIntoTree2 with StairStepCollide2 needs D = 23, 25 or 27. In a model of the comparisons no layout then fits DoInterObjectCollisionResponse.
+- `setjmp.h` only for the Client (15 names) loses functions in six files.

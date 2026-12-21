@@ -20,7 +20,7 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 |---|---:|---|
 | `project` | 217 | Written for this project from the original programs |
 | `adapted` | 24 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
-| `avp2-reconstructed` | 74 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
+| `avp2-reconstructed` | 76 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
 | `jupiter` | 81 | Started from, or mostly identical to, a Jupiter file |
 | `monolith-release` | 82 | Released by Monolith, nearly all of it with the Blood II source |
 | `nolf-release` | 3 | Started from the No One Lives Forever source release |

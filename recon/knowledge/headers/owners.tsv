@@ -115,7 +115,7 @@ engine	g_ObjectTypeFns	extern	src/engine/objects/objectmgr.h	3	2
 engine	g_RMode	extern	src/engine/rendering/render_hooks.h	2	1
 engine	g_Render	extern	src/engine/client/clientmgr_lt1.h	9	5
 engine	g_SSFile	extern	src/engine/console/engine_vars.h	2	1
-engine	g_WorldGeometryMemory	extern	src/engine/world/de_world_lt1.h	2	2
+engine	g_WorldGeometryMemory	extern	src/engine/world/de_bsp_lt1.h	2	2
 engine	g_bNullRender	extern	src/engine/rendering/render_hooks.h	3	3
 engine	g_bUpdateServer	extern	src/engine/console/engine_vars.h	2	1
 engine	g_dwSoundMemory	extern	src/engine/audio/sound_buffer_stats.h	2	2

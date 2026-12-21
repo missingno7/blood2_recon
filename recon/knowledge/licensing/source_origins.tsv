@@ -252,11 +252,13 @@ src/engine/server/servermgr_inl.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/servermgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/servermgr.h	4	22	29
 src/engine/server/slmessagehelper.cpp	project	GPL-2.0-or-later		0	12	18
 src/engine/world/FullIntersectLine.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/fullintersectline.cpp	1	21	28
+src/engine/world/de_bsp_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	8	11	15
 src/engine/world/de_mainworld.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_mainworld.cpp	1	9	32
 src/engine/world/de_world.h	project	GPL-2.0-or-later		0	0	0
 src/engine/world/de_world_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_mainworld.h	4	10	13
 src/engine/world/full_intersect_line.h	project	GPL-2.0-or-later		0	0	20
 src/engine/world/intersect_line.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/intersect_line.cpp	0	7	9
+src/engine/world/intersect_line_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/intersect_line.h	11	22	22
 src/engine/world/parse_world_info.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/parse_world_info.cpp	0	67	67
 src/engine/world/server_world.h	project	GPL-2.0-or-later		0	20	20
 src/engine/world/visit_pvs.cpp	project	GPL-2.0-or-later		1	3	10

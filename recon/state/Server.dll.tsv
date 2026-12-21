@@ -710,6 +710,7 @@ de_memory.obj	?dm_NewHandler@@YAHI@Z	0x7e4d	8	EXACT_MATCH	src/engine/core/de_mem
 de_memory.obj	?dm_Term@@YAXXZ	0x7e55	62	EXACT_MATCH	src/engine/core/de_memory.cpp
 de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	src/engine/objects/de_objects.cpp
+de_objects.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x8670	532	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	0x8884	135	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z	0x8287	117	EXACT_MATCH	src/engine/objects/de_objects.cpp
@@ -913,6 +914,7 @@ interlink.obj	?DisconnectLinks@@YAXPAVCServerMgr@@PAVDObject@@PAX@Z	0x110ed	170	
 interlink.obj	?DoesLinkExist@@YAHPAVDObject@@PAXK@Z	0x11312	59	EXACT_MATCH	src/engine/objects/interlink.cpp
 interlink.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x1a1c	39	EXACT_MATCH	src/engine/objects/interlink.cpp
 intersect_line.obj	?InsideConvex@@YAHPAUWorldPoly_t@@PAV?$_CVector@M@@@Z	0x11721	270	EXACT_MATCH	src/engine/world/intersect_line.cpp
+intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0x1134d	577	EXACT_MATCH	src/engine/world/intersect_line.cpp
 intersect_line.obj	?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z	0x1158e	403	EXACT_MATCH	src/engine/world/intersect_line.cpp
 intersect_line.obj	_$E2	0x1182f	1	EXACT_MATCH	src/engine/world/intersect_line.cpp
 lasm.obj	?internal_Add@@YAXPAULAsmMgr_t@@@Z	0x11918	33	EXACT_MATCH	src/engine/core/lasm.cpp

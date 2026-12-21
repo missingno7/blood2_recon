@@ -419,7 +419,6 @@ engine	DObject	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmb
 engine	DObject	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	DObject	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	DObject	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	DObject	src/engine/core/impl_common.cpp	not tested	0	
 engine	DObject	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
 engine	DObject	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	DObject	src/engine/objects/dobject_lt1.h	not tested	0	
@@ -573,8 +572,6 @@ engine	IFLAG_INACTIVE_MASK	src/engine/server/serverde_impl.cpp	not tested	0
 engine	ILTStream	src/engine/filesystem/server_filemgr.cpp	not tested	0	
 engine	ILTStream	src/engine/filesystem/streamsim.cpp	not tested	0	
 engine	ILineCallback	src/engine/physics/collision.cpp	not tested	0	
-engine	ILineCallback	src/engine/world/FullIntersectLine.cpp	not tested	0	
-engine	ILineCallback	src/engine/world/intersect_line.cpp	not tested	0	
 engine	INVALID_OBJECTID	src/engine/server/S_Object.cpp	not tested	0	
 engine	INVALID_OBJECTID	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	InputMgr	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x239 43->45)
@@ -590,8 +587,6 @@ engine	IntersectLine	src/engine/world/FullIntersectLine.cpp	not tested	0
 engine	IntersectLineNode	src/engine/physics/collision.cpp	not tested	0	
 engine	IntersectLineNode	src/engine/world/FullIntersectLine.cpp	not tested	0	
 engine	IntersectRequest	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
-engine	IntersectRequest	src/engine/world/FullIntersectLine.cpp	not tested	0	
-engine	IntersectRequest	src/engine/world/intersect_line.cpp	changes code	1	Client.exe IntersectLine 0x31440 (+0x68 e2->de)
 engine	LAsmMgr_t	src/engine/console/concommand.cpp	not tested	0	
 engine	LAsmMgr_t	src/engine/core/lasm.cpp	not tested	0	
 engine	LMessageInfo	src/engine/client/clientde_impl.cpp	not tested	0	
@@ -797,7 +792,6 @@ engine	NF_OUT	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndU
 engine	NUM_CTABLES	src/engine/client/ClientShell.cpp	not tested	0	
 engine	NUM_CTABLES	src/engine/client/shellnet.cpp	not tested	0	
 engine	Node_t	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
-engine	Node_t	src/engine/core/impl_common.cpp	changes code	12	Server.dll ic_GetPerpendicularVector 0xefec (+0x38 47->07) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll ic_GetFileList 0x108d9 (+0x8a f0->f4)
 engine	Node_t	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	Node_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	Node_t	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
@@ -1037,7 +1031,6 @@ engine	WorldBsp_t	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_Move
 engine	WorldBsp_t	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe ci_FitPolyGrid 0xa8e0 (+0x6 14->0c)
 engine	WorldBsp_t	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	WorldBsp_t	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->5f)
-engine	WorldBsp_t	src/engine/core/impl_common.cpp	changes code	13	Server.dll PhysicsLT::GetStandingOn 0xee88 (+0xbd 87->47) | Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_BuildFrameOfReference 0xf1c7 (+0x51 c0->06)
 engine	WorldBsp_t	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	WorldBsp_t	src/engine/networking/NetMgr.cpp	changes code	3	Server.dll CNetMgr::CheckUnguaranteedInternal 0x1995a (+0xd0 34->38) | Client.exe CNetMgr::ReallySendPacket 0x40290 (+0x2af c0->d2) | Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0x3b d4->d2)
 engine	WorldBsp_t	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
@@ -1064,7 +1057,6 @@ engine	WorldPingFn	src/engine/client/ClientShell.cpp	not tested	0
 engine	WorldPingFn	src/engine/world/de_world_lt1.h	not tested	0	
 engine	WorldPoly_t	src/engine/client/ClientShell.cpp	not tested	0	
 engine	WorldPoly_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
-engine	WorldPoly_t	src/engine/core/impl_common.cpp	changes code	13	Server.dll PhysicsLT::GetStandingOn 0xee88 (+0xbd 87->47) | Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_BuildFrameOfReference 0xf1c7 (+0x51 c0->06)
 engine	WorldPoly_t	src/engine/world/de_world_lt1.h	not tested	0	
 engine	WorldPortal_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
 engine	WorldPortal_t	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
@@ -1617,24 +1609,18 @@ engine	gr_SetupTransformation	src/engine/core/geomroutines_includes.cpp	not test
 engine	gr_SetupTransformation	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	i_IntersectSegment	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	i_IntersectSegment	src/engine/server/s_concommand.cpp	not tested	0	
-engine	ic_BuildFrameOfReference	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_BuildFrameOfReference	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
 engine	ic_EndCounter	src/engine/client/clientde_impl.cpp	not tested	0	
-engine	ic_EndCounter	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_EndCounter	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll w_DoLightLookup 0x2121d (+0x220 f4->e8) | Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
 engine	ic_FreeString	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
-engine	ic_FreeString	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_FreeString	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll w_DoLightLookup 0x2121d (+0x220 f4->e8) | Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
-engine	ic_Random	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_Random	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll w_DoLightLookup 0x2121d (+0x220 f4->e8) | Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
 engine	ic_ReadCompressRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe OnPreloadListPacket 0x5c360 ($L38602: binding not bijective)
 engine	ic_ReadCompressRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	ic_ReadCompressRotation	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe OnPreloadListPacket 0x5c360 ($L38600: binding not bijective, $L38594: binding not bijective)
 engine	ic_ReadCompressRotation	src/engine/core/impl_common.h	not tested	0	
-engine	ic_ReadCompressVector	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_ReadCompressVector	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteWord 0x344d0 (+0x6e 28->05) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	ic_ReadCompressWorldPosition	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	ic_ReadCompressWorldPosition	src/engine/core/impl_common.cpp	not tested	0	
 engine	ic_ReadCompressWorldPosition	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteWord 0x344d0 (+0x6e 28->05) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	ic_ReadYRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe OnPreloadListPacket 0x5c360 ($L38602: binding not bijective)
 engine	ic_ReadYRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)

@@ -61,18 +61,7 @@ inline WorldModelInstance* ToWorldModel(DObject *pObj)
 
 
 // intersect_line.cpp
-typedef void (*ILineCallback)(Node *pNode);
-
-struct IntersectRequest
-{
-// Input to the routine.
-    DVector         *m_pPoints[2];
-    DVector         *m_pIPos;   // Intersection position.
-    ILineCallback   m_Callback;
-
-// Output (if it returns TRUE).
-    Node			*m_pNodeHit;
-};
+#include "intersect_line_lt1.h"
 
 Node* IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
     DVector *pIPos, DPlane *pIPlane, ILineCallback callback);

@@ -22,8 +22,6 @@
 
 // SIBLING_SOURCE_GUIDED: platform marker and include closure from Jupiter Tools.
 #define DSYS_INCLUDED
-#include "bdefs.h"
-
 
 	#ifdef DE_CLIENT_COMPILE
 		#define MAX_KEYBUFFER		100
@@ -75,8 +73,9 @@
 		extern ClientGlob g_ClientGlob;     // Client.exe 0x48eda0
 	#endif
 
-
-// LT1 equivalent of the descendant ltbasedefs.h dependency.
+// Jupiter runtime/kernel/src/sys/win/dsys_interface.h brings in the base
+// definitions after ClientGlob. The record above needs only platform types.
+#include "bdefs.h"
 #include "basedefs_de.h"
 
 

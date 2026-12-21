@@ -9,9 +9,26 @@
 // and 400 x32 deferred entries with a nested OUT-leaf pop loop.
 // Actual LT1 VEC_CROSS reverses mathematical argument order; preserve it.
 
+// Inferred base dependencies from Jupiter bdefs.h, then the world and
+// object headers as in the AVP2 walker. Only the BSP layer is needed here.
 #include "bdefs.h"
+#include "dsys.h"
+#include "StdLith.h"
+#include "de_memory.h"
 #include <math.h>
-#include "de_world_lt1.h"
+#include "de_bsp_lt1.h"
+#include "dobject_lt1.h"
+
+#include "intersect_line_lt1.h"
+
+// RayStack precedes InsideConvex in Jupiter's intersect_line.cpp.
+struct RayStack
+{
+    Node   *m_pOtherSide;
+    Node   *m_pSplitNode;
+    DVector m_Point1;
+    DVector m_Point2;
+};
 
 inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
 {
@@ -43,17 +60,6 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
 
     return TRUE;
 }
-
-// OURS grouping of declarations with the walkers that first use them.
-typedef void (*ILineCallback)(Node *pNode);
-
-struct RayStack
-{
-    Node   *m_pOtherSide;
-    Node   *m_pSplitNode;
-    DVector m_Point1;
-    DVector m_Point2;
-};
 
 Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
     DVector *pIPos, DPlane *pIPlane, ILineCallback callback)
@@ -138,14 +144,6 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
         }
     }
 }
-
-struct IntersectRequest
-{
-    DVector       *m_pPoints[2];
-    DVector       *m_pIPos;
-    ILineCallback  m_Callback;
-    Node          *m_pNodeHit;
-};
 
 BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
 {

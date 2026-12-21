@@ -1206,7 +1206,7 @@ ClientDE · `DBOOL GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector 
 
 Null/nonmodel, no current animation or missing name false. Sample previous/current frames at tracker percent in scaled instance space with matrix column 2 negated before and after node evaluation. Write translation, normalize right/up and rebuild forward by LT cross(up,right) if scale nonunit, write quaternion and return true.
 
-`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform @ 0x28e40` · `src/engine/core/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/models/model_ops.cpp::model_GetNodeTransform @ 0x382f0`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform @ 0x28e40` · `src/engine/core/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/models/model_ops.cpp::model_GetNodeTransform @ 0x382f0`
 
 #### GetModelAnimation
 
@@ -1554,7 +1554,7 @@ ClientDE · `DRESULT ProcessAttachments(HOBJECT hObj)` · `BloodClientShell.cpp#
 
 Null 60. Walk parent chain in order. Skip missing mapped child. Use model socket if index not all ones, else parent. Translate from that origin along PARENT basis by offset xyz. Nonforced move, then rotate via offset matrix times socket/parent matrix. Ignore each result and OK.
 
-`src/engine/client/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `src/engine/rendering/render.cpp::r_ProcessAttachment @ 0x44450` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `src/engine/rendering/render.cpp::r_ProcessAttachment @ 0x44450` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### AddParticle
 

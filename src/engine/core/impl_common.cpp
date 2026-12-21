@@ -59,65 +59,14 @@
 #include "stringmgr.h"
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of the engine structures this TU reads; offsets  from its code.
+// BSP and object layouts shared with the world and physics code. The local model and main-world
+// views below cover just the fields read in this unit.
 // ---------------------------------------------------------------------------------------------
 
-struct WorldBsp_t;
-
-// A world poly (0x34 bytes): what an object stands on.
-struct WorldPoly_t
-{
-	DDWORD		m_Unk_00[2];
-	DPlane		*m_pPlane;			// +0x08
-	DDWORD		m_Unk_0C[2];
-	WorldBsp_t	*m_pWorldBsp;		// +0x14 (ours)
-	BYTE		m_Unk_18[0x34 - 0x18];
-};
-
-struct WorldBsp_t
-{
-	BYTE		m_Unk_00[0x10];
-	WorldPoly_t	*m_Polies;			// +0x10
-	BYTE		m_Unk_14[0xd8 - 0x14];
-	DObject		*m_WorldObjects[2];	// +0xd8 indexed by ClientServerType (ours)
-	BYTE		m_Unk_E0[0x12c - 0xe0];
-	D_WORD		m_Index;			// +0x12c (ours; the HPOLY high word)
-};
-
-// The BSP nodes.
-struct Node_t
-{
-	DDWORD		m_Flags;			// +0x00 NF_IN / NF_OUT
-	DDWORD		m_Unk_04;
-	DPlane		*m_pPlane;			// +0x08
-	BYTE		m_Unk_0C[0x2c - 0xc];
-	Node_t		*m_Sides[2];		// +0x2c back, front
-};
+#include "de_bsp_lt1.h"
+#include "dobject_lt1.h"
 #define NF_IN		1
 #define NF_OUT		2
-
-// The engine object.
-class DObject
-{
-public:
-	BYTE		m_Unk_00[0x38];
-	DVector		m_Pos;				// +0x38
-	DRotation	m_Rotation;			// +0x44
-	DVector		m_Scale;			// +0x54
-	BYTE		m_Unk_60[0x6e - 0x60];
-	char		m_ObjectType;		// +0x6e
-	BYTE		m_Unk_6F[0x74 - 0x6f];
-	DVector		m_Velocity;			// +0x74
-	DVector		m_Acceleration;		// +0x80
-	float		m_FrictionCoefficient;	// +0x8c
-	float		m_Mass;				// +0x90
-	float		m_ForceIgnoreLimitSqr;	// +0x94
-	DObject		*m_pStandingOn;		// +0x98
-	WorldPoly_t	*m_pNodeStandingOn;	// +0x9c
-	BYTE		m_Unk_A0[0xb8 - 0xa0];
-	DVector		m_Dims;				// +0xb8
-	BYTE		m_Unk_C4[0x128 - 0xc4];
-};
 
 typedef struct ModelNode_t
 {
@@ -181,7 +130,7 @@ struct IC_FileEntry_t
 typedef struct IC_FileEntry_t IC_FileEntry;
 
 
-// Compile-time layout checks for the views above (OURS, VC5 has no static_assert).
+// Compile-time layout checks for the shared object and local model views (OURS, VC5 has no static_assert).
 #define IC_CHECKOFFSET(type, member, off) \
     typedef char IC_check_##type##_##member[((DDWORD)&((type*)0)->member == (off)) ? 1 : -1];
 IC_CHECKOFFSET(DObject, m_Pos, 0x38)
@@ -196,57 +145,6 @@ IC_CHECKOFFSET(ModelInstance, m_HiddenNodes, 0x17c)
 void gr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// Server.dll 0xe2c6 (debug-build name, atlas)
 
 
-// ---------------------------------------------------------------------------------------------
-// LT1 math templates (OURS: bodies from the Blood II code; class / method names Shogo Linux symbols).
-// ---------------------------------------------------------------------------------------------
-
-// OURS: minimal Math subset. Local and parameter names inferred. Shogo debug
-// SetupRot (0x29430) uses El(row, col), GetRotation (0x29780) uses operator[],
-// and both use Math::Cos and Sin. Flat El is separate in Apply (0x29a20).
-class Math
-{
-public:
-	static float Cos(float angle) {return (float)cos(angle);}
-	static float Sin(float angle) {return (float)sin(angle);}
-};
-
-template<class T>
-class _CMatrix
-{
-public:
-				_CMatrix() {}
-
-	void		Apply(_CMatrix<T> &other, _CMatrix<T> &result);
-	void		SetupRot(_CVector<T> vec, T amount);
-
-	// OURS: out-of-class operator body as in LT2 ltmatrix.h. This delays
-	// Apply until after GetRotation as in Server.dll 0x10cd6..0x10edb.
-	_CMatrix<T>	operator*(_CMatrix<T> &other);
-	T&			El(DDWORD row, DDWORD col)	{return m[row][col];}
-	T&			operator[](DDWORD i)	{return m[i>>2][i&3];}
-	T&			El(DDWORD i)	{return m[i>>2][i&3];}
-
-	T			m[4][4];
-};
-
-template<class T>
-class _COrientationA
-{
-public:
-	T&			Pitch()	{return m_Pitch;}
-	T&			Yaw()	{return m_Yaw;}
-	T&			Roll()	{return m_Roll;}
-
-	void		GetRotation(_CMatrix<T> &mat);
-
-	T			m_Pitch, m_Yaw, m_Roll;
-};
-
-// OURS: float specializations as in LT1 DVector.h and the Orientation.h family.
-#define CMatrix _CMatrix<float>
-#define COrientation _COrientationA<float>
-
-
 // OURS: local form of the same object conversion as S_Net. Shogo debug
 // 0x29e1 is used by SharedCommonLT and by the model node helpers below.
 inline ModelInstance *ToModel(DObject *pObject)
@@ -258,13 +156,6 @@ inline ModelInstance *ToModel(DObject *pObject)
 // Engine functions used here (OURS: declared locally; the original saw them through the engine headers).
 void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2, DDWORD frame1,
 				DDWORD frame2, float percent, DDWORD iNode, DMatrix *pInstanceMat, DMatrix *pMat);	// 0x14f57
-void		ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp);
-void		ic_BuildFrameOfReference(DVector *pVec, DVector *pUpRef, DVector *pRight, DVector *pUp, DVector *pForward);
-void		ic_ReadCompressVector(CPacket *pPacket, DVector *pVec);
-void		ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, MainWorld *pWorld);
-void ic_FreeString(HSTRING hString);
-float		ic_Random(float min, float max);
-DDWORD		ic_EndCounter(DCounter *pCounter);
 
 
 // ------------------------------------------------------------------ //
@@ -447,7 +338,7 @@ DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 			VEC_COPY(pInfo->m_Plane.m_Normal, pObj->m_pNodeStandingOn->m_pPlane->m_Normal);
 			pInfo->m_Plane.m_Dist = pObj->m_pNodeStandingOn->m_pPlane->m_Dist;
 			pInfo->m_hObject = pObj->m_pNodeStandingOn->m_pWorldBsp->m_WorldObjects[m_ClientServerType];
-			pInfo->m_hPoly = (pObj->m_pNodeStandingOn - pBsp->m_Polies) | ((DDWORD)pBsp->m_Index << 16);
+			pInfo->m_hPoly = (pObj->m_pNodeStandingOn - pBsp->m_Nodes) | ((DDWORD)pBsp->m_Index << 16);
 		}
 		// It's an object...
 		else
@@ -483,6 +374,56 @@ DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pDims)
 // ------------------------------------------------------------------ //
 // Helpers.
 // ------------------------------------------------------------------ //
+
+// LT1 math templates (OURS: bodies from the Blood II code; class / method names Shogo Linux symbols).
+// ---------------------------------------------------------------------------------------------
+
+// OURS: minimal Math subset. Local and parameter names inferred. Shogo debug
+// SetupRot (0x29430) uses El(row, col), GetRotation (0x29780) uses operator[],
+// and both use Math::Cos and Sin. Flat El is separate in Apply (0x29a20).
+class Math
+{
+public:
+	static float Cos(float angle) {return (float)cos(angle);}
+	static float Sin(float angle) {return (float)sin(angle);}
+};
+
+template<class T>
+class _CMatrix
+{
+public:
+				_CMatrix() {}
+
+	void		Apply(_CMatrix<T> &other, _CMatrix<T> &result);
+	void		SetupRot(_CVector<T> vec, T amount);
+
+	// OURS: out-of-class operator body as in LT2 ltmatrix.h. This delays
+	// Apply until after GetRotation as in Server.dll 0x10cd6..0x10edb.
+	_CMatrix<T>	operator*(_CMatrix<T> &other);
+	T&			El(DDWORD row, DDWORD col)	{return m[row][col];}
+	T&			operator[](DDWORD i)	{return m[i>>2][i&3];}
+	T&			El(DDWORD i)	{return m[i>>2][i&3];}
+
+	T			m[4][4];
+};
+
+template<class T>
+class _COrientationA
+{
+public:
+	T&			Pitch()	{return m_Pitch;}
+	T&			Yaw()	{return m_Yaw;}
+	T&			Roll()	{return m_Roll;}
+
+	void		GetRotation(_CMatrix<T> &mat);
+
+	T			m_Pitch, m_Yaw, m_Roll;
+};
+
+// OURS: float specializations as in LT1 DVector.h and the Orientation.h family.
+#define CMatrix _CMatrix<float>
+#define COrientation _COrientationA<float>
+
 
 void ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)
 {
@@ -766,6 +707,65 @@ DDWORD ic_EndCounter(DCounter *pCounter)
 	return cnt_EndCounter((Counter*)pCounter);
 }
 
+// ------------------------------------------------------------------ //
+// LT1 matrix methods, before their first instantiation by the rotation helpers.
+// Keep operator* out of class below so Apply follows GetRotation in Server.dll.
+// ------------------------------------------------------------------ //
+
+template<class T>
+inline void _CMatrix<T>::SetupRot(_CVector<T> vec, T amount)
+{
+	T s, c, t;
+	T tx, ty, tz;
+	T sx, sy, sz;
+
+	s = Math::Sin(amount);
+	c = Math::Cos(amount);
+	t = 1.0f - c;
+
+	tx = t * vec.x;	ty = t * vec.y;	tz = t * vec.z;
+	sx = s * vec.x;	sy = s * vec.y;	sz = s * vec.z;
+
+	El(0, 0) = tx*vec.x + c;
+	El(1, 0) = tx*vec.y + sz;
+	El(2, 0) = tx*vec.z - sy;
+
+	El(0, 1) = tx*vec.y - sz;
+	El(1, 1) = ty*vec.y + c;
+	El(2, 1) = ty*vec.z + sx;
+
+	El(0, 2) = tx*vec.z + sy;
+	El(1, 2) = ty*vec.z - sx;
+	El(2, 2) = tz*vec.z + c;
+
+    El(3, 0) = 0.0f;     El(3, 1) = 0.0f;     El(3, 2) = 0.0f;
+    El(0, 3) = 0.0f;     El(1, 3) = 0.0f;     El(2, 3) = 0.0f;
+    El(3, 3) = 1.0f;
+}
+
+template<class T>
+inline void _CMatrix<T>::Apply(_CMatrix<T> &other, _CMatrix<T> &result)
+{
+	// Shogo debug Matrix.h line 330 checks &s != &d.
+	result.El(0) = El(0)*other.El(0) + El(1)*other.El(4) + El(2)*other.El(8) + El(3)*other.El(12);
+	result.El(1) = El(0)*other.El(1) + El(1)*other.El(5) + El(2)*other.El(9) + El(3)*other.El(13);
+	result.El(2) = El(0)*other.El(2) + El(1)*other.El(6) + El(2)*other.El(10) + El(3)*other.El(14);
+	result.El(3) = El(0)*other.El(3) + El(1)*other.El(7) + El(2)*other.El(11) + El(3)*other.El(15);
+	result.El(4) = El(4)*other.El(0) + El(5)*other.El(4) + El(6)*other.El(8) + El(7)*other.El(12);
+	result.El(5) = El(4)*other.El(1) + El(5)*other.El(5) + El(6)*other.El(9) + El(7)*other.El(13);
+	result.El(6) = El(4)*other.El(2) + El(5)*other.El(6) + El(6)*other.El(10) + El(7)*other.El(14);
+	result.El(7) = El(4)*other.El(3) + El(5)*other.El(7) + El(6)*other.El(11) + El(7)*other.El(15);
+	result.El(8) = El(8)*other.El(0) + El(9)*other.El(4) + El(10)*other.El(8) + El(11)*other.El(12);
+	result.El(9) = El(8)*other.El(1) + El(9)*other.El(5) + El(10)*other.El(9) + El(11)*other.El(13);
+	result.El(10) = El(8)*other.El(2) + El(9)*other.El(6) + El(10)*other.El(10) + El(11)*other.El(14);
+	result.El(11) = El(8)*other.El(3) + El(9)*other.El(7) + El(10)*other.El(11) + El(11)*other.El(15);
+	result.El(12) = El(12)*other.El(0) + El(13)*other.El(4) + El(14)*other.El(8) + El(15)*other.El(12);
+	result.El(13) = El(12)*other.El(1) + El(13)*other.El(5) + El(14)*other.El(9) + El(15)*other.El(13);
+	result.El(14) = El(12)*other.El(2) + El(13)*other.El(6) + El(14)*other.El(10) + El(15)*other.El(14);
+	result.El(15) = El(12)*other.El(3) + El(13)*other.El(7) + El(14)*other.El(11) + El(15)*other.El(15);
+}
+
+
 DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t)
 {
 	quat_Slerp((float*)pDest, (float*)pRot1, (float*)pRot2, t);
@@ -992,21 +992,35 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 	vPercent[1] = (float)pos[1] / 65536.0f;
 	vPercent[2] = (float)pos[2] / 65536.0f;
 
-	// OURS: VEC_INDEX reproduces the separate minimum loads on Server.
-	// VEC_SET supplies the three float casts inferred from Client scheduling.
-	VEC_SET(*pPos,
-		VEC_INDEX(pWorld->m_ExtentsMin, 0) +
-			(VEC_INDEX(pWorld->m_ExtentsMax, 0) - VEC_INDEX(pWorld->m_ExtentsMin, 0)) * vPercent[0],
-		VEC_INDEX(pWorld->m_ExtentsMin, 1) +
-			(VEC_INDEX(pWorld->m_ExtentsMax, 1) - VEC_INDEX(pWorld->m_ExtentsMin, 1)) * vPercent[1],
-		VEC_INDEX(pWorld->m_ExtentsMin, 2) +
-			(VEC_INDEX(pWorld->m_ExtentsMax, 2) - VEC_INDEX(pWorld->m_ExtentsMin, 2)) * vPercent[2]);
+	// Shogo debug 0x269cc loads the minimum twice for each axis.
+	#define DECODE_POS(i) (VEC_INDEX(pWorld->m_ExtentsMin, i) + \
+		(VEC_INDEX(pWorld->m_ExtentsMax, i) - VEC_INDEX(pWorld->m_ExtentsMin, i)) * vPercent[i])
+	pPos->x = DECODE_POS(0);
+	pPos->y = DECODE_POS(1);
+	pPos->z = DECODE_POS(2);
+	#undef DECODE_POS
 }
 
 
 // How close the reconstructed up vector must be to the real one before a rotation is sent in
 // 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).
 #define ROTATION_COMPRESS_LIMIT 0.999f
+
+// As in AVP2 impl_common.cpp, place each decoder before its first caller.
+// Server.dll emits the copies after those callers at 0x10095 and 0x10232.
+inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
+{
+	float t;
+
+	forward->x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
+	forward->y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
+	forward->z = (float)bytes[2] / 127.0f;
+
+	// Compressed.. figure out the up vector.
+	VEC_SET(*up, forward->x, forward->y+50.0f, forward->z); // Here's our fake up vector.
+	t = -VEC_DOT(*forward, *up) / VEC_MAGSQR(*forward);
+	VEC_ADDSCALED(*up, *up, *forward, t);
+}
 
 void ic_EncodeCompressRotation(DRotation *pRot, CompRot *pCompRot)
 {
@@ -1056,15 +1070,15 @@ void ic_EncodeCompressRotation(DRotation *pRot, CompRot *pCompRot)
 
 void ic_ReallyWriteCompressRotation(CPacket *pPacket, CompRot *pCompRot)
 {
-	pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[0]);
-	pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[1]);
-	pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[2]);
+	pPacket->WriteByte(pCompRot->m_Bytes[0]);
+	pPacket->WriteByte(pCompRot->m_Bytes[1]);
+	pPacket->WriteByte(pCompRot->m_Bytes[2]);
 
 	if(pCompRot->m_Bytes[0] >= 0)
 	{
-		pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[3]);
-		pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[4]);
-		pPacket->WriteByte((DBYTE)pCompRot->m_Bytes[5]);
+		pPacket->WriteByte(pCompRot->m_Bytes[3]);
+		pPacket->WriteByte(pCompRot->m_Bytes[4]);
+		pPacket->WriteByte(pCompRot->m_Bytes[5]);
 	}
 }
 
@@ -1076,52 +1090,6 @@ void ic_WriteCompressRotation(CPacket *pPacket, DRotation *pRot)
 	ic_ReallyWriteCompressRotation(pPacket, &compRot);
 }
 
-void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)
-{
-	CompRot compRot;
-
-	compRot.m_Bytes[0] = (char)pPacket->ReadByte();
-	compRot.m_Bytes[1] = (char)pPacket->ReadByte();
-	compRot.m_Bytes[2] = (char)pPacket->ReadByte();
-
-	if(compRot.m_Bytes[0] >= 0)
-	{
-		compRot.m_Bytes[3] = (char)pPacket->ReadByte();
-		compRot.m_Bytes[4] = (char)pPacket->ReadByte();
-		compRot.m_Bytes[5] = (char)pPacket->ReadByte();
-	}
-
-	ic_UncompressRotation(compRot.m_Bytes, pRot);
-}
-
-void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)
-{
-	DMatrix mat;
-	DVector	up, right, forward;
-	float fAngle;
-	char angle;
-
-	quat_ConvertToMatrix((float*)pRot, mat.m);
-	Mat_GetBasisVectors(&mat, &right, &up, &forward);
-	fAngle = static_cast<float>(atan2(forward.x, forward.z));
-	angle = static_cast<char>(fAngle * (127.0f / MATH_PI));
-	pPacket->WriteByte((DBYTE)angle);
-}
-
-void ic_ReadYRotation(CPacket *pPacket, DRotation *pRot)
-{
-	float angle;
-
-	angle = (float)(char)pPacket->ReadByte() / 127.0f;
-	angle *= MATH_PI;
-	ic_SetupEuler(pRot, 0.0f, angle, 0.0f);
-}
-
-// OURS: group the two inline decoders after the rotation packet entry points.
-// Shogo Linux has local copies of both (0x68b2c and 0x68c18). Keep the existing
-// relative order, also the interface/helper order of Jupiter CCompress.
-// Exact source placement is unknown. The emitted decoder section order
-// differs from retail, where each copy follows its first caller.
 inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
 	// OURS: local order inferred from both VC5 builds.
@@ -1173,25 +1141,53 @@ inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 	quat_ConvertFromMatrix((float*)pRot, mat.m);
 }
 
-inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
+void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)
 {
-	float t;
+	CompRot compRot;
 
-	forward->x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;
-	forward->y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;
-	forward->z = (float)bytes[2] / 127.0f;
+	compRot.m_Bytes[0] = pPacket->ReadByte();
+	compRot.m_Bytes[1] = pPacket->ReadByte();
+	compRot.m_Bytes[2] = pPacket->ReadByte();
 
-	// Compressed.. figure out the up vector.
-	VEC_SET(*up, forward->x, forward->y+50.0f, forward->z); // Here's our fake up vector.
-	t = -VEC_DOT(*forward, *up) / VEC_MAGSQR(*forward);
-	VEC_ADDSCALED(*up, *up, *forward, t);
+	if(compRot.m_Bytes[0] >= 0)
+	{
+		compRot.m_Bytes[3] = pPacket->ReadByte();
+		compRot.m_Bytes[4] = pPacket->ReadByte();
+		compRot.m_Bytes[5] = pPacket->ReadByte();
+	}
+
+	ic_UncompressRotation(compRot.m_Bytes, pRot);
+}
+
+void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)
+{
+	DMatrix mat;
+	DVector	up, right, forward;
+	float fAngle;
+	char angle;
+
+	quat_ConvertToMatrix((float*)pRot, mat.m);
+	Mat_GetBasisVectors(&mat, &right, &up, &forward);
+	fAngle = static_cast<float>(atan2(forward.x, forward.z));
+	angle = static_cast<char>(fAngle * (127.0f / MATH_PI));
+	pPacket->WriteByte((DBYTE)angle);
+}
+
+void ic_ReadYRotation(CPacket *pPacket, DRotation *pRot)
+{
+	float angle;
+
+	angle = (float)(char)pPacket->ReadByte() / 127.0f;
+	angle *= MATH_PI;
+	ic_SetupEuler(pRot, 0.0f, angle, 0.0f);
 }
 
 void ic_AlignRotation(DRotation *pRot, DVector *pVector, DVector *pUp)
 {
-	// OURS: local order inferred from Shogo debug 0x27270 and VC5.
-	DVector forward, right, up;
+	// Matrix first as in Jupiter mathlt_impl.cpp. The vector argument roles
+	// follow Shogo debug 0x2728e..0x272a2.
 	DMatrix mat;
+	DVector forward, right, up;
 
 	// Get a frame of reference.
 	ic_BuildFrameOfReference(pVector, pUp, &right, &up, &forward);
@@ -1348,11 +1344,12 @@ void ic_FreeString(HSTRING hString)
 
 FileEntry* ic_GetFileList(void **trees, int nTrees, char *pDirName)
 {	
+	// OURS: group i with pList. The strlen order differs at Server 0x10961 and Client 0x2c182.
 	IC_FileEntry *pEntry, *pList;
+	int i;
 	DFindInfo findInfo;
 	unsigned long allocSize;
 	char fullName[256];
-	int i;
 
 	pList = DNULL;
 
@@ -1431,61 +1428,8 @@ float ic_Random(float min, float max)
 
 
 // ------------------------------------------------------------------ //
-// LT1 math template bodies (OURS, from the Blood II code).
+// Remaining LT1 math template definitions (OURS, from the Blood II code).
 // ------------------------------------------------------------------ //
-
-template<class T>
-inline void _CMatrix<T>::SetupRot(_CVector<T> vec, T amount)
-{
-	T s, c, t;
-	T tx, ty, tz;
-	T sx, sy, sz;
-
-	s = Math::Sin(amount);
-	c = Math::Cos(amount);
-	t = 1.0f - c;
-
-	tx = t * vec.x;	ty = t * vec.y;	tz = t * vec.z;
-	sx = s * vec.x;	sy = s * vec.y;	sz = s * vec.z;
-
-	El(0, 0) = tx*vec.x + c;
-	El(1, 0) = tx*vec.y + sz;
-	El(2, 0) = tx*vec.z - sy;
-
-	El(0, 1) = tx*vec.y - sz;
-	El(1, 1) = ty*vec.y + c;
-	El(2, 1) = ty*vec.z + sx;
-
-	El(0, 2) = tx*vec.z + sy;
-	El(1, 2) = ty*vec.z - sx;
-	El(2, 2) = tz*vec.z + c;
-
-    El(3, 0) = 0.0f;     El(3, 1) = 0.0f;     El(3, 2) = 0.0f;
-    El(0, 3) = 0.0f;     El(1, 3) = 0.0f;     El(2, 3) = 0.0f;
-    El(3, 3) = 1.0f;
-}
-
-template<class T>
-inline void _CMatrix<T>::Apply(_CMatrix<T> &other, _CMatrix<T> &result)
-{
-	// Shogo debug Matrix.h line 330 checks &s != &d.
-	result.El(0) = El(0)*other.El(0) + El(1)*other.El(4) + El(2)*other.El(8) + El(3)*other.El(12);
-	result.El(1) = El(0)*other.El(1) + El(1)*other.El(5) + El(2)*other.El(9) + El(3)*other.El(13);
-	result.El(2) = El(0)*other.El(2) + El(1)*other.El(6) + El(2)*other.El(10) + El(3)*other.El(14);
-	result.El(3) = El(0)*other.El(3) + El(1)*other.El(7) + El(2)*other.El(11) + El(3)*other.El(15);
-	result.El(4) = El(4)*other.El(0) + El(5)*other.El(4) + El(6)*other.El(8) + El(7)*other.El(12);
-	result.El(5) = El(4)*other.El(1) + El(5)*other.El(5) + El(6)*other.El(9) + El(7)*other.El(13);
-	result.El(6) = El(4)*other.El(2) + El(5)*other.El(6) + El(6)*other.El(10) + El(7)*other.El(14);
-	result.El(7) = El(4)*other.El(3) + El(5)*other.El(7) + El(6)*other.El(11) + El(7)*other.El(15);
-	result.El(8) = El(8)*other.El(0) + El(9)*other.El(4) + El(10)*other.El(8) + El(11)*other.El(12);
-	result.El(9) = El(8)*other.El(1) + El(9)*other.El(5) + El(10)*other.El(9) + El(11)*other.El(13);
-	result.El(10) = El(8)*other.El(2) + El(9)*other.El(6) + El(10)*other.El(10) + El(11)*other.El(14);
-	result.El(11) = El(8)*other.El(3) + El(9)*other.El(7) + El(10)*other.El(11) + El(11)*other.El(15);
-	result.El(12) = El(12)*other.El(0) + El(13)*other.El(4) + El(14)*other.El(8) + El(15)*other.El(12);
-	result.El(13) = El(12)*other.El(1) + El(13)*other.El(5) + El(14)*other.El(9) + El(15)*other.El(13);
-	result.El(14) = El(12)*other.El(2) + El(13)*other.El(6) + El(14)*other.El(10) + El(15)*other.El(14);
-	result.El(15) = El(12)*other.El(3) + El(13)*other.El(7) + El(14)*other.El(11) + El(15)*other.El(15);
-}
 
 template<class T>
 inline _CMatrix<T> _CMatrix<T>::operator*(_CMatrix<T> &other)

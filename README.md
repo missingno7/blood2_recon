@@ -22,15 +22,15 @@ original game data. That port has not started. This repository is the verified b
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| LithTech engine client (Client.exe) | `██████████████████████████████`  98.7% | 2,288 / 2,291 | 416,886 / 422,165 |
-| LithTech engine server (Server.dll) | `██████████████████████████████`  98.6% | 1,546 / 1,550 | 186,699 / 189,406 |
+| LithTech engine client (Client.exe) | `██████████████████████████████`  99.1% | 2,290 / 2,291 | 418,236 / 422,165 |
+| LithTech engine server (Server.dll) | `██████████████████████████████`  99.2% | 1,548 / 1,550 | 187,808 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.9% | 4,956 / 5,214 | 923,537 / 1,062,780 |
-| **Whole game (engine + game code)** | `████████████████████████████░░`  94.2% | — | 2,251,380 / 2,390,623 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  87.1% | 4,960 / 5,214 | 925,996 / 1,062,780 |
+| **Whole game (engine + game code)** | `████████████████████████████░░`  94.3% | — | 2,253,839 / 2,390,623 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
