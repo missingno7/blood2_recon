@@ -103,6 +103,7 @@ explicitly in `.gitignore`. Checked-in evidence inputs, including seed-pass JSON
 `analysis/atlas_corrections.json`, remain tracked. `candidates/` and legacy `experiments/` remain scratch-only; useful experiment records are tracked
 under `recon/results/`; compact facts replace retired histories under `recon/knowledge/`.
 
+Game source (released by Monolith, plus our patches): `docs/game_source.md`.
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
 

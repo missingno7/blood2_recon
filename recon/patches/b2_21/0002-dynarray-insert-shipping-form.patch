@@ -1,4 +1,9 @@
-Evidence: <fill in>
+Evidence: both original game clients and both engine programs.
+Same header as 0001. The shipped Insert has no range check and stores the new
+item once, after the element count is raised, instead of once per branch
+(Client.exe 2.1 RVA 0x21280, 208 bytes, and 0x102c0, 192 bytes, strict in the
+engine build from the same form). The behaviour for an index beyond the end
+is therefore the original one: it is not rejected.
 
 --- a/Misc/Dynarray.h
 +++ b/Misc/Dynarray.h
