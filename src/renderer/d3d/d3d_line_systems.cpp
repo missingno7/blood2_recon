@@ -98,7 +98,7 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
         }
         ProjectVertexToScreen(&pVerts[0], &g_ViewParams);
         ProjectVertexToScreen(&pVerts[1], &g_ViewParams);
-        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, (DWORD)0x1c4, pVerts, 2, 0x1c);
+        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, pVerts, 2, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         pLine = pLine->m_pNext;
     }
 }
@@ -116,7 +116,7 @@ void d3d_DrawLineSystems()
         g_pBoundTextures[g_NormalTextureStage]=0;
     }
     if(g_CV_FogEnable)
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1c,0);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,0);
 
     pLink=g_LineSystemList.m_pNext;
     while(pLink!=&g_LineSystemList)
@@ -129,5 +129,5 @@ void d3d_DrawLineSystems()
     }
     dl_TieOff(&g_LineSystemList);
     if(g_CV_FogEnable)
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1c,1);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,1);
 }

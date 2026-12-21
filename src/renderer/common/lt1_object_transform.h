@@ -6,8 +6,8 @@
 // in their pool: the polygrid unit 0x10058e5c (after the sphere test's packet, before the clipper copies) and the
 // line-system unit 0x10058db0. The kept copy is transform.cpp's 0xad10 (compiled without -Qip).
 // Packaging (OURS): D3D_SETUPTRANSFORMATION_OUT_OF_LINE (transform.cpp) emits the ordinary function.
-#ifndef OURS_LT1_OBJECT_TRANSFORM_H
-#define OURS_LT1_OBJECT_TRANSFORM_H
+#ifndef LT1_OBJECT_TRANSFORM_H
+#define LT1_OBJECT_TRANSFORM_H
 
 #ifdef D3D_SETUPTRANSFORMATION_OUT_OF_LINE
 	#define D3D_SETUPTRANSFORMATION_FN

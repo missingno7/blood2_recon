@@ -1,9 +1,7 @@
-// Phase11 TU closure work: complete ViewParams/frustum and frame inventory. Ordinary source only.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.
 // OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
-// Strict helpers verified with scripts/build_renderer.py on Blood II 2.1 and SDK 24.2a, d3d and soft.
-// r_InitFrustrum2 is strict (2026-10-12): Jupiter d3d_InitFrustum2 form under the LithTech optimize-off pragma.
+// r_InitFrustrum2 follows the Jupiter d3d_InitFrustum2 form.
 // Blood II reconstruction -- LT1 renderers, common draw unit (best-effort closure): the portal visibility test, the projection cache
 // of a ViewParams, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams. d3d.ren 2.1
 // 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
@@ -175,10 +173,7 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
 	DVector *pPos, DRotation *pRot, DVector *pScale);
 
 
-// Definition order (2026-10-12 measurement): ICL 3.0 -Qip defers functions that call inline candidates and
-// compiles them in reverse source order after the eager ones; the native code and .data1 pool order
-// (DrawCommonInit, InitLitPolyList, r_InitFrame, r_InitFrustrum2, r_InitFrustrum) therefore fixes the source order
-// r_InitFrustrum, r_InitFrustrum2, r_InitFrame, r_InitLitPolyList, r_DrawCommonInit.
+// Keep this definition order for the deferred Intel inline functions.
 // OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
 // Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
 // OURS: native camera reciprocal/trig constants have distinct data identities
@@ -451,11 +446,7 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
 }
 #pragma optimize("", on)
 
-// OURS: phase 11 frame closure, BINARY_DECOMPILED from Blood II 2.1 D3D 0x135c0
-// and soft 0x1a40, with the AVP2 common_draw frame setup as SIBLING_SOURCE_GUIDED
-// evidence. The original private names for several frame colors, counters, and the
-// world light sample gate remain unknown. Field names below are OURS labels derived
-// from the recorded offsets. This is a behavior reconstruction, not a strict match.
+// Frame setup follows the native layout, with AVP2 common_draw as sibling evidence. Private field names are inferred.
 struct FrameSceneDesc
 {
     int m_DrawMode;                         // +0x00

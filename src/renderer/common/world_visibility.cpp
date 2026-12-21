@@ -5,10 +5,7 @@
 // Names: r_TagVisibleLeaves is supported by the Shogo GLX symbol/call graph; r_VLTagPolies is
 // supported by GLX r_TagVisibleLeaves -> r_VLTagPolies(int). Other type, member, global and private callback/root names below
 // are OURS provisional labels unless a line cites an existing verified declaration; offsets/layout evidence does not authenticate names.
-// Verification by unchanged scripts/build_renderer.py: wrapper is EXACT_MATCH at d3d.ren 2.1 0x40720 and SDK 24.2a 0x36320. The static
-// r_VLTagPolies driver is EXACT_MATCH at 0x40340 / SDK 0x35f20 after the all-eight gate.
-// Phase 9: leaf collector is strict on both D3D images; visible collector is strict on all four images.
-// Callback labels and the output-bound representation remain OURS; software leaf collector is unproven.
+// r_TagVisibleLeaves, d3d.ren 2.1 0x40720
 #include "r_common.h"
 #define ASSERT(exp) // Original release assertions are absent.
 #include "libraries/stdlith/renderer/Dynarray.h" // Renderer CMoArray: measured queue layout +0/+4/+8/+10.
@@ -233,18 +230,18 @@ void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *
     {
         pObject=(LTObject *)pLink->m_pData;
         if(pObject->m_ObjectListStop) return;
-        if((pObject->m_Flags & 1) &&
+        if((pObject->m_Flags & FLAG_VISIBLE) &&
 #ifdef RENDERER_SOFT
-           !(pObject->m_Flags & 0x400) &&
+           !(pObject->m_Flags & FLAG_HARDWAREONLY) &&
            pObject->m_FrameCode != g_pTagDrawContext->m_FrameCode &&
 #else
            pObject->m_FrameCode != g_TagObjectFrameCode &&
 #endif
            g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn &&
 #ifndef RENDERER_SOFT
-           pObject->m_Type != 7 &&
+           pObject->m_Type != OT_POLYGRID &&
 #endif
-           !(pObject->m_Flags & 0x1000))
+           !(pObject->m_Flags & FLAG_SKYOBJECT))
         {
             (*ppObjects)[(*pCount)++] = pObject;
         }
@@ -274,16 +271,7 @@ void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint3
     }
 }
 
-// SOURCE RECOVERY 2026-10-07. Everything below is BINARY_DECOMPILED, names OURS.
-// D3D 2.1: attachments 0x3f370..0x3f3ef; leaf tag 0x3f490..0x3f813;
-// BSP prepass 0x3f820..0x3fdcf; ordered draw 0x3fdd0..0x40333.
-// Layouts agree with engine de_world_lt1.h; copied field names are not original symbols.
-// OURS: prepass and ordered traversal are EXACT_MATCH on retail and SDK D3D after the all-eight gate.
-// Leaf tagging is EXACT_MATCH on both D3D images after the unchanged all-eight publication gate.
-// Shared VisitPVS traversal proof is recorded in visit_pvs.cpp.
-// Software attachment/collector/leaf callback variants follow native request-proven entries.
-// The software visibility driver remains UNPROVEN. Software BSP and complete world-tag/draw
-// wrappers are EXACT_MATCH on both software images after the unchanged all-eight publication gate.
+// Field layout follows engine de_world_lt1.h. Renderer-only field names are inferred.
 struct Node
 {
     uint32 m_Flags;
@@ -310,7 +298,7 @@ static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
 {
     // The opaque second callback argument is passed by the visibility walker, but not read here.
 #ifdef RENDERER_SOFT
-    if (!(pObject->m_Flags & 1) || (pObject->m_Flags & 0x400) ||
+    if (!(pObject->m_Flags & FLAG_VISIBLE) || (pObject->m_Flags & FLAG_HARDWAREONLY) ||
         !g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn)
         return;
 #endif
@@ -388,7 +376,7 @@ static inline void r_AddLeafPolyGrids(Leaf *pLeaf)
     {
         // Leaf object links store an object-tree record; object pointer is at record +0x18.
         LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
-        if (pObject->m_Type == 7 && (pObject->m_Flags & 1) &&
+        if (pObject->m_Type == OT_POLYGRID && (pObject->m_Flags & FLAG_VISIBLE) &&
             pObject->m_FrameCode != g_TagObjectFrameCode)
         {
             pObject->m_FrameCode = g_TagObjectFrameCode;
@@ -479,10 +467,10 @@ void r_DrawBspPrepass(Node *pNode)
             if (s_pPrepassObject->m_ObjectListStop)
                 break;
             LTObject *pObject = s_pPrepassObject;
-            if ((pObject->m_Flags & 1) &&
+            if ((pObject->m_Flags & FLAG_VISIBLE) &&
                 pObject->m_FrameCode != g_TagObjectFrameCode &&
                 g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn &&
-                pObject->m_Type != 7 && !(pObject->m_Flags & 0x1000))
+                pObject->m_Type != OT_POLYGRID && !(pObject->m_Flags & FLAG_SKYOBJECT))
             {
                 pObject->m_FrameCode = g_TagObjectFrameCode;
                 g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn(pObject);
@@ -771,7 +759,7 @@ static void r_VLTagPolies(int drawWorld)
                  pLink != &pLeaf->m_ObjectList; pLink = pLink->m_pNext)
             {
                 LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
-                if (pObject->m_Type == 7 && (pObject->m_Flags & 1) &&
+                if (pObject->m_Type == OT_POLYGRID && (pObject->m_Flags & FLAG_VISIBLE) &&
                     pObject->m_FrameCode != g_TagObjectFrameCode)
                 {
                     pObject->m_FrameCode = g_TagObjectFrameCode;

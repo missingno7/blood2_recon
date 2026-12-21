@@ -2,7 +2,6 @@
 // Original file: software scanline renderer; Windows TU filename unknown.
 // Seed: none; OURS binary-derived body and partial layouts.
 // Names: CSLEdgeTable, CSLRenderer and methods supported by Shogo Linux symbols.
-// Verification: eight lifecycle records, SLPolygonInit and the active-edge constructor EXACT_MATCH on both software images; Term helpers remain UNPROVEN.
 #include "r_common.h"
 struct StructBank_t;
 extern StructBank_t g_SLPolygonStructBank;

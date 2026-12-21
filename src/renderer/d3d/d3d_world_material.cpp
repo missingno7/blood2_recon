@@ -1,8 +1,4 @@
-// Recovered ordinary source (written-unproven) for the SDK 24.2a counterparts of the d3d.ren 2.1 fullbrite base and
-// single-pass panning passes (SDK reference only; neither body is located). The B2 bodies (0x3b0a0, 0x3c3f0) are in
-// the single-pass world polygon unit, d3d_worldpoly_singlepass.cpp (2026-10-13): this file is compiled for the SDK
-// image only and keeps its earlier, unproven SDK forms, including the panning pass's per-plane clip helpers (OURS).
-// Function and descriptive field labels are OURS. Names and TU boundary are OURS; algorithms measured from the oracle.
+// SDK 24.2a fullbright and single-pass panning. Retail implementations are in d3d_worldpoly_singlepass.cpp.
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_texture_types.h"
@@ -247,7 +243,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
             ++pCur;
         }
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
 }
@@ -306,7 +302,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
         vertices[i].m_U*=uScale;
         vertices[i].m_V*=vScale;
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x244,
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
 }

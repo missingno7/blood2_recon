@@ -1,7 +1,4 @@
-// OURS: ordinary source proposal for d3d.ren B2.1 RVA 0x1c2d0, extent 0x401.
-// The B2.0 body is byte-identical. The routine prints DirectDraw's adapter identity
-// (when the query succeeds) and the renderer's already-computed device capability
-// flags. Names follow current reconstructed providers; output strings are oracle strings.
+// Print the DirectDraw adapter identity when available, followed by the cached device capabilities. d3d.ren 2.1 0x1c2d0.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include <stddef.h>

@@ -1,10 +1,5 @@
-// BINARY_DECOMPILED written-unproven unit (lane opus-d3d, OURS unit name): the out-of-line copies the model pose
-// unit links against. B2 d3d.ren 0x3e1d0 is the LT1 quat_ConvertToMatrixTransposed (Shogo Linux ELF symbol
-// quat_ConvertToMatrixTransposed__FPfPA3_f; the engine copy is strict at Server.dll 0x14e40, model_construct.cpp) and
-// 0xfb60 the released matrix_ops.h MatMul (SDK 24.2a 0x33cd0 / 0xfae0). The pose unit expands both inside
-// model_CreateTransforms2 and emits its own COMDAT copies; this unit, linked first, supplies the kept copy of the
-// conversion (its 16-byte .data1 packet is the pool at 0x59290, directly before the pose unit's pool at 0x592a0).
-// This is not original Monolith source.
+// Out-of-line model pose helpers. The transposed-quaternion conversion name follows Shogo Linux symbols.
+// MatMul derives from the released matrix_ops.h.
 
 #include <math.h>
 #include <stddef.h>
@@ -61,7 +56,6 @@ void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 
 #if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 // ORIGINAL_RELEASED_SOURCE: MatMul from matrix_ops.h, ordinary out-of-line copy.
-// OURS: replaces the artificial ours_Multiply4x4 identity; retained provider TU is a pool workaround.
 #define M1 pMat1->m
 #define M2 pMat2->m
 void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)

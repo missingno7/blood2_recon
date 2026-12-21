@@ -30,14 +30,14 @@ struct OptTiles
 	OptTile				m_Tiles[1];			// +0x08
 };
 
-typedef char OURS_OptTileSizeCheck[(sizeof(OptTile) == 0x20) ? 1 : -1];
-typedef char OURS_OptTilesHeaderCheck[(offsetof(OptTiles, m_Tiles) == 8) ? 1 : -1];
+typedef char OptTileSizeCheck[(sizeof(OptTile) == 0x20) ? 1 : -1];
+typedef char OptTilesHeaderCheck[(offsetof(OptTiles, m_Tiles) == 8) ? 1 : -1];
 
 // The original TextureFormat tag is private to d3d_texture.cpp. Keep its external array
 // declaration type-compatible, and access only the measured fields through this OURS view.
 struct TextureFormat;
 
-struct OURS_TextureFormatView
+struct TextureFormatView
 {
 	DLink			m_Link;
 	DDPIXELFORMAT	m_PF;
@@ -51,14 +51,14 @@ struct OURS_TextureFormatView
 	int				m_b565;
 };
 
-typedef char OURS_TextureFormatSizeCheck[(sizeof(OURS_TextureFormatView) == 0x9c) ? 1 : -1];
-typedef char OURS_TextureFormatPFOffsetCheck[(offsetof(OURS_TextureFormatView, m_PF) == 0x0c) ? 1 : -1];
-typedef char OURS_TextureFormatShiftOffsetCheck[(offsetof(OURS_TextureFormatView, m_Shifts) == 0x3c) ? 1 : -1];
-typedef char OURS_TextureFormatMaskOffsetCheck[(offsetof(OURS_TextureFormatView, m_RMask) == 0x8c) ? 1 : -1];
+typedef char TextureFormatSizeCheck[(sizeof(TextureFormatView) == 0x9c) ? 1 : -1];
+typedef char TextureFormatPFOffsetCheck[(offsetof(TextureFormatView, m_PF) == 0x0c) ? 1 : -1];
+typedef char TextureFormatShiftOffsetCheck[(offsetof(TextureFormatView, m_Shifts) == 0x3c) ? 1 : -1];
+typedef char TextureFormatMaskOffsetCheck[(offsetof(TextureFormatView, m_RMask) == 0x8c) ? 1 : -1];
 
 // Existing g_DeviceCaps record as declared by d3d_init.cpp and d3d_extra_consolevars.cpp.
 
-typedef char OURS_TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offsetof(D3DPRIMCAPS, dwTextureCaps) == 0x150) ? 1 : -1];
+typedef char TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offsetof(D3DPRIMCAPS, dwTextureCaps) == 0x150) ? 1 : -1];
 // RConVar OptimizeSurfaces: B2 0x4e2c0 -> int0x52c2c, SDK0x442ac -> int0x48c1c; default0.
 extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked storage.
 
@@ -154,7 +154,7 @@ DBOOL d3d_IsInOptimized2D()
 // decrementing the opaque loop counter. Shift pairs load second-first as in native.
 int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
-	OURS_TextureFormatView *pFormat = (OURS_TextureFormatView*)pDestFormat;
+	TextureFormatView *pFormat = (TextureFormatView*)pDestFormat;
 	int rShiftR, rShiftL, gShiftR, gShiftL, bShiftR, bShiftL;
 	uint32 transparentPixel, alphaMask;
 	RECT rect;
@@ -353,7 +353,7 @@ int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
 				desc.ddsCaps.dwCaps2 = DDSCAPS2_TEXTUREMANAGE;
 				desc.dwWidth = pTile->m_TextureWidth;
 				desc.dwHeight = pTile->m_TextureHeight;
-				memcpy(&desc.ddpfPixelFormat, &((OURS_TextureFormatView*)pFormat)->m_PF, sizeof(DDPIXELFORMAT));
+				memcpy(&desc.ddpfPixelFormat, &((TextureFormatView*)pFormat)->m_PF, sizeof(DDPIXELFORMAT));
 				if (g_pDirectDraw->CreateSurface(&desc, &pTile->m_pSurface, NULL) != DD_OK)
 				{
 					d3d_DestroyTiles(pSurface);
@@ -456,7 +456,7 @@ void d3d_BlitToScreen3D(BlitRequest *pRequest)
 			OURS_BlitUV(&verts[3],tDestLeft,tDestBottom);
 
 			g_pD3DDevice->SetTexture(0, pTile->m_pTexture);
-			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT, verts, 4, 0x1c);
+			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT, verts, 4, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 		}
 
 		x = nextX;

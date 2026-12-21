@@ -1,6 +1,6 @@
 // OURS: LT1 texture queue declaration and member labels, measured in the D3D dispatchers.
-#ifndef OURS_D3D_TEXTURE_QUEUE_H
-#define OURS_D3D_TEXTURE_QUEUE_H
+#ifndef D3D_TEXTURE_QUEUE_H
+#define D3D_TEXTURE_QUEUE_H
 
 struct SharedTexture;
 struct PolyQ;

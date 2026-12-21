@@ -2,18 +2,7 @@
 // OURS: header name, packaging macros and this commentary. The six TLVertex frustum clippers (Jupiter polyclip.h body,
 // LT1 form; binary-measured plane tests/intersections, formerly in d3d_clip.cpp) and the flag dispatcher d3d_ClipPolygon
 // (formerly in d3d_clippoly.cpp) shared by the LT1 D3D renderer units.
-//
-// Evidence that these bodies were visible to their callers (not only declared):
-//  - d3d.ren 2.1 (ICL 3.0 -Qip): 16 world/sky/sprite/model bodies contain the whole d3d_ClipPolygon expansion with all
-//    six clippers inlined (g_nClipTests 0x100529f8 incremented six times per expansion; 0xe680 0x16a40 0x1a448
-//    0x22ae4 0x2a360 0x2ce30 0x2e7f0 0x307b8 0x337a0 0x37b60 0x3b0a0 0x3c3f0 0x6d10 0x95a0 0xcb80 0x17dc0). The only
-//    out-of-line clippers (0x40a0..0x4e30) follow the two model fallback bodies (0x1000, 0x26d0) that call them, and the
-//    only out-of-line d3d_ClipPolygon (0x9290) calls them.
-//  - SDK 24.2a d3d.ren (ICL 2.4): world bodies inline the d3d_ClipPolygon flag tests but call the clippers 0x97b0..
-//    (e.g. 0xf5e0). OURS: D3D_CLIPPER_SDK_TEMPLATES enables the template copies evidenced by the SDK
-//    sky unit's pool. The other SDK users retain their declarations pending separate unit evidence.
-//  - Compiling the same body with the clippers visible reproduces the 2.1 inline expansion; with them visible ICL also
-//    inlines them into an out-of-line d3d_ClipPolygon, which 0x9290 does not -- that unit only declares them.
+// Retail callers inline the frustum clippers. The SDK usually calls the plain copies and can instantiate the sky templates.
 // Packaging (OURS): consumer units include this header as is; a unit with its own TLVertex view (d3d_draw.cpp) defines
 // D3D_CLIPPER_UNIT_TLVERTEX first so 3d_ops.h is not pulled in. D3D_CLIPPER_OUT_OF_LINE (d3d_clip.cpp) emits the six
 // clippers as ordinary functions for the SDK images; D3D_CLIPPOLYGON_OUT_OF_LINE (d3d_clippoly.cpp) emits d3d_ClipPolygon
@@ -26,9 +15,7 @@
 class TLVertex;
 
 
-// Retail identity recovery (lane sol-twins): DoClip<C,TLVertex> is the native
-// unit-A form, from Johnson Engine Tools/shared/engine/3d_ops.h, LT1 plane math.
-// SDK 24.2a keeps plain ClipNear..ClipFar. Line-only consumers use d3d_line_clipper.h.
+// Retail DoClip follows Johnson Engine Tools/shared/engine/3d_ops.h with LT1 plane math. SDK builds also use plain ClipNear through ClipFar.
 #if defined(D3D_CLIPPER_OUT_OF_LINE)
     #define D3D_CLIPPER_BODIES
     #define D3D_CLIPPER_FN

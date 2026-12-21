@@ -419,9 +419,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 // light-colour convention of the strict d3d_CalcLightAdd; colours below 128 darken. The contribution conversion
 // truncates. Interface: the one caller (the panning body, 0x3c4ff..0x3c508) pushes the polygon, its vertices and
 // their count; the body counts the polygon's own m_nVertices and never reads the third argument.
-// Source form (OURS, binary-verified, not original text): statement order of the AVP2 sibling FUN_10019923 (copy
-// the light position, colours, light-test count, plane distance); at -O1 the vertex pointer and unsigned countdown
-// are explicit, the abs is a ternary and the clamps are if/else-if chains stored after all three.
+// The order of the light-field reads follows the AVP2 sibling FUN_10019923.
 inline void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices, int count)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
@@ -572,7 +570,7 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
             ++pVert;
         }
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x244,(LPVOID)vertices,count,0x1c);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2, vertices,count,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
     ++g_nWorldPoliesDrawn;
     return 1;
 }
@@ -728,7 +726,7 @@ static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
         pCur->m_V*=POLY_VSCALE;
         ++pCur;
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x244,(LPVOID)vertices,count,0x18);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2, vertices,count,D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
     ++g_nWorldPoliesDrawn;
     return 1;
 }
@@ -794,7 +792,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     count=pPoly->m_nVertices;
     if(!TransformClipProject(&vertices,&count,&g_ViewParams,0))
         return 0;
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
 }
@@ -856,7 +854,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
         pCur->m_U=u;
         ++pCur;
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x244,(LPVOID)vertices,count,0x1c);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2, vertices,count,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
     return 1;
 }
 #endif

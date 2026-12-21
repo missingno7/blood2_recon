@@ -1,20 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source. LT1 D3D sky-object unit: the sky objects pass and its world
 // polygon callee. File, helper and private field names OURS.
-//
-// Unit (d3d.ren 2.1, one ICL 3.0 -O1 -Qip object, recovered 2026-10-13; formerly d3d_sky_objects.cpp and
-// d3d_sky_world.cpp): code 0x1a440..0x1bce6 = ours_DrawSkyWorldPoly (stub 0x1a440, register body 0x1a448; -Qip gives
-// it register arguments because its one caller is in this unit), the MatVMul_H copy 0x1b940 and ours_DrawSkyObjects
-// 0x1b9c0. The SDK 24.2a image has the same pair (stub 0x19cf0, objects 0x1a4f0).
-// Evidence for the organization (all measured on the image and on ICL traces):
-//  - Compile order poly, MatVMul_H, objects: ICL compiles a callee called from a loop of its caller after the caller,
-//    but before it when the loop is inside an inlined helper (r_DrawSkyWorldModel below); MatVMul_H, refused in the
-//    poly's vertex loop, compiles right after the poly.
-//  - .data1 0x10057de0..0x10057e2f in compile order: the d3d_ApplyGouraudPolyLights copy's packet (an external inline
-//    function refused at the poly's call site, compiled at its definition and discarded at link), the six clipper
-//    copies (d3d_clipper.h), the poly (0.0 of the inlined clippers, 1.0 of the projection), MatVMul_H (1.0) and the
-//    objects pass (0.0). Native has four more bytes between the clipper packets and the poly than this source
-//    (unexplained; the routines linked from this unit bind at one base either way).
-// SDK 0x19cf0 is the public stack entry. The register entry called by the sky walker is 0x19cf8.
+// Sky world polygons, d3d.ren 2.1 0x1a440. Sky objects, d3d.ren 2.1 0x1b9c0.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_scene.h"
@@ -218,9 +204,7 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 // B2 0x1a440 (stub) / 0x1a448 (register body): one world polygon of a sky world model. Build the vertices through the
 // instance transform with the light-scale-map colours, apply the polygon's dynamic lights, move them into sky view
 // space, clip against all six planes, bind (or unbind) the texture, project with the stage-0 UV scale and draw a fan.
-// OURS source-form refinement: full 5,376-byte stub-plus-body comparison is byte-equal in scratch. The transform
-// loop's post-decrement test restores the count-load/stack-cleanup schedule; guarded do/while projection restores
-// the native count register and zero test. Strict target/data/call binding proof belongs to the renderer search.
+// Keep the post-decrement transform loop and guarded projection loop to preserve the native call sequence.
 void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
@@ -298,7 +282,7 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
             ++pVert;
         } while(--n);
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,(LPVOID)vertices,count,(DWORD)0x1c);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX, vertices,count,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 }
 
 struct SpriteInstance;
@@ -341,7 +325,6 @@ extern float g_CV_SkyFogFarZ;  // B2 +52bcc
 
 // Surface flags (the spelling of clientde_impl.cpp / d3d_objectqueues.cpp): invisible, and the flag that makes a world
 // model translucent. Object types and FLAG_VISIBLE are basetypes_de.h's.
-#define SURF_INVISIBLE		(1<<2)
 #define SURF_TRANSLUCENT	(1<<3)
 
 // OURS name: back-to-front walk of a sky world model's BSP (an explicit node stack of 500 entries; leaves carry flag

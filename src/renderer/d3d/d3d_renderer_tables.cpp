@@ -1,10 +1,7 @@
 // RECONSTRUCTED SOURCE: common console responsibility in existing renderer data TU.
 // Original Windows emitting filename/TU remains unknown; RENDERER_D3D guards actual backend object handlers.
 #ifdef RENDERER_D3D
-// OURS: binary-guided renderer data/API closure; written-unproven ordinary source.
-// Table records and link storage are ordinary C++ globals. Names marked OURS are provisional.
-// Source providers already present in other TUs stay extern here; this TU defines only storage
-// with no provider in the current canonical tree.
+// Renderer object handlers and their console variable storage. Provisional names are inferred.
 #include "r_common.h"
 #include "r_object_types.h"
 

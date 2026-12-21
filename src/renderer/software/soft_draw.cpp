@@ -1,11 +1,7 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: software draw/device unit; precise original filename unestablished.
 // Seed: none. OURS: binary-derived implementation; no copied seed source.
-// Verification: scripts/build_renderer.py, soft.ren 2.1 and SDK 24.2a; RenderScene EXACT_MATCH.
-// Blood II reconstruction -- LT1 software renderer, draw/device unit (partial): BlitToScreen3D (the software renderer
-// has no 3D blit: plain blit), the Clear slot (colour-fill blit of the render target) and the frame set-up called by
-// Init and RenderScene. soft.ren 2.1 0x23ea0, 0x23ec0, 0x24000, 0x240b0 (ICL 3.0 -O2 -Qip); the device set-up 0x240d0
-// of this unit is not reconstructed yet; RenderScene is now strict on both software images.
+// The software renderer implements BlitToScreen3D as a plain blit and Clear as a colour-fill blit.
 // OURS: written from the binary. Names: the RenderStruct slot (Clear), the surface unit's declaration
 // (d3d_BlitToScreen3D), the D3D renderer's counterpart (d3d_InitFrameStuff, d3d_init.cpp); helpers ours.
 #include "r_slots.h"

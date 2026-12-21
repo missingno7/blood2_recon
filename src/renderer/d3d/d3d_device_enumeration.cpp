@@ -74,9 +74,9 @@ static BOOL CALLBACK ours_DDDeviceCallbackA(GUID *pGuid, LPSTR pDescription, LPS
     return DDENUMRET_OK;
 }
 
-typedef BOOL (CALLBACK *OURS_DDENUMCALLBACKEXA)(GUID *pGuid, LPSTR pDescription, LPSTR pName,
+typedef BOOL (CALLBACK *DDENUMCALLBACKEXA)(GUID *pGuid, LPSTR pDescription, LPSTR pName,
                                                 LPVOID pContext, HMONITOR hMonitor);
-typedef HRESULT (WINAPI *OURS_DDENUMERATEEXA)(OURS_DDENUMCALLBACKEXA pCallback, LPVOID pContext, DWORD flags);
+typedef HRESULT (WINAPI *DDENUMERATEEXA)(DDENUMCALLBACKEXA pCallback, LPVOID pContext, DWORD flags);
 
 // DirectDrawEnumerateExA has one additional HMONITOR argument. Native adapter 0x36130 drops it and forwards the
 // first four arguments to the common callback; no monitor data affects the device node.
@@ -90,14 +90,14 @@ static BOOL CALLBACK ours_DDDeviceCallbackExA(GUID *pGuid, LPSTR pDescription, L
 int d3d_EnumerateDevices()
 {
     HMODULE hDdraw;
-    OURS_DDENUMERATEEXA pEnumerateEx;
+    DDENUMERATEEXA pEnumerateEx;
     HRESULT result;
 
     d3d_FreeDeviceList();
     hDdraw = GetModuleHandleA("DDRAW.DLL");
     if(hDdraw)
     {
-        pEnumerateEx = (OURS_DDENUMERATEEXA)GetProcAddress(hDdraw, "DirectDrawEnumerateExA");
+        pEnumerateEx = (DDENUMERATEEXA)GetProcAddress(hDdraw, "DirectDrawEnumerateExA");
         if(pEnumerateEx)
         {
             result = pEnumerateEx(ours_DDDeviceCallbackExA, 0, 7);

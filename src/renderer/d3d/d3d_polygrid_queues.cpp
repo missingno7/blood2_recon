@@ -363,7 +363,6 @@ static inline float OURS_ProjectGridWithTemp(DMatrix *pMat, DVector *pSrc, DVect
 		VEC_COPY(*pSrc, temp);
 		return one_over_w;
 	}
-// OURS: used setup conversion source-form diagnostics.
 static inline int OURS_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
 // OURS: actual global indexed-grid projection stage.
 static inline void OURS_GridGlobalStage(TLVertex *pVert,uint32 i) { 
@@ -408,7 +407,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     if(!pGrid->m_pData)
         return;
 
-    // OURS: named dimensions and X/Y/Z initialization reproduce native half-extent scheduling; source spelling unproven.
+    // Keep the X/Y/Z half-extent initialization order.
     uint32 width=pGrid->m_Width, height=pGrid->m_Height;
     vHalf.x = (float)width * 0.5f * pGrid->m_Scale.x;
     vHalf.y = 128.0f * pGrid->m_Scale.y;
@@ -446,7 +445,6 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     g_PolyGridVOffset = pUVScale[1] * pGrid->m_yPan;
     g_PolyGridUScale = (pUVScale[0] / pGrid->m_xScale) * pGrid->m_Scale.x * ((float)pGrid->m_Width / (float)(pGrid->m_Width - 1));
     g_PolyGridVScale = (pUVScale[1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
-    // OURS: late drawn-flag assignment matches setup scheduling more closely; original spelling unproven.
     g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
     pGrid->m_Flags |= FLAG_INTERNAL1;
     bClip = OURS_GridNeedsClip(clipFlags);
@@ -616,7 +614,7 @@ DrawPass:
 #else
                             uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; ProjectVertexToScreen(pProj,&g_ViewParams); ++pProj; }
 #endif
-                            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pClip, nClip, 0x1c);
+                            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pClip, nClip, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
                         }
                     }
                     pTri += 3;
@@ -632,8 +630,8 @@ DrawPass:
 #else
                 OURS_GridGlobalStage(pVerts,nVerts);
 #endif
-                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
-                    g_pPolyGridIndices, nIndices, 0x1c);
+                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
+                    g_pPolyGridIndices, nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
             }
         }
         else
@@ -655,8 +653,8 @@ DrawPass:
             pVert=pVerts; for(i=nVerts;i;--i) {pVert->rhw = OURS_ProjectGridWithTemp(&mFinal, &pVert->m_Vec,*tempPtr); ++pVert;}
 #endif
             if(pGrid->m_nIndices)
-                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
-                    pGrid->m_pIndices, pGrid->m_nIndices, 0x1c);
+                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
+                    pGrid->m_pIndices, pGrid->m_nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
     }
 
@@ -739,8 +737,7 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
     }
 }
 
-// BINARY_DECOMPILED, written-unproven queue drivers. File name OURS.
-// B2.1 2a2f0/98 and2cc90/98; SDK ordered queue calls282d0/2a0f0.
+// Polygrid queue drivers, d3d.ren 2.1 0x2a2f0 and 0x2cc90.
 #include "r_slots.h"
 #define ASSERT(exp)
 #include "struct_bank.h"

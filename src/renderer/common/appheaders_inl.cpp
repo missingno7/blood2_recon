@@ -9,11 +9,7 @@
 //   INL_SET_PLAIN  no FP constants (d3d.ren: + dl_Insert; with INL_SOFT, soft.ren: + MatVMul_InPlace_3x3)
 //   INL_SET_H      MatVMul_H (1.0f)
 //   INL_SET_IH     MatVMul_InPlace_H (1.0f)
-// Mat_Identity (2026-10-13): back in the proxy. Its native out-of-line callers are r_DrawPolyGrid (d3d.ren 2.1 call at
-// 0x2a640) and a soft.ren polygrid body (call at 0x1b4ba), neither reconstructed on the native shape yet; common_draw's
-// r_InitFrustrum2 expands it inline (native optimize-off body), so common_draw no longer emits the copy.
-// Flags: the module defaults (2.1 ICL 3.0 -O2 -Qip, SDK 24.2a ICL 2.4 -O2 -Qip); copies that only an -O1 unit
-// reproduces are in appheaders_inl_o1.cpp.
+// This unit emits the out-of-line Mat_Identity used by the polygrid drawers.
 #include <windows.h>
 #include "basetypes_de.h"
 

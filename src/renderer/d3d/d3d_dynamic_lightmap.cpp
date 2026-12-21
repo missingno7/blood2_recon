@@ -1,8 +1,4 @@
-// Recovered ordinary source (written-unproven) for d3d.ren 2.1 0x361f0..0x36964 and
-// 0x36970..0x369c1. BINARY_DECOMPILED control flow and fields; the smooth
-// distance/color algorithm is reconstructed from the instructions. No original
-// filename is asserted. The texel anchor and FastLight console name are measured;
-// the private field labels and C++ global label are OURS.
+// Dynamic lightmap texels use smooth distance attenuation unless FastLight selects the hard-radius path. d3d.ren 2.1 0x361f0.
 #include "r_slots.h"
 #include <math.h>
 #include <string.h>

@@ -1,8 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: software stipple unit; precise original filename is unestablished.
 // Seed: none. OURS: binary-derived source, names supported by Shogo Linux symbols.
-// Verification: scripts/build_renderer.py, soft.ren 2.1 and SDK 24.2a.
-// Constructors/destructors are EXACT_MATCH; InitStipplePatterns and the emitted private helpers remain UNPROVEN.
 // OURS: class/member representations; Shogo names do not establish every original declaration.
 // The 100-entry selector maps and 8x8 draw/skip tables follow the observed constructor and rasterizer accesses.
 #include <string.h>

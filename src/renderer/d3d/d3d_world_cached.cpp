@@ -175,8 +175,8 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
             pVertices=local;
             g_ClipMask=pItem->m_ClipMask;
             if(TransformClipProject(&pVertices,&nSourceVertices,&g_ViewParams,0))
-                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-                    pVertices,(DWORD)nSourceVertices,0x1c);
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
+                    pVertices,(DWORD)nSourceVertices,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
         else
         {
@@ -198,8 +198,8 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
                 ++pCur;
                 ++pSource;
             }
-            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-                pTLVertices,(DWORD)pItem->m_nTLVertices,0x1c);
+            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
+                pTLVertices,(DWORD)pItem->m_nTLVertices,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
         sb_Free(&g_ObjectQueueBank,pItem);
     }
@@ -320,13 +320,13 @@ void r_DrawCachedWorldTextureBatches()
     DWORD oldAlphaBlend;
     TextureQ *pBatch;
     TextureQ *pDeferredFullbrite;
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x1b,&oldAlphaBlend);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b,1);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,&oldAlphaBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,1);
     if(g_UnknownRenderState52c6c)
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,9);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_DESTCOLOR);
     else
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,1);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x14,3);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_ZERO);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND,D3DBLEND_SRCCOLOR);
 
     pDeferredFullbrite=0;
     pBatch=g_LMQHead;
@@ -357,7 +357,7 @@ void r_DrawCachedWorldTextureBatches()
         pBatch=pNextBatch;
     }
 
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,5);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_SRCALPHA);
     // The deferred fullbright batches are walked with the batch cursor (native copies the list into it).
     pBatch=pDeferredFullbrite;
     while(pBatch)
@@ -371,7 +371,7 @@ void r_DrawCachedWorldTextureBatches()
         sb_Free(&g_TextureQBank,pBatch);
         pBatch=pNextBatch;
     }
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b,oldAlphaBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,oldAlphaBlend);
     g_LMQHead=0;
     g_VertexQCount=0;
 }

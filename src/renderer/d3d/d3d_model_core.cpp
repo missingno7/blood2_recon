@@ -1,14 +1,7 @@
 // Blood II reconstruction -- d3d.ren model drawing unit: per-frame model lighting, the model vertex callbacks, the
 // model draw body with its visibility test and d3d_DrawModel.
-// d3d.ren 2.1 0x10630..0x12c01, SDK 24.2a 0x106e0..0x140c1 (ICL -O1 -Qip). One native unit: the bodies are contiguous
-// in this order, d3d_DrawModel calls the body and the visibility test through their -Qip register entries, and the
-// .data1 constants form one run. SDK starts at 0x4d180, with the kept w_GetLightVal word at 0x4d184
-// and discarded quat_ConvertToMatrix packet at 0x4d188. Retail starts at 0x57190. The first
-// four storage words are file-local, with no reloads across dalloc/dfree. SDK specializes vertex setup
-// four ways instead of passing the retail callbacks. The three successor bodies occupy 0x12760..0x13a5f.
-// Merged from d3d_model_frame_lighting.cpp, this file, d3d_model_sdk_vertices.cpp,
-// d3d_model_shadow_helpers.cpp, d3d_model_module_lifecycle.cpp and the d3d.ren copies of
-// the common/drawmodel.cpp callbacks. Provenance notes follow per section. File and Ours names are ours.
+// Keep the first four pose-storage words file-local so allocator calls do not force reloads.
+// SDK builds specialize vertex setup instead of invoking the retail callbacks.
 
 // ---- Per-frame model lighting (B2 0x10630..0x10c4e) ----
 // BINARY_GUIDED, B2 d3d.ren 2.1 model lighting state and callbacks.
@@ -135,20 +128,15 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
     pRGB->b = (uint8)(int)finalColor.z;
 }
 
-#define OURS_UNIT_FN inline
-#define OURS_UNIT_STATIC static
+#define MODEL_UNIT_INLINE inline
+#define MODEL_UNIT_STATIC static
 #else
-// OURS, retail unit shape (measured on d3d.ren 2.1, B2 0x57190..): this object compiles w_GetLightVal's out-of-line
-// copy first (its 1.0 is the pool word 0x57190, the copy itself is the kept one at 0xfde0, -O1), then the discarded
-// quat_ConvertToMatrix copy (packet 1, 2, 1, 0 at 0x57194). The three lighting functions are inline functions whose
-// out-of-line copies (0x10630, 0x10680, 0x10840) are compiled with the default heuristic only, which keeps the large
-// light-grid sample a call (0x10a49); the draw body refuses to expand the lighting setup (inline budget). The
-// headers come before those definitions, as the copies' compile order requires.
+// Keep the light-grid and quaternion inline definitions ahead of the model-lighting helpers.
 #include "lt1_light_grid_sample.h"
 #include "quat_lt1.h"
 #include "lt1_object_transform.h"
-#define OURS_UNIT_FN inline
-#define OURS_UNIT_STATIC static
+#define MODEL_UNIT_INLINE inline
+#define MODEL_UNIT_STATIC static
 #define OURS_MODEL_UNIT_MEMBER      // the included tail files below compile as parts of this object
 #endif
 struct LTObject;
@@ -161,8 +149,8 @@ struct PanningSkyInfo;
 struct OursModelSceneDescView
 {
     uint8 unknown00[0x1c];
-    DVector field1c;       // SceneDesc +0x1c; semantic name remains unknown.
-    DVector field28;       // SceneDesc +0x28; semantic name remains unknown.
+    DVector m_GlobalModelLightAdd;       // SceneDesc +0x1c; see engine SceneDesc.
+    DVector m_GlobalModelDirAdd;       // SceneDesc +0x28; see engine SceneDesc.
 };
 
 typedef char OursModelSceneDescViewSize[(sizeof(OursModelSceneDescView) == 0x34) ? 1 : -1];
@@ -219,15 +207,8 @@ extern float g_WarbleTable2[32];             // B2 +0x524ac
 
 // ---- Model vertex callbacks (B2 0x10c50..0x10ddf; not present in SDK 24.2a) ----
 #ifndef D3D_SDK242
-// Blood II reconstruction -- LT1 renderers, model drawing unit (partial): the per-vertex projection of model vertices
-// into TLVertex (plain and with the "ModelWarble" scale) and the warble index reset. d3d.ren 2.1 0x10c50 / 0x10cd0 /
-// 0x10d10 (ICL 3.0 -O2 -Qip), soft.ren 2.1 0xf190 / 0xf210 / 0xf230 (-O2 -Qip -Qrcd: the (int) conversion without the
-// truncating control word); no matching copies in the SDK 24.2a builds.
-// OURS (own file of the seeded unit renderer_jupiter, for its TLVertex): the projection is the released AppHeaders
-// MatVMul_H (matrix_ops.h) storing its 1/w into rhw; the warble scale is a 32-entry wave table walked one step per vertex
-// (VEC_MULSCALAR of the AppHeaders). __fastcall as in the binaries (vertex in ecx, output in edx). The AVP2 seed
-// setupmodel.cpp FUN_1000ddc5 is the same projection (NEAR_CODEGEN_ONLY). Names and globals ours. This section is the
-// d3d.ren copy of recon/renderer/common/drawmodel.cpp, which keeps the soft.ren build.
+// Retail copies the model vertex projection from common/drawmodel.cpp. The projection uses released AppHeaders MatVMul_H and the Jupiter-derived TLVertex.
+// The AVP2 setupmodel.cpp has the same projection. ModelWarble advances its 32-entry table once per vertex.
 #include "r_slots.h"
 #include "3d_ops.h"
 
@@ -259,7 +240,7 @@ extern float	g_WarbleTable2[32];		// d3d.ren 0x100524ac
 // BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc +0xe8/+0xec are
 // the verified model hook and user pointer. The callback's released ABI is
 // ModelHookFn(ModelHookData *, void *).
-OURS_UNIT_FN void ours_InvokeModelHook_010630()
+MODEL_UNIT_INLINE void ours_InvokeModelHook_010630()
 {
     uint8 *object = (uint8 *)ours_ModelCurrentObject;
     uint8 *scene = (uint8 *)g_pSceneDesc;
@@ -277,7 +258,7 @@ OURS_UNIT_FN void ours_InvokeModelHook_010630()
 // BINARY_GUIDED B2 +0x10680 (441 bytes): CloudMapLight modulation for the
 // inverse-light RGB vector. The body assumes panning info exists whenever the
 // cloud map intensity buffer is present; the native code has no null check.
-OURS_UNIT_FN void ours_ModulateModelLightFromCloud_010680()
+MODEL_UNIT_INLINE void ours_ModulateModelLightFromCloud_010680()
 {
     OursModelPlaneHit hitPlane;
     DVector query, hit;
@@ -312,10 +293,8 @@ OURS_UNIT_FN void ours_ModulateModelLightFromCloud_010680()
     }
 }
 
-// BINARY_GUIDED B2 +0x10840 (1038 bytes). The scene's +0x1c/+0x28 vectors keep
-// numeric field labels because the public SceneDesc confirms their locations,
-// not their semantic names. 0x10680 is an explicit measured helper boundary.
-OURS_UNIT_FN void ours_SetupModelFrameState()
+// d3d.ren 2.1 0x10840
+MODEL_UNIT_INLINE void ours_SetupModelFrameState()
 {
     DVector dynamicAdd;
     DVector maxLight;
@@ -333,11 +312,11 @@ OURS_UNIT_FN void ours_SetupModelFrameState()
         ours_ModelFrameLightColor.z = (float)((uint8 *)ours_ModelCurrentObject)[0x32];
     }
 
-    ours_ModelFrameLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->field1c.x;
-    ours_ModelFrameLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->field1c.y;
-    ours_ModelFrameLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->field1c.z;
+    ours_ModelFrameLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.x;
+    ours_ModelFrameLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.y;
+    ours_ModelFrameLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.z;
 
-    if (*(uint32 *)((uint8 *)ours_ModelCurrentObject + 0x28) & 0x200)
+    if (*(uint32 *)((uint8 *)ours_ModelCurrentObject + 0x28) & FLAG_NOLIGHT)
     {
         ours_ModelFrameLightColor.x *= g_GlobalLightScale.x;
         ours_ModelFrameLightColor.y *= g_GlobalLightScale.y;
@@ -374,9 +353,9 @@ OURS_UNIT_FN void ours_SetupModelFrameState()
         VEC_INIT(ours_ModelInverseLightColor);
     }
 
-    ours_ModelInverseLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->field28.x;
-    ours_ModelInverseLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->field28.y;
-    ours_ModelInverseLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->field28.z;
+    ours_ModelInverseLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.x;
+    ours_ModelInverseLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.y;
+    ours_ModelInverseLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.z;
     ours_ModelInverseLightColor.x *= g_GlobalLightScale.x;
     ours_ModelInverseLightColor.y *= g_GlobalLightScale.y;
     ours_ModelInverseLightColor.z *= g_GlobalLightScale.z;
@@ -470,15 +449,15 @@ struct OursModelData
     uint32 limitA0;                      // +0xa0; compared to selected frame * 2
     uint8 unknownA4[0x0c];
     uint32 limitB0;                      // +0xb0; clamps selected frame
-    float fieldB4;                       // +0xb4
-    float fieldB8;                       // +0xb8
-    float fieldBC;                       // +0xbc
+    float m_LODStartDistance;                       // +0xb4
+    float m_LODDistanceStep;                       // +0xb8
+    float m_LODMaxDistance;                       // +0xbc
     uint32 unknownC0;
     WORD *starts;                        // OURS +0xc4, per-frame first vertex
     void *arrayC8;                       // +0xc8; 0x40-byte records
     uint32 countCC;                      // +0xcc
     uint8 unknownD0[8];
-    float fieldD8;                       // +0xd8; compared against frame phase
+    float m_IndexedDrawDistance;                       // +0xd8; distance threshold for indexed drawing
 };
 
 struct OursAnimBoundView
@@ -533,10 +512,10 @@ extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, 
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
 // File-local scratch shared with term and init.
-OURS_UNIT_STATIC uint32 ours_ModelBufferCapacityCCPair;              // B2 +0x52340
-OURS_UNIT_STATIC void *ours_ModelPoseBufferB;                        // B2 +0x52344
-OURS_UNIT_STATIC void *ours_ModelPoseCurrent;                        // B2 +0x52348
-OURS_UNIT_STATIC uint32 ours_ModelBufferCapacityCC;                  // B2 +0x5234c
+MODEL_UNIT_STATIC uint32 s_ModelPosePairCapacity;              // B2 +0x52340
+MODEL_UNIT_STATIC void *s_ModelViewPoseBuffer;                        // B2 +0x52344
+MODEL_UNIT_STATIC void *s_ModelCurrentPose;                        // B2 +0x52348
+MODEL_UNIT_STATIC uint32 s_ModelPoseBufferCapacity;                  // B2 +0x5234c
 uint32 ours_ModelBufferCapacity94B;                 // B2 +0x52370
 void *ours_ModelBuffer94B;                          // B2 +0x52374
 void *ours_ModelNormalScratch[3];                   // B2 +0x52378, 3-slot pointer array
@@ -641,9 +620,7 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
 // ECX and output in EDX; only output UVs +0x18/+0x1c are written. The 64-byte
 // table rows are per-type matrices (DMatrix records); their owner name is unknown.
 // The vertex normal is rotated by the released matrix_ops.h MatVMul_3x3 (the unused z row is dropped by the
-// compiler). Native reads both V terms before the tu store (fld 0x1005252c/0x10052534 ahead of fstp [edx+0x18]),
-// so both texture coordinates are formed in locals before the stores; the offset-first sums give native's x87
-// operand order (lane opus-d3d3, measured).
+// Calculate both UVs before writing either one.
 // UNCERTAIN (scale names): tu multiplies by B2 0x10052530 and tv by 0x1005252c. The strict d3d_RenderScene
 // (d3d_draw.cpp, AVP2 seed `g_EnvUScale = g_EnvVScale = ...`; ICL 3.0 stores the inner target first, native
 // fst 0x10052530 then fstp 0x1005252c) binds g_EnvVScale to 0x10052530 and g_EnvUScale to 0x1005252c, so the
@@ -965,29 +942,29 @@ static int r_SizeAllLists()
         }
         ours_ModelBufferCapacity94B = ours_ModelCurrentData->count94;
     }
-    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCC)
+    if(ours_ModelCurrentData->countCC > s_ModelPoseBufferCapacity)
     {
         dfree(ours_ModelPoseBufferA);
         ours_ModelPoseBufferA = dalloc(ours_ModelCurrentData->countCC * 64);
         if(!ours_ModelPoseBufferA)
         {
-            ours_ModelBufferCapacityCC = 0;
+            s_ModelPoseBufferCapacity = 0;
             return 0;
         }
-        ours_ModelBufferCapacityCC = ours_ModelCurrentData->countCC;
+        s_ModelPoseBufferCapacity = ours_ModelCurrentData->countCC;
     }
-    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCCPair)
+    if(ours_ModelCurrentData->countCC > s_ModelPosePairCapacity)
     {
         dfree(ours_ModelPoseBufferC);
-        dfree(ours_ModelPoseBufferB);
-        ours_ModelPoseBufferB = dalloc(ours_ModelCurrentData->countCC * 64);
+        dfree(s_ModelViewPoseBuffer);
+        s_ModelViewPoseBuffer = dalloc(ours_ModelCurrentData->countCC * 64);
         ours_ModelPoseBufferC = dalloc(ours_ModelCurrentData->countCC * 64);
-        if(!ours_ModelPoseBufferB || !ours_ModelPoseBufferC)
+        if(!s_ModelViewPoseBuffer || !ours_ModelPoseBufferC)
         {
-            ours_ModelBufferCapacityCCPair = 0;
+            s_ModelPosePairCapacity = 0;
             return 0;
         }
-        ours_ModelBufferCapacityCCPair = ours_ModelCurrentData->countCC;
+        s_ModelPosePairCapacity = ours_ModelCurrentData->countCC;
         for(i=0; i < 3; i++)
         {
             dfree(ours_ModelNormalScratch[i]);
@@ -1017,7 +994,7 @@ inline void r_TransformLightDirs()
     lightDir.z = -ours_ModelLightDirection.z;
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
     pScratch = (int *)ours_ModelNormalScratch[0];
-    pPose = (DMatrix *)ours_ModelPoseCurrent;
+    pPose = (DMatrix *)s_ModelCurrentPose;
     for(i=ours_ModelCurrentData->countCC; i; i--)
     {
         MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
@@ -1055,10 +1032,7 @@ inline void r_SetupVisibleNodes()
     }
 }
 #else
-// OURS inference. With local negation the static helper cost 297, above the 230 -Qip limit. Native expands
-// the transform. Here the caller supplies the negated direction and the helper uses the released vector math.
-// Indexed stores in the caller give native's x, z, y negation order and z, y, y first operands in the products.
-// Direct vector component stores instead give x, y, z and x-first products (CSE trace, 2026-11-01).
+// The caller negates the direction so this transform can inline.
 inline void r_TransformLightDirs(DVector *lightDir)
 {
     DVector nodeDir;
@@ -1070,7 +1044,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, lightDir);
     pScratch = (int *)ours_ModelNormalScratch[0];
-    pPose = (DMatrix *)ours_ModelPoseCurrent;
+    pPose = (DMatrix *)s_ModelCurrentPose;
     for(i=ours_ModelCurrentData->countCC; i; i--)
     {
         MatVMul_Transposed3x3(pNodeDir, pPose, lightDir);
@@ -1129,13 +1103,13 @@ static void ours_DrawModelBody(LTObject *object)
     ours_ModelCurrentData = ours_TrackerFromObject(object)->GetModel();
 #endif
     ours_ModelCurrentObject = object;
-    if((g_CV_EnvMapAll || (object->flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
+    if((g_CV_EnvMapAll || (object->flags & FLAG_ENVIRONMENTMAP)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
         ours_ModelFeatureMode = 1;
     else
         ours_ModelFeatureMode = 0;
 
 #ifndef D3D_SDK242
-    if(!ours_ModelAlternatePlaneMode && (object->flags & 0x40))
+    if(!ours_ModelAlternatePlaneMode && (object->flags & FLAG_REALLYCLOSE))
         return;
 
 #endif
@@ -1144,9 +1118,9 @@ static void ours_DrawModelBody(LTObject *object)
     VEC_SUB(delta, ours_ModelCurrentObject->position, g_ViewParams.m_Pos);
     ours_ModelDistance = (float)sqrt(VEC_MAGSQR(delta));
 
-    nearTier = ours_ModelCurrentData->fieldB4 * ours_ModelLODScale;
-    farTier = ours_ModelCurrentData->fieldBC * ours_ModelLODScale;
-    step = ours_ModelCurrentData->fieldB8 * ours_ModelLODScale;
+    nearTier = ours_ModelCurrentData->m_LODStartDistance * ours_ModelLODScale;
+    farTier = ours_ModelCurrentData->m_LODMaxDistance * ours_ModelLODScale;
+    step = ours_ModelCurrentData->m_LODDistanceStep * ours_ModelLODScale;
 
     if(ours_ModelTextureFeature && (object->flags & 4) && *((uint8 *)object + 0x33) == 0xff)
         ours_ModelOpaquePath = 1;
@@ -1166,7 +1140,7 @@ static void ours_DrawModelBody(LTObject *object)
     if(ours_ModelFrame < 0)
         ours_ModelFrame = 0;
 
-    if(ours_ModelDistance >= ours_ModelCurrentData->fieldD8)
+    if(ours_ModelDistance >= ours_ModelCurrentData->m_IndexedDrawDistance)
         ours_ModelMode = 1;
     else
         ours_ModelMode = 0;
@@ -1215,7 +1189,7 @@ static void ours_DrawModelBody(LTObject *object)
 
     if(g_ClipMask & 0x3f)
     {
-        ours_ModelPoseCurrent = ours_ModelCurrentData->arrayC8;
+        s_ModelCurrentPose = ours_ModelCurrentData->arrayC8;
         MatMul(&finalTransform, &g_ViewParams.m_mView, &transform);
     }
     else
@@ -1223,8 +1197,8 @@ static void ours_DrawModelBody(LTObject *object)
         MatMul(&invViewTransform, &g_ViewParams.m_mInvView, &transform);
         ours_BlendModelPose(ours_ModelCurrentData, pPrevAnim, pCurAnim, ours_ModelCurrentTracker->previousFrame,
             ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &invViewTransform,
-            (DMatrix *)ours_ModelPoseBufferB);
-        ours_ModelPoseCurrent = ours_ModelPoseBufferB;
+            (DMatrix *)s_ModelViewPoseBuffer);
+        s_ModelCurrentPose = s_ModelViewPoseBuffer;
         MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &transform);
     }
     ours_BlendModelPose(ours_ModelCurrentData, pPrevAnim, pCurAnim, ours_ModelCurrentTracker->previousFrame,
@@ -1367,12 +1341,7 @@ extern DLink g_SolidModelList;
 #endif
 
 // ---- Shadow helpers (B2 0x126d0..0x1283f) ----
-// BINARY_DECOMPILED ordinary recovery source, written-unproven.
-// B2 shadow ray probe126d0/112B, parallel projection matrix12740/247B,
-// and callback selection11210/25B. OURS logical names/formals retain the
-// caller's measured values without claiming its native register-entry ABI.
-// Probe ignores the direction passed by its caller. Native126d0 always
-// traces a vertical 3000-unit segment; only its plane output escapes.
+// The shadow probe traces 3000 units straight down regardless of the supplied direction and returns the hit plane.
 int ours_ModelShadowProbe_126d0(void *objectPosition, void *planeRecord,
                                void *unusedDirection)
 {
@@ -1418,10 +1387,7 @@ void ours_ModelShadowBuildPlane_12740(void *outMatrix, void *planeRecord,
 }
 
 // ---- Model PreFrame (B2 0x12840..0x12a5f) ----
-// BINARY_DECOMPILED, written-unproven ordinary-source proposal for B2.1
-// d3d.ren RVA 0x12840. The function's role as the model handler's PreFrame
-// callback is inferred from the measured g_ObjectHandlers row; this name is
-// OURS. It resets the model shadow direction data and the two model queues.
+// Reset the shadow direction data and the two model queues before drawing a frame.
 
 // OURS name inferred from the model row at handler table RVA 0x4e9c0: the
 // adjacent measured slot at 0x4e9c4 is d3d_ProcessModel (RVA 0x29b80).
@@ -1491,11 +1457,11 @@ void d3d_ModelTerm()
     ours_ModelBuffer94A = 0;
     dfree(ours_ModelPoseBufferA);
     ours_ModelPoseBufferA = 0;
-    ours_ModelBufferCapacityCC = 0;
+    s_ModelPoseBufferCapacity = 0;
     dfree(ours_ModelPoseBufferC);
     ours_ModelPoseBufferC = 0;
-    dfree(ours_ModelPoseBufferB);
-    ours_ModelPoseBufferB = 0;
+    dfree(s_ModelViewPoseBuffer);
+    s_ModelViewPoseBuffer = 0;
     ours_ReleaseModelModuleInterface();
 }
 
@@ -1535,9 +1501,9 @@ void d3d_ModelInit()
     ours_ModelBuffer94A = 0;
     ours_ModelBufferCapacity94A = 0;
     ours_ModelPoseBufferA = 0;
-    ours_ModelBufferCapacityCC = 0;
+    s_ModelPoseBufferCapacity = 0;
     ours_ModelPoseBufferC = 0;
-    ours_ModelPoseBufferB = 0;
+    s_ModelViewPoseBuffer = 0;
 
     // Native initializes solid first, clears warble phase/scale, then ties off
     // the translucent head. The same canonical heads are reset by ModelPreFrame.

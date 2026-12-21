@@ -2,8 +2,6 @@
 // UserPortal_t pointer name follows Shogo Linux/Mac renderer symbols; fields remain OURS.
 // VisitPVS boundary is supported by the Shogo symbol/call graph and engine visit_pvs.cpp.
 // Renderer function names and fields remain OURS except the supported DummyIterate* labels.
-// VisitPVS entry and recursive continuation are EXACT_MATCH on all four renderer images.
-// Claims are accepted only through the unchanged all-eight gate; empty software callbacks remain ambiguous.
 // Source is binary-guided own reconstruction with our engine VisitPVS source as structural context.
 // SDK keeps its observed unbounded append behavior; retail includes its measured arena checks.
 #include "r_common.h"

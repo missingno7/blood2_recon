@@ -1,0 +1,42 @@
+file	old	new	evidence	confidence
+src/renderer/common/lt1_light_grid.h	OURS_LT1_LIGHT_GRID_H	LT1_LIGHT_GRID_H	common/lt1_light_grid.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/lt1_light_grid_sample.h	OURS_LT1_LIGHT_GRID_SAMPLE_H	LT1_LIGHT_GRID_SAMPLE_H	common/lt1_light_grid_sample.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/lt1_object_transform.h	OURS_LT1_OBJECT_TRANSFORM_H	LT1_OBJECT_TRANSFORM_H	common/lt1_object_transform.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/lt1_particle.h	OURS_LT1_PARTICLE_H	LT1_PARTICLE_H	common/lt1_particle.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/lt1_project_vertex.h	OURS_LT1_PROJECT_VERTEX_H	LT1_PROJECT_VERTEX_H	common/lt1_project_vertex.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/lt1_segment_query.h	OURS_LT1_SEGMENT_QUERY_H	LT1_SEGMENT_QUERY_H	common/lt1_segment_query.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/common/ours_lt1_view_params.h	OURS_LT1_VIEW_PARAMS_H	LT1_VIEW_PARAMS_H	common/ours_lt1_view_params.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source
+src/renderer/d3d/d3d_device_enumeration.cpp	OURS_DDENUMCALLBACKEXA	DDENUMCALLBACKEXA	DirectDrawEnumerateExA GetProcAddress cast and callback declaration; typedef supplies the API signature	proven by cited use or source
+src/renderer/d3d/d3d_device_enumeration.cpp	OURS_DDENUMERATEEXA	DDENUMERATEEXA	DirectDrawEnumerateExA GetProcAddress cast and callback declaration; typedef supplies the API signature	proven by cited use or source
+src/renderer/d3d/d3d_model_backend.cpp	savedState0	savedShadowPassShadeMode	GetRenderState saves and SetRenderState restores the corresponding DirectX render state in this function	proven by cited use or source
+src/renderer/d3d/d3d_model_backend.cpp	savedState1	savedShadowPassAlphaBlend	GetRenderState saves and SetRenderState restores the corresponding DirectX render state in this function	proven by cited use or source
+src/renderer/d3d/d3d_model_backend.cpp	savedState2	savedShadowPassSrcBlend	GetRenderState saves and SetRenderState restores the corresponding DirectX render state in this function	proven by cited use or source
+src/renderer/d3d/d3d_model_backend.cpp	savedState3	savedShadowPassDestBlend	GetRenderState saves and SetRenderState restores the corresponding DirectX render state in this function	proven by cited use or source
+src/renderer/d3d/d3d_model_backend.cpp	savedState4	savedShadowPassZWrite	GetRenderState saves and SetRenderState restores the corresponding DirectX render state in this function	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	OURS_UNIT_FN	MODEL_UNIT_INLINE	the macro expands to inline on both build branches and marks the unit-private model-light setup helpers	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	OURS_UNIT_STATIC	MODEL_UNIT_STATIC	the macro expands to static on both build branches and marks the file-local pose storage	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	field1c	m_GlobalModelLightAdd	src/engine/client/ClientMgr.cpp SceneDesc +0x1c, cm_Render copies console ModelAdd; renderer adds it to base model RGB	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	field28	m_GlobalModelDirAdd	src/engine/client/ClientMgr.cpp SceneDesc +0x28; renderer adds it to sampled model lighting	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	fieldB4	m_LODStartDistance	ours_DrawModelBody keeps LOD index 0 below this scaled distance and subtracts it before selecting a tier	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	fieldB8	m_LODDistanceStep	ours_DrawModelBody divides distance above the LOD start by this scaled increment	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	fieldBC	m_LODMaxDistance	ours_DrawModelBody returns without drawing beyond this scaled distance	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	fieldD8	m_IndexedDrawDistance	ours_DrawModelBody sets the indexed-draw gate at this distance; d3d_model_draw.cpp uses the gate for r_DrawModelTrisUnclippedIndexed	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	ours_ModelBufferCapacityCC	s_ModelPoseBufferCapacity	r_SizeAllLists resizes the other pose buffer using this file-static capacity; no manifest reference	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	ours_ModelBufferCapacityCCPair	s_ModelPosePairCapacity	r_SizeAllLists sizes both 64-byte pose buffers from the same count and updates this file-static capacity; no manifest reference	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	ours_ModelPoseBufferB	s_ModelViewPoseBuffer	ours_DrawModelBody blends the pose using invViewTransform into this file-static buffer; no manifest reference	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	ours_ModelPoseCurrent	s_ModelCurrentPose	ours_DrawModelBody selects the pose matrices here; r_TransformLightDirs reads them; no manifest reference	proven by cited use or source
+src/renderer/d3d/d3d_model_draw.cpp	field9c	vertexCount	The +0x9c member is the OursModelData.vertexCount in d3d_model_core.cpp; the indexed draw subtracts the starting vertex	proven by cited use or source
+src/renderer/d3d/d3d_model_draw.cpp	wordTableC4	frameVertexStarts	OursModelData.starts at +0xc4 in d3d_model_core.cpp indexes the first vertex by LOD frame; the indexed draw subtracts it from vertexCount	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_OptTileSizeCheck	OptTileSizeCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_OptTilesHeaderCheck	OptTilesHeaderCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureCapsOffsetCheck	TextureCapsOffsetCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureFormatMaskOffsetCheck	TextureFormatMaskOffsetCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureFormatPFOffsetCheck	TextureFormatPFOffsetCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureFormatShiftOffsetCheck	TextureFormatShiftOffsetCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureFormatSizeCheck	TextureFormatSizeCheck	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	OURS_TextureFormatView	TextureFormatView	BlitToScreen3D and tile creation use it to read the private d3d_texture.cpp TextureFormat layout	proven by cited use or source
+src/renderer/d3d/d3d_texture_format_storage.cpp	OURS_D3DFormatPayloadSize	D3DFormatPayloadSize	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_texture_format_storage.cpp	OURS_D3DFormatTailOffset	D3DFormatTailOffset	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_texture_format_storage.cpp	OURS_D3DFormatWordOffset	D3DFormatWordOffset	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/d3d_texture_format_storage.cpp	OURS_D3DFormatWordSize	D3DFormatWordSize	typedef extent checks the sizeof or offsetof expression in its declaration	proven by cited use or source
+src/renderer/d3d/ours_d3d_texture_queue.h	OURS_D3D_TEXTURE_QUEUE_H	D3D_TEXTURE_QUEUE_H	d3d/ours_d3d_texture_queue.h uses the macro only as its own #ifndef/#define include guard	proven by cited use or source

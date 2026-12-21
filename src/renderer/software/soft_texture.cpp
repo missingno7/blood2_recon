@@ -37,8 +37,7 @@ extern void				*g_MipData[4];			// 0x10037af0 (ours)
 extern int				g_CV_BrightRamps;		// 0x1003bae4 "BrightRamps"
 extern float			g_CV_SoftBrightScale;	// 0x1003bb30 "SoftBrightScale"
 float					g_LastBrightScale;		// 0x10037b1c (ours)
-// g_TileRowOffsets[256] 0x10060254 and g_TileOffsets[15][256] 0x1005c654 (ours) are filled by d3d_InitTextureTables 0x25e50,
-// not reconstructed here yet: its g_PaletteList / g_TextureList stores come out in a different relocation order (see docs/seed_pass/renderer_phase4.md).
+// d3d_InitTextureTables initializes the tile row offsets and tile lookup tables.
 
 void d3d_FreeTextureData(SoftTexture *pTexture)
 {

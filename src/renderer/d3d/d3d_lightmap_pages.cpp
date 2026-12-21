@@ -1,5 +1,4 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Blood II 2.1 lightmap page / polygon-lighting unit; verification lives in the immutable search receipt.
 // No original source filename is asserted. All local type/member/function labels are OURS.
 // Provenance: BINARY_DECOMPILED for target-side field accesses, ordering and formulas;
 // SIBLING_SOURCE_GUIDED for the 64x64 page/4x4 occupancy search and world/model traversal
@@ -7,13 +6,7 @@
 // Shogo Mac r_CopyLMPage/r_SetupLitLightmap corroborate signed rectangular copy inputs;
 // the retail D3D placement helpers and their names/boundaries are OURS, binary-guided.
 // The typed WORD mask fields preserve the observed layout; original member spelling is unknown.
-// Retail AssignWorldPolyLightmap: recovered full native extent 0x37050..0x37670, including padding.
-// SDK 24.2a shares the recovered request, placement, copy and projection algorithm. Its post-decrement
-// copy counters and width-before-height source extent are kept under D3D_SDK242. Retail token forms are unchanged.
-// SDK call-linked counterparts 30ca4/30e30/30e80/312dc/31950 corroborate page lifecycle and layout.
-// SDK PageIn full extent is 0x30e80..0x312d0 (1104 B); the old 1088-B census ended before its final RET.
-// SDK Assign matches all instructions except an independent spill/reload swap at +0x2c7/+0x2ca (6 bytes).
-// This recovered source is compiled against both renderer oracles; see publication receipt.
+// SDK 24.2a uses post-decrement copy counters and computes the source width before the height.
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "r_dynamic_light.h"
@@ -584,9 +577,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 
 // d3d_BuildWorldLightmapVertex (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
 // single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
-// 2026-10-13: B2's d3d_ApplyWorldPolyLights (0x378d0) is the out-of-line copy of an inline function of that unit too
-// (its code and FP constants lie between the unit's helpers and its single-pass body; the panning pass calls it); the
-// SDK 24.2a build keeps the earlier two-argument definition here for its own (unproven) panning pass.
+// SDK 24.2a uses the two-argument lighting function for its panning pass.
 #ifdef D3D_SDK242
 
 // Target d3d.ren 2.1 0x378d0. Applies every linked dynamic light to the diffuse RGB

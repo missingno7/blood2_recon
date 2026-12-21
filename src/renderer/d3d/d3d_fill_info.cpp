@@ -1,9 +1,7 @@
 // OURS: binary-guided source proposal for d3d.ren 2.1 r_CalcFillInfo (RVA 0x16a40).
 // The identity of the original private helper names is unknown. The target measures
 // projected fan area, accumulates it for the fill-info overlay, then queues the poly.
-// Merged 2026-10-08: r_QueueFlatPoly (formerly d3d_world_flat_queue.cpp, "OURS: binary-guided ordinary flat
-// polygon queue, B2 [169e0,16a3f); native allocation is unchecked") belongs to this unit: r_CalcFillInfo calls
-// its -Qip register entry (0x17d65 -> 0x169e4), and it compiles exact only here.
+// The flat polygon queue assumes allocation succeeds.
 #include "r_common.h"
 #include "d3d_polygon_queue.h"
 #include "r_world_geometry.h"

@@ -35,10 +35,10 @@ struct OURS_D3DFormatPayload
     }
 };
 
-typedef char OURS_D3DFormatWordSize[(sizeof(uint32) == 4) ? 1 : -1];
-typedef char OURS_D3DFormatPayloadSize[(sizeof(OURS_D3DFormatPayload) == 0x34) ? 1 : -1];
-typedef char OURS_D3DFormatWordOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown0c) == 0x0c) ? 1 : -1];
-typedef char OURS_D3DFormatTailOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown10) == 0x10) ? 1 : -1];
+typedef char D3DFormatWordSize[(sizeof(uint32) == 4) ? 1 : -1];
+typedef char D3DFormatPayloadSize[(sizeof(OURS_D3DFormatPayload) == 0x34) ? 1 : -1];
+typedef char D3DFormatWordOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown0c) == 0x0c) ? 1 : -1];
+typedef char D3DFormatTailOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown10) == 0x10) ? 1 : -1];
 
 // B2 places the tag-2 record at the lower address and tag-1 immediately after it.
 // The pointer pair's observed order is the reverse: tag 1, then tag 2.

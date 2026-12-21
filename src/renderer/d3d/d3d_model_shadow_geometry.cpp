@@ -252,7 +252,7 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
 #else
                         g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif
-                        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, 1500, (DWORD)0x1c);
+                        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, batch, 1500, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
                         pBatch = batch;
                     }
                 }
@@ -285,7 +285,7 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
 #else
                     g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif
-                    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
+                    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, batch, pBatch - batch, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
                     pBatch = batch;
                 }
                 for(--nVerts, i = 1; i < nVerts; i++)
@@ -305,7 +305,7 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
 #else
         g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, batch, pBatch - batch, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
     }
 }
 

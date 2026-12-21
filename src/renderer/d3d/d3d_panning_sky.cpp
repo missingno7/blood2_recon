@@ -426,7 +426,7 @@ static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
     d3d_ApplyGouraudPolyLights(poly,vertices,count);
     if(TransformClipProject(&vertices,&count,&g_ViewParams,0))
     {
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,(LPVOID)vertices,count,
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX, vertices,count,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
 
         polyQueue=r_QueueTexturePoly(poly,&g_LMQHead,0);

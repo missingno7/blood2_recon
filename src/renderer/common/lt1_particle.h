@@ -1,7 +1,7 @@
 // BINARY_GUIDED shared particle layout for the particle unit and SDL3 port.
 // OURS names; released DEParticle/PSParticle and B2/SDK field reads constrain it.
-#ifndef OURS_LT1_PARTICLE_H
-#define OURS_LT1_PARTICLE_H
+#ifndef LT1_PARTICLE_H
+#define LT1_PARTICLE_H
 #include "r_common.h"
 #include <stddef.h>
 struct SharedTexture;

@@ -4,11 +4,7 @@
 // (TLVertex*, _CVector<float>*, float, TCoord_NoTranslate*); ICL 3.0 decorates a function-template instance like a
 // plain function, so the B2 symbol is the same). OURS: written as a plain function; the body is from the d3d.ren 2.1
 // instructions. B2 callers pass the fourth formal as 0 and TCoord_NoTranslate does nothing, so the body never reads it.
-// The UV/specular callbacks (0x51d0/0x51f0/0x5200) and the colour shift (0x5210) moved to the model-draw unit
-// d3d_model_draw.cpp (lane opus-fallback). Retail clipper identities now belong to that unit; SDK plain clippers
-// remain here. Retail 0x50f0 is the model unit's template instance, including its .data1+0x48 references.
-// This file builds for the two SDK images only.
-// Verified with scripts/build_renderer.py; SDK projection copy remains unproven.
+// The SDK builds compile these plain clippers. Retail uses the templates in d3d_model_draw.cpp.
 // Blood II reconstruction -- LT1 renderer (d3d.ren) polygon clippers for TLVertex polygons, one per view-frustum plane.
 // OURS (this file); the clipping body (now d3d_clipper.h) is the seeded polyclip.h (Jupiter runtime/render_a polyclip.h, LT1 form) and the
 // vertex type the seeded 3d_ops.h (Jupiter tools/shared/engine 3d_ops.h, LT1 form). d3d.ren 2.1 0x40a0-0x50d9 (ICL 3.0

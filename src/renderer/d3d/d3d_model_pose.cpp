@@ -6,15 +6,7 @@
 // record views, `ours_` routine names and field names below are OURS. The node routine's statement form follows the
 // Shogo 2.2 debug server body of the same routine (as the engine copy, recon/engine/DE/Shared/model_construct.cpp):
 // quat_Slerp (quat_lt1.h), quat_ConvertToMatrixTransposed, MatMul, MAT_SET / MAT_COPY, the saved output pointer.
-// Unit shape: -Qip expands the node routine inside model_CreateTransforms2 (explicit inline) together with the
-// conversion and MatMul, while the out-of-line node routine calls them (default heuristic refusals). The conversion
-// copy this unit emits is a duplicate COMDAT of the one d3d_model_quat.cpp supplies (linked first, 0x3e1d0); the
-// MatMul copy matches 0xfb60 like the other units' copies.
-// Pool evidence (.data1 0x592a0..; SDK 0x4f180..): model_CreateTransforms packet 0x592b0, node routine 0x592d8,
-// model_CreateTransforms2 0x592f8, model_GetNodeTransform 0x59320, model_InterpolateDVertices 0x59344, at the offsets
-// of this unit's packets; the first 16 bytes (0.0f, 0.0f, 1.0f, 0.0f) are unidentified here (ours: the duplicate
-// conversion copy's packet; no code reads either). model_CreateTransforms and model_GetNodeTransform are compiled but
-// unreferenced in the renderer: the original link dropped them (no code in B2.1 d3d.ren).
+// Inline the node routine into model_CreateTransforms2. The out-of-line quaternion conversion is supplied by d3d_model_quat.cpp.
 
 #include <math.h>
 #include <stddef.h>

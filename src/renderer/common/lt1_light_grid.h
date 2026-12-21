@@ -1,8 +1,8 @@
 // BINARY_GUIDED shared renderer/port ABI. OURS type names, preserved from
 // the existing sampler and both sprite contexts. Engine MainWorld embeds
 // this 0x48-byte table at +0x2c. No sampling edge policy is defined here.
-#ifndef OURS_LT1_LIGHT_GRID_H
-#define OURS_LT1_LIGHT_GRID_H
+#ifndef LT1_LIGHT_GRID_H
+#define LT1_LIGHT_GRID_H
 #include "r_common.h"
 #include <stddef.h>
 struct SpriteRGB { uint8 b, g, r, a; };

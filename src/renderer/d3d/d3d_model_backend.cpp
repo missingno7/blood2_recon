@@ -1,11 +1,7 @@
 // BINARY_DECOMPILED + SIBLING_SYMBOL_GUIDED: model shadow auxiliary pass.
 // Shogo glx.ren: r_DrawModelShadows(DMatrix*), 0x1d208; Shogo Mac retail:
 // r_DrawModelShadows(DMatrix*), 0x14c6dc. Existing OURS linkage labels are retained.
-// Blood II retail callable extent: stub 0x28440 + register body 0x28444,
-// aligned size 3408 bytes. This shadow pass is canonical EXACT_MATCH (392d2430).
-// OURS source packaging: merge the measured genuine backend caller into this
-// ordinary TU to recover ICL -Qip's native stack stub / EAX register entry.
-// The complete original model TU and its exact source spelling remain unknown.
+// d3d.ren 2.1 0x28440. Keeping the caller in this unit preserves the register entry point.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -136,7 +132,7 @@ void ours_ModelAuxiliary_28444(void *renderParams)
     float fade;
     uint32 savedClipMask;
     int acceptedCount;
-    DWORD savedState0, savedState1, savedState2, savedState3, savedState4;
+    DWORD savedShadowPassShadeMode, savedShadowPassAlphaBlend, savedShadowPassSrcBlend, savedShadowPassDestBlend, savedShadowPassZWrite;
     int i;
 
     int shadowCount = DMIN(g_CV_MaxModelShadows, 3);
@@ -220,17 +216,17 @@ void ours_ModelAuxiliary_28444(void *renderParams)
     }
 
     if (g_CV_FogEnable)
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1c, 0);
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)9, &savedState0);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)9, 1);
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x1b, &savedState1);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b, 1);
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x13, &savedState2);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13, 5);
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x14, &savedState3);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x14, 6);
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x0e, &savedState4);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x0e, 1);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, 0);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadowPassShadeMode);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &savedShadowPassAlphaBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_SRCBLEND, &savedShadowPassSrcBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_DESTBLEND, &savedShadowPassDestBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ZWRITEENABLE, &savedShadowPassZWrite);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1);
 
     // Each accepted shadow uses a compacted record, its matching 12-byte local
     // point vector, and the corresponding row of the measured 3x3 matrix. Native advances
@@ -285,22 +281,18 @@ void ours_ModelAuxiliary_28444(void *renderParams)
 
     // Restore the five captured states, optional fog default, and original clip
     // mask in native order. Native does not restore ours_ModelFrame here.
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)9, savedState0);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b, savedState1);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13, savedState2);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x14, savedState3);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x0e, savedState4);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadowPassShadeMode);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, savedShadowPassAlphaBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, savedShadowPassSrcBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, savedShadowPassDestBlend);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, savedShadowPassZWrite);
     if (g_CV_FogEnable)
-        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1c, 1);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, 1);
     g_ClipMask = savedClipMask;
 }
 
 // ---- Existing model backend; body unchanged apart from the shared TU. ----
-// BINARY_DECOMPILED, written-unproven proposal for B2.1 d3d.ren RVA 0x29190 (0x9b1 bytes).
-// This is the per-model texture/render-state orchestration. Geometry submission stays at the
-// separately measured helper RVA 0x05250; this unit deliberately does not absorb its large body.
-// Names marked OURS are descriptive labels only. Model-instance +0x128 is the renderer-cache
-// SharedTexture pointer; the optional transform-view argument remains opaque/provisional.
+// Set texture and render state for the model passes before submitting triangles. d3d.ren 2.1 0x29190.
 #include <stddef.h>
 #include "r_slots.h"
 #include "matrix_ops.h"
@@ -454,7 +446,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
 static uint32 ours_ReadModelState27()
 {
     uint32 value;
-    g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x1b, &value);
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
     return value;
 }
 

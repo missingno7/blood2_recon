@@ -1,10 +1,5 @@
-// BINARY_DECOMPILED, written-unproven LT1 D3D world-model queue/tree unit.
-// OURS: merged caller/callee context follows the measured native private
-// EAX root argument; no invented register convention is declared.
-// OURS: file, private views and helper names. Native B2.1 0x32d40..0x35fb3: the translucent list 0x32d40, its
-// tree 0x337a0, d3d_DrawSolidWorldModels 0x35110 and the wrapper 0x35fa0 (SDK 24.2a 0x2dbb0, 0x2e720, 0x2f2d0,
-// 0x301b0, same order). The solid drawer lies between the tree and the wrapper and only matches at this unit's -O2.
-// This is recovered ordinary source, not original Monolith source.
+// Draw translucent queues and walk solid world-model BSPs. Private views and helper names are inferred.
+// d3d.ren 2.1 0x32d40, 0x337a0, 0x35110 and 0x35fa0.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_bsp_node.h"
@@ -312,7 +307,7 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
 #endif
             ++pCur;
         }
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVertices, nVertices,
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     }
 }
@@ -509,9 +504,8 @@ void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
             WorldPoly *pPoly = pNode->m_pPoly;
             ++g_nWorldPoliesProcessed;
 
-            // 0x04 is SURF_INVISIBLE in the engine object API.
             uint32 flags = pPoly->m_pSurface->m_Flags;
-            if(!(flags & 4))
+            if(!(flags & SURF_INVISIBLE))
             {
                 if(pPoly->m_pSurface->m_pTexture)
                 {

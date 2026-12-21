@@ -4,12 +4,7 @@
 // Names: CPolyRasterize/CSWStipple, CPolyEdgeAffine, CGradientsAffine, _SWPOINT, UVPair_t, TLVertex, g_ViewParams,
 // g_pZbuffer, methods DrawTriangle/DrawTrianglePoints/DrawTriangleAffine/DrawScanLineAffineStipple/GetArea2/ConvertVertex/Step
 // and the DrawTriangle static "verts" from Shogo Linux soft.ren symbols (GCC 2.95 port); member/field names OURS.
-// Verification: the five accepted methods EXACT_MATCH on both software images; -GX enables observed exception handling.
-// soft-poly-1 lane (OURS, unproven): Step is byte-exact on soft.ren 0xe050 and SDK 0xe2b0; DrawScanLineAffineStipple is
-// byte-exact on soft.ren 0xe0d0 (SDK 0xe330 differs in register allocation); DrawTriangle 0xa2d0 is near (scheduling residue).
-// DrawTriangle's float->int conversions carry no fldcw in either image: they need -Qrcd, as in the other soft.ren units.
-// OURS: Step and DrawScanLineAffineStipple were probably header inlines emitted out of line from DrawTriangleAffine
-// (soft.ren 0xc680, single non-inlined call sites 0xdc67 / 0xd8c4); here they are ordinary out-of-line members.
+// Enable exception handling for rasterizer cleanup and use the FPU rounding mode for integer conversions.
 #include "r_common.h"
 #include "r_tl_vertex.h"
 #include "soft_raster.h"

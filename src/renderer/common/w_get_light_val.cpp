@@ -1,4 +1,4 @@
-// BINARY_GUIDED, B2 d3d.ren 2.1 RVA 0x0fde0 (strict in B2 and SDK 24.2a since 2026-10-09).
+// d3d.ren 2.1 0x0fde0
 // Seed: the AVP2 descendant's w_GetLightVal (assets/external/gh_avp2_recon src/client/clientde_impl.cpp,
 // LITHTECH 0x00405980), back-evolved to the B2 form: no endpoint back-up (B2 and SDK clamp the integer
 // coordinates and read the +1 neighbours directly), per-component subtraction instead of the vector

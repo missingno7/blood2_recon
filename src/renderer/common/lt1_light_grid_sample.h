@@ -6,8 +6,8 @@
 // there); the sprite unit's discarded copy leaves its packet at 0x10058f7c, after the clipper copies, so the sprite
 // unit includes this header after d3d_clipper.h.
 // Packaging (OURS): W_GETLIGHTVAL_OUT_OF_LINE (w_get_light_val.cpp) emits the ordinary function for every image.
-#ifndef OURS_LT1_LIGHT_GRID_SAMPLE_H
-#define OURS_LT1_LIGHT_GRID_SAMPLE_H
+#ifndef LT1_LIGHT_GRID_SAMPLE_H
+#define LT1_LIGHT_GRID_SAMPLE_H
 
 #include <math.h>
 #include "lt1_light_grid.h"

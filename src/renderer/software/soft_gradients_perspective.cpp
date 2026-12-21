@@ -1,6 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: CGradientsPerspective unit; Windows filename unknown (OURS working name). B2 soft.ren 0x7b70..0x8074,
-// SDK 24.2a soft.ren 0x7d00..0x81bf. Init is UNPROVEN (loop scheduling / register residue, see the lane handoff).
+// SDK 24.2a soft.ren 0x7d00
 #include "soft_gradients.h"
 
 CGradientsPerspective::CGradientsPerspective()

@@ -180,15 +180,15 @@ void ours_DrawDebugModelBounds_269b0()
     corners[7].z = object->m_Position.z + bounds->m_HalfZ;
 
     // Native uses the fixed state transitions (not a saved-state restore).
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)14, 0);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)7, 0);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, 0);
     for(i = 0; i < 4; i++)
     {
         ours_DrawModelDebugPerimeterEdge(corners[i + 4], corners[(i + 1) % 4 + 4], 0xffffffff);
         ours_DrawModelDebugPerimeterEdge(corners[i], corners[(i + 1) % 4], 0xffffffff);
         ours_DrawVerticalModelDebugEdge(corners[i], corners[i + 4], 0xffffffff);
     }
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)14, 1);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)7, g_bZBufferEnable);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
     }
 }

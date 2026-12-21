@@ -312,7 +312,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
 #endif
             if(bFullbrite && g_bGouraudFullbrites)
             {
-                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
                     (LPVOID)vertices,count,
                     D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
                 if(g_CV_FogEnable)
@@ -328,7 +328,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
                     ++pVert;
                 }
                 g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,TRUE);
-                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
                     (LPVOID)vertices,count,
                     D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
                 g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,FALSE);
@@ -337,7 +337,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
             }
             else
             {
-                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
                     (LPVOID)vertices,count,
                     D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
             }

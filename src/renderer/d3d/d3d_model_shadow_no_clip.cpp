@@ -1,6 +1,4 @@
-// BINARY_DECOMPILED, written-unproven ordinary-source proposal for B2.1
-// d3d.ren RVA 0x08990. Native body [0x8990,0x8e8f), 1,279 reachable bytes.
-// B2.0 bytes are identical (see evidence_model_shadow_helpers.md).
+// d3d.ren 2.1 0x08990
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -29,8 +27,7 @@ int ours_ModelTriangleAccumulator;
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
-// Written-unproven ordinary-source restatement of native 0x8520. Its measured
-// argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
+// d3d.ren 2.1 0x08520
 // Native computes x/y with the unadjusted reciprocal W, then adds source.z and
 // bias and uses that value in both the adjusted W and row-2 Z numerator.
 void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest,
@@ -166,7 +163,7 @@ static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
 #else
     g_nModelTrisDrawn += count / 3;
 #endif
-    g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)4, (DWORD)0x1c4, pStart, count, (DWORD)0x1c);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pStart, count, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 }
 
 // Native 0x8990 accepts the packed fade alpha as a stack DWORD by value. It walks the current model's ten-byte

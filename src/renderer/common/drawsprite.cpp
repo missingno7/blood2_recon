@@ -1,14 +1,7 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: drawsprite.cpp (sibling/descendant evidence); Jupiter TLVertex header seed, licence unclear.
-// OURS: r_ProjectSpriteVerts name and loop body; verified with scripts/build_renderer.py at d3d.ren 2.1 0x2e7b0.
-// Blood II reconstruction -- LT1 renderer sprite source candidate. Original-source ancestry is AVP2/Jupiter,
-// adapted as ordinary C++ to B2.1 D3D/software and compiled under SDK 24.2a. The software list passes
-// match strictly in both images; the D3D branches share both draw paths; all local layouts, function identities, and semantic branches remain labeled OURS/provisional.
-// OURS (own file of the seeded unit renderer_jupiter, for its TLVertex): the body is the released AppHeaders
-// MatVMul_InPlace_H (matrix_ops.h, inlined by the compiler: the right-deep evaluation of the y row and the double spill
-// are that inline's code) in an `if(n) do {} while(--n)` loop (the while(n--) forms set the counter up differently).
-// The AVP2 seed drawsprite.cpp FUN_1002eaf0 is the same function (NEAR_CODEGEN_ONLY 0.97). Name ours; the rest of the
-// remaining large draw bodies below are best-effort reconstruction.
+// Sprite drawing adapts the AVP2/Jupiter renderer. Vertex projection uses released AppHeaders MatVMul_InPlace_H.
+// r_ProjectSpriteVerts, d3d.ren 2.1 0x2e7b0
 // Packaging (OURS): the B2 d3d.ren build compiles this file twice. DRAWSPRITE_PART 1 (drawsprite.obj) is the native
 // sprite unit (0x2e460..0x32c5a, one -Qip object: compile order and .data1 0x10058f48..): the colour helper, the
 // bias/projection helpers, the rotatable body, the list pass and r_DrawSprite (see the B2 section below); 3
@@ -637,7 +630,7 @@ static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pI
             r_ProjectSpriteVerts(pVerts, nVerts, 0);
         }
 
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVerts, nVerts,
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     }
 }
@@ -946,7 +939,7 @@ static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance
 
     if(TransformClipProject(&pVerts, &nVerts, &g_ViewParams, 0))
     {
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVerts, nVerts,
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     }
 }
@@ -1127,8 +1120,7 @@ static int r_SoftClipPlane(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pOut, in
 static int r_SoftClipFrustum(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pScratch)
 {
 #ifdef SOFT_SDK242
-    // SDK software has the same TLVertex/polyclip reference ABI. The six
-    // identities are static role mappings; their allocator context remains unproven.
+    // The SDK software clippers use the same TLVertex and polyclip reference arguments.
     TLVertex *pOut = g_pClipVerts;
     TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
     int n = (int)nVerts;

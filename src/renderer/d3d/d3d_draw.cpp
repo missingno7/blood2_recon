@@ -1,10 +1,6 @@
-// Phase 10: r_ReallyDrawFlatPoly is an ordinary binary-guided reconstruction using
-// the existing Jupiter polyclip.h body and released matrix_ops.h. SDK transform and
-// clip staging follow the Gouraud TU. See candidates/astra-iclunit/sdk/gouraud/REPORT.md.
-// New layout/helper/plane labels are OURS; original names unknown.
-// SDK uses six external clippers and inline transforms; B2 expands clipping locally
-// and calls the separately verified camera transform. Unused vertex fields remain
-// untouched, as in the oracle. No SDK software counterpart is asserted here.
+// Flat polygon drawing uses Jupiter polyclip.h and released matrix_ops.h.
+// SDK builds call the six clippers directly. Retail inlines those tests and calls the camera transform.
+// The draw leaves unused vertex fields untouched.
 // Blood II reconstruction -- LT1 Direct3D renderer, draw unit (partial): the world-poly routing set-up of a draw pass,
 // the flat-poly queue flush, the light-add (screen flash) poly, the Clear slot, the start / end of a world draw pass,
 // the transform-state set-up of a scene (identity world, view and projection matrices converted to D3DMATRIX), the

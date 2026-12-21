@@ -3,6 +3,8 @@
 
 #include "r_common.h"
 
+#define SURF_INVISIBLE		(1<<2)
+
 struct LightLink;
 struct LightmapPage;
 

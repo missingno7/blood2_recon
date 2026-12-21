@@ -554,7 +554,7 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
                 return;
             }
 
-            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pVertices, nVertices, 0x1c);
+            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
             pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
             pQueue->m_VertexOffset = g_VertexQCount;
@@ -613,7 +613,7 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
         // The vertices are in the vertex queue already; a failed clip leaves them as they are (the result is not
         // tested here).
         TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0);
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pVertices, nVertices, 0x1c);
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
         pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
         pQueue->m_VertexOffset = g_VertexQCount;

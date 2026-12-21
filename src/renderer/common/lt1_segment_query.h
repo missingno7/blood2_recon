@@ -1,8 +1,8 @@
 // BINARY_GUIDED renderer/port ABI; engine Node_t confirms the offsets.
 // Partial Node field names and the logical query name are OURS. Unknown
 // bytes preserve the measured prefix without inventing other semantics.
-#ifndef OURS_LT1_SEGMENT_QUERY_H
-#define OURS_LT1_SEGMENT_QUERY_H
+#ifndef LT1_SEGMENT_QUERY_H
+#define LT1_SEGMENT_QUERY_H
 #include "r_common.h"
 #include "r_bsp_node.h"
 #include <stddef.h>

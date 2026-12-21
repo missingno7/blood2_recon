@@ -1,13 +1,5 @@
-// Blood II reconstruction -- LT1 software renderer: device-state slots (DeleteContext, GetInfoFlags, Start3D, End3D,
-// IsIn3D, StartOptimized2D, EndOptimized2D, IsInOptimized2D, SetSoftSky, CreateContext). soft.ren 2.1 0x14280-0x146f6,
-// LithTech SDK 24.2a 0x147b0-0x14c19. RESIDUE: CreateContext (vertex intensities of the world BSPs, the six sky box
-// polygons) is UNPROVEN: the intensity loops and the frame match, the sky loop keeps a vertex counter where the
-// binary iterates on the vertex pointer (docs/seed_pass/renderer_phase3.md).
-// OURS: written from the binary (the software renderer keeps no Direct3D device: 3D and optimized 2D are flags, the
-// context is a plain allocation, the sky is six texture pointers). DeleteContext, StartOptimized2D and EndOptimized2D
-// are the shapes of the compiler pin (recon/renderer_pin/soft_slots.c); the start/end tests are `if(flag) return 0;`
-// (Intel stores the tested value back on that path: soft.ren 0x142b9). Names: the RenderStruct slots (d3d_ prefix as
-// in the D3D renderer, whose units soft.ren shares).
+// The software renderer implements 3D and optimized 2D modes as flags.
+// Its world context is a plain allocation and its sky is six texture pointers.
 #include "r_slots.h"
 #include "r_world_bsp.h"
 #include "r_world_geometry.h"
