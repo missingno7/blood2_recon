@@ -6,12 +6,13 @@ import argparse, collections, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import toolchain_env, tool, compile_slot
-import suites, ledgercheck
+import compiler_process, suites, ledgercheck
 import coff, engverify
 import deltaclass as D
 from objmatch import patterns
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+compile_process = compiler_process.compile          # private builds replace this with their guard
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 VARIANTS = ['-O1 -Qip', '-O2 -Qip', '-O1', '-O2', '-O2 -G5 -Qip', '-Od']
 
@@ -68,7 +69,7 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
             os.remove(obj)
         cmd = [tu_cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
         with compile_slot():
-            r = subprocess.run(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
+            r = compile_process(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj):
             failed.append((tu['source'], (r.stdout + r.stderr)[-3000:]))
             continue

@@ -125,7 +125,7 @@ class ObjectCacheTests(unittest.TestCase):
         cmd[0] = str(self.folder / 'icl.exe')
         guard = S._Guard(self.a, self.cache)
         with patch.object(guard, '_key', side_effect=AssertionError('unexpected cache lookup')), \
-                patch.object(S.subprocess, 'run', return_value=S.subprocess.CompletedProcess(cmd, 0)) as run:
+                patch.object(S.compiler_process, 'compile', return_value=S.subprocess.CompletedProcess(cmd, 0)) as run:
             guard.run(cmd, cwd=cwd, env=env)
             guard.run(cmd, cwd=cwd, env=env)
         self.assertEqual((guard.hits, guard.misses), (0, 2))

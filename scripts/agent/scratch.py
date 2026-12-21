@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
+import compiler_process
 
 
 @contextlib.contextmanager
@@ -505,8 +506,8 @@ class _Guard:
             self.traces[key], self.reopens[key] = compiler_include_trace(cmd, cwd, kw)
             self.compilers[key] = exe
         key = None
-        # ICL can emit different code for identical commands, paths and input bytes.
-        # Cache reuse must not hide that variability from exploratory verification.
+        # ICL output can depend on more than commands, paths and input bytes (compiler_process.py fixes the
+        # known influences). Cache reuse must not hide a remaining variation from exploratory verification.
         if self.cache and exe != 'icl.exe':
             env = kw.get('env')
             key = self._key(cmd, cwd, os.environ if env is None else env)
@@ -515,7 +516,7 @@ class _Guard:
                 shutil.copyfile(hit, fo)
                 self.hits += 1
                 return subprocess.CompletedProcess(cmd, 0, json.loads(hit.with_suffix('.json').read_text())['stdout'], '')
-        r = subprocess.run(cmd, **kw)
+        r = compiler_process.compile(cmd, **kw)
         self.misses += 1
         if key and r.returncode == 0 and os.path.exists(fo):
             A.atomic_bytes(Path(self.cache) / (key + '.json'), json.dumps({'stdout': r.stdout}).encode())
@@ -557,6 +558,7 @@ def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None, includ
             if modules and not selected: continue
             be = importlib.import_module('build_' + suite)
             be.subprocess = guard
+            be.compile_process = guard.run
             argv = ['--root', root] + [x for m in selected for x in ('--module', m)]
             if tu_filter:
                 argv += ['--tu', tu_filter]

@@ -25,7 +25,7 @@ Output (generated, git-ignored): analysis/seedsweep/<seed>__<module>.json
 import argparse, collections, concurrent.futures as cf, glob, json, os, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import coff
+import coff, compiler_process
 import deltaclass as D
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -207,7 +207,7 @@ def compile_seed(seed, cfg, recompile):
             return rel, out, 0, used.get(rel, chain[0][0])
         rc = 1
         for label, cc, flags, env in chain:
-            r = subprocess.run([cc] + flags + ['/Fo' + out, p], capture_output=True, text=True, env=env, cwd=root)
+            r = compiler_process.compile([cc] + flags + ['/Fo' + out, p], capture_output=True, text=True, env=env, cwd=root)
             rc = r.returncode
             if rc == 0 and os.path.exists(out):
                 return rel, out, 0, label

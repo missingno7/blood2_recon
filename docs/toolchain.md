@@ -219,6 +219,28 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   and Sanity (2000-07) renderers mix ~55 Intel objects (memory-operand calls, no `shl;sar 24`, Intel padding) with ~110 VC6
   objects: a 3.0-or-later Intel compiler, not datable from the census; Ozymandias and KISS renderers are VC6 only.
 
+### Reproducible Intel builds (2026-12-21)
+
+ICL 2.4 and 3.0 let two accidental inputs reach the generated code: heap memory they never initialised, and
+the numeric addresses of their own memory blocks. Current Windows randomises both, so a unit near a
+decision boundary can come out in several versions from identical input. Measured on `world_visibility.cpp`:
+
+| Environment | d3d.ren (ICL 3.0) | d3d.ren@sdk24.2a (ICL 2.4) |
+|---|---|---|
+| normal process | 2 versions, 33 of 400 differ | 2 versions, 15 of 200 differ |
+| debug heap only | 3 versions, 40 of 400 differ | 1 version (200 runs) |
+| debug heap and fixed block addresses | 1 version (500 runs) | 1 version (500 runs) |
+
+For ICL 3.0 the version is a function of the address of one 4 MB block: 44 of 46 observed addresses always gave the
+same code. The cause inside the compiler (most likely ordering by pointer) is not traced. Address randomisation
+flags do not help, because heap creation adds its own random gap.
+
+`scripts/compiler_process.py` therefore runs `icl.exe` and `mcpcom.exe` as debuggees and places every
+reservation at a fixed address. It changes no compiler file, code, option or system setting. All Intel builds
+(suites, private builds, gate) use it; 187 renderer objects compiled 12 times each do not vary, and all accepted
+rows of the eight images hold. The layout is one fixed choice for all units; the original machines' layout is unknown.
+`scripts/test_compiler_process.py` guards this. Never retry a gate build to get past a varying object.
+
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated
   export object and appears exactly when a module has exports (test: same object linked by SP3 link

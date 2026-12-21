@@ -41,7 +41,7 @@ STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
         'CONTENT_EQUIVALENT_AMBIGUOUS': 2, 'UNPROVEN': 1, 'MISSING': 0}
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
-PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
+PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'compiler_process.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
                  'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py', 'agent/correction.py',
                  'coff_alias.py',
                  'agent/transaction.py', 'agent/syntax_gate.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',

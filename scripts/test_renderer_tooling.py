@@ -26,7 +26,7 @@ class RendererCommands(unittest.TestCase):
             def run(self, cmd, **kw):
                 calls.append((cmd, kw['env'], kw['cwd']))
                 return subprocess.CompletedProcess(cmd, 1, stdout='', stderr='recorded')
-        with tempfile.TemporaryDirectory() as root, patch.object(BR, 'ROOT', root), patch.object(BR, 'subprocess', Recorder()):
+        with tempfile.TemporaryDirectory() as root, patch.object(BR, 'ROOT', root), patch.object(BR, 'compile_process', Recorder().run):
             for mod, cfg in man['modules'].items():
                 tus = [t for t in man['translation_units'] if mod in t['modules']]
                 out = os.path.join(root, 'build', 'renderer', mod)
