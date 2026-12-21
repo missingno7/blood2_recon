@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "principle": "Codex workers only. Owner instruction 2026-12-01: GPT-6.2 Sol or GPT-6.1 Sol at graded reasoning levels for medium and hard work; GPT-6 Luna at high or higher for mechanical work. Work goes to the cheapest model/effort that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; it launches no Claude subagents. The binary oracle decides correctness.",
+  "version": 11,
+  "principle": "Codex workers only. Owner instruction 2026-12-21: GPT-6.3 Astra for the hardest tasks, GPT-6.2 Sol for hard and medium tasks (GPT-6.1 Sol as fallback), GPT-6 Luna at high or higher for mechanical work. Work goes to the cheapest model/effort that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; it launches no Claude subagents. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",
@@ -13,6 +13,17 @@
       "launcher": "cx",
       "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote. Raise to xhigh (or max) when a bounded mechanical task needs longer iteration; never below high."
+    },
+    "hardest": {
+      "model": "gpt-6.3-astra",
+      "reasoning": "high",
+      "reasoning_allowed": [
+        "high"
+      ],
+      "fallback_model": "gpt-6.2-sol",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.3-astra -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "hardest tier (owner 2026-12-21): functions or families that survived several rounds, shared compiler-context blockers, blind restarts of parked functions. Screen first with tools/mk/mk.py list and the vc5phase.py filler scan, so the brief says whether the body or the context is wrong. Lean fresh sessions, one family per worker."
     },
     "hard": {
       "model": "gpt-6.2-sol",

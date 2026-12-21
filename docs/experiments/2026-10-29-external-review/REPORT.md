@@ -28,7 +28,7 @@ none of that class: its remaining debt is code differences. Identity/locator swe
    children) as hypotheses against Blood II's c2 tracer; its allocator model is already in vc5.json (via Blupi).
 6. CMR2Decomp: MSVC6 orders equal-use stack slots by variable name (Blood II VC5-LOC-05 is the /O1 analogue).
 
-Not adopted: permuters (Hercules 0 strict from its pilot; byte-tactics 3/25; owner decision 2026-10-29: do not use),
+Not adopted: permuters (Hercules 0 strict from its pilot; byte-tactics 3/25; owner decision 2026-10-29: do not use; superseded 2026-12-17/21: the owner asked for the matchkit search of ai_decomp, see tools/mk/mk.py),
 entropy/pad builds and ReproBit interventions (synthetic declaration state; diagnostic at most, Blood II's
 keywindow/ctxwindows are more precise), placement-based full-image builds (forbidden), decomp.me (no VC5 / ICC 3.0).
 
