@@ -12,7 +12,7 @@
 static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
 static const int FILE_SERVERFILE = 2;
-extern char g_EmptyString[];
+#include "bdefs.h"
 extern void ftc_Term(struct FTClient_t *);
 
 static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fileID)

@@ -249,7 +249,7 @@ CBaseDriver*    dp2_CreateDriver();         // DPlayDriver2.cpp 0x8e5c (ours)
 float           time_GetTime();             // 0x2b85e (S) name
 extern int      g_TransportDebug;           // Server.dll 0x4ee90 (A,J) name
 extern Counter  g_NMTimeCounter;            // Server.dll 0x4f0a0 (J) name
-extern char     g_EmptyString[];            // Server.dll 0x4e924 (W) name
+
 extern int      g_bLocalDebug;              // Server.dll 0x4ee88 (A,J) name
 
 #endif  // __NETMGR_LT1_H__
