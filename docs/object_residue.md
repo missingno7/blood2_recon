@@ -220,7 +220,7 @@ lost part of theirs.
 
 ```
 python scripts/measure.py                                   # authoritative numbers (now /YX-faithful)
-python scripts/build.py object Release --src build/src/b2_21 --pch drop --out build/ctx2/drop --map  # old procedure
+python scripts/build.py object Release --src build/src/game --pch drop --out build/ctx2/drop --map  # old procedure
 python build/ctx2/scanall.py --key object_2.1 --yx --nmax 127 TU.cpp ...    # count scans
 python build/ctx2/hyb2.py object_2.1 TU.cpp ...                             # front/back-end hybrids
 python build/ctx2/residue.py                                                # classification table

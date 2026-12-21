@@ -1,8 +1,10 @@
-"""Verify an evidence-annotated released-game patch with three clean builds.
+"""Verify a change to the game source with three clean builds of the game modules.
 
-Only --promote publishes. It requires the complete current series, every game
-target and the configured historical tools. --only, --upto, alternate tools
-and Git patch application are available for private, nonpublishing diagnostics.
+The change is a unified diff with paths relative to src/game and an Evidence
+header (git diff --relative=src/game writes the body). Only --promote publishes:
+it writes the accepted files to src/game. It requires every game target and the
+configured historical tools. --only, alternate tools and Git patch application
+are available for private, nonpublishing diagnostics.
 """
 import argparse
 from collections import defaultdict
@@ -10,7 +12,6 @@ from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import struct
 import subprocess
@@ -171,7 +172,7 @@ def compare_rows(before, after):
             'strict_bytes': [sum(hi - lo for lo, hi in coverage(rows)) for rows in (old, new)]}
 
 
-def source_inputs(pristine, targets):
+def source_inputs(released, targets):
     """Capture live inputs around promotion so a concurrent edit invalidates its builds."""
     files = [Path(t[4]) for t in targets]
     files += [ROOT / 'scripts' / p for p in ('gate.py', 'game_patch.py', 'build.py', 'measure.py', 'mktree.py',
@@ -181,8 +182,9 @@ def source_inputs(pristine, targets):
     files += [ROOT / A.syntax_gate.REGISTER, ROOT / suites.PATH_MIGRATIONS, Path(mktree.GIT_PATCH)]
     barelist_header_dir = Path(suites.LEGACY_BARELIST_HEADER).parent.as_posix()
     dirs = (suites.source_component('ltguimgr', ROOT), suites.source_component('barelist', ROOT),
-            *suites.migrated_directories(barelist_header_dir, ROOT), 'scripts/env')
-    trees = [pristine, *(ROOT / directory for directory in dirs)]
+            *suites.migrated_directories(barelist_header_dir, ROOT), 'scripts/env',
+            mktree.GAME, *(d for sources in mktree.HEADERS.values() for d in sources))
+    trees = [released, *(ROOT / directory for directory in dirs)]
     for tc, dx in [('msvc5_sp3', 'dx6sdk'), ('msvc5_rtm', None)]:
         env = build.toolchain_env(tc, dx)
         trees.extend(Path(part) for var in ('INCLUDE', 'LIB') for part in env[var].split(';') if part)
@@ -195,44 +197,31 @@ def source_inputs(pristine, targets):
     return inputs
 
 
-def series_snapshot(a):
-    return {Path(p).name: Path(p).read_bytes() for p in mktree.series_files(a.series, a.upto)}
-
-
-def publication_path(a, series):
-    directory = Path(mktree.PATCHES) / a.series
-    if not directory.is_dir() or directory.resolve() != directory:
-        raise ValueError('Promotion requires an existing in-tree series')
-    name = a.name + '.patch'
-    if any(not re.fullmatch(transaction.GAME_PATCH_NAME, p) for p in series):
-        raise ValueError('Current series contains a patch without a valid numbered title')
-    if series and int(name[:4]) <= max(int(p[:4]) for p in series):
-        raise ValueError('Promotion name must append a new patch number to the complete current series')
-    dest = directory / name
-    if dest.exists():
-        raise ValueError('Promotion patch already exists: ' + str(dest))
-    return dest.relative_to(ROOT).as_posix()
+def publications(files, tree):
+    """[(repository path, current bytes, accepted bytes)] of the files that a game patch changes."""
+    shared = {rel.casefold(): source for rel, source in mktree.shared_headers(ROOT).items()}
+    actual = {p.casefold(): p for p in game_patch.snapshot(tree)}
+    changes = []
+    for path in files:
+        if path.casefold() in shared:
+            raise ValueError('%s is shared with the engine: change %s through promote.py' %
+                             (path, shared[path.casefold()]))
+        rel = actual[path.casefold()]
+        dest = ROOT / mktree.GAME / rel
+        changes.append((mktree.GAME + '/' + rel, dest.read_bytes() if dest.exists() else None,
+                        (Path(tree) / rel).read_bytes()))
+    return changes
 
 
 def run(a, work, report):
     targets = [(*t[:4], measure.target_oracle(t[4], True)) for t in measure.TARGETS if not a.only or t[0] in a.only]
     scope = 'all targets' if not a.only else 'filtered targets'
     mode = 'promotion' if a.promote else 'exploratory dry run'
-    prefix = 'complete series' if not a.upto else f'series through {a.upto}'
-    print(f'{mode} ({scope}, {prefix}, {a.patch_backend}): {", ".join(t[0] for t in targets)}', flush=True)
-    pristine = Path(suites.input_path('assets/blood2src'))
-    series = series_snapshot(a)
-    dest = publication_path(a, series) if a.promote else None
-    status_path = transaction.safe(ROOT, STATUS) if dest else None
-    previous_status = status_path.read_bytes() if dest and status_path.exists() else None
-    inputs = source_inputs(pristine, targets) if dest else None
-    stored = work / 'series'
-    stored.mkdir()
-    patches = []
-    for name, data in series.items():
-        path = stored / name
-        path.write_bytes(data)
-        patches.append(path)
+    print(f'{mode} ({scope}, {a.patch_backend}): {", ".join(t[0] for t in targets)}', flush=True)
+    released = Path(suites.input_path(mktree.RELEASED)) / 'Misc'
+    status_path = transaction.safe(ROOT, STATUS) if a.promote else None
+    previous_status = status_path.read_bytes() if a.promote and status_path.exists() else None
+    inputs = source_inputs(released, targets) if a.promote else None
     patch, files = None, {}
     if a.candidate:
         data = Path(a.candidate).read_bytes()
@@ -243,7 +232,7 @@ def run(a, work, report):
     def materialize(tree, candidate=False):
         if tree.resolve() != tree:
             raise ValueError('Redirected gate source tree: ' + str(tree))
-        mktree.make(a.series, dst=str(tree), pristine=pristine, backend=a.patch_backend, patches=patches)
+        mktree.make(tree, root=ROOT)
         if candidate and patch:
             result = mktree.apply_patch(patch, str(tree), backend=a.patch_backend, strict=True)
             if result.returncode:
@@ -261,6 +250,7 @@ def run(a, work, report):
         if dormant:
             print('Dormant header edits (no built TU reaches them):', ', '.join(dormant), flush=True)
     candidate = game_patch.snapshot(tree)
+    sources = publications(files, tree) if a.promote else []
     # Use the same build and source path spellings for both candidate builds; VC5
     # embeds paths in debug records. Move the first outputs aside and rematerialize.
     shutil.rmtree(tree)
@@ -289,7 +279,7 @@ def run(a, work, report):
     R, _ = build_round(tree, active, targets, a)
     if game_patch.snapshot(tree) != candidate:
         raise ValueError('Reproduction source changed during the build')
-    verdict, details, status = [], {}, {'_meta': measure.metadata(a, series)}
+    verdict, details, status = [], {}, {'_meta': measure.metadata(a, tree)}
     gained = lost = 0
     for target in targets:
         name = target[0]
@@ -328,28 +318,27 @@ def run(a, work, report):
     if not gained and not a.allow_neutral:
         verdict.append('No new strict coverage or stronger image state')
     summary = {'exploratory': not a.promote, 'filtered': bool(a.only), 'patch_backend': a.patch_backend,
-               'compare_link_hosts': a.compare_link_hosts, 'baseline_patches': list(series),
+               'compare_link_hosts': a.compare_link_hosts,
                'targets': details, 'gained': gained, 'lost': lost, 'irreproducible': repro,
                'changed_files': list(files), 'dormant_headers': dormant, 'ltguimgr_pch': measure.ltguimgr_pch(a),
                'candidate_sha256': A.sha(data) if patch else None}
     changes = []
-    if dest and not verdict:
-        if series_snapshot(a) != series or source_inputs(pristine, targets) != inputs:
-            verdict.append('Series or build inputs changed during verification')
+    if a.promote and not verdict:
+        if source_inputs(released, targets) != inputs:
+            verdict.append('Game source or build inputs changed during verification')
         else:
-            status['_meta']['patches'].append(Path(dest).name)
             status['_meta']['library_builds'] = libraries
             status['_meta']['gate'] = {
                 'patch_sha256': summary['candidate_sha256'], 'inputs_sha256': A.digest(inputs),
-                'baseline_patch_sha256': {name: A.sha(contents) for name, contents in series.items()},
+                'files': [rel for rel, _, _ in sources],
                 'gained': gained, 'lost': lost, 'reproduced_targets': len(targets), 'neutral_reason': a.allow_neutral,
             }
-            changes = [(dest, None, data), (STATUS, previous_status, json_bytes(status))]
+            changes = [*sources, (STATUS, previous_status, json_bytes(status))]
     summary.update(passed=not verdict, refusals=verdict)
     A.atomic_bytes(report, json_bytes(summary))
     if changes:
         transaction.publish(changes)
-        print('Published', dest, 'and', STATUS)
+        print('Published', ', '.join(rel for rel, _, _ in changes))
     print(f'{gained} gains, {lost} losses. Report {report}')
     print('REFUSED: ' + ', '.join(verdict) if verdict else 'PASS' + (' (exploratory dry run)' if not a.promote else ''))
     return bool(verdict)
@@ -363,12 +352,9 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('candidate', nargs='?')
     ap.add_argument('--compare-link-hosts', action='store_true', help='compare stock and configured hosts on identical source')
-    ap.add_argument('--series', default='b2_21')
-    ap.add_argument('--upto', help='baseline = series patches up to this number (default: all)')
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--link-tc')
     ap.add_argument('--only', action='append', choices=[t[0] for t in measure.TARGETS])
-    ap.add_argument('--name')
     ap.add_argument('--promote', action='store_true')
     ap.add_argument('--allow-neutral', metavar='REASON', help='allow maintenance with no gain and every proof preserved')
     ap.add_argument('--shared-pch', action='store_true', help='diagnostic LTGUIMgr automatic PCH reuse across TUs')
@@ -378,10 +364,6 @@ def main(argv):
                     help='Git is an exploratory fallback for private diagnostics only')
     ap.set_defaults(dx='dx6sdk', rebuild_libraries=True, released_ltguimgr=False, ltguimgr_tc='msvc5_sp3')
     a = ap.parse_args(argv)
-    if not re.fullmatch(r'[a-zA-Z0-9_-]+', a.series):
-        ap.error('invalid series name')
-    if a.upto is not None and not re.fullmatch(r'[0-9]{4}', a.upto):
-        ap.error('--upto requires a four-digit patch number')
     if a.allow_neutral is not None and (not a.allow_neutral.strip() or a.compare_link_hosts):
         ap.error('--allow-neutral requires a maintenance reason and a candidate patch')
     if a.compare_link_hosts:
@@ -394,13 +376,11 @@ def main(argv):
     if a.promote:
         if a.shared_pch:
             ap.error('--shared-pch is diagnostic only and incompatible with --promote')
-        if a.only is not None or a.upto is not None or a.lane_dir is not None:
-            ap.error('--only, --upto and --lane-dir are incompatible with --promote')
+        if a.only is not None or a.lane_dir is not None:
+            ap.error('--only and --lane-dir are incompatible with --promote')
         if (a.tc != 'msvc5_sp3' or a.link_tc is not None or
                 any(os.environ.get(k) for k in ('B2_CL_DIR', 'B2_LINK_DIR', 'CL', '_CL_', 'LINK', '_LINK_'))):
             ap.error('--promote requires the configured VC5 SP3 tools and link hosts without overrides')
-        if not a.name or not re.fullmatch(transaction.GAME_PATCH_NAME, a.name + '.patch'):
-            ap.error('--promote needs --name NNNN-title')
     if not a.lane_dir and (a.out or a.patch_backend != 'patch'):
         ap.error('--out and alternate patch application require --lane-dir')
     try:

@@ -1,4 +1,4 @@
-"""Validate released-game unified diffs against the active project source scope."""
+"""Validate game source diffs against the active project source scope."""
 import re
 import shlex
 from collections import defaultdict
@@ -104,7 +104,7 @@ def project_include_edit(before, after, project, tree):
     for value in new_dirs - old_dirs:
         path = (project.parent / value).resolve()
         if not value or Path(value).is_absolute() or not path.is_relative_to(tree) or not path.is_dir():
-            raise ValueError('Project CPP include directory outside the released source tree: ' + value)
+            raise ValueError('Project CPP include directory outside the game source tree: ' + value)
 
 
 def project_scope(tree, targets):
@@ -164,7 +164,7 @@ def validate_patch(base, candidate, files, baseline, targets, diagnostic=False, 
         if not create:
             A.preserve_line_endings(before, after, rel)
         if key not in projects:
-            edits['assets/blood2src/' + rel] = before, after
+            edits['src/game/' + rel] = before, after
 
     scopes = {}
 
@@ -175,16 +175,16 @@ def validate_patch(base, candidate, files, baseline, targets, diagnostic=False, 
         return scopes[key]
 
     def configurations(path):
-        rel = path.removeprefix('assets/blood2src/').casefold()
+        rel = path.removeprefix('src/game/').casefold()
         return {f'{t[0]}|{t[2]}': target_oracle(t[4], True) for t in targets if rel in scope(candidate, t)}
 
     def related_sources(path):
-        rel = path.removeprefix('assets/blood2src/').casefold()
+        rel = path.removeprefix('src/game/').casefold()
         peers = set().union(*(scope(candidate, t) | scope(base, t) for t in targets
                               if rel in scope(candidate, t) or rel in scope(base, t)))
         for actual in candidate_hashes:
             if actual.casefold() in peers:
-                yield 'assets/blood2src/' + actual, (candidate / actual).read_bytes()
+                yield 'src/game/' + actual, (candidate / actual).read_bytes()
 
     def new_configurations():
         added = defaultdict(list)
@@ -194,7 +194,7 @@ def validate_patch(base, candidate, files, baseline, targets, diagnostic=False, 
         for actual in candidate_hashes:
             if actual.casefold() in added:
                 images = {f'{t[0]}|{t[2]}': target_oracle(t[4], True) for t in added[actual.casefold()]}
-                yield 'assets/blood2src/' + actual, (candidate / actual).read_bytes(), images
+                yield 'src/game/' + actual, (candidate / actual).read_bytes(), images
 
     A.acceptance_syntax(edits, configurations=configurations, macro_dirs=[base, *macro_dirs],
                         related_sources=related_sources, new_configurations=new_configurations,

@@ -112,11 +112,11 @@ not a distributed lease service; the coordinator assigns overlapping work delibe
 
 For private released-game diagnostics, use `scripts/gate.py CANDIDATE.patch --lane-dir DIR` or
 `scripts/measure.py --lane-dir DIR [--candidate CANDIDATE.patch]`. Use a fresh directory for each
-report. The gate labels diagnostic target and series filters. `--patch-backend git` enables
+report. The gate labels diagnostic target filters. `--patch-backend git` enables
 exploratory patch application when the historical patch command is unavailable.
 
-The integrator publishes with `scripts/gate.py CANDIDATE.patch --promote --name NNNN-title`.
-Publication builds all eight targets against the complete current series with the configured project
+The integrator publishes with `scripts/gate.py CANDIDATE.patch --promote`, which writes the accepted files to `src/game`
+(docs/game_source.md). Publication builds all eight targets from the current source with the configured project
 link hosts. The gate checks the evidence-annotated diff against the active project sources and
 include graph and refuses dormant header edits. Each strict native extent must retain an independently
 strict proof of the same native bytes under one of its folded alias identities. The report records

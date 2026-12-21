@@ -9,7 +9,6 @@ ALLOWED_PREFIXES = tuple(p + '/' for p in A.suites.LEGACY_SOURCE_DIRS[:-1]) + (
 ALLOWED_FILES = ('analysis/engine_recon_status.json',
                  'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json',
                  'analysis/match_status.json')
-GAME_PATCH_NAME = r'[0-9]{4}-[a-zA-Z0-9][a-zA-Z0-9_-]*\.patch'
 
 
 def safe(root, rel, migration=False):
@@ -19,14 +18,14 @@ def safe(root, rel, migration=False):
         raise ValueError('Unsafe journal path: %s' % rel)
     r = rel.as_posix()
     state_file = r.startswith('recon/state/') and rel.parent.as_posix() == 'recon/state' and rel.suffix == '.tsv'
-    game_patch = re.fullmatch(r'recon/patches/[a-zA-Z0-9_-]+/' + GAME_PATCH_NAME, r)
+    game = r.startswith(A.suites.SOURCE_DIR + '/game/')
     tree_change = migration and (
         r.startswith(A.suites.LEGACY_SOURCE_DIRS[-1] + '/')
         or r in ('.gitattributes', 'recon/provenance.json', A.suites.PATH_MIGRATIONS)
         or re.fullmatch(r'recon/results/tree-migration-[a-f0-9]{64}\.json', r))
-    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file or game_patch or tree_change):
+    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file or tree_change):
         raise ValueError('Path outside the publishable set: %s' % r)
-    if (migration or game_patch or r == 'analysis/match_status.json') and (Path(root).resolve() / rel) != p:
+    if (migration or game or r == 'analysis/match_status.json') and (Path(root).resolve() / rel) != p:
         raise ValueError('Redirected game publication path: %s' % r)
     return p
 

@@ -240,6 +240,11 @@ def promote_inventory(path, verify_only, allow_neutral, failpoint):
     return report
 
 
+def game_shared_sources(*roots):
+    import mktree
+    return {source for root in roots for source in mktree.shared_headers(root).values()}
+
+
 def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None, delta=None, correction=None):
     A.ensure_consistent()
     if A.RECOVERY_LOCK.exists():
@@ -398,6 +403,15 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                                    for x in (B, C, R)],
                         'after': {m: E.module_counts(C['status'], m) for m in C['status']},
                         'outputs': {p: A.sha(v) for p, v in publish.items() if v is not None}}
+
+            # 5. headers that the game modules share: their linked images must not change
+            game = sorted(set(publish) & game_shared_sources(broot, croot))
+            if game:
+                import library_gate
+                bad = library_gate.game_guard(library_gate.game_build(broot), library_gate.game_build(croot))
+                if bad:
+                    raise RuntimeError('Shared game header changes the game modules: ' + str(bad[:20]))
+                report['game_modules'] = {'shared_headers': game, 'images': 'unchanged except timestamps'}
 
             # 6. publish
             changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))

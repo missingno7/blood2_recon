@@ -27,8 +27,9 @@ METHODS={
 
 def game_inputs():
     paths=[]
-    for folder in (Path(A.suites.input_path('assets/blood2src')),
-                   A.ROOT / A.suites.source_component('ltguimgr'), A.ROOT / 'recon/patches/b2_21'):
+    for folder in (Path(A.suites.input_path('assets/blood2src')), A.ROOT / mktree.GAME,
+                   A.ROOT / A.suites.source_component('ltguimgr'),
+                   *(A.ROOT / d for sources in mktree.HEADERS.values() for d in sources)):
         paths.extend(p for p in folder.rglob('*') if p.is_file())
     paths.extend(Path(measure.target_oracle(t[4], True)) for t in measure.TARGETS)
     return {str(p.resolve()):A.image_identity(p) for p in paths}
@@ -52,7 +53,7 @@ def game_build(root, use_source=True):
     root=Path(root).resolve();out=root/'game-check';out.mkdir()
     tree=out/'tree'
     if tree.exists() or not tree.resolve().is_relative_to(root): raise RuntimeError('Game tree is not fresh private storage')
-    mktree.make('b2_21',dst=str(tree),pristine=A.suites.input_path('assets/blood2src'))
+    mktree.make(tree,root=root)
     library=None
     if use_source and (root/BL.SOURCE).exists():
         if A.sha((root/BL.HEADER).read_bytes())!=HEADER_SHA:

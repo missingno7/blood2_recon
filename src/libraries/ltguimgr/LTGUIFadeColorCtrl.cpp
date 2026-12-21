@@ -17,7 +17,7 @@
 // Classes: EXACT_BINARY_RECONSTRUCTION = compiles to the released-lib COMDAT byte for byte
 // (relocation targets compared symbolically) with the listed VC5 back end(s);
 // BINARY_DECOMPILED = recovered from the object code, residual listed.
-// cshell: matches the shipping CSHELL.DLL 2.1 copy when built against build/src/b2_21.
+// cshell: matches the shipping CSHELL.DLL 2.1 copy when built against build/src/game.
 //   EXACT_BINARY_RECONSTRUCTION  CLTGUIFadeColorCtrl::CLTGUIFadeColorCtrl [msvc5_sp3,msvc5_rtm] cshell:msvc5_sp3,msvc5_rtm
 //   BINARY_DECOMPILED            CLTGUIFadeColorCtrl::GetCurrentColor     [] cshell:no residual: msvc5_sp3 bytes differ at 0x59; msvc5_rtm size 208 != 240
 //   EXACT_BINARY_RECONSTRUCTION  CLTGUIFadeColorCtrl::GetCurrentFadePerce [msvc5_sp3,msvc5_rtm] cshell:msvc5_sp3,msvc5_rtm

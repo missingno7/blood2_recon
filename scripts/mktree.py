@@ -1,31 +1,37 @@
-"""Materialize a reconstruction source tree: pristine released source + ordered patch series.
+"""Assemble the directory layout that Monolith's game project files expect.
 
-The released Blood II source may not be redistributed (EULA section 8b), so the repository stores
-only our changes, as unified diffs in recon/patches/<series>/NNNN-*.patch, each with a header that
-records the evidence for the change. Trees are materialized under build/src/<series>/ (git-ignored).
+The game source is src/game. Its projects also use the engine's public headers and the shared library
+headers through ..\\AppHeaders and ..\\Misc, which live once, under src/engine/public and src/libraries.
+This script copies all of them into build/src/game (git-ignored) in the released layout. The prebuilt
+libraries of the released source package are not redistributed; they are taken from assets/blood2src.
 
 Usage:
-  python scripts/mktree.py make [--series NAME] [--upto NNNN]   # -> build/src/NAME
-  python scripts/mktree.py diff --series NAME --name 0001-short-title FILE [FILE...]
-       # writes recon/patches/NAME/<name>.patch from the edited files in build/src/NAME
-       # (relative to the tree root) against the tree state *before* this patch.
+  python scripts/mktree.py [--out DIR]
 """
-import argparse, contextlib, difflib, filecmp, glob, os, shutil, subprocess, sys
+import argparse, contextlib, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-PRISTINE = os.path.join(ROOT, 'assets', 'blood2src')
-PATCHES = os.path.join(ROOT, 'recon', 'patches')
 GIT_PATCH = r'C:\Program Files\Git\usr\bin\patch.exe'
+GAME = 'src/game'
+HEADERS = {'AppHeaders': ('src/engine/public',),
+           'Misc': ('src/libraries/stdlith', 'src/libraries/stdlith/game', 'src/libraries/barelist',
+                    'src/libraries/gamespy', 'src/libraries/ltguimgr/include')}
+LIBRARIES = ('BareList.lib', 'GameSpyMgr.lib', 'LTGUIMgr.lib', 'StdLith.lib')
+RELEASED = 'assets/blood2src'
 
 
-def series_files(series, upto=None):
-    from agent import agentlib
-    agentlib.ensure_consistent()
-    fs = sorted(glob.glob(os.path.join(PATCHES, series, '*.patch')))
-    if upto:
-        fs = [f for f in fs if os.path.basename(f)[:4] <= upto]
-    return fs
+def shared_headers(root=ROOT):
+    """{tree path: repository path} of the headers that the game shares with the engine and libraries."""
+    out = {}
+    for folder, sources in HEADERS.items():
+        for source in sources:
+            for p in sorted((Path(root) / source).glob('*.h')):
+                rel = folder + '/' + p.name
+                if rel.casefold() in (k.casefold() for k in out):
+                    raise ValueError('Two shared headers have the same name in the game tree: ' + rel)
+                out[rel] = source + '/' + p.name
+    return out
 
 
 def apply_patch(patch, dst, quiet=False, backend='patch', strict=False):
@@ -42,17 +48,24 @@ def apply_patch(patch, dst, quiet=False, backend='patch', strict=False):
                           ['-d', dst, '-i', os.path.abspath(patch)], capture_output=True, text=True)
 
 
-def make(series, upto=None, dst=None, before=None, pristine=None, backend='patch', patches=None):
-    dst = dst or os.path.join(ROOT, 'build', 'src', series)
+def make(dst=None, root=ROOT, released=None):
+    """Assemble the tree from the sources under root. released: the released package that holds the libraries."""
+    import suites
+
+    dst = str(dst or os.path.join(ROOT, 'build', 'src', 'game'))
+    released = Path(released or suites.input_path(RELEASED))
     if os.path.exists(dst):
         shutil.rmtree(dst)
-    shutil.copytree(pristine or PRISTINE, dst)
-    for p in series_files(series, upto) if patches is None else patches:
-        if before and os.path.basename(p) >= before:
-            continue
-        r = apply_patch(p, dst, quiet=True, backend=backend)
-        if r.returncode:
-            raise SystemExit('patch failed: %s\n%s%s' % (p, r.stdout, r.stderr))
+    shutil.copytree(Path(root) / GAME, dst)
+    for rel, source in shared_headers(root).items():
+        target = Path(dst) / rel
+        if target.exists():
+            raise ValueError('A game file hides the shared header ' + source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(root) / source, target)
+    (Path(dst) / 'Misc').mkdir(exist_ok=True)
+    for name in LIBRARIES:
+        shutil.copyfile(released / 'Misc' / name, Path(dst) / 'Misc' / name)
     return dst
 
 
@@ -99,45 +112,10 @@ def private_output(directory, out, filename, local_temp=True):
         yield lane, str(report)
 
 
-def diff(series, name, files):
-    work = os.path.join(ROOT, 'build', 'src', series)
-    base = make(series, dst=os.path.join(ROOT, 'build', 'src', '_base_' + series), before=name + '.patch')
-    out = []
-    for f in files:
-        rel = f.replace('\\', '/')
-        a = open(os.path.join(base, rel), encoding='latin-1', newline='').read().splitlines(True) if os.path.exists(os.path.join(base, rel)) else []
-        b = open(os.path.join(work, rel), encoding='latin-1', newline='').read().splitlines(True)
-        out += difflib.unified_diff(a, b, 'a/' + rel, 'b/' + rel)
-    os.makedirs(os.path.join(PATCHES, series), exist_ok=True)
-    path = os.path.join(PATCHES, series, name + '.patch')
-    hdr = ''
-    if os.path.exists(path):   # keep an existing evidence header
-        old = open(path, encoding='latin-1', newline='').read()
-        hdr = old[:old.find('--- a/')] if '--- a/' in old else ''
-    with open(path, 'w', encoding='latin-1', newline='') as g:
-        g.write(hdr or 'Evidence: <fill in>\n\n')
-        g.writelines(out)
-    shutil.rmtree(base)
-    print('wrote', path)
-
-
 def main(argv):
-    ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['make', 'diff'])
-    ap.add_argument('--series', default='b2_21')
-    ap.add_argument('--upto')
-    ap.add_argument('--name')
-    ap.add_argument('files', nargs='*')
-    a = ap.parse_intermixed_args(argv)
-    if a.cmd == 'make':
-        print(make(a.series, a.upto))
-    else:
-        from agent import agentlib
-        with agentlib.exclusive(agentlib.LOCK):
-            agentlib.ensure_consistent()
-            if agentlib.RECOVERY_LOCK.exists():
-                raise RuntimeError('Publication recovery is in progress')
-            diff(a.series, a.name, a.files)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out')
+    print(make(ap.parse_args(argv).out))
 
 
 if __name__ == '__main__':

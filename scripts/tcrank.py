@@ -36,10 +36,9 @@ def main(argv):
     ap.add_argument('--target', action='append')
     ap.add_argument('--tc', action='append')
     ap.add_argument('--link-tc', default='msvc5_sp3')
-    ap.add_argument('--series', default='b2_21')
     a = ap.parse_args(argv)
     tcs = a.tc or DEFAULT_TCS
-    src = mktree.make(a.series)
+    src = mktree.make()
     out = {'link_tc': a.link_tc, 'targets': {}}
     py = sys.executable
     for name, proj, cfg, outname, oracle in TARGETS:

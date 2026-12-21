@@ -2,8 +2,8 @@
 
 Usage:
   python scripts/build_ltguimgr.py --tree assets/blood2src [--tag pristine] [--tc msvc5_sp3]
-  python scripts/build_ltguimgr.py --tree build/src/b2_21  [--tag b2_21]  [--tc msvc5_sp3]
-  options: --rev release|b2_21   source revision (default: b2_21 if the tree is build/src/b2_21,
+  python scripts/build_ltguimgr.py --tree build/src/game  [--tag game]  [--tc msvc5_sp3]
+  options: --rev release|b2_21   source revision (default: b2_21 if the tree is build/src/game,
                                  else release); b2_21 defines LTGUIMGR_REV_B2_21
            --flags "..."         override compile flags
            --shared-pch          diagnostic /YX with one cache across TUs
@@ -104,7 +104,7 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(os.path.join(ROOT, a.tree) if not os.path.isabs(a.tree) else a.tree)
     base_tag = a.tag or os.path.basename(tree.rstrip('\\/'))
-    rev = a.rev or ('b2_21' if os.path.basename(tree.rstrip('\\/')) == 'b2_21' else 'release')
+    rev = a.rev or ('b2_21' if os.path.basename(tree.rstrip('\\/')) == 'game' else 'release')
     tcs = a.tc.split(',')
     rc = 0
     for tc in tcs:

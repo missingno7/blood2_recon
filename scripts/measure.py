@@ -1,7 +1,7 @@
 """Build + measure every source-available target against its oracle; write analysis/match_status.json.
 
 Usage:
-  python scripts/measure.py [--series b2_21] [--tc msvc5_sp3] [--link-tc TC] [--stock-link-host]
+  python scripts/measure.py [--tc msvc5_sp3] [--link-tc TC] [--stock-link-host]
                             [--dx dx6sdk] [--only NAME] [--no-build]
 
 This is the single authoritative measurement of source-available modules. For each target it records:
@@ -10,7 +10,7 @@ This is the single authoritative measurement of source-available modules. For ea
   - linked-function matching (pecompare --map): bytes SAME_ADDR_EXACT / MASKED_MATCH / UNMATCHED
   - per-object unmatched bytes, and the list of unmatched functions
 """
-import argparse, json, os, subprocess, sys, time
+import argparse, hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -47,10 +47,14 @@ def ltguimgr_pch(a):
     return 'shared' if a.shared_pch else 'per-tu'
 
 
-def metadata(a, patches):
-    return {'series': a.series, 'toolchain': toolchain_tag(a), 'dx': a.dx,
+def metadata(a, src):
+    """src: the assembled game tree that was built."""
+    files = {p.relative_to(src).as_posix(): p.read_bytes() for p in sorted(Path(src).rglob('*')) if p.is_file()}
+    digest = hashlib.sha256()
+    for rel, data in files.items():
+        digest.update(('%s %s\n' % (rel, hashlib.sha256(data).hexdigest())).encode())
+    return {'source': mktree.GAME, 'source_sha256': digest.hexdigest(), 'toolchain': toolchain_tag(a), 'dx': a.dx,
             'ltguimgr_pch': ltguimgr_pch(a),
-            'patches': [os.path.basename(p) for p in patches],
             'generated': time.strftime('%Y-%m-%d %H:%M:%S')}
 
 
@@ -150,7 +154,6 @@ def target_status(target, rep, a, lane, stock=False):
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument('--series', default='b2_21')
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--link-tc')
     ap.add_argument('--stock-link-host', action='store_true', help='measure with the previous linker host selection')
@@ -163,7 +166,7 @@ def main(argv):
     ap.add_argument('--rebuild-libraries', action='store_true', help='repeat BareList even after in-run archive equivalence')
     ap.add_argument('--out')
     ap.add_argument('--lane-dir', type=Path, help='fresh private source, build and report directory')
-    ap.add_argument('--candidate', type=Path, help='apply a diagnostic patch after the series in --lane-dir')
+    ap.add_argument('--candidate', type=Path, help='apply a diagnostic patch to the game source in --lane-dir')
     ap.add_argument('--patch-backend', choices=('patch', 'git'), default='patch',
                     help='git is an exploratory fallback for private diagnostics only')
     a = ap.parse_args(argv)
@@ -191,19 +194,19 @@ def run(a, lane, report):
     tag = toolchain_tag(a)
     build_tag = tag + ('-stock' if a.stock_link_host else '') + '-ltgui-' + ltguimgr_pch(a)
     if lane:
-        src = mktree.make(a.series, dst=str(lane / 'src'), pristine=suites.input_path('assets/blood2src'),
-                          backend=a.patch_backend)
+        src = mktree.make(lane / 'src')
         if a.candidate:
             p = mktree.apply_patch(a.candidate, src, backend=a.patch_backend)
             if p.returncode:
                 raise SystemExit('REJECT: candidate does not apply\n' + p.stdout + p.stderr)
     else:
-        src = mktree.make(a.series, pristine=suites.input_path('assets/blood2src')) if not a.no_build else os.path.join(ROOT, 'build', 'src', a.series)
+        src = mktree.make() if not a.no_build else os.path.join(ROOT, 'build', 'src', 'game')
     output = str(lane / 'measure') if lane else os.path.join(ROOT, 'build', 'measure')
     status = json.loads(Path(report).read_text()) if os.path.exists(report) else {}
     status.setdefault('_meta', {})
-    status['_meta'].pop('gate', None)
-    status['_meta'].update(metadata(a, mktree.series_files(a.series)))
+    for stale in ('gate', 'series', 'patches'):
+        status['_meta'].pop(stale, None)
+    status['_meta'].update(metadata(a, src))
     if lane:
         status['_meta'].update(patch_backend=a.patch_backend, exploratory=True,
                                candidate=str(a.candidate.resolve()) if a.candidate else None)

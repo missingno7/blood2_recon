@@ -19,7 +19,7 @@ needs `msvcp50.dll` next to it (copied from `VC\REDIST` into `SHAREDIDE\BIN`).
 Env scripts touch only PATH/INCLUDE/LIB of the calling process (no registry, no IDE). Acquisition
 details and per-file hashes: `docs/toolchain_acquisition_log.md`, `C:\tools\provenance\blood2_*.json`.
 
-Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compiler tree> [--link-tc <linker tree>] --src build/src/b2_21 --map`
+Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compiler tree> [--link-tc <linker tree>] --src build/src/game --map`
 (`scripts/measure.py` builds and measures all eight source-available targets).
 
 ## Toolchain policy (owner, 2026-10)

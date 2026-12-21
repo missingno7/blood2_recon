@@ -170,8 +170,8 @@ def main(argv):
     ap.add_argument('--dx', default='dx6sdk')
     ap.add_argument('--link-tc', default=None, help='toolchain for rc/link (default: same as --tc)')
     ap.add_argument('--stock-link-host', action='store_true', help='use the linker on toolchain PATH without staging')
-    ap.add_argument('--src', default=os.path.join(ROOT, 'assets', 'blood2src'),
-                    help='source tree root (default: pristine released source)')
+    ap.add_argument('--src', default=os.path.join(ROOT, 'build', 'src', 'game'),
+                    help='assembled source tree (default: build/src/game, made by scripts/mktree.py)')
     ap.add_argument('--out', default=None)
     ap.add_argument('--jobs', type=int, default=os.cpu_count())
     ap.add_argument('--only', action='append')

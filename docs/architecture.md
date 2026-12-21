@@ -13,7 +13,7 @@ builds into, and how the parts talk to each other. Progress numbers are generate
 | `soft.ren` | Software renderer (reference only, mostly not reconstructed) | `src/renderer/{common,software}` | Intel C++ 3.0 |
 | `softsnd.dll` | Software sound mixer over DirectSound | `src/drivers/audio` | Visual C++ 5 SP3 |
 | `ima.dll` | Interactive music; plays sections through the external IMRT25 runtime | `src/drivers/music` | Visual C++ 5 SP3 |
-| `CShell.dll`, `Object.lto`, `Blood2sv.exe`, `ClientRes` | Game code and server launcher | Monolith's released source plus `recon/patches/<series>`, assembled by `scripts/mktree.py` | Visual C++ 5 |
+| `CShell.dll`, `Object.lto`, `Blood2sv.exe`, `ClientRes` | Game code and server launcher | `src/game`: Monolith's released source with five documented corrections ([game_source.md](game_source.md)) | Visual C++ 5 |
 
 The client and the server compile many of the same files with different options. A change to a shared file must be right for
 both. The two `@sdk24.2a` renderer configurations are comparison builds against the LithTech SDK's renderers; `D3D_SDK242` and
@@ -63,7 +63,6 @@ These layouts are what a 64-bit port has to separate from the in-memory types: s
 | `recon/manifests` | Which file is compiled into which program, how, and where each function sits in the original |
 | `recon/state` | Accepted byte-identical functions per program; written only by the gate |
 | `recon/provenance.json` | Where each file came from: released source, sibling engine versions, or binary evidence |
-| `recon/patches` | Changes to the released game source |
 | `recon/knowledge` | Compiler rules, header owners, portability table, research records |
 | `recon/corrections`, `recon/results`, `recon/path_migrations.tsv` | Corrections, gate receipts, old-to-new paths |
 | `recon/engine`, `recon/drivers` | Frozen logs from before the move |

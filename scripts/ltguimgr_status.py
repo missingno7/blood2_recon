@@ -5,7 +5,7 @@ Usage:
 
   --build          (re)build LTGUIMgr with scripts/build_ltguimgr.py for both available VC5 back
                    ends (msvc5_sp3, msvc5_rtm), against the pristine tree (released-lib target) and
-                   against build/src/b2_21 (shipping CShell 2.1 target, rev b2_21).
+                   against build/src/game (shipping CShell 2.1 target, rev b2_21).
   --write-headers  rewrite the generated PROVENANCE block in the canonical LTGUIMgr sources
 
 Targets
@@ -49,7 +49,7 @@ def defined_in_cpp(text):
 
 
 def build_all():
-    for tree, tag in (('assets/blood2src', 'pristine'), ('build/src/b2_21', 'b2_21')):
+    for tree, tag in (('assets/blood2src', 'pristine'), ('build/src/game', 'b2_21')):
         subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'build_ltguimgr.py'), '--tree', tree,
                         '--tag', tag, '--tc', ','.join(TCS), '--quiet'], check=True)
 
@@ -153,7 +153,7 @@ def write_header(cpp, per):
              '// Classes: EXACT_BINARY_RECONSTRUCTION = compiles to the released-lib COMDAT byte for byte',
              '// (relocation targets compared symbolically) with the listed VC5 back end(s);',
              '// BINARY_DECOMPILED = recovered from the object code, residual listed.',
-             '// cshell: matches the shipping CSHELL.DLL 2.1 copy when built against build/src/b2_21.']
+             '// cshell: matches the shipping CSHELL.DLL 2.1 copy when built against build/src/game.']
     for k, e in sorted(per.items(), key=lambda kv: kv[1]['method']):
         if e['origin'] != 'RECON_CPP':
             continue

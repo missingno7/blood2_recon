@@ -120,6 +120,17 @@ class ApplyTests(unittest.TestCase):
             with self.subTest(ops=ops), self.assertRaisesRegex(ValueError, 'include_dirs|source-tree|unknown fields'):
                 apply(ops, man=man)
 
+    def test_library_include_dirs(self):
+        man = json.loads(json.dumps(MAN))
+        man['libraries'] = {'sound': {'include_dirs': ['src/a', 'build/src/b2_21/AppHeaders', 'C:/sdk']}}
+        man['translation_units'][1]['lib'] = 'sound'
+        op = {'op': 'set_default_include_dirs', 'library': 'sound', 'include_dirs': ['src/a', 'src/public', 'C:/sdk']}
+        out, report = apply([op], man=man)
+        self.assertEqual((out['libraries']['sound']['include_dirs'], report['touched']), (op['include_dirs'], [TWO]))
+        for ops in ([dict(op, library='none')], [dict(op, include_dirs=['src/a', 'src/public'])]):
+            with self.subTest(ops=ops), self.assertRaisesRegex(ValueError, 'unknown library|source-tree'):
+                apply(ops, man=man)
+
     def test_only_a_delta_may_come_without_text_edits(self):
         empty = b'{"edits": []}'
         self.assertEqual(A.patch_value(empty, allow_empty=True), {'edits': []})

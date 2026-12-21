@@ -1355,8 +1355,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
          set_include_dirs {tu, include_dirs: [directory] | null}: the TU's complete ordered project include path, or null to
              use the suite's default. New entries must be directories of the source tree; toolchain and SDK directories
              stay as they are listed;
-         set_default_include_dirs {include_dirs: [directory]}: the suite's default, same rules; every TU that uses the
-             default before the change must be claimed;
+         set_default_include_dirs {include_dirs: [directory], library: name (optional)}: the default of the suite or of
+             one of its libraries, same rules; every TU that uses that default before the change must be claimed;
          add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
@@ -1406,12 +1406,14 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
         if tu_key(t) not in report['created'] + report['touched']:
             report['touched'].append(tu_key(t))
 
+    retired = ('build/src/b2_21/AppHeaders',)         # the assembled game tree; its headers are src/engine/public
+
     def include_dirs_change(now, dirs, what):
         if not (isinstance(dirs, list) and dirs and all(isinstance(d, str) for d in dirs) and len(set(dirs)) == len(dirs)):
             raise ValueError('Manifest delta %s: include_dirs is a non-empty list of distinct directories' % what)
         foreign = [d for d in dirs if d not in now and not (
             d == suites.SOURCE_DIR or d.startswith(suites.SOURCE_DIR + '/') and '..' not in d.split('/') and '\\' not in d)]
-        dropped = [d for d in now if d not in dirs and not suites.local_include(d)]
+        dropped = [d for d in now if d not in dirs and not suites.local_include(d) and d not in retired]
         if foreign or dropped:
             raise ValueError('Manifest delta %s: only source-tree directories may change (added %s, dropped %s)' % (what, foreign, dropped))
 
@@ -1454,11 +1456,15 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                 t['include_dirs'] = list(dirs)
             touch(t)
         elif kind == 'set_default_include_dirs':
-            _delta_fields(op, ('op', 'include_dirs'), what)
-            include_dirs_change(out.get('include_dirs', []), op.get('include_dirs'), what)
-            out['include_dirs'] = list(op['include_dirs'])
+            _delta_fields(op, ('op', 'include_dirs', 'library'), what)
+            library = op.get('library')
+            holder = out if library is None else out.get('libraries', {}).get(library)
+            if holder is None:
+                raise ValueError('Manifest delta %s: unknown library %r' % (what, library))
+            include_dirs_change(holder.get('include_dirs', []), op.get('include_dirs'), what)
+            holder['include_dirs'] = list(op['include_dirs'])
             for t in tus:
-                if 'include_dirs' not in t:
+                if 'include_dirs' not in t if library is None else t.get('lib') == library:
                     touch(t)
         elif kind == 'add_tu':
             _delta_fields(op, ('op', 'tu', 'after', 'before'), what)

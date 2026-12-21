@@ -25856,6 +25856,4398 @@
    "extra_bases": {},
    "historical_unit": "lt1quat",
    "reconstruction_notes": []
+  },
+  "src/game/Blood2Serv/bitmap1.bmp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/bitmap1.bmp",
+   "base_sha256": "f921daf832af5eca821de6254bd2a3341aa0ce68b0b180befb9360ab1c87886a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/CoolServ.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/CoolServ.cpp",
+   "base_sha256": "ca1ba39a2f0a7d598e02c316dbdf9ed7d4919eb928ed2f4b83848f8a765eddc4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/CoolServ.dsp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/CoolServ.dsp",
+   "base_sha256": "eafe2c1792891eb92133dcac0e8a1b76a9ca10f28062354879d375be1739db3e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/CoolServ.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/CoolServ.h",
+   "base_sha256": "681a5c2d31838a40b639a1b3b51a11ff98724c5b28cb861eececa1f46eeca39b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/CoolServ.rc": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/CoolServ.rc",
+   "base_sha256": "1a802940330ecfe0fe735b2b0b9f20bc49a71ecc379c3246f71587b37ef2d187",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/GameServDlg.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/GameServDlg.cpp",
+   "base_sha256": "87a191253677ccf0911b27da3e3e56abdb573118a5a20f9b2b5c804414918f61",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/GameServDlg.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/GameServDlg.h",
+   "base_sha256": "f580f64c747cfc74839d12b6d590fe6bf9055f1d8594396cc994f41092892486",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/MyGameSpyMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/MyGameSpyMgr.cpp",
+   "base_sha256": "ad723afddc2e3a6289a0b5ddd903cf4eeef1f841099cfff28d98bf4bd8869176",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/MyGameSpyMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/MyGameSpyMgr.h",
+   "base_sha256": "9370860fac5b8ae3fe9864cacbfe0d89d6ecb0dbb4b7f360cd07eb3831fe0633",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/NetDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/NetDefs.h",
+   "base_sha256": "993bd523982ef54c87f0dbd0aeeae3991262fe15613caac8ab67f6f67977ab80",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/NetStart.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/NetStart.cpp",
+   "base_sha256": "c810d9ca3ac26a3f4e8629ffe75ddf1cb5e6a8afd776d367d4308bc05dbb7393",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/Blood2Serv/NetStart.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/NetStart.h",
+   "base_sha256": "49b762a64ecec9c504e96916e72b47710ad968ca12d3b13773cabe6ce3d038f7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Res/CoolServ.ico": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Res/CoolServ.ico",
+   "base_sha256": "8959cbb56a39c8c01fa94c4545edb1b0e5087556a46c26ee9a6f6e4ddbaa780e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Res/CoolServ.rc2": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Res/CoolServ.rc2",
+   "base_sha256": "3852d02bf2394055ed04e966af7375f4f595bde51cc1ed4fb018f2a8eb955e94",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Res/game1.bmp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Res/game1.bmp",
+   "base_sha256": "06c45315262f2450c2b40b0e513786678ef1c71e447bbff42d9ce2d8c7c7018a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/resource.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/resource.h",
+   "base_sha256": "3a45c688bb5c7ecb716618c946d72d1a50cf1e940c35cf1236747771f91697a3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/RezFind.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/RezFind.cpp",
+   "base_sha256": "a38432474ffd7adf15ab47f3d024613ed1e1296dd5964ba7ce3f31e4a3eb178b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/RezFind.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/RezFind.h",
+   "base_sha256": "43c50b69e68c6da306a21397a8edc9c514849fe54860901d23b3d647d11b6d12",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/ServerUtils.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/ServerUtils.cpp",
+   "base_sha256": "db956406ac7e392d39a1073e6ec3da157003cd35d61541741c648c02f0cb006c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/ServerUtils.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/ServerUtils.h",
+   "base_sha256": "6e1233d32a842758bbef57f2d2abf86df84d84c08c0051d86ab2537a012321a4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Sparam.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Sparam.cpp",
+   "base_sha256": "456728c3fee4f0ff1e0e196474085572f11253d5e4030099e46f3317e78bc0ba",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Sparam.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Sparam.h",
+   "base_sha256": "6998df010b55532d08d97d9347528582488d817daa21e886ccde6524f38a5a4e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/StdAfx.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/StdAfx.cpp",
+   "base_sha256": "33db6cd4b9429ff02f9f64a7103b2fa2ea7bc216ba3d350db65c18842b8045fa",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/StdAfx.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/StdAfx.h",
+   "base_sha256": "b5478c0805f7275c4cbf8fb124c96baef23e90ed95f45082df478f0a6d8a1eb9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Utils.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Utils.cpp",
+   "base_sha256": "6ebeba8a99e6885408f3a008b7316e6673fb50f3db2c85619e4729a4cbe8d0f3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Blood2Serv/Utils.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Blood2Serv/Utils.h",
+   "base_sha256": "e4232b2be0f39bb9446c10baa48a5c6cdd309c5369319b227137711fbd9cd6a5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/AddOn.bmp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/AddOn.bmp",
+   "base_sha256": "06c45315262f2450c2b40b0e513786678ef1c71e447bbff42d9ce2d8c7c7018a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/bitmap1.bmp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/bitmap1.bmp",
+   "base_sha256": "f921daf832af5eca821de6254bd2a3341aa0ce68b0b180befb9360ab1c87886a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/ClientRes.dsp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/ClientRes.dsp",
+   "base_sha256": "11b3739f50867a5a376570d6deed5ff16299d91439302ebba17c26e82636ff5e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/ClientRes.rc": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/ClientRes.rc",
+   "base_sha256": "cc635e26e01b93e83e6202a336e7dda6af70bf681dbe731eedd82b450bcedfbd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/credits.txt": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/credits.txt",
+   "base_sha256": "a9cf19f304ccc129835fff50bc44615fbe8db0cc8aa511faee0868d82054e5c7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientRes/credits_ao.txt": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientRes/credits_ao.txt",
+   "base_sha256": "8f17558dd487cc3353b227871eb9ad4c4138bca773ff0542c98e3e57601ec497",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BaseLineSystemFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BaseLineSystemFX.cpp",
+   "base_sha256": "e0ecc99ba4b16e4055a8cb7554d256262f9ae9436106f3d1b1754bc863dbbf72",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BaseLineSystemFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BaseLineSystemFX.h",
+   "base_sha256": "03a07645e81015196bf8d7a5f031a81a75411d3f4d287f8874c9a4d70dec0024",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BaseParticleSystemFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BaseParticleSystemFX.cpp",
+   "base_sha256": "34e41cf4f0735f5d8d61b83bdd9a1592020f63dfcdd90d9d5646ff4fbf73eb13",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BaseParticleSystemFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BaseParticleSystemFX.h",
+   "base_sha256": "97a93fccef91170c546da4f66274082517b026b3c049a3e6905f03899a0aa7c2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodClientShell.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodClientShell.cpp",
+   "base_sha256": "7844346a0d1dedf0b819066ca0c5973210a46f5309ebc3099701351bc51a5452",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodClientShell.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodClientShell.h",
+   "base_sha256": "00c217428619071a260d2b1e9b44c5b828ee2ef5e4a860c7ea3cdd9964b34649",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/BloodSplatFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodSplatFX.cpp",
+   "base_sha256": "5d381f9d6af3203ad53d964e6dff497e291bd75c9605978915a499b5566cab3a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodSplatFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodSplatFX.h",
+   "base_sha256": "ac0aadb1062dec0769d88932448e1b6a517899d6c3d18acd2c7600c51b7d71f7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodTrailFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodTrailFX.cpp",
+   "base_sha256": "be89d9d529e37e946038fcb25b7c8ea30d1ab16cbc471b4ecebc4dac608f2747",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodTrailFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodTrailFX.h",
+   "base_sha256": "dca7bd301ca4fe8d23a174a60758e804276c91eec4a611ff8abdbde7f5972f82",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodTrailSegmentFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodTrailSegmentFX.cpp",
+   "base_sha256": "4cb5028429631fe892d1c7f25998107de37ae30aa0f6bac97ad51b29def6fab6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BloodTrailSegmentFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BloodTrailSegmentFX.h",
+   "base_sha256": "5d980dda391d80b6c379b22ad4aa49c2acb65e9f36db7109672d1722691cb683",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BulletImpactSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BulletImpactSFX.cpp",
+   "base_sha256": "d66fadc96bee5a39e92c26e24683b67193cb30551fe4f006e93d59b282f442fa",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/BulletImpactSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/BulletImpactSFX.h",
+   "base_sha256": "93b0cb9032a2be577aad95af7107509bcc6de2de285f8c4c2245862649480578",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CameraFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CameraFX.h",
+   "base_sha256": "5d76c3c1d1aec31baca9620b59f2b9c1c7fcc36b9af14993a0d18c57d13a5be8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CastLineFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CastLineFX.cpp",
+   "base_sha256": "327a2fea48f05234224f6f259b59b5e464c02cfb5fb6b16012a59e6ced620afb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CastLineFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CastLineFX.h",
+   "base_sha256": "967ba51ab5f0228dca4218bcc27fbe1d7c7bfaa65801f252786da09d9d53e83f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/client_physics.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/client_physics.cpp",
+   "base_sha256": "a2d7fcae81f82df02406aa3b586897aff9c409e803e315f233fbe33e3d65de16",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/client_physics.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/client_physics.h",
+   "base_sha256": "73c1174843a30901d667841b815a06cbd21d05bb59fe89e38c6f039f076b7263",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ClientShellDLL.dsp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ClientShellDLL.dsp",
+   "base_sha256": "8d0f1f4e734bd7529ed8310703bbf71cb1423b0d9b9b4a7f0420141aeb312d65",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/ClientShellDLL.rc": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ClientShellDLL.rc",
+   "base_sha256": "2c2db6e483d5147d842ec76a0ee519c158b5543f6e226f288f4949fbab1ad1dd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ClientUtilities.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ClientUtilities.cpp",
+   "base_sha256": "9af3aeb6cdc9833f91e0c63f307312b2ca4cf61766512e11d357874a6a31be02",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ClientUtilities.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ClientUtilities.h",
+   "base_sha256": "c7d447156d8052968dcca599e27e608fc6b22bd90b04fcb9c69922b3c70f1fd8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CommLink.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CommLink.cpp",
+   "base_sha256": "d870df0e5486ea70ee88c6f9829bb8257dbe8566c26905f1c56734ae50300e92",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CommLink.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CommLink.h",
+   "base_sha256": "d6dea2ec6fff1abeb7f4ca0f63c851f4bb468bbc4b615f21cc7fcbd3a740f702",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/ConfigMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ConfigMgr.cpp",
+   "base_sha256": "40dec4e0d7925a78fe3f9adfd4c2fd43c4339e689e01a6a16054a1282386fc23",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ConfigMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ConfigMgr.h",
+   "base_sha256": "daf021ea8de48f774a0676f067bfd8721ef7fcf90be050913d6f18b28a572ed5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Credits.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Credits.cpp",
+   "base_sha256": "d5d6a46755bbfe5a2e95c4537abba11e60bf4e0cd7e12ac13ef8977d1bc224d4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Credits.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Credits.h",
+   "base_sha256": "4142c178e95a4fbe7d6291c09415b12f36600134015a82fc48fb6a3ab7a3d48f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CreditsWin.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CreditsWin.cpp",
+   "base_sha256": "ef7e9308a40a73c9e422fb0a52eba30f7eb16264dce562f3572abf0ca797fd2e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/CreditsWin.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/CreditsWin.h",
+   "base_sha256": "f5a08287c78f32399a73d7e21342934bc9bdb689c4df02cf694fa02e5f1d1369",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/debugline.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/debugline.cpp",
+   "base_sha256": "c1f0be9d4a4a06692c98b9c9bce7f1dbd2f86294b2219cec0c4fcaed98d3f310",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/debugline.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/debugline.h",
+   "base_sha256": "88c4a9848ebed8d81031223397a522e5617de11e237d15f18d6a66fcc541f22d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ExplosionFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ExplosionFX.cpp",
+   "base_sha256": "543eb9d6f890199019a0b98a3ad545d0826bdd19b6a6f3a6c5d0f98452791342",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ExplosionFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ExplosionFX.h",
+   "base_sha256": "2bc5a35f4da4929bdb0f10652d9014a56fdf9fe561d7ad320bf1dcf0f042dc18",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/FlashlightFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/FlashlightFX.cpp",
+   "base_sha256": "f623447fbe64461b421b404a88fb259cdc998e600f14121f350a32dc325192db",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/FlashlightFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/FlashlightFX.h",
+   "base_sha256": "4104c2326fb550b6c8ff3565990a50439081f03e36775a2ee73181002169f7cf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/FragInfo.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/FragInfo.cpp",
+   "base_sha256": "bae0a3db7388d5209753df0e3f64c008cb3d977cb988e1d8b6443a3bb073282a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/FragInfo.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/FragInfo.h",
+   "base_sha256": "75e08be25826093666c13c66e607fb255a07a9467213750b55f08ff15e642e61",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/GameStates.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/GameStates.cpp",
+   "base_sha256": "b69a1b08051aa8ce33cc26a5bf8fb5250c940e3af1253a87e194cf7ecc23b0f8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/GameWeapons.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/GameWeapons.cpp",
+   "base_sha256": "292753e7a91be363aa955731d552f967845c6a783dd6aeec954db59e2d2128d7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/GameWeapons.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/GameWeapons.h",
+   "base_sha256": "c5f9176a2f6ad7c28dedb5ec24c710a16f1c2f4957d1efb793cf77e42e8378e0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/gibfx.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/gibfx.cpp",
+   "base_sha256": "4e448e2303e82eed903ae31a557a83963ea424f0c0a69406947ef5e6793858c5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/GibFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/GibFX.h",
+   "base_sha256": "25ed996dcab24016c09b950d88ae4d9d5eef7ef4a456de44c4e271a29fbd2518",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/IKChainFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/IKChainFX.cpp",
+   "base_sha256": "b85703b849ec54308671c50e4ea0a48e5cbe1cf587c41d3c09b7e7bdcf054fe1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/IKChainFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/IKChainFX.h",
+   "base_sha256": "cc83bf9b415d918adce15482b00d309d56e8cfa2e522ea1c6acaa5fddb2d1017",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/IpMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/IpMgr.cpp",
+   "base_sha256": "9c78b4936ca819086c8a01deb0f4d8eb08d883a04e2fc5f06a7527a9385ee07e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/IpMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/IpMgr.h",
+   "base_sha256": "2bde56ad3206659bd1b4522b8dbf783464aac3c07d86518aa2babcca5b9d12c7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/KeyFixes.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/KeyFixes.cpp",
+   "base_sha256": "e9d59e0a3c095cefb43358da3f3b94f101674238bde0eedeb80b37a1b6ba2426",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/KeyFixes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/KeyFixes.h",
+   "base_sha256": "d4e4c1d4bb72ddf115e9685da0f055627b3395102175e2cc2701bcccc58f5868",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LaserBeamFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LaserBeamFX.cpp",
+   "base_sha256": "7f729e2e2b79fc9111b9b16e152ace1a274177d280ed9c0ac12e3535665a87d1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LaserBeamFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LaserBeamFX.h",
+   "base_sha256": "92c0b68304f9f57ee13e1de632b512dfab5fc9f34f4083049bd6dd78518524b1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LaserFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LaserFX.cpp",
+   "base_sha256": "26791e491817c906edcd8fd2469382c8e910caf3193fcc6e798037dbdd197f45",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LaserFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LaserFX.h",
+   "base_sha256": "1814ba9d13187390382e42caaa7bdc958685e02ff0ae129e4ae44b9ffb2ed07a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightFX.cpp",
+   "base_sha256": "ad0e75b3f16882b0a1b4fb65ddbfe11b2d8bce0ea84a60bb0c362e936ed887e5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightFX.h",
+   "base_sha256": "bdeae16d078380ee9286d931081da640196290dd56c07f03a38dbf9e4f5d4297",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightningFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightningFX.cpp",
+   "base_sha256": "d66d01cde4b40f3fd7eb35253f9e69a4fabd0d3c28e266ac289a45906f79ab94",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightningFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightningFX.h",
+   "base_sha256": "56f81f64cd11baacb04126758faf1b1d66ef8bbf4b0a2d201429cca670ff75ec",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightningSegmentFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightningSegmentFX.cpp",
+   "base_sha256": "5e18b83951d3878fd3feb54c166a6141e6f28caaca9aec9aeaa5c2213ac95a5a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LightningSegmentFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LightningSegmentFX.h",
+   "base_sha256": "42305981f2d859eb7e4961a4a57d0ece0ac7c28d1d4d343fd889bda023411172",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LoadSave.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LoadSave.cpp",
+   "base_sha256": "e14d955f702a8576e7807fcb4596d13d4f40f2695616f8b47a154d3a9caf680d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LoadSave.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LoadSave.h",
+   "base_sha256": "877b4cb975acf53a2823f30a295fc6f6996442547907ac1fee2e594ca514aa38",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LoadScreenData.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LoadScreenData.cpp",
+   "base_sha256": "210441d9aaa659c2b1d08dddccb60a4a6606b201e137d3036d6bf6d5fc5e0c78",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/LoadScreenData.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/LoadScreenData.h",
+   "base_sha256": "64bd910e935f2b5805311a0a8adb15f3138d82ba37c57e19034534a43e1816e8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MainMenus.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MainMenus.cpp",
+   "base_sha256": "8ee76af4b06a037093e04df5e3be33cdab6d03f49018884d5385a429b270db07",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MainMenus.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MainMenus.h",
+   "base_sha256": "3803162e1fa82494808dcd4531e93fa52b0fc39b432c87df80ddbabda9a5fea0",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MarkSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MarkSFX.cpp",
+   "base_sha256": "cd27ee44547271670feb26b0e457c96e7c3563545e6d5c7269ff79fd9d167a2b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MarkSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MarkSFX.h",
+   "base_sha256": "db53770f99cf3a46c3185b29ede685e6bb37c0098938656811b7c49816c1909d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Menu.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Menu.cpp",
+   "base_sha256": "debb6ef664cfa39f7103386528c5f0d4418b3c754a2ef067e708188bb1d95d21",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Menu.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Menu.h",
+   "base_sha256": "8ad4c19dc974a38472b71a3d0e67598f3bf57e187e839a57da76d54886a88860",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuBase.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuBase.cpp",
+   "base_sha256": "00a49bcd0c386cfbe031ddd4bd6ecea0c17d71c3468326bd22bc17951448b955",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuBase.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuBase.h",
+   "base_sha256": "ad044d62e08e537811c4ca8417b9141f195a73d8284001651738818392ec1469",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuBloodBath.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuBloodBath.cpp",
+   "base_sha256": "9b1b3053dbad6f4804c00eec79c22f5d81b935682a0eaf73c19525780863f558",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuBloodBath.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuBloodBath.h",
+   "base_sha256": "772a43eb24f275e6786bcf33911985abfcde968e97b30e4371d38898b3af68fa",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacter.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacter.cpp",
+   "base_sha256": "9cd617fd9f3f8be1f1065243a4906e4ecedd9a7a6822c477ebc2f8a913b5fc81",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacter.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacter.h",
+   "base_sha256": "24e69bc247109af2f63bfd6d9f373e4b8b893530b8e307eec852f9e0248a12db",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacterFiles.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacterFiles.cpp",
+   "base_sha256": "fe31aebf344d2518e0c10b6f90f4d849c89cbf1b298279b89cde49026ad8a67d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacterFiles.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacterFiles.h",
+   "base_sha256": "e231b385d735693add173bc1c76aa7fb7e40c7c7a0f14dfcb14228a7c8c2f18f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacterSelect.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacterSelect.cpp",
+   "base_sha256": "a4eb57a1d7b271695c1d449b87647c86a21b2db5cda3542738721d2d9f5b135a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCharacterSelect.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCharacterSelect.h",
+   "base_sha256": "b64224d4e786293f8d83666e014d9f7ee763e98f1fadd9411b45517054af4899",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCommands.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCommands.h",
+   "base_sha256": "e90a35aa88f76862d5b7bf5d5fcaf51e27be99c83b4761bef6c443962e8cf6ae",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuControls.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuControls.cpp",
+   "base_sha256": "021bae79acaa4624ae9782f152443e9294f2deb9c9aa072fab7beb6f1aa843a2",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuControls.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuControls.h",
+   "base_sha256": "17f940f3ddcc1412e4ac1ea8b4d182aff83960798d180de5e76d5f4e505de9f5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuCustomLevel.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCustomLevel.cpp",
+   "base_sha256": "38928fe7531ebfe45adb89de5981f33345b7891a6ba08ec17454f0704472db15",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuCustomLevel.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuCustomLevel.h",
+   "base_sha256": "37ccf09fa3d5e712b2766ad84fa6ce60361ea7035f8d18a4e25114bcda1e51ee",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuDifficulty.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuDifficulty.cpp",
+   "base_sha256": "ff8c3eedfedd127586b4bdc1d7c091f8cac6b31865f3ed1244e9f89ca7caa2f6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuDifficulty.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuDifficulty.h",
+   "base_sha256": "efdd51f96e6d15f8b0111fd4c148ee31c8cacbbce25b47df7fd575f521ce0c6c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuDisplay.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuDisplay.cpp",
+   "base_sha256": "d25476ad0fcf53ed00c6e820d8ea2d1d70e98db2e5fed77eea3decd4e8b8eda4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuDisplay.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuDisplay.h",
+   "base_sha256": "1b9d9f3170930971777a917c04f5b7f1fcfcb1b0d1595b5b3a1dd8d58178ba8a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuJoystick.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuJoystick.cpp",
+   "base_sha256": "6500e429d2e1b6d291aaa8e964b657cba0999ac1c5a6d3bcdc2c2678f4ffa081",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuJoystick.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuJoystick.h",
+   "base_sha256": "a1c6d74c91d643b0cde6209a89f39b6a88c7f620d19cb2653cf841763a75dd5a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuJoystickAxis.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuJoystickAxis.cpp",
+   "base_sha256": "acf8d81418191c21a5e705dc54a6bced6437d8ab4132e93c3be5da2bdf741b8e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuJoystickAxis.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuJoystickAxis.h",
+   "base_sha256": "7ee2f7de9b74d795b5f537f3fa36c17805448965cf69a82e7f0bd64e714df761",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuKeyboard.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuKeyboard.cpp",
+   "base_sha256": "d8e26a21f9a3bda2dadc5ccab314243d8509a42573203b92b061e10c2c14c68c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuKeyboard.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuKeyboard.h",
+   "base_sha256": "5396d3d5316cadfa17f6c6c4a8b8f327eefd32fddabd1fb452ed2c00ba2ea868",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuLoadGame.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuLoadGame.cpp",
+   "base_sha256": "bafc7838f399e39441b11c869623397fdad474ffd0d8f763ee83d889f1834039",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuLoadGame.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuLoadGame.h",
+   "base_sha256": "773fa74c53852091836622293c4758fa28a76eb3c1e2942c6d9bc4afca0bd8e6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuMain.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuMain.cpp",
+   "base_sha256": "5333fe0cc6a98782b9c1695d075556fd9f23f3ba8edfe8b279ab2c9aef3a0f5a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuMain.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuMain.h",
+   "base_sha256": "03f4d6d4391ece80aa03422ca6b063b245a12b70809f5afdf3ae72d833a8065d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuMouse.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuMouse.cpp",
+   "base_sha256": "25fb721cc12f5fa788972ef4e071040e89dd667091ad37a2cc099afe2458a4f9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuMouse.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuMouse.h",
+   "base_sha256": "c4cd24207c4d478ddd5150d71c9085e4cffcef0fdfb4c1fd7c26c823749381d1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuOptions.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuOptions.cpp",
+   "base_sha256": "4338c381cce6f2b835be51549c92428b482fe7c00f16104910990265f9fdeab1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuOptions.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuOptions.h",
+   "base_sha256": "69444478d5d503981b285f06f202c3d04dd4f64d52af9f5af59276ba1b050f61",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuSaveGame.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSaveGame.cpp",
+   "base_sha256": "41da1643b9207515e7ba1e4a969a75f830add7c376bc9ef756db3af83dcb607a",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MenuSaveGame.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSaveGame.h",
+   "base_sha256": "5e4d021bc735120fa6d99825fe15b81e584a1f2f5c774c6103818b978029a36a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuSinglePlayer.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSinglePlayer.cpp",
+   "base_sha256": "a9fa9fa9c0fdbcc0372ee76a64662bc9892c0df2a840c969e72472c96e861cd3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuSinglePlayer.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSinglePlayer.h",
+   "base_sha256": "a2261375f37a8c5cf9d898f6e8f68ae9d45ee3f5d33ecee411aa949f2bc449fe",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuSound.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSound.cpp",
+   "base_sha256": "b700999dc6a899bfc0f6b4c7493032b6ca2bf3b0eef659961db5e92860ab4e21",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MenuSound.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MenuSound.h",
+   "base_sha256": "f9ff400da32a5c30f7ee6285091af2846e1c5cce1c4272e272a4dc9976b681d6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MessageBoxHandler.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MessageBoxHandler.cpp",
+   "base_sha256": "51611916e1b276b3d80cc1ea2fe59aea6a18034ec86e8b2470a3446db0a85293",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/MessageBoxHandler.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MessageBoxHandler.h",
+   "base_sha256": "c7a8e299a43ae60ffb6c11d0abedb9ab5e3f01ecb347fb4db6433f6c8388b80b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MessageMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MessageMgr.cpp",
+   "base_sha256": "b865f859d59856d28ea4d454c401cf5be018fad84cebcf5172458690ee4aa2cf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MessageMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MessageMgr.h",
+   "base_sha256": "78947bf13905e3770fe497fab490f3d56b8029944a75d8448fa349b5afa7cd70",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MoveMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MoveMgr.cpp",
+   "base_sha256": "8b60f379f4e4733be7b80092e19e6daad36f53cf55cc0dc2c360187c0873452a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/MoveMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/MoveMgr.h",
+   "base_sha256": "09678b4656b08ff5290cb12229bfd42946a84f18b938a8b78acff01bcc495cbc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Music.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Music.cpp",
+   "base_sha256": "1024e355e8da92ba670b96fc7cec5a57f301ea45e18f0a43f910a914f6e24ee0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Music.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Music.h",
+   "base_sha256": "8fc295323a42d24fefd8557d286cbce2ba935b64fe2d0417c7cfbe64faddda20",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NetInfo.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NetInfo.cpp",
+   "base_sha256": "ca824f2bd7ab16047d1e2139eec60a7ba622b9897dc460e347d07eeb2f0d1cfb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NetInfo.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NetInfo.h",
+   "base_sha256": "73d95d26026e2ce54485805b4117e796f82bfdccd24ef48b72e8ab6282e83366",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NetStart.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NetStart.cpp",
+   "base_sha256": "320bd6f451fc7d08f93c294899af379756fa8432d439731b63c65124057dacbf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NetStart.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NetStart.h",
+   "base_sha256": "72a4070b97c2e7d831b7393160484416db3d53a5fbc354cf46932042fba8d49a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NewStatusBar.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NewStatusBar.cpp",
+   "base_sha256": "c4dee3b2502db56a1a85b94a55c64fca9ddab0a1e69421858b27aeac02e324f5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/NewStatusBar.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/NewStatusBar.h",
+   "base_sha256": "eccd786da2cd6ce1946ae451b14efb15b1940857393b1e9e7f1c865e6cf4d759",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/ObjectFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ObjectFX.cpp",
+   "base_sha256": "1af815cdb07c8e0fcd56bebb723e78b539cd3398221a78e3b3fcf977bf109c48",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ObjectFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ObjectFX.h",
+   "base_sha256": "f10854489408e05859507a3b73cfbbd1ba3514988aa7caf93ec48d992bbfaffe",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleExplosionFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleExplosionFX.cpp",
+   "base_sha256": "68ba5c98212936d16d940834ea0d0f2967b189d338b612f48b96a55379a8f60f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleExplosionFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleExplosionFX.h",
+   "base_sha256": "2c3c36d00e6e9b528dac1ab84f45da1c72be83dbeb8c7711b70698682cf3f53f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleStreamFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleStreamFX.cpp",
+   "base_sha256": "3ee43cbf08fda7abc3697cd9b6b8811f3fed9bde7bd82cd3af5d3556007404c0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleStreamFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleStreamFX.h",
+   "base_sha256": "e516dc9b20acbc5f16a526c97f679fa41f6572c6743b3817f81b38058c2edf40",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleSystemFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleSystemFX.cpp",
+   "base_sha256": "c7cf3ec76a5cc033b2b675364b1e374bb2ae2eb4e352e294b2c69b8840d286a3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ParticleSystemFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ParticleSystemFX.h",
+   "base_sha256": "e6b725709e3d1ad00a70c42989770d84615f3554651729dcc9f033f65e4a01a5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PickupObjectFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PickupObjectFX.cpp",
+   "base_sha256": "1cfefde9141198c0433b2b30430a6f37007e48685946e5900768d1c260a37775",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PickupObjectFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PickupObjectFX.h",
+   "base_sha256": "ccc4af9c8510981047ebba705ca5eac747b5834f480c83f96019e3e5e22c2bbb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/plasma.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/plasma.h",
+   "base_sha256": "844c993370d5b338610ad97b3fddaead9b1794de3533209c521cb1acc8b431b8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/plasma1.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/plasma1.cpp",
+   "base_sha256": "eb088e9f23581746ad5862406f2375fa4d462a7cefe0e2a97f7483a1922cb9db",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PlayerCamera.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PlayerCamera.cpp",
+   "base_sha256": "0315517beaaf85540d9810899fb312be4ae5ba78aae30cc9c1f38f4a2ca105f0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PlayerCamera.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PlayerCamera.h",
+   "base_sha256": "58b3706d757416003bdc4b992064398654b0ce8d178513a631b45aa0849569d4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PolyGridFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PolyGridFX.cpp",
+   "base_sha256": "d61ca839ab78861c585ed705694acf79b369f2339a1e210f83ab037794b35ea1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/PolyGridFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/PolyGridFX.h",
+   "base_sha256": "58f90f9b0f2355a650665d77df65004e9caa3b7062bcbba2733927ec8fddde45",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/RainFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/RainFX.cpp",
+   "base_sha256": "31c1769cf443afd687142fe92f3616b4f5a61fd107e097d12b09208eaf03411b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/RainFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/RainFX.h",
+   "base_sha256": "2aec5c6f533ad2812fee1d0cf1d5eccad177bfef0ce7a0693e59ba29b7306543",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/resource.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/resource.h",
+   "base_sha256": "ae717feb29a9618aa7ccd411030a11e55d263baedbd53c2ffa47a98c643a0703",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/RippleFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/RippleFX.cpp",
+   "base_sha256": "99edb61fbddd6dd7faf907ea8b90e92ca26af245503c7202d014d68f7fcf673b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/RippleFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/RippleFX.h",
+   "base_sha256": "0a4a86e748c71ca6c45dc2f9ed780f6b1942d79785afe3de835f94d4bcbcd875",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SFXMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SFXMgr.cpp",
+   "base_sha256": "7f203102ea93cfb7ab1d1817d66fecb1100a0863aab3b92c05b1c1b6a6acb5c1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SFXMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SFXMgr.h",
+   "base_sha256": "af9d6fccb0e8e6e694797754da761800101c92ffc11b497b64ce0cc331735b7a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SharedResourceMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SharedResourceMgr.cpp",
+   "base_sha256": "f1a9b9636a508579245178977365a6e517c9ee8ce9a8c14bae001fd162354c22",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SharedResourceMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SharedResourceMgr.h",
+   "base_sha256": "ca49d2fe19853020b847998ffbe49551fe2a8cd06495023279ddf83fab726320",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/ShellCasingFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ShellCasingFX.cpp",
+   "base_sha256": "b0c9fd0416f5da2d8db132728af386d66d90624363a9ae15283996e0edb1484d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ShellCasingFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ShellCasingFX.h",
+   "base_sha256": "e7f1491676f132a735b00effdae8b5e3f4258467995f0fd358ce57d77233161e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeFX.cpp",
+   "base_sha256": "40c28bf112987a140200b6977ec24377d400f90b7615ec66cc74e5507f2c13c2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeFX.h",
+   "base_sha256": "d9ae2d1fcd69d26066406b41f85d90640b6a4e259150f47de451c343744cf300",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeImpactFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeImpactFX.cpp",
+   "base_sha256": "85b54d4bc259e1ee58fd311acb77bf1d4d60f17b373f6b150bf43aa94abc6e4a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeImpactFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeImpactFX.h",
+   "base_sha256": "37044fe547cedb817f7362c734140e0e840e1cea8935d68d319b538f7b84ebb2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokePuffFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokePuffFX.cpp",
+   "base_sha256": "bfb1f7bfd78c4f61580aa10817e105152a4d4968dbf86401a1607f7ef86b8594",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokePuffFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokePuffFX.h",
+   "base_sha256": "da9cde669039cdcae2a0388c9a3c88ba036c5578184a4f7f3b9bc69877f9f4da",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeTrailFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeTrailFX.cpp",
+   "base_sha256": "5252a6dea3c4f57535d9034a76515fbfb9fad92154e630bac5e99a28d37394c1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeTrailFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeTrailFX.h",
+   "base_sha256": "936f43ebc07a2cdfeca58a378dbcde6a3cb49aa0ff63db2bded33bfe28881ef6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeTrailSegmentFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeTrailSegmentFX.cpp",
+   "base_sha256": "2c4369a5d4e631506e25fac03ac1d36d6457a93084b15665eef475b93f1243cc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SmokeTrailSegmentFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SmokeTrailSegmentFX.h",
+   "base_sha256": "cd3e1eaff571e61c7486a9497df3f9a289a9cc4728599bf59845cb3823075760",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Sparam.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Sparam.cpp",
+   "base_sha256": "ea2bb2114747b0a34673165ba6d174131fc168745bd13017e9a4ddeeae44cbc7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Sparam.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Sparam.h",
+   "base_sha256": "6998df010b55532d08d97d9347528582488d817daa21e886ccde6524f38a5a4e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SparksFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SparksFX.cpp",
+   "base_sha256": "ef8bba235a666cf00977a121de267edb57e41024f8cffdb60dc7823171c1478f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SparksFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SparksFX.h",
+   "base_sha256": "c29f0e0dc62b91cab056b8ec4438ff3939e08e83a8ed82265a7bc8dd3c72a18c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SpecialFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SpecialFX.h",
+   "base_sha256": "dcfd9269663839444fd506f8597ed5d3e6e9c4f348f0d85cfec0dc94223912d4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SpecialFXList.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SpecialFXList.cpp",
+   "base_sha256": "144ecaf49bcaaf460e6adf526b23a23dd9ccd7524a28c96824e9e33e7ee0f73c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SpecialFXList.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SpecialFXList.h",
+   "base_sha256": "d932be5599022f8632ad4b24a982a9393c82825bd0364e768a84c8f2f20dd3d2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Splash.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Splash.cpp",
+   "base_sha256": "d713f44bbe3adbe39c12c497b596937e9e10b01b489a90b81ce247663b039a51",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/Splash.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/Splash.h",
+   "base_sha256": "7d7f29e48820f091c672c7d574dd1a942b84fdf287fe6f1f80856ae0dcd2f635",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SplashFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SplashFX.cpp",
+   "base_sha256": "2f4e34cc95f8ea89a9dc2bb622c32989805ff722196d065cec2587e8d2e18e89",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SplashFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SplashFX.h",
+   "base_sha256": "e55ff5e5af61134316985cb62f01fbbd0d784a122a54b1d1b7e9a88ccb09fad9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/stack.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/stack.h",
+   "base_sha256": "34d43d109c2645fbc47c08f8d758790bfa5a56bea06e435476e8724e18cfc9fb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/StatusBar.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/StatusBar.cpp",
+   "base_sha256": "f098cfeb173ecc0770495fd7d4fae82d148e6859398072c9131aa515b08d61a9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/StatusBar.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/StatusBar.h",
+   "base_sha256": "2e60cf45622c0b73506f73ed4404f3225758d58259f921c65150bf0573c4d284",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ClientShellDLL/SurfaceFragmentFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SurfaceFragmentFX.cpp",
+   "base_sha256": "35eac11104a4e155b2c0e2f8fe19c5be9b55d7d76bf96396507c28f3b7ee2d1b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/SurfaceFragmentFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/SurfaceFragmentFX.h",
+   "base_sha256": "d4982dae05a3fc82c5b5e3b3ba6a4fead2a343e09a8c67b392784598d8372556",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TheVoice.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TheVoice.cpp",
+   "base_sha256": "19edb2b6de85f48687d57b1edd1de4c7d30d312fffe7b729aea586f0ff0c6659",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TheVoice.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TheVoice.h",
+   "base_sha256": "50b8adc368420d7276a6e45a60988cff351c3ca2a52775228529ad7a27bb6975",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TracerFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TracerFX.cpp",
+   "base_sha256": "d782c18ca9c8883636cc9d5d6bf8244cd62533b28179f8fa6b74316cfbeffc08",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TracerFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TracerFX.h",
+   "base_sha256": "cbfc53f9d27af138a2665b1c8173bfa38c73d7d6f14348bfb3fd3c7765dd9dd2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TripLaserFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TripLaserFX.cpp",
+   "base_sha256": "72c977165d27422eff42159b871b0b4816b12c3634061ecdd304f3203fb6ffa5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/TripLaserFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/TripLaserFX.h",
+   "base_sha256": "86916a59c87ff9c8bb3365dde7fb98112bb77c1188a9bc9b5504ff0355b6b81f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/viewcreature.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/viewcreature.cpp",
+   "base_sha256": "06e02234c7f08a2df6e20063ed2559f8f0161bb3a9952ca9526151ab0d75538f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/viewcreature.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/viewcreature.h",
+   "base_sha256": "1d67ffc0f442b7d49dda5f152e899fefe6cefb03d7f986dc7bddf3a089d59a33",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ViewWeapon.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ViewWeapon.cpp",
+   "base_sha256": "b2c3c4fb7ea6d87acde30ff2fe176d355ddb985ab00613ebb78dff7033e952a9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/ViewWeapon.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/ViewWeapon.h",
+   "base_sha256": "0fd013950bd6faafb946bb6614d5c98e5feadd87d9dea09d046ec2ef345235c1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/VKDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/VKDefs.h",
+   "base_sha256": "86c156becf606a65c611d2679b7693e7cc52ed310f4e9d4601bb934e06ce139c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/VoiceMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/VoiceMgr.cpp",
+   "base_sha256": "298aa4746f65fa5ef6b830ffc91dd1794d7f701f1437de090a62d8b3c5c9cc75",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/VoiceMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/VoiceMgr.h",
+   "base_sha256": "bd02c85b9c95a121f4f4d1cdd07a2eaa976ce2959005ec80c57786c021e56a72",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/VolumeBrushFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/VolumeBrushFX.h",
+   "base_sha256": "b02c2f51b4ae4a0de965153ec3c7195829485843f4467f5e684743ffeb10f3ce",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WarpGateFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WarpGateFX.cpp",
+   "base_sha256": "02603a642887e10aa266625c63196915193ac9b4a46a07d9be1639e10a5abb7b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WarpGateFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WarpGateFX.h",
+   "base_sha256": "4a7bf1f99bf4581c86fb7b8aaf29f0abd8bcce882ba7111466c4490b83f5e3a8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WeaponFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WeaponFX.cpp",
+   "base_sha256": "95230fcffd888751528e1a9f1d4353844ebfce5dbf5ef0a46cb0cf0a8a1b0e25",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WeaponFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WeaponFX.h",
+   "base_sha256": "f8b30d688153d66b523543804d0f6e4e18471264a0aca537f1c21d811b1bc92d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WeaponPowerupFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WeaponPowerupFX.cpp",
+   "base_sha256": "1cff70a3a22d08c8a39aeec0c53de6d33868ef9705373b7b6e1ba44502616e3a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WeaponPowerupFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WeaponPowerupFX.h",
+   "base_sha256": "fb1e67b263e4949f5cbf4a6c9ef2c2bbdbb712680c87039ad8399aa637bbf7c9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WinUtil.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WinUtil.cpp",
+   "base_sha256": "34395b356e7b7b1056aa3ee9593c76f0294b0cc46d6aeb1e704c8480e2c2100b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ClientShellDLL/WinUtil.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ClientShellDLL/WinUtil.h",
+   "base_sha256": "c6307f6f16917755f2d9cb9c6821695681edd0ca8ca087a00c8474eb243d06cc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/EULA.txt": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "EULA.txt",
+   "base_sha256": "07b23c393d57117f0981d1fed27d894f668b2306452160a07a619ce842d8e3c7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Misc/server_interface.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Misc/server_interface.h",
+   "base_sha256": "1091f92d3592fef89e353227c743f687c4322d33b6f999d7f22745e8cac88092",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AI_Mgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AI_Mgr.cpp",
+   "base_sha256": "05a1604d3b41223f0ddaf8bc77d66d00ea8886639e75b500cfea93e25115b7e7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AI_Mgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AI_Mgr.h",
+   "base_sha256": "fa76aabb5bc2766a65f20a9288d34098c30739da626556777f338086a023c350",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AI_Shared.CPP": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AI_Shared.CPP",
+   "base_sha256": "a9ebccf2ae68c1b6256e699991658e6a9aab54714fda3ad7748f9de7c4aa955f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AI_Shared.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AI_Shared.h",
+   "base_sha256": "761b613bc4b5b6e0687f94d4321151bfad5cbd3b1275146d9cc46e405540e275",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AIScriptList.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AIScriptList.h",
+   "base_sha256": "b8cc846cf152f18aa07459297f2bde857064cb497d705bba115c9dba7d21fe2e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AmmoPickups.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AmmoPickups.cpp",
+   "base_sha256": "3ea2f1ba0b90298563b5a97c451e4e1d60e0b10fdd666320944edb23afa50696",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AmmoPickups.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AmmoPickups.h",
+   "base_sha256": "c34daeb1228cad71438218097c36706c91529daed487bf2629a4253df8bd41d6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AncientOne.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AncientOne.cpp",
+   "base_sha256": "f6799537a735d22efdee3cfcb4f657c4753c4e10efe87e5420b93b1d99e7ef1c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AncientOne.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AncientOne.h",
+   "base_sha256": "0cc1859df4041b4b7a2cd440475b88f9ce1215d55b3f559e486198841cef6efb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AncientOneTentacle.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AncientOneTentacle.cpp",
+   "base_sha256": "7525156bdacd06170dbf10e8155f44b2cbb4ebc5da2f296c6de85bbb57cda585",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/AncientOneTentacle.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/AncientOneTentacle.h",
+   "base_sha256": "859bce887acc62a7f2a88ae433478ef9b534460a4f305e84594680b9fc5ce460",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Anim_Sound.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Anim_Sound.cpp",
+   "base_sha256": "238744b904e32e418188bfdc2f74d970bb544f1a027fab1c2ae9dca2b2d9aa4f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Anim_Sound.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Anim_Sound.h",
+   "base_sha256": "3e42f686a5f492bdca336efdba239d61617b366221c559c8942f6e35824ccde4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/B2BaseClass.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/B2BaseClass.cpp",
+   "base_sha256": "bad14ecb54c1b62d82fa66265ba0819fa845ccd9db583e329329c60a86b05ccc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/B2BaseClass.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/B2BaseClass.h",
+   "base_sha256": "84111c05cfb1e60b6df2a1cc0d1ce4a55df9a44dc485c8eefd311c3936931268",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BaseCharacter.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BaseCharacter.cpp",
+   "base_sha256": "0002f599c46971e006829e2c41405d872e8fbb08d8ff7590cadd50d91e14aa95",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BaseCharacter.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BaseCharacter.h",
+   "base_sha256": "40160424f0b03f38b2513ba34e9abb44bc27d8a92b5735470d9d995f01d1face",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/behemoth.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/behemoth.cpp",
+   "base_sha256": "e9e411bdb486797de1d7da0877ddb4a34f2686fa253774607360670cf1aefd6f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/behemoth.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/behemoth.h",
+   "base_sha256": "5371957798a29217a6b9684a59230bdef6590357d20736035abdd8041c7b7899",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/behemoth_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/behemoth_logic.h",
+   "base_sha256": "48b05d792d1fe3252891fd2bdb22a0d3b8d0c80d4628caba87db08c69cfe0194",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/bird_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/bird_logic.h",
+   "base_sha256": "e97d1f2288a2dbb98748fac98b31bf44498e9e72131d8b6ede050277edfff7c9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BirdAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BirdAI.cpp",
+   "base_sha256": "5e071f207111bc54082f39b9df9420988cd0ca89955e95b6f505f0623cd7df14",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BirdAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BirdAI.h",
+   "base_sha256": "02cef678d998f04b35edf4d704a3481c32b7d5d429fdf82c4554ef61f52aa060",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BloodServerShell.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BloodServerShell.cpp",
+   "base_sha256": "034bdbf62dec6db28b1c8938fb4c87fd46dd2faa8d79dae9181d8f0dce596aed",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BloodServerShell.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BloodServerShell.h",
+   "base_sha256": "c712b1c1921a2f4cb0670c956d0f7c8c47dddc4dc8a3bae057aea81cb0b34d19",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/boneleech.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/boneleech.cpp",
+   "base_sha256": "e5a76102dc1566c7ad1134563623207fafa305850cd181260d9a528342ba2c54",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/boneleech.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/boneleech.h",
+   "base_sha256": "d05d28a45f967118b59af08d173c00b660c01a3d4562e3517f98db4d53102baa",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/bug.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/bug.cpp",
+   "base_sha256": "fcbdab1307d85b380801858ce80671f4bc0f0fab2b80e93d1d36ac99e6cd8511",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/bug.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/bug.h",
+   "base_sha256": "56249ea5868920d8f52320ea2ff8596a9bda43295ffaed6a72567916c109b7f9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/bug_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/bug_logic.h",
+   "base_sha256": "26fdfde400328047a7fa84848cef9aac6f479401042e40d65af71bc1f9b24c35",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BulletImpactSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BulletImpactSFX.cpp",
+   "base_sha256": "aa3f8768490be76465020bb64f720cdd39283f7598a019d9aac321e918f8d8e8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/BulletImpactSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/BulletImpactSFX.h",
+   "base_sha256": "ef373280a0cb5d323a7b52bbb1c312db427e9037be11780ecfaed44b7e5fbea3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CalebAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CalebAI.cpp",
+   "base_sha256": "831ce8d94f51692af59149acec5974fed1ee3af0fdf587bc4031c5ca569b45bd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CalebAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CalebAI.h",
+   "base_sha256": "270ad2a6450bfe0ae034729595dd47d7d5b440950a341cd6061edc91301b3b82",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CameraObj.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CameraObj.cpp",
+   "base_sha256": "5255f0d0efe9ba67b081f5ea8684d8ed60cf94c8f23caaad8c186c21718756ec",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CameraObj.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CameraObj.h",
+   "base_sha256": "de6b95abcc5507fdbd64f59a63b29019c3dbdfe011b77e3d52fe145aff68b8fc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CameraSpot.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CameraSpot.cpp",
+   "base_sha256": "695407422c202fd62793e543dff65fc348fc137a998fb044471a14a5a3a2e678",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CameraSpot.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CameraSpot.h",
+   "base_sha256": "95ac469ac8c217cd9363dd433fd28273db8440fb47e39a42e480476f9db0a0d6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ChosenSounds.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ChosenSounds.h",
+   "base_sha256": "efcd59ff80c23b64c4b99b0fcb5f4b555b64bf81487860042ea0ed50bda82eb3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CinematicTrigger.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CinematicTrigger.cpp",
+   "base_sha256": "9cdfcc8740afae0dbb0ab3b9ffcc9d770df72234a090a157c6d893d1867a05af",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CinematicTrigger.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CinematicTrigger.h",
+   "base_sha256": "9cfb6cdd89fc2058b836ceca1695bda1263e5d44285758a9e2a105cf7a331b39",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/civilian_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/civilian_logic.h",
+   "base_sha256": "45ebb7b6bfbff795d94fb6f4019357797f66f0639b5445c0f5d0c245a75dd94f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CivilianAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CivilianAI.cpp",
+   "base_sha256": "337e03e46189d34c5172bafec5abe66233116cc2159f6a3af913490bc296b2f8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CivilianAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CivilianAI.h",
+   "base_sha256": "df653174515abd5f52a6e28a2e7c561063cecd25f850e953f5bbb5bcf16a2f16",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/clientbloodtrail.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/clientbloodtrail.cpp",
+   "base_sha256": "a24307a90f59badfd6aa3e7916ff5cc63fba349715939b791e0d52ca6d5f0e28",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/clientbloodtrail.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/clientbloodtrail.h",
+   "base_sha256": "4f80288953ddbe5e80856d4b726ecd383368bce0ff256c5401cf5221aeafb8ab",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientCastLineSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientCastLineSFX.cpp",
+   "base_sha256": "16afb4e4ca1c26c86f7f5dab8c19829d3e35da47e41be46ce8a8e7e73b00bc98",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientCastLineSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientCastLineSFX.h",
+   "base_sha256": "23b4f0066e5f73a0e4684c2f46d0e85a13b3464e59f93b81f71ef32e2fcb2195",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/clientdebugline.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/clientdebugline.cpp",
+   "base_sha256": "06257101d689c64ce82262e0cd039c58561ebca8ed682ed2c3d87ba94d9651b8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/clientdebugline.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/clientdebugline.h",
+   "base_sha256": "4d1b61b4a95652a30c09e19edf830c33dc5109332e1615890aeea518b91f9c53",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientExplosionSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientExplosionSFX.cpp",
+   "base_sha256": "fc51674223cf67456341d4529bc93acbe8df9365a8730b0491c7e22803c85a09",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientExplosionSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientExplosionSFX.h",
+   "base_sha256": "8cb7b9c2bae10a0250cb1a2728e2c1bc8884f642cb34e9e24c0aef3023600523",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientGibFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientGibFX.cpp",
+   "base_sha256": "df9438b10d31a49c787dde9a1f3795e11fc436dd37c34799ffa30de519f305ba",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientGibFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientGibFX.h",
+   "base_sha256": "8bb51d7318ee13c3746f860c1f76d81c7c737c46a4033e3c6212657cd82f47bb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLaserBeamSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLaserBeamSFX.cpp",
+   "base_sha256": "d1ca8ec8b9d2bd08c289b9d4f1d7bc8662b551836b53ff93c1a8a9b9855bd9ca",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLaserBeamSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLaserBeamSFX.h",
+   "base_sha256": "d8c158fa297217a0190b511d8d0f422d67b91c3fbe040ea4bfddcd92dc069c67",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLaserFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLaserFX.cpp",
+   "base_sha256": "b2de7505db9f9308569816417589e4454b5b0b76e7801817c49c5f7eafe328d7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLaserFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLaserFX.h",
+   "base_sha256": "57bcacc91103584752c0856b157a437574b60615848a0f005179b2d935a6a0bf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLightFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLightFX.cpp",
+   "base_sha256": "223065f6c0cf2ea61fcd8a8c8025a96ba207f236e0b752e3308e65ef44bea860",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLightFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLightFX.h",
+   "base_sha256": "95cfbaf5286c1413baaf3f2d452aad9e0a53b3e0281a334c3e0a68be1473821c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLightningSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLightningSFX.cpp",
+   "base_sha256": "41a38c20f5d019c4ed321b292c63b17e7862ff9a9ed31b853633086b2de3f338",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientLightningSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientLightningSFX.h",
+   "base_sha256": "06e9ea7b54a27d734f7a4a39337b98e598e9e8db657aeac18928b90998e9065d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientMarkSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientMarkSFX.cpp",
+   "base_sha256": "bb222037c58720ca5cee3518c00b9b642445c3a40fab1fd495edc6e050346184",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientMarkSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientMarkSFX.h",
+   "base_sha256": "1ab5d09235622a23a3cb3dacf7a78571c9657167d1d45a5002084c4ba9a23601",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientParticleStreamSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientParticleStreamSFX.cpp",
+   "base_sha256": "1471bf63a677a68dbfa7ea6efb909dcf45a2cf2c1ae231cc840ea9aa2b7b287f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientParticleStreamSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientParticleStreamSFX.h",
+   "base_sha256": "358b38ee00eaff5fd975cdd048b2ddbce7affbf582cc7c1e3ea61c6831594436",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSFX.cpp",
+   "base_sha256": "6e3731e0371a886cb02a22ba7aa5145f67b47080ed74805150d09206d41b6d54",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSFX.h",
+   "base_sha256": "ab73096f790e9a2699ead9a948a54715b2ba073eed0e3fdb55ce37682c8eb04b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSmokeTrail.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSmokeTrail.cpp",
+   "base_sha256": "de860b2f658b9b3a2e660ea2b33ba7ac797f59dcf50278476cc2b551d2f6cbc0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSmokeTrail.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSmokeTrail.h",
+   "base_sha256": "67c879de0acd2661932d6fc85ce59b6099ad3f2b11e5325cd0f7b8e1ed846493",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSparksSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSparksSFX.cpp",
+   "base_sha256": "2246abbeb7938459a9e4ee53734fe6fe274b85ed81b5efbdd7d27f31b178fa40",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSparksSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSparksSFX.h",
+   "base_sha256": "d67f9e08dae94078d4a24a6c3b71b79ca308b96efa0af89db180ffb225d9a20e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSplashSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSplashSFX.cpp",
+   "base_sha256": "0cf2609716ae0c8b132632c4a65fb7547bfa32c89a63debbd45c260eb43bbd56",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSplashSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSplashSFX.h",
+   "base_sha256": "55f2638d57ff75cdcc2a53b1325aba96cc8755c0f97cea74a3b1fa12d224c12d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSplatFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSplatFX.cpp",
+   "base_sha256": "f3fdd4b2792668d189613b250cbeb15535c070f0171b399670ded7cee00384f3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientSplatFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientSplatFX.h",
+   "base_sha256": "4a8ef4ab88d5f435b0fb8c1531fc4ae428fdfee5edacd9ae1d5699b4e5beef8e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientTracer.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientTracer.cpp",
+   "base_sha256": "3df7a74e2dba011affbf4a6d1739dc4d164414b89f630416e3a41a058dbda33c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientTracer.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientTracer.h",
+   "base_sha256": "682cb33704903203903977c5d4f7e118fa1d72c0b261d0d6a240e296b7b8c88b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientWarpGateSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientWarpGateSFX.cpp",
+   "base_sha256": "bfbb22dbcdb48d741b4ce411240919066b2bcc41880410f0afe09b31d481a095",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientWarpGateSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientWarpGateSFX.h",
+   "base_sha256": "840f1c35caeebd93aa16969d132ed17e0430a8e334928f4ef749aa24ecd2141c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientWeaponSFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientWeaponSFX.cpp",
+   "base_sha256": "f318014e4bb4cefa579a2aae48e278241a6cb5ab6896178ec894b6619315e557",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ClientWeaponSFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ClientWeaponSFX.h",
+   "base_sha256": "ba7cc82a31c57294f2369ed51d5dd96bdfe8122fb90f1c700326ffc0ca224dc6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ConversationStrings.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ConversationStrings.h",
+   "base_sha256": "f165040474094b206d4e4d10f9c6ed5afa3dba61b2cdffa3a68cf1884946521f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ConversationTrigger.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ConversationTrigger.cpp",
+   "base_sha256": "37db64a11c634bb7b1b91e06782db30adefa71b73c3304ed4e1e04bafb175ce3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ConversationTrigger.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ConversationTrigger.h",
+   "base_sha256": "9061ade6236bb36ebe0946d76b9c4f619e9eb97fd7b40576e26b0212478bbe59",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/corpse.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/corpse.cpp",
+   "base_sha256": "f92ec5bd0e4175f61461aae1f5fe498b0a1d21b5f0ee7d889573d02480543fdd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/corpse.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/corpse.h",
+   "base_sha256": "a3b9b0feda537fe7cccb6dfcb65d13437bdab288c93ef7beeb62e8d04c1fe6dc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/cultist_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/cultist_logic.h",
+   "base_sha256": "2a5d93d27b2901072c6281bac874325003ccbecb0bdfdd5ee301bb1747c14e81",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CultistAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CultistAI.cpp",
+   "base_sha256": "4614927807e089724466c46c94b117049bd208702f9c8f82f452a24783b53f35",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CultistAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CultistAI.h",
+   "base_sha256": "cacdd6620686d02782b7ae4903f595636b102c2aeba45ed9f7bfec2ad1f52f5a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/CVarTrack.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/CVarTrack.h",
+   "base_sha256": "f09547fc0a42bfb8272471abc034a5108b39b20851a8a4638e1ee2cf1e5524f2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DeathShroud.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DeathShroud.cpp",
+   "base_sha256": "ff6ccb531155ce0f58913a397e9ead6cf46958cdca94fe46c44badf2eaa2925f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DeathShroud.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DeathShroud.h",
+   "base_sha256": "ff3990e92af584b108a825707e6ca8990f75a152b41474d1e7bd55ff628030b3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Debris.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Debris.cpp",
+   "base_sha256": "65cd8053b79a6ae5c9107d8997fb4a157debc1427afb2c5ba26acc7bbf60575b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Debris.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Debris.h",
+   "base_sha256": "b6a8806d27622d462206b0871c0cc212763d2687a1001ef13441e9f7976e8725",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DefenseGlobeAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DefenseGlobeAI.cpp",
+   "base_sha256": "5eeb7626096a94975ca015e6850c6a9bc12d8ca9cb081e6bc360178bd47789da",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DefenseGlobeAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DefenseGlobeAI.h",
+   "base_sha256": "902afd0c38c73705792589f260465528b8709a659680458cd9deb0dc7a0d9d59",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DefenseGlobeLegs.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DefenseGlobeLegs.cpp",
+   "base_sha256": "985490cfd7602e73ab11cca2e9553a6be1be6b02f04befd0fdfe0849bc7eea7f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DefenseGlobeLegs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DefenseGlobeLegs.h",
+   "base_sha256": "1c0655eb82c2cd77888743f999efd09accbfd376dffdb1a35e485bc7924bfb60",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Destructable.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Destructable.cpp",
+   "base_sha256": "66ae35bcaf1ede955de691078b8102539001ffb7583ab3f093cfb4b264f55462",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Destructable.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Destructable.h",
+   "base_sha256": "00e289d9cca1594035c8f20d0d45a076009c765e2767ce545f22f16d33bfea45",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DestructableBrush.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DestructableBrush.cpp",
+   "base_sha256": "76d1141925e82d4c79fdad985a9b3f98c6ae7b02efd07ebb3522dd3ff5b117c0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DestructableBrush.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DestructableBrush.h",
+   "base_sha256": "bb5e5d9ac30ea0a4036c75ebf85ac009e6075260caec08c865d8b4cf99fb56bf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DestructableModel.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DestructableModel.cpp",
+   "base_sha256": "220ccdb45e7ff287cde5cb9a416d14e99e95b01eb11666b94214b9d120e91f54",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DestructableModel.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DestructableModel.h",
+   "base_sha256": "9812c402961f9b68ebc349e5b317fe378185a7940d1b1cd27dfb669303ce244a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DetailSprite.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DetailSprite.cpp",
+   "base_sha256": "2a98ed394d5a50ae46a216f929c79ec0ad0434f1ad3bfa1c2035689b43da4f7b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DetailSprite.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DetailSprite.h",
+   "base_sha256": "2c80caebde118277c2b007d112ac1ce2232cb745c53f74956b49ca262528c728",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Door.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Door.cpp",
+   "base_sha256": "d96ba29e12f1892008725e02ad02c9a9c314d86db85d7bb7cdc2a7823b3961e0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Door.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Door.h",
+   "base_sha256": "1d5fdbece8133f3d9656f180eb8e0055cc082cb9fc7f2542efb1c60d61a73611",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DrudgeLord.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DrudgeLord.cpp",
+   "base_sha256": "8e11362e1939a8ee8815b2cab6eba7ee724890ab53c3a53833553ff26d08a4f6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/DrudgeLord.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/DrudgeLord.h",
+   "base_sha256": "a7d5beee31e4efff51ddf12911bc50a364d19da18a0d8d6b65184731b361a764",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/drudgelord_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/drudgelord_logic.h",
+   "base_sha256": "b94e278abb11d7a261db28e13367519c88e4f1fb6eacd6becb95f9d6298678a9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/drudgepriest.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/drudgepriest.cpp",
+   "base_sha256": "988339482798215db50dd255e3273ca164a05fb7361c9fa250f4af1055891cb1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/drudgepriest.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/drudgepriest.h",
+   "base_sha256": "69d96f9c53a69e1283de58671a69f29eeb7f37a9b9e3502408bdde4d14026f52",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/EnhancedGideon.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/EnhancedGideon.cpp",
+   "base_sha256": "ab2dd42aae9322bf749079cb1197345b8cff2854704076fcd8429757980cef89",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/EnhancedGideon.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/EnhancedGideon.h",
+   "base_sha256": "8ca234f05ae9425ee970c72c156114a3095dc65cb73a715c858ed99fd26b3051",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ExitHint.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ExitHint.cpp",
+   "base_sha256": "e3939c2ad9729e960b05b3dc366769b85424de808bacb2b538204edf8b522103",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ExitHint.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ExitHint.h",
+   "base_sha256": "3a90b2d27e388b91c5f634bfffe1f785051635f2e58c29c099b2f29217d600fb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ExitTrigger.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ExitTrigger.cpp",
+   "base_sha256": "24f21705c41467b725fee24d15d7cbcc4ff13808c27950fe4da61c269f561e03",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ExitTrigger.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ExitTrigger.h",
+   "base_sha256": "03a53fddd5a7244d79807224a755a86bf6bcc5387ce11056831300f59dd1ae64",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Explosion.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Explosion.cpp",
+   "base_sha256": "00f72ff9b6e727c70840ee90fb7e8231c722c922d57aa49e43e88107d7f129bc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Explosion.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Explosion.h",
+   "base_sha256": "4e3f1c41138803bbf84a76b9a0093acd337733413128e121903b68f024fb81b3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Fanatic.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Fanatic.cpp",
+   "base_sha256": "952352d6bb599676caf51a79b06a88aac462cffc50d91d1c2fb383ec71515b34",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Fanatic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Fanatic.h",
+   "base_sha256": "b622b273653f8db049943be900214261b3add6100f6f5bb856fa91330fd8af9b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/fanatic_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/fanatic_logic.h",
+   "base_sha256": "625114936fd559480c6a7fd7fbcd6ffe0cd4baac0c2cd9d4e8b5d8ac96f80cb6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/FileCaching.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/FileCaching.h",
+   "base_sha256": "95414f9946645677d9236b122bc75208a5aae2427bc25bb936cf3262669a5231",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/FireFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/FireFX.cpp",
+   "base_sha256": "57dd1d0414b0c46a0b6a8e4a0a2c7a9054f4c7d4ad1e3fb8b82532ab5425b338",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/FireFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/FireFX.h",
+   "base_sha256": "4900bfabca2a4c7b2dc37ecd2558616a16cbccc06bd10377e8ed83a233a3fdc2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/FlagObjects.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/FlagObjects.cpp",
+   "base_sha256": "a6714c84ed5990f43f61c0a92d87adc651295bc312f5a343a955b8ee110872c7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/FlagObjects.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/FlagObjects.h",
+   "base_sha256": "4f3cf4e29424ff6df51b11368d70b6b6f2a746e0b18a61a22b7236a549fe3d31",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GabriellaAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GabriellaAI.cpp",
+   "base_sha256": "25efe3b357388d93221df4cc48eba4b734ada0488fd99dcd70dcd9162a8b0d5d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GabriellaAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GabriellaAI.h",
+   "base_sha256": "693f8577751682d8d3ea4cdb2d9a163a51e2873604a4a1d7b622e337db70f7f2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GabriellaREV.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GabriellaREV.cpp",
+   "base_sha256": "00c1a9c34b44e80561b4f296440000dc3471385db1cb24f07cc1f06c4df4af0e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GabriellaREV.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GabriellaREV.h",
+   "base_sha256": "841e1895588be91628deda7c760ff6cac852afc0d23fa30139066a2868fdb923",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameInvItems.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameInvItems.cpp",
+   "base_sha256": "b2a72cdf5bd9e23ec496c6f6af3ed5bd4449e3b84d8cc088c33c1e1bbe081ee8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameInvItems.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameInvItems.h",
+   "base_sha256": "592488eb133230295961290bc2bfd621429c6ccc11df1de010ba7ccaa0bd7aac",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameProjectiles.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameProjectiles.cpp",
+   "base_sha256": "d713d649cab9e9378ae7992ad74b0e608b6af534f3c5a4df39125219c0970e4f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameProjectiles.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameProjectiles.h",
+   "base_sha256": "9acd38645c28d90b508a0a55a02760bcea5c6c40318b6266635711d2ba1f1bc0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameStartPoint.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameStartPoint.cpp",
+   "base_sha256": "88194b2c13fba7e4bc30380e84b6f8e276690b32adfce4bce28c6e6ec67dc8c2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameStartPoint.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameStartPoint.h",
+   "base_sha256": "73243bb57a31e719819474273a0b4e808beb5d2eaf455d0655f9e95a4f30b2c9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameWeapons.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameWeapons.cpp",
+   "base_sha256": "dfa82f932d6e64df9479681c2945fde28f29c1abe7e7bcf28addec4d7b578ddd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GameWeapons.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GameWeapons.h",
+   "base_sha256": "593008bca266b8037db7076475fc7d93f86af63c35b41e455c107b9dc3f6bc19",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gib.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gib.cpp",
+   "base_sha256": "56af4e2090149c4f1deb9da33a6f64bc8f741f85b383723a766510bc13b85c0c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gib.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gib.h",
+   "base_sha256": "b4cf7c972d4419f65e3b5db097fca44222101624a2ffd2c6e768bf19c6dd1db8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gideon.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gideon.cpp",
+   "base_sha256": "42f2c3a6a3a8b04c0637f587bd128ff22f81a3343cd61c479ff307d9687e059d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gideon.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gideon.h",
+   "base_sha256": "5a1c49b5d7e8cfd89b851955a0bc64d5f07c2718b2b911ab40a45f0b745e57c9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GooSplat.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GooSplat.cpp",
+   "base_sha256": "90301cc440b3a8c1e74734b3862c5ec9752541b9a4c823cd1c35f57e4a48f741",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/GooSplat.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/GooSplat.h",
+   "base_sha256": "a79d67dd11f594d1ab8757ada2e5b699f26f3a6e8e71311b6f76100f1871ee8d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gremlin.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gremlin.cpp",
+   "base_sha256": "20b6a9ceed2f9d80bdec76964e7c673f7fd2ad6aa88a18b174863efdc4f15bb7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Gremlin.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Gremlin.h",
+   "base_sha256": "935911c3598b1b399805f0c7ec691a1ee16e30505e7fb665a9372509a9c802d4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/gremlin_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/gremlin_logic.h",
+   "base_sha256": "6f09985a61f51003eede115b5498e03fda6cd2dfabd2a013c4d5a4a555ab6e1a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/HandWeaponModel.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/HandWeaponModel.cpp",
+   "base_sha256": "480adb2a0ad140120bb9ddb160cf8f8112508abdf70e218067213e0f04c8ed96",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/HandWeaponModel.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/HandWeaponModel.h",
+   "base_sha256": "d2688a041b58493e7a21e854568a375e1bb3ade0568037acdc7705e6388bc04a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Impacts.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Impacts.cpp",
+   "base_sha256": "9bd6de4dff407711c5c85b62dc9e11009ba05a0d2ee3bbfc9bfc8bbcfcdaff22",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Impacts.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Impacts.h",
+   "base_sha256": "573d2774ae4b86201d0ec1d288f064b17858ca993375f2728298c7f5c38d0e77",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/InventoryMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/InventoryMgr.cpp",
+   "base_sha256": "a207680a0d9ae190d9a751d63b9f575446f7b53b4d8ccb264f533af592b706bb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/InventoryMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/InventoryMgr.h",
+   "base_sha256": "a68853cfddeedae13bbf1203bc8bc791c57fbf82829771203ecdc8ffe51e0226",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/InvItem.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/InvItem.cpp",
+   "base_sha256": "89074a1645a0977cb8961731764d7b54b2b3da1720adc9cfe8ce0b539fff5aaa",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/InvItem.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/InvItem.h",
+   "base_sha256": "7b0ffbe822337d7f430466fd469c435e604d2c264c34a9af64e79f938e1329cc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/IshmaelAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/IshmaelAI.cpp",
+   "base_sha256": "7652f745606bfcfbc0a6e026676786d81edc0157b93308cb3674c23e6c1378a4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/IshmaelAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/IshmaelAI.h",
+   "base_sha256": "a3738832e68e04da442de2a022805a6c98576f83c4b8f45376b25b67013d99e4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/IshmaelREV.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/IshmaelREV.cpp",
+   "base_sha256": "0c889e044a2b35d4b0abbc3db3caa4b01cfdc57c157f95c1e70e278de87e85a1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/IshmaelREV.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/IshmaelREV.h",
+   "base_sha256": "881ac4a99b8b6b3aa1430be38fcfa4dc0155bc934911e79af3ae93a63542ff2a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ItemPickups.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ItemPickups.cpp",
+   "base_sha256": "87c242be5a31b2848652d695b97d4307c21eca809c25a3b7e5aff1f90439f4cf",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ItemPickups.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ItemPickups.h",
+   "base_sha256": "ce1dacd1cf4829c39cfdfbeb27ae4873e1f2b6a4895b532b820d587ab7eaa17e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Key.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Key.cpp",
+   "base_sha256": "cada0f4e93f477e5831b7d079ed1bbc0adb6aa1edcb61d9a07cb0096697e49cd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Key.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Key.h",
+   "base_sha256": "a154456f4925805f85b884a1ab1d987a7b871ae5cc1b4def22e1395d6213e1c5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/KeyData.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/KeyData.cpp",
+   "base_sha256": "8f0697142fdeed9598d07af420f224cd7ccd6c146e97f6eed003d6505fa4dee7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/KeyData.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/KeyData.h",
+   "base_sha256": "89609365f826102297e0126dbfc4d83f6546521eaf825c854c234bc0ca3c66b8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/KeyFramer.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/KeyFramer.cpp",
+   "base_sha256": "31489c8f6891fdce061548ac4903b80c90c73d94049da14698ec34a559ecbf67",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/KeyFramer.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/KeyFramer.h",
+   "base_sha256": "82fd24e0f762487bd19b97733c500aec5c2966daa854bd293b4b2b03fe5e0038",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/LightFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/LightFX.cpp",
+   "base_sha256": "4f8faf6d38872ab597893ef6cc28787bb898090ab0890eee6bfb3ad9d8b60e52",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/LightFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/LightFX.h",
+   "base_sha256": "b0ef3446058ccbc2bdb12d3dfa54eb0ce216223f873a8a62cb69cdfe2962e43e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/madscientist_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/madscientist_logic.h",
+   "base_sha256": "9d7726feb50ae1b7dca0d16f560678274c7ed72fb42d35040e156081e96a57de",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/MadScientistAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/MadScientistAI.cpp",
+   "base_sha256": "8a8523206758624897cc0eac56c1d663cfaf8acf46f28719f752cf1cb6d0d833",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/MadScientistAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/MadScientistAI.h",
+   "base_sha256": "631727de0ab52507ca76d4ab0d6556a099f4b0a862f61b67e4b128b50a425820",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ModelObject.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ModelObject.cpp",
+   "base_sha256": "a48828fd03b2518da7d7427d05c52d24aa910223c2fe6c03b213c994dd115078",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ModelObject.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ModelObject.h",
+   "base_sha256": "60a8ee2cab83f8cd187ab6efae7acc992d9667911e3065d1b51024752af51c92",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/movement.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/movement.cpp",
+   "base_sha256": "673a1f1bfe0f341b94fcb6b24a51a2ba5d817ffc7ef215839b82ab684ee2be26",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/movement.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/movement.h",
+   "base_sha256": "ec77ae305932f01b125ec441f148cb7a0a0807ae1c46618d5da8bf99f606d5de",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Music.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Music.cpp",
+   "base_sha256": "fad0bc80064d06a6ab4c655ae841c2a6b62fcb9cd113006b328a808ed2867a3a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Music.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Music.h",
+   "base_sha256": "1b050e85240d9c49dbb8d440b36abe02ebf6553c3a34df7c324e994aa6d583b9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Naga.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Naga.cpp",
+   "base_sha256": "4af1e63a6f63c3f471791586092c4131a64f3a02d57301b6b57a9eb1a759c755",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Naga.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Naga.h",
+   "base_sha256": "dcc5b5d0f9a80146a9534ae32f1f021f8cf1c9e56edd5e20bbde27f77eca3bde",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/NagaCeilingDebris.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/NagaCeilingDebris.cpp",
+   "base_sha256": "15279f6b6299f57c1538a6af256479afd45b2acae2c33c2a6ce6fcc5ee7ced35",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/NagaCeilingDebris.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/NagaCeilingDebris.h",
+   "base_sha256": "fe97f589c2605ad241f164ec44100093f28c3b27a3be6c5f254ca93df6345b15",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/nightmare.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/nightmare.cpp",
+   "base_sha256": "c9d3e162c6a4231ee406c6ccc79ac643a673baa1af2cb89493f2a5c6af2f92fd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/nightmare.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/nightmare.h",
+   "base_sha256": "a12b2adbbf18c2712321889f26cb085aa8ec52a9ab2e9623ec6e5427729139a5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ObjectDLL.dsp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ObjectDLL.dsp",
+   "base_sha256": "397388273ee42278eae1e34d4d65f3de697b4f9be7f6fda9242bdb5c56891174",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/ObjectDLL/ObjectivesTrigger.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ObjectivesTrigger.cpp",
+   "base_sha256": "ab2cbe3aec05230e24704721cea12671be726c1fc42a207eaa08cadc09eef770",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ObjectivesTrigger.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ObjectivesTrigger.h",
+   "base_sha256": "884e52b008766165a37810a8b2b764e78e417e29b72be1b21cc688ecc164a616",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ObjectUtilities.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ObjectUtilities.cpp",
+   "base_sha256": "72d957398c9feb8147f4c76ca9073765a53b85071ebb381005685e70700770d3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ObjectUtilities.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ObjectUtilities.h",
+   "base_sha256": "93ed74e65208291a19f2f66d47843e4951f34992d8243d1d33492446f6cec842",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/OpheliaAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/OpheliaAI.cpp",
+   "base_sha256": "e18f8aa096ef2bcab5d88eb0ae0dee7aa06bcc140ae0a266386ba7e79a239547",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/OpheliaAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/OpheliaAI.h",
+   "base_sha256": "85895c7fc0672fdc0bf4b076816114ed275e2eb4b7e49fa0eba29e8e90ddb731",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/OpheliaREV.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/OpheliaREV.cpp",
+   "base_sha256": "d160961a781f463793f0a74196045c1ea78de13efccb36baf90a63c43b4a7951",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/OpheliaREV.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/OpheliaREV.h",
+   "base_sha256": "b5c775f8e90a7dc9d9fa5849db4e199affc67529923a7c2bde74970f01fcef37",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ParticleSystem.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ParticleSystem.cpp",
+   "base_sha256": "aa731cbf37e427ddda3f2f576a1926928f720469ff0ad3bb541bf4d2e34f3b80",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ParticleSystem.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ParticleSystem.h",
+   "base_sha256": "dc9197cf35b6f3c27495b271776800f2399811990fb14684c2a79345057a1625",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PathList.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PathList.h",
+   "base_sha256": "8df80ab80a3ceaaa2ad5fb0fed657b85d06ce1767f9c1ae852a4a35072f0966b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PathListData.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PathListData.cpp",
+   "base_sha256": "8bcd8c9baa9afda9dd915e14fb4acb9d7af7c224bc6b9f15722a388689050182",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PathListData.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PathListData.h",
+   "base_sha256": "1a7b8e23aedc57b9d2e2baea9644c6e72efd6bcbea8d56cae6c039e8b57554db",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PathMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PathMgr.cpp",
+   "base_sha256": "8118b71bc1a0063f0b12af2d02260cfb74ac9676057c070c1575465db204ba09",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PathMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PathMgr.h",
+   "base_sha256": "ec0972b4e66d94767e9461e74fd53ec2097442167e5c806b370e0476589ef78e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/pathpoint.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/pathpoint.cpp",
+   "base_sha256": "20c59d3fff8596049369500f61d7daae677620c8dd1e17cc86eb5ec0b2fcc76c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/pathpoint.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/pathpoint.h",
+   "base_sha256": "6ff0fb589719f9ea622f7d5cc8b4154fc0809ada997d81a4a8b6b113f726eaf4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PhysicalAttributes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PhysicalAttributes.h",
+   "base_sha256": "bb58c0afd5e3175a9007063a64fbe31089a1a595851c61e3bfee7a19f72dda55",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PickupObject.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PickupObject.cpp",
+   "base_sha256": "25e0388f983ec0c9e01b6deb8432f411271159a224d582e12300c10863b979da",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PickupObject.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PickupObject.h",
+   "base_sha256": "0fe5cf15943ebd87f0e367a5dee181721b5db29d6c7eee1f9874f46549dcb056",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PlayerObj.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PlayerObj.cpp",
+   "base_sha256": "56c1f514cd5848fa0c368abdb307411bb015e71a821b850ef418136ce82129bc",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PlayerObj.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PlayerObj.h",
+   "base_sha256": "fb92d0a74b30d2a13b0589a2e4f90658a366cc2163e1fe37d446b2b50ed1da4a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PolyGrid.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PolyGrid.cpp",
+   "base_sha256": "f35302d82c3cd8aacc1d387a05fc3260db452cf01cf9db2b7c3aa9786d5a24ad",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PolyGrid.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PolyGrid.h",
+   "base_sha256": "182d4d7d6fca4eeb70a36328370a9342fd5b3eedae1aa91b387dd3c66974af0a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PowerupPickups.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PowerupPickups.cpp",
+   "base_sha256": "0e0d2190ea3785e7287309c0ccfe109c688a9c14b9b12779c4c5c50642f0d80c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/PowerupPickups.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/PowerupPickups.h",
+   "base_sha256": "868eeafc937d421bae5a210729d996e28fa4f95e32d2afa9ed5391b5d5364cff",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Projectile.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Projectile.cpp",
+   "base_sha256": "52b805c67775579b5703e0ad1099a8ea44d76b245349c8f6d1fac0a1b3b74ef2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Projectile.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Projectile.h",
+   "base_sha256": "dfeae082078f7cf5b0332c08f15ca8b024f7dc58424a8e7ef65ae5fb0c0d0715",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/prophet.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/prophet.cpp",
+   "base_sha256": "11fe35b1c9d7b96f8cc31c26889418ae25a7e597e9439d8935928887a7dbac63",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/prophet.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/prophet.h",
+   "base_sha256": "d1b6721e08165b3380a61b4a2f6db646626d2baefff06aceca1880674ea41ed9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/prophet_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/prophet_logic.h",
+   "base_sha256": "5e6893b67842fa6aadbf9bf4b6d009c583d17066dd3690581b7060e5c1528283",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Rain.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Rain.cpp",
+   "base_sha256": "958298d62341575f5018a3009dc70944cf00be5c404b332ede8067be44001077",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Rain.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Rain.h",
+   "base_sha256": "a1cb67598872f8dd329b8eb468933bfa4953c469e85f0e0c91cf840f53b1e8ea",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RandomSoundFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RandomSoundFX.cpp",
+   "base_sha256": "c5e6fd0000ea3f059c141bf46b8c0a8680cbbc11ff65627942c3277e2e0d4979",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RandomSoundFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RandomSoundFX.h",
+   "base_sha256": "b41cce07697e6f3de80096a6c19d54e13aec0bc7c45907ebdd5747ed4a8fe274",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/rat_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/rat_logic.h",
+   "base_sha256": "e92c50ffda68a3358f0a1cc75ab1f47efef845db1dd90c1e2e4480bcc189cbf1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RatAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RatAI.cpp",
+   "base_sha256": "de88b7b6f7200ba76244d80d0d5837cdc4542f41c525afc919865681e83cc45b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RatAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RatAI.h",
+   "base_sha256": "ef8bfe11119e8862d64a7396df84d56d42b909b031dd4729d2efc3860eb02174",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Rotating.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Rotating.cpp",
+   "base_sha256": "06159a27c104c57aa2e2d44e356533f74d6bb0aab7b19817322ea485611973f5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Rotating.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Rotating.h",
+   "base_sha256": "82f6e56990cf12c049402ca72483db5c0b978529fbc0c5afa38deebdd6959414",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingBrush.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingBrush.cpp",
+   "base_sha256": "b264dcb59b869df08e1cf269e524cf8968499ca82899e01d51dec4210c31b734",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingBrush.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingBrush.h",
+   "base_sha256": "21422ab853c8a25ab7059679eb5e02133193279131b4b0ee9e8a08f964968e12",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingDoor.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingDoor.cpp",
+   "base_sha256": "630b6beddb500714bb9f880774f49f273bf1bdf86adb866322bc4e7ae621d28a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingDoor.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingDoor.h",
+   "base_sha256": "fdcc674e39668b5e2a29fbfc8cb41095e734d44453fdfd785bfb9ca112a10bc1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingModel.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingModel.cpp",
+   "base_sha256": "ff65e5277965164d224b3f660c06cd5b7706ad94dfe29d90806122b01ea815f4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingModel.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingModel.h",
+   "base_sha256": "d2cde0a3d52b2a72b6d241947f566fbfcdf4eedec03a5885918f5fb750e2f3c0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingSprite.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingSprite.cpp",
+   "base_sha256": "c03bfacc9773f60be14e6a0e121c02c99dffb9568ab309b67018f01f0229d209",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/RotatingSprite.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/RotatingSprite.h",
+   "base_sha256": "872f3763e45e91fc7a12b92c4e67bc26464d6a66a7c47d9f23351e12a535741f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Script.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Script.cpp",
+   "base_sha256": "a8954c327cf8076726c77d044763f55bc82fba9f06dd9be25d1993401747cd55",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Script.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Script.h",
+   "base_sha256": "338fc7eedd1970007bf50ca109282fda5f81ec088ec732e29c186f289139f3f2",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ScriptList.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ScriptList.h",
+   "base_sha256": "739d044381ccadd00332bf0716e3e1a7634d4acdb078cb7bea7579544c108279",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SeeingEye.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SeeingEye.cpp",
+   "base_sha256": "291e8f15bb0ee11168c9019f69178c761575f302cad00731f413d8d410361288",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SeeingEye.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SeeingEye.h",
+   "base_sha256": "8c2969cdce0952b3da08598b92adde7079254bc3dabece197abb8930bfd0f008",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ShellCasing.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ShellCasing.cpp",
+   "base_sha256": "e7ed47c3bfd490b7dc12f99485b6a0ccc41ddd3f52f3713e7f33d44b968e4c25",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ShellCasing.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ShellCasing.h",
+   "base_sha256": "a14a24ea9a803dbbe56ad1229a48552e5459619d13eba7537523386689c4852c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/shikari_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/shikari_logic.h",
+   "base_sha256": "a1c2a6c8d2f5acdbf44a8059361d72a865e912a3a136f9bca4004fd29c2bf81e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ShikariAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ShikariAI.cpp",
+   "base_sha256": "e59f155efe75ea518cbac7e1cf982724af2a21b74ab901985199d13d45b712be",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ShikariAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ShikariAI.h",
+   "base_sha256": "0855adee6b4f3c86bce20a97bc92b72f84e7a90757d72e1dbca58d44e666c4c9",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SmellHint.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SmellHint.cpp",
+   "base_sha256": "65989aab4012e0b67e7f13403fb59a5260f9435b8a792d40a3dfbe1d2db7241e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SmellHint.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SmellHint.h",
+   "base_sha256": "69fae52a36a95e2b66016cc334b4c8436748b803df4c0a5a8b034615a729006c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoccerObjects.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoccerObjects.cpp",
+   "base_sha256": "76625e6f6ff6d792841c572312e4f761b1afcde56d6cba967813be146b36d7d6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoccerObjects.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoccerObjects.h",
+   "base_sha256": "918d1b6b6f2fa646288b73507d96a96d0580b7add9214c9276516e5490c13a51",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoulDrudge.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoulDrudge.cpp",
+   "base_sha256": "49b5ef5c69f3c0e945a23b4bbc038476ed480dc5a7e4db9b0f1b21665688c7c8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoulDrudge.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoulDrudge.h",
+   "base_sha256": "8f2fb60fabe0f7fe92b8696a7dc02fd7856ee3479baf9a4e1578e3be86ccc512",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/souldrudge_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/souldrudge_logic.h",
+   "base_sha256": "d849a57309d35628f205a863ad553f63b9c0fbc05ae305c1601fed129e7a4564",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoundFX.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoundFX.cpp",
+   "base_sha256": "0e9115b1a3d8fc3ff85298dd99c9d3c09c12d1a5fa8ed8aa9d231cfe766bf5ce",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SoundFX.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SoundFX.h",
+   "base_sha256": "203ce748e77c8f81f5e42d63f1aef0b319fd06a77cf5997216595adb380b474d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Sparam.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Sparam.cpp",
+   "base_sha256": "40e8649ee44134c528154cc4224be32ec492efc3b2173c7a32921c08f01d8962",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Sparam.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Sparam.h",
+   "base_sha256": "bd225fd9b2096c22afe0d1ee9cc43f6f7c923257a85066e870a6d15154956d24",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SparksObj.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SparksObj.cpp",
+   "base_sha256": "89b2e6d5c77879c31e425fcec1dbbc02954ca9abc78216e06d0b60fa172ae49b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SparksObj.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SparksObj.h",
+   "base_sha256": "702ff85abb20634d72c49c9956cfd0b065d6f7b98e8840b28398fe8ff768579a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Spawner.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Spawner.cpp",
+   "base_sha256": "648cbcc568316ae9a99817afba1a9dd89fd15838ab61a377dc6e1d53881e77cb",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Spawner.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Spawner.h",
+   "base_sha256": "7e24669478d4bb5e23f50aeea1417e5693455da96802d91ee7cdb20d2ada0164",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SpellPickups.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SpellPickups.cpp",
+   "base_sha256": "15bb98bd0f771ae974c7d123044b752c70f59bd896e82d632b0cf09740fc743a",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/SpellPickups.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/SpellPickups.h",
+   "base_sha256": "b7da72fc1c95eb482d901b72a3fd511feed3798b27722f1f2dd3d94e2272a896",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Tchernotronic.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Tchernotronic.cpp",
+   "base_sha256": "8615693ee1ba9a20007f03bcd9c12e8ac06612cf394ae9ccca5dec5d85dcb392",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Tchernotronic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Tchernotronic.h",
+   "base_sha256": "5eaec7d818bbbe4ed70cfc5233535b02ebd01d5c2ee7d2bb4e46f21960413067",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/thehand_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/thehand_logic.h",
+   "base_sha256": "a46c28965b978dc6eff6ef42af9c9a9836b23cfe07e1505dc22f427f49399772",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/TheHandAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/TheHandAI.cpp",
+   "base_sha256": "9a809bbeb162b8564196135ff6f0fd6a9554cd133c657dd809f2ad891266447b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/TheHandAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/TheHandAI.h",
+   "base_sha256": "4574959287ebbbc1a27419999a3ac27d5a3cd0deb5ae0bd8b0337a8d2bfcba88",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/thief.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/thief.cpp",
+   "base_sha256": "6ea6c0b506421e9bc44b07b4f585e1ec170e9a4d398f52324f305e2b25e4c66c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/thief.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/thief.h",
+   "base_sha256": "53e7a3df710f28e70c61b829a0d6afbd6d7723d0d4d0fc2bb4cacce1a3e03029",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Trigger.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Trigger.cpp",
+   "base_sha256": "373658121f86b4d792eeb986a0e093291af3e1205b831385f142cf2ea445198c",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Trigger.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Trigger.h",
+   "base_sha256": "e89313b9c389f5f1e5873ebb7f4ebc34a1029b98a636b0344f3154a658e85646",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/TripLaser.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/TripLaser.cpp",
+   "base_sha256": "0d0d6ac2c42cfa0c96336c20dbb8aaa63af0740a3b51432689aec13b69ae3bd3",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/TripLaser.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/TripLaser.h",
+   "base_sha256": "8ad72a168215386d38b15a9c116d76abfc8c9e14b871b20605805efd4540edef",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/UndeadGideon.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/UndeadGideon.cpp",
+   "base_sha256": "3a5cea6dca2ee7481a15bac8e94d856a68296ccaa2becd685e0644eec9554737",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/UndeadGideon.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/UndeadGideon.h",
+   "base_sha256": "19ae2605f862d02ad33a36a39e81de982115fe9109478446ee05aa2993a6ba89",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ViewWeaponModel.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ViewWeaponModel.cpp",
+   "base_sha256": "48b5473479d9f9f97a2efa7c4b0ed06fc7ef1f61b1a0d8db9ea2f1de8937a1fd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ViewWeaponModel.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ViewWeaponModel.h",
+   "base_sha256": "3bf684aeb3c1ed33d7042e929cea90862b93f88ad29b2b60daa3068e270ae2d0",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VoiceMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VoiceMgr.cpp",
+   "base_sha256": "cfe28e0802dfd545946e7f36b231c0a0d32cf35414a8da9d5514f24d4817b707",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VoiceMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VoiceMgr.h",
+   "base_sha256": "9f76ba03a8062bea91ed7200175988e6125f3d6b994938f450a90e4ea2774f8d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VolumeBrush.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VolumeBrush.cpp",
+   "base_sha256": "ef2392f8e42f9f8185e94d0712a91c96c3a1dc89f5615ef00ff4f31bcfb6a94f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VolumeBrush.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VolumeBrush.h",
+   "base_sha256": "2749de8b1dc88b896a894ab67ceefc262818712039c072aacbcc038878a05036",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VolumeBrushTypes.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VolumeBrushTypes.cpp",
+   "base_sha256": "f38190b88a30be71b587d0758093b85f4d0102631edb5eb7564cc91f7efa3021",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/VolumeBrushTypes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/VolumeBrushTypes.h",
+   "base_sha256": "8971e136d2e6fb1d0fefe1189646abdbc0bcef13b052aea8227596912743b140",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Weapon.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Weapon.cpp",
+   "base_sha256": "1bb59cfdd747a1c2d5418fb13c4abc17d374f648c2ab9a67cc8dbf44c598c5c7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/Weapon.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/Weapon.h",
+   "base_sha256": "d7bd05aaff0b51c1cb6d8c356366c91114e4099303b901697d8ecfb16f87569d",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WeaponPickups.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WeaponPickups.cpp",
+   "base_sha256": "116eac417209ee2cc523044e02ff615406b597164df9df5d5f2e0be80cfbc1d4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WeaponPickups.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WeaponPickups.h",
+   "base_sha256": "b32860805172dd270043dc8a4e8c6c13e05806825436403461ba94d44a953416",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WorldModelDebris.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WorldModelDebris.cpp",
+   "base_sha256": "db38e043abdf1334833db90d57841c7d85c7ae18a60006329159086a2f12ecb7",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WorldModelDebris.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WorldModelDebris.h",
+   "base_sha256": "2d1633cb5a402c24474ead56dc5697966583b6d8d5ffff60e989dbb8ecd8437e",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WorldProperties.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WorldProperties.cpp",
+   "base_sha256": "d93bc435da9829a8c0b6495298ee284c325d267bfd4bb32a8e35b96e1664c550",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WreckingBall.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WreckingBall.cpp",
+   "base_sha256": "10a8739659043b5ff863dd59a7c9dc2641226a392d86e4e6ef21a2b721d6fad8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/WreckingBall.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/WreckingBall.h",
+   "base_sha256": "b0e5f50b93647305855ebd39a990b3f222ed7092335354d90e374e764279ba79",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/wurmAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/wurmAI.cpp",
+   "base_sha256": "0fb53a9e553d0382eae1f1d58ee60f0c8bb4febac975e5d052997f34baf05a63",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/wurmAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/wurmAI.h",
+   "base_sha256": "535a6a72115009e04098d8e21f103506692cc0314a7488f1f1c30a3cc6803b32",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/zealot_logic.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/zealot_logic.h",
+   "base_sha256": "63fa0c98acf47476f64034100591660058a303492fc3f3bc7bd65794f7337cd5",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ZealotAI.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ZealotAI.cpp",
+   "base_sha256": "2a104cba0334f3cb476574fe4309951d47d647bbd65a2579d02805428cf28e31",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/ObjectDLL/ZealotAI.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "ObjectDLL/ZealotAI.h",
+   "base_sha256": "42f10930bac776a9642cf40244be40a50bcd4989741b71512500a758e5e80574",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Readme.txt": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Readme.txt",
+   "base_sha256": "5347d8d79dc74f29b9ac1a2aa4ce62f90ed3dbfdd51253f8defeb32a8b1973c8",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/ClientRes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/ClientRes.h",
+   "base_sha256": "c3d03e97f8d29013d7f3cfed23667d3bf761a1906f15266e74316335cd4c820b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/ClientServerShared.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/ClientServerShared.h",
+   "base_sha256": "c5d8c5585966e413c4312da7207cbc8066e8920134868679df4567a2651d6580",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/Commands.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/Commands.h",
+   "base_sha256": "adcde2cdc068a16f9a4ae57443646e39bee9e6fc7921eb176e512964326d3d14",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/ContainerCodes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/ContainerCodes.h",
+   "base_sha256": "e06bd4c2b5a9a4b32c1883f9e3f59bb1ffe419d7eb4232a2a3f6570c400fce64",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/DynArray.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/DynArray.h",
+   "base_sha256": "8c4666b4545339ec4eff8fcb59cb86b0e33880a26d357bf3dc8a648c235d8298",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/NetDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/NetDefs.h",
+   "base_sha256": "5e48903116b62be6d306b43400d8b663dd28e33162746a703b10d6322263fdf4",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/SFXMsgIds.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/SFXMsgIds.h",
+   "base_sha256": "d835c9589f2338bad9606df92c8bd4394ea232ff2cc325b0c8aa4c49474d9f4f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/SharedDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/SharedDefs.h",
+   "base_sha256": "9da1337eb4fd7610038248243e37b3f5e3c05c621bad2cad5c8ad24f7499619b",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/SharedMovement.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/SharedMovement.h",
+   "base_sha256": "4ed6d695f6d060fb1e821f7cb65687dbabcc1b305c995bb6b2611adfc54198c6",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/SoundTypes.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/SoundTypes.h",
+   "base_sha256": "8c5064496bed888cc148de9e7d13d2704cfe09007022a911ce33d81a88fcc1c1",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/TeamMgr.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/TeamMgr.cpp",
+   "base_sha256": "fcb0db883ea13d497687c494be0e29587c0777a46bb46fa122860959aaac2f89",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/TeamMgr.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/TeamMgr.h",
+   "base_sha256": "ee9bad4767319a783bee04c8baba69d2e87ca279904495ff6ad3d66b77333464",
+   "evidence": "Released file with the change recorded in docs/game_source.md"
+  },
+  "src/game/Shared/VoiceMgrDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/VoiceMgrDefs.h",
+   "base_sha256": "f1fb15fa133241b630c302cc35b4dd00e845f6947ac7faf1980123fb4416fa35",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/WeaponDefs.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/WeaponDefs.cpp",
+   "base_sha256": "213a5b029caa18e81f812d418aebacb69149bd70a6df773f5e5dd7f6860cff0f",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/Shared/WeaponDefs.h": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Shared/WeaponDefs.h",
+   "base_sha256": "9a16f7a9f5fe8c57be73aac97bbeb87e712725bc856b1fb110c531875fa655ca",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/AppHeaders/cpp_engineobjects_de.cpp": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "AppHeaders/cpp_engineobjects_de.cpp",
+   "base_sha256": "8096c4ab8da7233104590b9029a9c80593562bff841da37c710622cf94da80bd",
+   "evidence": "Unmodified released file"
+  },
+  "src/game/AppHeaders/engineobjects.c": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "AppHeaders/engineobjects.c",
+   "base_sha256": "d728dd9128a5cbb7425dc8787605dc0b9e2fc7c3137cce42ec97c1a62c4f9876",
+   "evidence": "Unmodified released file"
   }
  },
  "process_evidence": {

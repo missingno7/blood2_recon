@@ -126,7 +126,7 @@ SOURCE=.\\A.cpp
         native = Path(gate.measure.target_oracle(self.targets[0][4], True))
         if not (header.is_file() and native.is_file()):
             self.skipTest('Released AppHeaders and native CShell.dll are required for this control')
-        record = {'path': 'assets/blood2src/' + source, 'kind': item.kind, 'owner': item.owner,
+        record = {'path': 'src/game/' + source, 'kind': item.kind, 'owner': item.owner,
                   'images': ['cshell_2.1|Release'], 'construct': json.loads(item.construct),
                   'range_sha256': item.range_sha256, 'multiplicity': 1, 'reviewer': 'integrator test fixture',
                   'negative_control': 'Refuse an absent export or a different ordinal.',
@@ -221,12 +221,12 @@ class ReproductionAndPublicationTests(unittest.TestCase):
         self.assertNotEqual(baseline, write(2, age=2))
         self.assertNotEqual(baseline, write(2, leaf=0x17))
 
-    def test_game_patch_and_status_roll_back_together(self):
-        dest, status = 'recon/patches/b2_21/0006-test.patch', gate.STATUS
+    def test_game_source_and_status_roll_back_together(self):
+        dest, status = 'src/game/Shared/New.h', gate.STATUS
         journal = self.root / 'journal'
         (self.root / status).parent.mkdir()
         (self.root / status).write_bytes(b'old status')
-        changes = [(dest, None, b'new patch'), (status, b'old status', b'new status')]
+        changes = [(dest, None, b'new source'), (status, b'old status', b'new status')]
         for fail_at in (dest, status):
             def interrupt(rel):
                 if rel == fail_at:
@@ -238,42 +238,58 @@ class ReproductionAndPublicationTests(unittest.TestCase):
             self.assertEqual((self.root / status).read_bytes(), b'old status')
             self.assertFalse(journal.exists())
         transaction.publish(changes, root=self.root, journal=journal)
-        self.assertEqual((self.root / dest).read_bytes(), b'new patch')
+        self.assertEqual((self.root / dest).read_bytes(), b'new source')
         self.assertEqual((self.root / status).read_bytes(), b'new status')
         with self.assertRaisesRegex(RuntimeError, 'changed before commit'):
             transaction.publish(changes, root=self.root, journal=journal)
 
     def test_promote_rejects_filtered_stale_and_experimental_arguments_before_io(self):
-        for extra in (['--only', 'cres_nm'], ['--upto', '0004'], ['--tc', 'msvc5_rtm'],
-                      ['--patch-backend', 'git'], ['--shared-pch'], ['--name', '../0006-test']):
+        for extra in (['--only', 'cres_nm'], ['--tc', 'msvc5_rtm'],
+                      ['--patch-backend', 'git'], ['--shared-pch'], ['--lane-dir', 'x']):
             with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
-                gate.main(['missing.patch', '--promote', '--name', '0006-test', *extra])
+                gate.main(['missing.patch', '--promote', *extra])
             self.assertEqual(exc.exception.code, 2)
 
-    def test_new_name_must_append_complete_series(self):
-        path = self.root / 'recon/patches'
-        (path / 'b2_21').mkdir(parents=True)
-        args = gate.argparse.Namespace(series='b2_21', name='0004-stale')
-        with patch.object(gate, 'ROOT', self.root), patch.object(gate.mktree, 'PATCHES', str(path)):
-            with self.assertRaisesRegex(ValueError, 'append'):
-                gate.publication_path(args, {'0005-current.patch': b'current'})
-            args.name = '0006-new'
-            self.assertEqual(gate.publication_path(args, {'0005-current.patch': b'current'}),
-                             'recon/patches/b2_21/0006-new.patch')
+    def game_tree(self):
+        """A minimal repository: one game file, one shared header, the released libraries."""
+        game = self.root / 'src/game'
+        game.mkdir(parents=True)
+        (game / 'a.cpp').write_bytes(b'int a;\n')
+        public = self.root / 'src/engine/public'
+        public.mkdir(parents=True)
+        (public / 'shared.h').write_bytes(b'int shared;\n')
+        released = self.root / 'released'
+        (released / 'Misc').mkdir(parents=True)
+        for name in gate.mktree.LIBRARIES:
+            (released / 'Misc' / name).write_bytes(b'library')
+        return released
+
+    def test_assembled_tree_joins_game_shared_headers_and_released_libraries(self):
+        released = self.game_tree()
+        tree = Path(gate.mktree.make(self.root / 'tree', root=self.root, released=released))
+        self.assertEqual(sorted(game_patch.snapshot(tree)),
+                         sorted(['a.cpp', 'AppHeaders/shared.h', *('Misc/' + n for n in gate.mktree.LIBRARIES)]))
+        (self.root / 'src/game/AppHeaders').mkdir()
+        (self.root / 'src/game/AppHeaders/shared.h').write_bytes(b'int copy;\n')
+        with self.assertRaisesRegex(ValueError, 'hides the shared header'):
+            gate.mktree.make(self.root / 'tree', root=self.root, released=released)
+
+    def test_shared_header_is_not_published_by_the_game_gate(self):
+        released = self.game_tree()
+        tree = gate.mktree.make(self.root / 'tree', root=self.root, released=released)
+        with patch.object(gate, 'ROOT', self.root):
+            self.assertEqual(gate.publications({'a.cpp': False}, tree),
+                             [('src/game/a.cpp', b'int a;\n', b'int a;\n')])
+            with self.assertRaisesRegex(ValueError, 'src/engine/public/shared.h through promote.py'):
+                gate.publications({'AppHeaders/shared.h': False}, tree)
 
     def publication_control(self, change_patch=False):
-        patches = self.root / 'recon/patches'
-        series = patches / 'b2_21'
-        series.mkdir(parents=True)
-        (series / '0004-base.patch').write_bytes(b'base')
-        (series / '0005-base.patch').write_bytes(b'base tip')
+        released = self.game_tree()
         candidate, work = self.root / 'input.patch', self.root / 'work'
         candidate.write_bytes(diff('a.cpp'))
         work.mkdir()
-        pristine = self.root / 'pristine'
-        pristine.mkdir()
-        (pristine / 'a.cpp').write_bytes(b'int a;\n')
-        args = gate.argparse.Namespace(series='b2_21', name='0006-new', promote=True, upto=None, only=None,
+        source = self.root / 'src/game/a.cpp'
+        args = gate.argparse.Namespace(promote=True, only=None,
                                        candidate=str(candidate), tc='msvc5_sp3', link_tc=None, dx='dx6sdk',
                                        compare_link_hosts=False, patch_backend='patch', allow_neutral=None,
                                        shared_pch=False, released_ltguimgr=False)
@@ -281,9 +297,10 @@ class ReproductionAndPublicationTests(unittest.TestCase):
 
         real_make = gate.mktree.make
 
-        def make(series, patches, **kwargs):
-            seen.append([p.name for p in patches])
-            return real_make(series, patches=patches, **kwargs)
+        def make(tree, root):
+            self.assertEqual(root, self.root)
+            seen.append(Path(tree).name)
+            return real_make(tree, root=root, released=released)
 
         def apply(src, tree, **kwargs):
             if Path(src).name == 'candidate.patch':
@@ -307,8 +324,8 @@ class ReproductionAndPublicationTests(unittest.TestCase):
 
         real_publish = transaction.publish
         with patch.object(gate, 'ROOT', self.root), patch.object(gate, 'source_inputs', return_value={}), \
-                patch.object(gate.suites, 'input_path', return_value=str(pristine)), \
-                patch.object(gate.mktree, 'PATCHES', str(patches)), patch.object(gate.mktree, 'make', make), \
+                patch.object(gate.suites, 'input_path', return_value=str(released)), \
+                patch.object(gate.mktree, 'make', make), \
                 patch.object(gate.mktree, 'apply_patch', apply), patch.object(game_patch, 'validate_patch', return_value=[]), \
                 patch.object(gate.measure, 'target_oracle', side_effect=lambda path, _: path), \
                 patch.object(gate.measure, 'target_status', return_value={}), patch.object(gate, 'build_round', build_round), \
@@ -317,19 +334,20 @@ class ReproductionAndPublicationTests(unittest.TestCase):
             if change_patch:
                 with self.assertRaisesRegex(ValueError, 'Stored candidate'):
                     gate.run(args, work, work / 'report.json')
-                self.assertFalse((series / '0006-new.patch').exists())
+                self.assertEqual(source.read_bytes(), b'int a;\n')
                 self.assertFalse((self.root / gate.STATUS).exists())
                 return
             self.assertFalse(gate.run(args, work, work / 'report.json'))
         self.assertEqual(builds, [b'int a;\n', b'int b;\n', b'int b;\n'])
-        self.assertEqual(seen, [['0004-base.patch', '0005-base.patch']] * 4)
-        self.assertEqual((series / '0006-new.patch').read_bytes(), candidate.read_bytes())
+        self.assertEqual(seen, ['base-src', 'src', 'src', 'src'])
+        self.assertEqual(source.read_bytes(), b'int b;\n')
         status = json.loads((self.root / gate.STATUS).read_bytes())
         self.assertEqual(set(status) - {'_meta'}, {t[0] for t in gate.measure.TARGETS})
-        self.assertEqual(status['_meta']['patches'], ['0004-base.patch', '0005-base.patch', '0006-new.patch'])
+        self.assertEqual(status['_meta']['source'], 'src/game')
+        self.assertEqual(status['_meta']['gate']['files'], ['src/game/a.cpp'])
         self.assertEqual(status['_meta']['ltguimgr_pch'], 'per-tu')
 
-    def test_promotion_replays_complete_series_and_publishes_all_target_status(self):
+    def test_promotion_writes_the_source_and_publishes_all_target_status(self):
         self.publication_control()
 
     def test_changed_stored_patch_refused_before_reproduction_and_publication(self):
