@@ -7,75 +7,14 @@
 #include "3d_ops.h"
 
 // Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
-#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
-#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
+#include "d3d_clip_planes.h"
 
 // Intersections: t along pt1 -> pt2, written into the output vertex's position.
-#define DONEARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_ViewParams.m_NearZ; \
-	}
 
-#define DOFARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_ViewParams.m_ClipFarZ; \
-	}
 
-#define DOLEFTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = -z; \
-	}
 
-#define DOTOPCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = z; \
-	}
 
-#define DORIGHTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = z; \
-	}
 
-#define DOBOTTOMCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = -z; \
-	}
 
 // Clip a line segment (two vertices, in place) against the frustum planes selected by a flag mask, in the dispatcher's
 // plane order with the same tests and intersections: per plane, an end point outside is moved onto the plane toward the

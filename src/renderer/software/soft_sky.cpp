@@ -6,13 +6,14 @@
 // r_DrawSky: B2 soft.ren 0x72c0 is IDENTICAL_UNIQUE to B2 d3d.ren 0x2e280 (strict in recon/renderer/d3d/d3d_sky.cpp);
 // the body below is that accepted D3D body with the same partial layouts (Shogo Linux soft.ren symbol r_DrawSky__Fv).
 #include "r_slots.h"
+#include "r_console_vars.h"
+#include "r_world.h"
 #include "ours_lt1_view_params.h"
 
 // The software sky uses the shared main and sky view layout.
 typedef char OursSoftSkyAssert_SkyPos[(sizeof(ViewParams)==0x3cc)?1:-1];
 
 struct LMSceneDesc;
-extern LMSceneDesc *g_pSceneDesc;
 struct SkySceneDescView
 {
     uint8 m_Unknown00[0xa4];
@@ -22,15 +23,12 @@ struct SkySceneDescView
     uint8 m_Unknownc4[0x0c];
     DRotation m_Rotation;                     // +0xd0
 };
-extern int g_CV_DrawSky;                      // B2 soft RVA 0x37144; OURS label.
-extern float g_CV_SkyScale;                   // B2 soft RVA 0x37100; OURS label.
 ViewParams g_SkyViewParams;                   // B2 soft RVA 0x3bc10; OURS label.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names; B2 soft 0x3bc00..0x3bc0c.
 
 extern int r_CalcSkyExtents();               // Shogo Linux r_CalcSkyExtents__Fv; B2 soft 0x5ed0.
 extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
-extern void ours_DrawSkyObjects();           // Object-pass body recovered separately (d3d_sky_objects.cpp).
 
 // OURS: the Windows function's two pointer fields form the circular sentinel reset by InitSkyClipperPolies.
 struct SkyClipperSentinel { SkyClipperSentinel *m_pNext; SkyClipperSentinel *m_pPrev; };

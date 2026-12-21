@@ -11,25 +11,19 @@
 // mode and the texture stage set-up), d3d_DisableTexture the Talon/Jupiter name of the texture unbind (LT1 takes no
 // stage: it uses the normal stage); d3d_SetTextureStates2D is the name d3d_init.cpp already uses; the rest are ours.
 #include "r_slots.h"
+#include "r_tl_vertex.h"
+#include "d3d_vertex_buffer.h"
+#include "r_object_queues.h"
+#include "d3d_texture.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free
 
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
-#define SETRS(state, value)				g_pD3DDevice->SetRenderState(state, value)
-#define SETTSS(stage, state, value)		g_pD3DDevice->SetTextureStageState(stage, state, value)
+#include "d3d_render_states.h"
 
-class TLVertex
-{
-public:
-	uint32		m_Data[8];			// 32 bytes (3d_ops.h)
-};
 
-extern int					g_NormalTextureStage;	// 0x1005307c (d3d_init.cpp)
 struct RTexture;
-extern RTexture				*g_pBoundTextures[2];	// 0x10053560 (ours: the texture bound to each stage; d3d_texture.cpp)
 extern int					g_CV_UseDX6Commands;	// 0x1004e11c "UseDX6Commands"
-extern TLVertex				*g_pTLVertexBuffer;		// 0x10053058 (ours)
-extern int					g_nTLVertexBuffer;		// 0x10053050 (ours: its size in vertices)
 
 void d3d_DisableTexture()
 {
@@ -99,7 +93,6 @@ struct QueuedObject
 	QueuedObject	*m_pNext;			// +0x14
 };
 
-extern StructBank	g_ObjectQueueBank;	// 0x10053018
 
 // d3d.ren 2.1 0x190d0: give a queue's entries back to the bank.
 void d3d_FreeObjectQueue(QueuedObject *pEntry)

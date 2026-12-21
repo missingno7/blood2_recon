@@ -9,52 +9,19 @@
 // (Intel stores the tested value back on that path: soft.ren 0x142b9). Names: the RenderStruct slots (d3d_ prefix as
 // in the D3D renderer, whose units soft.ren shares).
 #include "r_slots.h"
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
 
 struct SharedTexture;
 
 // The world as the renderer sees it (docs/seed_pass/renderer.md A07; only the members CreateContext uses are typed,
 // names ours).
-struct SPolyVertex					// 0x18 bytes
-{
-	void		*m_pVertex;			// +0x00
-	float		m_Unknown04[4];		// +0x04 (+0x04/+0x08 cleared for the sky polygons)
-	uint8		m_B, m_G, m_R, m_A;	// +0x14 the vertex colour (B, G, R in memory)
-};
 
-struct WorldPoly
-{
-	uint32		m_Unknown00[4];
-	struct Surface	*m_pSurface;	// +0x10
-	uint32		m_Unknown14[11];
-	WORD		m_nVertices;		// +0x40
-	WORD		m_Unknown42;
-	SPolyVertex	m_Vertices[1];		// +0x44 (allocated with the polygon)
-};
 
 struct WorldVertex					// 16 bytes (the position and one more dword, not used here)
 {
 	DVector		m_Vec;
 	uint32		m_Unknown0c;
-};
-
-struct Plane						// 16 bytes
-{
-	DVector		m_Normal;
-	float		m_Dist;
-};
-
-struct Surface						// 92 bytes
-{
-	uint32		m_Unknown00[19];
-	Plane		*m_pPlane;			// +0x4c
-	uint32		m_Unknown50[3];
-};
-
-struct WorldBsp
-{
-	uint32		m_Unknown00[19];
-	WorldPoly	**m_Polies;			// +0x4c
-	uint32		m_nPolies;			// +0x50
 };
 
 struct WorldData
@@ -88,7 +55,7 @@ struct RenderContext
 #endif
 	WorldPoly	*m_SkyPolies[6];	// +0x10
 	Surface		m_SkySurfaces[6];	// +0x28
-	Plane		m_SkyPlanes[6];		// +0x250
+	LightmapPlane		m_SkyPlanes[6];		// +0x250
 	WorldVertex	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
 };
 
@@ -161,14 +128,14 @@ static void d3d_SetVertexIntensities(WorldBsp *pBsp)
 
 	for(i=0; i < pBsp->m_nPolies; i++)
 	{
-		pPoly = pBsp->m_Polies[i];
+		pPoly = pBsp->m_ppPolies[i];
 		for(j=0; j < pPoly->m_nVertices; j++)
 		{
 			pVert = &pPoly->m_Vertices[j];
-			r = pVert->m_R;
-			g = pVert->m_G;
-			b = pVert->m_B;
-			pVert->m_R = (uint8)(uint32)(r*0.2968 + g*0.585 + b*0.109);
+			r = pVert->m_Color[2];
+			g = pVert->m_Color[1];
+			b = pVert->m_Color[0];
+			pVert->m_Color[2] = (uint8)(uint32)(r*0.2968 + g*0.585 + b*0.109);
 		}
 	}
 }
@@ -205,10 +172,10 @@ RenderContext* d3d_CreateContext(RenderContextInit *pInit)
 			pVert = pContext->m_SkyPolies[i]->m_Vertices;
 			for(j=0; j < 4; j++)
 			{
-				pVert->m_pVertex = pSkyVert++;
-				pVert->m_R = pVert->m_G = pVert->m_B = 255;
-				pVert->m_Unknown04[1] = 0.0f;
-				pVert->m_Unknown04[0] = 0.0f;
+				pVert->m_pPoint = &pSkyVert++->m_Vec;
+				pVert->m_Color[2] = pVert->m_Color[1] = pVert->m_Color[0] = 255;
+				pVert->m_V = 0.0f;
+				pVert->m_U = 0.0f;
 				pVert++;
 			}
 

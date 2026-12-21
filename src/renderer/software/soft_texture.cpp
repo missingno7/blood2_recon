@@ -10,69 +10,12 @@
 // into g_TextureList through a DLink at its start, palettes keep their texture lists the same way (DLink at +0x4000 of the
 // converted palette). Layouts and names ours.
 #include "r_slots.h"
+#include "r_shared_texture.h"
+#include "r_texture_data.h"
+#include "soft_raster.h"
 #include <math.h>
 #include <string.h>
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter
-
-// One mipmap of a converted texture: 4x4-pixel tiles (the swizzled layout the span drawers read).
-struct SoftMip
-{
-	uint32			m_Width, m_Height;		// +0x00
-	uint8			*m_pData;				// +0x08
-};
-
-struct SoftTexture
-{
-	DLink			m_Link;					// +0x00 in g_TextureList while m_Link.m_pData != NULL
-	SharedTexture	*m_pShared;				// +0x0c (its m_pRenderData points back here)
-	void			*m_pPalette;			// +0x10 the converted palette it was built with
-	SoftMip			m_Mips[4];				// +0x14
-	uint32			m_AlphaRef;				// +0x44 average 4-bit alpha (or the DTX override)
-	int				m_nMipmaps;				// +0x48
-	// +0x4c: the mipmap data
-};
-
-struct SoftTextureRef
-{
-	SoftTexture		*m_pTexture;			// +0x00
-	int				m_MipLevel;				// +0x04
-	void			*m_pData;				// +0x08
-	void			*m_pData2;				// +0x0c
-};
-
-struct SharedTexture
-{
-	void			*m_pEngineData0;		// +0x00
-	void			*m_pEngineData;			// +0x04
-	SoftTexture		*m_pRenderData;			// +0x08
-};
-
-// The engine's TextureData as far as BindTexture reads it (the d3d_texture.cpp layout; names ours).
-struct TextureMipData
-{
-	uint32		m_Width, m_Height;				// +0x00
-	uint32		m_Pitch;						// +0x08
-	uint8		*m_Data;						// +0x0c
-	uint8		*m_AlphaData;					// +0x10 4-bit alpha mask, two pixels per byte
-};
-
-struct TextureData
-{
-	uint32			m_Unknown00;
-	uint32			m_ResType, m_Version;			// +0x04
-	WORD			m_BaseWidth, m_BaseHeight;		// +0x0c
-	WORD			m_nMipmaps;						// +0x10
-	uint32			m_DtxFlags;						// +0x14
-	uint32			m_UserFlags;					// +0x18
-	uint8			m_TextureGroup;					// +0x1c
-	uint8			m_nMipmapsToUse;				// +0x1d
-	uint8			m_AlphaCutoff;					// +0x1e bit 7: valid
-	uint8			m_AlphaAverage;					// +0x1f
-	uint32			m_Unknown20[6];
-	DEPalette		*m_pPalette;					// +0x38
-	uint32			m_Unknown3c[3];
-	TextureMipData	m_Mips[4];						// +0x48
-};
 
 // A palette as the engine's DEPalette hands it out (GetPaletteColours).
 struct RPaletteColor
@@ -89,13 +32,10 @@ struct PaletteTable
 };
 
 extern DLink			g_TextureList;			// 0x10037b10
-extern SoftTextureRef	*g_pCurTexture;			// 0x10037b20 (ours: the texture the span drawers use, or NULL)
-extern SoftTextureRef	g_CurTexture;			// 0x1005c640
 extern DList			g_PaletteList;			// 0x10037b00 (ours: the converted palettes, linked through the DLink at +0x4000)
 extern void				*g_MipData[4];			// 0x10037af0 (ours)
 extern int				g_CV_BrightRamps;		// 0x1003bae4 "BrightRamps"
 extern float			g_CV_SoftBrightScale;	// 0x1003bb30 "SoftBrightScale"
-extern uint32			g_WidthShifts[];		// 0x10057dd8 (ours: the tile row shift per texture width)
 float					g_LastBrightScale;		// 0x10037b1c (ours)
 // g_TileRowOffsets[256] 0x10060254 and g_TileOffsets[15][256] 0x1005c654 (ours) are filled by d3d_InitTextureTables 0x25e50,
 // not reconstructed here yet: its g_PaletteList / g_TextureList stores come out in a different relocation order (see docs/seed_pass/renderer_phase4.md).

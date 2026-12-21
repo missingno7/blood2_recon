@@ -17,7 +17,7 @@
 	#define PROJECTVERTEX_FN inline
 #endif
 
-extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams);
+#include "r_projection.h"
 
 PROJECTVERTEX_FN void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 {

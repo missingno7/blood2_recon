@@ -7,6 +7,9 @@
 // function's vertical path expands the established projection arithmetic. The helper packaging and
 // exact original spelling are OURS; code and bindings require strict verification.
 #include "r_slots.h"
+#include "d3d_device.h"
+#include "r_model.h"
+#include "d3d_texture.h"
 #include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
@@ -43,14 +46,10 @@ typedef char OursModelDebugObject_PositionOffset[
 typedef char OursModelDebugObject_BoundsOffset[
     (offsetof(OursModelDebugObjectView, m_pBounds) == 0x15c) ? 1 : -1];
 
-extern LTObject *ours_ModelCurrentObject; // B2 global 0x52418, shared with model-core/backend TUs.
-extern int g_bZBufferEnable;              // B2 global 0x53234.
 #ifdef D3D_SDK242
 // SDK 0x2497c and r_DrawPolyGrid at 0x2849d call this same inline copy
 // at 0x248a0. The r_EndDrawWorld call at 0x190dd goes to 0x18b10.
 struct RTexture;
-extern RTexture *g_pBoundTextures[2];
-extern int g_NormalTextureStage;
 inline void r_DisableTexture()
 {
     if (g_pBoundTextures[g_NormalTextureStage])
@@ -60,9 +59,8 @@ inline void r_DisableTexture()
     }
 }
 #else
-extern void d3d_DisableTexture();
 #endif
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#include "r_projection.h"
 // OURS: the native unit sees the common projector body and emits its ordinary copy.
 #include "lt1_project_vertex.h"
 

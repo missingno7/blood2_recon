@@ -8,6 +8,9 @@
 // OURS: written from the binary; released AppHeaders dlink.h / StdLith struct_bank.h inlines; names: the Jupiter
 // handler function names, the PreFrame names and the lists ours.
 #include "r_slots.h"
+#include "r_object_types.h"
+#include "r_console_vars.h"
+#include "r_object_queues.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
 
@@ -22,26 +25,10 @@ struct LTObject
 	void		*m_pModelData;			// +0x140 models
 };
 
-struct ObjectLink
-{
-	DLink		m_Link;					// m_pData = the link itself
-	LTObject	*m_pObject;				// +0x0c
-};
 
-extern StructBank	g_ObjectBank;			// 0x1003b978 (common_init)
-extern StructBank	g_DLinkBank;			// 0x1003b914 (Linux soft.ren name: 12-byte DLinks; common_draw.cpp)
-extern int			g_CV_DrawSprites;		// 0x1003714c "DrawSprites"
-extern int			g_CV_DrawPolyGrids;		// 0x10037150 "DrawPolyGrids"
-extern int			g_CV_DrawModels;		// 0x10037170 "DrawModels"
-extern DLink		g_ChromaKeySpriteList;	// 0x1005c1d0 (FLAG_SPRITECHROMAKEY)
-extern DLink		g_SpriteList;			// 0x1005c1dc
-extern DLink		g_SolidPolyGridList;	// 0x1005bf10
-extern DLink		g_TranslucentPolyGridList;	// 0x1005bf1c
-extern DLink		g_ParticleSystemList;	// 0x1005bef8
 extern DLink		g_ModelList;			// 0x1003cfd0
 extern DLink		g_WorldModelList;		// 0x1005c1f0
 
-void d3d_DrawModel(LTObject *pObject);		// 0x10010c60 (ours)
 
 void d3d_SpritePreFrame()
 {

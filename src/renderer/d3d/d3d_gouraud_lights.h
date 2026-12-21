@@ -18,6 +18,8 @@
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
+#include "r_lighting.h"
+
 #include <math.h>
 
 #ifndef D3D_WORLDPOLY_FN
@@ -47,7 +49,6 @@ struct GouraudLight
     float m_Radius;
 };
 
-extern int		g_nLightTests;		// 0x100529fc "Num Light Tests"
 
 // B2 RVA 0x9000 (binary-guided). Native forms each light's contribution as c - (255 - c) in floating point (fsubr
 // 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the strict d3d_CalcLightAdd: colours below 128

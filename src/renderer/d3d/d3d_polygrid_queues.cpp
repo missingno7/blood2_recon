@@ -6,6 +6,11 @@
 // AVP2-Reconstructed drawpolygrid.cpp was consulted only for algorithm ideas; no AVP2 source text is retained.
 
 #include "r_common.h"
+#include "d3d_texture_types.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
@@ -93,14 +98,6 @@ static float g_PolyGridUOffset, g_PolyGridVOffset;    // 0x10053718
 static float g_PolyGridUScale, g_PolyGridVScale;      // 0x10053720
 static float g_PolyGridAlphaScale;                    // 0x10053728
 
-extern uint8 g_LightScaleMaps[3][256];
-extern int g_NormalTextureStage;
-#ifdef D3D_SDK242
-extern float g_NormalTextureUScale, g_NormalTextureVScale;
-#else
-extern float g_TextureUVScale[2][2];
-#endif
-extern IDirect3DDevice3 *g_pD3DDevice;
 
 // The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
 // only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
@@ -127,44 +124,25 @@ inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes,
 
 #include "lt1_object_transform.h"
 
-extern void *dalloc(unsigned long);
-extern void dfree(void *);
 #ifdef D3D_SDK242
 // Same SDK binding code as the sprite and model units. SDK 0x28494 calls 0x248f0,
 // 0x2849d calls the unbind at 0x248a0. The pass-loop bind expands at 0x29f98.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-};
-struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };
-extern RTexture *g_pBoundTextures[2];
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
 // OURS name for the SDK stage update.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Texture;
+    RTexture *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
-    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
-        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
-    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
 }
 
@@ -174,7 +152,7 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&pShared->m_pRenderData->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+        if(&pShared->m_pRenderData->m_Tex == g_pBoundTextures[g_NormalTextureStage])
             return 1;
     }
     else if(!d3d_LoadTexture(pShared))
@@ -205,36 +183,13 @@ inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
 }
 #define D3D_CLIPPER_SDK_TEMPLATES
 #else
-extern void d3d_DisableTexture();
-extern void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat);
+#include "r_sprite_transform.h"
 // The triangle classifier of the model shadow unit (0x8610): 0 inside, 1 outside, else crossing (*pOutFlags = the
 // planes still to clip). Name of the kept definition OURS.
 extern int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes, TLVertex *v0, TLVertex *v1, TLVertex *v2);
 
 // The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
 // texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-};
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
-extern RTexture *g_pBoundTextures[2];
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
 
 inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
 {
@@ -251,7 +206,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -297,22 +252,10 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 #include "lt1_project_vertex.h"
 
 #ifdef D3D_SDK242
-#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
-#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
+#include "d3d_clip_planes.h"
 
 // Genuine LT 3d_ops.h triangle classification (TEST_TRICLIP / r_GetTriClipStatus), with the LT1 plane tests above.
 // 0 = fully inside, 1 = fully outside, 2 = clipped (outClipMask = remaining planes).
-#define TEST_TRICLIP(the_Test, newMask) {												\
-		added = (int)the_Test((*pV1)) + (int)the_Test((*pV2)) + (int)the_Test((*pV3));	\
-		if(added == 0) {																\
-			return 1; }																	\
-		else if(added != 3) {															\
-			*outClipMask = (newMask) & clipMask;										\
-			return 2; } }
 
 // SDK 0x28330+0x16b2 compares AL, like the model triangles.
 inline uint8 r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *pV1, DVector *pV2, DVector *pV3)
@@ -803,10 +746,6 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
 #include "struct_bank.h"
 struct PolyGrid_t;
 struct OursPolyGridLink { DLink link; PolyGrid_t *object; };
-extern DLink g_SolidPolyGridList;
-extern DLink g_TranslucentPolyGridList;
-extern StructBank g_ObjectBank;
-extern void r_DrawPolyGrid(PolyGrid_t *,ViewParams *,int);
 
 static void ours_DrawPolyGridList(DLink *head)
 {

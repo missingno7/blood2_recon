@@ -5,6 +5,8 @@
 #include <math.h>
 #include <string.h>
 #include "r_common.h"
+#include "d3d_device.h"
+#include "r_console_vars.h"
 #include <stddef.h>
 
 // Existing device-capability record, same canonical tag/fields as d3d_init.cpp.
@@ -12,12 +14,6 @@
 typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3DPRIMCAPS,dwRasterCaps)==0x138)?1:-1];
 
 // Canonical existing renderer/device symbols.
-extern LPDIRECTDRAWCOLORCONTROL g_pColorControl; // d3d_init.cpp, B2 +0x52af4
-extern int g_CV_CoolFog;                        // common_draw.cpp, B2 +0x52bec
-extern float g_CV_FogNearZ;                     // B2 +0x52bd4
-extern float g_CV_FogFarZ;                      // B2 +0x4e130
-extern int g_CV_FogEnable;                      // d3d_draw.cpp, B2 +0x52bd8
-extern DWORD g_MipMapBias;                      // d3d_init.cpp, raw state value at B2 +0x52b70
 
 // Console-variable links identified in the shipping 20-byte RConVar table.
 // These OURS ordinary owners use the measured defaults. RConVar link/table
@@ -31,7 +27,6 @@ extern int ours_CV_Dither4e18c; // Common convar provider owns native linked sto
 // Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
 // are independent C++ variables, with no fixed addresses or placement rules.
 // Raster caps at531dc belong to g_DeviceCaps.m_TriCaps, not a detached global.
-extern int g_CV_Bilinear; // existing optimized-surface shared selector at52b54
 int ours_GammaCacheValid52b48;
 float ours_GammaCacheValue52b44;
 int ours_FogCacheValid52b40;

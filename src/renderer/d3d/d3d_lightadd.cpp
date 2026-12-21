@@ -5,8 +5,7 @@
 #include "r_slots.h"
 
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
-#define SETRS(state, value)				g_pD3DDevice->SetRenderState(state, value)
-#define SETTSS(stage, state, value)		g_pD3DDevice->SetTextureStageState(stage, state, value)
+#include "d3d_render_states.h"
 
 extern int		g_CV_InvertHack;		// 0x10052bf8 "InvertHack"
 

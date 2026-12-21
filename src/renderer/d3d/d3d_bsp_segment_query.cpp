@@ -2,6 +2,8 @@
 // OURS: function and local names. Node/DVector/DPlane layouts come from the
 // verified engine header; visitor is an ordinary void(Node*) callback.
 #include "r_slots.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "lt1_segment_query.h"
 #include <stddef.h>
 
@@ -109,11 +111,6 @@ struct CachedLightmapPage
     uint32 m_Unknown10;
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern RenderStruct *g_pStruct;
-extern RTexture *g_pBoundTextures[2];              // 0x10053560
-extern int g_LightmapTextureStage;                 // 0x10053078
-extern WORD g_CurFrameCode;                        // 0x10052a5c
 
 int r_BindCachedLightmap(WorldPoly *pPoly)
 {

@@ -15,6 +15,15 @@
 // SDK Assign matches all instructions except an independent spill/reload swap at +0x2c7/+0x2ca (6 bytes).
 // This recovered source is compiled against both renderer oracles; see publication receipt.
 #include "r_slots.h"
+#include "d3d_lightmap_vertex.h"
+#include "r_dynamic_light.h"
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
+#include "d3d_texture.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "r_frame.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -58,75 +67,8 @@ struct TextureFormat
     int m_b565;                           // +0x98
 };
 
-struct Surface
-{
-    uint8 m_Unknown00[0x24];
-    DVector m_LMVecs[3];                  // +0x24, +0x30, +0x3c; serialized by the engine.
-    void *m_pTexture;                     // +0x48
-    struct LightmapPlane *m_pPlane;       // +0x4c
-    uint32 m_Flags;                       // +0x50; bit 0x80 is read/cleared by the target.
-};
 
 struct LightLink;
-struct SPolyVertex
-{
-    DVector *m_pPoint;                    // +0x00
-    float m_U;                            // +0x04
-    float m_V;                            // +0x08
-    float m_LMU;                          // +0x0c
-    float m_LMV;                          // +0x10
-    uint8 m_Color[4];                     // +0x14
-};
-
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x10];
-    Surface *m_pSurface;                  // +0x10
-    uint32 m_Unknown14;
-    LightLink *m_pDynamicLights;          // +0x18 (world-light pass also observes this chain).
-    uint32 m_Unknown1c;
-    DVector m_LightmapOrigin;             // +0x20
-    LightmapPage *m_pLightmapPage;        // +0x2c
-    uint8 m_LMX, m_LMY, m_LMWidth, m_LMHeight; // +0x30..+0x33
-    uint8 *m_pLightmapSource;             // +0x34: width, height, then WORD texels.
-    WORD m_iNextPoly;
-    WORD m_Unknown3a;
-    uint32 m_LightmapProcessed;           // +0x3c one-shot guard set by assignment.
-    WORD m_nVertices;                     // +0x40
-    WORD m_nExtraVertices;                // +0x42
-    SPolyVertex m_Vertices[1];            // +0x44, 0x18-byte records.
-};
-
-struct WorldLMVertex
-{
-    float m_X, m_Y, m_Z;                  // +0x00..+0x08
-    uint32 m_Unknown0c;
-    union { uint32 m_Diffuse; uint8 m_Color[4]; }; // +0x10
-    float m_U, m_V;                       // +0x14, +0x18
-    float m_LMU, m_LMV;                   // +0x1c, +0x20
-};
-
-struct LightmapPlane
-{
-    DVector m_Normal;
-    float m_Distance;
-};
-
-struct LightLink
-{
-    LightLink *m_pNext;
-    void *m_pLight;
-};
-
-struct DynamicLight
-{
-    uint8 m_Unknown00[0x30];
-    uint8 m_Color[3];                     // +0x30..+0x32; accumulated into output RGB.
-    uint8 m_Unknown33[5];
-    DVector m_Position;                   // +0x38
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;                       // +0x128
-};
 
 struct Leaf
 {
@@ -139,16 +81,6 @@ struct Leaf
     WORD m_Unknown2e;
 };
 
-struct WorldBsp
-{
-    uint8 m_Unknown00[0x2c];
-    uint32 m_nLeafLists;                  // +0x2c, selects the leaf-walk path.
-    Leaf *m_pLeafs;                        // +0x30
-    uint32 m_nLeafs;                      // +0x34
-    uint8 m_Unknown38[0x14];
-    WorldPoly **m_ppPolies;               // +0x4c
-    uint32 m_nPolies;                     // +0x50
-};
 
 struct LightmapWorldModel
 {
@@ -165,15 +97,12 @@ struct LightmapWorldModelLink
 
 struct TagDLink;
 struct LTObject;
-extern void r_CollectVisibleObjects(TagDLink *, LTObject ***, uint32 *); // target 0x100407e0.
 static int d3d_LightmapPortalVisible(void *) { return 1; } // OURS: the target uses the unconditional-true callback.
 // d3d_SetSoftSky, declared by r_slots.h, is the existing empty D3D callback at +1d170.
 
 // Genuine shared VisitPVS defaults, also used by strict r_VLTagPolies.
 // Provider: common/visit_pvs.cpp; Shogo Linux retains both global identities.
 // The original context identity is VisitPVSRequest; TagDrawContext and its member labels remain OURS.
-extern void DummyIterateObject(LTObject *, uint32);
-extern void DummyIterateLeaf(Leaf *, uint32);
 
 struct TagDrawContext
 {
@@ -208,24 +137,16 @@ struct LightmapPageInState
     uint32 m_Unknown00;
 };
 
-extern TextureFormat *g_TextureFormats[5]; // FORMAT_LIGHTMAP is index 4, target pointer at 0x1005357c.
-extern int g_LightmapTextureStage;        // target global 0x10053078.
 #ifdef D3D_SDK242
-extern float g_LightmapUVScale[2];        // SDK target's stage scale in d3d_texture.cpp.
 #define LM_UV_SCALE_U g_LightmapUVScale[0]
 #define LM_UV_SCALE_V g_LightmapUVScale[1]
 #else
-extern float g_TextureUVScale[2][2];      // B2.1 stage-1 scale at 0x10053558/0x1005355c.
 #define LM_UV_SCALE_U g_TextureUVScale[1][0]
 #define LM_UV_SCALE_V g_TextureUVScale[1][1]
 #endif
-struct FramePackedColor { uint8 b, g, r, a; };
-extern FramePackedColor g_FrameLightColorPacked; // common_draw global at 0x10052a18.
 uint32 g_LightmapPageCounter;     // target global 0x10054efc: +=0x2000 per inserted page.
 uint32 g_LightmapMetric0;         // target global 0x10054ef8; bucketed texel-byte metric.
 uint32 g_LightmapMetric1;         // target global 0x10054f00; source texel bytes.
-extern int g_nLightTests;                 // common_draw global at 0x100529fc.
-extern void r_RenderWorldBlocks(TagDrawContext *pContext); // verified target at 0x10040860.
 
 RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
 LightmapPageInState *g_pPageInDrawContext; // target stack-state pointer at 0x10054ef0.
@@ -505,8 +426,8 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
     {
         DVector relative;
         VEC_SUB(relative, *pVertex->m_pPoint, pPoly->m_LightmapOrigin);
-        pVertex->m_LMU=VEC_DOT(relative,pPoly->m_pSurface->m_LMVecs[0])*0.05f+0.5f;
-        pVertex->m_LMV=VEC_DOT(relative,pPoly->m_pSurface->m_LMVecs[1])*0.05f+0.5f;
+        pVertex->m_LMU=VEC_DOT(relative,pPoly->m_pSurface->m_LightmapP)*0.05f+0.5f;
+        pVertex->m_LMV=VEC_DOT(relative,pPoly->m_pSurface->m_LightmapQ)*0.05f+0.5f;
         pVertex->m_LMU+=(float)x;
         pVertex->m_LMV+=(float)y;
         pVertex->m_LMU*=0.015625f;
@@ -531,8 +452,8 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
 // leaf callback; the visibility dispatcher has no return channel for a page-allocation failure.
 static void d3d_ClearBspPagingTags(WorldBsp *pBsp)
 {
-    for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
-        *(WORD *)((uint8 *)pBsp->m_pLeafs + i * 0x30 + 0x26) = 0;
+    for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
+        *(WORD *)((uint8 *)pBsp->m_pLeaves + i * 0x30 + 0x26) = 0;
     for (uint32 polyIndex = 0; polyIndex < pBsp->m_nPolies; ++polyIndex)
         pBsp->m_ppPolies[polyIndex]->m_LightmapProcessed = 0;
 }
@@ -611,9 +532,9 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 
     if (pBsp->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
+        for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
         {
-            Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeafs + i * 0x30);
+            Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeaves + i * 0x30);
             // Capture the callback user-data context before constructing the per-leaf request.
             LightmapPageInState *pState = &state;
             TagDrawContext draw;
@@ -679,7 +600,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 // if/else-if chains stored after all three.
 void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
 {
-    LightLink *pLink = pPoly->m_pDynamicLights;
+    LightLink *pLink = pPoly->m_pLightLinks;
     for (; pLink; pLink = pLink->m_pNext)
     {
         DynamicLight *pLight = (DynamicLight *)pLink->m_pLight;
@@ -691,12 +612,12 @@ void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
         WorldLMVertex *pVertex;
         uint32 nVertices;
 
-        lightPos.x = pLight->m_Position.x;
-        lightPos.y = pLight->m_Position.y;
-        lightPos.z = pLight->m_Position.z;
-        red = (float)pLight->m_Color[0] - (255.0f - (float)pLight->m_Color[0]);
-        green = (float)pLight->m_Color[1] - (255.0f - (float)pLight->m_Color[1]);
-        blue = (float)pLight->m_Color[2] - (255.0f - (float)pLight->m_Color[2]);
+        lightPos.x = pLight->m_Pos.x;
+        lightPos.y = pLight->m_Pos.y;
+        lightPos.z = pLight->m_Pos.z;
+        red = (float)pLight->m_ColorR - (255.0f - (float)pLight->m_ColorR);
+        green = (float)pLight->m_ColorG - (255.0f - (float)pLight->m_ColorG);
+        blue = (float)pLight->m_ColorB - (255.0f - (float)pLight->m_ColorB);
         ++g_nLightTests;
         pPlane = pPoly->m_pSurface->m_pPlane;
         planeDistance = lightPos.x * pPlane->m_Normal.x + lightPos.y * pPlane->m_Normal.y +
@@ -710,16 +631,16 @@ void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
         pVertex = pVertices;
         for (nVertices = pPoly->m_nVertices; nVertices > 0; --nVertices)
         {
-            delta.x = pVertex->m_X - lightPos.x;
-            delta.y = pVertex->m_Y - lightPos.y;
-            delta.z = pVertex->m_Z - lightPos.z;
+            delta.x = pVertex->m_Vec.x - lightPos.x;
+            delta.y = pVertex->m_Vec.y - lightPos.y;
+            delta.z = pVertex->m_Vec.z - lightPos.z;
             float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
             if (distanceSquared < radiusSquared)
             {
                 float attenuation = 1.0f - (float)sqrt(distanceSquared) * invRadius;
-                int red8 = pVertex->m_Color[2] + (int)(attenuation * red);
-                int green8 = pVertex->m_Color[1] + (int)(attenuation * green);
-                int blue8 = pVertex->m_Color[0] + (int)(attenuation * blue);
+                int red8 = pVertex->rgb.r + (int)(attenuation * red);
+                int green8 = pVertex->rgb.g + (int)(attenuation * green);
+                int blue8 = pVertex->rgb.b + (int)(attenuation * blue);
                 if (red8 > 255)
                     red8 = 255;
                 else if (red8 < 0)
@@ -732,9 +653,9 @@ void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
                     blue8 = 255;
                 else if (blue8 < 0)
                     blue8 = 0;
-                pVertex->m_Color[2] = (uint8)red8;
-                pVertex->m_Color[1] = (uint8)green8;
-                pVertex->m_Color[0] = (uint8)blue8;
+                pVertex->rgb.r = (uint8)red8;
+                pVertex->rgb.g = (uint8)green8;
+                pVertex->rgb.b = (uint8)blue8;
             }
             ++pVertex;
         }

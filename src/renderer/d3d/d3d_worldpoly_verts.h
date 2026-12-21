@@ -14,6 +14,8 @@
 #ifndef __D3D_WORLDPOLY_VERTS_H__
 #define __D3D_WORLDPOLY_VERTS_H__
 
+#include "r_console_vars.h"
+
 #ifndef D3D_WORLDPOLY_FN
 	#ifdef D3D_WORLDPOLY_OUT_OF_LINE
 		#define D3D_WORLDPOLY_FN
@@ -22,7 +24,6 @@
 	#endif
 #endif
 
-extern int		g_CV_FixTJunc;		// 0x10052c58 "FixTJunc"
 
 // The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
 D3D_WORLDPOLY_FN void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)

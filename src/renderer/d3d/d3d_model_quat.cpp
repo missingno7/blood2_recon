@@ -14,7 +14,7 @@ typedef struct { float m[4][4]; } DMatrix;
 
 // BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
 #if defined(RENDERER_D3D) && !defined(D3D_SDK242)
-extern void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4]);
+#include "r_model_rotation.h"
 inline
 #endif
 void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])

@@ -8,27 +8,13 @@
 // loop (no FLAG_ONLYLIGHTWORLD in LT1). Object layout: the verified header offsets (docs/seed_pass/renderer.md A10);
 // the light radius at +0x128 and the light list globals are ours.
 #include "r_slots.h"
+#include "r_dynamic_light.h"
+#include "r_console_vars.h"
+#include "r_lighting.h"
+#include "r_world.h"
 #include <math.h>
 
-struct LTObject
-{
-	BYTE			m_Unknown00[0x28];
-	DDWORD			m_Flags;			// +0x28
-	DDWORD			m_Unknown2c;
-	BYTE			m_ColorR, m_ColorG, m_ColorB, m_ColorA;	// +0x30
-	void			*m_pAttachments;	// +0x34
-	DVector			m_Pos;				// +0x38
-};
-
-struct DynamicLight : public LTObject
-{
-	BYTE			m_Unknown44[0x128 - 0x44];
-	float			m_LightRadius;		// +0x128
-};
-
 extern int				g_CV_DynamicLight;				// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)
-extern DDWORD			g_nNumObjectDynamicLights;		// soft.ren 0x1003b7d8
-extern DynamicLight		*g_ObjectDynamicLights[];		// soft.ren 0x1003b7dc
 
 void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 {
@@ -48,10 +34,10 @@ void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 
 		distSquared = VEC_DISTSQR(pLight->m_Pos, pObject->m_Pos);
 
-		if(distSquared < (pLight->m_LightRadius*pLight->m_LightRadius))
+		if(distSquared < (pLight->m_Radius*pLight->m_Radius))
 		{
 			// Add some light.
-			percent = 1.0f - ((float)sqrt(distSquared) / pLight->m_LightRadius);
+			percent = 1.0f - ((float)sqrt(distSquared) / pLight->m_Radius);
 			percent *= 0.7f; // Tone down a little..
 
 			pLightAdd->x += (float)((long)pLight->m_ColorR - (255 - (long)pLight->m_ColorR)) * percent;
@@ -77,8 +63,6 @@ extern const float g_OURS_CameraHalfPi = 1.57079632679489661923f;
 // B2 0x12e60 / SDK 24.2a 0x14330: the CoolFog table sample, the next function after d3d_CalcLightAdd in both images;
 // its callers (model body 0x11966, sprite bodies 0x2e8d9 / 0x30923) all use plain stack calls (another unit).
 struct MainWorld;
-extern MainWorld *g_pMainWorld;
-extern int g_CV_CoolFog;                // B2 +0x52bec
 
 // OURS view of the MainWorld fog table (+0x08): byte grid, 400-unit cells (B2 0x12e60 reads these fields).
 struct OursFogTable

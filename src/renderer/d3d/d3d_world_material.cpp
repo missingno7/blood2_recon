@@ -4,6 +4,15 @@
 // image only and keeps its earlier, unproven SDK forms, including the panning pass's per-plane clip helpers (OURS).
 // Function and descriptive field labels are OURS. Names and TU boundary are OURS; algorithms measured from the oracle.
 #include "r_slots.h"
+#include "d3d_lightmap_vertex.h"
+#include "d3d_texture_types.h"
+#include "r_world_geometry.h"
+#include "r_console_vars.h"
+#include "r_lighting.h"
+#include "r_world.h"
+#include "d3d_clip_state.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
@@ -12,44 +21,6 @@
 
 // Partial layouts used by these functions; sizes and offsets follow the LT1 ABI
 // and the instructions at 0x3b0a0/0x3c3f0. These labels are descriptive.
-struct SPolyVertex
-{
-    DVector *m_pPos;
-    float U, V, LMU, LMV;
-    uint8 BGRA[4];
-};
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x40];
-    WORD m_nVertices;
-    WORD m_nExtraVertices;
-    SPolyVertex m_Vertices[1];
-};
-struct Surface
-{
-    uint8 m_Unknown00[0x48];
-    SharedTexture *texture;
-    void *plane;
-    uint32 flags;
-};
-struct WorldLMVertex
-{
-    DVector pos;
-    float rhw;
-    uint32 diffuse;
-    float u, v, lmu, lmv;
-};
-struct FramePackedColor { uint8 b, g, r, a; };
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryUse;
-    WORD m_FrameCode;
-    void *m_pData;
-    // SDK 24.2a texture node embeds this RTexture at node +0x18.
-};
 
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
@@ -58,24 +29,8 @@ typedef char MaterialPolyVertexOffset[offsetof(WorldPoly,m_Vertices)==0x44 ? 1 :
 typedef char MaterialLightVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char MaterialPlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
-extern uint32 g_ClipMask;
-extern int g_nClipTests;
-extern int g_NormalTextureStage;
-extern int g_CV_FogEnable;
-extern float g_NearZ, g_FarZ;
-extern TLVertex *g_pClipVerts;
-extern WorldLMVertex *g_pWorldLMClipVerts;
-extern IDirect3DDevice3 *g_pD3DDevice;
-extern RenderStruct *g_pStruct;
-extern uint8 g_LightScaleMaps[3][256];
-extern FramePackedColor g_FrameLightColorPacked;
-extern uint8 g_FrameByte_52a14;
-extern float g_PanningSkyUScale, g_PanningSkyVScale;
-extern float g_PanningSkyUOffset, g_PanningSkyVOffset;
-extern RTexture *g_pBoundTextures[2];
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern int d3d_BindWorldTexture(SharedTexture *, int);
+#include "r_clip_transform.h"
+#include "r_projection.h"
 #define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
 extern void d3d_ApplyWorldPolyLights(WorldPoly *, WorldLMVertex *);
 
@@ -99,7 +54,7 @@ static int r_WorldClipInside(const DVector &v, WorldClipPlane plane)
 }
 
 static DVector &r_WorldPosition(TLVertex &v) { return v.m_Vec; }
-static DVector &r_WorldPosition(WorldLMVertex &v) { return v.pos; }
+static DVector &r_WorldPosition(WorldLMVertex &v) { return v.m_Vec; }
 
 static float r_WorldClipParameter(const DVector &a, const DVector &b, WorldClipPlane plane)
 {
@@ -154,10 +109,10 @@ static void r_InterpolatePanning(WorldLMVertex &out, const WorldLMVertex &a,
     const uint8 *pa=(const uint8 *)&a+0x10, *pb=(const uint8 *)&b+0x10;
     for(i=0; i<4; ++i)
         dst[i]=(uint8)(int)((float)pa[i]+t*((int)pb[i]-(int)pa[i]));
-    out.u=a.u+t*(b.u-a.u);
-    out.v=a.v+t*(b.v-a.v);
-    out.lmu=a.lmu+t*(b.lmu-a.lmu);
-    out.lmv=a.lmv+t*(b.lmv-a.lmv);
+    out.m_U=a.m_U+t*(b.m_U-a.m_U);
+    out.m_V=a.m_V+t*(b.m_V-a.m_V);
+    out.m_LMU=a.m_LMU+t*(b.m_LMU-a.m_LMU);
+    out.m_LMV=a.m_LMV+t*(b.m_LMV-a.m_LMV);
 }
 
 static void r_IntersectFullbrite(TLVertex &out, const TLVertex &a,
@@ -171,8 +126,8 @@ static void r_IntersectFullbrite(TLVertex &out, const TLVertex &a,
 static void r_IntersectPanning(WorldLMVertex &out, const WorldLMVertex &a,
     const WorldLMVertex &b, WorldClipPlane plane)
 {
-    float t=r_WorldClipParameter(a.pos,b.pos,plane);
-    r_SetWorldClipPosition(out.pos,a.pos,b.pos,plane,t);
+    float t=r_WorldClipParameter(a.m_Vec,b.m_Vec,plane);
+    r_SetWorldClipPosition(out.m_Vec,a.m_Vec,b.m_Vec,plane,t);
     r_InterpolatePanning(out,a,b,t);
 }
 
@@ -251,13 +206,13 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     source=pPoly->m_Vertices;
     for(n=pPoly->m_nVertices; n>0; --n)
     {
-        position=source->m_pPos;
+        position=source->m_pPoint;
         pCur->m_Vec.x=position->x;
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
         pCur->color=*(uint32 *)&g_FrameLightColorPacked;
-        u=source->U*MAT_USCALE;
-        v=MAT_VSCALE*source->V;
+        u=source->m_U*MAT_USCALE;
+        v=MAT_VSCALE*source->m_V;
         pCur->tu=u;
         pCur->tv=v;
         // RHW is filled by projection; the +0x14 specular field stays untouched.
@@ -308,19 +263,19 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
     SPolyVertex *source=pPoly->m_Vertices;
     for(i=0; i<count; ++i,++source,++vertices)
     {
-        DVector *position=source->m_pPos;
-        vertices->pos=*position;
-        // Input and output colors are BGRA. The three tables are R,G,B indexed,
+        DVector *position=source->m_pPoint;
+        vertices->m_Vec=*position;
+        // Input and output colors are m_Color. The three tables are R,G,B indexed,
         // while output byte order is B,G,R,A (instruction sequence 0x3c448-0x3c475).
-        uint8 *diffuse=(uint8 *)&vertices->diffuse;
-        diffuse[0]=g_LightScaleMaps[2][source->BGRA[0]];
-        diffuse[1]=g_LightScaleMaps[1][source->BGRA[1]];
-        diffuse[2]=g_LightScaleMaps[0][source->BGRA[2]];
+        uint8 *diffuse=(uint8 *)&vertices->color;
+        diffuse[0]=g_LightScaleMaps[2][source->m_Color[0]];
+        diffuse[1]=g_LightScaleMaps[1][source->m_Color[1]];
+        diffuse[2]=g_LightScaleMaps[0][source->m_Color[2]];
         diffuse[3]=g_FrameByte_52a14;
-        vertices->u=source->U;
-        vertices->v=source->V;
-        vertices->lmu=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;
-        vertices->lmv=(position->z+g_PanningSkyVOffset)*g_PanningSkyVScale;
+        vertices->m_U=source->m_U;
+        vertices->m_V=source->m_V;
+        vertices->m_LMU=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;
+        vertices->m_LMV=(position->z+g_PanningSkyVOffset)*g_PanningSkyVScale;
     }
     vertices=localVertices;
     g_pStruct->CPrint("X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f",
@@ -339,17 +294,17 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
     else
     {
         for(i=0; i<count; ++i)
-            vertices[i].rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&vertices[i].pos);
+            vertices[i].rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&vertices[i].m_Vec);
     }
 
     Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
-    r_BindPanningTexture(surface->texture,g_NormalTextureStage);
+    r_BindPanningTexture(surface->m_pTexture,g_NormalTextureStage);
     float uScale=g_pBoundTextures[g_NormalTextureStage]->m_UScale;
     float vScale=g_pBoundTextures[g_NormalTextureStage]->m_VScale;
     for(i=0; i<count; ++i)
     {
-        vertices[i].u*=uScale;
-        vertices[i].v*=vScale;
+        vertices[i].m_U*=uScale;
+        vertices[i].m_V*=vScale;
     }
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x244,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);

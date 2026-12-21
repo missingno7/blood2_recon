@@ -7,6 +7,8 @@
 // ObjectLinks from g_ObjectBank (released AppHeaders dlink.h, StdLith struct_bank.h inlines). The radius is the
 // largest scale component through a two-argument max macro (the binary evaluates the inner max twice). Names ours.
 #include "r_slots.h"
+#include "r_object_types.h"
+#include "r_object_queues.h"
 #include "ours_lt1_view_params.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate, sb_Free
@@ -21,11 +23,6 @@
 
 struct LTObject;
 
-struct ObjectLink
-{
-	DLink		m_Link;					// m_pData = the link itself
-	LTObject	*m_pObject;				// +0x0c
-};
 
 // The particle-system object fields used here (layout from the binary; names ours).
 struct LTParticleSystem
@@ -41,13 +38,11 @@ struct LTParticleSystem
 
 // The view state the draw code fills each frame (d3d.ren 0x1005255c; layout from the binary; names ours).
 
-extern StructBank	g_ObjectBank;			// 0x10052ad8 (common_init)
 extern int			g_CV_DrawParticles;		// 0x1004e17c "DrawParticles"
 
 CMoArray<WORD>		g_ParticleIndices;		// 0x100536e0 the triangle list indices of PARTICLE_QUADS quads
 DLink				g_ParticleSystemList;	// 0x100536ec
 
-void d3d_DrawParticleSystem(LTObject *pObject);		// 0x1000aef0 (ours)
 
 void d3d_ParticleSystemPreFrame()
 {

@@ -5,52 +5,22 @@
 // polygon queue, B2 [169e0,16a3f); native allocation is unchecked") belongs to this unit: r_CalcFillInfo calls
 // its -Qip register entry (0x17d65 -> 0x169e4), and it compiles exact only here.
 #include "r_common.h"
+#include "d3d_polygon_queue.h"
+#include "r_world_geometry.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "d3d_clip_state.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct SurfaceFillInfoView
-{
-    uint8 m_Unknown00[0x50];
-    uint32 m_UnknownFlags50;
-};
-
-struct SPolyVertex
-{
-    DVector *m_pPosition;
-    uint32 m_Unknown04[5];
-};
-
-struct WorldPoly
-{
-    uint32 m_Unknown00[4];
-    SurfaceFillInfoView *m_pSurface;           // +0x10
-    uint32 m_Unknown14[11];
-    WORD m_nVertices;                          // +0x40
-    WORD m_nExtraVertices;                     // +0x42
-    SPolyVertex m_Vertices[1];                  // +0x44
-};
-
-
-extern uint32 g_ClipMask;                      // d3d.ren 2.1 0x52554
-extern TLVertex *g_pClipVerts;                 // d3d.ren 2.1 0x52558
-extern float g_TriAreaDrawn;                   // d3d.ren 2.1 0x529e4
-extern int g_nClipTests;
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#include "r_clip_transform.h"
+#include "r_projection.h"
 // B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
 // through its -Qip register entry (0x17d65 -> 0x169e4).
-struct PolyQ
-{
- WorldPoly *m_pPoly;
- uint32 m_VertexOffset,m_VertexCount,m_Rebuild,m_ClipMask;
- PolyQ *m_pNext;
-};
-extern StructBank g_ObjectQueueBank;
 extern PolyQ *g_FlatQHead;
-extern uint32 g_ClipMask;
 void r_QueueFlatPoly(WorldPoly *poly)
 {
  PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
@@ -124,7 +94,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
     // WORD counters (B2 masks them to 16 bits); the doubled area accumulates in a float local (spilled as qword).
     for(n = (WORD)nVertices; n > 0; --n)
     {
-        VEC_COPY(pOut->m_Vec, *pSource->m_pPosition);
+        VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
         ++pSource;
         ++pOut;
     }
@@ -135,7 +105,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
         for(i = 0; i < nVertices-2; ++i)
             doubledArea += ours_FillInfoTriangleArea2(pVertices, &pVertices[i+1], &pVertices[i+2]);
         // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
-        if(!(pPoly->m_pSurface->m_UnknownFlags50 & 0x80))
+        if(!(pPoly->m_pSurface->m_Flags & 0x80))
             goto Halve;
         doubledArea += doubledArea;
 Halve:
@@ -154,12 +124,7 @@ static double ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *p
            (double)pC->m_Vec.y * (double)pB->m_Vec.x - (double)pC->m_Vec.x * (double)pB->m_Vec.y;
 }
 
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
+#include "d3d_clip_api.h"
 
 void r_CalcFillInfo(WorldPoly *pPoly)
 {
@@ -171,7 +136,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
     int i;
 
     for(i=0; i<nVertices; ++i)
-        localVertices[i].m_Vec = *pPoly->m_Vertices[i].m_pPosition;
+        localVertices[i].m_Vec = *pPoly->m_Vertices[i].m_pPoint;
 
     if(g_ClipMask)
     {
@@ -204,7 +169,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
         double doubledArea = 0.0;
         for(i=0; i<nVertices-2; ++i)
             doubledArea += ours_FillInfoTriangleArea2(pVertices,pVertices+i+1,pVertices+i+2);
-        if(pPoly->m_pSurface->m_UnknownFlags50 & 0x80)
+        if(pPoly->m_pSurface->m_Flags & 0x80)
             doubledArea += doubledArea;
         g_TriAreaDrawn = (float)((double)g_TriAreaDrawn + doubledArea * (double)0.5f);
     }

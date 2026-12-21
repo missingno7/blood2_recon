@@ -9,11 +9,12 @@
 // OURS: written from the binary. Names: the RenderStruct slot (Clear), the surface unit's declaration
 // (d3d_BlitToScreen3D), the D3D renderer's counterpart (d3d_InitFrameStuff, d3d_init.cpp); helpers ours.
 #include "r_slots.h"
+#include "r_tl_vertex.h"
+#include "r_frame.h"
+#include "r_object_queues.h"
+#include "soft_raster.h"
 
 void d3d_ReallyBlitToScreen(BlitRequest *pRequest);		// surface unit
-void d3d_InitObjectModules();							// soft.ren 0x10019a40 (drawobjects.cpp)
-void d3d_InitPolyDrawPools();							// soft.ren 0x100019c0 (ours: the struct banks of the draw code)
-void d3d_NullPreFrameCallback();						// soft.ren 0x10027c00 (the folded empty function)
 
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
 {
@@ -50,14 +51,10 @@ int d3d_InitFrameStuff()
 
 // OURS: software frame buffer setup observed at soft.ren 0x23ec0; framework/global names from Shogo Linux.
 // The slot keeps the reconstruction's d3d_ prefix; its Shogo symbol is r_RenderScene.
-class TLVertex { public: DVector m_Vec; float rhw; uint32 color, specular; float tu, tv; };
-int r_InitFrame(SceneDesc *scene, TLVertex *vertices);
 void r_SoftwareDraw();
-extern uint8 *g_pScreenBytes;
-extern int g_ScreenPitch, g_ScreenPitchWords;
-extern uint32 g_dwScreenWidth, g_dwScreenWidthFixed, g_dwScreenHeight;
-extern uint32 *g_ZBuffer, *g_pZbuffer;
-extern int g_ZBufferPitch, g_ZPitch, g_ZBPitchDWords; // OURS: g_ZBufferPitch names the device pitch source.
+extern uint32 g_dwScreenWidthFixed;
+extern uint32 *g_ZBuffer;
+extern int g_ZBufferPitch, g_ZPitch; // OURS: g_ZBufferPitch names the device pitch source.
 int d3d_RenderScene(SceneDesc *scene)
 {
  TLVertex vertices[300];

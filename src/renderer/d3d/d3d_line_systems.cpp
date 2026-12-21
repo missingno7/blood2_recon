@@ -5,6 +5,9 @@
 // Queue/line record views below are partial and offset-measured; no original
 // source filename or field names are claimed.
 #include "r_slots.h"
+#include "r_console_vars.h"
+#include "r_object_queues.h"
+#include "d3d_texture.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
@@ -49,11 +52,6 @@ typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0
 
 struct RTexture;
 DLink g_LineSystemList;           // B2 RVA 0x536c0
-extern StructBank g_ObjectBank;          // B2 RVA 0x52ad8
-extern int g_CV_FogEnable;               // B2 RVA 0x52bd8
-extern int g_NormalTextureStage;         // B2 RVA 0x5307c
-extern RTexture *g_pBoundTextures[2];    // B2 RVA 0x53560
-extern IDirect3DDevice3 *g_pD3DDevice;   // B2 RVA 0x53238
 // B2: the transform setup and the screen projection are visible inline (lt1_object_transform.h, lt1_project_vertex.h).
 // The body calls d3d_SetupTransformation out of line (the kept copy 0xad10) and expands both projections; the unit's
 // .data1 0x10058da0.. holds the discarded copies' packets in definition order: quat_ConvertToMatrix (quat_lt1.h,

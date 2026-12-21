@@ -5,29 +5,17 @@
 // Extra TLVertex attributes do not contribute to the extents result. Their initial stack values are undefined.
 
 #include "r_slots.h"
+#include "r_world_geometry.h"
+#include "d3d_clip_state.h"
+#include "r_console_vars.h"
+#include "r_object_queues.h"
+#include "r_world.h"
 #include "ours_lt1_view_params.h"
 #include <stddef.h>
 #include "matrix_ops.h"
 #include "3d_ops.h"
 #define ASSERT(exp) ((void)0)
 #include "struct_bank.h"
-
-
-
-struct SkyWorldVertex
-{
-    DVector *m_pPosition;                    // WorldPoly vertex +0x00
-    float m_U, m_V;                           // +0x04, +0x08 (not used by extents)
-    uint8 m_Unknown0c[0x0c];                  // +0x0c .. +0x17
-};
-
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x40];
-    WORD m_nVertices;                         // +0x40
-    WORD m_nExtraVertices;                    // +0x42
-    SkyWorldVertex m_Vertices[1];             // +0x44, stride 0x18
-};
 
 struct SkyPolyLink
 {
@@ -37,13 +25,12 @@ struct SkyPolyLink
 };
 
 typedef char OursSkyAssert_Link[(sizeof(SkyPolyLink)==12)?1:-1];
-typedef char OursSkyAssert_Vertex[(sizeof(SkyWorldVertex)==0x18)?1:-1];
+typedef char OursSkyAssert_Vertex[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char OursSkyAssert_Poly[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char OursSkyAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams,m_SkyViewPos)==0x3c0)?1:-1];
 
 struct LMSceneDesc;
-extern LMSceneDesc *g_pSceneDesc;
 struct SkySceneDescView
 {
     uint8 m_Unknown00[0xa4];
@@ -53,13 +40,7 @@ struct SkySceneDescView
     uint8 m_Unknownc4[0x0c];
     DRotation m_Rotation;                     // +0xd0
 };
-extern int g_CV_DrawSky;                      // B2 D3D RVA 0x4e154; OURS label.
-extern float g_CV_SkyScale;                   // B2 D3D RVA 0x4e110; OURS label.
 ViewParams g_SkyViewParams;                   // B2 D3D RVA 0x53750; OURS label.
-extern TLVertex *g_pClipVerts;                // shared 300-vertex clip-output arena.
-extern int g_nClipTests;                      // B2 D3D RVA 0x529f8.
-extern int g_nSkyPortals;                     // B2 D3D RVA 0x529f0.
-extern StructBank g_DLinkBank;                 // common_draw.cpp; 12-byte queue links.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents at 0x5374c..0x53740.
 
 // B2: the shared clippers and their dispatcher (d3d_clipper.h), expanded inline in r_CalcSkyExtents. Their copies
@@ -72,7 +53,6 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents a
 #include "d3d_clipper.h"
 extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
-extern void ours_DrawSkyObjects();           // Object-pass body recovered separately.
 
 static SkyPolyLink g_SkyQueueSentinel;
 
@@ -125,7 +105,7 @@ int r_CalcSkyExtents()
     {
         pPoly = pLink->m_pPoly;
         for(i=0; i < pPoly->m_nVertices; i++)
-            MatVMul_H(&vertices[i].m_Vec, &g_ViewParams.m_mView, pPoly->m_Vertices[i].m_pPosition);
+            MatVMul_H(&vertices[i].m_Vec, &g_ViewParams.m_mView, pPoly->m_Vertices[i].m_pPoint);
 
         pVerts = vertices;
         nVerts = pPoly->m_nVertices;

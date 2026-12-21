@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include "r_common.h"
+#include "r_console_vars.h"
 
 // SIBLING_SOURCE_GUIDED: shared main-global responsibility from surviving Jupiter
 // common_stuff.cpp; native LT1 setup/Init/read references and initial storage
@@ -43,8 +44,6 @@ struct RConVar
 
 extern RConVar g_ConVars[NUM_RCONVARS];
 extern int g_DebugLevel;			// d3d.ren 0x10052b68, soft.ren 0x1003ba08: AddDebugMessage threshold
-extern int g_bFogDisabled;			// d3d.ren 0x10052c7c, soft.ren 0x1003bb1c (ours: meaning unverified)
-extern int g_FogEnableVar;			// d3d.ren 0x1004e188, soft.ren 0x10037178 (ours: meaning unverified)
 void d3d_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
 
 void *dalloc(unsigned long size)

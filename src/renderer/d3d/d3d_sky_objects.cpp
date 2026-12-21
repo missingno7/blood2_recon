@@ -16,68 +16,28 @@
 //    (unexplained; the routines linked from this unit bind at one base either way).
 // SDK 0x19cf0 is the public stack entry. The register entry called by the sky walker is 0x19cf8.
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "r_scene.h"
+#include "r_world_geometry.h"
+#include "d3d_clip_state.h"
+#include "d3d_device.h"
+#include "r_console_vars.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <stddef.h>
 
 struct SharedTexture;
-struct SPolyVertex
-{
-    DVector *m_pPos;
-    float U, V, LMU, LMV;
-    uint8 BGRA[4];
-};
 struct Surface;
-struct WorldPoly
-{
-    uint32 m_Unknown00[4];
-    Surface *m_pSurface;                // +0x10
-    uint32 m_Unknown14[11];
-    WORD m_nVertices;
-    WORD m_nExtraVertices;
-    SPolyVertex m_Vertices[1];
-};
-struct Surface
-{
-    uint8 m_Unknown00[0x48];
-    SharedTexture *m_pTexture;          // +0x48
-    void *m_pPlane;                     // +0x4c
-    uint32 m_Flags;                     // +0x50
-};
-struct FramePackedColor { uint8 b, g, r, a; };
 #ifdef D3D_SDK242
 #include "dlink.h"
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-};
-struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };
 #else
 #include "dlink.h"
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-};
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
 #endif
 
 typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
@@ -86,31 +46,14 @@ typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 typedef char SkyViewPositionOffset[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 
-extern int g_nClipTests;
-extern TLVertex *g_pClipVerts;
 extern int g_CV_ShowSkySplits;
-extern int g_NormalTextureStage;
-extern RTexture *g_pBoundTextures[2];
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern uint8 g_LightScaleMaps[3][256];
-extern uint8 g_FrameByte_52a14;
 #include "d3d_worldpoly_verts.h"
-#ifdef D3D_SDK242
-extern float g_NormalTextureUScale; // SDK +4954c, normal-stage U
-extern float g_NormalTextureVScale; // SDK +49548, normal-stage V
-#else
-extern float g_TextureUVScale[2][2];
-#endif
 
 #ifndef D3D_SDK242
 // The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
 // core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
 // array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
 // d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
 inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
 {
     RTexture *pCur;
@@ -126,7 +69,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -169,11 +112,6 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 #define r_BindSkyTexture(pShared) r_BindCachedTexture(pShared,g_NormalTextureStage)
 #else
 // OURS SDK normal-stage bind, as in d3d_panning_sky.cpp.
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
 inline int r_BindSkyTexture(SharedTexture *pShared)
 {
     RTextureNode *pNode;
@@ -181,7 +119,7 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
     if(pShared->m_pRenderData)
     {
         pNode=(RTextureNode *)pShared->m_pRenderData;
-        pTexture=&pNode->m_Texture;
+        pTexture=&pNode->m_Tex;
         if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
             return 1;
     }
@@ -190,20 +128,20 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
         if(!d3d_LoadTexture(pShared))
             return 0;
         pNode=(RTextureNode *)pShared->m_pRenderData;
-        pTexture=&pNode->m_Texture;
+        pTexture=&pNode->m_Tex;
     }
     int stage=g_NormalTextureStage;
     g_pBoundTextures[stage]=pTexture;
-    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
-        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
-    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
     return 1;
 }
@@ -296,13 +234,13 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     d3d_GetPolyVertices(pPoly,&source,&count);
     for(n=count; n>0; --n)
     {
-        MatVMul_H(&pVert->m_Vec,pInstanceTransform,source->m_pPos);
-        pVert->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];
-        pVert->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];
-        pVert->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];
+        MatVMul_H(&pVert->m_Vec,pInstanceTransform,source->m_pPoint);
+        pVert->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
+        pVert->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
+        pVert->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
         pVert->rgb.a=g_FrameByte_52a14;
         {
-            float u=source->U, v=source->V;
+            float u=source->m_U, v=source->m_V;
             pVert->tu=u;
             pVert->tv=v;
         }
@@ -394,26 +332,12 @@ struct OursSkyObject
     OursSkyWorldData *world;
     DMatrix transform;
 };
-struct LMSceneDesc
-{
-    uint8 unknown00[0xa0];
-    OursSkyObject **skyObjects;
-    int skyObjectCount;
-};
 typedef char OursAssert_SkySides[(offsetof(OursSkyNode,sides)==0x2c)?1:-1];
 typedef char OursAssert_SkyType[(offsetof(OursSkyObject,type)==0x6e)?1:-1];
 typedef char OursAssert_SkyWorld[(offsetof(OursSkyObject,world)==0x128)?1:-1];
-extern LMSceneDesc *g_pSceneDesc;
-extern int g_bZBufferEnable;
 // Runtime console names and float links measured from the RConVar table.
 extern float g_CV_SkyFogNearZ; // B2 +52bd0
 extern float g_CV_SkyFogFarZ;  // B2 +52bcc
-extern float g_CV_FogNearZ;    // B2 +52bd4
-extern float g_CV_FogFarZ;     // B2 +4e130
-extern void d3d_SetTranslucentObjectStates();
-extern void d3d_UnsetTranslucentObjectStates(int);
-extern void r_DrawSprite(ViewParams *,SpriteInstance *);
-extern void r_DrawPolyGrid(PolyGrid_t *,ViewParams *,int);
 
 // Surface flags (the spelling of clientde_impl.cpp / d3d_objectqueues.cpp): invisible, and the flag that makes a world
 // model translucent. Object types and FLAG_VISIBLE are basetypes_de.h's.
@@ -491,9 +415,9 @@ void ours_DrawSkyObjects()
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
 #endif
 
-    for(i=0; i < g_pSceneDesc->skyObjectCount; i++)
+    for(i=0; i < g_pSceneDesc->m_nSkyObjects; i++)
     {
-        pObject = g_pSceneDesc->skyObjects[i];
+        pObject = (OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
         if(!(pObject->flags & FLAG_VISIBLE))
             continue;
 

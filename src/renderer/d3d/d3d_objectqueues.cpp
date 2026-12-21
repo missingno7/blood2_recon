@@ -9,6 +9,9 @@
 // struct_bank.h inlines). Names: the Jupiter handler function names (d3d_ProcessSprite, d3d_ProcessWorldModel,
 // d3d_ProcessPolyGrid, d3d_ProcessLineSystem, d3d_ProcessModel); the PreFrame names and the lists ours.
 #include "r_slots.h"
+#include "r_object_types.h"
+#include "r_console_vars.h"
+#include "r_object_queues.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
 
@@ -25,11 +28,6 @@ struct LTObject
 	void		*m_pModelData;			// +0x140 models
 };
 
-struct ObjectLink
-{
-	DLink		m_Link;					// m_pData = the link itself
-	LTObject	*m_pObject;				// +0x0c
-};
 
 // What ProcessWorldModel looks at: the first polygon's surface flags (layout: soft_device.cpp, renderer.md A07).
 struct QSurface		{ uint32 m_Unknown00[20]; uint32 m_Flags; };				// +0x50
@@ -38,20 +36,8 @@ struct QWorldBsp	{ uint32 m_Unknown00[19]; QWorldPoly **m_Polies; uint32 m_nPoli
 
 #define SURF_TRANSLUCENT	(1<<3)		// (ours: the surface flag that sends a world model to the translucent list)
 
-extern StructBank	g_ObjectBank;			// 0x10052ad8 (common_init)
-extern int			g_CV_DrawSprites;		// 0x1004e15c "DrawSprites"
-extern int			g_CV_DrawPolyGrids;		// 0x1004e160 "DrawPolyGrids"
-extern int			g_CV_DrawModels;		// 0x1004e180 "DrawModels"
 extern int			g_CV_DrawLineSystems;	// 0x1004e184 "DrawLineSystems"
-extern DLink		g_SpriteList;			// 0x100547b0
-extern DLink		g_NoZSpriteList;		// 0x100547bc (FLAG_SPRITE_NOZ)
-extern DLink		g_SolidWorldModelList;	// 0x100547d0
-extern DLink		g_TranslucentWorldModelList;	// 0x100547dc
-extern DLink		g_SolidPolyGridList;	// 0x10053700
-extern DLink		g_TranslucentPolyGridList;	// 0x1005370c
 extern DLink		g_LineSystemList;		// 0x100536c0
-extern DLink		g_SolidModelList;		// 0x100523f0
-extern DLink		g_TranslucentModelList;	// 0x100523e4
 
 void d3d_SpritePreFrame()
 {

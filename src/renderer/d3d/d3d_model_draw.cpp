@@ -23,6 +23,9 @@
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
+#include "r_console_vars.h"
+#include "r_model.h"
+#include "d3d_clip_state.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
 #else
@@ -179,46 +182,24 @@ struct OursMeshModelData
 typedef char OursAssert_MeshFaceCountA0[(offsetof(OursMeshModelData, faceCountA0) == 0xa0) ? 1 : -1];
 typedef char OursAssert_MeshWordTableC4[(offsetof(OursMeshModelData, wordTableC4) == 0xc4) ? 1 : -1];
 
-extern OursModelData *ours_ModelCurrentData;       // B2 +0x5241c, model-core global
-extern LTObject *ours_ModelCurrentObject;          // B2 +0x52418, model-core global
-extern int ours_ModelFrame;                     // B2 +0x52410 (glx: g_LodNum)
 extern uint32 ours_ModelMode;                      // B2 +0x52400 (glx: g_bDrawModelIndexed)
-extern uint32 ours_ModelOpaquePath;                // B2 +0x523fc (glx: g_bTintModel)
-extern void *ours_ModelBuffer94A;                  // B2 +0x52394, transformed vertices (glx: g_TransformedVerts)
-extern void *ours_ModelBuffer94B;                  // B2 +0x52374 (glx: g_PseudoIndices)
-extern uint8 *ours_ModelNodeVisibility;            // B2 +0x523a4 (glx: g_VisibleNodes; signed byte values)
 uint32 ours_ModelIndexCapacity;                    // B2 +0x52398 (glx: g_DrawIndexedIndicesSize)
 WORD *ours_ModelIndexBuffer;                       // B2 +0x5239c (glx: g_DrawIndexedIndices)
-extern uint32 g_ClipMask;                          // B2 +0x52554
-extern int g_CV_FogEnable;                         // B2 +0x52bd8
 #ifdef D3D_SDK242
 // SDK +0x48340, the per-model total used by shadow geometry.
-extern int ours_ModelTriangleAccumulator;
 #define MODEL_TRIANGLE_TOTAL ours_ModelTriangleAccumulator
 #else
-extern int g_nModelTrisDrawn;                      // B2 +0x52a04
 #define MODEL_TRIANGLE_TOTAL g_nModelTrisDrawn
 #endif
 
 // LT1 plane tests (d3d_clipper.h forms). OURS packaging: the tests are restated because the header offers them only
 // together with the clipper bodies.
-#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
-#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
+#include "d3d_clip_planes.h"
 
-extern TLVertex *g_pClipVerts;                     // B2 +0x52558
 
 #ifdef D3D_SDK242
 // SDK image (ICL 2.4). Six external clippers beginning at 0x97b0.
-int ClipNear(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipLeft(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipTop(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipRight(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipBottom(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
+#include "d3d_clip_api.h"
 
 // SDK 0x1150 and 0x2bb0 inline the projection. Like glx.ren r_DrawModelTrisBiased
 // +0x4aa..+0x5e9, project X and Y before biasing Z. Copy the complete vector from
@@ -339,13 +320,6 @@ inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
 
 // Genuine LT 3d_ops.h triangle classification (TEST_TRICLIP / r_GetTriClipStatus), with the LT1 plane tests above.
 // 0 = fully inside, 1 = fully outside, 2 = clipped (outClipMask = remaining planes).
-#define TEST_TRICLIP(the_Test, newMask) {												\
-		added = (int)the_Test((*pV1)) + (int)the_Test((*pV2)) + (int)the_Test((*pV3));	\
-		if(added == 0) {																\
-			return 1; }																	\
-		else if(added != 3) {															\
-			*outClipMask = (newMask) & clipMask;										\
-			return 2; } }
 
 // OURS type name. SDK 0x2bb0+0xe02 and 0x5df0+0xc02 compare AL.
 #ifdef D3D_SDK242
@@ -1106,7 +1080,6 @@ void ours_ModelMeshSubmit_05250(uint32 bDecal, uint32 bEnvMap, uint32 unusedThir
 
 #ifndef D3D_SDK242
 
-extern int g_nClipTests;                           // B2 +0x529f8 (common_draw.cpp)
 
 // The six plane classes (Sudden Attack 3d_ops.h names and shape: static Test and Clip). B2's clippers take the empty class
 // object by reference and never read it (the unread first argument of the earlier ClipNear form). The tests are the LT1

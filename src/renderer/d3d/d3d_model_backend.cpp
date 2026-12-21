@@ -9,6 +9,13 @@
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "d3d_device.h"
+#include "r_console_vars.h"
+#include "r_model.h"
+#include "d3d_clip_state.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
@@ -20,26 +27,15 @@ struct RTexture;
 typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 // Existing core/backend symbols: same global identities, no candidate providers.
-extern OursModelData *ours_ModelCurrentData;       // B2 +0x1005241c
-extern OursAnimTracker *ours_ModelCurrentTracker; // B2 +0x10052414
-extern LTObject *ours_ModelCurrentObject;           // B2 +0x10052418
-extern int ours_ModelFrame;                     // B2 +0x10052410
 extern float ours_ModelDistance;                   // B2 +0x1005240c
 extern float ours_ModelBoundRadius;                // B2 +0x10052404
 // SIBLING_SYMBOL_GUIDED: g_ModelShadowLights[3] (DVector) in Shogo glx.ren.
 // Retain the existing provider's float[9] linkage and the measured Blood II
 // initializer storage at 0x523a8..0x523c8; the cross-version identity is inferred.
-extern float ours_ModelShadowMatrix3x3_523a8[9];
-extern uint32 g_ClipMask;                           // B2 +0x10052554
-extern int g_CV_FogEnable;                          // B2 +0x10052bd8
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;             // B2 +0x10053238
-extern int g_bShadows;                              // canonical d3d_init global, B2 +0x10053210
 // The RConVar table links these integer globals directly. Defaults are backed
 // by entries 82/83 at table RVA 0x4e194 (float defaults round to 100 and 1).
 extern int g_CV_ShadowLodOffset; // Common convar provider owns native linked storage.
 extern int g_CV_MaxModelShadows; // Common convar provider owns native linked storage.
-extern int g_NormalTextureStage;                    // canonical renderer texture-stage global, B2 +0x1005307c
-extern RTexture *g_pBoundTextures[2];               // canonical partial RTexture cache, B2 +0x10053560
 
 // Existing provider identities are retained. Sibling symbols identify:
 // 0x126d0: r_SetupShadowPlane(DVector*,DPlane*,DVector*);
@@ -316,54 +312,8 @@ struct SharedTexture;
 #ifndef D3D_SDK242
 // Measured B2 RTexture record (0x3c bytes); field labels are OURS. This repeats the existing
 // d3d_texture.cpp layout because its tag is translation-unit local there.
-struct RTexture
-{
-    float uScale, vScale;             // +0x00/+0x04
-    IDirect3DTexture2 *texture;       // +0x08
-    IDirectDrawSurface4 *surface;      // +0x0c
-    uint32 memory;                    // +0x10
-    WORD frame;                       // +0x14
-    void *data;                       // +0x18
-    DLink link;                       // +0x1c
-    WORD width, height;               // +0x28
-    SharedTexture *shared;            // +0x2c
-    uint8 fullbrite;                  // +0x30
-    uint8 stage;                      // +0x31
-    WORD paletted;                    // +0x32
-    uint32 flags;                     // +0x34
-    RTexture *next;                   // +0x38
-};
-struct SharedTexture
-{
-    uint32 unknown00;
-    void *engineData;                 // +0x04
-    RTexture *renderData;             // +0x08
-};
 #else
 // SDK 24.2a uses a StructBank wrapper and embedded 0x1c texture view, not the B2 chain.
-struct RTexture
-{
-    float uScale, vScale;
-    IDirect3DTexture2 *texture;
-    IDirectDrawSurface4 *surface;
-    uint32 memory;
-    WORD frame;
-    void *data;
-};
-struct OursSDKTextureNode
-{
-    DLink link;
-    WORD width, height;
-    SharedTexture *shared;
-    WORD fullbrite, paletted;
-    RTexture texture;
-};
-struct SharedTexture
-{
-    uint32 unknown00;
-    void *engineData;
-    OursSDKTextureNode *renderData;
-};
 #endif
 
 struct OursModelInstanceCacheView
@@ -375,34 +325,16 @@ typedef char OursAssert_ModelCacheOffset[
     (offsetof(OursModelInstanceCacheView, textureCache) == 0x128) ? 1 : -1];
 
 struct LTObject;
-extern LTObject *ours_ModelCurrentObject;                           // B2 +0x10052418; shared with model-core TU
 extern uint32 ours_ModelFeatureMode;                             // B2 +0x10052408; measured CoolFog selector
-extern int g_CV_EnvMapAll;                          // B2 +0x10052c38; measured CoolFog selector
-extern int g_CV_CoolFog;                     // B2 +0x10052bec; measured CoolFog selector
 extern uint32 ours_ModelDebugBoxes52b74;                         // B2 +0x10052b74; direct boolean test
-extern int g_bZBufferHSR;                                       // Canonical int identity, retail +0x53214 / SDK +0x49204.
 extern uint32 ours_ModelStateGate4e16c;                          // B2 +0x1004e16c; meaning unresolved
 extern uint32 ours_ModelStateGate52ba4;                          // B2 +0x10052ba4; meaning unresolved
 extern uint32 ours_ModelTextureGate4e158;                        // B2 +0x1004e158; nonzero test
 uint32 ours_ModelSavedState8_536d0;                              // B2 +0x100536d0; backend GetRenderState output
-extern int g_NormalTextureStage;                                // existing texture-stage global
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern RTexture *g_pBoundTextures[2];                           // reuse existing B2 cache
-#ifdef D3D_SDK242
-extern float g_NormalTextureUScale, g_NormalTextureVScale; // SDK normal stage +0x4c/+0x48
-#else
-extern float g_TextureUVScale[2][2]; // B2 per-stage UV cache
-#endif
-extern int g_nTextureChanges;
 
 #ifndef D3D_SDK242
-extern RTexture *d3d_LoadTexture(SharedTexture *shared, uint32 stage, uint32 flags);
 #else
 // Existing texture-unit interface; OURS partial node field view remains unchanged.
-struct RTextureNode;
-extern RTextureNode *d3d_LoadTexture(SharedTexture *shared);
-extern float g_LightmapUVScale[2];
 #endif
 
 // B2 call-linked geometry dependency. Native 29190 calls RVA 0x05250 with three stack arguments
@@ -432,8 +364,8 @@ static inline RTexture *ours_FindTextureStage(RTexture *texture, uint8 stage)
 {
     do
     {
-        if (texture->stage == stage) return texture;
-        texture = texture->next;
+        if (texture->m_Stage == stage) return texture;
+        texture = texture->m_pNext;
     } while (texture);
     return 0;
 }
@@ -443,20 +375,20 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
 {
 #ifndef D3D_SDK242
     RTexture *texture, *created;
-    texture = shared->renderData;
+    texture = shared->m_pRenderData;
     if (texture && (texture = ours_FindTextureStage(texture, (uint8)stage)))
     {
         if (g_pBoundTextures[stage] == texture) return 1;
     }
     else
     {
-        texture = shared->renderData;
+        texture = shared->m_pRenderData;
         if (texture)
         {
             created = d3d_LoadTexture(shared, stage, 1);
             if (!created) return 0;
-            created->next = texture->next;
-            texture->next = created;
+            created->m_pNext = texture->m_pNext;
+            texture->m_pNext = created;
             texture = created;
         }
         else
@@ -466,52 +398,52 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
         }
     }
 
-    g_pBoundTextures[texture->stage] = texture;
-    if (texture->frame != g_CurFrameCode)
+    g_pBoundTextures[texture->m_Stage] = texture;
+    if (texture->m_FrameCode != g_CurFrameCode)
     {
-        dl_Remove(&texture->link);
-        dl_Insert(g_Textures.m_pPrev, &texture->link);
-        g_pStruct->m_Unknown40[0] += texture->memory;
-        texture->frame = g_CurFrameCode;
+        dl_Remove(&texture->m_Link);
+        dl_Insert(g_Textures.m_pPrev, &texture->m_Link);
+        g_pStruct->m_Unknown40[0] += texture->m_MemoryUse;
+        texture->m_FrameCode = g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(texture->stage, texture->texture);
-    float *uvScale = g_TextureUVScale[texture->stage];
+    g_pD3DDevice->SetTexture(texture->m_Stage, texture->m_pD3DTexture);
+    float *uvScale = g_TextureUVScale[texture->m_Stage];
     // Native snapshots both UV values before writing either destination.
-    float uScale = texture->uScale, vScale = texture->vScale;
+    float uScale = texture->m_UScale, vScale = texture->m_VScale;
     uvScale[0] = uScale;
     uvScale[1] = vScale;
     ++g_nTextureChanges;
 #else
     // BINARY_DECOMPILED: SDK has one normal stage. Capture it after a load,
     // then retain the allocation node and embedded packet as distinct live values.
-    OursSDKTextureNode *node;
+    RTextureNode *node;
     RTexture *texture;
     uint32 normalStage;
-    if (shared->renderData)
+    if (shared->m_pRenderData)
     {
-        node = shared->renderData;
+        node = shared->m_pRenderData;
         normalStage = g_NormalTextureStage;
-        texture = &node->texture;
+        texture = &node->m_Tex;
         if (g_pBoundTextures[normalStage] == texture) return 1;
     }
     else
     {
         if (!d3d_LoadTexture(shared)) return 0;
-        node = shared->renderData;
+        node = shared->m_pRenderData;
         normalStage = g_NormalTextureStage;
-        texture = &node->texture;
+        texture = &node->m_Tex;
     }
     g_pBoundTextures[normalStage] = texture;
-    if (node->texture.frame != g_CurFrameCode)
+    if (node->m_Tex.m_FrameCode != g_CurFrameCode)
     {
-        dl_Remove(&node->link);
-        dl_Insert(g_Textures.m_pPrev, &node->link);
-        g_pStruct->m_Unknown40[0] += node->texture.memory;
-        node->texture.frame = g_CurFrameCode;
+        dl_Remove(&node->m_Link);
+        dl_Insert(g_Textures.m_pPrev, &node->m_Link);
+        g_pStruct->m_Unknown40[0] += node->m_Tex.m_MemoryUse;
+        node->m_Tex.m_FrameCode = g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(normalStage, node->texture.texture);
-    g_NormalTextureUScale = node->texture.uScale;
-    g_NormalTextureVScale = node->texture.vScale;
+    g_pD3DDevice->SetTexture(normalStage, node->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale = node->m_Tex.m_UScale;
+    g_NormalTextureVScale = node->m_Tex.m_VScale;
     ++g_nTextureChanges;
 #endif
     return 1;
@@ -547,9 +479,9 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
     if (g_bZBufferHSR && ours_ModelStateGate4e16c &&
         g_pBoundTextures[g_NormalTextureStage] &&
 #ifndef D3D_SDK242
-        *(uint8 *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->data + 0x30) &&
+        *(uint8 *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->m_pData + 0x30) &&
 #else
-        *(WORD *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->data + 0x14) &&
+        *(WORD *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->m_pData + 0x14) &&
 #endif
         !alphaBlend)
     {

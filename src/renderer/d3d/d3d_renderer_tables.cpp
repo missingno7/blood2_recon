@@ -6,16 +6,9 @@
 // Source providers already present in other TUs stay extern here; this TU defines only storage
 // with no provider in the current canonical tree.
 #include "r_common.h"
+#include "r_object_types.h"
 
 struct LTObject;
-struct ObjectHandler
-{
-    void (*m_ModuleInit)();
-    void (*m_ModuleTerm)();
-    int m_bModuleInitted;
-    void (*m_PreFrameFn)();
-    void (*m_ProcessObjectFn)(LTObject *);
-};
 typedef char ObjectHandlerSize[(sizeof(ObjectHandler) == 20) ? 1 : -1];
 
 extern void d3d_ModelInit();

@@ -4,16 +4,9 @@
 #ifndef OURS_LT1_SEGMENT_QUERY_H
 #define OURS_LT1_SEGMENT_QUERY_H
 #include "r_common.h"
+#include "r_bsp_node.h"
 #include <stddef.h>
 struct WorldPoly;
-struct Node
-{
-    uint32 m_Flags;
-    WorldPoly *m_pPoly;
-    DPlane *m_pPlane;
-    uint8 m_Unknown0c[0x20];
-    Node *m_Sides[2];
-};
 // The hit plane has an out-of-line empty constructor (B2 0xc380 / SDK 0xddd0, the first function of the
 // segment-query unit): the cloud light modulation constructs its local with a call. OURS name.
 struct OursModelPlaneHit { OursModelPlaneHit(); float values[4]; };

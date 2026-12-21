@@ -93,7 +93,7 @@ static float g_CreateTransformPercent;
 // Genuine LT1 quat_ConvertToMatrixTransposed (Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f):
 // an inline definition with an extern prototype. The node routine's expansion inside model_CreateTransforms2 inlines
 // it, while the out-of-line node routine calls it (kept copy: d3d_model_quat.cpp, 0x3e1d0 / SDK 0x33cd0).
-void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4]);
+#include "r_model_rotation.h"
 
 inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {

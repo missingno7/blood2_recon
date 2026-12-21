@@ -30,6 +30,17 @@
 // its out-of-line copy is discarded. The similar dispatcher at 0x9290 loads g_pClipVerts (0x52558)
 // and calls the TLVertex planes. The lightmap path instead uses g_pWorldLMClipVerts (0x54f10).
 #include "r_slots.h"
+#include "d3d_lightmap_vertex.h"
+#include "d3d_polygon_queue.h"
+#include "d3d_texture_types.h"
+#include "r_dynamic_light.h"
+#include "r_world_geometry.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "d3d_clip_state.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
@@ -38,58 +49,10 @@
 
 struct SharedTexture;
 struct LMPoly;
-struct FramePackedColor { uint8 b, g, r, a; };
 
 // OURS view of ViewParams: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
 // (+0x21c..+0x230).
 
-struct LightmapPlane
-{
-    DVector m_Normal;
-    float m_Distance;
-};
-struct Surface
-{
-    uint8 m_Unknown00[0x24];
-    DVector m_LMVecs[3];                // +0x24, +0x30, +0x3c
-    SharedTexture *m_pTexture;          // +0x48
-    LightmapPlane *m_pPlane;            // +0x4c
-    uint32 m_Flags;                     // +0x50
-};
-struct SPolyVertex
-{
-    DVector *m_pPoint;                  // +0x00
-    float m_U, m_V;                     // +0x04, +0x08
-    float m_LMU, m_LMV;                 // +0x0c, +0x10
-    uint8 m_Color[4];                   // +0x14 (B, G, R, A)
-};
-struct LightLink
-{
-    LightLink *m_pNext;
-    void *m_pLight;
-};
-struct DynamicLight
-{
-    uint8 m_Unknown00[0x30];
-    uint8 m_Color[3];                   // +0x30..+0x32
-    uint8 m_Unknown33[5];
-    DVector m_Position;                 // +0x38
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;                     // +0x128
-};
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x10];
-    Surface *m_pSurface;                // +0x10
-    uint32 m_Unknown14;
-    LightLink *m_pLightLinks;           // +0x18 (dynamic lights touching the polygon)
-    uint32 m_Unknown1c;
-    DVector m_LightmapOrigin;           // +0x20
-    uint8 m_Unknown2c[0x14];
-    WORD m_nVertices;                   // +0x40
-    WORD m_nExtraVertices;              // +0x42
-    SPolyVertex m_Vertices[1];          // +0x44
-};
 
 #ifndef D3D_SDK242
 // OURS name and form: the truncating float-to-int conversion of the lightmapped vertex's colour channels (the C cast,
@@ -106,79 +69,33 @@ inline int ours_TruncFloatToInt(float f)
 }
 #endif
 
-// The 0x24-byte FVF 0x244 vertex (position, rhw, diffuse, texture UV, lightmap UV) with the clip interpolation of its
-// extra fields: UVs linearly, colour bytes truncated (the native sets the x87 rounding to chop for each byte).
 #ifdef D3D_SDK242
-struct WorldLMVertex;
-extern WorldLMVertex *g_pWorldLMClipVerts;        // SDK 0x1004af00
+inline WorldLMVertex *WorldLMVertex::GetClipVerts() { return g_pWorldLMClipVerts; }
 #endif
-struct WorldLMVertex
+inline void WorldLMVertex::ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t)
 {
-public:
-#ifdef D3D_SDK242
-    static WorldLMVertex *GetClipVerts() { return g_pWorldLMClipVerts; }
-#endif
-    static void ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t)
-    {
-        pOut->m_U = pPrev->m_U + t * (pCur->m_U - pPrev->m_U);
-        pOut->m_V = pPrev->m_V + t * (pCur->m_V - pPrev->m_V);
-        pOut->m_LMU = pPrev->m_LMU + t * (pCur->m_LMU - pPrev->m_LMU);
-        pOut->m_LMV = pPrev->m_LMV + t * (pCur->m_LMV - pPrev->m_LMV);
+    pOut->m_U = pPrev->m_U + t * (pCur->m_U - pPrev->m_U);
+    pOut->m_V = pPrev->m_V + t * (pCur->m_V - pPrev->m_V);
+    pOut->m_LMU = pPrev->m_LMU + t * (pCur->m_LMU - pPrev->m_LMU);
+    pOut->m_LMV = pPrev->m_LMV + t * (pCur->m_LMV - pPrev->m_LMV);
 #ifndef D3D_SDK242
-        pOut->rgb.r = (uint8)ours_TruncFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
-        pOut->rgb.g = (uint8)ours_TruncFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
-        pOut->rgb.b = (uint8)ours_TruncFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
-        pOut->rgb.a = (uint8)ours_TruncFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
+    pOut->rgb.r = (uint8)ours_TruncFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
+    pOut->rgb.g = (uint8)ours_TruncFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
+    pOut->rgb.b = (uint8)ours_TruncFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
+    pOut->rgb.a = (uint8)ours_TruncFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
 #else
-        // SDK 24.2a uses bare casts in the six out-of-line clippers.
-        pOut->rgb.r = (uint8)(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
-        pOut->rgb.g = (uint8)(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
-        pOut->rgb.b = (uint8)(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
-        pOut->rgb.a = (uint8)(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
+    // SDK 24.2a uses bare casts in the six out-of-line clippers.
+    pOut->rgb.r = (uint8)(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
+    pOut->rgb.g = (uint8)(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
+    pOut->rgb.b = (uint8)(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
+    pOut->rgb.a = (uint8)(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
 #endif
-    }
+}
 
-    DVector m_Vec;                      // +0x00
-    float rhw;                          // +0x0c
-    union
-    {
-        TLRGB rgb;
-        uint32 color;                   // +0x10
-    };
-    float m_U, m_V;                     // +0x14, +0x18
-    float m_LMU, m_LMV;                 // +0x1c, +0x20
-};
 
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-#ifndef D3D_SDK242
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-#endif
-};
 #ifdef D3D_SDK242
 #include "ours_d3d_texture_queue.h"
-struct SharedTexture
-{
-    uint32 m_Unknown00;
-    void *m_pEngineData;
-    RTexture *m_pRenderData;
-    uint8 m_Unknown0c[12];
-    TextureQ *m_pQueue;                  // +0x18
-};
 #else
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
 #endif
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
@@ -187,44 +104,14 @@ typedef char SourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char LightmappedVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
-extern uint32 g_ClipMask;                         // 0x10052554
-extern int g_nClipTests;                          // 0x100529f8
-extern int g_nLightTests;                         // 0x100529fc
-extern int g_nWorldPoliesDrawn;                   // 0x10052a10
-extern uint8 g_FrameByte_52a14;                   // 0x10052a14 (OURS name: the frame alpha byte)
-extern FramePackedColor g_FrameLightColorPacked;  // 0x10052a18
-extern uint8 g_LightScaleMaps[3][256];            // 0x10052cf0 (R, G, B)
-extern float g_PanningSkyUScale, g_PanningSkyVScale;    // 0x100522e4, 0x100522e8
-extern float g_PanningSkyUOffset, g_PanningSkyVOffset;  // 0x100522ec, 0x100522f0
-#ifndef D3D_SDK242
-extern WorldLMVertex *g_pWorldLMClipVerts;        // 0x10054f10
-#endif
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern RenderStruct *g_pStruct;
-extern RTexture *g_pBoundTextures[2];             // 0x10053560
-extern int g_nTextureChanges;
-extern WORD g_CurFrameCode;                       // 0x10052a5c
-extern DLink g_Textures;
-extern int g_NormalTextureStage;                  // 0x1005307c
 #ifdef D3D_SDK242
-extern float g_LightmapUVScale[2];
-extern float g_NormalTextureUScale, g_NormalTextureVScale;
 #define LM_UV_SCALE_U g_LightmapUVScale[1]  // SDK 0x49544, see 0x33403
 #define LM_UV_SCALE_V g_LightmapUVScale[0]  // SDK 0x49540, see 0x338e8
 #else
-extern float g_TextureUVScale[2][2];              // 0x10053550
 #define LM_UV_SCALE_U g_TextureUVScale[1][0]
 #define LM_UV_SCALE_V g_TextureUVScale[1][1]
 #endif
 
-extern int d3d_BindLightmap(LMPoly *);
-#ifndef D3D_SDK242
-extern int r_BindCachedLightmap(WorldPoly *pPoly);  // B2 0xc6c0
-#endif
-extern void r_QueueFlatPoly(WorldPoly *);
-#ifndef D3D_SDK242
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-#endif
 
 // The camera transform and the screen projection of a clipped vertex (d3d_world_lightmap_dualpass.cpp); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
@@ -268,8 +155,8 @@ static inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex 
         float dx = pSource->m_pPoint->x - pPoly->m_LightmapOrigin.x;
         float dy = pSource->m_pPoint->y - pPoly->m_LightmapOrigin.y;
         float dz = pSource->m_pPoint->z - pPoly->m_LightmapOrigin.z;
-        pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LMVecs[0].x + dy * pPoly->m_pSurface->m_LMVecs[0].y + dz * pPoly->m_pSurface->m_LMVecs[0].z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
-        pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LMVecs[1].x + dy * pPoly->m_pSurface->m_LMVecs[1].y + dz * pPoly->m_pSurface->m_LMVecs[1].z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
+        pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LightmapP.x + dy * pPoly->m_pSurface->m_LightmapP.y + dz * pPoly->m_pSurface->m_LightmapP.z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
+        pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LightmapQ.x + dy * pPoly->m_pSurface->m_LightmapQ.y + dz * pPoly->m_pSurface->m_LightmapQ.z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
         ++pOut;
     }
@@ -284,8 +171,8 @@ static inline void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, WorldLMVertex *p
         float dx = p->x - pPoly->m_LightmapOrigin.x;
         float dy = p->y - pPoly->m_LightmapOrigin.y;
         float dz = p->z - pPoly->m_LightmapOrigin.z;
-        pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LMVecs[0].x + dy * pPoly->m_pSurface->m_LMVecs[0].y + dz * pPoly->m_pSurface->m_LMVecs[0].z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
-        pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LMVecs[1].x + dy * pPoly->m_pSurface->m_LMVecs[1].y + dz * pPoly->m_pSurface->m_LMVecs[1].z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
+        pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LightmapP.x + dy * pPoly->m_pSurface->m_LightmapP.y + dz * pPoly->m_pSurface->m_LightmapP.z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
+        pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LightmapQ.x + dy * pPoly->m_pSurface->m_LightmapQ.y + dz * pPoly->m_pSurface->m_LightmapQ.z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
         ++pOut;
     }
@@ -351,8 +238,8 @@ inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, 
         }
         DVector delta;
         VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
-        pOut->m_LMU = ((delta.x * pPoly->m_pSurface->m_LMVecs[0].x + delta.y * pPoly->m_pSurface->m_LMVecs[0].y + delta.z * pPoly->m_pSurface->m_LMVecs[0].z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
-        pOut->m_LMV = ((delta.x * pPoly->m_pSurface->m_LMVecs[1].x + delta.y * pPoly->m_pSurface->m_LMVecs[1].y + delta.z * pPoly->m_pSurface->m_LMVecs[1].z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
+        pOut->m_LMU = ((delta.x * pPoly->m_pSurface->m_LightmapP.x + delta.y * pPoly->m_pSurface->m_LightmapP.y + delta.z * pPoly->m_pSurface->m_LightmapP.z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
+        pOut->m_LMV = ((delta.x * pPoly->m_pSurface->m_LightmapQ.x + delta.y * pPoly->m_pSurface->m_LightmapQ.y + delta.z * pPoly->m_pSurface->m_LightmapQ.z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
         ++pOut;
     }
@@ -478,7 +365,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -549,12 +436,12 @@ inline void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices,
         WorldLMVertex *pVertex;
         uint32 nVertices;
 
-        lightPos.x = pLight->m_Position.x;
-        lightPos.y = pLight->m_Position.y;
-        lightPos.z = pLight->m_Position.z;
-        red = (float)pLight->m_Color[0] - (255.0f - (float)pLight->m_Color[0]);
-        green = (float)pLight->m_Color[1] - (255.0f - (float)pLight->m_Color[1]);
-        blue = (float)pLight->m_Color[2] - (255.0f - (float)pLight->m_Color[2]);
+        lightPos.x = pLight->m_Pos.x;
+        lightPos.y = pLight->m_Pos.y;
+        lightPos.z = pLight->m_Pos.z;
+        red = (float)pLight->m_ColorR - (255.0f - (float)pLight->m_ColorR);
+        green = (float)pLight->m_ColorG - (255.0f - (float)pLight->m_ColorG);
+        blue = (float)pLight->m_ColorB - (255.0f - (float)pLight->m_ColorB);
         ++g_nLightTests;
         pPlane = pPoly->m_pSurface->m_pPlane;
         planeDistance = lightPos.x * pPlane->m_Normal.x + lightPos.y * pPlane->m_Normal.y +
@@ -696,20 +583,6 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
 #define ASSERT(exp)
 #endif
 #include "struct_bank.h"
-extern StructBank g_TextureQBank,g_ObjectQueueBank;
-extern void r_ReallyDrawFlatPoly(WorldPoly *);
-struct PolyQ
-{
-    WorldPoly *m_pPoly;            // +0x00
-    uint32 m_FirstTLVertex;        // +0x04, index in g_pTLVertexBuffer
-    uint32 m_nTLVertices;          // +0x08
-    uint32 m_bRebuildFromPoly;     // +0x0c, zero selects the cached fast route
-    uint32 m_ClipMask;             // +0x10, copied to g_ClipMask on rebuild route
-    PolyQ *m_pNext;                // +0x14
-};
-struct RTextureNode;
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern int g_LightmapTextureStage;
 struct CachedTextureNode
 {
     DLink m_Link;                  // +0x00
@@ -746,7 +619,7 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
         pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
@@ -758,7 +631,7 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
 struct CachedLightmapPage
 {
     uint32 m_Unknown00[2];
-    uint32 m_MemoryBytes;          // +0x08
+    uint32 m_MemoryUse;          // +0x08
     uint32 m_FrameCode;            // +0x0c
     uint32 m_Unknown10;
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
@@ -774,7 +647,7 @@ static inline int r_BindCachedLightmap(WorldPoly *pPoly)
 
     if(pPage->m_FrameCode != g_CurFrameCode)
     {
-        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
+        g_pStruct->m_Unknown40[1] += pPage->m_MemoryUse; // RenderStruct +0x44
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
@@ -878,7 +751,7 @@ void r_DrawSinglePassLMPolies()
             r_ReallyDrawSinglePassLMPoly(p->m_pPoly);
             sb_Free(&g_ObjectQueueBank,p);
         }
-        q->m_pTexture->m_pQueue=0;
+        q->m_pTexture->m_pQueues[0]=0;
         sb_Free(&g_TextureQBank,q);
     }
     g_LMQHead=0;

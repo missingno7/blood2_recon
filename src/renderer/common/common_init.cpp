@@ -13,6 +13,10 @@
 // `return !!...` (the `!= 0.0f` form gets inlined into Init, unlike the binary); GetSurfaceFormat gets -Qip's register
 // entry; Intel emits the independent global stores at the top of Init in reverse statement order.
 #include "r_slots.h"
+#include "d3d_device.h"
+#include "d3d_panning_sky.h"
+#include "d3d_texture.h"
+#include "r_console_vars.h"
 
 // StdLith (linked from StdLith.lib: sb_Term 0x10041140; sb_Init2 0x100410d0)
 #include "StdLithDefs.h"
@@ -32,16 +36,12 @@ struct D3DDeviceNode
 	char		m_Description[100];		// +0x88
 };
 
-extern DLink			g_DeviceList;			// 0x1004e0f0 (DECLARE_DLINK)
 RMode				*g_pModeList;			// Genuine sibling source name/type; native initial NULL.
 D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
 DECLARE_STRUCTBANK(g_ObjectBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
-extern uint8			*g_pCloudMapIntensity;	// 0x10052cb4 (glx.ren name: the panning sky's cloud map grey levels, d3d_draw.cpp)
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
 extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable
-extern int				g_TextureMemory;		// 0x10052c8c (ours: 0x4000 at Init)
 extern int				g_bUseMMX, g_bUseRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
-extern int				g_TexturePageSize;		// 0x10052c94 (ours: 16 at Init)
 #ifdef RENDERER_D3D
 // BINARY_GUIDED: the six D3D cache flags are owned by d3d_extra_consolevars
 // and d3d_draw. The last reset is the frame sequence in common_draw.
@@ -51,7 +51,6 @@ extern int g_bWarbleScaleInitted, g_FrameSequenceCounter;
 #else
 extern int				g_FrameStat0, g_FrameStat1, g_FrameStat2, g_FrameStat3, g_FrameStat4, g_FrameStat5, g_FrameStat6;
 #endif
-extern int				g_bFogDisabled;			// common_stuff
 extern LPDIRECTDRAWCLIPPER	g_pClipper;
 
 int		d3d_EnumerateDevices();				// 0x10036160 (device enumeration unit)
@@ -60,8 +59,6 @@ void	d3d_TermDevice();					// 0x1001cf90 (d3d_init)
 int		d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit *pInit);	// 0x1001d210 (d3d_init)
 int		d3d_InitFrameStuff();				// 0x1001d180 (d3d_init)
 int		d3d_IsNullRenderOn();
-void	d3d_StrUpper(char *pStr);			// common_stuff
-int		d3d_CountSetBits(uint32 mask);		// common_stuff
 
 DECLARE_DLINK(g_DeviceList)
 

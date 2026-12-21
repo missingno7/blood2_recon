@@ -16,6 +16,10 @@
 // computes the cooperative level in a local and sets the one-pass lightmap stage without validating it
 // (docs/seed_pass/renderer_phase3.md).
 #include "r_slots.h"
+#include "d3d_device.h"
+#include "r_console_vars.h"
+#include "r_object_queues.h"
+#include "d3d_texture.h"
 
 // The renderer context (CreateContext dalloc_z's 0x430 bytes; docs/seed_pass/renderer.md A06: the world at +8, the
 // frame code word 0xffff at +0xc; the rest is not typed yet).
@@ -42,36 +46,21 @@ struct RenderContext
 // control is the back buffer's IDirectDrawColorControl (QueryInterface with IID_IDirectDrawColorControl; NULL if the
 // driver has none); the viewport is the one Clear uses (IDirect3DViewport3::Clear); the material is the viewport's
 // black background.
-extern LPDIRECTDRAWCOLORCONTROL	g_pColorControl;	// 0x10052af4
-extern LPDIRECT3DVIEWPORT3	g_pD3DViewport;	// 0x10053228
 extern LPDIRECT3DMATERIAL3	g_pD3DMaterial;	// 0x1005322c
-extern LPDIRECTDRAWSURFACE4	g_pZBuffer;		// 0x10052af8
 extern LPDIRECT3D3			g_pDirect3D;	// 0x10053230
-extern int			g_bLightmapping;		// 0x10053224
-extern int			g_bShadows;				// 0x10053210 (ours: cleared for the PowerVR / Permedia 2 cards)
-extern int			g_bNoFullbrites;		// 0x1005320c (ours: set for the PowerVR)
-extern int			g_bZBufferEnable;		// 0x10053234 (ours: the ZENABLE value of the device)
-extern DWORD		g_MipMapBias;			// 0x10052b70 (ours: the MIPMAPLODBIAS value)
 extern int			g_bWantZBufferFormat;	// 0x100530a0 (ours)
 extern DDPIXELFORMAT	g_ZBufferFormat;	// 0x10053080
-void	d3d_SetTextureStates2D();			// 0x10016750 (d3d_optimizedsurface.cpp)
 
 void	d3d_TermTextures();					// 0x100218e0 (d3d_texture)
 void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
-void	d3d_FreeAllTextures();				// 0x10021a50 (d3d_texture: FREETEXTURES)
 void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
 void	d3d_TermPolyDrawPools();			// 0x1001a350
-void	d3d_InitPolyDrawPools();			// 0x1001a3c0
-void	d3d_NullPreFrameCallback();			// 0x1001d170: an empty function (folded with d3d_SetSoftSky)
 void	d3d_TermObjectModules();			// 0x10029d40
-void	d3d_InitObjectModules();			// 0x10029e30
 int		d3d_PageInLightmaps(RenderContext *pContext);	// 0x10036c30
 void	d3d_FreeLightmapPages(RenderContext *pContext);	// 0x10037670
-void	d3d_StrUpper(char *pStr);			// common_stuff
 void	d3d_FreeDDraw();					// common_init
 int		d3d_InitTextures();					// 0x100225c0 (d3d_texture)
-void	d3d_SetLightmapStageStates();		// 0x1003e0a0 (ours: the one-pass lightmapping texture stage set-up)
 
 // One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).
 struct D3DDeviceNode
@@ -90,22 +79,13 @@ extern int			g_CV_RefRast;			// 0x10052be4 "RefRast"
 extern int			g_CV_RGBRast;			// 0x10052be8 "RGBRast"
 extern int			g_CV_Force1Pass;		// 0x10052bf4 "Force1Pass"
 extern int			g_CV_TripleBuffer;		// 0x10052bfc "TripleBuffer"
-extern int			g_TextureMemory;		// 0x10052c8c (common_init: DDSCAPS_VIDEOMEMORY; system memory for the
 											// software rasterizers)
-extern int			g_TexturePageSize;		// 0x10052c94 (common_init; the bit depth SetDisplayMode is given)
-extern int			g_bFogDisabled;			// 0x10052c7c (common_stuff; also selects the windowed surface set-up)
 
 // What d3d_GetDeviceCaps reads from the device (0x100530a4-0x1005320b; names and field meanings ours, from the
 // D3DDEVICEDESC / D3DPRIMCAPS bits tested).
 
 
 // Set by d3d_InitDevice from the device caps (names ours).
-extern int			g_bZBufferHSR;			// 0x10053214 (the card is not D3DPRASTERCAPS_ZBUFFERLESSHSR)
-extern int			g_bAlphaBlend;			// 0x10053220 (... and blends with SRCALPHA)
-extern int			g_bAdditiveBlend;		// 0x10053218 (ONE / ONE blending)
-extern int			g_bOnePassLightmapping;	// 0x1005321c ("Force1Pass", cleared when the device can't do it)
-extern int			g_NormalTextureStage;	// 0x1005307c
-extern int			g_LightmapTextureStage;	// 0x10053078 (1 when lightmaps go to the second stage)
 
 // Read the device's capabilities into g_DeviceCaps (the HEL description for the software rasterizers).
 static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DDeviceCaps *pCaps)
@@ -175,8 +155,7 @@ HRESULT WINAPI d3d_EnumAttachedSurfacesCallback(LPDIRECTDRAWSURFACE4 pSurface, L
 }
 
 // (ours: the device is re-read for every call, as in the binary)
-#define SETRS(state, value)				g_pD3DDevice->SetRenderState(state, value)
-#define SETTSS(stage, state, value)		g_pD3DDevice->SetTextureStageState(stage, state, value)
+#include "d3d_render_states.h"
 
 void d3d_SetDefaultRenderStates()
 			{

@@ -19,6 +19,24 @@
 // call sequence and globals) where they exist, otherwise ours; symbols other units already bind keep those units' names.
 // Jupiter's d3d_SetD3DTransformStates is the same scene set-up (from ViewParams there).
 #include "r_slots.h"
+#include "d3d_panning_sky.h"
+#include "d3d_polygon_queue.h"
+#include "r_object.h"
+#include "r_object_types.h"
+#include "r_scene.h"
+#include "r_texture_data.h"
+#include "r_tl_vertex.h"
+#include "r_world_bsp.h"
+#include "d3d_clip_state.h"
+#include "d3d_device.h"
+#include "d3d_vertex_buffer.h"
+#include "r_console_vars.h"
+#include "r_frame.h"
+#include "r_lighting.h"
+#include "r_model.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "d3d_texture.h"
 #include "ours_lt1_view_params.h"
 #include "ours_d3d_texture_queue.h"
 #include <math.h>
@@ -27,7 +45,7 @@
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free
 
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
-#define SETRS(state, value)				g_pD3DDevice->SetRenderState(state, value)
+#include "d3d_render_states.h"
 
 // A D3D colour as the draw code builds it (bit fields; ours).
 // OURS: packed-word view of the existing 4-byte bit-field color (RGBColor-style union).
@@ -37,58 +55,7 @@ union TLColor
     uint32 packed;
 };
 
-struct TLRGB { uint8 b, g, r, a; };
-class TLVertex
-{
-public:
-			// The colour lines go through the byte view, as in the shared 3d_ops.h ClipExtra. The code is the same as through
-			// the bit fields, but ICL charges the bit-field form more against its per-caller inline budget
-			// (IPOPT_inline_max_total_stats): with it the sixth clipper (ClipFar) no longer fit into the inlined
-			// d3d_ClipPolygon of r_ReallyDrawFlatPoly, which inlines all six in the image (0x17dc0).
-			static void ClipExtra(TLVertex *pPrev, TLVertex *pCur, TLVertex *pOut, float t)
-			{
-				pOut->tu = pPrev->tu + t * (pCur->tu - pPrev->tu);
-				pOut->tv = pPrev->tv + t * (pCur->tv - pPrev->tv);
-				pOut->rgb.r = (uint8)RoundFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
-				pOut->rgb.g = (uint8)RoundFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
-				pOut->rgb.b = (uint8)RoundFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
-				pOut->rgb.a = (uint8)RoundFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
-			}
-	DVector		m_Vec;
-	float		rhw;
-	union { TLColor color; TLRGB rgb; };
-	uint32		specular;
-	float		tu, tv;
-};
-
-struct LTObject
-{
-	uint8		m_Unknown00[0x6e];
-	char		m_ObjectType;			// +0x6e OT_*
-};
-
-struct ObjectHandler		// (drawobjects.cpp)
-{
-	void		(*m_ModuleInit)();
-	void		(*m_ModuleTerm)();
-	int			m_bModuleInitted;
-	void		(*m_PreFrameFn)();
-	void		(*m_ProcessObjectFn)(LTObject *pObject);
-};
-
-#define NUM_OBJECTTYPES		10
-
 // The engine's scene description (240 bytes; docs/seed_pass/renderer.md A05; names ours).
-struct LMSceneDesc
-{
-	int m_DrawMode; // +0x00
-	uint32 *m_pTicks_RenderObjects; // +0x04
-	uint8 m_Unknown08[0x60];
-	float m_FrameTime; // +0x68
-	uint8 m_Unknown6c[0x74];
-	LTObject **m_pObjectList; // +0xe0
-	int m_ObjectListSize; // +0xe4
-};
 
 struct SceneDesc
 {
@@ -121,15 +88,7 @@ struct SceneDesc
 #define DRAWMODE_OBJECTLIST	2
 
 
-// A queued flat world poly (StructBank g_ObjectQueueBank, 0x18 bytes; names ours).
 struct WorldPoly;
-struct PolyQ
-{
-	WorldPoly	*m_pPoly;				// +0x00
-	uint32		m_Unknown04[3];
-	uint32		m_ClipMask;				// +0x10
-	PolyQ		*m_pNext;				// +0x14
-};
 
 struct TextureData;
 struct DEPalette
@@ -138,93 +97,34 @@ struct DEPalette
 	uint8		m_Colors[256][4];		// +0x18 (unused, r, g, b)
 };
 
-struct TextureMipData { uint32 m_Width, m_Height, m_Pitch; uint8 *m_Data, *m_AlphaData; };
-struct TextureData
-{
-	uint8			m_Unknown00[0x38];
-	DEPalette		*m_pPalette;		// +0x38
-	uint8			m_Unknown3c[0xc];
-	TextureMipData	m_Mips[4];			// +0x48
-};
-
-// The panning sky (cloud map) of the world (names ours).
-struct PanningSkyInfo
-{
-	SharedTexture	*m_pCloudMap;		// +0x00
-};
-
-struct WorldBsp
-{
-	uint8		m_Unknown00[0x118];
-	void		*m_pLightmapData;		// +0x118 (ours: lightmaps present)
-};
-
 #define WORLDDRAW_NORMAL	0
 #define WORLDDRAW_BACKSIDE	1			// (ours: the mode in which both poly sides are accepted)
 
-typedef void (*PolyFn)(WorldPoly *pPoly);
 
-extern LPDIRECT3DVIEWPORT3 g_pD3DViewport;	// 0x10053228 (d3d_init.cpp)
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
-extern LPDIRECTDRAWSURFACE4	g_pZBuffer;	// 0x10052af8 (d3d_init)
-extern LMSceneDesc	*g_pSceneDesc;			// 0x10052a68 (set by r_InitFrame)
-extern WorldBsp			*g_pWorldBsp;			// 0x10052a64
-extern PanningSkyInfo	*g_pPanningSkyInfo;		// 0x10052a70
-extern ObjectHandler	g_ObjectHandlers[NUM_OBJECTTYPES];	// 0x1004e9a0 (drawobjects.cpp)
-extern int				g_NormalTextureStage;	// 0x1005307c (d3d_init)
 struct RTexture;
-extern RTexture			*g_pBoundTextures[2];	// 0x10053560 (d3d_texture)
-extern int				g_bOnePassLightmapping;	// 0x1005321c (d3d_init; glx.ren: g_bSinglePassLM)
-extern int				g_bAlphaBlend;			// 0x10053220 (d3d_init; glx.ren: g_bGouraudFullbriteCapable)
-extern int				g_bAdditiveBlend;		// 0x10053218 (d3d_init; glx.ren: g_bLightAddPolyCapable)
-extern int				g_bLightmapping;		// 0x10053224 (d3d_init; glx.ren: g_bLightmapCapable)
-extern int				g_bZBufferEnable;		// 0x10053234 (d3d_init)
-extern int				g_FogEnableVar;			// 0x1004e188 (common_stuff; glx.ren: g_CV_LightMap)
 DECLARE_STRUCTBANK(g_ObjectQueueBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
-extern TLVertex			*g_pTLVertexBuffer;		// 0x10053058 (glx.ren: g_VertexQ)
-extern float			g_WarbleStart;			// 0x10052428 (drawmodel.cpp; glx.ren: g_ModelWarbleOffset)
-extern float			g_WarbleScale;			// 0x10052424 (drawmodel.cpp; glx.ren: g_ModelWarbleBetween)
 
 // Console variables (common_stuff's table; names: glx.ren)
 extern int		g_CV_LightAddPoly;			// 0x1004e120
 extern int		g_CV_DrawEnable;			// 0x1004e150
-extern int		g_CV_DrawFlat;				// 0x10052b60
 extern int		g_CV_ShowPolyCounts;		// 0x10052b64
 extern int		g_CV_Wireframe;				// 0x10052b78
 extern int		g_CV_ShowTextureCounts;		// 0x10052b80
 extern int		g_CV_ShowSplits;			// 0x10052b8c; name inferred from AVP2 sibling behavior
 extern int		g_CV_ShowFillInfo;			// 0x10052b94
-extern int		g_CV_FogEnable;				// 0x10052bd8
 extern float	g_CV_EnvScale;				// 0x10052c3c
 extern float	g_CV_EnvPanSpeed;			// 0x1004e100
-extern float	g_CV_WarbleScale;			// 0x10052c50
 extern float	g_CV_WarbleSpeed;			// 0x10052c54
 extern float	g_CV_LightSaturate;			// 0x10052c68
 
 // Frame statistics (names: glx.ren)
-extern int		g_nTextureChanges;			// 0x10052934
 extern int		g_nTextureUploads;			// 0x10052930
-extern int		g_nWorldPoliesProcessed;	// 0x10052a0c
-extern int		g_nWorldPoliesDrawn;		// 0x10052a10
-extern int		g_nLightTests;				// 0x100529fc
 extern int		g_nLitPolies;				// 0x10052ac8
-extern int		g_nLightmapUploads;			// 0x100529dc (d3d_texture)
-extern int		g_nModelTrisDrawn;			// 0x10052a04
-extern int		g_nParticlesDrawn;			// 0x10052a00
-extern int		g_nClipTests;				// 0x100529f8 (d3d_clip.cpp)
-extern int		g_nVisibleLeaves;			// 0x100529f4
-extern int		g_nSkyPortals;				// 0x100529f0
 extern int		g_nSkyPolies;				// 0x100529ec
-extern uint32	g_nNumObjectDynamicLights;	// 0x10052938 (drawmodel.cpp; glx.ren: g_nVisibleLights)
-extern int		g_nLightRejections;			// 0x1005292c
-extern int		g_nLightmapUploadFailures;	// 0x100529e0 (d3d_texture; glx.ren: g_nTextureUploadSaves)
 extern int		g_nHardwareTriangles;		// 0x100529e8
-extern float	g_TriAreaDrawn;				// 0x100529e4
 
-extern float	g_EnvUScale, g_EnvVScale;	// 0x10052530, 0x1005252c
-extern float	g_EnvUAdd, g_EnvVAdd;		// 0x10052538, 0x10052534
-extern DVector	g_GlobalLightScale;			// 0x10052a34 (set by r_InitFrame)
 
 // The poly routing of the world draw (who draws / queues each kind of world poly).
 PolyFn		g_GouraudFn;					// 0x10052cdc
@@ -252,28 +152,13 @@ SharedTexture	*g_pLastCloudMap;				// 0x10052ca0 the cloud map g_pCloudMapIntens
 uint8		*g_pCloudMapIntensity;			// 0x10052cb4 its grey levels (CloudMapSize[0] x [1] bytes)
 
 void	r_QueueGouraudPoly(WorldPoly *pPoly);		// 0x10022a20
-void	r_QueueFlatPoly(WorldPoly *pPoly);			// 0x100169e0
 void	r_QueuePanningSkyPoly(WorldPoly *pPoly);	// 0x1000ab60
 void	r_DrawLMDualPass(WorldPoly *pPoly);			// 0x1000cb80
 void	r_QueueLMSinglePass(WorldPoly *pPoly);		// 0x1003dfe0
 void	r_CalcFillInfo(WorldPoly *pPoly);			// 0x10016a40
-struct SPolyVertex
-{
-	DVector *m_pPos; // OURS: target dereferences record +0 before reading xyz.
-	uint32 m_Unknown04[5];
-};
+#include "r_world_geometry.h"
 
-struct WorldPoly
-{
-	uint32 m_Unknown00[16];
-	WORD m_nVertices;
-	WORD m_nExtraVertices;
-	SPolyVertex m_Vertices[1];
-};
 
-extern int g_CV_FixTJunc;
-extern TLVertex *g_pClipVerts;
-extern int g_nClipTests;
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
 // Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
@@ -300,11 +185,10 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
     pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
 #else
-extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#include "d3d_poly_vertices.h"
+#include "r_projection.h"
 // OURS: name for the separate B2 vertex-transform helper at 0x3b010.
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-extern void d3d_DisableTexture();
+#include "r_clip_transform.h"
 #endif
 
 // The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
@@ -400,7 +284,7 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
     int nSource, nRemaining;
     TLVertex vertices[40];
     TLVertex *pCur;
-    uint32 color=g_CV_ShowSplits ? (uint32)pPoly : pPoly->m_Unknown00[4];
+    uint32 color=g_CV_ShowSplits ? (uint32)pPoly : (uint32)pPoly->m_pSurface;
 #ifndef D3D_SDK242
     d3d_DisableTexture();
 #endif
@@ -409,8 +293,8 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
     nRemaining=nSource;
     while(nRemaining>0)
     {
-        VEC_COPY(pCur->m_Vec, *pSource->m_pPos);
-        *(uint32 *)&pCur->color=color;
+        VEC_COPY(pCur->m_Vec, *pSource->m_pPoint);
+        pCur->color=color;
         ++pCur;
         ++pSource;
         --nRemaining;
@@ -421,14 +305,12 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
 void	r_DrawPanningSkyPolies();					// 0x10009430
 void	r_DrawLMPolies();							// 0x1000fb40
 void	r_DrawSinglePassLMPolies();					// 0x1003da30
-void	d3d_SetLightmapStageStates();				// 0x1003e0a0 (d3d_init.cpp; glx.ren: r_SetSinglePassLMStates)
 void	r_UnsetSinglePassLMStates();				// 0x1003e190
 void	d3d_SetDualPassLMStates();					// 0x1001d170 (empty; folded with d3d_SetSoftSky)
 void	d3d_UnsetDualPassLMStates();				// 0x1001d170 (empty; folded with d3d_SetSoftSky)
 void	d3d_SetLightAddStates(int mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
 void	r_DrawGouraudPolies();						// 0x10024160
 void	d3d_UnsetLightAddStates();					// 0x10024130 (d3d_lightadd.cpp; glx.ren: r_UnsetGouraudStates)
-int		r_InitFrame(SceneDesc *pDesc, TLVertex *pClipVerts);	// 0x100135c0
 void	r_InitSaturateTable(float saturate);		// 0x100369d0
 void	r_SetupWarbleTable();						// 0x10012a60
 void	r_InitLitPolyList();						// 0x100135b0
@@ -438,7 +320,6 @@ void	r_TermSkyClipperPolies();					// 0x1002cdd0
 void	r_TagVisibleLeaves();						// 0x10040720
 void	d3d_InitObjectQueues();						// 0x10029e10 (drawobjects.cpp)
 void	d3d_FlushObjectQueues();					// 0x10029d80 (drawobjects.cpp)
-void	d3d_FreeAllTextures();						// 0x10021a50 (d3d_texture)
 void	d3d_ClearTextureUploadStats();				// 0x10021e60 (d3d_texture)
 void	d3d_ShowTextureUploadStats();				// 0x10021e80 (d3d_texture)
 void	r_DrawCommonInit();							// 0x10013560
@@ -488,7 +369,6 @@ static void r_SetPolyFunctions(int mode)
 }
 
 #ifdef D3D_SDK242
-void d3d_DisableTexture();		// (SDK build: the unit's only copy, also called from other units; d3d_drawstate.cpp)
 #define r_DisableTexture	d3d_DisableTexture
 #else
 static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, local to the unit)
@@ -550,7 +430,7 @@ static void r_DrawLightAddPoly(DVector *pAdd)
 	verts[4].m_Vec.y = (float)g_ViewParams.m_Rect[3];
 	verts[5].m_Vec.x = (float)g_ViewParams.m_Rect[0];
 	verts[5].m_Vec.y = (float)g_ViewParams.m_Rect[3];
-	verts[5].color.packed = verts[4].color.packed = verts[3].color.packed = verts[2].color.packed = verts[1].color.packed = verts[0].color.packed = color.packed;
+	verts[5].color = verts[4].color = verts[3].color = verts[2].color = verts[1].color = verts[0].color = color.packed;
 
 	if(g_pBoundTextures[g_NormalTextureStage])
 	{

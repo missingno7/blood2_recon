@@ -15,6 +15,16 @@
 // (drawsprite_xform.obj) is d3d_TransformSpriteVerts alone (see there). The software builds and SDK 24.2a leave
 // DRAWSPRITE_PART unset (SDK calls the six external clippers).
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "r_object_types.h"
+#include "d3d_device.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "../software/soft_raster.h"
+#include "d3d_clip_state.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
@@ -43,11 +53,11 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 }
 #endif
 #if defined(DRAWSPRITE_PART) && !defined(D3D_SDK242) && DRAWSPRITE_PART != 3
-void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat);
+#include "r_sprite_transform.h"
 #endif
 
 // OURS: projection pass helper (name ours), software and SDK builds; the B2 form is in the B2 section below.
-extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams);
+#include "r_projection.h"
 
 #if !defined(DRAWSPRITE_PART) && !defined(D3D_SDK242)
 void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
@@ -80,16 +90,8 @@ struct SpriteObjectColor { uint8 r, g, b, a; };
 // OURS: plane expressions/layout adapted from d3d_clip.cpp; this ordinary-source
 // expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
 // in the camera-facing callback's source body, as the B2 call graph suggests.
-extern int g_nClipTests;
-extern uint32 g_ClipMask;
-extern TLVertex *g_pClipVerts;
 #ifdef D3D_SDK242
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
+#include "d3d_clip_api.h"
 #endif
 #define RSP_NEARTEST(v) (!((v).z < g_ViewParams.m_NearZ))
 #define RSP_FARTEST(v) (!((v).z > g_ViewParams.m_ClipFarZ))
@@ -201,14 +203,7 @@ struct SpriteInstance
 #ifndef FLAG2_MULTIPLY
 #define FLAG2_MULTIPLY (1u << 2)
 #endif
-extern int g_NormalTextureStage;
-extern int d3d_BindWorldTexture(SharedTexture *pTexture, int stage);
-extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
-#ifdef D3D_SDK242
-extern float g_NormalTextureUScale, g_NormalTextureVScale;
-#else
-extern float g_TextureUVScale[2][2];
-#endif
+#include "r_object_transform.h"
 
 
 // Provisional renderer-side views of released LT1 world poly records. Offsets
@@ -232,57 +227,31 @@ struct SpriteMainWorld
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
 struct WorldBsp;
-extern WorldBsp *g_pWorldBsp;
 struct MainWorld;
-extern MainWorld *g_pMainWorld;
 struct LMSceneDesc;
-extern LMSceneDesc *g_pSceneDesc;
 struct LTObject;
-extern void d3d_CalcLightAdd(LTObject *, DVector *);
-
-
 
 #ifdef D3D_SDK242
 // OURS SDK reconstruction. 0x2a9d0 and 0x2c590 share the retail object, lighting,
 // fog, sphere and draw paths below. The SDK texture layout and light-grid access
 // follow d3d_sky_objects.cpp. Both pass through the SDK stage cache and use
 // the dimensions at +0xc/+0xe of the node reached via RTexture+0x18.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-};
-struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };
-extern DVector g_GlobalLightScale;
-extern IDirect3DDevice3 *g_pD3DDevice;
-extern RTexture *g_pBoundTextures[2];
-extern void ours_SampleModelFogAlpha(const float *position, uint8 *output);
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
 // OURS name for the SDK stage update.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Texture;
+    RTexture *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
-    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
-        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
-    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
 }
 
@@ -292,7 +261,7 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&pShared->m_pRenderData->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+        if(&pShared->m_pRenderData->m_Tex == g_pBoundTextures[g_NormalTextureStage])
             return 1;
     }
     else if(!d3d_LoadTexture(pShared))
@@ -427,39 +396,11 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 // body, the list pass and the billboard body r_DrawSprite. The world-poly transform/clip/project helper, the shared
 // clippers (d3d_clipper.h), the stage texture bind and the light-grid sample are expanded inline.
 // ---------------------------------------------------------------------------------------------------------------
-extern DVector g_GlobalLightScale;
-extern int g_NormalTextureStage;
-extern float g_TextureUVScale[2][2];
-extern IDirect3DDevice3 *g_pD3DDevice;
 extern int d3d_GetSphereClipFlags(DVector *pPos, float radius, DPlane *pPlanes, DDWORD *pFlags);
-extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
-extern void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams);
-extern void ours_SampleModelFogAlpha(const float *position, uint8 *output);
-extern void d3d_CalcLightAdd(LTObject *, DVector *);
+#include "r_object_transform.h"
+#include "r_clip_transform.h"
 
 // OURS partial view of the B2 RTexture (as in the world units): a bound stage copy's m_pData is the base texture.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-};
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
-extern RTexture *g_pBoundTextures[2];
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
 
 // The stage texture bind of the B2 draw passes (the steps of d3d_BindWorldTexture 0xae40 and its make-current core
 // 0x8f60; same helpers as d3d_world_cached.cpp). The rotatable body calls the out-of-line copy 0xae40.
@@ -478,7 +419,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -1011,11 +952,6 @@ static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance
 }
 
 // OURS: queue pass name and scene tick field are assigned from B2/SDK caller evidence.
-struct ObjectLink { DLink m_Link; LTObject *m_pObject; };
-extern StructBank g_ObjectBank;
-extern DLink g_SpriteList, g_NoZSpriteList;
-extern int g_bZBufferEnable;
-void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance);
 static void d3d_DrawSpriteList(DLink *pList)
 {
     DLink *pCur, *pNext;
@@ -1107,9 +1043,6 @@ struct SpriteInstance
     uint8 m_Unknown134[8];
     int m_ClipperPoly;
 };
-struct SoftMip { uint32 m_Width, m_Height; uint8 *m_pData; };
-struct SoftTexture { DLink m_Link; SharedTexture *m_pShared; void *m_pPalette; SoftMip m_Mips[4]; uint32 m_AlphaRef; int m_nMipmaps; };
-struct SoftTextureRef { SoftTexture *m_pTexture; int m_MipLevel; void *m_pData, *m_pData2; };
 struct SpritePalette { WORD m_Ramps[32][256]; };
 struct SpriteWorldPoly { uint8 m_Unknown00[0x10]; void *m_pSurface; uint8 m_Unknown14[0x2c]; WORD m_nVertices, m_nExtraVertices; };
 struct SpriteWorldBsp { uint8 m_Unknown00[0x4c]; SpriteWorldPoly **m_Polies; uint32 m_nPolies; };
@@ -1129,25 +1062,11 @@ struct SpriteWorldPolyFull
     SpritePolyVertex m_Vertices[1];
 };
 struct MainWorld;
-extern MainWorld *g_pMainWorld;
 struct LMSceneDesc;
-extern LMSceneDesc *g_pSceneDesc;
-extern uint32 g_ClipMask;
-extern TLVertex *g_pClipVerts;
-extern uint8 *g_pScreenBytes;
-extern int g_ScreenPitch, g_ScreenPitchWords;
-extern uint32 g_dwScreenWidth, g_dwScreenHeight;
-extern uint32 *g_pZbuffer;
-extern int g_ZBPitchDWords;
-extern SoftTextureRef g_CurTexture;
-extern SoftTextureRef *g_pCurTexture;
-extern uint32 g_WidthShifts[];
 class CSWStipple { public: static uint8 *m_pStippleMap[100]; };
 extern int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMip);
-extern void d3d_BindTexture(SharedTexture *pTexture);
-extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
+#include "r_object_transform.h"
 struct LTObject;
-extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
 static int r_SoftInside(const DVector &v, int plane)
 {
@@ -1201,17 +1120,15 @@ static int r_SoftClipPlane(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pOut, in
     return nVerts != 0;
 }
 
+#include "d3d_clip_api.h"
+
+#include "r_clip_transform.h"
+
 static int r_SoftClipFrustum(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pScratch)
 {
 #ifdef SOFT_SDK242
     // SDK software has the same TLVertex/polyclip reference ABI. The six
     // identities are static role mappings; their allocator context remains unproven.
-    extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-    extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-    extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-    extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-    extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-    extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
     TLVertex *pOut = g_pClipVerts;
     TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
     int n = (int)nVerts;
@@ -1378,7 +1295,6 @@ static int r_SoftClipWorld(SpriteInstance *pInstance, ViewParams *pParams,
 // B2 soft.ren r_DrawSprite 0x1f540 (colour at 0x1ff43..0x20178) uses the same form as d3d.ren: the
 // object colour scaled by the raw GlobalLightScale copy (0x1003b8d4..dc), plus the light-grid
 // sample and the dynamic-light add, clamped to 0..255; FLAG_NOLIGHT gives the scaled colour.
-extern DVector g_GlobalLightScale;
 static uint32 r_SoftSpriteColor(SpriteInstance *pInstance)
 {
     TLRGB color;
@@ -1446,7 +1362,6 @@ void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance,
     d3d_TransformSpriteVerts(verts,4,&rotation);
     if(!r_SoftClipWorld(pInstance,pParams,&pVerts,&n,scratch)) return;
     // Transform each world-space result into view space before clipping the frustum.
-    extern void r_TransformFlatClipVertex(TLVertex *, struct ViewParams *);
     for(i=0;i<(int)n;i++)
         r_TransformFlatClipVertex(pVerts + i,pParams);
     if(!r_SoftClipFrustum(pVerts,n,scratch)) return;
@@ -1511,9 +1426,6 @@ void r_DrawSprite(SpriteInstance *pInstance)
 
 // OURS: names follow the protected handler driver; list identity follows B2/SDK static callers.
 struct LTObject;
-struct ObjectLink { DLink m_Link; LTObject *m_pObject; };
-extern StructBank g_ObjectBank;
-extern DLink g_ChromaKeySpriteList, g_SpriteList;
 // OURS: unnamed dword at soft.ren 0x1005c1e8, written by both sprite passes; role provisional.
 uint32 g_OURS_SoftSpritePassMode;
 void d3d_DrawSolidSprites()

@@ -6,6 +6,16 @@
 // 0x301b0, same order). The solid drawer lies between the tree and the wrapper and only matches at this unit's -O2.
 // This is recovered ordinary source, not original Monolith source.
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "r_bsp_node.h"
+#include "r_world_geometry.h"
+#include "r_console_vars.h"
+#include "r_lighting.h"
+#include "r_object_queues.h"
+#include "r_world.h"
+#include "d3d_clip_state.h"
+#include "d3d_texture.h"
+#include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
@@ -32,54 +42,10 @@ typedef char OursAssert_Transform[(offsetof(OursQueueWorldModel,transform)==0x12
 typedef char OursAssert_Full[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 typedef char OursAssert_BackTransform[(offsetof(OursQueueWorldModel,backTransform)==0x16c)?1:-1];
-extern DLink g_TranslucentWorldModelList;
-extern DLink g_SolidWorldModelList;
-extern StructBank g_ObjectBank;
-extern uint8 g_FrameByte_52a14;
 struct SharedTexture;
-struct WorldModelSurfaceView;
+struct Surface;
 struct WorldPoly;
 struct LightLink;
-
-struct Node
-{
-    uint32 m_Flags;                 // +0
-    WorldPoly *m_pPoly;             // +4
-    struct PlaneView *m_pPlane;     // +8 the splitting plane
-    uint8 m_Unknown0c[0x20];
-    Node *m_Sides[2];               // +0x2c, +0x30
-};
-
-struct SPolyVertex
-{
-    DVector *m_pPosition;           // +0
-    float m_U, m_V;                 // +4, +8
-    float m_LMU, m_LMV;             // +0xc, +0x10
-    uint8 m_BGRA[4];                // +0x14
-};
-
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x10];
-    WorldModelSurfaceView *m_pSurface; // +0x10
-    uint8 m_Unknown14[4];
-    LightLink *m_pLightLinks;       // +0x18
-    uint8 m_Unknown1c[0x24];
-    WORD m_nVertices;               // +0x40
-    WORD m_nExtraVertices;          // +0x42
-    SPolyVertex m_Vertices[1];      // +0x44
-};
-
-struct WorldModelSurfaceView
-{
-    DVector m_VectorO;              // +0x00
-    DVector m_VectorP;              // +0x0c
-    DVector m_VectorQ;              // +0x18
-    uint8 m_LightmapVectors[0x24];  // +0x24..+0x47
-    SharedTexture *m_pTexture;      // +0x48
-    struct PlaneView *m_pPlane;     // +0x4c
-    uint32 m_Flags;                 // +0x50
-};
 
 struct PlaneView
 {
@@ -87,11 +53,6 @@ struct PlaneView
     float m_Distance;
 };
 
-struct LightLink
-{
-    LightLink *m_pNext;             // +0
-    void *m_pLight;                 // +4
-};
 
 struct DynamicLightView
 {
@@ -105,69 +66,31 @@ struct DynamicLightView
 
 
 // SDK texture data is embedded in the node below, as in the panning-sky unit.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryUse;
-    WORD m_FrameCode;
-    void *m_pData;
-#ifndef D3D_SDK242
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-#endif
-};
-struct FramePackedColor { uint8 b, g, r, a; };
 
 typedef char NodeSizeCheck[(sizeof(Node)==0x34)?1:-1];
 typedef char WorldPolyVerticesCheck[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char SPolyVertexSizeCheck[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 
-extern uint32 g_ClipMask;                  // B2.1 0x10052554
-extern int g_nClipTests;                   // B2.1 0x100529f8
-extern int g_nLightTests;                  // B2.1 0x100529fc
-extern int g_CV_FixTJunc;                  // B2.1 0x10052c58
-extern int g_NormalTextureStage;           // B2.1 0x1005307c
-extern RTexture *g_pBoundTextures[2];
-extern int g_CV_FogEnable;
-extern uint8 g_LightScaleMaps[3][256];      // B2.1 0x10052cf0
-extern uint8 g_FrameByte_52a14;            // B2.1 0x10052a14
-extern TLVertex *g_pClipVerts;             // B2.1 0x10052558
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 #ifdef D3D_SDK242
 // SDK 24.2a: the tree expands the world bind and the texture unbind inline (0x2f020..0x2f1cf), the SDK form of the bind
 // d3d_panning_sky.cpp also expands (one texture node per SharedTexture, the RTexture at +0x18, the normal-stage scale
 // pair). Views and names are ours.
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; void *m_pRenderData; };
-struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
-extern float g_NormalTextureUScale, g_NormalTextureVScale;
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Texture;
+    RTexture *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
-    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryUse;
-        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
-    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
 }
 
@@ -177,7 +100,7 @@ inline int r_BindSDKTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&((RTextureNode *)pShared->m_pRenderData)->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_pBoundTextures[g_NormalTextureStage])
             return 1;
     }
     else if(!d3d_LoadTexture(pShared))
@@ -197,15 +120,9 @@ inline void r_UnbindSDKTexture()
 #define d3d_BindWorldTexture(pShared, stage)	r_BindSDKTexture(pShared)
 #define d3d_DisableTexture	r_UnbindSDKTexture
 #else
-extern int d3d_BindWorldTexture(SharedTexture *, int);
-extern void d3d_DisableTexture();
 #endif
-extern void r_ReallyDrawFlatPoly(WorldPoly *);
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-#ifndef D3D_SDK242
-extern float g_TextureUVScale[2][2];       // B2.1 normal-stage scale at 0x10053550
-#endif
+#include "r_clip_transform.h"
+#include "r_projection.h"
 
 // The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree; the SDK image
 // calls the clippers.
@@ -340,10 +257,10 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
     d3d_GetPolyVertices(pPoly, &pSource, &nVertices);
     for(n = nVertices; n > 0; n--)
     {
-        pDest->m_Vec = *pSource->m_pPosition;
-        pDest->rgb.r = g_LightScaleMaps[0][pSource->m_BGRA[2]];
-        pDest->rgb.g = g_LightScaleMaps[1][pSource->m_BGRA[1]];
-        pDest->rgb.b = g_LightScaleMaps[2][pSource->m_BGRA[0]];
+        pDest->m_Vec = *pSource->m_pPoint;
+        pDest->rgb.r = g_LightScaleMaps[0][pSource->m_Color[2]];
+        pDest->rgb.g = g_LightScaleMaps[1][pSource->m_Color[1]];
+        pDest->rgb.b = g_LightScaleMaps[2][pSource->m_Color[0]];
         pDest->rgb.a = g_FrameByte_52a14;
 #ifdef D3D_SDK242
         pDest->SetTCoordsRaw(pSource->m_U, pSource->m_V);
@@ -543,9 +460,6 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
 #endif
 }
 
-typedef void (*PolyFn)(WorldPoly *pPoly);
-extern PolyFn g_GouraudFn, g_FlatFn, g_LightmapFn, g_PanningSkyFn;
-extern int g_nWorldPoliesProcessed;
 void r_StartDrawWorld(int mode);
 void r_EndDrawWorld(int mode);
 
@@ -588,9 +502,9 @@ void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
             pNode = *--pStack;
         }
 
-        PlaneView *pPlane = pNode->m_pPlane;
+        DPlane *pPlane = pNode->m_pPlane;
         if(pPlane->m_Normal.x * pViewPos->x + pPlane->m_Normal.y * pViewPos->y +
-            pPlane->m_Normal.z * pViewPos->z - pPlane->m_Distance > 0.0001f && pNode->m_pPoly)
+            pPlane->m_Normal.z * pViewPos->z - pPlane->m_Dist > 0.0001f && pNode->m_pPoly)
         {
             WorldPoly *pPoly = pNode->m_pPoly;
             ++g_nWorldPoliesProcessed;

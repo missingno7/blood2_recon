@@ -9,13 +9,9 @@
 // soft.ren unit is not reconstructed yet. This file builds soft.ren only: the d3d.ren copies belong to the model unit
 // 0x10630..0x12c01 and are compiled there (recon/renderer/d3d/d3d_model_core.cpp).
 #include "r_slots.h"
+#include "r_model.h"
 #include "3d_ops.h"
 
-extern DDWORD	g_WarbleIndex;			// d3d.ren 0x10052420, soft.ren 0x1003d000
-extern float	g_WarbleScale;			// d3d.ren 0x10052424
-extern float	g_WarbleStart;			// d3d.ren 0x10052428, soft.ren 0x1003d008
-extern float	g_WarbleTable1[32];		// d3d.ren 0x1005242c
-extern float	g_WarbleTable2[32];		// d3d.ren 0x100524ac
 
 void __fastcall d3d_TransformModelVert(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 {

@@ -11,24 +11,12 @@
 // OURS: Step and DrawScanLineAffineStipple were probably header inlines emitted out of line from DrawTriangleAffine
 // (soft.ren 0xc680, single non-inlined call sites 0xdc67 / 0xd8c4); here they are ordinary out-of-line members.
 #include "r_common.h"
+#include "r_tl_vertex.h"
+#include "soft_raster.h"
 #include "ours_lt1_view_params.h"
 #include "soft_gradients.h"
 #include <math.h>
 typedef unsigned short uint16;
-struct SoftMip { uint32 m_Width,m_Height; uint8 *m_pData; };
-struct SoftTexture {
- DLink m_Link;
- SharedTexture *m_pShared;
- void *m_pPalette;
- SoftMip m_Mips[4];
- uint32 m_AlphaRef;
- int m_nMipmaps;
-};
-struct SoftTextureRef {
- SoftTexture *m_pTexture;
- int m_MipLevel;
- void *m_pData,*m_pData2;
-};
 class CSWStipple {
 public:
  CSWStipple();
@@ -38,19 +26,8 @@ public:
  uint8 m_row;
 };
 // OURS: LT1 TLVertex form of renderer_jupiter/3d_ops.h (colour bytes b,g,r,a at +0x10).
-struct TLRGB { uint8 b,g,r,a; };
-class TLVertex {
-public:
- DVector m_Vec;
- float rhw;
- union { TLRGB rgb; uint32 color; };
- uint32 specular;
- float tu,tv;
-};
 // Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
 struct UVPair_t { float u,v; };
-extern uint32 *g_pZbuffer;
-extern uint32 g_WidthShifts[];
 extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture.
 extern uint32 g_TileRowOffsets[256]; // OURS name (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
 // Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.

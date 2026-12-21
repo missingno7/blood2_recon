@@ -3,6 +3,7 @@
 // (when the query succeeds) and the renderer's already-computed device capability
 // flags. Names follow current reconstructed providers; output strings are oracle strings.
 #include "r_slots.h"
+#include "d3d_device.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -12,10 +13,6 @@ typedef char OursCapsTriCapsOffset[(offsetof(D3DDeviceCaps, m_TriCaps) == 0x130)
 typedef char OursDeviceCapsSize[(sizeof(D3DDeviceCaps) == 0x168) ? 1 : -1];
 
 D3DDeviceCaps g_DeviceCaps; // OURS sole storage owner, native zero-initialized BSS +0x530a4.
-extern int g_bZBufferHSR;          // existing canonical consumer: d3d_init.cpp, 0x10053214
-extern int g_bAlphaBlend;          // existing canonical consumer: d3d_init.cpp, 0x10053220
-extern int g_bLightmapping;        // existing canonical consumer: d3d_init.cpp, 0x10053224
-extern int g_bAdditiveBlend;       // existing canonical consumer: d3d_init.cpp, 0x10053218
 
 static const char *ours_YesNo(int value)
 {

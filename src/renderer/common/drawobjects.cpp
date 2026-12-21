@@ -6,46 +6,23 @@
 // engine through RenderStruct+0x30). Names of the draw passes are ours (Jupiter names, assigned by the object list each
 // one draws: the lists the type's ProcessObject function fills, d3d.ren handler table 0x1004e9a0, soft.ren 0x100379e0).
 #include "r_slots.h"
+#include "r_object_types.h"
+#include "r_object_queues.h"
 
-#define NUM_OBJECTTYPES		10
 
 struct LTObject;
-
-struct ObjectHandler
-{
-	// One-time module init and term.
-	void		(*m_ModuleInit)();
-	void		(*m_ModuleTerm)();
-	int			m_bModuleInitted; // Tracks if the module has been initted yet.
-
-	// This is called before each frame.
-	void		(*m_PreFrameFn)();
-
-	// This is called as objects are tagged visible.
-	void		(*m_ProcessObjectFn)(LTObject *pObject);
-};
-
-extern ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES];
 
 #ifdef RENDERER_SOFT
 void d3d_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
 void d3d_DrawModels();					// soft.ren 0x10015f10
-void d3d_DrawSolidPolyGrids();			// soft.ren 0x1001b1d0
 void d3d_DrawTranslucentSprites();		// soft.ren 0x10021990
-void d3d_DrawParticleSystems();			// soft.ren 0x1001a550
-void d3d_DrawTranslucentPolyGrids();	// soft.ren 0x1001d6a0
 #else
 void d3d_DrawSolidModels();				// d3d.ren 0x10029c10
 void d3d_DrawSolidWorldModels();		// d3d.ren 0x10035110
-void d3d_DrawSolidPolyGrids();			// d3d.ren 0x1002a2f0
-void d3d_SetTranslucentObjectStates();	// d3d.ren 0x10016880 (d3d_drawstate.cpp)
 void d3d_DrawTranslucentModels();		// d3d.ren 0x10029cd0
-void d3d_DrawParticleSystems();			// d3d.ren 0x1002a0b0
-void d3d_DrawTranslucentPolyGrids();	// d3d.ren 0x1002cc90
 void d3d_DrawLineSystems();				// d3d.ren 0x10024830
 void d3d_DrawTranslucentWorldModels();	// d3d.ren 0x10035fa0
 void d3d_DrawSprites();					// d3d.ren 0x10030630
-void d3d_UnsetTranslucentObjectStates(int bChangeZ);	// d3d.ren 0x10016910 (d3d_drawstate.cpp)
 #endif
 
 void d3d_TermObjectModules()

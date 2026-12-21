@@ -14,4 +14,8 @@ struct TextureQ
 
 extern TextureQ *g_LMQHead;
 
+struct StructBank_t;
+typedef StructBank_t StructBank;
+extern StructBank g_TextureQBank;
+
 #endif

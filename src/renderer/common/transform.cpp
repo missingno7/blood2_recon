@@ -66,7 +66,7 @@ void quat_ConvertToMatrix(float *pQuat, float mat[4][4])
 
 
 #else
-void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
+#include "r_quaternion.h"
 #endif
 
 #if XFORM_PART != 1
@@ -75,7 +75,7 @@ void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
 #if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 #define D3D_SETUPTRANSFORMATION_OUT_OF_LINE
 #else
-extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
+#include "r_object_transform.h"
 #endif
 #include "lt1_object_transform.h"
 #endif

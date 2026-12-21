@@ -3,6 +3,7 @@
 // common_init.cpp (0xec bytes); g_DeviceList and d3d_FreeDeviceList remain owned by common_init.cpp. SDK 24.2a has
 // a call-linked enumerator/callback cluster with the same observed record and fallback roles at different RVAs.
 #include "r_slots.h"
+#include "d3d_device.h"
 #include <string.h>
 #include <stddef.h>
 
@@ -25,7 +26,6 @@ typedef char OursDeviceNameOffset[(offsetof(D3DDeviceNode,m_Name)==0x24)?1:-1];
 typedef char OursDeviceDescriptionOffset[(offsetof(D3DDeviceNode,m_Description)==0x88)?1:-1];
 typedef char OursDeviceCapsSize[(sizeof(DDCAPS)==0x17c)?1:-1];
 
-extern DLink g_DeviceList;                       // canonical provider: common_init.cpp
 extern void d3d_FreeDeviceList();                // canonical provider: common_init.cpp
 
 // DirectDrawEnumerateA callback. Native control returns DDENUMRET_OK even when creation, caps query or allocation

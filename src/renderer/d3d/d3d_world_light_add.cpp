@@ -4,48 +4,17 @@
 // assigns a dynamic light to BSP polygons whose plane and vertex bounds meet
 // the native sphere tests, then records per-frame LightLink/LitPoly ownership.
 #include "r_slots.h"
+#include "r_dynamic_light.h"
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
+#include "r_lighting.h"
+#include "r_world.h"
 #include "lt1_segment_query.h"
 #include "counter.h"
 #include <stddef.h>
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct LTObject
-{
-    uint8 m_Unknown00[0x28];
-    uint32 m_Flags;                 // +0x28
-    uint32 m_Unknown2c;
-    uint8 m_Color[4];               // +0x30
-    void *m_pAttachments;            // +0x34
-    DVector m_Pos;                   // +0x38
-};
-struct DynamicLight : public LTObject
-{
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;                  // +0x128
-};
-struct LightAddPolyVertex
-{
-    DVector *m_pPosition;            // +0
-    float m_U, m_V, m_LMU, m_LMV;
-    uint8 m_Color[4];
-};
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x10];
-    void *m_pSurface;                // +0x10
-    uint8 m_Unknown14[4];
-    struct LightLink *m_pLightLinks; // +0x18
-    uint8 m_Unknown1c[0x24];
-    WORD m_nVertices;                // +0x40
-    WORD m_nExtraVertices;           // +0x42
-    LightAddPolyVertex m_Vertices[1];// +0x44
-};
-struct LightLink
-{
-    LightLink *m_pNext;
-    void *m_pLight;
-};
 struct LitWorldPoly
 {
     uint32 m_Unknown00[6];
@@ -56,29 +25,19 @@ struct LitPoly
     LitWorldPoly *m_pPoly;
     LitPoly *m_pNext;
 };
-struct WorldBsp
-{
-    uint8 m_Unknown00[0x44];
-    Node *m_pDrawRoot;               // +0x44
-};
 struct LMSceneDesc;
 
 typedef char DynamicLightObjectSize[(sizeof(LTObject)==0x44)?1:-1];
 typedef char DynamicLightSize[(sizeof(DynamicLight)==0x12c)?1:-1];
-typedef char LightAddVertexSize[(sizeof(LightAddPolyVertex)==0x18)?1:-1];
+typedef char LightAddVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char LightAddVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char LightAddNodeSize[(sizeof(Node)==0x34)?1:-1];
 typedef char LightAddLinkSize[(sizeof(LightLink)==8)?1:-1];
 typedef char LightAddLitPolySize[(sizeof(LitPoly)==8)?1:-1];
 
 extern int g_CV_DynamicLightWorld; // Common convar provider owns native linked storage.
-extern uint32 g_nNumObjectDynamicLights;
-extern DynamicLight *g_ObjectDynamicLights[];
-extern WorldBsp *g_pWorldBsp;        // +0x52a64; renderer ABI view, root at WorldBsp +0x44.
-extern LMSceneDesc *g_pSceneDesc;    // +0x52a68; counter pointer at +0x18.
 extern StructBank g_LitPolyBank, g_LightLinkBank;
 extern LitPoly *g_LitPolyHead;
-extern int g_nLightRejections;
 
 // Shogo glx.ren/Mac genuine helper name and signature; LT1 sphere-versus-poly bounds test.
 // The two float vectors, cached countdown, separate VEC_SET component stores and six early returns follow
@@ -89,15 +48,15 @@ static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly *pPoly, float pl
     VEC_SET(vMin, 100000.0f, 100000.0f, 100000.0f);
     VEC_SET(vMax, -100000.0f, -100000.0f, -100000.0f);
     uint32 nVertices = pPoly->m_nVertices;
-    LightAddPolyVertex *pVertex = pPoly->m_Vertices;
+    SPolyVertex *pVertex = pPoly->m_Vertices;
     while(nVertices--)
     {
-        if(pVertex->m_pPosition->x < vMin.x) vMin.x = pVertex->m_pPosition->x;
-        if(pVertex->m_pPosition->y < vMin.y) vMin.y = pVertex->m_pPosition->y;
-        if(pVertex->m_pPosition->z < vMin.z) vMin.z = pVertex->m_pPosition->z;
-        if(pVertex->m_pPosition->x > vMax.x) vMax.x = pVertex->m_pPosition->x;
-        if(pVertex->m_pPosition->y > vMax.y) vMax.y = pVertex->m_pPosition->y;
-        if(pVertex->m_pPosition->z > vMax.z) vMax.z = pVertex->m_pPosition->z;
+        if(pVertex->m_pPoint->x < vMin.x) vMin.x = pVertex->m_pPoint->x;
+        if(pVertex->m_pPoint->y < vMin.y) vMin.y = pVertex->m_pPoint->y;
+        if(pVertex->m_pPoint->z < vMin.z) vMin.z = pVertex->m_pPoint->z;
+        if(pVertex->m_pPoint->x > vMax.x) vMax.x = pVertex->m_pPoint->x;
+        if(pVertex->m_pPoint->y > vMax.y) vMax.y = pVertex->m_pPoint->y;
+        if(pVertex->m_pPoint->z > vMax.z) vMax.z = pVertex->m_pPoint->z;
         ++pVertex;
     }
     if(pLight->m_Pos.x - vMax.x > pLight->m_Radius) return 0;

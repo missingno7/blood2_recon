@@ -7,6 +7,8 @@
 // Z buffer, switches the texture filters to point sampling when the filtering variables allow it and enables alpha
 // blending (IDirect3DDevice3 render states / texture stage states).
 #include "r_slots.h"
+#include "d3d_texture.h"
+#include "r_console_vars.h"
 #include "3d_ops.h"
 #include <stddef.h>
 #include <string.h>
@@ -34,7 +36,6 @@ typedef char OURS_OptTilesHeaderCheck[(offsetof(OptTiles, m_Tiles) == 8) ? 1 : -
 // The original TextureFormat tag is private to d3d_texture.cpp. Keep its external array
 // declaration type-compatible, and access only the measured fields through this OURS view.
 struct TextureFormat;
-extern TextureFormat *g_TextureFormats[5];	// 0x1005356c, d3d_texture.cpp
 
 struct OURS_TextureFormatView
 {
@@ -62,9 +63,7 @@ typedef char OURS_TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + o
 extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked storage.
 
 extern int		g_bNoBilinear;			// 0x10052c5c (ours)
-extern int		g_CV_Bilinear;			// 0x10052b54 (ours: the "Bilinear" console variable)
 
-void d3d_SetTextureStates2D();			// 0x10016750 (ours)
 
 void d3d_DestroyTiles(RSurface *pSurface)
 {

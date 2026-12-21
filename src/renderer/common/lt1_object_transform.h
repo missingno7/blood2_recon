@@ -15,7 +15,7 @@
 	#define D3D_SETUPTRANSFORMATION_FN inline
 #endif
 
-void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
+#include "r_quaternion.h"
 
 #define ROTATION_MAX	100000.0f
 

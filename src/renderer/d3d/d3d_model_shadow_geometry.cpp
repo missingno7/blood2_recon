@@ -10,6 +10,8 @@
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
+#include "r_model.h"
+#include "d3d_clip_state.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
@@ -23,24 +25,13 @@ struct OursShadowFace
 typedef char OursAssert_ShadowFace10[(sizeof(OursShadowFace) == 10) ? 1 : -1];
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
-extern OursModelData *ours_ModelCurrentData;  // measured B2 +0x1005241c
-extern int ours_ModelFrame;                // measured B2 +0x10052410
-extern void *ours_ModelBuffer94B;             // measured B2 +0x10052374: pointer table
-extern uint8 *ours_ModelNodeVisibility;       // measured B2 +0x100523a4
 #ifdef D3D_SDK242
 // OURS. SDK collects the model total at 0x48340, as in d3d_model_shadow_no_clip.cpp.
-extern int ours_ModelTriangleAccumulator;
 #else
-extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04
 #endif
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;        // measured B2 +0x10053238
-extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x1004e108
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
-extern uint32 g_ClipMask;                           // B2 +0x10052554
-extern TLVertex *g_pClipVerts;                      // B2 +0x10052558
-extern int g_nClipTests;                            // B2 +0x100529f8
 // Ordinary-source restatement of native 0x8520. Its measured
 // argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
 // Native computes x/y with the unadjusted reciprocal W, then adds source.z and

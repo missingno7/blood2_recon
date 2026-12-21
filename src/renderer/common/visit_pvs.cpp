@@ -7,6 +7,10 @@
 // Source is binary-guided own reconstruction with our engine VisitPVS source as structural context.
 // SDK keeps its observed unbounded append behavior; retail includes its measured arena checks.
 #include "r_common.h"
+#include "r_bsp_node.h"
+#include "r_object.h"
+#include "r_world_bsp.h"
+#include "r_world.h"
 struct Node;
 struct FastNode;
 struct LeafList;
@@ -33,38 +37,6 @@ struct Leaf // OURS: partial leaf layout; offsets follow engine wave 4.
     WORD m_nLeafLists, m_Unknown2e;
 };
 
-struct WorldBsp // OURS field labels; partial layout uses engine wave 4 offsets.
-{
-    uint8 prefix00[0x18];
-    FastNode *m_pFastNodes;
-    uint32 m_nFastNodes;
-    uint8 prefix20[0x10];
-    Leaf *m_pLeaves;
-    uint32 m_nLeaves;
-    uint32 m_Unknown38[2];
-    uint32 m_nLeafListData; // Engine wave 4 verified offset +0x40.
-    Node *m_pDrawRoot; // OURS: node/root passed to the BSP draw helper at +0x44.
-    FastNode *m_pFastRoot; // +0x48, recovered engine layout.
-    uint8 prefix4c[0x10];
-    UserPortal_t *m_pPortals; // +0x5c, recovered engine layout.
-};
-
-struct LTObject // OURS field labels; renderer runtime offsets are binary-observed.
-{
-    uint8 prefix00[0x28];
-    uint32 m_Flags;
-    uint8 prefix2c[0x08];
-    void *m_pAttachments; // OURS: attachment chain head at +0x34.
-    DVector m_Pos; // Renderer observes +0x38..+0x40 in split-plane sphere tests.
-    uint8 prefix44[0x1c];
-    float m_Radius; // Renderer +0x60.
-    uint8 prefix64[8];
-    WORD m_FrameCode;
-    signed char m_Type;
-    uint8 prefix6f[0xb5];
-    uint32 m_ObjectListStop; // OURS +0x124; nonzero ends the callback list walk.
-};
-
 struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by Shogo.
 {
     TagDrawContext();
@@ -82,21 +54,6 @@ struct Plane // OURS field labels; normal/distance offsets follow observed 16-by
     DVector m_Normal;
     float m_Distance;
 };
-struct Node
-{
-    uint32 m_Flags;
-    WorldPoly *m_pPoly;
-    Plane *m_pPlane;
-    WORD m_PlaneType, m_Unknown0e;
-    Leaf *m_pLeaf;
-    WorldBsp *m_pWorldBsp;
-    DVector m_Center;
-    float m_Radius;
-    TagDLink *m_pFastObjects; // Node +0x28: FastNode starts with a DLink sentinel.
-    Node *m_Sides[2];
-};
-extern LTObject **g_ObjectOutputLimit;
-extern TagDrawContext *g_pTagDrawContext;
 // The fast BSP visibility walker: D3D 0x40860 / recursive continuation 0x40d20.
 // OURS names. LeafList's size WORD is not read by this algorithm; do not infer its limit.
 struct LeafList
@@ -224,7 +181,7 @@ static inline void r_WalkVisibleFastNode(FastNode *pFastNode, LTObject **ppObjec
         uint32 rightEligible = pFastNode->m_Sides[1]->m_pNode->m_Flags & 8;
         if ((pFastNode->m_Sides[0]->m_pNode->m_Flags & 8) && r_ReadVisibilityBit())
         {
-            g_VisibilityChildObjects = r_ClipVisibilityBack(pFastNode->m_pNode->m_pPlane,
+            g_VisibilityChildObjects = r_ClipVisibilityBack((Plane *)pFastNode->m_pNode->m_pPlane,
                 ppObjects, count, &g_VisibilityChildObjectCount, rightEligible);
             if (rightEligible)
                 r_WalkVisibleFastNode(pFastNode->m_Sides[0], g_VisibilityChildObjects, g_VisibilityChildObjectCount);
@@ -238,7 +195,7 @@ static inline void r_WalkVisibleFastNode(FastNode *pFastNode, LTObject **ppObjec
         }
         if (rightEligible && r_ReadVisibilityBit())
         {
-            ppObjects = r_ClipVisibilityFront(pFastNode->m_pNode->m_pPlane, ppObjects, count, &count);
+            ppObjects = r_ClipVisibilityFront((Plane *)pFastNode->m_pNode->m_pPlane, ppObjects, count, &count);
             pFastNode = pFastNode->m_Sides[1];
             continue;
         }
