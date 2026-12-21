@@ -1419,6 +1419,7 @@ errorlog.obj	?PrintToErrorLog@@YAXPAD@Z	0x23200	64	EXACT_MATCH	src/engine/core/e
 errorlog.obj	?TermErrorLog@@YAXXZ	0x23290	48	EXACT_MATCH	src/engine/core/errorlog.cpp
 ftclient.obj	?ReadType@CPacket@@QAEGG@Z	0x234d0	144	EXACT_MATCH	src/engine/networking/ftclient.cpp
 ftclient.obj	?ReadType@CPacket@@QAEKK@Z	0x23560	128	EXACT_MATCH	src/engine/networking/ftclient.cpp
+ftclient.obj	?WriteType@CPacket@@QAEXG@Z	0x235e0	336	EXACT_MATCH	src/engine/networking/ftclient.cpp
 ftclient.obj	?clienthack_NewFile@@YAXGKPAD@Z	0x234a0	48	EXACT_MATCH	src/engine/networking/ftclient.cpp
 ftclient.obj	?ftc_GetUserData1@@YAPAXPAUFTClient_t@@@Z	0x23340	16	EXACT_MATCH	src/engine/networking/ftclient.cpp
 ftclient.obj	?ftc_Init@@YAPAUFTClient_t@@PAUFTCInitStruct_t@@@Z	0x232c0	64	EXACT_MATCH	src/engine/networking/ftclient.cpp

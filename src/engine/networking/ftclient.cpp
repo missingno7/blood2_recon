@@ -10,6 +10,7 @@
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols)
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "StdLith.h"		// later engine versions include it in bdefs.h; OURS: this position
 #include "Packet.h"
 #include "de_memory.h"
 

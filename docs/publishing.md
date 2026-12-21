@@ -1,18 +1,17 @@
-# Making the repository public
+# The public repository
 
-This repository becomes public as it is, with its history (owner's decision, 2026-12-21).
+This repository is public with its whole history (owner's decision, 2026-12-21). Every commit on `main` is visible at once, so check it first:
 
-1. Push `main`.
-2. Delete the old branch `header-completion`. Its notes are in [header_completion_branch.md](header_chain/header_completion_branch.md).
-3. Change the visibility in the repository settings.
-4. Set a description, and turn off the wiki if it stays empty.
+- It contains no original program, no compiler, no game data and no credential.
+- Its text has no path of one computer and no remark that is meant for us only.
+- `python scripts/build_all.py` still builds a fresh clone when the source or a build script changed.
 
 `git archive` and the source downloads on GitHub leave out the raw receipts and dated reports that `.gitattributes` marks with
 `export-ignore`. They still build and verify.
 
 ## Readiness, 2026-12-21
 
-Nothing found so far blocks a release at the level of OpenBlood2 or videogamepreservation/blood2.
+Nothing found so far speaks against a release at the level of OpenBlood2 or videogamepreservation/blood2.
 
 ### Checked
 
