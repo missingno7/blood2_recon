@@ -293,7 +293,8 @@ def _place(raw, at, k):
     """raw: bytes of the TU source; returns (text bytes, forced-include text or None)."""
     f = _filler(k).encode()
     if at == 'top':
-        return raw, f
+        # The forced include file costs one id itself, so K ids are the file and K-1 declarations.
+        return raw, _filler(max(k - 1, 0)).encode()
     if at == 'end':
         return raw + b'\r\n' + f, None
     if at == 'late':

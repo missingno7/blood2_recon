@@ -26,6 +26,8 @@ Consequences:
 * **Front-end-numbered decisions depend only on what precedes the function's own symbols.**
 * So the placement of a probe separates the domains. `--at end` shifts only back-end numbers and template
   instances. `--at before:FUNC` shifts FUNC's own front-end numbers. `--at top|late` shifts both.
+  Since 2026-12-21 `--at top` K counts the forced include file itself; before, a positive K meant K+1 ids, so
+  older `top` windows in notes and receipts are one too small.
 
 ## 2. Decisions are windows of absolute numbers (CONFIRMED)
 
