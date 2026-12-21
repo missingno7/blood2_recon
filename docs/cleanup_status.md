@@ -3,6 +3,11 @@
 The cleanup turned the reconstruction workspace into one source tree. This page says what is done, what the original compilers still
 prevent, and what can follow. The condition for every step was that no proven function is lost.
 
+Final check on 2026-12-21, from a fresh clone: all 13 programs build without any file of the original game. Compared with the record from
+before the cleanup (`recon/baselines`), no byte of an original program lost its proof, and 22 more function copies match. Seven duplicate
+copies in d3d.ren moved to another file on purpose (`recon/baselines/reviewed_moves.tsv`). Two copies that the linker discards no longer
+match ([discarded_copies.tsv](../recon/discarded_copies.tsv)).
+
 ## Done
 
 | Area | Result | Details |
@@ -31,10 +36,10 @@ These limits apply to the matching build only. A port with a modern compiler can
 ## Open
 
 - 956 local engine declarations have not been tried with the shared header. Of those that were tried, nearly all change the code.
-- A handful of engine functions are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
+- Seven engine functions, three in the client and four in the server, are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
 - Most of the software renderer is not reconstructed. The port does not need it.
 
 ## Next
 
-The port to SDL3 starts from here: [portability.md](portability.md) gives the order of work, and
-[renderer_modern_interface.md](renderer_modern_interface.md) describes the renderer boundary.
+The port to SDL3 has not started. Where it lives and how it begins is still to be decided. [portability.md](portability.md) proposes an
+order of work, and [renderer_modern_interface.md](renderer_modern_interface.md) describes the renderer boundary.
