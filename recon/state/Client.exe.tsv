@@ -1510,6 +1510,7 @@ impl_common.obj	?ic_ReallyWriteCompressRotation@@YAXPAVCPacket@@PAUCompRot@@@Z	0
 impl_common.obj	?ic_ReallyWriteCompressWorldPosition@@YAXPAVCPacket@@PAUCompWorldPos@@@Z	0x2a480	528	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_RotateAroundAxis@@YAXPAUDRotation_t@@PAV?$_CVector@M@@M@Z	0x295c0	944	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_SetModelNodeHideStatus@@YAKPAVDObject@@PADD@Z	0x2bea0	448	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_SetupEuler@@YAKPAUDRotation_t@@MMM@Z	0x29290	736	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_SetupModelNodeTransform2@@YAXPAUModelInstance_t@@PAV?$_CVector@M@@PAUDRotation_t@@1KPAUDMatrix@@@Z	0x28ea0	192	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_SetupRotationMatrix@@YAXPAUDMatrix@@PAUDRotation_t@@@Z	0x28fa0	32	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_SetupTransformationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@PAUDRotation_t@@@Z	0x28f60	32	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp

@@ -16,15 +16,15 @@ images' first-party code, so it can only grow by proving more of the original. R
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| LithTech engine client (Client.exe) | `█████████████████████████████░`  97.1% | 2,257 / 2,312 | 410,717 / 422,974 |
+| LithTech engine client (Client.exe) | `█████████████████████████████░`  97.7% | 2,275 / 2,291 | 412,610 / 422,165 |
 | LithTech engine server (Server.dll) | `█████████████████████████████░`  97.6% | 1,542 / 1,550 | 184,835 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | ADPCM codec (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.1% | 4,921 / 5,235 | 915,504 / 1,063,589 |
-| **Whole game (engine + game code)** | `████████████████████████████░░`  93.8% | — | 2,243,347 / 2,391,432 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.3% | 4,939 / 5,214 | 917,397 / 1,062,780 |
+| **Whole game (engine + game code)** | `████████████████████████████░░`  93.9% | — | 2,245,240 / 2,390,623 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-12); CRT/MFC objects are not counted.

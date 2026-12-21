@@ -774,11 +774,12 @@ DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pR
 
 DRESULT ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll)
 {
+	// OURS: the (pitch, yaw, roll) arguments are used in place as the orientation (both modules pass &pitch as
+	// the _COrientationA object; the Shogo Linux build fills a local orientation instead).
+	COrientation *pOrientation = (COrientation*)&pitch;
 	CMatrix mat;
 
-	// The (pitch, yaw, roll) arguments are used in place as the orientation (both modules pass &pitch as
-	// the _COrientationA object; the Shogo Linux build fills a local orientation instead).
-	((COrientation*)&pitch)->GetRotation(mat);
+	pOrientation->GetRotation(mat);
 	quat_ConvertFromMatrix((float*)pRot, mat.m);
 	return LT_OK;
 }
@@ -902,7 +903,7 @@ void ic_WriteCompressVector(CPacket *pPacket, DVector *pVal)
 void ic_ReadCompressVector(CPacket *pPacket, DVector *pVal)
 {
 	float fA, fB, fC;
-	DDWORD dwB, dwC, dwTemp;
+	DDWORD dwB, dwC;
 	DBYTE order;
 
 	fA = pPacket->ReadFloat();
@@ -910,14 +911,13 @@ void ic_ReadCompressVector(CPacket *pPacket, DVector *pVal)
 	dwC = pPacket->ReadWord();
 	order = pPacket->ReadByte();
 
-	dwTemp = (( order >> 3 ) & 0x03 ) << 16;
-	dwB += dwTemp;
+	// OURS: order bits 3..4 supply bits 16..17 of B; bits 0..1 do the same for C.
+	dwB += ( order & 0x18 ) << 13;
 	fB = ( fA * dwB ) / ( float )( 1 << 18 );
 	if( order & ( 1 << 5 ))
 		fB *= -1.0f;
 
-	dwTemp = ( order & 0x03 ) << 16;
-	dwC += dwTemp;
+	dwC += ( order & 0x03 ) << 16;
 	fC = ( fA * dwC ) / ( float )( 1 << 18 );
 	if( order & ( 1 << 2 ))
 		fC *= -1.0f;
