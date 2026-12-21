@@ -407,7 +407,6 @@ engine	CachedFile_t	src/engine/server/s_client.cpp	not tested	0
 engine	CalcMotion	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	CameraInstance_t	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	CameraInstance_t	src/engine/objects/objectmgr.cpp	not tested	0	
-engine	CisSurface	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	CisSurface	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	CollideInfo	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	CollideInfo	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
@@ -543,14 +542,12 @@ engine	FileRef	src/engine/client/shellnet.cpp	not tested	0
 engine	FileRef	src/engine/effects/particlesystem.cpp	not tested	0	
 engine	FileRef	src/engine/effects/sprite.cpp	not tested	0	
 engine	FileRef_t	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96)
-engine	FileRef_t	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	FileRef_t	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67) | Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38)
 engine	FogTable_t	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	FogTable_t	src/engine/world/de_world_lt1.h	not tested	0	
 engine	FullMoveObject	src/engine/objects/game_serialize.cpp	not tested	0	
 engine	FullMoveObject	src/engine/server/S_Object.cpp	not tested	0	
 engine	FullMoveObject	src/engine/server/serverde_impl.cpp	not tested	0	
-engine	GenericColor	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	GenericColor	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	GetEngineVars	src/engine/console/consolecommands.cpp	not tested	0	
 engine	GetEngineVars	src/engine/server/s_concommand.cpp	not tested	0	
@@ -644,7 +641,6 @@ engine	LTRESULT	src/engine/filesystem/server_filemgr.cpp	not tested	0
 engine	LTRESULT	src/engine/filesystem/streamsim.cpp	not tested	0	
 engine	LTRESULT	src/engine/objects/interlink.cpp	not tested	0	
 engine	LTRESULT	src/engine/server/s_concommand.cpp	not tested	0	
-engine	LTRect	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	LTRect	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	LTTRUE	src/engine/filesystem/server_filemgr.cpp	not tested	0	
 engine	LTTRUE	src/engine/filesystem/streamsim.cpp	not tested	0	
@@ -652,7 +648,6 @@ engine	LTTRUE	src/engine/objects/interlink.cpp	not tested	0
 engine	LTTRUE	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	LTTRUE	src/engine/server/SoundTrack.cpp	not tested	0	
 engine	LTTRUE	src/engine/server/s_concommand.cpp	not tested	0	
-engine	LTWarpPt	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	LTWarpPt	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	Leaf_t	src/engine/objects/de_objects.cpp	not tested	0	
 engine	Leaf_t	src/engine/world/de_world_lt1.h	not tested	0	
@@ -695,7 +690,6 @@ engine	MAX_ERRORSTRING_LEN	src/engine/client/clientmgr_client_deps_lt1.h	not tes
 engine	MAX_ERRORSTRING_LEN	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	MAX_SKYOBJECTS	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	MAX_SKYOBJECTS	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	MAX_WARP_POINTS	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	MAX_WARP_POINTS	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	MESSAGE_GUARANTEED	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	MESSAGE_GUARANTEED	src/engine/client/ClientShell.cpp	not tested	0	
@@ -863,7 +857,6 @@ engine	RECORDTYPE_LTOBJECT	src/engine/client/clientmgr_client_deps_lt1.h	not tes
 engine	RECORDTYPE_LTOBJECT	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	RECORDTYPE_SOUNDTRACK	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	RECORDTYPE_SOUNDTRACK	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	RenderStruct	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	RenderStruct	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	RetransformWorldModel	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	RetransformWorldModel	src/engine/server/serverde_impl.cpp	changes code	3	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01) | Server.dll si_GetAttachedModelNodeTransform 0x249e6 (+0xcc dc->e8)
@@ -1037,7 +1030,6 @@ engine	VisitObjectFn	src/engine/server/s_client.cpp	not tested	0
 engine	VisitPVSRequest	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	VisitPVSRequest	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	VisitPVSRequest	src/engine/world/visit_pvs.cpp	changes code	2	Server.dll pv_ClipBack 0x2bb57 (+0x4d 04->08) | Client.exe VisitPVS 0x67c90 (+0x318 04->08)
-engine	WarpCoords	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	WarpCoords	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	WorldBsp_t	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	WorldBsp_t	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
@@ -1426,7 +1418,6 @@ engine	cc_SetConsoleVariable	src/engine/input/input.cpp	not tested	0
 engine	cf_GetFileIdentifier	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	cf_GetFileIdentifier	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x9f 89->8b)
 engine	cf_OpenFile	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08)
-engine	cf_OpenFile	src/engine/client/clientde_impl_sys.cpp	changes code	3	Client.exe cis_CreateColor 0xb9b0 (+0x3 04->08) | Client.exe cis_BackupSurface 0xde60 (+0x23 10->14) | Client.exe cis_GetSurfaceMemory 0xdf20 (+0x24 10->14)
 engine	cf_OpenFileIdent	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	ci_GetConsoleVar	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	ci_GetConsoleVar	src/engine/rendering/render.cpp	not tested	0	
@@ -1437,27 +1428,19 @@ engine	ci_GetVarValueString	src/engine/rendering/render.cpp	not tested	0
 engine	ci_IsPointInsideBSP	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08) | Client.exe ci_FitPolyGrid 0xa8e0 (+0x6 14->0c)
 engine	ci_IsPointInsideBSP	src/engine/physics/collision.cpp	changes code	10	Server.dll ReallyClassifyPointsGeneric 0x1d5c (+0x1d 46->06) | Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00)
 engine	ci_IsPointInsideBSP	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
-engine	cis_Clip2dPoly	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_Clip2dPoly	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_ClipRectsNonScaled	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_ClipRectsNonScaled	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_ClipRectsScaled	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_ClipRectsScaled	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_DeleteSurface	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_DeleteSurface	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_DrawWarp	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_DrawWarp	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_DrawWarpSolidColor	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_DrawWarpSolidColor	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_DrawWarpTransparent	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_DrawWarpTransparent	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_GetWarpCoordinates	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_GetWarpCoordinates	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_Init	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
 engine	cis_Init	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_InternalCreateSurface	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_InternalCreateSurface	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	cis_RectIntersection	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_RectIntersection	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_Term	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
 engine	cis_Term	src/engine/client/clientde_impl_sys.cpp	not tested	0	

@@ -1046,6 +1046,7 @@ clientde_impl_sys.obj	?cis_OpaqueDraw@@YAKPAG0KKPAUDRect_t@@1@Z	0xc480	144	EXACT
 clientde_impl_sys.obj	?cis_OptimizeSurface@@YAKPAUHSURFACE_t@@K@Z	0xbd20	224	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_RendererGoingAway@@YAHXZ	0xde00	16	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_RendererIsHere@@YAHPAURenderStruct_t@@@Z	0xdb40	128	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_RestoreSurface@@YAHPAVCisSurface@@@Z	0xdc10	496	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_RestoreSurfaces@@YAHXZ	0xdbc0	80	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_ScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1@Z	0xca70	112	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z	0xcea0	112	EXACT_MATCH	src/engine/client/clientde_impl_sys.cpp

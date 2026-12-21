@@ -6,7 +6,9 @@ derives from the internal numbers of symbols, and those depend on every name dec
 forcing one internal compiler decision to prove a cause; it is never a proof of the source.
 
 Do not repeat the forms listed as failed. New work needs new evidence about the original headers.
-Not covered by these rounds: Client `cis_RestoreSurface` (0xdc10), `ic_SetupRotationFromMatrix` (0x28fe0).
+Not covered by these rounds: Client `ic_SetupRotationFromMatrix` (0x28fe0).
+`cis_RestoreSurface` (Client 0xdc10) was on this list. It matched once clientde_impl_sys.cpp used the shared surface, renderer and file
+headers instead of its own copies of their declarations.
 
 ## Client 0x475d0 sm_FlushUpdate
 +0f je +33 vs +31. At +13 mov ax,[ebp+38h] vs xor edx,edx. The reversed word loads save two bytes in our build.
@@ -34,6 +36,10 @@ Changing child IDs for sources 2294/2296/2331 from 15/12/45 to 12/45/15 in repla
 Linux 707c4 flag order, AVP2 start cast and 0.01f leave the rotation. VEC_INDEX groups and free HasWorldModel (Mac 6a52c)
 fail to fix it or lose peers. Mac 6ba0c and Linux construct two vectors but use only the destination copy.
 Debug 37baf two copies, assignment and Jupiter vNewPos lose Server 173b0. No unused local added.
+Third round: the cause sits earlier. Live range 45 is a spare freed at boundary 280, and boundary 905 frees 12 and 15 first in one batch
+with bMoved, nIterations, bPushAway, bCollide and bWorldModel. Withholding that one free entry at rebuild 9 in replay gives all 3929 bytes.
+137 uniform shifts (0 to 4096) never changed this function. Failed: shared node headers, AVP2 prototype order, CRT order, no physics_lt.h,
+template Norm, non-inline Check or CollideAgainstWorld, scoped destination, byte flag. Needed: evidence of a different local lifetime.
 
 ## Client 0x1c100 w_TransformWorldModel
 +18 je +305 vs +2fd. At +16f fmul [eax+20h] vs [eax+10h]. Four fewer fxch in our plane transform (773 vs 781 bytes).
@@ -51,6 +57,13 @@ object/world/model views, component stores, Init, Mag, Cross and returning divis
 DVector /= on both axes (Jupiter coordinate_frame.cpp normalization idiom) leaves 18 bytes and keeps Server f3df.
 With animtracker.h at the model section it gives 1015/1015 but loses Client Apply, AlignRotation, EulerRotateX, SetupEuler,
 UncompressRotation and Server Apply. The include alone lacks a use here. Rejected even as a source hypothesis for publication.
+
+## Server 0x8670 MatMul
+Likely owner de_objects.obj: its neighbours 0x838a, 0x8647 and 0x8884 are that object's. Our model_ops and de_objects copies share the same
+11 differing bytes, +1b to +25. Retail adds the products of the first dot as 1,2,0,3, ours as 1,2,3,0. Client 1d2d0 is exact.
+Reversing comparisons 2725 (1756fh, 1756ch) and 2727 (1020142h, 1020140h) in replay gives all 532 bytes. The preprocessed text up to MatMul
+is identical in both programs, and uniform shifts 0..127 that fix Server (54, 58, 62, 118, 122, 126) never overlap those that keep Client.
+Failed: Mac/Jupiter column order, AVP2 and Jupiter include order. Needed: evidence that the two programs compiled a different prefix.
 
 ## Server 0x1134d IntersectLine
 +9f fld [ebp-10h] vs [ebp-14h]. Eight bytes differ. Retail dot orders ZYX/ZXY vs YZX/YXZ, after the callback.

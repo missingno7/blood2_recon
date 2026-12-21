@@ -105,7 +105,7 @@ Sending retains only masks 0x80 and 0x40. Null recipient fails internally. An un
 
 When the renderer arrives, reset screen width/height and select RGB565 for buffer format zero, RGB555 otherwise. Red and blue drop three low bits. Green drops two in 565, three in 555. Pack red at bit 11 or 10, green at 5 and blue at 0. Restore the list in order, failing at the first failed surface. The per-surface conversion helper is non-strict.
 
-`src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 Unscaled blits reject missing source or destination with 60. Shift destination when clipping a negative source origin and vice versa. Trim right/bottom to destination capacity and source extent. Empty/outside gives OK. For screen destination with a renderer blit callback, submit buffer, rectangles, low 16-bit key and transparent option as appropriate and return OK. Else lock source then destination, copy WORD rows, unlock in reverse order. A lock/draw failure gives 1. Pixel rectangles are half-open.
 
@@ -268,7 +268,7 @@ ClientDE · `DRESULT SetRenderMode(RMode *pMode)` · `BloodClientShell.cpp#L1071
 
 Terminate with backup. Failure requests shutdown with restoration error and returns 48. Save current mode, try new mode, then old on failure. Both fail gives 48, restored gives 72. Only new success clears shutdown and returns OK. See render events.
 
-`src/engine/platform/win32/dsys_interface.cpp::dsi_SetRenderMode @ 0x21cd0` · `src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_SetRenderMode @ 0x21cd0` · `src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 #### GetRenderMode
 
@@ -2150,7 +2150,7 @@ ClientShellDE · `void OnEvent(LPCLIENTSHELLDE pShell, DDWORD dwEventID, DDWORD 
 
 Renderer term emits (4,0) before video stop and surface backup. Init emits (5,0) after surface restore and initialized bit, before binding worlds. Emit (3,0) after rebinding, mode cvars and background. Disconnect paths below.
 
-`src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 #### DisconnectEvent
 

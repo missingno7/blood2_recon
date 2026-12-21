@@ -16,6 +16,7 @@
 #include "StdLith.h"
 #include "bdefs.h"
 #include "cpp_client_de.h"
+#include "interface_helpers.h"
 #include "dsys_interface.h"
 #include "bindmgr.h"
 #include "surface_color_data.h"
@@ -23,18 +24,6 @@
 #include <math.h>
 
 #define SURFFLAG_SCREEN		1		// (A) name; value verified (g_ScreenSurface.m_Flags = 1)
-
-class CisSurface : public CGLLNode					// (A) name/layout (AVP2 interface_helpers.h) without m_Alpha: 0x28 bytes
-{
-public:
-	DBYTE			*m_pBackupBuffer;		// 0x08
-	void			*m_hBuffer;				// 0x0c
-	DDWORD			m_Width, m_Height;		// 0x10, 0x14
-	long			m_Pitch;				// 0x18
-	DDWORD			m_Flags;				// 0x1c [cis_Init]
-	DDWORD			m_OptimizedTransparentColor;	// 0x20
-	void			*m_pUserData;			// 0x24
-};
 
 DDWORD		g_ColorScale5To8[32];			// Client.exe 0x8f700 (name ours)
 // The 8-bit -> 16-bit palette conversion shifts (set by cis_RendererIsHere). OURS names; red 0x8f8e4/0x8f6f8,
@@ -47,24 +36,12 @@ static DBYTE	g_MaskLookup[257];			// Client.exe 0x8f7d8 (A) name; size from the 
 
 void	tmgr_Init(ClientDE *pClientDE);		// Client.exe 0x670d0 (A) name (text manager)
 
-// The engine's renderer interface (layout: docs/seed_pass/renderer.md; only the members used here).
-// OURS partial LT1 renderer view: measured slots, docs/seed_pass/renderer.md.
-#include "render_host_lt1.h"
-typedef RenderStruct_t RenderStruct; // One native host renderer object/API identity.
 extern RenderStruct_t g_Render;
-union GenericColor { DDWORD dwVal; WORD wVal; BYTE bVal; };
+// Shogo Mac calls r_GetRenderStruct for both screen blits (0x86608/58, 0x8746c/b8).
+#include "render.h"
 GenericColor g_TransparentColor, g_SolidColor;
 static CisSurface *g_pMask;				// file-local (static) in AVP2/Jupiter winclientde_impl.cpp
 static CGLinkedList<CisSurface*> g_Surfaces;	// file-local (static) as in AVP2/Jupiter: VC5 then reuses the head load for the first iteration of the list walks
-class LTRect { public: int left,top,right,bottom; };
-struct LTWarpPt { float source_x,source_y,dest_x,dest_y; };
-struct WarpCoords { short m_DestX; long m_SourceX,m_SourceY; };
-int cis_ClipRectsNonScaled(int,int,int,int,int,int,int,int,int,int,LTRect*,LTRect*);
-int cis_ClipRectsScaled(int,int,int,int,int,int,int,int,int,int,int,int,LTRect*,LTRect*);
-int cis_RectIntersection(LTRect*,LTRect*,LTRect*);
-int cis_Clip2dPoly(LTWarpPt*&,int&,float,float,float,float);
-void cis_GetWarpCoordinates(WarpCoords*,WarpCoords*,LTWarpPt*,int,DDWORD&,DDWORD&);
-#define MAX_WARP_POINTS 10
 #define BLIT_TRANSPARENT 1
 #define LTCLAMP(x,a,b) ((x)<(a)?(a):((x)>(b)?(b):(x)))
 
@@ -79,7 +56,6 @@ CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.e
 static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190 (A,S)
 static DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480 (A) name
 static DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80 (A,J) name
-DRESULT	cis_DrawWarp(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);												// Client.exe 0x30770 (S) name
 
 // LT1 fixed 16-bit conversion. Native helper name is uncertain (OURS).
 inline WORD cis_ConvertColor(HDECOLOR color) {
@@ -89,25 +65,6 @@ inline WORD cis_ConvertColor(HDECOLOR color) {
 }
 inline void cis_SetTransparentColor(HDECOLOR color) { g_TransparentColor.wVal=cis_ConvertColor(color); }
 inline void cis_SetSolidColor(HDECOLOR color) { g_SolidColor.wVal=cis_ConvertColor(color); }
-inline WORD *cis_LockSurface(CisSurface *pSurface,DDWORD &pitch) {
- void *pData; long bytePitch;
- if(!g_pCisRenderStruct) return DNULL;
- if(pSurface==&g_ScreenSurface) {
-  if(g_pCisRenderStruct->LockScreen(0,0,g_ScreenSurface.m_Width,g_ScreenSurface.m_Height,&pData,&bytePitch)) {
-   pitch=(DDWORD)bytePitch>>1;
-   return (WORD*)pData;
-  }
-  return DNULL;
- }
- pitch=pSurface->m_Pitch;
- return (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-}
-inline void cis_UnlockSurface(CisSurface *pSurface) {
- if(pSurface==&g_ScreenSurface) g_pCisRenderStruct->UnlockScreen();
- else g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
-}
-DRESULT cis_DrawWarpTransparent(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);
-DRESULT cis_DrawWarpSolidColor(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);
 // Slot functions (types of the released client_de.h ClientDE members).
 static HDECOLOR	cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
 static void	cis_DeleteColor(HDECOLOR hColor);
@@ -228,10 +185,10 @@ static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int
 
 
 
-// File-manager view uses the same name as the canonical manager header.
-struct ClientFileMgr_t;
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
-DStream *cf_OpenFile(ClientFileMgr_t*,FileRef_t*);
+// OURS: use the same API and FileRef_t definitions as client_filemgr.cpp.
+// The original LT1 header split is uncertain.
+#include "client_filemgr.h"
+#include "client_filemgr_lt1.h"
 static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 
@@ -267,7 +224,6 @@ static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch);
 static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
-WORD cis_ConvertColor(HDECOLOR color); // TU helper: packs 0x00RRGGBB as target 565/555.
 
 
 
@@ -296,8 +252,6 @@ WORD cis_ConvertColor(HDECOLOR color); // TU helper: packs 0x00RRGGBB as target 
 
 static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
 static DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
 static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
@@ -326,73 +280,11 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 
 
 
-// Prototypes for native-order definitions. Order follows the retail TU and seed.
-CisSurface* cis_InternalCreateSurface(DDWORD width, DDWORD height);
+// Additional forward declarations for the surface helpers.
 HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap);
-static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY);
-DRESULT cis_DeleteSurface(HSURFACE hSurface);
 static void cis_DeleteSurfaceBuffer(CisSurface *pSurface);
 static void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface);
-DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color);
-DRESULT cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color);
 void cis_Init(ClientDE *pClientDE);
-static HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
-static HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent);
-static HDECOLOR cis_SetupColor2(float r, float g, float b, DBOOL bTransparent);
-static DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect);
-static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch);
-static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
-static DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor);
-static DRESULT cis_UnoptimizeSurface(HSURFACE hSurface);
-static HSURFACE cis_GetScreenSurface();
-static HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName);
-static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
-static HSURFACE cis_CreateSurface(DDWORD width, DDWORD height);
-static void* cis_GetSurfaceUserData(HSURFACE hSurf);
-static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData);
-static void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
-static DBOOL cis_DrawBitmapToSurface(HSURFACE hDest,char *pSourceBitmapName,DRect *pSrcRect,int destX,int destY);
-static DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor);
-static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pSrcRect, int destX, int destY, DrawFn fn);
-static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-static DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-static DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
-static DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-static DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect);
-static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, int tType, HDECOLOR tColor, HDECOLOR fillColor);
-static DRESULT cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor);
-static DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor);
-static DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords);
-static DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, WarpDrawFn fn);
-static DRESULT cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, HDECOLOR hColor);
-static DRESULT cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor);
-static DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY);
-static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
-	int bTransparent, HDECOLOR tColor);
-static DRESULT cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
-	HDECOLOR hColor);
-static DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor);
-static DRESULT cis_GetEngineHook(char *pName,void **pData);
 void cis_Term();
 
 
@@ -711,14 +603,14 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	// LT1 has only the destination-screen blit shortcut for opaque/transparent copies.
 	if((fn == cis_OpaqueDraw || fn == cis_TransparentDraw) && pDest == &g_ScreenSurface)
 	{
-		if(g_Render.BlitToScreen)
+		if(r_GetRenderStruct()->BlitToScreen)
 		{
 			blitRequest.m_hBuffer = (void*)pSrc->m_hBuffer;
 			blitRequest.m_TransparentColor = g_TransparentColor.dwVal & 0xffff;
 			blitRequest.m_pSrcRect = &srcRect;
 			blitRequest.m_pDestRect = &destRect;
 			blitRequest.m_BlitOptions = (fn == cis_TransparentDraw) ? BLIT_TRANSPARENT : 0;	// Jupiter/AVP2 statement order (native stores the options last)
-			g_Render.BlitToScreen(&blitRequest);
+			r_GetRenderStruct()->BlitToScreen(&blitRequest);
 			return LT_OK;
 		}
 	}
@@ -935,7 +827,7 @@ static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, 
 
 			if(bIsInside)
 			{
-				if(g_Render.BlitToScreen)
+				if(r_GetRenderStruct()->BlitToScreen)
 				{
 
 					blitRequest.m_hBuffer = pSrc->m_hBuffer;
@@ -944,7 +836,7 @@ static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, 
 					blitRequest.m_pDestRect = &destRect;
 					blitRequest.m_BlitOptions = (tType == 0) ? BLIT_TRANSPARENT : 0;
 
-					g_Render.BlitToScreen(&blitRequest);
+					r_GetRenderStruct()->BlitToScreen(&blitRequest);
 
 					return LT_OK;
 				}

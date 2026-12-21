@@ -28,11 +28,15 @@ lists the rest with what each selects and the strict rows lost without it.
 
 | `why_local` | Engine | Renderer | Meaning |
 |---|---:|---:|---|
-| changes code | 769 | 31 | Trying the shared declaration changed accepted functions. The first lost rows are listed. |
+| changes code | 763 | 31 | Trying the shared declaration changed accepted functions. The first lost rows are listed. |
 | refused by source check | 0 | 20 | The unit holds asm or pragma code, and the source gate could not show that new includes leave it alone. |
 | other record layout, or a different declaration | 3 | 5 | The owner's record lacks a member this unit uses. |
 | declared once | 6 | 0 | Only one unit declares it, so there is nothing to share. |
-| not tested | 967 | 0 | Found by the survey; nobody has tried it yet. |
+| not tested | 956 | 0 | Found by the survey; nobody has tried it yet. |
+
+"Changes code" is the result of trying one declaration, or a few, at a time. It does not prove that the original had a local copy. In
+`clientde_impl_sys.cpp` every single step lost accepted functions, but replacing all its copies together lost none and gave a new
+exact match.
 
 These are rows of the survey, not types: one type tried in ten units gives ten rows. "Not tested" is open work, not a proven limit.
 The "refused" group predates [the measured check](WORKFLOW.md) (`scripts/agent/expansion.py`) and can be tried again.
