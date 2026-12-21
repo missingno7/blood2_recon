@@ -1,0 +1,77 @@
+"""An include change is accepted only when the compiler shows that no unchanged line expands differently."""
+import json, os, sys, tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
+import agentlib as A, expansion as E, suites, syntax_gate as G
+
+UNIT = 'src/engine/core/unit.cpp'
+SAFE = '#ifndef CHECK\n#define CHECK(x)\n#endif\n'
+BODY = 'void f(int a)\n{\n\tCHECK(a);\n\ta++;\n}\n'
+
+
+class LineTests(unittest.TestCase):
+    def test_markers_repeated_inclusion_and_indented_markers(self):
+        text = '#line 1 "a.cpp"\nint x;\n\n#line 1 "h.h"\nint h;\n#line 3 "a.cpp"\n\t\t#line 7 "a.cpp"\n  y  (  1 );\n#line 1 "h.h"\nint h2;\n'
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(E.lines_of(text, Path(d) / 'a.cpp', d), {1: ['int x;'], 7: ['y ( 1 );']})
+            self.assertEqual(E.lines_of(text, Path(d) / 'h.h', d), {1: ['int h;', 'int h2;']})
+
+    def test_moved_equal_lines_and_differences(self):
+        before, after = 'a\nCHECK(1);\n', 'new\na\nCHECK(1);\n'
+        self.assertEqual(E.difference(before, after, {1: ['a']}, {1: ['new'], 2: ['a']}, {'CHECK'}), '')
+        self.assertIn('line 3', E.difference(before, after, {1: ['a']}, {2: ['a'], 3: ['__asm nop']}, {'CHECK'}))
+        self.assertIn('changed line uses CHECK', E.difference('a\n', 'a\nCHECK(2);\n', {}, {}, {'CHECK'}))
+
+
+@unittest.skipUnless(sys.platform == 'win32', 'historical compilers run on Windows')
+class CompilerTests(unittest.TestCase):
+    def compare(self, header, head='#include "extra.h"\n', body=BODY, defines=None):
+        """Verdict of the measurement when UNIT gains HEAD, whose header holds HEADER."""
+        man = suites.manifest('engine')
+        cfg = json.loads(json.dumps({'modules': {'Client.exe': man['modules']['Client.exe']}, 'include_dirs': ['src/engine/core'], 'libraries': {},
+                                     'translation_units': [{'source': UNIT, 'modules': ['Client.exe'], 'functions': {},
+                                                            'defines': {'Client.exe': defines or []}}]}))
+        with tempfile.TemporaryDirectory() as d, patch.object(suites, 'SUITES', ('engine',)), \
+                patch.object(suites, 'manifest', lambda suite, root=None: cfg):
+            base, root = Path(d) / 'base', Path(d) / 'root'
+            before, after = (SAFE + body).encode(), (head + SAFE + body).encode()
+            for tree, data in ((base, before), (root, after)):
+                (tree / UNIT).parent.mkdir(parents=True)
+                (tree / UNIT).write_bytes(data)
+                (tree / 'src/engine/core/extra.h').write_bytes(header.encode())
+            return E.proof(UNIT, before, after, {'CHECK', '__asm'}, base, root, {('engine', A.tu_key(cfg['translation_units'][0]))})
+
+    def test_unrelated_header_is_proven_harmless(self):
+        self.assertEqual(self.compare('struct S;\n#define OTHER 1\n'), '')
+
+    def test_rebound_macro_is_refused(self):
+        self.assertIn('expands to', self.compare('#define CHECK(x) __asm { nop }\n'))
+
+    def test_guard_that_hides_the_definition_is_refused(self):
+        self.assertIn('expands to', self.compare('#define CHECK\n'))
+
+    def test_changed_arm_is_refused(self):
+        self.assertIn('expands to', self.compare('#define WIDE\n', body='#ifdef WIDE\nint wide;\n#endif\n' + BODY))
+
+    def test_a_new_use_on_a_changed_line_is_refused(self):
+        self.assertIn('changed line', self.compare('int s;\n', head='#include "extra.h"\n#define LATE CHECK(1)\n'))
+
+    def test_a_unit_that_does_not_preprocess_is_refused(self):
+        self.assertIn('failed', self.compare('#error stop\n'))
+
+
+class GateTests(unittest.TestCase):
+    def test_without_a_measurement_the_change_needs_review(self):
+        text = b'#define CHECK(x) __asm { nop }\nvoid f() { CHECK(1); }\n'
+        run = lambda proof: G.compare({'src/a.cpp': (text, b'#include "x.h"\n' + text)}, root=A.ROOT, oracle_root=A.ROOT,
+                                      register=A.ROOT / G.REGISTER, configurations=lambda _: {}, binding_proof=proof)
+        with self.assertRaisesRegex(G.Review, 'no candidate tree to measure'):
+            run(None)
+        with self.assertRaisesRegex(G.Review, 'line 9 differs'):
+            run(lambda *_: 'line 9 differs')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -44,7 +44,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'compiler_process.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
                  'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py', 'agent/correction.py',
                  'coff_alias.py',
-                 'agent/transaction.py', 'agent/syntax_gate.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
+                 'agent/transaction.py', 'agent/syntax_gate.py', 'agent/expansion.py', 'vc5phase.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
                  'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py', 'agent/message_resource_gate.py']
 
 
@@ -820,12 +820,12 @@ def fragment(path):
 
 
 def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
-                      new_configurations=None, reconfigured=False):
+                      new_configurations=None, reconfigured=False, binding_proof=None):
     return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
                                register=ROOT / syntax_gate.REGISTER, configurations=configurations,
                                macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
                                related_sources=related_sources, new_configurations=new_configurations,
-                               reconfigured=reconfigured)
+                               reconfigured=reconfigured, binding_proof=binding_proof)
 
 
 def syntax_include_dirs(specs):
@@ -875,6 +875,10 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
             if added:
                 yield rel, (root / rel).read_bytes(), added
 
+    def binding_proof(path, pair, risky):
+        import expansion
+        return expansion.proof(path, *pair, risky, ROOT, root, graph(True).get(path, ()))
+
     dirs = {ROOT / tree for tree in SOURCE_TREES}
     dirs.update(Path(suites.input_path(d)) for man in manifests.values() for d in external_include_dirs(man))
     specs = {(cfg['toolchain'], cfg.get('dx')) for cfg in modules.values() if 'toolchain' in cfg}
@@ -882,7 +886,7 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
     dirs.update(syntax_include_dirs(specs))
     return acceptance_syntax(changes, configurations=configurations, macro_dirs=dirs, bodies=bodies,
                              related_sources=related_sources, new_configurations=new_configurations,
-                             reconfigured=reconfigured)
+                             reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None)
 
 
 # ------------------------------------------------------------------------------------------------

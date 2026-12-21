@@ -827,16 +827,19 @@ def check_record(item, row, images, count, root, oracle_root):
 
 
 def compare(changes, *, root, oracle_root, register, configurations, macro_sources=(), bodies=(),
-            related_sources=None, new_configurations=None, reconfigured=False):
+            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None):
     """Check final file snapshots. Return accounted removals/introductions for callers that report them.
 
     CHANGES maps logical source paths to (before, final) byte pairs. CONFIGURATIONS
     resolves a path to the affected {image/config ID: native image path} map.
     Evidence lives in the reviewed register, never in the submission itself.
+    BINDING_PROOF(path, (before, final), macro names) returns '' when a changed include provably rebinds nothing on the
+    file's unchanged lines (expansion.py), else the reason; without it such a change needs review.
     """
     for body in bodies:
         require_body(body)
     changes = {rel: (before, after) for rel, (before, after) in changes.items() if before != after}
+    before_after = changes
     if not changes and not reconfigured:
         return {}
     def parse(rel, data):
@@ -873,11 +876,15 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
                                           for _, _, dirs in (before, after)]
             if old_includes != new_includes:
                 includes_changed = True
+                reason = None
                 for item in old.keys() & final.keys():
                     bound = item.dependencies & defined_names
                     if bound:
-                        raise Review(f'include context changed for {item.kind} at {item.owner} '
-                                     f'(possible macro binding: {", ".join(sorted(bound))})')
+                        if reason is None:
+                            reason = binding_proof(rel, before_after[rel], risky) if binding_proof else 'no candidate tree to measure'
+                        if reason:
+                            raise Review(f'include context changed for {item.kind} at {item.owner} '
+                                         f'(possible macro binding: {", ".join(sorted(bound))}; {reason})')
         except Review as err:
             raise Review(f'Syntax review required for {rel}: {err}') from err
 

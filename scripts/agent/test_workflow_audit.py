@@ -228,7 +228,7 @@ class CandidatePreflightTests(unittest.TestCase):
                 stack.enter_context(mock.patch.object(A, 'manifest', return_value=man))
                 stack.enter_context(mock.patch.object(A, 'resolve_scope', return_value=scope))
                 stack.enter_context(mock.patch.object(A, 'canonical_inputs', return_value={}))
-                stack.enter_context(mock.patch.object(A, 'private_files', return_value={tu['source']}))
+                stack.enter_context(mock.patch.object(A, 'private_files_many', return_value={tu['source']}))
                 stack.enter_context(mock.patch.object(K, 'index', return_value=empty_index))
                 stack.enter_context(mock.patch.object(S, 'tree', side_effect=tree))
                 build = stack.enter_context(mock.patch.object(S, 'build', side_effect=AssertionError('unexpected build')))

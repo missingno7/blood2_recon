@@ -275,7 +275,7 @@ class SyntaxControls(unittest.TestCase):
             self.assertIn(b'__asm { nop }', final)
             self.compare(old.decode(), final.decode())
 
-        with patch.object(A, 'private_files', return_value={SOURCE}), patch.object(A, 'core_source_syntax', verify):
+        with patch.object(A, 'private_files_many', return_value={SOURCE}), patch.object(A, 'core_source_syntax', verify):
             with self.assertRaisesRegex(gate.Review, 'replacement of asm'):
                 search.prepare_candidate(self.root, {}, scope, patch_path, True)
 
