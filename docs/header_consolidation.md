@@ -12,8 +12,10 @@ defined in more than one file. The rule now is **one owner per declaration, incl
 
 Sites are lexical counts by the two workers, including version branches; `console.cpp` was left out of the engine change
 afterwards, so its few sites are still local. No accepted strict row, vtable, conflict or absence fact changed in any of the
-eight images. Some macros give one unit other declarations than another. They are scaffolding from the reconstruction, and few can go: each removal
-changes how many names a unit has declared, which changes the compiled code. The renderer and engine rounds removed four of them,
+eight images.
+
+Some macros give one unit other declarations than another. They are scaffolding from the reconstruction, and few can go: each
+removal changes how many names a unit has declared, which changes the compiled code. The renderer and engine rounds removed four of them,
 the round of `1ef5e2cfc` one more and several uses. [context_switches.tsv](../recon/knowledge/headers/context_switches.tsv)
 lists the rest with what each selects and the strict rows lost without it.
 
