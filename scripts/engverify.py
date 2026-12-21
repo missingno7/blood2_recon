@@ -10,7 +10,7 @@ For each function (COMDAT) in the objects:
   2. verify every relocation:
        __imp_* symbols      -> the image IAT slot names the same DLL function
        ??_C@ / $SG literals -> referenced image contents equal the object's literal bytes
-       .data1 FP scalars    -> identified absolute x87 reads match the object's initialized bytes,
+       .data1 / $T FP scalars -> identified absolute x87 reads match the object's initialized bytes,
                                in addition to the existing symbol/address bijection
        other symbols        -> bound to the image address the operand resolves to; across ALL
                                verified objects a symbol must bind to one address and an address to
@@ -44,7 +44,7 @@ CONTENT_EQUIVALENT_AMBIGUOUS and none of its references are bound. Without exact
 them are rejected that way (never guessed). Copies whose references are all external are interchangeable and
 are verified individually, as before.
 """
-import argparse, collections, json, os, struct, sys
+import argparse, collections, json, os, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import coff, pefile
@@ -94,6 +94,15 @@ def fp_literal_widths(data):
                 mem[0].size in (4, 8, 10) and insn.disp_size == 4):
             widths[insn.address + insn.disp_offset] = mem[0].size
     return widths
+
+
+def fp_pool_symbol(sym, sections):
+    """Whether a COFF symbol is a compiler-generated FP constant: Intel's file-local .data1 pool, or an
+    initialized VC5 $T<n> literal. $T symbols without initialized data (EH state, temporaries) are not."""
+    if sym['name'] == '.data1':
+        return True
+    sec = sym['section'] - 1
+    return bool(re.fullmatch(r'\$T\d+', sym['name'])) and sec >= 0 and bool(sections[sec]['flags'] & 0x40)
 
 
 def lib_name_ok(names, sym):
@@ -233,11 +242,12 @@ def verify(image_path, module, objs, expected, absent=(), ignore=(), aliases=())
                         checks.append((name, tgt, 'ignored copy: not bound'))
                     else:
                         checks.append((name, tgt, 'bind'))
-                    # Intel's file-local .data1 is its initialized FP pool. A bijective
-                    # pool address alone cannot prove the scalar value used by the code.
+                    # Intel's file-local .data1 and VC5's $T<n> literals are initialized FP pools.
+                    # A bijective pool address alone cannot prove the scalar value used by the code
+                    # (2026-12-17: three accepted VC5 bodies held a wrong constant).
                     # Preserve the address binding above and additionally compare the
                     # exact initialized bytes at every identified scalar read operand.
-                    if (typ == 0x06 and sym['name'] == '.data1' and va in fp_widths and
+                    if (typ == 0x06 and va in fp_widths and fp_pool_symbol(sym, o.sections) and
                             not ((ob, fname) in ignore or fname in ignore)):
                         width = fp_widths[va]
                         sec = sym['section'] - 1

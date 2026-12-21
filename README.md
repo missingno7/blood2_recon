@@ -16,19 +16,19 @@ images' first-party code, so it can only grow by proving more of the original. R
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| LithTech engine client (Client.exe) | `██████████████████████████░░░░`  87.2% | 2,202 / 2,316 | 369,431 / 423,690 |
-| LithTech engine server (Server.dll) | `████████████████████████████░░`  94.5% | 1,527 / 1,579 | 180,576 / 191,114 |
+| LithTech engine client (Client.exe) | `█████████████████████████████░`  97.1% | 2,257 / 2,312 | 410,717 / 422,974 |
+| LithTech engine server (Server.dll) | `█████████████████████████████░`  97.6% | 1,542 / 1,550 | 184,835 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
-| Software renderer (soft.ren) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░`  18.3% | 275 / 539 | 29,648 / 162,023 |
+| Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
-| ADPCM codec (ima.dll) | `█████████████████████████████░`  95.7% | 84 / 85 | 6,552 / 6,847 |
-| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████`  99.5% | — | 1,321,801 / 1,327,923 |
-| **LithTech engine, renderers and drivers** | `████████████████████████░░░░░░`  81.5% | 4,837 / 5,268 | 868,546 / 1,066,013 |
-| **Whole game (engine + game code)** | `███████████████████████████░░░`  91.5% | — | 2,190,347 / 2,393,936 |
+| ADPCM codec (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
+| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.1% | 4,921 / 5,235 | 915,504 / 1,063,589 |
+| **Whole game (engine + game code)** | `████████████████████████████░░`  93.8% | — | 2,243,347 / 2,391,432 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-12); CRT/MFC objects are not counted.
-- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 289 strict functions, 121,872 bytes; soft.ren@sdk24.2a 141 strict functions, 26,320 bytes.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 143 strict functions, 26,576 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; see [docs/STRICT_STATUS.md](docs/STRICT_STATUS.md) for per-image strict counts.
 

@@ -22,15 +22,16 @@ DOUBLE_CODE = bytes.fromhex('dd0508000000c38bf68dbc2700000000')
 
 
 class ObjectFixture:
-    def __init__(self, code, pool, symbol='.data1'):
+    def __init__(self, code, pool, symbol='.data1', pool_flags=0x40):
+        local = symbol == '.data1' or symbol.startswith('$T')
         self.code, self.pool = code, pool
         self.sections = [{'flags': 0x20, 'size': len(code), 'name': '.text'},
-                         {'flags': 0x40, 'size': len(pool), 'name': '.data1'}]
+                         {'flags': pool_flags, 'size': len(pool), 'name': '.data1'}]
         self.symbols = [{'index': 0, 'name': '_fixture', 'value': 0, 'section': 1,
                          'class': 2, 'type': 0x20},
                         {'index': 1, 'name': symbol, 'value': 0,
-                         'section': 2 if symbol == '.data1' else 0,
-                         'class': 3 if symbol == '.data1' else 2, 'type': 0}]
+                         'section': 2 if local else 0,
+                         'class': 3 if local else 2, 'type': 0}]
 
     def section_data(self, section):
         return [self.code, self.pool][section]
@@ -72,8 +73,8 @@ class ImageFixture:
 
 
 class FpLiteralTests(unittest.TestCase):
-    def verify(self, code, source_pool, native_pool, symbol='.data1', ignored=False):
-        obj = ObjectFixture(code, source_pool, symbol)
+    def verify(self, code, source_pool, native_pool, symbol='.data1', ignored=False, pool_flags=0x40):
+        obj = ObjectFixture(code, source_pool, symbol, pool_flags)
         image = ImageFixture(code, native_pool)
         with patch.object(E, 'open', mock_open(read_data=b'test-only object fixture'), create=True), \
                 patch.object(E.coff, 'CoffObj', return_value=obj), \
@@ -107,6 +108,19 @@ class FpLiteralTests(unittest.TestCase):
         self.assertTrue(any('FP literal differs (8 bytes' in p for p in row['problems']))
         row, _ = self.verify(DOUBLE_CODE, source, source)
         self.assertEqual(row['status'], 'EXACT_MATCH')
+
+    def test_vc5_pool_literal_value_is_compared(self):
+        good, bad = struct.pack('<f', 0.001), struct.pack('<f', 0.01)
+        row, _ = self.verify(FLOAT_CODE, good, good, symbol='$T1234')
+        self.assertEqual(row['status'], 'EXACT_MATCH')
+        self.assertTrue(any(check[2] == 'FP literal ok' for check in row['checks']))
+        row, _ = self.verify(FLOAT_CODE, bad, good, symbol='$T1234')
+        self.assertEqual(row['status'], 'CODEGEN_EQUIVALENT')
+        self.assertTrue(any('FP literal differs (4 bytes' in p for p in row['problems']))
+
+    def test_uninitialized_vc5_temporary_is_not_a_literal(self):
+        row, _ = self.verify(FLOAT_CODE, bytes(4), struct.pack('<f', 1.0), symbol='$T1234', pool_flags=0x80)
+        self.assertFalse(any('FP literal' in check[2] for check in row['checks']))
 
     def test_truncated_initialized_literal_fails_closed(self):
         row, _ = self.verify(FLOAT_CODE, bytes(2), struct.pack('<f', 0.001))
