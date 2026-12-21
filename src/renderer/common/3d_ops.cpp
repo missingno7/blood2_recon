@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.cpp). See docs/licensing.md.
 // Blood II reconstruction -- LT1 renderer 3d_ops: the dynamic-light colour added to an object (sprites, models).
 // D3D builds also hold the CoolFog table sample (ours_SampleModelFogAlpha, B2 0x12e60 / SDK 24.2a 0x14330; its .data1
 // constants continue d3d_CalcLightAdd's pool in both images).

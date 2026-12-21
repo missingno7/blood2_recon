@@ -50,7 +50,7 @@ class RendererCommands(unittest.TestCase):
         self.assertIn('-Qip', cmd)
         self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_D3D','/DDRAWSPRITE_PART=3'])
         self.assertEqual([cmd[i+1] for i,c in enumerate(cmd) if c == '/I'],
-                         [suites.include_path(V.ROOT,d) for d in tu['include_dirs'] + ['recon/extra']])
+                         [suites.include_path(V.ROOT,d) for d in tu.get('include_dirs', man['include_dirs']) + ['recon/extra']])
         overrides = [t for t in man['translation_units'] if t.get('toolchain')]
         self.assertTrue(overrides)
         for t in overrides:

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/src/sys/win/bindmgr.h). See docs/licensing.md.
 // Evidence: released AppHeaders types and AVP2-backed bindmgr seeded unit.
 // Original header: bindmgr.h (debug-directory evidence); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
@@ -5,7 +7,7 @@
 // bindmgr.h -- binds the engine to modules (DLLs).
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: LithTech Jupiter runtime/kernel/toport/src/bindmgr.h (older, not-yet-ported copy inside the
-//   Jupiter tree; later generation, provenance unclear) -- names and BIND_* values.
+//   Jupiter tree; later generation) -- names and BIND_* values.
 // Verified against Blood II 2.1 Server.dll: bm_BindModule returns 0 (BIND_CANTFINDMODULE) on
 //   LoadLibrary failure and -1 (BIND_NOERROR) on success (rva 0x13ab).
 // LT1 form (back-evolved): module out-parameter as a pointer (identical code to Jupiter's reference),

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (libs/lith/dprintf.h). See docs/licensing.md.
 /***************************************************************************
   DPRINTF 1.10                                           written in C++
 ***************************************************************************/

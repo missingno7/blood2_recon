@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/lithshared/stdlith/struct_bank.cpp). See docs/licensing.md.
 // struct_bank.cpp -- StdLith StructBank: fixed-size structure allocator (pages + free list).
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

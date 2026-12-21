@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // server_extradata.cpp -- per-object-type extra data of server objects: models (loaded through the
 // server's model table), sprites, world models and containers; backup/restore for object conversion.
 //

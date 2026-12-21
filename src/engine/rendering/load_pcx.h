@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/toport/src/load_pcx.h). See docs/licensing.md.
 // load_pcx.h -- PCX loading (LT1 form: one-block LoadedBitmap, 8-bit palettized only).
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: Jupiter runtime/kernel/toport/src/load_pcx.h (port template; its comment "LoadedBitmaps are just

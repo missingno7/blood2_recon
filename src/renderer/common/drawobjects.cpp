@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/drawobjects.cpp). See docs/licensing.md.
 // Blood II reconstruction -- LT1 renderers: the object-type module table driver (d3d.ren 2.1 0x29d40-0x29e60, soft.ren
 // 2.1 0x199b0-0x19a70, LithTech SDK 24.2a d3d.ren 0x27d30-0x27e60, soft.ren 0x18890-0x18960): module init/term, the
 // per-frame queue reset and the draw of the queued objects. SIBLING_SOURCE_GUIDED: the Jupiter runtime/render_a

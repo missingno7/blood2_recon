@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/dsys_interface.cpp). See docs/licensing.md.
 // dsys_interface.cpp -- the server engine's system interface (dsi_*): startup/shutdown of the engine
 // subsystems, error messages from the message DLL, loading of the object module and server shell.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/concommand.h). See docs/licensing.md.
 // concommand.h -- console variables and commands (ConsoleState).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
@@ -9,7 +11,7 @@
 //   DECommandVar 0x24, DEEngineVar 0x14, DECommandStruct 0xC, DEExtraCommandStruct 0x18: as the seed.
 // The engine's DLink (AppHeaders dlink.h) stands where the seed has LTLink.
 // Type names ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t: SIBLING_SYMBOL (mangled
-//   parameter types in the symbolised Shogo Linux server.dll, build/candidates/shogo_linux); DEEngineVar
+//   parameter types in the symbolised Shogo Linux server.dll, Shogo symbols); DEEngineVar
 //   and DECommandStruct are OURS by analogy (the seed's LT* names).
 
 #ifndef __CONCOMMAND_H__

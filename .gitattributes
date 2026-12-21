@@ -45,5 +45,7 @@ src/** -text
 /recon/knowledge/receipt-facts export-ignore
 /recon/knowledge/regions export-ignore
 /recon/results export-ignore
+/recon/routing.json export-ignore
 /scripts/iclpin.py export-ignore
 /scripts/johnsonsweep.py export-ignore
+/docs/behaviour/semantic/evidence export-ignore

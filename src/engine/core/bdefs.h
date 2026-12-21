@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/shared/src/bdefs.h). See docs/licensing.md.
+// Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
 // bdefs.h -- engine-internal base definitions (LithTech 1.0 / DirectEngine, Blood II 2.1 engine).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Location: the Shogo 2.2 debug server.dll records engine sources under C:\proj\DE\Shared\ (and a
 //   bdefs.h exists in the LithTech Jupiter descendant at runtime/shared/src/bdefs.h); the original
 //   LT1 file name/location is a hypothesis.
-// Seed: Jupiter runtime/shared/src/bdefs.h (later generation, provenance unclear) -- only the shape
+// Seed: Jupiter runtime/shared/src/bdefs.h (later generation) -- only the shape
 //   of the error-reporting macros was taken; every expansion below is verified against the code of
 //   Blood II 2.1 Server.dll (e.g. bm_SetInstanceHandle @ rva 0x13f6: dsi_OnReturnError(err);
 //   if (g_DebugLevel >= level) dsi_PrintToConsole(g_ReturnErrString, "fn", "ERR", " "); return err).

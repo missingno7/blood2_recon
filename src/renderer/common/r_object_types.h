@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/drawobjects.h). See docs/licensing.md.
 #ifndef R_OBJECT_TYPES_H
 #define R_OBJECT_TYPES_H
 

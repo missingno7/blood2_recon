@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/src/server_interface.cpp). See docs/licensing.md.
 // server_interface.cpp -- the ServerInterface given to the server application (CreateServer/DeleteServer).
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\server_interface.cpp (ASSERT path "!m_bUpdating" in the Shogo 2.2

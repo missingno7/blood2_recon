@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/bindmgr.cpp). See docs/licensing.md.
 // bindmgr.cpp -- engine module (DLL) binding, Windows.
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

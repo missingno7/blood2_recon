@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (libs/lith/lithtypes.h). See docs/licensing.md.
 /****************************************************************************
 ;
 ;   MODULE:     LITHTYPES (.H)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/mem/src/de_memory.h). See docs/licensing.md.
 // de_memory.h -- engine memory manager.
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.

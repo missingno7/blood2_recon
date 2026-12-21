@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/shared/src/ratetracker.h). See docs/licensing.md.
 
 // This class manages the tracking of a quantity's increment per second (like
 // measuring framerate, bytes per second, packets per second, etc).

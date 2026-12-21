@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.h). See docs/licensing.md.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // OURS: header name, the D3D_SETUPTRANSFORMATION_FN packaging macro and this commentary. The object transform setup
 // d3d_SetupTransformation (provenance and seed: recon/renderer/common/transform.cpp; Jupiter keeps it inline in

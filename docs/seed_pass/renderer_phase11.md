@@ -29,7 +29,7 @@ rows are preserved; other suites were not rebuilt or modified.
 Record totals include multiple reconstructed COMDATs matching the same location.
 New distinct bytes are counted separately and do not imply any large body is
 proven. Full measured rows, source hashes, target extents, first differences and
-helper gains are in [renderer-phase11-closure.json](../../recon/experiments/renderer-phase11-closure.json).
+helper gains are in `renderer-phase11-closure.json`.
 Build/check artifacts remain ignored in `build/renderer_phase11/`.
 
 ## Selection and closure status
@@ -152,7 +152,7 @@ were hash/path checked. No failed or neutral experiment was described as a stric
 Each increment has a fresh full four-image build and per-function regression
 check; all eight existing ledger images retain their strict tuples. Detailed
 resumed-baseline results are in
-[renderer-phase11b-closure.json](../../recon/experiments/renderer-phase11b-closure.json).
+`renderer-phase11b-closure.json`.
 The cumulative table above includes the already committed first phase-11 gains.
 
 The final repeat full renderer build passed with zero exact per-function changes,

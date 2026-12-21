@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/concommand.cpp). See docs/licensing.md.
 // concommand.cpp -- console variables and commands.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/shared/src/concommand.cpp). In Blood II 2.1 the
@@ -13,7 +15,7 @@
 //   function that /O1 declines to inline in Server.dll).
 // Names: all function names, ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t,
 //   lasm_Create and cc_PrintStringColor agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL,
-//   build/candidates/shogo_linux).
+//   Shogo symbols).
 // Ours: the LAsmMgr member names, comments.
 
 #include "bdefs.h"

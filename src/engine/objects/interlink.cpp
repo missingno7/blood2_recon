@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/server/interlink.cpp). See docs/licensing.md.
 // interlink.cpp -- links between server objects (and from objects to sound tracks) that are broken
 // when either side goes away.
 //

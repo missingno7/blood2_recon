@@ -27,7 +27,7 @@ workflow. The lane's `keys` snapshots additionally record the operand's 16-bit
 type field; `(type & 0xf000) == 0x4000` identifies float operands at these
 comparisons. Keep caller0x409324 (actual merge-sort comparisons) separate from
 other comparator consumers. Original source term spelling does not determine
-the sorted order. See `candidates/codex-x87/REPORT.md` for isolated controls and held-out checks.
+the sorted order.
 
 `--physical` independently replays the later0x46333c permutation pass from
 ordered aliases, required stack positions, types and opcodes. It checks the
@@ -152,9 +152,7 @@ keys combine expression cost/shape with an XOR of symbol-ID hashes; the
 commutative sort uses those keys, so a changed order can change the SIB base
 and index. The predictor distinguishes front-end IDs from back-end temporary
 IDs, evaluates requested shift windows, and reports sampled windows rather
-than extrapolating a global period. See [codex-c2colour findings](../../candidates/codex-c2colour/REPORT.md)
-and [codex-c2counter findings](../../candidates/codex-c2counter/REPORT.md), especially
-P02-P08.
+than extrapolating a global period.
 
 ## Diagnostic limits
 
@@ -255,8 +253,7 @@ replay COFF with the unhooked capture, with only the timestamp excluded. The
 JSON includes model check counts and disagreements, plus the same diagnostic
 native distance used by `shift`. A zero check count means the relevant
 checkpoint did not execute for the selection. Strict status and bindings come
-from the ordinary verifier and accepted rows. See [REPORT.md](../../REPORT.md)
-for the controls, two Client near misses and replay commands.
+from the ordinary verifier and accepted rows.
 
 ### `pool`
 

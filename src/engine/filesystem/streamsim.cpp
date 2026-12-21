@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/streamsim.cpp). See docs/licensing.md.
 // streamsim.cpp -- DStream implementations over stdio files (SSFile) and growable memory (SSMemStream).
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

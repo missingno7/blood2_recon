@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/server/soundtrack.cpp). See docs/licensing.md.
+// Notice of the original file: COPYRIGHT : Microsoft 1998 All Rights Reserved
 // SoundTrack.cpp -- server sound tracks (sounds the server keeps and sends to the clients).
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

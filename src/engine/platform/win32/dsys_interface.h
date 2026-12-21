@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/dsys_interface.h). See docs/licensing.md.
 // dsys_interface.h -- the engine's system interface (dsi_*) and the client globals (ClientGlob).
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: Jupiter tools/shared/engine/dsys_interface.h (the tools' older engine snapshot; the live

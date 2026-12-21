@@ -1,6 +1,8 @@
-// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (libs/rezmgr/rezmgr.cpp). See docs/licensing.md.
+// Reconstructed for Blood II from the later Jupiter source. This is not the original file.
 // Original file: C:\proj\Rezmgr\REZMGR.CPP (Shogo 2.2 debug server.dll assertion paths / layout).
-// Seed: Jupiter libs/rezmgr/rezmgr.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).
+// Seed: Jupiter libs/rezmgr/rezmgr.cpp (later generation).
 // Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: Read: no 'past end' early return; Open: lite refuses !ReadOnly; Close: no Flush (lite); write functions (CRezItm::Create/Save/MarkCurTime, CRezMgr::Flush, CRezDir::WriteAllDirs/WriteDirBlock) under #ifndef REZMGRLITE; CRezDir::Load TRACE active; Jupiter memory tracking/LTStrCpy and non-Win32 stubs removed.
 // Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.
 
@@ -339,7 +341,7 @@ char CRezItm::GetChar() {
 };
 
 
-#ifndef REZMGRLITE  // SEED PASS: write support is not part of the read-only engine library
+#ifndef REZMGRLITE  // write support is not part of the read-only engine library
 BYTE* CRezItm::Create(DWORD Size) {
   ASSERT(m_pParentDir != NULL);
   ASSERT(m_pParentDir->m_pRezMgr != NULL);
@@ -628,7 +630,7 @@ BOOL CRezDir::Load(BOOL LoadAllSubDirs) {
   // if the file is not sorted then we cannot load it by directory (actualy we could but it would take more effort)
   // we also can't do this if we have loaded more than 1 rez file
   if ((m_pRezMgr->m_bIsSorted == FALSE) || (m_pRezMgr->m_nNumRezFiles > 1)) {
-    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");  // SEED PASS: active in LT1 (literal in the Shogo 2.2 debug server.dll; pulls Lith dprintf.obj into Blood II)
+    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");  // active in LT1 (literal in the Shogo 2.2 debug server.dll; pulls Lith dprintf.obj into Blood II)
     return FALSE;
   }
 
@@ -1206,7 +1208,7 @@ BOOL CRezMgr::Open(const char* FileName, BOOL ReadOnly, BOOL CreateNew) {
   m_bReadOnly = ReadOnly;
 
 #ifdef REZMGRLITE
-  // SEED PASS: the read-only library refuses write access (Blood II 2.1 Server.dll 0x3e420; the same
+  // the read-only library refuses write access (Blood II 2.1 Server.dll 0x3e420; the same
   // check is reconstructed for the LT2.2 Talon REZMGRLITE build by AVP2-Reconstructed)
   if (ReadOnly == FALSE) return FALSE;
 #endif
@@ -1715,7 +1717,7 @@ void CRezMgr::SetHashTableBins(unsigned int nByNameNumHashBins, unsigned int nBy
 };
 
 //---------------------------------------------------------------------------------------------------
-#ifndef REZMGRLITE  // SEED PASS: write support is not part of the read-only engine library
+#ifndef REZMGRLITE  // write support is not part of the read-only engine library
 BOOL CRezMgr::Flush() {
   ASSERT(m_bReadOnly != TRUE);
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/classbind.cpp). See docs/licensing.md.
 // classbind.cpp -- binds the object module (object.lto) and fetches its ClassDefs.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS. In the Shogo 2.2 debug server.dll these functions (0x5d80..0x5f17,

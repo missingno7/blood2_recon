@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: (c) 1998-1999 Monolith Productions, Inc.  All Rights Reserved
 // S_Net.cpp -- the server's network side: connection notifications, sending to clients, server events,
 // incoming packet dispatch and the packet handlers. Complete for Blood II 2.1 Server.dll 0x1dbd5..0x1ec6f.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

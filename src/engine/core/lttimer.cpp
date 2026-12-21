@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/shared/lttimer.cpp). See docs/licensing.md.
 // lttimer.cpp -- LTTimer, the client update-rate timer (Client_t::m_Timer).
 // Blood II 2.1 Server.dll 0x13762..0x137ff (the whole TU), Client.exe 0x35de0..0x35ea7.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

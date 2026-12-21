@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (Jupiter/Tools/shared/engine/dhashtable.cpp). See docs/licensing.md.
 // dhashtable.cpp -- hash table mapping keys to void pointers.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/shared/src/dhashtable.cpp; in Blood II 2.1 the
 //   code lies between de_mainworld.cpp and DPlayDriver2.cpp, consistent with alphabetical link order).
-// Seed: Jupiter Tools/shared/engine/dhashtable.cpp (gh_jupiter; later generation, provenance unclear)
+// Seed: Jupiter Tools/shared/engine/dhashtable.cpp (gh_jupiter; later generation)
 //   -- taken nearly verbatim; the Blood II 2.1 code (Server.dll 0x893d..0x8e5b) shows the same
 //   algorithm. Back-evolved: LT1 types (DLink, DDWORD), the element bank is the released StdLith
 //   ObjectBank<HashElement>(32, 64) (object_bank.h), dalloc/dfree from struct_bank.h.

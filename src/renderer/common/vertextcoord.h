@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/vertextcoord.h). See docs/licensing.md.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Genuine name and accessor set from the released Jupiter tools/shared/engine/vertextcoord.h (its non-Glide branch;
 // the LGLIDE_COMPILE variants, which scale by rhw, are omitted: no LT1 Glide build is reconstructed). Evidence for LT1:

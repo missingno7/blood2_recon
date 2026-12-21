@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Evidence: Shogo Linux symbols and Blood II Server.dll 0x2039c layout.
 // Original header: server_extradata.h (descendant filename); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/toport/src/dutil.h). See docs/licensing.md.
 
 // d_util defines lots of useful helper functions.
 

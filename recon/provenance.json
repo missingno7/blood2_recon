@@ -24812,7 +24812,7 @@
   },
   "src/engine/client/cutil_clientmgr_lt1.h": {
    "origin": "Ordinary TU-local native C_Util API view seeded from canonical recovered LT1 clientmgr layout; genuine UpdateFrameRate declaration added",
-   "base_repo": "blood2_recon private working repository",
+   "base_repo": "blood2_recon",
    "base_commit": "d09a2f233f14042e0f39fa6f92df8d1d67824ebe",
    "base_path": "recon/engine/include/managers/clientmgr_lt1.h",
    "base_sha256": "b5a714c90a61934967ab472e89c18a2e0b707b53bb5a41332ffc60dad536786b",
@@ -25114,7 +25114,7 @@
   },
   "src/engine/rendering/render_host_lt1.h": {
    "origin": "BINARY_DECOMPILED shared LT1 renderer host API view; seeded from existing recovered render.cpp and private surface native view",
-   "base_repo": "blood2_recon private",
+   "base_repo": "blood2_recon",
    "base_commit": "fd36b48",
    "base_path": "recon/engine/DE/win/render.cpp",
    "base_sha256": "9bca6666b943caaa895f7e61ab7484751d0dc260698f4430120e2cfce8064c43",

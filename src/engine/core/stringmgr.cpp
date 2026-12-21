@@ -1,9 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/toport/src/stringmgr.cpp). See docs/licensing.md.
+// Notice of the original file: lithtech (c) 1999
 // stringmgr.cpp -- engine string manager: reference-counted HSTRINGs and strings formatted from a
 // bound module's string table.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\stringmgr.cpp (path from the ASSERTs of the Shogo 2.2 debug server.dll,
 //   whose stringmgr functions sit at 0x626e0..0x62c00 in the same order as below).
-// Seeds: Jupiter runtime/kernel/toport/src/stringmgr.cpp (later generation, provenance unclear) --
+// Seeds: Jupiter runtime/kernel/toport/src/stringmgr.cpp (later generation) --
 //   names, StringWrapper layout, statement structure of the HSTRING functions; the Shogo 2.2 debug
 //   build (1999-01) -- the LT1 str_FormatString (LoadString + FormatMessage, 5000-byte buffer,
 //   bytes = n*3+1) and the str_CalcSize/AllocateStringWrapper helpers and the use of the <tchar.h>

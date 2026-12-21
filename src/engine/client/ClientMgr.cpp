@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: COPYRIGHT : LithTech Inc., 1996-2000
 // ClientMgr.cpp -- the client manager, Blood II 2.1 Client.exe 0xdf60..0x1037f.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file name: ClientMgr.cpp (Jupiter/AVP2/Mac Shogo agree; Blood II link order and the

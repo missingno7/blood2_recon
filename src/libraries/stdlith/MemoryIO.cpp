@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (libs/stdlith/memoryio.cpp). See docs/licensing.md.
+// Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
 // MemoryIO.cpp -- StdLith CMemoryIO: a CAbstractIO stream over a growable byte array.
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

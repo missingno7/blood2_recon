@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: COPYRIGHT : MONOLITH Inc 1997 All Rights Reserved
 // particlesystem.cpp -- ordinary native LT1 particle-system recovery.
 // Source family: AVP2-Reconstructed src/client/particlesystem.cpp, commit
 // 589e337b99e89de37529e1d7cc41999ea90f3528; Jupiter sibling source and Shogo Mac

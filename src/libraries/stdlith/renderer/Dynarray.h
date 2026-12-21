@@ -1,6 +1,6 @@
 // Blood II reconstruction -- renderer copy of the released StdLith Dynarray.h (Misc), back-evolved to the revision
 // the LT1 renderers were built against (OURS: these comment lines and the two edits). Evidence (build_renderer.py):
-// _DeleteAndDestroyArray deletes unconditionally (as the shipping game-module headers, recon/patches/b2_21/0001), and
+// _DeleteAndDestroyArray deletes unconditionally (as the shipping game-module headers, docs/game_source.md), and
 // _AllocateTArray / _DeleteAndDestroyArray are inline functions -- Intel C/C++ 2.4 inlines both into
 // CMoArray<WORD>::SetSize in the LithTech SDK 24.2a d3d.ren (0x28090), which it does not with the released text.
 //------------------------------------------------------------------

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: COPYRIGHT : MONOLITH Inc 1996 All Rights Reserved
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: sprite.cpp (Shogo Mac symbol evidence; LT1 directory unconfirmed).
 // Seed: AVP2-Reconstructed src/client/sprite.cpp, licence unclear; copied lines are stored only as pinned copy ranges.

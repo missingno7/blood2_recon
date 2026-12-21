@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/io/sys/win/de_file.cpp). See docs/licensing.md.
 // de_file.cpp -- engine file trees (df_*): a tree is a DOS directory or a rez file; files are read
 // through DStream implementations (DosFileStream / RezFileStream) allocated from object banks.
 //

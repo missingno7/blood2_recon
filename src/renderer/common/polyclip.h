@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/polyclip.h). See docs/licensing.md.
 
 // This header implements the clipping code.
 // It assumes that CLIPTEST and DOCLIP have been defined for

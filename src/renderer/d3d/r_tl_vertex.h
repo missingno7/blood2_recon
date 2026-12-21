@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/3d_ops.h). See docs/licensing.md.
 #ifndef R_TL_VERTEX_H
 #define R_TL_VERTEX_H
 

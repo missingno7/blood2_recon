@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (Jupiter/Tools/shared/engine/dhashtable.h). See docs/licensing.md.
 // dhashtable.h -- hash table mapping keys to void pointers.
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: Jupiter Tools/shared/engine/dhashtable.h (gh_jupiter; later generation, provenance unclear).
+// Seed: Jupiter Tools/shared/engine/dhashtable.h (gh_jupiter; later generation).
 // Back-evolved: LT1 types (DDWORD for uint32); hs_GetNumCollisions is declared but not linked into
 //   Blood II 2.1 Server.dll. Hash type values verified by hs_CreateHashTable (0x8976: 0 <= type < 4)
 //   and the function tables filled there.

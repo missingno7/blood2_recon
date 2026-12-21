@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (libs/rezmgr/rezmgr.h). See docs/licensing.md.
 /****************************************************************************
 ;
 ;	MODULE:		RezMgr (.H)
@@ -13,7 +15,7 @@
 #ifndef __REZMGR_H__
 #define __REZMGR_H__
 
-// SEED PASS: Blood II's engine library is a read-only ("lite") build: CRezMgr::Close does not Flush.
+// Blood II's engine library is a read-only ("lite") build: CRezMgr::Close does not Flush.
 #if !defined(REZMGRLITE) && !defined(REZMGRFULL)
 #define REZMGRLITE
 #endif

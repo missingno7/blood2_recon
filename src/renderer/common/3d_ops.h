@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/3d_ops.h). See docs/licensing.md.
 
 // This module defines lots of the main 3d operations like transformation,
 // clipping, projection, rejection tests, etc..

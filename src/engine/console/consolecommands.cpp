@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: COPYRIGHT : LithTech Inc., 1996-2000
 // OURS: ordinary reconstruction of native LT1 console command callbacks.
 // Ancestry: assets/external/gh_avp2_recon/src/client/consolecommands.cpp; native Blood II
 // bytes, data and call lifetimes establish target differences. Original target filename/TU

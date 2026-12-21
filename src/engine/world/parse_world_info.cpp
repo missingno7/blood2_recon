@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (tools/shared/engine/parse_world_info.cpp). See docs/licensing.md.
 // parse_world_info.cpp -- world info string parsing: the "AmbientLight r g b" key.
 // Blood II 2.1 Server.dll 0x1b322 (the whole TU; link order PacketCompress.cpp < parse_world_info.cpp <
 // ratetracker.cpp < s_client.cpp).

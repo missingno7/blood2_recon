@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/shared/src/mathlt_impl.cpp). See docs/licensing.md.
 // impl_common.cpp -- helper routines shared by the client and server interface implementations:
 // the shared CommonLT / PhysicsLT implementations, BSP point tests, model node transforms, the
 // transform / rotation helpers, compressed vector / position / rotation packet helpers, model node

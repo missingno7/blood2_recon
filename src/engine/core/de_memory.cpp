@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/mem/sys/win/de_memory.cpp). See docs/licensing.md.
 // de_memory.cpp -- engine memory manager: dalloc/dfree with allocation counters and failure callbacks.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/kernel/mem/src/sys/win/de_memory.cpp). In Blood II

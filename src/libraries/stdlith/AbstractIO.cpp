@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
 // AbstractIO.cpp -- StdLith CAbstractIO: base class of the StdLith streams.
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

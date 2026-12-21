@@ -40,7 +40,7 @@ original game data. That port has not started. This repository is the verified b
 
 <!-- progress:end -->
 
-Update the table with `python scripts/readme_progress.py`.
+To update the table, run `scripts/engine_inventory.py` and `scripts/measure.py`, then `scripts/readme_progress.py`.
 
 ## What you need
 

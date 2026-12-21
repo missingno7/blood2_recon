@@ -9,7 +9,7 @@ recovered Monolith symbols. Only EXACT_MATCH/FUNCTION_MATCH_STRICT are proof.
 ## Evidence that actually helps
 
 The [verified renderer ABI](renderer.md), released AppHeaders, and engine wave-4
-[`de_world_lt1.h`](../../recon/engine/include/engine_avp2/de_world_lt1.h) constrain interfaces
+[`de_world_lt1.h`](../../src/engine/world/de_world_lt1.h) constrain interfaces
 and offsets: MainWorld 0xcc, WorldBsp 0x168, Node 0x34, FastNode 0x18, Leaf 0x30,
 Surface 0x5c, WorldPoly variable header 0x44 plus 0x18 per vertex, Portal 0x24.
 (The earlier 0x50 WorldPoly description was an accessed prefix, not its allocation size.) Surface +0x48 is SharedTexture*, whereas
@@ -93,11 +93,11 @@ Atlas strict fields are stale: use current gate receipts and distinct-RVA ledger
 
 First-party D3D source has **19 native B without canonical source**, the LM wrapper blocked by
 protected RenderScene head/count identity. Runtime/third-party rows remain separate
-([inventory](../../recon/experiments/renderer_source6/inventory_audit.md)). This pass adds **0 new
+(inventory). This pass adds **0 new
 source bytes**; B2 converts **333 native B /336 strict COFF B** of existing candidate source.
 Written-unproven source remains reconstructed **CANDIDATE**, not closure.
 
-The single [classification/ranking record](../../recon/experiments/renderer_converge2_causes.json)
+The single classification/ranking record
 contains every emitted mismatch, first instruction island/shape, source hashes, both oracle contexts,
 per-TU protected peers, tested predictions/falsifiers, and accepted gates. Baseline:396 mismatch rows
 across52TUs (194B2/202SDK;104/93 with assigned RVAs). Unmapped emissions have no native-byte credit;

@@ -25,7 +25,7 @@
 
 #include "bdefs.h"
 #include "lmessage.h"           // released AppHeaders: LMessage interface (DRESULT, DVector, DRotation, HSTRING, HOBJECT)
-#include "Dynarray.h"           // StdLith CMoArray -- the SHIPPING revision (recon/patches/b2_21 0001+0002)
+#include "Dynarray.h"           // StdLith CMoArray -- the SHIPPING revision (docs/game_source.md)
 #include "MultiLinkList.h"      // StdLith CMLLNode / CMultiLinkList
 #include "refobj.h"             // RefObj, SmartPointer (LT1 names)
 

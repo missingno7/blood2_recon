@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (Jupiter/Engine/runtime/kernel/src/sys/win/input.cpp). See docs/licensing.md.
+// Notice of the original file: COPYRIGHT : Microsoft 1997 All Rights Reserved
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: input.cpp; LT1 directory and complete native contents are unconfirmed.
 // Seed: pinned AVP2-Reconstructed src/kernel/sys/win/input.cpp; back-evolved to LT1.

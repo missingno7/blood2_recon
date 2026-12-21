@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/client/errorlog.cpp). See docs/licensing.md.
 // RECONSTRUCTED ordinary source, not original Monolith source.
 // Native Client error-log island; AVP2 src/client/errorlog.cpp is the structural seed.
 #include "bdefs.h"

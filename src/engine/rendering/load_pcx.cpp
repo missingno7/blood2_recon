@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/toport/src/load_pcx.cpp). See docs/licensing.md.
 // load_pcx.cpp -- PCX loading for the client (console background "console.pcx", con_LoadBackground).
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

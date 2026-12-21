@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (include/interface_helpers.h). See docs/licensing.md.
 // RECONSTRUCTED LT1 client surface and clipping interface. OURS header layout.
 // The declaration order follows Talon interface_helpers.h. Signatures follow
 // interface_helpers.cpp and clientde_impl_sys.cpp. LT1 locks return 16-bit pixels.

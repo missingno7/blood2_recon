@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/text_mgr.cpp). See docs/licensing.md.
 // text_mgr.cpp -- the client's font / text-to-surface manager (ClientDE font functions).
 // Blood II 2.1 Client.exe 0x67090..0x67b72 (the whole TU; client only).
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.

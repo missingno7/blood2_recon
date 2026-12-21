@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.h). See docs/licensing.md.
 // Blood II reconstruction -- LT1 renderer object transform setup: d3d_SetupTransformation (quaternion rotation,
 // scale, translation into a DMatrix) and the quaternion-to-matrix routine it calls. d3d.ren 2.1 0xac10/0xad10,
 // soft.ren 2.1 0x95a0/0x1acf0 (ICL 3.0 -O2, no -Qip); LithTech SDK 24.2a d3d.ren 0xc480/0xc580, soft.ren

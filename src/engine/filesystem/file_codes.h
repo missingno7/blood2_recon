@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/client/src/client_filemgr.h). See docs/licensing.md.
 // OURS: reconstructed declarations.
 #ifndef ENGINE_FILE_CODES_H
 #define ENGINE_FILE_CODES_H

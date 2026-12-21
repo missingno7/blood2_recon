@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/shared/src/ratetracker.cpp). See docs/licensing.md.
 // ratetracker.cpp -- RateTracker: a quantity's increment per second (net send/receive rates).
 // Blood II 2.1 Server.dll 0x1b411 (ctor), 0x1b426 (Update), 0x1b452 (Cycle): the whole TU (link order
 // parse_world_info.cpp < ratetracker.cpp < s_client.cpp).

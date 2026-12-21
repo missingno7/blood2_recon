@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/timemgr.cpp). See docs/licensing.md.
 // Private ordinary-source reconstruction of the missing Win32 time manager.
 // AVP2 source ancestry: assets/external/gh_avp2_recon/src/kernel/sys/win/timemgr.cpp.
 // B2 native code confirms time_GetTime's arithmetic and a static initializer that stores

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/interface_helpers.cpp). See docs/licensing.md.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // AVP2 source ancestry; reconstructed Client engine helper bodies.
 // The three cis_DrawWarp variants remain source-guided UNPROVEN LT1 adaptations.

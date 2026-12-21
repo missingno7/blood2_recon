@@ -4,7 +4,6 @@
 // BINARY_DECOMPILED reconstruction of B2.1 d3d.ren 0x6d10..0x851f and SDK 0x8590..0x97af.
 // Native 6,160-byte aligned extent; this proposal completes the clipping, projection and batching body.
 // OURS: names and source packaging. Shared clippers retain their released/Jupiter ancestry via d3d_clipper.h.
-// Starting source context: current canonical TU plus the HOT-pinned candidates/claude-1017/msg/g1_S0_F012.cpp.
 // Corrections here follow the retail native walk: reversed triangle pointer array, signed visibility,
 // mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
 #include <stddef.h>

@@ -1,7 +1,7 @@
 // SoundData.h -- server-side sound file data (duration of a wave file).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: Jupiter runtime/sound/src/sounddata.h (class CSoundData; later generation, provenance unclear).
+// Seed: Jupiter runtime/sound/src/sounddata.h (class CSoundData; later generation).
 // Layout verified by Blood II 2.1 Server.dll CSoundData::Init 0x28e5f / Term 0x28ed0:
 //   +0x00 m_Link (12 bytes; DLink, AppHeaders dlink.h -- type is a hypothesis, not referenced here)
 //   +0x0C m_pFile        (name: Jupiter)

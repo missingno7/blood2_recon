@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Adapted from LithTech Jupiter (runtime/kernel/src/sys/linux/counter.h). See docs/licensing.md.
 // counter.h -- high-resolution profiling counters.
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
