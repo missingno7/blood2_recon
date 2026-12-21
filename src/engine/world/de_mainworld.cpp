@@ -18,7 +18,9 @@
 //   w_ReadLightmapData, w_FreeWorldLightmapData, w_FreeLightmapData) is compiled only with
 //   DE_CLIENT_COMPILE. Server.dll 2.1 has none of them; the Shogo Linux server.dll (a later build)
 //   does. Their absence from the server compile is also what both images' code generation needs.
-// Keep prototypes, layout checks and reader definitions in this order for historical compiler output.
+// OURS: w_CountFastNodes follows Shogo debug 1241f. The lightmap reader uses the Linux
+// 4f590 byte pair and the debug 126f6 vector read. The WorldData and polygon locals are
+// visible in both siblings (Linux 54308/54573). Using the polygon for its center is inferred.
 // The original header set remains uncertain.
 
 #include "counter.h"
@@ -1006,16 +1008,14 @@ static DDWORD w_CountFastNodes(Node *pNode)
 {
 	DDWORD nNodes;
 
-	if (pNode == NODE_IN || pNode == NODE_OUT)
-		return 0;
-
-	if (pNode->m_pPoly->m_pSurface->m_bNoFastNodes > 0)
+	if (pNode == NODE_IN || pNode == NODE_OUT || pNode->m_pPoly->m_pSurface->m_bNoFastNodes > 0)
 		return 0;
 
 	if (!pNode->m_pLeaf && pNode->m_Sides[1] != NODE_IN && pNode->m_Sides[0] == NODE_OUT)
 		return w_CountFastNodes(pNode->m_Sides[1]);
 
-	nNodes = w_CountFastNodes(pNode->m_Sides[0]) + 1;
+	nNodes = 1;
+	nNodes += w_CountFastNodes(pNode->m_Sides[0]);
 	nNodes += w_CountFastNodes(pNode->m_Sides[1]);
 	return nNodes;
 }
@@ -1244,14 +1244,15 @@ static void w_ReadClientData(DStream *pStream, WorldBsp *pBsp)
 	DDWORD i, lightmapDataSize, size;
 	WorldPoly *pPoly;
 	DBYTE *pCurData;
-	DBYTE height, width;
+	DBYTE width, height;
 
 	pStream->SeekTo(pBsp->m_ClientDataPos);
 	STREAM_READ(pBsp->m_Unknown114);
 
 	for (i=0; i < pBsp->m_nPolies; i++)
 	{
-		STREAM_READ(pBsp->m_Polies[i]->m_LMVec);
+		pPoly = pBsp->m_Polies[i];
+		STREAM_READ(pPoly->m_LMVec);
 	}
 
 	STREAM_READ(lightmapDataSize);
@@ -1265,15 +1266,16 @@ static void w_ReadClientData(DStream *pStream, WorldBsp *pBsp)
 		pPoly = pBsp->m_Polies[i];
 		if (pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP)
 		{
-			STREAM_READ(width);
-			STREAM_READ(height);
-			pBsp->m_bLightmapped |= (width > 0) | (height > 0);
+			*pStream >> width >> height;
+			pBsp->m_bLightmapped |= (width > 0);
+			pBsp->m_bLightmapped |= (height > 0);
 
 			pPoly->m_pLightmap = pCurData;
 			*pCurData++ = width;
 			*pCurData++ = height;
 
-			size = (DDWORD)width * height * 2;
+			size = (DDWORD)width * height;
+			size *= 2;
 			pStream->Read(pCurData, size);
 			pCurData += size;
 		}
@@ -1326,12 +1328,6 @@ void w_FreeLightmapData(MainWorld *pWorld)
 		}
 	}
 
-// Layout checks of the client data (OURS; TU context).
-LT1_CHECKOFFSET(WorldBsp, m_ClientDataPos, 0x4)
-LT1_CHECKOFFSET(WorldBsp, m_bLightmapped, 0x118)
-LT1_CHECKOFFSET(WorldBsp, m_pLightmapData, 0x128)
-LT1_CHECKOFFSET(WorldPoly, m_LMVec, 0x20)
-LT1_CHECKOFFSET(WorldPoly, m_pLightmap, 0x34)
 #endif
 
 
@@ -1388,9 +1384,12 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 	DDWORD i;
 	DVector planePt;
 	WorldBsp *pSrc, *pDest;
+	WorldData *pData;
+	WorldPoly *pPoly;
 
-	pSrc = pInst->m_pWorldData->m_pOriginalBsp;
-	pDest = pInst->m_pWorldData->m_pWorldBsp;
+	pData = pInst->m_pWorldData;
+	pSrc = pData->m_pOriginalBsp;
+	pDest = pData->m_pWorldBsp;
 	if (!pSrc || !pDest)
 		return;
 
@@ -1398,11 +1397,11 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 	for (i=0; i < pDest->m_nNodes; i++)
 	{
 		MatVMul(&pDest->m_Nodes[i].m_Center, pMat, &pSrc->m_Nodes[i].m_Center);
-}
+	}
 
 	// Transform the points.
 	for (i=0; i < pDest->m_nPoints; i++)
-{
+	{
 		MatVMul(&pDest->m_Points[i].m_Vec, pMat, &pSrc->m_Points[i].m_Vec);
 	}
 
@@ -1414,12 +1413,13 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 
 		MatVMul_3x3(&pDest->m_Planes[i].m_Normal, pMat, &pSrc->m_Planes[i].m_Normal);
 		pDest->m_Planes[i].m_Dist = VEC_DOT(pDest->m_Planes[i].m_Normal, planePt);
-}
+	}
 
 	// Transform the polies...
 	for (i=0; i < pDest->m_nPolies; i++)
-{
-		MatVMul(&pDest->m_Polies[i]->m_Center, pMat, &pSrc->m_Polies[i]->m_Center);
+	{
+		pPoly = pDest->m_Polies[i];
+		MatVMul(&pPoly->m_Center, pMat, &pSrc->m_Polies[i]->m_Center);
 	}
 }
 

@@ -119,7 +119,7 @@ Scaling rejects null surfaces with 60. Missing rectangles mean full respective s
 
 For backed world models the forced or ordinary move path rebuilds transform and, unless FLAG_BOXPHYSICS, transforms BSP geometry. Rotation alone and the combined setter set up matrices without that extra call at this boundary. Where geometry is transformed, [the audit](../semantic/AUDIT.md) records native transformed Y summation (Z+Y)+X, Z (X+Y)+Z and plane dot (X+Z)+Y. Preserve that order near boundaries. Collision internals inherit the separate qualifications in movement/SPEC.md. Do not promote a non-strict helper based on its caller's result.
 
-`src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/client/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0`
+`src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/client/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0`
 
 
 ## Per-function rules
@@ -886,7 +886,7 @@ ClientDE · `void SetObjectPos(HLOCALOBJ hObj, DVector *pPos)` · `BloodClientSh
 
 Need object, input and session. Nonforced move skips squared delta <.001. Store pos, update min/max as pos ± dims. In world retransform backed world model/container, recompute radius and reinsert. No OnObjectMove here.
 
-`src/engine/client/clientde_impl.cpp::ci_SetObjectPos @ 0x9b00` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectPos @ 0x9b00` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### GetObjectRotation
 
@@ -1554,7 +1554,7 @@ ClientDE · `DRESULT ProcessAttachments(HOBJECT hObj)` · `BloodClientShell.cpp#
 
 Null 60. Walk parent chain in order. Skip missing mapped child. Use model socket if index not all ones, else parent. Translate from that origin along PARENT basis by offset xyz. Nonforced move, then rotate via offset matrix times socket/parent matrix. Ignore each result and OK.
 
-`src/engine/client/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `src/engine/rendering/render.cpp::r_ProcessAttachment @ 0x44450` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `src/engine/rendering/render.cpp::r_ProcessAttachment @ 0x44450` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### AddParticle
 
@@ -1872,7 +1872,7 @@ CPhysicsLT · `DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)` ·
 
 Null object 60, missing world 73. Required position. Set up BSP with object priority. Always detach standing, add teleport for bit 1. Run solver, OK regardless of obstruction. Touch callbacks may run during move.
 
-`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### GetStandingOn
 
@@ -1904,7 +1904,7 @@ CPhysicsLT · `DRESULT MovePushObjects(HOBJECT hToMove, DVector &newPos, HOBJECT
 
 Null mover/list 60 even count zero. No world 73. Bind custom list and count, detach standing, move riders and go through world. Run MoveObject then OK.
 
-`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### RotatePushObjects
 
@@ -1912,7 +1912,7 @@ CPhysicsLT · `DRESULT RotatePushObjects(HOBJECT hToMove, DRotation &newRot, HOB
 
 Null mover/list 60. No world 73. Only world model or container else 60. Install custom list/count and call RotateWorldModel, OK.
 
-`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects @ 0x52f0` · `src/engine/physics/MoveObject.cpp::RotateWorldModel @ 0x3d570` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects @ 0x52f0` · `src/engine/physics/MoveObject.cpp::RotateWorldModel @ 0x3d570` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 ### Text services
 
@@ -2062,7 +2062,7 @@ ClientShellDE · `DRESULT OnObjectMove(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, D
 
 Guaranteed position or teleport processes before rotation. Immediate branch calls with new OR teleport, ignores result then force-moves using mutable vector. Predicted branch queues, then calls with false before each forced interpolated move. See callback schedule.
 
-`src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/predict.cpp::pd_OnObjectMove @ 0x43d50` · `src/engine/client/predict.cpp::pd_Update @ 0x44040` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/predict.cpp::pd_OnObjectMove @ 0x43d50` · `src/engine/client/predict.cpp::pd_Update @ 0x44040` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### OnObjectRotate
 

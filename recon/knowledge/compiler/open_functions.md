@@ -6,9 +6,9 @@ derives from the internal numbers of symbols, and those depend on every name dec
 forcing one internal compiler decision to prove a cause; it is never a proof of the source.
 
 Do not repeat the forms listed as failed. New work needs new evidence about the original headers.
-Not covered by these rounds: Client `ic_SetupRotationFromMatrix` (0x28fe0).
 `cis_RestoreSurface` (Client 0xdc10) was on this list. It matched once clientde_impl_sys.cpp used the shared surface, renderer and file
-headers instead of its own copies of their declarations.
+headers instead of its own copies of their declarations. `w_TransformWorldModel` (Client 0x1c100) matched once the functions before it had
+the forms that Shogo's debug and Linux programs show, and five layout checks of ours were out of the file.
 
 ## Client 0x475d0 sm_FlushUpdate
 +0f je +33 vs +31. At +13 mov ax,[ebp+38h] vs xor edx,edx. The reversed word loads save two bytes in our build.
@@ -41,13 +41,6 @@ with bMoved, nIterations, bPushAway, bCollide and bWorldModel. Withholding that 
 137 uniform shifts (0 to 4096) never changed this function. Failed: shared node headers, AVP2 prototype order, CRT order, no physics_lt.h,
 template Norm, non-inline Check or CollideAgainstWorld, scoped destination, byte flag. Needed: evidence of a different local lifetime.
 
-## Client 0x1c100 w_TransformWorldModel
-+18 je +305 vs +2fd. At +16f fmul [eax+20h] vs [eax+10h]. Four fewer fxch in our plane transform (773 vs 781 bytes).
-Equal-cost matrix products use _pMat 31187 XOR _planePt 31190. The final normal dot also depends on inlined _temp 31587 bit 3.
-Uniform ID replay -12 leaves four dot bytes. -11 reproduces all 781 but loses Client w_GenerateTextureCoordinates and Server 7b5d.
-Mac 526d0 confirms the loops. Debug 12a20 and Linux 542e8 WorldData pointer alone leaves the mismatch and costs texture code.
-Removing the entire reconstruction-only BSP offset block with and without the data and polygon locals still fails both images.
-
 ## Client 0x28a40 ic_SetupModelNodeTransform
 +0 sub esp,a8h vs a4h. Spill slots change at +2dc, then +30c lea ebp,[eax+edi] vs add edi,eax.
 Inlined quat_ConvertFromMatrix events 3224/3277 compare mNode 33723 XOR index IDs 34725..7 XOR live-range keys.
@@ -57,6 +50,18 @@ object/world/model views, component stores, Init, Mag, Cross and returning divis
 DVector /= on both axes (Jupiter coordinate_frame.cpp normalization idiom) leaves 18 bytes and keeps Server f3df.
 With animtracker.h at the model section it gives 1015/1015 but loses Client Apply, AlignRotation, EulerRotateX, SetupEuler,
 UncompressRotation and Server Apply. The include alone lacks a use here. Rejected even as a source hypothesis for publication.
+Third round: this function and `ic_SetupRotationFromMatrix` match together in one variant (shared world and object headers, the Linux order
+of the two decoders), which loses Client ic_InterpolateRotation and ic_UncompressRotation and Server ic_UncompressSuperRotation.
+Late shifts fix the model, early shifts fix the rotation; no uniform shift 0..127 before the functions fixes both.
+Compiler-counter replay with +1 at Interpolate, -2 at Super and -13 or -11 at Uncompress gives both and keeps all 141 other exact copies in
+that file, so the bodies are right and only declaration positions are missing. The +10h array with stride 34h in GetStandingOn is Node_t,
+not WorldPoly_t.
+
+## Client 0x28fe0 ic_SetupRotationFromMatrix
++4 sub esp,0ch vs 14h. Ours is 365 bytes, retail 335. The extra spills come from the order of the matrix subscripts. Three groups of key
+comparisons decide it: events 3590, 4072 and 4125, built from pMat 33779 and the inlined i, j, k 34748..34750. Forcing all three gives all
+335 bytes. Debug 28740, Mac 639b4, Linux 672aa and NOLF ltquatbase.cpp agree with the body.
+Needed for both: the original declaration list between Counter, the math headers and the decoders. More uniform sweeps have poor prospects.
 
 ## Server 0x8670 MatMul
 Likely owner de_objects.obj: its neighbours 0x838a, 0x8647 and 0x8884 are that object's. Our model_ops and de_objects copies share the same

@@ -1281,6 +1281,7 @@ de_mainworld.obj	?w_ReadLightmapData@@YAKPAUMainWorld_t@@PAVDStream@@@Z	0x1be20	
 de_mainworld.obj	?w_RecurseAndSetupFastNodes@@YAPAUFastNode_t@@PAUNode_t@@PAPAU1@PAU1@@Z	0x1bb30	288	EXACT_MATCH	src/engine/world/de_mainworld.cpp
 de_mainworld.obj	?w_SetupFastNodes@@YAXPAUWorldBsp_t@@@Z	0x1bab0	128	EXACT_MATCH	src/engine/world/de_mainworld.cpp
 de_mainworld.obj	?w_TermSurfaceEffects@@YAXPAUMainWorld_t@@@Z	0x1c050	64	EXACT_MATCH	src/engine/world/de_mainworld.cpp
+de_mainworld.obj	?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z	0x1c100	784	EXACT_MATCH	src/engine/world/de_mainworld.cpp
 de_mainworld.obj	_$E1	0x19570	32	EXACT_MATCH	src/engine/world/de_mainworld.cpp
 de_mainworld.obj	_$E2	0x19560	16	EXACT_MATCH	src/engine/world/de_mainworld.cpp
 de_mainworld.obj	_$E4	0x195a0	32	EXACT_MATCH	src/engine/world/de_mainworld.cpp
