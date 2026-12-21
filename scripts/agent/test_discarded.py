@@ -73,8 +73,9 @@ class Discarded(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'not an exact copy'):
                 self.verify(*results, result('b.obj', 'UNPROVEN', None), pick=pick)
 
-    def test_a_copy_that_matches_again_stays_listed_and_needs_no_link(self):
+    def test_a_copy_that_matches_again_or_is_gone_stays_listed_and_needs_no_link(self):
         self.assertEqual(self.verify(result('b.obj'), pick='nowhere'), [])
+        self.assertEqual(self.verify(result('a.obj'), pick='nowhere'), [])
 
     def test_table_round_trip_and_damage(self):
         with tempfile.TemporaryDirectory() as d:

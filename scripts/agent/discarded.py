@@ -48,8 +48,9 @@ def text(rows):
 
 
 def differing(rows, table):
-    """The listed copies that are not strict in ROWS. One that matches again stays listed, as a record."""
-    return [r for r in table if rows.get(key(r), {}).get('status') not in A.STRICT]
+    """The listed copies that ROWS contain and that are not strict. One that matches again, or that the source no longer makes, stays
+    listed as a record; the linker cannot select what is not there."""
+    return [r for r in table if key(r) in rows and rows[key(r)]['status'] not in A.STRICT]
 
 
 def map_symbols(text_):
