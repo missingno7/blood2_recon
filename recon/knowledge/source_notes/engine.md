@@ -1,6 +1,8 @@
-# Engine semantic cleanup
+# Engine and driver reconstruction notes
 
-The current verified scope and counts are in REPORT.md. Source names are reconstructed spellings unless independently attributed; their semantic evidence is in renames.tsv and constants.tsv. Original incremental note bytes are retained in notes_original_bytes.bin. Earlier round metadata below is historical.
+Comments moved out of the sources on 2026-12-21, one section per file. Line numbers refer to revision `1ef5e2cfc`. The renames
+with their evidence are in engine_renames.tsv, named constants in engine_constants.tsv, proposals for function names (not
+applied, because a function's name is its identity) in engine_function_name_proposals.tsv.
 
 ## src/engine/client/clientmgr_lt1.h
 

@@ -15,8 +15,7 @@
 //   ours      : all other class / member / method names, this header's layout as text, comments.
 //               The header name dsndmgr.h is a hypothesis (the library's own header is not named
 //               by any string).
-//   class     : DEBUG_BUILD_GUIDED (layouts and inline functions proven by strict verification of
-//               the functions that use them, scripts/build_drivers.py).
+//   class     : DEBUG_BUILD_GUIDED
 // Third-party: DirectSound (DSOUND.DLL) interfaces are used through the DirectX SDK headers.
 // ---------------------------------------------------------------------------------------------
 #ifndef __DSNDMGR_H__

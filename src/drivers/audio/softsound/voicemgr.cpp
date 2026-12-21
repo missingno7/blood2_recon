@@ -8,8 +8,7 @@
 //   original path : D:\proj\DE\Build\SoftSound\voicemgr.cpp (debug SoftSnd.dll __FILE__)
 //   recovered     : every function, statement order, locals and asserts from the unoptimised
 //                   debug SoftSnd.dll of 1998-10-16 (assert expressions original text, lines
-//                   original, kept with #line); the release softsnd.dll proves the code strictly
-//                   (scripts/build_drivers.py, recon/drivers/manifest.json).
+//                   original, kept with #line).
 //   ours          : names except those in assert expressions, comments, the source layout
 //                   between the recovered line numbers.
 //   class         : DEBUG_BUILD_GUIDED

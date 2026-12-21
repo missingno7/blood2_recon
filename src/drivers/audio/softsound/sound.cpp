@@ -8,8 +8,7 @@
 //   original path : D:\proj\DE\Build\SoftSound\sound.cpp (debug SoftSnd.dll __FILE__)
 //   recovered     : every function, statement order, locals and asserts from the unoptimised
 //                   debug SoftSnd.dll of 1998-10-16 (assert expressions original text, assert
-//                   lines original, kept with #line); the release softsnd.dll proves the code
-//                   strictly (scripts/build_drivers.py, recon/drivers/manifest.json). The VEC_ and
+//                   lines original, kept with #line). The VEC_ and
 //                   DMIN/DCLAMP macros are LithTech's (LithTech 1.0 AppHeaders basetypes_de.h);
 //                   their use is recovered from the debug code shape (one accessor call per vector
 //                   component, the 1.0f / (float)sqrt() normaliser, ternary temporaries).
@@ -20,17 +19,7 @@
 //   release delta : si_CalcStreamBufSize clamps the stream buffer to at least 0x2800 bytes in the
 //                   release build only (the debug build of two weeks earlier has no lower bound);
 //                   the range checks compare 'distance <= radius' (debug: '!(radius < distance)').
-//   matching notes (VC5 /O2, recon/drivers/LOG_softsound.md):
-//     - explicit parentheses and (float) casts are kept where the release build proves them: VC5
-//       folds / reassociates float constants and operands differently with and without them
-//       ('(((float)n / size) * fDuration)', '((1.0 - t / time) * (float)GetBufSize())').
-//     - 343.0f, 99900.0f and 57.29578f are const variables, not literals: the release build
-//       divides by 99900.0f instead of multiplying with a folded reciprocal and places the three
-//       ahead of all literal constants of the object (debug build: the same three, same order).
-//     - FRAGILE: the x87 operand order of the dot products in si_Update3D depends on the compiler's
-//       symbol heap (the order of the local declarations of si_Update3D, which was chosen by
-//       search, and the TU context -- even the redundant '#define ASSERT assert' below). Re-run
-//       scripts/build_drivers.py after any non-comment edit of this file.
+// Keep floating-point casts, parentheses, named constants and declaration order for historical compiler output.
 // ---------------------------------------------------------------------------------------------
 #include <stdlib.h>
 #include <string.h>

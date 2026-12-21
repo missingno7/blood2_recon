@@ -137,7 +137,6 @@
 			m_pCurPlayList = NULL;
 		}
 
-		// Residue: instruction scheduling inside the inlined CMoArray ctor (LOG_ima.md).
 		CPlayList*		AddPlayList(char *pszName)
 		{
 			CPlayList *pList;

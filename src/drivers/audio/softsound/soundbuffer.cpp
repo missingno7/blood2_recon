@@ -6,13 +6,10 @@
 // PROVENANCE (docs/GOALS.md section 7)
 //   original path : D:\proj\DE\Build\SoftSound\soundbuffer.cpp (debug SoftSnd.dll __FILE__)
 //   recovered     : the three functions, statement order, locals and the assert (original text and
-//                   line) from the unoptimised debug SoftSnd.dll of 1998-10-16; the release
-//                   softsnd.dll proves the code strictly (scripts/build_drivers.py).
+//                   line) from the unoptimised debug SoftSnd.dll of 1998-10-16.
 //   ours          : names except m_pFileStream, comments, the layout between recovered lines.
 //   class         : DEBUG_BUILD_GUIDED
-//   matching note : softsound.h is part of the TU context on purpose: without it VC5 loads the two
-//                   operands of 'm_nDataSize + m_nDataStart' in the other order (operand order of
-//                   commutative operations depends on the compiler's symbol heap).
+// Keep softsound.h included to preserve historical compiler output.
 // ---------------------------------------------------------------------------------------------
 #include <assert.h>
 #include "dsndmgr.h"

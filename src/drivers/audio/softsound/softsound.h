@@ -2,7 +2,6 @@
 // DE\Build\SoftSound\softsound.h -- interface between the LithTech 1.0 engine (Blood II 1.0
 // Client.exe, Shogo) and its DirectSound driver softsnd.dll: the function table and settings
 // block filled by SoundDLLSetup, and the per-sound blocks the engine passes to the driver.
-//
 // PROVENANCE (docs/GOALS.md section 7)
 //   recovered : every offset, field width, signedness and every function signature (debug
 //               SoftSnd.dll of 1998-10-16, Shogo SMPR alpha patch, /Od; release softsnd.dll of
@@ -16,7 +15,7 @@
 //               -- the engine copies InitSoundInfo into this block; the driver only reads it.
 //   ours      : all type, field and function names except those listed above; the header name;
 //               the SOUNDFLAG_ / SOUNDTYPE_ names.
-//   class     : DEBUG_BUILD_GUIDED (layouts proven by the strictly verified functions using them)
+//   class     : DEBUG_BUILD_GUIDED (layouts proven by the reconstructed functions using them)
 // Headers: the LithTech 1.0 AppHeaders of the dev pack os_ltdev (1998-05: C struct DVector,
 // DLink {m_pNext, m_pPrev, m_pData}) -- the release build's list code needs that DLink layout,
 // while the debug build of 1998-10-16 was compiled against the later DLink {m_pPrev, m_pNext};

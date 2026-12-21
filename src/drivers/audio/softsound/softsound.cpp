@@ -9,9 +9,8 @@
 //                   release softsnd.dll of 1998-10-30 was built from \proj\DE\Build\SoftSound too)
 //   recovered     : every function, statement order, locals and asserts from the unoptimised
 //                   debug SoftSnd.dll of 1998-10-16 (Shogo SMPR alpha patch; assert expressions are
-//                   original text, assert line numbers original, kept with #line); the release
-//                   softsnd.dll proves the code strictly (scripts/build_drivers.py,
-//                   recon/drivers/manifest.json). The four globals and their constructor arguments
+//                   original text, assert line numbers original, kept with #line).
+//                   The four globals and their constructor arguments come from
 //                   (static initialisers 0x1000..0x1150). dalloc/dfree are the StdLith allocation
 //                   hooks (struct_bank.h) this module has to supply.
 //   ours          : function/variable names except those in assert expressions, comments,

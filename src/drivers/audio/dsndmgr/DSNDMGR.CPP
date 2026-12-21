@@ -8,8 +8,7 @@
 //   recovered     : every function, its statement order, local variables and asserts from the
 //                   unoptimised debug build (assert expressions are original text; the
 //                   assert line numbers and the __LINE__ values of the error reports are original
-//                   line numbers, kept with #line); the release build (softsnd.dll) proves the code
-//                   strictly (scripts/build_drivers.py, recon/drivers/manifest.json).
+//                   line numbers, kept with #line).
 //   ours          : class/method/variable names except those in assert expressions, comments,
 //                   the source layout between the recovered line numbers.
 //   class         : DEBUG_BUILD_GUIDED; functions that are not linked into softsnd.dll (unused by

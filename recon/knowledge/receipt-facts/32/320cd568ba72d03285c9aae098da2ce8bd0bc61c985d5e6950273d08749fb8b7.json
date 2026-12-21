@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["struct_bank.obj!?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"],"unchanged_strict":{"__warm_fact__":"005674e5bec9516eee8fc6231cdb93ad10f2967e9512df1679a90ed43bd326dd"}}}
