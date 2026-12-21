@@ -16,7 +16,6 @@ struct WorldModelInstance_t;
 struct WorldPoly_t;
 struct WorldPortal_t;
 
-extern DDWORD g_WorldGeometryMemory;
 WorldData_t* w_FindWorldModel(DLink *pListHead, char *pName);  // world 0x7b28 (S)
 void w_FreeLightmapData(MainWorld_t *pWorld);  // 0x1c010 (S)
 void w_GenerateTextureCoordinates(WorldPoly_t *pPoly);  // 0x1c410 (S)

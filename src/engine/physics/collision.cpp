@@ -27,8 +27,8 @@
 //   VC5 emits the static functions after their first user, as the image shows (SimpleBoxBSPIntersect
 //   after DoesBoxIntersectBSP, SetupAxisAlignedBox / ClipBoxIntoTree2 / StairStepCollide2 after
 //   CollideWithWorld, FitIntoPushawayPlanes after AddAndPushAway).
-// Residues (not strict, see the agent report / LOG): commutative x87 operand and term order of dot
-//   products and adds (TU context: the order follows the declaration history, not the source text),
+// Remaining Server differences include commutative x87 operand and term order of dot
+//   products and adds (TU context: the order follows the declaration history, not the source text).
 // PBlock-coordinate indices use one int[3] aggregate, reproducing the native contiguous stack
 // region and its reuse by the saved stair-step vector. This source representation and its names
 // are OURS; original Windows source spelling remains unknown.
@@ -188,16 +188,10 @@ int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);
 // The other half of the box clipping (the file before this one): does the poly touch the box?
 BOOL ClipPolyIntoBox(WorldPoly *pPoly);
 
-void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
-	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
-
-// OURS: paired declarations as in AVP2 collision.h, LT1 types from the matching definitions.
-void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
-	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist);
-
 #define IMPULSE_TIME_CONSTANT	0.01f
 #define EXTRA_PENETRATION_ADD	0.05f
 
+// OURS: helper before the response declarations follows Jupiter collision.h.
 // An inline of the collision interface (a weak symbol of a header in the Shogo Linux build); Server.dll
 // keeps the out-of-line copy after its first user, DoObjectCollisionResponse. LT1 adds the friction zone
 // on every floor and wall (no 0.7071 normal test as in the seed).
@@ -238,6 +232,13 @@ inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVect
 
 
 
+void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
+	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
+
+// OURS: paired declarations as in AVP2 collision.h, LT1 types from the matching definitions.
+void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
+	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist);
+
 #define MAX_PHYSICS_ITERATIONS	40
 #define NUM_BOX_POINTS	8
 #define MAX_INTERSECT_PUSHBACK_ITERATIONS	50
@@ -266,9 +267,8 @@ PhysicsSphere g_StartSphere, g_EndSphere, g_WholeSphere;
 
 // The start and end of the box's movement and the box's offset from them (one declaration: Server.dll
 // has one static initializer for both; g_Pos declared first [STRICT]: VC5 then loads g_Offset and adds
-// g_Pos in SetupBox's offset positions), and the box's radius.
+// g_Pos in SetupBox's offset positions).
 static DVector g_Pos[2], g_Offset;
-static float g_Radius;
 
 // The planes the box got pushed out of.
 static PushPlane g_PushawayPlanes[MAX_PUSHAWAY_PLANES];
@@ -288,13 +288,15 @@ DPlane g_MovePlanes[6] =
 	DPlane(0.0f, 0.0f, -1.0f, 0.0f)
 };
 
-// The physics block the movement is collided in.
-static PBlock *g_pPBlock;
-
-// OURS: group the active collision pointers together (original order unknown).
+// OURS: AVP2 collision.cpp groups request, output and radius after the box planes.
 // The current collision request (CollideWithWorld) and its output.
 static CollideRequest *g_pRequest;
 static CollideInfo *g_pCollideInfo;
+
+static float g_Radius;
+
+// The physics block the movement is collided in.
+static PBlock *g_pPBlock;
 
 // Profiling.
 DDWORD g_SetupBoxTicks;
@@ -577,9 +579,9 @@ BOOL SetupBox()
 // Pushes the box at the end of the movement out of all the planes it touches.
 static void FitIntoPushawayPlanes()
 {
-	DVector pts[NUM_BOX_POINTS], move;
+	// OURS: Shogo debug 0x9678 constructs move before the points array.
+	DVector move, pts[NUM_BOX_POINTS];
 	int i, j, nIterations;
-	float minDist, dist, pushDist;
 	DPlane *pPlane;
 
 	DVector pos = g_Offset + g_Pos[1];
@@ -599,18 +601,19 @@ static void FitIntoPushawayPlanes()
 	{
 		pPlane = &g_PushawayPlanes[i].m_Plane;
 
-		minDist = (float)MAX_CREAL;
+		// OURS: distances are local to the plane, point and push that use them.
+		float minDist = (float)MAX_CREAL;
 		for (j=0; j < NUM_BOX_POINTS; j++)
-{
-			dist = DIST_TO_PLANE(pts[j], *pPlane);
+		{
+			float dist = DIST_TO_PLANE(pts[j], *pPlane);
 			if (dist < minDist)
 				minDist = dist;
-}
+		}
 
 		if (minDist < 0.09f)
 		{
 			// Push it out and start over.
-			pushDist = 0.1f - minDist;
+			float pushDist = 0.1f - minDist;
 			VEC_MULSCALAR(move, pPlane->m_Normal, pushDist);
 			g_Pos[1] += move;
 			for (j=0; j < NUM_BOX_POINTS; j++)
@@ -618,9 +621,9 @@ static void FitIntoPushawayPlanes()
 
 			i = -1;
 			nIterations++;
-			}
 		}
 	}
+}
 
 // Pushes the end of the movement away from the plane and adds the plane to the pushaway planes.
 inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)

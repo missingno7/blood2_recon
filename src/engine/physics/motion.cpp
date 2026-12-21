@@ -51,8 +51,7 @@ typedef struct MotionInfo_t
     void SetForce(DVector *pForce);
 } MotionInfo;
 
-// OURS: shared motion prototype as seen by the callers.
-BOOL CalcMotion(MotionInfo *pInfo);
+#include "motion.h"
 
 BOOL CalcMotion(MotionInfo *pInfo)
 {

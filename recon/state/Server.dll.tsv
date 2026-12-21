@@ -582,8 +582,10 @@ collision.obj	?ClassifyLowY@@YAHPAUClassifyPoints@@@Z	0x1f1f	80	EXACT_MATCH	src/
 collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	0x1fbb	80	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z	0x1ddd	90	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z	0x294f	966	EXACT_MATCH	src/engine/physics/collision.cpp
+collision.obj	?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z	0x3c19	463	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z	0x3a7c	217	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?DoesBoxIntersectBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@1@Z	0x2393	333	EXACT_MATCH	src/engine/physics/collision.cpp
+collision.obj	?FitIntoPushawayPlanes@@YAXXZ	0x3503	440	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?Mag@?$_CVector@M@@QBEMXZ	0x3de8	43	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?MoveToFrontside@@YAHPAUNode_t@@PAUCollideInfo@@PAUClassifyPoints@@@Z	0x3371	170	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z	0x1d5c	129	EXACT_MATCH	src/engine/physics/collision.cpp
@@ -591,6 +593,7 @@ collision.obj	?SetupAxisAlignedBox@@YAXAAV?$_CVector@M@@0@Z	0x2d15	467	EXACT_MAT
 collision.obj	?SetupBox@@YAHXZ	0x200b	904	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?SetupBoxMinMax@@YAXPAV?$_CVector@M@@0@Z	0x24e0	550	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z	0x2706	148	EXACT_MATCH	src/engine/physics/collision.cpp
+collision.obj	?StairStepCollide2@@YAXGPAUCollideInfo@@@Z	0x37b0	716	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	_$E1	0x1c83	1	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	_$E10	0x1c95	1	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	_$E11	0x1c90	5	EXACT_MATCH	src/engine/physics/collision.cpp

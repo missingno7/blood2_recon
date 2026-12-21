@@ -8,7 +8,7 @@
 #include "render_host_lt1.h"
 #include "engine_vars.h"
 #include "sound_buffer_stats.h"
-#include "de_world.h"
+#include "de_world_lt1.h"
 #include "client_console.h"
 
 extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/lightmap/MP-saved texture memory

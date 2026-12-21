@@ -315,6 +315,10 @@ typedef struct WorldModelInstance_t
 extern Node *NODE_IN, *NODE_OUT;
 extern FastNode *FASTNODE_IN, *FASTNODE_OUT;
 
+// OURS: external statistics view inferred from mw_ShowMemoryWatches (Client 0x35ed0).
+// de_mainworld.cpp owns and updates the counter in both builds.
+#ifdef DE_CLIENT_COMPILE
 extern DDWORD g_WorldGeometryMemory;
+#endif
 
 #endif  // __DE_WORLD_LT1_H__
