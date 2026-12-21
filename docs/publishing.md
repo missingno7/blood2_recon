@@ -3,8 +3,7 @@
 This repository becomes public as it is, with its history (owner's decision, 2026-12-21).
 
 1. Push `main`.
-2. Decide about the two old branches on GitHub. `compiler-knowledge-base` is fully contained in `main`. `header-completion` has 30
-   commits that are not in `main`.
+2. Delete the old branch `header-completion`. Its notes are in [header_completion_branch.md](header_chain/header_completion_branch.md).
 3. Change the visibility in the repository settings.
 4. Set a description, and turn off the wiki if it stays empty.
 
