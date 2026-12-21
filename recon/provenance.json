@@ -30164,6 +30164,60 @@
    "base_path": "AppHeaders/engineobjects.c",
    "base_sha256": "d728dd9128a5cbb7425dc8787605dc0b9e2fc7c3137cce42ec97c1a62c4f9876",
    "evidence": "Unmodified released file"
+  },
+  "src/drivers/audio/devpack/basetypes_de.h": {
+   "origin": "LithTech developer pack, May 1998 (Monolith)",
+   "base_repo": "build/engine_evidence/os_ltdev",
+   "base_commit": null,
+   "base_path": "image/appheaders/basetypes_de.h",
+   "base_sha256": "486df0d277bc678bcefafead2e982e297a2fa23d8529003f60763e588d0f0572",
+   "evidence": "Unused macros GENERIC_REMOVE, GENERIC_INSERT and GENERIC_APPEND left out. softsnd.dll matches only with this older version of the interface headers.",
+   "proofs": []
+  },
+  "src/drivers/audio/devpack/de_codes.h": {
+   "origin": "LithTech developer pack, May 1998 (Monolith)",
+   "base_repo": "build/engine_evidence/os_ltdev",
+   "base_commit": null,
+   "base_path": "image/appheaders/de_codes.h",
+   "base_sha256": "32aa7ca2e4470952ff03edcd40885b4159116b1ae5b7247aec9e57ce6e375194",
+   "evidence": "Unchanged. softsnd.dll matches only with this older version of the interface headers.",
+   "proofs": []
+  },
+  "src/drivers/audio/devpack/dlink.h": {
+   "origin": "LithTech developer pack, May 1998 (Monolith)",
+   "base_repo": "build/engine_evidence/os_ltdev",
+   "base_commit": null,
+   "base_path": "image/appheaders/dlink.h",
+   "base_sha256": "00335297e7bf04b210c589360b7c032d5ac610b5d991048b3ea095054bfb78c8",
+   "evidence": "Unchanged. softsnd.dll matches only with this older version of the interface headers.",
+   "proofs": []
+  },
+  "src/drivers/audio/devpack/matrix_ops.h": {
+   "origin": "LithTech developer pack, May 1998 (Monolith)",
+   "base_repo": "build/engine_evidence/os_ltdev",
+   "base_commit": null,
+   "base_path": "image/appheaders/matrix_ops.h",
+   "base_sha256": "59ef99f1f5a62c85bd0b8ce4a37acc4e6624629b1c7e7ee9edef0b59b13ef2b1",
+   "evidence": "Unchanged. softsnd.dll matches only with this older version of the interface headers.",
+   "proofs": []
+  },
+  "src/libraries/stdlith/StdLith.lib": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Misc/StdLith.lib",
+   "base_sha256": "573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee",
+   "evidence": "Prebuilt library of the release, unchanged. The game modules link with it.",
+   "proofs": []
+  },
+  "src/libraries/gamespy/GameSpyMgr.lib": {
+   "origin": "blood2 released source",
+   "base_repo": "assets/blood2src",
+   "base_commit": null,
+   "base_path": "Misc/GameSpyMgr.lib",
+   "base_sha256": "7cab9f9566605021658753656d774396a6df9f13671f83e47ff4617a82ec0df3",
+   "evidence": "Prebuilt library of the release, unchanged. The game modules link with it.",
+   "proofs": []
   }
  },
  "process_evidence": {

@@ -21,7 +21,7 @@ not repeated there. The projects see them as `..\AppHeaders` and `..\Misc`:
 |---|---|
 | `AppHeaders` | `src/engine/public`, shared with the engine. Two source files that only the game compiles stay in `src/game/AppHeaders` |
 | `Misc/*.h` | `src/libraries`, shared with the engine and the renderers. `server_interface.h` stays in `src/game/Misc` |
-| `Misc/*.lib` | Not included. The build takes the four libraries from your copy of the released source in `assets/blood2src/Misc` |
+| `Misc/*.lib` | `StdLith.lib` and `GameSpyMgr.lib` are in `src/libraries`. `BareList.lib` and `LTGUIMgr.lib` are not included, because the build makes them from source |
 
 `python scripts/mktree.py` puts these together in `build/src/game` in the released layout, in about a second, and the historical
 builds run there. A build with its own project files can use the directories under `src/` directly.

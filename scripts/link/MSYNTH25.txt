@@ -1,0 +1,2 @@
+# Functions of MSYNTH25.dll that this source calls, as the compiler names them. A second name is the exported one, where it differs.
+_SynthesizerSimpleInit@12 SynthesizerSimpleInit

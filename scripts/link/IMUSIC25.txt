@@ -1,0 +1,4 @@
+# Functions of IMUSIC25.dll that this source calls, as the compiler names them. A second name is the exported one, where it differs.
+_AllocAAEngine2@8
+_LoadSectionFile@12
+_LoadStyleFile@12

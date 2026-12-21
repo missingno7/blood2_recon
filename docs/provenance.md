@@ -8,15 +8,13 @@ Full per-file hashes: `oracle/manifests/<set>.tsv` (every file: size, mtime, SHA
 Oracle material lives under `assets/` (git-ignored, never modified in place). Derived copies
 (e.g. DLLs extracted from REZ archives) live under `oracle/extracted/` (git-ignored, reproducible).
 
-## Files the builds need
+## Files the comparison needs
 
-Put these files from your own copies at the paths below. Nothing else is read by the builds and the gates; the research tools use more.
+`scripts/build_all.py` builds the game without any of these files. The commands that compare the result with the original programs,
+and the gates, read the files below. Put them there from your own copies. The research tools use more.
 
 - Blood II updated to 2.1, and the Nightmare Levels expansion
-- The four libraries of the 1999 source release
 - The two renderers of the LithTech SDK 24.2a, which serve as a second comparison
-- Four interface headers of the LithTech developer pack of May 1998. The sound driver was built with this older version, and it does
-  not match with the released one
 
 Then run `python scripts/inventory.py` once. It takes the game modules out of the `.REZ` archives.
 
@@ -33,16 +31,8 @@ Then run `python scripts/inventory.py` once. It takes the game modules out of th
 | `assets/b2.1/BLOOD2P2.REZ` | `2087ef99a3be8c1ccee355233e45aeab475fed3a4cea5addb319fe0c3b22bd0b` |
 | `assets/b2.1_nightmares/B2NMSRV.EXE` | `81c88ca88e46550442bd86080c2de009d36172c6e12564ec2f3887377b2e8715` |
 | `assets/b2.1_nightmares/BLOOD2NM.REZ` | `1cea55af99bac88fed18bbcad0e10d01f0b420443980033c7cb899ef9b7429f8` |
-| `assets/blood2src/Misc/BareList.lib` | `0ed535883444bf5a0d99060385c14899185f3e65bd4e5f18129d3a386e066bcb` |
-| `assets/blood2src/Misc/LTGUIMgr.lib` | `ac4fd10ab6163b2321a3669048309c31a5ee640d280df414ba6dc6e4287598c8` |
-| `assets/blood2src/Misc/StdLith.lib` | `573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee` |
-| `assets/blood2src/Misc/GameSpyMgr.lib` | `7cab9f9566605021658753656d774396a6df9f13671f83e47ff4617a82ec0df3` |
 | `build/engine_evidence/ltsdk242/data/core/d3d.ren` | `f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb` |
 | `build/engine_evidence/ltsdk242/data/core/soft.ren` | `36745a37d34dad6d969d1956e5edbc038e7d9924e1e3a7b847d9129542b391f9` |
-| `build/engine_evidence/os_ltdev/image/appheaders/basetypes_de.h` | `486df0d277bc678bcefafead2e982e297a2fa23d8529003f60763e588d0f0572` |
-| `build/engine_evidence/os_ltdev/image/appheaders/de_codes.h` | `32aa7ca2e4470952ff03edcd40885b4159116b1ae5b7247aec9e57ce6e375194` |
-| `build/engine_evidence/os_ltdev/image/appheaders/dlink.h` | `00335297e7bf04b210c589360b7c032d5ac610b5d991048b3ea095054bfb78c8` |
-| `build/engine_evidence/os_ltdev/image/appheaders/matrix_ops.h` | `59ef99f1f5a62c85bd0b8ce4a37acc4e6624629b1c7e7ee9edef0b59b13ef2b1` |
 
 ## Local evidence sets (`assets/`)
 

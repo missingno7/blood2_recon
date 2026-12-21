@@ -2,8 +2,9 @@
 
 The game source is src/game. Its projects also use the engine's public headers and the shared library
 headers through ..\\AppHeaders and ..\\Misc, which live once, under src/engine/public and src/libraries.
-This script copies all of them into build/src/game (git-ignored) in the released layout. The prebuilt
-libraries of the released source package are not redistributed; they are taken from assets/blood2src.
+This script copies all of them into build/src/game (git-ignored) in the released layout. StdLith.lib and
+GameSpyMgr.lib are the prebuilt files of Monolith's source release. The builds make BareList.lib and
+LTGUIMgr.lib from source; the released copies are added only when assets/blood2src has them.
 
 Usage:
   python scripts/mktree.py [--out DIR]
@@ -18,6 +19,7 @@ HEADERS = {'AppHeaders': ('src/engine/public',),
            'Misc': ('src/libraries/stdlith', 'src/libraries/stdlith/game', 'src/libraries/barelist',
                     'src/libraries/gamespy', 'src/libraries/ltguimgr/include')}
 LIBRARIES = ('BareList.lib', 'GameSpyMgr.lib', 'LTGUIMgr.lib', 'StdLith.lib')
+PREBUILT = {'GameSpyMgr.lib': 'src/libraries/gamespy', 'StdLith.lib': 'src/libraries/stdlith'}
 RELEASED = 'assets/blood2src'
 
 
@@ -53,7 +55,12 @@ def make(dst=None, root=ROOT, released=None):
     import suites
 
     dst = str(dst or os.path.join(ROOT, 'build', 'src', 'game'))
-    released = Path(released or suites.input_path(RELEASED))
+    if released is None:
+        try:
+            released = suites.input_path(RELEASED)
+        except RuntimeError:                    # no original files on this computer
+            released = Path(ROOT) / RELEASED
+    released = Path(released)
     if os.path.exists(dst):
         shutil.rmtree(dst)
     shutil.copytree(Path(root) / GAME, dst)
@@ -65,7 +72,13 @@ def make(dst=None, root=ROOT, released=None):
         shutil.copyfile(Path(root) / source, target)
     (Path(dst) / 'Misc').mkdir(exist_ok=True)
     for name in LIBRARIES:
-        shutil.copyfile(released / 'Misc' / name, Path(dst) / 'Misc' / name)
+        source = Path(root) / PREBUILT.get(name, 'src/libraries') / name
+        if not source.is_file():
+            source = released / 'Misc' / name
+        if source.is_file():
+            shutil.copyfile(source, Path(dst) / 'Misc' / name)
+        elif name in PREBUILT:
+            raise FileNotFoundError(source)
     return dst
 
 

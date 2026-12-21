@@ -89,7 +89,7 @@
     "src/libraries/gamespy",
     "src/engine/server",
     "src/engine/public",
-    "build/engine_evidence/os_ltdev/image/appheaders",
+    "src/drivers/audio/devpack",
     "src/drivers/audio/dsndmgr"
    ],
    "evidence": "main project D:\\proj\\DE\\Build\\SoftSound (softsnd.dll): /GX /O2 like DSndMgr; proven by 74 EXACT functions incl. the EH frame + delete funclet of CVoiceMgr::Init (/GX), FPO/16-byte padded /O2 code; /G4 /G5 /Ox and _MBCS give identical code, /O1, /Ob2, /Od, /G6, /Op and no /GX differ. Headers: LithTech 1.0 AppHeaders (os_ltdev, 1998-05; DLink {m_pNext,m_pPrev}) + Blood II dstream.h + StdLith struct_bank.h/object_bank.h. See recon/drivers/LOG_softsound.md",

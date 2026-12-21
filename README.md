@@ -44,12 +44,15 @@ To update the table, run `scripts/measure.py`, then `scripts/readme_progress.py`
 
 ## What you need
 
-This repository holds source code, tools and documentation. It does not contain game data, original programs, libraries or compilers.
+This repository holds source code, tools and documentation. It does not contain game data, original programs or
+compilers. Two small libraries from Monolith's source release are included, because the game code links with them.
 
 | To do this | You need |
 |---|---|
 | Read or study the source | Nothing else |
-| Compile and verify it | Windows, Python 3.11 or later with `capstone` and `pefile`, the compilers in [docs/toolchain.md](docs/toolchain.md), and files from a legally obtained copy of Blood II 2.1 and its expansion in `assets/` ([list with hashes](docs/provenance.md#files-the-builds-need)) |
+| Build it | Windows, Python 3.11 or later with the packages in `requirements.txt`, and the compilers and SDKs in [docs/toolchain.md](docs/toolchain.md) |
+| Run it | Also the data files of a legally obtained copy of Blood II |
+| Compare it with the original programs | Also files from a legally obtained copy of Blood II 2.1 and its expansion in `assets/` ([list with hashes](docs/provenance.md#files-the-comparison-needs)) |
 
 The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the renderers. The scripts look for them in `C:\tools`; set
 `B2_TOOLS` to use another directory.
@@ -68,10 +71,20 @@ The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the 
 
 [docs/architecture.md](docs/architecture.md) describes the programs and how they talk to each other.
 
-## Build and verify
+## Build
 
 ```
 pip install -r requirements.txt
+python scripts/build_all.py
+```
+
+This compiles and links the game into `build/game`. It reads no original game file. `python scripts/build_all.py Client.exe` builds one
+program. The software renderer is not linked, because it is not complete. The engine programs have no icons, version information or
+dialogs, because the repository does not have those resources yet.
+
+## Compare with the original
+
+```
 python scripts/inventory.py         # once: unpack the original game modules
 python scripts/build_engine.py      # Client.exe and Server.dll functions
 python scripts/build_renderer.py    # renderers
@@ -79,7 +92,7 @@ python scripts/build_drivers.py     # sound and music drivers
 python scripts/measure.py           # game modules, linked and compared as whole files
 ```
 
-Each command compiles the source with the original compiler and compares every function with the original program.
+Each build command compiles the source with the original compiler and compares every function with the original program.
 
 To change the source, work on a copy and pass the result through the gate. `scripts/agent/promote.py` handles the engine, the renderers and
 the drivers, and `scripts/gate.py` handles the game code. The gate makes three clean builds and refuses a change that loses a proven

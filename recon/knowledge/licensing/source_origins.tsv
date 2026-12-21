@@ -1,5 +1,9 @@
 # Origin of every source file outside src/game. Lines in common (percent of the code lines, comments left out) with: Monolith's 1999 release, the public Jupiter sources, AVP2-Reconstructed.
 file	origin	terms	base_path	released_pct	jupiter_pct	avp2_pct
+src/drivers/audio/devpack/basetypes_de.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
+src/drivers/audio/devpack/de_codes.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
+src/drivers/audio/devpack/dlink.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
+src/drivers/audio/devpack/matrix_ops.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
 src/drivers/audio/dsndmgr/DSMStrm.cpp	project	GPL-2.0-or-later		1	4	4
 src/drivers/audio/dsndmgr/DSMStrm.h	project	GPL-2.0-or-later		0	2	0
 src/drivers/audio/dsndmgr/DSMStrmThread.cpp	project	GPL-2.0-or-later		8	2	5
@@ -263,6 +267,7 @@ src/engine/world/world_portal.h	project	GPL-2.0-or-later		12	0	0
 src/libraries/barelist/BareList.cpp	nolf-release	Monolith notices and src/game/EULA.txt	NOLF/Shared/BareList.cpp	0	55	52
 src/libraries/barelist/BareList.h	monolith-release	Monolith notices and src/game/EULA.txt		100	8	0
 src/libraries/gamespy/GameSpyMgr.h	monolith-release	Monolith notices and src/game/EULA.txt		100	5	1
+src/libraries/gamespy/GameSpyMgr.lib	monolith-release	Monolith notices and src/game/EULA.txt		0	0	0
 src/libraries/ltguimgr/CoolFont.cpp	project	GPL-2.0-or-later		1	0	0
 src/libraries/ltguimgr/LTGUIColumnTextCtrl.cpp	project	GPL-2.0-or-later		8	11	3
 src/libraries/ltguimgr/LTGUICommandHandler.cpp	project	GPL-2.0-or-later		0	100	0
@@ -330,6 +335,7 @@ src/libraries/stdlith/MoRect.h	monolith-release	Monolith notices and src/game/EU
 src/libraries/stdlith/MultiLinkList.h	monolith-release	Monolith notices and src/game/EULA.txt		100	92	18
 src/libraries/stdlith/ObjectBank.h	monolith-release	Monolith notices and src/game/EULA.txt		100	18	9
 src/libraries/stdlith/StdLith.h	monolith-release	Monolith notices and src/game/EULA.txt		100	0	0
+src/libraries/stdlith/StdLith.lib	monolith-release	Monolith notices and src/game/EULA.txt		0	0	0
 src/libraries/stdlith/StdLithDefs.h	monolith-release	Monolith notices and src/game/EULA.txt		100	67	0
 src/libraries/stdlith/Stdafx.h	project	GPL-2.0-or-later		0	0	0
 src/libraries/stdlith/StringHolder.cpp	jupiter	GPL-2.0-or-later	src/lithshared/stdlith/stringholder.cpp	0	82	100

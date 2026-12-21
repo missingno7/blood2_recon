@@ -11,17 +11,22 @@ This is an independent community project for preservation and modernization.
 It is free and non-commercial. It is not affiliated with, sponsored by or
 endorsed by the owners of Blood II or LithTech.
 
-The repository contains no game data, retail programs, game libraries or
-compilers. Playing the game needs a legally obtained copy of Blood II.
+The repository contains no game data, retail programs or compilers. It
+includes two small libraries from Monolith's source release. Playing the game needs a legally obtained copy of Blood II.
 Bundles that add commercial game files are not part of this project.
 
 
 Material from others
 
 Blood II source release, Monolith Productions, 1999
-    src/game, src/engine/public and the released headers in src/libraries.
+    src/game, src/engine/public, and the released headers and two prebuilt
+    libraries in src/libraries.
     Released so that the community could make modifications for the game.
     Terms: src/game/EULA.txt.
+
+LithTech developer pack, Monolith Productions, May 1998
+    Four interface headers in src/drivers/audio/devpack. We found no licence
+    text for them.
 
 LithTech Jupiter, Monolith Productions, LithTech Inc. and Touchdown
 Entertainment

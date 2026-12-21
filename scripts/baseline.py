@@ -64,8 +64,11 @@ def capture(out):
         built = scratch.build(root)
         if built['rc']:
             raise SystemExit('The clean build failed:\n' + built['log'][-3000:])
-        data = record(built['status'], built['objects'], units(), promote.object_identity, git('rev-parse', 'HEAD'),
-                      git('status', '--porcelain', '--untracked-files=no').splitlines())
+        if (suites.ROOT / '.git').exists():
+            head, dirty = git('rev-parse', 'HEAD'), git('status', '--porcelain', '--untracked-files=no').splitlines()
+        else:
+            head, dirty = '', ['exported copy without git history: revision and local changes unknown']
+        data = record(built['status'], built['objects'], units(), promote.object_identity, head, dirty)
     Path(out).write_bytes(gzip.compress(json.dumps(data, sort_keys=True).encode(), 9, mtime=0))
     for image, d in data['images'].items():
         strict = [r for r in d['rows'].values() if r[0] in STRICT]
