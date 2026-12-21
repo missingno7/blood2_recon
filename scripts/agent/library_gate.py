@@ -27,9 +27,10 @@ METHODS={
 
 def game_inputs():
     paths=[]
-    for folder in ('assets/blood2src','recon/ltguimgr','recon/patches/b2_21'):
-        paths.extend(p for p in (A.ROOT/folder).rglob('*') if p.is_file())
-    paths.extend(Path(t[4]) for t in measure.TARGETS)
+    for folder in (Path(A.suites.input_path('assets/blood2src')),
+                   A.ROOT / A.suites.source_component('ltguimgr'), A.ROOT / 'recon/patches/b2_21'):
+        paths.extend(p for p in folder.rglob('*') if p.is_file())
+    paths.extend(Path(measure.target_oracle(t[4], True)) for t in measure.TARGETS)
     return {str(p.resolve()):A.image_identity(p) for p in paths}
 
 
@@ -51,10 +52,10 @@ def game_build(root, use_source=True):
     root=Path(root).resolve();out=root/'game-check';out.mkdir()
     tree=out/'tree'
     if tree.exists() or not tree.resolve().is_relative_to(root): raise RuntimeError('Game tree is not fresh private storage')
-    mktree.make('b2_21',dst=str(tree))
+    mktree.make('b2_21',dst=str(tree),pristine=A.suites.input_path('assets/blood2src'))
     library=None
     if use_source and (root/BL.SOURCE).exists():
-        if A.sha((root/'recon/libs/misc/common/BareList.h').read_bytes())!=HEADER_SHA:
+        if A.sha((root/BL.HEADER).read_bytes())!=HEADER_SHA:
             raise RuntimeError('BareList header ABI differs')
         library=BL.build(root,out/'barelist')
         library['proof']=object_proof(library['object'])
@@ -67,6 +68,7 @@ def game_build(root, use_source=True):
         raise RuntimeError('Source LTGUI build failed')
     reports={}
     for name,project,cfg,outname,oracle in measure.TARGETS:
+        oracle=measure.target_oracle(oracle,True)
         dest=out/name
         args=[project,cfg,'--tc','msvc5_sp3','--dx','dx6sdk','--src',str(tree),'--out',str(dest),'--map']
         if project=='cshell': args+=['--lib-first',str(gui)]
@@ -108,22 +110,24 @@ def promote(winner,allow_neutral=False):
     A.ensure_consistent()
     source=Path(winner).read_bytes()
     metadata={'kind':'first-party-source-library','library':'BareList','source':BL.SOURCE,
-              'header':'recon/libs/misc/common/BareList.h','header_sha256':HEADER_SHA,
+              'header':BL.HEADER,'header_sha256':HEADER_SHA,
               'oracle':LIBRARY_ORACLE,'oracle_sha256':LIBRARY_SHA,'methods':METHODS,
               'source_build':'scripts/build_barelist.py','linked_targets':[t[0] for t in measure.TARGETS],
               'classification':'SIBLING_SOURCE_GUIDED_AND_LIBRARY_OBJECT_MATCHED',
               'limits':'No new engine/renderer/driver ledger claim; original library functions absent from linked peers remain library proof only.'}
-    manifest='recon/libs/barelist/manifest.json'
+    manifest=A.suites.manifest_path('barelist').relative_to(A.ROOT).as_posix()
     payload={BL.SOURCE:source,manifest:(json.dumps(metadata,indent=1)+'\n').encode()}
     with A.exclusive(A.LOCK):
         if A.RECOVERY_LOCK.exists(): raise RuntimeError('Publication recovery is in progress')
         inputs=A.canonical_inputs();external=game_inputs();ledger=L.load()
         old=(A.ROOT/BL.SOURCE).read_bytes() if (A.ROOT/BL.SOURCE).exists() else b''
+        library_dirs = A.suites.migrated_directories(A.suites.LEGACY_SOURCE_DIRS[-2], A.ROOT)
         A.acceptance_syntax({BL.SOURCE: (old, source)},
                             configurations=lambda _: {'BareList.lib': A.suites.input_path(LIBRARY_ORACLE)},
-                            macro_dirs=[A.ROOT / 'recon/libs', Path(A.suites.input_path('assets/blood2src/Misc')),
+                            macro_dirs=[*(A.ROOT / directory for directory in library_dirs),
+                                        Path(A.suites.input_path('assets/blood2src/Misc')),
                                         *A.syntax_include_dirs([('msvc5_sp3', 'dx6sdk')])])
-        if A.sha((A.ROOT/'recon/libs/misc/common/BareList.h').read_bytes())!=HEADER_SHA:
+        if A.sha((A.ROOT/BL.HEADER).read_bytes())!=HEADER_SHA:
             raise RuntimeError('BareList header changed')
         with S.tree(label='library-base') as broot:
             B=S.build(broot)

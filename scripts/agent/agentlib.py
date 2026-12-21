@@ -21,16 +21,16 @@ EXPERIMENTS = ROOT / 'recon' / 'experiments'       # tracked compact reasoning a
 RESULTS = ROOT / 'recon' / 'results'
 KNOWLEDGE = ROOT / 'recon' / 'knowledge'
 LANE_DIR = None                                    # search-only output override
-MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
 STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
 import suites, ledgercheck, syntax_gate
 SUITE = 'engine'
+MANIFEST = suites.manifest_path(SUITE, ROOT)
 STATE = ROOT / 'recon' / 'state'
 
 def configure(suite):
     global SUITE, MANIFEST, STATUS
     SUITE = suite
-    MANIFEST = ROOT / 'recon' / suite / 'manifest.json'
+    MANIFEST = suites.manifest_path(suite, ROOT)
     STATUS = ROOT / 'analysis' / (suite + '_recon_status.json')
 LOCK = AGENT / 'promotion.lock'
 JOURNAL = AGENT / 'promotion.json'
@@ -224,7 +224,13 @@ def tu_obj(tu): return suites.object_name(tu)
 def tu_key(tu): return tu['source'] + ('@' + tu_obj(tu) if tu.get('object') or tu.get('obj') else '')
 def tu_text_path(tu): return tu['source'].replace(chr(92), '/')
 
+def migrate_tu_key(key, root=None):
+    path, sep, obj = key.partition('@')
+    return suites.migrated_path(path, root or ROOT) + sep + obj
+
+
 def find_tu(man, key):
+    key = migrate_tu_key(key)
     hits = [t for t in man['translation_units'] if key in (tu_key(t), t['source'], tu_obj(t), tu_text_path(t))
             or tu_obj(t).lower() == key.lower() or os.path.basename(t['source']).lower() == key.lower()]
     if not hits and '/' not in key and '\\' not in key:
@@ -257,13 +263,17 @@ def canonical_inputs(pin_rev=None):
     # Walk only the trees whose files can qualify (source suites, state rows, provenance), not all of recon/:
     # results/, experiments/ and knowledge/ hold ~55k receipts that never enter this identity.
     recon = ROOT / 'recon'
-    candidates = [p for d in ('engine', 'renderer', 'drivers', 'libs') for p in _files(recon / d)]
+    source_dirs = tuple(dict.fromkeys((*SOURCE_TREES, suites.source_component('ltguimgr', ROOT) + '/')))
+    candidates = [p for d in source_dirs for p in _files(ROOT / d)]
+    candidates += [p for p in _files(ROOT / suites.MANIFEST_DIR)]
     candidates += [p for p in _files(STATE) if p.parent == STATE]
-    candidates += [p for p in (recon / 'provenance.json',) if p.is_file()]
+    candidates += [p for p in (recon / 'provenance.json', ROOT / suites.PATH_MIGRATIONS) if p.is_file()]
     for p in candidates:
-        source = p.relative_to(recon).parts[0] in ('engine', 'renderer', 'drivers', 'libs')
-        if (source and (p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl', '.rc') or p.name.startswith('manifest'))) or p.parent == STATE or p.name == 'provenance.json':
-            out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
+        rel = p.relative_to(ROOT).as_posix()
+        if ((rel.startswith(source_dirs) and p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl', '.rc'))
+                or p.name.startswith('manifest') or p.parent in (STATE, ROOT / suites.MANIFEST_DIR)
+                or rel in ('recon/provenance.json', suites.PATH_MIGRATIONS)):
+            out[rel] = sha(p.read_bytes())
     for suite in suites.SUITES:
         man = suites.manifest(suite)
         for d in external_include_dirs(man):
@@ -548,6 +558,7 @@ def resolve_scope(func=None, tu_hint=None, cluster=None):
         sources = {idx['targets'][m['target']]['tu'].split('@')[0] for m in c.get('members',[])
                    if isinstance(m,dict) and m.get('target') in idx['targets']}
         sources.update(c.get('sources',[]))
+        sources = {suites.migrated_path(src, ROOT) for src in sources}
         if not sources:
             raise ValueError('Cluster has no confirmed source ownership; record sources or use --tu')
         tus = [t for t in manifest()['translation_units'] if t['source'] in sources]
@@ -950,7 +961,7 @@ def private_files(root, man, tu):
     return {f for f in mine if f not in others} | {tu_text_path(tu)}
 
 
-SOURCE_TREES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
+SOURCE_TREES = suites.source_prefixes(ROOT)
 HEADER_SUFFIXES = ('.h', '.hpp', '.inl')
 
 
@@ -974,7 +985,8 @@ def shared_headers(root, graph=None):
     manifest TU includes, excluding every TU's own text."""
     graph = dependency_graph(root) if graph is None else graph
     texts = {tu_text_path(t) for s in suites.SUITES for t in suites.manifest(s, root)['translation_units']}
-    return {f: v for f, v in graph.items() if f not in texts and f.startswith(SOURCE_TREES)
+    prefixes = suites.source_prefixes(root)
+    return {f: v for f, v in graph.items() if f not in texts and f.startswith(prefixes)
             and f.endswith(HEADER_SUFFIXES)}
 
 
@@ -1017,17 +1029,18 @@ def apply_edits(root, edits, private, allow_dormant=False, new_files=()):
     NEW_FILES are paths introduced by a manifest delta and have no prior line endings to preserve.
     Returns ({relpath: new bytes}, [created or newly reachable relpaths])."""
     root = Path(root)
+    prefixes = suites.source_prefixes(root)
     new_files = {f.replace('\\', '/') for f in new_files}
     shared = None
     texts, originals, created, reachable = {}, {}, [], []
     for e in edits:
-        rel = e['file'].replace('\\', '/')
+        rel = suites.migrated_path(e['file'].replace('\\', '/'), root)
         if not rel or ':' in rel or Path(rel).is_absolute() or '..' in Path(rel).parts:
             raise ValueError('Patch path must be relative to the source tree: %s' % rel)
         if rel not in texts:
             if e.get('create'):
                 if (root / rel).exists() or e['old'] or e.get('base_sha256') or not (
-                        rel.startswith(SOURCE_TREES) and rel.endswith(HEADER_SUFFIXES)):
+                        rel.startswith(prefixes) and rel.endswith(HEADER_SUFFIXES)):
                     raise ValueError('Patch may create only absent headers in the reconstructed source trees '
                                      '(empty old, no base_sha256): %s' % rel)
                 texts[rel] = e['new']
@@ -1036,7 +1049,7 @@ def apply_edits(root, edits, private, allow_dormant=False, new_files=()):
             if rel not in private:
                 shared = shared_headers(root) if shared is None else shared
                 if rel not in shared:
-                    dormant = allow_dormant and rel.startswith(SOURCE_TREES) and rel.endswith(HEADER_SUFFIXES) \
+                    dormant = allow_dormant and rel.startswith(prefixes) and rel.endswith(HEADER_SUFFIXES) \
                         and (root / rel).is_file() and rel not in dependency_graph(root)
                     if not dormant:
                         raise ValueError('Patch outside claimed sources, private headers and the shared headers of '
@@ -1126,7 +1139,7 @@ def manifest_identity(root=None):
     """{relpath: sha256} of the selected suite's manifest*.json files: the base a manifest delta names."""
     root = Path(root or ROOT)
     return {p.relative_to(root).as_posix(): sha(p.read_bytes())
-            for p in sorted((root / 'recon' / SUITE).glob('manifest*.json'))}
+            for p in suites.manifest_paths(SUITE, root)}
 
 
 def _delta_fields(value, allowed, what):
@@ -1136,6 +1149,8 @@ def _delta_fields(value, allowed, what):
 
 
 def _delta_tu(man, ref, what):
+    if isinstance(ref, str):
+        ref = migrate_tu_key(ref)
     """The one TU of MAN whose key, else whose source path, is REF (exact; a reviewed delta uses no basename lookup)."""
     tus = man['translation_units']
     hits = [t for t in tus if tu_key(t) == ref] or [t for t in tus if t['source'] == ref]
@@ -1220,7 +1235,10 @@ def _check_new_tu(man, t, what):
     if not isinstance(t, dict) or set(t) - set(TU_FIELDS):
         raise ValueError('Manifest delta %s: the TU entry may use only %s' % (what, ', '.join(TU_FIELDS)))
     src, mods = t.get('source'), t.get('modules')
-    if not (isinstance(src, str) and src.startswith(SOURCE_TREES) and src.endswith(SOURCE_SUFFIXES) and
+    legacy = tuple(d + '/' for d in suites.LEGACY_SOURCE_DIRS[:-1])
+    prefixes = (legacy if any(unit['source'].startswith(legacy) for unit in man['translation_units'])
+                else SOURCE_TREES)
+    if not (isinstance(src, str) and src.startswith(prefixes) and src.endswith(SOURCE_SUFFIXES) and
             '\\' not in src and '..' not in src.split('/')):
         raise ValueError('Manifest delta %s: the source must be a .cpp/.c path under %s' % (what, ', '.join(SOURCE_TREES)))
     if not (isinstance(mods, list) and mods and len(set(mods)) == len(mods) and all(m in man['modules'] for m in mods)):
@@ -1242,7 +1260,7 @@ def _check_new_tu(man, t, what):
     if generated:
         raise ValueError('Manifest delta %s: generated-name patterns name their own TU; use a reviewed migration: %s'
                          % (what, generated[:3]))
-    outside = [d for d in t.get('include_dirs', []) if not d.startswith('recon/') and d not in suites.external_dirs(man)]
+    outside = [d for d in t.get('include_dirs', []) if not suites.local_include(d) and d not in suites.external_dirs(man)]
     if outside:
         raise ValueError('Manifest delta %s: include dirs outside recon/ must be existing external dirs of the suite: %s'
                          % (what, outside))
@@ -1664,10 +1682,12 @@ def load_delta(path, root=None, *, correction=False):
     if submitted != current:
         # Only the parent changes. apply_op compares every old fact with the live
         # manifest, then Review checks the old ledger, clean rows and native inputs.
-        if not (correction and current and isinstance(submitted, dict) and
-                'recon/%s/manifest.json' % SUITE in submitted and all(
-                    re.fullmatch(r'recon/%s/manifest[\w.-]*\.json' % re.escape(SUITE), rel) and
-                    isinstance(h, str) and re.fullmatch('[0-9a-f]{64}', h) and h != '0'*64
+        mapped = {suites.migrated_path(rel, root) for rel in submitted} if isinstance(submitted, dict) else set()
+        primary = suites.manifest_path(SUITE, root).relative_to(root).as_posix()
+        if not (correction and current and primary in mapped and
+                all((suites.migrated_path(rel, root) in current or
+                     re.fullmatch(r'recon/%s/manifest[\w.-]*\.json' % re.escape(SUITE), rel))
+                    and isinstance(h, str) and re.fullmatch('[0-9a-f]{64}', h) and h != '0'*64
                     for rel, h in submitted.items())):
             raise ValueError('Stale manifest delta: base %s, current %s' % (submitted, current))
         value = dict(value, base=current)

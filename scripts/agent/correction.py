@@ -57,7 +57,7 @@ def _identity(man, module, side):
     require(isinstance(side, dict) and set(side) == {'tu', 'object', 'symbol', 'fact', 'row'},
             'need exact TU, object, symbol, fact and row')
     t = A._delta_tu(man, side['tu'], 'correct')
-    require(A.tu_key(t) == side['tu'] and A.tu_obj(t) == side['object'] and module in t['modules'],
+    require(A.tu_key(t) == A.migrate_tu_key(side['tu']) and A.tu_obj(t) == side['object'] and module in t['modules'],
             'wrong TU, object or image')
     s, f = side['symbol'], side['fact']
     require(isinstance(s, str) and s.strip() and '!' not in s and not s.startswith('re:') and

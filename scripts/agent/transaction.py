@@ -4,14 +4,15 @@ from pathlib import Path
 
 import agentlib as A
 
-ALLOWED_PREFIXES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
+ALLOWED_PREFIXES = tuple(p + '/' for p in A.suites.LEGACY_SOURCE_DIRS[:-1]) + (
+    A.suites.SOURCE_DIR + '/', A.suites.MANIFEST_DIR + '/', A.suites.CORRECTION_DIR + '/')
 ALLOWED_FILES = ('analysis/engine_recon_status.json',
                  'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json',
                  'analysis/match_status.json')
 GAME_PATCH_NAME = r'[0-9]{4}-[a-zA-Z0-9][a-zA-Z0-9_-]*\.patch'
 
 
-def safe(root, rel):
+def safe(root, rel, migration=False):
     rel = Path(rel)
     p = (Path(root) / rel).resolve()
     if not p.is_relative_to(Path(root).resolve()) or '..' in rel.parts:
@@ -19,9 +20,13 @@ def safe(root, rel):
     r = rel.as_posix()
     state_file = r.startswith('recon/state/') and rel.parent.as_posix() == 'recon/state' and rel.suffix == '.tsv'
     game_patch = re.fullmatch(r'recon/patches/[a-zA-Z0-9_-]+/' + GAME_PATCH_NAME, r)
-    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file or game_patch):
+    tree_change = migration and (
+        r.startswith(A.suites.LEGACY_SOURCE_DIRS[-1] + '/')
+        or r in ('.gitattributes', 'recon/provenance.json', A.suites.PATH_MIGRATIONS)
+        or re.fullmatch(r'recon/results/tree-migration-[a-f0-9]{64}\.json', r))
+    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file or game_patch or tree_change):
         raise ValueError('Path outside the publishable set: %s' % r)
-    if (game_patch or r == 'analysis/match_status.json') and (Path(root).resolve() / rel) != p:
+    if (migration or game_patch or r == 'analysis/match_status.json') and (Path(root).resolve() / rel) != p:
         raise ValueError('Redirected game publication path: %s' % r)
     return p
 
@@ -52,7 +57,7 @@ def rollback(root, journal):
     data = json.loads(Path(journal).read_text())
     changes = []
     for row in data['files']:
-        p = safe(root, row['path'])
+        p = safe(root, row['path'], migration=data.get('migration') is True)
         old, new, cur = _u(row['before']), _u(row['after']), _read(p)
         if cur != old and cur != new:
             raise RuntimeError('Concurrent edit preserved; journal recovery needs manual resolution: %s' % p)
@@ -62,7 +67,7 @@ def rollback(root, journal):
     Path(journal).unlink()
 
 
-def publish(changes, root=None, journal=None, failpoint=None):
+def publish(changes, root=None, journal=None, failpoint=None, *, migration=False):
     """changes: [(relpath, expected_before_bytes | None for absent, new_bytes | None to delete)]."""
     root = Path(root or A.ROOT).resolve()
     journal = Path(journal or A.JOURNAL)
@@ -70,17 +75,20 @@ def publish(changes, root=None, journal=None, failpoint=None):
         raise RuntimeError('Pending publication journal: %s' % journal)
     rows, files = [], []
     for rel, before, after in changes:
-        p = safe(root, rel)
+        p = safe(root, rel, migration=migration)
         if _read(p) != before:
             raise RuntimeError('Canonical file changed before commit: %s' % rel)
         files.append((p, before, after))
         rows.append({'path': Path(rel).as_posix(), 'before': _b(before), 'after': _b(after)})
-    A.atomic_bytes(journal, json.dumps({'pid': os.getpid(), 'files': rows}).encode())
+    record = {'pid': os.getpid(), 'files': rows}
+    if migration:
+        record['migration'] = True
+    A.atomic_bytes(journal, json.dumps(record).encode())
     try:
         for p, before, after in files:
             if _read(p) != before:
                 raise RuntimeError('Canonical file changed during commit: %s' % p)
-            if before is None and after is not None and p.relative_to(root).parts[:2] == ('recon', 'patches'):
+            if before is None and after is not None and (migration or p.relative_to(root).parts[:2] == ('recon', 'patches')):
                 A.atomic_bytes(p, after, exclusive=True)
             else:
                 _write(p, after)

@@ -88,6 +88,7 @@ def _matches(record, targets):
         if len({t['function'] for t in hits}) != 1: hits = []
     hint = record.get('tu') or record.get('source')
     if isinstance(hint,str):
+        hint = A.migrate_tu_key(hint)
         scoped = [t for t in hits if hint in (t['tu'],t['source'])]
         if scoped: hits = scoped
         if not hits and not record.get('function'):

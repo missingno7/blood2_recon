@@ -625,7 +625,7 @@ class TemplateDefinitionTests(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_the_promoted_unit_a_instances_resolve_to_one_definition_each(self):
-        source, state = A.ROOT / 'recon/renderer/d3d/d3d_model_draw.cpp', A.ROOT / 'recon/state/d3d.ren.tsv'
+        source, state = A.ROOT / A.suites.migrated_path('recon/renderer/d3d/d3d_model_draw.cpp'), A.ROOT / 'recon/state/d3d.ren.tsv'
         if not (source.is_file() and state.is_file()):
             self.skipTest('no canonical unit A')
         text = source.read_bytes().decode('latin-1')
@@ -1472,11 +1472,15 @@ class ScopeTreeTests(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
 
+RENDERER_MANIFEST = A.suites.manifest_path('renderer', A.ROOT).relative_to(A.ROOT).as_posix()
+
+
 @unittest.skipIf(FAST, '--fast')
 class PromotionPublishTests(unittest.TestCase):
     """promote() with a manifest delta on the canonical renderer state; the three builds are stubbed with the
     accepted ledger rows (no compiler runs, --verify-only: nothing is published)."""
-    NEW = 'recon/renderer/d3d/ours_unitgate_selftest.cpp'
+    NEW = (Path(A.suites.migrated_path('recon/renderer/d3d/d3d_model_draw.cpp')).parent
+           / 'ours_unitgate_selftest.cpp').as_posix()
 
     def setUp(self):
         self.suite = A.SUITE
@@ -1549,7 +1553,7 @@ class PromotionPublishTests(unittest.TestCase):
         self.assertEqual(record['created'], [self.NEW])
         self.assertEqual(record['files'], {self.NEW: A.sha(source.read_bytes())})
         published = set(report['publish'])
-        must = {'recon/renderer/manifest.json', self.NEW} | {'recon/state/%s.tsv' % img for img, _ in rows} | \
+        must = {RENDERER_MANIFEST, self.NEW} | {'recon/state/%s.tsv' % img for img, _ in rows} | \
                {'analysis/%s_recon_status.json' % s for s in A.suites.SUITES}
         self.assertTrue(must <= published, (must - published))
         self.assertTrue(all(p in must or p.startswith('recon/state/') for p in published), published)
@@ -1571,7 +1575,7 @@ class PromotionPublishTests(unittest.TestCase):
         with mock.patch.object(S, 'build', side_effect=AssertionError('a stale delta must refuse before building')):
             with self.assertRaisesRegex(ValueError, 'Stale manifest delta'):
                 P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True,
-                          delta=delta('d4.json', base={'recon/renderer/manifest.json': '0' * 64}))
+                          delta=delta('d4.json', base={RENDERER_MANIFEST: '0' * 64}))
             with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):
                 other = next(u for u in A.manifest()['translation_units'] if A.tu_key(u) != A.tu_key(t))
                 P.promote(None, winner, tu_hint=A.tu_key(other), verify_only=True, allow_neutral=True, delta=delta('d5.json'))
@@ -1642,7 +1646,7 @@ class PromotionPublishTests(unittest.TestCase):
         self.assertEqual(record['identity_moves'], [[img, r[0], r[1], new_obj, r[1], r[2], r[3]]])      # the one image's claim only
         self.assertEqual(record['moved'][0]['modules'], [mod])                                          # and the receipt says so
         published = set(report['publish'])
-        self.assertTrue({'recon/renderer/manifest.json', self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertTrue({RENDERER_MANIFEST, self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
         self.assertFalse(published & {'recon/state/%s.tsv' % other for other in others}, published)     # the other images' rows did not change
         self.assertEqual(report['region_feedback']['protected_failures'], [])
         with mock.patch.object(S, 'build', side_effect=fake(wrong)), \
@@ -1719,7 +1723,7 @@ class PromotionPublishTests(unittest.TestCase):
         self.assertEqual((feedback['protected_failures'], feedback['strict_safe_exploratory']), ([], True))
         self.assertEqual(report['target'][mod], {'gains': [], 'losses': []})
         published = set(report['publish'])
-        self.assertTrue({'recon/renderer/manifest.json', self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertTrue({RENDERER_MANIFEST, self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
         self.assertFalse(published & {'recon/state/%s.tsv' % m for m in f.others}, published)                  # the SDK rows did not change
         built.clear()
         with mock.patch.object(S, 'build', side_effect=fake(f.broken)), \
@@ -1822,9 +1826,9 @@ class PromotionPublishTests(unittest.TestCase):
         self.assertEqual(sorted(report['region_feedback']['images'][mod]['items']['newly_strict']), gains)
         self.assertEqual(report['region_feedback']['protected_failures'], [])
         published = set(report['publish'])
-        self.assertTrue({'recon/renderer/manifest.json', 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertTrue({RENDERER_MANIFEST, 'recon/state/%s.tsv' % mod} <= published, published)
         self.assertNotIn(t['source'], published)                  # only the manifest and the accepted rows are published
-        self.assertTrue(all(p.startswith(('recon/state/', 'analysis/')) or p == 'recon/renderer/manifest.json' for p in published), published)
+        self.assertTrue(all(p.startswith(('recon/state/', 'analysis/')) or p == RENDERER_MANIFEST for p in published), published)
         for error, message, candidate in ((RuntimeError, 'gains strictness in no module', f.base),   # nothing proven at the addresses
                                           (RuntimeError, 'weakens|regressed', f.lost),              # a strict peer lost: the batch is refused
                                           (ValueError, 'not rows of their object.*' + folded, f.inert)):   # an inert locator
@@ -1908,7 +1912,7 @@ class PromotionPublishTests(unittest.TestCase):
             self.assertEqual(report['manifest_delta']['identity_moves'],
                              [[img, r[0], old, r[0], new, r[2], r[3]] for img, r in rows])
             published = set(report['publish'])
-            self.assertTrue({'recon/renderer/manifest.json', t['source']} | {'recon/state/%s.tsv' % img for img, _ in rows}
+            self.assertTrue({RENDERER_MANIFEST, t['source']} | {'recon/state/%s.tsv' % img for img, _ in rows}
                             <= published, published)
             self.assertEqual(report['region_feedback']['protected_failures'], [])
             with self.assertRaisesRegex(ValueError, 'do not define'):             # refused before the candidate build
@@ -1964,7 +1968,7 @@ class PromotionPublishTests(unittest.TestCase):
         receipt = K.read_receipt(report['result_file'])
         self.assertEqual(receipt['report']['manifest_delta']['not_linked_declared'],
                          report['manifest_delta']['not_linked_declared'])
-        self.assertIn('recon/renderer/manifest.json', report['publish'])
+        self.assertIn(RENDERER_MANIFEST, report['publish'])
 
     def test_promote_refuses_not_linked_unconfirmed_before_reproduction(self):
         f = self.not_linked_fixture('NOT_LINKED_UNCONFIRMED')

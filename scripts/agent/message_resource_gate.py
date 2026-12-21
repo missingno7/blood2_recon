@@ -15,8 +15,8 @@ from build import toolchain_env, tool
 
 COMPONENT = 'DE_Msg'
 MODULE = 'DE_Msg.dll'
-SOURCE_DIR = 'recon/engine/resources/DE_Msg'
-MANIFEST = SOURCE_DIR + '/manifest.json'
+SOURCE_DIR = A.suites.source_component('de_msg')
+MANIFEST = A.suites.manifest_path('de_msg').relative_to(A.ROOT).as_posix()
 ORACLE = 'assets/b2.1/DE_Msg.dll'
 ORACLE_SHA = '9e3635d7320d1e732d741658a3eb6e6d11facedc42c2a255623f69c602a684a5'
 SEED_DIR = 'assets/external/jupiter_jsj2008/runtime/winbuild/ltmsg'
@@ -25,6 +25,9 @@ SOURCE_HASHES = {
     'resource.h': 'be9c11c870f887f0a0881279117b59b092ba0a14b74062dbedf5b536ffec40c9',
     'Init.cpp': '42828b3c36a59d356553afe7b268f47a961be1415e5d640879686140175c6a6e',
 }
+RC_NAME = 'Lang/EN/ltmsg.rc'
+OLD_RC_INCLUDE = b'#include "..\\..\\resource.h"'
+MAPPED_RC_INCLUDE = b'#include "resource.h"'
 ANCESTRY_HASHES = dict(SOURCE_HASHES, **{
     'Lang/EN/ltmsg.rc': '78434d8d1468d425d6ad70d09593ef8e139584d24513ae3d56d0974470abdbc4',
 })
@@ -53,7 +56,11 @@ def source_payload(winner):
         if not path.is_file() or not path.resolve().is_relative_to(directory):
             raise ValueError('Missing or external DE_Msg source: ' + name)
         data = path.read_bytes()
-        if A.sha(data) != digest:
+        pinned = data
+        if (name == RC_NAME and SOURCE_DIR != Path(A.suites.LEGACY_COMPONENT_MANIFESTS['de_msg']).parent.as_posix()
+                and data.count(MAPPED_RC_INCLUDE) == 1):
+            pinned = data.replace(MAPPED_RC_INCLUDE, OLD_RC_INCLUDE)
+        if A.sha(pinned) != digest:
             raise ValueError('Reviewed DE_Msg source identity differs: ' + name)
         result[SOURCE_DIR + '/' + name] = data
     return result
@@ -98,9 +105,9 @@ def build_identity():
 def resource_inputs():
     result = {'shared_gate': A.sha(Path(R.__file__).read_bytes()), 'component_gate': A.sha(Path(__file__).read_bytes()),
               'build_identity': build_identity(), 'oracle': A.sha(Path(A.suites.input_path(ORACLE)).read_bytes())}
-    for name in (*SOURCE_HASHES, 'manifest.json'):
-        path = A.ROOT / SOURCE_DIR / name
-        result[SOURCE_DIR + '/' + name] = A.sha(path.read_bytes()) if path.exists() else None
+    for rel in (*(SOURCE_DIR + '/' + name for name in SOURCE_HASHES), MANIFEST):
+        path = A.ROOT / rel
+        result[rel] = A.sha(path.read_bytes()) if path.exists() else None
     for suite in A.suites.SUITES:
         path = A.ROOT / 'analysis' / (suite + '_recon_status.json')
         result['analysis/' + path.name] = A.sha(path.read_bytes()) if path.exists() else None
@@ -167,8 +174,9 @@ def resource_build(root, core, native):
     run(cl_command, env, directory, 'Init.compile.log', cwd=source)
     proof = init_object_proof(init)
     resource = directory / 'ltmsg.res'
-    rc_source = source / 'Lang/EN/ltmsg.rc'
-    rc_command = [tool(env, 'rc'), '/l', '0x409', '/d', 'NDEBUG', '/fo', str(resource), str(rc_source)]
+    rc_source = source / RC_NAME
+    rc_dirs = ['/i', str(source)] if MAPPED_RC_INCLUDE in rc_source.read_bytes() else []
+    rc_command = [tool(env, 'rc'), '/l', '0x409', '/d', 'NDEBUG', *rc_dirs, '/fo', str(resource), str(rc_source)]
     run(rc_command, env, directory, 'rc.log', cwd=rc_source.parent)
     if not resource.is_file():
         raise RuntimeError('Fresh DE_Msg RC compile produced no resource output')

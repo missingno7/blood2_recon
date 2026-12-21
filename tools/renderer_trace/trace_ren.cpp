@@ -22,7 +22,7 @@
 //    run above 100 fps advances the game faster than real time and distorts every behavioural comparison.
 //  * level 0: no thunks at all (pure pass-through: the engine calls the real slots directly).
 //
-// Structured reads of engine/renderer memory use the canonical layouts in recon/renderer/include/lt1_port_abi.h
+// Structured reads of engine/renderer memory use the canonical layouts in src/renderer/common/lt1_port_abi.h
 // and are guarded by SEH (an unreadable pointer becomes "null"/"bad" in the log, never a crash).
 // Output: JSON lines (one record per line). No asset content is written: textures and worlds are identified by
 // file name, objects by pointer + object id.

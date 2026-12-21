@@ -41,7 +41,7 @@ class LaneTests(unittest.TestCase):
                     self.assertEqual(K.read_receipt(expanded), receipt)
                     handoff = K.read_receipt(result)
                     self.assertEqual(handoff['full_receipt_sha256'], A.sha(expanded.read_bytes()))
-                    self.assertEqual(handoff['full_receipt'], str(expanded))
+                    self.assertEqual((A.ROOT / handoff['full_receipt']).resolve(), expanded.resolve())
                     self.assertTrue((A.EXPERIMENTS / 'patches' / (key + '.json')).is_file())
                     for p in (A.AGENT, A.TMP, A.EXPERIMENTS, E.BASELINES, E.OBJCACHE, expanded):
                         self.assertTrue(p.is_relative_to(lane))
@@ -275,7 +275,13 @@ class GameDiagnosticsTests(unittest.TestCase):
 
                 def check(args, lane, report):
                     self.assertTrue(lane.is_dir())
-                    self.assertEqual(Path(os.environ['TEMP']), lane / 'temp')
+                    active_temp = Path(os.environ['TEMP'])
+                    self.assertEqual(active_temp, Path(os.environ['TMP']))
+                    if lane == gate_lane:
+                        self.assertEqual(active_temp.parent, A.ROOT / 'build')
+                        self.assertTrue(active_temp.name.startswith('t-') and active_temp.is_dir())
+                    else:
+                        self.assertEqual(active_temp, lane / 'temp')
                     self.assertTrue(Path(report).is_relative_to(lane))
                     return 0
 

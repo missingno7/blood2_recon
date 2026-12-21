@@ -133,7 +133,8 @@ class MessageGateTests(SG.GateTests):
         self.assertEqual((builds, resources), (3, 3))
         self.assertEqual(set(result['baseline']), self.images)
         self.assertEqual(set(result['candidate']), self.images)
-        self.assertTrue(all(change[0].startswith(M.SOURCE_DIR) for change in publication.args[0]))
+        self.assertEqual({change[0] for change in publication.args[0]},
+                         {M.MANIFEST, *(M.SOURCE_DIR + '/' + name for name in M.SOURCE_HASHES)})
         self.assertEqual(len(publication.args[0]), 4)
 
     def test_resource_and_link_failures_never_publish(self):

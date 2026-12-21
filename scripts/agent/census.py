@@ -70,7 +70,7 @@ def rid(module, row):
 
 def manifest(suite):
     out = {'modules': {}, 'translation_units': [], 'libraries': {}}
-    for p in sorted((ROOT / 'recon' / suite).glob('manifest*.json')):
+    for p in suites.manifest_paths(suite, ROOT):
         m = load(p)
         for k in ('modules', 'libraries'):
             out[k].update(m.get(k, {}))

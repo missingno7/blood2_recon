@@ -2,10 +2,11 @@
 import argparse, hashlib, json, subprocess
 from pathlib import Path
 import build as historical
+import suites
 
-SOURCE = 'recon/libs/barelist/BareList.cpp'
+SOURCE = suites.migrated_path(suites.LEGACY_BARELIST_SOURCE)
 FLAGS = ['/nologo','/G5','/MT','/W3','/GX','/O2','/DWIN32','/DNDEBUG','/D_WINDOWS']
-HEADER = 'recon/libs/misc/common/BareList.h'
+HEADER = suites.migrated_path(suites.LEGACY_BARELIST_HEADER)
 
 
 def _hash(data):
@@ -14,10 +15,12 @@ def _hash(data):
 
 def measurement_inputs(root, out):
     """Only the reviewed, one-header source is eligible for in-run reuse."""
-    source, header = root / SOURCE, root / HEADER
+    source = root / suites.migrated_path(suites.LEGACY_BARELIST_SOURCE, root)
+    header = root / suites.migrated_path(suites.LEGACY_BARELIST_HEADER, root)
     expected = ('53488f222a23efcb810a701edc3d8b8dbc1dcd3339ce32c81e8e819579c71bc8',
                 '54df1e6d2f9dcd852bd76ce605fa369bb5407bac41deb91566c7a45ed88cc3b3')
-    if source.with_name(header.name).exists() or tuple(_hash(p.read_bytes()) for p in (source, header)) != expected:
+    local = source.with_name(header.name)
+    if (local != header and local.exists()) or tuple(_hash(p.read_bytes()) for p in (source, header)) != expected:
         return None
     env = historical.toolchain_env('msvc5_sp3', None)
     if any(env.get(k) for k in ('CL', '_CL_', 'LINK', '_LINK_', 'B2_CL_DIR', 'B2_LINK_DIR')):
@@ -93,13 +96,15 @@ class MeasurementBuilds:
 
 def build(root, out):
     root, out = Path(root).resolve(), Path(out).resolve()
-    source = root / SOURCE
+    rel = suites.migrated_path(suites.LEGACY_BARELIST_SOURCE, root)
+    header = suites.migrated_path(suites.LEGACY_BARELIST_HEADER, root)
+    source = root / rel
     if not source.is_file(): raise FileNotFoundError(source)
     out.mkdir(parents=True, exist_ok=True)
     (out/'Release').mkdir(exist_ok=True)
     env = historical.toolchain_env('msvc5_sp3',None)
     obj = out/'Release/BareList.obj'
-    args = [historical.tool(env,'cl'),*FLAGS,'/Irecon/libs/misc/common','/Fo'+str(obj),'/c',SOURCE]
+    args = [historical.tool(env,'cl'),*FLAGS,'/I'+Path(header).parent.as_posix(),'/Fo'+str(obj),'/c',rel]
     p = subprocess.run(args,cwd=root,env=env,capture_output=True,text=True,errors='replace')
     (out/'compile.log').write_text(p.stdout+p.stderr)
     if p.returncode: raise RuntimeError('BareList source compilation failed: '+p.stdout+p.stderr)

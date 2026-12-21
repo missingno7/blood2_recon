@@ -41,8 +41,9 @@ images' first-party code, so it can only grow by proving more of the original. R
   auto-generated build output remain external. Oracle material is expected under
   `assets/` (see `docs/provenance.md` for the expected layout and hashes); toolchains under `C:\tools`
   (`docs/toolchain.md`).
-- **Included:** ordinary reconstructed source, its provenance index, accepted per-image state and immutable experiment
-  history; scripts, curated classification (`analysis/components.json`), the external-material
+- **Included:** ordinary reconstructed source in `src/`, build manifests in `recon/manifests/`,
+  source provenance, accepted per-image state and immutable experiment history.
+  The repository also contains scripts, curated classification (`analysis/components.json`), the external-material
   record (`analysis/external_material.json`), documentation, and reconstruction changes as
   evidence-annotated patches against the released source (`recon/patches/<series>/`).
 
@@ -54,7 +55,7 @@ python scripts/components.py     # docs/component_inventory.md
 python scripts/measure.py        # build all source-available targets -> analysis/match_status.json
 python scripts/debt.py           # analysis/reconstruction_debt.json, docs/reconstruction_debt.md
 python scripts/engine_inventory.py  # analysis/engine_functions.json, docs/engine_function_inventory.md (no-source modules)
-python scripts/build_engine.py     # compile recon/engine TUs, strict-verify -> analysis/engine_recon_status.json
+python scripts/build_engine.py     # compile engine TUs from src/, strict-verify -> analysis/engine_recon_status.json
 python scripts/errnames.py         # RETURN_ERROR original names -> analysis/engine_errnames.json
 python scripts/atlas.py            # analysis/atlas.json, docs/atlas.md (reconstruction atlas)
 python scripts/seedsweep.py --seed avp2 --module Client.exe --module Server.dll
@@ -64,7 +65,7 @@ python scripts/build_renderer.py    # compile and strictly verify renderer TUs
 python scripts/deltaclass.py pe:assets/b2.1/Server.dll:0x13ab pe:assets/b2.1/Client.exe:0x14d0
 python scripts/deltacalib.py [--min-size N] [--exclude-ifdef] # raw and filtered cross-module calibration
 python scripts/ledgercheck.py --baseline build/refactor_baseline # per-function migration check
-python scripts/provenance.py diff recon/engine/DE/win/bindmgr.cpp # current vs pinned base
+python scripts/provenance.py diff src/engine/modules/bindmgr.cpp # current vs pinned base
 ```
 
 `analysis/atlas_corrections.json` is reviewed evidence and is committed; the atlas JSON and Markdown
@@ -105,7 +106,7 @@ under `recon/results/`; compact facts replace retired histories under `recon/kno
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
 
-`recon/libs/barelist/BareList.cpp` replaces the released BareList archive in normal
+`src/libraries/barelist/BareList.cpp` replaces the released BareList archive in normal
 CShell/Object measurement builds. It is compiled with VC5 SP3; the authentic archive stays
 a read-only comparison oracle. This closes source for five library methods without adding
 engine/renderer/driver ledger claims.

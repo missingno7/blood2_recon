@@ -8,14 +8,14 @@ I matched table assignments and virtual declarations against member uses in `ass
 
 The factory creates LTClientDE, fills the table, installs the manager, then allocates common and physics services. The chain is **196 ci_Init assignments → 31 cis_Init assignments → 5 tmgr_Init assignments**. The assignment count describes initialization. It does not specify byte offsets. The 220 project calls comprise 161 main/system slots, 5 text slots, 14 other client virtuals, 25 CSBase calls including StartHMessageWrite, 13 physics methods and 2 common methods. Public types, including default arguments where declared, come from `assets/blood2src/AppHeaders/{client_de,CSBase,common_de,physics_lt,clientshell_de}.h`. Inline accessors are witnessed by the factory and header lines 115–116, without inventing standalone RVAs.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::CreateLTClientDE @ 0x4c40` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_Init @ 0x6e00` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_Init @ 0xb7e0` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_Init @ 0x670d0`
+`src/engine/client/clientde_impl.cpp::CreateLTClientDE @ 0x4c40` · `src/engine/client/clientde_impl.cpp::ci_Init @ 0x6e00` · `src/engine/client/clientde_impl_sys.cpp::cis_Init @ 0xb7e0` · `src/engine/rendering/text_mgr.cpp::tmgr_Init @ 0x670d0`
 
 Addresses are **Client.exe RVAs** except for the explicitly labelled d3d.ren witnesses from `recon/state/d3d.ren.tsv`. Every unqualified recon citation resolves to an EXACT_MATCH row of `recon/state/Client.exe.tsv`, including shared or embedded-server code when cited. The first witness on each API rule is the implementation to port. Following references support delegated steps. Inline operations are covered by their containing function. C++ names, reconstructed fields and flag names are source interpretations. Exactness applies to that function, never automatically to callees or driver implementations. An explicit NON-STRICT label marks a dependent body outside accepted rows. See [the semantic audit](../semantic/AUDIT.md) for the residuals. The named source locations in OpenBlood2 are inspection targets, without build or runtime claims.
 
 ### Reading a rule
 
 * Unless a rule gives a later phase, it executes synchronously on the calling thread. Only the indicated callback paths dispatch to the script. In particular a direct pose setter does not synthesize a packet callback. Delegation to a selected driver preserves its return unless a mapping is stated. The API boundary ends at that driver.
-* **Null, wrong kind and stale are distinct.** A required pointer is dereferenced or forwarded without a protective check at this boundary. Do not infer a defined result for dangling pointers, invalid nonzero addresses, undersized buffers or unguarded nulls. A checked early exit leaves outputs/state unchanged except where writes precede it. In sound handle lookups the client path treats a non-null pointer as an instance and tests PLAYSOUND_CLIENT directly. “Unresolved” means a null handle or failed client-bit test, never a promise that a freed pointer is safe. `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140` A void no-op has no failure result. Borrowed outputs remain owned by the originating object or packet. Use safe storage when reproducing observable behavior.
+* **Null, wrong kind and stale are distinct.** A required pointer is dereferenced or forwarded without a protective check at this boundary. Do not infer a defined result for dangling pointers, invalid nonzero addresses, undersized buffers or unguarded nulls. A checked early exit leaves outputs/state unchanged except where writes precede it. In sound handle lookups the client path treats a non-null pointer as an instance and tests PLAYSOUND_CLIENT directly. “Unresolved” means a null handle or failed client-bit test, never a promise that a freed pointer is safe. `src/engine/audio/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140` A void no-op has no failure result. Borrowed outputs remain owned by the originating object or packet. Use safe storage when reproducing observable behavior.
 * OK is DRESULT 0, generic error 1. DBOOL true indicates success only where specified. Codes from `de_codes.h` include 21 not in world, 26 cannot remove server object, 35 sound init failure, 42 invalid world file, 44 invalid server packet, 48 unable to restore video, 49 server error, 59 node missing, 60 invalid parameters, 61 not found, 62 already exists, 63 disconnected, 64 inside, 65 outside, 70 unchanged, 72 kept same mode, 73 uninitialized, 74 already in 3D, 75 outside 3D and 83 no 3D provider. “Require renderer” fails with 73 first. “Require 3D” fails with 75 after renderer check. Colors, pointers, floats, status masks and booleans are distinct return domains.
 * Use 32-bit Windows widths. Byte, word and DWORD are 8, 16 and 32 bits. Bit values are masks unless marked as bit indices. Time is in seconds unless noted. Positions use world units, rotations use radians and quaternion components, 2D coordinates use pixels. Collision internals and server object lifetime are in [movement](../movement/SPEC.md) and [lifecycle](../lifecycle/SPEC.md). [Server networking](../servernet/SPEC.md) covers transport, clocks and prediction beyond the client call boundaries.
 
@@ -31,37 +31,37 @@ These proposed checks are ranked by likely player impact. The named entries belo
 
 ## Callback schedule
 
-1. **Manager frame.** Reset counters and optionally force light scale white. Only active clients sample time. Sleep follows sampling, then synchronize music and sound enable changes. Unless the demo console is up, forward downs then ups. Only active clients gather commands. Normal gather clears the other 255-byte bank, polls unless tracking, applies clear/disable, scans 0..254 and swaps before callbacks. Tracking alone can retain old axes. Playback instead reads three floats and byte changes, rejects count or index 255, toggles bank zero and rebuilds held IDs. The manager forwards changes before sending held commands for an open world. In recording mode store tag 1, three floats, byte change count then byte indices. Frame time records use tag 0 and client float seconds. Stop records tag 2. `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StopDemo @ 0x1dee0`
+1. **Manager frame.** Reset counters and optionally force light scale white. Only active clients sample time. Sleep follows sampling, then synchronize music and sound enable changes. Unless the demo console is up, forward downs then ups. Only active clients gather commands. Normal gather clears the other 255-byte bank, polls unless tracking, applies clear/disable, scans 0..254 and swaps before callbacks. Tracking alone can retain old axes. Playback instead reads three floats and byte changes, rejects count or index 255, toggles bank zero and rebuilds held IDs. The manager forwards changes before sending held commands for an open world. In recording mode store tag 1, three floats, byte change count then byte indices. Frame time records use tag 0 and client float seconds. Stop records tag 2. `src/engine/client/demo/DemoMgr.cpp::DemoMgr::StopDemo @ 0x1dee0`
 
-   `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ProcessAllInput @ 0xf0c0` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00`
+   `src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `src/engine/client/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60` · `src/engine/client/ClientMgr.cpp::CClientMgr::ProcessAllInput @ 0xf0c0` · `src/engine/client/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00`
 
 2. **Connected path.** Network update, optional embedded server update, zero game delta, drain packets, derive game delta from last game time, active prediction, PreUpdate then Update. Only active clients advance engine objects and then world surface effects when loaded. Call PostUpdate even when inactive. Refresh frame client object if present. Server or packet failure returns with disconnect before normal callbacks and the manager returns via cm_ProcessError. With a script but **no session** the sequence is PreUpdate → Update → UpdateObjects → PostUpdate with no activity test. The manager then updates enabled valid sound, handles console keys and performs diagnostics/pacing. Client GetFrameTime is separate from packet game delta.
 
-   `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update @ 0x109b0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/managers/C_Util.cpp::cm_ProcessError @ 0x1dc0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::UpdateAllSounds @ 0xf2a0` · `recon/engine/units/engine_avp2/ClientShell.cpp::cs_UpdateSurfaceEffects @ 0x10c10`
+   `src/engine/client/ClientShell.cpp::CClientShell::Update @ 0x109b0` · `src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/C_Util.cpp::cm_ProcessError @ 0x1dc0` · `src/engine/client/ClientMgr.cpp::CClientMgr::UpdateAllSounds @ 0xf2a0` · `src/engine/client/ClientShell.cpp::cs_UpdateSurfaceEffects @ 0x10c10`
 
 3. **Packet callback order.** Drain in retrieval order, stopping on first handler error and ending retrieval even on failure. Unknown top-level IDs go to file handling. A group uses one-byte lengths including the inner packet ID, zero terminates, oversized length gives 44, unknown grouped IDs are skipped. Reliable updates process this group before object, sound and removal records. Within an object change scale precedes position, rotation and attachments. New-object SFX is delivered after unpack. A deferred pose may still be pending when the script sees another message. OnMessage is the client handler at 0x5b780, distinct from the embedded server handler.
 
-   `recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::ProcessPackets @ 0x5cc20` · `recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::InitHandlers @ 0x59110` · `recon/engine/units/engine_avp2/shellnet.cpp::OnPacketGroupPacket @ 0x59440` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket @ 0x59620` · `recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `recon/engine/units/engine_avp2/shellnet.cpp::OnMessagePacket @ 0x5b780`
+   `src/engine/client/shellnet.cpp::CClientShell::ProcessPackets @ 0x5cc20` · `src/engine/client/shellnet.cpp::CClientShell::InitHandlers @ 0x59110` · `src/engine/client/shellnet.cpp::OnPacketGroupPacket @ 0x59440` · `src/engine/client/shellnet.cpp::OnUpdatePacket @ 0x59620` · `src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/shellnet.cpp::OnMessagePacket @ 0x5b780`
 
 4. **Pose schedule.** Prediction queues only when enabled, existing, no teleport (also no snap for rotation) and server period nonzero. Replace its list link, save target and set remaining time to period × multiplier. Otherwise dispatch immediately. In the enabled immediate path unlink and zero remaining before callback. In the disabled move path cache target after applying it. During pd_Update clamp negative elapsed time to zero, visit moving list then rotating list. Fraction = min(remaining,elapsed)/remaining, including a zero elapsed step. Lerp positions, slerp rotations. Call with false, commit, subtract consumed time, then on completion cache actual pose and unlink. Unguaranteed pose updates pass false for both input booleans. OpenBlood2 receiver interpolation mixes and normalizes quaternion components in `src/client/network_state.cpp::mix` and lacks these mutation points.
 
-   `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove @ 0x43d50` · `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate @ 0x43ed0` · `recon/engine/units/engine_avp2/predict.cpp::pd_Update @ 0x44040` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410`
+   `src/engine/client/predict.cpp::pd_OnObjectMove @ 0x43d50` · `src/engine/client/predict.cpp::pd_OnObjectRotate @ 0x43ed0` · `src/engine/client/predict.cpp::pd_Update @ 0x44040` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410`
 
 5. **Engine objects.** Surface sprites use unsigned game milliseconds. Models then sprites use positive truncated client milliseconds. Particles use positive client ms to gate work, advance sprite by ms and integrate positions using frame seconds. Grids test nonzero ms. Both clear 0x20000000 and 0x10, skip unless prior flags included 8 or 0x20000000, except changed particles also run. Processed systems set 0x10. Changed count or movement forces particle relocation before resetting count. Dirty lines relocate then clear dirty. This all happens between Update and PostUpdate when the object pass runs. The released PostUpdate draws a loading screen and flips immediately in loading/waiting states (`BloodClientShell.cpp#L2936`). A model key can therefore affect the same displayed frame. The released CBloodClientShell inherits empty PreUpdate and DemoSerialize, OnTouchNotify returning LT_OK and SRand calling srand(123) from AppHeaders/cpp_clientshell_de.h lines 55–70. The engine still dispatches these callbacks.
 
-   `recon/engine/units/managers/C_Util.cpp::CClientMgr::UpdateObjects @ 0x1970` · `recon/engine/units/cobject/cobject_wave.cpp::UpdateAnimations @ 0x1bf0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateAnimations @ 0x1ac0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdatePolyGrids @ 0x1c50` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
+   `src/engine/client/C_Util.cpp::CClientMgr::UpdateObjects @ 0x1970` · `src/engine/client/cobject_wave.cpp::UpdateAnimations @ 0x1bf0` · `src/engine/client/C_Util.cpp::cm_UpdateAnimations @ 0x1ac0` · `src/engine/client/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0` · `src/engine/client/C_Util.cpp::cm_UpdatePolyGrids @ 0x1c50` · `src/engine/client/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
 
 ### Removal and weapon ownership
 
 The released movement proxy sets CF_DONTSETDIMS plus CF_NOTIFYREMOVE (`MoveMgr.cpp#L1392`). The weapon view sets CF_NOTIFYMODELKEYS (`ViewWeapon.cpp#L1356`). When notified of removal, `BloodClientShell.cpp#L5622` clears the first matching right hand, left hand, seeing eye or orb reference. Otherwise an existing creature gets the chance to detach for an enemy or server-object match. Only the no-creature branch invokes RemoveSpecialFX. Replicating only a final absent owner can lose this distinction. The callback is synchronous between detach and removal from the object map.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectClientFlags @ 0x9a90` · `recon/engine/units/managers/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050` · `recon/engine/units/managers/C_Util.cpp::ClientStringKeyCallback @ 0x1b50` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectClientFlags @ 0x9a90` · `src/engine/client/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050` · `src/engine/client/C_Util.cpp::ClientStringKeyCallback @ 0x1b50` · `src/engine/client/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
 
 ## Startup sequence
 
 StartGame calls StartShell. Stop the demo and delete old session first, create and initialize replacement, store request type and lower console. Type 2 uses main driver, bit 1 lobby join else require session pointer (60). Type 3 looks up internet and connects to TCP address. Missing required driver gives 73. Both remote paths install driver after join success. Type 0 hosts via selected driver with lobby bit or normal host call. Lobby failure maps to 1. Other join, host and connect errors propagate. Other types follow local path. Recording takes priority over playback, clears the request world name after successful start, as does playback. Local startup creates server, passes nonempty game info, adds resources, listens locally, transfers host driver when present, connects local drivers and pumps network. Add/listen failure gives 49. Start a nonempty world with load objects and run world at current client time. World-start failure stores error, deletes candidate and returns 49. Playback copies back the saved world name. Publish shell only after success, initialize server console state and file connection, then send guaranteed HELLO with narrowed client-data word length and bytes. Return OK without checking delivery.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::StartShell @ 0xe4c0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Init @ 0x104a0` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::StartupClient @ 0x10620` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::StartupLocal @ 0x10630` · `recon/engine/units/managers/ClientMgr.cpp::cm_OnEnterServer @ 0xf990`
+`src/engine/client/ClientMgr.cpp::CClientMgr::StartShell @ 0xe4c0` · `src/engine/client/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `src/engine/client/ClientShell.cpp::CClientShell::Init @ 0x104a0` · `src/engine/client/ClientShell.cpp::CClientShell::StartupClient @ 0x10620` · `src/engine/client/ClientShell.cpp::CClientShell::StartupLocal @ 0x10630` · `src/engine/client/ClientMgr.cpp::cm_OnEnterServer @ 0xf990`
 
 ## Shared call details
 
@@ -69,57 +69,57 @@ StartGame calls StartShell. Stop the demo and delete old session first, create a
 
 On the D3D path, model setup adds scene light and, unless object flag 0x200 is set, dynamic light. Apply global scale then clamp each channel to 0..255. Before inverse light is calculated, copy the object flags and pointer, set hook flags to 1, and invoke the current scene hook with the user pointer if registered. Its light pointer aliases the current frame light. This ordering is specifically verified for d3d.ren.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40` · `d3d.ren recon/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren recon/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
+`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
 
 The released `BloodClientShell.cpp#L296` default hook, installed at line 1230, reads user flags. The first matching branch wins. Night goggles with bit 10 clear texture use and replace RGB with (0,255,0). Bit 7 makes all channels clamp(128+128 sin(πt),0,255). Bits 8 then 9 use g=clamp(192+64 sin(12πt),0,255), with red or green respectively set to g and both other channels 255−g. Time t is client seconds. These are shell-source effects using `Shared/ClientServerShared.h` masks. OpenBlood2's `src/app/model_lighting.cpp::ModelLighting::apply` lines 190–199 reproduce the green override. Test all three pulse cases with goggles disabled, including objects marked unlit.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectUserFlags @ 0x9990` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetTime @ 0x9250`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectUserFlags @ 0x9990` · `src/engine/client/clientde_impl.cpp::ci_GetTime @ 0x9250`
 
 ### Particle update flags
 
 The client particle pass gates by object flags and changed count as in the schedule. Within the selected update, PS_DUMB (8) returns before simulation. PS_NEVERDIE (4) skips lifetime aging. Otherwise subtract frame seconds first and remove only if lifetime <0. Integrate local position with old velocity, expand bounds, then add gravity × dt to vertical velocity. PS_BOUNCE (1) makes one vertical segment from system origin down 400 units. On hit the local floor is plane.normal.y × plane.distance minus origin.y. For negative vertical velocity and position strictly below that floor, clamp Y and multiply vertical velocity by −.5. PS_SHADOWS (2) has no branch in this integrator. `src/engine/particles.cpp::advance_particles` agrees on ordinary lifetime and integration order. Add the flag branches and system-wide bounce test around it.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetupParticleSystem @ 0xa1b0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0` · `recon/engine/units/engine_avp2/particlesystem.cpp::ps_UpdateParticles @ 0x43590` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0`
+`src/engine/client/clientde_impl.cpp::ci_SetupParticleSystem @ 0xa1b0` · `src/engine/client/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0` · `src/engine/effects/particlesystem.cpp::ps_UpdateParticles @ 0x43590` · `src/engine/client/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0`
 
 ### Intersection sequence
 
 The client segment path normalizes To−From, rejects normalized squared length below .5 or above 2, and selects polygon-reporting traversal for mask 4. There is no separate pre-division zero test here. Mask 1 enables object traversal on the main BSP. Search the fast-node list backward to the server partition. Mask 2 requires RAYHIT or SOLID on candidate objects. Quick sphere precedes optional user filter and then bounding box. Defer world models for further testing. World wins only at strictly smaller squared distance or when there is no object hit. Ties go to object. Both write hit point, plane, object and polygon. World supplies surface flags, object branch clears them. The filter can run synchronously inside both ray and segment calls.
 
-`recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment @ 0x240fc` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersections @ 0x250c7` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersectionsHPoly @ 0x24fcf` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_CheckNodeObjectsClient @ 0x24f49` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_HandlePossibleIntersection @ 0x2454c` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_TestWorldModels @ 0x2517c`
+`src/engine/world/FullIntersectLine.cpp::i_IntersectSegment @ 0x240fc` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersections @ 0x250c7` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersectionsHPoly @ 0x24fcf` · `src/engine/world/FullIntersectLine.cpp::i_CheckNodeObjectsClient @ 0x24f49` · `src/engine/world/FullIntersectLine.cpp::i_HandlePossibleIntersection @ 0x2454c` · `src/engine/world/FullIntersectLine.cpp::i_TestWorldModels @ 0x2517c`
 
 ### Message cursor and encoding
 
 A writer requires a non-null message or returns 60. Scalar writes return OK after invoking the underlying write even if an overflow bit was set. Scalar null reads diagnose invalid parameters and use the explicit fallback on each entry. Normal packet limit is 1024, cursor and length start at 1. Byte zero is reserved. Typed writes require cursor+width **strictly below** maximum, append in little-endian order and increase both counters, else set error bit 4. Raw writes clip to remaining capacity and can reach the limit. Typed reads require end strictly below allocation size and at most logical length. On failure mark bit 2, no normal advance, no defined zero fallback for the uninitialized local. Auto-reset means when no bytes remain and flag bit 1 is clear, return cursor to 1. Raw string-pointer read is an exception. See each reader for non-strict dispatch. The separate out-of-line CPacket::WriteType(unsigned long) 0x23f70 and float 0x491d0 are NON-STRICT per the semantic audit. The scalar writer rows rely on the strict inlined LMessage bodies.
 
-`recon/libs/packet/Packet.cpp::packet_Get @ 0x42700` · `recon/libs/packet/Packet.cpp::CPacket::Init @ 0x42820` · `recon/libs/packet/Packet.cpp::CPacket::WriteRaw @ 0x42ab0` · `recon/engine/units/managers/C_Util.cpp::CPacket::WriteType @ 0x1820` · `recon/engine/DE/NewNet/NetMgr.cpp::CPacket::ReadType @ 0x2c300` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadDWordFL @ 0x33aa0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadStringPointer @ 0x33920`
+`src/engine/networking/Packet.cpp::packet_Get @ 0x42700` · `src/engine/networking/Packet.cpp::CPacket::Init @ 0x42820` · `src/engine/networking/Packet.cpp::CPacket::WriteRaw @ 0x42ab0` · `src/engine/client/C_Util.cpp::CPacket::WriteType @ 0x1820` · `src/engine/networking/NetMgr.cpp::CPacket::ReadType @ 0x2c300` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadDWordFL @ 0x33aa0` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadStringPointer @ 0x33920`
 
 Compressed vectors pick largest absolute component A with strict replacement in X,Y,Z order. Remaining B,C are YZ, XZ or XY. Store A float then low words of trunc(abs(B or C)/abs(A) × 262143), then tag. Bits 7..6 encode dominant 0/1/2, bits 4..3 and 1..0 the two high pairs, bits 5 and 2 differing signs relative to A. No explicit zero-vector guard. Decode using signed A × reconstructed integer / **262144** and negate per tag. Selector 3 uses default X. This asymmetry affects repeated encoding of hit effects.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_WriteCompressVector @ 0x29d80` · `recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressVector @ 0x2a160`
+`src/engine/core/impl_common.cpp::ic_WriteCompressVector @ 0x29d80` · `src/engine/core/impl_common.cpp::ic_ReadCompressVector @ 0x2a160`
 
 Sending retains only masks 0x80 and 0x40. Null recipient fails internally. An unguaranteed nonlocal send can return internal success without queuing when either queue exceeds ConnTroubleCount2. Otherwise clear send wait and OR retained flags with low six ID bits before lag/send. The EndMessage2 status does not expose that distinction.
 
-`recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SendPacket @ 0x3f910` · `recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0`
+`src/engine/networking/NetMgr.cpp::CNetMgr::SendPacket @ 0x3f910` · `src/engine/client/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0` · `src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0`
 
 ### Shared blit rules
 
 When the renderer arrives, reset screen width/height and select RGB565 for buffer format zero, RGB555 otherwise. Red and blue drop three low bits. Green drops two in 565, three in 555. Pack red at bit 11 or 10, green at 5 and blue at 0. Restore the list in order, failing at the first failed surface. The per-surface conversion helper is non-strict.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 Unscaled blits reject missing source or destination with 60. Shift destination when clipping a negative source origin and vice versa. Trim right/bottom to destination capacity and source extent. Empty/outside gives OK. For screen destination with a renderer blit callback, submit buffer, rectangles, low 16-bit key and transparent option as appropriate and return OK. Else lock source then destination, copy WORD rows, unlock in reverse order. A lock/draw failure gives 1. Pixel rectangles are half-open.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_OpaqueDraw @ 0xc480` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_TransparentDraw @ 0xc510`
+`src/engine/client/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `src/engine/rendering/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0` · `src/engine/client/clientde_impl_sys.cpp::cis_OpaqueDraw @ 0xc480` · `src/engine/client/clientde_impl_sys.cpp::cis_TransparentDraw @ 0xc510`
 
 Scaling rejects null surfaces with 60. Missing rectangles mean full respective surfaces. For screen destination clip source first, divide clipped source extents by requested destination extents, truncate scaled destination overflow to adjust source. Visible and supported goes to BlitToScreen. Otherwise fall through to four-corner warp. Clamp source coordinates to [0,size−1], clip destination polygon to [0,size−1], invisible returns OK. Build scanline endpoints and return selected warp draw status. GDI text uses independently transparent fore/background, so two transparent colors leave pixels unchanged.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_ClipRectsScaled @ 0x2fe10` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
+`src/engine/client/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `src/engine/rendering/interface_helpers.cpp::cis_ClipRectsScaled @ 0x2fe10` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80` · `src/engine/rendering/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
 
 ### Transform precision boundary
 
 For backed world models the forced or ordinary move path rebuilds transform and, unless FLAG_BOXPHYSICS, transforms BSP geometry. Rotation alone and the combined setter set up matrices without that extra call at this boundary. Where geometry is transformed, [the audit](../semantic/AUDIT.md) records native transformed Y summation (Z+Y)+X, Z (X+Y)+Z and plane dot (X+Z)+Y. Preserve that order near boundaries. Collision internals inherit the separate qualifications in movement/SPEC.md. Do not promote a non-strict helper based on its caller's result.
 
-`recon/engine/units/managers/C_Util.cpp::cm_MoveObject @ 0x26b0` · `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject @ 0x2860` · `recon/engine/units/managers/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0`
+`src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/client/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0`
 
 
 ## Per-function rules
@@ -146,7 +146,7 @@ ClientDE · `DRESULT StartGame(StartGameRequest *pRequest)` · `BloodClientShell
 
 Replace the session synchronously. See startup sequence below for branches, request mutations and hello.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StartGame @ 0x7560` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::StartShell @ 0xe4c0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `recon/engine/units/managers/ClientMgr.cpp::cm_OnEnterServer @ 0xf990`
+`src/engine/client/clientde_impl.cpp::ci_StartGame @ 0x7560` · `src/engine/client/ClientMgr.cpp::CClientMgr::StartShell @ 0xe4c0` · `src/engine/client/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `src/engine/client/ClientMgr.cpp::cm_OnEnterServer @ 0xf990`
 
 #### GetGameMode
 
@@ -154,7 +154,7 @@ ClientDE · `DRESULT GetGameMode(int *mode)` · `BloodClientShell.cpp#L1614`
 
 Write shell mode or 5 when absent. Always OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetGameMode @ 0x7580`
+`src/engine/client/clientde_impl.cpp::ci_GetGameMode @ 0x7580`
 
 #### GetLocalClientID
 
@@ -162,7 +162,7 @@ ClientDE · `DRESULT GetLocalClientID(DDWORD *pID)` · `BloodClientShell.cpp#L45
 
 Zero output first. No shell or ID 0xffff gives 63. Otherwise widen the word to DWORD and return OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetLocalClientID @ 0x75b0`
+`src/engine/client/clientde_impl.cpp::ci_GetLocalClientID @ 0x75b0`
 
 #### IsConnected
 
@@ -170,7 +170,7 @@ ClientDE · `DBOOL IsConnected()` · `BloodClientShell.cpp#L2516`
 
 True exactly while a current session shell exists, even before an ID arrives.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IsConnected @ 0x75f0`
+`src/engine/client/clientde_impl.cpp::ci_IsConnected @ 0x75f0`
 
 #### Shutdown
 
@@ -178,7 +178,7 @@ ClientDE · `void Shutdown()` · `BloodClientShell.cpp#L1022`
 
 ShutdownWithMessage with empty format clears the exit message. Request quit only while processing window messages.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_Shutdown @ 0x7680` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ShutdownWithMessage @ 0x7640` · `recon/engine/DE/win/dsys_interface.cpp::dsi_OnClientShutdown @ 0x22410`
+`src/engine/client/clientde_impl.cpp::ci_Shutdown @ 0x7680` · `src/engine/client/clientde_impl.cpp::ci_ShutdownWithMessage @ 0x7640` · `src/engine/platform/win32/dsys_interface.cpp::dsi_OnClientShutdown @ 0x22410`
 
 #### ShutdownWithMessage
 
@@ -186,7 +186,7 @@ ClientDE · `void ShutdownWithMessage( char *pMsg, ... )` · `BloodClientShell.c
 
 Format varargs in 500 bytes without a size check. Copy nonempty text into bounded exit storage with terminator or clear it. PostQuitMessage(0) only if processing window messages.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ShutdownWithMessage @ 0x7640` · `recon/engine/DE/win/dsys_interface.cpp::dsi_OnClientShutdown @ 0x22410`
+`src/engine/client/clientde_impl.cpp::ci_ShutdownWithMessage @ 0x7640` · `src/engine/platform/win32/dsys_interface.cpp::dsi_OnClientShutdown @ 0x22410`
 
 ### Presentation and mode changes
 
@@ -196,7 +196,7 @@ ClientDE · `DRESULT FlipScreen(DDWORD flags)` · `BloodClientShell.cpp#L1109`
 
 Require renderer. Bit 1 permits full console if up, else small console if line count positive. Then swap if still initialized. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FlipScreen @ 0x7690` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ShowDrawSurface @ 0xf190`
+`src/engine/client/clientde_impl.cpp::ci_FlipScreen @ 0x7690` · `src/engine/client/ClientMgr.cpp::CClientMgr::ShowDrawSurface @ 0xf190`
 
 #### ClearScreen
 
@@ -204,7 +204,7 @@ ClientDE · `DRESULT ClearScreen(DRect *pClearRect, DDWORD flags)` · `BloodClie
 
 Require renderer. Copy and independently clamp edges to [0,width] or [0,height], or use whole screen. ForceClear ORs screen bit 1. Pass flags including render bit 2 to Clear. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ClearScreen @ 0x76f0`
+`src/engine/client/clientde_impl.cpp::ci_ClearScreen @ 0x76f0`
 
 #### Start3D
 
@@ -212,7 +212,7 @@ ClientDE · `DRESULT Start3D()` · `BloodClientShell.cpp#L2747`
 
 Require renderer. Already in 3D gives 74, else begin and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_Start3D @ 0x7800`
+`src/engine/client/clientde_impl.cpp::ci_Start3D @ 0x7800`
 
 #### RenderCamera
 
@@ -220,7 +220,7 @@ ClientDE · `DRESULT RenderCamera(HLOCALOBJ hCamera)` · `BloodClientShell.cpp#L
 
 Require renderer then 3D then live camera type or 60. Submit normal mode 1 with no object list. Ignore cm_Render refusal even for reentry. OK. Use current world context or zero, camera pose, both FOVs, full target or stored rect, light add and global scale.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_RenderCamera @ 0x7890` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40`
+`src/engine/client/clientde_impl.cpp::ci_RenderCamera @ 0x7890` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40`
 
 #### StartOptimized2D
 
@@ -228,7 +228,7 @@ ClientDE · `DRESULT StartOptimized2D()` · `NetStart.cpp#L1217`
 
 Require renderer and 3D. Call renderer start-2D and return OK, no additional nesting test.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StartOptimized2D @ 0x7aa0`
+`src/engine/client/clientde_impl.cpp::ci_StartOptimized2D @ 0x7aa0`
 
 #### EndOptimized2D
 
@@ -236,7 +236,7 @@ ClientDE · `DRESULT EndOptimized2D()` · `NetStart.cpp#L1219`
 
 Require renderer and 3D. End optimized mode and return OK even without a paired wrapper test.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_EndOptimized2D @ 0x7b30`
+`src/engine/client/clientde_impl.cpp::ci_EndOptimized2D @ 0x7b30`
 
 #### End3D
 
@@ -244,7 +244,7 @@ ClientDE · `DRESULT End3D()` · `BloodClientShell.cpp#L2752`
 
 Require renderer and 3D. End scene and return OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_End3D @ 0x7bc0`
+`src/engine/client/clientde_impl.cpp::ci_End3D @ 0x7bc0`
 
 #### GetRenderModes
 
@@ -252,7 +252,7 @@ ClientDE · `RMode* GetRenderModes()` · `MenuDisplay.cpp#L186`
 
 Enumerate *.ren in find order excluding directories, accumulating DLL modes into a nullable list.
 
-`recon/engine/DE/win/dsys_interface.cpp::dsi_GetRenderModes @ 0x21b60`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_GetRenderModes @ 0x21b60`
 
 #### RelinquishRenderModes
 
@@ -260,7 +260,7 @@ ClientDE · `void RelinquishRenderModes(RMode *pModes)` · `MenuDisplay.cpp#L222
 
 Free nodes from head using saved next. Null is safe.
 
-`recon/engine/DE/win/dsys_interface.cpp::dsi_RelinquishRenderModes @ 0x21c90`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_RelinquishRenderModes @ 0x21c90`
 
 #### SetRenderMode
 
@@ -268,7 +268,7 @@ ClientDE · `DRESULT SetRenderMode(RMode *pMode)` · `BloodClientShell.cpp#L1071
 
 Terminate with backup. Failure requests shutdown with restoration error and returns 48. Save current mode, try new mode, then old on failure. Both fail gives 48, restored gives 72. Only new success clears shutdown and returns OK. See render events.
 
-`recon/engine/DE/win/dsys_interface.cpp::dsi_SetRenderMode @ 0x21cd0` · `recon/engine/DE/win/render.cpp::r_TermRender @ 0x45650` · `recon/engine/DE/win/render.cpp::r_InitRender @ 0x45230` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_SetRenderMode @ 0x21cd0` · `src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `src/engine/client/clientde_impl_sys.cpp::cis_RendererIsHere @ 0xdb40` · `src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurfaces @ 0xdbc0` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 #### GetRenderMode
 
@@ -276,7 +276,7 @@ ClientDE · `DRESULT GetRenderMode(RMode *pMode)` · `MainMenus.cpp#L134`
 
 Copy entire global RMode including linkage into required output. OK.
 
-`recon/engine/DE/win/dsys_interface.cpp::dsi_GetRenderMode @ 0x21cb0`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_GetRenderMode @ 0x21cb0`
 
 #### ShutdownRender
 
@@ -284,7 +284,7 @@ ClientDE · `DRESULT ShutdownRender(DDWORD flags)` · `NetStart.cpp#L1263`
 
 Terminate with backup ignoring status, minimize for bit 1 then hide for bit 2, set shutdown true. OK.
 
-`recon/engine/DE/win/dsys_interface.cpp::dsi_ShutdownRender @ 0x21e40` · `recon/engine/DE/win/render.cpp::r_TermRender @ 0x45650`
+`src/engine/platform/win32/dsys_interface.cpp::dsi_ShutdownRender @ 0x21e40` · `src/engine/rendering/render.cpp::r_TermRender @ 0x45650`
 
 ### Resources and configuration
 
@@ -294,7 +294,7 @@ ClientDE · `FileEntry* GetFileList(char *pDirName)` · `MenuCustomLevel.cpp#L86
 
 Null file manager yields null. Traverse mounted trees in list order up to 40. Keep first case-insensitive basename, prepend base/full path and directory/file type. Caller owns nodes.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetFileList @ 0x7c50` · `recon/engine/units/client_filemgr/client_filemgr.cpp::cf_GetFileList @ 0x4620` · `recon/engine/DE/Shared/impl_common.cpp::ic_GetFileList @ 0x2c0d0` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindFileInList @ 0x2c270`
+`src/engine/client/clientde_impl.cpp::ci_GetFileList @ 0x7c50` · `src/engine/filesystem/client_filemgr.cpp::cf_GetFileList @ 0x4620` · `src/engine/core/impl_common.cpp::ic_GetFileList @ 0x2c0d0` · `src/engine/core/impl_common.cpp::ic_FindFileInList @ 0x2c270`
 
 #### FreeFileList
 
@@ -302,7 +302,7 @@ ClientDE · `void FreeFileList(FileEntry *pHead)` · `MenuBase.cpp#L709`
 
 Free each linked entry in order. Null is safe.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_FreeFileList @ 0x2c2b0`
+`src/engine/core/impl_common.cpp::ic_FreeFileList @ 0x2c2b0`
 
 #### GetWorldInfoString
 
@@ -310,7 +310,7 @@ ClientDE · `DRESULT GetWorldInfoString(char *pFilename, char *pInfoString, DDWO
 
 Open any-file ref or 61. Require version 0x38, skip two offsets, read length. Positive capacity copies at most capacity minus one plus NUL and reports truncated count. Zero capacity still writes NUL at index zero and reports stored length. Release stream, map parse failure to 42, else OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetWorldInfoString @ 0x7c70` · `recon/engine/DE/Common/World/de_mainworld.cpp::w_GetInfoString @ 0x1bd80`
+`src/engine/client/clientde_impl.cpp::ci_GetWorldInfoString @ 0x7c70` · `src/engine/world/de_mainworld.cpp::w_GetInfoString @ 0x1bd80`
 
 #### ReadConfigFile
 
@@ -318,7 +318,7 @@ ClientDE · `DRESULT ReadConfigFile(char *pFilename)` · `BloodClientShell.cpp#L
 
 Open text mode or 1. Dispatch each fgets chunk (500-byte buffer) immediately with flags 0 and SAVE variables. Close and OK regardless of command result.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ReadConfigFile @ 0x7d50` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_RunConfigFile @ 0x158e0`
+`src/engine/client/clientde_impl.cpp::ci_ReadConfigFile @ 0x7d50` · `src/engine/console/concommand.cpp::cc_RunConfigFile @ 0x158e0`
 
 ### Input axes
 
@@ -328,7 +328,7 @@ ClientDE · `void GetAxisOffsets(DFLOAT *offsets)` · `BloodClientShell.cpp#L686
 
 Copy exactly three floats from the last input gather without consuming them. Repeated reads within frame agree.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetAxisOffsets @ 0x7d90` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
+`src/engine/client/clientde_impl.cpp::ci_GetAxisOffsets @ 0x7d90` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
 
 ### Music and playlists
 
@@ -338,7 +338,7 @@ ClientDE · `DBOOL InitMusic( char *szMusicDLL )` · `Music.cpp#L72`
 
 Disabled music fails. Use supplied DLL or cdaudio.dll. Return whether the DBOOL-cast manager result equals zero.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_InitMusic @ 0x7df0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::AppInitMusic @ 0xea90`
+`src/engine/client/clientde_impl.cpp::ci_InitMusic @ 0x7df0` · `src/engine/client/ClientMgr.cpp::CClientMgr::AppInitMusic @ 0xea90`
 
 #### SetMusicDirectory
 
@@ -346,7 +346,7 @@ ClientDE · `DBOOL SetMusicDirectory( char *szMusicDirectory )` · `Music.cpp#L1
 
 Invalid music false. Stop immediately before returning driver SetDataDirectory result.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetMusicDirectory @ 0x7e10`
+`src/engine/client/clientde_impl.cpp::ci_SetMusicDirectory @ 0x7e10`
 
 #### InitInstruments
 
@@ -354,7 +354,7 @@ ClientDE · `DBOOL InitInstruments( char *szDLSFile, char *szStyleFile )` · `Mu
 
 Invalid false. Stop immediately even before testing instrument-set capability. If supported return driver DLS/style result else false.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_InitInstruments @ 0x7e40`
+`src/engine/client/clientde_impl.cpp::ci_InitInstruments @ 0x7e40`
 
 #### LoadSong
 
@@ -362,7 +362,7 @@ ClientDE · `DBOOL LoadSong(char *szSong)` · `Music.cpp#L173`
 
 Invalid false. Lookup first, create only on miss. True iff found or created.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_LoadSong @ 0x7e80`
+`src/engine/client/clientde_impl.cpp::ci_LoadSong @ 0x7e80`
 
 #### DestroyAllSongs
 
@@ -370,7 +370,7 @@ ClientDE · `void DestroyAllSongs()` · `Music.cpp#L213`
 
 Invalid no-op. Else destroy all songs through manager.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_DestroyAllSongs @ 0x7ec0`
+`src/engine/client/clientde_impl.cpp::ci_DestroyAllSongs @ 0x7ec0`
 
 #### StopMusic
 
@@ -378,7 +378,7 @@ ClientDE · `void StopMusic( DDWORD dwBoundaryFlags )` · `BloodClientShell.cpp#
 
 Invalid no-op. Forward boundary flags unchanged to Stop.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StopMusic @ 0x7f40`
+`src/engine/client/clientde_impl.cpp::ci_StopMusic @ 0x7f40`
 
 #### PauseMusic
 
@@ -386,7 +386,7 @@ ClientDE · `DBOOL PauseMusic()` · `BloodClientShell.cpp#L5691`
 
 Invalid false. Return driver Pause with immediate boundary.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_PauseMusic @ 0x7f60`
+`src/engine/client/clientde_impl.cpp::ci_PauseMusic @ 0x7f60`
 
 #### ResumeMusic
 
@@ -394,7 +394,7 @@ ClientDE · `DBOOL ResumeMusic()` · `BloodClientShell.cpp#L5693`
 
 Invalid false. Return driver Resume result.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ResumeMusic @ 0x7f80`
+`src/engine/client/clientde_impl.cpp::ci_ResumeMusic @ 0x7f80`
 
 #### AddSongToPlayList
 
@@ -402,7 +402,7 @@ ClientDE · `DBOOL AddSongToPlayList(char *szPlayList, char *szSong)` · `Music.
 
 Invalid manager or either name null gives false. Lookup or create list, then song. Stop on failure leaving earlier creations. Return AddSongToList.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_AddSongToPlayList @ 0x7fa0`
+`src/engine/client/clientde_impl.cpp::ci_AddSongToPlayList @ 0x7fa0`
 
 #### PlayList
 
@@ -410,7 +410,7 @@ ClientDE · `DBOOL PlayList( char *szPlayList, char *szTransition, DBOOL bLoop, 
 
 Invalid or null name or unknown list gives false. Optional transition is looked up then created if absent, failure false. Return driver result with transition, loop and boundary unchanged.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_PlayList @ 0x8060`
+`src/engine/client/clientde_impl.cpp::ci_PlayList @ 0x8060`
 
 #### SetMusicVolume
 
@@ -418,7 +418,7 @@ ClientDE · `void SetMusicVolume( short wVolume )` · `BloodClientShell.cpp#L116
 
 Invalid or no capability no-op. Forward signed volume without wrapper clamp.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetMusicVolume @ 0x8190`
+`src/engine/client/clientde_impl.cpp::ci_SetMusicVolume @ 0x8190`
 
 ### Sound and listener
 
@@ -428,7 +428,7 @@ ClientDE · `DRESULT InitSound( InitSoundInfo *pSoundInfo )` · `BloodClientShel
 
 Null descriptor gives 1. Copy request then clear results. RELOADSOUNDS preserves existing instances when present. Cap software request at 128, constrain 3D and software to shared 128 budget, set reverb result if supported, cap volume at 100. Propagate 35 for init failure, 83 for no 3D provider or OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_InitSound @ 0x8270` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::Init @ 0x60b30`
+`src/engine/client/clientde_impl.cpp::ci_InitSound @ 0x8270` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::Init @ 0x60b30`
 
 #### GetSound3DProviderLists
 
@@ -436,7 +436,7 @@ ClientDE · `DRESULT GetSound3DProviderLists( Sound3DProvider *&pSound3DProvider
 
 Clear output. Forward verify flag. Manager failure gives 1. Prepend independent nodes with bounded terminated names, capabilities and IDs, reversing provider order. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetSound3DProviderLists @ 0x81c0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::Get3DProviderLists @ 0x61610`
+`src/engine/client/clientde_impl.cpp::ci_GetSound3DProviderLists @ 0x81c0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::Get3DProviderLists @ 0x61610`
 
 #### ReleaseSound3DProviderList
 
@@ -444,7 +444,7 @@ ClientDE · `void ReleaseSound3DProviderList( Sound3DProvider *pSound3DProviderL
 
 Delete linked nodes in order through next-provider field. Null safe.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ReleaseSound3DProviderList @ 0x8250`
+`src/engine/client/clientde_impl.cpp::ci_ReleaseSound3DProviderList @ 0x8250`
 
 #### SetSoundVolume
 
@@ -452,7 +452,7 @@ ClientDE · `void SetSoundVolume( unsigned short nVolume )` · `BloodClientShell
 
 Invalid manager or absent driver no-op. Narrow to byte before capping at 100. Set byte master from volume times 1.27 under lock.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetSoundVolume @ 0x82f0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::SetVolume @ 0x62a00`
+`src/engine/client/clientde_impl.cpp::ci_SetSoundVolume @ 0x82f0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::SetVolume @ 0x62a00`
 
 #### SetReverbProperties
 
@@ -460,7 +460,7 @@ ClientDE · `DRESULT SetReverbProperties( ReverbProperties *pReverbProperties )`
 
 Null 60, invalid or neither software nor 3D reverb 1. Apply selected fields only. Out-of-range acoustics becomes generic. Clamp volume 0..1, reflect 0..5 s, decay .001..20 s and damping 0..2. Mutate inputs except reflect. Changes except reflect trigger 3D environment, volume and decay updates. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetReverbProperties @ 0x8320` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::SetReverbProperties @ 0x63400`
+`src/engine/client/clientde_impl.cpp::ci_SetReverbProperties @ 0x8320` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::SetReverbProperties @ 0x63400`
 
 #### PlaySound
 
@@ -468,7 +468,7 @@ ClientDE · `DRESULT PlaySound( PlaySoundInfo *pPlaySoundInfo )` · `BloodClient
 
 Absent client gives 1. Mutate required descriptor first, clearing TIME 0x20, ATTACHED 8 and TIMESYNC 0x200 and setting CLIENT 0x100. Resolve client sound at offset 0 ms. Invalid/disabled audio or unresolved file gives 1. Then clear output handle on manager entry. FILESTREAM 0x400 requests stream. CLIENTLOCAL 0x800 with bound listener or neither spatial bit selects local. Else ambient 1 wins over 3D 2. Local uses listener, radii 5/10. Spatial uses requested position and inner radius, outer plus .01. Volume 100 unless control 0x40. Init sets client handle to instance and starts duration timer even without GETHANDLE. Append only if count <128, else terminate instance and return 1. Buffer/allocation failures give 1. Otherwise return init result.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_PlaySound @ 0x83c0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::PlaySound @ 0xf1e0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::PlaySound @ 0x62bd0` · `recon/engine/units/engine_avp2/SoundInstance.cpp::CSoundInstance::Init @ 0x5ed20` · `recon/engine/units/engine_avp2/SoundInstance.cpp::CLocalSoundInstance::Init @ 0x5f880` · `recon/engine/units/engine_avp2/SoundInstance.cpp::CAmbientSoundInstance::Init @ 0x5fac0` · `recon/engine/units/engine_avp2/SoundInstance.cpp::C3DSoundInstance::Init @ 0x600a0`
+`src/engine/client/clientde_impl.cpp::ci_PlaySound @ 0x83c0` · `src/engine/client/ClientMgr.cpp::CClientMgr::PlaySound @ 0xf1e0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::PlaySound @ 0x62bd0` · `src/engine/audio/SoundInstance.cpp::CSoundInstance::Init @ 0x5ed20` · `src/engine/audio/SoundInstance.cpp::CLocalSoundInstance::Init @ 0x5f880` · `src/engine/audio/SoundInstance.cpp::CAmbientSoundInstance::Init @ 0x5fac0` · `src/engine/audio/SoundInstance.cpp::C3DSoundInstance::Init @ 0x600a0`
 
 #### PauseSounds
 
@@ -476,7 +476,7 @@ ClientDE · `void PauseSounds( )` · `BloodClientShell.cpp#L1662`
 
 Invalid manager no-op. Pause each non-null instance in ascending slot order. Silence if playing. First pause stores remaining timer and sets flag 0x20. Increment nesting count.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_PauseSounds @ 0x8570` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::Pause @ 0x63360` · `recon/engine/units/engine_avp2/SoundInstance.cpp::CSoundInstance::Pause @ 0x5f030`
+`src/engine/client/clientde_impl.cpp::ci_PauseSounds @ 0x8570` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::Pause @ 0x63360` · `src/engine/audio/SoundInstance.cpp::CSoundInstance::Pause @ 0x5f030`
 
 #### ResumeSounds
 
@@ -484,7 +484,7 @@ ClientDE · `void ResumeSounds( )` · `BloodClientShell.cpp#L7597`
 
 Invalid manager no-op. Resume non-null instances in ascending slot order. Ignore per-instance error for absent pause. Decrement count and only at zero clear 0x20, restore timer, zero saved time.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ResumeSounds @ 0x8580` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::Resume @ 0x633b0` · `recon/engine/units/engine_avp2/SoundInstance.cpp::CSoundInstance::Resume @ 0x5f060`
+`src/engine/client/clientde_impl.cpp::ci_ResumeSounds @ 0x8580` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::Resume @ 0x633b0` · `src/engine/audio/SoundInstance.cpp::CSoundInstance::Resume @ 0x5f060`
 
 #### GetSoundDuration
 
@@ -492,7 +492,7 @@ ClientDE · `DRESULT GetSoundDuration( HSOUNDDE hSound, DFLOAT *fDuration )` · 
 
 Missing client or invalid sound manager returns OK without writing. Else null handle/output or missing client instance/buffer gives 60. Write buffer ms divided by 1000 and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetSoundDuration @ 0x8590` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140`
+`src/engine/client/clientde_impl.cpp::ci_GetSoundDuration @ 0x8590` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140`
 
 #### IsDone
 
@@ -500,7 +500,7 @@ ClientDE · `DBOOL IsDone( HSOUNDDE pSoundHandle )` · `StatusBar.cpp#L1668`
 
 No client or unresolved client sound means true. Otherwise test DONE flag.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IsDone @ 0x8690` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140`
+`src/engine/client/clientde_impl.cpp::ci_IsDone @ 0x8690` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140`
 
 #### KillSound
 
@@ -508,7 +508,7 @@ ClientDE · `void KillSound( HSOUNDDE pSoundHandle )` · `BloodClientShell.cpp#L
 
 No client or unresolved client handle no-op. Else remove that instance now, moving the final entry into its vacated slot and updating the index.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_KillSound @ 0x86c0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::RemoveInstance @ 0x62010`
+`src/engine/client/clientde_impl.cpp::ci_KillSound @ 0x86c0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::FindSoundInstance @ 0x62140` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::RemoveInstance @ 0x62010`
 
 #### SetListener
 
@@ -516,7 +516,7 @@ ClientDE · `void SetListener( DBOOL bListenerInClient, DVector *pPos, DRotation
 
 Compare position to last listener. Teleport only for squared distance >1048576. Pass null axes if client-bound or no rotation, else quaternion forward and up into manager forward and right slots. Store binding first. Invalid/disabled or client-bound stops explicit update. Copy supplied position, also last if teleport. Copy axes and cross for third. Ignore result.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetListener @ 0x86f0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::SetListener @ 0x63150`
+`src/engine/client/clientde_impl.cpp::ci_SetListener @ 0x86f0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::SetListener @ 0x63150`
 
 ### Movie playback
 
@@ -526,7 +526,7 @@ ClientDE · `DRESULT StartVideo(char *pFilename, DDWORD flags)` · `BloodClientS
 
 One movie. Require renderer, DirectDraw/backbuffer, Smack API, successful open, display and system surface. Failure 11. Open flags 0xfe000 OR ((flags AND 2) shifted 19), clear and center native-size surface, retain flags, OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StartVideo @ 0x8940` · `recon/engine/DE/win/de_video.cpp::vid_StartVideo @ 0x1d5f0`
+`src/engine/client/clientde_impl.cpp::ci_StartVideo @ 0x8940` · `src/engine/platform/win32/de_video.cpp::vid_StartVideo @ 0x1d5f0`
 
 #### StopVideo
 
@@ -534,7 +534,7 @@ ClientDE · `DRESULT StopVideo()` · `BloodClientShell.cpp#L7857`
 
 Close live movie, release surface, unload module, clear backbuffer. OK even idle.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StopVideo @ 0x8960` · `recon/engine/DE/win/de_video.cpp::vid_StopVideo @ 0x1d910`
+`src/engine/client/clientde_impl.cpp::ci_StopVideo @ 0x8960` · `src/engine/platform/win32/de_video.cpp::vid_StopVideo @ 0x1d910`
 
 #### UpdateVideo
 
@@ -542,7 +542,7 @@ ClientDE · `DRESULT UpdateVideo()` · `BloodClientShell.cpp#L7962`
 
 Always OK. Missing state no-op. If due, lock, decode if lock succeeds and unlock. Blit even while waiting, bit 1 stretches otherwise centered/clipped. If due, stop on frame count minus one else advance one.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_UpdateVideo @ 0x8970` · `recon/engine/DE/win/de_video.cpp::vid_UpdateVideo @ 0x1d970`
+`src/engine/client/clientde_impl.cpp::ci_UpdateVideo @ 0x8970` · `src/engine/platform/win32/de_video.cpp::vid_UpdateVideo @ 0x1d970`
 
 #### IsVideoPlaying
 
@@ -550,7 +550,7 @@ ClientDE · `DRESULT IsVideoPlaying()` · `BloodClientShell.cpp#L7964`
 
 Live Smack handle gives 12, absent 13 regardless of presented frame.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IsVideoPlaying @ 0x8980` · `recon/engine/DE/win/de_video.cpp::vid_IsVideoPlaying @ 0x1d960`
+`src/engine/client/clientde_impl.cpp::ci_IsVideoPlaying @ 0x8980` · `src/engine/platform/win32/de_video.cpp::vid_IsVideoPlaying @ 0x1d960`
 
 ### Resource strings
 
@@ -560,7 +560,7 @@ ClientDE · `HSTRING FormatString(int messageCode, ...)` · `BloodClientShell.cp
 
 Need client resource module. Load ID into 5000-byte temp then FormatMessage with varargs. Failure null. Wrap result, free temporary, return owned HSTRING.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FormatString @ 0x8990` · `recon/engine/DE/win/stringmgr.cpp::str_FormatString @ 0x643d0` · `recon/engine/DE/win/stringmgr.cpp::str_CreateString @ 0x644a0` · `recon/engine/DE/win/stringmgr.cpp::str_FreeStringBuffer @ 0x64490`
+`src/engine/client/clientde_impl.cpp::ci_FormatString @ 0x8990` · `src/engine/core/stringmgr.cpp::str_FormatString @ 0x643d0` · `src/engine/core/stringmgr.cpp::str_CreateString @ 0x644a0` · `src/engine/core/stringmgr.cpp::str_FreeStringBuffer @ 0x64490`
 
 #### CopyString
 
@@ -568,7 +568,7 @@ ClientDE · `HSTRING CopyString(HSTRING hString)` · `BloodSplatFX.cpp#L49`
 
 Null returns null. Increment wrapper count and return identical handle.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CopyString @ 0x8a00` · `recon/engine/DE/win/stringmgr.cpp::str_CopyString @ 0x645d0`
+`src/engine/client/clientde_impl.cpp::ci_CopyString @ 0x8a00` · `src/engine/core/stringmgr.cpp::str_CopyString @ 0x645d0`
 
 #### CreateString
 
@@ -576,7 +576,7 @@ ClientDE · `HSTRING CreateString(char *pString)` · `BloodClientShell.cpp#L1952
 
 Null returns null. Empty uses shared singleton. Otherwise allocate ANSI length+1, copy including terminator and link with count one.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CreateString @ 0x8a20` · `recon/engine/DE/win/stringmgr.cpp::str_CreateStringAnsi @ 0x64530`
+`src/engine/client/clientde_impl.cpp::ci_CreateString @ 0x8a20` · `src/engine/core/stringmgr.cpp::str_CreateStringAnsi @ 0x64530`
 
 #### FreeString
 
@@ -584,7 +584,7 @@ ClientDE · `void FreeString(HSTRING hString)` · `BloodClientShell.cpp#L565`
 
 Null and empty singleton no-op. Decrement ordinary count and unlink/free at zero.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_FreeString @ 0x2c0b0` · `recon/engine/DE/win/stringmgr.cpp::str_FreeString @ 0x645e0`
+`src/engine/core/impl_common.cpp::ic_FreeString @ 0x2c0b0` · `src/engine/core/stringmgr.cpp::str_FreeString @ 0x645e0`
 
 #### GetStringData
 
@@ -592,7 +592,7 @@ ClientDE · `char* GetStringData(HSTRING hString)` · `BloodClientShell.cpp#L802
 
 Null returns global empty string. Else borrow wrapper bytes without retaining.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetStringData @ 0x8aa0` · `recon/engine/DE/win/stringmgr.cpp::str_GetStringData @ 0x64680`
+`src/engine/client/clientde_impl.cpp::ci_GetStringData @ 0x8aa0` · `src/engine/core/stringmgr.cpp::str_GetStringData @ 0x64680`
 
 ### Traces and hit selection
 
@@ -602,7 +602,7 @@ ClientDE · `DBOOL IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersec
 
 No client, session, world or BSP gives false. Else client BSP query. See intersection sequence. Miss leaves hit record alone.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment @ 0x240fc` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersections @ 0x250c7` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersectionsHPoly @ 0x24fcf` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_CheckNodeObjectsClient @ 0x24f49` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_HandlePossibleIntersection @ 0x2454c`
+`src/engine/client/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0` · `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment @ 0x240fc` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersections @ 0x250c7` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersectionsHPoly @ 0x24fcf` · `src/engine/world/FullIntersectLine.cpp::i_CheckNodeObjectsClient @ 0x24f49` · `src/engine/world/FullIntersectLine.cpp::i_HandlePossibleIntersection @ 0x2454c`
 
 #### CastRay
 
@@ -610,7 +610,7 @@ ClientDE · `DBOOL CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pI
 
 Length below 0.00001 gives false unchanged. Otherwise overwrite query To with From plus Direction times (10000/length) before world checks. Delegate to IntersectSegment.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CastRay @ 0x8ac0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0`
+`src/engine/client/clientde_impl.cpp::ci_CastRay @ 0x8ac0` · `src/engine/client/clientde_impl.cpp::ci_IntersectSegment @ 0x49c0`
 
 ### Commands and local variables
 
@@ -620,7 +620,7 @@ ClientDE · `DRESULT RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)` �
 
 Existing command gives 62. Else store borrowed name pointer and callback as user command. Return OK even if command allocation fails. Remove user commands on shell teardown.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_RegisterConsoleProgram @ 0x8db0` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_FindCommand @ 0x15830` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_AddCommand @ 0x157b0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0`
+`src/engine/client/clientde_impl.cpp::ci_RegisterConsoleProgram @ 0x8db0` · `src/engine/console/concommand.cpp::cc_FindCommand @ 0x15830` · `src/engine/console/concommand.cpp::cc_AddCommand @ 0x157b0` · `src/engine/client/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0`
 
 #### GetConsoleVar
 
@@ -628,7 +628,7 @@ ClientDE · `HCONSOLEVAR GetConsoleVar(char *pName)` · `BloodClientShell.cpp#L1
 
 Look up NUL-inclusive name in client variable hash. Borrow variable or null. No creation.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetConsoleVar @ 0x451f0` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
+`src/engine/client/clientde_impl.cpp::ci_GetConsoleVar @ 0x451f0` · `src/engine/console/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
 
 #### GetVarValueFloat
 
@@ -636,7 +636,7 @@ ClientDE · `float GetVarValueFloat(HCONSOLEVAR hVar)` · `BloodClientShell.cpp#
 
 Null 0.0, else read current cached float.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetVarValueFloat @ 0x8ea0`
+`src/engine/client/clientde_impl.cpp::ci_GetVarValueFloat @ 0x8ea0`
 
 #### GetVarValueString
 
@@ -644,7 +644,7 @@ ClientDE · `char* GetVarValueString(HCONSOLEVAR hVar)` · `BloodClientShell.cpp
 
 Null returns null. Else borrow current string.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetVarValueString @ 0x8ec0`
+`src/engine/client/clientde_impl.cpp::ci_GetVarValueString @ 0x8ec0`
 
 ### Global texture pan
 
@@ -654,7 +654,7 @@ ClientDE · `DRESULT SetGlobalPanTexture(DDWORD index, char *pFilename)` · `Blo
 
 Index >=2 gives 60. Null clears. Else resolve client shared texture into slot before checking failure. Missing gives 61 with slot cleared, else OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetGlobalPanTexture @ 0x8ed0` · `recon/engine/units/managers/C_Util.cpp::cm_AddSharedTexture @ 0x1f90`
+`src/engine/client/clientde_impl.cpp::ci_SetGlobalPanTexture @ 0x8ed0` · `src/engine/client/C_Util.cpp::cm_AddSharedTexture @ 0x1f90`
 
 #### SetGlobalPanInfo
 
@@ -662,7 +662,7 @@ ClientDE · `DRESULT SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset
 
 Index >=2 gives 60. Store X and Z offsets then X and Z scales unchanged. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetGlobalPanInfo @ 0x8fa0`
+`src/engine/client/clientde_impl.cpp::ci_SetGlobalPanInfo @ 0x8fa0`
 
 ### Device capture and bindings
 
@@ -672,7 +672,7 @@ ClientDE · `void SetInputState(DBOOL bOn)` · `BloodClientShell.cpp#L1584`
 
 Only store enable state. Next live gather still polls unless tracking, then clears axes and commands when disabled. Releases are normal edges.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetInputState @ 0x9030` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
+`src/engine/client/clientde_impl.cpp::ci_SetInputState @ 0x9030` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
 
 #### GetDeviceBindings
 
@@ -680,7 +680,7 @@ ClientDE · `DeviceBinding* GetDeviceBindings(DDWORD nDevice)` · `MenuControls.
 
 No input manager/device gives null. Keyboard exact, else mouse, joystick, unknown bits in precedence order. Prepend trigger snapshots and nested actions, including signed ranges, codes and names up to 29 bytes. Allocation failure returns null.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetDeviceBindings @ 0x9060` · `recon/engine/units/input_win/input.cpp::input_GetDeviceBindings @ 0x2eeb0`
+`src/engine/client/clientde_impl.cpp::ci_GetDeviceBindings @ 0x9060` · `src/engine/input/input.cpp::input_GetDeviceBindings @ 0x2eeb0`
 
 #### FreeDeviceBindings
 
@@ -688,7 +688,7 @@ ClientDE · `void FreeDeviceBindings(DeviceBinding* pBindings)` · `MenuControls
 
 Without manager no-op. Otherwise dispose nested actions and binding list.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FreeDeviceBindings @ 0x9080` · `recon/engine/units/input_win/input.cpp::input_FreeDeviceBindings @ 0x2ee70`
+`src/engine/client/clientde_impl.cpp::ci_FreeDeviceBindings @ 0x9080` · `src/engine/input/input.cpp::input_FreeDeviceBindings @ 0x2ee70`
 
 #### StartDeviceTrack
 
@@ -696,7 +696,7 @@ ClientDE · `DRESULT StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize)` · `
 
 No manager gives 1. Set tracking before calling device code, even on failure. Buffer request >32 fails. Process requested device classes in keyboard, mouse, joystick, unknown order. Four-byte offsets, absolute joystick else relative, buffer property 8. Success OK, failure 1.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_StartDeviceTrack @ 0x90a0` · `recon/engine/units/input_win/input.cpp::input_StartDeviceTrack @ 0x2f090`
+`src/engine/client/clientde_impl.cpp::ci_StartDeviceTrack @ 0x90a0` · `src/engine/input/input.cpp::input_StartDeviceTrack @ 0x2f090`
 
 #### TrackDevice
 
@@ -704,7 +704,7 @@ ClientDE · `DRESULT TrackDevice(DeviceInput* pInputArray, DDWORD* pnInOut)` · 
 
 Require manager and tracking else 1. Save capacity then zero count. Walk tracking devices, poll joysticks, read up to 32, allow overflow, reacquire/retry other errors. Map offset shifted right 2 to control, emit raw value/names until full. OK even on truncation.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_TrackDevice @ 0x90f0` · `recon/engine/units/input_win/input.cpp::input_TrackDevice @ 0x2f3b0`
+`src/engine/client/clientde_impl.cpp::ci_TrackDevice @ 0x90f0` · `src/engine/input/input.cpp::input_TrackDevice @ 0x2f3b0`
 
 #### EndDeviceTrack
 
@@ -712,7 +712,7 @@ ClientDE · `DRESULT EndDeviceTrack()` · `MainMenus.cpp#L1092`
 
 No manager gives 1. Clear tracking first, release tracking-only devices and restore normal formats on others. True becomes OK, false 1.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_EndDeviceTrack @ 0x9130` · `recon/engine/units/input_win/input.cpp::input_EndDeviceTrack @ 0x2f810`
+`src/engine/client/clientde_impl.cpp::ci_EndDeviceTrack @ 0x9130` · `src/engine/input/input.cpp::input_EndDeviceTrack @ 0x2f810`
 
 #### GetDeviceObjects
 
@@ -720,7 +720,7 @@ ClientDE · `DeviceObject* GetDeviceObjects(DDWORD nDeviceFlags)` · `BloodClien
 
 Absent manager null. Consume device mask keyboard, mouse, joysticks, unknown. Enumerate all objects on open devices, stamp type/name, return accumulated list even at missing device.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetDeviceObjects @ 0x9170` · `recon/engine/units/input_win/input.cpp::input_GetDeviceObjects @ 0x2f890`
+`src/engine/client/clientde_impl.cpp::ci_GetDeviceObjects @ 0x9170` · `src/engine/input/input.cpp::input_GetDeviceObjects @ 0x2f890`
 
 #### FreeDeviceObjects
 
@@ -728,7 +728,7 @@ ClientDE · `void FreeDeviceObjects(DeviceObject* pList)` · `BloodClientShell.c
 
 No manager no-op. Else release returned device object list.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FreeDeviceObjects @ 0x9190` · `recon/engine/units/input_win/input.cpp::input_FreeDeviceObjects @ 0x2fbf0`
+`src/engine/client/clientde_impl.cpp::ci_FreeDeviceObjects @ 0x9190` · `src/engine/input/input.cpp::input_FreeDeviceObjects @ 0x2fbf0`
 
 #### GetDeviceName
 
@@ -736,7 +736,7 @@ ClientDE · `DRESULT GetDeviceName(DDWORD nDeviceType, char* pStrBuffer, DDWORD 
 
 No manager 1. Same precedence as bindings. Missing device or null buffer 61. Copy instance name using size minus one with no forced final NUL. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetDeviceName @ 0x91b0` · `recon/engine/units/input_win/input.cpp::input_GetDeviceName @ 0x2fc10`
+`src/engine/client/clientde_impl.cpp::ci_GetDeviceName @ 0x91b0` · `src/engine/input/input.cpp::input_GetDeviceName @ 0x2fc10`
 
 ### Clock, console and client identity
 
@@ -746,7 +746,7 @@ ClientDE · `float GetTime()` · `BloodClientShell.cpp#L316`
 
 Return cached client seconds, sampled on active frame before sleep and input, independent of server game time.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetTime @ 0x9250` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250`
+`src/engine/client/clientde_impl.cpp::ci_GetTime @ 0x9250` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250`
 
 #### GetFrameTime
 
@@ -754,7 +754,7 @@ ClientDE · `float GetFrameTime()` · `BaseParticleSystemFX.cpp#L121`
 
 Return cached current minus previous client seconds. No clamp here. Inactive manager skips refresh.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetFrameTime @ 0x9260` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250`
+`src/engine/client/clientde_impl.cpp::ci_GetFrameTime @ 0x9260` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::UpdateFrameTime @ 0x1e250`
 
 #### CPrint
 
@@ -762,7 +762,7 @@ ClientDE · `void CPrint(char *pMsg, ...)` · `BloodClientShell.cpp#L175`
 
 Format varargs in 500-byte local buffer with no bounds check. Print white (255,255,255), flags zero.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CPrint @ 0x92b0` · `recon/engine/DE/Client/console.cpp::con_PrintString @ 0x16bb0`
+`src/engine/client/clientde_impl.cpp::ci_CPrint @ 0x92b0` · `src/engine/console/console.cpp::con_PrintString @ 0x16bb0`
 
 #### IsCommandOn
 
@@ -770,7 +770,7 @@ ClientDE · `DBOOL IsCommandOn(int commandNum)` · `BloodClientShell.cpp#L1806`
 
 Index >=255 returns false. Otherwise nonzero current command byte. Signed negative index has no guard.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IsCommandOn @ 0x92f0` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
+`src/engine/client/clientde_impl.cpp::ci_IsCommandOn @ 0x92f0` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60`
 
 #### RunConsoleString
 
@@ -778,7 +778,7 @@ ClientDE · `void RunConsoleString(char *pString)` · `BloodClientShell.cpp#L904
 
 Dispatch immediately with flags zero. Leading # bypasses LASM mode, $ toggles it. First matching extra command gets argc minus one and argv past name. Else two tokens set variable, + forces save, - clears save, ! toggles numeric integer truth. Cache float via atof, update engine var, fire new/change callback only on change. Single name prints known value.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_RunConsoleString @ 0x9330` · `recon/engine/units/engine_avp2/consolecommands.cpp::c_CommandHandler @ 0x17c90` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_HandleCommand @ 0x14f90` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_HandleCommand3 @ 0x14fd0`
+`src/engine/client/clientde_impl.cpp::ci_RunConsoleString @ 0x9330` · `src/engine/console/consolecommands.cpp::c_CommandHandler @ 0x17c90` · `src/engine/console/concommand.cpp::cc_HandleCommand @ 0x14f90` · `src/engine/console/concommand.cpp::cc_HandleCommand3 @ 0x14fd0`
 
 #### GetClientShell
 
@@ -786,7 +786,7 @@ ClientDE · `LPCLIENTSHELLDE GetClientShell()` · `BloodTrailFX.cpp#L54`
 
 Borrow current client script pointer, independent of a session.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetClientShell @ 0x9340`
+`src/engine/client/clientde_impl.cpp::ci_GetClientShell @ 0x9340`
 
 #### GetClientObject
 
@@ -794,7 +794,7 @@ ClientDE · `HLOCALOBJ GetClientObject()` · `BloodClientShell.cpp#L2076`
 
 No session or client object ID 0xffff gives null. Otherwise look up the current mapped object on every call.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetClientObject @ 0x9350` · `recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::GetClientObject @ 0x5ce20` · `recon/engine/units/managers/C_Util.cpp::cm_FindObject @ 0x2450`
+`src/engine/client/clientde_impl.cpp::ci_GetClientObject @ 0x9350` · `src/engine/client/shellnet.cpp::CClientShell::GetClientObject @ 0x5ce20` · `src/engine/client/C_Util.cpp::cm_FindObject @ 0x2450`
 
 ### Orientation and scene lighting
 
@@ -804,7 +804,7 @@ ClientDE · `void EulerRotateX(DRotation *pRotation, float amount)` · `BasePart
 
 Extract current quaternion basis. Rotate in place about current right by supplied radians.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateX @ 0x29ad0` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
+`src/engine/core/impl_common.cpp::ic_EulerRotateX @ 0x29ad0` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
 
 #### EulerRotateY
 
@@ -812,7 +812,7 @@ ClientDE · `void EulerRotateY(DRotation *pRotation, float amount)` · `BasePart
 
 Extract fresh basis then rotate about current up in radians.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateY @ 0x29ba0` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
+`src/engine/core/impl_common.cpp::ic_EulerRotateY @ 0x29ba0` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
 
 #### EulerRotateZ
 
@@ -820,7 +820,7 @@ ClientDE · `void EulerRotateZ(DRotation *pRotation, float amount)` · `BasePart
 
 Extract fresh basis then rotate about current forward in radians.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateZ @ 0x29c80` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
+`src/engine/core/impl_common.cpp::ic_EulerRotateZ @ 0x29c80` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
 
 #### RotateAroundAxis
 
@@ -828,7 +828,7 @@ ClientDE · `void RotateAroundAxis(DRotation *pRotation, DVector *pAxis, float a
 
 Convert quaternion to matrix. Build axis rotation from supplied vector and radians, left-multiply old matrix and convert back. No wrapper normalization.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
+`src/engine/core/impl_common.cpp::ic_RotateAroundAxis @ 0x295c0`
 
 #### AlignRotation
 
@@ -836,7 +836,7 @@ ClientDE · `void AlignRotation(DRotation *pRotation, DVector *pVector, DVector 
 
 Normalize forward, normalize supplied up or use +Y. For absolute dot >.99 add (5,5,5) and normalize, if still over add (5,-2,-5) and normalize. Remove forward projection and normalize. LT cross of forward and up gives right. Convert basis columns right/up/forward to quaternion.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_AlignRotation @ 0x2ba60` · `recon/engine/DE/Shared/impl_common.cpp::ic_BuildFrameOfReference @ 0x287b0` · `recon/engine/DE/Shared/impl_common.cpp::ic_GetPerpendicularVector @ 0x28540`
+`src/engine/core/impl_common.cpp::ic_AlignRotation @ 0x2ba60` · `src/engine/core/impl_common.cpp::ic_BuildFrameOfReference @ 0x287b0` · `src/engine/core/impl_common.cpp::ic_GetPerpendicularVector @ 0x28540`
 
 #### SetGlobalLightScale
 
@@ -844,7 +844,7 @@ ClientDE · `void SetGlobalLightScale(DVector *pScale)` · `BloodClientShell.cpp
 
 Copy RGB then clamp each to [0,1]. FullLightScale resets to white at frame start. Renderer takes current values.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetGlobalLightScale @ 0x93a0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40`
+`src/engine/client/clientde_impl.cpp::ci_SetGlobalLightScale @ 0x93a0` · `src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40`
 
 ### Client object handles and pose
 
@@ -854,7 +854,7 @@ ClientDE · `HLOCALOBJ CreateObject(ObjectCreateStruct *pStruct)` · `BaseLineSy
 
 Required descriptor. Resolve both filename and skin as client files. Allocate then extra-init, destroying on failure. Use local ID 0xffff outside map, combined move/rotate, scale only if nonunit, recompute radius, link and initially rotate world models. Return handle or null.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CreateObject @ 0x95f0` · `recon/engine/units/managers/ClientMgr.cpp::cm_AddObjectToClientWorld @ 0xfeb0` · `recon/engine/units/managers/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0` · `recon/engine/units/managers/C_Util.cpp::cm_ScaleObject @ 0x24b0`
+`src/engine/client/clientde_impl.cpp::ci_CreateObject @ 0x95f0` · `src/engine/client/ClientMgr.cpp::cm_AddObjectToClientWorld @ 0xfeb0` · `src/engine/client/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0` · `src/engine/client/C_Util.cpp::cm_ScaleObject @ 0x24b0`
 
 #### DeleteObject
 
@@ -862,7 +862,7 @@ ClientDE · `DRESULT DeleteObject(HLOCALOBJ hObj)` · `BloodClientShell.cpp#L166
 
 Null 60, any ID other than 0xffff gives 26. Otherwise synchronous detach, optional removal callback, destroy, OK. See OnObjectRemove.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_DeleteObject @ 0x9650` · `recon/engine/units/managers/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050`
+`src/engine/client/clientde_impl.cpp::ci_DeleteObject @ 0x9650` · `src/engine/client/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050`
 
 #### SetObjectScale
 
@@ -870,7 +870,7 @@ ClientDE · `DRESULT SetObjectScale(HLOCALOBJ hObj, DVector *pScale)` · `BloodS
 
 Null object 60. Store vector. If world, reinsert at computed center/radius even unchanged. Changed model also updates scaled animation dimensions unless suppressed. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectScale @ 0x9830` · `recon/engine/units/managers/C_Util.cpp::cm_ScaleObject @ 0x24b0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectScale @ 0x9830` · `src/engine/client/C_Util.cpp::cm_ScaleObject @ 0x24b0` · `src/engine/client/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
 
 #### GetObjectPos
 
@@ -878,7 +878,7 @@ ClientDE · `void GetObjectPos(HLOCALOBJ hObj, DVector *pPos)` · `BaseLineSyste
 
 Copy current position only when both pointers present. Else output untouched.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectPos @ 0x9ad0`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectPos @ 0x9ad0`
 
 #### SetObjectPos
 
@@ -886,7 +886,7 @@ ClientDE · `void SetObjectPos(HLOCALOBJ hObj, DVector *pPos)` · `BloodClientSh
 
 Need object, input and session. Nonforced move skips squared delta <.001. Store pos, update min/max as pos ± dims. In world retransform backed world model/container, recompute radius and reinsert. No OnObjectMove here.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectPos @ 0x9b00` · `recon/engine/units/managers/C_Util.cpp::cm_MoveObject @ 0x26b0` · `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectPos @ 0x9b00` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### GetObjectRotation
 
@@ -894,7 +894,7 @@ ClientDE · `void GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)` · `B
 
 Copy quaternion only with both pointers. Else preserve output.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectRotation @ 0x9b30`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectRotation @ 0x9b30`
 
 #### SetObjectRotation
 
@@ -902,7 +902,7 @@ ClientDE · `void SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)` · `B
 
 Need both pointers. Copy quaternion even without session. In world set up transform for backed world model/container. No OnObjectRotate.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectRotation @ 0x9b60` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject @ 0x2860` · `recon/engine/units/engine_avp2/de_objects.cpp::obj_SetupWorldModelTransform @ 0x1ce10`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectRotation @ 0x9b60` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/objects/de_objects.cpp::obj_SetupWorldModelTransform @ 0x1ce10`
 
 #### SetObjectPosAndRotation
 
@@ -910,7 +910,7 @@ ClientDE · `void SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotati
 
 All three required or no-op. Store pose without deadband or min/max refresh. If world update backed transforms, center, radius and BSP membership once.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectPosAndRotation @ 0x97a0` · `recon/engine/units/managers/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0` · `recon/engine/units/engine_avp2/de_objects.cpp::obj_SetupWorldModelTransform @ 0x1ce10`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectPosAndRotation @ 0x97a0` · `src/engine/client/C_Util.cpp::cm_MoveAndRotateObject @ 0x28c0` · `src/engine/objects/de_objects.cpp::obj_SetupWorldModelTransform @ 0x1ce10`
 
 #### GetObjectColor
 
@@ -918,7 +918,7 @@ ClientDE · `void GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b
 
 Null object no-op. Each non-null output gets its stored byte MULTIPLIED by 255.0, including alpha. Byte 255 returns 65025.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectColor @ 0x9890`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectColor @ 0x9890`
 
 #### SetObjectColor
 
@@ -926,7 +926,7 @@ ClientDE · `void SetObjectColor(HLOCALOBJ hObject, float r, float g, float b, f
 
 Null no-op. Write each RGBA component as unsigned byte of float times 255, without saturation step.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectColor @ 0x9910`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectColor @ 0x9910`
 
 #### GetObjectFlags
 
@@ -934,7 +934,7 @@ ClientDE · `DDWORD GetObjectFlags(HLOCALOBJ hObj)` · `BloodClientShell.cpp#L55
 
 Null returns 0. Otherwise raw object flags including internal bits.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectFlags @ 0x9970`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectFlags @ 0x9970`
 
 #### SetObjectFlags
 
@@ -942,7 +942,7 @@ ClientDE · `void SetObjectFlags(HLOCALOBJ hObj, DDWORD flags)` · `BloodClientS
 
 Null no-op. Replace entire flags DWORD immediately without merging or reindexing.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectFlags @ 0x9980`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectFlags @ 0x9980`
 
 #### GetObjectUserFlags
 
@@ -950,7 +950,7 @@ ClientDE · `DRESULT GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags)` · `Blo
 
 Null object or output gives 60. Copy user word unchanged then OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectUserFlags @ 0x9990`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectUserFlags @ 0x9990`
 
 #### GetObjectClientFlags
 
@@ -958,7 +958,7 @@ ClientDE · `DDWORD GetObjectClientFlags(HLOCALOBJ hObj)` · `BloodClientShell.c
 
 Null zero, else widen client-only flags.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectClientFlags @ 0x9a70`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectClientFlags @ 0x9a70`
 
 #### SetObjectClientFlags
 
@@ -966,7 +966,7 @@ ClientDE · `void SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags)` · `BloodC
 
 Null no-op. Replace low 16-bit client field with narrowed input. Bits 1, 2 and 4 select removal notification, model-key notification and suppression of automatic dimensions respectively.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectClientFlags @ 0x9a90` · `recon/engine/units/managers/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050` · `recon/engine/units/managers/C_Util.cpp::ClientStringKeyCallback @ 0x1b50` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
+`src/engine/client/clientde_impl.cpp::ci_SetObjectClientFlags @ 0x9a90` · `src/engine/client/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050` · `src/engine/client/C_Util.cpp::ClientStringKeyCallback @ 0x1b50` · `src/engine/client/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
 
 #### GetObjectType
 
@@ -974,7 +974,7 @@ ClientDE · `DDWORD GetObjectType(HLOCALOBJ hObj)` · `MoveMgr.cpp#L1474`
 
 Null returns 0, indistinguishable from normal type. Else raw type.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetObjectType @ 0x9b90`
+`src/engine/client/clientde_impl.cpp::ci_GetObjectType @ 0x9b90`
 
 ### Camera state
 
@@ -984,7 +984,7 @@ ClientDE · `void GetCameraFOV(HLOCALOBJ hObj, float *pX, float *pY)` · `BloodC
 
 Only camera with both outputs writes both stored angles in radians.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetCameraFOV @ 0x9f90`
+`src/engine/client/clientde_impl.cpp::ci_GetCameraFOV @ 0x9f90`
 
 #### SetCameraFOV
 
@@ -992,7 +992,7 @@ ClientDE · `void SetCameraFOV(HLOCALOBJ hObj, float fovX, float fovY)` · `Bloo
 
 Noncamera/null no-op. Clamp each axis independently to [pi/100,199*(pi/100)] radians before storing.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetCameraFOV @ 0x9fd0`
+`src/engine/client/clientde_impl.cpp::ci_SetCameraFOV @ 0x9fd0`
 
 #### GetCameraRect
 
@@ -1000,7 +1000,7 @@ ClientDE · `void GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, i
 
 Require camera and all five outputs. Return fullscreen then left, top, right, bottom even in fullscreen.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetCameraRect @ 0xa070`
+`src/engine/client/clientde_impl.cpp::ci_GetCameraRect @ 0xa070`
 
 #### SetCameraRect
 
@@ -1008,7 +1008,7 @@ ClientDE · `void SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int
 
 Camera only. Store fullscreen and four raw pixel edges without clipping. Fullscreen overrides them at submit time.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetCameraRect @ 0xa0e0` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40`
+`src/engine/client/clientde_impl.cpp::ci_SetCameraRect @ 0xa0e0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40`
 
 #### SetCameraLightAdd
 
@@ -1016,7 +1016,7 @@ ClientDE · `DBOOL SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd)` · `Bloo
 
 Null/wrong type false. Copy required RGB vector without clamp, true. Pass as global light add for that view.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetCameraLightAdd @ 0xa170` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40`
+`src/engine/client/clientde_impl.cpp::ci_SetCameraLightAdd @ 0xa170` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40`
 
 ### Particles and line systems
 
@@ -1026,7 +1026,7 @@ ClientDE · `DRESULT SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, flo
 
 Require particle system and name else 60. Store gravity, flags and radius before clearing texture/sprite. Last three letters DTX select shared texture, SPR loads and starts tracker. Sprite load failure maps to 61. Unknown extension or null DTX result can still give OK. Update flags and thresholds below.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetupParticleSystem @ 0xa1b0` · `recon/engine/units/engine_avp2/particlesystem.cpp::ps_SetTexture @ 0x43180` · `recon/engine/units/engine_avp2/particlesystem.cpp::ps_UpdateParticles @ 0x43590` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0`
+`src/engine/client/clientde_impl.cpp::ci_SetupParticleSystem @ 0xa1b0` · `src/engine/effects/particlesystem.cpp::ps_SetTexture @ 0x43180` · `src/engine/effects/particlesystem.cpp::ps_UpdateParticles @ 0x43590` · `src/engine/client/C_Util.cpp::cm_UpdateParticleSystems @ 0x19b0`
 
 #### SetSoftwarePSColor
 
@@ -1034,7 +1034,7 @@ ClientDE · `DRESULT SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float 
 
 Require particle system else 60. Store software RGB as bytes from components times 255 without saturation. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetSoftwarePSColor @ 0xa270`
+`src/engine/client/clientde_impl.cpp::ci_SetSoftwarePSColor @ 0xa270`
 
 #### AddParticles
 
@@ -1042,7 +1042,7 @@ ClientDE · `void AddParticles(HLOCALOBJ hObj, DDWORD nParticles, DVector *pMinO
 
 Wrong type/null no-op. Six rand()/RAND_MAX values t0..5 per particle. Interpolate offset with 012, velocity 345, color 053, lifetime 3. Continue after allocation miss.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_AddParticles @ 0xa300` · `recon/engine/units/engine_avp2/particlesystem.cpp::ps_AddParticles @ 0x43280`
+`src/engine/client/clientde_impl.cpp::ci_AddParticles @ 0xa300` · `src/engine/effects/particlesystem.cpp::ps_AddParticles @ 0x43280`
 
 #### GetParticles
 
@@ -1050,7 +1050,7 @@ ClientDE · `DBOOL GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle *
 
 Wrong type/null false. Write first link and sentinel address to required outputs. Equal when empty. True.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetParticles @ 0xa350`
+`src/engine/client/clientde_impl.cpp::ci_GetParticles @ 0xa350`
 
 #### GetParticlePos
 
@@ -1058,7 +1058,7 @@ ClientDE · `void GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVect
 
 Ignore system handle. Copy stored particle position only if particle and output given.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetParticlePos @ 0xa380`
+`src/engine/client/clientde_impl.cpp::ci_GetParticlePos @ 0xa380`
 
 #### GetNextLine
 
@@ -1066,7 +1066,7 @@ ClientDE · `HDELINE GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)` · `LaserFX.cpp
 
 Null/wrong line system returns null. Start at first if previous null else follow previous next without ownership check. Sentinel maps to null.
 
-`recon/engine/units/engine_avp2/linesystem.cpp::linesystem_GetNextLine @ 0x33210`
+`src/engine/effects/linesystem.cpp::linesystem_GetNextLine @ 0x33210`
 
 #### GetLineInfo
 
@@ -1074,7 +1074,7 @@ ClientDE · `void GetLineInfo(HDELINE hLine, DELine *pLine)` · `LaserFX.cpp#L19
 
 Null line or output no-op. Copy two endpoint records to caller.
 
-`recon/engine/units/engine_avp2/linesystem.cpp::linesystem_GetLineInfo @ 0x33250`
+`src/engine/effects/linesystem.cpp::linesystem_GetLineInfo @ 0x33250`
 
 #### SetLineInfo
 
@@ -1082,7 +1082,7 @@ ClientDE · `void SetLineInfo(HDELINE hLine, DELine *pLine)` · `LaserFX.cpp#L22
 
 Null line/input no-op. Copy endpoints, expand bounds by both, recalculate midpoint and half-diagonal length +1, mark changed. Relocate in line update.
 
-`recon/engine/units/engine_avp2/linesystem.cpp::linesystem_SetLineInfo @ 0x332b0` · `recon/engine/units/engine_avp2/linesystem.cpp::linesystem_CalcExtents @ 0x33820` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
+`src/engine/effects/linesystem.cpp::linesystem_SetLineInfo @ 0x332b0` · `src/engine/effects/linesystem.cpp::linesystem_CalcExtents @ 0x33820` · `src/engine/client/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
 
 #### AddLine
 
@@ -1090,7 +1090,7 @@ ClientDE · `HDELINE AddLine(HLOCALOBJ hObj, DELine *pLine)` · `BloodClientShel
 
 Wrong system or null input returns null. Allocate without null test, append before sentinel, set owner, copy endpoints, expand bounds, recalc extents and dirty system. Return line.
 
-`recon/engine/units/engine_avp2/linesystem.cpp::linesystem_AddLine @ 0x33590` · `recon/engine/units/engine_avp2/linesystem.cpp::linesystem_CalcExtents @ 0x33820` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
+`src/engine/effects/linesystem.cpp::linesystem_AddLine @ 0x33590` · `src/engine/effects/linesystem.cpp::linesystem_CalcExtents @ 0x33820` · `src/engine/client/C_Util.cpp::cm_UpdateLineSystems @ 0x1cd0`
 
 ### Polygrids, lights, containers and sprites
 
@@ -1100,7 +1100,7 @@ ClientDE · `DBOOL SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DB
 
 Invalid object false. Tear down prior grid first. Reject side <2 or DWORD product >65000. Zero one byte/sample. For each upper-left i emit i+w+1,i+1,i and unless half also i+w,i+w+1,i. Store sizes and return true.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetupPolyGrid @ 0xa550` · `recon/engine/units/clientde_impl/polygrid.cpp::pg_Init @ 0x43b80`
+`src/engine/client/clientde_impl.cpp::ci_SetupPolyGrid @ 0xa550` · `src/engine/effects/polygrid.cpp::pg_Init @ 0x43b80`
 
 #### SetPolyGridTexture
 
@@ -1108,7 +1108,7 @@ ClientDE · `DRESULT SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename)` · `Po
 
 Invalid grid 1. Load client-file sprite, propagate error, initialize tracker on success and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetPolyGridTexture @ 0xa580` · `recon/engine/units/engine_avp2/setupobject.cpp::LoadSprite @ 0x58970` · `recon/engine/units/sprite/sprite.cpp::spr_InitTracker @ 0x63c60`
+`src/engine/client/clientde_impl.cpp::ci_SetPolyGridTexture @ 0xa580` · `src/engine/client/setupobject.cpp::LoadSprite @ 0x58970` · `src/engine/effects/sprite.cpp::spr_InitTracker @ 0x63c60`
 
 #### GetPolyGridTextureInfo
 
@@ -1116,7 +1116,7 @@ ClientDE · `DRESULT GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *
 
 Invalid grid 1. Any output absent 60. Return pan X/Y then scale X/Y and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetPolyGridTextureInfo @ 0xa700`
+`src/engine/client/clientde_impl.cpp::ci_GetPolyGridTextureInfo @ 0xa700`
 
 #### SetPolyGridTextureInfo
 
@@ -1124,7 +1124,7 @@ ClientDE · `DRESULT SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yP
 
 Invalid grid 1. Store pan X/Y and scales X/Y verbatim. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetPolyGridTextureInfo @ 0xa7e0`
+`src/engine/client/clientde_impl.cpp::ci_SetPolyGridTextureInfo @ 0xa7e0`
 
 #### GetPolyGridInfo
 
@@ -1132,7 +1132,7 @@ ClientDE · `DRESULT GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWid
 
 Require grid and all four outputs else 60. Borrow mutable data and color table with width/height. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetPolyGridInfo @ 0xa850`
+`src/engine/client/clientde_impl.cpp::ci_GetPolyGridInfo @ 0xa850`
 
 #### FitPolyGrid
 
@@ -1140,7 +1140,7 @@ ClientDE · `DRESULT FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, D
 
 Invalid grid or either corner null 60. Center=min+(max-min)*.5. Optional pos=center. Optional scale=(max-center) divided componentwise by (width*.5,127,height*.5), no zero check. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FitPolyGrid @ 0xa8e0`
+`src/engine/client/clientde_impl.cpp::ci_FitPolyGrid @ 0xa8e0`
 
 #### SetLightColor
 
@@ -1148,7 +1148,7 @@ ClientDE · `void SetLightColor(HLOCALOBJ hObj, float r, float g, float b)` · `
 
 Null no-op. No type check. Call SetObjectColor with RGB and old alpha byte times reciprocal 255.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetLightColor @ 0xaa70` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectColor @ 0x9910`
+`src/engine/client/clientde_impl.cpp::ci_SetLightColor @ 0xaa70` · `src/engine/client/clientde_impl.cpp::ci_SetObjectColor @ 0x9910`
 
 #### SetLightRadius
 
@@ -1156,7 +1156,7 @@ ClientDE · `void SetLightRadius(HLOCALOBJ hObj, float radius)` · `ExplosionFX.
 
 Dereference before type test. Nonlight no-op. Store radius unchanged. Only strict growth triggers immediate forced relocation.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetLightRadius @ 0xaad0` · `recon/engine/units/managers/C_Util.cpp::cm_RelocateObject @ 0x25d0`
+`src/engine/client/clientde_impl.cpp::ci_SetLightRadius @ 0xaad0` · `src/engine/client/C_Util.cpp::cm_RelocateObject @ 0x25d0`
 
 #### GetContainerCode
 
@@ -1164,7 +1164,7 @@ ClientDE · `DBOOL GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode)` · `BloodCli
 
 Null/noncontainer or no output false. Else copy stored code and true.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetContainerCode @ 0xab10`
+`src/engine/client/clientde_impl.cpp::ci_GetContainerCode @ 0xab10`
 
 #### GetPointContainers
 
@@ -1172,7 +1172,7 @@ ClientDE · `DDWORD GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD
 
 No session/world, null point/list or zero capacity gives 0. Follow one fast BSP branch, scanning each nonleaf backward to first server object. Require backed container, distance² strictly below original root radius², back-transform point, accept outside its BSP. Append and OR FLAG_INTERNAL2 (bit 30), stop at capacity. Side 1 only for positive plane distance. Return count.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetPointContainers @ 0xab40` · `recon/engine/units/clientde_impl/clientde_impl.cpp::_RecurseAndFindContainers @ 0xab90` · `recon/engine/DE/Shared/impl_common.cpp::ci_IsPointInsideBSP @ 0x28980`
+`src/engine/client/clientde_impl.cpp::ci_GetPointContainers @ 0xab40` · `src/engine/client/clientde_impl.cpp::_RecurseAndFindContainers @ 0xab90` · `src/engine/core/impl_common.cpp::ci_IsPointInsideBSP @ 0x28980`
 
 #### ClipSprite
 
@@ -1180,7 +1180,7 @@ ClientDE · `DRESULT ClipSprite(HLOCALOBJ hObj, HPOLY hPoly)` · `MarkSFX.cpp#L1
 
 Invalid sprite 1. Store polygon handle verbatim without resolving, OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ClipSprite @ 0xadd0`
+`src/engine/client/clientde_impl.cpp::ci_ClipSprite @ 0xadd0`
 
 ### Model visibility and animation
 
@@ -1190,7 +1190,7 @@ ClientDE · `DRESULT GetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL
 
 Null/nonmodel 60, first case-insensitive flat node missing 59. Required output receives membership in hidden-node list. OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetModelNodeHideStatus @ 0x2bde0` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `recon/engine/units/objectmgr/objectmgr.cpp::om_IsModelNodeHidden @ 0x42430`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeHideStatus @ 0x2bde0` · `src/engine/core/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `src/engine/objects/objectmgr.cpp::om_IsModelNodeHidden @ 0x42430`
 
 #### SetModelNodeHideStatus
 
@@ -1198,7 +1198,7 @@ ClientDE · `DRESULT SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL
 
 Same 60/59 gates. Same boolean gives 70. Hide allocates count+2 bytes, failure 1 after assigning pointer. Copy old, append index byte and 0xff then free old. Show shifts remainder including terminator. OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_SetModelNodeHideStatus @ 0x2bea0` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `recon/engine/units/objectmgr/objectmgr.cpp::om_IsModelNodeHidden @ 0x42430`
+`src/engine/core/impl_common.cpp::ic_SetModelNodeHideStatus @ 0x2bea0` · `src/engine/core/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `src/engine/objects/objectmgr.cpp::om_IsModelNodeHidden @ 0x42430`
 
 #### GetModelNodeTransform
 
@@ -1206,7 +1206,7 @@ ClientDE · `DBOOL GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector 
 
 Null/nonmodel, no current animation or missing name false. Sample previous/current frames at tracker percent in scaled instance space with matrix column 2 negated before and after node evaluation. Write translation, normalize right/up and rebuild forward by LT cross(up,right) if scale nonunit, write quaternion and return true.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetModelNodeTransform @ 0x28e40` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `NON-STRICT recon/engine/DE/Shared/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `recon/engine/DE/Shared/model_ops.cpp::model_GetNodeTransform @ 0x382f0`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform @ 0x28e40` · `src/engine/core/impl_common.cpp::ic_FindModelNode @ 0x289e0` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `src/engine/models/model_ops.cpp::model_GetNodeTransform @ 0x382f0`
 
 #### GetModelAnimation
 
@@ -1214,7 +1214,7 @@ ClientDE · `DDWORD GetModelAnimation(HLOCALOBJ hObj)` · `MoveMgr.cpp#L1129`
 
 Nonmodel/null gives 0xffffffff. Else read current tracker index.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetModelAnimation @ 0xae40`
+`src/engine/client/clientde_impl.cpp::ci_GetModelAnimation @ 0xae40`
 
 #### SetModelAnimation
 
@@ -1222,7 +1222,7 @@ ClientDE · `void SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim)` · `MoveMgr.c
 
 Only models. Reject out-of-range inside tracker but still call dimension update. Valid selection even same index saves previous, zeros percent/key/frame/time. FLAG_ANIMTRANSITION 0x80 starts interpolation at zero, else disable and mirror current. Then scaled dimensions unless CF bit 4.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetModelAnimation @ 0xae00` · `recon/engine/DE/Shared/animtracker.cpp::trk_SetCurAnim @ 0x1110` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
+`src/engine/client/clientde_impl.cpp::ci_SetModelAnimation @ 0xae00` · `src/engine/models/animtracker.cpp::trk_SetCurAnim @ 0x1110` · `src/engine/client/C_Util.cpp::cm_UpdateModelDims @ 0x25f0`
 
 #### GetAnimIndex
 
@@ -1230,7 +1230,7 @@ ClientDE · `HMODELANIM GetAnimIndex(HOBJECT hObj, char *pAnimName)` · `GameWea
 
 Null/nonmodel or absent clip returns all ones. First case-insensitive name match returns zero-based index.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetAnimIndex @ 0x2c060` · `recon/engine/DE/Shared/model_ops.cpp::model_FindAnim @ 0x38a00`
+`src/engine/core/impl_common.cpp::ic_GetAnimIndex @ 0x2c060` · `src/engine/models/model_ops.cpp::model_FindAnim @ 0x38a00`
 
 #### ResetModelAnimation
 
@@ -1238,7 +1238,7 @@ ClientDE · `DRESULT ResetModelAnimation(HLOCALOBJ hObj)` · `ViewWeapon.cpp#L11
 
 Invalid model 1. Existing animation becomes previous too. Reset key, both frames, both times and percent to zero. No clip still OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_ResetModelAnimation @ 0xae80` · `recon/engine/DE/Shared/animtracker.cpp::trk_Reset @ 0x11b0`
+`src/engine/client/clientde_impl.cpp::ci_ResetModelAnimation @ 0xae80` · `src/engine/models/animtracker.cpp::trk_Reset @ 0x11b0`
 
 #### GetModelPlaybackState
 
@@ -1246,7 +1246,7 @@ ClientDE · `DDWORD GetModelPlaybackState(HLOCALOBJ hObj)` · `ViewWeapon.cpp#L1
 
 Only valid, nonlooping current animation with time exactly last key ms +1 returns MS_PLAYDONE=1. All other cases zero.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetModelPlaybackState @ 0xaee0` · `recon/engine/DE/Shared/animtracker.cpp::trk_IsStopped @ 0x1080`
+`src/engine/client/clientde_impl.cpp::ci_GetModelPlaybackState @ 0xaee0` · `src/engine/models/animtracker.cpp::trk_IsStopped @ 0x1080`
 
 #### SetModelLooping
 
@@ -1254,7 +1254,7 @@ ClientDE · `void SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop)` · `GameWeapons.
 
 For model only set tracker looping state. No wrapper rewind or return value.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetModelLooping @ 0xaf30`
+`src/engine/client/clientde_impl.cpp::ci_SetModelLooping @ 0xaf30`
 
 ### Parsing, materials and hooks
 
@@ -1264,7 +1264,7 @@ ClientDE · `int Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, c
 
 Reset count. Skip literal spaces, honor opening quotes, terminate unquoted command at semicolon/control. Return 1 and set next only on consumed separator. End or 30 args returns 0 even with tokens. Use 80-byte token limit.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_Parse @ 0xaf60` · `recon/engine/units/engine_avp2/conparse.cpp::cp_Parse @ 0x15b40` · `recon/engine/units/engine_avp2/conparse.cpp::cp_GetNextToken @ 0x15bc0`
+`src/engine/client/clientde_impl.cpp::ci_Parse @ 0xaf60` · `src/engine/console/conparse.cpp::cp_Parse @ 0x15b40` · `src/engine/console/conparse.cpp::cp_GetNextToken @ 0x15bc0`
 
 #### GetPolyTextureFlags
 
@@ -1272,7 +1272,7 @@ ClientDE · `DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)` · `Clien
 
 Zero polygon or null output 60. Clear output first, require world and resolvable polygon or 1. High word 0xffff selects main BSP, else checked world model original BSP. Low word indexes checked polygon ref. Return surface texture flags and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetPolyTextureFlags @ 0x69f0`
+`src/engine/client/clientde_impl.cpp::ci_GetPolyTextureFlags @ 0x69f0`
 
 #### SetModelHook
 
@@ -1280,7 +1280,7 @@ ClientDE · `DRESULT SetModelHook(ModelHookFn fn, void *pUser)` · `BloodClientS
 
 Store callback and user pointer, including null. OK. Scene submission copies both. Term clears function. D3D invokes after clamping light and before computing inverse light. See model callback below.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `recon/engine/units/managers/ClientMgr.cpp::cm_Render @ 0xfb40` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0` · `d3d.ren recon/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren recon/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
+`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `src/engine/client/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
 
 ### Network services and lobby
 
@@ -1290,7 +1290,7 @@ ClientDE · `DRESULT InitNetworking(char *pDriver, DDWORD dwFlags)` · `NetStart
 
 Delete current shell then clear pointer. Ignore both arguments. Terminate drivers, add dplay2 then internet, return OK unconditionally.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_InitNetworking @ 0x6b20` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::InitDrivers @ 0x3ece0` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Term @ 0x104e0`
+`src/engine/client/clientde_impl.cpp::ci_InitNetworking @ 0x6b20` · `src/engine/networking/NetMgr.cpp::CNetMgr::InitDrivers @ 0x3ece0` · `src/engine/client/ClientShell.cpp::CClientShell::Term @ 0x104e0`
 
 #### GetServiceList
 
@@ -1298,7 +1298,7 @@ ClientDE · `DRESULT GetServiceList(NetService* &pListHead)` · `NetStart.cpp#L1
 
 Clear list, call every driver in order on same head ignoring results. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetServiceList @ 0x6b60` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::GetServiceList @ 0x3ed40`
+`src/engine/client/clientde_impl.cpp::ci_GetServiceList @ 0x6b60` · `src/engine/networking/NetMgr.cpp::CNetMgr::GetServiceList @ 0x3ed40`
 
 #### FreeServiceList
 
@@ -1306,7 +1306,7 @@ ClientDE · `DRESULT FreeServiceList(NetService *pListHead)` · `NetStart.cpp#L1
 
 Null 60. Else delete list head to tail and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FreeServiceList @ 0x6b80` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::FreeServiceList @ 0x3ed80`
+`src/engine/client/clientde_impl.cpp::ci_FreeServiceList @ 0x6b80` · `src/engine/networking/NetMgr.cpp::CNetMgr::FreeServiceList @ 0x3ed80`
 
 #### SelectService
 
@@ -1314,7 +1314,7 @@ ClientDE · `DRESULT SelectService(HNETSERVICE hNetService)` · `NetStart.cpp#L1
 
 Null 60. Driver absent from manager 73. Driver selection failure 1. Only success replaces main driver and returns OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SelectService @ 0x6bd0` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SelectService @ 0x3edb0`
+`src/engine/client/clientde_impl.cpp::ci_SelectService @ 0x6bd0` · `src/engine/networking/NetMgr.cpp::CNetMgr::SelectService @ 0x3edb0`
 
 #### GetSessionList
 
@@ -1322,7 +1322,7 @@ ClientDE · `DRESULT GetSessionList(NetSession* &pListHead, char *pInfo)` · `Ne
 
 No selected driver 73. Otherwise return driver result with output reference and info unchanged on entry.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetSessionList @ 0x6c20` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::GetSessionList @ 0x3ee20`
+`src/engine/client/clientde_impl.cpp::ci_GetSessionList @ 0x6c20` · `src/engine/networking/NetMgr.cpp::CNetMgr::GetSessionList @ 0x3ee20`
 
 #### FreeSessionList
 
@@ -1330,7 +1330,7 @@ ClientDE · `DRESULT FreeSessionList(NetSession *pListHead)` · `NetStart.cpp#L3
 
 Delete nodes in order. Even null returns OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_FreeSessionList @ 0x6c40` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::FreeSessionList @ 0x3ee50`
+`src/engine/client/clientde_impl.cpp::ci_FreeSessionList @ 0x6c40` · `src/engine/networking/NetMgr.cpp::CNetMgr::FreeSessionList @ 0x3ee50`
 
 #### GetLobbyLaunchInfo
 
@@ -1338,7 +1338,7 @@ ClientDE · `DRESULT GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData)
 
 Null output 60. Default null driver to dplay2. Get or add. Missing driver or failed launch lookup 1, else OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetLobbyLaunchInfo @ 0x6d40`
+`src/engine/client/clientde_impl.cpp::ci_GetLobbyLaunchInfo @ 0x6d40`
 
 #### IsLobbyLaunched
 
@@ -1346,7 +1346,7 @@ ClientDE · `DRESULT IsLobbyLaunched(char* sDriver)` · `BloodClientShell.cpp#L1
 
 Null driver defaults dplay2. Lookup then add if absent. Missing or false gives 1, true gives OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IsLobbyLaunched @ 0x6cc0`
+`src/engine/client/clientde_impl.cpp::ci_IsLobbyLaunched @ 0x6cc0`
 
 ### Surfaces and engine hooks
 
@@ -1356,7 +1356,7 @@ ClientDE · `void DeleteColor(HDECOLOR hColor)` · `Credits.cpp#L28`
 
 No operation for any packed color value.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DeleteColor @ 0x4480`
+`src/engine/client/clientde_impl_sys.cpp::cis_DeleteColor @ 0x4480`
 
 #### SetupColor1
 
@@ -1364,7 +1364,7 @@ ClientDE · `HDECOLOR SetupColor1(float r, float g, float b, DBOOL bTransparent)
 
 Truncate channels times 255 to DWORDs, combine R shifted 16, G shifted 8 and B by OR. No clamp. Transparent sets bit 31. No allocation.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_SetupColor1 @ 0xba00` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_CreateColor @ 0xb9b0`
+`src/engine/client/clientde_impl_sys.cpp::cis_SetupColor1 @ 0xba00` · `src/engine/client/clientde_impl_sys.cpp::cis_CreateColor @ 0xb9b0`
 
 #### SetupColor2
 
@@ -1372,7 +1372,7 @@ ClientDE · `HDECOLOR SetupColor2(float r, float g, float b, DBOOL bTransparent)
 
 Identical packing to SetupColor1. Both return independent values with no shared scratch lifetime.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_SetupColor2 @ 0xba20` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_CreateColor @ 0xb9b0`
+`src/engine/client/clientde_impl_sys.cpp::cis_SetupColor2 @ 0xba20` · `src/engine/client/clientde_impl_sys.cpp::cis_CreateColor @ 0xb9b0`
 
 #### GetScreenSurface
 
@@ -1380,7 +1380,7 @@ ClientDE · `HSURFACE GetScreenSurface()` · `BloodClientShell.cpp#L1526`
 
 Null without active surface renderer. Otherwise borrow address of single screen surface.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_GetScreenSurface @ 0xbe70`
+`src/engine/client/clientde_impl_sys.cpp::cis_GetScreenSurface @ 0xbe70`
 
 #### CreateSurfaceFromBitmap
 
@@ -1388,7 +1388,7 @@ ClientDE · `HSURFACE CreateSurfaceFromBitmap(char *pBitmapName)` · `BloodClien
 
 Load PCX or null. Allocate independent surface at image size, palette convert, destroy temporary bitmap even on creation failure. Return surface or null.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_CreateSurfaceFromBitmap @ 0xbe80` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_LoadPcx @ 0xbeb0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_CreateSurfaceFromPcx @ 0xb1b0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalBitmapToSurface @ 0xb1f0`
+`src/engine/client/clientde_impl_sys.cpp::cis_CreateSurfaceFromBitmap @ 0xbe80` · `src/engine/client/clientde_impl_sys.cpp::cis_LoadPcx @ 0xbeb0` · `src/engine/client/clientde_impl_sys.cpp::cis_CreateSurfaceFromPcx @ 0xb1b0` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalBitmapToSurface @ 0xb1f0`
 
 #### CreateSurface
 
@@ -1396,7 +1396,7 @@ ClientDE · `HSURFACE CreateSurface(DDWORD width, DDWORD height)` · `BloodClien
 
 Both sides must be 1..5000. Absent renderer or failed buffer gives null. Query actual dimensions, halve byte pitch, clear flags, user and backup, prepend to surface list. No explicit pixel clear.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_CreateSurface @ 0xbf10` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalCreateSurface @ 0xb080`
+`src/engine/client/clientde_impl_sys.cpp::cis_CreateSurface @ 0xbf10` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalCreateSurface @ 0xb080`
 
 #### DeleteSurface
 
@@ -1404,7 +1404,7 @@ ClientDE · `DRESULT DeleteSurface(HSURFACE hSurface)` · `BloodClientShell.cpp#
 
 Null or no renderer gives 1. Screen is protected and returns OK. Else unlink, release backup then buffer then bank slot, OK.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DeleteSurface @ 0xb410`
+`src/engine/client/clientde_impl_sys.cpp::cis_DeleteSurface @ 0xb410`
 
 #### GetSurfaceDims
 
@@ -1412,7 +1412,7 @@ ClientDE · `void GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight
 
 Valid handle writes each requested dimension independently. Null handle zeros BOTH unconditionally.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_GetSurfaceDims @ 0xbf50`
+`src/engine/client/clientde_impl_sys.cpp::cis_GetSurfaceDims @ 0xbf50`
 
 #### DrawBitmapToSurface
 
@@ -1420,7 +1420,7 @@ ClientDE · `DBOOL DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName, 
 
 Null destination or PCX load failure false. Clip non-scaled, convert indexed palette via renderer channel shifts into locked WORD rows. Dispose bitmap. True even on lock failure.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DrawBitmapToSurface @ 0xbf90` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalBitmapToSurface @ 0xb1f0` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0`
+`src/engine/client/clientde_impl_sys.cpp::cis_DrawBitmapToSurface @ 0xbf90` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalBitmapToSurface @ 0xb1f0` · `src/engine/rendering/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0`
 
 #### DrawSurfaceToSurface
 
@@ -1428,7 +1428,7 @@ ClientDE · `DRESULT DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *
 
 Require surface renderer. Opaque unscaled blit, default full source. Apply shared blit rules below.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DrawSurfaceToSurface @ 0xc940` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_OpaqueDraw @ 0xc480`
+`src/engine/client/clientde_impl_sys.cpp::cis_DrawSurfaceToSurface @ 0xc940` · `src/engine/client/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `src/engine/rendering/interface_helpers.cpp::cis_ClipRectsNonScaled @ 0x2ffd0` · `src/engine/client/clientde_impl_sys.cpp::cis_OpaqueDraw @ 0xc480`
 
 #### DrawSurfaceToSurfaceTransparent
 
@@ -1436,7 +1436,7 @@ ClientDE · `DRESULT DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hS
 
 Require surface renderer. Convert key to global WORD before handle checks. Apply shared blit, leaving destination unchanged on equal WORD.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DrawSurfaceToSurfaceTransparent @ 0xc9b0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_TransparentDraw @ 0xc510`
+`src/engine/client/clientde_impl_sys.cpp::cis_DrawSurfaceToSurfaceTransparent @ 0xc9b0` · `src/engine/client/clientde_impl_sys.cpp::cis_DoDrawSurfaceToSurface @ 0xc190` · `src/engine/client/clientde_impl_sys.cpp::cis_TransparentDraw @ 0xc510`
 
 #### ScaleSurfaceToSurface
 
@@ -1444,7 +1444,7 @@ ClientDE · `DRESULT ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect 
 
 Require surface renderer. Scale type 1, no key. Use screen clip/warp sequence below.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_ScaleSurfaceToSurface @ 0xca70` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_ClipRectsScaled @ 0x2fe10` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
+`src/engine/client/clientde_impl_sys.cpp::cis_ScaleSurfaceToSurface @ 0xca70` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `src/engine/rendering/interface_helpers.cpp::cis_ClipRectsScaled @ 0x2fe10` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
 
 #### ScaleSurfaceToSurfaceTransparent
 
@@ -1452,7 +1452,7 @@ ClientDE · `DRESULT ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE h
 
 Require surface renderer. Set transparent key before validation. Scale type 0 using keyed screen clip or transparent warp.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_ScaleSurfaceToSurfaceTransparent @ 0xcde0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_WarpSurfaceToSurfaceTransparent @ 0xd190` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
+`src/engine/client/clientde_impl_sys.cpp::cis_ScaleSurfaceToSurfaceTransparent @ 0xcde0` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalScaleSurfaceToSurface @ 0xcae0` · `src/engine/client/clientde_impl_sys.cpp::cis_WarpSurfaceToSurfaceTransparent @ 0xd190` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
 
 #### FillRect
 
@@ -1460,7 +1460,7 @@ ClientDE · `DRESULT FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor)` ·
 
 Require renderer. Convert WORD before destination test. Null dest 60. Intersect rect with full bounds or use full. Empty OK. Lock failure 1, else fill half-open rows using WORD pitch, unlock and OK.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_FillRect @ 0xd7c0` · `recon/engine/units/engine_avp2/interface_helpers.cpp::cis_RectIntersection @ 0x2fda0`
+`src/engine/client/clientde_impl_sys.cpp::cis_FillRect @ 0xd7c0` · `src/engine/rendering/interface_helpers.cpp::cis_RectIntersection @ 0x2fda0`
 
 #### GetEngineHook
 
@@ -1468,7 +1468,7 @@ ClientDE · `DRESULT GetEngineHook(char *pName, void **pData)` · `Credits.cpp#L
 
 Case-insensitive hwnd writes main HWND and OK. cres_hinstance forwards client resource instance lookup. Other names 1. Required name/output.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_GetEngineHook @ 0xda50` · `recon/engine/DE/win/bindmgr.cpp::bm_GetInstanceHandle @ 0x1590`
+`src/engine/client/clientde_impl_sys.cpp::cis_GetEngineHook @ 0xda50` · `src/engine/modules/bindmgr.cpp::bm_GetInstanceHandle @ 0x1590`
 
 ### World and replicated variables
 
@@ -1478,7 +1478,7 @@ ClientDE · `DRESULT GetPointStatus(DVector *pPoint)` · `gibfx.cpp#L469`
 
 Common delegation. Absent session/world 21. Main BSP OUT first gives 65, IN gives 64. Follow side 1 only when dot(normal,point) minus distance >0, exact plane side 0.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::GetPointStatus @ 0x6380` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ClientCommonLT::GetPointStatus @ 0x5530` · `recon/engine/DE/Shared/impl_common.cpp::ci_IsPointInsideBSP @ 0x28980`
+`src/engine/client/clientde_impl.cpp::LTClientDE::GetPointStatus @ 0x6380` · `src/engine/client/clientde_impl.cpp::ClientCommonLT::GetPointStatus @ 0x5530` · `src/engine/core/impl_common.cpp::ci_IsPointInsideBSP @ 0x28980`
 
 #### GetPointShade
 
@@ -1486,7 +1486,7 @@ CommonLT · `DRESULT GetPointShade(DVector *pPoint, DVector *pColor)` · `Flashl
 
 Common only. Null point/color 60, absent world 21. Lookup (point-start) times inverse block size. Clamp truncated grid to [0,dims-1], use original fractional parts minus floor, interpolate eight samples Y then X then Z. Truncate RGB to bytes and widen to floats 0..255. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ClientCommonLT::GetPointShade @ 0x5570` · `recon/engine/units/clientde_impl/clientde_impl.cpp::w_DoLightLookup @ 0x5650`
+`src/engine/client/clientde_impl.cpp::ClientCommonLT::GetPointShade @ 0x5570` · `src/engine/client/clientde_impl.cpp::w_DoLightLookup @ 0x5650`
 
 #### GetServerConVarValueFloat
 
@@ -1494,7 +1494,7 @@ ClientDE · `float GetServerConVarValueFloat(char *pName)` · `BloodClientShell.
 
 Read session console populated by OnConsoleVar. Missing name or variable gives 0.0, else cached float.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::GetServerConVarValueFloat @ 0x6080` · `recon/engine/units/engine_avp2/shellnet.cpp::OnConsoleVar @ 0x5b9f0` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
+`src/engine/client/clientde_impl.cpp::LTClientDE::GetServerConVarValueFloat @ 0x6080` · `src/engine/client/shellnet.cpp::OnConsoleVar @ 0x5b9f0` · `src/engine/console/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
 
 #### GetServerConVarValueString
 
@@ -1502,7 +1502,7 @@ ClientDE · `char* GetServerConVarValueString(char *pName)` · `BloodClientShell
 
 Same session table. Missing name or variable null, else borrow string.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::GetServerConVarValueString @ 0x60b0` · `recon/engine/units/engine_avp2/shellnet.cpp::OnConsoleVar @ 0x5b9f0` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
+`src/engine/client/clientde_impl.cpp::LTClientDE::GetServerConVarValueString @ 0x60b0` · `src/engine/client/shellnet.cpp::OnConsoleVar @ 0x5b9f0` · `src/engine/console/concommand.cpp::cc_FindConsoleVar @ 0x158a0`
 
 ### Virtual rotation helpers
 
@@ -1512,7 +1512,7 @@ ClientDE · `DRESULT SetupEuler(DRotation *pRotation, float pitch, float yaw, fl
 
 Null destination 60. Common receives pitch/yaw/roll radians. Convert orientation to matrix then quaternion. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::SetupEuler @ 0x6440` · `recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::SetupEuler @ 0x28050` · `NON-STRICT recon/engine/DE/Shared/impl_common.cpp::ic_SetupEuler @ 0x29290`
+`src/engine/client/clientde_impl.cpp::LTClientDE::SetupEuler @ 0x6440` · `src/engine/core/impl_common.cpp::SharedCommonLT::SetupEuler @ 0x28050` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupEuler @ 0x29290`
 
 #### GetRotationVectors
 
@@ -1520,7 +1520,7 @@ ClientDE · `DRESULT GetRotationVectors(DRotation *pRotation, DVector *pUp, DVec
 
 Any null 60. Extract quaternion basis in right, up, forward order but public outputs are up, right, forward. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::GetRotationVectors @ 0x63c0` · `recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::GetRotationVectors @ 0x27ee0`
+`src/engine/client/clientde_impl.cpp::LTClientDE::GetRotationVectors @ 0x63c0` · `src/engine/core/impl_common.cpp::SharedCommonLT::GetRotationVectors @ 0x27ee0`
 
 ### Server sends, attachments and single particles
 
@@ -1530,7 +1530,7 @@ ClientDE · `HMESSAGEWRITE StartMessage(DBYTE messageID)` · `BloodClientShell.c
 
 Acquire retained packet with client helper, store byte message ID in metadata, return embedded writer. Wrapper tests for null after manager already accesses packet. No send yet.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::StartMessage @ 0x64b0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::GetPacket @ 0xf930` · `recon/libs/packet/Packet.cpp::packet_Get @ 0x42700`
+`src/engine/client/clientde_impl.cpp::LTClientDE::StartMessage @ 0x64b0` · `src/engine/client/ClientMgr.cpp::CClientMgr::GetPacket @ 0xf930` · `src/engine/networking/Packet.cpp::packet_Get @ 0x42700`
 
 #### EndMessage
 
@@ -1538,7 +1538,7 @@ ClientDE · `DRESULT EndMessage(HMESSAGEWRITE hMessage)` · `BloodClientShell.cp
 
 Call EndMessage2 with guaranteed flag 128. Return its status and consume writer.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage @ 0x6550` · `recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0`
+`src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage @ 0x6550` · `src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0` · `src/engine/client/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0`
 
 #### EndMessage2
 
@@ -1546,7 +1546,7 @@ ClientDE · `DRESULT EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags)` · `Bloo
 
 Null 60. Set packet byte 0 to 41 then append saved ID byte after payload. No shell gives 73 even after mutation. Else send to current host with supplied flags, ignore send result and report OK. Release on both paths.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::Release @ 0x33930` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SendPacket @ 0x3f910`
+`src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage2 @ 0x64e0` · `src/engine/client/clientde_impl.cpp::LTClientDE::SendToServer @ 0x60e0` · `src/engine/networking/lmessage.cpp::LMessageImpl::Release @ 0x33930` · `src/engine/networking/NetMgr.cpp::CNetMgr::SendPacket @ 0x3f910`
 
 #### ProcessAttachments
 
@@ -1554,7 +1554,7 @@ ClientDE · `DRESULT ProcessAttachments(HOBJECT hObj)` · `BloodClientShell.cpp#
 
 Null 60. Walk parent chain in order. Skip missing mapped child. Use model socket if index not all ones, else parent. Translate from that origin along PARENT basis by offset xyz. Nonforced move, then rotate via offset matrix times socket/parent matrix. Ignore each result and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `recon/engine/DE/win/render.cpp::r_ProcessAttachment @ 0x44450` · `recon/engine/units/managers/C_Util.cpp::cm_MoveObject @ 0x26b0` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject @ 0x2860` · `NON-STRICT recon/engine/DE/Shared/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::LTClientDE::ProcessAttachments @ 0x62b0` · `src/engine/rendering/render.cpp::r_ProcessAttachment @ 0x44450` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `NON-STRICT src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform @ 0x28a40` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### AddParticle
 
@@ -1562,7 +1562,7 @@ ClientDE · `DEParticle* AddParticle(HLOCALOBJ hObj, DVector *pPos, DVector *pVe
 
 Wrong type or allocation miss null. Allocate, expand local extents, copy position, color, velocity and lifetime seconds, tail-insert, increment live and changed counts. Return live particle pointer.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::AddParticle @ 0x5c40`
+`src/engine/client/clientde_impl.cpp::LTClientDE::AddParticle @ 0x5c40`
 
 ### Session discovery
 
@@ -1572,7 +1572,7 @@ ClientDE · `DRESULT StartQuery(char *pInfo)` · `NetStart.cpp#L4030`
 
 No main driver 73. Base driver 1. TCP ends previous, binds ephemeral address or 1, parses destinations including * broadcast default 0x6cf0 or :port, enables broadcast, backdates by 2 s, updates immediately ignoring result, OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::StartQuery @ 0x5da0` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::StartQuery @ 0x64ca0` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::StartQuery @ 0x1ec80`
+`src/engine/client/clientde_impl.cpp::LTClientDE::StartQuery @ 0x5da0` · `src/engine/networking/tcpdriver.cpp::TCPDriver::StartQuery @ 0x64ca0` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::StartQuery @ 0x1ec80`
 
 #### UpdateQuery
 
@@ -1580,7 +1580,7 @@ ClientDE · `DRESULT UpdateQuery()` · `NetStart.cpp#L4116`
 
 No driver/socket 73. Base 1. TCP sends at elapsed >=1 s, app GUID and 32-slot ping index or 255 broadcast. Drain replies, match/add address, replace name, compute ping, clear names when age > IPQueryTimeout. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::UpdateQuery @ 0x5e00` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::UpdateQuery @ 0x651a0` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::UpdateQuery @ 0x1ec40`
+`src/engine/client/clientde_impl.cpp::LTClientDE::UpdateQuery @ 0x5e00` · `src/engine/networking/tcpdriver.cpp::TCPDriver::UpdateQuery @ 0x651a0` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::UpdateQuery @ 0x1ec40`
 
 #### GetQueryResults
 
@@ -1588,7 +1588,7 @@ ClientDE · `DRESULT GetQueryResults(NetSession* &pListHead)` · `NetStart.cpp#L
 
 Clear head before driver check. Missing 73, base 1. TCP prepends allocated named entries with name capped 4095, address, host port, truncated ping ms and query identity. Skip allocation misses. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::GetQueryResults @ 0x5e50` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::GetQueryResults @ 0x65670` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::GetQueryResults @ 0x1ec80`
+`src/engine/client/clientde_impl.cpp::LTClientDE::GetQueryResults @ 0x5e50` · `src/engine/networking/tcpdriver.cpp::TCPDriver::GetQueryResults @ 0x65670` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::GetQueryResults @ 0x1ec80`
 
 #### EndQuery
 
@@ -1596,7 +1596,7 @@ ClientDE · `DRESULT EndQuery()` · `NetStart.cpp#L4095`
 
 Missing driver 73. Base 1. TCP closes and zeros live socket then terminates queries and OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndQuery @ 0x5eb0` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::EndQuery @ 0x65800` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::EndQuery @ 0x1ec40`
+`src/engine/client/clientde_impl.cpp::LTClientDE::EndQuery @ 0x5eb0` · `src/engine/networking/tcpdriver.cpp::TCPDriver::EndQuery @ 0x65800` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::EndQuery @ 0x1ec40`
 
 ### Message writers and readers
 
@@ -1606,7 +1606,7 @@ CSBase · `HMESSAGEWRITE StartHMessageWrite()` · `BloodClientShell.cpp#L6355`
 
 Acquire packet, reinitialize with max 8192 and cache 1024, return embedded writer without null check. No send.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::StartHMessageWrite @ 0x6570` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::GetPacket @ 0xf930` · `recon/libs/packet/Packet.cpp::packet_Get @ 0x42700` · `recon/libs/packet/Packet.cpp::CPacket::Init @ 0x42820`
+`src/engine/client/clientde_impl.cpp::LTClientDE::StartHMessageWrite @ 0x6570` · `src/engine/client/ClientMgr.cpp::CClientMgr::GetPacket @ 0xf930` · `src/engine/networking/Packet.cpp::packet_Get @ 0x42700` · `src/engine/networking/Packet.cpp::CPacket::Init @ 0x42820`
 
 #### WriteToMessageFloat
 
@@ -1614,7 +1614,7 @@ CSBase · `DRESULT WriteToMessageFloat(HMESSAGEWRITE hMessage, float val)` · `B
 
 Writer required. Append float32, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageFloat @ 0x17dc0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteFloat @ 0x34780`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageFloat @ 0x17dc0` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteFloat @ 0x34780`
 
 #### WriteToMessageByte
 
@@ -1622,7 +1622,7 @@ CSBase · `DRESULT WriteToMessageByte(HMESSAGEWRITE hMessage, DBYTE val)` · `Bl
 
 Writer required. Append one byte, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageByte @ 0x17e10` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteByte @ 0x34380`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageByte @ 0x17e10` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteByte @ 0x34380`
 
 #### WriteToMessageWord
 
@@ -1630,7 +1630,7 @@ CSBase · `DRESULT WriteToMessageWord(HMESSAGEWRITE hMessage, D_WORD val)` · `M
 
 Writer required. Append unsigned 16-bit value, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageWord @ 0x17e60` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteWord @ 0x344d0`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageWord @ 0x17e60` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteWord @ 0x344d0`
 
 #### WriteToMessageDWord
 
@@ -1638,7 +1638,7 @@ CSBase · `DRESULT WriteToMessageDWord(HMESSAGEWRITE hMessage, DDWORD val)` · `
 
 Writer required. Append unsigned 32-bit value, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageDWord @ 0x17eb0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteDWord @ 0x34630`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageDWord @ 0x17eb0` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteDWord @ 0x34630`
 
 #### WriteToMessageString
 
@@ -1646,7 +1646,7 @@ CSBase · `DRESULT WriteToMessageString(HMESSAGEWRITE hMessage, char *pStr)` · 
 
 Writer required. Raw bytes through NUL, null emits one zero byte. OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageString @ 0x17f00` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteString @ 0x348d0` · `recon/libs/packet/Packet.cpp::CPacket::WriteString @ 0x42a70` · `recon/libs/packet/Packet.cpp::CPacket::WriteRaw @ 0x42ab0`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageString @ 0x17f00` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteString @ 0x348d0` · `src/engine/networking/Packet.cpp::CPacket::WriteString @ 0x42a70` · `src/engine/networking/Packet.cpp::CPacket::WriteRaw @ 0x42ab0`
 
 #### WriteToMessageVector
 
@@ -1654,7 +1654,7 @@ CSBase · `DRESULT WriteToMessageVector(HMESSAGEWRITE hMessage, DVector *pVal)` 
 
 Writer and vector required else 60. Append float32 X then Y then Z, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageVector @ 0x17f50` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteVector @ 0x34930`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageVector @ 0x17f50` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteVector @ 0x34930`
 
 #### WriteToMessageCompVector
 
@@ -1662,7 +1662,7 @@ CSBase · `DRESULT WriteToMessageCompVector(HMESSAGEWRITE hMessage, DVector *pVa
 
 Writer and vector required else 60. Append nine-byte dominant-axis encoding below, OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageCompVector @ 0x17fb0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompVector @ 0x34b60` · `recon/engine/DE/Shared/impl_common.cpp::ic_WriteCompressVector @ 0x29d80`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageCompVector @ 0x17fb0` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompVector @ 0x34b60` · `src/engine/core/impl_common.cpp::ic_WriteCompressVector @ 0x29d80`
 
 #### WriteToMessageHString
 
@@ -1670,7 +1670,7 @@ CSBase · `DRESULT WriteToMessageHString(HMESSAGEWRITE hMessage, HSTRING hString
 
 Writer required. Null string writes word 0xffff. Otherwise write narrowed byte count then that many raw bytes including stored terminator. OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageHString @ 0x180d0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteHString @ 0x35140` · `recon/engine/DE/win/stringmgr.cpp::str_GetStringBytes @ 0x646b0`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageHString @ 0x180d0` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteHString @ 0x35140` · `src/engine/core/stringmgr.cpp::str_GetStringBytes @ 0x646b0`
 
 #### WriteToMessageHMessageWrite
 
@@ -1678,7 +1678,7 @@ CSBase · `DRESULT WriteToMessageHMessageWrite(HMESSAGEWRITE hMessage, HMESSAGEW
 
 Outer writer required. Pass dereferenced inner. Helper checks null address for word 0xffff, otherwise writes word length excluding packet byte 0 then copies bytes from 1 individually. No inner release. OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageHMessageWrite @ 0x18120` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteMessage @ 0x34ea0`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageHMessageWrite @ 0x18120` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteMessage @ 0x34ea0`
 
 #### WriteToMessageObject
 
@@ -1686,7 +1686,7 @@ CSBase · `DRESULT WriteToMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)` �
 
 Writer required. Emit object ID word, null or client-only 0xffff. OK.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageObject @ 0x18220` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteObject @ 0x34910` · `recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::WriteObject @ 0x11d60`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageObject @ 0x18220` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteObject @ 0x34910` · `src/engine/client/clmessagehelper.cpp::CLMessageHelper::WriteObject @ 0x11d60`
 
 #### ReadFromMessageFloat
 
@@ -1694,7 +1694,7 @@ CSBase · `float ReadFromMessageFloat(HMESSAGEREAD hMessage)` · `BloodClientShe
 
 Null logs and yields 0.0. Read float32 then auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageFloat @ 0x18270` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadFloatFL @ 0x33b50`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageFloat @ 0x18270` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadFloatFL @ 0x33b50`
 
 #### ReadFromMessageByte
 
@@ -1702,7 +1702,7 @@ CSBase · `DBYTE ReadFromMessageByte(HMESSAGEREAD hMessage)` · `BloodClientShel
 
 Null logs and yields 0. Read byte then auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageByte @ 0x182d0` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadByteFL @ 0x33940`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageByte @ 0x182d0` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadByteFL @ 0x33940`
 
 #### ReadFromMessageWord
 
@@ -1710,7 +1710,7 @@ CSBase · `D_WORD ReadFromMessageWord(HMESSAGEREAD hMessage)` · `BloodClientShe
 
 Null logs and yields 0. Read unsigned 16-bit then auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageWord @ 0x18320` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadWordFL @ 0x339f0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageWord @ 0x18320` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadWordFL @ 0x339f0`
 
 #### ReadFromMessageDWord
 
@@ -1718,7 +1718,7 @@ CSBase · `DDWORD ReadFromMessageDWord(HMESSAGEREAD hMessage)` · `BloodClientSh
 
 Null logs and yields 0. Read unsigned 32-bit then auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageDWord @ 0x18380` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadDWordFL @ 0x33aa0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageDWord @ 0x18380` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadDWordFL @ 0x33aa0`
 
 #### ReadFromMessageString
 
@@ -1726,7 +1726,7 @@ CSBase · `char* ReadFromMessageString(HMESSAGEREAD hMessage)` · `BloodClientSh
 
 Null logs and returns null. Borrow bytes at cursor, scan until NUL, maximum or allocation bound, then increment once. No logical-length check or auto-reset here.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageString @ 0x183d0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadStringPointer @ 0x33920` · `recon/libs/packet/Packet.cpp::CPacket::ReadString @ 0x429a0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageString @ 0x183d0` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadStringPointer @ 0x33920` · `src/engine/networking/Packet.cpp::CPacket::ReadString @ 0x429a0`
 
 #### ReadFromMessageVector
 
@@ -1734,7 +1734,7 @@ CSBase · `void ReadFromMessageVector(HMESSAGEREAD hMessage, DVector *pVal)` · 
 
 Missing message or output logs, leaves output. Read XYZ float32 then auto-reset once.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageVector @ 0x18420` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadVectorFL @ 0x33e10`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageVector @ 0x18420` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadVectorFL @ 0x33e10`
 
 #### ReadFromMessageCompVector
 
@@ -1742,7 +1742,7 @@ CSBase · `void ReadFromMessageCompVector(HMESSAGEREAD hMessage, DVector *pVal)`
 
 Missing message/output logs and returns. Decode dominant-axis vector, auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageCompVector @ 0x18470` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadCompVectorFL @ 0x33fb0` · `recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressVector @ 0x2a160`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageCompVector @ 0x18470` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadCompVectorFL @ 0x33fb0` · `src/engine/core/impl_common.cpp::ic_ReadCompressVector @ 0x2a160`
 
 #### ReadFromMessageCompPosition
 
@@ -1750,7 +1750,7 @@ CSBase · `void ReadFromMessageCompPosition(HMESSAGEREAD hMessage, DVector *pVal
 
 Missing message/output logs and returns. Fetch client world, read three unsigned words. Each result min+(max-min)*(word/65536.0). Auto-reset. No world guard in reader.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageCompPosition @ 0x184c0` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadCompPosFL @ 0x33ff0` · `recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::GetWorld @ 0x121c0` · `recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressWorldPosition @ 0x2a6c0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageCompPosition @ 0x184c0` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadCompPosFL @ 0x33ff0` · `src/engine/client/clmessagehelper.cpp::CLMessageHelper::GetWorld @ 0x121c0` · `src/engine/core/impl_common.cpp::ic_ReadCompressWorldPosition @ 0x2a6c0`
 
 #### ReadFromMessageRotation
 
@@ -1758,7 +1758,7 @@ CSBase · `void ReadFromMessageRotation(HMESSAGEREAD hMessage, DRotation *pVal)`
 
 Missing message/output logs and returns. Read four floats X,Y,Z,spin with no normalization, auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageRotation @ 0x18510` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadRotationFL @ 0x34050`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageRotation @ 0x18510` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadRotationFL @ 0x34050`
 
 #### ReadFromMessageObject
 
@@ -1766,7 +1766,7 @@ CSBase · `HOBJECT ReadFromMessageObject(HMESSAGEREAD hMessage)` · `BloodClient
 
 Null logs and returns null. Read word. 0xffff or missing mapped object gives null. Successful helper triggers auto-reset.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageObject @ 0x18560` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadObjectFL @ 0x33dd0` · `recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::ReadObjectFL @ 0x11cb0` · `recon/engine/units/managers/C_Util.cpp::cm_FindObject @ 0x2450`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageObject @ 0x18560` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadObjectFL @ 0x33dd0` · `src/engine/client/clmessagehelper.cpp::CLMessageHelper::ReadObjectFL @ 0x11cb0` · `src/engine/client/C_Util.cpp::cm_FindObject @ 0x2450`
 
 #### ReadFromMessageHString
 
@@ -1774,7 +1774,7 @@ CSBase · `HSTRING ReadFromMessageHString(HMESSAGEREAD hMessage)` · `BloodClien
 
 Null logs and returns null. Read word, 0xffff null, zero creates empty wrapper. Else create from bytes in place and advance by declared length. Auto-reset. Caller owns returned handle.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageHString @ 0x185b0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadHStringFL @ 0x33ca0` · `recon/engine/DE/win/stringmgr.cpp::str_CreateString @ 0x644a0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageHString @ 0x185b0` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadHStringFL @ 0x33ca0` · `src/engine/core/stringmgr.cpp::str_CreateString @ 0x644a0`
 
 #### ReadFromMessageHMessageRead
 
@@ -1782,7 +1782,7 @@ CSBase · `HMESSAGEREAD ReadFromMessageHMessageRead(HMESSAGEREAD hMessage)` · `
 
 Null logs and returns null. Acquire fresh packet. Word 0xffff returns null early without outer auto-reset. Else copy length bytes individually, retain child, child cursor 1, auto-reset parent.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageHMessageRead @ 0x18660` · `NON-STRICT recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadMessageFL @ 0x342a0` · `recon/libs/packet/Packet.cpp::packet_Get @ 0x42700`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageHMessageRead @ 0x18660` · `NON-STRICT src/engine/networking/lmessage.cpp::LMessageImpl::ReadMessageFL @ 0x342a0` · `src/engine/networking/Packet.cpp::packet_Get @ 0x42700`
 
 #### EndHMessageRead
 
@@ -1790,7 +1790,7 @@ CSBase · `void EndHMessageRead(HMESSAGEREAD hMessage)` · `BloodClientShell.cpp
 
 Null logs then returns. Otherwise release one packet reference. No transmission.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::EndHMessageRead @ 0x186c0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::Release @ 0x33930`
+`src/engine/core/CSBase.cpp::CSBase::EndHMessageRead @ 0x186c0` · `src/engine/networking/lmessage.cpp::LMessageImpl::Release @ 0x33930`
 
 #### EndHMessageWrite
 
@@ -1798,7 +1798,7 @@ CSBase · `void EndHMessageWrite(HMESSAGEWRITE hMessage)` · `BloodClientShell.c
 
 Null logs then returns. Otherwise release one reference without sending.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::EndHMessageWrite @ 0x18710` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::Release @ 0x33930`
+`src/engine/core/CSBase.cpp::CSBase::EndHMessageWrite @ 0x18710` · `src/engine/networking/lmessage.cpp::LMessageImpl::Release @ 0x33930`
 
 ### Common model data and client physics
 
@@ -1808,7 +1808,7 @@ CommonLT · `DRESULT GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODE
 
 Common only. Null/nonmodel or index >= model count gives 60. Copy raw unscaled clip dimensions to required output, OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::GetModelAnimUserDims @ 0x27df0`
+`src/engine/core/impl_common.cpp::SharedCommonLT::GetModelAnimUserDims @ 0x27df0`
 
 #### SetFrictionCoefficient
 
@@ -1816,7 +1816,7 @@ CPhysicsLT · `DRESULT SetFrictionCoefficient(HOBJECT hObj, float coeff)` · `Mo
 
 Null object 60. Assign coefficient verbatim, no wake or clamp. OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetFrictionCoefficient @ 0x28100`
+`src/engine/core/impl_common.cpp::PhysicsLT::SetFrictionCoefficient @ 0x28100`
 
 #### GetVelocity
 
@@ -1824,7 +1824,7 @@ CPhysicsLT · `DRESULT GetVelocity(HOBJECT hObj, DVector *pVel)` · `MoveMgr.cpp
 
 Require object and output else 60. Copy current velocity in world units/s and OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetVelocity @ 0x28210`
+`src/engine/core/impl_common.cpp::PhysicsLT::GetVelocity @ 0x28210`
 
 #### SetVelocity
 
@@ -1832,7 +1832,7 @@ CPhysicsLT · `DRESULT SetVelocity(HOBJECT hObj, DVector *pVel)` · `MoveMgr.cpp
 
 Null object 60. Copy required velocity even zero, OR apply-physics bit, OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity @ 0x4cd0`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity @ 0x4cd0`
 
 #### GetAcceleration
 
@@ -1840,7 +1840,7 @@ CPhysicsLT · `DRESULT GetAcceleration(HOBJECT hObj, DVector *pAccel)` · `MoveM
 
 Null object or output 60. Copy current acceleration in units/s² and OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetAcceleration @ 0x28270`
+`src/engine/core/impl_common.cpp::PhysicsLT::GetAcceleration @ 0x28270`
 
 #### SetAcceleration
 
@@ -1848,7 +1848,7 @@ CPhysicsLT · `DRESULT SetAcceleration(HOBJECT hObj, DVector *pAccel)` · `MoveM
 
 Null object 60. Copy required acceleration and OR apply-physics bit even for zero. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration @ 0x4d40`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration @ 0x4d40`
 
 #### GetObjectDims
 
@@ -1856,7 +1856,7 @@ CPhysicsLT · `DRESULT GetObjectDims(HOBJECT hObj, DVector *pNewDims)` · `Blood
 
 Require object and output else 60. Copy stored half-extents, OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetObjectDims @ 0x284d0`
+`src/engine/core/impl_common.cpp::PhysicsLT::GetObjectDims @ 0x284d0`
 
 #### SetObjectDims
 
@@ -1864,7 +1864,7 @@ CPhysicsLT · `DRESULT SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD fla
 
 Require object, vector, world and neither container nor world model else 60. Copy input, use object priority and bit 1 for push. ChangeObjectDimensions last arg true. Success OK. Failure writes adjusted dimensions back to caller and returns 1.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetObjectDims @ 0x4f90` · `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions @ 0x3cff0`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetObjectDims @ 0x4f90` · `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions @ 0x3cff0`
 
 #### MoveObject
 
@@ -1872,7 +1872,7 @@ CPhysicsLT · `DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)` ·
 
 Null object 60, missing world 73. Required position. Set up BSP with object priority. Always detach standing, add teleport for bit 1. Run solver, OK regardless of obstruction. Touch callbacks may run during move.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `recon/engine/DE/Shared/MoveObject.cpp::MoveObject @ 0x39e00` · `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `NON-STRICT recon/engine/DE/Shared/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### GetStandingOn
 
@@ -1880,7 +1880,7 @@ CPhysicsLT · `DRESULT GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)` · `Mo
 
 Null object/output 60. Zero stop velocity. No support clears only object, leaving plane and polygon unchanged. BSP support copies plane, client world object and polygon index OR BSP index shifted 16. Object support reports +Y plane at top and polygon 0. OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetStandingOn @ 0x28390`
+`src/engine/core/impl_common.cpp::PhysicsLT::GetStandingOn @ 0x28390`
 
 #### SetGlobalForce
 
@@ -1888,7 +1888,7 @@ CPhysicsLT · `DRESULT SetGlobalForce(DVector &vec)` · `MoveMgr.cpp#L1415`
 
 Copy vector into shared client motion info and calculate magnitude. Only >.00001 sets normalized direction, else zero direction. OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetGlobalForce @ 0x5130`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetGlobalForce @ 0x5130`
 
 #### UpdateMovement
 
@@ -1896,7 +1896,7 @@ CPhysicsLT · `DRESULT UpdateMovement(MoveInfo *pInfo)` · `MoveMgr.cpp#L1203`
 
 Missing info/object 60. Bind shared state to object, dt seconds, velocity and acceleration references and flags. Asleep clears internal offset only, leaves caller offset untouched and returns OK. Else CalcMotion mutates referenced state, copy offset and OK. Does not move object.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::UpdateMovement @ 0x4ed0` · `recon/engine/units/engine_avp2/motion.cpp::CalcMotion @ 0x38c20`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::UpdateMovement @ 0x4ed0` · `src/engine/physics/motion.cpp::CalcMotion @ 0x38c20`
 
 #### MovePushObjects
 
@@ -1904,7 +1904,7 @@ CPhysicsLT · `DRESULT MovePushObjects(HOBJECT hToMove, DVector &newPos, HOBJECT
 
 Null mover/list 60 even count zero. No world 73. Bind custom list and count, detach standing, move riders and go through world. Run MoveObject then OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `recon/engine/DE/Shared/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT recon/engine/DE/Shared/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### RotatePushObjects
 
@@ -1912,7 +1912,7 @@ CPhysicsLT · `DRESULT RotatePushObjects(HOBJECT hToMove, DRotation &newRot, HOB
 
 Null mover/list 60. No world 73. Only world model or container else 60. Install custom list/count and call RotateWorldModel, OK.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects @ 0x52f0` · `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel @ 0x3d570` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects @ 0x52f0` · `src/engine/physics/MoveObject.cpp::RotateWorldModel @ 0x3d570` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 ### Text services
 
@@ -1922,7 +1922,7 @@ ClientDE · `HDEFONT CreateFont(char *pFontName, int width, int height, DBOOL bI
 
 Request GDI height then width, bold/normal, italic, underline, no strike, default charset/quality/pitch. Failure null. Allocate wrapper and prepend to font list.
 
-`recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_CreateFont @ 0x67190`
+`src/engine/rendering/text_mgr.cpp::tmgr_CreateFont @ 0x67190`
 
 #### CreateSurfaceFromString
 
@@ -1930,7 +1930,7 @@ ClientDE · `HSURFACE CreateSurfaceFromString(HDEFONT hFont, HSTRING hString, HD
 
 Missing font/DC null. Measure selected font or use 1x1 for null string. Add extra pixels to axes, create surface or null. Draw with expanded size, null text skips drawing. Return new surface.
 
-`recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_CreateSurfaceFromString @ 0x67a00` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_InternalDrawStringToSurface @ 0x67400` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalCreateSurface @ 0xb080` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
+`src/engine/rendering/text_mgr.cpp::tmgr_CreateSurfaceFromString @ 0x67a00` · `src/engine/rendering/text_mgr.cpp::tmgr_InternalDrawStringToSurface @ 0x67400` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalCreateSurface @ 0xb080` · `src/engine/rendering/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
 
 #### DeleteFont
 
@@ -1938,7 +1938,7 @@ ClientDE · `void DeleteFont(HDEFONT hFont)` · `BloodClientShell.cpp#L7516`
 
 Null no-op. Remove font wrapper and release GDI object and storage.
 
-`recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DeleteFont @ 0x67240` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DeleteFont @ 0x67260`
+`src/engine/rendering/text_mgr.cpp::tmgr_DeleteFont @ 0x67240` · `src/engine/rendering/text_mgr.cpp::tmgr_DeleteFont @ 0x67260`
 
 #### DrawStringToSurface
 
@@ -1946,7 +1946,7 @@ ClientDE · `void DrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hSt
 
 Missing font, text, destination or DC no-op. Measure and restore font, rasterize into scratch bitmap. Destination origin uses rect left/top or zero. Clip against surface, lock, skip each transparent color class independently, unlock.
 
-`recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DrawStringToSurface @ 0x67360` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_InternalDrawStringToSurface @ 0x67400` · `recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
+`src/engine/rendering/text_mgr.cpp::tmgr_DrawStringToSurface @ 0x67360` · `src/engine/rendering/text_mgr.cpp::tmgr_InternalDrawStringToSurface @ 0x67400` · `src/engine/rendering/text_mgr.cpp::tmgr_DrawTextToSurface @ 0x67630`
 
 #### GetStringDimensions
 
@@ -1954,7 +1954,7 @@ ClientDE · `void GetStringDimensions(HDEFONT hFont, HSTRING hString, int *sizeX
 
 Missing font or string writes both required outputs zero. Else select font, measure character count via GetTextExtentPoint32, restore font and write pixel width/height.
 
-`recon/engine/units/engine_avp2/text_mgr.cpp::tmgr_GetStringDimensions @ 0x672c0`
+`src/engine/rendering/text_mgr.cpp::tmgr_GetStringDimensions @ 0x672c0`
 
 ### Borrowed sub-interfaces
 
@@ -1964,7 +1964,7 @@ ClientDE · `CommonLT* Common()` · `FlashlightFX.cpp#L121`
 
 Inline accessor returns stored CommonLT pointer. Factory constructs one ClientCommonLT for this manager after installing table. No per-call allocation or status.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::CreateLTClientDE @ 0x4c40` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_Init @ 0x6e00`
+`src/engine/client/clientde_impl.cpp::CreateLTClientDE @ 0x4c40` · `src/engine/client/clientde_impl.cpp::ci_Init @ 0x6e00`
 
 #### Physics
 
@@ -1972,7 +1972,7 @@ ClientDE · `CPhysicsLT* Physics()` · `BloodClientShell.cpp#L1789`
 
 Inline accessor returns stored CPhysicsLT pointer. Factory constructs Eng_CPhysicsLT after common object with same manager. MoveMgr caches it.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::CreateLTClientDE @ 0x4c40`
+`src/engine/client/clientde_impl.cpp::CreateLTClientDE @ 0x4c40`
 
 ### Shell callbacks in dispatch context
 
@@ -1982,7 +1982,7 @@ ClientShellDE · `DRESULT OnEngineInitialized(LPCLIENTSHELLDE pShell, struct RMo
 
 Create API first, zero axes and command banks, enable input and disable tracking. After mounting resources create script, initialize console and optional input. Apply config then command line variables, initialize video, run command passes in same order. Pass default mode and live app GUID. Return callback result directly.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Init @ 0xe0b0` · `recon/engine/DE/win/dsys_interface.cpp::dsi_InitClientShellDE @ 0x21fb0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::CreateLTClientDE @ 0x4c40`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Init @ 0xe0b0` · `src/engine/platform/win32/dsys_interface.cpp::dsi_InitClientShellDE @ 0x21fb0` · `src/engine/client/clientde_impl.cpp::CreateLTClientDE @ 0x4c40`
 
 #### OnEngineTerm
 
@@ -1990,7 +1990,7 @@ ClientShellDE · `void OnEngineTerm(LPCLIENTSHELLDE pShell)`
 
 During manager destruction clear notify setting, terminate sprite surfaces, call live script before EndShell. Then remove hooks/user commands, delete script and unload modules, save autoexec and shut input down.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::~CClientMgr @ 0xf6d0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0`
+`src/engine/client/ClientMgr.cpp::CClientMgr::~CClientMgr @ 0xf6d0` · `src/engine/client/ClientMgr.cpp::CClientMgr::EndShell @ 0xea60` · `src/engine/client/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0`
 
 #### OnKeyDown
 
@@ -1998,7 +1998,7 @@ ClientShellDE · `void OnKeyDown(LPCLIENTSHELLDE pShell, int key, int rep)`
 
 With script and demo-console down, iterate all queued downs in index order with key and repeat count before any ups. No active gate here.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60`
 
 #### OnKeyUp
 
@@ -2006,7 +2006,7 @@ ClientShellDE · `void OnKeyUp(LPCLIENTSHELLDE pShell, int key)`
 
 After downs deliver all ups then clear both queues. Console up instead consumes down characters after sound and clears both queues.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/C_Util.cpp::CClientMgr::ForwardMessagesToScript @ 0x1e60`
 
 #### OnCommandOn
 
@@ -2014,7 +2014,7 @@ ClientShellDE · `void OnCommandOn(LPCLIENTSHELLDE pShell, int command)`
 
 Active gather before session update. After input bank swap visit changed command indices ascending, call for nonzero current byte. Then send held list if world opened.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ProcessAllInput @ 0xf0c0` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00`
+`src/engine/client/ClientMgr.cpp::CClientMgr::ProcessAllInput @ 0xf0c0` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `src/engine/client/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00`
 
 #### OnCommandOff
 
@@ -2022,7 +2022,7 @@ ClientShellDE · `void OnCommandOff(LPCLIENTSHELLDE pShell, int command)`
 
 Same changed-index walk, zero byte emits off interleaved by index with on. Forced clear or console clears new bank and axes before compare. Explicit manager clear outside demo invokes this synchronously.
 
-`recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ClearInput @ 0xf160`
+`src/engine/client/C_Util.cpp::CClientMgr::ForwardCommandChanges @ 0x1f00` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput @ 0x1df60` · `src/engine/client/ClientMgr.cpp::CClientMgr::ClearInput @ 0xf160`
 
 #### PreLoadWorld
 
@@ -2030,7 +2030,7 @@ ClientShellDE · `void PreLoadWorld(LPCLIENTSHELLDE pShell, char *pWorldName)`
 
 Remote loader calls before opening world stream after old world unload. Embedded server invokes client hook after registering used world file before geometry decision. Local client reuses server world without second callback.
 
-`recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::DoLoadWorld @ 0x10db0` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoStartWorld @ 0x57250` · `recon/engine/units/engine_avp2/ClientShell.cpp::clienthack_PreLoadWorld @ 0x11670`
+`src/engine/client/ClientShell.cpp::CClientShell::DoLoadWorld @ 0x10db0` · `src/engine/server/ServerMgr.cpp::CServerMgr::DoStartWorld @ 0x57250` · `src/engine/client/ClientShell.cpp::clienthack_PreLoadWorld @ 0x11670`
 
 #### OnEnterWorld
 
@@ -2038,7 +2038,7 @@ ClientShellDE · `void OnEnterWorld(LPCLIENTSHELLDE pShell)`
 
 Load packet resets client object ID to 0xffff. Bind world, handle textures/palette, insert objects, set last-world identity, then call script BEFORE setting world-open true. Success sends guaranteed connect-stage byte 0.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::OnLoadWorldPacket @ 0x59300` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::DoLoadWorld @ 0x10db0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::OnEnterWorld @ 0xe480` · `recon/engine/units/engine_avp2/shellnet.cpp::OnClientObjectID @ 0x5bc20`
+`src/engine/client/shellnet.cpp::OnLoadWorldPacket @ 0x59300` · `src/engine/client/ClientShell.cpp::CClientShell::DoLoadWorld @ 0x10db0` · `src/engine/client/ClientMgr.cpp::CClientMgr::OnEnterWorld @ 0xe480` · `src/engine/client/shellnet.cpp::OnClientObjectID @ 0x5bc20`
 
 #### OnExitWorld
 
@@ -2046,7 +2046,7 @@ ClientShellDE · `void OnExitWorld(LPCLIENTSHELLDE pShell)`
 
 Only for nonempty world list with opened bit. Call before clearing bit. Unload packet resets client ID then notifies before removing mapped objects and closing. Session Term removes mapped objects before notifying.
 
-`recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::NotifyWorldClosing @ 0x11450` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::OnExitWorld @ 0xe4a0` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUnloadWorldPacket @ 0x59420` · `recon/engine/units/engine_avp2/ClientShell.cpp::cs_UnloadWorld @ 0x11430` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Term @ 0x104e0` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::RemoveAllObjects @ 0x10d10` · `recon/engine/units/managers/ClientMgr.cpp::cm_RemoveObjectsInList @ 0x100e0`
+`src/engine/client/ClientShell.cpp::CClientShell::NotifyWorldClosing @ 0x11450` · `src/engine/client/ClientMgr.cpp::CClientMgr::OnExitWorld @ 0xe4a0` · `src/engine/client/shellnet.cpp::OnUnloadWorldPacket @ 0x59420` · `src/engine/client/ClientShell.cpp::cs_UnloadWorld @ 0x11430` · `src/engine/client/ClientShell.cpp::CClientShell::Term @ 0x104e0` · `src/engine/client/ClientShell.cpp::CClientShell::RemoveAllObjects @ 0x10d10` · `src/engine/client/ClientMgr.cpp::cm_RemoveObjectsInList @ 0x100e0`
 
 #### OnMessage
 
@@ -2054,7 +2054,7 @@ ClientShellDE · `void OnMessage(LPCLIENTSHELLDE pShell, DBYTE messageID, HMESSA
 
 During packet drain, process grouped messages before update records. Pop last byte as ID or 0 if insufficient. Install client helper and call synchronously with embedded reader. No script null check here. Return OK to drain.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::OnMessagePacket @ 0x5b780` · `recon/engine/units/engine_avp2/shellnet.cpp::OnPacketGroupPacket @ 0x59440` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket @ 0x59620` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::SetupPacket @ 0xf980` · `recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::ProcessPackets @ 0x5cc20`
+`src/engine/client/shellnet.cpp::OnMessagePacket @ 0x5b780` · `src/engine/client/shellnet.cpp::OnPacketGroupPacket @ 0x59440` · `src/engine/client/shellnet.cpp::OnUpdatePacket @ 0x59620` · `src/engine/client/ClientMgr.cpp::CClientMgr::SetupPacket @ 0xf980` · `src/engine/client/shellnet.cpp::CClientShell::ProcessPackets @ 0x5cc20`
 
 #### OnObjectMove
 
@@ -2062,7 +2062,7 @@ ClientShellDE · `DRESULT OnObjectMove(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, D
 
 Guaranteed position or teleport processes before rotation. Immediate branch calls with new OR teleport, ignores result then force-moves using mutable vector. Predicted branch queues, then calls with false before each forced interpolated move. See callback schedule.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove @ 0x43d50` · `recon/engine/units/engine_avp2/predict.cpp::pd_Update @ 0x44040` · `recon/engine/units/managers/C_Util.cpp::cm_MoveObject @ 0x26b0` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410` · `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT recon/engine/DE/Common/World/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/predict.cpp::pd_OnObjectMove @ 0x43d50` · `src/engine/client/predict.cpp::pd_Update @ 0x44040` · `src/engine/client/C_Util.cpp::cm_MoveObject @ 0x26b0` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel @ 0x39940` · `NON-STRICT src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### OnObjectRotate
 
@@ -2070,7 +2070,7 @@ ClientShellDE · `DRESULT OnObjectRotate(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj,
 
 Rotation or snap update follows position. Immediate flag is new OR teleport OR snap. Ignore callback result then apply possibly edited rotation. Deferred slerp invokes false before commit after all interpolated moves.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate @ 0x43ed0` · `recon/engine/units/engine_avp2/predict.cpp::pd_Update @ 0x44040` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject @ 0x2860` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410`
+`src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/predict.cpp::pd_OnObjectRotate @ 0x43ed0` · `src/engine/client/predict.cpp::pd_Update @ 0x44040` · `src/engine/client/C_Util.cpp::cm_RotateObject @ 0x2860` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket @ 0x5b410`
 
 #### SpecialEffectNotify
 
@@ -2078,7 +2078,7 @@ ClientShellDE · `void SpecialEffectNotify(LPCLIENTSHELLDE pShell, HLOCALOBJ hOb
 
 New object only after successful change unpack and nonempty SFX data. Set reader cursor 1 and helper, pass object. Instant packet installs helper and passes null object. Both require script and borrow message.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket @ 0x59620` · `recon/engine/units/engine_avp2/shellnet.cpp::ReadNewObjectInfo @ 0x5a560` · `recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `recon/engine/units/engine_avp2/shellnet.cpp::OnInstantSpecialEffect @ 0x5bbe0` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::SetupPacket @ 0xf980`
+`src/engine/client/shellnet.cpp::OnUpdatePacket @ 0x59620` · `src/engine/client/shellnet.cpp::ReadNewObjectInfo @ 0x5a560` · `src/engine/client/shellnet.cpp::UnpackObjectChange @ 0x59a40` · `src/engine/client/shellnet.cpp::OnInstantSpecialEffect @ 0x5bbe0` · `src/engine/client/ClientMgr.cpp::CClientMgr::SetupPacket @ 0xf980`
 
 #### OnObjectRemove
 
@@ -2086,7 +2086,7 @@ ClientShellDE · `void OnObjectRemove(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj)`
 
 Detach own support and riders. Clear original BSP client-world link if applicable. If CF_NOTIFYREMOVE and script, notify while mapped handle is still live. Then clear map for nonlocal object and destroy.
 
-`recon/engine/units/managers/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050`
+`src/engine/client/ClientMgr.cpp::cm_RemoveObjectFromClientWorld @ 0x10050`
 
 #### OnTouchNotify
 
@@ -2094,7 +2094,7 @@ ClientShellDE · `DRESULT OnTouchNotify(LPCLIENTSHELLDE pShell, HOBJECT hMain, C
 
 During collision only with current collision record. Store stop velocity and touched object into it. If script present pass main object, borrowed record and force magnitude. Discard DRESULT.
 
-`recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `recon/engine/DE/Shared/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT recon/engine/DE/Shared/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0`
+`src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0`
 
 #### PreUpdate
 
@@ -2102,7 +2102,7 @@ ClientShellDE · `void PreUpdate(LPCLIENTSHELLDE pShell)`
 
 Connected success after packet drain and active prediction, even when inactive. Without session but script present, call directly after input stage. No arguments beyond script.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update @ 0x109b0`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/ClientShell.cpp::CClientShell::Update @ 0x109b0`
 
 #### Update
 
@@ -2110,7 +2110,7 @@ ClientShellDE · `void Update(LPCLIENTSHELLDE pShell)`
 
 Immediately after PreUpdate regardless of focus. Client model and effect stepping follows callback. No automatic render call at this boundary.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update @ 0x109b0`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/ClientShell.cpp::CClientShell::Update @ 0x109b0`
 
 #### OnModelKey
 
@@ -2118,7 +2118,7 @@ ClientShellDE · `void OnModelKey(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, ArgLis
 
 During positive integer-ms client model update. A type-zero key with text invokes installed handler before next position frame selection. Require CF_NOTIFYMODELKEYS and script. Parse successive commands and pass each nonempty argv with current model synchronously.
 
-`recon/engine/units/managers/C_Util.cpp::cm_UpdateAnimations @ 0x1ac0` · `recon/engine/DE/Shared/animtracker.cpp::trk_ProcessKey @ 0x1380` · `recon/engine/units/managers/C_Util.cpp::ClientStringKeyCallback @ 0x1b50`
+`src/engine/client/C_Util.cpp::cm_UpdateAnimations @ 0x1ac0` · `src/engine/models/animtracker.cpp::trk_ProcessKey @ 0x1380` · `src/engine/client/C_Util.cpp::ClientStringKeyCallback @ 0x1b50`
 
 #### PostUpdate
 
@@ -2126,7 +2126,7 @@ ClientShellDE · `void PostUpdate(LPCLIENTSHELLDE pShell)`
 
 After Update and eligible object/surface passes even when inactive. Connected path checks latest client object afterward. Manager updates sound later. Without session, object step still occurs before post.
 
-`recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update @ 0x109b0` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::UpdateObjects @ 0x1970` · `recon/engine/units/managers/ClientMgr.cpp::CClientMgr::UpdateAllSounds @ 0xf2a0`
+`src/engine/client/ClientMgr.cpp::CClientMgr::Update @ 0xee20` · `src/engine/client/ClientShell.cpp::CClientShell::Update @ 0x109b0` · `src/engine/client/C_Util.cpp::CClientMgr::UpdateObjects @ 0x1970` · `src/engine/client/ClientMgr.cpp::CClientMgr::UpdateAllSounds @ 0xf2a0`
 
 #### DemoSerialize
 
@@ -2134,7 +2134,7 @@ ClientShellDE · `void DemoSerialize(LPCLIENTSHELLDE pShell, DStream *pStream, D
 
 When recording after header and clocks, call with load=false. Playback saves current state to memory false then loads demo true. On stopping playback seek saved stream to zero and restore true before release.
 
-`recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StartRecord @ 0x1dc90` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StartPlayback @ 0x1dd70` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StopDemo @ 0x1dee0` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::DemoSerialize @ 0x1dc60`
+`src/engine/client/demo/DemoMgr.cpp::DemoMgr::StartRecord @ 0x1dc90` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::StartPlayback @ 0x1dd70` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::StopDemo @ 0x1dee0` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::DemoSerialize @ 0x1dc60`
 
 #### SRand
 
@@ -2142,7 +2142,7 @@ ClientShellDE · `void SRand(LPCLIENTSHELLDE pShell)`
 
 After initial record or playback serialization call srand(123), then script SRand if manager and script exist.
 
-`recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StartRecord @ 0x1dc90` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::StartPlayback @ 0x1dd70` · `recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::SRand @ 0x1dc30`
+`src/engine/client/demo/DemoMgr.cpp::DemoMgr::StartRecord @ 0x1dc90` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::StartPlayback @ 0x1dd70` · `src/engine/client/demo/DemoMgr.cpp::DemoMgr::SRand @ 0x1dc30`
 
 #### OnEvent
 
@@ -2150,7 +2150,7 @@ ClientShellDE · `void OnEvent(LPCLIENTSHELLDE pShell, DDWORD dwEventID, DDWORD 
 
 Renderer term emits (4,0) before video stop and surface backup. Init emits (5,0) after surface restore and initialized bit, before binding worlds. Emit (3,0) after rebinding, mode cvars and background. Disconnect paths below.
 
-`recon/engine/DE/win/render.cpp::r_TermRender @ 0x45650` · `recon/engine/DE/win/render.cpp::r_InitRender @ 0x45230` · `NON-STRICT recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
+`src/engine/rendering/render.cpp::r_TermRender @ 0x45650` · `src/engine/rendering/render.cpp::r_InitRender @ 0x45230` · `NON-STRICT src/engine/client/clientde_impl_sys.cpp::cis_RestoreSurface @ 0xdc10`
 
 #### DisconnectEvent
 
@@ -2158,7 +2158,7 @@ ClientShellDE · `void OnEvent(LPCLIENTSHELLDE pShell, DDWORD dwEventID, DDWORD 
 
 Driver clears host then emits (1,0). Error path with disconnect flag emits (1,raw error) before deleting current shell and showing error, returns OK. Else shutdown flag emits (1,error stripped of both flags), tears renderer down with mode 2, requests quit, returns 1.
 
-`recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::DisconnectNotify @ 0x590c0` · `recon/engine/units/managers/C_Util.cpp::cm_ProcessError @ 0x1dc0`
+`src/engine/client/shellnet.cpp::CClientShell::DisconnectNotify @ 0x590c0` · `src/engine/client/C_Util.cpp::cm_ProcessError @ 0x1dc0`
 
 ### Source-only appendix
 
@@ -2170,7 +2170,7 @@ ClientDE · `short GetMusicVolume()` · `Menu.cpp#L391`
 
 Invalid or no volume capability gives zero. Otherwise return driver volume cast to short.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetMusicVolume @ 0x8160`
+`src/engine/client/clientde_impl.cpp::ci_GetMusicVolume @ 0x8160`
 
 #### GetSoundVolume
 
@@ -2178,7 +2178,7 @@ ClientDE · `unsigned short GetSoundVolume()` · `Menu.cpp#L390`
 
 Invalid manager gives 100. Valid without driver gives 0. Else truncate master times 100/127 to byte.
 
-`recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetSoundVolume @ 0x82c0` · `recon/engine/units/engine_avp2/SoundMgr.cpp::CSoundMgr::GetVolume @ 0x62b60`
+`src/engine/client/clientde_impl.cpp::ci_GetSoundVolume @ 0x82c0` · `src/engine/audio/SoundMgr.cpp::CSoundMgr::GetVolume @ 0x62b60`
 
 #### TransformSurfaceToSurfaceTransparent
 
@@ -2186,7 +2186,7 @@ ClientDE · `DRESULT TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFA
 
 Require renderer then set key. Missing surface 60. Pivot defaults to destination plus half source extent. Translate corners relative to pivot, scale XY, rotate by radians, translate back. UVs end at width/height minus one. Return transparent warp result.
 
-`recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_TransformSurfaceToSurfaceTransparent @ 0xd6f0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalTransformSurfaceToSurface @ 0xd3e0` · `recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
+`src/engine/client/clientde_impl_sys.cpp::cis_TransformSurfaceToSurfaceTransparent @ 0xd6f0` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalTransformSurfaceToSurface @ 0xd3e0` · `src/engine/client/clientde_impl_sys.cpp::cis_InternalWarpSurfaceToSurface @ 0xcf80`
 
 ## OpenBlood2 divergences
 

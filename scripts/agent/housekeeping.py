@@ -359,8 +359,8 @@ def read_catalog(root, blobs, baseline):
                     catalog.lanes[lane].add(result_key)
                 if value.get('kind') in {'promotion', 'resource-promotion', 'library-promotion'}:
                     report = value.get('report') or {}
-                    sources = {p for p in report.get('publish', []) if isinstance(p, str) and p.startswith(
-                        ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/'))}
+                    resolved = [A.suites.migrated_path(p, root) for p in report.get('publish', []) if isinstance(p, str)]
+                    sources = {p for p in resolved if p.startswith(A.suites.source_prefixes(root))}
                     if sources and committed:
                         catalog.publications.append(sources)
                     if sources and baseline and report.get('baseline_cache') == baseline:
@@ -653,8 +653,8 @@ def make_plan(root, keep=(), now=None):
     plan.index = index_paths(root)
     plan.guard = inventory(root, 'recon/results')
     blobs = tree_blobs(root, 'candidates', 'build', 'recon/results', 'recon/experiments',
-                       'recon/knowledge/receipt-facts', 'recon/engine', 'recon/renderer',
-                       'recon/drivers', 'recon/libs')
+                       'recon/knowledge/receipt-facts', *A.suites.LEGACY_SOURCE_DIRS,
+                       A.suites.SOURCE_DIR, A.suites.MANIFEST_DIR, A.suites.CORRECTION_DIR)
     protected = set(blobs) | plan.index
     baseline = None
     if safe_path(root, 'build/agent/baseline').is_dir():

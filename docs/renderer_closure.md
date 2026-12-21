@@ -9,7 +9,7 @@ reconstruction state, and does not claim matching progress.
 |---|---|
 | A. Closure report (this file) plus five detailed sections | `docs/renderer_closure.md`, `docs/renderer_closure/{A..E}_*.md` |
 | B. Machine-readable knowledge map (103 records, adjudications, readiness) | `analysis/renderer_knowledge.json` |
-| C. Canonical port ABI header with compile-time layout checks | `recon/renderer/include/lt1_port_abi.h` (+ `tools/renderer_trace/abi_check.cpp`) |
+| C. Canonical port ABI header with compile-time layout checks | `src/renderer/common/lt1_port_abi.h` (+ `tools/renderer_trace/abi_check.cpp`) |
 | D. Tracing and validation tools | `tools/renderer_trace/` (trace.ren, self-test), `scripts/renderer_trace.py`, `scripts/renderer_trace_run.py`; usage in `tools/renderer_trace/README.md` |
 | E. Modern renderer interface specification | `docs/renderer_modern_interface.md` |
 | F. Readiness matrix and recommendation | section 9 below and `readiness` in the JSON |

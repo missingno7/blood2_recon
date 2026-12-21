@@ -1,8 +1,8 @@
-"""Compile ordinary recon/drivers sources with the pinned historical compiler; strict whole-module verification.
+"""Compile ordinary driver sources with the pinned historical compiler; strict whole-module verification.
 Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
 Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
-import argparse, glob, json, os, shutil, subprocess, sys
+import argparse, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from build import toolchain_env, tool, compile_slot
@@ -30,11 +30,11 @@ def main(argv):
     ap.add_argument('--tu', action='append')
     ap.add_argument('--verbose', action='store_true')
     ap.add_argument('--manifest', action='append',
-                    help='default: recon/drivers/manifest*.json (one fragment per driver, merged)')
+                    help='override the canonical drivers manifest')
     a = ap.parse_args(argv)
     engverify.ROOT = str(suites.oracle_root())
     if a.root: ROOT = os.path.abspath(a.root)
-    paths = a.manifest or sorted(glob.glob(os.path.join(ROOT, 'recon', 'drivers', 'manifest*.json')))
+    paths = a.manifest or suites.manifest_paths('drivers', ROOT)
     man = {'modules': {}, 'include_dirs': [], 'libraries': {}, 'translation_units': []}
     for p in paths:
         m = json.load(open(p))

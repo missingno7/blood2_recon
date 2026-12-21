@@ -1,4 +1,4 @@
-"""Build the reconstructed LTGUIMgr static library (recon/ltguimgr) against a source tree.
+"""Build the reconstructed LTGUIMgr static library against a source tree.
 
 Usage:
   python scripts/build_ltguimgr.py --tree assets/blood2src [--tag pristine] [--tc msvc5_sp3]
@@ -14,7 +14,7 @@ Output: build/ltguimgr/<tag>/Release/<Name>.obj, build/ltguimgr/<tag>/LTGUIMgr.l
 (the object directory is called "Release", not "obj", so that the S_OBJNAME CodeView record
 "Release/<Name>.obj" has the original spelling).
 
-Recovered settings (evidence in recon/ltguimgr/*.cpp headers and the objcompare results):
+Recovered settings (evidence in the LTGUIMgr source headers and the objcompare results):
   * flags  /nologo /G5 /MT /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /Zi
       - S_COMPILE machine=Pentium (/G5); per-function COMDATs and ??_C string literals in .data
         (/O2 = /Og /Oi /Ot /Oy /Ob1 /Gs /Gf /Gy); __CxxFrameHandler unwind (/GX); .debug$T
@@ -31,9 +31,10 @@ Recovered settings (evidence in recon/ltguimgr/*.cpp headers and the objcompare 
     linker host. The original compiler service pack is not uniquely identified.
 """
 import argparse, os, shutil, subprocess, sys
+import suites
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SRC = os.path.join(ROOT, 'recon', 'ltguimgr')
+SRC = os.path.join(ROOT, suites.source_component('ltguimgr', ROOT))
 FLAGS = '/nologo /G5 /MT /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /Zi'
 ORDER = ['CoolFont', 'LTGUIColumnTextCtrl', 'LTGUICommandHandler', 'LTGUICtrl', 'LTGUIEditCtrl',
          'LTGUIFadeColorCtrl', 'LTGUIFadeItemCtrl', 'LTGUIFont', 'LTGUIListCtrl', 'LTGUIMessageBox',

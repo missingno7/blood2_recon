@@ -697,6 +697,9 @@ def reference(root, oracle_root, ref):
     if rel.is_absolute() or '..' in rel.parts or '\\' in name or ':' in name:
         raise Review('Evidence references require an in-tree path: ' + name)
     base = {'repo': root, 'oracle': oracle_root}[ref['root']].resolve()
+    if ref['root'] == 'repo':
+        import suites
+        rel = PurePosixPath(suites.migrated_path(name, base))
     path = (base / rel).resolve()
     if not path.is_relative_to(base):
         raise Review('Evidence reference escapes its root: ' + name)
@@ -715,13 +718,16 @@ def record_key(row):
             serial(row['construct']), row['range_sha256'])
 
 
-def load_register(path):
+def load_register(path, root=None):
+    import suites
     try:
         value = json.loads(path.read_bytes())
         if value['version'] != 1 or not isinstance(value['records'], list):
             raise Review('Unknown syntax evidence register format')
         records = {}
         for row in value['records']:
+            rel = suites.migrated_path(row['path'], root or path.parent.parent)
+            row = dict(row, path=rel)
             key = record_key(row)
             if key in records:
                 raise Review('Duplicate syntax evidence authority for ' + row['path'] + ' ' + row['owner'])
@@ -898,7 +904,7 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
         if item.kind.startswith(('unresolved', 'unrestored', 'unsupported')):
             raise Review(f'{item.kind} at {item.owner}: {item.construct}')
         if records is None:
-            records = load_register(register)
+            records = load_register(register, root)
         row = records.get((rel.casefold(), item))
         if row is None:
             raise Review(f'{reason} of {item.kind} at {item.owner} requires scoped evidence '

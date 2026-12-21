@@ -1,4 +1,4 @@
-"""Compile ordinary recon/engine sources with the pinned historical compiler; strict whole-module verification.
+"""Compile ordinary engine sources with the pinned historical compiler; strict whole-module verification.
 Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
 Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
@@ -49,8 +49,7 @@ def main(argv):
             for d in tu.get('defines', {}).get(mod, []):
                 defs += ['/D', d]
             # compiled from the source's directory by base name: the object's .file record then holds
-            # only the file name, so an object does not depend on where its text lives (recon/engine or
-            # a materialized seeded unit) or on the checkout path
+            # only the file name, so the object records the same source name in a canonical or scratch tree.
             cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
             with compile_slot():
                 r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')

@@ -22,7 +22,7 @@ diagnostic. Authentic asm, volatile, pragma, declspec and pack are allowed with 
    Claim and resume with `context.py claim|resume --tu NAME`. Request `--more`, `--diff`,
    `--asm`, `--seed`, `--callers` progressively. LOG and phase docs are frozen COLD history;
    follow relevant pinned references only. Function mode is for last-mile discriminators.
-3. Copy ordinary sources into your private `candidates/<lane>/` or scratch tree. Iterate with
+3. Copy ordinary sources from `src/` into your private `candidates/<lane>/` or scratch tree. Iterate with
    `search.py --tu NAME CANDIDATE --meta round.json`, or FUNC for a bounded experiment.
    State a hypothesis, prediction and falsifier. A falsified family needs new evidence/discriminator.
 4. Search emits an immutable result/handoff under `recon/results/`; never append shared logs,
@@ -32,7 +32,7 @@ diagnostic. Authentic asm, volatile, pragma, declspec and pack are allowed with 
    `--cluster ID --patch`) alone runs the three clean all-eight builds and journaled publication.
    Do not run verify-only immediately before promotion. Use --allow-neutral for maintenance.
 
-Workers never hand-edit canonical recon source, manifests, provenance, or `recon/state/*.tsv`.
+Workers never hand-edit canonical source in `src/`, manifests in `recon/manifests/`, provenance, or `recon/state/*.tsv`.
 Full builds / the promotion gate alone regenerate accepted rows without weakening parent claims.
 Only the designated integrator publishes; the coordinator reviews and commits. The integrator
 decides promote, reject and correct under these rules; the owner decides policy, scope, disclosure

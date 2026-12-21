@@ -78,7 +78,7 @@ class SyntaxControls(unittest.TestCase):
             self.compare('void f() { volatile int x; }', 'void f() { __asm {} }')
 
     def test_r1_two_bare_asm_lines_cannot_consume_one_row(self):
-        rel = 'recon/renderer/d3d/d3d_dynamic_lightmap.cpp'
+        rel = A.suites.migrated_path('recon/renderer/d3d/d3d_dynamic_lightmap.cpp')
         current = (A.ROOT / rel).read_bytes().decode('latin-1')
         live = gate.load_register(A.ROOT / gate.REGISTER)
         [row] = [row for (path, _), row in live.items() if path == rel]

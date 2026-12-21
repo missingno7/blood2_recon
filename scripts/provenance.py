@@ -36,7 +36,7 @@ def lines(data):
 def export(dst, index):
     dst = dst.resolve()
     if dst.exists(): raise RuntimeError('Export destination must be new: %s' % dst)
-    if dst.is_relative_to(ROOT/'recon') or dst.is_relative_to(ROOT/'assets'):
+    if any(dst.is_relative_to(ROOT / path) for path in ('recon', 'assets', suites.SOURCE_DIR)):
         raise RuntimeError('Export must stay outside canonical source and oracle trees')
     for rel,info in index['files'].items():
         current=(ROOT/rel).read_bytes()
@@ -71,7 +71,8 @@ def main():
     sub.add_parser('export').add_argument('directory',type=Path)
     a=ap.parse_args(); index=json.loads((ROOT/'recon/provenance.json').read_text())
     if a.command=='export': export(a.directory,index); return
-    p=a.file.resolve(); rel=p.relative_to(ROOT).as_posix(); info=index['files'][rel]
+    rel=suites.migrated_path(a.file.resolve().relative_to(ROOT).as_posix(), ROOT)
+    p=ROOT/rel; info=index['files'][rel]
     print(json.dumps(info,indent=1))
     if not info.get('base_path'):
         print('No pinned seed base; consult the retained source header and evidence reference.'); return

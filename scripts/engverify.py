@@ -6,7 +6,7 @@ Usage:
 
 For each function (COMDAT) in the objects:
   1. locate it in the image: relocation-wildcarded byte pattern; must hit the expected RVA from
-     recon/engine/manifest.json when one is given, otherwise must be unique;
+     the engine manifest when one is given, otherwise must be unique;
   2. verify every relocation:
        __imp_* symbols      -> the image IAT slot names the same DLL function
        ??_C@ / $SG literals -> referenced image contents equal the object's literal bytes
@@ -511,7 +511,8 @@ def main(argv):
     ap.add_argument('image'); ap.add_argument('module'); ap.add_argument('objs', nargs='+')
     ap.add_argument('--json')
     a = ap.parse_args(argv)
-    man = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json')))
+    import suites
+    man = suites.manifest('engine', suites.ROOT)
     expected = {}
     for tu in man['translation_units']:
         ob = os.path.splitext(os.path.basename(tu['source']))[0] + '.obj'

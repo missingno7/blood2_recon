@@ -232,8 +232,10 @@ def query(command, func=None, **options):
             if command == 'resume':
                 ref = K.index().get('claims',{}).get(region_data['scope'],{}).get('ref')
                 latest = K.read_receipt(ref) if ref else {}
+                prior = latest.get('source_identity') or {}
+                migrated = {A.migrate_tu_key(path): digest for path, digest in prior.items()} if isinstance(prior, dict) else {}
                 return {'current':region_data,'handoff':latest.get('handoff'), 'result_ref':ref,
-                        'source_current':latest.get('source_identity')=={s['file']:s['sha256'] for s in region_data['owning_tus']},
+                        'source_current':len(migrated)==len(prior) and migrated=={s['file']:s['sha256'] for s in region_data['owning_tus']},
                         'baseline_current':latest.get('handoff',{}).get('baseline_identity')==A.digest([A.inputs_digest(A.build_inputs()),None])}
             meta = A.read_json(options['meta']) if options.get('meta') else {}
             value = {'version':1,'kind':'claim','scope':region_data['scope'],'lane':meta.get('lane','region-owner'),

@@ -17,10 +17,10 @@ Positions and half-dimensions use engine world units, Y up. Times are seconds, v
 
 | Domain | Values used by the rules | Definition and behavioral witnesses |
 |---|---|---|
-| Internal move mask | DETACHSTANDING 1, SETCHANGEFLAG 2, MOVESTANDINGONS (carry) 4, TELEPORT 8, GOTHRUWORLD 16 | `recon/engine/DE/Shared/moveobject.h` and `MoveObject.cpp`, M01–M03, C01–C02 |
-| Object flags (bit numbers) | SOLID 13, BOXPHYSICS 14, CLIENTNONSOLID 15, TOUCH_NOTIFY 16, GRAVITY 17, STAIRSTEP 18, GOTHRUWORLD 21, RAYHIT 22, DONTFOLLOWSTANDING 23, NOSLIDING 25, POINTCOLLIDE 26, REMOVEIFOUTSIDE 27, FORCEOPTIMIZEOBJECT 28 | `recon/libs/appheaders/basetypes_de.h`, F04–F09, M02–M07, K01–K08, B02 |
-| Segment flags (values) | INTERSECT_OBJECTS 1, IGNORE_NONSOLID 2, INTERSECT_HPOLY 4 | `recon/libs/appheaders/de_codes.h`, Q02–Q06 |
-| Public physics flags | MOVEOBJECT_TELEPORT 1, SETDIMS_PUSHOBJECTS 1 in separate APIs | `recon/libs/appheaders/physics_lt.h`, M01, M10, C01 |
+| Internal move mask | DETACHSTANDING 1, SETCHANGEFLAG 2, MOVESTANDINGONS (carry) 4, TELEPORT 8, GOTHRUWORLD 16 | `src/engine/physics/moveobject.h` and `MoveObject.cpp`, M01–M03, C01–C02 |
+| Object flags (bit numbers) | SOLID 13, BOXPHYSICS 14, CLIENTNONSOLID 15, TOUCH_NOTIFY 16, GRAVITY 17, STAIRSTEP 18, GOTHRUWORLD 21, RAYHIT 22, DONTFOLLOWSTANDING 23, NOSLIDING 25, POINTCOLLIDE 26, REMOVEIFOUTSIDE 27, FORCEOPTIMIZEOBJECT 28 | `src/engine/public/basetypes_de.h`, F04–F09, M02–M07, K01–K08, B02 |
+| Segment flags (values) | INTERSECT_OBJECTS 1, IGNORE_NONSOLID 2, INTERSECT_HPOLY 4 | `src/engine/public/de_codes.h`, Q02–Q06 |
+| Public physics flags | MOVEOBJECT_TELEPORT 1, SETDIMS_PUSHOBJECTS 1 in separate APIs | `src/engine/public/physics_lt.h`, M01, M10, C01 |
 
 ## Server frame and integration
 
@@ -32,19 +32,19 @@ In each pass update sounds, run the server shell, then walk objects to the first
 
 Later objects can see earlier moves in the same frame.
 
-- S `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::PreUpdateObjects 0x26845`
-- S `recon/engine/DE/MiniServ/S_Object.cpp::FullObjectUpdate 0x1eed5`
+- S `src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `src/engine/server/ServerMgr.cpp::CServerMgr::PreUpdateObjects 0x26845`
+- S `src/engine/server/S_Object.cpp::FullObjectUpdate 0x1eed5`
 
 ### F02 · Global gravity vector
 
-At initialization each motion state starts with force (0,−2000,0) in units/s². SetGlobalForce replaces the vector. The accessors expose the actual vector, including a zero override. SetForce caches its magnitude and a direction normalized only above 0.00001, zero otherwise. The inline constructor and force code are in recon/engine/include/managers/servermgr_lt1.h and the client constructor also appears in ClientMgr.cpp.
+At initialization each motion state starts with force (0,−2000,0) in units/s². SetGlobalForce replaces the vector. The accessors expose the actual vector, including a zero override. SetForce caches its magnitude and a direction normalized only above 0.00001, zero otherwise. The inline constructor and force code are in src/engine/server/servermgr_lt1.h and the client constructor also appears in ClientMgr.cpp.
 
 This sets the baseline fall direction and rate before game overrides.
 
-- S `recon/engine/DE/win/server_interface.cpp::CServerMgr::CServerMgr 0x20f30` · `recon/engine/DE/win/server_interface.cpp::MotionInfo_t::SetForce 0x20fef`
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetGlobalForce 0x2190f` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::GetGlobalForce 0x218f6`
-- C `recon/engine/units/managers/ClientMgr.cpp::cm_Init 0xf300` · `recon/engine/units/managers/ClientMgr.cpp::MotionInfo_t::SetForce 0xf620`
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetGlobalForce 0x5130`
+- S `src/engine/server/server_interface.cpp::CServerMgr::CServerMgr 0x20f30` · `src/engine/server/server_interface.cpp::MotionInfo_t::SetForce 0x20fef`
+- S `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetGlobalForce 0x2190f` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::GetGlobalForce 0x218f6`
+- C `src/engine/client/ClientMgr.cpp::cm_Init 0xf300` · `src/engine/client/ClientMgr.cpp::MotionInfo_t::SetForce 0xf620`
+- C `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetGlobalForce 0x5130`
 
 ### F03 · Initial physical properties and wake-up
 
@@ -52,13 +52,13 @@ Creation sets v and a to zero, half-dimensions (1,1,1), no support, friction 5 s
 
 Client writes always copy and wake. Changed server flags wake, mark CF_FLAGS if low 16 bits changed, retransform a world model leaving BOXPHYSICS, then update BSP membership. This controls first motion, small corrections and quiet impacts.
 
-- S `recon/engine/units/objectmgr/objectmgr.cpp::om_CreateObject 0x1aaab`
-- C `recon/engine/units/objectmgr/objectmgr.cpp::om_CreateObject 0x420e0`
-- S `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a`
-- S `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetForceIgnoreLimit 0xece9` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetFrictionCoefficient 0xec47` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetForceIgnoreLimit 0xec91`
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetVelocity 0x2162e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetAcceleration 0x216c0` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFlags 0x24f93`
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity 0x4cd0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration 0x4d40`
-- S `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel 0x15c43`
+- S `src/engine/objects/objectmgr.cpp::om_CreateObject 0x1aaab`
+- C `src/engine/objects/objectmgr.cpp::om_CreateObject 0x420e0`
+- S `src/engine/server/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a`
+- S `src/engine/core/impl_common.cpp::PhysicsLT::SetForceIgnoreLimit 0xece9` · `src/engine/core/impl_common.cpp::PhysicsLT::SetFrictionCoefficient 0xec47` · `src/engine/core/impl_common.cpp::PhysicsLT::GetForceIgnoreLimit 0xec91`
+- S `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetVelocity 0x2162e` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetAcceleration 0x216c0` · `src/engine/server/serverde_impl.cpp::si_SetObjectFlags 0x24f93`
+- C `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity 0x4cd0` · `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration 0x4d40`
+- S `src/engine/physics/MoveObject.cpp::RetransformWorldModel 0x15c43`
 
 ### F04 · Sleep and input cleanup
 
@@ -66,9 +66,9 @@ GetPhysicsVector returns false immediately if APPLYPHYSICS is clear. Otherwise C
 
 An unsupported gravity object accelerates from rest. A container can rearm the bit as in W02. This decides whether idle objects settle or start falling.
 
-- S `recon/engine/DE/MiniServ/S_Object.cpp::GetPhysicsVector 0x1f18c`
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
+- S `src/engine/server/S_Object.cpp::GetPhysicsVector 0x1f18c`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
 
 ### F05 · Displacement and velocity without drag
 
@@ -76,9 +76,9 @@ For each successful non-friction integration, add the force contribution to work
 
 From rest at default gravity, dt = 0.05 gives dr.y = −1.25 and v.y = −100 before collision. Jump arcs, falls and contact frames depend on both results.
 
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
-- S `recon/engine/DE/MiniServ/S_Object.cpp::UpdateObject 0x1ef47`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
+- S `src/engine/server/S_Object.cpp::UpdateObject 0x1ef47`
 
 ### F06 · Tangent steering and normal speed
 
@@ -86,8 +86,8 @@ With gravity and support choose n from the supporting node or minus the global f
 
 With a valid tangent, if v·n ≤−10 subtract n × (v·n + 10) and recompute speed². Enable friction only if |(t·v)t|² >1, else zero v. Here multiplication by a scalar is scaling. Outward motion at or above 0.001 bypasses that cancellation and drag. This preserves uphill thrust and controls slope starts and stops.
 
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
 
 ### F07 · Gravity on slopes
 
@@ -95,17 +95,17 @@ Without GRAVITY add no force. Unsupported gravity adds all of F. On support add 
 
 A stationary supported start is different from a moving one.
 
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
-- S `recon/engine/DE/win/server_interface.cpp::CServerMgr::CServerMgr 0x20f30`
-- C `recon/engine/units/managers/ClientMgr.cpp::cm_Init 0xf300`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
+- S `src/engine/server/server_interface.cpp::CServerMgr::CServerMgr 0x20f30`
+- C `src/engine/client/ClientMgr.cpp::cm_Init 0xf300`
 
 ### F08 · Analytic ground friction
 
 Only when F06 enabled friction and k >0 compute E = exp(−k × dt), b = a/k, vNew = (v−b) × E + b and dr = b × dt + (v × k−a) × ((1−E)/k/k). Store vNew directly on the object. Otherwise use F05. There is no separate unconditional airborne damping in this function. This changes coast distance and how quickly a player or prop comes to rest.
 
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
 
 ### F09 · Per-frame commit and removal
 
@@ -113,10 +113,10 @@ After a true physics result clear object acceleration even if the offset is tiny
 
 The finish-frame pass updates client states and merges changes before draining queued removals. A blocked or tiny move can change velocity without publishing position.
 
-- S `recon/engine/DE/MiniServ/S_Object.cpp::UpdateObject 0x1ef47` · `recon/engine/DE/MiniServ/S_Object.cpp::GetPhysicsVector 0x1f18c`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::FullMoveObject 0x28e08`
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d`
-- S `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44`
+- S `src/engine/server/S_Object.cpp::UpdateObject 0x1ef47` · `src/engine/server/S_Object.cpp::GetPhysicsVector 0x1f18c`
+- S `src/engine/server/SMoveAbstract.cpp::FullMoveObject 0x28e08`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d`
+- S `src/engine/server/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44`
 
 ## Placement, flags and object collisions
 
@@ -126,21 +126,21 @@ Eng_SPhysicsLT::MoveObject rejects a null handle, ignores caller flags, requests
 
 On the normal completion path with change requested, mark position and additionally teleport. A destination inside an object can therefore cause a touch or displacement.
 
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::MoveObject 0x21760` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectPos 0x24f64`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::FullMoveObject 0x28e08`
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d` · `recon/engine/DE/Shared/MoveObject.cpp::SetupCall 0x1641c`
+- S `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::MoveObject 0x21760` · `src/engine/server/serverde_impl.cpp::si_SetObjectPos 0x24f64`
+- S `src/engine/server/SMoveAbstract.cpp::FullMoveObject 0x28e08`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d` · `src/engine/physics/MoveObject.cpp::SetupCall 0x1641c`
 
 ### M02 · Fast paths and nesting
 
-After SetupCall return on the same object's MOVING bit. The server then copies only position and returns when no SFX message exists and either FORCEOPTIMIZEOBJECT is set or none of VISIBLE, SOLID, TOUCH_NOTIFY, RAYHIT, FORCECLIENTUPDATE, GOTHRUWORLD are set. See recon/engine/DE/MiniServ/s_Object.h. Client optimization is false.
+After SetupCall return on the same object's MOVING bit. The server then copies only position and returns when no SFX message exists and either FORCEOPTIMIZEOBJECT is set or none of VISIBLE, SOLID, TOUCH_NOTIFY, RAYHIT, FORCECLIENTUPDATE, GOTHRUWORLD are set. See src/engine/server/s_Object.h. Client optimization is false.
 
 Next ignore |requested−old|² <0.0001, including teleports. Otherwise save the current collision context, install a zeroed local one, break container links, set MOVING and APPLYPHYSICS. Clear MOVING before change flags and attachments, restore context after them. Nested moves of different bodies are possible during a callback.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::CanOptimizeObject 0x28de9`
-- S `recon/engine/DE/MiniServ/S_Object.cpp::CanOptimizeObject 0x1ed95`
-- C `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x39e00`
-- C `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::CanOptimizeObject 0x6ab30`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::CanOptimizeObject 0x28de9`
+- S `src/engine/server/S_Object.cpp::CanOptimizeObject 0x1ed95`
+- C `src/engine/physics/MoveObject.cpp::MoveObject 0x39e00`
+- C `src/engine/client/cmoveabstract.cpp::CMoveAbstract::CanOptimizeObject 0x6ab30`
 
 ### M03 · Order of object and world placement
 
@@ -150,8 +150,8 @@ Next test from start to corrected end against the main world even for non-solids
 
 Object triggers can fire before a wall corrects the move.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d` · `recon/engine/DE/Shared/MoveObject.cpp::SetObjectBoundingBox 0x15eda` · `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel 0x15c43` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454`
-- C `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x39e00` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x3b730`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d` · `src/engine/physics/MoveObject.cpp::SetObjectBoundingBox 0x15eda` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel 0x15c43` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454`
+- C `src/engine/physics/MoveObject.cpp::MoveObject 0x39e00` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x3b730`
 
 ### M04 · Object candidate order and limits
 
@@ -161,8 +161,8 @@ Admit only if both directional overlaps on every axis exceed −1. Collect up to
 
 This fixes ordering in crowded rooms.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstObjects 0x166e0` · `recon/engine/DE/Shared/MoveObject.cpp::GetMovementBox 0x168e2` · `recon/engine/DE/Shared/MoveObject.cpp::FindObjectsInMovement 0x178d6` · `recon/engine/DE/Shared/MoveObject.cpp::DoBoxesIntersect 0x165b4` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollide 0x16984`
-- C `recon/engine/DE/Shared/MoveObject.cpp::FindObjectsInMovement 0x3ce80`
+- S `src/engine/physics/MoveObject.cpp::CollideAgainstObjects 0x166e0` · `src/engine/physics/MoveObject.cpp::GetMovementBox 0x168e2` · `src/engine/physics/MoveObject.cpp::FindObjectsInMovement 0x178d6` · `src/engine/physics/MoveObject.cpp::DoBoxesIntersect 0x165b4` · `src/engine/physics/MoveObject.cpp::MaybeCollide 0x16984`
+- C `src/engine/physics/MoveObject.cpp::FindObjectsInMovement 0x3ce80`
 
 ### M05 · Short moves and model overlap
 
@@ -170,10 +170,10 @@ When no |delta axis| exceeds its mover half-dimension, test the destination. For
 
 A failed ci_IsPointInsideBSP at center, min or max counts as overlap. Else query a sphere of half-diagonal +0.1. Status 1 rejects, 0 accepts, otherwise walk front first and require a clipped polygon. Only two SOLID flags select blocking. This decides whether an edge brush blocks or merely signals.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollide 0x16984` · `recon/engine/DE/Shared/MoveObject.cpp::DoObjectsIntersect 0x16626` · `recon/engine/DE/Shared/MoveObject.cpp::DoBoxesIntersect 0x165b4`
-- S `recon/engine/units/engine_avp2/collision.cpp::DoesBoxIntersectBSP 0x2393` · `recon/engine/units/engine_avp2/collision.cpp::SimpleBoxBSPIntersect 0x2706`
-- S `recon/engine/DE/Common/World/clippoly.cpp::ClipPolyIntoBox 0x1a43`
-- S `recon/engine/DE/Shared/impl_common.cpp::ci_IsPointInsideBSP 0xf351` · `recon/engine/DE/Shared/impl_common.cpp::ci_GetSphereBSPStatus 0xf2ca`
+- S `src/engine/physics/MoveObject.cpp::MaybeCollide 0x16984` · `src/engine/physics/MoveObject.cpp::DoObjectsIntersect 0x16626` · `src/engine/physics/MoveObject.cpp::DoBoxesIntersect 0x165b4`
+- S `src/engine/physics/collision.cpp::DoesBoxIntersectBSP 0x2393` · `src/engine/physics/collision.cpp::SimpleBoxBSPIntersect 0x2706`
+- S `src/engine/physics/clippoly.cpp::ClipPolyIntoBox 0x1a43`
+- S `src/engine/core/impl_common.cpp::ci_IsPointInsideBSP 0xf351` · `src/engine/core/impl_common.cpp::ci_GetSphereBSPStatus 0xf2ca`
 
 ### M06 · Long moves through thin objects
 
@@ -185,8 +185,8 @@ Non-solids allow either. Rebuild bounds at lerped positions and require τ=0.01.
 
 Fast movers can signal volumes even if they end beyond them.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollide 0x16984` · `recon/engine/DE/Shared/MoveObject.cpp::CheckIntersectOnMovement 0x173b0` · `recon/engine/DE/Shared/MoveObject.cpp::IsWorldModel 0x17889` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidWMCollision 0x16b65`
-- C `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstObjects 0x3a7e0` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x3b970` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidWMCollision 0x3aed0`
+- S `src/engine/physics/MoveObject.cpp::MaybeCollide 0x16984` · `src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement 0x173b0` · `src/engine/physics/MoveObject.cpp::IsWorldModel 0x17889` · `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `src/engine/physics/MoveObject.cpp::DoSolidWMCollision 0x16b65`
+- C `src/engine/physics/MoveObject.cpp::CollideAgainstObjects 0x3a7e0` · `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x3b970` · `src/engine/physics/MoveObject.cpp::DoSolidWMCollision 0x3aed0`
 
 ### M07 · Nonblocking contacts and container links
 
@@ -194,9 +194,9 @@ For the server path, on overlap where either participant lacks SOLID clear colli
 
 The next substantive move breaks existing container links before retesting. Rotation has its own argument order in B04. Pickups, trigger order and later water effects depend on this.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoNonsolidCollision 0x16ac5` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollide 0x16984` · `recon/engine/DE/Shared/MoveObject.cpp::CheckIntersectOnMovement 0x173b0`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::BreakContainerLinks 0x28c91`
-- C `recon/engine/DE/Shared/MoveObject.cpp::DoNonsolidCollision 0x3ae30`
+- S `src/engine/physics/MoveObject.cpp::DoNonsolidCollision 0x16ac5` · `src/engine/physics/MoveObject.cpp::MaybeCollide 0x16984` · `src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement 0x173b0`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::BreakContainerLinks 0x28c91`
+- C `src/engine/physics/MoveObject.cpp::DoNonsolidCollision 0x3ae30`
 
 ### M08 · Smallest box separation and sliding
 
@@ -206,10 +206,10 @@ Choose the smallest absolute separation from blocker.max−mover.min then blocke
 
 Set destination = start + d × (−t/(m−t)). On a Y separation set the higher mover standing on the other only when moving down, or the other standing on a lower/equal mover when moving up. This determines box-top landings and corner escape.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::GetSmallestPushaway 0x172b8` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a`
-- C `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x3b970`
-- C `recon/engine/units/engine_avp2/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
+- S `src/engine/physics/MoveObject.cpp::GetSmallestPushaway 0x172b8` · `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a`
+- C `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x3b970`
+- C `src/engine/physics/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
 
 ### M09 · Recursive box pushes and crushing
 
@@ -219,9 +219,9 @@ Push only when inherited move priority strictly exceeds target priority. Recompu
 
 Recursively move with inherited priority, detach, change and carry. Respond with target first. If the boxes no longer overlap at τ=0.1 keep the mover destination. Otherwise send MID_CRUSH to the target with crusher and float 0, then resolve the mover against the remaining blocker and respond again. Equal priorities do not initiate pushes.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `recon/engine/DE/Shared/MoveObject.cpp::Inherit 0x1642c`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
-- C `recon/engine/units/engine_avp2/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
+- S `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `src/engine/physics/MoveObject.cpp::Inherit 0x1642c`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
+- C `src/engine/physics/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
 
 ### M10 · Changing dimensions under obstruction
 
@@ -229,10 +229,10 @@ Both APIs reject model-brush and container types. Ignore a squared size differen
 
 Return achieved dimensions even on partial failure, success if squared shortfall <0.001. Without the push path assign directly. Set radius |dims|+0.5, cached squared field dims·dims, detach support, refresh bounds and BSP. This affects crouch clearance and recovery.
 
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4`
-- S `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `recon/engine/DE/Shared/MoveObject.cpp::GrowDim 0x17bf9`
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetObjectDims 0x4f90`
-- C `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x3cff0`
+- S `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4`
+- S `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `src/engine/physics/MoveObject.cpp::GrowDim 0x17bf9`
+- C `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetObjectDims 0x4f90`
+- C `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x3cff0`
 
 ## World clipping, stairs and impulse response
 
@@ -246,8 +246,8 @@ Negative index exits without assigning a normal final position. After optional K
 
 This controls tile-edge movement and stuck behavior.
 
-- S `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x294f` · `recon/engine/units/engine_avp2/collision.cpp::SetupBox 0x200b`
-- C `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x132d0` · `recon/engine/units/engine_avp2/collision.cpp::SetupBox 0x127e0` · `recon/engine/units/engine_avp2/collision.cpp::ClipBoxIntoTree2 0x13c00`
+- S `src/engine/physics/collision.cpp::CollideWithWorld 0x294f` · `src/engine/physics/collision.cpp::SetupBox 0x200b`
+- C `src/engine/physics/collision.cpp::CollideWithWorld 0x132d0` · `src/engine/physics/collision.cpp::SetupBox 0x127e0` · `src/engine/physics/collision.cpp::ClipBoxIntoTree2 0x13c00`
 
 ### K02 · Stair height and climb
 
@@ -259,10 +259,10 @@ Traverse front first. For a polygon require n.y >0.3, (v+offsetVelocity)·n ≤0
 
 Continue on the front side for an accepted polygon. Restore original start, retain adjusted end, switch to offset +0.25H and half-height 0.75H for wall clipping. A slope can move the body sideways. NOSLIDING alone does not disable this pass.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454`
-- S `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x294f` · `recon/engine/units/engine_avp2/collision.cpp::SetupAxisAlignedBox 0x2d15` · `recon/engine/units/engine_avp2/collision.cpp::SetupBoxMinMax 0x24e0`
-- C `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x132d0` · `recon/engine/units/engine_avp2/collision.cpp::StairStepCollide2 0x14780`
-- C `recon/engine/DE/Common/World/clippoly.cpp::ClipPolyIntoBox 0x11990`
+- S `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454`
+- S `src/engine/physics/collision.cpp::CollideWithWorld 0x294f` · `src/engine/physics/collision.cpp::SetupAxisAlignedBox 0x2d15` · `src/engine/physics/collision.cpp::SetupBoxMinMax 0x24e0`
+- C `src/engine/physics/collision.cpp::CollideWithWorld 0x132d0` · `src/engine/physics/collision.cpp::StairStepCollide2 0x14780`
+- C `src/engine/physics/clippoly.cpp::ClipPolyIntoBox 0x11990`
 
 ### K03 · Plane classification and polygon acceptance
 
@@ -270,9 +270,9 @@ For each endpoint box generic classification first accepts a single side if sphe
 
 For ClipPolyIntoBox require surface bit 1 and center distance² ≤(whole radius + polygon radius)². Clip successively against the six swept box planes, inside distance >0.001, inserting crossings at prev/(prev−cur). An empty stage rejects. Edges close to the skin can be missed intentionally.
 
-- S `recon/engine/units/engine_avp2/collision.cpp::ClassifyPointsGeneric 0x1ddd` · `recon/engine/units/engine_avp2/collision.cpp::ReallyClassifyPointsGeneric 0x1d5c` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyHighX 0x1e37` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyLowX 0x1e83` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyHighY 0x1ed3` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyLowY 0x1f1f` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyHighZ 0x1f6f` · `recon/engine/units/engine_avp2/collision.cpp::ClassifyLowZ 0x1fbb`
-- S `recon/engine/DE/Common/World/clippoly.cpp::ClipPolyIntoBox 0x1a43`
-- C `recon/engine/DE/Common/World/clippoly.cpp::ClipPolyIntoBox 0x11990`
+- S `src/engine/physics/collision.cpp::ClassifyPointsGeneric 0x1ddd` · `src/engine/physics/collision.cpp::ReallyClassifyPointsGeneric 0x1d5c` · `src/engine/physics/collision.cpp::ClassifyHighX 0x1e37` · `src/engine/physics/collision.cpp::ClassifyLowX 0x1e83` · `src/engine/physics/collision.cpp::ClassifyHighY 0x1ed3` · `src/engine/physics/collision.cpp::ClassifyLowY 0x1f1f` · `src/engine/physics/collision.cpp::ClassifyHighZ 0x1f6f` · `src/engine/physics/collision.cpp::ClassifyLowZ 0x1fbb`
+- S `src/engine/physics/clippoly.cpp::ClipPolyIntoBox 0x1a43`
+- C `src/engine/physics/clippoly.cpp::ClipPolyIntoBox 0x11990`
 
 ### K04 · Penetration recovery and side order
 
@@ -282,9 +282,9 @@ At each PBlock node prune by whole sphere, classify both endpoints and follow th
 
 Stop on failed setup, revert to start on 50 iterations. For differing states only a front start and clipped polygon take K05 then front. For other splits, including straddlers, visit the side selected by signed distance of unoffset start >−0.001 first and stack the opposite. This governs escape from walls and wedged corners.
 
-- C `recon/engine/units/engine_avp2/collision.cpp::ClipBoxIntoTree2 0x13c00` · `recon/engine/units/engine_avp2/collision.cpp::SetupBox 0x127e0`
-- C `recon/engine/DE/Common/World/clippoly.cpp::ClipPolyIntoBox 0x11990`
-- S `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x294f`
+- C `src/engine/physics/collision.cpp::ClipBoxIntoTree2 0x13c00` · `src/engine/physics/collision.cpp::SetupBox 0x127e0`
+- C `src/engine/physics/clippoly.cpp::ClipPolyIntoBox 0x11990`
+- S `src/engine/physics/collision.cpp::CollideWithWorld 0x294f`
 
 ### K05 · Wall sliding and corners
 
@@ -294,8 +294,8 @@ On front contact prefer a support with strictly greater n.y above 0.01, issue K0
 
 On adding a second or later plane, fit all eight working endpoint corners. If any minimum is <0.09 push to 0.1, restart from the first plane and cap at 10 pushes. Rebuild the swept box. This retains a small wall gap and affects diagonal speed.
 
-- S `recon/engine/units/engine_avp2/collision.cpp::MoveToFrontside 0x3371` · `recon/engine/units/engine_avp2/collision.cpp::AddAndPushAway 0x341b`
-- C `recon/engine/units/engine_avp2/collision.cpp::ClipBoxIntoTree2 0x13c00` · `recon/engine/units/engine_avp2/collision.cpp::FitIntoPushawayPlanes 0x14500`
+- S `src/engine/physics/collision.cpp::MoveToFrontside 0x3371` · `src/engine/physics/collision.cpp::AddAndPushAway 0x341b`
+- C `src/engine/physics/collision.cpp::ClipBoxIntoTree2 0x13c00` · `src/engine/physics/collision.cpp::FitIntoPushawayPlanes 0x14500`
 
 ### K06 · Point collision mode
 
@@ -305,9 +305,9 @@ POINTCOLLIDE bypasses stairs and box clipping. Start with requested end. Up to 4
 
 Count a hit, retry, return on any miss. Exhaustion leaves the last end. No standing node is assigned here. Thin or fast point movers can follow a different path than boxes.
 
-- S `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x294f`
-- C `recon/engine/units/engine_avp2/collision.cpp::DoPointCollision 0x130c0` · `recon/engine/units/engine_avp2/collision.cpp::CollideWithWorld 0x132d0`
-- C `recon/engine/DE/Common/World/intersect_line.cpp::IntersectLine 0x31440` · `recon/engine/DE/Common/World/intersect_line.cpp::IntersectLineNode 0x31760`
+- S `src/engine/physics/collision.cpp::CollideWithWorld 0x294f`
+- C `src/engine/physics/collision.cpp::DoPointCollision 0x130c0` · `src/engine/physics/collision.cpp::CollideWithWorld 0x132d0`
+- C `src/engine/world/intersect_line.cpp::IntersectLine 0x31440` · `src/engine/world/intersect_line.cpp::IntersectLineNode 0x31760`
 
 ### K07 · World impulse, force cutoff and timing
 
@@ -317,11 +317,11 @@ At the end always copy final position. With notification enabled install support
 
 An isolated inward hit without a callback velocity change leaves −0.05 inward normal speed.
 
-- S `recon/engine/units/engine_avp2/collision.cpp::CalculateCollisionResponse 0x3b55` · `recon/engine/units/engine_avp2/collision.cpp::DoObjectCollisionResponse 0x3a7c`
-- S `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
-- C `recon/engine/units/engine_avp2/collision.cpp::DoObjectCollisionResponse 0x14af0`
-- C `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x3b730`
+- S `src/engine/physics/collision.cpp::CalculateCollisionResponse 0x3b55` · `src/engine/physics/collision.cpp::DoObjectCollisionResponse 0x3a7c`
+- S `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
+- C `src/engine/physics/collision.cpp::DoObjectCollisionResponse 0x14af0`
+- C `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x3b730`
 
 ### K08 · Two-body impulse and message payload
 
@@ -333,10 +333,10 @@ Notify 1 with +f then 2 with −f if individually flagged and f² meets each sto
 
 Client calls shell OnTouchNotify with that context if present. This controls reciprocal impacts and what game code reads during them.
 
-- C `recon/engine/units/engine_avp2/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
-- C `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify 0x12210`
+- C `src/engine/physics/collision.cpp::DoInterObjectCollisionResponse 0x14cb0`
+- S `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
+- C `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify 0x12210`
 
 ## Support, moving brushes and attachments
 
@@ -348,12 +348,12 @@ Support comes from box Y contacts, world clipping or stairs (M08, K02, K05). Set
 
 Object-only support reports up (0,1,0), distance base.y+base.dims.y and polygon 0. No support sets the handle null and returns OK without clearing plane or polygon. No downward sweep occurs during this query. This drives jump eligibility, slope forces and moving-platform behavior.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::SetObjectStanding 0x15c02` · `recon/engine/DE/Shared/MoveObject.cpp::DetachObjectStanding 0x15b99` · `recon/engine/DE/Shared/MoveObject.cpp::DetachObjectsStandingOn 0x15bcd` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454`
-- S `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetStandingOn 0xee88`
-- C `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetStandingOn 0x28390`
-- S `recon/engine/units/engine_avp2/collision.cpp::MoveToFrontside 0x3371`
-- C `recon/engine/units/engine_avp2/collision.cpp::StairStepCollide2 0x14780`
-- C `recon/engine/DE/Shared/MoveObject.cpp::SetObjectStanding 0x398f0`
+- S `src/engine/physics/MoveObject.cpp::SetObjectStanding 0x15c02` · `src/engine/physics/MoveObject.cpp::DetachObjectStanding 0x15b99` · `src/engine/physics/MoveObject.cpp::DetachObjectsStandingOn 0x15bcd` · `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454`
+- S `src/engine/core/impl_common.cpp::PhysicsLT::GetStandingOn 0xee88`
+- C `src/engine/core/impl_common.cpp::PhysicsLT::GetStandingOn 0x28390`
+- S `src/engine/physics/collision.cpp::MoveToFrontside 0x3371`
+- C `src/engine/physics/collision.cpp::StairStepCollide2 0x14780`
+- C `src/engine/physics/MoveObject.cpp::SetObjectStanding 0x398f0`
 
 ### B02 · Rider translation and support restoration
 
@@ -361,7 +361,7 @@ Before moving, save the mover’s old object-only support unless teleporting. If
 
 Reattach as node-less when box overlaps exceed −0.01. Recheck old non-model support separately with DoObjectsIntersect at −0.01. The translation and rotation scratch arrays have 32 slots but the code starts at −1 and tests <32 before incrementing. Only the first 32 fit. Behavior beyond that is uncertain. This preserves riders through small gaps and blocked platform moves.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d` · `recon/engine/DE/Shared/MoveObject.cpp::DoBoxesIntersect 0x165b4` · `recon/engine/DE/Shared/MoveObject.cpp::DoObjectsIntersect 0x16626` · `recon/engine/DE/Shared/MoveObject.cpp::Inherit 0x1642c` · `recon/engine/DE/Shared/MoveObject.cpp::SetObjectStanding 0x15c02` · `recon/engine/DE/Shared/MoveObject.cpp::DetachObjectStanding 0x15b99` · `recon/engine/DE/Shared/MoveObject.cpp::DetachObjectsStandingOn 0x15bcd`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d` · `src/engine/physics/MoveObject.cpp::DoBoxesIntersect 0x165b4` · `src/engine/physics/MoveObject.cpp::DoObjectsIntersect 0x16626` · `src/engine/physics/MoveObject.cpp::Inherit 0x1642c` · `src/engine/physics/MoveObject.cpp::SetObjectStanding 0x15c02` · `src/engine/physics/MoveObject.cpp::DetachObjectStanding 0x15b99` · `src/engine/physics/MoveObject.cpp::DetachObjectsStandingOn 0x15bcd`
 
 ### B03 · Brush translation and crush callback
 
@@ -371,8 +371,8 @@ Clear means continue without stopping the brush. Persistent overlap sends MID_CR
 
 On residual overlap crush the model and add actual minus requested model position to mover destination. A door can push, crush and partly back off.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoSolidWMCollision 0x16b65` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454` · `recon/engine/DE/Shared/MoveObject.cpp::DoObjectsIntersect 0x16626` · `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
+- S `src/engine/physics/MoveObject.cpp::DoSolidWMCollision 0x16b65` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454` · `src/engine/physics/MoveObject.cpp::DoObjectsIntersect 0x16626` · `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::ShouldPushObject 0x28d5a` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
 
 ### B04 · Rotating doors and platforms
 
@@ -382,9 +382,9 @@ MaybeCollideWorldModel rejects targets lacking server data, requires τ=0.01 box
 
 Temporarily use original minus clear position as velocity, clip from clear to original using victim slide policy, restore velocity, then on hit move using victim priority and crush if still intersecting BSP. Finally move saved riders in reverse to transformed positions minus 0.5 Y. A swinging door can displace an actor without imparting its synthetic velocity.
 
-- S `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel 0x17dfd` · `recon/engine/DE/Shared/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollideWorldModel 0x18120` · `recon/engine/DE/Shared/MoveObject.cpp::RecurseAndCollideWorldModel 0x183f7` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x16454`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
-- C `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel 0x3d570` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollideWorldModel 0x3de60`
+- S `src/engine/physics/MoveObject.cpp::RotateWorldModel 0x17dfd` · `src/engine/physics/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `src/engine/physics/MoveObject.cpp::MaybeCollideWorldModel 0x18120` · `src/engine/physics/MoveObject.cpp::RecurseAndCollideWorldModel 0x183f7` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x16454`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54`
+- C `src/engine/physics/MoveObject.cpp::RotateWorldModel 0x3d570` · `src/engine/physics/MoveObject.cpp::MaybeCollideWorldModel 0x3de60`
 
 ### B05 · Attachment relocation
 
@@ -392,9 +392,9 @@ At the end of a server move, after clearing MOVING and publishing requested chan
 
 The client hook is empty. This can cause endpoint contacts when the parent moves.
 
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::MoveAttachments 0x28ca7`
-- S `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d`
-- C `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::MoveAttachments 0x6ab40`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::MoveAttachments 0x28ca7`
+- S `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d`
+- C `src/engine/client/cmoveabstract.cpp::CMoveAbstract::MoveAttachments 0x6ab40`
 
 ### B06 · Delivery of crushing and collision context
 
@@ -402,9 +402,9 @@ On the failed separation branches of M09, B03 or B04 the server calls the victim
 
 It returns DE_ERROR without an active context and invalid parameters for null output. Game code can distinguish crushing from an ordinary touch.
 
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetLastCollision 0x244f0`
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `recon/engine/DE/Shared/MoveObject.cpp::DoSolidWMCollision 0x16b65` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollideWorldModel 0x18120` · `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoCrush 0x28c54` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::DoTouchNotify 0x28c05`
+- S `src/engine/server/serverde_impl.cpp::si_GetLastCollision 0x244f0`
+- S `src/engine/physics/MoveObject.cpp::DoSolidBBoxCollision 0x16f1a` · `src/engine/physics/MoveObject.cpp::DoSolidWMCollision 0x16b65` · `src/engine/physics/MoveObject.cpp::MaybeCollideWorldModel 0x18120` · `src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d`
 
 ## Containers and water
 
@@ -414,10 +414,10 @@ On server M07 create a two-sided container link. An existing same link succeeds 
 
 Null input returns zero. Membership can therefore reflect a prior contact rather than current center inclusion.
 
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79` · `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::BreakContainerLinks 0x28c91`
-- S `recon/engine/units/managers/interlink.cpp::CreateInterLink 0x11269` · `recon/engine/units/managers/interlink.cpp::BreakInterLinks 0x11197` · `recon/engine/units/managers/interlink.cpp::DoesLinkExist 0x11312`
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectContainers 0x25aa6` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetContainedObjects 0x25b01`
-- C `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::PutObjectInContainer 0x121f0` · `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::BreakContainerLinks 0x6ab40`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79` · `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::BreakContainerLinks 0x28c91`
+- S `src/engine/objects/interlink.cpp::CreateInterLink 0x11269` · `src/engine/objects/interlink.cpp::BreakInterLinks 0x11197` · `src/engine/objects/interlink.cpp::DoesLinkExist 0x11312`
+- S `src/engine/server/serverde_impl.cpp::si_GetObjectContainers 0x25aa6` · `src/engine/server/serverde_impl.cpp::si_GetContainedObjects 0x25b01`
+- C `src/engine/client/cmoveabstract.cpp::CMoveAbstract::PutObjectInContainer 0x121f0` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::BreakContainerLinks 0x6ab40`
 
 ### W02 · Water and overlapping volume physics
 
@@ -427,10 +427,10 @@ Integrate once with the final temporary values and flags, copy dr and reassert A
 
 Those are game decisions. Currents can change this frame's displacement without committing temporary flags.
 
-- S `recon/engine/DE/MiniServ/S_Object.cpp::GetPhysicsVector 0x1f18c` · `recon/engine/DE/MiniServ/S_Object.cpp::UpdateObject 0x1ef47`
-- S `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x15373`
-- S `recon/engine/units/managers/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79`
-- S `recon/engine/DE/Shared/MoveObject.cpp::DoNonsolidCollision 0x16ac5`
+- S `src/engine/server/S_Object.cpp::GetPhysicsVector 0x1f18c` · `src/engine/server/S_Object.cpp::UpdateObject 0x1ef47`
+- S `src/engine/physics/motion.cpp::CalcMotion 0x15373`
+- S `src/engine/server/SMoveAbstract.cpp::SMoveAbstract::PutObjectInContainer 0x28c79`
+- S `src/engine/physics/MoveObject.cpp::DoNonsolidCollision 0x16ac5`
 
 ### W03 · Point-in-container queries
 
@@ -438,9 +438,9 @@ On request follow one fast BSP branch per node, side 1 only for distance >0. Sca
 
 Client validates world, pointers and positive capacity. Server assumes valid inputs and checks capacity after appending. This determines overlapping head-volume order independently of body contact.
 
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPointContainers 0x25b5f` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_RecurseAndFindContainers 0x25b85`
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetPointContainers 0xab40` · `recon/engine/units/clientde_impl/clientde_impl.cpp::_RecurseAndFindContainers 0xab90`
-- S `recon/engine/DE/Shared/impl_common.cpp::ci_IsPointInsideBSP 0xf351`
+- S `src/engine/server/serverde_impl.cpp::si_GetPointContainers 0x25b5f` · `src/engine/server/serverde_impl.cpp::_RecurseAndFindContainers 0x25b85`
+- C `src/engine/client/clientde_impl.cpp::ci_GetPointContainers 0xab40` · `src/engine/client/clientde_impl.cpp::_RecurseAndFindContainers 0xab90`
+- S `src/engine/core/impl_common.cpp::ci_IsPointInsideBSP 0xf351`
 
 ## CastRay and IntersectSegment
 
@@ -450,9 +450,9 @@ On either API reject |direction| <0.00001. Otherwise overwrite query.To with Fro
 
 This limits distant visibility and effect placement.
 
-- S `recon/engine/DE/MiniServ/serverde_impl.cpp::si_CastRay 0x22f89`
-- S `recon/engine/units/managers/s_concommand.cpp::ServerIntersectSegment 0x1dba9`
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_CastRay 0x8ac0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_IntersectSegment 0x49c0`
+- S `src/engine/server/serverde_impl.cpp::si_CastRay 0x22f89`
+- S `src/engine/server/s_concommand.cpp::ServerIntersectSegment 0x1dba9`
+- C `src/engine/client/clientde_impl.cpp::ci_CastRay 0x8ac0` · `src/engine/client/clientde_impl.cpp::ci_IntersectSegment 0x49c0`
 
 ### Q02 · Segment object eligibility and filtering
 
@@ -460,8 +460,8 @@ For each segment normalize To−From, then reject normalized length² <0.5 or >2
 
 IGNORE_NONSOLID still admits SOLID or RAYHIT, otherwise admit all. Project object center onto the infinite line (t = direction·(center−From)/|direction|²). Reject t outside [−radius,length+radius] or perpendicular distance² ≥ cached radius². Then invoke optional game filter(handle,userData) before Q04. A tangent sphere misses and the filter can see candidates that fail the box test.
 
-- S `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_CheckNodeObjectsServer 0xbb83` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_QuickSphereTest 0xc4ce`
-- C `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_CheckNodeObjectsClient 0x24f49` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment 0x240fc`
+- S `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb` · `src/engine/world/FullIntersectLine.cpp::i_CheckNodeObjectsServer 0xbb83` · `src/engine/world/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `src/engine/world/FullIntersectLine.cpp::i_QuickSphereTest 0xc4ce`
+- C `src/engine/world/FullIntersectLine.cpp::i_CheckNodeObjectsClient 0x24f49` · `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment 0x240fc`
 
 ### Q03 · Two BSP line walks
 
@@ -473,9 +473,9 @@ Its helper plane faces the start. With HPOLY, IntersectLineNode rejects either l
 
 Exact edges pass. Requesting a polygon can change the hit itself.
 
-- S `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersections 0xc740` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648`
-- S `recon/engine/DE/Common/World/intersect_line.cpp::IntersectLineNode 0x1158e` · `recon/engine/DE/Common/World/intersect_line.cpp::InsideConvex 0x11721`
-- C `recon/engine/DE/Common/World/intersect_line.cpp::IntersectLine 0x31440` · `recon/engine/DE/Common/World/intersect_line.cpp::IntersectLineNode 0x31760`
+- S `src/engine/world/FullIntersectLine.cpp::i_FindIntersections 0xc740` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648`
+- S `src/engine/world/intersect_line.cpp::IntersectLineNode 0x1158e` · `src/engine/world/intersect_line.cpp::InsideConvex 0x11721`
+- C `src/engine/world/intersect_line.cpp::IntersectLine 0x31440` · `src/engine/world/intersect_line.cpp::IntersectLineNode 0x31760`
 
 ### Q04 · Ray entry into ordinary boxes
 
@@ -483,8 +483,8 @@ Try X,Y,Z in order. Only test faces strictly outside the start on that axis. Rej
 
 The returned point uses the correct face, but the plane normal is always (sign,0,0), sign −1 for min and +1 for max, distance sign × min.x even on Y, Z and max faces. This can change game-visible impact normals.
 
-- S `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_BoundingBoxTest 0xbdf0`
-- C `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_BoundingBoxTest 0x24777`
+- S `src/engine/world/FullIntersectLine.cpp::i_BoundingBoxTest 0xbdf0`
+- C `src/engine/world/FullIntersectLine.cpp::i_BoundingBoxTest 0x24777`
 
 ### Q05 · Deferred world-model rays
 
@@ -492,8 +492,8 @@ After a successful Q04 entry, prepend OT_WORLDMODEL and OT_CONTAINER to a deferr
 
 Rotate the local normal with the forward 3×3. Report distance as rotatedNormal·(localNormal × localDistance), without translating the plane point. This matters on doors and liquid boundaries.
 
-- S `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_TestWorldModels 0xc7f5` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersections 0xc740` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648`
-- C `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_TestWorldModels 0x2517c`
+- S `src/engine/world/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `src/engine/world/FullIntersectLine.cpp::i_TestWorldModels 0xc7f5` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersections 0xc740` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648`
+- C `src/engine/world/FullIntersectLine.cpp::i_TestWorldModels 0x2517c`
 
 ### Q06 · Tie-breaking and returned fields
 
@@ -501,8 +501,8 @@ Replace the current object only on strictly smaller squared distance. Primary wo
 
 HPOLY packs BSP index shifted 16 OR node index for polygon hits, otherwise INVALID_HPOLY (0xFFFFFFFF). Miss returns false without populating a hit. Equal-distance selections affect material and identity seen by callers.
 
-- S `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_TestWorldModels 0xc7f5`
-- C `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment 0x240fc`
+- S `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb` · `src/engine/world/FullIntersectLine.cpp::i_FindIntersectionsHPoly 0xc648` · `src/engine/world/FullIntersectLine.cpp::i_HandlePossibleIntersection 0xbc0b` · `src/engine/world/FullIntersectLine.cpp::i_TestWorldModels 0xc7f5`
+- C `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment 0x240fc`
 
 ## Client physics, scene placement and prediction
 
@@ -514,9 +514,9 @@ For a valid handle and loaded shell/world Eng_CPhysicsLT::MoveObject calls share
 
 Otherwise call CalcMotion, copy out dr and return OK without moving or doing the server's acceleration clear. A caller can receive unchanged output when asleep. The velocity and acceleration setters always wake. M06 remains uncertain if placement takes the client long-move branch.
 
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject 0x4dc0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::UpdateMovement 0x4ed0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity 0x4cd0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration 0x4d40`
-- C `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x39e00` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstObjects 0x3a7e0` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstWorld 0x3b730`
-- C `recon/engine/units/engine_avp2/motion.cpp::CalcMotion 0x38c20`
+- C `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject 0x4dc0` · `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::UpdateMovement 0x4ed0` · `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetVelocity 0x4cd0` · `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::SetAcceleration 0x4d40`
+- C `src/engine/physics/MoveObject.cpp::MoveObject 0x39e00` · `src/engine/physics/MoveObject.cpp::CollideAgainstObjects 0x3a7e0` · `src/engine/physics/MoveObject.cpp::CollideAgainstWorld 0x3b730`
+- C `src/engine/physics/motion.cpp::CalcMotion 0x38c20`
 
 ### C02 · Client custom push lists
 
@@ -526,9 +526,9 @@ MovePushObjects requires mover, list and world, supplies only the explicit targe
 
 Normal moves cannot initiate that push. Inherited Setup clears the custom list. Client crush, change-flag and attachment hooks do nothing. This distinguishes scripted pushes from walking into props.
 
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects 0x51e0` · `recon/engine/units/clientde_impl/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects 0x52f0`
-- C `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::ShouldPushObject 0x12270` · `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::DoCrush 0x121f0` · `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::SetObjectChangeFlags 0x121f0` · `recon/engine/units/managers/cmoveabstract.cpp::CMoveAbstract::MoveAttachments 0x6ab40`
-- C `recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x39e00` · `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel 0x3d570` · `recon/engine/DE/Shared/MoveObject.cpp::MaybeCollideWorldModel 0x3de60` · `recon/engine/DE/Shared/MoveObject.cpp::Inherit 0x3ce50` · `recon/engine/DE/Shared/MoveObject.cpp::CollideAgainstObjects 0x3a7e0`
+- C `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects 0x51e0` · `src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::RotatePushObjects 0x52f0`
+- C `src/engine/client/cmoveabstract.cpp::CMoveAbstract::ShouldPushObject 0x12270` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoCrush 0x121f0` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::SetObjectChangeFlags 0x121f0` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::MoveAttachments 0x6ab40`
+- C `src/engine/physics/MoveObject.cpp::MoveObject 0x39e00` · `src/engine/physics/MoveObject.cpp::RotateWorldModel 0x3d570` · `src/engine/physics/MoveObject.cpp::MaybeCollideWorldModel 0x3de60` · `src/engine/physics/MoveObject.cpp::Inherit 0x3ce50` · `src/engine/physics/MoveObject.cpp::CollideAgainstObjects 0x3a7e0`
 
 ### C03 · Client pose relocation
 
@@ -536,10 +536,10 @@ ci_SetObjectPos requires object, position and shell. cm_MoveObject skips squared
 
 On an active frame after shell Update and before PostUpdate, CClientMgr::UpdateObjects runs animation updates, particles, polygrids and lines. Changed particles or lines can force relocation. The prediction queues run separately in C06. This keeps scene queries current after snaps or visual changes.
 
-- C `recon/engine/units/clientde_impl/clientde_impl.cpp::ci_SetObjectPos 0x9b00`
-- C `recon/engine/units/managers/C_Util.cpp::cm_MoveObject 0x26b0` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject 0x2860` · `recon/engine/units/managers/C_Util.cpp::CClientMgr::UpdateObjects 0x1970` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateParticleSystems 0x19b0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateLineSystems 0x1cd0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdateAnimations 0x1ac0` · `recon/engine/units/managers/C_Util.cpp::cm_UpdatePolyGrids 0x1c50`
-- C `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel 0x39940`
-- C `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update 0x109b0`
+- C `src/engine/client/clientde_impl.cpp::ci_SetObjectPos 0x9b00`
+- C `src/engine/client/C_Util.cpp::cm_MoveObject 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject 0x2860` · `src/engine/client/C_Util.cpp::CClientMgr::UpdateObjects 0x1970` · `src/engine/client/C_Util.cpp::cm_UpdateParticleSystems 0x19b0` · `src/engine/client/C_Util.cpp::cm_UpdateLineSystems 0x1cd0` · `src/engine/client/C_Util.cpp::cm_UpdateAnimations 0x1ac0` · `src/engine/client/C_Util.cpp::cm_UpdatePolyGrids 0x1c50`
+- C `src/engine/physics/MoveObject.cpp::RetransformWorldModel 0x39940`
+- C `src/engine/client/ClientShell.cpp::CClientShell::Update 0x109b0`
 
 ### C04 · Prediction clock and dispatch
 
@@ -551,10 +551,10 @@ After ProcessPackets, compute game time difference and call pd_Update only when 
 
 With rate 10 and prediction enabled the window is 0.11 s after a timing packet.
 
-- C `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update 0x109b0`
-- C `recon/engine/units/engine_avp2/predict.cpp::pd_InitialServerUpdate 0x43d20`
-- C `recon/engine/units/engine_avp2/shellnet.cpp::ReadEndPacket 0x5b640`
-- C `recon/engine/DE/Shared/engine_vars.cpp::GetEngineVars 0x231e0`
+- C `src/engine/client/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `src/engine/client/ClientShell.cpp::CClientShell::Update 0x109b0`
+- C `src/engine/client/predict.cpp::pd_InitialServerUpdate 0x43d20`
+- C `src/engine/client/shellnet.cpp::ReadEndPacket 0x5b640`
+- C `src/engine/core/engine_vars.cpp::GetEngineVars 0x231e0`
 
 ### C05 · Incoming movement and snap policy
 
@@ -564,21 +564,21 @@ With prediction enabled, an existing object, no relevant snap flag and period �
 
 Disabled prediction also saves the new position after placement. No distance cutoff controls snapping here. This sets whether a remote door or actor jumps or blends.
 
-- C `recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40` · `recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `recon/engine/units/engine_avp2/shellnet.cpp::ReadEndPacket 0x5b640`
-- C `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove 0x43d50` · `recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate 0x43ed0`
-- C `recon/engine/units/managers/C_Util.cpp::cm_MoveObject 0x26b0` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject 0x2860`
+- C `src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40` · `src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `src/engine/client/shellnet.cpp::ReadEndPacket 0x5b640`
+- C `src/engine/client/predict.cpp::pd_OnObjectMove 0x43d50` · `src/engine/client/predict.cpp::pd_OnObjectRotate 0x43ed0`
+- C `src/engine/client/C_Util.cpp::cm_MoveObject 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject 0x2860`
 
 ### C06 · Interpolation, retargeting and packet gaps
 
 When prediction is enabled use Δ=max(0,manager current time−sync), advance client game time by Δ and reset sync. Visit position links before rotations, saving next before callbacks. For each channel let used=min(remaining,Δ) and t=used/remaining. Lerp from current pose to saved position or call quat_Slerp toward saved rotation.
 
-The inline helper in recon/libs/lt1quat/quat_lt1.h negates the target if the quaternion dot is negative. With c = absolute dot, if 1−c >0.00001 use sine weights sin((1−t)ω)/sin(ω) and sin(tω)/sin(ω), ω=acos(c). Otherwise blend with weights 1−t and t, without renormalizing. Invoke the shell callback with false, then force move or rotate.
+The inline helper in src/engine/core/quat_lt1.h negates the target if the quaternion dot is negative. With c = absolute dot, if 1−c >0.00001 use sine weights sin((1−t)ω)/sin(ω) and sin(tω)/sin(ω), ω=acos(c). Otherwise blend with weights 1−t and t, without renormalizing. Invoke the shell callback with false, then force move or rotate.
 
 Subtract used. On expiry copy actual pose back, zero time and unlink. A new packet restarts from current pose. In a gap this path holds after completion without extrapolation, error-distance threshold or local input replay. The named quaternion helper has a separate strict server body. Client evidence is the pd_Update call site.
 
-- C `recon/engine/units/engine_avp2/predict.cpp::pd_Update 0x44040`
-- C `recon/engine/units/managers/C_Util.cpp::cm_MoveObject 0x26b0` · `recon/engine/units/managers/C_Util.cpp::cm_RotateObject 0x2860`
-- S `recon/engine/DE/Shared/impl_common.cpp::quat_Slerp 0xf939`
+- C `src/engine/client/predict.cpp::pd_Update 0x44040`
+- C `src/engine/client/C_Util.cpp::cm_MoveObject 0x26b0` · `src/engine/client/C_Util.cpp::cm_RotateObject 0x2860`
+- S `src/engine/core/impl_common.cpp::quat_Slerp 0xf939`
 
 ## OpenBlood2 divergences
 

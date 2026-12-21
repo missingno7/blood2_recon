@@ -8,16 +8,16 @@ The first porting targets are **server sound duration**, **which voices win**, a
 
 This is a static comparison against the local OpenBlood2 tree. Every original function cited below has an `EXACT_MATCH` row in the named image's `recon/state/*.tsv`. **No rule depends on a non-strict reconstruction.** Each evidence line gives the TU followed by its functions and hexadecimal RVAs. The TSV expands each to a complete path and symbol. Names use source spelling, including PlaySound and GetObject where the map adds an A suffix. Shared inline bodies use a strict emitting TU. Names, classifications, impact estimates and proposed tests are ours.
 
-* **Client.exe** calls Miles AIL in `recon/engine/units/engine_avp2/SoundMgr.cpp` and `SoundInstance.cpp` (B01, C01–C05). **Server.dll** is the server reference, including `recon/engine/DE/win/SoundData.cpp` (A03). Software in B and C means an AIL software sample.
+* **Client.exe** calls Miles AIL in `src/engine/audio/SoundMgr.cpp` and `SoundInstance.cpp` (B01, C01–C05). **Server.dll** is the server reference, including `src/engine/audio/SoundData.cpp` (A03). Software in B and C means an AIL software sample.
 * **softsnd.dll** has a separate exported listener and slot system (D01–D08). I found no dispatch to it on the traced client path. Its rules have low porting priority unless that backend is selected independently. Do not combine the two allocation or gain curves.
 * **ima.dll** handles ActiveMusic sections, instruments and callbacks (M01–M08). Streamed WAV uses the sound manager (C09–C10) or the separate driver (D07). IMA ADPCM is a WAV encoding (C07). A music file sent through FILESTREAM follows the WAV contract.
 * Strict evidence stops at external calls. Device transfer curves, actual provider DSP, IAA synthesis, callback latency, thread jitter and the installed provider are unmeasured. Unsupported input guards proposed below are port choices. No execution or listening tests were performed.
 
-For the frame and packet envelope see [servernet](../servernet/SPEC.md), for object scheduling and removal see [lifecycle](../lifecycle/SPEC.md), and for movement see [movement](../movement/SPEC.md). The [rounding audit](../semantic/AUDIT.md) covers separate transform/collision work. In the cited sound bodies preserve native vector grouping `(xTerm + yTerm) + zTerm`, the reciprocal-length multiply and float narrowing before integer conversion. See `recon/libs/appheaders/DVector.h` lines 234–239 and 327–352 and `recon/libs/lt1quat/quat_lt1.h` from line 121. The [survey](../openblood2-survey/SURVEY.md) supplied the initial file leads.
+For the frame and packet envelope see [servernet](../servernet/SPEC.md), for object scheduling and removal see [lifecycle](../lifecycle/SPEC.md), and for movement see [movement](../movement/SPEC.md). The [rounding audit](../semantic/AUDIT.md) covers separate transform/collision work. In the cited sound bodies preserve native vector grouping `(xTerm + yTerm) + zTerm`, the reciprocal-length multiply and float narrowing before integer conversion. See `src/engine/public/DVector.h` lines 234–239 and 327–352 and `src/engine/core/quat_lt1.h` from line 121. The [survey](../openblood2-survey/SURVEY.md) supplied the initial file leads.
 
 ## PlaySoundInfo key
 
-Values follow `recon/libs/appheaders/basedefs_de.h` lines 564–576. A01–A08 and B–C cite the consuming code. Times on the server are seconds, client and DirectSound timers are unsigned milliseconds unless specified. Positions and radii use world units. Here “handled” means GETHANDLE was requested.
+Values follow `src/engine/public/basedefs_de.h` lines 564–576. A01–A08 and B–C cite the consuming code. Times on the server are seconds, client and DirectSound timers are unsigned milliseconds unless specified. Positions and radii use world units. Here “handled” means GETHANDLE was requested.
 
 | Hex | PLAYSOUND_ suffix | Consequence |
 |---|---|---|
@@ -43,10 +43,10 @@ On client PlaySound clear TIME, ATTACHED and TIMESYNC, set CLIENT, use client fi
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_PlaySound 0x83c0`
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::PlaySound 0xf1e0`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::PlaySound 0x62bd0`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CLocalSoundInstance::Init 0x5f880`, `CAmbientSoundInstance::Init 0x5fac0`, `C3DSoundInstance::Init 0x600a0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_PlaySound 0x83c0`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::PlaySound 0xf1e0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::PlaySound 0x62bd0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CLocalSoundInstance::Init 0x5f880`, `CAmbientSoundInstance::Init 0x5fac0`, `C3DSoundInstance::Init 0x600a0`
 
 ### A02 Server admission and ownership
 
@@ -54,9 +54,9 @@ On server PlaySound reject null request, absent world, ATTACHED without object o
 
 **Strict evidence**
 
-- Server.dll `recon/engine/DE/MiniServ/serverde_impl.cpp` — `si_PlaySound 0x2462c`
-- Server.dll `recon/engine/DE/MiniServ/ServerMgr.cpp` — `CServerMgr::AddSound 0x27cff`
-- Server.dll `recon/engine/DE/MiniServ/SoundTrack.cpp` — `CSoundTrack::Init 0x29038`
+- Server.dll `src/engine/server/serverde_impl.cpp` — `si_PlaySound 0x2462c`
+- Server.dll `src/engine/server/ServerMgr.cpp` — `CServerMgr::AddSound 0x27cff`
+- Server.dll `src/engine/server/SoundTrack.cpp` — `CSoundTrack::Init 0x29038`
 
 ### A03 Duration exposed to scripts
 
@@ -64,11 +64,11 @@ For timed tracks compute float D = dataChunkBytes / float(avgBytesPerSec), then 
 
 **Strict evidence**
 
-- Server.dll `recon/engine/DE/win/SoundData.cpp` — `CSoundData::GetWaveInfo 0x28eda`, `CSoundData::Init 0x28e5f`
-- Server.dll `recon/engine/DE/MiniServ/SoundTrack.cpp` — `CSoundTrack::Init 0x29038`
-- Server.dll `recon/engine/DE/MiniServ/serverde_impl.cpp` — `si_GetSoundDuration 0x24641`, `si_IsSoundDone 0x2468d`
-- Client.exe `recon/engine/units/engine_avp2/SoundBuffer.cpp` — `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_GetSoundDuration 0x8590`
+- Server.dll `src/engine/audio/SoundData.cpp` — `CSoundData::GetWaveInfo 0x28eda`, `CSoundData::Init 0x28e5f`
+- Server.dll `src/engine/server/SoundTrack.cpp` — `CSoundTrack::Init 0x29038`
+- Server.dll `src/engine/server/serverde_impl.cpp` — `si_GetSoundDuration 0x24641`, `si_IsSoundDone 0x2468d`
+- Client.exe `src/engine/audio/SoundBuffer.cpp` — `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_GetSoundDuration 0x8590`
 
 ### A04 Tick, attachment and removal
 
@@ -76,9 +76,9 @@ Before server shell update and PreUpdateObjects in each simulated frame, update 
 
 **Strict evidence**
 
-- Server.dll `recon/engine/DE/MiniServ/ServerMgr.cpp` — `CServerMgr::Update 0x26c3b`, `CServerMgr::UpdateSounds 0x26b66`, `CServerMgr::RemoveSounds 0x26ba0`
-- Server.dll `recon/engine/DE/MiniServ/SoundTrack.cpp` — `CSoundTrack::Update 0x2922d`, `CSoundTrack::Init 0x29038`
-- Server.dll `recon/engine/DE/MiniServ/serverde_impl.cpp` — `si_KillSound 0x246eb`
+- Server.dll `src/engine/server/ServerMgr.cpp` — `CServerMgr::Update 0x26c3b`, `CServerMgr::UpdateSounds 0x26b66`, `CServerMgr::RemoveSounds 0x26ba0`
+- Server.dll `src/engine/server/SoundTrack.cpp` — `CSoundTrack::Update 0x2922d`, `CSoundTrack::Init 0x29038`
+- Server.dll `src/engine/server/serverde_impl.cpp` — `si_KillSound 0x246eb`
 
 ### A05 Recipient range and local override
 
@@ -88,11 +88,11 @@ For tracks compare attached or client-local object to recipient, set CLIENTLOCAL
 
 **Strict evidence**
 
-- Server.dll `recon/engine/DE/MiniServ/S_Net.cpp` — `FillInPlaysoundMessage 0x1e62e`, `FillSoundTrackPacketFromInfo 0x1e362`, `CSoundTrack::GetObject 0x1e573`
-- Server.dll `recon/engine/DE/MiniServ/s_client.cpp` — `sm_SendSoundTracks 0x1d170`
-- Client.exe `recon/engine/units/engine_avp2/shellnet.cpp` — `ReadPlaySound 0x5a900`, `ReadNewSoundInfo 0x5ae20`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::PlaySound 0x62bd0`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CAmbientSoundInstance::Preupdate 0x5fb10`, `C3DSoundInstance::Preupdate 0x600f0`
+- Server.dll `src/engine/server/S_Net.cpp` — `FillInPlaysoundMessage 0x1e62e`, `FillSoundTrackPacketFromInfo 0x1e362`, `CSoundTrack::GetObject 0x1e573`
+- Server.dll `src/engine/server/s_client.cpp` — `sm_SendSoundTracks 0x1d170`
+- Client.exe `src/engine/client/shellnet.cpp` — `ReadPlaySound 0x5a900`, `ReadNewSoundInfo 0x5ae20`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::PlaySound 0x62bd0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CAmbientSoundInstance::Preupdate 0x5fb10`, `C3DSoundInstance::Preupdate 0x600f0`
 
 ### A06 Wire precision and start phase
 
@@ -104,9 +104,9 @@ For new TIMESYNC tracks send round-half-up milliseconds of game time minus start
 
 **Strict evidence**
 
-- Server.dll `recon/engine/DE/MiniServ/S_Net.cpp` — `GetSoundFileIDInfoFlags 0x1e5a2`, `FillInPlaysoundMessage 0x1e62e`, `FillSoundTrackPacketFromInfo 0x1e362`
-- Client.exe `recon/engine/units/engine_avp2/shellnet.cpp` — `ReadPlaySound 0x5a900`, `ReadNewSoundInfo 0x5ae20`, `ReadSoundSubPacket 0x5ace0`
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::PlaySound 0xf1e0`
+- Server.dll `src/engine/server/S_Net.cpp` — `GetSoundFileIDInfoFlags 0x1e5a2`, `FillInPlaysoundMessage 0x1e62e`, `FillSoundTrackPacketFromInfo 0x1e362`
+- Client.exe `src/engine/client/shellnet.cpp` — `ReadPlaySound 0x5a900`, `ReadNewSoundInfo 0x5ae20`, `ReadSoundSubPacket 0x5ace0`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::PlaySound 0xf1e0`
 
 ### A07 Completion feedback
 
@@ -116,12 +116,12 @@ After reading command changes the server passes any remaining bytes to OnSoundUp
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`
-- Client.exe `recon/engine/units/managers/C_Util.cpp` — `CClientMgr::SendUpdateUnGuaranteed 0x1600`
-- Server.dll `recon/engine/DE/MiniServ/S_Net.cpp` — `CSoundTrack::AddRef 0x1e591`, `OnClientUpdatePacket 0x1ea01`, `OnSoundUpdatePacket 0x1e98d`
-- Server.dll `recon/engine/DE/MiniServ/s_client.cpp` — `CSoundTrack::Release 0x1c2a7`, `WriteObjectRemoves 0x1cbfe`
-- Client.exe `recon/engine/units/engine_avp2/shellnet.cpp` — `ReadObjectRemoves 0x5b260`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Term 0x5ef00`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`
+- Client.exe `src/engine/client/C_Util.cpp` — `CClientMgr::SendUpdateUnGuaranteed 0x1600`
+- Server.dll `src/engine/server/S_Net.cpp` — `CSoundTrack::AddRef 0x1e591`, `OnClientUpdatePacket 0x1ea01`, `OnSoundUpdatePacket 0x1e98d`
+- Server.dll `src/engine/server/s_client.cpp` — `CSoundTrack::Release 0x1c2a7`, `WriteObjectRemoves 0x1cbfe`
+- Client.exe `src/engine/client/shellnet.cpp` — `ReadObjectRemoves 0x5b260`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Term 0x5ef00`
 
 ### A08 Client handles and queries
 
@@ -131,9 +131,9 @@ Position access rejects null handle/manager, errors on missing instance, accepts
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::FindSoundInstance 0x62140`, `CSoundMgr::RemoveInstance 0x62010`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CSoundInstance::SetPosition 0x5ecf0`, `CSoundInstance::GetPosition 0x5ecd0`, `C3DSoundInstance::SetPosition 0x60030`, `CSoundInstance::Term 0x5ef00`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_SetSoundPosition 0x8410`, `ci_GetSoundPosition 0x84c0`, `ci_GetSoundDuration 0x8590`, `ci_IsDone 0x8690`, `ci_KillSound 0x86c0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::FindSoundInstance 0x62140`, `CSoundMgr::RemoveInstance 0x62010`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CSoundInstance::SetPosition 0x5ecf0`, `CSoundInstance::GetPosition 0x5ecd0`, `C3DSoundInstance::SetPosition 0x60030`, `CSoundInstance::Term 0x5ef00`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_SetSoundPosition 0x8410`, `ci_GetSoundPosition 0x84c0`, `ci_GetSoundDuration 0x8590`, `ci_IsDone 0x8690`, `ci_KillSound 0x86c0`
 
 ## Client listener and audible mix
 
@@ -145,8 +145,8 @@ If now > deadline set commit and deadline = now + 100 ms. Update listener, zero 
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::Update 0xee20`, `CClientMgr::UpdateAllSounds 0xf2a0`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::Init 0x60b30`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::Update 0xee20`, `CClientMgr::UpdateAllSounds 0xf2a0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::Init 0x60b30`
 
 ### B02 Listener selection and axes
 
@@ -156,8 +156,8 @@ Crucially ci_SetListener extracts R,U,F then passes F,U to parameters named forw
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::SetListener 0x63150`, `CSoundMgr::Update 0x621a0`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_SetListener 0x86f0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::SetListener 0x63150`, `CSoundMgr::Update 0x621a0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_SetListener 0x86f0`
 
 ### B03 Local sound
 
@@ -165,7 +165,7 @@ Local init sets EARSHOT permanently, copies current listener position and uses r
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CLocalSoundInstance::Init 0x5f880`, `CLocalSoundInstance::Preupdate 0x1ec70`, `CSoundInstance::SetSample 0x5f180`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CLocalSoundInstance::Init 0x5f880`, `CLocalSoundInstance::Preupdate 0x1ec70`, `CSoundInstance::SetSample 0x5f180`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
 
 ### B04 Ambient and 3D falloff
 
@@ -173,7 +173,7 @@ Set I = inner, R = outer + 0.01f after any wire decoding. For software, q = squa
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CAmbientSoundInstance::Init 0x5fac0`, `C3DSoundInstance::Init 0x600a0`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CAmbientSoundInstance::Init 0x5fac0`, `C3DSoundInstance::Init 0x600a0`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`
 
 ### B05 Directional loudness and stereo
 
@@ -181,7 +181,7 @@ For software 3D normalize N = (listener − source)/length. With u = dot(forward
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `C3DSoundInstance::UpdateOutput 0x60200`, `CSoundInstance::SetSample 0x5f180`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `C3DSoundInstance::UpdateOutput 0x60200`, `CSoundInstance::SetSample 0x5f180`
 
 ### B06 3D provider motion
 
@@ -193,8 +193,8 @@ On start/commit 3D computes source velocity from last output position divided by
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::Update 0x621a0`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Set3DSample 0x5f280`, `C3DSoundInstance::SetPosition 0x60030`, `C3DSoundInstance::Init 0x600a0`, `C3DSoundInstance::UpdateOutput 0x60200`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::Update 0x621a0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Set3DSample 0x5f280`, `C3DSoundInstance::SetPosition 0x60030`, `C3DSoundInstance::Init 0x600a0`, `C3DSoundInstance::UpdateOutput 0x60200`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
 
 ### B07 Reverb routing and controls
 
@@ -204,9 +204,9 @@ Changes except reflection trigger provider environment, volume and decay writes.
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::SetReverbProperties 0x63400`, `CSoundMgr::GetReverbProperties 0x63610`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_SetReverbProperties 0x8320`, `ci_GetReverbProperties 0x8370`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::SetReverbProperties 0x63400`, `CSoundMgr::GetReverbProperties 0x63610`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_SetReverbProperties 0x8320`, `ci_GetReverbProperties 0x8370`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`, `CLocalSoundInstance::UpdateOutput 0x5f8d0`
 
 ### B08 Master volume and per-voice scale
 
@@ -214,9 +214,9 @@ Init caps volume at 100. API set casts unsigned short to byte first, then manage
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_GetSoundVolume 0x82c0`, `ci_SetSoundVolume 0x82f0`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::SetVolume 0x62a00`, `CSoundMgr::GetVolume 0x62b60`, `CSoundMgr::Init 0x60b30`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_GetSoundVolume 0x82c0`, `ci_SetSoundVolume 0x82f0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::SetVolume 0x62a00`, `CSoundMgr::GetVolume 0x62b60`, `CSoundMgr::Init 0x60b30`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`, `CAmbientSoundInstance::UpdateOutput 0x5fc20`, `C3DSoundInstance::UpdateOutput 0x60200`
 
 ### B09 Pause, enable and focus
 
@@ -226,11 +226,11 @@ On WM_ACTIVATEAPP outside null render/dialog, loss while valid and not closing r
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::Update 0xee20`, `CClientMgr::PlaySound 0xf1e0`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_PauseSounds 0x8570`, `ci_ResumeSounds 0x8580`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Pause 0x63360`, `CSoundMgr::Resume 0x633b0`, `CSoundMgr::ReleaseDigitalHandle 0x63260`, `CSoundMgr::ReacquireDigitalHandle 0x632e0`, `CSoundMgr::Update 0x621a0`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Pause 0x5f030`, `CSoundInstance::Resume 0x5f060`, `CSoundInstance::CanPlay 0x5f660`, `CSoundInstance::UpdateTimer 0x5f0a0`
-- Client.exe `recon/engine/units/engine_jupiter/client.cpp` — `MainWndProc 0x3700`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::Update 0xee20`, `CClientMgr::PlaySound 0xf1e0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_PauseSounds 0x8570`, `ci_ResumeSounds 0x8580`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Pause 0x63360`, `CSoundMgr::Resume 0x633b0`, `CSoundMgr::ReleaseDigitalHandle 0x63260`, `CSoundMgr::ReacquireDigitalHandle 0x632e0`, `CSoundMgr::Update 0x621a0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Pause 0x5f030`, `CSoundInstance::Resume 0x5f060`, `CSoundInstance::CanPlay 0x5f660`, `CSoundInstance::UpdateTimer 0x5f0a0`
+- Client.exe `src/engine/client/client.cpp` — `MainWndProc 0x3700`
 
 ## Client voices, loops and streamed WAV
 
@@ -242,8 +242,8 @@ Fresh 3D budget = min(reported maximum capped at 255,128,requested), zero withou
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_InitSound 0x8270`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Init 0x60b30`, `CSoundMgr::Get3DProviderLists 0x61610`, `CSoundMgr::Set3DProvider 0x61910`, `CSoundMgr::Create3DSamples 0x619e0`, `CSoundMgr::CreateSWSamples 0x61be0`, `CSoundMgr::PlaySound 0x62bd0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_InitSound 0x8270`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Init 0x60b30`, `CSoundMgr::Get3DProviderLists 0x61610`, `CSoundMgr::Set3DProvider 0x61910`, `CSoundMgr::Create3DSamples 0x619e0`, `CSoundMgr::CreateSWSamples 0x61be0`, `CSoundMgr::PlaySound 0x62bd0`
 
 ### C02 Rank and steal
 
@@ -257,8 +257,8 @@ If neither succeeds scan backward only below requester, taking the first softwar
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CAmbientSoundInstance::Preupdate 0x5fb10`, `C3DSoundInstance::Preupdate 0x600f0`, `CSoundInstance::Silence 0x5efd0`, `CSoundInstance::Set3DSample 0x5f280`, `CSoundInstance::CanPlay 0x5f660`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::CompareSoundInstances 0x62a70`, `CSoundMgr::GetFreeSWSample 0x62ec0`, `CSoundMgr::GetFree3DSample 0x62f00`, `CSoundMgr::ReleaseSWSample 0x62f40`, `CSoundMgr::Release3DSample 0x62fa0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CAmbientSoundInstance::Preupdate 0x5fb10`, `C3DSoundInstance::Preupdate 0x600f0`, `CSoundInstance::Silence 0x5efd0`, `CSoundInstance::Set3DSample 0x5f280`, `CSoundInstance::CanPlay 0x5f660`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::CompareSoundInstances 0x62a70`, `CSoundMgr::GetFreeSWSample 0x62ec0`, `CSoundMgr::GetFree3DSample 0x62f00`, `CSoundMgr::ReleaseSWSample 0x62f40`, `CSoundMgr::Release3DSample 0x62fa0`
 
 ### C03 Same-buffer collision
 
@@ -266,8 +266,8 @@ CanPlay returns true without buffer, otherwise rejects paused or timer > duratio
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::CanPlay 0x5f660`, `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::StartRendering 0x5f3e0`
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::CanPlay 0x5f660`, `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::StartRendering 0x5f3e0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`
 
 ### C04 Initial offset and rendered phase
 
@@ -277,7 +277,7 @@ Start software at L − T ms. Provider starts at trunc(dataLength × (1 − floa
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CSoundInstance::StartRendering 0x5f3e0`, `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Init 0x5ed20`, `CSoundInstance::StartRendering 0x5f3e0`, `CSoundInstance::SetSample 0x5f180`, `CSoundInstance::Set3DSample 0x5f280`
 
 ### C05 Virtual time and expiry
 
@@ -291,8 +291,8 @@ At zero nonloop expire immediately for resident sounds, but streams wait for EOS
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::RemoveInstance 0x62010`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::Stop 0x5efb0`, `CSoundInstance::Silence 0x5efd0`, `EOSSampleCallback 0x5ea40`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::RemoveInstance 0x62010`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::Stop 0x5efb0`, `CSoundInstance::Silence 0x5efd0`, `EOSSampleCallback 0x5ea40`
 
 ### C06 Whole-data looping
 
@@ -300,8 +300,8 @@ For an accepted plain WAV with LOOP, repeat the complete data span and preserve 
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundBuffer.cpp` — `soundbuffer_GetWaveInfo 0x5df20`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::StartRendering 0x5f3e0`, `CSoundStream::FillBuffer 0x5ec20`, `CSoundInstance::UpdateTimer 0x5f0a0`
+- Client.exe `src/engine/audio/SoundBuffer.cpp` — `soundbuffer_GetWaveInfo 0x5df20`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::StartRendering 0x5f3e0`, `CSoundStream::FillBuffer 0x5ec20`, `CSoundInstance::UpdateTimer 0x5f0a0`
 
 ### C07 WAV parsing and ADPCM
 
@@ -313,8 +313,8 @@ For resident and stream, index ((channels+1) × bits) >> 3 must be 2,4,3,6 mappi
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundBuffer.cpp` — `soundbuffer_GetWaveInfo 0x5df20`, `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`, `CSoundBuffer::Convert16To8 0x5e0e0`
-- Server.dll `recon/engine/DE/win/SoundData.cpp` — `CSoundData::GetWaveInfo 0x28eda`
+- Client.exe `src/engine/audio/SoundBuffer.cpp` — `soundbuffer_GetWaveInfo 0x5df20`, `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`, `CSoundBuffer::Convert16To8 0x5e0e0`
+- Server.dll `src/engine/audio/SoundData.cpp` — `CSoundData::GetWaveInfo 0x28eda`
 
 ### C08 Cache and world transitions
 
@@ -326,10 +326,10 @@ Init with RELOADSOUNDS (0x02) and live instances detaches instances then buffers
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::CreateBuffer 0x61de0`, `CSoundMgr::UntagAllSoundBuffers 0x63070`, `CSoundMgr::RemoveAllUntaggedSoundBuffers 0x630b0`, `CSoundMgr::Init 0x60b30`
-- Client.exe `recon/engine/units/engine_avp2/SoundBuffer.cpp` — `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`, `CSoundBuffer::Reload 0x5dcb0`, `CStreamingSoundBuffer::Reload 0x5e4c0`
-- Client.exe `recon/engine/units/engine_avp2/shellnet.cpp` — `OnPreloadListPacket 0x5c360`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::Unload 0x5f750`, `CSoundInstance::Reload 0x5f7c0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::CreateBuffer 0x61de0`, `CSoundMgr::UntagAllSoundBuffers 0x63070`, `CSoundMgr::RemoveAllUntaggedSoundBuffers 0x630b0`, `CSoundMgr::Init 0x60b30`
+- Client.exe `src/engine/audio/SoundBuffer.cpp` — `CSoundBuffer::Init 0x5d930`, `CStreamingSoundBuffer::Init 0x5e170`, `CSoundBuffer::Reload 0x5dcb0`, `CStreamingSoundBuffer::Reload 0x5e4c0`
+- Client.exe `src/engine/client/shellnet.cpp` — `OnPreloadListPacket 0x5c360`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::Unload 0x5f750`, `CSoundInstance::Reload 0x5f7c0`
 
 ### C09 Stream sizing and initial fill
 
@@ -339,9 +339,9 @@ At T=L submit preload if AIL has a ready index and set next offset to dataStart+
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`
-- Client.exe `recon/engine/units/engine_avp2/SoundBuffer.cpp` — `CStreamingSoundBuffer::Init 0x5e170`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundStream::Init 0x5ea70`, `CSoundInstance::StartRendering 0x5f3e0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::CSoundMgr 0x60760`, `CSoundMgr::Init 0x60b30`
+- Client.exe `src/engine/audio/SoundBuffer.cpp` — `CStreamingSoundBuffer::Init 0x5e170`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundStream::Init 0x5ea70`, `CSoundInstance::StartRendering 0x5f3e0`
 
 ### C10 Stream servicing and stop
 
@@ -351,8 +351,8 @@ Term sets stop under lock and polls thread exit with 1 ms sleeps up to 60000 ite
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/engine_avp2/SoundMgr.cpp` — `StreamingThreadProc 0x61290`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::Term 0x61350`, `CSoundMgr::Update 0x621a0`, `CSoundMgr::UpdateStreamingSounds 0x63000`
-- Client.exe `recon/engine/units/engine_avp2/SoundInstance.cpp` — `CSoundInstance::UpdateStreamingOutput 0x5f6f0`, `CSoundStream::Read 0x5ebb0`, `CSoundStream::FillBuffer 0x5ec20`, `EOSSampleCallback 0x5ea40`, `CSoundInstance::UpdateTimer 0x5f0a0`
+- Client.exe `src/engine/audio/SoundMgr.cpp` — `StreamingThreadProc 0x61290`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::Term 0x61350`, `CSoundMgr::Update 0x621a0`, `CSoundMgr::UpdateStreamingSounds 0x63000`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateStreamingOutput 0x5f6f0`, `CSoundStream::Read 0x5ebb0`, `CSoundStream::FillBuffer 0x5ec20`, `EOSSampleCallback 0x5ea40`, `CSoundInstance::UpdateTimer 0x5f0a0`
 
 ## Interactive music
 
@@ -368,11 +368,11 @@ Term destroys sections and motifs, unloads bands/DLS and releases sink, synth an
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_InitMusic 0x7df0`, `ci_SetMusicDirectory 0x7e10`, `ci_InitInstruments 0x7e40`
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::AppInitMusic 0xea90`, `CClientMgr::AppTermMusic 0xec00`
-- Client.exe `recon/engine/units/engine_jupiter/musicdriver.cpp` — `music_InitDriver 0x3e7e0`, `music_TermDriver 0x3e8a0`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_Init 0x1200`, `ima_Term 0x1180`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::Init 0x1ef0`, `CImaMgr::SetDataDirectory 0x2000`, `CImaMgr::InitInstruments 0x24b0`, `CImaMgr::Term 0x20d0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_InitMusic 0x7df0`, `ci_SetMusicDirectory 0x7e10`, `ci_InitInstruments 0x7e40`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::AppInitMusic 0xea90`, `CClientMgr::AppTermMusic 0xec00`
+- Client.exe `src/engine/audio/musicdriver.cpp` — `music_InitDriver 0x3e7e0`, `music_TermDriver 0x3e8a0`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_Init 0x1200`, `ima_Term 0x1180`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::Init 0x1ef0`, `CImaMgr::SetDataDirectory 0x2000`, `CImaMgr::InitInstruments 0x24b0`, `CImaMgr::Term 0x20d0`
 
 ### M02 Song and playlist admission
 
@@ -380,9 +380,9 @@ LoadSong reuses or creates a section, matched case-insensitively by directory + 
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_LoadSong 0x7e80`, `ci_AddSongToPlayList 0x7fa0`, `ci_DeletePlayList 0x8020`, `ci_PlayList 0x8060`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::LoadSection 0x2230`, `CImaMgr::AddSection 0x22f0`, `CImaMgr::GetSection 0x2390`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_CreatePlayList 0x1410`, `ima_GetPlayList 0x1440`, `ima_AddSongToList 0x14c0`, `ima_RemoveList 0x1600`, `ima_DestroySong 0x1370`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_LoadSong 0x7e80`, `ci_AddSongToPlayList 0x7fa0`, `ci_DeletePlayList 0x8020`, `ci_PlayList 0x8060`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::LoadSection 0x2230`, `CImaMgr::AddSection 0x22f0`, `CImaMgr::GetSection 0x2390`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_CreatePlayList 0x1410`, `ima_GetPlayList 0x1440`, `ima_AddSongToList 0x14c0`, `ima_RemoveList 0x1600`, `ima_DestroySong 0x1370`
 
 ### M03 Start and boundary selection
 
@@ -392,10 +392,10 @@ Otherwise play section once with second argument 0. MUSIC values 0 immediate, 1 
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_PlayList 0x8060`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_PlayList 0x1640`, `ima_ConvertBoundaryFlags 0x13d0`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::PlaySection 0x2420`
-- ima.dll `recon/drivers/ImaMgr/Section.cpp` — `CSection::Play 0x2be0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_PlayList 0x8060`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_PlayList 0x1640`, `ima_ConvertBoundaryFlags 0x13d0`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::PlaySection 0x2420`
+- ima.dll `src/drivers/music/imamgr/Section.cpp` — `CSection::Play 0x2be0`
 
 ### M04 End notifications and transitions
 
@@ -403,8 +403,8 @@ Section-start notification simply succeeds. On end match the section by engine p
 
 **Strict evidence**
 
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaNotifySink::OnSectionEnded 0x2a70`, `CImaMgr::OnSectionEnded 0x2640`, `CImaMgr::OnSectionStarted 0x26c0`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_OnSectionEnded 0x19c0`, `ima_PlayList 0x1640`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaNotifySink::OnSectionEnded 0x2a70`, `CImaMgr::OnSectionEnded 0x2640`, `CImaMgr::OnSectionStarted 0x26c0`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_OnSectionEnded 0x19c0`, `ima_PlayList 0x1640`
 
 ### M05 Looping level sequence
 
@@ -412,8 +412,8 @@ For an uninterrupted enabled looping list [A,B] with transition X the observable
 
 **Strict evidence**
 
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_PlayList 0x1640`, `ima_OnSectionEnded 0x19c0`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::OnSectionEnded 0x2640`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_PlayList 0x1640`, `ima_OnSectionEnded 0x19c0`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::OnSectionEnded 0x2640`
 
 ### M06 Pause, stop, resume and clear
 
@@ -423,10 +423,10 @@ Resume needs initialized, enabled and current, clears paused and reissues curren
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/managers/ClientMgr.cpp` — `CClientMgr::Update 0xee20`
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_StopMusic 0x7f40`, `ci_PauseMusic 0x7f60`, `ci_ResumeMusic 0x7f80`, `ci_DestroyAllSongs 0x7ec0`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_Pause 0x1780`, `ima_Resume 0x17c0`, `ima_Stop 0x1730`, `ima_DestroyAllSongs 0x18c0`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::Stop 0x2460`
+- Client.exe `src/engine/client/ClientMgr.cpp` — `CClientMgr::Update 0xee20`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_StopMusic 0x7f40`, `ci_PauseMusic 0x7f60`, `ci_ResumeMusic 0x7f80`, `ci_DestroyAllSongs 0x7ec0`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_Pause 0x1780`, `ima_Resume 0x17c0`, `ima_Stop 0x1730`, `ima_DestroyAllSongs 0x18c0`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::Stop 0x2460`
 
 ### M07 Breaks and motifs
 
@@ -436,9 +436,9 @@ Motif play requires capability, name, playing section and no pause. Disabled the
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_PlayBreak 0x7ee0`, `ci_PlayMotif 0x80f0`, `ci_StopMotif 0x8130`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_PlayBreak 0x1380`, `ima_PlayMotif 0x1800`, `ima_StopMotif 0x1890`, `ima_OnMotifEnded 0x1370`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::LoadMotif 0x2780`, `CImaMgr::PlayMotif 0x28d0`, `CImaMgr::StopMotif 0x2940`, `CImaMgr::OnMotifEnded 0x26d0`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_PlayBreak 0x7ee0`, `ci_PlayMotif 0x80f0`, `ci_StopMotif 0x8130`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_PlayBreak 0x1380`, `ima_PlayMotif 0x1800`, `ima_StopMotif 0x1890`, `ima_OnMotifEnded 0x1370`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::LoadMotif 0x2780`, `CImaMgr::PlayMotif 0x28d0`, `CImaMgr::StopMotif 0x2940`, `CImaMgr::OnMotifEnded 0x26d0`
 
 ### M08 Music volume
 
@@ -446,9 +446,9 @@ Invalid driver or absent volume capability yields 0 and ignores writes. Otherwis
 
 **Strict evidence**
 
-- Client.exe `recon/engine/units/clientde_impl/clientde_impl.cpp` — `ci_GetMusicVolume 0x8160`, `ci_SetMusicVolume 0x8190`
-- ima.dll `recon/drivers/DE/Build/ima/ima.cpp` — `ima_GetVolume 0x1960`, `ima_SetVolume 0x1990`
-- ima.dll `recon/drivers/ImaMgr/ImaMgr.cpp` — `CImaMgr::GetVolume 0x2750`, `CImaMgr::SetVolume 0x2760`
+- Client.exe `src/engine/client/clientde_impl.cpp` — `ci_GetMusicVolume 0x8160`, `ci_SetMusicVolume 0x8190`
+- ima.dll `src/drivers/music/ima/ima.cpp` — `ima_GetVolume 0x1960`, `ima_SetVolume 0x1990`
+- ima.dll `src/drivers/music/imamgr/ImaMgr.cpp` — `CImaMgr::GetVolume 0x2750`, `CImaMgr::SetVolume 0x2760`
 
 ## Separate softsnd.dll contract
 
@@ -462,10 +462,10 @@ Each nonnull listener call with manager passes caller frame ms into Update. Firs
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/softsound.cpp` — `SoundInit 0x1200`, `SoundTerm 0x11e0`, `SoundUpdateListener 0x18f0`, `SoundGetDuration 0x19e0`, `SoundCreateBuffer 0x13a0`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`, `CVoiceMgr::PlayLocal 0x3350`, `CVoiceMgr::PlayAmbient 0x3450`, `CVoiceMgr::Play3D 0x3550`, `CVoiceMgr::Update 0x3780`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_Init 0x1a50`, `si_CheckLocal 0x20c0`, `si_Check3D 0x2730`, `si_CheckAmbient 0x2730`, `si_GetDuration 0x1cc0`
-- softsnd.dll `recon/drivers/DSndMgr/DSNDMGR.CPP` — `CDirectSoundMgrBuffer::UpdateTime 0xf250`
+- softsnd.dll `src/drivers/audio/softsound/softsound.cpp` — `SoundInit 0x1200`, `SoundTerm 0x11e0`, `SoundUpdateListener 0x18f0`, `SoundGetDuration 0x19e0`, `SoundCreateBuffer 0x13a0`
+- softsnd.dll `src/drivers/audio/softsound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`, `CVoiceMgr::PlayLocal 0x3350`, `CVoiceMgr::PlayAmbient 0x3450`, `CVoiceMgr::Play3D 0x3550`, `CVoiceMgr::Update 0x3780`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_Init 0x1a50`, `si_CheckLocal 0x20c0`, `si_Check3D 0x2730`, `si_CheckAmbient 0x2730`, `si_GetDuration 0x1cc0`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSNDMGR.CPP` — `CDirectSoundMgrBuffer::UpdateTime 0xf250`
 
 ### D02 Reserved slots and theft quirks
 
@@ -475,8 +475,8 @@ Static fallback compares matching slots against the first. A lower-priority AND 
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`, `CVoiceMgr::Update 0x3780`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_Stop 0x1c50`
+- softsnd.dll `src/drivers/audio/softsound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`, `CVoiceMgr::Update 0x3780`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_Stop 0x1c50`
 
 ### D03 Driver duplicate and start gates
 
@@ -486,8 +486,8 @@ Reuse first free device restored to buffer volume, pan and original rate, moving
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_GetVoice 0x1cf0`, `si_UpdateLocal 0x20d0`, `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`, `si_UpdateTime 0x1fa0`
-- softsnd.dll `recon/drivers/DSndMgr/DSNDMGR.CPP` — `CDirectSoundMgrInstBuffer::GetFreeInstance 0xf5c0`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_GetVoice 0x1cf0`, `si_UpdateLocal 0x20d0`, `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`, `si_UpdateTime 0x1fa0`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSNDMGR.CPP` — `CDirectSoundMgrInstBuffer::GetFreeInstance 0xf5c0`
 
 ### D04 Driver master, local controls and dB
 
@@ -499,10 +499,10 @@ Table G(p) in hundredths of dB is 0 at 100, −10000 at zero, otherwise trunc(�
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/softsound.cpp` — `SoundGetVolume 0x1340`, `SoundSetVolume 0x1370`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_UpdateLocal 0x20d0`
-- softsnd.dll `recon/drivers/DSndMgr/DSNDMGR.CPP` — `InitVolumeTable 0xec30`, `PercentToDB 0xeb40`, `DBToPercent 0xeba0`, `CDirectSoundMgrBuffer::SetVolumePercent 0xef50`, `CDirectSoundMgrBuffer::GetVolumePercent 0xefd0`, `CDirectSoundMgrBuffer::SetPanPercent 0xf050`, `CDirectSoundMgrBuffer::GetPanPercent 0xf0f0`, `CDirectSoundMgrBuffer::SetFrequencyPercent 0xf1d0`
+- softsnd.dll `src/drivers/audio/softsound/softsound.cpp` — `SoundGetVolume 0x1340`, `SoundSetVolume 0x1370`
+- softsnd.dll `src/drivers/audio/softsound/voicemgr.cpp` — `CVoiceMgr::Init 0x30f0`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_UpdateLocal 0x20d0`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSNDMGR.CPP` — `InitVolumeTable 0xec30`, `PercentToDB 0xeb40`, `DBToPercent 0xeba0`, `CDirectSoundMgrBuffer::SetVolumePercent 0xef50`, `CDirectSoundMgrBuffer::GetVolumePercent 0xefd0`, `CDirectSoundMgrBuffer::SetPanPercent 0xf050`, `CDirectSoundMgrBuffer::GetPanPercent 0xf0f0`, `CDirectSoundMgrBuffer::SetFrequencyPercent 0xf1d0`
 
 ### D05 Driver ambient and cone mixing
 
@@ -514,7 +514,7 @@ Add trunc(V × (1−k)) and trunc(outsideVolume × k), multiply sum by (ramp × 
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`, `si_Check3D 0x2730`, `si_CheckAmbient 0x2730`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`, `si_Check3D 0x2730`, `si_CheckAmbient 0x2730`
 
 ### D06 Driver Doppler
 
@@ -524,8 +524,8 @@ Otherwise c = 343 m/s × DopplerFactor / distanceFactor. Target = clamp(trunc((c
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_Update3D 0x27b0`
-- softsnd.dll `recon/drivers/DSndMgr/DSNDMGR.CPP` — `CDirectSoundMgrBuffer::SetFrequency 0xf130`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_Update3D 0x27b0`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSNDMGR.CPP` — `CDirectSoundMgrBuffer::SetFrequency 0xf130`
 
 ### D07 DirectSound stream pump
 
@@ -537,11 +537,11 @@ Lock up to two spans, remember read start, read to data end, rewinding on LOOP u
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/softsound.cpp` — `SoundInit 0x1200`, `SoundCreateBuffer 0x13a0`, `ParseWave 0x1600`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_CalcStreamBufSize 0x2fa0`, `si_GetVoice 0x1cf0`, `si_UpdateLocal 0x20d0`, `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`
-- softsnd.dll `recon/drivers/DSndMgr/DSMStrmThread.cpp` — `CDirectSoundMgrStreamThread::Init 0x10340`, `StreamThreadProc 0x10430`
-- softsnd.dll `recon/drivers/DSndMgr/DSMStrm.cpp` — `CDirectSoundMgrStream::Init 0x104f0`, `CDirectSoundMgrStream::Start 0x108a0`, `CDirectSoundMgrStream::Play 0x106a0`, `CDirectSoundMgrStream::Update 0x10600`, `CDirectSoundMgrStream::FillBuffer 0x10700`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/soundbuffer.cpp` — `CSoundStream::ReadFromFile 0x2ff0`, `CSoundStream::ReadLooped 0x3050`, `CSoundStream::ReadData 0x30b0`
+- softsnd.dll `src/drivers/audio/softsound/softsound.cpp` — `SoundInit 0x1200`, `SoundCreateBuffer 0x13a0`, `ParseWave 0x1600`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_CalcStreamBufSize 0x2fa0`, `si_GetVoice 0x1cf0`, `si_UpdateLocal 0x20d0`, `si_UpdateAmbient 0x2410`, `si_Update3D 0x27b0`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSMStrmThread.cpp` — `CDirectSoundMgrStreamThread::Init 0x10340`, `StreamThreadProc 0x10430`
+- softsnd.dll `src/drivers/audio/dsndmgr/DSMStrm.cpp` — `CDirectSoundMgrStream::Init 0x104f0`, `CDirectSoundMgrStream::Start 0x108a0`, `CDirectSoundMgrStream::Play 0x106a0`, `CDirectSoundMgrStream::Update 0x10600`, `CDirectSoundMgrStream::FillBuffer 0x10700`
+- softsnd.dll `src/drivers/audio/softsound/soundbuffer.cpp` — `CSoundStream::ReadFromFile 0x2ff0`, `CSoundStream::ReadLooped 0x3050`, `CSoundStream::ReadData 0x30b0`
 
 ### D08 Driver clock and retirement
 
@@ -553,8 +553,8 @@ Without active device timing use delayed snap, loop wrap, nonloop expiry and ret
 
 **Strict evidence**
 
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/sound.cpp` — `si_CalcTimeLeft 0x1e50`, `si_UpdateTime 0x1fa0`, `si_Pause 0x1ba0`, `si_Resume 0x1bd0`, `si_Release 0x1c00`, `si_Stop 0x1c50`
-- softsnd.dll `recon/drivers/DE/Build/SoftSound/voicemgr.cpp` — `CVoiceMgr::Update 0x3780`, `CVoiceMgr::RemoveSound 0x3670`
+- softsnd.dll `src/drivers/audio/softsound/sound.cpp` — `si_CalcTimeLeft 0x1e50`, `si_UpdateTime 0x1fa0`, `si_Pause 0x1ba0`, `si_Resume 0x1bd0`, `si_Release 0x1c00`, `si_Stop 0x1c50`
+- softsnd.dll `src/drivers/audio/softsound/voicemgr.cpp` — `CVoiceMgr::Update 0x3780`, `CVoiceMgr::RemoveSound 0x3670`
 
 ## Suggested regression cases
 

@@ -19,8 +19,8 @@ from build import toolchain_env, tool
 
 COMPONENT = 'Server'
 MODULE = 'Server.dll'
-SOURCE_DIR = 'recon/engine/resources/Server'
-MANIFEST = SOURCE_DIR + '/manifest.json'
+SOURCE_DIR = A.suites.source_component('server_resources')
+MANIFEST = A.suites.manifest_path('server_resources').relative_to(A.ROOT).as_posix()
 ORACLE = 'assets/b2.1/Server.dll'
 ORACLE_SHA = '4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5'
 SEED_DIR = 'assets/external/jupiter_jsj2008/runtime/winbuild/server'
@@ -136,9 +136,9 @@ def resource_inputs():
                 for path in sorted(Path(directory).rglob('*')):
                     if path.is_file() and path.suffix.lower() == suffix:
                         result[str(path)] = A.sha(path.read_bytes())
-    for name in (*SOURCE_HASHES, 'manifest.json'):
-        path = A.ROOT / SOURCE_DIR / name
-        result[SOURCE_DIR + '/' + name] = A.sha(path.read_bytes()) if path.exists() else None
+    for rel in (*(SOURCE_DIR + '/' + name for name in SOURCE_HASHES), MANIFEST):
+        path = A.ROOT / rel
+        result[rel] = A.sha(path.read_bytes()) if path.exists() else None
     for suite in A.suites.SUITES:
         path = A.ROOT / 'analysis' / (suite + '_recon_status.json')
         result['analysis/' + path.name] = A.sha(path.read_bytes()) if path.exists() else None

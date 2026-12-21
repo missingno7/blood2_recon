@@ -340,11 +340,12 @@ def index(rebuild=False):
 def _ingest(p, value, targets, histories, outputs, clusters, claims, regions):
     for seen in value.get('archived_outputs',[]):
         outputs.setdefault(seen['id'],[]).append({'target':None,'ref':seen['ref'],'scope':'historical identity only'})
+    scope = A.migrate_tu_key(value['scope']) if isinstance(value.get('scope'), str) else value.get('scope')
     if value.get('kind') == 'region-search':
-        regions.setdefault(value['scope'],[]).append([str(p.relative_to(A.ROOT)) if p.is_relative_to(A.ROOT) else str(p),value])
+        regions.setdefault(scope,[]).append([str(p.relative_to(A.ROOT)) if p.is_relative_to(A.ROOT) else str(p),value])
     if value.get('scope') and value.get('handoff'):
         handoff = value['handoff']
-        claims[value['scope']] = {'scope':value['scope'],'lane':value.get('lane'),
+        claims[scope] = {'scope':scope,'lane':value.get('lane'),
                    'status':handoff.get('status','working'),'source_identity':value.get('source_identity'),
                    'ref':str(p),'next_discriminator':handoff.get('next_discriminator')}
     if value.get('kind') == 'cluster':
@@ -415,7 +416,7 @@ def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_
         claim = accepted(ledger, k['obj'], k['function'])
         k['accepted'] = claim
         source = str(k.get('tu') or '').split('@')[0]
-        current = A.ROOT / source
+        current = A.ROOT / A.suites.migrated_path(source, A.ROOT)
         k['residual_current'] = bool(k.get('source_identity') and current.is_file() and
                                      k['source_identity'] == A.sha(current.read_bytes()) and
                                      k.get('build_identity') == build_identity)

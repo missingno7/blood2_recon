@@ -939,7 +939,7 @@ class TestInventoryCorrection(unittest.TestCase):
 
 
 LIBCMT = Path(r'C:\tools\msvc5_sp3/VC/LIB/LIBCMT.LIB')
-CLIENT = Path(__file__).resolve().parents[2] / 'assets/b2.1/Client.exe'
+CLIENT = Path(A.suites.input_path('assets/b2.1/Client.exe'))
 
 
 @unittest.skipUnless(LIBCMT.exists() and CLIENT.exists(), 'needs the pinned archive and the original image')

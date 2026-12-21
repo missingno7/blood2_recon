@@ -1,0 +1,645 @@
+{
+ "modules": {
+  "softsnd.dll": {
+   "image": "assets/b2.1/softsnd.dll",
+   "toolchain": "msvc5_sp3",
+   "dx": "dx6sdk",
+   "cflags": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
+   "include_dirs": [],
+   "crt_objects": [
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:delete.obj",
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:new.obj"
+   ],
+   "crt_functions": {
+    "??3@YAXPAX@Z": "0x3ea0",
+    "??2@YAPAXI@Z": "0x3eb0"
+   }
+  },
+  "ima.dll": {
+   "image": "assets/b2.1/ima.dll",
+   "toolchain": "msvc5_sp3",
+   "dx": "dx6sdk",
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
+   "include_dirs": [
+    "src/drivers/music/ima",
+    "src/drivers/music/imamgr",
+    "src/libraries/stdlith/game",
+    "src/libraries/stdlith",
+    "src/libraries/barelist",
+    "src/libraries/ltguimgr/include",
+    "src/libraries/gamespy",
+    "src/engine/server",
+    "src/engine/public"
+   ],
+   "crt_objects": [
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:delete.obj",
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:new.obj"
+   ],
+   "crt_functions": {
+    "??3@YAXPAX@Z": "0x2da0",
+    "??2@YAPAXI@Z": "0x2db0"
+   }
+  }
+ },
+ "include_dirs": [],
+ "libraries": {
+  "stdlith": {
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+   "include_dirs": [
+    "src/libraries/stdlith/game",
+    "src/libraries/stdlith",
+    "src/libraries/barelist",
+    "src/libraries/ltguimgr/include",
+    "src/libraries/gamespy",
+    "src/engine/server"
+   ],
+   "evidence": "StdLith (C:\\proj\\StdLith) as linked into the engine (recon/engine manifest, seeded unit stdlith)"
+  },
+  "lith": {
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+   "evidence": "Lith library (baselist, dprintf) as linked into the engine (seeded unit rezmgr)",
+   "include_dirs": []
+  },
+  "dsndmgr": {
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
+   "include_dirs": [
+    "src/drivers/audio/dsndmgr"
+   ],
+   "evidence": "C:\\proj\\DSndMgr library (DirectSoundMgr); flags under test",
+   "funclet_window": {
+    "softsnd.dll": [
+     "0x129c0",
+     "0x12a98"
+    ]
+   },
+   "link_order": [
+    "DSNDMGR",
+    "DSMStrmThread",
+    "DSMStrm",
+    "dsnderr"
+   ]
+  },
+  "softsound": {
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
+   "include_dirs": [
+    "src/libraries/stdlith/game",
+    "src/libraries/stdlith",
+    "src/libraries/barelist",
+    "src/libraries/ltguimgr/include",
+    "src/libraries/gamespy",
+    "src/engine/server",
+    "build/src/b2_21/AppHeaders",
+    "build/engine_evidence/os_ltdev/image/appheaders",
+    "src/drivers/audio/dsndmgr"
+   ],
+   "evidence": "main project D:\\proj\\DE\\Build\\SoftSound (softsnd.dll): /GX /O2 like DSndMgr; proven by 74 EXACT functions incl. the EH frame + delete funclet of CVoiceMgr::Init (/GX), FPO/16-byte padded /O2 code; /G4 /G5 /Ox and _MBCS give identical code, /O1, /Ob2, /Od, /G6, /Op and no /GX differ. Headers: LithTech 1.0 AppHeaders (os_ltdev, 1998-05; DLink {m_pNext,m_pPrev}) + Blood II dstream.h + StdLith struct_bank.h/object_bank.h. See recon/drivers/LOG_softsound.md",
+   "funclet_window": {
+    "softsnd.dll": [
+     "0x129a0",
+     "0x129c0"
+    ]
+   },
+   "link_order": [
+    "softsound",
+    "sound",
+    "soundbuffer",
+    "voicemgr"
+   ]
+  }
+ },
+ "translation_units": [
+  {
+   "source": "src/libraries/stdlith/struct_bank.cpp",
+   "lib": "stdlith",
+   "original": "D:\\proj\\StdLith\\struct_bank.cpp (debug SoftSnd __FILE__)",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?sb_Init@@YAXPAUStructBank_t@@KK@Z": "0xea10",
+     "?sb_Init2@@YAHPAUStructBank_t@@KKK@Z": "0xea60",
+     "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0xea90",
+     "?sb_Term@@YAXPAUStructBank_t@@@Z": "0xead0",
+     "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0xeae0"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
+     "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/stdlith"
+   ]
+  },
+  {
+   "source": "src/libraries/rezmgr/baselist.cpp",
+   "lib": "lith",
+   "original": "D:\\proj\\Shared\\BASELIST.CPP (debug SoftSnd __FILE__)",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?InsertFirst@CBaseList@@QAEXPAVCBaseListItem@@@Z": "0x122d0",
+     "?InsertLast@CBaseList@@QAEXPAVCBaseListItem@@@Z": "0x12300",
+     "?Delete@CBaseList@@QAEXPAVCBaseListItem@@@Z": "0x12330"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "?InsertAfter@CBaseList@@QAEXPAVCBaseListItem@@0@Z",
+     "?InsertBefore@CBaseList@@QAEXPAVCBaseListItem@@0@Z"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/libraries/rezmgr/dprintf.cpp",
+   "lib": "lith",
+   "original": "Lith dprintf.cpp",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "_$E4": "0x12360",
+     "_$E1": "0x12370",
+     "_$E3": "0x12380",
+     "_$E2": "0x12390",
+     "?In@dprintfExcludeRegions@@QAEEI@Z": "0x123a0",
+     "?Add@dprintfExcludeRegions@@QAEXII@Z": "0x123e0",
+     "?Scan@dprintfExcludeRegions@@QAEXPAD@Z": "0x12410",
+     "?dprintf@@YAXPADZZ": "0x12550",
+     "??0dprintfinittype@@QAE@XZ": "0x125b0",
+     "??1dprintfinittype@@QAE@XZ": "0x12760",
+     "?dprintfdoprint@@YAXPAD@Z": "0x3e20"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "?dprintfmonoincline@@YAXXZ",
+     "?dprintfmonoclrscr@@YAXXZ",
+     "?dprintfmonoprint@@YAXPAD@Z",
+     "?dprintf@@YAXHHPADZZ",
+     "?dprintf@@YAXIPADZZ",
+     "?dprintf@@YAXIHHPADZZ",
+     "?dgotoxy@@YAXHH@Z",
+     "?dgotoxy@@YAXIHH@Z",
+     "?dclrscr@@YAXXZ",
+     "?dclrscr@@YAXI@Z"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/dsndmgr/DSNDMGR.CPP",
+   "original": "C:\\proj\\DSndMgr\\DSNDMGR.CPP",
+   "lib": "dsndmgr",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?PercentToDB@@YAJJ@Z": "0xeb40",
+     "?DBToPercent@@YAJJ@Z": "0xeba0",
+     "?InitVolumeTable@@YAXXZ": "0xec30",
+     "??0CDirectSoundMgrBuffer@@QAE@PAUIDirectSoundBuffer@@PAVCDirectSoundMgr@@@Z": "0xec60",
+     "??_GCDirectSoundMgrBuffer@@UAEPAXI@Z": "0xed70",
+     "??1CDirectSoundMgrBuffer@@UAE@XZ": "0xed90",
+     "?Restore@CDirectSoundMgrBuffer@@QAEHXZ": "0xeda0",
+     "?Stop@CDirectSoundMgrBuffer@@QAEHXZ": "0xede0",
+     "?IsPlaying@CDirectSoundMgrBuffer@@QAEHXZ": "0xee50",
+     "?SetLoop@CDirectSoundMgrBuffer@@QAEXH@Z": "0xeea0",
+     "?GetLoop@CDirectSoundMgrBuffer@@QAEHXZ": "0xeed0",
+     "?SetVolume@CDirectSoundMgrBuffer@@QAEHJ@Z": "0xeef0",
+     "?SetVolumePercent@CDirectSoundMgrBuffer@@QAEHJ@Z": "0xef50",
+     "?GetVolume@CDirectSoundMgrBuffer@@QAEJXZ": "0xef80",
+     "?GetVolumePercent@CDirectSoundMgrBuffer@@QAEJXZ": "0xefd0",
+     "?SetPan@CDirectSoundMgrBuffer@@QAEHJ@Z": "0xeff0",
+     "?SetPanPercent@CDirectSoundMgrBuffer@@QAEHJ@Z": "0xf050",
+     "?GetPan@CDirectSoundMgrBuffer@@QAEJXZ": "0xf0a0",
+     "?GetPanPercent@CDirectSoundMgrBuffer@@QAEJXZ": "0xf0f0",
+     "?SetFrequency@CDirectSoundMgrBuffer@@QAEHK@Z": "0xf130",
+     "?GetFrequency@CDirectSoundMgrBuffer@@QAEKXZ": "0xf190",
+     "?GetOrigFrequency@CDirectSoundMgrBuffer@@QAEKXZ": "0xf1b0",
+     "?SetFrequencyPercent@CDirectSoundMgrBuffer@@QAEHJ@Z": "0xf1d0",
+     "?UpdateTime@CDirectSoundMgrBuffer@@QAEXXZ": "0xf250",
+     "?Unlock@CDirectSoundMgrBuffer@@QAEHPAXK0K@Z": "0xf270",
+     "?GetCurrentPosition@CDirectSoundMgrBuffer@@QAEHPAK0@Z": "0xf2d0",
+     "?SetCurrentPosition@CDirectSoundMgrBuffer@@QAEHK@Z": "0xf320",
+     "??0CDirectSoundMgrInstBuffer@@QAE@PAUIDirectSoundBuffer@@PAVCDirectSoundMgr@@@Z": "0xf370",
+     "??_GCDirectSoundMgrInstBuffer@@UAEPAXI@Z": "0xf3e0",
+     "??1CDirectSoundMgrInstBuffer@@UAE@XZ": "0xf400",
+     "?CreateInstance@CDirectSoundMgrInstBuffer@@QAEPAVCDirectSoundMgrInstance@@H@Z": "0xf470",
+     "?DestroyInstance@CDirectSoundMgrInstBuffer@@QAEXPAVCDirectSoundMgrInstance@@@Z": "0xf570",
+     "?GetFreeInstance@CDirectSoundMgrInstBuffer@@QAEPAVCDirectSoundMgrInstance@@XZ": "0xf5c0",
+     "?FillFromMemory@CDirectSoundMgrInstBuffer@@QAEHPAXKH@Z": "0xf660",
+     "??0CDirectSoundMgrInstance@@QAE@PAUIDirectSoundBuffer@@PAVCDirectSoundMgr@@PAVCDirectSoundMgrInstBuffer@@@Z": "0xf7d0",
+     "??_GCDirectSoundMgrInstance@@UAEPAXI@Z": "0xf860",
+     "??0CDirectSoundMgrInstance@@QAE@PAUIDirectSoundBuffer@@PAVCDirectSoundMgr@@@Z": "0xf880",
+     "??1CDirectSoundMgrInstance@@UAE@XZ": "0xf8b0",
+     "?Play@CDirectSoundMgrInstance@@QAEHXZ": "0xf8c0",
+     "?Lock@CDirectSoundMgrInstance@@QAEHKKPAPAXPAK01K@Z": "0xf950",
+     "??0CDirectSoundMgr@@QAE@XZ": "0xfa20",
+     "??_GCDirectSoundMgr@@UAEPAXI@Z": "0xfaa0",
+     "??1CDirectSoundMgrBufferList@@QAE@XZ": "0xfac0",
+     "??1CDirectSoundMgrEffectList@@QAE@XZ": "0xfac0",
+     "??1CDirectSoundMgrInstList@@QAE@XZ": "0xfac0",
+     "??1CDirectSoundMgr@@UAE@XZ": "0xfad0",
+     "?Init@CDirectSoundMgr@@QAEHPAXKK@Z": "0xfb20",
+     "?RestoreAll@CDirectSoundMgr@@QAEHXZ": "0xfbb0",
+     "?Term@CDirectSoundMgr@@QAEXXZ": "0xfbc0",
+     "?CreateBuffer@CDirectSoundMgr@@QAEPAVCDirectSoundMgrInstBuffer@@PAUtWAVEFORMATEX@@KK@Z": "0xfc20",
+     "?CreateBufferFromWav@CDirectSoundMgr@@QAEPAVCDirectSoundMgrInstBuffer@@PAXKK@Z": "0xfd90",
+     "?DestroyBuffer@CDirectSoundMgr@@QAEXPAVCDirectSoundMgrInstBuffer@@@Z": "0xfeb0",
+     "?RemoveEffects@CDirectSoundMgrEffectList@@QAEXPAVCDirectSoundMgrBuffer@@K@Z": "0xff10",
+     "?ParseWave@@YAHPAXPAPAUtWAVEFORMATEX@@PAPAEPAK@Z": "0xff90",
+     "?SetPrimaryFormat@CDirectSoundMgr@@QAEHPAUtWAVEFORMATEX@@@Z": "0x10020",
+     "?PlayPrimary@CDirectSoundMgr@@QAEHXZ": "0x10080",
+     "?CreatePrimary@CDirectSoundMgr@@QAEHXZ": "0x100e0"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "?RestoreBuffer@CDirectSoundMgrBuffer@@QAEHXZ",
+     "?IsLost@CDirectSoundMgrBuffer@@QAEHXZ",
+     "?IsHardware@CDirectSoundMgrBuffer@@QAEHXZ",
+     "?FadeVolume@CDirectSoundMgrBuffer@@QAEHJKH@Z",
+     "?GetFormat@CDirectSoundMgrBuffer@@QAEHPAUtWAVEFORMATEX@@KPAK@Z",
+     "?FillFromFile@CDirectSoundMgrInstBuffer@@QAEHPAU_iobuf@@KJ@Z",
+     "?PlayInstance@CDirectSoundMgrInstBuffer@@QAEHXZ",
+     "?PlayInstance@CDirectSoundMgrInstBuffer@@QAEHJJJH@Z",
+     "?StopAll@CDirectSoundMgrInstBuffer@@QAEXXZ",
+     "?Play@CDirectSoundMgrInstance@@QAEHJJJH@Z",
+     "?SetCooperativeLevel@CDirectSoundMgr@@QAEHPAXK@Z",
+     "?Compact@CDirectSoundMgr@@QAEHXZ",
+     "?CreateBufferFromFile@CDirectSoundMgr@@QAEPAVCDirectSoundMgrInstBuffer@@PADKK@Z",
+     "?CreateBufferFromResource@CDirectSoundMgr@@QAEPAVCDirectSoundMgrInstBuffer@@PAXPADK@Z",
+     "?ReloadBuffer@CDirectSoundMgr@@QAEHPAVCDirectSoundMgrInstBuffer@@PAUtWAVEFORMATEX@@K@Z",
+     "?ReloadBufferFromFile@CDirectSoundMgr@@QAEHPAVCDirectSoundMgrInstBuffer@@PADK@Z",
+     "?ReloadBufferFromWav@CDirectSoundMgr@@QAEHPAVCDirectSoundMgrInstBuffer@@PAXK@Z",
+     "?ReloadBufferFromResource@CDirectSoundMgr@@QAEHPAVCDirectSoundMgrInstBuffer@@PAXPAD@Z",
+     "?StopAll@CDirectSoundMgr@@QAEXXZ",
+     "?UpdateEffects@CDirectSoundMgr@@QAEHK@Z",
+     "?ClearEffects@CDirectSoundMgr@@QAEHXZ",
+     "?IsEffectActive@CDirectSoundMgr@@QAEHXZ",
+     "??0CDirectSoundMgrVolumeFade@@QAE@JJKPAVCDirectSoundMgrBuffer@@HK@Z",
+     "?Update@CDirectSoundMgrVolumeFade@@UAEHK@Z",
+     "?Finish@CDirectSoundMgrVolumeFade@@UAEHXZ",
+     "??1CDirectSoundMgrEffect@@QAE@XZ",
+     "?GetPrimaryBuffer@CDirectSoundMgr@@QAEPAUIDirectSoundBuffer@@XZ",
+     "??_7CDirectSoundMgrVolumeFade@@6B@"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/dsndmgr/DSMStrmThread.cpp",
+   "original": "D:\\proj\\DSndMgr\\DSMStrmThread.cpp",
+   "lib": "dsndmgr",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "_$E13": "0x10180",
+     "_$E9": "0x10190",
+     "_$E12": "0x101a0",
+     "_$E10": "0x101b0",
+     "??0CDirectSoundMgrStreamList@@QAE@XZ": "0x101d0",
+     "??1CDirectSoundMgrStreamList@@QAE@XZ": "0xfac0",
+     "?InitThreading@CDirectSoundMgrStreamThread@@SAHKKKH@Z": "0x101e0",
+     "?TermThreading@CDirectSoundMgrStreamThread@@SAXXZ": "0x10280",
+     "?Init@CDirectSoundMgrStreamThread@@QAEHPAVCDirectSoundMgr@@PAUtWAVEFORMATEX@@KKPAVCDirectSoundMgrInstBuffer@@K@Z": "0x10340",
+     "?Term@CDirectSoundMgrStreamThread@@QAEXH@Z": "0x103d0",
+     "?StreamThreadProc@@YGKPAX@Z": "0x10430"
+    }
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/dsndmgr/DSMStrm.cpp",
+   "original": "D:\\proj\\DSndMgr\\DSMStrm.cpp",
+   "lib": "dsndmgr",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "??0CDirectSoundMgrStream@@QAE@XZ": "0x104b0",
+     "??1CDirectSoundMgrStream@@QAE@XZ": "0x104d0",
+     "?Init@CDirectSoundMgrStream@@QAEHPAVCDirectSoundMgr@@PAUtWAVEFORMATEX@@KKPAVCDirectSoundMgrInstBuffer@@K@Z": "0x104f0",
+     "?Term@CDirectSoundMgrStream@@QAEXH@Z": "0x105a0",
+     "?Open@CDirectSoundMgrStream@@UAEHXZ": "0x105f0",
+     "?Close@CDirectSoundMgrStream@@UAEXXZ": "0x3e20",
+     "?Update@CDirectSoundMgrStream@@QAEHK@Z": "0x10600",
+     "?Play@CDirectSoundMgrStream@@QAEHXZ": "0x106a0",
+     "?Stop@CDirectSoundMgrStream@@QAEHXZ": "0x106d0",
+     "?FillBuffer@CDirectSoundMgrStream@@QAEHKK@Z": "0x10700",
+     "?Start@CDirectSoundMgrStream@@QAEHK@Z": "0x108a0"
+    }
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/dsndmgr/dsnderr.cpp",
+   "original": "D:\\proj\\DSndMgr\\dsnderr.cpp",
+   "lib": "dsndmgr",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?DSoundMgrError@@YAXPADHJ@Z": "0x108f0"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "?DSoundMgrSetErrorOutput@@YAXHHHH@Z"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/softsound/softsound.cpp",
+   "original": "D:\\proj\\DE\\Build\\SoftSound\\softsound.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
+   "lib": "softsound",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "_$E12": "0x1000",
+     "_$E9": "0x1010",
+     "_$E11": "0x1020",
+     "_$E10": "0x1030",
+     "_$E17": "0x1040",
+     "_$E14": "0x1050",
+     "_$E16": "0x1090",
+     "_$E15": "0x10a0",
+     "_$E22": "0x10b0",
+     "_$E19": "0x10c0",
+     "_$E21": "0x10e0",
+     "_$E20": "0x10f0",
+     "_$E27": "0x1100",
+     "_$E24": "0x1110",
+     "_$E26": "0x1130",
+     "_$E25": "0x1140",
+     "?dalloc@@YAPAXK@Z": "0x1150",
+     "?dfree@@YAXPAX@Z": "0x3ea0",
+     "_SoundDLLSetup": "0x1160",
+     "?SoundTerm@@YAXXZ": "0x11e0",
+     "?SoundInit@@YAFPAUSSoundMgr@@@Z": "0x1200",
+     "?SoundGetVolume@@YAGXZ": "0x1340",
+     "?SoundSetVolume@@YAXG@Z": "0x1370",
+     "?SoundCreateBuffer@@YAPAVSoundBuffer@@PAVDStream@@PAKKK@Z": "0x13a0",
+     "?ParseWave@@YAHPAVDStream@@PAUtWAVEFORMATEX@@PAK2@Z": "0x1600",
+     "?SoundDestroyBuffer@@YAXPAX@Z": "0x17c0",
+     "?SoundPlayLocal@@YAFPAUSSoundLocalInfo@@@Z": "0x1860",
+     "?SoundPlayAmbient@@YAFPAUSSoundAmbientInfo@@@Z": "0x1890",
+     "?SoundPlay3D@@YAFPAUSSound3DInfo@@@Z": "0x18c0",
+     "?SoundUpdateListener@@YAXPAUSListener@@K@Z": "0x18f0",
+     "?SoundKillSound@@YAXPAUSSoundInfo@@@Z": "0x1920",
+     "?SoundKillAllSounds@@YAXXZ": "0x1940",
+     "?SoundPauseSounds@@YAXXZ": "0x1960",
+     "?SoundResumeSounds@@YAXXZ": "0x1980",
+     "?SoundGetNumSounds@@YAKXZ": "0x19a0",
+     "?SoundGetNumPlaying@@YAGXZ": "0x19c0",
+     "?SoundGetDuration@@YAFPAXPAK@Z": "0x19e0",
+     "??0CSoundStream@@QAE@XZ": "0x1a20",
+     "??1CSoundStream@@QAE@XZ": "0x1a40"
+    }
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/softsound/sound.cpp",
+   "original": "D:\\proj\\DE\\Build\\SoftSound\\sound.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
+   "lib": "softsound",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?si_Init@@YAHPAUSoundInstance@@PAUSSoundInfo@@K@Z": "0x1a50",
+     "?si_Term@@YAXPAUSoundInstance@@@Z": "0x1b30",
+     "?si_Pause@@YAHPAUSoundInstance@@@Z": "0x1ba0",
+     "?si_Resume@@YAHPAUSoundInstance@@@Z": "0x1bd0",
+     "?si_Release@@YAXPAUSoundInstance@@@Z": "0x1c00",
+     "?si_Stop@@YAXPAUSoundInstance@@@Z": "0x1c50",
+     "?si_GetDuration@@YAKPAUSoundInstance@@@Z": "0x1cc0",
+     "?si_GetVoice@@YAPAVCDirectSoundMgrInstance@@PAUSoundInstance@@@Z": "0x1cf0",
+     "?si_CalcTimeLeft@@YAKPAUSoundInstance@@@Z": "0x1e50",
+     "?si_UpdateTime@@YAHPAUSoundInstance@@K@Z": "0x1fa0",
+     "?si_CheckLocal@@YAHPAUSoundInstance@@PAUDVector@@@Z": "0x20c0",
+     "?si_UpdateLocal@@YAXPAUSoundInstance@@PAUSListener@@K@Z": "0x20d0",
+     "?si_CheckAmbient@@YAHPAUSoundInstance@@PAUDVector@@@Z": "0x2730",
+     "?si_UpdateAmbient@@YAXPAUSoundInstance@@PAUSListener@@K@Z": "0x2410",
+     "?si_Check3D@@YAHPAUSoundInstance@@PAUDVector@@@Z": "0x2730",
+     "?si_Update3D@@YAXPAUSoundInstance@@PAUSListener@@K@Z": "0x27b0",
+     "?si_CalcStreamBufSize@@YAKKK@Z": "0x2fa0"
+    }
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/softsound/soundbuffer.cpp",
+   "original": "D:\\proj\\DE\\Build\\SoftSound\\soundbuffer.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
+   "lib": "softsound",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?ReadFromFile@CSoundStream@@QAEKPAXK@Z": "0x2ff0",
+     "?ReadLooped@CSoundStream@@QAEXPAXKPAK@Z": "0x3050",
+     "?ReadData@CSoundStream@@UAEHPAXKPAK0K1@Z": "0x30b0"
+    }
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/audio/softsound/voicemgr.cpp",
+   "original": "D:\\proj\\DE\\Build\\SoftSound\\voicemgr.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
+   "lib": "softsound",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "functions": {
+    "softsnd.dll": {
+     "?Init@CVoiceMgr@@QAEHGGPAEE0@Z": "0x30f0",
+     "?Term@CVoiceMgr@@QAEXXZ": "0x32e0",
+     "?PlayLocal@CVoiceMgr@@QAEHPAUSSoundLocalInfo@@@Z": "0x3350",
+     "?PlayAmbient@CVoiceMgr@@QAEHPAUSSoundAmbientInfo@@@Z": "0x3450",
+     "?Play3D@CVoiceMgr@@QAEHPAUSSound3DInfo@@@Z": "0x3550",
+     "?KillSound@CVoiceMgr@@QAEXPAUSSoundInfo@@@Z": "0x3650",
+     "?RemoveSound@CVoiceMgr@@QAEXPAUSoundInstance@@@Z": "0x3670",
+     "?KillAll@CVoiceMgr@@QAEXXZ": "0x36c0",
+     "?PauseAll@CVoiceMgr@@QAEXXZ": "0x36f0",
+     "?ResumeAll@CVoiceMgr@@QAEXXZ": "0x3720",
+     "?FindSound@CVoiceMgr@@QAEPAUSoundInstance@@PAUSSoundInfo@@@Z": "0x3750",
+     "?Update@CVoiceMgr@@QAEXPAUSListener@@K@Z": "0x3780",
+     "??0CVoiceSlot@@QAE@XZ": "0x3b10",
+     "??1CVoiceSlot@@QAE@XZ": "0x3b20"
+    }
+   },
+   "not_linked": {
+    "softsnd.dll": [
+     "??_ECVoiceSlot@@QAEPAXI@Z"
+    ]
+   },
+   "include_dirs": [
+    "src/libraries/rezmgr"
+   ]
+  },
+  {
+   "source": "src/drivers/music/ima/ima.cpp",
+   "original": "C:\\proj\\de\\build\\ima\\ima.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "_$E4": "0x1000",
+     "_$E1": "0x1010",
+     "_$E3": "0x1020",
+     "_$E2": "0x1030",
+     "_$E9": "0x1040",
+     "_$E6": "0x1050",
+     "_$E8": "0x1070",
+     "_$E7": "0x1080",
+     "_MusicDLLSetup": "0x10e0",
+     "?ima_Term@@YAXXZ": "0x1180",
+     "?ima_Init@@YADPAUSMusicMgr_t@@@Z": "0x1200",
+     "?ima_SetDataDirectory@@YADPAD@Z": "0x1280",
+     "?ima_InitInstruments@@YADPAD0@Z": "0x12a0",
+     "?ima_CreateSong@@YAPAXPAD@Z": "0x12f0",
+     "?ima_GetSong@@YAPAXPAD@Z": "0x1340",
+     "?ima_DestroySong@@YAXPAX@Z": "0x1370",
+     "?ima_PlayBreak@@YADPAXK@Z": "0x1380",
+     "?ima_ConvertBoundaryFlags@@YAKK@Z": "0x13d0",
+     "?ima_CreatePlayList@@YAPAXPAD@Z": "0x1410",
+     "?ima_GetPlayList@@YAPAXPAD@Z": "0x1440",
+     "?ima_AddSongToList@@YADPAX0@Z": "0x14c0",
+     "?ima_GetSongFromList@@YAPAXPAXK@Z": "0x15f0",
+     "?ima_RemoveList@@YAXPAX@Z": "0x1600",
+     "?ima_PlayList@@YADPAX0DK@Z": "0x1640",
+     "?ima_Stop@@YAXK@Z": "0x1730",
+     "?ima_Pause@@YADK@Z": "0x1780",
+     "?ima_Resume@@YADXZ": "0x17c0",
+     "?ima_PlayMotif@@YADPADD@Z": "0x1800",
+     "?ima_StopMotif@@YADPAD@Z": "0x1890",
+     "?ima_DestroyAllSongs@@YAXXZ": "0x18c0",
+     "?ima_GetVolume@@YAGXZ": "0x1960",
+     "?ima_SetVolume@@YAXG@Z": "0x1990",
+     "?ima_OnSectionEnded@@YAXPAX@Z": "0x19c0",
+     "?ima_OnMotifEnded@@YAXPAX@Z": "0x1370",
+     "??0CImaMgr@@QAE@XZ": "0x1a50",
+     "??1CImaMgr@@QAE@XZ": "0x1a90",
+     "??1?$CGLinkedList@PAVCSection@@@@QAE@XZ": "0x1ae0",
+     "??1?$CGLinkedList@PAVCMotif@@@@QAE@XZ": "0x1ae0",
+     "?AddPlayList@CJukeBox@@QAEPAVCPlayList@@PAD@Z": "0x1af0",
+     "?SetSize@?$CMoArray@PAXVDefaultCache@@@@QAEHK@Z": "0x1c20",
+     "??1CPlayList@@QAE@XZ": "0x1c80",
+     "??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ": "0x1d20"
+    }
+   },
+   "include_dirs": []
+  },
+  {
+   "source": "src/drivers/music/imamgr/ImaMgr.cpp",
+   "original": "C:\\proj\\imamgr\\ImaMgr.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "?MusicEngineSimpleInitNT@@YGJPAPAUIAAEngine@@PAUIAANotifySink@@PAUIAALoader@@@Z": "0x1d50",
+     "?Init@CImaMgr@@QAEHPAXHP6AX0@Z1@Z": "0x1ef0",
+     "?SetDataDirectory@CImaMgr@@QAEHPAD@Z": "0x2000",
+     "?Term@CImaMgr@@QAEXXZ": "0x20d0",
+     "?DestroyAllSections@CImaMgr@@QAEXXZ": "0x2170",
+     "?DestroyAllMotifs@CImaMgr@@QAEXXZ": "0x21d0",
+     "?LoadSection@CImaMgr@@QAEPAVCSection@@PAD@Z": "0x2230",
+     "?AddSection@CImaMgr@@QAEXPAVCSection@@@Z": "0x22f0",
+     "?GetSection@CImaMgr@@QAEPAVCSection@@PAD@Z": "0x2390",
+     "?PlaySection@CImaMgr@@QAEHPADHK@Z": "0x2420",
+     "?Stop@CImaMgr@@QAEHK@Z": "0x2460",
+     "?InitInstruments@CImaMgr@@QAEHPAD0@Z": "0x24b0",
+     "?OnSectionEnded@CImaMgr@@QAEHPAUIAASection@@@Z": "0x2640",
+     "?OnSectionStarted@CImaMgr@@QAEHPAUIAASection@@@Z": "0x26c0",
+     "?OnMotifEnded@CImaMgr@@QAEHPAUIAAMotif@@@Z": "0x26d0",
+     "?GetVolume@CImaMgr@@QAEGXZ": "0x2750",
+     "?SetVolume@CImaMgr@@QAEHG@Z": "0x2760",
+     "?LoadMotif@CImaMgr@@QAEPAVCMotif@@PAD@Z": "0x2780",
+     "?PlayMotif@CImaMgr@@QAEHPADH@Z": "0x28d0",
+     "?StopMotif@CImaMgr@@QAEHPAD@Z": "0x2940",
+     "??_GCSection@@UAEPAXI@Z": "0x2980",
+     "?QueryInterface@CImaNotifySink@@UAGJABU_GUID@@PAPAX@Z": "0x29b0",
+     "?AddRef@CImaNotifySink@@UAGKXZ": "0x2a00",
+     "?Release@CImaNotifySink@@UAGKXZ": "0x2a10",
+     "??0CImaNotifySink@@QAE@PAVCImaMgr@@@Z": "0x2a40",
+     "??1CImaNotifySink@@QAE@XZ": "0x2a60",
+     "?OnSectionEnded@CImaNotifySink@@UAGJKPAUIAASection@@K@Z": "0x2a70",
+     "?OnSectionStarted@CImaNotifySink@@UAGJKPAUIAASection@@K@Z": "0x2aa0",
+     "?OnMotifEnded@CImaNotifySink@@UAGJKPAUIAAMotif@@K@Z": "0x2ad0",
+     "?Notify16@CImaNotifySink@@UAGJKK@Z": "0x2b00",
+     "?Notify03@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify04@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify05@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify07@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify11@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify14@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify15@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify10@CImaNotifySink@@UAGJKKKK@Z": "0x2b20",
+     "?Notify13@CImaNotifySink@@UAGJKKKK@Z": "0x2b20",
+     "?Notify08@CImaNotifySink@@UAGJK@Z": "0x2b30",
+     "?Notify17@CImaNotifySink@@UAGJK@Z": "0x2b30"
+    }
+   },
+   "not_linked": {
+    "ima.dll": [
+     "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
+    ]
+   },
+   "include_dirs": []
+  },
+  {
+   "source": "src/drivers/music/imamgr/Section.cpp",
+   "original": "C:\\proj\\imamgr\\Section.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "?Load@CSection@@QAEHPAD@Z": "0x2b40",
+     "?Term@CSection@@QAEXXZ": "0x2bb0",
+     "?Play@CSection@@QAEHHK@Z": "0x2be0",
+     "?Stop@CSection@@QAEHK@Z": "0x2c50"
+    }
+   },
+   "include_dirs": []
+  }
+ ]
+}

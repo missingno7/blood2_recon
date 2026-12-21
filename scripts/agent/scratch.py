@@ -38,16 +38,23 @@ def tree(overrides=None, man=None, keep=False, label='scratch'):
         yield root
     finally:
         if not keep:
-            shutil.rmtree(folder, ignore_errors=True)
+            resolved = Path(folder).resolve()
+            if resolved.parent != A.TMP.resolve() or resolved != Path(folder).absolute():
+                raise RuntimeError('Scratch directory redirected: %s' % folder)
+            shutil.rmtree(resolved, ignore_errors=True)
 
 
 def populate(root, overrides=None, man=None):
     root = Path(root)
     shutil.copytree(A.ROOT / 'recon', root / 'recon', ignore=shutil.ignore_patterns('experiments', 'results', 'knowledge', 'LOG.md'))
+    source = A.ROOT / A.suites.SOURCE_DIR
+    if source.is_dir():
+        shutil.copytree(source, root / source.name)
     # The selected suite can override its manifest (e.g. an evidence-supported RVA).
     if man is not None:
-        for p in (root / 'recon' / A.SUITE).glob('manifest*.json'): p.unlink()
-        (root / 'recon' / A.SUITE / 'manifest.json').write_text(json.dumps(man, indent=1))
+        p = A.suites.manifest_path(A.SUITE, root)
+        for old in A.suites.manifest_paths(A.SUITE, root): old.unlink()
+        p.write_text(json.dumps(man, indent=1))
     dirs = set()
     for suite in A.suites.SUITES:
         dirs.update(A.external_include_dirs(A.suites.manifest(suite, root)))
@@ -94,7 +101,7 @@ def tool_identity(root=None):
     return out
 
 
-def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=None):
+def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=None, include_trace=False):
     """Run build_engine.py on scratch ROOT in a worker process. Returns {'rc', 'status', 'log', 'cache',
     'objects': {module: {obj: path}}, 'seconds', 'tools'}. pin_rev: use build_engine.py/engverify.py as
     committed at that git revision instead of the working tree."""
@@ -109,9 +116,13 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=
         cmd += ['--module', m]
     if tu_filter:
         cmd += ['--tu', tu_filter]
+    if include_trace:
+        if cache or pin_rev:
+            raise ValueError('Include proof requires an uncached build with the current tools')
+        cmd += ['--include-trace']
     t0 = time.time()
     env = None
-    if A.LANE_DIR is not None:
+    if A.LANE_DIR is not None or include_trace:
         temp = str(Path(root) / 'temp')
         Path(temp).mkdir(exist_ok=True)
         env = dict(os.environ, TEMP=temp, TMP=temp, PYTHONDONTWRITEBYTECODE='1')
@@ -347,17 +358,81 @@ def _toolchain_lookup_key(exe, include):
     return os.path.normcase(os.path.abspath(str(exe))).lower() + '|' + str(include or '').casefold()
 
 
+_LINE_MARKER = re.compile(r'^\s*#\s*line\s+(\d+)\s+"([^"\r\n]+)"\s*$', re.M)
+_SOURCE_LINE_NAME = re.compile(rb'^\s*#\s*line\s+\d+\s+"([^"\r\n]+)"', re.M)
+_INCLUDE_GUARD = re.compile(rb'^\s*#\s*ifndef\s+([A-Za-z_]\w*)\s*#\s*define\s+\1\b')
+
+
+def compiler_include_trace(cmd, cwd, run_options):
+    """Ordered preprocessor line markers emitted by the same historical front end."""
+    opts = [arg for arg in cmd[1:] if arg != '/c' and not arg.startswith('/Fo')]
+    r = subprocess.run([cmd[0], '/E', *opts], **run_options)
+    if r.returncode:
+        raise RuntimeError('Include trace failed for %s: %s' % (cmd[-1], r.stderr[-2000:] or r.stdout[-2000:]))
+    markers, paths, logical_names, guards = [], {}, set(), set()
+    matches = list(_LINE_MARKER.finditer(r.stdout))
+    for i, marker in enumerate(matches):
+        line, filename = marker.groups()
+        if filename not in paths:
+            p = Path(cwd) / filename.replace('\\\\', '\\')
+            try:
+                path = p.resolve(strict=True)
+            except OSError as error:
+                if filename not in logical_names and filename.replace('\\\\', '\\') not in logical_names:
+                    raise ValueError(f'Cannot resolve preprocessor marker {filename!r} in {cmd[-1]}') from error
+                paths[filename] = '#line ' + filename
+            else:
+                if not path.is_file():
+                    raise ValueError('Non-file include trace marker: %s' % path)
+                paths[filename] = path.as_posix()
+                data = path.read_bytes()
+                logical_names.update(name.decode('latin-1') for name in _SOURCE_LINE_NAME.findall(data))
+                bare = re.sub(rb'/\*.*?\*/|//[^\r\n]*', b'', data, flags=re.S)
+                if _INCLUDE_GUARD.match(bare):
+                    guards.add(path.as_posix())
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(r.stdout)
+        markers.append((int(line), paths[filename], bool(r.stdout[marker.end():end].strip())))
+    if not markers or markers[0][:2] != (1, (Path(cwd) / cmd[-1]).resolve().as_posix()):
+        raise ValueError('Missing source marker in preprocessor trace for %s' % cmd[-1])
+    return guarded_trace(markers, guards)
+
+
+def guarded_trace(markers, guards):
+    """Account for empty ICL guard reopens separately from the active include trace."""
+    seen, reopens, active = set(), [], []
+    i = 0
+    while i < len(markers):
+        line, path, tokens = markers[i]
+        if active and line == 1 and path in seen and path in guards and active[-1][1] != path:
+            j = i
+            while j < len(markers) and markers[j][1] == path and not markers[j][2]:
+                j += 1
+            if j > i and j < len(markers) and markers[j][1] == active[-1][1]:
+                reopens.append({'included': path, 'including': active[-1][1], 'return_line': markers[j][0]})
+                # The return marker adds no independent edge. If it emits code,
+                # leave it in the active stream instead.
+                i = j + (not markers[j][2])
+                continue
+        seen.add(path)
+        active.append((line, path))
+        i += 1
+    return active, reopens
+
+
 class _Guard:
     """Stands in for build_engine's subprocess module: only cl.exe/icl.exe may run; optional object cache."""
     CompletedProcess = subprocess.CompletedProcess
 
-    def __init__(self, root, cache, toolchain_ids=None):
+    def __init__(self, root, cache, toolchain_ids=None, include_trace=False):
         self.root, self.cache = str(root), cache
         self.toolchain_ids = toolchain_ids or {}
         self.hits = self.misses = 0
         self.compiled = []
         self._tool = {}
         self._parsed = {}
+        self.traces = {} if include_trace else None
+        self.reopens = {}
+        self.compilers = {}
 
     def _rooted(self, value):
         # Keep the prefix length. VC5 can reorder COFF symbols when its include path lengths change.
@@ -423,6 +498,12 @@ class _Guard:
         fo = next(a for a in cmd if str(a).startswith('/Fo'))[3:]
         src = os.path.join(cwd, str(cmd[-1]))
         self.compiled.append(os.path.basename(src))
+        if self.traces is not None:
+            key = Path(fo).relative_to(self.root).as_posix()
+            if key in self.traces:
+                raise ValueError('Duplicate include trace for %s' % key)
+            self.traces[key], self.reopens[key] = compiler_include_trace(cmd, cwd, kw)
+            self.compilers[key] = exe
         key = None
         # ICL can emit different code for identical commands, paths and input bytes.
         # Cache reuse must not hide that variability from exploratory verification.
@@ -442,7 +523,7 @@ class _Guard:
         return r
 
 
-def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None):
+def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None, include_trace=False):
     if pin:
         sys.path.insert(0, os.path.abspath(pin))
     import importlib, engverify
@@ -467,7 +548,7 @@ def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None):
                 exe = tool(env, cc)
                 key = _toolchain_lookup_key(exe, env.get('INCLUDE', ''))
                 toolchain_ids.setdefault(key, set()).add(tc)
-    guard = _Guard(root, cache, {k: sorted(v) for k, v in toolchain_ids.items()})
+    guard = _Guard(root, cache, {k: sorted(v) for k, v in toolchain_ids.items()}, include_trace)
     buf = io.StringIO(); rc = 0
     with contextlib.redirect_stdout(buf):
         for suite in A.suites.SUITES:
@@ -485,8 +566,13 @@ def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None):
                 rc = 1; print('worker exception: %r' % (e,))
     if not guard.compiled and not rc:
         rc = 1; buf.write('No guarded historical compiler calls made.\n')
-    Path(out).write_text(json.dumps({'rc': rc or 0, 'log': buf.getvalue(), 'cache': {'hits': guard.hits, 'misses': guard.misses},
-                                     'compiled': guard.compiled}))
+    result = {'rc': rc or 0, 'log': buf.getvalue(), 'cache': {'hits': guard.hits, 'misses': guard.misses},
+              'compiled': guard.compiled}
+    if guard.traces is not None:
+        result['include_trace'] = guard.traces
+        result['include_reopens'] = guard.reopens
+        result['compilers'] = guard.compilers
+    Path(out).write_text(json.dumps(result))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -655,8 +741,9 @@ def main(argv):
     ap.add_argument('--module', action='append')
     ap.add_argument('--pin')
     ap.add_argument('--tu')
+    ap.add_argument('--include-trace', action='store_true')
     a = ap.parse_args(argv)
-    worker(a.worker[0], a.worker[1], a.cache, a.module, a.pin, a.tu)
+    worker(a.worker[0], a.worker[1], a.cache, a.module, a.pin, a.tu, a.include_trace)
 
 
 if __name__ == '__main__':

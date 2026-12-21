@@ -8,7 +8,7 @@ This is a static behaviour specification for the Blood II engine and a porting r
 
 - **S** means Server.dll and **C** means Client.exe. Every source citation below gives its accepted translation unit, function and hexadecimal RVA relative to that image. All cited function rows were checked as **EXACT_MATCH** in `recon/state/Server.dll.tsv` or `recon/state/Client.exe.tsv`. An accepted caller covers inline code at that site only. File names such as engine_avp2 identify reconstruction directories, not a substitute game binary.
 - **Writer confidence.** In this checkout the accepted rows specifically include S `S_Net.cpp::FillPacketFromInfo` 0x1dc35, C 0x49ac0, S `s_client.cpp::WriteUnguaranteedInfo` 0x1ca0d and S `s_client.cpp::sm_FlushUpdate` 0x1c788. The last two have no separate Client.exe rows. Their hosted context is C `s_client.cpp::sm_UpdateClientInWorld` 0x48400. The client creation branch called ReadObjectSubPacket is inline within C `shellnet.cpp::OnUpdatePacket` 0x59620. No separate non-strict writer is required for the rules below. **Layout only / unverified** applies to reconstructed member names, uncalled configurations, uncited writer variants and any inferred ABI outside the matched uses. Do not copy native structs by guessed offsets or infer a second image match from a shared file.
-- **[Data]** denotes initializers in `recon/engine/DE/Shared/engine_vars.cpp` lines 13–83, distinct from an exact function claim. Configuration and game code can override these. Engine field names and helper names are reconstruction terminology. **[Exact]** resumes function-backed behaviour. Predicted effects, classifications and fixes are engineering judgments, without runtime traces or builds.
+- **[Data]** denotes initializers in `src/engine/core/engine_vars.cpp` lines 13–83, distinct from an exact function claim. Configuration and game code can override these. Engine field names and helper names are reconstruction terminology. **[Exact]** resumes function-backed behaviour. Predicted effects, classifications and fixes are engineering judgments, without runtime traces or builds.
 - Packet IDs are decimal. Hexadecimal masks and sentinels use 0x or uppercase digits. u8/u16/u32 are unsigned values, f32 is binary32, little-endian. Times are seconds unless stated. A packet starts at byte zero with ID and flags. Field lists generally start at byte one and precede transport trailers. PVS means potentially visible set. SFX here means a special-effect message, separate from sound.
 - Read F01–F10 for the [frame](#frame-and-time), I01–I03 for [input](#input), N01–N05 for [delivery](#network-delivery), W01–W06 for [entry](#connection-and-world-entry), O01–O11 for [objects](#object-replication), P01–P04 for [correction](#client-time-and-correction) and M01–M08 for [messages](#game-visible-message-formats).
 
@@ -32,7 +32,7 @@ This is a static behaviour specification for the Blood II engine and a porting r
 
 **Player effect** — Frame pacing changes input sampling and animation cadence.
 
-`C recon/engine/DE/win/timemgr.cpp::time_GetTime 0x67ba0` · `C recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::UpdateFrameTime 0x1e250` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update 0xee20` · `C recon/engine/units/managers/ClientMgr.cpp::cm_HandleMaxFPS 0xed30` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetTime 0x9250` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetFrameTime 0x9260` · `C recon/engine/units/managers/ClientMgr.cpp::cm_Init 0xf300`
+`C src/engine/platform/win32/timemgr.cpp::time_GetTime 0x67ba0` · `C src/engine/client/demo/DemoMgr.cpp::DemoMgr::UpdateFrameTime 0x1e250` · `C src/engine/client/ClientMgr.cpp::CClientMgr::Update 0xee20` · `C src/engine/client/ClientMgr.cpp::cm_HandleMaxFPS 0xed30` · `C src/engine/client/clientde_impl.cpp::ci_GetTime 0x9250` · `C src/engine/client/clientde_impl.cpp::ci_GetFrameTime 0x9260` · `C src/engine/client/ClientMgr.cpp::cm_Init 0xf300`
 
 ### F02 Outer client frame and focus
 
@@ -40,7 +40,7 @@ Set globals and reset counters. Active only, sample time. Sleep ClientSleepMS, r
 
 **Player effect** — Focus loss changes which game callbacks and sounds continue.
 
-`C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Update 0xee20` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::UpdateAllSounds 0xf2a0`
+`C src/engine/client/ClientMgr.cpp::CClientMgr::Update 0xee20` · `C src/engine/client/ClientMgr.cpp::CClientMgr::UpdateAllSounds 0xf2a0`
 
 ### F03 Connected client frame
 
@@ -48,7 +48,7 @@ Client NetMgr.Update(current, allowTimeout=true) precedes optional hosted server
 
 **Player effect** — The camera or renderer can see a pose one phase early or late.
 
-`C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update 0x109b0` · `C recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::ProcessPackets 0x5cc20` · `C recon/engine/units/managers/C_Util.cpp::CClientMgr::UpdateObjects 0x1970` · `C recon/engine/units/managers/C_Util.cpp::cm_UpdateAnimations 0x1ac0`
+`C src/engine/client/ClientShell.cpp::CClientShell::Update 0x109b0` · `C src/engine/client/shellnet.cpp::CClientShell::ProcessPackets 0x5cc20` · `C src/engine/client/C_Util.cpp::CClientMgr::UpdateObjects 0x1970` · `C src/engine/client/C_Util.cpp::cm_UpdateAnimations 0x1ac0`
 
 ### F04 Ingress before simulation
 
@@ -56,7 +56,7 @@ Each server call adds m_TimeOffset to curTime, stores trueDelta = adjusted curre
 
 **Player effect** — Queued input misses the current simulation pass.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S recon/engine/DE/MiniServ/S_Net.cpp::ProcessIncomingPackets 0x1e854` · `S recon/engine/DE/MiniServ/S_Net.cpp::InitServerNetHandlers 0x1e932` · `C recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::ProcessPackets 0x5cc20`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S src/engine/server/S_Net.cpp::ProcessIncomingPackets 0x1e854` · `S src/engine/server/S_Net.cpp::InitServerNetHandlers 0x1e932` · `C src/engine/client/shellnet.cpp::CClientShell::ProcessPackets 0x5cc20`
 
 ### F05 One active step and the server clock
 
@@ -64,7 +64,7 @@ For a running, active, unpaused world use exactly one ordinary frame. Compute no
 
 **Player effect** — High refresh, stalls and multiplayer catch-up change simulation speed and timer expiry.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `C recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x562c0` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetTime 0x23e1e` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetFrameTime 0x23e2a`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `C src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x562c0` · `S src/engine/server/serverde_impl.cpp::si_GetTime 0x23e1e` · `S src/engine/server/serverde_impl.cpp::si_GetFrameTime 0x23e2a`
 
 ### F06 Pause and nonactive frames
 
@@ -72,7 +72,7 @@ Outside RUNNINGWORLD stop after ingress. With update flag bit 0 or server pause 
 
 **Player effect** — Joins, removals and idle timestamps can stall or simulation can continue during pause.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientState 0x1c655` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientFileTransfer 0x1c695`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S src/engine/server/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `S src/engine/server/s_client.cpp::sm_UpdateClientState 0x1c655` · `S src/engine/server/s_client.cpp::sm_UpdateClientFileTransfer 0x1c695`
 
 ### F07 Server callback and object order
 
@@ -80,15 +80,15 @@ After advancing GameTime, record demo frame count. Per simulated frame update so
 
 **Player effect** — Model keys, AI callbacks and collision queries see different same-frame state.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::PreUpdateObjects 0x26845` · `S recon/engine/DE/MiniServ/S_Object.cpp::FullObjectUpdate 0x1eed5` · `S recon/engine/DE/MiniServ/S_Object.cpp::UpdateServerObjectStuff 0x1f2ab` · `S recon/engine/DE/MiniServ/S_Object.cpp::UpdateObject 0x1ef47` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::UpdateSounds 0x26b66`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S src/engine/server/ServerMgr.cpp::CServerMgr::PreUpdateObjects 0x26845` · `S src/engine/server/S_Object.cpp::FullObjectUpdate 0x1eed5` · `S src/engine/server/S_Object.cpp::UpdateServerObjectStuff 0x1f2ab` · `S src/engine/server/S_Object.cpp::UpdateObject 0x1ef47` · `S src/engine/server/ServerMgr.cpp::CServerMgr::UpdateSounds 0x26b66`
 
 ### F08 Frame finish and accumulated changes
 
-Finish in this order on every running frame, including pause. Advance all client states, OR object and sound dirty masks into each INWORLD client’s per-ID masks, clear both global change lists, repeatedly drain the removal list until empty, then update clients in world. RemoveSounds follows finish in Update. A valid in-world object is linked at the head on its first zero-to-dirty transition when tracking with a world, then flags accumulate by OR. A client skipped by its timer retains pending bits. Dirtiness created while draining removals misses this merge. RemoveSounds unlinks, terminates and frees only tracks marked for removal with zero client references, disconnecting attachment links first. SetObjectChangeFlags is defined inline in recon/engine/include/managers/servermgr_lt1.h lines 1092–1114. The cited TU owns its accepted row.
+Finish in this order on every running frame, including pause. Advance all client states, OR object and sound dirty masks into each INWORLD client’s per-ID masks, clear both global change lists, repeatedly drain the removal list until empty, then update clients in world. RemoveSounds follows finish in Update. A valid in-world object is linked at the head on its first zero-to-dirty transition when tracking with a world, then flags accumulate by OR. A client skipped by its timer retains pending bits. Dirtiness created while draining removals misses this merge. RemoveSounds unlinks, terminates and frees only tracks marked for removal with zero client references, disconnecting attachment links first. SetObjectChangeFlags is defined inline in src/engine/server/servermgr_lt1.h lines 1092–1114. The cited TU owns its accepted row.
 
 **Player effect** — Pending changes or deletion side effects can vanish between sends.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_MergeClientChangeLists 0x26ad2` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_ClearChangedObjectList 0x267f6` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_ClearChangedSoundTrackList 0x26823` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_UpdateClientsInWorld 0x26aa7` · `S recon/engine/DE/MiniServ/S_Object.cpp::SetObjectChangeFlags 0x1f0ad` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::RemoveSounds 0x26ba0` · `S recon/engine/DE/MiniServ/S_Object.cpp::sm_RemoveObjectsThatNeedToGetRemoved 0x1f6d4`
+`S src/engine/server/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `S src/engine/server/ServerMgr.cpp::sm_MergeClientChangeLists 0x26ad2` · `S src/engine/server/ServerMgr.cpp::sm_ClearChangedObjectList 0x267f6` · `S src/engine/server/ServerMgr.cpp::sm_ClearChangedSoundTrackList 0x26823` · `S src/engine/server/ServerMgr.cpp::sm_UpdateClientsInWorld 0x26aa7` · `S src/engine/server/S_Object.cpp::SetObjectChangeFlags 0x1f0ad` · `S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S src/engine/server/ServerMgr.cpp::CServerMgr::RemoveSounds 0x26ba0` · `S src/engine/server/S_Object.cpp::sm_RemoveObjectsThatNeedToGetRemoved 0x1f6d4`
 
 ### F09 World start and restored time
 
@@ -96,7 +96,7 @@ DoStartWorld seeds srand(543), calls shell SRand, determines reusable geometry, 
 
 **Player effect** — World transitions and restores can shift the first callback or deadline.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoRunWorld 0x27ae7` · `S recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreObjects 0xd4b2`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859` · `S src/engine/server/ServerMgr.cpp::CServerMgr::DoRunWorld 0x27ae7` · `S src/engine/objects/game_serialize.cpp::sm_RestoreObjects 0xd4b2`
 
 ### F10 Demo step exception
 
@@ -104,7 +104,7 @@ Timed playback asks sm_UpdateDemoPlayback for nFrames before recording. Ordinary
 
 **Player effect** — Demo playback can advance the wrong number of object frames.
 
-`S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S recon/engine/DE/MiniServ/s_record.cpp::sm_UpdateDemoPlayback 0x1fdd2` · `S recon/engine/DE/MiniServ/s_record.cpp::sm_DemoRecordFrame 0x1fb52`
+`S src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `S src/engine/server/s_record.cpp::sm_UpdateDemoPlayback 0x1fdd2` · `S src/engine/server/s_record.cpp::sm_DemoRecordFrame 0x1fb52`
 
 ## Input
 
@@ -114,7 +114,7 @@ On each active client frame gather input into the other 255-byte table. Clear it
 
 **Player effect** — Opening a console or disabling input can leave a held action active.
 
-`C recon/engine/units/demomgr/DemoMgr.cpp::DemoMgr::GatherInput 0x1df60` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ProcessAllInput 0xf0c0` · `C recon/engine/units/managers/C_Util.cpp::CClientMgr::ForwardCommandChanges 0x1f00` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::ClearInput 0xf160`
+`C src/engine/client/demo/DemoMgr.cpp::DemoMgr::GatherInput 0x1df60` · `C src/engine/client/ClientMgr.cpp::CClientMgr::ProcessAllInput 0xf0c0` · `C src/engine/client/C_Util.cpp::CClientMgr::ForwardCommandChanges 0x1f00` · `C src/engine/client/ClientMgr.cpp::CClientMgr::ClearInput 0xf160`
 
 ### I02 Input packet and heartbeat
 
@@ -122,7 +122,7 @@ Accumulate client frame time. ID 37 sends u8 rate (cast to byte first, clamp 2�
 
 **Player effect** — Same-count key swaps and lost releases recover at different times.
 
-`C recon/engine/units/managers/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::Init 0xe0b0` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnClientUpdatePacket 0x1ea01`
+`C src/engine/client/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `C src/engine/client/ClientMgr.cpp::CClientMgr::Init 0xe0b0` · `S src/engine/server/S_Net.cpp::OnClientUpdatePacket 0x1ea01`
 
 ### I03 Server command and completion dispatch
 
@@ -130,7 +130,7 @@ ID 37 from an unknown client is ignored. For a known client record for demo, alt
 
 **Player effect** — Press/release order and soundtrack lifetime differ on the server.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::OnClientUpdatePacket 0x1ea01` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::HandleCommandChanges 0x27c90` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnSoundUpdatePacket 0x1e98d` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnCommandStringPacket 0x1eb56`
+`S src/engine/server/S_Net.cpp::OnClientUpdatePacket 0x1ea01` · `S src/engine/server/ServerMgr.cpp::CServerMgr::HandleCommandChanges 0x27c90` · `S src/engine/server/S_Net.cpp::OnSoundUpdatePacket 0x1e98d` · `S src/engine/server/S_Net.cpp::OnCommandStringPacket 0x1eb56`
 
 ## Network delivery
 
@@ -140,7 +140,7 @@ A new client starts at 10 Hz. SetUpdateRate stores the rate, clears adjustment a
 
 **Player effect** — Publication cadence changes perceived responsiveness and motion granularity.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_OnNewConnection 0x1babc` · `S recon/engine/units/engine_avp2/lttimer.cpp::LTTimer::SetUpdateRate 0x1377a` · `S recon/engine/units/engine_avp2/lttimer.cpp::LTTimer::Update 0x13792` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetClientInfoFlags 0x24352` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnClientUpdatePacket 0x1ea01`
+`S src/engine/server/s_client.cpp::sm_OnNewConnection 0x1babc` · `S src/engine/core/lttimer.cpp::LTTimer::SetUpdateRate 0x1377a` · `S src/engine/core/lttimer.cpp::LTTimer::Update 0x13792` · `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S src/engine/server/serverde_impl.cpp::si_SetClientInfoFlags 0x24352` · `S src/engine/server/S_Net.cpp::OnClientUpdatePacket 0x1ea01`
 
 ### N02 Congestion gates
 
@@ -148,7 +148,7 @@ Skip a world update if either receive-reorder or outgoing queue count > ConnTrou
 
 **Player effect** — Overload changes which updates pause and when a client disconnects.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `C recon/engine/units/managers/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `S recon/engine/DE/NewNet/NetMgr.cpp::CBaseConn::IsInTrouble 0x18691` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SendPacket 0x18ed1` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f`
+`S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `C src/engine/client/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `S src/engine/networking/NetMgr.cpp::CBaseConn::IsInTrouble 0x18691` · `S src/engine/networking/NetMgr.cpp::CNetMgr::SendPacket 0x18ed1` · `S src/engine/networking/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f`
 
 ### N03 Network time and ACKs
 
@@ -156,7 +156,7 @@ Both managers clamp their own current-minus-last to 0.001…0.3 s. Process force
 
 **Player effect** — Loss recovery, reported ping and timeouts differ under jitter.
 
-`S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::Update 0x18941` · `C recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::Update 0x3ef00` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::LagOrSend 0x190f5` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::BuildAckPacket 0x18c8a` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::CheckUnguaranteedInternal 0x1995a` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::AddQueueToFreeList 0x19d79`
+`S src/engine/networking/NetMgr.cpp::CNetMgr::Update 0x18941` · `C src/engine/networking/NetMgr.cpp::CNetMgr::Update 0x3ef00` · `S src/engine/networking/NetMgr.cpp::CNetMgr::LagOrSend 0x190f5` · `S src/engine/networking/NetMgr.cpp::CNetMgr::BuildAckPacket 0x18c8a` · `S src/engine/networking/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S src/engine/networking/NetMgr.cpp::CNetMgr::CheckUnguaranteedInternal 0x1995a` · `S src/engine/networking/NetMgr.cpp::CNetMgr::AddQueueToFreeList 0x19d79`
 
 ### N04 Delivery, ordering and the two update streams
 
@@ -164,7 +164,7 @@ Packet byte zero contains low six ID bits and flags 0x80 guaranteed, 0x40 bandwi
 
 **Player effect** — Motion can overtake creation or disappear under packet loss.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_FlushUpdate 0x1c788` · `S recon/engine/DE/MiniServ/S_Net.cpp::SendToClient 0x1e0f2` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SendPacket 0x18ed1` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::HandleReceivedPacket 0x196c6` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::OnRecvGuaranteedPacket 0x19202` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::GetPacket 0x18f37` · `C recon/engine/units/managers/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::CreateGroupPacket 0x19f74` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::AddToGroup2 0x19fc8` · `C recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::HandleReceivedPacket 0x40710` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::LagOrSend 0x190f5`
+`S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S src/engine/server/s_client.cpp::sm_FlushUpdate 0x1c788` · `S src/engine/server/S_Net.cpp::SendToClient 0x1e0f2` · `S src/engine/networking/NetMgr.cpp::CNetMgr::SendPacket 0x18ed1` · `S src/engine/networking/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S src/engine/networking/NetMgr.cpp::CNetMgr::HandleReceivedPacket 0x196c6` · `S src/engine/networking/NetMgr.cpp::CNetMgr::OnRecvGuaranteedPacket 0x19202` · `S src/engine/networking/NetMgr.cpp::CNetMgr::GetPacket 0x18f37` · `C src/engine/client/C_Util.cpp::CClientMgr::SendUpdateUnGuaranteed 0x1600` · `S src/engine/networking/NetMgr.cpp::CNetMgr::CreateGroupPacket 0x19f74` · `S src/engine/networking/NetMgr.cpp::CNetMgr::AddToGroup2 0x19fc8` · `C src/engine/networking/NetMgr.cpp::CNetMgr::HandleReceivedPacket 0x40710` · `S src/engine/networking/NetMgr.cpp::CNetMgr::LagOrSend 0x190f5`
 
 ### N05 Grouping, capacity and compression
 
@@ -172,7 +172,7 @@ Local, neither batching bit set, or packet length > 255 sends directly including
 
 **Player effect** — Game messages can reach the shell on the wrong side of an object change.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::sm_AddOrQueueClientMessage 0x1e15d` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_OnNewConnection 0x1babc` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_ProcessNagledPackets 0x1cb5f` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_FlushUpdate 0x1c788` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnPacketGroupPacket 0x59440` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket_C 0x5b370` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket_C 0x5b6e0` · `S recon/libs/packet/Packet.cpp::packet_Get 0x1afe6` · `S recon/engine/DE/MiniServ/s_client.cpp::CPacket::NumBytesToWrite 0xb204`
+`S src/engine/server/S_Net.cpp::sm_AddOrQueueClientMessage 0x1e15d` · `S src/engine/server/s_client.cpp::sm_OnNewConnection 0x1babc` · `S src/engine/server/s_client.cpp::sm_ProcessNagledPackets 0x1cb5f` · `S src/engine/server/s_client.cpp::sm_FlushUpdate 0x1c788` · `C src/engine/client/shellnet.cpp::OnPacketGroupPacket 0x59440` · `C src/engine/client/shellnet.cpp::OnUpdatePacket_C 0x5b370` · `C src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket_C 0x5b6e0` · `S src/engine/networking/Packet.cpp::packet_Get 0x1afe6` · `S src/engine/server/s_client.cpp::CPacket::NumBytesToWrite 0xb204`
 
 ## Connection and world entry
 
@@ -182,7 +182,7 @@ LocalConnect establishes both ends pending. Driver Update clears pending, marks 
 
 **Player effect** — Local effects and callbacks can run synchronously instead of on packet drain.
 
-`C recon/engine/DE/NewNet/LocalDriver.cpp::CLocalDriver::LocalConnect 0x359d0` · `C recon/engine/DE/NewNet/LocalDriver.cpp::CLocalDriver::Update 0x35920` · `C recon/engine/DE/NewNet/LocalDriver.cpp::CLocalDriver::RecvPacket 0x35c20` · `C recon/engine/DE/NewNet/LocalDriver.cpp::CLocalDriver::GetPacket 0x35a90` · `S recon/engine/DE/MiniServ/S_Net.cpp::CServerMgr::NewConnectionNotify 0x1dbd5` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_OnNewConnection 0x1babc` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnNetProtocolVersionPacket 0x5c820` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnYourIDPacket 0x591e0` · `C recon/engine/DE/NewNet/LocalDriver.cpp::CLocalDriver::SendPacket 0x35a50` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoEndWorld 0x27b67`
+`C src/engine/networking/LocalDriver.cpp::CLocalDriver::LocalConnect 0x359d0` · `C src/engine/networking/LocalDriver.cpp::CLocalDriver::Update 0x35920` · `C src/engine/networking/LocalDriver.cpp::CLocalDriver::RecvPacket 0x35c20` · `C src/engine/networking/LocalDriver.cpp::CLocalDriver::GetPacket 0x35a90` · `S src/engine/server/S_Net.cpp::CServerMgr::NewConnectionNotify 0x1dbd5` · `S src/engine/server/s_client.cpp::sm_OnNewConnection 0x1babc` · `C src/engine/client/shellnet.cpp::OnNetProtocolVersionPacket 0x5c820` · `C src/engine/client/shellnet.cpp::OnYourIDPacket 0x591e0` · `C src/engine/networking/LocalDriver.cpp::CLocalDriver::SendPacket 0x35a50` · `S src/engine/server/ServerMgr.cpp::CServerMgr::DoEndWorld 0x27b67`
 
 ### W02 Hello, resources and readiness
 
@@ -190,7 +190,7 @@ After the ID pair register all used files with send-wait and flush, then send av
 
 **Player effect** — Resource readiness and admission failure timing differ.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_OnNewConnection 0x1babc` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_SendCompressionTables 0x1be9d` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::StartShell 0xe4c0` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnHelloPacket 0x1ec06` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_CanClientEnterWorld 0x1c411` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientState 0x1c655`
+`S src/engine/server/s_client.cpp::sm_OnNewConnection 0x1babc` · `S src/engine/server/s_client.cpp::sm_SendCompressionTables 0x1be9d` · `C src/engine/client/ClientMgr.cpp::CClientMgr::StartShell 0xe4c0` · `S src/engine/server/S_Net.cpp::OnHelloPacket 0x1ec06` · `S src/engine/server/s_client.cpp::sm_CanClientEnterWorld 0x1c411` · `S src/engine/server/s_client.cpp::sm_UpdateClientState 0x1c655`
 
 ### W03 Load and client callback boundary
 
@@ -198,7 +198,7 @@ On eligible entry send guaranteed ID 5 unload, one ID 16 per console variable (t
 
 **Player effect** — World callbacks can observe a player or settings too early.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_ConnectClientToWorld 0x1c481` · `C recon/engine/DE/MiniServ/s_client.cpp::sm_ConnectClientToWorld 0x47120` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnloadWorldPacket 0x59420` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnConsoleVar 0x5b9f0` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnLoadWorldPacket 0x59300` · `C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `C recon/engine/units/managers/ClientMgr.cpp::CClientMgr::OnEnterWorld 0xe480`
+`S src/engine/server/s_client.cpp::sm_ConnectClientToWorld 0x1c481` · `C src/engine/server/s_client.cpp::sm_ConnectClientToWorld 0x47120` · `C src/engine/client/shellnet.cpp::OnUnloadWorldPacket 0x59420` · `C src/engine/client/shellnet.cpp::OnConsoleVar 0x5b9f0` · `C src/engine/client/shellnet.cpp::OnLoadWorldPacket 0x59300` · `C src/engine/client/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `C src/engine/client/ClientMgr.cpp::CClientMgr::OnEnterWorld 0xe480`
 
 ### W04 Preload barrier
 
@@ -206,7 +206,7 @@ ID 39 byte 0 marks LOADED, any nonzero marks PRELOADED. On the LOADED pass send 
 
 **Player effect** — Lighting and resources can become visible in the wrong entry phase.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::OnConnectStagePacket 0x1ebda` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_TellClientToPreloadStuff 0x1b7ba` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_TellClientAboutFogLights 0x1b6f1` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_TellClientAboutSky 0x1d446` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnPreloadListPacket 0x5c360` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnPortalFlagsPacket 0x5bcb0`
+`S src/engine/server/S_Net.cpp::OnConnectStagePacket 0x1ebda` · `S src/engine/server/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S src/engine/server/s_client.cpp::sm_TellClientToPreloadStuff 0x1b7ba` · `S src/engine/server/s_client.cpp::sm_TellClientAboutFogLights 0x1b6f1` · `S src/engine/server/s_client.cpp::sm_TellClientAboutSky 0x1d446` · `C src/engine/client/shellnet.cpp::OnPreloadListPacket 0x5c360` · `C src/engine/client/shellnet.cpp::OnPortalFlagsPacket 0x5bcb0`
 
 ### W05 Bind player and seed first visibility
 
@@ -214,7 +214,7 @@ On PRELOADED or local call server OnClientEnterWorld(client, hello bytes, length
 
 **Player effect** — Owner references and first visible objects can appear on different frames.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientState 0x1c655` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnClientObjectID 0x5bc20` · `C recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::GetClientObject 0x5ce20`
+`S src/engine/server/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S src/engine/server/s_client.cpp::sm_UpdateClientState 0x1c655` · `S src/engine/server/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44` · `C src/engine/client/shellnet.cpp::OnClientObjectID 0x5bc20` · `C src/engine/client/shellnet.cpp::CClientShell::GetClientObject 0x5ce20`
 
 ### W06 Exit, disconnect and cleanup
 
@@ -222,7 +222,7 @@ Client goodbye is guaranteed ID 36 if a host exists. Server disconnects its send
 
 **Player effect** — Exit callbacks may see different live handles.
 
-`C recon/engine/units/engine_avp2/shellnet.cpp::CClientShell::SendGoodbye 0x5cd10` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnClientDisconnectPacket 0x1eb36` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_OnBrokenConnection 0x1c04b` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_RemoveClient 0x1c1ea` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_SetClientState 0x1c3ba` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_GetClientOutOfWorld 0x1c5ca` · `C recon/engine/DE/MiniServ/s_client.cpp::sm_GetClientOutOfWorld 0x473c0` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnloadWorldPacket 0x59420`
+`C src/engine/client/shellnet.cpp::CClientShell::SendGoodbye 0x5cd10` · `S src/engine/server/S_Net.cpp::OnClientDisconnectPacket 0x1eb36` · `S src/engine/server/s_client.cpp::sm_OnBrokenConnection 0x1c04b` · `S src/engine/server/s_client.cpp::sm_RemoveClient 0x1c1ea` · `S src/engine/server/s_client.cpp::sm_SetClientState 0x1c3ba` · `S src/engine/server/s_client.cpp::sm_GetClientOutOfWorld 0x1c5ca` · `C src/engine/server/s_client.cpp::sm_GetClientOutOfWorld 0x473c0` · `C src/engine/client/shellnet.cpp::OnUnloadWorldPacket 0x59420`
 
 ## Object replication
 
@@ -232,7 +232,7 @@ After N01 and a world check drain grouped messages. Find the last leaf on the vi
 
 **Player effect** — Players can retain offscreen objects or miss forced visibility changes.
 
-`S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetClientViewPos 0x24408` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_IterateVisList 0x284c9` · `S recon/engine/DE/MiniServ/s_client.cpp::AddVisibleObjects 0x1d12d` · `S recon/engine/DE/MiniServ/s_client.cpp::ShouldSendToClients 0x1caf1` · `S recon/engine/DE/MiniServ/s_client.cpp::VisibleObjectCallback 0x1c8a2` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_AddObjectChangeInfo 0x1c914`
+`S src/engine/server/serverde_impl.cpp::si_SetClientViewPos 0x24408` · `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S src/engine/server/ServerMgr.cpp::sm_IterateVisList 0x284c9` · `S src/engine/server/s_client.cpp::AddVisibleObjects 0x1d12d` · `S src/engine/server/s_client.cpp::ShouldSendToClients 0x1caf1` · `S src/engine/server/s_client.cpp::VisibleObjectCallback 0x1c8a2` · `S src/engine/server/s_client.cpp::sm_AddObjectChangeInfo 0x1c914`
 
 ### O02 New-object mask
 
@@ -240,7 +240,7 @@ Initial mask = NEW 0x001 + TELEPORT 0x200. Add SNAPROTATION 0x400 for any quater
 
 **Player effect** — First sight and reappearance can initialize different visual state.
 
-`S recon/engine/DE/MiniServ/S_Object.cpp::sm_GetNewObjectChangeFlags 0x1edbd` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S recon/engine/DE/MiniServ/s_client.cpp::WriteObjectRemoves 0x1cbfe` · `S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35`
+`S src/engine/server/S_Object.cpp::sm_GetNewObjectChangeFlags 0x1edbd` · `S src/engine/server/s_client.cpp::sm_UpdatePuttingInWorld 0x1b46b` · `S src/engine/server/s_client.cpp::WriteObjectRemoves 0x1cbfe` · `S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35`
 
 ### O03 Dirty producers and motion tolerances
 
@@ -248,7 +248,7 @@ When GetPhysicsVector succeeds clear acceleration. Attempt movement only at disp
 
 **Player effect** — Tiny moves, snaps and same-value resets produce different replica changes.
 
-`S recon/engine/DE/MiniServ/S_Object.cpp::UpdateObject 0x1ef47` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectPos 0x24f64` · `S recon/engine/DE/Shared/MoveObject.cpp::MoveObject 0x15f5d` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectRotation 0x250db` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_RotateObject 0x251ee` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_ScaleObject 0x25201` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFlags 0x24f93` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectUserFlags 0x24d7c` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectColor 0x24cd9` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetLightRadius 0x2551c` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelAnimation 0x25615` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_ResetModelAnimation 0x25696` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelLooping 0x2571b` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelNodeHideStatus 0x255df` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateAttachment 0x24781` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_RemoveAttachment 0x2487a`
+`S src/engine/server/S_Object.cpp::UpdateObject 0x1ef47` · `S src/engine/server/serverde_impl.cpp::si_SetObjectPos 0x24f64` · `S src/engine/physics/MoveObject.cpp::MoveObject 0x15f5d` · `S src/engine/server/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `S src/engine/server/serverde_impl.cpp::si_SetObjectRotation 0x250db` · `S src/engine/server/serverde_impl.cpp::si_RotateObject 0x251ee` · `S src/engine/server/serverde_impl.cpp::si_ScaleObject 0x25201` · `S src/engine/server/serverde_impl.cpp::si_SetObjectFlags 0x24f93` · `S src/engine/server/serverde_impl.cpp::si_SetObjectUserFlags 0x24d7c` · `S src/engine/server/serverde_impl.cpp::si_SetObjectColor 0x24cd9` · `S src/engine/server/serverde_impl.cpp::si_SetLightRadius 0x2551c` · `S src/engine/server/serverde_impl.cpp::si_SetModelAnimation 0x25615` · `S src/engine/server/serverde_impl.cpp::si_ResetModelAnimation 0x25696` · `S src/engine/server/serverde_impl.cpp::si_SetModelLooping 0x2571b` · `S src/engine/server/serverde_impl.cpp::si_SetModelNodeHideStatus 0x255df` · `S src/engine/server/serverde_impl.cpp::si_CreateAttachment 0x24781` · `S src/engine/server/serverde_impl.cpp::si_RemoveAttachment 0x2487a`
 
 ### O04 Stream selection and record header
 
@@ -256,7 +256,7 @@ For each unsent ID append to current list. Check room for 100 bytes plus new SFX
 
 **Player effect** — Own rotation and periodic versus dirty fields can overwrite one another.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_AddObjectChangeInfo 0x1c914` · `S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x49ac0` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetNetFlags 0x21b5a` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetClientInfoFlags 0x24352` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket 0x59620`
+`S src/engine/server/s_client.cpp::sm_AddObjectChangeInfo 0x1c914` · `S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C src/engine/server/S_Net.cpp::FillPacketFromInfo 0x49ac0` · `S src/engine/server/serverde_impl.cpp::LTServerDE::SetNetFlags 0x21b5a` · `S src/engine/server/serverde_impl.cpp::si_SetClientInfoFlags 0x24352` · `C src/engine/client/shellnet.cpp::OnUpdatePacket 0x59620`
 
 ### O05 Creation, replacement and file changes
 
@@ -264,7 +264,7 @@ On NEW write type low six bits plus 0x40 if SFX stored and 0x80 if that length �
 
 **Player effect** — Model swaps and attached effects can start against the wrong pose or generation.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadNewObjectInfo 0x5a560` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket 0x59620` · `C recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnChangeObjectFilenamesPacket 0x5b7f0`
+`S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C src/engine/client/shellnet.cpp::ReadNewObjectInfo 0x5a560` · `C src/engine/client/shellnet.cpp::OnUpdatePacket 0x59620` · `C src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40` · `S src/engine/server/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `C src/engine/client/shellnet.cpp::OnChangeObjectFilenamesPacket 0x5b7f0`
 
 ### O06 Model and sprite state
 
@@ -272,7 +272,7 @@ After optional creation data, MODELINFO on a model writes u8 animation index wit
 
 **Player effect** — Animation restart, loop changes and key timing can differ.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `S recon/engine/DE/MiniServ/s_client.cpp::WriteUnguaranteedInfo 0x1ca0d` · `C recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40` · `C recon/engine/units/engine_avp2/shellnet.cpp::SwitchModelAnim 0x5a320` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410`
+`S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `S src/engine/server/s_client.cpp::WriteUnguaranteedInfo 0x1ca0d` · `C src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40` · `C src/engine/client/shellnet.cpp::SwitchModelAnim 0x5a320` · `C src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410`
 
 ### O07 Flags, color, lights and scale
 
@@ -280,7 +280,7 @@ Following MODELINFO, FLAGS writes u16 engine flags then u32 user flags. Receiver
 
 **Player effect** — Fades, lighting and sprite dimensions can differ visibly.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40` · `C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::CClientShell 0x10380`
+`S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40` · `C src/engine/client/ClientShell.cpp::CClientShell::CClientShell 0x10380`
 
 ### O08 Transform and attachment tail
 
@@ -288,7 +288,7 @@ Following SCALE, POSITION or TELEPORT writes one position, then ROTATION or SNAP
 
 **Player effect** — Attachment offsets or hidden nodes can persist across replacement.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40`
+`S src/engine/server/S_Net.cpp::FillPacketFromInfo 0x1dc35` · `C src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40`
 
 ### O09 Repeated motion stream and timestamp
 
@@ -296,7 +296,7 @@ For every selected object with any net bit, reserve 17 bytes in ID 10. Write u16
 
 **Player effect** — Idle clock delivery and recovery of repeated motion differ.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::WriteUnguaranteedInfo 0x1ca0d` · `S recon/engine/DE/MiniServ/s_client.cpp::WriteEndUpdateInfo 0x1cb39` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadEndPacket 0x5b640`
+`S src/engine/server/s_client.cpp::WriteUnguaranteedInfo 0x1ca0d` · `S src/engine/server/s_client.cpp::WriteEndUpdateInfo 0x1cb39` · `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `C src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `C src/engine/client/shellnet.cpp::ReadEndPacket 0x5b640`
 
 ### O10 End-of-update ordering and disappearance
 
@@ -304,7 +304,7 @@ After selected objects process queued events in list order, reserving 35 bytes e
 
 **Player effect** — Leaving and re-entering visibility can preserve effects that should restart.
 
-`S recon/engine/DE/MiniServ/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S recon/engine/DE/MiniServ/s_client.cpp::WriteObjectRemoves 0x1cbfe` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_SendSoundTracks 0x1d170` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_FlushUpdate 0x1c788` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket 0x59620` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadObjectRemoves 0x5b260`
+`S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea` · `S src/engine/server/s_client.cpp::WriteObjectRemoves 0x1cbfe` · `S src/engine/server/s_client.cpp::sm_SendSoundTracks 0x1d170` · `S src/engine/server/s_client.cpp::sm_FlushUpdate 0x1c788` · `C src/engine/client/shellnet.cpp::OnUpdatePacket 0x59620` · `C src/engine/client/shellnet.cpp::ReadObjectRemoves 0x5b260`
 
 ### O11 Sound subrecords and range
 
@@ -312,7 +312,7 @@ After selected objects process queued events in list order, reserving 35 bytes e
 
 **Player effect** — Sound starts, cutoff distance and late-join offsets differ.
 
-`S recon/engine/DE/MiniServ/S_Net.cpp::WriteEventToPacket 0x1e613` · `S recon/engine/DE/MiniServ/S_Net.cpp::FillInPlaysoundMessage 0x1e62e` · `S recon/engine/DE/MiniServ/s_client.cpp::sm_SendSoundTracks 0x1d170` · `S recon/engine/DE/MiniServ/S_Net.cpp::FillSoundTrackPacketFromInfo 0x1e362` · `S recon/engine/DE/MiniServ/S_Net.cpp::GetSoundFileIDInfoFlags 0x1e5a2` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadPlaySound 0x5a900` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadNewSoundInfo 0x5ae20` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadSoundSubPacket 0x5ace0`
+`S src/engine/server/S_Net.cpp::WriteEventToPacket 0x1e613` · `S src/engine/server/S_Net.cpp::FillInPlaysoundMessage 0x1e62e` · `S src/engine/server/s_client.cpp::sm_SendSoundTracks 0x1d170` · `S src/engine/server/S_Net.cpp::FillSoundTrackPacketFromInfo 0x1e362` · `S src/engine/server/S_Net.cpp::GetSoundFileIDInfoFlags 0x1e5a2` · `C src/engine/client/shellnet.cpp::ReadPlaySound 0x5a900` · `C src/engine/client/shellnet.cpp::ReadNewSoundInfo 0x5ae20` · `C src/engine/client/shellnet.cpp::ReadSoundSubPacket 0x5ace0`
 
 ## Client time and correction
 
@@ -322,7 +322,7 @@ At world load set ClientGameTime to the server time, sync to client CurTime and 
 
 **Player effect** — Client timers can advance between authoritative updates.
 
-`C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `C recon/engine/units/engine_avp2/predict.cpp::pd_InitialServerUpdate 0x43d20` · `C recon/engine/units/engine_avp2/shellnet.cpp::ReadEndPacket 0x5b640` · `C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update 0x109b0` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetGameTime 0x9270` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::ci_GetGameFrameTime 0x9290`
+`C src/engine/client/ClientShell.cpp::CClientShell::DoLoadWorld 0x10db0` · `C src/engine/client/predict.cpp::pd_InitialServerUpdate 0x43d20` · `C src/engine/client/shellnet.cpp::ReadEndPacket 0x5b640` · `C src/engine/client/ClientShell.cpp::CClientShell::Update 0x109b0` · `C src/engine/client/clientde_impl.cpp::ci_GetGameTime 0x9270` · `C src/engine/client/clientde_impl.cpp::ci_GetGameFrameTime 0x9290`
 
 ### P02 Immediate correction versus smoothing
 
@@ -330,15 +330,15 @@ At world load set ClientGameTime to the server time, sync to client CurTime and 
 
 **Player effect** — Remote players can trail their latest received pose and teleports can blend.
 
-`C recon/engine/units/engine_avp2/shellnet.cpp::UnpackObjectChange 0x59a40` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove 0x43d50` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate 0x43ed0`
+`C src/engine/client/shellnet.cpp::UnpackObjectChange 0x59a40` · `C src/engine/client/shellnet.cpp::OnUnguaranteedUpdatePacket 0x5b410` · `C src/engine/client/predict.cpp::pd_OnObjectMove 0x43d50` · `C src/engine/client/predict.cpp::pd_OnObjectRotate 0x43ed0`
 
 ### P03 Active-frame interpolation
 
-Only with prediction enabled, dt = max(0, CurTime − sync). Advance prediction time and replace sync. Process moving list then rotating list. For each, consume min(remaining,dt), fraction = consumed / remaining. Lerp from current pose toward latest target, callback with false, force apply, subtract consumed. For rotation use quat_Slerp, negate second quaternion for negative dot and use sine weights if 1 − abs(dot) > 0.00001, linear weights otherwise. At remaining ≤ 0 store resulting pose, zero remaining and unlink. Retargeting starts from the displayed value. With no further packet stop at target. No velocity extrapolation or replay in pd_Update. The inline slerp implementation is in recon/libs/lt1quat/quat_lt1.h lines 141–182.
+Only with prediction enabled, dt = max(0, CurTime − sync). Advance prediction time and replace sync. Process moving list then rotating list. For each, consume min(remaining,dt), fraction = consumed / remaining. Lerp from current pose toward latest target, callback with false, force apply, subtract consumed. For rotation use quat_Slerp, negate second quaternion for negative dot and use sine weights if 1 − abs(dot) > 0.00001, linear weights otherwise. At remaining ≤ 0 store resulting pose, zero remaining and unlink. Retargeting starts from the displayed value. With no further packet stop at target. No velocity extrapolation or replay in pd_Update. The inline slerp implementation is in src/engine/core/quat_lt1.h lines 141–182.
 
 **Player effect** — Retargeting and turns follow different trajectories during jitter.
 
-`C recon/engine/units/engine_avp2/predict.cpp::pd_Update 0x44040` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove 0x43d50` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate 0x43ed0` · `C recon/engine/units/engine_avp2/ClientShell.cpp::CClientShell::Update 0x109b0`
+`C src/engine/client/predict.cpp::pd_Update 0x44040` · `C src/engine/client/predict.cpp::pd_OnObjectMove 0x43d50` · `C src/engine/client/predict.cpp::pd_OnObjectRotate 0x43ed0` · `C src/engine/client/ClientShell.cpp::CClientShell::Update 0x109b0`
 
 ### P04 Apply pose and refresh spatial state
 
@@ -346,7 +346,7 @@ cm_MoveObject only skips distance² &lt; 0.001 when force is false. Prediction a
 
 **Player effect** — Camera and effect queries can observe stale spatial bounds.
 
-`C recon/engine/units/managers/C_Util.cpp::cm_MoveObject 0x26b0` · `C recon/engine/units/managers/C_Util.cpp::cm_RotateObject 0x2860` · `C recon/engine/units/engine_avp2/predict.cpp::pd_Update 0x44040` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectMove 0x43d50` · `C recon/engine/units/engine_avp2/predict.cpp::pd_OnObjectRotate 0x43ed0`
+`C src/engine/client/C_Util.cpp::cm_MoveObject 0x26b0` · `C src/engine/client/C_Util.cpp::cm_RotateObject 0x2860` · `C src/engine/client/predict.cpp::pd_Update 0x44040` · `C src/engine/client/predict.cpp::pd_OnObjectMove 0x43d50` · `C src/engine/client/predict.cpp::pd_OnObjectRotate 0x43ed0`
 
 ## Game-visible message formats
 
@@ -356,7 +356,7 @@ StartMessage records a u8 message ID outside the payload. EndMessage defaults to
 
 **Player effect** — Unadapted shell messages have no generic delivery path.
 
-`C recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::StartMessage 0x64b0` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage 0x6550` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::EndMessage2 0x64e0` · `C recon/engine/units/clientde_impl/clientde_impl.cpp::LTClientDE::SendToServer 0x60e0` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::StartMessage 0x21fa3` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::EndMessage 0x22211` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToClient 0x22225` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToObject 0x22298` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToServer 0x2234a` · `S recon/engine/DE/MiniServ/S_Net.cpp::CPacket::PopType 0x1ec44` · `S recon/engine/DE/MiniServ/S_Net.cpp::OnMessagePacket 0x1eb82` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnMessagePacket 0x5b780`
+`C src/engine/client/clientde_impl.cpp::LTClientDE::StartMessage 0x64b0` · `C src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage 0x6550` · `C src/engine/client/clientde_impl.cpp::LTClientDE::EndMessage2 0x64e0` · `C src/engine/client/clientde_impl.cpp::LTClientDE::SendToServer 0x60e0` · `S src/engine/server/serverde_impl.cpp::LTServerDE::StartMessage 0x21fa3` · `S src/engine/server/serverde_impl.cpp::LTServerDE::EndMessage 0x22211` · `S src/engine/server/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112` · `S src/engine/server/serverde_impl.cpp::LTServerDE::SendToClient 0x22225` · `S src/engine/server/serverde_impl.cpp::LTServerDE::SendToObject 0x22298` · `S src/engine/server/serverde_impl.cpp::LTServerDE::SendToServer 0x2234a` · `S src/engine/server/S_Net.cpp::CPacket::PopType 0x1ec44` · `S src/engine/server/S_Net.cpp::OnMessagePacket 0x1eb82` · `C src/engine/client/shellnet.cpp::OnMessagePacket 0x5b780`
 
 ### M02 Primitive payloads
 
@@ -364,7 +364,7 @@ For valid, in-bounds uncompressed fields, append values in call order without ta
 
 **Player effect** — No difference for valid plain primitive payloads.
 
-`S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteByte 0x12de6` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteWord 0x12df7` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteDWord 0x12e08` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteFloat 0x12e19` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteVector 0x12e66` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteRotation 0x12edf` · `S recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageRotation 0x4ab0` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadVectorFL 0x12c2b` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadRotationFL 0x12cc3`
+`S src/engine/networking/lmessage.cpp::LMessageImpl::WriteByte 0x12de6` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteWord 0x12df7` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteDWord 0x12e08` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteFloat 0x12e19` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteVector 0x12e66` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteRotation 0x12edf` · `S src/engine/core/CSBase.cpp::CSBase::WriteToMessageRotation 0x4ab0` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadVectorFL 0x12c2b` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadRotationFL 0x12cc3`
 
 ### M03 Plain strings, HSTRING and nested messages
 
@@ -372,7 +372,7 @@ Plain string is bytes through NUL, null pointer writes one zero. HSTRING uses u1
 
 **Player effect** — A legacy payload misaligns immediately after a string or nested message.
 
-`S recon/libs/packet/Packet.cpp::CPacket::WriteString 0x1b0fd` · `S recon/libs/packet/Packet.cpp::CPacket::ReadString 0x1b064` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteString 0x12e2e` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteHString 0x12fcc` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadHStringFL 0x12b8b` · `S recon/engine/DE/win/stringmgr.cpp::str_CreateString 0x29791` · `S recon/engine/DE/win/stringmgr.cpp::str_GetStringBytes 0x2991b` · `S recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::WriteHStringArgList 0x28b6d` · `C recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::WriteHStringArgList 0x11f70` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteMessage 0x12f3c` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a`
+`S src/engine/networking/Packet.cpp::CPacket::WriteString 0x1b0fd` · `S src/engine/networking/Packet.cpp::CPacket::ReadString 0x1b064` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteString 0x12e2e` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteHString 0x12fcc` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadHStringFL 0x12b8b` · `S src/engine/core/stringmgr.cpp::str_CreateString 0x29791` · `S src/engine/core/stringmgr.cpp::str_GetStringBytes 0x2991b` · `S src/engine/server/slmessagehelper.cpp::SLMessageHelper::WriteHStringArgList 0x28b6d` · `C src/engine/client/clmessagehelper.cpp::CLMessageHelper::WriteHStringArgList 0x11f70` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteMessage 0x12f3c` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a`
 
 ### M04 Object references
 
@@ -380,7 +380,7 @@ Outside save mode both helpers write a u16 engine object ID or FFFF null. Server
 
 **Player effect** — A live object reference cannot round-trip in ordinary messages.
 
-`S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteObject 0x12e54` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `S recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38` · `S recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8` · `C recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::WriteObject 0x11d60` · `C recon/engine/units/managers/clmessagehelper.cpp::CLMessageHelper::ReadObjectFL 0x11cb0`
+`S src/engine/networking/lmessage.cpp::LMessageImpl::WriteObject 0x12e54` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `S src/engine/server/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38` · `S src/engine/server/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8` · `C src/engine/client/clmessagehelper.cpp::CLMessageHelper::WriteObject 0x11d60` · `C src/engine/client/clmessagehelper.cpp::CLMessageHelper::ReadObjectFL 0x11cb0`
 
 ### M05 Compressed position and vector
 
@@ -388,7 +388,7 @@ World position writes three u16 words. For each axis truncate ((value − min) �
 
 **Player effect** — Position and direction no longer have legacy quantization.
 
-`S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompPos 0x12eb4` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompVector 0x12ea1` · `S recon/engine/DE/Shared/impl_common.cpp::ic_EncodeCompressWorldPosition 0xfddd` · `S recon/engine/DE/Shared/impl_common.cpp::ic_ReallyWriteCompressWorldPosition 0xfe50` · `S recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressWorldPosition 0xfea7` · `S recon/engine/DE/Shared/impl_common.cpp::ic_WriteCompressVector 0xfb89` · `S recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressVector 0xfd04`
+`S src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompPos 0x12eb4` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompVector 0x12ea1` · `S src/engine/core/impl_common.cpp::ic_EncodeCompressWorldPosition 0xfddd` · `S src/engine/core/impl_common.cpp::ic_ReallyWriteCompressWorldPosition 0xfe50` · `S src/engine/core/impl_common.cpp::ic_ReadCompressWorldPosition 0xfea7` · `S src/engine/core/impl_common.cpp::ic_WriteCompressVector 0xfb89` · `S src/engine/core/impl_common.cpp::ic_ReadCompressVector 0xfd04`
 
 ### M06 Compressed rotation and yaw
 
@@ -396,15 +396,15 @@ From quaternion matrix columns forward F and up U truncate to signed bytes [(1+F
 
 **Player effect** — Network orientation and yaw lose legacy rounding and field lengths.
 
-`S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompRotation 0x12f29` · `S recon/engine/DE/Shared/impl_common.cpp::ic_EncodeCompressRotation 0xff47` · `S recon/engine/DE/Shared/impl_common.cpp::ic_ReallyWriteCompressRotation 0x10157` · `S recon/engine/DE/Shared/impl_common.cpp::ic_UncompressSuperRotation 0x10095` · `S recon/engine/DE/Shared/impl_common.cpp::ic_UncompressRotation 0x10232` · `C recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressRotation 0x2af60` · `S recon/engine/DE/Shared/impl_common.cpp::ic_WriteYRotation 0x104b7` · `C recon/engine/DE/Shared/impl_common.cpp::ic_ReadYRotation 0x2b9b0`
+`S src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompRotation 0x12f29` · `S src/engine/core/impl_common.cpp::ic_EncodeCompressRotation 0xff47` · `S src/engine/core/impl_common.cpp::ic_ReallyWriteCompressRotation 0x10157` · `S src/engine/core/impl_common.cpp::ic_UncompressSuperRotation 0x10095` · `S src/engine/core/impl_common.cpp::ic_UncompressRotation 0x10232` · `C src/engine/core/impl_common.cpp::ic_ReadCompressRotation 0x2af60` · `S src/engine/core/impl_common.cpp::ic_WriteYRotation 0x104b7` · `C src/engine/core/impl_common.cpp::ic_ReadYRotation 0x2b9b0`
 
 ### M07 Cursor and overflow behaviour
 
-Byte zero is reserved. ResetPos and CSBase::ResetRead set cursor to 1. Successful typed FL reads call CheckAutoReset which rewinds immediately when bytes remaining ≤ 0 unless error-flags bit 0 is set. ReadMessageFL’s null case returns before that check. CSBase::ReadFromMessageString uses ReadStringPointer directly without auto-reset. ReadStringFL instead requires a nonnull buffer and positive capacity, truncates with final NUL and checks reset. Raw lengths narrow to u16. Typed overflows are reported via status bits. ReallySendPacket marks forced disconnect on an overflow flag and returns false. Ordinary field readers returning LT_OK alone do not prove a valid payload. A typed write needs cursor + size strictly below max length. A typed read needs cursor + size below allocation size and at most DataLen. Raw writes instead clip to remaining capacity. CPacket template definitions are in recon/libs/packet/packet.h lines 214–269. Server.dll exact byte instantiations in the lmessage.cpp TU are CPacket::WriteType at 0x10bb5 and CPacket::ReadType at 0x10a79.
+Byte zero is reserved. ResetPos and CSBase::ResetRead set cursor to 1. Successful typed FL reads call CheckAutoReset which rewinds immediately when bytes remaining ≤ 0 unless error-flags bit 0 is set. ReadMessageFL’s null case returns before that check. CSBase::ReadFromMessageString uses ReadStringPointer directly without auto-reset. ReadStringFL instead requires a nonnull buffer and positive capacity, truncates with final NUL and checks reset. Raw lengths narrow to u16. Typed overflows are reported via status bits. ReallySendPacket marks forced disconnect on an overflow flag and returns false. Ordinary field readers returning LT_OK alone do not prove a valid payload. A typed write needs cursor + size strictly below max length. A typed read needs cursor + size below allocation size and at most DataLen. Raw writes instead clip to remaining capacity. CPacket template definitions are in src/engine/networking/packet.h lines 214–269. Server.dll exact byte instantiations in the lmessage.cpp TU are CPacket::WriteType at 0x10bb5 and CPacket::ReadType at 0x10a79.
 
 **Player effect** — Exact-end rereads, strings and oversized fields return different results.
 
-`S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ResetPos 0x12f99` · `S recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ResetRead 0x50c5` · `S recon/engine/units/engine_avp2/lmessage.cpp::CheckAutoReset 0x12a8e` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadByteFL 0x12a6e` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a` · `S recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageString 0x4da3` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadStringPointer 0x12a5b` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadStringFL 0x12b15` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteRaw 0x12e3f` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadRawFL 0x12be7` · `S recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::GetStatus 0x12fa5` · `S recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S recon/libs/packet/Packet.cpp::CPacket::WriteRaw 0x1b130`
+`S src/engine/networking/lmessage.cpp::LMessageImpl::ResetPos 0x12f99` · `S src/engine/core/CSBase.cpp::CSBase::ResetRead 0x50c5` · `S src/engine/networking/lmessage.cpp::CheckAutoReset 0x12a8e` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadByteFL 0x12a6e` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a` · `S src/engine/core/CSBase.cpp::CSBase::ReadFromMessageString 0x4da3` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadStringPointer 0x12a5b` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadStringFL 0x12b15` · `S src/engine/networking/lmessage.cpp::LMessageImpl::WriteRaw 0x12e3f` · `S src/engine/networking/lmessage.cpp::LMessageImpl::ReadRawFL 0x12be7` · `S src/engine/networking/lmessage.cpp::LMessageImpl::GetStatus 0x12fa5` · `S src/engine/networking/NetMgr.cpp::CNetMgr::ReallySendPacket 0x1933f` · `S src/engine/networking/Packet.cpp::CPacket::WriteRaw 0x1b130`
 
 ### M08 Persistent and instant special effects
 
@@ -412,7 +412,7 @@ SetObjectSFXMessage stores a copy excluding the packet ID and updates BSP eligib
 
 **Player effect** — Instant and attached effects can reach different recipients or start out of order.
 
-`S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetObjectSFXMessage 0x22306` · `S recon/engine/DE/MiniServ/S_Object.cpp::sm_SetObjectSpecialEffectMessage 0x1f79d` · `S recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendSFXMessage 0x22324` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_SendToVisibleClients 0x28536` · `S recon/engine/DE/MiniServ/ServerMgr.cpp::sm_SendClientInfo 0x28628` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnInstantSpecialEffect 0x5bbe0` · `C recon/engine/units/engine_avp2/shellnet.cpp::OnUpdatePacket 0x59620`
+`S src/engine/server/serverde_impl.cpp::LTServerDE::SetObjectSFXMessage 0x22306` · `S src/engine/server/S_Object.cpp::sm_SetObjectSpecialEffectMessage 0x1f79d` · `S src/engine/server/serverde_impl.cpp::LTServerDE::SendSFXMessage 0x22324` · `S src/engine/server/ServerMgr.cpp::sm_SendToVisibleClients 0x28536` · `S src/engine/server/ServerMgr.cpp::sm_SendClientInfo 0x28628` · `C src/engine/client/shellnet.cpp::OnInstantSpecialEffect 0x5bbe0` · `C src/engine/client/shellnet.cpp::OnUpdatePacket 0x59620`
 
 ## OpenBlood2 divergences
 

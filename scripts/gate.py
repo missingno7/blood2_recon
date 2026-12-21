@@ -178,9 +178,11 @@ def source_inputs(pristine, targets):
                                              'dsp.py', 'suites.py', 'coff.py', 'pecompare.py', 'ledgercheck.py',
                                              'build_barelist.py', 'build_ltguimgr.py',
                                              'agent/agentlib.py', 'agent/syntax_gate.py', 'agent/transaction.py')]
-    files += [ROOT / A.syntax_gate.REGISTER, Path(mktree.GIT_PATCH)]
-    trees = [pristine, ROOT / 'recon/ltguimgr', ROOT / 'recon/libs/barelist', ROOT / 'recon/libs/misc/common',
-             ROOT / 'scripts/env']
+    files += [ROOT / A.syntax_gate.REGISTER, ROOT / suites.PATH_MIGRATIONS, Path(mktree.GIT_PATCH)]
+    barelist_header_dir = Path(suites.LEGACY_BARELIST_HEADER).parent.as_posix()
+    dirs = (suites.source_component('ltguimgr', ROOT), suites.source_component('barelist', ROOT),
+            *suites.migrated_directories(barelist_header_dir, ROOT), 'scripts/env')
+    trees = [pristine, *(ROOT / directory for directory in dirs)]
     for tc, dx in [('msvc5_sp3', 'dx6sdk'), ('msvc5_rtm', None)]:
         env = build.toolchain_env(tc, dx)
         trees.extend(Path(part) for var in ('INCLUDE', 'LIB') for part in env[var].split(';') if part)

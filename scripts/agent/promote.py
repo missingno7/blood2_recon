@@ -212,7 +212,7 @@ def promote_inventory(path, verify_only, allow_neutral, failpoint):
     ledger = ledgercheck.load(A.ROOT)
     raw, value, changes, proofs = stage_inventory(path, ledger, current)
     identity = A.sha(raw)
-    record = 'recon/%s/corrections/%s.json' % (A.SUITE, identity)
+    record = A.suites.correction_path(A.SUITE, identity + '.json', A.ROOT)
     report = {
         'scope': 'native inventory', 'kind': 'inventory-only', 'tus': [], 'row_changes': [],
         'strict_rows': {m: len(rows) for m, rows in ledger['images'].items()},
@@ -327,12 +327,12 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 plain.update(unit['files'])
                 publish.update(unit['files'])
                 publish.update(dict.fromkeys(unit['deleted']))
-            if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in publish):
+            if any(not r.startswith(A.suites.source_prefixes(A.ROOT)) for r in publish):
                 raise RuntimeError('Candidate edits outside ordinary reconstructed source trees')
             if rv or unit:
                 publish[A.MANIFEST.relative_to(A.ROOT).as_posix()] = manifest_bytes(cand_man)[1]
                 # Driver fragments are merged for experiments; publication must not duplicate them.
-                for p in A.MANIFEST.parent.glob('manifest*.json'):
+                for p in A.suites.manifest_paths(A.SUITE, A.ROOT):
                     if p != A.MANIFEST: publish[p.relative_to(A.ROOT).as_posix()] = None
             # 3. clean candidate build
             C = S.build(croot, pin_rev=pin_rev)
@@ -411,7 +411,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             publish.update(ledgercheck.state_files(ledger))
             if audit:
                 # The evidence and the exact changes belong to the same rollback journal as the ledger.
-                record = 'recon/%s/corrections/%s.json' % (A.SUITE, unit['identity'])
+                record = A.suites.correction_path(A.SUITE, unit['identity'] + '.json', A.ROOT)
                 report['correction']['record'] = record
                 publish[record] = (json.dumps({k: report[k] for k in ('manifest_delta', 'row_changes', 'correction')},
                                               indent=1) + '\n').encode()

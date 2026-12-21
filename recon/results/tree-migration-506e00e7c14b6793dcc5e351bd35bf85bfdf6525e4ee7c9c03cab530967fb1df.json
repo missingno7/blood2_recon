@@ -1,0 +1,817 @@
+{
+ "kind": "source_tree_migration",
+ "parent": "246940dc2e83caf4387a74837a73a5246753405c",
+ "date": "2026-12-21",
+ "mapping_sha256": "1dd5240a10b6763646cf5dd3d947995882b1c7a2f85dae10ec93df9c8b8bc3ac",
+ "effective_map_sha256": "a113d397e4fa859f9a6ab92b7707bf0e69af5761673eaaa6581a03110a512147",
+ "rows": {
+  "Server.dll": {
+   "NOT_LINKED": 85,
+   "UNPROVEN": 22,
+   "IGNORED": 40,
+   "NOT_LINKED_UNCONFIRMED": 3,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+   "EXACT_MATCH": 1705
+  },
+  "Client.exe": {
+   "NOT_LINKED": 68,
+   "IGNORED": 19,
+   "UNPROVEN": 26,
+   "NOT_LINKED_UNCONFIRMED": 6,
+   "EXACT_MATCH": 2419,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 1
+  },
+  "d3d.ren": {
+   "NOT_LINKED": 37,
+   "UNPROVEN": 42,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+   "EXACT_MATCH": 391
+  },
+  "soft.ren": {
+   "UNPROVEN": 24,
+   "NOT_LINKED": 9,
+   "NOT_LINKED_UNCONFIRMED": 1,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+   "EXACT_MATCH": 161
+  },
+  "d3d.ren@sdk24.2a": {
+   "UNPROVEN": 59,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 16,
+   "NOT_LINKED": 10,
+   "EXACT_MATCH": 347
+  },
+  "soft.ren@sdk24.2a": {
+   "UNPROVEN": 39,
+   "NOT_LINKED": 13,
+   "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+   "NOT_LINKED_UNCONFIRMED": 1,
+   "EXACT_MATCH": 143
+  },
+  "softsnd.dll": {
+   "NOT_LINKED": 40,
+   "NOT_LINKED_UNCONFIRMED": 5,
+   "EXACT_MATCH": 182
+  },
+  "ima.dll": {
+   "NOT_LINKED": 1,
+   "EXACT_MATCH": 93
+  }
+ },
+ "source_paths": 401,
+ "traces": {
+  "count": 396,
+  "sha256": "ebe0e802d8e4ed23d142ba856a2d62f3858706ac6d7282517b6b77045f2a3180"
+ },
+ "include_changes": [
+  {
+   "old": "recon/engine/DE/Client/console.cpp",
+   "new": "src/engine/console/console.cpp",
+   "line": 37,
+   "before": "../../include/client_filemgr/client_filemgr_lt1.h",
+   "after": "client_filemgr_lt1.h",
+   "target": "src/engine/filesystem/client_filemgr_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Client/console.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/Client/console.cpp",
+   "new": "src/engine/console/console.cpp",
+   "line": 38,
+   "before": "../../include/managers/clientmgr_client_deps_lt1.h",
+   "after": "clientmgr_client_deps_lt1.h",
+   "target": "src/engine/client/clientmgr_client_deps_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Client/console.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/Client/console.cpp",
+   "new": "src/engine/console/console.cpp",
+   "line": 39,
+   "before": "../../include/managers/clientmgr_lt1.h",
+   "after": "clientmgr_lt1.h",
+   "target": "src/engine/client/clientmgr_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Client/console.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/Client/console.cpp",
+   "new": "src/engine/console/console.cpp",
+   "line": 40,
+   "before": "../../include/engine_avp2/interface_helpers.h",
+   "after": "interface_helpers.h",
+   "target": "src/engine/rendering/interface_helpers.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Client/console.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/Common/World/visit_pvs.cpp",
+   "new": "src/engine/world/visit_pvs.cpp",
+   "line": 13,
+   "before": "../../../include/engine_avp2/de_world_lt1.h",
+   "after": "de_world_lt1.h",
+   "target": "src/engine/world/de_world_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Common/World/visit_pvs.cpp",
+    "Server.dll/recon/engine/DE/Common/World/visit_pvs.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "new": "src/engine/networking/tcpdriver.cpp",
+   "line": 14,
+   "before": "../../../libs/misc/renderer/Dynarray.h",
+   "after": "libraries/stdlith/renderer/Dynarray.h",
+   "target": "src/libraries/stdlith/renderer/Dynarray.h",
+   "src_relative": true,
+   "units": [
+    "Client.exe/recon/engine/DE/NewNet/tcpdriver.cpp",
+    "Server.dll/recon/engine/DE/NewNet/tcpdriver.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/win/de_video.cpp",
+   "new": "src/engine/platform/win32/de_video.cpp",
+   "line": 9,
+   "before": "../../include/engine_jupiter/bdefs.h",
+   "after": "bdefs.h",
+   "target": "src/engine/core/bdefs.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/win/de_video.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/win/de_video.cpp",
+   "new": "src/engine/platform/win32/de_video.cpp",
+   "line": 21,
+   "before": "../../include/engine_jupiter/dsys_interface.h",
+   "after": "dsys_interface.h",
+   "target": "src/engine/platform/win32/dsys_interface.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/win/de_video.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/DE/win/de_video.cpp",
+   "new": "src/engine/platform/win32/de_video.cpp",
+   "line": 22,
+   "before": "../../include/engine_avp2/mss.h",
+   "after": "mss.h",
+   "target": "src/engine/audio/mss.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/win/de_video.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/include/managers/clientmgr_client_deps_lt1.h",
+   "new": "src/engine/client/clientmgr_client_deps_lt1.h",
+   "line": 102,
+   "before": "../clientde_impl/musicmgr.h",
+   "after": "musicmgr.h",
+   "target": "src/engine/audio/musicmgr.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/DE/Client/console.cpp",
+    "Client.exe/recon/engine/units/engine_avp2/effects.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/resources/DE_Msg/Lang/EN/ltmsg.rc",
+   "new": "src/engine/resources/de_msg/Lang/EN/ltmsg.rc",
+   "line": 4,
+   "before": "..\\..\\resource.h",
+   "after": "resource.h",
+   "target": "src/engine/resources/de_msg/resource.h",
+   "src_relative": false,
+   "units": [
+    "resource compiler"
+   ]
+  },
+  {
+   "old": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "new": "src/engine/client/clientde_impl_sys.cpp",
+   "line": 23,
+   "before": "../../include/load_pcx/load_pcx.h",
+   "after": "load_pcx.h",
+   "target": "src/engine/rendering/load_pcx.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+   "new": "src/engine/audio/SoundBuffer.cpp",
+   "line": 38,
+   "before": "../../include/client_filemgr/client_filemgr_lt1.h",
+   "after": "client_filemgr_lt1.h",
+   "target": "src/engine/filesystem/client_filemgr_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/engine_avp2/SoundBuffer.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/engine_avp2/de_objects.cpp",
+   "new": "src/engine/objects/de_objects.cpp",
+   "line": 16,
+   "before": "clientde_impl/de_objects_lt1.h",
+   "after": "de_objects_lt1.h",
+   "target": "src/engine/objects/de_objects_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/engine_avp2/de_objects.cpp",
+    "Server.dll/recon/engine/units/engine_avp2/de_objects.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/engine_avp2/text_mgr.cpp",
+   "new": "src/engine/rendering/text_mgr.cpp",
+   "line": 25,
+   "before": "../../include/managers/dobject_lt1.h",
+   "after": "dobject_lt1.h",
+   "target": "src/engine/objects/dobject_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/engine_avp2/text_mgr.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/engine_avp2/text_mgr.cpp",
+   "new": "src/engine/rendering/text_mgr.cpp",
+   "line": 27,
+   "before": "../../include/load_pcx/load_pcx.h",
+   "after": "load_pcx.h",
+   "target": "src/engine/rendering/load_pcx.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/engine_avp2/text_mgr.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/managers/C_Util.cpp",
+   "new": "src/engine/client/C_Util.cpp",
+   "line": 27,
+   "before": "../../include/client_filemgr/client_filemgr_lt1.h",
+   "after": "client_filemgr_lt1.h",
+   "target": "src/engine/filesystem/client_filemgr_lt1.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/managers/C_Util.cpp"
+   ]
+  },
+  {
+   "old": "recon/engine/units/managers/C_Util.cpp",
+   "new": "src/engine/client/C_Util.cpp",
+   "line": 28,
+   "before": "../../include/engine_avp2/soundmgr.h",
+   "after": "soundmgr.h",
+   "target": "src/engine/audio/soundmgr.h",
+   "src_relative": false,
+   "units": [
+    "Client.exe/recon/engine/units/managers/C_Util.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/common/common_init.cpp",
+   "new": "src/renderer/common/common_init.cpp",
+   "line": 18,
+   "before": "../../libs/misc/common/StdLithDefs.h",
+   "after": "StdLithDefs.h",
+   "target": "src/libraries/stdlith/StdLithDefs.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/common/common_init.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/common/common_init.cpp",
+    "soft.ren/recon/renderer/common/common_init.cpp",
+    "soft.ren@sdk24.2a/recon/renderer/common/common_init.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/common/common_init.cpp",
+   "new": "src/renderer/common/common_init.cpp",
+   "line": 19,
+   "before": "../../libs/misc/common/struct_bank.h",
+   "after": "struct_bank.h",
+   "target": "src/libraries/stdlith/struct_bank.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/common/common_init.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/common/common_init.cpp",
+    "soft.ren/recon/renderer/common/common_init.cpp",
+    "soft.ren@sdk24.2a/recon/renderer/common/common_init.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/common/world_visibility.cpp",
+   "new": "src/renderer/common/world_visibility.cpp",
+   "line": 14,
+   "before": "../../libs/misc/renderer/Dynarray.h",
+   "after": "libraries/stdlith/renderer/Dynarray.h",
+   "target": "src/libraries/stdlith/renderer/Dynarray.h",
+   "src_relative": true,
+   "units": [
+    "d3d.ren/recon/renderer/common/world_visibility.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/common/world_visibility.cpp",
+    "soft.ren/recon/renderer/common/world_visibility.cpp",
+    "soft.ren@sdk24.2a/recon/renderer/common/world_visibility.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_backend.cpp",
+   "new": "src/renderer/d3d/d3d_model_backend.cpp",
+   "line": 13,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_backend.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_backend.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_backend.cpp",
+   "new": "src/renderer/d3d/d3d_model_backend.cpp",
+   "line": 311,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_backend.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_backend.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_core.cpp",
+   "new": "src/renderer/d3d/d3d_model_core.cpp",
+   "line": 148,
+   "before": "../../../recon/libs/lt1quat/quat_lt1.h",
+   "after": "quat_lt1.h",
+   "target": "src/engine/core/quat_lt1.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_core.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_core.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_core.cpp",
+   "new": "src/renderer/d3d/d3d_model_core.cpp",
+   "line": 255,
+   "before": "../../../recon/libs/lt1quat/quat_lt1.h",
+   "after": "quat_lt1.h",
+   "target": "src/engine/core/quat_lt1.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_core.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_core.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_core.cpp",
+   "new": "src/renderer/d3d/d3d_model_core.cpp",
+   "line": 256,
+   "before": "../../../recon/engine/DE/win/counter.h",
+   "after": "counter.h",
+   "target": "src/engine/platform/win32/counter.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_core.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_core.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_draw.cpp",
+   "new": "src/renderer/d3d/d3d_model_draw.cpp",
+   "line": 27,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_draw.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_draw.cpp",
+    "soft.ren@sdk24.2a/recon/renderer/d3d/d3d_model_draw.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_pose.cpp",
+   "new": "src/renderer/d3d/d3d_model_pose.cpp",
+   "line": 23,
+   "before": "../../../recon/libs/lt1quat/quat_lt1.h",
+   "after": "quat_lt1.h",
+   "target": "src/engine/core/quat_lt1.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_pose.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_pose.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_shadow_geometry.cpp",
+   "new": "src/renderer/d3d/d3d_model_shadow_geometry.cpp",
+   "line": 14,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_shadow_geometry.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_shadow_geometry.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_model_shadow_no_clip.cpp",
+   "new": "src/renderer/d3d/d3d_model_shadow_no_clip.cpp",
+   "line": 8,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_model_shadow_no_clip.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_model_shadow_no_clip.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_optimizedsurface.cpp",
+   "new": "src/renderer/d3d/d3d_optimizedsurface.cpp",
+   "line": 10,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_optimizedsurface.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_optimizedsurface.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_panning_sky.cpp",
+   "new": "src/renderer/d3d/d3d_panning_sky.cpp",
+   "line": 8,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_panning_sky.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_panning_sky.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_quat_convert.cpp",
+   "new": "src/renderer/d3d/d3d_quat_convert.cpp",
+   "line": 3,
+   "before": "../../libs/lt1quat/quat_lt1.h",
+   "after": "quat_lt1.h",
+   "target": "src/engine/core/quat_lt1.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_quat_convert.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_world_material.cpp",
+   "new": "src/renderer/d3d/d3d_world_material.cpp",
+   "line": 9,
+   "before": "renderer_jupiter/3d_ops.h",
+   "after": "3d_ops.h",
+   "target": "src/renderer/common/3d_ops.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_world_material.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_world_visibility_storage.cpp",
+   "new": "src/renderer/d3d/d3d_world_visibility_storage.cpp",
+   "line": 8,
+   "before": "../../libs/misc/renderer/Dynarray.h",
+   "after": "libraries/stdlith/renderer/Dynarray.h",
+   "target": "src/libraries/stdlith/renderer/Dynarray.h",
+   "src_relative": true,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_world_visibility_storage.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_world_visibility_storage.cpp"
+   ]
+  },
+  {
+   "old": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+   "new": "src/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+   "line": 698,
+   "before": "../../libs/misc/common/struct_bank.h",
+   "after": "struct_bank.h",
+   "target": "src/libraries/stdlith/struct_bank.h",
+   "src_relative": false,
+   "units": [
+    "d3d.ren/recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+    "d3d.ren@sdk24.2a/recon/renderer/d3d/d3d_worldpoly_singlepass.cpp"
+   ]
+  }
+ ],
+ "guarded_reopens": {
+  "count": 27899,
+  "sha256": "a1717cb61b3ec1e7e0d13036a866d1770242071c3f7737b31550e5fb85c4b7f3",
+  "reason": "previously opened guarded header emitted no tokens"
+ },
+ "baseline_compare": {
+  "clean_parent": [
+   "Client.exe           strict 2419 -> 2419 (+0), objects identical 110 of 113",
+   "Server.dll           strict 1705 -> 1705 (+0), objects identical 74 of 78",
+   "d3d.ren              strict 391 -> 391 (+0), objects identical 1 of 63",
+   "d3d.ren@sdk24.2a     strict 347 -> 347 (+0), objects identical 2 of 59",
+   "ima.dll              strict 93 -> 93 (+0), objects identical 5 of 5",
+   "soft.ren             strict 161 -> 161 (+0), objects identical 2 of 35",
+   "soft.ren@sdk24.2a    strict 143 -> 143 (+0), objects identical 3 of 34",
+   "softsnd.dll          strict 182 -> 182 (+0), objects identical 13 of 13",
+   "RESULT: nothing lost"
+  ],
+  "pre_consolidation": [
+   "Client.exe           strict 2419 -> 2419 (+0), objects identical 108 of 113",
+   "Server.dll           strict 1705 -> 1705 (+0), objects identical 73 of 78",
+   "note d3d.ren: reviewed move 0xae40 d3d_bind_world_texture.obj!?d3d_BindWorldTexture@@YAHPAUSharedTexture@@H@Z -> drawsprite.obj!?d3d_BindWorldTexture@@YAHPAUSharedTexture@@H@Z",
+   "note d3d.ren: reviewed move 0x9290 d3d_clippoly.obj!?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z -> d3d_panning_sky.obj!?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z",
+   "note d3d.ren: reviewed move 0x8f20 d3d_clippoly.obj!?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z -> d3d_sky_objects.obj!?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z",
+   "note d3d.ren: reviewed move 0xfb60 d3d_model_quat.obj!?MatMul@@YAXPAUDMatrix@@00@Z -> common_draw.obj!?MatMul@@YAXPAUDMatrix@@00@Z",
+   "note d3d.ren: reviewed move 0x2e460 project_screen.obj!?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z -> appheaders_inl_plain.obj!?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+   "note d3d.ren: reviewed move 0x3b010 project_screen.obj!?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z -> d3d_world_lightmap_dualpass.obj!?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z",
+   "note d3d.ren: reviewed move 0xac10 transform.obj!?quat_ConvertToMatrix@@YAXPAMQAY03M@Z -> d3d_quat_convert.obj!?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+   "d3d.ren              strict 394 -> 391 (+4), objects identical 1 of 62",
+   "d3d.ren@sdk24.2a     strict 347 -> 347 (+0), objects identical 2 of 59",
+   "ima.dll              strict 93 -> 93 (+0), objects identical 5 of 5",
+   "soft.ren             strict 161 -> 161 (+0), objects identical 1 of 35",
+   "soft.ren@sdk24.2a    strict 143 -> 143 (+0), objects identical 2 of 34",
+   "softsnd.dll          strict 182 -> 182 (+0), objects identical 13 of 13",
+   "RESULT: nothing lost"
+  ]
+ },
+ "object_differences": [
+  {
+   "image": "Client.exe",
+   "reason": "VC5 COFF symbol-table order with identical code, data and relocation targets",
+   "objects": [
+    "DPlayDriver2.obj",
+    "Packet.obj",
+    "serverde_impl.obj"
+   ]
+  },
+  {
+   "image": "Server.dll",
+   "reason": "VC5 COFF symbol-table order with identical code, data and relocation targets",
+   "objects": [
+    "DPlayDriver2.obj",
+    "NetMgr.obj",
+    "Packet.obj",
+    "serverde_impl.obj"
+   ]
+  },
+  {
+   "image": "d3d.ren",
+   "reason": "ICL code-generation variation",
+   "objects": [
+    "d3d_model_pose.obj"
+   ]
+  },
+  {
+   "image": "d3d.ren",
+   "reason": "ICL object metadata",
+   "objects": [
+    "3d_ops.obj",
+    "appheaders_inl_h.obj",
+    "appheaders_inl_o1.obj",
+    "appheaders_inl_plain.obj",
+    "common_draw.obj",
+    "common_init.obj",
+    "common_stuff.obj",
+    "counter.obj",
+    "d3d_bsp_segment_query.obj",
+    "d3d_clippoly.obj",
+    "d3d_device_enumeration.obj",
+    "d3d_draw.obj",
+    "d3d_drawqueues.obj",
+    "d3d_drawstate.obj",
+    "d3d_dynamic_lightmap.obj",
+    "d3d_extra_consolevars.obj",
+    "d3d_fill_info.obj",
+    "d3d_globals.obj",
+    "d3d_init.obj",
+    "d3d_lightadd.obj",
+    "d3d_lightmap_pages.obj",
+    "d3d_line_systems.obj",
+    "d3d_list_device_caps.obj",
+    "d3d_model_backend.obj",
+    "d3d_model_core.obj",
+    "d3d_model_debug_bounds.obj",
+    "d3d_model_draw.obj",
+    "d3d_model_module_lifecycle.obj",
+    "d3d_model_quat.obj",
+    "d3d_model_shadow_geometry.obj",
+    "d3d_model_shadow_helpers.obj",
+    "d3d_model_shadow_no_clip.obj",
+    "d3d_objectqueues.obj",
+    "d3d_optimizedsurface.obj",
+    "d3d_panning_sky.obj",
+    "d3d_particle_driver.obj",
+    "d3d_particles.obj",
+    "d3d_polygrid_queues.obj",
+    "d3d_quat_convert.obj",
+    "d3d_renderer_tables.obj",
+    "d3d_sky.obj",
+    "d3d_sky_objects.obj",
+    "d3d_surface.obj",
+    "d3d_texture.obj",
+    "d3d_texture_format_storage.obj",
+    "d3d_world_cached.obj",
+    "d3d_world_dispatch.obj",
+    "d3d_world_gouraud.obj",
+    "d3d_world_light_add.obj",
+    "d3d_world_lightmap_dualpass.obj",
+    "d3d_world_visibility_storage.obj",
+    "d3d_worldmodel_queues.obj",
+    "d3d_worldpoly_singlepass.obj",
+    "drawobjects.obj",
+    "drawsprite.obj",
+    "drawsprite_xform.obj",
+    "lt1_port_abi.obj",
+    "project_screen.obj",
+    "renderer_visit_pvs.obj",
+    "transform.obj",
+    "world_visibility.obj"
+   ]
+  },
+  {
+   "image": "d3d.ren@sdk24.2a",
+   "reason": "ICL code-generation variation",
+   "objects": [
+    "d3d_model_pose.obj"
+   ]
+  },
+  {
+   "image": "d3d.ren@sdk24.2a",
+   "reason": "ICL object metadata",
+   "objects": [
+    "3d_ops.obj",
+    "appheaders_inl_o1.obj",
+    "appheaders_inl_plain.obj",
+    "common_draw.obj",
+    "common_init.obj",
+    "counter.obj",
+    "d3d_bsp_segment_query.obj",
+    "d3d_clip.obj",
+    "d3d_device_enumeration.obj",
+    "d3d_draw.obj",
+    "d3d_drawqueues.obj",
+    "d3d_drawstate.obj",
+    "d3d_dynamic_lightmap.obj",
+    "d3d_extra_consolevars.obj",
+    "d3d_fill_info.obj",
+    "d3d_init.obj",
+    "d3d_lightmap_pages.obj",
+    "d3d_line_systems.obj",
+    "d3d_list_device_caps.obj",
+    "d3d_model_backend.obj",
+    "d3d_model_core.obj",
+    "d3d_model_debug_bounds.obj",
+    "d3d_model_draw.obj",
+    "d3d_model_module_lifecycle.obj",
+    "d3d_model_quat.obj",
+    "d3d_model_shadow_geometry.obj",
+    "d3d_model_shadow_helpers.obj",
+    "d3d_model_shadow_no_clip.obj",
+    "d3d_objectqueues.obj",
+    "d3d_optimizedsurface.obj",
+    "d3d_panning_sky.obj",
+    "d3d_particle_driver.obj",
+    "d3d_particles.obj",
+    "d3d_polygrid_queues.obj",
+    "d3d_renderer_tables.obj",
+    "d3d_sky.obj",
+    "d3d_sky_objects.obj",
+    "d3d_surface.obj",
+    "d3d_texture.obj",
+    "d3d_texture_format_storage.obj",
+    "d3d_world_cached.obj",
+    "d3d_world_dispatch.obj",
+    "d3d_world_gouraud.obj",
+    "d3d_world_light_add.obj",
+    "d3d_world_lightmap_dualpass.obj",
+    "d3d_world_material.obj",
+    "d3d_world_visibility_storage.obj",
+    "d3d_worldmodel_queues.obj",
+    "d3d_worldpoly_singlepass.obj",
+    "drawobjects.obj",
+    "drawsprite.obj",
+    "lt1_port_abi.obj",
+    "project_screen.obj",
+    "renderer_visit_pvs.obj",
+    "transform.obj",
+    "world_visibility.obj"
+   ]
+  },
+  {
+   "image": "soft.ren",
+   "reason": "ICL object metadata",
+   "objects": [
+    "3d_ops.obj",
+    "appheaders_inl_h.obj",
+    "common_draw.obj",
+    "common_init.obj",
+    "common_stuff.obj",
+    "counter.obj",
+    "d3d_device_enumeration.obj",
+    "d3d_renderer_tables.obj",
+    "d3d_surface.obj",
+    "drawmodel.obj",
+    "drawobjects.obj",
+    "drawsprite.obj",
+    "lt1_port_abi.obj",
+    "project_screen.obj",
+    "renderer_visit_pvs.obj",
+    "setupmodel.obj",
+    "soft_bsp_segment_query.obj",
+    "soft_device.obj",
+    "soft_draw.obj",
+    "soft_gradients.obj",
+    "soft_gradients_affine.obj",
+    "soft_gradients_perspective.obj",
+    "soft_objectqueues.obj",
+    "soft_polyraster.obj",
+    "soft_scanline.obj",
+    "soft_sky.obj",
+    "soft_stipple.obj",
+    "soft_stubs.obj",
+    "soft_texture.obj",
+    "transform_q.obj",
+    "transform_s.obj",
+    "w_get_light_val.obj",
+    "world_visibility.obj"
+   ]
+  },
+  {
+   "image": "soft.ren@sdk24.2a",
+   "reason": "ICL object metadata",
+   "objects": [
+    "3d_ops.obj",
+    "common_draw.obj",
+    "common_init.obj",
+    "counter.obj",
+    "d3d_clip.obj",
+    "d3d_device_enumeration.obj",
+    "d3d_model_draw.obj",
+    "d3d_renderer_tables.obj",
+    "d3d_surface.obj",
+    "drawobjects.obj",
+    "drawsprite.obj",
+    "lt1_port_abi.obj",
+    "project_screen.obj",
+    "renderer_visit_pvs.obj",
+    "soft_bsp_segment_query.obj",
+    "soft_device.obj",
+    "soft_draw.obj",
+    "soft_gradients.obj",
+    "soft_gradients_affine.obj",
+    "soft_gradients_perspective.obj",
+    "soft_objectqueues.obj",
+    "soft_polyraster.obj",
+    "soft_scanline.obj",
+    "soft_sky.obj",
+    "soft_stipple.obj",
+    "soft_stubs.obj",
+    "soft_texture.obj",
+    "transform_q.obj",
+    "transform_s.obj",
+    "w_get_light_val.obj",
+    "world_visibility.obj"
+   ]
+  }
+ ],
+ "objects": {
+  "Server.dll": 78,
+  "Client.exe": 113,
+  "d3d.ren": 63,
+  "soft.ren": 35,
+  "d3d.ren@sdk24.2a": 59,
+  "soft.ren@sdk24.2a": 34,
+  "softsnd.dll": 13,
+  "ima.dll": 5
+ },
+ "full_receipt": {
+  "sha256": "02d8ab0d0f76529deb7c189ebef801deeab066d6a114900b53b006b57160e05b",
+  "bytes": 8808356,
+  "note": "kept outside git in build/archive"
+ }
+}

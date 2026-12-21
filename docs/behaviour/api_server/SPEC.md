@@ -18,7 +18,7 @@
 
 The original interface is in `assets/blood2src/AppHeaders/server_de.h` lines 138 onward. The constructor installs a 166-assignment table and creates server-specific CommonLT and PhysicsLT objects. Model operations are direct table entries or a CommonLT forwarding method. This SDK has no separate ModelLT accessor. The two accessor bodies and GetObjectType are inline game-side source evidence. Their citations below prove engine construction or the delegated method. They do not assert standalone SDK method RVAs.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetupServerDE 0x2276e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::~LTServerDE 0x223d1`
+`src/engine/server/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2` · `src/engine/server/serverde_impl.cpp::si_SetupServerDE 0x2276e` · `src/engine/server/serverde_impl.cpp::LTServerDE::~LTServerDE 0x223d1`
 
 Caller paths are relative to `assets/blood2src/`. The census matches member calls in released ObjectDLL sources, Shared code and included engine objects against the SDK declarations, excluding comments and unrelated receivers. Each entry has a call witness from a project-listed file or included engine source. ObjectDLL/ObjectDLL.dsp:517 builds AppHeaders/cpp_engineobjects_de.cpp which includes engineobjects.c at line 15. Inline references to the common type getter are folded into GetObjectType. Slots without game call sites are excluded, including plausible SDK-only methods. This is a source inventory including conditional code. It does not establish that each call survives preprocessing or executes in any one retail configuration.
 
@@ -45,16 +45,16 @@ The sub-interface chain called directly by game code is Common → CreateMessage
 * Unless stated, effects occur synchronously, with no direct callback, message or delayed action. Query values are snapshots at the call. A change mark requests downstream replication per [N F08](../servernet/SPEC.md#f08-frame-finish-and-accumulated-changes) and O01–O10. It does not send immediately. Void setters have no return value. The effect described is the game-visible state at that boundary.
 * A pointer or reference is required unless explicitly optional or checked. Unchecked NULL, stale, fabricated or wrong-kind handles can fault or access unrelated storage. No uniform error sentinel, bounds repair or liveness check is implied. Preserve diagnostics safely in the fork. Never reproduce unsafe memory access to match an invalid input. A failed checked call leaves outputs unchanged unless stated. No extra value clamp is implied. Units are world units, seconds and radians except where specified.
 * From AppHeaders/de_codes.h:149–232, OK=0, ERR=DE_ERROR 1, NW=DE_NOTINWORLD 21, NODE=DE_NODENOTFOUND 59, INVALID=DE_INVALIDPARAMS 60, NF=DE_NOTFOUND 61, NC=LT_NOCHANGE 70, NI=LT_NOTINITIALIZED 73. DBOOL is char, distinct from DRESULT. A false boolean and OK both have numeric value zero. N in buffer expressions is the supplied capacity. strncpy(N−1) pads short input but may omit a terminator. Nonpositive signed capacities are unsafe. Treat overflow of unbounded formatting as outside safe input.
-* **P lookup** scans the current server property list head first using case-sensitive strcmp. Missing or wrong type gives NF before output writes, matching type gives OK. No schema conversion except inside GetPropGeneric. In the fork `src/engine/objects.cpp::Objects::property` uses the top context with `src/engine/properties.h::Properties` (CaseLess). Restore exact keys for every P lookup. `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
-* **Dirty flags** require INWORLD or the helper returns 25. An invalid object-map record gives ERR. On first mark when tracking with a world, prepend to the change list. OR flags into the current mask and return OK. Callers here ignore helper failure unless specified. `recon/engine/DE/MiniServ/serverde_impl.cpp::SetObjectChangeFlags 0x1f0ad` (body in recon/engine/include/managers/servermgr_lt1.h:1092).
-* **BSP membership** on SetObjectFlags requires a world and either an SFX message or at least one of VISIBLE, SOLID, TOUCH_NOTIFY, RAYHIT, FORCECLIENTUPDATE, GOTHRUWORLD with FORCEOPTIMIZEOBJECT clear. Insert if required and absent, remove otherwise when not required. `recon/engine/DE/MiniServ/S_Object.cpp::sm_UpdateInBspStatus 0x1ed47` · `recon/engine/DE/MiniServ/S_Object.cpp::CanOptimizeObject 0x1ed95`
-* **Q conversion** uses x,y,z,spin, s=2/(x²+y²+z²+spin²). With ab denoting a·(b·s) and w=spin, the rows are (1−(yy+zz),xy−wz,xz+wy), (xy+wz,1−(xx+zz),yz−wx), (xz−wy,yz+wx,1−(xx+yy)). Inverse uses trace+1, switching below 0.00001 to the largest diagonal with ties favoring X then Y. Keep the matrix conversion for quaternion sign parity. `recon/engine/units/engine_avp2/de_objects.cpp::quat_ConvertToMatrix 0x8532` · `recon/engine/DE/Shared/impl_common.cpp::quat_ConvertFromMatrix 0xf670` · recon/libs/lt1quat/quat_lt1.h:35–118.
-* **F replacement details** apply to both filename methods. Missing model or sprite retries models/default.abc or sprites/default.spr. Both missing gives 22, bad model load can give 24. Nonempty missing skin tries skins/default.dtx without requiring success. Empty input skips skin registration. Reinitialize tracker index 0 with callbacks, or clear sprite clipper to INVALID_HPOLY. On success write object ID, file ID, skin ID or FFFF as words. Send SMSG_CHANGEOBJECTFILENAMES (15) guaranteed to each client with CF_SENTINFO now. Only then remap each valid old attachment socket by name in the new model, leaving unmatched indices unchanged. `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `recon/engine/units/managers/server_extradata.cpp::se_InitModel 0x20058` · `recon/engine/units/managers/server_extradata.cpp::se_InitSprite 0x20187` · `recon/engine/units/managers/server_extradata.cpp::se_LoadModel 0x1feec` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode 0xf39c`
+* **P lookup** scans the current server property list head first using case-sensitive strcmp. Missing or wrong type gives NF before output writes, matching type gives OK. No schema conversion except inside GetPropGeneric. In the fork `src/engine/objects.cpp::Objects::property` uses the top context with `src/engine/properties.h::Properties` (CaseLess). Restore exact keys for every P lookup. `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
+* **Dirty flags** require INWORLD or the helper returns 25. An invalid object-map record gives ERR. On first mark when tracking with a world, prepend to the change list. OR flags into the current mask and return OK. Callers here ignore helper failure unless specified. `src/engine/server/serverde_impl.cpp::SetObjectChangeFlags 0x1f0ad` (body in src/engine/server/servermgr_lt1.h:1092).
+* **BSP membership** on SetObjectFlags requires a world and either an SFX message or at least one of VISIBLE, SOLID, TOUCH_NOTIFY, RAYHIT, FORCECLIENTUPDATE, GOTHRUWORLD with FORCEOPTIMIZEOBJECT clear. Insert if required and absent, remove otherwise when not required. `src/engine/server/S_Object.cpp::sm_UpdateInBspStatus 0x1ed47` · `src/engine/server/S_Object.cpp::CanOptimizeObject 0x1ed95`
+* **Q conversion** uses x,y,z,spin, s=2/(x²+y²+z²+spin²). With ab denoting a·(b·s) and w=spin, the rows are (1−(yy+zz),xy−wz,xz+wy), (xy+wz,1−(xx+zz),yz−wx), (xz−wy,yz+wx,1−(xx+yy)). Inverse uses trace+1, switching below 0.00001 to the largest diagonal with ties favoring X then Y. Keep the matrix conversion for quaternion sign parity. `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670` · src/engine/core/quat_lt1.h:35–118.
+* **F replacement details** apply to both filename methods. Missing model or sprite retries models/default.abc or sprites/default.spr. Both missing gives 22, bad model load can give 24. Nonempty missing skin tries skins/default.dtx without requiring success. Empty input skips skin registration. Reinitialize tracker index 0 with callbacks, or clear sprite clipper to INVALID_HPOLY. On success write object ID, file ID, skin ID or FFFF as words. Send SMSG_CHANGEOBJECTFILENAMES (15) guaranteed to each client with CF_SENTINFO now. Only then remap each valid old attachment socket by name in the new model, leaving unmatched indices unchanged. `src/engine/server/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `src/engine/server/server_extradata.cpp::se_InitModel 0x20058` · `src/engine/server/server_extradata.cpp::se_InitSprite 0x20187` · `src/engine/server/server_extradata.cpp::se_LoadModel 0x1feec` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c`
 * **B message boundary** applies to all CSBase rows. NULL writer gives INVALID. A successful wrapper usually reports OK even when individual field writes overflow. Packet cursor and length start at 1. Capacity is 1024 normally, 8192 for save/load payloads. Little-endian typed writes need cursor+size strictly below capacity, else set error mask 0x4 without advancing. Raw writes clip at capacity. Typed reads require end below allocation and ≤DataLen, else set mask 0x2 and do not advance. Returned scalar on overrun is indeterminate. After each full FL operation with remaining bytes ≤0, rewind immediately to 1 unless saving mask 0x1 is set. Plain string and NULL nested reads are exceptions. See [N M01](../servernet/SPEC.md#m01-game-message-envelope-and-routing)–M08. OpenBlood2 `src/game/server_messages.cpp::ServerAdapter::append` permits 65536 bytes, rejects oversized writes and mixed typed fields. `ServerAdapter::readable` rewinds on the next non-load read and rejects truncation. These differences count even where valid bytes agree.
-* `recon/libs/packet/Packet.cpp::packet_Get 0x1afe6` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_SaveObjectData 0xced6` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreNextObject 0xdedc` · `recon/engine/units/engine_avp2/lmessage.cpp::CheckAutoReset 0x12a8e` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::GetStatus 0x12fa5` · `recon/libs/packet/Packet.cpp::CPacket::WriteRaw 0x1b130`. CPacket templates in recon/libs/packet/packet.h:213–254, exact instantiations in recon/engine/units/engine_avp2/lmessage.cpp::CPacket::ReadType 0x10a79, 0xb548, 0x10ae1, 0x10b4b and WriteType 0x10bb5, 0xb5b5, 0xb649, 0x10c42 in byte, word, dword, float order.
-* **R reference lookup** reads a word. FFFF gives NULL. Otherwise ordinary packets require an in-range object-map record of object type. Saving packets scan each type list for the serialization ID, breaking only the inner loop on a hit. Unmatched remains NULL. `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8` · `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
+* `src/engine/networking/Packet.cpp::packet_Get 0x1afe6` · `src/engine/objects/game_serialize.cpp::sm_SaveObjectData 0xced6` · `src/engine/objects/game_serialize.cpp::sm_RestoreNextObject 0xdedc` · `src/engine/networking/lmessage.cpp::CheckAutoReset 0x12a8e` · `src/engine/networking/lmessage.cpp::LMessageImpl::GetStatus 0x12fa5` · `src/engine/networking/Packet.cpp::CPacket::WriteRaw 0x1b130`. CPacket templates in src/engine/networking/packet.h:213–254, exact instantiations in src/engine/networking/lmessage.cpp::CPacket::ReadType 0x10a79, 0xb548, 0x10ae1, 0x10b4b and WriteType 0x10bb5, 0xb5b5, 0xb649, 0x10c42 in byte, word, dword, float order.
+* **R reference lookup** reads a word. FFFF gives NULL. Otherwise ordinary packets require an in-range object-map record of object type. Saving packets scan each type list for the serialization ID, breaking only the inner loop on a hit. Unmatched remains NULL. `src/engine/server/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8` · `src/engine/server/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
 
-**Change masks.** In recon/engine/DE/MiniServ/serverde_impl.cpp:298–305, CF_ROTATION, CF_FLAGS, CF_SCALE, CF_MODELINFO, CF_RENDERINFO, CF_ATTACHMENTS, CF_SNAPROTATION and CF_SENTINFO are respectively 0x4, 0x8, 0x10, 0x20, 0x40, 0x100, 0x400 and 0x1000. Their producers are cited per call. CF_SENTINFO is a recipient condition for filename changes. A bit number here is zero-based, a mask is the value tested.
+**Change masks.** In src/engine/server/serverde_impl.cpp:298–305, CF_ROTATION, CF_FLAGS, CF_SCALE, CF_MODELINFO, CF_RENDERINFO, CF_ATTACHMENTS, CF_SNAPROTATION and CF_SENTINFO are respectively 0x4, 0x8, 0x10, 0x20, 0x40, 0x100, 0x400 and 0x1000. Their producers are cited per call. CF_SENTINFO is a recipient condition for filename changes. A bit number here is zero-based, a mask is the value tested.
 
 **Bit numbers.** The object bits below use AppHeaders/basetypes_de.h:269–377. VISIBLE, SOLID, TOUCH_NOTIFY, RAYHIT, FORCECLIENTUPDATE, GOTHRUWORLD and FORCEOPTIMIZEOBJECT are bits 0, 13, 16, 22, 24, 21 and 28 respectively. Sound masks from AppHeaders/basedefs_de.h:564–576 are LOCAL 0, AMBIENT 1, 3D 2, LOOP 4, ATTACHED 8, GETHANDLE 16, TIME 32, CTRL_VOL 64, REVERB 128, CLIENT 256, TIMESYNC 512, FILESTREAM 1024 and CLIENTLOCAL 2048. Only the listed branch conditions in PlaySound choose track allocation. The remaining flags travel with the request. See [N O11](../servernet/SPEC.md#o11-sound-subrecords-and-range) for transmission.
 
@@ -62,7 +62,7 @@ The sub-interface chain called directly by game code is Common → CreateMessage
 
 The object fields start at radius 1 and +0x64 equal to 1. ChangeObjectDimensions stores length(dims)+0.5 and dot(dims,dims). SetupWorldModelDims instead stores length(dims)+0.1 and the square of that padded radius. These terms must stay separate. With ordinary resized half-extents (1,4,1), query radius 1 and center offset (3,0,0), a visited server object passes 9 < 2·(√18+0.5)+18+1. The fork rejects on X because 3 > 1+1. This is a calculated discriminator, not a recorded game trace.
 
-`recon/engine/DE/MiniServ/ServerMgr.cpp::sm_CreateServerData 0x27158` · `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `recon/engine/DE/Shared/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_RecurseAndFindObjectsInSphere 0x23133` · `src/game/server_physics.cpp::ServerAdapter::CollectObjectsTouchingSphere L29`
+`src/engine/server/ServerMgr.cpp::sm_CreateServerData 0x27158` · `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `src/engine/physics/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `src/engine/server/serverde_impl.cpp::si_RecurseAndFindObjectsInSphere 0x23133` · `src/game/server_physics.cpp::ServerAdapter::CollectObjectsTouchingSphere L29`
 
 ### Other first-pass regression cases
 
@@ -83,7 +83,7 @@ The object fields start at radius 1 and +0x64 equal to 1. ChangeObjectDimensions
 
 Inline server_de.h:150 returns the stored CommonLT pointer. Factory fills the table first, then allocates ServerCommonLT with this manager. No lazy initialization or per-call reference increment.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetupServerDE 0x2276e`
+`src/engine/server/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2` · `src/engine/server/serverde_impl.cpp::si_SetupServerDE 0x2276e`
 
 <a id="api-physics"></a>
 
@@ -93,7 +93,7 @@ Inline server_de.h:150 returns the stored CommonLT pointer. Factory fills the ta
 
 Inline server_de.h:151 returns the stored PhysicsLT pointer, constructed after Common. Both live until server interface destruction, physics deleted first.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2`
+`src/engine/server/serverde_impl.cpp::LTServerDE::CreateLTServerDE 0x215b2`
 
 <a id="api-getobjecttype"></a>
 
@@ -103,7 +103,7 @@ Inline server_de.h:151 returns the stored PhysicsLT pointer, constructed after C
 
 Inline server_de.h:666 delegates to `DRESULT CommonLT::GetObjectType(HOBJECT, DDWORD*)`. NULL object gives INVALID and leaves temp unwritten, yet the inline returns short(temp) unconditionally. Otherwise OK and object type narrowed to short.
 
-`recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::GetObjectType 0xea70`
+`src/engine/core/impl_common.cpp::SharedCommonLT::GetObjectType 0xea70`
 
 <a id="api-getgameinfo"></a>
 
@@ -113,7 +113,7 @@ Inline server_de.h:666 delegates to `DRESULT CommonLT::GetObjectType(HOBJECT, DD
 
 Write borrowed game-info address, then length in bytes, OK even if absent. No copy or ownership change. Shell uses this to select game settings.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetGameInfo 0x22d8c`
+`src/engine/server/serverde_impl.cpp::si_GetGameInfo 0x22d8c`
 
 <a id="api-getclass"></a>
 
@@ -123,7 +123,7 @@ Write borrowed game-info address, then length in bytes, OK even if absent. No co
 
 Look up strlen(name) bytes in the raw 50-bucket class hash, excluding NUL. Exact spelling required. Return internal class handle or NULL on miss without faulting the session.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClass 0x22db1` · `recon/engine/DE/MiniServ/ClassMgr.cpp::InitExtraClassData 0x1791`
+`src/engine/server/serverde_impl.cpp::si_GetClass 0x22db1` · `src/engine/server/ClassMgr.cpp::InitExtraClassData 0x1791`
 
 <a id="api-getobjectclass"></a>
 
@@ -133,7 +133,7 @@ Look up strlen(name) bytes in the raw 50-bucket class hash, excluding NUL. Exact
 
 NULL gives NULL. Otherwise use the class internal entry for the current manager class index. No parent walk.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectClass 0x22e61`
+`src/engine/server/serverde_impl.cpp::si_GetObjectClass 0x22e61`
 
 <a id="api-iskindof"></a>
 
@@ -143,7 +143,7 @@ NULL gives NULL. Otherwise use the class internal entry for the current manager 
 
 Either NULL gives false. Compare class definition identity before each parent step, including self. False at end.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_IsKindOf 0x22eb3`
+`src/engine/server/serverde_impl.cpp::si_IsKindOf 0x22eb3`
 
 <a id="api-objecttohandle"></a>
 
@@ -153,7 +153,7 @@ Either NULL gives false. Compare class definition identity before each parent st
 
 NULL gives NULL, else return the instance's stored m_hObject without a liveness test.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_ObjectToHandle 0x23b94`
+`src/engine/server/serverde_impl.cpp::si_ObjectToHandle 0x23b94`
 
 <a id="api-handletoobject"></a>
 
@@ -163,7 +163,7 @@ NULL gives NULL, else return the instance's stored m_hObject without a liveness 
 
 NULL gives NULL, else return sd->m_pObject, including pending objects while storage is live.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_HandleToObject 0x23ba1`
+`src/engine/server/serverde_impl.cpp::si_HandleToObject 0x23ba1`
 
 <a id="api-createobject"></a>
 
@@ -173,7 +173,7 @@ NULL gives NULL, else return sd->m_pObject, including pending objects while stor
 
 Allocate class, MID_PRECREATE with 0, ignore callback result. Add at ID request 0xffff, return instance on OK, otherwise delete and return NULL. See [L C03](../lifecycle/SPEC.md#c03--runtime-precreate-and-publication), C07–C11.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateObject 0x23bb4` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a`
+`src/engine/server/serverde_impl.cpp::si_CreateObject 0x23bb4` · `src/engine/server/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a`
 
 <a id="api-createobjectprops"></a>
 
@@ -183,7 +183,7 @@ Allocate class, MID_PRECREATE with 0, ignore callback result. Add at ID request 
 
 Clear current property head after allocation. NULL text means empty. Parse each nonempty command into PT_STRING, name limited to 79 bytes plus NUL. Join remaining tokens with spaces until cumulative token bytes would exceed 100, excluding separators. The 104-byte value buffer has no independent separator check. Prepend so last duplicate wins. MID_PRECREATE with PRECREATE_STRINGPROP=2.0f ignoring its return, free list and clear globally before add. Same return as CreateObject. See [L C04](../lifecycle/SPEC.md#c04--string-properties-and-scope).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateObjectProps 0x23c4f` · `recon/engine/units/engine_avp2/conparse.cpp::cp_Parse 0x4691` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_CreateObjectProps 0x23c4f` · `src/engine/console/conparse.cpp::cp_Parse 0x4691` · `src/engine/server/ServerMgr.cpp::sm_AddObjectToWorld 0x2736a` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-removeobject"></a>
 
@@ -193,7 +193,7 @@ Clear current property head after allocation. NULL text means empty. Parse each 
 
 NULL ignored. Enqueue immediately, destruction deferred per [L R01](../lifecycle/SPEC.md#r01--removal-request-and-pending-lifetime)–R04. No synchronous destructor promised.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RemoveObject 0x23e05` · `recon/engine/DE/MiniServ/S_Object.cpp::AddObjectToRemoveList 0x1f677`
+`src/engine/server/serverde_impl.cpp::si_RemoveObject 0x23e05` · `src/engine/server/S_Object.cpp::AddObjectToRemoveList 0x1f677`
 
 <a id="api-getobjectname"></a>
 
@@ -203,7 +203,7 @@ NULL ignored. Enqueue immediately, destruction deferred per [L R01](../lifecycle
 
 Named object returns borrowed hash key. NULL or unnamed returns a shared empty string, never a NULL sentinel.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectName 0x24e67`
+`src/engine/server/serverde_impl.cpp::si_GetObjectName 0x24e67`
 
 <a id="api-getnextobject"></a>
 
@@ -213,7 +213,7 @@ Named object returns borrowed hash key. NULL or unnamed returns a shared empty s
 
 NULL starts at head.next. Otherwise take exactly one next link. Head or any inactive bit ends with NULL. No separate pending filter. See [L F02](../lifecycle/SPEC.md#f02--live-active-list-and-insertion-order), M09.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetNextObject 0x24dd6`
+`src/engine/server/serverde_impl.cpp::si_GetNextObject 0x24dd6`
 
 <a id="api-getnextinactiveobject"></a>
 
@@ -223,7 +223,7 @@ NULL starts at head.next. Otherwise take exactly one next link. Head or any inac
 
 NULL starts at tail. Otherwise take one previous link. Return NULL at sentinel or first active. Includes automatically deactivated entries. See [L M09](../lifecycle/SPEC.md#m09--class-broadcast-and-enumeration).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetNextInactiveObject 0x24e1d`
+`src/engine/server/serverde_impl.cpp::si_GetNextInactiveObject 0x24e1d`
 
 <a id="api-createobjectlist"></a>
 
@@ -233,7 +233,7 @@ NULL starts at tail. Otherwise take one previous link. Return NULL at sentinel o
 
 Allocate list from bank, set first=NULL and count=0. Caller owns list until RelinquishList.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateObjectList 0x22455`
+`src/engine/server/serverde_impl.cpp::si_CreateObjectList 0x22455`
 
 <a id="api-addobjecttolist"></a>
 
@@ -243,7 +243,7 @@ Allocate list from bank, set first=NULL and count=0. Caller owns list until Reli
 
 Allocate and prepend, increment count, return link. Duplicates and NULL object values are stored without validation.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_AddObjectToList 0x2246e`
+`src/engine/server/serverde_impl.cpp::si_AddObjectToList 0x2246e`
 
 <a id="api-removeobjectfromlist"></a>
 
@@ -253,7 +253,7 @@ Allocate and prepend, increment count, return link. Duplicates and NULL object v
 
 Traverse head first. Unlink and free only first equal handle, decrement once and return. Miss leaves list alone.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RemoveObjectFromList 0x22494`
+`src/engine/server/serverde_impl.cpp::si_RemoveObjectFromList 0x22494`
 
 <a id="api-relinquishlist"></a>
 
@@ -263,7 +263,7 @@ Traverse head first. Unlink and free only first equal handle, decrement once and
 
 Free each link from head, then list, never the objects. List pointer required even for empty.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RelinquishList 0x2241b`
+`src/engine/server/serverde_impl.cpp::si_RelinquishList 0x2241b`
 
 <a id="api-findnamedobjects"></a>
 
@@ -273,7 +273,7 @@ Free each link from head, then list, never the objects. List pointer required ev
 
 Allocate even for no results. Match raw bytes including NUL, skip GOINGAWAY, include inactive. Prepending reverse hash matches restores oldest insertion first. Empty names are unregistered. See [L M08](../lifecycle/SPEC.md#m08--named-recipient-order).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_FindNamedObjects 0x22ffc` · `recon/libs/dhashtable/dhashtable.cpp::hs_FindElement 0x8cf7` · `recon/libs/dhashtable/dhashtable.cpp::hs_FindNextElement 0x8d61`
+`src/engine/server/serverde_impl.cpp::si_FindNamedObjects 0x22ffc` · `src/engine/core/dhashtable.cpp::hs_FindElement 0x8cf7` · `src/engine/core/dhashtable.cpp::hs_FindNextElement 0x8d61`
 
 <a id="api-findobjectstouchingsphere"></a>
 
@@ -283,7 +283,7 @@ Allocate even for no results. Match raw bytes including NUL, skip GOINGAWAY, inc
 
 Allocate empty list, set shared center, r² and r+r. Walk fast BSP, skipping nodes with flags & 3. Scan each node until first object without sd. Prepend when distance² < object.radius*(r+r) + object[+0x64] + r². No box, visibility or pending test. Plane d < −r goes side 0, d > r side 1, otherwise 1 then stacked 0 (600 slots). No negative-radius guard. Accumulate profiling time and result count. Return owned list in reverse visit order. See the [numerical test](#numerical-test-for-the-sphere-query) for the two cached radius terms.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_FindObjectsTouchingSphere 0x2309a` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_RecurseAndFindObjectsInSphere 0x23133` · `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `recon/engine/DE/Shared/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_CreateServerData 0x27158`
+`src/engine/server/serverde_impl.cpp::si_FindObjectsTouchingSphere 0x2309a` · `src/engine/server/serverde_impl.cpp::si_RecurseAndFindObjectsInSphere 0x23133` · `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x17a10` · `src/engine/physics/MoveObject.cpp::SetupWorldModelDims 0x15c6f` · `src/engine/server/ServerMgr.cpp::sm_CreateServerData 0x27158`
 
 ## Properties, parsing and console state
 
@@ -295,7 +295,7 @@ Allocate empty list, set shared center, r² and r+r. Walk fast BSP, skipping nod
 
 P lookup, STRING only. Copy N−1 bytes with strncpy, return OK even when truncated. No extra NUL. N=1 writes nothing.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropString 0x237e8` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropString 0x237e8` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getpropvector"></a>
 
@@ -305,7 +305,7 @@ P lookup, STRING only. Copy N−1 bytes with strncpy, return OK even when trunca
 
 P lookup, VECTOR or COLOR. Copy three floats unchanged.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropVector 0x23848` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropVector 0x23848` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getpropcolor"></a>
 
@@ -315,7 +315,7 @@ P lookup, VECTOR or COLOR. Copy three floats unchanged.
 
 Exact alias of GetPropVector. No color normalization or clamping.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropVector 0x23848` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropVector 0x23848` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getpropreal"></a>
 
@@ -325,7 +325,7 @@ Exact alias of GetPropVector. No color normalization or clamping.
 
 P lookup, REAL only. Read raw float, no string conversion.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropReal 0x2387e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropReal 0x2387e` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getpropbool"></a>
 
@@ -335,7 +335,7 @@ P lookup, REAL only. Read raw float, no string conversion.
 
 P lookup, BOOL only. Copy stored DBOOL without normalizing.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropBool 0x238c9` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropBool 0x238c9` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getproplongint"></a>
 
@@ -345,7 +345,7 @@ P lookup, BOOL only. Copy stored DBOOL without normalizing.
 
 P lookup, LONGINT only. Convert stored float to signed Win32 long by truncation, no saturation.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropLongInt 0x238ec` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropLongInt 0x238ec` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getproprotationeuler"></a>
 
@@ -355,7 +355,7 @@ P lookup, LONGINT only. Convert stored float to signed Win32 long by truncation,
 
 P lookup, ROTATION only. Return raw x,y,z Euler radians, without a quaternion round trip. Used by RotatingDoor.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropRotationEuler 0x2394f` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818`
+`src/engine/server/serverde_impl.cpp::si_GetPropRotationEuler 0x2394f` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818`
 
 <a id="api-getpropgeneric"></a>
 
@@ -365,7 +365,7 @@ P lookup, ROTATION only. Return raw x,y,z Euler radians, without a quaternion ro
 
 P lookup without type restriction. On hit zero vector, first string byte, long, float and bool, set identity rotation. Color is separate and untouched except for VECTOR/COLOR. Numeric conversion writes %f, float, long cast and DBOOL cast, not a nonzero test. REAL/FLAGS/LONGINT use stored float, BOOL converts byte to float. STRING applies atof then sscanf("%f %f %f") to vector (partial success retained), true/false case-insensitively override numeric fields, finally strncpy original text for 200 bytes. VECTOR/COLOR set both triples and "%f %f %f". ROTATION copies Euler vector and builds quaternion, string stays empty. Unknown tag gives NF after defaults. For example a real 0.5 yields float 0.5, long 0 and DBOOL 0.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPropGeneric 0x2397e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_FindProp 0x23818` · `recon/engine/units/dutil/dutil.cpp::du_UpperStrcmp 0xae5d` · `recon/engine/DE/Shared/impl_common.cpp::ic_SetupEuler 0xfa37` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_SetNumProp 0x23b2f`
+`src/engine/server/serverde_impl.cpp::si_GetPropGeneric 0x2397e` · `src/engine/server/serverde_impl.cpp::_FindProp 0x23818` · `src/engine/core/dutil.cpp::du_UpperStrcmp 0xae5d` · `src/engine/core/impl_common.cpp::ic_SetupEuler 0xfa37` · `src/engine/server/serverde_impl.cpp::_SetNumProp 0x23b2f`
 
 <a id="api-parse"></a>
 
@@ -375,7 +375,7 @@ P lookup without type restriction. On hit zero vector, first string byte, long, 
 
 Set count=0. Skip literal spaces. Opening double quote groups until closing quote or NUL, no escape syntax. Outside quotes semicolon or control ends command after any preceding token. Consume delimiter, set next and return 1 even for empty command. NUL, empty quoted token or 30 tokens returns 0 without writing next. Store at most 80 bytes per token plus NUL and consume excess. Caller supplies storage.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_Parse 0x25a68` · `recon/engine/units/engine_avp2/conparse.cpp::cp_Parse 0x4691` · `recon/engine/units/engine_avp2/conparse.cpp::cp_GetNextToken 0x46ed`
+`src/engine/server/serverde_impl.cpp::si_Parse 0x25a68` · `src/engine/console/conparse.cpp::cp_Parse 0x4691` · `src/engine/console/conparse.cpp::cp_GetNextToken 0x46ed`
 
 <a id="api-getgameconvar"></a>
 
@@ -385,7 +385,7 @@ Set count=0. Skip literal spaces. Opening double quote groups until closing quot
 
 Case-insensitive server hash lookup including NUL, return borrowed variable or NULL. No implicit creation.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetGameConVar 0x2448d` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_FindConsoleVar 0x44cb` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_InitState 0x4345`
+`src/engine/server/serverde_impl.cpp::si_GetGameConVar 0x2448d` · `src/engine/console/concommand.cpp::cc_FindConsoleVar 0x44cb` · `src/engine/console/concommand.cpp::cc_InitState 0x4345`
 
 <a id="api-setgameconvar"></a>
 
@@ -395,7 +395,7 @@ Case-insensitive server hash lookup including NUL, return borrowed variable or N
 
 Exit LASM mode, find or add name, intern value. If pointer changes update text and cached float with atof. Apply engine binding every time. NewVar callback on creation if installed, existing edits do not set bChanged. No message from wrapper.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetGameConVar 0x24471` · `recon/engine/units/engine_jupiter/concommand.cpp::cc_SetConsoleVariable 0x42c6`
+`src/engine/server/serverde_impl.cpp::si_SetGameConVar 0x24471` · `src/engine/console/concommand.cpp::cc_SetConsoleVariable 0x42c6`
 
 <a id="api-getvarvaluefloat"></a>
 
@@ -405,7 +405,7 @@ Exit LASM mode, find or add name, intern value. If pointer changes update text a
 
 NULL gives 0. Otherwise return cached atof result, including numeric prefixes.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetVarValueFloat 0x244a4`
+`src/engine/server/serverde_impl.cpp::si_GetVarValueFloat 0x244a4`
 
 <a id="api-getvarvaluestring"></a>
 
@@ -415,7 +415,7 @@ NULL gives 0. Otherwise return cached atof result, including numeric prefixes.
 
 NULL gives NULL. Else return borrowed current text pointer.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetVarValueString 0x244b7`
+`src/engine/server/serverde_impl.cpp::si_GetVarValueString 0x244b7`
 
 ## Strings, random numbers and diagnostics
 
@@ -427,7 +427,7 @@ NULL gives NULL. Else return borrowed current text pointer.
 
 NULL gives NULL. Empty returns singleton. Otherwise allocate independent ANSI copy including NUL, refcount 1 and insert in global list.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateString 0x24188` · `recon/engine/DE/win/stringmgr.cpp::str_CreateStringAnsi 0x29811`
+`src/engine/server/serverde_impl.cpp::si_CreateString 0x24188` · `src/engine/core/stringmgr.cpp::str_CreateStringAnsi 0x29811`
 
 <a id="api-copystring"></a>
 
@@ -437,7 +437,7 @@ NULL gives NULL. Empty returns singleton. Otherwise allocate independent ANSI co
 
 NULL gives NULL. Increment reference count and return same handle, including empty.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CopyString 0x2417d` · `recon/engine/DE/win/stringmgr.cpp::str_CopyString 0x29886`
+`src/engine/server/serverde_impl.cpp::si_CopyString 0x2417d` · `src/engine/core/stringmgr.cpp::str_CopyString 0x29886`
 
 <a id="api-freestring"></a>
 
@@ -447,7 +447,7 @@ NULL gives NULL. Increment reference count and return same handle, including emp
 
 Ignore NULL and empty singleton. Decrement others, unlink and free at zero.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_FreeString 0x108c7` · `recon/engine/DE/win/stringmgr.cpp::str_FreeString 0x29893`
+`src/engine/core/impl_common.cpp::ic_FreeString 0x108c7` · `src/engine/core/stringmgr.cpp::str_FreeString 0x29893`
 
 <a id="api-getstringdata"></a>
 
@@ -457,7 +457,7 @@ Ignore NULL and empty singleton. Decrement others, unlink and free at zero.
 
 NULL gives NULL. Return borrowed byte pointer until final release.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetStringData 0x241b3` · `recon/engine/DE/win/stringmgr.cpp::str_GetStringData 0x2990e`
+`src/engine/server/serverde_impl.cpp::si_GetStringData 0x241b3` · `src/engine/core/stringmgr.cpp::str_GetStringData 0x2990e`
 
 <a id="api-comparestringsupper"></a>
 
@@ -467,7 +467,7 @@ NULL gives NULL. Return borrowed byte pointer until final release.
 
 False if either NULL, otherwise CRT case-insensitive equality.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CompareStringsUpper 0x241a3` · `recon/engine/DE/win/stringmgr.cpp::str_CompareStringsUpper 0x298e6`
+`src/engine/server/serverde_impl.cpp::si_CompareStringsUpper 0x241a3` · `src/engine/core/stringmgr.cpp::str_CompareStringsUpper 0x298e6`
 
 <a id="api-formatstring"></a>
 
@@ -477,7 +477,7 @@ False if either NULL, otherwise CRT case-insensitive equality.
 
 Without server resource module return NULL. LoadString into 5000 bytes, FormatMessage from template with varargs and allocated output. Return NULL on either failure. Copy result into HSTRING then free temporary.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_FormatString 0x24125` · `recon/engine/DE/win/stringmgr.cpp::str_FormatString 0x296f0` · `recon/engine/DE/win/stringmgr.cpp::str_CreateString 0x29791`
+`src/engine/server/serverde_impl.cpp::si_FormatString 0x24125` · `src/engine/core/stringmgr.cpp::str_FormatString 0x296f0` · `src/engine/core/stringmgr.cpp::str_CreateString 0x29791`
 
 <a id="api-random"></a>
 
@@ -487,7 +487,7 @@ Without server resource module return NULL. LoadString into 5000 bytes, FormatMe
 
 Consume one CRT rand. Store float u=rand()/32767.0f then min+(max−min)*u, inclusive endpoints. Reversed or equal bounds still consume. World start seeds CRT with 543 then asks shell to seed.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_Random 0x10a55` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859`
+`src/engine/core/impl_common.cpp::ic_Random 0x10a55` · `src/engine/server/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859`
 
 <a id="api-intrandom"></a>
 
@@ -497,7 +497,7 @@ Consume one CRT rand. Store float u=rand()/32767.0f then min+(max−min)*u, incl
 
 One CRT rand modulo (max−min+1), plus min. Inclusive, modulo bias, no swaps. Zero divisor invalid and signed overflow unsafe. Same stream as Random.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_IntRandom 0x23f6e` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859`
+`src/engine/server/serverde_impl.cpp::si_IntRandom 0x23f6e` · `src/engine/server/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859`
 
 <a id="api-bprint"></a>
 
@@ -507,7 +507,7 @@ One CRT rand modulo (max−min+1), plus min. Inclusive, modulo bias, no swaps. Z
 
 Format variadic text into 500 bytes then BPrint formats again in 500, writes byte 0 then string and broadcasts server message 13 guaranteed to clients with a connection when manager exists.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_BPrint 0x23fa0` · `recon/engine/DE/MiniServ/ServerMgr.cpp::BPrint 0x27f6e` · `recon/engine/DE/MiniServ/S_Net.cpp::SendServerMessage 0x1e0a8`
+`src/engine/server/serverde_impl.cpp::si_BPrint 0x23fa0` · `src/engine/server/ServerMgr.cpp::BPrint 0x27f6e` · `src/engine/server/S_Net.cpp::SendServerMessage 0x1e0a8`
 
 <a id="api-cprint"></a>
 
@@ -517,7 +517,7 @@ Format variadic text into 500 bytes then BPrint formats again in 500, writes byt
 
 Format into 500 bytes then pass result to dsi_PrintToConsole. That sink formats again in 500 bytes and requests yellow (255,255,0), channel 0.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CPrint 0x23fce` · `recon/engine/DE/win/dsys_interface.cpp::dsi_PrintToConsole 0xadd4`
+`src/engine/server/serverde_impl.cpp::si_CPrint 0x23fce` · `src/engine/platform/win32/dsys_interface.cpp::dsi_PrintToConsole 0xadd4`
 
 <a id="api-debugout"></a>
 
@@ -527,7 +527,7 @@ Format into 500 bytes then pass result to dsi_PrintToConsole. That sink formats 
 
 Format into 10000 bytes, OutputDebugString immediately, no gameplay message.
 
-`recon/engine/units/engine_avp2/de_objects.cpp::DebugOut 0x890b`
+`src/engine/objects/de_objects.cpp::DebugOut 0x890b`
 
 ## Scheduling, flags, links and attachments
 
@@ -539,7 +539,7 @@ Format into 10000 bytes, OutputDebugString immediately, no gameplay message.
 
 Return current manager game time as float seconds. Reads do not advance it. Reset and pause rules [N F05](../servernet/SPEC.md#f05-one-active-step-and-the-server-clock)–F10.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetTime 0x23e1e`
+`src/engine/server/serverde_impl.cpp::si_GetTime 0x23e1e`
 
 <a id="api-getframetime"></a>
 
@@ -549,7 +549,7 @@ Return current manager game time as float seconds. Reads do not advance it. Rese
 
 Return current stored float frame interval in seconds, including the last value when no step recomputes it. [N F05](../servernet/SPEC.md#f05-one-active-step-and-the-server-clock)–F06.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetFrameTime 0x23e2a`
+`src/engine/server/serverde_impl.cpp::si_GetFrameTime 0x23e2a`
 
 <a id="api-getserverflags"></a>
 
@@ -559,7 +559,7 @@ Return current stored float frame interval in seconds, including the last value 
 
 Return stored flags OR 2 during demo playback and OR 4 while caching. Read only.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetServerFlags 0x23e36`
+`src/engine/server/serverde_impl.cpp::si_GetServerFlags 0x23e36`
 
 <a id="api-setserverflags"></a>
 
@@ -569,7 +569,7 @@ Return stored flags OR 2 during demo playback and OR 4 while caching. Read only.
 
 Store and return flags & 1 only (pause). Other bits cannot force playback or caching. Step consequences [N F06](../servernet/SPEC.md#f06-pause-and-nonactive-frames).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetServerFlags 0x23e58`
+`src/engine/server/serverde_impl.cpp::si_SetServerFlags 0x23e58`
 
 <a id="api-setnextupdate"></a>
 
@@ -579,7 +579,7 @@ Store and return flags & 1 only (pause). Other bits cannot force playback or cac
 
 NULL ignored. Store float seconds unchanged even if negative. No immediate callback. [L F04](../lifecycle/SPEC.md#f04--one-shot-update-callback)–F05 controls same-frame ordering and disarming.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetNextUpdate 0x24e8d`
+`src/engine/server/serverde_impl.cpp::si_SetNextUpdate 0x24e8d`
 
 <a id="api-setobjectstate"></a>
 
@@ -589,7 +589,7 @@ NULL ignored. Store float seconds unchanged even if negative. No immediate callb
 
 NULL ignored. 1 inactive, 2 inactive with touch, 3 auto now only when enabled (ignored otherwise). Other values select active. On bit change relink inactive to tail or active to head. [L F07](../lifecycle/SPEC.md#f07--manual-and-automatic-state).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectState 0x2500c` · `recon/engine/DE/MiniServ/S_Object.cpp::sm_SetObjectStateFlags 0x1f832`
+`src/engine/server/serverde_impl.cpp::si_SetObjectState 0x2500c` · `src/engine/server/S_Object.cpp::sm_SetObjectStateFlags 0x1f832`
 
 <a id="api-setdeactivationtime"></a>
 
@@ -599,7 +599,7 @@ NULL ignored. 1 inactive, 2 inactive with touch, 3 auto now only when enabled (i
 
 NULL ignored. Set both period and remaining seconds verbatim. Wake auto sleepers preserving manual bits. If global auto on and absent from BSP, insert now. [L F08](../lifecycle/SPEC.md#f08--deactivation-countdown-and-resets).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetDeactivationTime 0x24ea3`
+`src/engine/server/serverde_impl.cpp::si_SetDeactivationTime 0x24ea3`
 
 <a id="api-pingobjects"></a>
 
@@ -609,7 +609,7 @@ NULL ignored. Set both period and remaining seconds verbatim. Wake auto sleepers
 
 NULL ignored. Requires auto mode, world and source leaf. Visit PVS now, reset positive periods to period + frame time, else raw period, wake auto sleepers. [L F09](../lifecycle/SPEC.md#f09--ping-and-visibility).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_PingObjects 0x24f1a` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_PingObjectsFromObject 0x2830a` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_ActivateObject 0x28367`
+`src/engine/server/serverde_impl.cpp::si_PingObjects 0x24f1a` · `src/engine/server/ServerMgr.cpp::sm_PingObjectsFromObject 0x2830a` · `src/engine/server/ServerMgr.cpp::sm_ActivateObject 0x28367`
 
 <a id="api-getobjectflags"></a>
 
@@ -619,7 +619,7 @@ NULL ignored. Requires auto mode, world and source leaf. Visit PVS now, reset po
 
 Return current 32-bit flags or 0 for NULL. Includes engine-written bits.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectFlags 0x24f84`
+`src/engine/server/serverde_impl.cpp::si_GetObjectFlags 0x24f84`
 
 <a id="api-setobjectflags"></a>
 
@@ -629,7 +629,7 @@ Return current 32-bit flags or 0 for NULL. Includes engine-written bits.
 
 NULL or equal does nothing. Wake physics, mark CF_FLAGS if low 16 changed, then replace full word. World model leaving BOXPHYSICS (bit 14) retransforms now. Refresh BSP inclusion last. No direct MID. [M M01](../movement/SPEC.md#m01--server-placement-and-teleport)–M03, [N O03](../servernet/SPEC.md#o03-dirty-producers-and-motion-tolerances). See [BSP membership](#reading-a-call).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFlags 0x24f93` · `recon/engine/DE/MiniServ/S_Object.cpp::sm_UpdateInBspStatus 0x1ed47` · `recon/engine/DE/Shared/MoveObject.cpp::RetransformWorldModel 0x15c43`
+`src/engine/server/serverde_impl.cpp::si_SetObjectFlags 0x24f93` · `src/engine/server/S_Object.cpp::sm_UpdateInBspStatus 0x1ed47` · `src/engine/physics/MoveObject.cpp::RetransformWorldModel 0x15c43`
 
 <a id="api-getobjectuserflags"></a>
 
@@ -639,7 +639,7 @@ NULL or equal does nothing. Wake physics, mark CF_FLAGS if low 16 changed, then 
 
 Return game user word or 0 on NULL, independent of engine flags.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectUserFlags 0x24d6f`
+`src/engine/server/serverde_impl.cpp::si_GetObjectUserFlags 0x24d6f`
 
 <a id="api-setobjectuserflags"></a>
 
@@ -649,7 +649,7 @@ Return game user word or 0 on NULL, independent of engine flags.
 
 NULL gives ERR. Changed word stored then CF_FLAGS. OK on change or equality.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectUserFlags 0x24d7c`
+`src/engine/server/serverde_impl.cpp::si_SetObjectUserFlags 0x24d7c`
 
 <a id="api-setnetflags"></a>
 
@@ -659,7 +659,7 @@ NULL gives ERR. Changed word stored then CF_FLAGS. OK on change or equality.
 
 NULL gives INVALID. For nonmodels clear NETFLAG_ANIMUNGUARANTEED (1). Store low 16 bits, OK, no change mark. [N O04](../servernet/SPEC.md#o04-stream-selection-and-record-header)–O06.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetNetFlags 0x21b5a`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetNetFlags 0x21b5a`
 
 <a id="api-createinterobjectlink"></a>
 
@@ -669,7 +669,7 @@ NULL gives INVALID. For nonmodels clear NETFLAG_ANIMUNGUARANTEED (1). Store low 
 
 Either NULL gives INVALID. Directed duplicate OK before self test, self ERR. Insert both endpoints for ordinary link. See [L R05](../lifecycle/SPEC.md#r05--ordinary-interlink-identity)–R07 for later MID_LINKBROKEN.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateInterObjectLink 0x24704` · `recon/engine/units/managers/interlink.cpp::CreateInterLink 0x11269`
+`src/engine/server/serverde_impl.cpp::si_CreateInterObjectLink 0x24704` · `src/engine/objects/interlink.cpp::CreateInterLink 0x11269`
 
 <a id="api-breakinterobjectlink"></a>
 
@@ -679,7 +679,7 @@ Either NULL gives INVALID. Directed duplicate OK before self test, self ERR. Ins
 
 Either NULL ignored. Disconnect all matching owner→other ordinary or sound links, excluding container. Silent now. [L R06](../lifecycle/SPEC.md#r06--link-edge-cases-and-explicit-break).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_BreakInterObjectLink 0x2475c` · `recon/engine/units/managers/interlink.cpp::DisconnectLinks 0x110ed`
+`src/engine/server/serverde_impl.cpp::si_BreakInterObjectLink 0x2475c` · `src/engine/objects/interlink.cpp::DisconnectLinks 0x110ed`
 
 <a id="api-createattachment"></a>
 
@@ -689,7 +689,7 @@ Either NULL ignored. Disconnect all matching owner→other ordinary or sound lin
 
 NULL endpoint INVALID. Model and non-NULL name require node else NODE. Otherwise socket −1. Prepend, optional translation copied only if supplied, NULL rotation gives identity. Allocation ERR. On success parent CF_ATTACHMENTS, optional handle out, OK. [L A01](../lifecycle/SPEC.md#a01--attachment-creation)–A03.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CreateAttachment 0x24781` · `recon/engine/units/objectmgr/objectmgr.cpp::om_CreateAttachment 0x1addb` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode 0xf39c`
+`src/engine/server/serverde_impl.cpp::si_CreateAttachment 0x24781` · `src/engine/objects/objectmgr.cpp::om_CreateAttachment 0x1addb` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c`
 
 <a id="api-removeattachment"></a>
 
@@ -699,7 +699,7 @@ NULL endpoint INVALID. Model and non-NULL name require node else NODE. Otherwise
 
 NULL INVALID, missing parent ERR, unlink failure NF. Success marks parent CF_ATTACHMENTS and returns OK. No manual removal message. [L A02](../lifecycle/SPEC.md#a02--find-and-manual-detach), A05.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RemoveAttachment 0x2487a` · `recon/engine/units/objectmgr/objectmgr.cpp::om_RemoveAttachment 0x1ae6e`
+`src/engine/server/serverde_impl.cpp::si_RemoveAttachment 0x2487a` · `src/engine/objects/objectmgr.cpp::om_RemoveAttachment 0x1ae6e`
 
 ## Spatial state and queries
 
@@ -711,7 +711,7 @@ NULL INVALID, missing parent ERR, unlink failure NF. Success marks parent CF_ATT
 
 PhysicsLT writes manager world object, OK even if NULL. Wrapper returns handle or NULL. World collision identity for AI.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetWorldObject 0x21d6e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::GetWorldObject 0x218e2`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetWorldObject 0x21d6e` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::GetWorldObject 0x218e2`
 
 <a id="api-getworldbox"></a>
 
@@ -721,7 +721,7 @@ PhysicsLT writes manager world object, OK even if NULL. Wrapper returns handle o
 
 No world or BSP gives NI, outputs untouched. Else copy BSP min then max world coordinates, OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetWorldBox 0x21bb4`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetWorldBox 0x21bb4`
 
 <a id="api-getglobalforce"></a>
 
@@ -731,7 +731,7 @@ No world or BSP gives NI, outputs untouched. Else copy BSP min then max world co
 
 NULL output INVALID, else copy current force vector unchanged, OK. [M F02](../movement/SPEC.md#f02--global-gravity-vector).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetGlobalForce 0x21d8c` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::GetGlobalForce 0x218f6`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetGlobalForce 0x21d8c` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::GetGlobalForce 0x218f6`
 
 <a id="api-setglobalforce"></a>
 
@@ -741,7 +741,7 @@ NULL output INVALID, else copy current force vector unchanged, OK. [M F02](../mo
 
 NULL INVALID. Store force, compute magnitude. Direction is force/magnitude only when magnitude >1e−5 else zero. OK. Acceleration units per second². [M F02](../movement/SPEC.md#f02--global-gravity-vector).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetGlobalForce 0x21dd8` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetGlobalForce 0x2190f` · `recon/engine/DE/win/server_interface.cpp::MotionInfo_t::SetForce 0x20fef`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetGlobalForce 0x21dd8` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetGlobalForce 0x2190f` · `src/engine/server/server_interface.cpp::MotionInfo_t::SetForce 0x20fef`
 
 <a id="api-getobjectpos"></a>
 
@@ -751,7 +751,7 @@ NULL INVALID. Store force, compute magnitude. Direction is force/magnitude only 
 
 NULL object writes zero vector. Otherwise copy stored world position. No refresh, void. [L A03](../lifecycle/SPEC.md#a03--attachment-motion-versus-display-pose).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectPos 0x24f33`
+`src/engine/server/serverde_impl.cpp::si_GetObjectPos 0x24f33`
 
 <a id="api-setobjectpos"></a>
 
@@ -761,7 +761,7 @@ NULL object writes zero vector. Otherwise copy stored world position. No refresh
 
 NULL ignored. Synchronous FullMoveObject with detach standing, change flag, move riders and teleport. [M M01](../movement/SPEC.md#m01--server-placement-and-teleport)–M03, B02. [collision]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectPos 0x24f64` · `recon/engine/units/managers/SMoveAbstract.cpp::FullMoveObject 0x28e08`
+`src/engine/server/serverde_impl.cpp::si_SetObjectPos 0x24f64` · `src/engine/server/SMoveAbstract.cpp::FullMoveObject 0x28e08`
 
 <a id="api-teleportobject"></a>
 
@@ -771,7 +771,7 @@ NULL ignored. Synchronous FullMoveObject with detach standing, change flag, move
 
 NULL object INVALID. Otherwise SetObjectPos then OK regardless of resulting displacement. [M M01](../movement/SPEC.md#m01--server-placement-and-teleport). [collision]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_TeleportObject 0x25282` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectPos 0x24f64`
+`src/engine/server/serverde_impl.cpp::si_TeleportObject 0x25282` · `src/engine/server/serverde_impl.cpp::si_SetObjectPos 0x24f64`
 
 <a id="api-moveobject"></a>
 
@@ -781,7 +781,7 @@ NULL object INVALID. Otherwise SetObjectPos then OK regardless of resulting disp
 
 NULL object INVALID. Delegate with flags 0. FullMoveObject detaches standing, sets change flag and moves riders without teleport. Return OK even on blocked result. [M M01](../movement/SPEC.md#m01--server-placement-and-teleport)–M09, [L M01](../lifecycle/SPEC.md#m01--touch-dispatch-and-collision-context)–M05 for synchronous touches. [collision]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::MoveObject 0x21cfa` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::MoveObject 0x21760` · `recon/engine/units/managers/SMoveAbstract.cpp::FullMoveObject 0x28e08`
+`src/engine/server/serverde_impl.cpp::LTServerDE::MoveObject 0x21cfa` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::MoveObject 0x21760` · `src/engine/server/SMoveAbstract.cpp::FullMoveObject 0x28e08`
 
 <a id="api-getobjectdims"></a>
 
@@ -791,7 +791,7 @@ NULL object INVALID. Delegate with flags 0. FullMoveObject detaches standing, se
 
 Wrapper discards INVALID for NULL object or output. Else copy stored half-extents in world units. Void.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetObjectDims 0x21d28` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetObjectDims 0xef97`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetObjectDims 0x21d28` · `src/engine/core/impl_common.cpp::PhysicsLT::GetObjectDims 0xef97`
 
 <a id="api-setobjectdims"></a>
 
@@ -801,7 +801,7 @@ Wrapper discards INVALID for NULL object or output. Else copy stored half-extent
 
 Copy input before NULL checks, so NULL vector unsafe. NULL object, container or world model INVALID. DebugMaxDims excess only logs. ChangeObjectDimensions with push off. OK or copy adjusted dimensions back and ERR. [M M10](../movement/SPEC.md#m10--changing-dimensions-under-obstruction). [collision]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetObjectDims 0x21d3e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4` · `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x17a10`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetObjectDims 0x21d3e` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4` · `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x17a10`
 
 <a id="api-setobjectdims2"></a>
 
@@ -811,7 +811,7 @@ Copy input before NULL checks, so NULL vector unsafe. NULL object, container or 
 
 Same checks and in/out failure rule as SetObjectDims but SETDIMS_PUSHOBJECTS enabled. [M M10](../movement/SPEC.md#m10--changing-dimensions-under-obstruction), B06. [collision]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetObjectDims2 0x21d56` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4` · `recon/engine/DE/Shared/MoveObject.cpp::ChangeObjectDimensions 0x17a10`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetObjectDims2 0x21d56` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetObjectDims 0x217b4` · `src/engine/physics/MoveObject.cpp::ChangeObjectDimensions 0x17a10`
 
 <a id="api-getvelocity"></a>
 
@@ -821,7 +821,7 @@ Same checks and in/out failure rule as SetObjectDims but SETDIMS_PUSHOBJECTS ena
 
 Either NULL INVALID, else copy current velocity in units/s, OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetVelocity 0x21c6c` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetVelocity 0xed37`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetVelocity 0x21c6c` · `src/engine/core/impl_common.cpp::PhysicsLT::GetVelocity 0xed37`
 
 <a id="api-setvelocity"></a>
 
@@ -831,7 +831,7 @@ Either NULL INVALID, else copy current velocity in units/s, OK.
 
 Either NULL INVALID. Squared delta <0.001 returns OK unchanged. Otherwise set APPLYPHYSICS then copy and return OK. [M F03](../movement/SPEC.md#f03--initial-physical-properties-and-wake-up).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetVelocity 0x21c82` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetVelocity 0x2162e`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetVelocity 0x21c82` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetVelocity 0x2162e`
 
 <a id="api-getacceleration"></a>
 
@@ -841,7 +841,7 @@ Either NULL INVALID. Squared delta <0.001 returns OK unchanged. Otherwise set AP
 
 Either NULL INVALID, else copy current acceleration in units/s², OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetAcceleration 0x21c98` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetAcceleration 0xed90`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetAcceleration 0x21c98` · `src/engine/core/impl_common.cpp::PhysicsLT::GetAcceleration 0xed90`
 
 <a id="api-setacceleration"></a>
 
@@ -851,7 +851,7 @@ Either NULL INVALID, else copy current acceleration in units/s², OK.
 
 NULL object INVALID. Vector unchecked. Squared delta <0.001 returns OK unchanged. Otherwise set APPLYPHYSICS, copy, OK. [M F03](../movement/SPEC.md#f03--initial-physical-properties-and-wake-up)–F04.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetAcceleration 0x21cae` · `recon/engine/DE/MiniServ/serverde_impl.cpp::Eng_SPhysicsLT::SetAcceleration 0x216c0`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetAcceleration 0x21cae` · `src/engine/server/serverde_impl.cpp::Eng_SPhysicsLT::SetAcceleration 0x216c0`
 
 <a id="api-setobjectmass"></a>
 
@@ -861,7 +861,7 @@ NULL object INVALID. Vector unchecked. Squared delta <0.001 returns OK unchanged
 
 Store mass as supplied, no clamping or wake. NULL yields internal INVALID discarded by void wrapper. [M F03](../movement/SPEC.md#f03--initial-physical-properties-and-wake-up), K08.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetObjectMass 0x21ce0` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetObjectMass 0xee3e`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetObjectMass 0x21ce0` · `src/engine/core/impl_common.cpp::PhysicsLT::SetObjectMass 0xee3e`
 
 <a id="api-setforceignorelimit"></a>
 
@@ -871,7 +871,7 @@ Store mass as supplied, no clamping or wake. NULL yields internal INVALID discar
 
 Store limit² even for negative input. NULL internal INVALID discarded. No wake. [M K07](../movement/SPEC.md#k07--world-impulse-force-cutoff-and-timing) and [L M03](../lifecycle/SPEC.md#m03--bsp-touch-threshold-and-force).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetForceIgnoreLimit 0x21c52` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetForceIgnoreLimit 0xece9`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetForceIgnoreLimit 0x21c52` · `src/engine/core/impl_common.cpp::PhysicsLT::SetForceIgnoreLimit 0xece9`
 
 <a id="api-setfrictioncoefficient"></a>
 
@@ -881,7 +881,7 @@ Store limit² even for negative input. NULL internal INVALID discarded. No wake.
 
 NULL INVALID. Store raw inverse-seconds coefficient without range checks, OK. [M F08](../movement/SPEC.md#f08--analytic-ground-friction).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetFrictionCoefficient 0x21e24` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::SetFrictionCoefficient 0xec47`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetFrictionCoefficient 0x21e24` · `src/engine/core/impl_common.cpp::PhysicsLT::SetFrictionCoefficient 0xec47`
 
 <a id="api-p.getfrictioncoefficient"></a>
 
@@ -891,7 +891,7 @@ NULL INVALID. Store raw inverse-seconds coefficient without range checks, OK. [M
 
 NULL object INVALID, else copy raw coefficient to reference, OK. Player movement reads this directly.
 
-`recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetFrictionCoefficient 0xebfb`
+`src/engine/core/impl_common.cpp::PhysicsLT::GetFrictionCoefficient 0xebfb`
 
 <a id="api-setblockingpriority"></a>
 
@@ -901,7 +901,7 @@ NULL object INVALID, else copy raw coefficient to reference, OK. Player movement
 
 NULL ignored, otherwise store supplied byte unchanged. [M M09](../movement/SPEC.md#m09--recursive-box-pushes-and-crushing).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetBlockingPriority 0x25312`
+`src/engine/server/serverde_impl.cpp::si_SetBlockingPriority 0x25312`
 
 <a id="api-getstandingon"></a>
 
@@ -911,7 +911,7 @@ NULL ignored, otherwise store supplied byte unchanged. [M M09](../movement/SPEC.
 
 Either NULL INVALID. Zero stop velocity. No support writes NULL object only and still OK. BSP support returns plane, world object and packed BSP/node. Box support returns +Y top plane, support and poly 0. [M B01](../movement/SPEC.md#b01--standing-state-and-ground-queries).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetStandingOn 0x21d12` · `recon/engine/DE/Shared/impl_common.cpp::PhysicsLT::GetStandingOn 0xee88`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetStandingOn 0x21d12` · `src/engine/core/impl_common.cpp::PhysicsLT::GetStandingOn 0xee88`
 
 <a id="api-getlastcollision"></a>
 
@@ -921,7 +921,7 @@ Either NULL INVALID. Zero stop velocity. No support writes NULL object only and 
 
 NULL out INVALID, no current collision ERR. Copy plane, object, poly, stop velocity then OK. Scoped to callback, see [L M01](../lifecycle/SPEC.md#m01--touch-dispatch-and-collision-context) and [M B06](../movement/SPEC.md#b06--delivery-of-crushing-and-collision-context).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetLastCollision 0x244f0`
+`src/engine/server/serverde_impl.cpp::si_GetLastCollision 0x244f0`
 
 <a id="api-intersectsegment"></a>
 
@@ -931,7 +931,7 @@ NULL out INVALID, no current collision ERR. Copy plane, object, poly, stop veloc
 
 False without manager/world. Else server-mode i_IntersectSegment. Query flags, callback order, hit ties and output fields [M Q02](../movement/SPEC.md#q02--segment-object-eligibility-and-filtering)–Q06. [line]
 
-`recon/engine/units/managers/s_concommand.cpp::ServerIntersectSegment 0x1dba9` · `recon/engine/DE/Common/World/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb`
+`src/engine/server/s_concommand.cpp::ServerIntersectSegment 0x1dba9` · `src/engine/world/FullIntersectLine.cpp::i_IntersectSegment 0xb7bb`
 
 <a id="api-castray"></a>
 
@@ -941,7 +941,7 @@ False without manager/world. Else server-mode i_IntersectSegment. Query flags, c
 
 Direction length <1e−5 returns false without changing end. Else overwrite query end with from + direction*(10000/length), then IntersectSegment even if no world. [M Q01](../movement/SPEC.md#q01--castray-reach-and-minimum-direction)–Q06. [line]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CastRay 0x22f89` · `recon/engine/units/managers/s_concommand.cpp::ServerIntersectSegment 0x1dba9`
+`src/engine/server/serverde_impl.cpp::si_CastRay 0x22f89` · `src/engine/server/s_concommand.cpp::ServerIntersectSegment 0x1dba9`
 
 <a id="api-getpolytextureflags"></a>
 
@@ -951,7 +951,7 @@ Direction length <1e−5 returns false without changing end. Else overwrite quer
 
 No world NI. Zero output. High word 0xffff selects main BSP, otherwise bounds-check world model and use original BSP. Low word indexes nodes. Bad index or NULL poly ERR. Else copy surface texture flags and OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetPolyTextureFlags 0x21e3e` · `recon/engine/DE/MiniServ/serverde_impl.cpp::ServerCommonLT::GetPolyTextureFlags 0x21968`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetPolyTextureFlags 0x21e3e` · `src/engine/server/serverde_impl.cpp::ServerCommonLT::GetPolyTextureFlags 0x21968`
 
 <a id="api-getcontainercode"></a>
 
@@ -961,7 +961,7 @@ No world NI. Zero output. High word 0xffff selects main BSP, otherwise bounds-ch
 
 NULL or non-container false. Else copy raw 16-bit code and return true.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetContainerCode 0x25a84`
+`src/engine/server/serverde_impl.cpp::si_GetContainerCode 0x25a84`
 
 <a id="api-getobjectcontainers"></a>
 
@@ -971,7 +971,7 @@ NULL or non-container false. Else copy raw 16-bit code and return true.
 
 NULL object 0. Scan link order for container links where queried object is not owner. Check capacity before each write. Store owner and flag 0 in parallel arrays. Return count. [M W01](../movement/SPEC.md#w01--membership-and-link-queries).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectContainers 0x25aa6`
+`src/engine/server/serverde_impl.cpp::si_GetObjectContainers 0x25aa6`
 
 <a id="api-getpointcontainers"></a>
 
@@ -981,7 +981,7 @@ NULL object 0. Scan link order for container links where queried object is not o
 
 Walk fast BSP until flags & 3, side 1 iff plane distance >0. Scan until nonserver entry. For container with world data require distance² strictly below original root radius², back-transform and require negated BSP inside test. Append, set FLAG_INTERNAL2 (bit 30) then test cap. Zero cap can write one. [M W03](../movement/SPEC.md#w03--point-in-container-queries).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPointContainers 0x25b5f` · `recon/engine/DE/MiniServ/serverde_impl.cpp::_RecurseAndFindContainers 0x25b85` · `recon/engine/DE/Shared/impl_common.cpp::ci_IsPointInsideBSP 0xf351`
+`src/engine/server/serverde_impl.cpp::si_GetPointContainers 0x25b5f` · `src/engine/server/serverde_impl.cpp::_RecurseAndFindContainers 0x25b85` · `src/engine/core/impl_common.cpp::ci_IsPointInsideBSP 0xf351`
 
 ## Rotations, color, lights and models
 
@@ -993,7 +993,7 @@ Walk fast BSP until flags & 3, side 1 iff plane distance >0. Scan until nonserve
 
 Any NULL INVALID. Otherwise Q matrix, write columns 0,1,2 to right, up, forward in that order despite parameter order. OK. No zero-norm guard.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetRotationVectors 0x21e6e` · `recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::GetRotationVectors 0xeb65` · `recon/engine/DE/Shared/impl_common.cpp::quat_GetVectors 0xeb82` · `recon/engine/units/engine_avp2/de_objects.cpp::quat_ConvertToMatrix 0x8532`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetRotationVectors 0x21e6e` · `src/engine/core/impl_common.cpp::SharedCommonLT::GetRotationVectors 0xeb65` · `src/engine/core/impl_common.cpp::quat_GetVectors 0xeb82` · `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532`
 
 <a id="api-setuprotationmatrix"></a>
 
@@ -1003,7 +1003,7 @@ Any NULL INVALID. Otherwise Q matrix, write columns 0,1,2 to right, up, forward 
 
 Write affine Q matrix without translation or scaling. NULL quaternion selects identity, output required.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_SetupRotationMatrix 0xf8c5` · `recon/engine/DE/Shared/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `recon/engine/units/engine_avp2/de_objects.cpp::quat_ConvertToMatrix 0x8532`
+`src/engine/core/impl_common.cpp::ic_SetupRotationMatrix 0xf8c5` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532`
 
 <a id="api-setupeuler"></a>
 
@@ -1013,7 +1013,7 @@ Write affine Q matrix without translation or scaling. NULL quaternion selects id
 
 NULL destination INVALID. Pitch X, yaw Y, roll Z radians. Build Y·X·Z matrix then Q inverse, OK. No wrapping or range rejection.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetupEuler 0x21ed5` · `recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::SetupEuler 0xebd4` · `recon/engine/DE/Shared/impl_common.cpp::ic_SetupEuler 0xfa37` · `recon/engine/DE/Shared/impl_common.cpp::_COrientationA<float>::GetRotation 0x10dc4` · `recon/engine/DE/Shared/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SetupEuler 0x21ed5` · `src/engine/core/impl_common.cpp::SharedCommonLT::SetupEuler 0xebd4` · `src/engine/core/impl_common.cpp::ic_SetupEuler 0xfa37` · `src/engine/core/impl_common.cpp::_COrientationA<float>::GetRotation 0x10dc4` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
 
 <a id="api-rotatearoundaxis"></a>
 
@@ -1023,7 +1023,7 @@ NULL destination INVALID. Pitch X, yaw Y, roll Z radians. Build Y·X·Z matrix t
 
 Convert current quaternion via Q, pre-multiply by Rodrigues matrix for supplied axis and angle in radians, then Q inverse in place. Axis not normalized by SetupRot. No checks.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis 0xfa74` · `recon/engine/DE/Shared/impl_common.cpp::_CMatrix<float>::SetupRot 0x10cd6` · `recon/engine/units/engine_avp2/de_objects.cpp::quat_ConvertToMatrix 0x8532` · `recon/engine/DE/Shared/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
+`src/engine/core/impl_common.cpp::ic_RotateAroundAxis 0xfa74` · `src/engine/core/impl_common.cpp::_CMatrix<float>::SetupRot 0x10cd6` · `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
 
 <a id="api-eulerrotatex"></a>
 
@@ -1033,7 +1033,7 @@ Convert current quaternion via Q, pre-multiply by Rodrigues matrix for supplied 
 
 Extract current right column then RotateAroundAxis in place by radians. Basis recomputed per call.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateX 0xfada` · `recon/engine/DE/Shared/impl_common.cpp::quat_GetVectors 0xeb82` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
+`src/engine/core/impl_common.cpp::ic_EulerRotateX 0xfada` · `src/engine/core/impl_common.cpp::quat_GetVectors 0xeb82` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
 
 <a id="api-eulerrotatey"></a>
 
@@ -1043,7 +1043,7 @@ Extract current right column then RotateAroundAxis in place by radians. Basis re
 
 Extract current up column then RotateAroundAxis in place by radians.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateY 0xfb0f` · `recon/engine/DE/Shared/impl_common.cpp::quat_GetVectors 0xeb82` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
+`src/engine/core/impl_common.cpp::ic_EulerRotateY 0xfb0f` · `src/engine/core/impl_common.cpp::quat_GetVectors 0xeb82` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
 
 <a id="api-eulerrotatez"></a>
 
@@ -1053,7 +1053,7 @@ Extract current up column then RotateAroundAxis in place by radians.
 
 Extract current forward column then RotateAroundAxis in place by radians.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_EulerRotateZ 0xfb44` · `recon/engine/DE/Shared/impl_common.cpp::quat_GetVectors 0xeb82` · `recon/engine/DE/Shared/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
+`src/engine/core/impl_common.cpp::ic_EulerRotateZ 0xfb44` · `src/engine/core/impl_common.cpp::quat_GetVectors 0xeb82` · `src/engine/core/impl_common.cpp::ic_RotateAroundAxis 0xfa74`
 
 <a id="api-alignrotation"></a>
 
@@ -1061,9 +1061,9 @@ Extract current forward column then RotateAroundAxis in place by radians.
 
 `void AlignRotation(DRotation *pRotation, DVector *pVector, DVector *pUp)` · slot · caller `ObjectDLL/AI_Mgr.cpp:1768` · [comparison](#ob-alignrotation)
 
-Normalize forward and supplied up, NULL up defaults +Y. If absolute dot >0.99 add (5,5,5) to up and normalize. If still >0.99 add (5,−2,−5) and normalize. Subtract projection onto forward and normalize. Right is conventional up × forward (reversed VEC_CROSS macro in recon/libs/appheaders/DVector.h:234–238). Convert columns right,up,forward by Q inverse. No zero-vector guard.
+Normalize forward and supplied up, NULL up defaults +Y. If absolute dot >0.99 add (5,5,5) to up and normalize. If still >0.99 add (5,−2,−5) and normalize. Subtract projection onto forward and normalize. Right is conventional up × forward (reversed VEC_CROSS macro in src/engine/public/DVector.h:234–238). Convert columns right,up,forward by Q inverse. No zero-vector guard.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_AlignRotation 0x10511` · `recon/engine/DE/Shared/impl_common.cpp::ic_BuildFrameOfReference 0xf1c7` · `recon/engine/DE/Shared/impl_common.cpp::ic_GetPerpendicularVector 0xefec` · `recon/engine/DE/Shared/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
+`src/engine/core/impl_common.cpp::ic_AlignRotation 0x10511` · `src/engine/core/impl_common.cpp::ic_BuildFrameOfReference 0xf1c7` · `src/engine/core/impl_common.cpp::ic_GetPerpendicularVector 0xefec` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
 
 <a id="api-interpolaterotation"></a>
 
@@ -1073,7 +1073,7 @@ Normalize forward and supplied up, NULL up defaults +Y. If absolute dot >0.99 ad
 
 Dot four components. Negate second quaternion and dot when negative. If 1−dot >0.00001 use sine weights sin((1−t)ω), sin(tω) divided by sin(ω), ω=acos(dot). Else linear weights 1−t,t. No normalization, t clamp or rejection. OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_InterpolateRotation 0xf91a` · `recon/engine/DE/Shared/impl_common.cpp::quat_Slerp 0xf939`
+`src/engine/core/impl_common.cpp::ic_InterpolateRotation 0xf91a` · `src/engine/core/impl_common.cpp::quat_Slerp 0xf939`
 
 <a id="api-getobjectrotation"></a>
 
@@ -1083,7 +1083,7 @@ Dot four components. Negate second quaternion and dot when negative. If 1−dot 
 
 NULL object writes identity and returns ERR. Else copy four stored components, OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectRotation 0x2506c`
+`src/engine/server/serverde_impl.cpp::si_GetObjectRotation 0x2506c`
 
 <a id="api-setobjectrotation"></a>
 
@@ -1093,7 +1093,7 @@ NULL object writes identity and returns ERR. Else copy four stored components, O
 
 NULL object ERR. Equal x,y,z,spin returns OK without flags. Otherwise rotate world geometry synchronously or copy raw quaternion. Mark CF_ROTATION plus CF_SNAPROTATION, OK. [M B04](../movement/SPEC.md#b04--rotating-doors-and-platforms), [N O08](../servernet/SPEC.md#o08-transform-and-attachment-tail). [collision] [matrix]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectRotation 0x250db` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel 0x17dfd`
+`src/engine/server/serverde_impl.cpp::si_SetObjectRotation 0x250db` · `src/engine/server/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `src/engine/physics/MoveObject.cpp::RotateWorldModel 0x17dfd`
 
 <a id="api-rotateobject"></a>
 
@@ -1103,7 +1103,7 @@ NULL object ERR. Equal x,y,z,spin returns OK without flags. Otherwise rotate wor
 
 Same as SetObjectRotation but add only CF_ROTATION. No clearing of an earlier snap request. [M B04](../movement/SPEC.md#b04--rotating-doors-and-platforms). [collision] [matrix]
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RotateObject 0x251ee` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `recon/engine/DE/Shared/MoveObject.cpp::RotateWorldModel 0x17dfd`
+`src/engine/server/serverde_impl.cpp::si_RotateObject 0x251ee` · `src/engine/server/serverde_impl.cpp::si_DoObjectRotation 0x250ee` · `src/engine/physics/MoveObject.cpp::RotateWorldModel 0x17dfd`
 
 <a id="api-scaleobject"></a>
 
@@ -1113,7 +1113,7 @@ Same as SetObjectRotation but add only CF_ROTATION. No clearing of an earlier sn
 
 Always copy the three scale components, including zero and negative, and mark CF_SCALE. No dimension change here. Both pointers required.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_ScaleObject 0x25201`
+`src/engine/server/serverde_impl.cpp::si_ScaleObject 0x25201`
 
 <a id="api-getobjectscale"></a>
 
@@ -1123,7 +1123,7 @@ Always copy the three scale components, including zero and negative, and mark CF
 
 Either NULL gives ERR. Otherwise copy stored scale and return OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectScale 0x2522c`
+`src/engine/server/serverde_impl.cpp::si_GetObjectScale 0x2522c`
 
 <a id="api-getobjectcolor"></a>
 
@@ -1133,7 +1133,7 @@ Either NULL gives ERR. Otherwise copy stored scale and return OK.
 
 NULL object false. Write each non-NULL channel independently as stored byte divided by 255.0f. True even with no requested channels.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetObjectColor 0x24c6b`
+`src/engine/server/serverde_impl.cpp::si_GetObjectColor 0x24c6b`
 
 <a id="api-setobjectcolor"></a>
 
@@ -1143,7 +1143,7 @@ NULL object false. Write each non-NULL channel independently as stored byte divi
 
 NULL object false. Multiply each RGBA by 255.0f then cast to byte, no clamp. On any byte difference store all four and mark CF_RENDERINFO. True even unchanged.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectColor 0x24cd9`
+`src/engine/server/serverde_impl.cpp::si_SetObjectColor 0x24cd9`
 
 <a id="api-setlightcolor"></a>
 
@@ -1153,7 +1153,7 @@ NULL object false. Multiply each RGBA by 255.0f then cast to byte, no clamp. On 
 
 NULL ignored. Pass r,g,b and current alpha byte times (1.0f/255.0f) through SetObjectColor. No type check.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetLightColor 0x254c6` · `recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectColor 0x24cd9`
+`src/engine/server/serverde_impl.cpp::si_SetLightColor 0x254c6` · `src/engine/server/serverde_impl.cpp::si_SetObjectColor 0x24cd9`
 
 <a id="api-setlightradius"></a>
 
@@ -1163,7 +1163,7 @@ NULL ignored. Pass r,g,b and current alpha byte times (1.0f/255.0f) through SetO
 
 Only OT_LIGHT stores raw radius in world units and marks CF_RENDERINFO even on equality. Others ignored, NULL unsafe.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetLightRadius 0x2551c`
+`src/engine/server/serverde_impl.cpp::si_SetLightRadius 0x2551c`
 
 <a id="api-getmodelnodehidestatus"></a>
 
@@ -1173,7 +1173,7 @@ Only OT_LIGHT stores raw radius in world units and marks CF_RENDERINFO even on e
 
 NULL or nonmodel INVALID. First case-insensitive flat node match or NODE. Return hidden membership through output and OK.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetModelNodeHideStatus 0x1067b` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode 0xf39c`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeHideStatus 0x1067b` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c`
 
 <a id="api-setmodelnodehidestatus"></a>
 
@@ -1183,7 +1183,7 @@ NULL or nonmodel INVALID. First case-insensitive flat node match or NODE. Return
 
 Same node checks. Boolean equality returns NC. Hide appends byte index to newly allocated list with FF terminator, allocation failure ERR. Unhide shifts remainder including terminator. Only OK marks CF_ATTACHMENTS.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelNodeHideStatus 0x255df` · `recon/engine/DE/Shared/impl_common.cpp::ic_SetModelNodeHideStatus 0x10724` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode 0xf39c`
+`src/engine/server/serverde_impl.cpp::si_SetModelNodeHideStatus 0x255df` · `src/engine/core/impl_common.cpp::ic_SetModelNodeHideStatus 0x10724` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c`
 
 <a id="api-getmodelnodetransform"></a>
 
@@ -1193,7 +1193,7 @@ Same node checks. Boolean equality returns NC. Hide appends byte index to newly 
 
 NULL/nonmodel, no current animation or missing name match returns false. Use scaled object transform with negated third column, evaluate node at previous/current frames and percent, negate third column again. Read translation. For nonunit scale normalize right and up separately and rebuild forward by right × up. Convert to quaternion. True. [matrix]
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetModelNodeTransform 0xf7a8` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindModelNode 0xf39c` · `recon/engine/DE/Shared/impl_common.cpp::ic_SetupModelNodeTransform 0xf3df` · `recon/engine/DE/Shared/model_ops.cpp::model_GetNodeTransform 0x14f57` · `recon/engine/DE/Shared/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `recon/engine/DE/Shared/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform 0xf7a8` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c` · `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform 0xf3df` · `src/engine/models/model_ops.cpp::model_GetNodeTransform 0x14f57` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
 
 <a id="api-getanimindex"></a>
 
@@ -1203,7 +1203,7 @@ NULL/nonmodel, no current animation or missing name match returns false. Use sca
 
 NULL or nonmodel returns all-ones animation. First case-insensitive name match gives zero-based model array index. Missing also all ones.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_GetAnimIndex 0x1088f` · `recon/engine/DE/Shared/model_ops.cpp::model_FindAnim 0x151d0`
+`src/engine/core/impl_common.cpp::ic_GetAnimIndex 0x1088f` · `src/engine/models/model_ops.cpp::model_FindAnim 0x151d0`
 
 <a id="api-setmodelanimation"></a>
 
@@ -1211,9 +1211,9 @@ NULL or nonmodel returns all-ones animation. First case-insensitive name match g
 
 `void SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim)` · slot · caller `ObjectDLL/AI_Mgr.cpp:1970` · [comparison](#ob-setmodelanimation)
 
-Nonmodel or same index ignored. Changed request calls trk_SetCurAnim then marks CF_MODELINFO even if index out of bounds and tracker refused. Valid change saves prior pose, resets percent, key, frame and ms to 0. FLAG_ANIMTRANSITION (bit 7) starts interpolation at 0 ms, otherwise copy current over previous and disable interpolation (FFFF). While transitioning, accumulate word milliseconds. At or below ModelTransitionMS (default 200 ms in recon/engine/DE/Shared/engine_vars.cpp:62), set fraction to elapsed/limit and return before advancing keys. Only strictly above the limit reset, disable transition and advance by the excess. Key callbacks later per [L F06](../lifecycle/SPEC.md#f06--model-key-delivery).
+Nonmodel or same index ignored. Changed request calls trk_SetCurAnim then marks CF_MODELINFO even if index out of bounds and tracker refused. Valid change saves prior pose, resets percent, key, frame and ms to 0. FLAG_ANIMTRANSITION (bit 7) starts interpolation at 0 ms, otherwise copy current over previous and disable interpolation (FFFF). While transitioning, accumulate word milliseconds. At or below ModelTransitionMS (default 200 ms in src/engine/core/engine_vars.cpp:62), set fraction to elapsed/limit and return before advancing keys. Only strictly above the limit reset, disable transition and advance by the excess. Key callbacks later per [L F06](../lifecycle/SPEC.md#f06--model-key-delivery).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelAnimation 0x25615` · `recon/engine/DE/Shared/animtracker.cpp::trk_SetCurAnim 0x10e1` · `recon/engine/DE/Shared/animtracker.cpp::trk_ScanToKeyFrame 0x118b`
+`src/engine/server/serverde_impl.cpp::si_SetModelAnimation 0x25615` · `src/engine/models/animtracker.cpp::trk_SetCurAnim 0x10e1` · `src/engine/models/animtracker.cpp::trk_ScanToKeyFrame 0x118b`
 
 <a id="api-getmodelanimation"></a>
 
@@ -1223,7 +1223,7 @@ Nonmodel or same index ignored. Changed request calls trk_SetCurAnim then marks 
 
 Nonmodel returns all ones. For model return current animation pointer difference from array base. Requires object.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetModelAnimation 0x2566f`
+`src/engine/server/serverde_impl.cpp::si_GetModelAnimation 0x2566f`
 
 <a id="api-resetmodelanimation"></a>
 
@@ -1233,7 +1233,7 @@ Nonmodel returns all ones. For model return current animation pointer difference
 
 NULL or nonmodel ERR. If current animation exists, set both poses to its first frame, reset key, times and percent to zero. Mark CF_MODELINFO even without current animation, OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_ResetModelAnimation 0x25696` · `recon/engine/DE/Shared/animtracker.cpp::trk_Reset 0x115d`
+`src/engine/server/serverde_impl.cpp::si_ResetModelAnimation 0x25696` · `src/engine/models/animtracker.cpp::trk_Reset 0x115d`
 
 <a id="api-getmodelplaybackstate"></a>
 
@@ -1243,7 +1243,7 @@ NULL or nonmodel ERR. If current animation exists, set both poses to its first f
 
 Return MS_PLAYDONE=1 only on model with current nonlooping animation and current time exactly last key ms + 1. Otherwise 0. Requires object.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetModelPlaybackState 0x256fa` · `recon/engine/DE/Shared/animtracker.cpp::trk_IsStopped 0x106f`
+`src/engine/server/serverde_impl.cpp::si_GetModelPlaybackState 0x256fa` · `src/engine/models/animtracker.cpp::trk_IsStopped 0x106f`
 
 <a id="api-setmodellooping"></a>
 
@@ -1253,7 +1253,7 @@ Return MS_PLAYDONE=1 only on model with current nonlooping animation and current
 
 Ignore nonmodel. Compare truth of input to AT_LOOPING, toggle only that bit and mark CF_MODELINFO on difference. Does not rewind. Requires object.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetModelLooping 0x2571b`
+`src/engine/server/serverde_impl.cpp::si_SetModelLooping 0x2571b`
 
 <a id="api-getmodelanimuserdims"></a>
 
@@ -1263,7 +1263,7 @@ Ignore nonmodel. Compare truth of input to AT_LOOPING, toggle only that bit and 
 
 NULL/nonmodel or unsigned index ≥ animation count INVALID without writing. Else copy animation user dims unscaled, OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetModelAnimUserDims 0x21e54` · `recon/engine/DE/Shared/impl_common.cpp::SharedCommonLT::GetModelAnimUserDims 0xeaba`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetModelAnimUserDims 0x21e54` · `src/engine/core/impl_common.cpp::SharedCommonLT::GetModelAnimUserDims 0xeaba`
 
 <a id="api-getmodelfilenames"></a>
 
@@ -1273,7 +1273,7 @@ NULL/nonmodel or unsigned index ≥ animation count INVALID without writing. Els
 
 NULL or nonmodel false. For each file and skin independently, copy used name via strncpy(N−1) or write empty first byte if absent. True even if file absent.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetModelFilenames 0x25783`
+`src/engine/server/serverde_impl.cpp::si_GetModelFilenames 0x25783`
 
 <a id="api-setobjectfilenames"></a>
 
@@ -1283,7 +1283,7 @@ NULL or nonmodel false. For each file and skin independently, copy used name via
 
 NULL, type outside model/sprite, or NULL file INVALID. Zero creation state, unit scale, identity spin, copy up to 100 bytes of file and skin (NULL skin becomes empty input). Back up file/skin and model tracker, terminate and initialize extra data. See replacement details F. Failure restores backup and propagates code. OK after notification and socket remap.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `recon/engine/units/managers/server_extradata.cpp::BackupExtraData 0x2039c` · `recon/engine/units/managers/server_extradata.cpp::sm_TermExtraData 0x2037c` · `recon/engine/units/managers/server_extradata.cpp::sm_InitExtraData 0x20357` · `recon/engine/units/managers/server_extradata.cpp::se_InitModel 0x20058` · `recon/engine/units/managers/server_extradata.cpp::se_InitSprite 0x20187` · `recon/engine/units/managers/server_extradata.cpp::RestoreExtraData 0x20411` · `recon/engine/units/managers/server_extradata.cpp::se_LoadModel 0x1feec`
+`src/engine/server/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `src/engine/server/server_extradata.cpp::BackupExtraData 0x2039c` · `src/engine/server/server_extradata.cpp::sm_TermExtraData 0x2037c` · `src/engine/server/server_extradata.cpp::sm_InitExtraData 0x20357` · `src/engine/server/server_extradata.cpp::se_InitModel 0x20058` · `src/engine/server/server_extradata.cpp::se_InitSprite 0x20187` · `src/engine/server/server_extradata.cpp::RestoreExtraData 0x20411` · `src/engine/server/server_extradata.cpp::se_LoadModel 0x1feec`
 
 <a id="api-setmodelfilenames"></a>
 
@@ -1293,7 +1293,7 @@ NULL, type outside model/sprite, or NULL file INVALID. Zero creation state, unit
 
 Same function pointer as SetObjectFilenames, including sprite acceptance, reinitialization, rollback, message and socket order. See F.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `recon/engine/units/managers/server_extradata.cpp::se_InitModel 0x20058` · `recon/engine/units/managers/server_extradata.cpp::se_InitSprite 0x20187` · `recon/engine/units/managers/server_extradata.cpp::RestoreExtraData 0x20411`
+`src/engine/server/serverde_impl.cpp::si_SetObjectFilenames 0x2580f` · `src/engine/server/server_extradata.cpp::se_InitModel 0x20058` · `src/engine/server/server_extradata.cpp::se_InitSprite 0x20187` · `src/engine/server/server_extradata.cpp::RestoreExtraData 0x20411`
 
 ## World, resources and persistence
 
@@ -1305,7 +1305,7 @@ Same function pointer as SetObjectFilenames, including sprite acceptance, reinit
 
 No world false. Else q=(point−lookup start)*inverse block size. Clamp truncated base indices to [0,dimsMinus1] but use q−floor(q) fractions. Read eight neighbors, interpolate Y then X then Z. Truncate RGB to bytes and return as floats 0..255, true. No neighbor checks in lookup.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPointShade 0x211c6` · `recon/engine/DE/MiniServ/serverde_impl.cpp::w_DoLightLookup 0x2121d`
+`src/engine/server/serverde_impl.cpp::si_GetPointShade 0x211c6` · `src/engine/server/serverde_impl.cpp::w_DoLightLookup 0x2121d`
 
 <a id="api-getportalflags"></a>
 
@@ -1315,7 +1315,7 @@ No world false. Else q=(point−lookup start)*inverse block size. Clamp truncate
 
 No world NW. First exact strcmp name in BSP portal array, NF on miss. Write full stored flags only on OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetPortalFlags 0x22ee0` · `recon/engine/DE/Common/World/de_mainworld.cpp::w_FindPortal 0x7dcd`
+`src/engine/server/serverde_impl.cpp::si_GetPortalFlags 0x22ee0` · `src/engine/world/de_mainworld.cpp::w_FindPortal 0x7dcd`
 
 <a id="api-setportalflags"></a>
 
@@ -1325,7 +1325,7 @@ No world NW. First exact strcmp name in BSP portal array, NF on miss. Write full
 
 Same world and name errors. Mask flags to bit 0. If changed send in-world message 19 with portal index then byte flag before storing word. OK even unchanged.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetPortalFlags 0x22f72` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_SetPortalFlags 0x283b6` · `recon/engine/DE/Common/World/de_mainworld.cpp::w_FindPortal 0x7dcd`
+`src/engine/server/serverde_impl.cpp::si_SetPortalFlags 0x22f72` · `src/engine/server/ServerMgr.cpp::sm_SetPortalFlags 0x283b6` · `src/engine/world/de_mainworld.cpp::w_FindPortal 0x7dcd`
 
 <a id="api-setskydef"></a>
 
@@ -1335,7 +1335,7 @@ Same world and name errors. Mask flags to bit 0. If changed send in-world messag
 
 Copy entire definition without validation. Mark all current clients SENDSKYDEF for subsequent update. OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetSkyDef 0x24018` · `recon/engine/DE/MiniServ/s_client.cpp::sm_SetSendSkyDef 0x1d422`
+`src/engine/server/serverde_impl.cpp::si_SetSkyDef 0x24018` · `src/engine/server/s_client.cpp::sm_SetSendSkyDef 0x1d422`
 
 <a id="api-addobjecttosky"></a>
 
@@ -1345,7 +1345,7 @@ Copy entire definition without validation. Mark all current clients SENDSKYDEF f
 
 NULL or unsigned index ≥30 ERR. Already INSKY returns OK without moving. Else set bit, overwrite indexed ID without clearing displaced bit, mark all clients SENDSKYDEF. OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_AddObjectToSky 0x24040` · `recon/engine/DE/MiniServ/s_client.cpp::sm_SetSendSkyDef 0x1d422`
+`src/engine/server/serverde_impl.cpp::si_AddObjectToSky 0x24040` · `src/engine/server/s_client.cpp::sm_SetSendSkyDef 0x1d422`
 
 <a id="api-cachefile"></a>
 
@@ -1355,7 +1355,7 @@ NULL or unsigned index ≥30 ERR. Already INSKY returns OK without moving. Else 
 
 If caching disabled OK immediately. Otherwise NULL filename or outside building-cache phase ERR. Type 0 load model and mark cached. 1 sprite or 2 texture register and append unique file ID/type in blocks of 20. 3 sound register and OR data flags with 1 if available. Lookup failure NF. Unknown type OK. No direct send.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_CacheFile 0x23e77` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_CacheFile 0x2864e` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_StartCachingFiles 0x27690` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_EndCachingFiles 0x276ee`
+`src/engine/server/serverde_impl.cpp::si_CacheFile 0x23e77` · `src/engine/server/ServerMgr.cpp::sm_CacheFile 0x2864e` · `src/engine/server/ServerMgr.cpp::sm_StartCachingFiles 0x27690` · `src/engine/server/ServerMgr.cpp::sm_EndCachingFiles 0x276ee`
 
 <a id="api-getfilelist"></a>
 
@@ -1365,7 +1365,7 @@ If caching disabled OK immediately. Otherwise NULL filename or outside building-
 
 NULL directory returns NULL. Enumerate first 30 resource trees in link order. Deduplicate base names case-insensitively, first wins. Prepend each file/directory with base and directory-backslash-base (or base only for empty path), 256-byte path scratch. NULL when empty.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetFileList 0x25cba` · `recon/engine/units/managers/server_filemgr.cpp::sf_GetFileList 0x206ed` · `recon/engine/DE/Shared/impl_common.cpp::ic_GetFileList 0x108d9` · `recon/engine/DE/Shared/impl_common.cpp::ic_FindFileInList 0x10a11`
+`src/engine/server/serverde_impl.cpp::si_GetFileList 0x25cba` · `src/engine/filesystem/server_filemgr.cpp::sf_GetFileList 0x206ed` · `src/engine/core/impl_common.cpp::ic_GetFileList 0x108d9` · `src/engine/core/impl_common.cpp::ic_FindFileInList 0x10a11`
 
 <a id="api-freefilelist"></a>
 
@@ -1375,7 +1375,7 @@ NULL directory returns NULL. Enumerate first 30 resource trees in link order. De
 
 NULL safe. Free each node including its inline names from head to tail.
 
-`recon/engine/DE/Shared/impl_common.cpp::ic_FreeFileList 0x10a3a`
+`src/engine/core/impl_common.cpp::ic_FreeFileList 0x10a3a`
 
 <a id="api-loadworld"></a>
 
@@ -1385,7 +1385,7 @@ NULL safe. Free each node including its inline names from head to tail.
 
 Pass manager last time to DoStartWorld. Seed 543 and call shell SRand. Mask 0x4 reuses geometry only on a case-insensitive match to the used filename stripped at .DAT. File assembly uses a 256-byte local buffer with no range guard. PreStartWorld(switching), end running world, clear sky IDs and changes, zero game time. Open/register name.dat (failure 41), load geometry unless reused (failed world decode gives 42). Reset cache count, clear sound usage marks and clear cached model bits. Enable cache building only without reuse. Pass flags & 0x1 to LoadObjects. Create the world object or tear down and return the add error. Reset clocks and step counters. Mask 0x2 invokes RunWorld ignoring its result. OK. [N F09](../servernet/SPEC.md#f09-world-start-and-restored-time), W03.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_LoadWorld 0x2266c` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::LoadWorld 0x26fcc` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_StartCachingFiles 0x27690` · `recon/engine/DE/MiniServ/S_Object.cpp::CreateTheWorldObject 0x1ec6f`
+`src/engine/server/serverde_impl.cpp::si_LoadWorld 0x2266c` · `src/engine/server/ServerMgr.cpp::CServerMgr::DoStartWorld 0x27859` · `src/engine/server/ServerMgr.cpp::CServerMgr::LoadWorld 0x26fcc` · `src/engine/server/ServerMgr.cpp::sm_StartCachingFiles 0x27690` · `src/engine/server/S_Object.cpp::CreateTheWorldObject 0x1ec6f`
 
 <a id="api-runworld"></a>
 
@@ -1395,7 +1395,7 @@ Pass manager last time to DoStartWorld. Seed 543 and call shell SRand. Mask 0x4 
 
 No world NW. Cache current model files, skins and sprites. Call shell CacheFiles before clearing the build bit, retain live models and purge unused models and sound data. Then enter running state, latch FPS, call PostStartWorld, finish update frame now, OK. No already-running guard.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RunWorld 0x2268a` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::DoRunWorld 0x27ae7` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_CacheEasyStuff 0x2779e` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_EndCachingFiles 0x276ee` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44`
+`src/engine/server/serverde_impl.cpp::si_RunWorld 0x2268a` · `src/engine/server/ServerMgr.cpp::CServerMgr::DoRunWorld 0x27ae7` · `src/engine/server/ServerMgr.cpp::sm_CacheEasyStuff 0x2779e` · `src/engine/server/ServerMgr.cpp::sm_EndCachingFiles 0x276ee` · `src/engine/server/ServerMgr.cpp::sm_FinishUpdateFrame 0x26a44`
 
 <a id="api-saveobjects"></a>
 
@@ -1405,7 +1405,7 @@ No world NW. Cache current model files, skins and sprites. Call shell CacheFiles
 
 Open wb or ERR, list required. Preserve link order except ALWAYSLOAD classes. Assign word serialization IDs. Write version 1113, count and clocks. Mask 0x2 saves portal words when world exists, otherwise count FFFFFFFF. Mask 0x1 writes console pairs, each preceded by byte 1. Always write a zero byte to end the block. Object data with float(dwParam) and MID_SAVEOBJECT, then packet DataLen, all DataLen bytes and GetWordCRC for each object. Write FFFFFFFF, per-object attachments then links, trailing zero. Release, OK even on helper early return. [L C12](../lifecycle/SPEC.md#c12--restore-messages-and-relationship-pass).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SaveObjects 0x2258c` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_SaveObjects 0xcc07` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_SaveObjectData 0xced6` · `recon/engine/DE/NewNet/NetMgr.cpp::GetWordCRC 0x18518` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_SaveAttachments 0xd35e` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_SaveInterlinks 0xd403`
+`src/engine/server/serverde_impl.cpp::si_SaveObjects 0x2258c` · `src/engine/objects/game_serialize.cpp::sm_SaveObjects 0xcc07` · `src/engine/objects/game_serialize.cpp::sm_SaveObjectData 0xced6` · `src/engine/networking/NetMgr.cpp::GetWordCRC 0x18518` · `src/engine/objects/game_serialize.cpp::sm_SaveAttachments 0xd35e` · `src/engine/objects/game_serialize.cpp::sm_SaveInterlinks 0xd403`
 
 <a id="api-restoreobjects"></a>
 
@@ -1415,7 +1415,7 @@ Open wb or ERR, list required. Preserve link order except ALWAYSLOAD classes. As
 
 Open rb or ERR. Read version/count and consume clocks, mask 0x1 applies clocks. Supplied portals require matching world/count else NI. Apply flags, recompute offset target−(now+offset), then check version 1113 (69 on mismatch). Read cvars as no-command assignments, string stream error 77. Create all, assign word IDs, rewind to restore MID_LOADOBJECT payloads with float(dwParam), then attachments and links. Missing class or sky index ≥30 gives 58. Payload CRC mismatch before callback or unread bytes after it gives 77. Attachment/link target outside object count gives ERR. Propagate add errors, normalize FINISHED (2) to OK and release. Earlier mutations can survive failure. [L C12](../lifecycle/SPEC.md#c12--restore-messages-and-relationship-pass).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_RestoreObjects 0x225fc` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreObjects 0xd4b2` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_CreateNextObject 0xd89b` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreNextObject 0xdedc` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreAttachments 0xe05f` · `recon/engine/units/engine_avp2/game_serialize.cpp::sm_RestoreInterlinks 0xe128` · `recon/engine/DE/NewNet/NetMgr.cpp::GetWordCRC 0x18518`
+`src/engine/server/serverde_impl.cpp::si_RestoreObjects 0x225fc` · `src/engine/objects/game_serialize.cpp::sm_RestoreObjects 0xd4b2` · `src/engine/objects/game_serialize.cpp::sm_CreateNextObject 0xd89b` · `src/engine/objects/game_serialize.cpp::sm_RestoreNextObject 0xdedc` · `src/engine/objects/game_serialize.cpp::sm_RestoreAttachments 0xe05f` · `src/engine/objects/game_serialize.cpp::sm_RestoreInterlinks 0xe128` · `src/engine/networking/NetMgr.cpp::GetWordCRC 0x18518`
 
 ## Server audio handles
 
@@ -1427,7 +1427,7 @@ Open rb or ERR. Read version/count and consume clocks, mask 0x1 applies clocks. 
 
 ERR on NULL request, no world, attached without object or used-file failure. Ambient/3D clamp inner and outer independently to [1,65000]. Any GETHANDLE, LOOP, TIME, TIMESYNC or ATTACHED selects track. ATTACHED clears CLIENTLOCAL. Nonloop TIME/TIMESYNC/ATTACHED needs sound data else ERR. Allocate track or ERR, expose only with GETHANDLE, initialize at game time, clear handle and free on init failure. Track init also requires an object for CLIENTLOCAL, creates a sound link for ATTACHED or stores the local object otherwise. Spatial origin is the attached position or supplied position. Allocate shared object-map ID or fail, mark sound changes 3 and prepend success. Otherwise copy request to EVENT_PLAYSOUND. OK, delivery later.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_PlaySound 0x2462c` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::AddSound 0x27cff` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Init 0x29038` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Update 0x2922d`
+`src/engine/server/serverde_impl.cpp::si_PlaySound 0x2462c` · `src/engine/server/ServerMgr.cpp::CServerMgr::AddSound 0x27cff` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Init 0x29038` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Update 0x2922d`
 
 <a id="api-getsoundduration"></a>
 
@@ -1437,7 +1437,7 @@ ERR on NULL request, no world, attached without object or used-file failure. Amb
 
 NULL or no associated sound data INVALID. Else copy stored duration in seconds and OK. Requires output on success.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetSoundDuration 0x24641` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Init 0x29038`
+`src/engine/server/serverde_impl.cpp::si_GetSoundDuration 0x24641` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Init 0x29038`
 
 <a id="api-issounddone"></a>
 
@@ -1447,7 +1447,7 @@ NULL or no associated sound data INVALID. Else copy stored duration in seconds a
 
 NULL INVALID. Else write true iff sound data exists and time left is not greater than zero. Untimed track always false. Timed tracks start at duration + min(0.5 s, duration/2). Each simulation step before shell Update subtract frame seconds with a floor of zero. Attached spatial tracks follow changed owner position unless removing. OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_IsSoundDone 0x2468d` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Init 0x29038` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Update 0x2922d` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::UpdateSounds 0x26b66` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b`
+`src/engine/server/serverde_impl.cpp::si_IsSoundDone 0x2468d` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Init 0x29038` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Update 0x2922d` · `src/engine/server/ServerMgr.cpp::CServerMgr::UpdateSounds 0x26b66` · `src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b`
 
 <a id="api-killsound"></a>
 
@@ -1457,7 +1457,7 @@ NULL INVALID. Else write true iff sound data exists and time left is not greater
 
 Requires handle. Only GETHANDLE tracks get time left zero and removal requested. After sm_FinishUpdateFrame, RemoveSounds unlinks, terminates and frees marked tracks only at zero client refs. Unretained nonloops can mark themselves on expiry with zero refs. Always OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_KillSound 0x246eb` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::RemoveSounds 0x26ba0` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `recon/engine/DE/MiniServ/SoundTrack.cpp::CSoundTrack::Update 0x2922d`
+`src/engine/server/serverde_impl.cpp::si_KillSound 0x246eb` · `src/engine/server/ServerMgr.cpp::CServerMgr::RemoveSounds 0x26ba0` · `src/engine/server/ServerMgr.cpp::CServerMgr::Update 0x26c3b` · `src/engine/server/SoundTrack.cpp::CSoundTrack::Update 0x2922d`
 
 ## Clients, input and session
 
@@ -1469,7 +1469,7 @@ Requires handle. Only GETHANDLE tracks get time left zero and removal requested.
 
 NULL starts at first live client in manager link order, empty gives NULL. Otherwise successor, NULL at head. No in-world test.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetNextClient 0x24260`
+`src/engine/server/serverde_impl.cpp::si_GetNextClient 0x24260`
 
 <a id="api-getnextclientref"></a>
 
@@ -1479,7 +1479,7 @@ NULL starts at first live client in manager link order, empty gives NULL. Otherw
 
 Separate saved-reference list. NULL starts at head.next. Advance one link, NULL at head. Used to match rejoining clients.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetNextClientRef 0x24298`
+`src/engine/server/serverde_impl.cpp::si_GetNextClientRef 0x24298`
 
 <a id="api-getclientrefinfoflags"></a>
 
@@ -1489,7 +1489,7 @@ Separate saved-reference list. NULL starts at head.next. Advance one link, NULL 
 
 Only CFLAG_LOCAL maps to CIF_LOCAL=1. NULL or other flags alone give 0.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientRefInfoFlags 0x242be`
+`src/engine/server/serverde_impl.cpp::si_GetClientRefInfoFlags 0x242be`
 
 <a id="api-getclientrefname"></a>
 
@@ -1499,7 +1499,7 @@ Only CFLAG_LOCAL maps to CIF_LOCAL=1. NULL or other flags alone give 0.
 
 NULL reference writes first byte zero and returns false. Otherwise copy saved name via strncpy(N−1), true.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientRefName 0x242d1`
+`src/engine/server/serverde_impl.cpp::si_GetClientRefName 0x242d1`
 
 <a id="api-getclientrefobject"></a>
 
@@ -1509,7 +1509,7 @@ NULL reference writes first byte zero and returns false. Otherwise copy saved na
 
 NULL reference returns NULL. Resolve saved object ID now. Require in-range object record, else NULL.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientRefObject 0x242fc` · `recon/engine/DE/MiniServ/S_Object.cpp::sm_FindObject 0x1f726`
+`src/engine/server/serverde_impl.cpp::si_GetClientRefObject 0x242fc` · `src/engine/server/S_Object.cpp::sm_FindObject 0x1f726`
 
 <a id="api-getclientid"></a>
 
@@ -1519,7 +1519,7 @@ NULL reference returns NULL. Resolve saved object ID now. Require in-range objec
 
 NULL returns unsigned FFFFFFFF. Otherwise return manager client ID without checking connection or world.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientID 0x24318`
+`src/engine/server/serverde_impl.cpp::si_GetClientID 0x24318`
 
 <a id="api-getclientping"></a>
 
@@ -1529,7 +1529,7 @@ NULL returns unsigned FFFFFFFF. Otherwise return manager client ID without check
 
 NULL INVALID. Missing connection NI. Copy current connection ping in seconds, OK. Scoreboard converts to word milliseconds in BloodServerShell.cpp:2067–2068.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::GetClientPing 0x21a82` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::CheckUnguaranteedInternal 0x1995a`
+`src/engine/server/serverde_impl.cpp::LTServerDE::GetClientPing 0x21a82` · `src/engine/networking/NetMgr.cpp::CNetMgr::CheckUnguaranteedInternal 0x1995a`
 
 <a id="api-getclientname"></a>
 
@@ -1539,7 +1539,7 @@ NULL INVALID. Missing connection NI. Copy current connection ping in seconds, OK
 
 NULL false with output untouched. Else copy live name with strncpy(N−1), true. Unlike saved reference, no clearing on failure.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientName 0x2432c`
+`src/engine/server/serverde_impl.cpp::si_GetClientName 0x2432c`
 
 <a id="api-setclientuserdata"></a>
 
@@ -1549,7 +1549,7 @@ NULL false with output untouched. Else copy live name with strncpy(N−1), true.
 
 NULL client ignored. Store arbitrary borrowed pointer including NULL, no ownership validation, callbacks or movement mutation.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetClientUserData 0x243cc`
+`src/engine/server/serverde_impl.cpp::si_SetClientUserData 0x243cc`
 
 <a id="api-getclientuserdata"></a>
 
@@ -1559,7 +1559,7 @@ NULL client ignored. Store arbitrary borrowed pointer including NULL, no ownersh
 
 NULL client returns NULL. Otherwise read last stored pointer, no liveness or type checks.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetClientUserData 0x243df`
+`src/engine/server/serverde_impl.cpp::si_GetClientUserData 0x243df`
 
 <a id="api-setclientviewpos"></a>
 
@@ -1569,7 +1569,7 @@ NULL client returns NULL. Otherwise read last stored pointer, no liveness or typ
 
 NULL client INVALID. Copy view point immediately and return OK. Position pointer required. Later visibility uses client view per [N O01](../servernet/SPEC.md#o01-per-recipient-visibility).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SetClientViewPos 0x24408`
+`src/engine/server/serverde_impl.cpp::si_SetClientViewPos 0x24408`
 
 <a id="api-iscommandon"></a>
 
@@ -1579,7 +1579,7 @@ NULL client INVALID. Copy view point immediately and return OK. Position pointer
 
 NULL client or signed command ≥255 false. Else return byte at current command buffer index. Negative values pass guard and are unsafe. No consumption. [N I03](../servernet/SPEC.md#i03-server-command-and-completion-dispatch).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_IsCommandOn 0x244c4`
+`src/engine/server/serverde_impl.cpp::si_IsCommandOn 0x244c4`
 
 <a id="api-updatesessionname"></a>
 
@@ -1589,7 +1589,7 @@ NULL client or signed command ≥255 false. Else return byte at current command 
 
 No main driver NI, base driver ERR. TCP reuses sufficient storage or reallocates length+1, OK or allocation ERR, NULL unsafe. DirectPlay requires name, active state, interface and host, refreshes name then calls SetSessionDesc, ERR on failure.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_UpdateSessionName 0x22695` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::SetSessionName 0x188fd` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::SetSessionName 0x8ec8` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::SetSessionName 0x2a693` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CDPlayDriver2::SetSessionName 0x9c56`
+`src/engine/server/serverde_impl.cpp::si_UpdateSessionName 0x22695` · `src/engine/networking/NetMgr.cpp::CNetMgr::SetSessionName 0x188fd` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::SetSessionName 0x8ec8` · `src/engine/networking/tcpdriver.cpp::TCPDriver::SetSessionName 0x2a693` · `src/engine/networking/DPlayDriver2.cpp::CDPlayDriver2::SetSessionName 0x9c56`
 
 <a id="api-getsessionname"></a>
 
@@ -1599,7 +1599,7 @@ No main driver NI, base driver ERR. TCP reuses sufficient storage or reallocates
 
 NULL buffer INVALID. Missing driver clears first byte then NI. Base driver ERR. TCP clears first byte, copies up to N with N−1 forced NUL if named, OK, N=0 unsafe. DirectPlay requires active interface, N>0 and strlen<N, else ERR. Full copy on OK.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_GetSessionName 0x226aa` · `recon/engine/DE/NewNet/NetMgr.cpp::CNetMgr::GetSessionName 0x188d8` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CBaseDriver::GetSessionName 0x593a` · `recon/engine/DE/NewNet/tcpdriver.cpp::TCPDriver::GetSessionName 0x2a665` · `recon/engine/DE/NewNet/DPlayDriver2.cpp::CDPlayDriver2::GetSessionName 0x9cb1`
+`src/engine/server/serverde_impl.cpp::si_GetSessionName 0x226aa` · `src/engine/networking/NetMgr.cpp::CNetMgr::GetSessionName 0x188d8` · `src/engine/networking/DPlayDriver2.cpp::CBaseDriver::GetSessionName 0x593a` · `src/engine/networking/tcpdriver.cpp::TCPDriver::GetSessionName 0x2a665` · `src/engine/networking/DPlayDriver2.cpp::CDPlayDriver2::GetSessionName 0x9cb1`
 
 <a id="api-sendtoserverapp"></a>
 
@@ -1609,7 +1609,7 @@ NULL buffer INVALID. Missing driver clears first byte then NI. Base driver ERR. 
 
 If app handler installed invoke ShellMessageFn now with original pointer and return its result. Otherwise NF.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::si_SendToServerApp 0x22752`
+`src/engine/server/serverde_impl.cpp::si_SendToServerApp 0x22752`
 
 ## Routing and message ownership
 
@@ -1621,7 +1621,7 @@ If app handler installed invoke ShellMessageFn now with original pointer and ret
 
 Allocate server message, store TOCLIENT, client (NULL broadcasts) and byte ID outside payload. No send until End. [N M01](../servernet/SPEC.md#m01-game-message-envelope-and-routing).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::StartMessage 0x21fa3` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::GetPacket 0x2881a`
+`src/engine/server/serverde_impl.cpp::LTServerDE::StartMessage 0x21fa3` · `src/engine/server/ServerMgr.cpp::CServerMgr::GetPacket 0x2881a`
 
 <a id="api-startmessagetoobject"></a>
 
@@ -1631,7 +1631,7 @@ Allocate server message, store TOCLIENT, client (NULL broadcasts) and byte ID ou
 
 Either sender instance or receiver NULL returns NULL. Otherwise allocate and capture sender handle, target and dword ID. Callback only at End. [L M06](../lifecycle/SPEC.md#m06--synchronous-object-transport).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::StartMessageToObject 0x21f38`
+`src/engine/server/serverde_impl.cpp::LTServerDE::StartMessageToObject 0x21f38`
 
 <a id="api-startspecialeffectmessage"></a>
 
@@ -1641,7 +1641,7 @@ Either sender instance or receiver NULL returns NULL. Otherwise allocate and cap
 
 NULL instance gives NULL. Store its handle and OBJECTSFX route. On End replace persistent payload excluding byte 0, update BSP eligibility, no separate dirty delta. Delivered on NEW per [N M08](../servernet/SPEC.md#m08-persistent-and-instant-special-effects).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::StartSpecialEffectMessage 0x22095` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SetObjectSFXMessage 0x22306` · `recon/engine/DE/MiniServ/S_Object.cpp::sm_SetObjectSpecialEffectMessage 0x1f79d`
+`src/engine/server/serverde_impl.cpp::LTServerDE::StartSpecialEffectMessage 0x22095` · `src/engine/server/serverde_impl.cpp::LTServerDE::SetObjectSFXMessage 0x22306` · `src/engine/server/S_Object.cpp::sm_SetObjectSpecialEffectMessage 0x1f79d`
 
 <a id="api-startinstantspecialeffectmessage"></a>
 
@@ -1651,7 +1651,7 @@ NULL instance gives NULL. Store its handle and OBJECTSFX route. On End replace p
 
 NULL position gives NULL. Snapshot position. On End send ID 18 without game ID suffix, sole local client directly, otherwise origin PVS objects with clients. No retained object state. [N M08](../servernet/SPEC.md#m08-persistent-and-instant-special-effects).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::StartInstantSpecialEffectMessage 0x2203a` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendSFXMessage 0x22324` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_SendToVisibleClients 0x28536` · `recon/engine/DE/MiniServ/ServerMgr.cpp::sm_SendClientInfo 0x28628`
+`src/engine/server/serverde_impl.cpp::LTServerDE::StartInstantSpecialEffectMessage 0x2203a` · `src/engine/server/serverde_impl.cpp::LTServerDE::SendSFXMessage 0x22324` · `src/engine/server/ServerMgr.cpp::sm_SendToVisibleClients 0x28536` · `src/engine/server/ServerMgr.cpp::sm_SendClientInfo 0x28628`
 
 <a id="api-endmessage"></a>
 
@@ -1661,7 +1661,7 @@ NULL position gives NULL. Snapshot position. On End send ID 18 without game ID s
 
 Equivalent to EndMessage2(h,128), including NULL INVALID and release after dispatch.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::EndMessage 0x22211` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112`
+`src/engine/server/serverde_impl.cpp::LTServerDE::EndMessage 0x22211` · `src/engine/server/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112`
 
 <a id="api-endmessage2"></a>
 
@@ -1671,7 +1671,7 @@ Equivalent to EndMessage2(h,128), including NULL INVALID and release after dispa
 
 NULL INVALID. Client appends byte game ID after payload, sends ID 13 to one or all. Object invokes SendToObject now. Persistent SFX replaces data. These release then return route result. Instant SFX and shell routes release and return OK even if sender reports error. Unknown route ERR without release. Local, no grouping bits or length >255 sends directly, else group by guaranteed mask 0x80 and fast mask 0x2. Masks 0x1 and 0x2 enable grouping. [N N05](../servernet/SPEC.md#n05-grouping-capacity-and-compression), M01, M08.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToClient 0x22225` · `recon/engine/DE/MiniServ/S_Net.cpp::sm_AddOrQueueClientMessage 0x1e15d` · `recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToServer 0x2234a`
+`src/engine/server/serverde_impl.cpp::LTServerDE::EndMessage2 0x22112` · `src/engine/server/serverde_impl.cpp::LTServerDE::SendToClient 0x22225` · `src/engine/server/S_Net.cpp::sm_AddOrQueueClientMessage 0x1e15d` · `src/engine/server/serverde_impl.cpp::LTServerDE::SendToServer 0x2234a`
 
 <a id="api-sendtoobject"></a>
 
@@ -1681,7 +1681,7 @@ NULL INVALID. Client appends byte game ID after payload, sends ID 13 to one or a
 
 NULL target INVALID. Reset cursor to 1, set ID, invoke target ObjectMessageFn synchronously with supplied sender (may be NULL), dword ID and same message. Ignore callback result and flags. OK without release. [L M06](../lifecycle/SPEC.md#m06--synchronous-object-transport).
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::LTServerDE::SendToObject 0x22298`
+`src/engine/server/serverde_impl.cpp::LTServerDE::SendToObject 0x22298`
 
 <a id="api-c.createmessage"></a>
 
@@ -1691,7 +1691,7 @@ NULL target INVALID. Reset cursor to 1, set ID, invoke target ObjectMessageFn sy
 
 Get server packet, return its LMessage by reference and OK. No routing metadata set here. Caller owns release. SoccerObjects.cpp:339–345 writes once and sends twice.
 
-`recon/engine/DE/MiniServ/serverde_impl.cpp::ServerCommonLT::CreateMessage 0x21a4f` · `recon/engine/DE/MiniServ/ServerMgr.cpp::CServerMgr::GetPacket 0x2881a`
+`src/engine/server/serverde_impl.cpp::ServerCommonLT::CreateMessage 0x21a4f` · `src/engine/server/ServerMgr.cpp::CServerMgr::GetPacket 0x2881a`
 
 <a id="api-l.writebyte"></a>
 
@@ -1701,7 +1701,7 @@ Get server packet, return its LMessage by reference and OK. No routing metadata 
 
 Append team byte at current packet cursor, OK even on overflow per B. No send.
 
-`recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteByte 0x12de6`
+`src/engine/networking/lmessage.cpp::LMessageImpl::WriteByte 0x12de6`
 
 <a id="api-l.release"></a>
 
@@ -1711,7 +1711,7 @@ Append team byte at current packet cursor, OK even on overflow per B. No send.
 
 Drop packet reference and return OK. Soccer goal explicitly does this after both synchronous deliveries.
 
-`recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::Release 0x12a63`
+`src/engine/networking/lmessage.cpp::LMessageImpl::Release 0x12a63`
 
 ## CSBase field operations
 
@@ -1723,7 +1723,7 @@ Drop packet reference and return OK. Soccer goal explicitly does this after both
 
 B write one IEEE binary32, 4 bytes, no numeric rejection.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageFloat 0x485f` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteFloat 0x12e19`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageFloat 0x485f` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteFloat 0x12e19`
 
 <a id="api-writetomessagebyte"></a>
 
@@ -1733,7 +1733,7 @@ B write one IEEE binary32, 4 bytes, no numeric rejection.
 
 B write one unsigned byte.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageByte 0x48aa` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteByte 0x12de6`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageByte 0x48aa` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteByte 0x12de6`
 
 <a id="api-writetomessageword"></a>
 
@@ -1743,7 +1743,7 @@ B write one unsigned byte.
 
 B write unsigned 16-bit little endian.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageWord 0x48f1` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteWord 0x12df7`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageWord 0x48f1` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteWord 0x12df7`
 
 <a id="api-writetomessagedword"></a>
 
@@ -1753,7 +1753,7 @@ B write unsigned 16-bit little endian.
 
 B write unsigned 32-bit little endian.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageDWord 0x4938` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteDWord 0x12e08`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageDWord 0x4938` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteDWord 0x12e08`
 
 <a id="api-writetomessagestring"></a>
 
@@ -1763,7 +1763,7 @@ B write unsigned 32-bit little endian.
 
 B raw write through NUL, NULL input writes single zero. Length including NUL narrows to word, no prefix.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageString 0x497f` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteString 0x12e2e` · `recon/libs/packet/Packet.cpp::CPacket::WriteString 0x1b0fd` · `recon/libs/packet/Packet.cpp::CPacket::WriteRaw 0x1b130`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageString 0x497f` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteString 0x12e2e` · `src/engine/networking/Packet.cpp::CPacket::WriteString 0x1b0fd` · `src/engine/networking/Packet.cpp::CPacket::WriteRaw 0x1b130`
 
 <a id="api-writetomessagevector"></a>
 
@@ -1773,7 +1773,7 @@ B raw write through NUL, NULL input writes single zero. Length including NUL nar
 
 B, NULL vector INVALID. Three separate floats x,y,z (12 bytes). Partial writes possible.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageVector 0x49c6` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteVector 0x12e66`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageVector 0x49c6` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteVector 0x12e66`
 
 <a id="api-writetomessagerotation"></a>
 
@@ -1783,7 +1783,7 @@ B, NULL vector INVALID. Three separate floats x,y,z (12 bytes). Partial writes p
 
 B, NULL rotation INVALID. Four separate floats x,y,z,spin (16 bytes), no compression.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageRotation 0x4ab0` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteRotation 0x12edf`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageRotation 0x4ab0` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteRotation 0x12edf`
 
 <a id="api-writetomessagecompvector"></a>
 
@@ -1793,7 +1793,7 @@ B, NULL rotation INVALID. Four separate floats x,y,z,spin (16 bytes), no compres
 
 B, NULL vector INVALID. Nine bytes. Largest absolute component A wins, ties X then Y then Z. Remaining B,C in xyz order truncate abs(v)/abs(A)*262143 without zero guard. Write signed float A, low words B,C and order byte. Bits 7:6 axis 0/1/2, 5 and 2 relative sign differences (zero positive), 4:3 and 1:0 high pairs B,C. [N M05](../servernet/SPEC.md#m05-compressed-position-and-vector).
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageCompVector 0x4a14` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompVector 0x12ea1` · `recon/engine/DE/Shared/impl_common.cpp::ic_WriteCompressVector 0xfb89`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageCompVector 0x4a14` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompVector 0x12ea1` · `src/engine/core/impl_common.cpp::ic_WriteCompressVector 0xfb89`
 
 <a id="api-writetomessagecompposition"></a>
 
@@ -1803,7 +1803,7 @@ B, NULL vector INVALID. Nine bytes. Largest absolute component A wins, ties X th
 
 B, NULL vector INVALID. Requires helper world. Per axis truncate (value−min)*inverseExtent*65536 to unsigned and write low word XYZ. No saturation, normalized 1 wraps to 0. Combined high byte computed but omitted. Six bytes despite SDK comment. [N M05](../servernet/SPEC.md#m05-compressed-position-and-vector).
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageCompPosition 0x4a62` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteCompPos 0x12eb4` · `recon/engine/DE/Shared/impl_common.cpp::ic_WriteCompressWorldPosition 0xfe80` · `recon/engine/DE/Shared/impl_common.cpp::ic_EncodeCompressWorldPosition 0xfddd` · `recon/engine/DE/Shared/impl_common.cpp::ic_ReallyWriteCompressWorldPosition 0xfe50`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageCompPosition 0x4a62` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteCompPos 0x12eb4` · `src/engine/core/impl_common.cpp::ic_WriteCompressWorldPosition 0xfe80` · `src/engine/core/impl_common.cpp::ic_EncodeCompressWorldPosition 0xfddd` · `src/engine/core/impl_common.cpp::ic_ReallyWriteCompressWorldPosition 0xfe50`
 
 <a id="api-writetomessagehstring"></a>
 
@@ -1813,7 +1813,7 @@ B, NULL vector INVALID. Requires helper world. Per axis truncate (value−min)*i
 
 B write word FFFF for NULL, 0 for empty singleton, otherwise byte count including NUL then raw bytes, count narrowed to word.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageHString 0x4afe` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteHString 0x12fcc` · `recon/engine/DE/win/stringmgr.cpp::str_GetStringBytes 0x2991b`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageHString 0x4afe` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteHString 0x12fcc` · `src/engine/core/stringmgr.cpp::str_GetStringBytes 0x2991b`
 
 <a id="api-writetomessagehmessageread"></a>
 
@@ -1823,7 +1823,7 @@ B write word FFFF for NULL, 0 for empty singleton, otherwise byte count includin
 
 B write word child length minus reserved byte then copy all payload bytes from index 1 regardless of cursor. NULL child takes FFFF branch in callee. Does not release child. Self nesting unsafe.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageHMessageRead 0x4b8c` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteMessage 0x12f3c`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageHMessageRead 0x4b8c` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteMessage 0x12f3c`
 
 <a id="api-writetomessageobject"></a>
 
@@ -1833,7 +1833,7 @@ B write word child length minus reserved byte then copy all payload bytes from i
 
 B write object ID word, FFFF NULL. Saving mask 0x1 selects serialization ID instead. OK. [N M04](../servernet/SPEC.md#m04-object-references).
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToMessageObject 0x4c26` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::WriteObject 0x12e54` · `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
+`src/engine/core/CSBase.cpp::CSBase::WriteToMessageObject 0x4c26` · `src/engine/networking/lmessage.cpp::LMessageImpl::WriteObject 0x12e54` · `src/engine/server/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
 
 <a id="api-writetoloadsavemessageobject"></a>
 
@@ -1843,7 +1843,7 @@ B write object ID word, FFFF NULL. Saving mask 0x1 selects serialization ID inst
 
 Same as WriteToMessageObject even outside save. The packet selects saving mode.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::WriteToLoadSaveMessageObject 0x4c26` · `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
+`src/engine/core/CSBase.cpp::CSBase::WriteToLoadSaveMessageObject 0x4c26` · `src/engine/server/slmessagehelper.cpp::SLMessageHelper::WriteObject 0x28b38`
 
 <a id="api-readfrommessagefloat"></a>
 
@@ -1853,7 +1853,7 @@ Same as WriteToMessageObject even outside save. The packet selects saving mode.
 
 B read binary32, NULL message gives 0.0f.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageFloat 0x4c6d` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadFloatFL 0x12af1`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageFloat 0x4c6d` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadFloatFL 0x12af1`
 
 <a id="api-readfrommessagebyte"></a>
 
@@ -1863,7 +1863,7 @@ B read binary32, NULL message gives 0.0f.
 
 B read unsigned byte, NULL message gives 0.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageByte 0x4cbd` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadByteFL 0x12a6e`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageByte 0x4cbd` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadByteFL 0x12a6e`
 
 <a id="api-readfrommessageword"></a>
 
@@ -1873,7 +1873,7 @@ B read unsigned byte, NULL message gives 0.
 
 B read unsigned LE word, NULL message gives 0.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageWord 0x4d09` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadWordFL 0x12ab0`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageWord 0x4d09` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadWordFL 0x12ab0`
 
 <a id="api-readfrommessagedword"></a>
 
@@ -1883,7 +1883,7 @@ B read unsigned LE word, NULL message gives 0.
 
 B read unsigned LE dword, NULL message gives 0.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageDWord 0x4d57` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadDWordFL 0x12ad1`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageDWord 0x4d57` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadDWordFL 0x12ad1`
 
 <a id="api-readfrommessagestring"></a>
 
@@ -1893,7 +1893,7 @@ B read unsigned LE dword, NULL message gives 0.
 
 NULL message returns NULL. Borrow pointer into packet at cursor. Advance through first NUL or max/allocation boundary then one more, without DataLen check or automatic rewind.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageString 0x4da3` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadStringPointer 0x12a5b` · `recon/libs/packet/Packet.cpp::CPacket::ReadString 0x1b064`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageString 0x4da3` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadStringPointer 0x12a5b` · `src/engine/networking/Packet.cpp::CPacket::ReadString 0x1b064`
 
 <a id="api-readfrommessagevector"></a>
 
@@ -1903,7 +1903,7 @@ NULL message returns NULL. Borrow pointer into packet at cursor. Advance through
 
 B read three floats x,y,z then one rewind check. Either NULL leaves output untouched.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageVector 0x4de5` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadVectorFL 0x12c2b`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageVector 0x4de5` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadVectorFL 0x12c2b`
 
 <a id="api-readfrommessagerotation"></a>
 
@@ -1913,7 +1913,7 @@ B read three floats x,y,z then one rewind check. Either NULL leaves output untou
 
 B read four floats x,y,z,spin then one rewind check. Either NULL leaves output untouched.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageRotation 0x4ec6` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadRotationFL 0x12cc3`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageRotation 0x4ec6` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadRotationFL 0x12cc3`
 
 <a id="api-readfrommessagecompvector"></a>
 
@@ -1923,7 +1923,7 @@ B read four floats x,y,z,spin then one rewind check. Either NULL leaves output u
 
 Either NULL no write. Read A, low B,C words and order. Merge high pairs, multiply A by each integer then divide by 262144, flip by sign bits, undo permutation. Axis 3 defaults to X. B rewind once. [N M05](../servernet/SPEC.md#m05-compressed-position-and-vector).
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageCompVector 0x4e30` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadCompVectorFL 0x12c73` · `recon/engine/DE/Shared/impl_common.cpp::ic_ReadCompressVector 0xfd04`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageCompVector 0x4e30` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadCompVectorFL 0x12c73` · `src/engine/core/impl_common.cpp::ic_ReadCompressVector 0xfd04`
 
 <a id="api-readfrommessageobject"></a>
 
@@ -1933,7 +1933,7 @@ Either NULL no write. Read A, low B,C words and order. Merge high pairs, multipl
 
 NULL message NULL. Read word and resolve R, then B rewind. Missing or FFFF returns NULL.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageObject 0x4f11` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageObject 0x4f11` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `src/engine/server/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8`
 
 <a id="api-readfromloadsavemessageobject"></a>
 
@@ -1943,7 +1943,7 @@ NULL message NULL. Read word and resolve R, then B rewind. Missing or FFFF retur
 
 Either NULL INVALID. Otherwise R resolution, B rewind and OK even on unmapped ID. No separate mode switch.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromLoadSaveMessageObject 0x4fa9` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `recon/engine/DE/MiniServ/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromLoadSaveMessageObject 0x4fa9` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadObjectFL 0x12c07` · `src/engine/server/slmessagehelper.cpp::SLMessageHelper::ReadObjectFL 0x28aa8`
 
 <a id="api-readfrommessagehstring"></a>
 
@@ -1953,7 +1953,7 @@ Either NULL INVALID. Otherwise R resolution, B rewind and OK even on unmapped ID
 
 NULL message NULL. Word FFFF gives NULL, 0 creates empty singleton. Else construct owned string from cursor bytes then advance by count without checking termination against count. B rewind.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageHString 0x4f5d` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadHStringFL 0x12b8b` · `recon/engine/DE/win/stringmgr.cpp::str_CreateString 0x29791` · `recon/engine/DE/win/stringmgr.cpp::str_GetStringBytes 0x2991b`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageHString 0x4f5d` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadHStringFL 0x12b8b` · `src/engine/core/stringmgr.cpp::str_CreateString 0x29791` · `src/engine/core/stringmgr.cpp::str_GetStringBytes 0x2991b`
 
 <a id="api-readfrommessagehmessageread"></a>
 
@@ -1963,7 +1963,7 @@ NULL message NULL. Word FFFF gives NULL, 0 creates empty singleton. Else constru
 
 NULL message NULL. Allocate packet, read word. FFFF returns NULL before parent rewind. Else copy that many bytes one by one, retain child, child cursor 1, B rewind parent. Empty child valid.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ReadFromMessageHMessageRead 0x4ff7` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a`
+`src/engine/core/CSBase.cpp::CSBase::ReadFromMessageHMessageRead 0x4ff7` · `src/engine/networking/lmessage.cpp::LMessageImpl::ReadMessageFL 0x12d3a`
 
 <a id="api-endhmessageread"></a>
 
@@ -1973,7 +1973,7 @@ NULL message NULL. Allocate packet, read word. FFFF returns NULL before parent r
 
 NULL no-op apart from diagnostic. Otherwise release one packet reference, no routing or reader-kind check.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::EndHMessageRead 0x5047` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::Release 0x12a63`
+`src/engine/core/CSBase.cpp::CSBase::EndHMessageRead 0x5047` · `src/engine/networking/lmessage.cpp::LMessageImpl::Release 0x12a63`
 
 <a id="api-resetread"></a>
 
@@ -1983,7 +1983,7 @@ NULL no-op apart from diagnostic. Otherwise release one packet reference, no rou
 
 NULL ignored after diagnostic. Set cursor to 1 only, retain data and flags.
 
-`recon/engine/units/engine_avp2/CSBase.cpp::CSBase::ResetRead 0x50c5` · `recon/engine/units/engine_avp2/lmessage.cpp::LMessageImpl::ResetPos 0x12f99`
+`src/engine/core/CSBase.cpp::CSBase::ResetRead 0x50c5` · `src/engine/networking/lmessage.cpp::LMessageImpl::ResetPos 0x12f99`
 
 ## OpenBlood2 divergences
 

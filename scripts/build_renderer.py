@@ -1,8 +1,8 @@
-"""Compile ordinary recon/renderer sources with the pinned historical compiler; strict whole-module verification.
+"""Compile ordinary renderer sources with the pinned historical compiler; strict whole-module verification.
 Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
 Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
-import argparse, collections, glob, json, os, shutil, subprocess, sys
+import argparse, collections, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import toolchain_env, tool, compile_slot
@@ -17,7 +17,7 @@ VARIANTS = ['-O1 -Qip', '-O2 -Qip', '-O1', '-O2', '-O2 -G5 -Qip', '-Od']
 
 
 def load_manifest(paths=None):
-    paths = paths or sorted(glob.glob(os.path.join(ROOT, 'recon', 'renderer', 'manifest*.json')))
+    paths = paths or suites.manifest_paths('renderer', ROOT)
     man = {'modules': {}, 'include_dirs': [], 'translation_units': []}
     for p in paths:
         m = json.load(open(p))

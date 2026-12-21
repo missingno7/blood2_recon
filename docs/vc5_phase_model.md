@@ -2,7 +2,7 @@
 
 Evidence-backed model of how MSVC 5.0 SP3 (`cl` = `c1xx` front end + `c2` back end, engine suite) turns
 *the rest of the translation unit* into register, operand-order and inlining decisions of one function.
-Established 2026-10-14 on `recon/engine/DE/NewNet/NetMgr.cpp` (Client.exe /O2, Server.dll /O1) and micro TUs.
+Established 2026-10-14 on `src/engine/networking/NetMgr.cpp` (Client.exe /O2, Server.dll /O1) and micro TUs.
 It extends the "TU symbol count" lever of docs/vc5_codegen_map.md and docs/object_residue.md.
 Tool: `python scripts/vc5phase.py` (diagnostic only; filler declarations are probes, never source).
 

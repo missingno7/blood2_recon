@@ -1,7 +1,8 @@
 ﻿# Ordinary-source reconstruction workflow
 
-Canonical source is ordinary C/C++ under `recon/{engine,renderer,drivers,libs}`. Ancestry is
-`recon/provenance.json`. Shipping binaries are read-only verification oracles; the historical
+Canonical source is ordinary C/C++ under `src/{engine,renderer,drivers,libraries}`. Manifests are in
+`recon/manifests/`, ancestry is in `recon/provenance.json`, and older source paths resolve through
+`recon/path_migrations.tsv`. Shipping binaries are read-only verification oracles; the historical
 compiler/dependencies and every verification rule remain authoritative.
 
 ## Start and choose scope
@@ -43,7 +44,7 @@ contains no model names. Unknown residual classes and unmapped evidence stay exp
 ## Iterate and compare
 
 ```powershell
-Copy-Item recon/engine/DE/Shared/Huffman.cpp candidates/my-lane/huffman.cpp
+Copy-Item src/engine/networking/Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/search.py --tu Huffman.cpp candidates/my-lane/huffman.cpp --meta round.json
 python scripts/agent/search.py --lane-dir candidates/my-lane --tu Huffman candidates/my-lane/huffman.cpp --meta round.json
 python scripts/agent/search.py FUNC candidates/my-lane/body.cpp --meta round.json
@@ -185,7 +186,7 @@ The coordinator records ancestry and commits after publication.
 Server resources use `python scripts/agent/promote.py --resources Server WINNERDIR
 --allow-neutral`. This additive path publishes the pinned surviving ordinary
 `server.rc`/`resource.h` pair and its component manifest under
-`recon/engine/resources/Server/` through the same lock and rollback journal. It runs
+`src/engine/resources/server/` through the same lock and rollback journal. It runs
 the same three clean all-eight core builds and protections, plus a fresh historical RC
 compile and natural source-object Server link in each round. Every native resource
 (type, ID, language) tuple and full payload must equal the read-only Blood II oracle;
@@ -195,7 +196,7 @@ resource evidence adds no strict code ledger claim and does not prove gameplay.
 
 DE_Msg resources use the same command with `--resources DE_Msg WINNERDIR --allow-neutral`.
 The pinned adapted `Lang/EN/ltmsg.rc`, unchanged sibling `resource.h` and empty `Init.cpp`
-publish under `recon/engine/resources/DE_Msg/`. Each of the three rounds also freshly
+publish under `src/engine/resources/de_msg/`. Each of the three rounds also freshly
 compiles Init.cpp, proves its object has zero implementation/data/globals/relocations
 and only the authentic CRT directives, then RC-compiles and naturally links DE_Msg.dll
 against historical Microsoft CRT/platform libraries. All eight native resource tuples

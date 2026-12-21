@@ -43,7 +43,7 @@ Proposal (needs a small design change, not applied):
 ## 3. Process findings
 
 1. **Accepted work left uncommitted for 16+ days.** Promotions from 2026-11-14 (`recon/state/d3d.ren.tsv`,
-   `d3d.ren@sdk24.2a.tsv`, four d3d sources, `recon/renderer/manifest.json`, `approved_directives.tsv`) and tool
+   `d3d.ren@sdk24.2a.tsv`, four d3d sources, `recon/manifests/renderer.json`, `approved_directives.tsv`) and tool
    fixes from 2026-11-14/16 (`promote.py`, `scratch.py`, `context.py`, `compiler_kb.py`, `vc5phase.py`) are not
    committed; 12,817 untracked receipts/patches/bodies sit beside them. Risk: one bad checkout loses published
    strict rows; every later lane starts from an unrecorded baseline. Fix: the coordinator reviews and commits

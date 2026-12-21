@@ -6,13 +6,14 @@ expansion copies, labels, float constants) from ONE translation-unit-wide counte
 last front-end number of the whole TU. Tie-breaks (register choice, SIB base/index, commutative x87 operands) depend
 on bits of these absolute numbers, so a function's code can move when anything else in the TU changes.
 
-Candidate files are compiled the way the gate builds them: inside a scratch tree (scripts/agent/scratch.py: the whole
-recon/ tree, equal-length root path), the TU at its canonical path, compiled from its directory by base name with the
+Candidate files are compiled the way the gate builds them. The scratch tree carries the source and manifests at their
+canonical paths, and the TU is compiled from its directory by base name with the
 tree's include directories (build_engine.py / build_drivers.py command). VC5 counts one TU-counter id per distinct include
 path SPELLING it opens, not per content or file identity: a copy of a header beside a redirected header, or a second
 spelling of the same file (slashes for backslashes, a path relative to the TU directory), costs one id more than the
 canonical layout, even when the copy is empty. A candidate header must therefore sit at its canonical path to be measured
-faithfully: --overlay REL=PATH puts PATH at REL (under recon/); --pkg DIR puts every source/header file of DIR at the
+faithfully. --overlay REL=PATH puts PATH at its repository-relative location in the scratch source tree.
+--pkg DIR puts every source/header file of DIR at the
 unique canonical file of the same name; --patch replays a scripts/agent/mkpatch.py JSON patch (what search.py --patch
 gets). --src is the candidate text of the TU itself. Never redirect a header by an absolute-path #include (warned about).
 
@@ -133,10 +134,10 @@ def layout_warnings(files):
 
 
 def _canonical_files(root=None):
-    """{lower-case base name: [path relative to ROOT]} of the files a scratch tree carries from recon/."""
+    """{lower-case base name: [path relative to ROOT]} of files carried in the scratch source tree."""
     root = root or ROOT
     out = {}
-    base = os.path.join(root, 'recon')
+    base = os.path.join(root, suites.SOURCE_DIR if (suites.source_prefixes(root) == (suites.SOURCE_DIR + '/',)) else 'recon')
     for dirpath, dirs, files in os.walk(base):
         dirs[:] = [d for d in dirs if d not in _TREE_SKIP]
         for f in files:
@@ -145,16 +146,17 @@ def _canonical_files(root=None):
     return out
 
 
-def _overlay_rel(rel):
+def _overlay_rel(rel, root):
     norm = posixpath.normpath(rel.replace('\\', '/'))
-    if not norm.startswith('recon/') or '..' in norm.split('/'):
-        raise SystemExit('--overlay %s: the target must be a path under recon/ relative to the checkout' % rel)
+    norm = suites.migrated_path(norm, root)
+    if not suites.local_include(norm) or '..' in norm.split('/'):
+        raise SystemExit('--overlay %s: the target must be a canonical path relative to the checkout' % rel)
     return norm
 
 
 def overlay_map(specs=(), pkgs=(), root=None, patches=()):
     """Candidate files at their canonical locations: {path under ROOT: bytes}.
-    specs: 'REL=PATH' strings (REL under recon/; the pairs scripts/agent/mkpatch.py --file takes); pkgs: directories whose
+    specs: 'REL=PATH' strings (REL is the canonical source path); pkgs: directories whose
     source/header files each replace the one canonical file of the same name (a name with no or several canonical files is
     an error: use REL=PATH); patches: hash-checked JSON edit patches (mkpatch.py output, the artifact search.py / promote.py
     --patch consume), replayed on the checkout with agentlib.apply_edits."""
@@ -175,7 +177,7 @@ def overlay_map(specs=(), pkgs=(), root=None, patches=()):
         rel, sep, path = spec.partition('=')
         if not sep or not rel or not path:
             raise SystemExit('--overlay %r: expected REL=PATH' % spec)
-        add(_overlay_rel(rel), path)
+        add(_overlay_rel(rel, root), path)
     index = None
     for d in pkgs:
         if not os.path.isdir(d):
@@ -201,7 +203,7 @@ def overlay_map(specs=(), pkgs=(), root=None, patches=()):
         except (ValueError, OSError) as e:
             raise SystemExit('--patch %s: %s' % (p, e))
         for rel, data in files.items():
-            put(_overlay_rel(rel), data, p)
+            put(_overlay_rel(rel, root), data, p)
     return out
 
 
@@ -228,7 +230,7 @@ def _tu_text(tu, src, overlays):
 
 
 class _Trees:
-    """Scratch roots in the gate layout (scripts/agent/scratch.tree: all of recon/, the external include directories,
+    """Scratch roots in the gate layout (canonical sources and manifests, external include directories,
     equal-length root paths), leased one per concurrent compile and reused. OVERLAYS ({path: bytes}) are applied when a
     tree is created, so every lease sees the candidate headers at their canonical paths."""
 
@@ -730,7 +732,7 @@ def main(argv):
     sp = ap.add_subparsers(dest='cmd', required=True)
     def layout_args(s):
         s.add_argument('--overlay', action='append', default=[], metavar='REL=PATH',
-                       help='candidate file PATH placed at REL (under recon/) in the scratch tree (repeatable)')
+                       help='candidate file PATH placed at canonical path REL in the scratch tree (repeatable)')
         s.add_argument('--pkg', action='append', default=[], metavar='DIR',
                        help='every source/header file of DIR placed at the unique canonical file of the same name')
         s.add_argument('--patch', action='append', default=[], metavar='PATCH.json',

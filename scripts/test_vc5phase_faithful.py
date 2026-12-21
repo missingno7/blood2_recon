@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(HERE, 'agent'))
 import suites
 import vc5phase as V
 
-TU = 'recon/engine/units/engine_avp2/SoundInstance.cpp'       # a TU with several shared headers, ~0.3 s to compile
-HEADER = 'recon/engine/include/engine_avp2/soundmgr.h'
+TU = suites.migrated_path('recon/engine/units/engine_avp2/SoundInstance.cpp')
+HEADER = suites.migrated_path('recon/engine/include/engine_avp2/soundmgr.h')
 
 
 def engine_tu():
@@ -58,10 +58,10 @@ class ExactCommand(unittest.TestCase):
                 calls.append((list(cmd), kw.get('cwd')))
                 return subprocess.CompletedProcess(cmd, 1, stdout='recorded, not compiled', stderr='')
         with tempfile.TemporaryDirectory() as root:
-            os.makedirs(os.path.join(root, 'recon', 'engine'))
-            for name in os.listdir(os.path.join(V.ROOT, 'recon', 'engine')):
-                if name.startswith('manifest') and name.endswith('.json'):
-                    shutil.copy(os.path.join(V.ROOT, 'recon', 'engine', name), os.path.join(root, 'recon', 'engine', name))
+            for source in suites.manifest_paths('engine', V.ROOT):
+                copy = Path(root) / source.relative_to(V.ROOT)
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, copy)
             real, be.subprocess = be.subprocess, Recorder()
             try:
                 with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
@@ -207,7 +207,7 @@ class Trees(unittest.TestCase):
                     self.assertEqual(V._read(os.path.join(r, HEADER)), ov[HEADER])
                     self.assertTrue(os.path.isfile(os.path.join(r, TU)))
                     # one copy of the header, at its canonical path: no sibling copies beside a redirect
-                    copies = [str(p) for p in Path(r, 'recon').rglob(os.path.basename(HEADER))]
+                    copies = [str(p) for p in Path(r, HEADER.split('/', 1)[0]).rglob(os.path.basename(HEADER))]
                     self.assertEqual(copies, [os.path.join(r, HEADER).replace('/', os.sep)])
             self.assertNotEqual(V._read(header), ov[HEADER])          # the checkout itself is untouched
             with trees.lease() as again:

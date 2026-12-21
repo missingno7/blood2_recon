@@ -87,7 +87,7 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue(all(not (root / rel).exists() for rel in source))
             T.publish(changes, root=root, journal=journal)
             self.assertTrue(all((root / rel).read_bytes() == data for rel, data in source.items()))
-            self.assertTrue(all(rel.startswith(RG.SOURCE_DIR) for rel in source))
+            self.assertEqual(set(source), {RG.MANIFEST, *(RG.SOURCE_DIR + '/' + name for name in RG.SOURCE_HASHES)})
             self.assertFalse(any(rel.startswith('recon/state/') for rel in source))
 
 
@@ -153,7 +153,8 @@ class GateTests(unittest.TestCase):
         self.assertEqual((builds, resources), (3, 3))
         self.assertEqual(set(result['baseline']), self.images)
         self.assertEqual(set(result['candidate']), self.images)
-        self.assertTrue(all(change[0].startswith(RG.SOURCE_DIR) for change in publication.args[0]))
+        self.assertEqual({change[0] for change in publication.args[0]},
+                         {RG.MANIFEST, *(RG.SOURCE_DIR + '/' + name for name in RG.SOURCE_HASHES)})
         self.assertEqual(len(publication.args[0]), 3)
 
     def test_candidate_parent_loss_refuses_each_image_and_extent(self):

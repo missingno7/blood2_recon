@@ -133,7 +133,7 @@ class SearchTests(Base):
             with self.assertRaisesRegex(ValueError, 'outside claimed sources'):
                 A.apply_patch(root, man, fn['tu'], bad)
             # a header no manifest TU includes: refused
-            stray = 'recon/engine/include/ours_unincluded_test.h'
+            stray = (Path(rel).parent / 'ours_unincluded_test.h').as_posix()
             (root / stray).write_bytes(b'int ours_unincluded;\n')
             bad = {'edits': [{'file': stray, 'base_sha256': A.sha((root / stray).read_bytes()),
                               'old': 'int', 'new': 'long'}]}
@@ -145,7 +145,7 @@ class SearchTests(Base):
             with self.assertRaisesRegex(ValueError, 'not included by any manifest TU'):
                 A.verify_created(root, pending)
             # created headers: only absent headers in the source trees ...
-            for path in ('scripts/ours_created_test.h', 'recon/engine/include/ours_created_test.cpp', stray):
+            for path in ('scripts/ours_created_test.h', Path(stray).with_suffix('.cpp').as_posix(), stray):
                 with self.assertRaisesRegex(ValueError, 'may create only'):
                     A.apply_edits(root, [{'file': path, 'create': True, 'old': '', 'new': '/* OURS */'}], set())
             # ... and only when some manifest TU includes them after the patch
@@ -784,7 +784,7 @@ class CleanBuildTests(Base):
             P.T.publish = real
         self.assertEqual(r['verdict']['gained_in'], ['Client.exe'])
         self.assertEqual(r['target']['Client.exe']['candidate'], 'EXACT_MATCH')
-        self.assertIn('recon/engine/manifest.json', r['publish'])
+        self.assertIn(A.suites.manifest_path('engine', A.ROOT).relative_to(A.ROOT).as_posix(), r['publish'])
         self.assertIn('recon/state/Client.exe.tsv', r['publish'])
 
     def test_renderer_driver_gate_smoke(self):

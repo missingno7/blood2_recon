@@ -5,7 +5,7 @@ Usage:
   python scripts/seedtest.py SOURCE.cpp --module Server.dll|Client.exe [--inc DIR ...] [--define X]
                              [--cflags "..."] [--json OUT] [--top 3]
 
-Compiles with the module's pinned flags from recon/engine/manifest.json (Server.dll /O1, Client.exe
+Compiles with the module's pinned flags from the engine manifest (Server.dll /O1, Client.exe
 /O2; VC5 SP3) plus the given include dirs (engine recon headers and released AppHeaders are always
 added). For each function (COMDAT) of the object:
   EXACT_MASKED  relocation-wildcarded bytes found in the module (scripts/objmatch.py logic) -> then run
@@ -19,7 +19,7 @@ containment of the compiled seed function's features in the Blood II function's 
 import argparse, collections, json, os, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-import coff, nearmap
+import coff, nearmap, suites
 from build import toolchain_env, tool
 from objmatch import patterns, find_all
 import pefile
@@ -52,7 +52,7 @@ def main(argv):
     ap.add_argument('--cflags'); ap.add_argument('--json'); ap.add_argument('--top', type=int, default=2)
     ap.add_argument('--k', type=int, default=3)
     a = ap.parse_args(argv)
-    man = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json')))
+    man = suites.manifest('engine', ROOT)
     mcfg = man['modules'][a.module]
     env = toolchain_env(mcfg['toolchain'], None)
     out = os.path.join(ROOT, 'build', 'seedpass', 'obj')

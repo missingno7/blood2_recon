@@ -102,9 +102,12 @@ HISTORY = os.path.join(KB.RULES_DIR, 'vc5_history_cases.json')
 
 def _parent_tree(commit):
     import subprocess, tarfile, io
+    import suites
     out = os.path.join(KB.ROOT, 'build', 'vc5mine', 'history', commit)
-    if not os.path.isdir(os.path.join(out, 'recon', 'engine')):
-        for paths in (['recon/engine', 'recon/libs'], ['recon/engine']):
+    legacy_engine, _, _, legacy_libs, _ = suites.LEGACY_SOURCE_DIRS
+    if not any(os.path.isdir(os.path.join(out, path)) for path in (legacy_engine, suites.MANIFEST_DIR)):
+        for paths in ([suites.SOURCE_DIR, suites.MANIFEST_DIR, suites.PATH_MIGRATIONS],
+                      [legacy_engine, legacy_libs], [legacy_engine]):
             data = subprocess.run(['git', '-C', KB.ROOT, 'archive', '--format=tar', commit + '^'] + paths,
                                   capture_output=True).stdout
             if data:
@@ -121,7 +124,8 @@ def replay(case):
     from build import toolchain_env, tool
     root = _parent_tree(case['commit'])
     man = suites.manifest('engine', root)
-    tus = [t for t in man['translation_units'] if t['source'] == case['tu'] and case['image'] in t['modules']]
+    source = suites.migrated_path(case['tu'], root)
+    tus = [t for t in man['translation_units'] if t['source'] == source and case['image'] in t['modules']]
     if len(tus) != 1:
         return {'skip': 'TU not in the parent manifest'}
     tu, mod = tus[0], case['image']

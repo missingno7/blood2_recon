@@ -10,7 +10,7 @@ modifies the game binaries. Run it only in an isolated test copy of the game, ne
 | file | purpose |
 |---|---|
 | `trace_ren.cpp`, `trace_ren.def` | the forwarding plugin (32-bit x86 DLL named `trace.ren`) |
-| `abi_check.cpp` | compiles `recon/renderer/include/lt1_port_abi.h` with modern MSVC; every `LT1P_CHECK`/`LT1P_SIZE` is a layout assertion |
+| `abi_check.cpp` | compiles `src/renderer/common/lt1_port_abi.h` with modern MSVC; every `LT1P_CHECK`/`LT1P_SIZE` is a layout assertion |
 | `selftest/mock_ren.cpp`, `selftest/host_test.cpp`, `selftest/trace_ren.ini` | mock renderer + mock engine exercising every forwarding hazard |
 | `commands/world_smoke.txt` | example command script: load a world, enter the game, two snapshots, quit |
 | `build.cmd` | builds everything into `build/renderer_trace/`; `build.cmd test` also runs the self-test |

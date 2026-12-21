@@ -12,7 +12,7 @@ Status markers: **[EVIDENCE]** measured fact, **[HYPOTHESIS]** not yet proven, *
 | `msvc6_rtm` | `C:\tools\msvc6_rtm` | `scripts/env/msvc6_rtm.cmd` | differential reference only. |
 | DirectX SDK | `C:\tools\dx6sdk`, `C:\tools\dx61sdk` | `B2_DXSDK=<name>` before calling an env script | `build.py --dx dx6sdk` (default). |
 | `intel_cc_2.4` | `C:\tools\intel_cc_2.4_icc98012` | `scripts/env/intel_cc_2.4.cmd` | Intel C/C++ 2.4 P98012 (+ msvc5_sp3 headers/libs/link): B1.0 / SDK 24.2a renderers. |
-| `intel_cc_3.0` | `C:\tools\intel_cc_3.0_p98309` | `scripts/env/intel_cc_3.0.cmd` | Intel C/C++ 3.0 98309 (+ msvc5_sp3): B2.0/2.1 renderers (`recon/renderer/manifest.json`). |
+| `intel_cc_3.0` | `C:\tools\intel_cc_3.0_p98309` | `scripts/env/intel_cc_3.0.cmd` | Intel C/C++ 3.0 98309 (+ msvc5_sp3): B2.0/2.1 renderers (`recon/manifests/renderer.json`). |
 
 Per-tree tool versions/hashes: `C:	ools\provenancelood2_toolchain_inventory.json`. Note: link.exe
 needs `msvcp50.dll` next to it (copied from `VC\REDIST` into `SHAREDIDE\BIN`).
