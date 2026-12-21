@@ -10,38 +10,22 @@ Do not repeat the forms listed as failed. New work needs new evidence about the 
 headers instead of its own copies of their declarations. `w_TransformWorldModel` (Client 0x1c100) matched once the functions before it had
 the forms that Shogo's debug and Linux programs show, and five layout checks of ours were out of the file.
 
-## Client 0x475d0 sm_FlushUpdate
-+0f je +33 vs +31. At +13 mov ax,[ebp+38h] vs xor edx,edx. The reversed word loads save two bytes in our build.
-NumBytesToWrite ties at cost 101h. Event 5418 compares 42h and 4ch XOR 35546 (_pPacket), so bit 3 selects the load.
-Mac Attach/Detach (7e8c/7f94) WriteWord instead of WriteType restores both loads and length, leaving only SIB bytes +168/+17e/+1c5.
-It loses Client WriteEndUpdateInfo. Mac 8590 direct NumBytesToWrite without room, TracePacket GetData (84c0), and full packet API
-with Mac calls do not solve the pair. Server 1c788 remained exact in the WriteWord trial.
+## Client 0x23f70 WriteType<DWORD>: the linked copy is open
+The original program took this function from ftserv.obj (it follows fts_MaybeSendDataBlock). Our ftserv copy differs in one address-form byte.
+The copy in s_client.obj is exact and gives the strict row, but the linker discards it. This is the only linked copy in Client.exe or Server.dll
+whose bytes differ although another copy is exact. With `#include "StdLith.h"` in ftserv.cpp the linked
+copy is exact too. The same include breaks `CMoArray<BYTE>::Insert` in ftserv.obj of Server.dll (0xb6dd), and there the original kept exactly that
+copy, so the include is ruled out. No other header that compiles there, and no other order of its includes, fits both programs.
 
-## Client 0x47b10 WriteUnguaranteedInfo
-+165 mov dl,[ecx+eax-1] vs [eax+ecx-1]. Only four SIB bytes differ, in instructions +165/+169/+17c/+1d1.
-Inlining already agrees. Both call WriteType<WORD> at +6b (235e0) and inline the byte insert. Server 1ca0d is exact.
-Mac 8d2c ToModel and typed writes agree. The trk_GetCurAnimIndex-style helper, Linux size local instead of cached flags,
-and full packet API keep all four swaps. The first store compares the inlined allocation pointer t against loop index i.
-For the loads and final insert A = receiver ID h XOR 122h compares against i and insertion index j. Larger key goes first.
-Flush (h,i,j,t) = (37414,37466,37386,37483) needs A below i,j. Unguaranteed (37679,37734,37648,37751) needs A above both and t below i.
-Replaying VC5 inline symbol order (44ac28, low 10 bits) over uniform shifts -512..511 gives both SIB patterns only at
-218..233, 248..264, 280..440, 458..464. None keeps WriteEndUpdateInfo, sm_ProcessNagledPackets and strict byte/word writers together.
-Related s_client WriteType bodies versus 23f70 (DWORD) and 491d0 (float) differ only in SIB bytes +6d and +69/+6d/+80/+d5 respectively.
-First instructions +6b store [eax+ebp-1] vs [ebp+eax-1] and +67 load [eax+edx-1] vs [edx+eax-1]. No ownership claim.
-
-## Client packet group: one source gives all four (not accepted)
-sm_FlushUpdate, WriteUnguaranteedInfo and the linked WriteType copies 0x23f70 (DWORD) and 0x491d0 (float) all match in one ordinary build of
-s_client.cpp with two changes:
-- `#include "StdLith.h"` right after `servermgr_lt1.h`. S_Net.cpp includes it too; the exact position here is not proven.
+## Client packet group (matched)
+sm_FlushUpdate (0x475d0), WriteUnguaranteedInfo (0x47b10) and the linked WriteType<float> (0x491d0) match with two changes in s_client.cpp:
 - `WriteWord` instead of `WriteType` for the two attachment object IDs, as in the Mac program (7e8c, 7f94).
+- `#include "StdLith.h"` right after `servermgr_lt1.h`. Later engine versions include it in bdefs.h. In ftclient.cpp the same include makes the
+  linked WriteType<WORD> (0x235e0) exact. It breaks strict functions in about fifteen other files, so it is no general rule for this engine.
 
-Client +4 and Server +0, but the copies of WriteType<BYTE> and WriteType<WORD> in s_client.obj stop matching (four address-form bytes each).
-The linker discards those two copies: 0x1820 and 0x235e0 come from other objects, which stay exact. The gate protects every copy, so the
-change is not accepted.
-Both groups cannot match in one file with the template order that all sibling programs show. A fitted model of the compiler's numbering
-reproduces about 17,000 comparisons and finds no common position in a million combinations. All 31 combinations of the October header
-steps (header_chain/header_completion_branch.md) lose far more. That branch's claim that S_Net owns 0x23f70 and 0x491d0 is not proven; call
-order favours ftserv for the first and s_client for the second.
+The copies of WriteType<BYTE> and WriteType<WORD> in s_client.obj stop matching. The linker discards both and keeps the exact copies of
+C_Util.obj and ftclient.obj. [CORRECTIONS.md](../../../docs/CORRECTIONS.md) has the rule and `recon/discarded_copies.tsv` the two rows.
+A fitted model of the compiler's numbering finds no common position for both groups in one file.
 
 ## Client 0x3bef0 CheckIntersectOnMovement
 +ba mov edx,[esp+1ch] vs mov edi,[esp+20h]. Only the three reloads through +c2 rotate from EDX ECX EDI to EDI EDX ECX.

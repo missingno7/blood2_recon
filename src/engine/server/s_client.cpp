@@ -25,6 +25,7 @@
 #define __LMESSAGE_PACKET_ACCESSORS__
 #define __S_CLIENT_CPP__            // OURS: TU-context guard (servermgr_lt1.h)
 #include "servermgr_lt1.h"
+#include "StdLith.h"		// later engine versions include it in bdefs.h; OURS: this position
 #include "impl_common.h"
 #include "counter.h"
 #include "PacketCompress.h"
@@ -766,7 +767,7 @@ DRESULT sm_AttachClient(CServerMgr *pServerMgr, Client *pParent, Client *pChild)
     if(pParent->m_pObject)
 	{
         cPacket->ResetWrite();
-        cPacket->WriteType(pParent->m_pObject->m_ObjectID);
+        cPacket->WriteWord(pParent->m_pObject->m_ObjectID);	// Shogo Mac 0x7e8c
         SendToClient(pServerMgr, pChild, SMSG_CLIENTOBJECTID, cPacket, TRUE, MESSAGE_GUARANTEED);
 	}
 
@@ -788,7 +789,7 @@ DRESULT sm_DetachClient(CServerMgr *pServerMgr, Client *pClient)
         if(pClient->m_pObject)
 		{
 			cPacket->ResetWrite();
-			cPacket->WriteType(pClient->m_pObject->m_ObjectID);
+			cPacket->WriteWord(pClient->m_pObject->m_ObjectID);	// Shogo Mac 0x7f94
 			SendToClient(pServerMgr, pClient, SMSG_CLIENTOBJECTID, cPacket, TRUE, MESSAGE_GUARANTEED);
 		}
 	}

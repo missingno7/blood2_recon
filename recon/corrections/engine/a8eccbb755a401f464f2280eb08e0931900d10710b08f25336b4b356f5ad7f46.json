@@ -1,0 +1,1048 @@
+{
+ "manifest_delta": {
+  "sha256": "a77de8e96f82b955b57c98999b93352473cce1f607483ba3587c205d2e21f13b",
+  "identity": "a8eccbb755a401f464f2280eb08e0931900d10710b08f25336b4b356f5ad7f46",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/manifests/engine.json": "42e6afc9a272638c73653d2b086aabe9fcac40290489d0110a357e5f7479a12d"
+   },
+   "candidate_sha256": "f14990df59b9c38655d17d42a9493e48d57d6c88d095d2aad13f72bd29a56ce3",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Client.exe",
+     "old": {
+      "tu": "src/engine/server/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?WriteType@CPacket@@QAEXE@Z",
+      "fact": null,
+      "row": [
+       "EXACT_MATCH",
+       "0x1820",
+       336
+      ]
+     },
+     "new": {
+      "tu": "src/engine/server/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?WriteType@CPacket@@QAEXE@Z",
+      "fact": null,
+      "row": [
+       "UNPROVEN",
+       null,
+       336
+      ]
+     },
+     "accepted": [
+      "EXACT_MATCH",
+      "0x1820",
+      336
+     ],
+     "reason": "The original program took this function from C_Util.obj, so the linker discards this copy. The source that gives sm_FlushUpdate, WriteUnguaranteedInfo and the linked float writer at 0x491d0 changes it.",
+     "evidence": {
+      "idiom": "coff-section",
+      "caller": null,
+      "native": {
+       "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+       "rva": "0x1820",
+       "size": 336,
+       "sha256": "6fd9ddf5d334dcdbf4faa43d5eafcaea52c5b5084f5464db9883ca8366d22db3",
+       "prefix": "51568bf133c933c0668b4e38668b4636",
+       "suffix": "c2040090909090909090909090909090",
+       "highlow": [],
+       "references": {
+        "0x1820": [
+         [
+          "E8",
+          "0x166a"
+         ],
+         [
+          "E8",
+          "0x1694"
+         ],
+         [
+          "E8",
+          "0x16ab"
+         ],
+         [
+          "E8",
+          "0x2ac22"
+         ],
+         [
+          "E8",
+          "0x3432a"
+         ],
+         [
+          "E8",
+          "0x3efc9"
+         ],
+         [
+          "E8",
+          "0x3f385"
+         ],
+         [
+          "E8",
+          "0x3f3d4"
+         ],
+         [
+          "E8",
+          "0x3f3ee"
+         ],
+         [
+          "E8",
+          "0x40af1"
+         ],
+         [
+          "E8",
+          "0x40bca"
+         ],
+         [
+          "E8",
+          "0x40c94"
+         ],
+         [
+          "E8",
+          "0x458f4"
+         ],
+         [
+          "E8",
+          "0x45e37"
+         ],
+         [
+          "E8",
+          "0x45e65"
+         ],
+         [
+          "E8",
+          "0x45ecf"
+         ],
+         [
+          "E8",
+          "0x45efc"
+         ],
+         [
+          "E8",
+          "0x45f58"
+         ],
+         [
+          "E8",
+          "0x45f90"
+         ],
+         [
+          "E8",
+          "0x45ffb"
+         ],
+         [
+          "E8",
+          "0x46033"
+         ],
+         [
+          "E8",
+          "0x4686e"
+         ],
+         [
+          "E8",
+          "0x46876"
+         ],
+         [
+          "E8",
+          "0x46901"
+         ],
+         [
+          "E8",
+          "0x4690d"
+         ],
+         [
+          "E8",
+          "0x481da"
+         ],
+         [
+          "E8",
+          "0x49b77"
+         ],
+         [
+          "E8",
+          "0x49b8b"
+         ],
+         [
+          "E8",
+          "0x49bd6"
+         ],
+         [
+          "E8",
+          "0x49c01"
+         ],
+         [
+          "E8",
+          "0x49d21"
+         ],
+         [
+          "E8",
+          "0x49d29"
+         ],
+         [
+          "E8",
+          "0x49d8a"
+         ],
+         [
+          "E8",
+          "0x49d96"
+         ],
+         [
+          "E8",
+          "0x4ade5"
+         ],
+         [
+          "E8",
+          "0x4adee"
+         ],
+         [
+          "E8",
+          "0x4adfc"
+         ],
+         [
+          "E8",
+          "0x4aee1"
+         ],
+         [
+          "E8",
+          "0x4af10"
+         ],
+         [
+          "E8",
+          "0x4b423"
+         ],
+         [
+          "E8",
+          "0x4b42c"
+         ],
+         [
+          "E8",
+          "0x5c4aa"
+         ],
+         [
+          "E8",
+          "0x652ab"
+         ],
+         [
+          "E8",
+          "0x65303"
+         ],
+         [
+          "E8",
+          "0x65cf7"
+         ],
+         [
+          "E8",
+          "0x65d1a"
+         ],
+         [
+          "E8",
+          "0x65e77"
+         ],
+         [
+          "E8",
+          "0x65f87"
+         ],
+         [
+          "E8",
+          "0x66625"
+         ],
+         [
+          "E8",
+          "0x6662e"
+         ]
+        ],
+        "0x1970": [
+         [
+          "E8",
+          "0xef7c"
+         ],
+         [
+          "E8",
+          "0x10ba1"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Client.exe",
+        "C_Util.obj",
+        "?SendUpdateUnGuaranteed@CClientMgr@@QAEXPAVCNetMgr@@PAVCBaseConn@@PAHH@Z",
+        "EXACT_MATCH",
+        "0x1600",
+        544
+       ],
+       [
+        "Client.exe",
+        "C_Util.obj",
+        "?UpdateObjects@CClientMgr@@QAEXXZ",
+        "EXACT_MATCH",
+        "0x1970",
+        64
+       ],
+       [
+        "Client.exe",
+        "C_Util.obj",
+        "?WriteType@CPacket@@QAEXE@Z",
+        "EXACT_MATCH",
+        "0x1820",
+        336
+       ],
+       [
+        "Client.exe",
+        "S_Net.obj",
+        "?WriteType@CPacket@@QAEXE@Z",
+        "EXACT_MATCH",
+        "0x1820",
+        336
+       ],
+       [
+        "Client.exe",
+        "lmessage.obj",
+        "?WriteType@CPacket@@QAEXE@Z",
+        "EXACT_MATCH",
+        "0x1820",
+        336
+       ],
+       [
+        "Client.exe",
+        "s_client.obj",
+        "?WriteType@CPacket@@QAEXE@Z",
+        "EXACT_MATCH",
+        "0x1820",
+        336
+       ],
+       [
+        "Client.exe",
+        "tcpdriver.obj",
+        "?WriteType@CPacket@@QAEXE@Z",
+        "EXACT_MATCH",
+        "0x1820",
+        336
+       ]
+      ]
+     },
+     "discarded": {
+      "source": [
+       {
+        "file": "src/engine/server/s_client.cpp",
+        "change": "WriteWord for the two attachment object IDs; StdLith.h after the server manager header",
+        "witness": "WriteWord: Shogo Mac 0x7e8c and 0x7f94. StdLith.h: later engine versions (Jupiter, NOLF2) include it in bdefs.h, S_Net.cpp of this directory includes it, and the same include makes the WriteType<WORD> of ftclient.obj exact, which the original program linked. It does not fit every Blood II file (ftserv.cpp in Server.dll rules it out there), so this use and its position are inferred."
+       }
+      ]
+     }
+    },
+    {
+     "op": "correct",
+     "module": "Client.exe",
+     "old": {
+      "tu": "src/engine/server/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?WriteType@CPacket@@QAEXG@Z",
+      "fact": null,
+      "row": [
+       "EXACT_MATCH",
+       "0x235e0",
+       336
+      ]
+     },
+     "new": {
+      "tu": "src/engine/server/s_client.cpp",
+      "object": "s_client.obj",
+      "symbol": "?WriteType@CPacket@@QAEXG@Z",
+      "fact": null,
+      "row": [
+       "UNPROVEN",
+       null,
+       336
+      ]
+     },
+     "accepted": [
+      "EXACT_MATCH",
+      "0x235e0",
+      336
+     ],
+     "reason": "The original program took this function from ftclient.obj, so the linker discards this copy. The source that gives sm_FlushUpdate, WriteUnguaranteedInfo and the linked float writer at 0x491d0 changes it.",
+     "evidence": {
+      "idiom": "coff-section",
+      "caller": null,
+      "native": {
+       "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+       "rva": "0x235e0",
+       "size": 336,
+       "sha256": "7e2dd0640e4b32aaad9519745c8eb4254dd920d7e0c090fc01c47855693f3317",
+       "prefix": "51568bf133c933c0668b4e38668b4636",
+       "suffix": "8b46400c048946405e59c20400909090",
+       "highlow": [],
+       "references": {
+        "0x235e0": [
+         [
+          "E8",
+          "0x2344d"
+         ],
+         [
+          "E8",
+          "0x2392b"
+         ],
+         [
+          "E8",
+          "0x23adb"
+         ],
+         [
+          "E8",
+          "0x3f3e3"
+         ],
+         [
+          "E8",
+          "0x40af9"
+         ],
+         [
+          "E8",
+          "0x40cbf"
+         ],
+         [
+          "E8",
+          "0x458e5"
+         ],
+         [
+          "E8",
+          "0x45e9e"
+         ],
+         [
+          "E8",
+          "0x45f27"
+         ],
+         [
+          "E8",
+          "0x45fbc"
+         ],
+         [
+          "E8",
+          "0x46071"
+         ],
+         [
+          "E8",
+          "0x47b7b"
+         ],
+         [
+          "E8",
+          "0x49b97"
+         ],
+         [
+          "E8",
+          "0x49bf4"
+         ],
+         [
+          "E8",
+          "0x49c70"
+         ],
+         [
+          "E8",
+          "0x49ca3"
+         ],
+         [
+          "E8",
+          "0x49d52"
+         ],
+         [
+          "E8",
+          "0x49dc2"
+         ],
+         [
+          "E8",
+          "0x4ae0a"
+         ],
+         [
+          "E8",
+          "0x4ae33"
+         ],
+         [
+          "E8",
+          "0x4aef7"
+         ],
+         [
+          "E8",
+          "0x4af29"
+         ],
+         [
+          "E8",
+          "0x54bb5"
+         ],
+         [
+          "E8",
+          "0x54bca"
+         ],
+         [
+          "E8",
+          "0x58383"
+         ]
+        ],
+        "0x23730": [
+         [
+          "E8",
+          "0x46400"
+         ]
+        ]
+       }
+      },
+      "cases": [
+       [
+        "Client.exe",
+        "NetMgr.obj",
+        "?ReadType@CPacket@@QAEKK@Z",
+        "EXACT_MATCH",
+        "0x23560",
+        128
+       ],
+       [
+        "Client.exe",
+        "NetMgr.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "S_Net.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "ServerMgr.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "ftclient.obj",
+        "?ReadType@CPacket@@QAEKK@Z",
+        "EXACT_MATCH",
+        "0x23560",
+        128
+       ],
+       [
+        "Client.exe",
+        "ftclient.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "ftserv.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "ftserv.obj",
+        "?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z",
+        "EXACT_MATCH",
+        "0x23730",
+        176
+       ],
+       [
+        "Client.exe",
+        "s_client.obj",
+        "?WriteType@CPacket@@QAEXG@Z",
+        "EXACT_MATCH",
+        "0x235e0",
+        336
+       ],
+       [
+        "Client.exe",
+        "shellnet.obj",
+        "?ReadType@CPacket@@QAEKK@Z",
+        "EXACT_MATCH",
+        "0x23560",
+        128
+       ]
+      ]
+     },
+     "discarded": {
+      "source": [
+       {
+        "file": "src/engine/server/s_client.cpp",
+        "change": "WriteWord for the two attachment object IDs; StdLith.h after the server manager header",
+        "witness": "WriteWord: Shogo Mac 0x7e8c and 0x7f94. StdLith.h: later engine versions (Jupiter, NOLF2) include it in bdefs.h, S_Net.cpp of this directory includes it, and the same include makes the WriteType<WORD> of ftclient.obj exact, which the original program linked. It does not fit every Blood II file (ftserv.cpp in Server.dll rules it out there), so this use and its position are inferred."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "manifest_sha256": "42e6afc9a272638c73653d2b086aabe9fcac40290489d0110a357e5f7479a12d",
+  "files": {},
+  "created": [],
+  "touched": [
+   "src/engine/server/s_client.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?WriteType@CPacket@@QAEXE@Z"
+   ],
+   "accepted": [
+    "EXACT_MATCH",
+    "0x1820",
+    336
+   ],
+   "baseline": [
+    "EXACT_MATCH",
+    "0x1820",
+    336
+   ],
+   "candidate": [
+    "UNPROVEN",
+    null,
+    336
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?WriteType@CPacket@@QAEXG@Z"
+   ],
+   "accepted": [
+    "EXACT_MATCH",
+    "0x235e0",
+    336
+   ],
+   "baseline": [
+    "EXACT_MATCH",
+    "0x235e0",
+    336
+   ],
+   "candidate": [
+    "UNPROVEN",
+    null,
+    336
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?WriteType@CPacket@@QAEXK@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    336
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x23f70",
+    336
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?WriteType@CPacket@@QAEXM@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    336
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x491d0",
+    336
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    592
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x47b10",
+    592
+   ]
+  },
+  {
+   "key": [
+    "Client.exe",
+    "s_client.obj",
+    "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    592
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x475d0",
+    592
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?WriteType@CPacket@@QAEXE@Z"
+    ],
+    "status": "DIVERGENT_DISCARDED_COPY",
+    "linked_object": "C_Util.obj",
+    "linked_rva": "0x2760",
+    "retained": [
+     [
+      "Client.exe",
+      "C_Util.obj",
+      "?WriteType@CPacket@@QAEXE@Z"
+     ],
+     [
+      "Client.exe",
+      "S_Net.obj",
+      "?WriteType@CPacket@@QAEXE@Z"
+     ],
+     [
+      "Client.exe",
+      "lmessage.obj",
+      "?WriteType@CPacket@@QAEXE@Z"
+     ],
+     [
+      "Client.exe",
+      "tcpdriver.obj",
+      "?WriteType@CPacket@@QAEXE@Z"
+     ]
+    ],
+    "covered": [
+     "0x1820",
+     336
+    ],
+    "physical_loss": 0,
+    "differing_code_sha256": "c743f26f35bfd5df41bce6c3db5426f03a8fd032b2c6ea65a7293cfae13d3cac",
+    "source": [
+     {
+      "file": "src/engine/server/s_client.cpp",
+      "change": "WriteWord for the two attachment object IDs; StdLith.h after the server manager header",
+      "witness": "WriteWord: Shogo Mac 0x7e8c and 0x7f94. StdLith.h: later engine versions (Jupiter, NOLF2) include it in bdefs.h, S_Net.cpp of this directory includes it, and the same include makes the WriteType<WORD> of ftclient.obj exact, which the original program linked. It does not fit every Blood II file (ftserv.cpp in Server.dll rules it out there), so this use and its position are inferred."
+     }
+    ],
+    "checks": [
+     [
+      "??2@YAPAXI@Z",
+      "0x1c720",
+      "bind"
+     ],
+     [
+      "??3@YAXPAX@Z",
+      "0x17bf0",
+      "bind"
+     ],
+     [
+      "?dsi_OnReturnError@@YAXH@Z",
+      "0x21490",
+      "bind"
+     ],
+     [
+      "?g_DebugLevel@@3HA",
+      "0x8ed90",
+      "bind"
+     ],
+     [
+      "?g_ReturnErrString@@3PADA",
+      "0x850d0",
+      "bind"
+     ],
+     [
+      "??_C@_0BN@LPCE@ERROR?3?5Packet?5write?5overrun?$CB?$AA@",
+      "0x85168",
+      "literal ok"
+     ],
+     [
+      "??_C@_08KOFG@LT_ERROR?$AA@",
+      "0x8515c",
+      "literal ok"
+     ],
+     [
+      "??_C@_0BD@JBLN@CPacket?3?3WriteType?$AA@",
+      "0x85148",
+      "literal ok"
+     ],
+     [
+      "?dsi_PrintToConsole@@YAXPADZZ",
+      "0x22460",
+      "bind"
+     ]
+    ],
+    "selection": 2,
+    "flags": 1615859744,
+    "code_sha256": "0417d8687dcb14ad42e9cf08bf72b0fa089a39b8d79d7a177888f78cf4fbe969",
+    "relocations_sha256": "e56ed5884da29153fa42dd2e3a8c3e3c8a1b58f1f6d37543ee1753a80befcad6"
+   },
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?WriteType@CPacket@@QAEXG@Z"
+    ],
+    "status": "DIVERGENT_DISCARDED_COPY",
+    "linked_object": "ftclient.obj",
+    "linked_rva": "0x23400",
+    "retained": [
+     [
+      "Client.exe",
+      "NetMgr.obj",
+      "?WriteType@CPacket@@QAEXG@Z"
+     ],
+     [
+      "Client.exe",
+      "S_Net.obj",
+      "?WriteType@CPacket@@QAEXG@Z"
+     ],
+     [
+      "Client.exe",
+      "ServerMgr.obj",
+      "?WriteType@CPacket@@QAEXG@Z"
+     ],
+     [
+      "Client.exe",
+      "ftclient.obj",
+      "?WriteType@CPacket@@QAEXG@Z"
+     ],
+     [
+      "Client.exe",
+      "ftserv.obj",
+      "?WriteType@CPacket@@QAEXG@Z"
+     ]
+    ],
+    "covered": [
+     "0x235e0",
+     336
+    ],
+    "physical_loss": 0,
+    "differing_code_sha256": "a31be066bfb9b8e53bf6a09ee2cb32e6da37047dedc97563a068260649752499",
+    "source": [
+     {
+      "file": "src/engine/server/s_client.cpp",
+      "change": "WriteWord for the two attachment object IDs; StdLith.h after the server manager header",
+      "witness": "WriteWord: Shogo Mac 0x7e8c and 0x7f94. StdLith.h: later engine versions (Jupiter, NOLF2) include it in bdefs.h, S_Net.cpp of this directory includes it, and the same include makes the WriteType<WORD> of ftclient.obj exact, which the original program linked. It does not fit every Blood II file (ftserv.cpp in Server.dll rules it out there), so this use and its position are inferred."
+     }
+    ],
+    "checks": [
+     [
+      "??2@YAPAXI@Z",
+      "0x1c720",
+      "bind"
+     ],
+     [
+      "??3@YAXPAX@Z",
+      "0x17bf0",
+      "bind"
+     ],
+     [
+      "?dsi_OnReturnError@@YAXH@Z",
+      "0x21490",
+      "bind"
+     ],
+     [
+      "?g_DebugLevel@@3HA",
+      "0x8ed90",
+      "bind"
+     ],
+     [
+      "?g_ReturnErrString@@3PADA",
+      "0x850d0",
+      "bind"
+     ],
+     [
+      "??_C@_0BN@LPCE@ERROR?3?5Packet?5write?5overrun?$CB?$AA@",
+      "0x85168",
+      "literal ok"
+     ],
+     [
+      "??_C@_08KOFG@LT_ERROR?$AA@",
+      "0x8515c",
+      "literal ok"
+     ],
+     [
+      "??_C@_0BD@JBLN@CPacket?3?3WriteType?$AA@",
+      "0x85148",
+      "literal ok"
+     ],
+     [
+      "?dsi_PrintToConsole@@YAXPADZZ",
+      "0x22460",
+      "bind"
+     ]
+    ],
+    "selection": 2,
+    "flags": 1615859744,
+    "code_sha256": "edd8ba61e8194057a49a64e12f1867abb5511ae1740b18d5470755f21dd0e543",
+    "relocations_sha256": "4aa404d0b92886e1186993d2214a380e4692dd03960b16cedd440bb0a5088508"
+   },
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?WriteType@CPacket@@QAEXK@Z"
+    ],
+    "peer": true,
+    "code_sha256": "622a0993cb89aa352c3f62d50f7fa0dd8f5b0950921765d910c48f1c1954ea44",
+    "relocations_sha256": "18c91fdd04837482a47b7f193f0c488cf662047a5a7af504cc2dd21c8cc02b54"
+   },
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?WriteType@CPacket@@QAEXM@Z"
+    ],
+    "peer": true,
+    "code_sha256": "afe32fc6062fe7f23eb1a59a0ac2903ce291889807653091ae5323228b9830b8",
+    "relocations_sha256": "18c91fdd04837482a47b7f193f0c488cf662047a5a7af504cc2dd21c8cc02b54"
+   },
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z"
+    ],
+    "peer": true,
+    "code_sha256": "6c7cd3d429a3dc655b4b9abab25913557c1654693f4dffd4228fadd640ddedfe",
+    "relocations_sha256": "37ad4418de7623cd46e9deb245197837b06a9438ddb9fd4c5db19a7ae78dd96d"
+   },
+   {
+    "key": [
+     "Client.exe",
+     "s_client.obj",
+     "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z"
+    ],
+    "peer": true,
+    "code_sha256": "e9341a4eba00e4fd4c6b7ae570313f44181bafcd273994442550d5e930db3566",
+    "relocations_sha256": "d5ca5daf9cb4bd9b2c7d1356ad0e82a71d803d514b548f4b7c150266943a2975"
+   }
+  ],
+  "inputs_sha256": "aa2a491e9f640fd48623403fe8b0824e253469506f96dd442b1673fa2bf8302b",
+  "builds": [
+   {
+    "compiled": 396,
+    "cache": {
+     "hits": 0,
+     "misses": 396
+    },
+    "proof_sha256": "37543c85fa8e1d0e1c35a3744329897244067475e79b238e50177637e8bea96e"
+   },
+   {
+    "compiled": 396,
+    "cache": {
+     "hits": 0,
+     "misses": 396
+    },
+    "proof_sha256": "b4a7e2fcaa096d9d7b02bd17428f1392f2fc6423072b05a9d6556d43931b3e9c"
+   },
+   {
+    "compiled": 396,
+    "cache": {
+     "hits": 0,
+     "misses": 396
+    },
+    "proof_sha256": "b4a7e2fcaa096d9d7b02bd17428f1392f2fc6423072b05a9d6556d43931b3e9c"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 18,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1709
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "IGNORED": 19,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "UNPROVEN": 14,
+    "EXACT_MATCH": 2431,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 1
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 391
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 161
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 59,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 16,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 347
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 143
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 93
+   }
+  },
+  "outputs": {
+   "src/engine/server/s_client.cpp": "12415a5e9573fe6c7b449d2ad2acd0a89d2ca34d2826ca7929fea764032a3b07",
+   "recon/manifests/engine.json": "42e6afc9a272638c73653d2b086aabe9fcac40290489d0110a357e5f7479a12d"
+  },
+  "record": "recon/corrections/engine/a8eccbb755a401f464f2280eb08e0931900d10710b08f25336b4b356f5ad7f46.json"
+ }
+}

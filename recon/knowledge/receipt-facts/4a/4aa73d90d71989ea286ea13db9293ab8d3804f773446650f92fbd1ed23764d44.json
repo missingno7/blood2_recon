@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"change":"WriteWord for the two attachment object IDs; StdLith.h after the server manager header","file":"src/engine/server/s_client.cpp","witness":{"__warm_fact__":"3bd1601b4dc27188979f77e8e302ca505d192bc71d4e5fc127b77561949ba1f7"}}}
