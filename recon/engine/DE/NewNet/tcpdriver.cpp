@@ -101,6 +101,9 @@ public:
     DRESULT Init();
     void Term();
     DRESULT GetServiceList(NetService *&);
+    // Jupiter runtime udpdriver.h has this override inline. Both native tables (Server 0x42c78, Client 0x802a8)
+    // hold the folded `return 0` body in slot 6; without it CBaseDriver's LT_ERROR default stops the server.
+    DRESULT SelectService(BaseService *pService) { return LT_OK; }
     DRESULT UpdateQuery();
     void Update();
     void Disconnect(CBaseConn *, int);

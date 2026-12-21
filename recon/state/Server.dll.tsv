@@ -1667,6 +1667,7 @@ tcpdriver.obj	?MDeleteAndRemoveElements@@YAXAAV?$CMultiLinkList@PAVTCPConn@@@@@Z
 tcpdriver.obj	?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z	0x2a8bd	887	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?ReadType@CPacket@@QAEEE@Z	0x10a79	104	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?RemoveAt@?$CMultiLinkList@PAVTCPConn@@@@QAEXPAVCMLLNode@@@Z	0x2b719	45	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?SelectService@TCPDriver@@UAEKPAUBaseService@@@Z	0x8ed6	5	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendDisconnectMessage@TCPDriver@@QAEXPAVTCPConn@@@Z	0x29ce1	59	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z	0x2ad33	54	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z	0x2b4f0	88	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

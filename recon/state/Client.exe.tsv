@@ -2369,6 +2369,7 @@ tcpdriver.obj	?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z	0x664d0	1856	EXACT_
 tcpdriver.obj	?JoinSession@TCPDriver@@UAEKPAVNetSession@@@Z	0x65bd0	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z	0x65bf0	1344	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?ReadType@CPacket@@QAEEE@Z	0x2c300	128	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?SelectService@TCPDriver@@UAEKPAUBaseService@@@Z	0x1ec70	16	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendDisconnectMessage@TCPDriver@@QAEXPAVTCPConn@@@Z	0x64b90	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z	0x66270	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z	0x66c80	128	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
