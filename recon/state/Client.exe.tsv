@@ -564,6 +564,7 @@ ServerMgr.obj	?TransferNetDriver@CServerMgr@@QAEHPAVCBaseDriver@@@Z	0x55ba0	336	
 ServerMgr.obj	?UntouchAllSoundData@CServerMgr@@QAEXXZ	0x57f10	48	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Update@CServerMgr@@QAEHJM@Z	0x562c0	1008	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?UpdateSounds@CServerMgr@@QAEXM@Z	0x561d0	64	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
+ServerMgr.obj	?WriteType@CPacket@@QAEXG@Z	0x235e0	336	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?_ServerStringWhine@@YAXPADPAX@Z	0x55b30	32	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?s_DisassociateClientsFromObjects@@YAXPAVCServerMgr@@@Z	0x576f0	64	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_ActivateObject@@YAXPAVDObject@@PAX@Z	0x58240	96	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
@@ -595,6 +596,7 @@ ServerMgr.obj	?sm_RemoveAllUnusedSoundTracks@@YAXPAVCServerMgr@@@Z	0x57fd0	160	E
 ServerMgr.obj	?sm_RemoveObjectFromWorld@@YAKPAVCServerMgr@@PAUBaseClass_t@@@Z	0x56e60	448	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SendClientInfo@@YAXPAVDObject@@PAX@Z	0x58670	48	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SendToVisibleClients@@YAKPAVCServerMgr@@EPAVCPacket@@HPAV?$_CVector@M@@K@Z	0x584d0	320	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
+ServerMgr.obj	?sm_SetPortalFlags@@YAKPAVCServerMgr@@PADK@Z	0x582a0	432	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SetupError@@YAKPAVCServerMgr@@KZZ	0x57e50	48	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_StartCachingFiles@@YAKPAVCServerMgr@@H@Z	0x57020	144	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_UpdateClientStates@@YAXPAVCServerMgr@@@Z	0x560c0	48	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
@@ -1061,6 +1063,12 @@ clientde_impl_sys.obj	?cis_UnoptimizeSurface@@YAKPAUHSURFACE_t@@@Z	0xbe00	112	EX
 clientde_impl_sys.obj	?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@H@Z	0xcf10	112	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_WarpSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HKK@Z	0xd250	272	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_WarpSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HK@Z	0xd190	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E1	0xb030	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E2	0xb020	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E4	0xb050	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E5	0xb070	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E6	0xb060	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	_$E7	0xb040	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clippoly.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/Common/World/clippoly.cpp
 clippoly.obj	?ClipPolyIntoBox@@YAHPAUWorldPoly_t@@@Z	0x11990	768	EXACT_MATCH	recon/engine/DE/Common/World/clippoly.cpp
 clmessagehelper.obj	??0CLMessageHelper@@QAE@PAVCClientMgr@@@Z	0x11c90	32	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
@@ -1165,6 +1173,9 @@ console.obj	?con_TermCommandList@@YAXPAUCConsole@@@Z	0x161d0	64	EXACT_MATCH	reco
 console.obj	?con_TermFont@@YAXPAUCConsole@@@Z	0x161b0	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_WhitePrintf@@YAXPADZZ	0x16d00	64	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	_$E1	0x15ce0	128	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	_$E2	0x15d70	16	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	_$E3	0x15d60	16	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	_$E4	0x15cd0	16	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 consolecommands.obj	?SaveModelAdd@@YAXPAU_iobuf@@@Z	0x17b00	112	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?_AddSoftSkyTexture@@YAXPAVCClientMgr@@HPAD1@Z	0x17a70	128	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?c_CommandHandler@@YAXPAD@Z	0x17c90	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
@@ -1387,6 +1398,7 @@ effects.obj	?Pan_Term@@YAXPAX@Z	0x22d10	16	EXACT_MATCH	recon/engine/units/engine
 effects.obj	?Pan_Update@@YAHPAUSurfaceData_t@@PAX@Z	0x22c50	192	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Rotate_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22d40	128	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Rotate_Term@@YAXPAX@Z	0x22ff0	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?Rotate_Update@@YAHPAUSurfaceData_t@@PAX@Z	0x22dc0	560	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x23000	96	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Update@@YAHPAUSurfaceData_t@@PAX@Z	0x23060	176	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
@@ -1440,6 +1452,12 @@ game_serialize.obj	?sm_SaveAttachments@@YAXPAVCServerMgr@@PAVDObject@@PAVDStream
 game_serialize.obj	?sm_SaveInterlinks@@YAXPAVCServerMgr@@PAVDObject@@PAVDStream@@@Z	0x25fc0	192	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp
 game_serialize.obj	?sm_SaveObjectData@@YAXPAVCServerMgr@@PAVDObject@@PAVDStream@@K@Z	0x25a20	1248	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp
 game_serialize.obj	?sm_SaveObjects@@YAXPAVCServerMgr@@PAVDStream@@PAUObjectList_t@@KK@Z	0x25710	784	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp
+gamemath.obj	??0Math@@QAE@XZ	0x27260	64	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
+gamemath.obj	??1Math@@QAE@XZ	0x20b40	16	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
+gamemath.obj	_$E1	0x27230	16	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
+gamemath.obj	_$E2	0x27250	16	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
+gamemath.obj	_$E3	0x27240	16	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
+gamemath.obj	_$E4	0x27220	16	EXACT_MATCH	recon/engine/DE/Shared/gamemath.cpp
 geomroutines_includes.obj	?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0x272a0	576	EXACT_MATCH	recon/engine/DE/Shared/geomroutines_includes.cpp
 impl_common.obj	?Apply@?$_CMatrix@M@@QAEXAAV1@0@Z	0x2c380	736	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?CreateMessage@SharedCommonLT@@UAEKAAPAVLMessage@@@Z	0x28070	48	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
@@ -1571,6 +1589,7 @@ interlink.obj	?DoesLinkExist@@YAHPAVDObject@@PAXK@Z	0x313f0	80	EXACT_MATCH	recon
 intersect_line.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
 intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0x31440	800	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
 intersect_line.obj	?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z	0x31760	800	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
+intersect_line.obj	_$E2	0x31a80	16	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
 lasm.obj	?internal_Add@@YAXPAULAsmMgr_t@@@Z	0x31be0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Div@@YAXPAULAsmMgr_t@@@Z	0x31ce0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z	0x31f30	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

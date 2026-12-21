@@ -3346,7 +3346,8 @@
      "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x55120",
      "?Listen@CServerMgr@@QAEHPAD0@Z": "0x55b50",
      "?TransferNetDriver@CServerMgr@@QAEHPAVCBaseDriver@@@Z": "0x55ba0",
-     "?GetLocalDriver@CServerMgr@@QAEPAVCBaseDriver@@XZ": "0x57790"
+     "?GetLocalDriver@CServerMgr@@QAEPAVCBaseDriver@@XZ": "0x57790",
+     "?sm_SetPortalFlags@@YAKPAVCServerMgr@@PADK@Z": "0x582a0"
     }
    },
    "not_linked": {
@@ -4006,7 +4007,13 @@
      "?cis_WarpSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HKK@Z": "0xd250",
      "?cis_InternalTransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMHK@Z": "0xd3e0",
      "?cis_TransformSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMK@Z": "0xd6f0",
-     "?cis_FillRect@@YAKPAUHSURFACE_t@@PAUDRect_t@@K@Z": "0xd7c0"
+     "?cis_FillRect@@YAKPAUHSURFACE_t@@PAUDRect_t@@K@Z": "0xd7c0",
+     "_$E2": "0xb020",
+     "_$E1": "0xb030",
+     "_$E7": "0xb040",
+     "_$E4": "0xb050",
+     "_$E6": "0xb060",
+     "_$E5": "0xb070"
     }
    },
    "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved. region-lead-3: the remaining surface/pixel/border/blit lifecycle entrypoints registered from ClientDE slot table, Shogo Mac symbols and read-only retail disassembly. LT1 surface pitch is WORD pixels; WarpCoords table length 1000. Locations are reviewed evidence, not proof; unchanged promotion gate supplies statuses.",
@@ -5705,7 +5712,10 @@
      "?con_DrawTextLines@@YAXPAUCConsole@@H@Z": "0x16a80",
      "?con_DrawSmall@@YAXH@Z": "0x16b90",
      "?con_OnKeyPress@@YAXD@Z": "0x16d40",
-     "?con_AddCommand@@YAXPAUCConsole@@PAD@Z": "0x16da0"
+     "?con_AddCommand@@YAXPAUCConsole@@PAD@Z": "0x16da0",
+     "_$E4": "0x15cd0",
+     "_$E3": "0x15d60",
+     "_$E2": "0x15d70"
     }
    },
    "original": "console.cpp (AVP2 filename and Shogo client console-function cluster; partial TU reconstruction)",
@@ -6803,7 +6813,8 @@
   {
    "source": "recon/engine/DE/Shared/gamemath.cpp",
    "modules": [
-    "Server.dll"
+    "Server.dll",
+    "Client.exe"
    ],
    "functions": {
     "Server.dll": {
@@ -6813,9 +6824,17 @@
      "_$E2": "0xe281",
      "??0Math@@QAE@XZ": "0xe28b",
      "??1Math@@QAE@XZ": "0x25cdb"
+    },
+    "Client.exe": {
+     "_$E4": "0x27220",
+     "_$E1": "0x27230",
+     "_$E3": "0x27240",
+     "_$E2": "0x27250",
+     "??0Math@@QAE@XZ": "0x27260",
+     "??1Math@@QAE@XZ": "0x20b40"
     }
    },
-   "notes": "LT1 Math lifetime inferred from Shogo Linux __4Math 463c0, _._4Math 46404, global g_Math dcbb8 and local g_OctantLookup dcbb9, immediately before gr_* there. Jupiter runtime/shared/src/gamemath.cpp has the same eight octants and empty destructor. Server 4704c registers e261. The e26b and e281 thunks use 4ef58, e28b writes 4ef60..67, e275 registers e281 via atexit. The dtor jumps to folded 25cdb. File path inferred. Server only."
+   "notes": "LT1 Math lifetime inferred from Shogo Linux __4Math 463c0, _._4Math 46404, global g_Math dcbb8 and local g_OctantLookup dcbb9, immediately before gr_* there. Jupiter runtime/shared/src/gamemath.cpp has the same eight octants and empty destructor. Server 4704c registers e261. The e26b and e281 thunks use 4ef58, e28b writes 4ef60..67, e275 registers e281 via atexit. The dtor jumps to folded 25cdb. File path inferred. Client.exe 0x27220..0x2729a carries the same unit (stubs, constructor, table 0x490390, object 0x490388) directly before gr_SetupTransformation; its empty destructor is folded into 0x20b40."
   },
   {
    "source": "recon/engine/DE/Shared/geomroutines_includes.cpp",
@@ -7403,7 +7422,8 @@
    "functions": {
     "Client.exe": {
      "?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z": "0x31440",
-     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z": "0x31760"
+     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z": "0x31760",
+     "_$E2": "0x31a80"
     },
     "Server.dll": {
      "?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z": "0x1134d",

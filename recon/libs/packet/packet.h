@@ -165,8 +165,13 @@ public:
     DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
     float   ReadFloat()             {return ReadType((float)0);}
     void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
+#endif
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__)
+    // OURS: Shogo Mac sm_SetPortalFlags calls WriteWord (0x258b4) and WriteByte (0x258c8).
     void    WriteByte(DBYTE val)    {WriteType(val);}
     void    WriteWord(D_WORD val)   {WriteType(val);}
+#endif
+#ifdef __LT1_PACKET_MEMBERS__
     void    WriteDWord(DDWORD val)  {WriteType(val);}
     void    WriteFloat(float val)   {WriteType(val);}
     void    WritePointer(void *ptr) {WriteType((DDWORD)ptr);}

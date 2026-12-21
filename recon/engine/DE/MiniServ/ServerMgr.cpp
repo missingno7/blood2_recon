@@ -1953,7 +1953,7 @@ void BPrint(char *pMsg, ...)
 	va_end(marker);
 
 		cPacket = packet_Get();
-		cPacket->WriteType((DBYTE)0);
+		cPacket->WriteByte((DBYTE)0);
 		cPacket->WriteString(msg);
 		SendServerMessage(g_pServerMgr, 13, cPacket, MESSAGE_GUARANTEED);
 	}
@@ -2313,8 +2313,8 @@ DRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flag
 	{
 		// Tell the clients.
 		cPacket = packet_Get();
-		cPacket->WriteType(pPortal->m_Index);
-		cPacket->WriteType((DBYTE)flags);
+		cPacket->WriteWord(pPortal->m_Index);
+		cPacket->WriteByte((DBYTE)flags);
 		SendToClientsInWorld(g_pServerMgr, 19, cPacket);
 }
 

@@ -136,11 +136,16 @@ static int Rotate_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
     SEData *pData = (SEData *)pVoidData;
     DMatrix mat;
-
+    DVector *pN, *pDP, *pDQ, *pP, *pQ;   // OURS names; native 0x22dc0 forms each vector's address before use
     pData->m_Speed[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[0];
-    Mat_SetupRot(&mat, &pData->m_Normal, pData->m_Speed[1]);
-    MatVMul_3x3(&pSurfaceData->P, &mat, &pData->m_P);
-    MatVMul_3x3(&pSurfaceData->Q, &mat, &pData->m_Q);
+    pN = &pData->m_Normal;
+    Mat_SetupRot(&mat, pN, pData->m_Speed[1]);
+    pDP = &pSurfaceData->P;
+    pP = &pData->m_P;
+    MatVMul_3x3(pDP, &mat, pP);
+    pDQ = &pSurfaceData->Q;
+    pQ = &pData->m_Q;
+    MatVMul_3x3(pDQ, &mat, pQ);
     return 1;
 }
 
