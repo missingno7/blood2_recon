@@ -2,7 +2,7 @@
 
 Matching reconstruction of the Blood II (Monolith, 1998–99) build from surviving original material:
 retail binaries, official patches, the official Blood II source release, tools, and the Nightmare
-Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](docs/GOALS.md)). Status and findings: [`docs/STATUS.md`](docs/STATUS.md); toolchain evidence:
+Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](docs/GOALS.md)). Source layout: [`docs/architecture.md`](docs/architecture.md). Status and findings: [`docs/STATUS.md`](docs/STATUS.md); toolchain evidence:
 [`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
 external material: [`docs/external_material_survey.md`](docs/external_material_survey.md).
 
@@ -21,7 +21,7 @@ images' first-party code, so it can only grow by proving more of the original. R
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
-| ADPCM codec (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
+| Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
 | **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.3% | 4,939 / 5,214 | 917,397 / 1,062,780 |
 | **Whole game (engine + game code)** | `████████████████████████████░░`  93.9% | — | 2,245,240 / 2,390,623 |

@@ -34,7 +34,7 @@ ENGINE = [  # (label, shipping image with a native inventory)
     ('Direct3D renderer (d3d.ren)', 'd3d.ren'),
     ('Software renderer (soft.ren)', 'soft.ren'),
     ('Sound driver (softsnd.dll)', 'softsnd.dll'),
-    ('ADPCM codec (ima.dll)', 'ima.dll'),
+    ('Interactive music driver (ima.dll)', 'ima.dll'),
 ]
 ORACLES = ['d3d.ren@sdk24.2a', 'soft.ren@sdk24.2a']
 GAME = [  # match_status key -> first-party origins (the rest is CRT/MFC/system library code)
