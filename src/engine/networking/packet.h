@@ -152,7 +152,7 @@ public:
     void*   GetPacketSender()       { return m_pSender; }
     DBYTE   GetFullPacketID()       { return m_Data[0]; }
 #endif
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__)
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__) || defined(__LMESSAGE_IMPL__)
     // OURS context guard. Shogo Mac TCPDriver::UpdateQuery calls ResetRead at 0x3be84.
     void    ResetRead()             { m_ReadWritePos = 1; }
 #endif
@@ -180,7 +180,7 @@ public:
 #endif
     // LT1 message and packet-state accessors, used by sm_SaveObjectData,
     // sm_RestoreNextObject and the message handlers (Shogo Linux symbols).
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__GAME_SERIALIZE__)
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__GAME_SERIALIZE__) || defined(__LMESSAGE_IMPL__)
     DDWORD  GetFlags()          { return m_ErrorFlags; }
     void    SetFlags(DDWORD flags) { m_ErrorFlags = flags; }
     void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }

@@ -1,4 +1,4 @@
-// OURS: Shogo Mac-evidenced typed CPacket wrappers and NumBytesToRead accessor; underlying template operations retained.
+// OURS: Shogo Mac and Linux packet calls and method order, with LT1 inferences below.
 // lmessage.cpp -- LMessageImpl, the engine's LMessage implementation embedded in every CPacket.
 // Blood II 2.1 Server.dll 0x12a5b..0x13047 (the whole TU; vtable 0x426a0), between the lasm and
 // LocalDriver.cpp TUs in link order.
@@ -8,7 +8,7 @@
 //   implementation; file name from there) -- method set and most bodies; the vtable order is the
 //   released AppHeaders lmessage.h (LT1).
 // LT1 vs the seed: the methods call the packet directly (ReadType / WriteType / ReadRaw / WriteRaw /
-//   ReadString / WriteString of CPacket, not the LMessage helpers); after every read an out-of-line
+//   ReadString / WriteString of CPacket, not the LMessage helpers); after every read a shared inline
 //   auto-reset check taking the message (CheckAutoReset, name OURS) resets the read position at the end of
 //   a message unless the packet's flag bit 0 (saving, slmessagehelper.cpp) is set; ReadStringFL copies the
 //   packet's string (strncpy) and reports errors as "LMessage::ReadStringFL"; ReadHStringFL creates the
@@ -20,17 +20,21 @@
 //   as in CSBase.cpp; ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names
 //   (impl_common.h lists them as not located before this TU).
 // Ours: the edits and comments.
-//   The current ReadMessageFL / WriteMessage / WriteRaw definition order is an OURS compiler-context hypothesis;
-//   original translation-unit order is unknown.
+//   Method order follows both retail images and Shogo Linux. The client header split is inferred
+//   from the two message helper implementations. The original includes are unknown.
 #define __PACKET_ACCESSORS__     // OURS: measured LT1 typed-reader context
-#define __LMESSAGE_PACKET_ACCESSORS__ // OURS: preserve LT1 template inline budget
-#define __LMESSAGE_IMPL__        // packet.h: declares the non-virtual ReadStringPointer for this TU
+#define __LMESSAGE_PACKET_ACCESSORS__ // OURS: typed packet writes in compound methods
+#define __LMESSAGE_IMPL__        // OURS: packet.h message and packet state accessors
 #include <string.h>
 #include <stdarg.h>
 #include "bdefs.h"
 #include "packet.h"
 #include "lmessage.h"
+#ifdef DE_CLIENT_COMPILE
+#include "clmessagehelper.h"
+#else
 #include "lmessagehelper.h"
+#endif
 #include "impl_common.h"
 #include "stringmgr.h"
 
@@ -40,12 +44,16 @@ void	ic_ReadCompressVector(CPacket *pPacket, DVector *pVec);								// Server.dl
 void	ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);	// 0xfea7 (S)
 
 // Reading past the end of a message resets it so it can be read again (not while saving / loading).
+// OURS: Shogo MaybeResetRead reloads the packet for GetFlags. The branch local and direct
+// position store are inferred. Shogo calls ResetRead for the same store.
 inline void CheckAutoReset(LMessageImpl *pMsg)
 {
-	CPacket *pPacket = pMsg->m_pPacket;
-
-	if(pPacket->NumBytesToRead() <= 0 && !(pPacket->m_ErrorFlags & 1))
-		pPacket->m_ReadWritePos = 1;
+	if(pMsg->m_pPacket->NumBytesToRead() <= 0)
+	{
+		CPacket *pPacket = pMsg->m_pPacket;
+		if(!(pPacket->GetFlags() & 1))
+			pPacket->m_ReadWritePos = 1;
+	}
 }
 
 
@@ -199,10 +207,9 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 {
 	SmartPointer<CPacket> pPacket;
 	D_WORD len;
-	DBYTE theByte;
 
 	pPacket = packet_Get();
-	pMsg = &pPacket->m_Message;
+	pMsg = pPacket->GetLMessage();
 
 	len = m_pPacket->ReadWord();
 	if(len == 0xFFFF)
@@ -213,73 +220,50 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 
 	while(len--)
 	{
-		CPacket *pDest = pPacket;	// [STRICT] the smart pointer is converted before the read, every byte
-		theByte = m_pPacket->ReadByte();
-		pDest->WriteByte(theByte);
+		pPacket->WriteByte(m_pPacket->ReadByte());
 	}
 
 	pPacket->AddRef();
-	pPacket->m_ReadWritePos = 1;
+	pPacket->ResetRead();
 	CheckAutoReset(this);
 	return LT_OK;
 }
 
-DRESULT LMessageImpl::WriteMessage(LMessage &msg)
-{
-	LMessageImpl *pMsg;
-	CPacket *pPacket;
-	int i;
-
-	pMsg = (LMessageImpl*)&msg;
-	if(!pMsg)
-	{
-		m_pPacket->WriteWord((D_WORD)0xFFFF);
-		return LT_OK;
-	}
-
-	pPacket = pMsg->m_pPacket;
-	m_pPacket->WriteWord((D_WORD)(pPacket->m_DataLen - 1));
-	for(i=0; i < pPacket->m_DataLen - 1; i++)
-	{
-		m_pPacket->WriteByte(pPacket->m_Data[i+1]);
-	}
-
-	return LT_OK;
-}
-
-DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)
-{
-	m_pPacket->WriteRaw(pData, (D_WORD)len);
-	return LT_OK;
-}
-
+// OURS: infer direct forwarding for the four scalar values from the Server WriteType
+// calls. Shogo uses typed wrappers here, which also inline to those calls under /O1.
 DRESULT LMessageImpl::WriteByte(DBYTE val)
 {
-	m_pPacket->WriteByte(val);
+	m_pPacket->WriteType(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteWord(D_WORD val)
 {
-	m_pPacket->WriteWord(val);
+	m_pPacket->WriteType(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteDWord(DDWORD val)
 {
-	m_pPacket->WriteDWord(val);
+	m_pPacket->WriteType(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteFloat(float val)
 {
-	m_pPacket->WriteFloat(val);
+	m_pPacket->WriteType(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteString(char *pData)
 {
 	m_pPacket->WriteString(pData);
+	return LT_OK;
+}
+
+DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)
+{
+	m_pPacket->WriteRaw(pData, (D_WORD)len);
 	return LT_OK;
 }
 
@@ -326,11 +310,33 @@ DRESULT LMessageImpl::WriteCompRotation(DRotation &rot)
 	return LT_OK;
 }
 
-DRESULT LMessageImpl::ResetPos()
+DRESULT LMessageImpl::WriteMessage(LMessage &msg)
 {
-	m_pPacket->m_ReadWritePos = 1;
+	CPacket *pPacket;
+	int i;
+
+	// OURS: preserve the null case in both retail bodies (Shogo Linux 0x57b86).
+	if(!&msg)
+	{
+		m_pPacket->WriteWord((D_WORD)0xFFFF);
 		return LT_OK;
 	}
+
+	pPacket = ((LMessageImpl*)&msg)->m_pPacket;
+	m_pPacket->WriteWord((D_WORD)(pPacket->m_DataLen - 1));
+	for(i=0; i < pPacket->m_DataLen - 1; i++)
+	{
+		m_pPacket->WriteByte(pPacket->GetData()[i+1]);
+	}
+
+	return LT_OK;
+}
+
+DRESULT LMessageImpl::ResetPos()
+{
+	m_pPacket->ResetRead();
+	return LT_OK;
+}
 
 DRESULT LMessageImpl::GetStatus(DDWORD &flags)
 {
