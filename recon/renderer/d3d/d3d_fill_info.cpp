@@ -37,7 +37,6 @@ struct WorldPoly
 extern uint32 g_ClipMask;                      // d3d.ren 2.1 0x52554
 extern TLVertex *g_pClipVerts;                 // d3d.ren 2.1 0x52558
 extern float g_TriAreaDrawn;                   // d3d.ren 2.1 0x529e4
-extern float g_NearZ, g_FarZ;
 extern int g_nClipTests;
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);

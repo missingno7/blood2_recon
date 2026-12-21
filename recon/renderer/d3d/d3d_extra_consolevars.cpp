@@ -8,25 +8,7 @@
 #include <stddef.h>
 
 // Existing device-capability record, same canonical tag/fields as d3d_init.cpp.
-struct D3DDeviceCaps
-	{
-	int				m_bSrcBlendSrcColor;	// +0x00 dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCCOLOR
-	int				m_bDestBlendSrcAlpha;	// +0x04 dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHA
-	int				m_bTexBlendAdd;			// +0x08 dpcTriCaps.dwTextureBlendCaps & D3DPTBLENDCAPS_ADD
-	int				m_bTexBlendModulate;	// +0x0c dpcTriCaps.dwTextureBlendCaps & D3DPTBLENDCAPS_MODULATE
-	int				m_bDither;				// +0x10 dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_DITHER
-	int				m_bDrawPrimTLVertex;	// +0x14 dwDevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX
-	int				m_bTexVideoMemory;		// +0x18 dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY
-	int				m_bTexSystemMemory;		// +0x1c dwDevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY
-	int				m_bTexNonLocalVidMem;	// +0x20 dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM
-	int				m_ZBufferBitDepth;		// +0x24 (-1: none of 8/16/24/32)
-	int				m_RenderBitDepth;		// +0x28
-	DWORD			m_TextureMemory;		// +0x2c GetAvailableVidMem(DDSCAPS_TEXTURE) total
-	DWORD			m_VideoMemory;			// +0x30 GetAvailableVidMem(DDSCAPS_VIDEOMEMORY) total
-	D3DDEVICEDESC	m_Desc;					// +0x34
-	D3DPRIMCAPS		m_TriCaps;				// +0x130
-};
-extern D3DDeviceCaps g_DeviceCaps;
+
 typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3DPRIMCAPS,dwRasterCaps)==0x138)?1:-1];
 
 // Canonical existing renderer/device symbols.

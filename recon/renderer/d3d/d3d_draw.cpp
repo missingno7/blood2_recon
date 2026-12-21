@@ -164,8 +164,6 @@ struct WorldBsp
 
 typedef void (*PolyFn)(WorldPoly *pPoly);
 
-extern DMatrix g_ViewMat;			// 0x10052678 (ours: the camera transform)
-extern DMatrix g_ProjMat;			// 0x10052638 (ours: the projection)
 extern LPDIRECT3DVIEWPORT3 g_pD3DViewport;	// 0x10053228 (d3d_init.cpp)
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
@@ -274,7 +272,6 @@ struct WorldPoly
 };
 
 extern int g_CV_FixTJunc;
-extern float g_NearZ, g_FarZ;
 extern TLVertex *g_pClipVerts;
 extern int g_nClipTests;
 #ifdef D3D_SDK242
@@ -690,10 +687,10 @@ void d3d_SetD3DTransformStates()
 	mat._41 = 0.0f; mat._42 = 0.0f; mat._43 = 0.0f; mat._44 = 1.0f;
 	g_pD3DDevice->SetTransform(D3DTRANSFORMSTATE_WORLD, &mat);
 
-	d3d_ConvertMatrix(&g_ViewMat, &mat);
+	d3d_ConvertMatrix(&g_ViewParams.m_mView, &mat);
 	g_pD3DDevice->SetTransform(D3DTRANSFORMSTATE_VIEW, &mat);
 
-	d3d_ConvertMatrix(&g_ProjMat, &mat);
+	d3d_ConvertMatrix(&g_ViewParams.m_mProjection, &mat);
 	g_pD3DDevice->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &mat);
 }
 
@@ -973,4 +970,8 @@ int ours_FramePosition(DVector *position)
 {
     return 1;
 }
+#endif
+
+#if defined(RENDERER_D3D) && !defined(D3D_SDK242)
+void d3d_NullPreFrameCallback() {}
 #endif

@@ -6,24 +6,7 @@
 #include <stddef.h>
 #include <string.h>
 
-struct D3DDeviceCaps
-{
-	int m_bSrcBlendSrcColor;
-	int m_bDestBlendSrcAlpha;
-	int m_bTexBlendAdd;
-	int m_bTexBlendModulate;
-	int m_bDither;
-	int m_bDrawPrimTLVertex;
-	int m_bTexVideoMemory;
-	int m_bTexSystemMemory;
-	int m_bTexNonLocalVidMem;
-	int m_ZBufferBitDepth;
-	int m_RenderBitDepth;
-	DWORD m_TextureMemory;
-	DWORD m_VideoMemory;
-	D3DDEVICEDESC m_Desc;
-	D3DPRIMCAPS m_TriCaps;
-};
+
 
 typedef char OursCapsTriCapsOffset[(offsetof(D3DDeviceCaps, m_TriCaps) == 0x130) ? 1 : -1];
 typedef char OursDeviceCapsSize[(sizeof(D3DDeviceCaps) == 0x168) ? 1 : -1];

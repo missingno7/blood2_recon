@@ -17,7 +17,11 @@
 #include <windows.h>
 #include "basetypes_de.h"
 
+#ifdef INL_SET_PLAIN
+void *g_AppHeadersInlinesPlain[] =
+#else
 void *g_AppHeadersInlines[] =
+#endif
 {
 #ifdef INL_SET_PLAIN
 	(void *)Mat_Identity,

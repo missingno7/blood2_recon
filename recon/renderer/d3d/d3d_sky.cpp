@@ -56,9 +56,7 @@ struct SkySceneDescView
 extern int g_CV_DrawSky;                      // B2 D3D RVA 0x4e154; OURS label.
 extern float g_CV_SkyScale;                   // B2 D3D RVA 0x4e110; OURS label.
 ViewParams g_SkyViewParams;                   // B2 D3D RVA 0x53750; OURS label.
-extern DMatrix g_ViewMat;                     // B2 D3D RVA 0x52678.
 extern TLVertex *g_pClipVerts;                // shared 300-vertex clip-output arena.
-extern float g_NearZ, g_FarZ;
 extern int g_nClipTests;                      // B2 D3D RVA 0x529f8.
 extern int g_nSkyPortals;                     // B2 D3D RVA 0x529f0.
 extern StructBank g_DLinkBank;                 // common_draw.cpp; 12-byte queue links.
@@ -127,7 +125,7 @@ int r_CalcSkyExtents()
     {
         pPoly = pLink->m_pPoly;
         for(i=0; i < pPoly->m_nVertices; i++)
-            MatVMul_H(&vertices[i].m_Vec, &g_ViewMat, pPoly->m_Vertices[i].m_pPosition);
+            MatVMul_H(&vertices[i].m_Vec, &g_ViewParams.m_mView, pPoly->m_Vertices[i].m_pPosition);
 
         pVerts = vertices;
         nVerts = pPoly->m_nVertices;

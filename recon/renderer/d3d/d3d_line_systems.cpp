@@ -50,7 +50,6 @@ typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0
 struct RTexture;
 DLink g_LineSystemList;           // B2 RVA 0x536c0
 extern StructBank g_ObjectBank;          // B2 RVA 0x52ad8
-extern float g_NearZ, g_FarZ;            // B2 RVAs 0x525e4/0x525ec
 extern int g_CV_FogEnable;               // B2 RVA 0x52bd8
 extern int g_NormalTextureStage;         // B2 RVA 0x5307c
 extern RTexture *g_pBoundTextures[2];    // B2 RVA 0x53560

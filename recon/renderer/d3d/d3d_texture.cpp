@@ -458,7 +458,6 @@ extern int		g_CV_MipmapOffset;					// 0x10052ba0 "MipmapOffset"
 extern int		g_CV_GroupOffsets[10];				// 0x10052c00 "GroupOffset0" .. "GroupOffset9"
 extern int		g_CV_MasterPaletteMode;				// 0x10052c30 "MasterPaletteMode"
 extern float	g_CV_ColorScale;					// 0x10052cc0 "ColorScale"
-extern uint32	g_TextureCaps;						// 0x100531f4 (d3d_init: dpcTriCaps.dwTextureCaps)
 
 #define LTCLAMP(a, lo, hi)	((a) < (lo) ? (lo) : ((a) > (hi) ? (hi) : (a)))
 // (ours) DirectDraw description set-up
@@ -855,7 +854,7 @@ static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int
 	ddsd.dwTextureStage = TEXTURE_STAGE;
 	memcpy(&ddsd.ddpfPixelFormat, &g_TextureFormats[iFormat]->m_PF, sizeof(ddsd.ddpfPixelFormat));
 
-	if(g_TextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
+	if(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
 	{
 		ddsd.dwWidth = ddsd.dwWidth > ddsd.dwHeight ? ddsd.dwWidth : ddsd.dwHeight;
 		ddsd.dwHeight = ddsd.dwWidth > ddsd.dwHeight ? ddsd.dwWidth : ddsd.dwHeight;
@@ -887,7 +886,7 @@ static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int
 	}
 	uploadTime = cnt_EndCounter(&cntUpload);
 
-	if(g_TextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
+	if(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
 	{
 		size = pData->m_Mips[0].m_Width > pData->m_Mips[0].m_Height ? pData->m_Mips[0].m_Width : pData->m_Mips[0].m_Height;
 		pInfo->m_UScale = pInfo->m_VScale = 1.0f / (float)size;

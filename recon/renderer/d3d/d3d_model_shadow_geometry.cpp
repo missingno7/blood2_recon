@@ -39,7 +39,6 @@ extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x100
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 extern uint32 g_ClipMask;                           // B2 +0x10052554
-extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec
 extern TLVertex *g_pClipVerts;                      // B2 +0x10052558
 extern int g_nClipTests;                            // B2 +0x100529f8
 // Ordinary-source restatement of native 0x8520. Its measured
@@ -81,7 +80,7 @@ static inline OursShadowClassification ours_ClassifyShadowTriangle_08610(uint32 
     unsigned int inside;
     if (active & 1)
     {
-        inside = !(v0->m_Vec.z < g_NearZ) + !(v1->m_Vec.z < g_NearZ) + !(v2->m_Vec.z < g_NearZ);
+        inside = !(v0->m_Vec.z < g_ViewParams.m_NearZ) + !(v1->m_Vec.z < g_ViewParams.m_NearZ) + !(v2->m_Vec.z < g_ViewParams.m_NearZ);
         if (!inside) return 1;
         if (inside != 3)
         {
@@ -131,7 +130,7 @@ static inline OursShadowClassification ours_ClassifyShadowTriangle_08610(uint32 
     }
     if (active & 2)
     {
-        inside = !(v0->m_Vec.z > g_FarZ) + !(v1->m_Vec.z > g_FarZ) + !(v2->m_Vec.z > g_FarZ);
+        inside = !(v0->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v1->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v2->m_Vec.z > g_ViewParams.m_ClipFarZ);
         if (!inside) return 1;
         if (inside != 3)
         {

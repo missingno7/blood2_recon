@@ -23,8 +23,6 @@
 
 class TLVertex;
 
-extern float	g_NearZ;		// d3d.ren 0x100525e4 (SDK 24.2a 0x100485d4)
-extern float	g_FarZ;			// d3d.ren 0x100525ec (SDK 24.2a 0x100485dc)
 extern int		g_nClipTests;	// d3d.ren 0x100529f8: "Num Clip Tests: %d"
 extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices the clippers write)
 
@@ -49,8 +47,8 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 #endif
 
 // Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
+#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
+#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
 #define LEFTTEST(v)		(!(-(v).z >= (v).x))
 #define TOPTEST(v)		(!((v).y >= (v).z))
 #define RIGHTTEST(v)	(!((v).x >= (v).z))
@@ -60,19 +58,19 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 #define DONEARCLIP(pt1, pt2) \
 	{ \
 		DVector &vOut = pOut->m_Vec; \
-		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
+		t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z); \
 		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
 		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_NearZ; \
+		vOut.z = g_ViewParams.m_NearZ; \
 	}
 
 #define DOFARCLIP(pt1, pt2) \
 	{ \
 		DVector &vOut = pOut->m_Vec; \
-		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
+		t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z); \
 		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
 		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_FarZ; \
+		vOut.z = g_ViewParams.m_ClipFarZ; \
 	}
 
 #define DOLEFTCLIP(pt1, pt2) \
@@ -201,10 +199,10 @@ public:
 	static int Test(DVector &pt) { return NEARTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float t = (g_NearZ - pt1.z) / (pt2.z - pt1.z);
+		float t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		out.z = g_NearZ;
+		out.z = g_ViewParams.m_NearZ;
 		return t;
 	}
 };
@@ -279,10 +277,10 @@ public:
 	static int Test(DVector &pt) { return FARTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float t = (g_FarZ - pt1.z) / (pt2.z - pt1.z);
+		float t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		out.z = g_FarZ;
+		out.z = g_ViewParams.m_ClipFarZ;
 		return t;
 	}
 };

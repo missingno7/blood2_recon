@@ -74,7 +74,6 @@ extern int g_NormalTextureStage;
 extern RTexture *g_pBoundTextures[2];
 extern int g_bGouraudFullbrites;
 extern int g_CV_FogEnable;
-extern float g_NearZ, g_FarZ;
 extern TLVertex *g_pClipVerts;
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];

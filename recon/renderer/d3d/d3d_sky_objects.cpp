@@ -86,7 +86,6 @@ typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 typedef char SkyViewPositionOffset[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 
-extern float g_NearZ, g_FarZ;
 extern int g_nClipTests;
 extern TLVertex *g_pClipVerts;
 extern int g_CV_ShowSkySplits;

@@ -164,13 +164,7 @@ struct OursModelSceneDescView
     DVector field1c;       // SceneDesc +0x1c; semantic name remains unknown.
     DVector field28;       // SceneDesc +0x28; semantic name remains unknown.
 };
-struct OursModelHookData
-{
-    void *object;          // Released ModelHookData +0x00
-    uint32 flags;          // +0x04
-    uint32 objectFlags;    // +0x08
-    DVector *lightAdd;     // +0x0c
-};
+
 typedef char OursModelSceneDescViewSize[(sizeof(OursModelSceneDescView) == 0x34) ? 1 : -1];
 typedef char OursModelHookDataSize[(sizeof(OursModelHookData) == 0x10) ? 1 : -1];
 
@@ -535,7 +529,6 @@ typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 // Shared renderer state below uses established global names; model-owned
 // scratch variables are defined in this candidate TU at their measured RVAs.
 extern uint32 g_ClipMask;                          // Existing renderer global, B2 +0x52554
-extern float g_NearZ;                              // Existing renderer global, B2 +0x525e4
 extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, B2 +0x52a68
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
@@ -574,7 +567,6 @@ extern uint32 ours_ModelForceHookMode;              // B2 +0x52bf0
 extern uint32 ours_ModelBaseFrame;                  // B2 +0x52b7c
 extern float ours_ModelLODScale;                    // B2 +0x4e178
 extern uint32 ours_ModelTextureFeature;             // B2 +0x4e190
-extern uint32 ours_ModelClipScale;                  // B2 +0x4e0c8
 extern int g_CV_DrawModels;                          // Existing renderer console variable, B2 +0x4e180
 
 // Existing APIs and direct helpers identified by the call graph.
@@ -1189,10 +1181,10 @@ static void ours_DrawModelBody(LTObject *object)
     if(!r_SizeAllLists())
         return;
 
-    if(ours_ModelClipScale & 0x40)
+    if(ours_ModelHookData.objectFlags & 0x40)
     {
         g_ClipMask |= 1;
-        g_NearZ = 0.01f;
+        g_ViewParams.m_NearZ = 0.01f;
     }
 
     // The object transform, then the handedness change (negated third column).

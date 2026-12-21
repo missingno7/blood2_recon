@@ -156,11 +156,10 @@ extern uint32 g_nSkyClipperPolies; // OURS: count at RVA 0x54fd0.
 extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554.
 extern int g_nWorldPoliesProcessed;
 extern int g_nVisibleLeaves; // Existing renderer statistic; Shogo g_nVisibleLeaves and D3D print callback.
-extern float g_ViewOriginX; // OURS: scalar at RVA 0x52910.
-extern float g_ViewOriginY; // OURS: scalar at RVA 0x52914.
-extern float g_ViewOriginZ; // OURS: scalar at RVA 0x52918.
 // Binary float pool constants: 0x593fc = 0.01f; 0x593f8 = 0.0f.
+#ifdef RENDERER_SOFT
 extern float g_SkyClipPlanes[6][4]; // OURS: array at RVA 0x5282c.
+#endif
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern int g_UnknownWorldDrawSwitch4e104; // OURS: global at RVA 0x4e104.
 extern int g_UnknownWorldDrawSwitch52c40; // OURS: global at RVA 0x52c40.
@@ -298,8 +297,6 @@ struct Node
     TagDLink *m_pFastObjects; // Node +0x28: FastNode starts with a DLink sentinel.
     Node *m_Sides[2];
 };
-extern float g_WorldClipPlanes[6][4]; // OURS: view frustum at D3D 0x5288c.
-extern DVector g_WorldViewPoints[5]; // OURS: frustum corners at D3D 0x52790.
 // g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
 extern int g_CV_DrawFlat; // Existing CVar provider: DrawFlat at D3D0x52b60 bypasses sky diversion.
 extern void r_AddSkyPoly(WorldPoly *pPoly); // OURS: D3D 0x2cd60.
@@ -307,7 +304,7 @@ extern int g_NormalTextureStage; // Existing d3d_texture.cpp declaration.
 struct RTexture;
 extern RTexture *g_pBoundTextures[2]; // Existing d3d_texture.cpp declaration.
 extern void r_ReallyDrawFlatPoly(WorldPoly *pPoly); // Existing d3d_draw.cpp target: D3D 0x17dc0.
-extern void r_DrawTexturedWorldPoly(WorldPoly *pPoly); // OURS: D3D 0x22ae0.
+extern void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly); // OURS: D3D 0x22ae0.
 
 static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
 {
@@ -331,7 +328,7 @@ static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
 }
 
 // Frustum normals face inward: retain intersecting planes, reject only an outside sphere.
-// A separate world-space plane array is used here; g_SkyClipPlanes belongs to a different view.
+// Use the world-space plane block rather than the sky-tagging plane block.
 // BINARY_DECOMPILED: shared sphere-clip source form, with the plane-array argument
 // supported by d3d_GetSphereClipFlags in the reconstructed setupmodel/particle units.
 // Field/private helper names remain OURS; VEC_DOT is released AppHeaders source.
@@ -361,7 +358,7 @@ static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
 {
     pLeaf->m_FrameCode = g_CurFrameCode;
     uint32 clipMask;
-    if (!r_WorldSphereClip(&pLeaf->m_Center, pLeaf->m_Radius, (Plane *)g_WorldClipPlanes, &clipMask))
+    if (!r_WorldSphereClip(&pLeaf->m_Center, pLeaf->m_Radius, (Plane *)g_ViewParams.m_ReallyCloseClipPlanes, &clipMask))
         return;
     ++g_nVisibleLeaves;
     WorldPoly **ppPoly = pLeaf->m_ppPolies;
@@ -404,7 +401,7 @@ static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
 {
     pLeaf->m_FrameCode = g_CurFrameCode;
     uint32 clipMask;
-    if (!r_WorldSphereClip(&pLeaf->m_Center, pLeaf->m_Radius, (Plane *)g_WorldClipPlanes, &clipMask))
+    if (!r_WorldSphereClip(&pLeaf->m_Center, pLeaf->m_Radius, (Plane *)g_ViewParams.m_ReallyCloseClipPlanes, &clipMask))
         return;
     ++g_nVisibleLeaves;
 
@@ -457,7 +454,7 @@ static int r_WorldViewIntersectsSide(Plane *pPlane, int side)
 {
     for (int i = 0; i < 5; ++i)
     {
-        float distance = r_WorldPlaneDistance(pPlane, &g_WorldViewPoints[i]);
+        float distance = r_WorldPlaneDistance(pPlane, &g_ViewParams.m_ViewPoints[i]);
         if (side ? distance >= 0.0f : distance <= 0.0f)
             return 1;
     }
@@ -507,20 +504,20 @@ void r_DrawBspPrepass(Node *pNode)
         if (pSide->m_Flags & 8)
         {
             Plane *pPlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pPlane->m_Normal.x + g_WorldViewPoints[0].y * pPlane->m_Normal.y + g_WorldViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
-            if (g_WorldViewPoints[1].x * pPlane->m_Normal.x + g_WorldViewPoints[1].y * pPlane->m_Normal.y + g_WorldViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
-            if (g_WorldViewPoints[2].x * pPlane->m_Normal.x + g_WorldViewPoints[2].y * pPlane->m_Normal.y + g_WorldViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
-            if (g_WorldViewPoints[3].x * pPlane->m_Normal.x + g_WorldViewPoints[3].y * pPlane->m_Normal.y + g_WorldViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
-            if (g_WorldViewPoints[4].x * pPlane->m_Normal.x + g_WorldViewPoints[4].y * pPlane->m_Normal.y + g_WorldViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance > 0.0f) goto skipSide0;
+            if (g_ViewParams.m_ViewPoints[0].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_ViewParams.m_ViewPoints[1].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_ViewParams.m_ViewPoints[2].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_ViewParams.m_ViewPoints[3].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_ViewParams.m_ViewPoints[4].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance > 0.0f) goto skipSide0;
         drawSide0:
             r_DrawBspPrepass(pSide);
         skipSide0:;
         }
     }
-    if ((g_ViewOriginX * pNode->m_pPlane->m_Normal.x + g_ViewOriginY * pNode->m_pPlane->m_Normal.y + g_ViewOriginZ * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Distance) > 0.001f && pNode->m_pPoly)
+    if ((g_ViewParams.m_Pos.x * pNode->m_pPlane->m_Normal.x + g_ViewParams.m_Pos.y * pNode->m_pPlane->m_Normal.y + g_ViewParams.m_Pos.z * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Distance) > 0.001f && pNode->m_pPoly)
     {
         s_pPrepassPoly = pNode->m_pPoly;
-        if (r_WorldSphereClip(&s_pPrepassPoly->m_Center, s_pPrepassPoly->m_Radius, (Plane *)g_WorldClipPlanes, &s_pPrepassPoly->m_SkyClipMask))
+        if (r_WorldSphereClip(&s_pPrepassPoly->m_Center, s_pPrepassPoly->m_Radius, (Plane *)g_ViewParams.m_ReallyCloseClipPlanes, &s_pPrepassPoly->m_SkyClipMask))
         {
             s_pPrepassPoly->m_FrameCode = g_CurFrameCode;
             if ((s_pPrepassPoly->m_pSurface->m_Flags & 0x10) && !g_CV_DrawFlat)
@@ -540,11 +537,11 @@ void r_DrawBspPrepass(Node *pNode)
         if (pSide->m_Flags & 8)
         {
             Plane *pPlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pPlane->m_Normal.x + g_WorldViewPoints[0].y * pPlane->m_Normal.y + g_WorldViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
-            if (g_WorldViewPoints[1].x * pPlane->m_Normal.x + g_WorldViewPoints[1].y * pPlane->m_Normal.y + g_WorldViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
-            if (g_WorldViewPoints[2].x * pPlane->m_Normal.x + g_WorldViewPoints[2].y * pPlane->m_Normal.y + g_WorldViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
-            if (g_WorldViewPoints[3].x * pPlane->m_Normal.x + g_WorldViewPoints[3].y * pPlane->m_Normal.y + g_WorldViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
-            if (g_WorldViewPoints[4].x * pPlane->m_Normal.x + g_WorldViewPoints[4].y * pPlane->m_Normal.y + g_WorldViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance < 0.0f) goto skipSide1;
+            if (g_ViewParams.m_ViewPoints[0].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_ViewParams.m_ViewPoints[1].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_ViewParams.m_ViewPoints[2].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_ViewParams.m_ViewPoints[3].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_ViewParams.m_ViewPoints[4].x * pPlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pPlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance < 0.0f) goto skipSide1;
         drawSide1:
             r_DrawBspPrepass(pSide);
         skipSide1:;
@@ -558,16 +555,16 @@ void r_DrawWorldRoot(Node *pNode)
     if (pNode->m_Flags & 3)
         return;
     Plane *pPlane = pNode->m_pPlane;
-    float distance = g_ViewOriginX * pPlane->m_Normal.x + g_ViewOriginY * pPlane->m_Normal.y + g_ViewOriginZ * pPlane->m_Normal.z - pPlane->m_Distance;
+    float distance = g_ViewParams.m_Pos.x * pPlane->m_Normal.x + g_ViewParams.m_Pos.y * pPlane->m_Normal.y + g_ViewParams.m_Pos.z * pPlane->m_Normal.z - pPlane->m_Distance;
     if (distance > 0.001f)
     {
         {
             Plane *pSidePlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
-            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
-            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
-            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
-            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipPositiveRight;
+            if (g_ViewParams.m_ViewPoints[0].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_ViewParams.m_ViewPoints[1].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_ViewParams.m_ViewPoints[2].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_ViewParams.m_ViewPoints[3].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_ViewParams.m_ViewPoints[4].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipPositiveRight;
         drawPositiveRight:
             r_DrawWorldRoot(pNode->m_Sides[1]);
         skipPositiveRight:;
@@ -576,7 +573,7 @@ void r_DrawWorldRoot(Node *pNode)
         if (pPoly && pPoly->m_FrameCode == g_CurFrameCode && !(pPoly->m_pSurface->m_Flags & 0x14))
         {
             if (pPoly->m_pSurface->m_pTexture)
-                r_DrawTexturedWorldPoly(pPoly);
+                r_DrawTexturedGouraudWorldPoly(pPoly);
             else
             {
                 if (g_pBoundTextures[g_NormalTextureStage])
@@ -590,11 +587,11 @@ void r_DrawWorldRoot(Node *pNode)
         }
         {
             Plane *pSidePlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
-            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
-            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
-            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
-            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipPositiveLeft;
+            if (g_ViewParams.m_ViewPoints[0].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_ViewParams.m_ViewPoints[1].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_ViewParams.m_ViewPoints[2].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_ViewParams.m_ViewPoints[3].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_ViewParams.m_ViewPoints[4].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipPositiveLeft;
         drawPositiveLeft:
             r_DrawWorldRoot(pNode->m_Sides[0]);
         skipPositiveLeft:;
@@ -604,22 +601,22 @@ void r_DrawWorldRoot(Node *pNode)
     {
         {
             Plane *pSidePlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
-            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
-            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
-            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
-            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipNegativeLeft;
+            if (g_ViewParams.m_ViewPoints[0].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_ViewParams.m_ViewPoints[1].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_ViewParams.m_ViewPoints[2].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_ViewParams.m_ViewPoints[3].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_ViewParams.m_ViewPoints[4].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipNegativeLeft;
         drawNegativeLeft:
             r_DrawWorldRoot(pNode->m_Sides[0]);
         skipNegativeLeft:;
         }
         {
             Plane *pSidePlane = pNode->m_pPlane;
-            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
-            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
-            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
-            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
-            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipNegativeRight;
+            if (g_ViewParams.m_ViewPoints[0].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[0].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_ViewParams.m_ViewPoints[1].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[1].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_ViewParams.m_ViewPoints[2].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[2].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_ViewParams.m_ViewPoints[3].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[3].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_ViewParams.m_ViewPoints[4].x * pSidePlane->m_Normal.x + g_ViewParams.m_ViewPoints[4].y * pSidePlane->m_Normal.y + g_ViewParams.m_ViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipNegativeRight;
         drawNegativeRight:
             r_DrawWorldRoot(pNode->m_Sides[1]);
         skipNegativeRight:;
@@ -814,9 +811,9 @@ static void r_VLTagPolies(int drawWorld)
         WorldPoly *pPoly = *ppPoly;
         {
             Plane *pViewPlane = pPoly->m_pSurface->m_pPlane;
-            float distance = g_ViewOriginX * pViewPlane->m_Normal.x;
-            distance += g_ViewOriginY * pViewPlane->m_Normal.y;
-            distance += g_ViewOriginZ * pViewPlane->m_Normal.z;
+            float distance = g_ViewParams.m_Pos.x * pViewPlane->m_Normal.x;
+            distance += g_ViewParams.m_Pos.y * pViewPlane->m_Normal.y;
+            distance += g_ViewParams.m_Pos.z * pViewPlane->m_Normal.z;
             distance -= pViewPlane->m_Distance;
             if (distance <= 0.01f)
                 goto nextQueuedPoly;
@@ -824,7 +821,7 @@ static void r_VLTagPolies(int drawWorld)
         g_ClipMask = pPoly->m_SkyClipMask;
         if (g_ClipMask)
         {
-            float *pPlane = g_SkyClipPlanes[0];
+            float *pPlane = (float *)&g_ViewParams.m_ClipPlanes[0];
             for (uint32 plane = 0; plane < 6; pPlane += 4, ++plane)
             {
                 if (g_ClipMask & (1 << plane))

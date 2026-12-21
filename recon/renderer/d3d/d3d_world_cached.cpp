@@ -81,7 +81,6 @@ typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams,m_fProjXScale)==0x2
 extern TLVertex *g_pTLVertexBuffer;           // Existing logical global, B2 RVA 0x53058.
 extern TLVertex *g_pClipVerts;                // B2 RVA 0x52558.
 extern uint32 g_ClipMask;                     // B2 RVA 0x52554.
-extern float g_NearZ, g_FarZ;                 // B2 RVAs 0x525e4/0x525ec.
 #ifndef D3D_SDK242
 extern float g_TextureUVScale[2][2];          // B2 stage-0 scale at RVAs 0x53550/0x53554.
 #else

@@ -80,7 +80,6 @@ struct SpriteObjectColor { uint8 r, g, b, a; };
 // OURS: plane expressions/layout adapted from d3d_clip.cpp; this ordinary-source
 // expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
 // in the camera-facing callback's source body, as the B2 call graph suggests.
-extern float g_NearZ, g_FarZ;
 extern int g_nClipTests;
 extern uint32 g_ClipMask;
 extern TLVertex *g_pClipVerts;
@@ -92,14 +91,14 @@ extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
 #endif
-#define RSP_NEARTEST(v) (!((v).z < g_NearZ))
-#define RSP_FARTEST(v) (!((v).z > g_FarZ))
+#define RSP_NEARTEST(v) (!((v).z < g_ViewParams.m_NearZ))
+#define RSP_FARTEST(v) (!((v).z > g_ViewParams.m_ClipFarZ))
 #define RSP_LEFTTEST(v) (!(-(v).z >= (v).x))
 #define RSP_TOPTEST(v) (!((v).y >= (v).z))
 #define RSP_RIGHTTEST(v) (!((v).x >= (v).z))
 #define RSP_BOTTOMTEST(v) (!(-(v).z >= (v).y))
-#define RSP_DONEAR(pt1, pt2) { DVector &vOut = pOut->m_Vec; t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); vOut.y = pt1.y + t * (pt2.y - pt1.y); vOut.z = g_NearZ; }
-#define RSP_DOFAR(pt1, pt2) { DVector &vOut = pOut->m_Vec; t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); vOut.y = pt1.y + t * (pt2.y - pt1.y); vOut.z = g_FarZ; }
+#define RSP_DONEAR(pt1, pt2) { DVector &vOut = pOut->m_Vec; t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); vOut.y = pt1.y + t * (pt2.y - pt1.y); vOut.z = g_ViewParams.m_NearZ; }
+#define RSP_DOFAR(pt1, pt2) { DVector &vOut = pOut->m_Vec; t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); vOut.y = pt1.y + t * (pt2.y - pt1.y); vOut.z = g_ViewParams.m_ClipFarZ; }
 #define RSP_DOLEFT(pt1, pt2) { DVector &vOut = pOut->m_Vec; float z; t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); vOut.y = pt1.y + t * (pt2.y - pt1.y); z = pt1.z + t * (pt2.z - pt1.z); vOut.z = z; vOut.x = -z; }
 #define RSP_DOTOP(pt1, pt2) { DVector &vOut = pOut->m_Vec; float z; t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); z = pt1.z + t * (pt2.z - pt1.z); vOut.z = z; vOut.y = z; }
 #define RSP_DORIGHT(pt1, pt2) { DVector &vOut = pOut->m_Vec; float z; t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); vOut.y = pt1.y + t * (pt2.y - pt1.y); z = pt1.z + t * (pt2.z - pt1.z); vOut.z = z; vOut.x = z; }
@@ -1133,7 +1132,6 @@ struct MainWorld;
 extern MainWorld *g_pMainWorld;
 struct LMSceneDesc;
 extern LMSceneDesc *g_pSceneDesc;
-extern float g_NearZ, g_FarZ;
 extern uint32 g_ClipMask;
 extern TLVertex *g_pClipVerts;
 extern uint8 *g_pScreenBytes;
@@ -1155,12 +1153,12 @@ static int r_SoftInside(const DVector &v, int plane)
 {
     switch(plane)
     {
-    case 0: return v.z >= g_NearZ;
+    case 0: return v.z >= g_ViewParams.m_NearZ;
     case 1: return v.x + v.z >= 0.0f;
     case 2: return v.z - v.y >= 0.0f;
     case 3: return v.z - v.x >= 0.0f;
     case 4: return v.y + v.z >= 0.0f;
-    default: return v.z <= g_FarZ;
+    default: return v.z <= g_ViewParams.m_ClipFarZ;
     }
 }
 
@@ -1168,12 +1166,12 @@ static float r_SoftDistance(const DVector &v, int plane)
 {
     switch(plane)
     {
-    case 0: return v.z - g_NearZ;
+    case 0: return v.z - g_ViewParams.m_NearZ;
     case 1: return v.x + v.z;
     case 2: return v.z - v.y;
     case 3: return v.z - v.x;
     case 4: return v.y + v.z;
-    default: return g_FarZ - v.z;
+    default: return g_ViewParams.m_ClipFarZ - v.z;
     }
 }
 

@@ -34,6 +34,13 @@ class Compare(unittest.TestCase):
         n, text = self.check(lambda d: d['rows'].update({'y.obj!f': d['rows'].pop('x.obj!f')}))
         self.assertEqual(n, 1); self.assertIn('needs a reviewed migration', text)
 
+    def test_reviewed_move(self):
+        new = copy.deepcopy(OLD); rows = new['images']['a.dll']['rows']
+        rows['y.obj!f'] = rows.pop('x.obj!f')
+        self.assertEqual(B.compare(OLD, new, lambda t: None, {('a.dll', 'x.obj!f'): 'y.obj!f'}), 0)
+        rows['y.obj!f'] = ['EXACT_MATCH', '0x140', 32]              # a review never covers another address
+        self.assertGreater(B.compare(OLD, new, lambda t: None, {('a.dll', 'x.obj!f'): 'y.obj!f'}), 0)
+
     def test_vtable_conflict_and_image(self):
         self.assertGreater(self.check(lambda d: d['vtables'].clear())[0], 0)
         self.assertGreater(self.check(lambda d: d['conflicts'].update({'s': ['0x1', '0x2']}))[0], 0)

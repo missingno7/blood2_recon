@@ -193,9 +193,7 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_ApplyGouraudPolyLights": "0x9000",
-     "d3d_ClipPolygon": "0x9290",
-     "d3d_GetPolyVertices": "0x8f20"
+     "d3d_ApplyGouraudPolyLights": "0x9000"
     }
    },
    "cflags": {
@@ -296,7 +294,8 @@
      "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0",
      "r_SpriteColor": "0x2e4c0",
      "d3d_DrawSprites": "0x30630",
-     "r_DrawSprite": "0x307b0"
+     "r_DrawSprite": "0x307b0",
+     "d3d_BindWorldTexture": "0xae40"
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20",
@@ -416,11 +415,10 @@
    ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O2 /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 /MT"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 /MT /DD3D_SDK242"
    },
    "functions": {
     "d3d.ren": {
-     "quat_ConvertToMatrix": "0xac10",
      "d3d_SetupTransformation": "0xad10"
     },
     "d3d.ren@sdk24.2a": {
@@ -435,20 +433,18 @@
    ]
   },
   {
-   "source": "recon/renderer/d3d/d3d_bind_world_texture.cpp",
+   "source": "recon/renderer/d3d/d3d_quat_convert.cpp",
    "modules": [
     "d3d.ren"
    ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 /MT"
+   },
    "functions": {
     "d3d.ren": {
-     "d3d_BindWorldTexture": "0xae40"
+     "quat_ConvertToMatrix": "0xac10"
     }
-   },
-   "include_dirs": [
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ]
+   }
   },
   {
    "source": "recon/renderer/common/transform.cpp",
@@ -735,7 +731,8 @@
      "re:^___sti__d3d_draw_cpp_": "0x1a3a0",
      "d3d_InitPolyDrawPools": "0x1a3c0",
      "r_DrawFlatPolies": "0x19260",
-     "r_ReallyDrawFlatPoly": "0x17dc0"
+     "r_ReallyDrawFlatPoly": "0x17dc0",
+     "d3d_NullPreFrameCallback": "0x1d170"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_Clear": "0x18f70",
@@ -829,7 +826,9 @@
      "d3d_IsConsoleVarString": "0x1cd10",
      "d3d_CheckSpecialCards": "0x1cd60",
      "d3d_GetDeviceCaps": "0x1c6e0",
-     "d3d_InitDevice": "0x1d210"
+     "d3d_InitDevice": "0x1d210",
+     "d3d_SetDualPassLMStates": "0x1d170",
+     "d3d_UnsetDualPassLMStates": "0x1d170"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DeleteContext": "0x1b970",
@@ -1705,13 +1704,12 @@
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT",
     "soft.ren": "-nologo -Qvc5 -O2 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT /DD3D_SDK242",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT"
    },
    "functions": {
     "d3d.ren": {
-     "ProjectVertexToScreen": "0xaaf0",
-     "r_TransformFlatClipVertex": "0x3b010"
+     "ProjectVertexToScreen": "0xaaf0"
     },
     "soft.ren": {
      "ProjectVertexToScreen": "0x12a30",
@@ -2313,7 +2311,8 @@
    "functions": {
     "d3d.ren": {
      "ours_DrawSkyWorldPoly": "0x1a440",
-     "ours_DrawSkyObjects": "0x1b9c0"
+     "ours_DrawSkyObjects": "0x1b9c0",
+     "d3d_GetPolyVertices": "0x8f20"
     },
     "d3d.ren@sdk24.2a": {
      "ours_DrawSkyObjects": "0x1a4f0",
@@ -2542,7 +2541,8 @@
     "d3d.ren": {
      "r_DrawPanningSkyPolies": "0x9430",
      "ours_DrawQueuedPanningSkyPoly": "0x95a0",
-     "r_QueuePanningSkyPoly": "0xab60"
+     "r_QueuePanningSkyPoly": "0xab60",
+     "d3d_ClipPolygon": "0x9290"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawPanningSkyPolies": "0xb9a0",
@@ -2610,7 +2610,8 @@
     "d3d.ren": {
      "r_DrawLMDualPass": "0xcb80",
      "?SetDynamicLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z": "0xca40",
-     "?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z": "0xcae0"
+     "?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z": "0xcae0",
+     "r_TransformFlatClipVertex": "0x3b010"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawLMDualPass": "0xe340"
@@ -3059,6 +3060,12 @@
      "D3D_SDK242"
     ]
    }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_globals.cpp",
+   "modules": [
+    "d3d.ren"
+   ]
   },
   {
    "source": "recon/renderer/d3d/d3d_world_visibility_storage.cpp",

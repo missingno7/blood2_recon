@@ -25306,31 +25306,6 @@
     }
    ]
   },
-  "recon/renderer/d3d/d3d_bind_world_texture.cpp": {
-   "origin": "binary-guided own",
-   "classification": "BINARY_GUIDED",
-   "base": {
-    "path": "recon/renderer/d3d/d3d_world_cached.cpp",
-    "sha256": "d9f1bc46844021c0f63acb85ee1cc0d09e18bf40b047dd509b875545318ab6a5",
-    "kind": "stage lookup and load/link shape of the inline cached-world bind; own native unit"
-   },
-   "names": "File, helper, local and field labels OURS; d3d_BindWorldTexture / r_SetCurrentTexture symbols preserved",
-   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; body written-unproven",
-   "evidence": [
-    "B2 0xae40 (165 bytes): stack-only entry (no -Qip register entry), called with plain stack calls from 0xaf42 (particles), 0x2a48f (polygrid), 0x2e870 (sprites), 0x35020 (world models); the world queue passes inline the bind instead. Own file is OURS packaging; its native unit (transform setup before it, particle driver after it, or neither) is unresolved",
-    "Make-current step calls the out-of-line r_SetCurrentTexture 0x8f60, whose only caller is 0xae40; the empty-list test is on the list head kept in a register and jumps straight to the load path",
-    "Moved out of d3d_world_dispatch.cpp (B2 body there was a placeholder form; the SDK 24.2a body stays there)"
-   ],
-   "proofs": [
-    {
-     "manifest": "recon/renderer/manifest.json",
-     "tu": "recon/renderer/d3d/d3d_bind_world_texture.cpp",
-     "modules": [
-      "d3d.ren"
-     ]
-    }
-   ]
-  },
   "recon/renderer/soft/soft_gradients.cpp": {
    "origin": "binary-guided own",
    "evidence": "Binary-guided reconstruction from soft.ren 2.1 / SDK 24.2a (worker lane soft-sky-1); class and method names from Shogo Linux soft.ren symbols, layouts and field names OURS",
@@ -25865,6 +25840,22 @@
      ]
     }
    ]
+  },
+  "recon/renderer/d3d/d3d_globals.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "names": "Variable names as used by the accepted consumers; the owning original units are unknown (OURS grouping)",
+   "evidence": "recon/results/20261221T124236601332Z-worker-7ad848e66bbf.json: address, size and zero initial value of all 54 variables from relocations of accepted functions"
+  },
+  "recon/renderer/d3d/d3d_quat_convert.cpp": {
+   "origin": "mixed",
+   "base_repo": "assets/external/gh_nolf_osgcc",
+   "base_commit": "dfbe22fb4cc01bf7e5f54a79174fa8f108dd2f54",
+   "base_path": "LT2/sdk/inc/ltquatbase.cpp",
+   "base_sha256": "842b107123c51882e8b9ed486ad7c85709c2a240cce8a100632fad4ae6425216",
+   "extra_bases": {},
+   "historical_unit": "lt1quat",
+   "reconstruction_notes": []
   }
  },
  "process_evidence": {

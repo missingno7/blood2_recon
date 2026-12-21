@@ -5,12 +5,10 @@
 #define __D3D_LINE_CLIPPER_H__
 #include "basetypes_de.h"
 #include "3d_ops.h"
-extern float g_NearZ;
-extern float g_FarZ;
 
 // Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
+#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
+#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
 #define LEFTTEST(v)		(!(-(v).z >= (v).x))
 #define TOPTEST(v)		(!((v).y >= (v).z))
 #define RIGHTTEST(v)	(!((v).x >= (v).z))
@@ -20,19 +18,19 @@ extern float g_FarZ;
 #define DONEARCLIP(pt1, pt2) \
 	{ \
 		DVector &vOut = pOut->m_Vec; \
-		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
+		t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z); \
 		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
 		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_NearZ; \
+		vOut.z = g_ViewParams.m_NearZ; \
 	}
 
 #define DOFARCLIP(pt1, pt2) \
 	{ \
 		DVector &vOut = pOut->m_Vec; \
-		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
+		t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z); \
 		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
 		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_FarZ; \
+		vOut.z = g_ViewParams.m_ClipFarZ; \
 	}
 
 #define DOLEFTCLIP(pt1, pt2) \

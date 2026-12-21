@@ -44,8 +44,6 @@ typedef char OursModelDebugObject_BoundsOffset[
     (offsetof(OursModelDebugObjectView, m_pBounds) == 0x15c) ? 1 : -1];
 
 extern LTObject *ours_ModelCurrentObject; // B2 global 0x52418, shared with model-core/backend TUs.
-extern float g_NearZ;                     // B2 global 0x525e4.
-extern float g_FarZ;                      // B2 global 0x525ec.
 extern int g_bZBufferEnable;              // B2 global 0x53234.
 #ifdef D3D_SDK242
 // SDK 0x2497c and r_DrawPolyGrid at 0x2849d call this same inline copy

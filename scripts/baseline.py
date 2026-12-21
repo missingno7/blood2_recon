@@ -6,7 +6,7 @@
 Rows are keyed by (image, object, symbol), so moving a source file changes nothing here. `compare` fails (exit 1) when a strict row
 is lost, when its address or size changes, when original bytes covered by strict rows are no longer covered, or when a verified vtable, a
 NOT_LINKED/IGNORED fact or a binding gets worse. A strict row whose identity moved is listed with the rows that now cover its bytes:
-that needs a reviewed identity migration and is never silently equal. Read-only for the checkout; the build runs in a scratch tree."""
+that needs a reviewed line in recon/baselines/reviewed_moves.tsv and is never silently equal. Read-only for the checkout; the build runs in a scratch tree."""
 import gzip, json, os, subprocess, sys
 from pathlib import Path
 
@@ -15,6 +15,15 @@ import suites
 
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 VERSION = 1
+MOVES = Path(__file__).resolve().parent.parent / 'recon' / 'baselines' / 'reviewed_moves.tsv'
+
+
+def reviewed_moves(path=MOVES):
+    """{(image, old key): new key} of the duplicate copies whose accepted claim was moved on purpose."""
+    if not Path(path).exists():
+        return {}
+    rows = [l.split('\t') for l in Path(path).read_text(encoding='utf-8').splitlines()[1:] if l]
+    return {(r[0], r[1]): r[2] for r in rows}
 
 
 def git(*args):
@@ -79,8 +88,9 @@ def covered(lo, hi, intervals):
     return any(a <= lo and hi <= b for a, b in intervals)
 
 
-def compare(old, new, log=print):
+def compare(old, new, log=print, moves=None):
     failures = 0
+    moves = reviewed_moves() if moves is None else moves
 
     def fail(text):
         nonlocal failures
@@ -100,7 +110,9 @@ def compare(old, new, log=print):
                     continue
                 lo = int(r[1], 16) if r[1] else None
                 keep = [k for k, n in b['rows'].items() if n[0] in STRICT and n[1:] == r[1:]]
-                if keep:
+                if moves.get((image, key)) in keep:
+                    log('note %s: reviewed move %s %s -> %s' % (image, r[1], key, moves[image, key]))
+                elif keep:
                     moved.append('%s %s -> %s' % (r[1], key, ', '.join(keep)))
                 else:
                     lost.append('%s %s %s -> %s%s' % (r[1], r[2], key, now, '' if lo is None or covered(lo, lo + r[2], after) else ', BYTES NOT COVERED'))

@@ -56,25 +56,7 @@ typedef char OURS_TextureFormatShiftOffsetCheck[(offsetof(OURS_TextureFormatView
 typedef char OURS_TextureFormatMaskOffsetCheck[(offsetof(OURS_TextureFormatView, m_RMask) == 0x8c) ? 1 : -1];
 
 // Existing g_DeviceCaps record as declared by d3d_init.cpp and d3d_extra_consolevars.cpp.
-struct D3DDeviceCaps
-{
-	int				m_bSrcBlendSrcColor;
-	int				m_bDestBlendSrcAlpha;
-	int				m_bTexBlendAdd;
-	int				m_bTexBlendModulate;
-	int				m_bDither;
-	int				m_bDrawPrimTLVertex;
-	int				m_bTexVideoMemory;
-	int				m_bTexSystemMemory;
-	int				m_bTexNonLocalVidMem;
-	int				m_ZBufferBitDepth;
-	int				m_RenderBitDepth;
-	DWORD			m_TextureMemory;
-	DWORD			m_VideoMemory;
-	D3DDEVICEDESC	m_Desc;
-	D3DPRIMCAPS		m_TriCaps;
-};
-extern D3DDeviceCaps g_DeviceCaps;			// 0x100530a4, d3d_init.cpp
+
 typedef char OURS_TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offsetof(D3DPRIMCAPS, dwTextureCaps) == 0x150) ? 1 : -1];
 // RConVar OptimizeSurfaces: B2 0x4e2c0 -> int0x52c2c, SDK0x442ac -> int0x48c1c; default0.
 extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked storage.

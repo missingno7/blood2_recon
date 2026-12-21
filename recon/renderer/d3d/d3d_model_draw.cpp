@@ -183,7 +183,6 @@ extern OursModelData *ours_ModelCurrentData;       // B2 +0x5241c, model-core gl
 extern LTObject *ours_ModelCurrentObject;          // B2 +0x52418, model-core global
 extern int ours_ModelFrame;                     // B2 +0x52410 (glx: g_LodNum)
 extern uint32 ours_ModelMode;                      // B2 +0x52400 (glx: g_bDrawModelIndexed)
-extern uint32 ours_ModelClipScale;                 // B2 +0x4e0c8 (glx: g_ModelHookData flags, +8 of the hook data)
 extern uint32 ours_ModelOpaquePath;                // B2 +0x523fc (glx: g_bTintModel)
 extern void *ours_ModelBuffer94A;                  // B2 +0x52394, transformed vertices (glx: g_TransformedVerts)
 extern void *ours_ModelBuffer94B;                  // B2 +0x52374 (glx: g_PseudoIndices)
@@ -203,14 +202,13 @@ extern int g_nModelTrisDrawn;                      // B2 +0x52a04
 
 // LT1 plane tests (d3d_clipper.h forms). OURS packaging: the tests are restated because the header offers them only
 // together with the clipper bodies.
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
+#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
+#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
 #define LEFTTEST(v)		(!(-(v).z >= (v).x))
 #define TOPTEST(v)		(!((v).y >= (v).z))
 #define RIGHTTEST(v)	(!((v).x >= (v).z))
 #define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
 
-extern float g_NearZ, g_FarZ;                      // B2 +0x525e4/+0x525ec
 extern TLVertex *g_pClipVerts;                     // B2 +0x52558
 
 #ifdef D3D_SDK242
@@ -1058,7 +1056,7 @@ void ours_ModelMeshSubmit_05250(uint32 bDecal, uint32 bEnvMap, uint32 unusedThir
 	OursModelEnv env;
 	OursModelNormal normal;
 
-	if(ours_ModelClipScale & 0x40)
+	if(ours_ModelHookData.objectFlags & 0x40)
 	{
 		if(bEnvMap)
 			ours_DrawBiasedEnvTris(bDecal, env, specular, dummy);
@@ -1082,7 +1080,7 @@ void ours_ModelMeshSubmit_05250(uint32 bDecal, uint32 bEnvMap, uint32 unusedThir
 #else
 	TLVertex dummy;
 
-	if(ours_ModelClipScale & 0x40)
+	if(ours_ModelHookData.objectFlags & 0x40)
 	{
 		if(bEnvMap)
 			ours_ModelFallback_01000(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
@@ -1120,10 +1118,10 @@ public:
 	static int Test(DVector &pt) { return NEARTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float t = (g_NearZ - pt1.z) / (pt2.z - pt1.z);
+		float t = (g_ViewParams.m_NearZ - pt1.z) / (pt2.z - pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		out.z = g_NearZ;
+		out.z = g_ViewParams.m_NearZ;
 		return t;
 	}
 };
@@ -1198,10 +1196,10 @@ public:
 	static int Test(DVector &pt) { return FARTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float t = (g_FarZ - pt1.z) / (pt2.z - pt1.z);
+		float t = (g_ViewParams.m_ClipFarZ - pt1.z) / (pt2.z - pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		out.z = g_FarZ;
+		out.z = g_ViewParams.m_ClipFarZ;
 		return t;
 	}
 };

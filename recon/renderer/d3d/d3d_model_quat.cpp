@@ -13,6 +13,10 @@ typedef struct { float m[4][4]; } DMatrix;
 
 
 // BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
+#if defined(RENDERER_D3D) && !defined(D3D_SDK242)
+extern void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4]);
+inline
+#endif
 void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
@@ -55,6 +59,7 @@ void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
+#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 // ORIGINAL_RELEASED_SOURCE: MatMul from matrix_ops.h, ordinary out-of-line copy.
 // OURS: replaces the artificial ours_Multiply4x4 identity; retained provider TU is a pool workaround.
 #define M1 pMat1->m
@@ -83,3 +88,5 @@ void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
 	}
 #undef M1
 #undef M2
+
+#endif

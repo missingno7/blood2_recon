@@ -11,12 +11,17 @@
 
 // The body is shared with the callers that expand it inline (lt1_project_vertex.h); this file emits the ordinary
 // function.
+#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 #define PROJECTVERTEX_OUT_OF_LINE
+#endif
 #include "lt1_project_vertex.h"
 
 // OURS: provisional name for the no-divide camera transform. Strict B2 D3D 0x3b010
 // and soft 0x12aa0; SDK copies are unproven. The body uses released matrix_ops.h.
+#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
     MatVMul_InPlace(&pParams->m_mView, &pVert->m_Vec);
 }
+
+#endif

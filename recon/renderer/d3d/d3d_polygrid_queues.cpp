@@ -297,8 +297,8 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 #include "lt1_project_vertex.h"
 
 #ifdef D3D_SDK242
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
+#define NEARTEST(v)		(!((v).z < g_ViewParams.m_NearZ))
+#define FARTEST(v)		(!((v).z > g_ViewParams.m_ClipFarZ))
 #define LEFTTEST(v)		(!(-(v).z >= (v).x))
 #define TOPTEST(v)		(!((v).y >= (v).z))
 #define RIGHTTEST(v)	(!((v).x >= (v).z))

@@ -12,7 +12,7 @@
 #include <windows.h>
 #include "basetypes_de.h"
 
-#if XFORM_PART != 2
+#if XFORM_PART != 2 && !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 void quat_ConvertToMatrix(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
@@ -72,6 +72,10 @@ void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
 #if XFORM_PART != 1
 // The body is shared with the callers that expand it inline (lt1_object_transform.h); this file emits the ordinary
 // function.
+#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
 #define D3D_SETUPTRANSFORMATION_OUT_OF_LINE
+#else
+extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
+#endif
 #include "lt1_object_transform.h"
 #endif

@@ -188,7 +188,6 @@ typedef char LightmappedVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
 extern uint32 g_ClipMask;                         // 0x10052554
-extern float g_NearZ, g_FarZ;                     // 0x100525e4, 0x100525ec
 extern int g_nClipTests;                          // 0x100529f8
 extern int g_nLightTests;                         // 0x100529fc
 extern int g_nWorldPoliesDrawn;                   // 0x10052a10

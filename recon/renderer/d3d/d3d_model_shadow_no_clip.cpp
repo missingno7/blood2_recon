@@ -78,7 +78,6 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 // inside vertices; 0 inside rejects, 3 inside continues, otherwise the result
 // is mixed and *clipPlanes receives the planes still active from that block.
 // Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
-extern float g_NearZ, g_FarZ;                       // B2 +0x100525e4 / +0x100525ec
 
 int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
@@ -86,7 +85,7 @@ int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
     unsigned int inside;
     if (active & 1)
     {
-        inside = !(v0->m_Vec.z < g_NearZ) + !(v1->m_Vec.z < g_NearZ) + !(v2->m_Vec.z < g_NearZ);
+        inside = !(v0->m_Vec.z < g_ViewParams.m_NearZ) + !(v1->m_Vec.z < g_ViewParams.m_NearZ) + !(v2->m_Vec.z < g_ViewParams.m_NearZ);
         if (!inside) return 1;
         if (inside != 3)
         {
@@ -136,7 +135,7 @@ int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
     }
     if (active & 2)
     {
-        inside = !(v0->m_Vec.z > g_FarZ) + !(v1->m_Vec.z > g_FarZ) + !(v2->m_Vec.z > g_FarZ);
+        inside = !(v0->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v1->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v2->m_Vec.z > g_ViewParams.m_ClipFarZ);
         if (!inside) return 1;
         if (inside != 3)
         {
