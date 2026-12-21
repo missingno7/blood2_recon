@@ -23,7 +23,7 @@ Three theories were measured on 2026-12-21, because options and file lists belon
 ## A release ASSERT uses a symbol number
 The game's own `StdLithDefs.h` defines ASSERT as `assert`, which is `((void)0)` in a release build. One such statement moves every later function of
 the file by one name (measured on MoveObject.cpp), while the empty ASSERT of our `bdefs.h` costs nothing. The Shogo Mac program calls its assert
-handler with the source line at each site, so the sites can be read there. Add one only with such a site.
+handler with the source line at each site, so the sites can be read there. Add one only with such a site. DoSolidWMCollision has one.
 
 ## Client 0x23f70 WriteType<DWORD>: the linked copy is open
 The original program took this function from ftserv.obj (it follows fts_MaybeSendDataBlock). Our ftserv copy differs in one address-form byte.
@@ -42,21 +42,15 @@ The copies of WriteType<BYTE> and WriteType<WORD> in s_client.obj stop matching.
 C_Util.obj and ftclient.obj. [CORRECTIONS.md](../../../docs/CORRECTIONS.md) has the rule and `recon/discarded_copies.tsv` the two rows.
 A fitted model of the compiler's numbering finds no common position for both groups in one file.
 
-## Client 0x3bef0 CheckIntersectOnMovement
-+ba mov edx,[esp+1ch] vs mov edi,[esp+20h]. Only the three reloads through +c2 rotate from EDX ECX EDI to EDI EDX ECX.
-C2 scheduler receives that order. Register allocator rebuild 10, boundary 934, emits split fragments in ascending live-range ID.
-Changing child IDs for sources 2294/2296/2331 from 15/12/45 to 12/45/15 in replay gives all 3929 bytes. First split permutations did nothing.
-Linux 707c4 flag order, AVP2 start cast and 0.01f leave the rotation. VEC_INDEX groups and free HasWorldModel (Mac 6a52c)
-fail to fix it or lose peers. Mac 6ba0c and Linux construct two vectors but use only the destination copy.
-Debug 37baf two copies, assignment and Jupiter vNewPos lose Server 173b0. No unused local added.
-Third round: the cause sits earlier. Live range 45 is a spare freed at boundary 280, and boundary 905 frees 12 and 15 first in one batch
-with bMoved, nIterations, bPushAway, bCollide and bWorldModel. Withholding that one free entry at rebuild 9 in replay gives all 3929 bytes.
-137 uniform shifts (0 to 4096) never changed this function. Failed: shared node headers, AVP2 prototype order, CRT order, no physics_lt.h,
-template Norm, non-inline Check or CollideAgainstWorld, scoped destination, byte flag. Needed: evidence of a different local lifetime.
-Fourth round (2026-12-22): at rebuild 10 the pieces of split ranges take numbers in this order: three flags, constant 1 three times, constant 0 four
-times, bStopped twice, then the Delta pointer, the MaxBox pointer and the offset. Exactly one more piece before those three gives the original
-order. `(!bClosestIsT1 || m_Delta[i] > 0.0f)` in the second block does it and leaves one wrong jump, so it is a diagnosis only. 92 tie flips and
-6,326 generated variants gave nothing. Look for a source form that adds one flow edge or one use of a constant without leaving code.
+## Client 0x3bef0 CheckIntersectOnMovement (matched on 2026-12-22)
+The function was right; its inlined helper DoSolidWMCollision was not. Three edits there, none in the function itself:
+- `return FALSE` at the end of the collision branch, separate from the one at the end of the function. The Shogo Mac program has two returns
+  (0x6b464 and 0x6b46c), and so has Jupiter. The missing return changed the register allocator's free list five rebuilds later.
+- The release ASSERT of Mac 0x6b20c (line 423), also in Jupiter.
+- The first push branch leaves early when the objects no longer intersect. This spelling is inferred from the jumps at Client +0x8bc.
+
+General lesson: when tracing shows a different flow graph and the body agrees with every sibling, compare each inlined helper with the
+siblings return by return. A missing `return` leaves no code in the helper's own copy, and all earlier rounds had searched only the caller.
 
 ## Matched on 2026-12-22: ic_SetupModelNodeTransform, ic_SetupRotationFromMatrix, Server MatMul, Server IntersectLine
 No statement of the four functions changed. The declarations before them did, each with its own evidence:
@@ -100,3 +94,10 @@ Fourth round (2026-12-22). D is the number of a name in the Client minus its num
   DoObjectCollisionResponse is declared before CalculateCollisionResponse. Neither move has a witness, and no source of the 6 names is known.
 - ClipBoxIntoTree2 with StairStepCollide2 needs D = 23, 25 or 27. In a model of the comparisons no layout then fits DoInterObjectCollisionResponse.
 - `setjmp.h` only for the Client (15 names) loses functions in six files.
+
+A steered match, not accepted: DoPointCollision is exact in both programs at D = 1, with nothing lost, when `intersectPlane` is declared first and
+`dir` only in the non-slide branch (plus two early returns in DoesBoxIntersectBSP and a named PBlock index). Shogo's debug (0x84cc) and Mac
+(0x59a90) programs both construct `dir`, `intersectPt` and then the plane on entry, so the order has no support except its effect on the numbers.
+With the order they show, this function fits at D = 23 or 25, and ClipBoxIntoTree2 with StairStepCollide2 needs 23, 25 or 27. The likely cause of
+both is therefore one missing group of 22 or 24 client-only names, and the peers lost at that D may be the ones with a wrong local order.
+`ClientGlob` costs 9 to 11 names in the forms the siblings show. A static initializer of it does not exist in Client.exe.

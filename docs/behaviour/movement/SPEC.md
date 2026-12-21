@@ -177,7 +177,7 @@ A failed ci_IsPointInsideBSP at center, min or max counts as overlap. Else query
 
 ### M06 · Long moves through thin objects
 
-**Non-strict dependency** — C CheckIntersectOnMovement. See the opposite-image evidence below.
+**Client evidence** — C CheckIntersectOnMovement is exact since 2026-12-22.
 
 If any |delta axis| exceeds its half-dimension, sample X then Y then Z until overlap. Compute center crossings of target min and max, clamped to [0,1], both zero for zero delta. Try nearer then farther (equal times put max first). Require time >0 unless a non-box model participates. For solids use only the entering face according to travel sign.
 
@@ -299,7 +299,7 @@ On adding a second or later plane, fit all eight working endpoint corners. If an
 
 ### K06 · Point collision mode
 
-**Non-strict dependency** — S DoPointCollision, IntersectLine. See the opposite-image evidence below.
+**Non-strict dependency** — S DoPointCollision. See the opposite-image evidence below.
 
 POINTCOLLIDE bypasses stairs and box clipping. Start with requested end. Up to 40 times require IntersectLine from original start, endpoint signed distance <0.01 against its oriented plane and a second IntersectLineNode hit. Respond on that node, then slide end by its normal × (0.1−first distance) or intersect the original travel line with the second plane displaced by +0.1.
 
@@ -508,7 +508,7 @@ HPOLY packs BSP index shifted 16 OR node index for polygon hits, otherwise INVAL
 
 ### C01 · Client physics entry points
 
-**Non-strict dependency** — C CheckIntersectOnMovement. Only the long-move branch is affected here. See the opposite-image evidence below.
+**Client evidence** — C CheckIntersectOnMovement is exact since 2026-12-22.
 
 For a valid handle and loaded shell/world Eng_CPhysicsLT::MoveObject calls shared movement with own priority, DETACHSTANDING and optional TELEPORT only. Missing world returns LT_NOTINITIALIZED. UpdateMovement is a separate caller-dt operation. It takes live object v,a,flags. If physics sleeps, zero the internal offset and return OK without copying it to the caller.
 
@@ -520,7 +520,7 @@ Otherwise call CalcMotion, copy out dr and return OK without moving or doing the
 
 ### C02 · Client custom push lists
 
-**Non-strict dependency** — C CheckIntersectOnMovement. Only the long-move branch is affected here. See the opposite-image evidence below.
+**Client evidence** — C CheckIntersectOnMovement is exact since 2026-12-22.
 
 MovePushObjects requires mover, list and world, supplies only the explicit target set and runs detach/carry/GOTHRUWORLD. RotatePushObjects requires a world model or container and passes the custom list to rotation. The rotation helper still rejects a target without sd. Client ShouldPushObject requires a custom list and the current mover as pusher.
 
@@ -714,7 +714,7 @@ Server contacts can use a negative reciprocal force but are batched by slot, com
 
 Continuous expanded-shape sweeps, including separate sensor sweeps over reached legs, do not use center-plane samples or that retry loop.
 
-**Suggested fix** — Port the server CheckIntersectOnMovement. Keep client attribution provisional until the client body matches.
+**Suggested fix** — Port the server CheckIntersectOnMovement. The client body is exact since 2026-12-22.
 
 #### 17 · Q03 · Two BSP line walks · divergent
 

@@ -1872,7 +1872,7 @@ CPhysicsLT · `DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)` ·
 
 Null object 60, missing world 73. Required position. Set up BSP with object priority. Always detach standing, add teleport for bit 1. Run solver, OK regardless of obstruction. Touch callbacks may run during move.
 
-`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MoveObject @ 0x4dc0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### GetStandingOn
 
@@ -1904,7 +1904,7 @@ CPhysicsLT · `DRESULT MovePushObjects(HOBJECT hToMove, DVector &newPos, HOBJECT
 
 Null mover/list 60 even count zero. No world 73. Bind custom list and count, detach standing, move riders and go through world. Run MoveObject then OK.
 
-`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
+`src/engine/client/clientde_impl.cpp::Eng_CPhysicsLT::MovePushObjects @ 0x51e0` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0` · `src/engine/world/de_mainworld.cpp::w_TransformWorldModel @ 0x1c100`
 
 #### RotatePushObjects
 
@@ -2094,7 +2094,7 @@ ClientShellDE · `DRESULT OnTouchNotify(LPCLIENTSHELLDE pShell, HOBJECT hMain, C
 
 During collision only with current collision record. Store stop velocity and touched object into it. If script present pass main object, borrowed record and force magnitude. Discard DRESULT.
 
-`src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `NON-STRICT src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0`
+`src/engine/client/cmoveabstract.cpp::CMoveAbstract::DoTouchNotify @ 0x12210` · `src/engine/physics/MoveObject.cpp::MoveObject @ 0x39e00` · `src/engine/physics/MoveObject.cpp::CheckIntersectOnMovement @ 0x3bef0`
 
 #### PreUpdate
 

@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <assert.h>
 #include "servermgr_lt1.h"
 #define __MOVEOBJECT_CPP__		// OURS: selects the MoveState members this file uses (moveobject.h)
 #include "moveobject.h"
@@ -855,18 +856,16 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 				maxBox.y -= 0.1f;
 				maxBox.z -= 0.1f;
 
-				if(DoObjectsIntersect(pState->m_pObj, pTestObj, 
+				if(!DoObjectsIntersect(pState->m_pObj, pTestObj,
 					&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
 					&minBox, &maxBox, 0.1f, &bWorldModel))
-				{
-					// Still intersecting.. send a crush message to pTestObj.
-					pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
-				}
-				else
 				{
 					// Mover wasn't blocked...
 					return FALSE;
 				}
+
+				// Still intersecting.. send a crush message to pTestObj.
+				pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
 			}
 
 			// mover had a lower blocking priority or the blocker couldn't be pushed out of the way...
@@ -884,6 +883,9 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 	// Object moving into a worldmodel...
 	else
 	{
+		// ASSERT in the original (Shogo Mac 0x6b20c, line 423; Jupiter). StdLithDefs.h maps it to assert.
+		assert(pTestObj->HasWorldModel());
+
 		VEC_COPY(pos2, destPos);
 
 		// Move the object into the worldobject to see how far it can get...
@@ -944,6 +946,9 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 				// Mover blocked...
 				return TRUE;
 			}
+
+			// Mover not blocked... (separate from the return at the end: Shogo Mac 0x6b464 and 0x6b46c, Jupiter)
+			return FALSE;
 		}
 	}
 

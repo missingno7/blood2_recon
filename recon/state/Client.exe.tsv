@@ -346,6 +346,7 @@ MoveObject.obj	??H?$_CVector@M@@QBE?AV0@V0@@Z	0x3e660	48	EXACT_MATCH	src/engine/
 MoveObject.obj	??Y?$_CVector@M@@QAEXV0@@Z	0x3e700	48	EXACT_MATCH	src/engine/physics/MoveObject.cpp
 MoveObject.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	src/engine/physics/MoveObject.cpp
 MoveObject.obj	?ChangeObjectDimensions@@YAKPAUMoveState@@AAV?$_CVector@M@@HH@Z	0x3cff0	768	EXACT_MATCH	src/engine/physics/MoveObject.cpp
+MoveObject.obj	?CheckIntersectOnMovement@@YAHPAUMoveState@@PAVDObject@@@Z	0x3bef0	3936	EXACT_MATCH	src/engine/physics/MoveObject.cpp
 MoveObject.obj	?CollideAgainstObjects@@YAXPAUMoveState@@AAV?$_CVector@M@@1@Z	0x3a7e0	1232	EXACT_MATCH	src/engine/physics/MoveObject.cpp
 MoveObject.obj	?CollideAgainstWorld@@YAHPAUMoveState@@PAUWorldBsp_t@@PAVDObject@@AAV?$_CVector@M@@3HH@Z	0x3b730	560	EXACT_MATCH	src/engine/physics/MoveObject.cpp
 MoveObject.obj	?DetachObjectStanding@@YAXPAVDObject@@@Z	0x39860	64	EXACT_MATCH	src/engine/physics/MoveObject.cpp
