@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include "bdefs.h"
 #include "client_resource_load.h"
-#define __CLIENTSHELL_WORLD__ // candidate TU needs the client Model/Nexus and MainWorld views
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "dlink.h"
 #include "dstream.h"

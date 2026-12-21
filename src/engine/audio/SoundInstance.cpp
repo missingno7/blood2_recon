@@ -319,6 +319,7 @@ public:
 
 #endif  // __SOUNDINSTANCE_H__
 
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
 #include "soundmgr.h"

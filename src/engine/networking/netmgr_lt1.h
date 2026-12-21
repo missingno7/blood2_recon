@@ -208,8 +208,6 @@ public:
     DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
     DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
 #endif
-#if defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE)
-#endif
     void        StartGettingPackets();                              // 0x18f2f [STRICT] (S)
     BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // 0x18ed1 (S) (engine strand)
     BOOL        GetPacket(CPacket *pPacket);                        // 0x18f37 (S) (engine strand)

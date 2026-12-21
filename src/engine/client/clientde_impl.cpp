@@ -24,6 +24,7 @@
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
 // OURS: include order and GetLMessage call sites inferred. See packet.h for the LT1 accessor.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 // OURS: direct owner of the dsi render API; original LT1 include placement is uncertain.
 #include "dsys.h"

@@ -25,6 +25,7 @@
 #define __CLIENTSHELL_WORLD__       // OURS: TU-context guard (servermgr_lt1.h: the client's view of the world)
 #include <windows.h>
 #include <string.h>
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "servermgr_inl.h"
 #include "render_host_lt1.h"

@@ -2,6 +2,7 @@
 // independently recovered from both native entry paths. No shared header edits.
 #define __CLIENTSHELL_METHODS__
 #include "bdefs.h"
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
 #include "dsys.h"

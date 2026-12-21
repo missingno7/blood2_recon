@@ -47,6 +47,7 @@
 #include "GoodLinkList.h"           // OURS (context hypothesis): the released StdLith header defines the release
                                     //   ASSERT as an empty object-like macro, so ASSERT(x) leaves the expression
                                     //   (x) in inline bodies -- it counts in VC's inline budget (packet.h ReadType)
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "clientshell_de.h"
 #include "concommand.h"

@@ -236,26 +236,30 @@
   }
  },
  "include_dirs": [
-  "src/engine/networking",
+  "src/engine/public",
+  "src/engine/core",
+  "src/engine/client",
+  "src/engine/server",
+  "src/engine/objects",
+  "src/engine/world",
   "src/engine/physics",
   "src/engine/models",
-  "src/engine/modules",
-  "src/engine/core",
-  "src/engine/filesystem",
-  "src/engine/rendering",
-  "src/engine/objects",
   "src/engine/effects",
+  "src/engine/networking",
+  "src/engine/filesystem",
+  "src/engine/resources",
+  "src/engine/rendering",
   "src/engine/audio",
+  "src/engine/input",
+  "src/engine/console",
+  "src/engine/modules",
   "src/engine/platform/win32",
-  "src/engine/server",
-  "src/engine/public",
   "src/libraries/stdlith/game",
   "src/libraries/stdlith",
   "src/libraries/barelist",
+  "src/libraries/rezmgr",
   "src/libraries/ltguimgr/include",
-  "src/libraries/gamespy",
-  "src/engine/resources",
-  "src/engine/console"
+  "src/libraries/gamespy"
  ],
  "libraries": {
   "rezmgr": {
@@ -315,28 +319,6 @@
      "?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z": "0x132c"
     }
    },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "region-lead-3: complete nine-function missing LT1 tracker. Full TU-private tracker44/modelFC/animation74/keyframe2C views retain canonical shared headers unchanged. Static helper identities/source-guided names are hypotheses. SetCurAnim native char result explicitly recovered; old void caller declarations ignore result and remain unchanged. Both image oracles mandatory."
   },
   {
@@ -366,30 +348,7 @@
      "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z"
     ]
    },
-   "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06)."
   },
   {
    "source": "src/engine/core/stringmgr.cpp",
@@ -439,29 +398,7 @@
     "Client.exe": [
      "?str_GetString@@YAHPAVCBindModuleType@@HPAEHPAH@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy"
-   ]
+   }
   },
   {
    "source": "src/engine/audio/SoundData.cpp",
@@ -481,29 +418,7 @@
      "?Term@CSoundData@@QAEXXZ": "0x5e830",
      "?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z": "0x5e840"
     }
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/audio/SoundBuffer.cpp",
@@ -531,30 +446,6 @@
      "?Reload@CStreamingSoundBuffer@@UAEKXZ": "0x5e4c0"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "region-lead-3: missing native base/streaming buffers fully back-evolved from AVP2 and LT1 static bodies. Private complete buffer view keeps shared headers unchanged. Parser/Convert16To8 names OURS; ABI measured from callers, return and cleanup. Sound allocation counter ownership/name source-guided but historical owning TU uncertain; native490e5c. Gate alone determines claims."
   },
   {
@@ -609,30 +500,6 @@
      "??_GCAmbientSoundInstance@@UAEPAXI@Z": "0x60080"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "region-lead-3: first whole-unit reconstruction. Private complete class views preserve shared partial header compilation. Stream class/member/local names are OURS hypotheses; native offsets constrain layouts. AVP2 soundinstance.cpp is descendant algorithm evidence. Gate alone determines accepted claims."
   },
   {
@@ -694,31 +561,7 @@
      "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z",
      "??_GCLocalSoundInstance@@UAEPAXI@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/filesystem/dstream.cpp",
@@ -736,29 +579,7 @@
      "?ReadString@DStream@@UAEKPADK@Z": "0x21350",
      "?WriteString@DStream@@UAEKPAD@Z": "0x21450"
     }
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/modules/classbind.cpp",
@@ -788,29 +609,7 @@
      "?cb_FindClass@@YAPAUClassDef_t@@PAXPAD@Z": "0x2af0",
      "?cb_IsClassFlagSet@@YAPAUClassDef_t@@PAXPAU1@K@Z": "0x2b70"
     }
-   },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy"
-   ]
+   }
   },
   {
    "source": "src/engine/core/dhashtable.cpp",
@@ -885,29 +684,7 @@
      "?hs_GetNumCollisions@@YAKPAU__hhashtable@@@Z"
     ]
    },
-   "notes": "Source stored as seeded unit recon/seeded/dhashtable (base: gh_jupiter Jupiter/Tools/shared/engine/dhashtable.cpp; near-verbatim seed text is not stored in recon/engine).",
-   "include_dirs": [
-    "src/engine/core",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Source stored as seeded unit recon/seeded/dhashtable (base: gh_jupiter Jupiter/Tools/shared/engine/dhashtable.cpp; near-verbatim seed text is not stored in recon/engine)."
   },
   {
    "source": "src/engine/filesystem/de_file.cpp",
@@ -995,30 +772,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Seed AVP2-Reconstructed de_file.cpp back-evolved; names from Shogo Linux symbols. ErrorStatus folded with a later identical function (0x2953f); the three scalar deleting destructors folded (0x5b53); df_Term folded into the empty-function body 0x25cdb. Source stored as seeded unit recon/seeded/defile (base: AVP2-Reconstructed src/kernel/io/sys/win/de_file.cpp).",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/libraries/rezmgr"
-   ]
+   "notes": "Seed AVP2-Reconstructed de_file.cpp back-evolved; names from Shogo Linux symbols. ErrorStatus folded with a later identical function (0x2953f); the three scalar deleting destructors folded (0x5b53); df_Term folded into the empty-function body 0x25cdb. Source stored as seeded unit recon/seeded/defile (base: AVP2-Reconstructed src/kernel/io/sys/win/de_file.cpp)."
   },
   {
    "source": "src/engine/world/de_mainworld.cpp",
@@ -1091,30 +845,7 @@
      "?w_FreeLightmapData@@YAXPAUMainWorld_t@@@Z": "0x1c010"
     }
    },
-   "notes": "wave 4 (mw): BINARY_DECOMPILED with the Shogo 2.2 debug server.dll for statement order and AVP2-Reconstructed de_mainworld.cpp for statement shapes; LT1 C-style world structs in de_world_lt1.h (ours, only this TU). Lightmap reader (w_ReadClientData, w_GetInfoString, w_ReadLightmapData, w_Free*LightmapData) compiled under DE_CLIENT_COMPILE (hypothesis). w_DefaultPingFn is an empty function folded with cb_OnModuleLoaded (Server 0x1a356, Client 0x4480). TU context (static prototype block, LT1_CHECKOFFSET layout checks, w_ReadClientData placed before its user) labelled OURS. Open: Server w_LightLightTable (prologue load order + one fsubr placement), MatVMul COMDAT (x87 operand order; needs symbols before matrix_ops.h); Client w_LightLightTable (conversion temp / frame +4), w_TransformWorldModel (x87 order of the inlined MatVMul_InPlace).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "wave 4 (mw): BINARY_DECOMPILED with the Shogo 2.2 debug server.dll for statement order and AVP2-Reconstructed de_mainworld.cpp for statement shapes; LT1 C-style world structs in de_world_lt1.h (ours, only this TU). Lightmap reader (w_ReadClientData, w_GetInfoString, w_ReadLightmapData, w_Free*LightmapData) compiled under DE_CLIENT_COMPILE (hypothesis). w_DefaultPingFn is an empty function folded with cb_OnModuleLoaded (Server 0x1a356, Client 0x4480). TU context (static prototype block, LT1_CHECKOFFSET layout checks, w_ReadClientData placed before its user) labelled OURS. Open: Server w_LightLightTable (prologue load order + one fsubr placement), MatVMul COMDAT (x87 operand order; needs symbols before matrix_ops.h); Client w_LightLightTable (conversion temp / frame +4), w_TransformWorldModel (x87 order of the inlined MatVMul_InPlace)."
   },
   {
    "source": "src/engine/core/de_memory.cpp",
@@ -1155,29 +886,6 @@
      "?dm_AddCleanupHandler@@YAXP6AXPAX@Z0@Z"
     ]
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": " Region-lead-2: both previously-unwritten Client statistics getters (6B native each) added using established static counters; Server unreferenced copies are NOT_LINKED, with expected direct-load/return patterns absent. No new accounting invented; g_MemoryUsage updates remain as observed."
   },
   {
@@ -1212,31 +920,7 @@
      "?CreateStaticObjects@@YAKPAVCClassMgr@@@Z": "0x3040",
      "??1CClassMgr@@QAE@XZ": "0x2bb0"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/physics/collision.cpp",
@@ -1325,30 +1009,7 @@
      "?FindMinimumSubtree@@YAPAUNode_t@@PAU1@AAV?$_CVector@M@@M@Z"
     ]
    },
-   "notes": "wave 4 (col): new TU. engine_avp2 seeded unit, base AVP2-Reconstructed src/shared/collision.cpp, back-evolved to LT1 from the binaries (Shogo Linux server.dll names/types and operator-vs-macro evidence: the Linux build expands no inline). Whole TU 0x1c7e..0x3e12 (Server) / 0x122b0..0x14f2f (Client) incl. 5 static-initializer pairs (g_MovePlanes init); FindMinimumSubtree compiled, not linked (Linux evidence); ??_H not linked in Server. Kept Mag COMDAT 0x3de8 is this TU (MoveObject.cpp copy now IGNORED). ClipPolyIntoBox (0x1a43) belongs to the previous TU. Residues: commutative x87 operand/term order (TU context) in SimpleBoxBSPIntersect, DoPointCollision, ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse; CollideWithWorld stack slots of the PBlock indices (image shares them with vSavedPos).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "wave 4 (col): new TU. engine_avp2 seeded unit, base AVP2-Reconstructed src/shared/collision.cpp, back-evolved to LT1 from the binaries (Shogo Linux server.dll names/types and operator-vs-macro evidence: the Linux build expands no inline). Whole TU 0x1c7e..0x3e12 (Server) / 0x122b0..0x14f2f (Client) incl. 5 static-initializer pairs (g_MovePlanes init); FindMinimumSubtree compiled, not linked (Linux evidence); ??_H not linked in Server. Kept Mag COMDAT 0x3de8 is this TU (MoveObject.cpp copy now IGNORED). ClipPolyIntoBox (0x1a43) belongs to the previous TU. Residues: commutative x87 operand/term order (TU context) in SimpleBoxBSPIntersect, DoPointCollision, ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse; CollideWithWorld stack slots of the PBlock indices (image shares them with vSavedPos)."
   },
   {
    "source": "src/engine/platform/win32/counter.cpp",
@@ -1385,30 +1046,7 @@
     "Client.exe": [
      "?CountMicro@Counter@@QAEKXZ"
     ]
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/core/CSBase.cpp",
@@ -1482,30 +1120,7 @@
      "?EndHMessageRead@CSBase@@UAEXPAVLMessage@@@Z": "0x186c0",
      "?EndHMessageWrite@CSBase@@UAEXPAVLMessage@@@Z": "0x18710"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/stdlith/struct_bank.cpp",
@@ -1544,29 +1159,7 @@
      "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
      "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/stdlith",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/stdlith/StringHolder.cpp",
@@ -1614,29 +1207,7 @@
     "Client.exe": [
      "??0CStringHolder@@QAE@G@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/stdlith",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/stdlith/Helpers.cpp",
@@ -1679,29 +1250,7 @@
      "?ExtractNames@CHelpers@@SAHPBDPAD111@Z",
      "?GetNextDirName@CHelpers@@SAPADPAD0@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/stdlith",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/stdlith/LithException.cpp",
@@ -1719,28 +1268,6 @@
     "Server.dll": {},
     "Client.exe": {}
    },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "full-link: defines g_LithExceptionType (AbstractIO reference); data only."
   },
   {
@@ -1786,29 +1313,7 @@
      "?ReadString@CAbstractIO@@QAEHPADK@Z",
      "?ReadTextString@CAbstractIO@@QAEHPADK@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/stdlith/MemoryIO.cpp",
@@ -1858,29 +1363,7 @@
    },
    "notes": {
     "Server.dll": "CMoArray<BYTE>::SetSize: the linker kept the /O1 COMDAT of an engine object (0xe213), so this object's /O2 copy is discarded (listed as not_linked). CMemoryIO::Write is not strict: the 2.1 (and Client.exe) code keeps the loop counter in ebx and stores immediate 0 where VC5 SP2/SP3 and the VC6 lib keep 0 in ebx and the counter on the stack -- source not found (4 variants tried); 324 bytes."
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/console/conparse.cpp",
@@ -1902,30 +1385,7 @@
      "?cp_GetNextToken@@YAHAAPAD0@Z": "0x15bc0",
      "?cp_Parse@@YAHPADPAPAD01PAH@Z": "0x15b40"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/console/concommand.cpp",
@@ -1980,29 +1440,7 @@
     "Server.dll": [
      "?cc_FindCommand@@YAPAUDEExtraCommandStruct_t@@PAUConsoleState_t@@PAD@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy"
-   ]
+   }
   },
   {
    "source": "src/engine/world/FullIntersectLine.cpp",
@@ -2076,30 +1514,7 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "wave 4 (fil): whole TU EXACT in both modules (Server 0xb77f..0xcc06, Client 0x240c0..0x2570a). AVP2 fullintersectline.cpp back-evolved to LT1 (BSP-walk node callback i_CheckNodeObjectsServer/Client, deferred world-model list, one DO_PLANE_TEST macro that always builds the plane on x); '#pragma optimize(\"\", off) / (\"as\", on)' from the seed gives the frame-pointer code; Client.exe per-TU /O1 (the /O2 intrinsic sqrt would replace the image's _sqrt call; the TU is unaligned in Client.exe). Names: Shogo Linux symbols incl. data. Server copies of sb_Allocate / MatVMul_InPlace_H / MatVMul_3x3 IGNORED (kept copies 0x1a1c / 0x8884 / 0x7d0b belong to earlier TUs); the unreferenced vector-constructor-iterator COMDAT is NOT_LINKED. $E pairs bound in emission order.",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "wave 4 (fil): whole TU EXACT in both modules (Server 0xb77f..0xcc06, Client 0x240c0..0x2570a). AVP2 fullintersectline.cpp back-evolved to LT1 (BSP-walk node callback i_CheckNodeObjectsServer/Client, deferred world-model list, one DO_PLANE_TEST macro that always builds the plane on x); '#pragma optimize(\"\", off) / (\"as\", on)' from the seed gives the frame-pointer code; Client.exe per-TU /O1 (the /O2 intrinsic sqrt would replace the image's _sqrt call; the TU is unaligned in Client.exe). Names: Shogo Linux symbols incl. data. Server copies of sb_Allocate / MatVMul_InPlace_H / MatVMul_3x3 IGNORED (kept copies 0x1a1c / 0x8884 / 0x7d0b belong to earlier TUs); the unreferenced vector-constructor-iterator COMDAT is NOT_LINKED. $E pairs bound in emission order."
   },
   {
    "source": "src/engine/objects/game_serialize.cpp",
@@ -2113,31 +1528,7 @@
      "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z": "0xe1e5"
     },
     "Client.exe": {}
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/networking/Huffman.cpp",
@@ -2199,29 +1590,7 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "Binary-guided (no seed); names from Shogo Linux symbols. CMoArray<HBNode*> Init/Insert/Remove/SetSize are folded with other pointer-element CMoArray instances (0xa6b4, 0xa6e2, 0xe900, 0xe9cd). Server HNode::Load: 30 bytes differ (VC5 keeps 0 in eax across the if; the original stores immediates) - unresolved. Client.exe: Huffman.cpp also has Huffman::Decode (0x27920, not reconstructed: not in Server); Client HNode::Load/Encode/PopSmallest differ by TU-context operand order. region-lead-7 native linked Client Huffman decoder and packet-decompression closure269nativeB. Current shared layout/API complemented with genuine Decode signature; NativeDecode ignores input capacity and writes actual outputLen; no added defensive guards. Server linked body not established.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Binary-guided (no seed); names from Shogo Linux symbols. CMoArray<HBNode*> Init/Insert/Remove/SetSize are folded with other pointer-element CMoArray instances (0xa6b4, 0xa6e2, 0xe900, 0xe9cd). Server HNode::Load: 30 bytes differ (VC5 keeps 0 in eax across the if; the original stores immediates) - unresolved. Client.exe: Huffman.cpp also has Huffman::Decode (0x27920, not reconstructed: not in Server); Client HNode::Load/Encode/PopSmallest differ by TU-context operand order. region-lead-7 native linked Client Huffman decoder and packet-decompression closure269nativeB. Current shared layout/API complemented with genuine Decode signature; NativeDecode ignores input capacity and writes actual outputLen; no added defensive guards. Server linked body not established."
   },
   {
    "source": "src/engine/core/impl_common.cpp",
@@ -2391,29 +1760,7 @@
      "?CreateMessage@SharedCommonLT@@UAEKAAPAVLMessage@@@Z",
      "?ic_ReadYRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/server/server_interface.cpp",
@@ -2464,30 +1811,7 @@
      "?Init@?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAEHKG@Z": "0x21135"
     }
    },
-   "notes": "Stored as the server_interface seeded unit (2026-10-06; base Jupiter runtime/kernel/src/server_interface.cpp, copy ranges + our text): the plain-text file held 11 lines verbatim in seed trees (RETURN_ERROR strings, SI_* returns). Text and object unchanged.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Stored as the server_interface seeded unit (2026-10-06; base Jupiter runtime/kernel/src/server_interface.cpp, copy ranges + our text): the plain-text file held 11 lines verbatim in seed trees (RETURN_ERROR strings, SI_* returns). Text and object unchanged."
   },
   {
    "source": "src/engine/networking/lmessage.cpp",
@@ -2585,31 +1909,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
-   "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study)."
   },
   {
    "source": "src/engine/networking/LocalDriver.cpp",
@@ -2625,31 +1925,7 @@
     "Client.exe": {
      "?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ": "0x35dd0"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/core/lttimer.cpp",
@@ -2671,31 +1947,7 @@
      "?GetUpdateRate@LTTimer@@QAEMXZ": "0x35e20",
      "?Update@LTTimer@@QAEHXZ": "0x35e30"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/rezmgr.cpp",
@@ -2864,30 +2116,7 @@
      "?Reset@CRezMgr@@QAEHXZ",
      "?SetUserTitle@CRezMgr@@QAEXPBD@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/rezhash.cpp",
@@ -2924,30 +2153,7 @@
    "not_linked": {
     "Server.dll": [],
     "Client.exe": []
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/basehash.cpp",
@@ -2994,30 +2200,7 @@
      "??_ECHashBin@CBaseHash@@QAEPAXI@Z",
      "?GetLast@CBaseHash@@QAEPAVCBaseHashItem@@XZ"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/dprintf.cpp",
@@ -3080,30 +2263,7 @@
      "?dclrscr@@YAXXZ",
      "?dclrscr@@YAXI@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/rezfile.cpp",
@@ -3196,30 +2356,7 @@
    "not_linked": {
     "Server.dll": [],
     "Client.exe": []
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/baselist.cpp",
@@ -3250,30 +2387,7 @@
      "?InsertAfter@CBaseList@@QAEXPAVCBaseListItem@@0@Z",
      "?InsertBefore@CBaseList@@QAEXPAVCBaseListItem@@0@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/libraries/rezmgr/virtlist.cpp",
@@ -3304,30 +2418,7 @@
      "?InsertAfter@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@0@Z",
      "?InsertBefore@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@0@Z"
     ]
-   },
-   "include_dirs": [
-    "src/libraries/rezmgr",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/platform/win32/dsys_interface.cpp",
@@ -3388,30 +2479,7 @@
      "?dsi_MessageBox@@YAXPBD0@Z": "0x22500"
     }
    },
-   "notes": "Client.exe (DE_CLIENT_COMPILE) branch: Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.1), back-evolved from tools/shared/engine/dsys_interface.cpp (the tools copy is the closest text: 0.69 vs AVP2 0.47, runtime 0.28); new dsys_interface.h (ClientGlob, g_ClientGlob = Client.exe 0x48eda0); managers clientmgr_lt1.h CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124, m_hShellModule +0x128, m_hFileMgr +0x1044. Server.dll object unchanged. dsi_GetDLLModes (static) is emitted after its caller. Integrated 2026-10-06.",
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/client"
-   ]
+   "notes": "Client.exe (DE_CLIENT_COMPILE) branch: Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.1), back-evolved from tools/shared/engine/dsys_interface.cpp (the tools copy is the closest text: 0.69 vs AVP2 0.47, runtime 0.28); new dsys_interface.h (ClientGlob, g_ClientGlob = Client.exe 0x48eda0); managers clientmgr_lt1.h CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124, m_hShellModule +0x128, m_hFileMgr +0x1044. Server.dll object unchanged. dsi_GetDLLModes (static) is emitted after its caller. Integrated 2026-10-06."
   },
   {
    "source": "src/engine/core/dutil.cpp",
@@ -3433,29 +2501,7 @@
      "?du_strupr@@YAXPAD@Z"
     ]
    },
-   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe after dtxmgr.cpp; Server.dll 0xae5d between dsys_interface.cpp and engine_vars.cpp (full-link: de_mainworld/serverde_impl call it). Integrated 2026-10-06.",
-   "include_dirs": [
-    "src/engine/core",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe after dtxmgr.cpp; Server.dll 0xae5d between dsys_interface.cpp and engine_vars.cpp (full-link: de_mainworld/serverde_impl call it). Integrated 2026-10-06."
   },
   {
    "source": "src/engine/rendering/load_pcx.cpp",
@@ -3469,29 +2515,7 @@
      "?pcx_Destroy@@YAXPAULoadedBitmap_s@@@Z": "0x35550"
     }
    },
-   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0.",
-   "include_dirs": [
-    "src/engine/rendering",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0."
   },
   {
    "source": "src/engine/networking/Packet.cpp",
@@ -3562,29 +2586,7 @@
      "?NumBytesToWrite@CPacket@@QAEHXZ"
     ]
    },
-   "notes": "Adopted from the packet seed pass (build/seedpass/util/plan.json). The Server CMoArray<DBYTE>::Insert copy of this object is not the kept one (0xb6dd, proven by the seed-pass harness; placed with its real TU later). Client packet_Get 0x42700 / WriteRaw 0x42ab0 unproven (TU context / inline budget). CPacket::ReadType/WriteType copies and lt1quat (quat_lt1.h) are header inlines placed with the TUs that emit them.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Adopted from the packet seed pass (build/seedpass/util/plan.json). The Server CMoArray<DBYTE>::Insert copy of this object is not the kept one (0xb6dd, proven by the seed-pass harness; placed with its real TU later). Client packet_Get 0x42700 / WriteRaw 0x42ab0 unproven (TU context / inline budget). CPacket::ReadType/WriteType copies and lt1quat (quat_lt1.h) are header inlines placed with the TUs that emit them."
   },
   {
    "source": "src/engine/server/S_Object.cpp",
@@ -3656,30 +2658,7 @@
     "Server.dll": [
      "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/server/ServerMgr.cpp",
@@ -3850,31 +2829,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/world"
-   ]
+   }
   },
   {
    "source": "src/engine/client/C_Util.cpp",
@@ -3920,31 +2875,7 @@
      "?SendUpdateUnGuaranteed@CClientMgr@@QAEXPAVCNetMgr@@PAVCBaseConn@@PAHH@Z": "0x1600"
     }
    },
-   "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file. region-lead-5: real155B keyboard-message forwarding bodyhole recovered in existingCUtil native/Shogo-order slot; correct ClientShellDE OnKeyDown14/OnKeyUp18 ABI and dsi count/get/clear hooks. Genuine method/context declarations reused; parentstrict functions protected. region-lead-6 full25missingbody C_Util recovery3053nativeB, ShogoMac C_Util ownership/nativecallorder and AVP2 cutil/cobject ancestry. TUprivate LT1 views plus real frame-rate method and native movement caller ABI closure; no donorworldtree/multiskin/textureusers behavior. Native cm_MoveObject void/BOOL32 and rotate void, corrected speculative earlier declarations coherently. Candidate remains PRIVATE and REJECTED: first region compile16 exploratory gains but table/constant binding conflicts downgrade3 existing whole-image strict claims; no new bodies published. New function maps are ownership evidence, not source coverage or accepted proof. Current region-lead-7 publication supersedes the historical region-lead-6 PRIVATE_REJECTED candidate: complete25body3053B source promoted by 20261008T042047025695Z-worker-c0502423d933.json, true g_ObjectTypeFns/shared1000 data identity, zero parent strict loss. Historical residue note retained as history, not current source status. engine-converge-1 adds confirmed native541B command/sound update member; native typed callers and AVP2 cnet.cpp ancestry, measured float timer/native packet840 view. Publication requires the unchanged gate.",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/input"
-   ]
+   "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file. region-lead-5: real155B keyboard-message forwarding bodyhole recovered in existingCUtil native/Shogo-order slot; correct ClientShellDE OnKeyDown14/OnKeyUp18 ABI and dsi count/get/clear hooks. Genuine method/context declarations reused; parentstrict functions protected. region-lead-6 full25missingbody C_Util recovery3053nativeB, ShogoMac C_Util ownership/nativecallorder and AVP2 cutil/cobject ancestry. TUprivate LT1 views plus real frame-rate method and native movement caller ABI closure; no donorworldtree/multiskin/textureusers behavior. Native cm_MoveObject void/BOOL32 and rotate void, corrected speculative earlier declarations coherently. Candidate remains PRIVATE and REJECTED: first region compile16 exploratory gains but table/constant binding conflicts downgrade3 existing whole-image strict claims; no new bodies published. New function maps are ownership evidence, not source coverage or accepted proof. Current region-lead-7 publication supersedes the historical region-lead-6 PRIVATE_REJECTED candidate: complete25body3053B source promoted by 20261008T042047025695Z-worker-c0502423d933.json, true g_ObjectTypeFns/shared1000 data identity, zero parent strict loss. Historical residue note retained as history, not current source status. engine-converge-1 adds confirmed native541B command/sound update member; native typed callers and AVP2 cnet.cpp ancestry, measured float timer/native packet840 view. Publication requires the unchanged gate."
   },
   {
    "source": "src/engine/client/clientde_impl.cpp",
@@ -4171,31 +3102,7 @@
      "?ci_GetConsoleVar@@YAPAUHCONSOLEVAR_t@@PAD@Z": "0x451f0"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there). Wave 4 (cdi): the whole TU 0x49c0..0xaf94: ci_IntersectSegment + client tick counters (ctik_ResetCounters/ShowTickStatus, as AVP2's object starts), CreateLTClientDE, Eng_CPhysicsLT (vtable 0x7f3c0), ClientCommonLT : SharedCommonLT (vtable 0x7f410; SharedCommonLT::CreateMessage = 0x28070, another TU), LTClientDE (vtable 0x7f438, 0x3b0 bytes; ClientDE vtable 0x7f570, CommonLT vtable 0x7f548), w_DoLightLookup COMDAT (kept copy 0x5650; the same inline as serverde_impl.cpp), the ci_ functions before ci_Init (surface/poly, networking), renderer glue, GetWorldInfoString, sound (soundmgr.h of engine_avp2 + quat_lt1.h), cast/sphere/console, pans, light scale/objects, camera, particles/polygrids, containers, model animation, ci_Term (0xaf90). Residues: w_DoLightLookup (FP scheduling, as serverde_impl), StartHMessageWrite (inline CPacket::Init: image calls _DeleteAndDestroyArray/SetSize, as serverde_impl), ci_SetListener / ci_Get3DCameraPt (x87 scheduling inside the inlined quat_GetVectors), _RecurseAndFindContainers (x87 operand order in the distance test and the inlined MatVMul_H), ci_FitPolyGrid (TU-context: EXACT without the sound headers or with ~100 more macro definitions; not count-sensitive to declarations). Header changes: clientmgr_lt1.h (m_MotionInfo +0x8, m_MoveAbstract +0x4c, m_pWorldObject +0xd24, m_ModelHookFn/User +0x1034, GetPacket(); ShowDrawSurface() guarded), netmgr_lt1.h (GetDriver/GetSessionList/FreeSessionList guarded __CLIENTDE_IMPL_CPP__; IsLobbyLaunched returns BOOL), soundmgr.h (GetLastListenerPosition accessor).",
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ]
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there). Wave 4 (cdi): the whole TU 0x49c0..0xaf94: ci_IntersectSegment + client tick counters (ctik_ResetCounters/ShowTickStatus, as AVP2's object starts), CreateLTClientDE, Eng_CPhysicsLT (vtable 0x7f3c0), ClientCommonLT : SharedCommonLT (vtable 0x7f410; SharedCommonLT::CreateMessage = 0x28070, another TU), LTClientDE (vtable 0x7f438, 0x3b0 bytes; ClientDE vtable 0x7f570, CommonLT vtable 0x7f548), w_DoLightLookup COMDAT (kept copy 0x5650; the same inline as serverde_impl.cpp), the ci_ functions before ci_Init (surface/poly, networking), renderer glue, GetWorldInfoString, sound (soundmgr.h of engine_avp2 + quat_lt1.h), cast/sphere/console, pans, light scale/objects, camera, particles/polygrids, containers, model animation, ci_Term (0xaf90). Residues: w_DoLightLookup (FP scheduling, as serverde_impl), StartHMessageWrite (inline CPacket::Init: image calls _DeleteAndDestroyArray/SetSize, as serverde_impl), ci_SetListener / ci_Get3DCameraPt (x87 scheduling inside the inlined quat_GetVectors), _RecurseAndFindContainers (x87 operand order in the distance test and the inlined MatVMul_H), ci_FitPolyGrid (TU-context: EXACT without the sound headers or with ~100 more macro definitions; not count-sensitive to declarations). Header changes: clientmgr_lt1.h (m_MotionInfo +0x8, m_MoveAbstract +0x4c, m_pWorldObject +0xd24, m_ModelHookFn/User +0x1034, GetPacket(); ShowDrawSurface() guarded), netmgr_lt1.h (GetDriver/GetSessionList/FreeSessionList guarded __CLIENTDE_IMPL_CPP__; IsLobbyLaunched returns BOOL), soundmgr.h (GetLastListenerPosition accessor)."
   },
   {
    "source": "src/engine/client/ClientMgr.cpp",
@@ -4264,30 +3171,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Adopted from the managers seed pass (base AVP2 src/client/clientmgr.cpp); completed in wave 4 (cm): the whole TU Client.exe 0xdf60..0x1037f (Mac Shogo ClientMgr.cpp order; SetForce COMDAT 0xf620 after cm_Init; the CMoArray<BYTE>::Insert copy kept at 0x102c0 is this TU (first user StartShell; located EXACT, claimed by s_client.cpp in the manifest)). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTMGR_IMPL__ / __CLIENTSHELL_WORLD__ (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h; method declarations and the typed member objects). Folded empty bodies: cm_MemoryCleanup (0x4480), cm_Ping (0x20b40); SkyDef_t implicit ctor folded at 0x3b960. AppInitMusic returns DRESULT (32-bit returns; clientde_impl ci_InitMusic truncates to DBOOL). Residue: cm_Init (45 bytes: Pentium scheduling of the dm_AddCleanupHandler argument pushes and of the inlined strcpy setup; not declaration-count sensitive 0..128; statement orders and inline forms tried).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Adopted from the managers seed pass (base AVP2 src/client/clientmgr.cpp); completed in wave 4 (cm): the whole TU Client.exe 0xdf60..0x1037f (Mac Shogo ClientMgr.cpp order; SetForce COMDAT 0xf620 after cm_Init; the CMoArray<BYTE>::Insert copy kept at 0x102c0 is this TU (first user StartShell; located EXACT, claimed by s_client.cpp in the manifest)). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTMGR_IMPL__ / __CLIENTSHELL_WORLD__ (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h; method declarations and the typed member objects). Folded empty bodies: cm_MemoryCleanup (0x4480), cm_Ping (0x20b40); SkyDef_t implicit ctor folded at 0x3b960. AppInitMusic returns DRESULT (32-bit returns; clientde_impl ci_InitMusic truncates to DBOOL). Residue: cm_Init (45 bytes: Pentium scheduling of the dm_AddCleanupHandler argument pushes and of the inlined strcpy setup; not declaration-count sensitive 0..128; statement orders and inline forms tried)."
   },
   {
    "source": "src/engine/client/clmessagehelper.cpp",
@@ -4305,29 +3189,6 @@
      "?GetWorld@CLMessageHelper@@UAEKAAPAUMainWorld_t@@@Z": "0x121c0"
     }
    },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "full-link: CLMessageHelper (ClientMgr cm_Init new(8)); client counterpart of slmessagehelper.cpp."
   },
   {
@@ -4353,29 +3214,6 @@
      "?MoveAttachments@CMoveAbstract@@UAEXPAUMoveState@@@Z": "0x6ab40"
     }
    },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "full-link: the 12 client MoveAbstract virtuals ClientMgr's cm_Init vtable needs. BreakContainerLinks/MoveAttachments/IsServer/CanOptimizeObject are trivial bodies the linker folded elsewhere (0x6ab40/0x6c0b0/0x6ab30): not claimed."
   },
   {
@@ -4429,31 +3267,7 @@
      "?SetForce@MotionInfo_t@@QAEXPAV?$_CVector@M@@@Z"
     ]
    },
-   "notes": "Wave 4 (cm): new TU, base AVP2 src/client/clientshell.cpp back-evolved to LT1; Mac Shogo ClientShell.cpp names/order (static SetWorldBspTexturePointers .. cs_UpdateSurfaceEffects first, emitted after their first users). All 35 functions of 0x10380..0x1198f EXACT incl. the inline CServerMgr ctor/dtor (CreateServerMgr, ??_GCServerMgr 0x108e0), ??_GCClientShell/??1/??_GCNetHandler and the CMoArray<DRecord>::Init COMDAT 0x11900. Inline budget: MotionInfo ctor with VEC_SET and CNetMgr::GetAppGuid() inline (CreateServerMgr). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTSHELL_WORLD__ (method declarations; WorldBsp/MainWorld/Model/WorldData client view). clienthack_PreLoadWorld keeps the ServerMgr.cpp name (Mac Shogo symbol confirms it).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Wave 4 (cm): new TU, base AVP2 src/client/clientshell.cpp back-evolved to LT1; Mac Shogo ClientShell.cpp names/order (static SetWorldBspTexturePointers .. cs_UpdateSurfaceEffects first, emitted after their first users). All 35 functions of 0x10380..0x1198f EXACT incl. the inline CServerMgr ctor/dtor (CreateServerMgr, ??_GCServerMgr 0x108e0), ??_GCClientShell/??1/??_GCNetHandler and the CMoArray<DRecord>::Init COMDAT 0x11900. Inline budget: MotionInfo ctor with VEC_SET and CNetMgr::GetAppGuid() inline (CreateServerMgr). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTSHELL_WORLD__ (method declarations; WorldBsp/MainWorld/Model/WorldData client view). clienthack_PreLoadWorld keeps the ServerMgr.cpp name (Mac Shogo symbol confirms it)."
   },
   {
    "source": "src/engine/client/predict.cpp",
@@ -4469,30 +3283,6 @@
      "?pd_Update@@YAXPAVCClientShell@@@Z": "0x44040"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "region-lead-3: complete LT1 prediction unit, 1693 native bytes four functions. Initial update native EAX remains incidental; void return supported seed. LT1 lacks AVP2 extrapolation. TU-private data view keeps shared headers untouched. No dependency bodies or placement trick. Gate determines strict claims."
   },
   {
@@ -4568,29 +3358,7 @@
      "_$E5": "0xb070"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved. region-lead-3: the remaining surface/pixel/border/blit lifecycle entrypoints registered from ClientDE slot table, Shogo Mac symbols and read-only retail disassembly. LT1 surface pitch is WORD pixels; WarpCoords table length 1000. Locations are reviewed evidence, not proof; unchanged promotion gate supplies statuses.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved. region-lead-3: the remaining surface/pixel/border/blit lifecycle entrypoints registered from ClientDE slot table, Shogo Mac symbols and read-only retail disassembly. LT1 surface pitch is WORD pixels; WarpCoords table length 1000. Locations are reviewed evidence, not proof; unchanged promotion gate supplies statuses."
   },
   {
    "source": "src/engine/physics/MoveObject.cpp",
@@ -4635,31 +3403,7 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "engine_avp2 seeded unit (base AVP2-Reconstructed src/shared/moveobject.cpp, back-evolved to LT1 with the Shogo 2.2 beta debug server.dll as statement-order guide). Server.dll 0x15b03..0x18505: all functions EXACT except CollideAgainstObjects (radius: VC5 emits fmul -0.5/fsubr where the image has fmul 0.5/fadd; isolated tests always negate x+y*c, form not found), GrowDim (two spill slots swapped: fDiff/&vNewPos[nDim] in the dead pState/nDim argument slots; not declaration-count sensitive; Client.exe GrowDim EXACT) and the Norm COMDAT 0x184d3 (x-term operand order, TU context: impl_common.h fixes it but breaks ChangeObjectDimensions Dot order). Header COMDAT copies MatVMul_InPlace_H/MatMul/MatVMul_H/quat_ConvertToMatrix IGNORED (kept copies are other TUs). Client.exe: MoveObject, CollideAgainstObjects, DoSolidWMCollision, CheckIntersectOnMovement, RotateWorldModel, MaybeCollideWorldModel differ in /O2 x87 scheduling / stack temps of inlined code (SetObjectBoundingBox, quat_ConvertToMatrix, MatVMul_H, IsWorldModel) - TU context. physics_lt.h include is a TU-context hypothesis (OURS). engine-converge-1 records8 genuine nativeanchors independentlycorroboratedbyprioratlas/Shogotypesanddecodedcallers:13649Client/1030Serveralready-writtennon-strictcode. NoSourceabsenceclaimormatched-byteassertion; enablescurrentfirst-islandclassification.",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "engine_avp2 seeded unit (base AVP2-Reconstructed src/shared/moveobject.cpp, back-evolved to LT1 with the Shogo 2.2 beta debug server.dll as statement-order guide). Server.dll 0x15b03..0x18505: all functions EXACT except CollideAgainstObjects (radius: VC5 emits fmul -0.5/fsubr where the image has fmul 0.5/fadd; isolated tests always negate x+y*c, form not found), GrowDim (two spill slots swapped: fDiff/&vNewPos[nDim] in the dead pState/nDim argument slots; not declaration-count sensitive; Client.exe GrowDim EXACT) and the Norm COMDAT 0x184d3 (x-term operand order, TU context: impl_common.h fixes it but breaks ChangeObjectDimensions Dot order). Header COMDAT copies MatVMul_InPlace_H/MatMul/MatVMul_H/quat_ConvertToMatrix IGNORED (kept copies are other TUs). Client.exe: MoveObject, CollideAgainstObjects, DoSolidWMCollision, CheckIntersectOnMovement, RotateWorldModel, MaybeCollideWorldModel differ in /O2 x87 scheduling / stack temps of inlined code (SetObjectBoundingBox, quat_ConvertToMatrix, MatVMul_H, IsWorldModel) - TU context. physics_lt.h include is a TU-context hypothesis (OURS). engine-converge-1 records8 genuine nativeanchors independentlycorroboratedbyprioratlas/Shogotypesanddecodedcallers:13649Client/1030Serveralready-writtennon-strictcode. NoSourceabsenceclaimormatched-byteassertion; enablescurrentfirst-islandclassification."
   },
   {
    "source": "src/engine/networking/NetMgr.cpp",
@@ -4783,30 +3527,7 @@
      "?Release@RefObj@@UAEXXZ",
      "?ShutdownRefObj@RefObj@@UAEXXZ"
     ]
-   },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/server/SoundTrack.cpp",
@@ -4833,30 +3554,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/soundtrack.cpp); statement order cross-checked with the Shogo 2.2 debug build (0x613d0 Init, 0x6181e Update): LT1 VEC_COPY member copies, change flags collected in a WORD in Update. Client.exe: Update EXACT; Init (0x636b0) differs in x87 operand order (TU context).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/soundtrack.cpp); statement order cross-checked with the Shogo 2.2 debug build (0x613d0 Init, 0x6181e Update): LT1 VEC_COPY member copies, change flags collected in a WORD in Update. Client.exe: Update EXACT; Init (0x636b0) differs in x87 operand order (TU context)."
   },
   {
    "source": "src/engine/networking/PacketCompress.cpp",
@@ -4889,29 +3587,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Own text. Server.dll and Client.exe: all 8 functions EXACT (pc_CompressPacket and helpers; Shogo Linux names). region-lead-7 native linked Client Huffman decoder and packet-decompression closure269nativeB. Current shared layout/API complemented with genuine Decode signature; NativeDecode ignores input capacity and writes actual outputLen; no added defensive guards. Server linked body not established.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Own text. Server.dll and Client.exe: all 8 functions EXACT (pc_CompressPacket and helpers; Shogo Linux names). region-lead-7 native linked Client Huffman decoder and packet-decompression closure269nativeB. Current shared layout/API complemented with genuine Decode signature; NativeDecode ignores input capacity and writes actual outputLen; no added defensive guards. Server linked body not established."
   },
   {
    "source": "src/engine/world/parse_world_info.cpp",
@@ -4928,29 +3604,7 @@
      "?ParseAmbientLight@@YAHPADPAV?$_CVector@M@@@Z": "0x43040"
     }
    },
-   "notes": "2026-10-06: base Jupiter tools/shared/engine/parse_world_info.cpp (LT1-era tools snapshot); LT1 types (DVector, VEC_INIT/VEC_CLAMP, BOOL result); ParseLightTableRes is not in this TU. Both modules EXACT.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "2026-10-06: base Jupiter tools/shared/engine/parse_world_info.cpp (LT1-era tools snapshot); LT1 types (DVector, VEC_INIT/VEC_CLAMP, BOOL result); ParseLightTableRes is not in this TU. Both modules EXACT."
   },
   {
    "source": "src/engine/networking/ratetracker.cpp",
@@ -4979,29 +3633,7 @@
      "?Init@RateTracker@@QAEXM@Z"
     ]
    },
-   "notes": "2026-10-06: Jupiter runtime/shared/src/ratetracker.cpp/.h unchanged (code identical to LT1); RateTracker::Init(float) not linked. The class is also declared (partially) in managers netmgr_lt1.h for the net TUs; same layout.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "2026-10-06: Jupiter runtime/shared/src/ratetracker.cpp/.h unchanged (code identical to LT1); RateTracker::Init(float) not linked. The class is also declared (partially) in managers netmgr_lt1.h for the net TUs; same layout."
   },
   {
    "source": "src/engine/server/s_client.cpp",
@@ -5134,31 +3766,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
-   "notes": "Managers seeded unit (structural seed AVP2-Reconstructed src/server/s_client.cpp, bodies back-evolved / decompiled to LT1). Server.dll 0x1b46b..0x1d5e2: all 57 functions EXACT. Client.exe (/O2): 31 EXACT; the rest differ by /O2 inlining of CPacket::WriteType and register allocation (UpdatePuttingInWorld, TellClientToPreloadStuff, SendCompressionTables, ...); WriteEndUpdateInfo (1 byte), sm_ProcessNagledPackets (7) and sm_UpdateClientInWorld (9) are near.",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/world"
-   ]
+   "notes": "Managers seeded unit (structural seed AVP2-Reconstructed src/server/s_client.cpp, bodies back-evolved / decompiled to LT1). Server.dll 0x1b46b..0x1d5e2: all 57 functions EXACT. Client.exe (/O2): 31 EXACT; the rest differ by /O2 inlining of CPacket::WriteType and register allocation (UpdatePuttingInWorld, TellClientToPreloadStuff, SendCompressionTables, ...); WriteEndUpdateInfo (1 byte), sm_ProcessNagledPackets (7) and sm_UpdateClientInWorld (9) are near."
   },
   {
    "source": "src/engine/server/s_concommand.cpp",
@@ -5218,31 +3826,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/s_concommand.cpp). Command table g_ServerCommandStructs at 0x49288 (10 entries). SmartPointer<CPacket> copy assignment (0xb523) is emitted by several objects; this one is registered here (kept copy placement unproven). Client.exe: sc_Alloc/sc_Free are folded (ICF) with the client engine's operator new/delete (0x1c720/0x17bf0, dalloc/dfree wrappers); both names are verified there (folded).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/world"
-   ]
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/s_concommand.cpp). Command table g_ServerCommandStructs at 0x49288 (10 entries). SmartPointer<CPacket> copy assignment (0xb523) is emitted by several objects; this one is registered here (kept copy placement unproven). Client.exe: sc_Alloc/sc_Free are folded (ICF) with the client engine's operator new/delete (0x1c720/0x17bf0, dalloc/dfree wrappers); both names are verified there (folded)."
   },
   {
    "source": "src/engine/objects/interlink.cpp",
@@ -5272,30 +3856,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/interlink.cpp).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/interlink.cpp)."
   },
   {
    "source": "src/engine/filesystem/server_filemgr.cpp",
@@ -5340,30 +3901,7 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/server_filemgr.cpp).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/server_filemgr.cpp)."
   },
   {
    "source": "src/engine/filesystem/streamsim.cpp",
@@ -5430,29 +3968,7 @@
      "?streamsim_OpenMemStream@@YAPAVDStream@@XZ"
     ]
    },
-   "notes": "New seeded unit (base AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp). Release()s folded with RefObj::ShutdownRefObj (0x2956c); SSMemStream::ErrorStatus with BaseFileStream::ErrorStatus (0x2953f); SSMemStream::GetLen with RezFileStream::GetPos (0x5a78). streamsim_OpenMemStream not linked in Server.dll.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "New seeded unit (base AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp). Release()s folded with RefObj::ShutdownRefObj (0x2956c); SSMemStream::ErrorStatus with BaseFileStream::ErrorStatus (0x2953f); SSMemStream::GetLen with RezFileStream::GetPos (0x5a78). streamsim_OpenMemStream not linked in Server.dll."
   },
   {
    "source": "src/engine/rendering/text_mgr.cpp",
@@ -5470,30 +3986,7 @@
      "?tmgr_DeleteFont@@YAXPAUHDEFONT_t@@@Z": "0x67240",
      "?tmgr_DrawTextToSurface@@YAXPAVCisSurface@@PAUDRect_t@@1KK@Z": "0x67630"
     }
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/server/S_Net.cpp",
@@ -5554,30 +4047,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?NumBytesToWrite@CPacket@@QAEHXZ"
     ]
-   },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/server/s_record.cpp",
@@ -5622,30 +4092,7 @@
      "?sm_ReadDemoRecord@@YAKPAVCServerMgr@@PAXPAEPAG@Z": "0x4d590"
     }
    },
-   "notes": "No seed (BINARY_DECOMPILED); names ours except sm_PlayDemo (used by s_concommand.cpp). Server.dll 0x1f995..0x1feeb: 11 of 12 functions EXACT; sm_UpdateDemoPlayback differs by register allocation (zero/dResult registers, pFrameTime kept in a register; no count shift or declaration order reproduces it). Client.exe: 10 EXACT; sm_DemoRecordPacket and sm_UpdateDemoPlayback differ (/O2 inline/loop layout).",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "No seed (BINARY_DECOMPILED); names ours except sm_PlayDemo (used by s_concommand.cpp). Server.dll 0x1f995..0x1feeb: 11 of 12 functions EXACT; sm_UpdateDemoPlayback differs by register allocation (zero/dResult registers, pFrameTime kept in a register; no count shift or declaration order reproduces it). Client.exe: 10 EXACT; sm_DemoRecordPacket and sm_UpdateDemoPlayback differ (/O2 inline/loop layout)."
   },
   {
    "source": "src/engine/server/serverde_impl.cpp",
@@ -6113,31 +4560,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/server/server_extradata.cpp",
@@ -6177,31 +4600,7 @@
      "?se_InitModel@@YAKPAVCServerMgr@@PAVDObject@@PAUObjectCreateStruct_t@@@Z": "0x4d9b0"
     }
    },
-   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/server_extradata.cpp, back-evolved to LT1). Server.dll 0x1feec..0x20485 all EXACT. Client.exe build (no DE_SERVER_COMPILE): se_LoadModel calls clienthack_InheritModel(pModel) (Client 0x116e0; Mac Shogo symbol name) before storing *ppModel. Residue: Client se_InitModel (/O2 splits the AT_DOCALLBACKS byte or into load/or/store across the m_pUserData store; the image keeps or byte ptr [esi+0x148],4 -- not reproduced; BYTE/char/DDWORD m_Flags, statement order and a tracker pointer tried).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/world"
-   ]
+   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/server_extradata.cpp, back-evolved to LT1). Server.dll 0x1feec..0x20485 all EXACT. Client.exe build (no DE_SERVER_COMPILE): se_LoadModel calls clienthack_InheritModel(pModel) (Client 0x116e0; Mac Shogo symbol name) before storing *ppModel. Residue: Client se_InitModel (/O2 splits the AT_DOCALLBACKS byte or into load/or/store across the m_pUserData store; the image keeps or byte ptr [esi+0x148],4 -- not reproduced; BYTE/char/DDWORD m_Flags, statement order and a tracker pointer tried)."
   },
   {
    "source": "src/engine/modules/shellbind.cpp",
@@ -6229,30 +4628,7 @@
     "Server.dll": [
      "DE_SERVER_COMPILE"
     ]
-   },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   }
   },
   {
    "source": "src/engine/client/shellnet.cpp",
@@ -6289,31 +4665,7 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
-   "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame).",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame)."
   },
   {
    "source": "src/engine/server/slmessagehelper.cpp",
@@ -6348,30 +4700,7 @@
     "Server.dll": [
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
-   },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   }
   },
   {
    "source": "src/engine/server/SMoveAbstract.cpp",
@@ -6418,30 +4747,7 @@
      "?IsServer@SMoveAbstract@@UAEHXZ": "0x6bdc0"
     }
    },
-   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/smoveabstract.cpp, back-evolved to LT1). Server.dll 0x28be6..0x28e5e all EXACT (12 vtable methods + FullMoveObject; header COMDAT copies SetObjectChangeFlags 0x1f0ad and _CVector<float>::MagSqr 0x15aaa identical). The SLMessageHelper functions 0x28a96..0x28be5 before it are another TU (not reconstructed). TU context: impl_common.h (ours) puts MoveAttachments' x-add operand order right for Server.dll (window ~50..160 extra declarations); Client.exe needs the opposite order (residue: the server and client builds of the original had different header contexts). Client IsServer is folded at 0x6bdc0 with another return-1 body (ambiguous).",
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/smoveabstract.cpp, back-evolved to LT1). Server.dll 0x28be6..0x28e5e all EXACT (12 vtable methods + FullMoveObject; header COMDAT copies SetObjectChangeFlags 0x1f0ad and _CVector<float>::MagSqr 0x15aaa identical). The SLMessageHelper functions 0x28a96..0x28be5 before it are another TU (not reconstructed). TU context: impl_common.h (ours) puts MoveAttachments' x-add operand order right for Server.dll (window ~50..160 extra declarations); Client.exe needs the opposite order (residue: the server and client builds of the original had different header contexts). Client IsServer is folded at 0x6bdc0 with another return-1 body (ambiguous)."
   },
   {
    "source": "src/engine/console/console.cpp",
@@ -6485,30 +4791,6 @@
    },
    "original": "console.cpp (AVP2 filename and Shogo client console-function cluster; partial TU reconstruction)",
    "notes": "Wave 5: own binary-guided console history and variadic output wrappers, Client.exe 0x16730..0x167cf and 0x16ca0..0x16d3f; con_PrintString 0x16bb0 remains a measured source-form residue. Layout offsets from retail code and Shogo names. See LOG.md. region-lead-5: completepreviously-missing console lifecycle/font/background/commandbox/drawing source; nativeConsole398/CommandBox128/fontMetrics256words reconstructed withoutsharedheader edits. Existinghistory/print bodies retained. NativeInitFont16460 continuesacrossbogus16570 atlasboundary throughRET166c0; no fabricatedsecondfunction. Two unusedreturn callerprototypes correctedtoBOOL inownedClientMgr consoleAPI seam; fulltwoTU cluster/all8 gate required.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ],
    "cflags": {
     "Client.exe": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE /I..\\..\\..\\libs\\packet /I..\\..\\include\\engine_avp2"
    }
@@ -6732,30 +5014,7 @@
      "?cf_OnFn10@@YAXXZ": "0x4480"
     }
    },
-   "notes": "Wave 5 partial TU: ten exact functions with LT1 CStringHolder and StructBank layout, verified both full engine baseline protection and stored-form reproduction. cf_GetFileIdentifier remains scratch-only. Names from Shogo Mac, layout and branches from retail disassembly; see LOG.md. region-lead-5: sixgenuineFileMgr bodyholes1319B +fouruniquecallback bytes recoveredinexistingnative/Shogo/AVP2 TU. Privateheader normalizesstandardStructBank prefixlabels while20B slots/oldfieldoffsets unchanged, addsnativeCClientMgr ownerE74 (totalE78). Existingtenstrict algorithms untouched. Oldlt1 exacttype equality/no laterwildcard/DisconnectCode semantics retained; 1cFTCInit payloadnative callbacktable checked. Onlyunchangedall8 gatepublishes.",
-   "include_dirs": [
-    "src/engine/filesystem",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Wave 5 partial TU: ten exact functions with LT1 CStringHolder and StructBank layout, verified both full engine baseline protection and stored-form reproduction. cf_GetFileIdentifier remains scratch-only. Names from Shogo Mac, layout and branches from retail disassembly; see LOG.md. region-lead-5: sixgenuineFileMgr bodyholes1319B +fouruniquecallback bytes recoveredinexistingnative/Shogo/AVP2 TU. Privateheader normalizesstandardStructBank prefixlabels while20B slots/oldfieldoffsets unchanged, addsnativeCClientMgr ownerE74 (totalE78). Existingtenstrict algorithms untouched. Oldlt1 exacttype equality/no laterwildcard/DisconnectCode semantics retained; 1cFTCInit payloadnative callbacktable checked. Onlyunchangedall8 gatepublishes."
   },
   {
    "source": "src/engine/networking/tcpdriver.cpp",
@@ -6972,30 +5231,7 @@
      "?BaseInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z": "0x4480"
     }
    },
-   "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md. region-lead-6 native callback/factory/destructor/hidden-node/attachment/frame-code Source closure. 26 callbacks and six lifecycle helpers, table addresses cross-checked in both images. Exact source-owner path uncertain due mixed ShogoMac attribution, objectmgr family and roles high. Ordinary typed float/OCS corrections replace worker raw-disassembly drafts; Sourceprivate offset views retained for unresolved names. Native frame code lowWORD increment/fullDWORD low-word read documented; no placement/flags/tool changes.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md. region-lead-6 native callback/factory/destructor/hidden-node/attachment/frame-code Source closure. 26 callbacks and six lifecycle helpers, table addresses cross-checked in both images. Exact source-owner path uncertain due mixed ShogoMac attribution, objectmgr family and roles high. Ordinary typed float/OCS corrections replace worker raw-disassembly drafts; Sourceprivate offset views retained for unresolved names. Native frame code lowWORD increment/fullDWORD low-word read documented; no placement/flags/tool changes."
   },
   {
    "source": "src/engine/world/visit_pvs.cpp",
@@ -7023,30 +5259,7 @@
      "?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z": "0x20b40"
     }
    },
-   "notes": "Wave 5 measured partial VisitPVS TU. Server pv_ReadVisBit exact; traversal and object filters remain unproven both images. Request view-pointer semantic type is unresolved and explicitly documented using private offset views, not a global layout change. See LOG.md.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Wave 5 measured partial VisitPVS TU. Server pv_ReadVisBit exact; traversal and object filters remain unproven both images. Request view-pointer semantic type is unresolved and explicitly documented using private offset views, not a global layout change. See LOG.md."
   },
   {
    "source": "src/engine/models/model_construct.cpp",
@@ -7107,29 +5320,7 @@
      "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37560"
     }
    },
-   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only. region-lead-3: append complete missing LT1 string/animation-record/command closure. Model native owning filename remains uncertain (canonical model_construct bucket preserved). Helper names Find/TermAnimationRecord OURS; records74 independently supported by tracker and loader. Four peer RVAs measured; untouched parent bodies protected by gate. region-lead-4: recover complete v6 model load/geometry/node/keyframe/cleanup/transform closure plus Shogo nine-argument model_GetNodeTransform. New views reconcile Model fc, ModelNode38, AnimNode34, ModelAnim74, AnimKeyFrame2c/NodeKeyFrame1c. AnimNode10 is scale and1c translation, proven by both matrix-stack flows. Original source-file split remains uncertain; current model bucket retained without claiming a historical TU. Measured paired RVAs retain Server/Client dual oracles. Notifier declaration41850/1a318 is an external boundary with no body/source credit. Previously written CountFlaggedNodes/FillAnimNodeTable remain untouched and excluded from coverage.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only. region-lead-3: append complete missing LT1 string/animation-record/command closure. Model native owning filename remains uncertain (canonical model_construct bucket preserved). Helper names Find/TermAnimationRecord OURS; records74 independently supported by tracker and loader. Four peer RVAs measured; untouched parent bodies protected by gate. region-lead-4: recover complete v6 model load/geometry/node/keyframe/cleanup/transform closure plus Shogo nine-argument model_GetNodeTransform. New views reconcile Model fc, ModelNode38, AnimNode34, ModelAnim74, AnimKeyFrame2c/NodeKeyFrame1c. AnimNode10 is scale and1c translation, proven by both matrix-stack flows. Original source-file split remains uncertain; current model bucket retained without claiming a historical TU. Measured paired RVAs retain Server/Client dual oracles. Notifier declaration41850/1a318 is an external boundary with no body/source credit. Previously written CountFlaggedNodes/FillAnimNodeTable remain untouched and excluded from coverage."
   },
   {
    "source": "src/engine/models/model_ops.cpp",
@@ -7137,28 +5328,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
    ],
    "notes": "Starts at MakeTransforms (Client 37870 Server 14b68). Client pooled 7fb0c distinct from loader 7faec. Shared layouts in model_views_lt1.h.",
    "functions": {
@@ -7207,31 +5376,7 @@
      "?ClipPolyIntoBox@@YAHPAUWorldPoly_t@@@Z": "0x11990"
     }
    },
-   "notes": "Wave5 own LT1 polygon clip body, Server exact; Client 595/716 unmasked bytes differ (781 vs755B), near codegen only. Live buffer initialization order resolves Server. No placement or instruction escape. See LOG.md.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/world",
-    "src/engine/client"
-   ]
+   "notes": "Wave5 own LT1 polygon clip body, Server exact; Client 595/716 unmasked bytes differ (781 vs755B), near codegen only. Live buffer initialization order resolves Server. No placement or instruction escape. See LOG.md."
   },
   {
    "source": "src/engine/core/lasm.cpp",
@@ -7331,29 +5476,7 @@
      "?lasm_Update@@YAKPAULAsmMgr_t@@@Z": "0x33160"
     }
    },
-   "notes": "Binary-guided LASM TU. Existing verified functions inherited from fresh baseline; OURS token-character predicate is EXACT_MATCH in Server.dll at 0x12983/42 B. ParseToken name/signature is high-confidence Shogo sibling evidence; current unsigned-long TypeOfToken ABI view has an equivalent Win32 pointer ABI, and the behaviorally reconstructed body is truthfully mapped but UNPROVEN in both images. region-lead-6: complete shared native VM/compiler region; 17 previously-absent bodies 3354Client/2656Server bytes including string opcode handler. Correct private function parameter60/total64 roles preserve native ClearFunction parameter-loop behavior. Existing Server Pow registered (source already existed, excluded from new source credit).",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "notes": "Binary-guided LASM TU. Existing verified functions inherited from fresh baseline; OURS token-character predicate is EXACT_MATCH in Server.dll at 0x12983/42 B. ParseToken name/signature is high-confidence Shogo sibling evidence; current unsigned-long TypeOfToken ABI view has an equivalent Win32 pointer ABI, and the behaviorally reconstructed body is truthfully mapped but UNPROVEN in both images. region-lead-6: complete shared native VM/compiler region; 17 previously-absent bodies 3354Client/2656Server bytes including string opcode handler. Correct private function parameter60/total64 roles preserve native ClearFunction parameter-loop behavior. Existing Server Pow registered (source already existed, excluded from new source credit)."
   },
   {
    "source": "src/engine/effects/sprite.cpp",
@@ -7369,30 +5492,7 @@
      "?spr_Create@@YAPAUSprite_t@@PAVCClientMgr@@PAVDStream@@@Z": "0x63a10"
     }
    },
-   "notes": "Four sprite functions strict in Client.exe. AVP2 loader back-evolved to LT1 DStream/FileRef layouts; null animation leaves current frame, zero length clears it. Keyed/translucent flags are byte fields at +0x30/+0x38.",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "Four sprite functions strict in Client.exe. AVP2 loader back-evolved to LT1 DStream/FileRef layouts; null animation leaves current frame, zero length clears it. Keyed/translucent flags are byte fields at +0x30/+0x38."
   },
   {
    "source": "src/engine/client/cobject_wave.cpp",
@@ -7404,29 +5504,7 @@
      "?UpdateAnimations@@YAXPAVCClientMgr@@@Z": "0x1bf0"
     }
    },
-   "tu_confidence": "unknown; ClientMgr relationship only, RVA is outside main ClientMgr region",
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ]
+   "tu_confidence": "unknown; ClientMgr relationship only, RVA is outside main ClientMgr region"
   },
   {
    "source": "src/engine/input/input.cpp",
@@ -7436,29 +5514,6 @@
    "cflags": {
     "Client.exe": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE /I C:/tools/dx61sdk/INCLUDE"
    },
-   "include_dirs": [
-    "src/engine/input",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "functions": {
     "Client.exe": {
      "?input_IsInitted@@YAHPAUInputMgr@@@Z": "0x2ca70",
@@ -7537,28 +5592,6 @@
      "?cis_RectIntersection@@YAHPAVLTRect@@00@Z": "0x2fda0"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/server",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects"
-   ],
    "notes": "Client-only new TU. Seven private strict bodies; cis_DrawWarp/Transparent/SolidColor remain source-guided UNPROVEN. Boundary starts with cis_ClipRectsScaled at 0x2fe10, after input tail; measured private views avoid incompatible later SDK math headers."
   },
   {
@@ -7567,29 +5600,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
    ],
    "functions": {
     "Server.dll": {
@@ -7667,30 +5677,6 @@
      "?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z": "0x23150"
     }
    },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/world",
-    "src/engine/client"
-   ],
    "notes": "Partial InitPan source entry with ordinary external linkage; original static/global linkage and native TU remain unknown. The actual callback/function is Shogo-supported; no invented caller/registration or emitted unproven factory/rotation body. se_CreateData is a declaration-only target dependency. Root full-module proof required. region-lead-7 confirms missing11callback/registration bodies1234nativeB from actual3x16 native descriptor table487710. AVP2 effects.cpp ancestry; int updates per released LT1 ABI/nativeEAX1 correct descendantvoid declarations. Local callback names/source linkage inferred, exact historical TU unknown."
   },
   {
@@ -7726,31 +5712,7 @@
      "?r_DeletePalettes@@YAXPAVCClientMgr@@@Z": "0x45840"
     }
    },
-   "notes": "Partial LT1 Render.cpp: sc_Init and r_InitRenderStruct strict. Initializer callback wiring/clear lengths measured; callback role aliases marked OURS, existing r_ProcessAttachment and ci_* declarations reused. Native filename remains hypothesis. region-lead-6 native whole render-host/cache/palette/attachment closure. Native palette iterator adapter at45840 replaces rejected speculative direct-delete adapter. ShogoMac Render.cpp strongest owner evidence; exact original root unknown. CI consolevar callback remains ClientDE ownership. Compiler stubs44e30/44e40 excluded, existing quat helper source excluded from new-source credit.",
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ]
+   "notes": "Partial LT1 Render.cpp: sc_Init and r_InitRenderStruct strict. Initializer callback wiring/clear lengths measured; callback role aliases marked OURS, existing r_ProcessAttachment and ci_* declarations reused. Native filename remains hypothesis. region-lead-6 native whole render-host/cache/palette/attachment closure. Native palette iterator adapter at45840 replaces rejected speculative direct-delete adapter. ShogoMac Render.cpp strongest owner evidence; exact original root unknown. CI consolevar callback remains ClientDE ownership. Compiler stubs44e30/44e40 excluded, existing quat helper source excluded from new-source credit."
   },
   {
    "source": "src/engine/core/gamemath.cpp",
@@ -7793,21 +5755,6 @@
      "?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z": "0x272a0"
     }
    },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/public"
-   ],
    "ignore": {
     "Server.dll": [
      "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z"
@@ -7826,30 +5773,6 @@
      "?pg_Init@@YAHPAUPolyGrid_t@@KKH@Z": "0x43b80"
     }
    },
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ],
    "notes": "Private experiment only; not canonical. AVP2-Reconstructed src/client/polygrid.cpp seed adapted to LT1 field offsets.",
    "obj": "polygrid.obj"
   },
@@ -7858,32 +5781,6 @@
    "original": "DemoMgr.cpp (AVP2 demomgr.cpp ancestry, Shogo sibling names; LT1 private measured view)",
    "modules": [
     "Client.exe"
-   ],
-   "include_dirs": [
-    "src/engine/client/demo",
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/input"
    ],
    "functions": {
     "Client.exe": {
@@ -7921,30 +5818,6 @@
      "?ours_StartupInit@@YAXPAX@Z": "0x20b40"
     }
    },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/console",
-    "src/engine/resources",
-    "src/engine/client",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/world"
-   ],
    "notes": " region-lead-4: complete native3200/3590 startup source pair next to accepted3130/31e0 helpers. Existing client.obj bucket retained; originalLT1 path remains hypothesized through AVP2/Jupiter/Mac lineage. ProvenClientGlob924 from dsys_interface.h, nativeCmdLineArgs prefix argv0/argc4, nativeWin32 loop/startup flow and B2.0 identical ancestor support source. Callback MainWndProc3700 is a measured external declaration, no source credit. Genuine CRT _controlfp precision control replaces descendant inline asm with ordinary C++ API; expected codegen residue explicitly recorded, no inventedasm/volatile/pragmas. Existing strict helpers/all8 parents protected by unchanged gate. region-lead-5: nativeMainWndProc3700/1607B body recovered in existingWindows-client source bucket. Native message-table/key/console/char/screenshot/focus/close semantics back-evolved fromAVP2; realClientGlob,InputMgr,CSoundMgr andSMusicMgr ABI reused. No nullrender focus events/cursorMgr/ClientShellOnEvent/ERASE branch fromlaterseed. Parent preserves all oldsource helpers and uses genuineheaders, no shared ABI changes. Renderer screenshotdata projection at491228 isOURS, same establishedg_Render field-projection pattern asClientMgr; no renderer source edits. region-lead-5: native SetupArgs3d50 added with genuine12B CmdLineArgs argv0/argc4/buffer8; AVP2 cmdfile additions removed, CRTmalloc retained. Complete launchDLL/input buffer ownership source, no sharedheaders. region-lead-5: CRTwincrt0 directWinMain3f30 entry recovered. Two opaque nativeout-of-unit hooks6bdc0/20b40 retain observedinstance-argument ABI; originalnames/roles unknown and markedOURS, no hookbody/sourcecredit. AVP2 ClientWinMain/SEH split anddemorepeats absent. WinMain PRIVATE candidate withheld: codebytes identical butopaqueEntryCheck aliases protectedDummyPortalTest6bdc0 andbreaks bijectivebinding; no canonicalWinMainbody/sourcecredit. WinMain locator retained as independentlyCRTproven target; unknownhooks have no canonicaldefinitions."
   },
   {
@@ -7999,31 +5872,7 @@
      "?MagSqr@?$_CVector@M@@QBEMXZ"
     ]
    },
-   "notes": "region-lead-2: newly registered unwritten motion TU. Native CalcMotion Client 2921B / Server1847B, Cross58B Server. Existing strict Server MagSqr0x15aaa remains owned by SMoveAbstract.cpp; this emitted copy is IGNORED. LT1 gravity slope logic recovered from both static oracles; node plane direct+8, preserved legacy cross convention. No flags/RVA/parent mappings changed. Client constructor0x3e600 and operator+=0x3e700 emitted copies are IGNORED: their already-strict kept copies remain MoveObject.cpp. Search3 complete algorithms are written-unproven (CalcMotion both images, Server Cross x87 operand order8B); no duplicate header-copy gains counted. 2026-10-13: with the q/slopeVel tests as VEC_MAGSQR (Shogo debug inline arithmetic) Client CalcMotion inlines the constructor and operator+= like native (no calls), so their two IGNORED emitted copies are retired.",
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ]
+   "notes": "region-lead-2: newly registered unwritten motion TU. Native CalcMotion Client 2921B / Server1847B, Cross58B Server. Existing strict Server MagSqr0x15aaa remains owned by SMoveAbstract.cpp; this emitted copy is IGNORED. LT1 gravity slope logic recovered from both static oracles; node plane direct+8, preserved legacy cross convention. No flags/RVA/parent mappings changed. Client constructor0x3e600 and operator+=0x3e700 emitted copies are IGNORED: their already-strict kept copies remain MoveObject.cpp. Search3 complete algorithms are written-unproven (CalcMotion both images, Server Cross x87 operand order8B); no duplicate header-copy gains counted. 2026-10-13: with the q/slopeVel tests as VEC_MAGSQR (Shogo debug inline arithmetic) Client CalcMotion inlines the constructor and operator+= like native (no calls), so their two IGNORED emitted copies are retired."
   },
   {
    "source": "src/engine/objects/de_objects.cpp",
@@ -8067,31 +5916,6 @@
      "?DebugOut@@YAXPADZZ": "0x890b"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/input"
-   ],
    "notes": "region-lead-2: complete previously source-absent LT1 object/PolyGrid BSP membership unit. Node34/FastNode18/Leaf30/LeafLink20 views verified against native accesses and existing de_world_lt1.h; no shared-header edits. Preserve protected void AddNode ABI; native incidental EAX pointer remains an explicit uncertainty. FASTNODE sentinels remain owned de_mainworld.cpp. Search3 preliminary leaf-only TU rejected: new MatVMul constant conflicts with existing strict quat copy; sentinel source chain corrected from native store order (binding addresses proved side slots reversed). Recover entire LT1 working ownership region with transform, leaving original header-helper claims protected. SOURCE-SAFE SUBSET checkpoint: AddPolyGrid/WorldModelTransform complete bodies remain private, not published or counted as source. Keep full TU source/registration handoff. New generic constructor Client1460 and Server sb_Allocate1a1c copies IGNORED because original strict keeper copies remain protected; no header-copy gains claimed. Original LT1 filename remains hypothesis. region-lead-5: missingAddPolyGridToLeaves667/282 andWorldModelTransform1206/424 sourceclosure re-entry. Native838a callsretainedgeometry8532; floatarrayquat declaredexternallyratherthanincludingits inlinebody. Existingnode/leafsource untouched; recoveredprivatefullworldinstance1ac uses bothmatrices12c/16c andworlddata+4/originalBSP11c, no sharedheaderedits. Publication requiresno strict/bindingregression. engine-converge-1 native logging57C/50S, shared API pointers/native three-argument vsprintf+OutputDebugString, 10000B buffer; source owner de_objects ancestry hypothesis despite conflicting heuristic atlasNetMgr label. Polygrid full source attempted with unchanged math headers, no repetition of falsified external-one codegen family. opus-structural-1 (2026-10-08): canonical complete unit. obj_SetupWorldModelTransform = Jupiter gr_SetupWMTransform algorithm written inline (MAT_SET matrices, VEC_SUB) with quat_lt1.h included (Client inlines quat_ConvertToMatrix; Server keeps this unit's copy 0x8532, row migrated from geomroutines_includes, whose copy is IGNORED) -> exact both images; RecurseAndAdd (no plane local, if/else sides), RemovePolyGrid (no list-head local), FindMinimumNode (DIST_TO_PLANE) exact both; Server MatVMul_InPlace_H copy 0x8884 exact. Written, not strict: AddPolyGridToLeaves (half-extent spill slots; no count shift 0..511 reaches it), AddNodeObjToBsp (native returns the node; a FastNode_t return in servermgr_lt1.h costs 4 strict functions elsewhere), Server MatMul copy 0x8670 (first-row x87 order; count-reachable N=53/57/61 mod 64 only where Client loses its MatMul copy -> no joint state). de_objects Mat_Identity row migrated to geomroutines_includes (native unit never calls it).",
    "ignore": {
     "Client.exe": [
@@ -8130,29 +5954,6 @@
      "?mw_ShowMemoryWatches@@YAXXZ": "0x35ed0"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "region-lead-3: complete missing LT1 three-function memory/scene statistics unit; native strings and call/counter identities. New query/global names OURS where original spelling unknown. All counts are factual oracle observations; no metrics or verifier changed."
   },
   {
@@ -8173,30 +5974,6 @@
      "?so_ExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58ef0"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "region-lead-5: integrator registers nativeClient setup/loading unit seven absentbodies1418 nativebytes. Existing sharedABI reused; minimalFileRef/FileIdentifier views establishedinClientShell, Model/Nexus guard; consumednativeModelSkin128/Tracker12c andSpriteTracker128 privateviews markedOURS. Cache/stream/error/list/leech algorithms andtenentrytable measured; completeordinary candidate throughunchangedall8 gate. ExactoriginalLT1 filename/path remains hypothesis; no syntheticTU split/placement."
   },
   {
@@ -8213,30 +5990,6 @@
      "?music_TermDriver@@YAXXZ": "0x3e8a0"
     }
    },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/console",
-    "src/engine/resources",
-    "src/engine/client",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/world"
-   ],
    "notes": "region-lead-5: integratorregisters completepreviously-unwritten nativeClient music sourceisland. SharedABI unchanged; existingSMusicMgr6c interface (ima secondoracle) orConsoleState/DECommandVar reused. Fullordinary bodycandidate throughunchangedall8 promotion; no compiler/placement hacks. Nativevsprintf foroldmusic format, nativewtc logopen/callback ordering."
   },
   {
@@ -8253,30 +6006,6 @@
      "?TermErrorLog@@YAXXZ": "0x23290"
     }
    },
-   "include_dirs": [
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/console",
-    "src/engine/resources",
-    "src/engine/client",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/world"
-   ],
    "notes": "region-lead-5: integratorregisters completepreviously-unwritten nativeClient error sourceisland. SharedABI unchanged; existingSMusicMgr6c interface (ima secondoracle) orConsoleState/DECommandVar reused. Fullordinary bodycandidate throughunchangedall8 promotion; no compiler/placement hacks. Nativevsprintf foroldmusic format, nativewtc logopen/callback ordering."
   },
   {
@@ -8296,29 +6025,6 @@
      "?clienthack_NewFile@@YAXGKPAD@Z": "0x234a0"
     }
    },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "region-lead-6 integrator ownership registration. Six genuinely missing FTClient bodies486 native bytes, plus existing packet header algorithms whose emitted copies are not new source. Native28B object/init1c; standardrefcountedpacket_Get/SendPacket/Release. Typed FTClient_t termination API reconciles existing FileMgr opaque call declaration without altering algorithms."
   },
   {
@@ -8339,30 +6045,6 @@
      "?ps_OptimizeParticles@@YAXPAUParticleSystem_t@@@Z": "0x43a40"
     }
    },
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ],
    "notes": "region-lead-6 integrator registers complete missing native Client particle source2501B, sevenfunctions. Adjacent43010 hash-helper body excluded. TU-private28base/30particle/1c8system fields nativeverified; no alpha/size/totallifetime laterfields. Genuine BOOL End nativeEAX32 vs DBOOLchar Intersect nativeAL retained. AlloldClientDE callers andrendereroracleprotected."
   },
   {
@@ -8412,31 +6094,6 @@
      "?con_BlastServer@@YAXHQAPAD@Z": "0x4480"
     }
    },
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world",
-    "src/engine/input"
-   ],
    "notes": "region-lead-6 complete Client consolecommand unit:32indexed missingfunctions3398nativeB plusnative14Ballocatorcallback missingfromleveragefunction inventory. Native30entry/29callbackcommandtable and2savehooks retained. Scale/RebindTextures/inputSaveBindings/pingstub areexisting independentownership dependencies. NativeStartGameRequest11f8, mode4/0, inputScale4floats,Show slots58/5c withoutInputMgrargs retained inTUprivateviews; no sharedABIheader edits."
   },
   {
@@ -8456,30 +6113,6 @@
      "?linesystem_RemoveLine@@YAXPAVDObject@@PAUHDELINE_t@@@Z": "0x338e0"
     }
    },
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ],
    "notes": "region-lead-6 complete six missing bodies1764 native bytes. Native LSLine44/system19c offsets proven from body/callers, private views keep sharedheaders unchanged. Seed helper VEC_MIN/MAX ternary semantics preserve NaN behavior. BloodII distinct extents body33820 is ordinary out-of-line function; later seed inline evolved. No placement or compiler changes."
   },
   {
@@ -8502,30 +6135,6 @@
      "_$E2": "0x1182f"
     }
    },
-   "include_dirs": [
-    "src/engine/objects",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client",
-    "src/engine/world"
-   ],
    "notes": "region-lead-6 whole two missing BSP line walkers, with Server out-of-line convex helper. Client1593 / Server1251 native bytes. Original TU uncertainty retained; default module compiler flags only. Native 400x32 traversal states, unmodified-endpoint recursion, solid/edge tests without descendant sphere filter. Source/ABI fields independently checked against recovered LT1 header."
   },
   {
@@ -8545,30 +6154,6 @@
      "?pal_DeletePalette@@YAXPAUDEPalMgr_t@@PAUDEPalette@@@Z": "0x43010"
     }
    },
-   "include_dirs": [
-    "src/engine/resources",
-    "src/engine/core",
-    "src/engine/console",
-    "src/engine/platform/win32",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/world",
-    "src/engine/client"
-   ],
    "notes": "region-lead-7 complete five absent-source bodies 428 native bytes. Native 30 bucket/16c manager and 418 palette; API views shared with existing renderer/DTX owners. Exact historical owner not asserted."
   },
   {
@@ -8591,30 +6176,6 @@
      "?ld_TermLeechBank@@YAHXZ": "0x1a30a"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "region-lead-7 three absent Client bodies83B plus actual native bank/definition data. Shared Leech ABI and explicit StructBank lifetime reconciled with genuine consumers; Server lifecycle native evidence retained separately. region-lead-7 second oracle independently confirms shared Server82B: BaseLeechFn1a2c8/44, init1a2f4/22,term1a30a/16; nativeBaseDef49090={callback,0}, bank4f0a8. Already gated ordinary Client source is registered for shared Server compilation; next three-clean all8 gate alone publishes Server claims."
   },
   {
@@ -8633,30 +6194,6 @@
      "?nexus_SendMessage@@YAKPAUNexus_t@@HPAX@Z": "0x1a318"
     }
    },
-   "include_dirs": [
-    "src/engine/world",
-    "src/engine/rendering",
-    "src/engine/audio",
-    "src/engine/networking",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/objects",
-    "src/engine/effects",
-    "src/engine/platform/win32",
-    "src/engine/server",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console",
-    "src/engine/client"
-   ],
    "notes": "full-link: the model_Destroy callee previously declared as model_NotifyModelRemoval_OURS (no body, wrongly attributed to model_construct.cpp)."
   },
   {
@@ -8679,29 +6216,6 @@
      "_$E1": "0x2b852"
     }
    },
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
-   ],
    "notes": "region-lead-7 complete timer source78native algorithmB, including genuine TimeInit static initialization to timeGetTime base; uint32 wrapping milliseconds scaled0.001f. Constructor/thunk support source not additional absent-algorithm credit. Native startup initializer thunk/body registration: Client67b80 JMP67b90; Server2b84d JMP2b852, exact12B timeGetTime/store-base body. Names _$E2/_$E1 are compiler-generated observed symbols. Explicit native identities prevent blind short-thunk aliasing with empty engine callbacks. Each remains independently verified; no forced strict/ignored claim."
   },
   {
@@ -8710,29 +6224,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "include_dirs": [
-    "src/engine/client",
-    "src/engine/objects",
-    "src/engine/networking",
-    "src/engine/server",
-    "src/engine/physics",
-    "src/engine/models",
-    "src/engine/modules",
-    "src/engine/core",
-    "src/engine/filesystem",
-    "src/engine/rendering",
-    "src/engine/effects",
-    "src/engine/audio",
-    "src/engine/platform/win32",
-    "src/engine/public",
-    "src/libraries/stdlith/game",
-    "src/libraries/stdlith",
-    "src/libraries/barelist",
-    "src/libraries/ltguimgr/include",
-    "src/libraries/gamespy",
-    "src/engine/resources",
-    "src/engine/console"
    ],
    "functions": {
     "Client.exe": {

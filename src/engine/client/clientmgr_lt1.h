@@ -13,10 +13,6 @@
 #ifndef __CLIENTMGR_LT1_H__
 #define __CLIENTMGR_LT1_H__
 
-// OURS: retain the aggregate dependency path for users of server definitions.
-#ifndef CLIENTMGR_CLIENT_DEPS_LT1_H_OURS
-#include "servermgr_lt1.h"       // DRecord, DObject, RECORDTYPE_LTOBJECT, shared engine types
-#endif
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
 
 class CBindModuleType;             // bindmgr.h

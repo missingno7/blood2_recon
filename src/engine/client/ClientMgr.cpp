@@ -18,7 +18,6 @@
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientMgr / CClientShell / DemoMgr methods this TU defines or calls)
 #define __CLIENTMGR_IMPL__          // OURS: TU-context guard (clientmgr_lt1.h: the members with constructors)
-#define __CLIENTSHELL_WORLD__       // OURS: TU-context guard (servermgr_lt1.h: the client's view of the world)
 
 #include "bdefs.h"
 
@@ -51,6 +50,7 @@ public:
 
 #include "shared_texture.h"
 
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
 #include "musicmgr.h"

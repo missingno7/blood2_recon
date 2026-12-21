@@ -13,7 +13,6 @@
 
 #define __LT1_PACKET_MEMBERS__ // OURS: typed CPacket writes as in S_Net.
 #define __NETMGR_DRIVER_CALLS__ // This TU calls the existing RateTracker::Update API.
-#define __CLIENTSHELL_METHODS__
 #define __CLIENTMGR_IMPL__
 #define __CLIENTSHELL_WORLD__
 #include "bdefs.h"

@@ -5,6 +5,7 @@
 // Names pg_Init/pg_Term are supported by Shogo Mac symbols. The LT1 native TU name is
 // not established. The fields below are a private measured view, not a recovered class.
 
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "de_objects_lt1.h"
 #include "de_memory.h"

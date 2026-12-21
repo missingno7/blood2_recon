@@ -12,6 +12,7 @@
 //   custom-test move; GetObjectClassName returns "CLIENT-OBJECT".
 // Ours: comments.
 #include "bdefs.h"
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "clientshell_de.h"
 #include "moveobject.h"

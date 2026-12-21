@@ -43,8 +43,6 @@ public:
     DRESULT         DoLoadWorld(CPacket *pPacket, BOOL bLocal);     // 0x10db0 (S) CClientShell::DoLoadWorld(CPacket*, int)
     FileIDInfo*     GetClientFileIDInfo(D_WORD wFileID);            // 0x11830 (S)
     struct MainWorld_t* GetWorld()  {return m_pWorld;}             // (A) inline [shellnet: inline budget]
-#ifdef __CLIENTSHELL_METHODS__      // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp): named member-function
-                                    //   declarations move the declaration-count windows of the other TUs
                     CClientShell();                     // 0x10380 (S)
     BOOL            Init(CClientMgr *pClientMgr);       // 0x104a0 (S)
     void            Term();                             // 0x104e0 (S)
@@ -57,7 +55,6 @@ public:
     void            RemoveAllObjects();                 // 0x10d10 (S)
     void            NotifyWorldClosing();               // 0x11450 (S)
     void            CloseWorlds();                      // 0x11480 (S)
-#endif
 
     DBYTE           m_ColorTable[16];                   // +0x04 [shellnet UnpackObjectChange; ctor 0x10380: i*255/15] 4-bit color -> 8-bit (ours)
     DList           m_Worlds;                           // +0x14 [ClientShell.cpp DoLoadWorld/CloseWorlds: MainWorld_t +0xbc links] (ours)
@@ -101,7 +98,6 @@ public:
     void            StopDemo();
     void            SRand();
     void            DemoSerialize(class DStream *pStream, BOOL bLoad);
-#ifdef __CLIENTSHELL_METHODS__      // OURS: TU-context guard (ClientMgr.cpp)
                     DemoMgr();                          // Client.exe 0x1dbe0 (S)
                     ~DemoMgr();                         // Client.exe 0x1dc00 (S)
     BOOL            IsConsoleUp();                      // Client.exe 0x1dc10 (S)
@@ -111,7 +107,6 @@ public:
     DRESULT         UpdateFrameTime();                  // Client.exe 0x1e250 (S)
     void            SetClientMgr(class CClientMgr *pClientMgr)  {m_pClientMgr = pClientMgr;}    // (S) inline
     void            IncFramesDrawn()                    {++m_nFramesDrawn;}                    // (S) inline
-#endif
 
     DDWORD          m_nFramesDrawn;                     // +0x00 [ClientMgr.cpp cm_Render: (S) DemoMgr::IncFramesDrawn] (ours: name)
     float           m_TimeOffset;
@@ -150,7 +145,6 @@ public:
     DRESULT     SetupError(DRESULT theError)    {return cm_SetupError(this, theError);}   // (A) name
     void        SetupPacket(CPacket *pPacket);                          // 0xf980 (S) [shellnet: LMessageHelper into the packet's message]
     DRESULT     PlaySound(PlaySoundInfo *pPlaySoundInfo, struct FileRef_t *pFileRef, float fOffsetTime);   // 0xf1e0 (S)
-#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)
     void        UpdateFrameRate();
     void        UpdateObjects();                                        // 0x1970 (S) [C_Util.cpp]
     void        ForwardMessagesToScript();                              // 0x1e60 (S) [C_Util.cpp]
@@ -163,11 +157,6 @@ public:
     void        ProcessAllInput(BOOL bForceClear);                      // 0xf0c0 (S)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S)
     void        UpdateAllSounds(float fFrameTime);                      // 0xf2a0 (S)
-#else
-#ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard (one more member declaration here costs shellnet.cpp OnUpdatePacket)
-    void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S) [clientde_impl ci_FlipScreen] (argument name ours)
-#endif
-#endif
 
     CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
 

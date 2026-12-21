@@ -387,6 +387,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 #ifdef DE_CLIENT_COMPILE
 		#include <io.h>
 		#include "de_memory.h"
+		#include "servermgr_lt1.h"
 		#include "clientmgr_lt1.h"
 		#include "render_host_lt1.h"
 

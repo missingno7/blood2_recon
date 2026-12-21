@@ -3,6 +3,7 @@
 // Back-evolution: LT1 interpolates current position/rotation towards the last server target.
 // AVP2 velocity/extrapolation/gravity and doubled rotation smoothing are later-generation behavior.
 // Private layout view names/comments are OURS, fields follow static LT1 accesses. Shared ABI untouched.
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
 

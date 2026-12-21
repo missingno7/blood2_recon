@@ -14,6 +14,7 @@
 
 #include <math.h>
 #include <stddef.h>
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "client_de.h"
 #include "struct_bank.h"

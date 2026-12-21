@@ -47,11 +47,9 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard
     // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
     // out-of-line SetForce copy, Client.exe 0xf620).
     MotionInfo_t();
-#endif
     // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an
     // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) [STRICT both].
     void        SetForce(DVector *pForce)

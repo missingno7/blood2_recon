@@ -142,6 +142,7 @@ public:
 #endif  // __SOUNDBUFFER_H__
 
 
+#include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "soundmgr.h"
 // OURS ownership hypothesis: native sound-allocation counter at Client490e5c.
