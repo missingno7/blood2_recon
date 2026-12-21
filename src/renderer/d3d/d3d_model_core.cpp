@@ -435,14 +435,14 @@ struct OursModelData
     uint8 unknownA4[0x0c];
     uint32 limitB0;                      // +0xb0; clamps selected frame
     float m_LODStartDistance;                       // +0xb4
-    float m_LODDistanceStep;                       // +0xb8
+    float m_LODIncrement;                       // +0xb8
     float m_LODMaxDistance;                       // +0xbc
     uint32 unknownC0;
     WORD *starts;                        // OURS +0xc4, per-frame first vertex
     void *arrayC8;                       // +0xc8; 0x40-byte records
     uint32 countCC;                      // +0xcc
     uint8 unknownD0[8];
-    float m_IndexedDrawDistance;                       // +0xd8; distance threshold for indexed drawing
+    float m_DrawIndexedDistance;                       // +0xd8; distance threshold for indexed drawing
 };
 
 struct OursAnimBoundView
@@ -1084,7 +1084,7 @@ static void ours_DrawModelBody(LTObject *object)
 
     nearTier = ours_ModelCurrentData->m_LODStartDistance * ours_ModelLODScale;
     farTier = ours_ModelCurrentData->m_LODMaxDistance * ours_ModelLODScale;
-    step = ours_ModelCurrentData->m_LODDistanceStep * ours_ModelLODScale;
+    step = ours_ModelCurrentData->m_LODIncrement * ours_ModelLODScale;
 
     if(ours_ModelTextureFeature && (object->flags & 4) && *((uint8 *)object + 0x33) == 0xff)
         ours_ModelOpaquePath = 1;
@@ -1104,7 +1104,7 @@ static void ours_DrawModelBody(LTObject *object)
     if(ours_ModelFrame < 0)
         ours_ModelFrame = 0;
 
-    if(ours_ModelDistance >= ours_ModelCurrentData->m_IndexedDrawDistance)
+    if(ours_ModelDistance >= ours_ModelCurrentData->m_DrawIndexedDistance)
         ours_ModelMode = 1;
     else
         ours_ModelMode = 0;

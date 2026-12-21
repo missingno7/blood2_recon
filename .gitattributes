@@ -14,8 +14,8 @@ recon/experiments/**/*.jsonl merge=union
 recon/provenance.json merge=jsonkeys
 src/** -text
 
-# Left out of `git archive`, which makes the public snapshot (docs/publishing.md): work instructions, raw gate and
-# search receipts, dated process reports, and surveys that list download places of material we do not redistribute.
+# Left out of `git archive` and of GitHub's source downloads, to keep them small: work instructions, raw gate and search
+# receipts, dated reports and surveys. A clone has everything.
 /AGENTS.md export-ignore
 /docs/publishing.md export-ignore
 /docs/experiments export-ignore

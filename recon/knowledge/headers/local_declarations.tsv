@@ -15,9 +15,7 @@ engine	AnimKeyFrame_t	src/engine/server/servermgr_lt1.h	not tested	0
 engine	AnimTracker_t	src/engine/core/impl_common.cpp	not tested	0	
 engine	AnimTracker_t	src/engine/models/animtracker.cpp	not tested	0	
 engine	AnimTracker_t	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	BPrint	src/engine/server/s_concommand.cpp	not tested	0	
-engine	BPrint	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xf6 08->04) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04)
-engine	BPrint	src/engine/server/serverde_impl.cpp	not tested	0	
+engine	BPrint	src/engine/server/serverde_impl.cpp	changes code	6	Client.exe si_GetAttachedModelNodeTransform; _RecurseAndFindContainers; Server.dll si_RecurseAndFindObjectsInCone; si_AnyPointsOnFrontside; si_AnyPointsOnBackside; si_GetAttachedModelNodeTransform
 engine	C3DSoundInstance	src/engine/audio/SoundInstance.cpp	not tested	0	
 engine	C3DSoundInstance	src/engine/audio/soundinstance.h	not tested	0	
 engine	C3DSoundInstance::C3DSoundInstance	src/engine/audio/SoundInstance.cpp	not tested	0	
@@ -44,99 +42,68 @@ engine	CClientMgr	src/engine/audio/SoundInstance.cpp	changes code	2	Client.exe C
 engine	CClientMgr	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	CClientMgr	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96)
 engine	CClientMgr	src/engine/client/clientde_impl_sys.cpp	changes code	13	Client.exe cis_InternalBitmapToSurface 0xb1f0 (+0x15a 02->01) | Client.exe cis_SetPixel 0xb6a0 (+0xc e8->e7) | Client.exe cis_GetBorderSize 0xba40 (+0xe9 03->05)
-engine	CClientMgr	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	CClientMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr	src/engine/client/demo/DemoMgr.cpp	not tested	0	
 engine	CClientMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x0 8b->83)
 engine	CClientMgr	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x9f 89->8b)
 engine	CClientMgr	src/engine/effects/effects.cpp	changes code	3	Client.exe Rotate_Init 0x22d40 (+0x3c 14->1c) | Client.exe Rotate_Update 0x22dc0 (+0x13c 20->24) | Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	CClientMgr	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	CClientMgr::AppInitMusic	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::AppInitMusic	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::AppInitMusic	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::AppTermMusic	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::AppTermMusic	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::AppTermMusic	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::BindClientShellWorlds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::BindClientShellWorlds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::BindClientShellWorlds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::BindSharedTextures	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::BindSharedTextures	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::BindSharedTextures	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ClearInput	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::ClearInput	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ClearInput	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::EndShell	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::EndShell	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::EndShell	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ForwardCommandChanges	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::ForwardCommandChanges	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ForwardCommandChanges	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ForwardMessagesToScript	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::ForwardMessagesToScript	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ForwardMessagesToScript	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::GetPacket	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::GetPacket	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::GetPacket	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Init	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::Init	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Init	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::InitConsole	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::InitConsole	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::InitConsole	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::OnEnterWorld	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::OnEnterWorld	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::OnEnterWorld	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::OnExitWorld	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::OnExitWorld	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::OnExitWorld	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::PlaySound	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::PlaySound	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::PlaySound	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ProcessAllInput	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::ProcessAllInput	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ProcessAllInput	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SendUpdateUnGuaranteed	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::SendUpdateUnGuaranteed	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SendUpdateUnGuaranteed	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SetupGlobals	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::SetupGlobals	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SetupGlobals	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SetupPacket	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::SetupPacket	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::SetupPacket	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ShowDrawSurface	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::ShowDrawSurface	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ShowDrawSurface	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::StartShell	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::StartShell	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::StartShell	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::TermClientShellDE	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::TermClientShellDE	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::TermClientShellDE	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::TermConsole	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::TermConsole	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::TermConsole	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UnbindClientShellWorlds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UnbindClientShellWorlds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UnbindClientShellWorlds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UnbindSharedTextures	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UnbindSharedTextures	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UnbindSharedTextures	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Update	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::Update	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Update	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UpdateAllSounds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UpdateAllSounds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UpdateAllSounds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UpdateFrameRate	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UpdateFrameRate	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
+engine	CClientMgr::UpdateFrameRate	src/engine/client/demo/clientmgr_lt1.h	declared once	0	
 engine	CClientMgr::UpdateObjects	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::UpdateObjects	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::UpdateObjects	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::~CClientMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::~CClientMgr	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::~CClientMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x239 43->45)
 engine	CClientShell	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
@@ -147,76 +114,52 @@ engine	CClientShell	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnU
 engine	CClientShell	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	CClientShell	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	CClientShell::BindWorlds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::BindWorlds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::BindWorlds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CClientShell	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::CClientShell	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CClientShell	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CloseWorlds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::CloseWorlds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CloseWorlds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CreateServerMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::CreateServerMgr	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::CreateServerMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::DisconnectNotify	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::DisconnectNotify	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::DisconnectNotify	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::DoLoadWorld	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::DoLoadWorld	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::DoLoadWorld	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::GetClientFileIDInfo	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::GetClientFileIDInfo	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::GetClientFileIDInfo	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::GetClientObject	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::GetClientObject	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::GetClientObject	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::HandleUnknownPacket	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::HandleUnknownPacket	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::HandleUnknownPacket	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Init	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::Init	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Init	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::InitHandlers	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::InitHandlers	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::InitHandlers	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::NewConnectionNotify	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::NewConnectionNotify	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::NewConnectionNotify	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::NotifyWorldClosing	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::NotifyWorldClosing	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::NotifyWorldClosing	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::ProcessPackets	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::ProcessPackets	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::ProcessPackets	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::RemoveAllObjects	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::RemoveAllObjects	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::RemoveAllObjects	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendCommandToServer	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::SendCommandToServer	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendCommandToServer	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendGoodbye	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::SendGoodbye	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendGoodbye	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendPacketToServer	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::SendPacketToServer	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::SendPacketToServer	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::StartupClient	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::StartupClient	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::StartupClient	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::StartupLocal	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::StartupLocal	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::StartupLocal	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Term	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::Term	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Term	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::UnbindWorlds	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::UnbindWorlds	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::UnbindWorlds	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Update	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::Update	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::Update	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientShell::~CClientShell	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientShell::~CClientShell	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	CClientShell::~CClientShell	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CFLAG_SENDCOBJROTATION	src/engine/server/S_Net.cpp	not tested	0	
 engine	CFLAG_SENDCOBJROTATION	src/engine/server/s_client.cpp	not tested	0	
@@ -308,11 +251,8 @@ engine	CNetHandler	src/engine/rendering/render.cpp	changes code	1	Client.exe r_P
 engine	CNetHandler	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	CNetHandler	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll w_DoLightLookup 0x2121d (+0x1b8 d8->d9) | Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
 engine	CNetHandler	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	CNetHandler::DisconnectNotify	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	CNetHandler::DisconnectNotify	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	CNetHandler::HandleUnknownPacket	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	CNetHandler::HandleUnknownPacket	src/engine/server/servermgr_lt1.h	not tested	0	
-engine	CNetHandler::NewConnectionNotify	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	CNetHandler::NewConnectionNotify	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	CONRGB	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	CONRGB	src/engine/client/ClientShell.cpp	not tested	0	
@@ -465,7 +405,6 @@ engine	CStreamingSoundBuffer::~CStreamingSoundBuffer	src/engine/audio/soundbuffe
 engine	CachedFile_t	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	CachedFile_t	src/engine/server/s_client.cpp	not tested	0	
 engine	CalcMotion	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
-engine	CalcMotion	src/engine/physics/motion.cpp	not tested	0	
 engine	CameraInstance_t	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	CameraInstance_t	src/engine/objects/objectmgr.cpp	not tested	0	
 engine	CisSurface	src/engine/client/clientde_impl_sys.cpp	not tested	0	
@@ -533,35 +472,26 @@ engine	DemoMgr	src/engine/audio/SoundInstance.cpp	changes code	2	Client.exe CAmb
 engine	DemoMgr	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	DemoMgr	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96)
 engine	DemoMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr	src/engine/client/demo/DemoMgr.cpp	not tested	0	
 engine	DemoMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x0 8b->83)
 engine	DemoMgr	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x9f 89->8b) | Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38)
 engine	DemoMgr	src/engine/effects/effects.cpp	changes code	2	Client.exe Rotate_Init 0x22d40 (+0x3c 14->1c) | Client.exe Rotate_Update 0x22dc0 (+0x13c 20->24)
 engine	DemoMgr	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	DemoMgr::DemoMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::DemoMgr	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::DemoMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::GatherInput	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::GatherInput	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::GatherInput	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::IsConsoleUp	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::IsConsoleUp	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::IsConsoleUp	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StartPlayback	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::StartPlayback	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StartPlayback	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StartRecord	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::StartRecord	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StartRecord	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StopDemo	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::StopDemo	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::StopDemo	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::UpdateFrameTime	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::UpdateFrameTime	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::UpdateFrameTime	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::~DemoMgr	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	DemoMgr::~DemoMgr	src/engine/client/cutil_clientmgr_lt1.h	not tested	0	
 engine	DemoMgr::~DemoMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DoInterObjectCollisionResponse	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	DoInterObjectCollisionResponse	src/engine/physics/collision.cpp	not tested	0	
@@ -656,8 +586,8 @@ engine	InputMgr	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Updat
 engine	InputMgr	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	InputMgr	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	InputMgr	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
-engine	InternalObjectSetup_t	src/engine/client/clientde_impl.cpp	not tested	0	
-engine	InternalObjectSetup_t	src/engine/client/shellnet.cpp	not tested	0	
+engine	InternalObjectSetup_t	src/engine/client/clientde_impl.cpp	differs	0	local fields use FileRef; setupobject.h uses FileRef_t; include fails C2011 FileRef_t redefinition
+engine	InternalObjectSetup_t	src/engine/client/shellnet.cpp	differs	0	local fields use FileRef; setupobject.h uses FileRef_t; include fails C2011 FileRef_t redefinition
 engine	IntersectLine	src/engine/physics/collision.cpp	not tested	0	
 engine	IntersectLine	src/engine/world/FullIntersectLine.cpp	not tested	0	
 engine	IntersectLineNode	src/engine/physics/collision.cpp	not tested	0	
@@ -1149,7 +1079,7 @@ engine	WorldPortal_t	src/engine/server/s_client.cpp	changes code	2	Client.exe Wr
 engine	WorldPortal_t	src/engine/server/serverde_impl.cpp	changes code	6	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x23 02->01) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
 engine	WorldPortal_t	src/engine/world/de_world_lt1.h	not tested	0	
 engine	__CLIENTDE_IMPL_CPP__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
-engine	__CLIENTDE_IMPL_CPP__	src/engine/client/clientde_impl.cpp	not tested	0	
+engine	__CLIENTDE_IMPL_CPP__	src/engine/client/clientde_impl.cpp	declared once	0	
 engine	__CLIENTDE_IMPL_CPP__	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1c1 47->43)
 engine	__CLIENTDE_IMPL_CPP__	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
 engine	__CLIENTMGR_IMPL__	src/engine/audio/SoundInstance.cpp	changes code	3	Client.exe CSoundInstance::UpdateTimer 0x5f0a0 (+0x4d 7e->6e) | Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d) | Client.exe C3DSoundInstance::UpdateOutput 0x60200 (+0x2a6 47->45)
@@ -1159,26 +1089,18 @@ engine	__CLIENTMGR_IMPL__	src/engine/client/ClientMgr.cpp	not tested	0
 engine	__CLIENTMGR_IMPL__	src/engine/client/clientde_impl.cpp	changes code	2	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08)
 engine	__CLIENTMGR_IMPL__	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	__CLIENTMGR_IMPL__	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	__CLIENTMGR_IMPL__	src/engine/client/shellnet.cpp	not tested	0	
-engine	__CLIENTMGR_IMPL__	src/engine/console/console.cpp	not tested	0	
-engine	__CLIENTMGR_IMPL__	src/engine/effects/effects.cpp	not tested	0	
 engine	__CLIENTMGR_IMPL__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f1)
-engine	__CLIENTMGR_IMPL__	src/engine/rendering/render.cpp	not tested	0	
-engine	__CLIENTSHELL_METHODS__	src/engine/client/C_Util.cpp	not tested	0	
 engine	__CLIENTSHELL_METHODS__	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	__CLIENTSHELL_METHODS__	src/engine/client/ClientShell.cpp	not tested	0	
 engine	__CLIENTSHELL_METHODS__	src/engine/client/client.cpp	not tested	0	
-engine	__CLIENTSHELL_METHODS__	src/engine/client/demo/DemoMgr.cpp	not tested	0	
 engine	__CLIENTSHELL_METHODS__	src/engine/console/consolecommands.cpp	not tested	0	
 engine	__CLIENTSHELL_METHODS__	src/engine/rendering/render.cpp	not tested	0	
 engine	__CLIENTSHELL_WORLD__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	__CLIENTSHELL_WORLD__	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
 engine	__CLIENTSHELL_WORLD__	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
-engine	__CLIENTSHELL_WORLD__	src/engine/client/ClientMgr.cpp	not tested	0	
 engine	__CLIENTSHELL_WORLD__	src/engine/client/ClientShell.cpp	not tested	0	
 engine	__CLIENTSHELL_WORLD__	src/engine/client/clientde_impl.cpp	changes code	6	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe ci_FitPolyGrid 0xa8e0 (+0x6 14->0c)
 engine	__CLIENTSHELL_WORLD__	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
-engine	__CLIENTSHELL_WORLD__	src/engine/client/setupobject.cpp	not tested	0	
 engine	__CLIENTSHELL_WORLD__	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->5f)
 engine	__CLIENTSHELL_WORLD__	src/engine/core/impl_common.cpp	changes code	6	Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll M::?$_CMatrix::Apply 0x10edb (+0x9 40->01)
 engine	__CLIENTSHELL_WORLD__	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
@@ -1242,7 +1164,7 @@ engine	__LMESSAGE_IMPL__	src/engine/core/impl_common.cpp	changes code	9	Server.d
 engine	__LMESSAGE_IMPL__	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
 engine	__LMESSAGE_IMPL__	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
 engine	__LMESSAGE_IMPL__	src/engine/networking/Packet.cpp	changes code	1	Client.exe CPacket::Append 0x42950 (+0x2 33->56)
-engine	__LMESSAGE_IMPL__	src/engine/networking/lmessage.cpp	not tested	0	
+engine	__LMESSAGE_IMPL__	src/engine/networking/lmessage.cpp	declared once	0	
 engine	__LMESSAGE_IMPL__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	__LMESSAGE_IMPL__	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__LMESSAGE_IMPL__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
@@ -1303,7 +1225,6 @@ engine	__MOVEOBJECT_CPP__	src/engine/client/clientde_impl.cpp	changes code	4	Cli
 engine	__MOVEOBJECT_CPP__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__MOVEOBJECT_CPP__	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__MOVEOBJECT_CPP__	src/engine/physics/collision.cpp	changes code	9	Server.dll ReallyClassifyPointsGeneric 0x1d5c (+0x1d 46->06) | Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0xe 04->08)
-engine	__MOVEOBJECT_CPP__	src/engine/physics/collision.cpp	not tested	0	
 engine	__MOVEOBJECT_CPP__	src/engine/server/SMoveAbstract.cpp	changes code	1	Server.dll SMoveAbstract::MoveAttachments 0x28ca7 (+0x3e 8d->8b)
 engine	__MOVEOBJECT_CPP__	src/engine/server/serverde_impl.cpp	changes code	5	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xf6 08->04) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/audio/SoundInstance.cpp	changes code	2	Client.exe CSoundInstance::UpdateTimer 0x5f0a0 (+0x4d 7e->6e) | Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
@@ -1392,7 +1313,7 @@ engine	__PACKET_ACCESSORS__	src/engine/server/ServerMgr.cpp	changes code	1	Clien
 engine	__PACKET_ACCESSORS__	src/engine/server/s_client.cpp	changes code	7	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Client.exe CPacket::NumBytesToWrite 0x46210 (+0x2 33->66) | Client.exe WriteEndUpdateInfo 0x47d60 (+0x124 08->01)
 engine	__PACKET_ACCESSORS__	src/engine/server/serverde_impl.cpp	changes code	5	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x23 02->01) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
 engine	__PACKET_ACCESSORS__	src/engine/server/slmessagehelper.cpp	changes code	2	Client.exe SLMessageHelper::WriteHStringArgList 0x5d220 (+0x171 10->02) | Client.exe EVDefaultCache::?$CMoArray::Insert 0x102c0 (+0x40 01->08)
-engine	__SERVERMGR_IMPL__	src/engine/server/ServerMgr.cpp	not tested	0	
+engine	__SERVERMGR_IMPL__	src/engine/server/ServerMgr.cpp	declared once	0	
 engine	__SERVERMGR_INLINES__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	__SERVERMGR_INLINES__	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
 engine	__SERVERMGR_INLINES__	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
@@ -1450,7 +1371,7 @@ engine	__SOUNDTRACK_ISDONE__	src/engine/rendering/render.cpp	changes code	1	Clie
 engine	__SOUNDTRACK_ISDONE__	src/engine/server/SMoveAbstract.cpp	changes code	1	Server.dll SMoveAbstract::MoveAttachments 0x28ca7 (+0x3e 8d->8b)
 engine	__SOUNDTRACK_ISDONE__	src/engine/server/S_Net.cpp	changes code	4	Server.dll OnSoundUpdatePacket 0x1e98d (+0x15 34->38) | Server.dll OnClientUpdatePacket 0x1ea01 (+0x114 34->38) | Client.exe sm_AddOrQueueClientMessage 0x4aa10 (+0x44 33->8d)
 engine	__SOUNDTRACK_ISDONE__	src/engine/server/s_client.cpp	changes code	5	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Client.exe sm_TellClientToPreloadStuff 0x45df0 (+0x287 c0->c9) | Client.exe CPacket::NumBytesToWrite 0x46210 (+0x2 33->66)
-engine	__SOUNDTRACK_ISDONE__	src/engine/server/serverde_impl.cpp	not tested	0	
+engine	__SOUNDTRACK_ISDONE__	src/engine/server/serverde_impl.cpp	declared once	0	
 engine	__S_CLIENT_CPP__	src/engine/audio/SoundBuffer.cpp	changes code	1	Client.exe CSoundBuffer::Init 0x5d930 (+0x171 1a->26)
 engine	__S_CLIENT_CPP__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	__S_CLIENT_CPP__	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6bf 10->02)
@@ -1533,14 +1454,12 @@ engine	cis_DrawWarpTransparent	src/engine/rendering/interface_helpers.h	not test
 engine	cis_GetWarpCoordinates	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_GetWarpCoordinates	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_Init	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
-engine	cis_Init	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	cis_Init	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_InternalCreateSurface	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_InternalCreateSurface	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_RectIntersection	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	cis_RectIntersection	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	cis_Term	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
-engine	cis_Term	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	cis_Term	src/engine/client/clientde_impl_sys.cpp	not tested	0	
 engine	clienthack_InheritModel	src/engine/server/s_client.cpp	not tested	0	
 engine	clienthack_InheritModel	src/engine/server/server_extradata.cpp	not tested	0	
@@ -1553,7 +1472,6 @@ engine	cm_AddSharedTexture	src/engine/client/clientde_impl.cpp	changes code	5	Cl
 engine	cm_AddSharedTexture	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
 engine	cm_AddSharedTexture	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	cm_AddSharedTexture	src/engine/console/consolecommands.cpp	not tested	0	
-engine	cm_AddSharedTexture	src/engine/effects/sprite.cpp	not tested	0	
 engine	cm_AddSurfaceEffect	src/engine/client/clientde_impl.cpp	changes code	5	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08)
 engine	cm_AddSurfaceEffect	src/engine/effects/effects.cpp	changes code	1	Client.exe Rotate_Init 0x22d40 (+0x39 20->10)
 engine	cm_AddToObjectMap	src/engine/client/clientmgr_lt1.h	not tested	0	
@@ -1573,8 +1491,8 @@ engine	cm_MoveObject	src/engine/client/predict.cpp	changes code	1	Client.exe pd_
 engine	cm_MoveObject	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1c1 47->43)
 engine	cm_MoveObject	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->09)
 engine	cm_MoveObject	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x5b 20->1c)
-engine	cm_OnTextureBound	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	cm_OnTextureBound	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
+engine	cm_OnTextureBound	src/engine/client/clientmgr_lt1.h	changes code	7	Client.exe CAmbientSoundInstance::UpdateOutput; w_DoLightLookup; pd_Update; OnUpdatePacket; RelightWorldPoints; Pan_Update; r_ProcessAttachment
+engine	cm_OnTextureBound	src/engine/client/demo/clientmgr_lt1.h	changes code	7	Client.exe CAmbientSoundInstance::UpdateOutput; w_DoLightLookup; pd_Update; OnUpdatePacket; RelightWorldPoints; Pan_Update; r_ProcessAttachment
 engine	cm_ProcessError	src/engine/client/clientmgr_lt1.h	not tested	0	
 engine	cm_ProcessError	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	cm_RelocateObject	src/engine/client/clientde_impl.cpp	changes code	5	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08)
@@ -1626,7 +1544,6 @@ engine	cp_Parse	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_
 engine	cp_Parse	src/engine/console/conparse.cpp	not tested	0	
 engine	cp_Parse	src/engine/models/model_views_lt1.h	not tested	0	
 engine	cp_Parse	src/engine/world/de_mainworld.cpp	changes code	3	Client.exe w_LoadWorldBsp 0x19a20 (+0x345 44->3c) | Client.exe w_ReadClientData 0x1be90 (+0xaa 1c->20) | Client.exe w_GenerateTextureCoordinates 0x1c410 (+0xc 40->42)
-engine	cp_Parse	src/engine/world/de_mainworld.cpp	not tested	0	
 engine	cs_UnloadWorld	src/engine/client/ClientShell.cpp	not tested	0	
 engine	cs_UnloadWorld	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->69)
 engine	dsi_ConsolePrint	src/engine/client/ClientMgr.cpp	not tested	0	
@@ -1648,8 +1565,8 @@ engine	dsi_OnMemoryFailure	src/engine/platform/win32/dsys_interface.h	not tested
 engine	dsi_OnReturnError	src/engine/core/bdefs.h	not tested	0	
 engine	dsi_OnReturnError	src/engine/platform/win32/dsys_interface.h	not tested	0	
 engine	dsi_PrintToConsole	src/engine/core/bdefs.h	not tested	0	
-engine	dsi_PrintToConsole	src/engine/input/input.cpp	not tested	0	
-engine	dsi_PrintToConsole	src/engine/networking/tcpdriver.cpp	not tested	0	
+engine	dsi_PrintToConsole	src/engine/input/input.cpp	differs	0	input.cpp uses char *format; bdefs.h/dsys_interface.h use char *pMsg
+engine	dsi_PrintToConsole	src/engine/networking/tcpdriver.cpp	changes code	0	tcpdriver.cpp: strict rows unchanged; normalized object bytes differ at Server.dll tcpdriver.obj+0x708b and Client.exe tcpdriver.obj+0x877a
 engine	dsi_PrintToConsole	src/engine/platform/win32/dsys_interface.h	not tested	0	
 engine	dsi_SetupMessage	src/engine/platform/win32/dsys_interface.h	not tested	0	
 engine	dsi_SetupMessage	src/engine/server/servermgr_lt1.h	not tested	0	
@@ -1659,7 +1576,6 @@ engine	du_UpperStrcmp	src/engine/core/dutil.h	not tested	0
 engine	du_UpperStrcmp	src/engine/server/serverde_impl.cpp	changes code	1	Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
 engine	du_UpperStrcmp	src/engine/server/serverde_impl.cpp	changes code	2	Client.exe LTServerDE::EndMessage2 0x4f370 ($L38600: binding not bijective, $L38594: binding not bijective) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
 engine	du_UpperStrcmp	src/engine/world/de_mainworld.cpp	changes code	7	Server.dll w_NodeForIndex 0x6d0e (+0x1 44->4c) | Server.dll w_InitFogTable 0x7152 (+0x99 8b->59) | Server.dll w_CreateLightTable 0x723c (+0x106 8b->d9)
-engine	du_UpperStrcmp	src/engine/world/de_mainworld.cpp	not tested	0	
 engine	fts_AddFile	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	g_CV_ForceRemote	src/engine/server/s_client.cpp	changes code	3	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0) | Client.exe sm_UpdateClientInWorld 0x48400 (+0x4da bc->74)
 engine	g_CV_ForceRemote	src/engine/server/s_client.cpp	changes code	4	Client.exe sm_TellClientToPreloadStuff 0x45df0 (+0x287 c0->c9) | Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
@@ -1680,10 +1596,7 @@ engine	g_DLinkBank	src/engine/server/servermgr_lt1.h	not tested	0
 engine	g_DLinkBank	src/engine/world/FullIntersectLine.cpp	not tested	0	
 engine	g_DebugLevel	src/engine/core/bdefs.h	not tested	0	
 engine	g_DebugLevel	src/engine/input/input.cpp	not tested	0	
-engine	g_EmptyString	src/engine/core/bdefs.h	not tested	0	
-engine	g_EmptyString	src/engine/filesystem/client_filemgr.cpp	not tested	0	
-engine	g_EmptyString	src/engine/models/model_ops.cpp	not tested	0	
-engine	g_EmptyString	src/engine/networking/netmgr_lt1.h	not tested	0	
+engine	g_EmptyString	src/engine/core/bdefs.h	declared once	0	
 engine	g_IntersectLineLen	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_IntersectTicks	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_ModelAnimationMemory	src/engine/core/memorywatch.cpp	not tested	0	
@@ -1708,7 +1621,6 @@ engine	g_Ticks_MoveObject	src/engine/server/ServerMgr.cpp	changes code	1	Client.
 engine	g_bNullRender	src/engine/client/client.cpp	not tested	0	
 engine	g_bNullRender	src/engine/rendering/render.cpp	not tested	0	
 engine	g_dwSoundMemory	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x239 43->45)
-engine	g_dwSoundMemory	src/engine/audio/SoundInstance.cpp	not tested	0	
 engine	g_nIntersectCalls	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_nMoveObjectCalls	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_nMoveObjectCalls	src/engine/server/ServerMgr.cpp	changes code	1	Client.exe EVDefaultCache::?$CMoArray::Insert 0x102c0 (+0x40 01->08)
@@ -1764,12 +1676,10 @@ engine	model_Load	src/engine/client/setupobject.cpp	not tested	0
 engine	model_Load	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_Load	src/engine/server/server_extradata.cpp	not tested	0	
 engine	model_ReleaseNestedStorage	src/engine/models/model_ops.cpp	changes code	2	Client.exe ours_InterpolateAnimNodesRecursive 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
-engine	model_ReleaseNestedStorage	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_ReleaseNestedStorage	src/engine/models/model_views_lt1.h	not tested	0	
 engine	model_ResizeAnimArrayStorage	src/engine/models/model_construct.cpp	not tested	0	
 engine	model_ResizeAnimArrayStorage	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	changes code	2	Client.exe ours_InterpolateAnimNodesRecursive 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
-engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_TermAnimationRecord	src/engine/models/model_views_lt1.h	not tested	0	
 engine	music_TermDriver	src/engine/audio/musicdriver.cpp	not tested	0	
 engine	music_TermDriver	src/engine/client/clientmgr_lt1.h	not tested	0	
@@ -1798,13 +1708,10 @@ engine	sm_InitExtraData	src/engine/server/server_extradata.h	not tested	0
 engine	sm_InitExtraData	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	sm_IterateVisList	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	sm_IterateVisList	src/engine/server/s_client.cpp	changes code	4	Client.exe sm_TellClientToPreloadStuff 0x45df0 (+0x287 c0->c9) | Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	sm_SetPortalFlags	src/engine/server/s_concommand.cpp	not tested	0	
-engine	sm_SetPortalFlags	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xf6 08->04) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04)
-engine	sm_SetPortalFlags	src/engine/server/serverde_impl.cpp	not tested	0	
+engine	sm_SetPortalFlags	src/engine/server/serverde_impl.cpp	changes code	6	Client.exe si_GetAttachedModelNodeTransform; _RecurseAndFindContainers; Server.dll si_RecurseAndFindObjectsInCone; si_AnyPointsOnFrontside; si_AnyPointsOnBackside; si_GetAttachedModelNodeTransform
 engine	sm_TermExtraData	src/engine/server/server_extradata.h	not tested	0	
 engine	sm_TermExtraData	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	so_ExtraInit	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	so_ExtraInit	src/engine/client/shellnet.cpp	not tested	0	
 engine	spr_InitTracker	src/engine/client/ClientShell.cpp	not tested	0	
 engine	spr_InitTracker	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe ci_FitPolyGrid 0xa8e0 (+0x6 14->0c)
 engine	spr_InitTracker	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x79 01->08) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0x6 38->34)

@@ -1,5 +1,9 @@
 # External material survey (LithTech 1.x / Blood II recovery)
 
+> This survey is a record of October 2026. Its remarks on the licence of Jupiter and AVP2-Reconstructed, and its advice not to use
+> Jupiter source, are replaced by [licensing.md](licensing.md). Parts of the engine source here did start from Jupiter files, which
+> [source_origins.tsv](../recon/knowledge/licensing/source_origins.tsv) lists one by one.
+
 Survey date: 2026-10-06. Machine-readable twin: `analysis/external_material.json` (same item ids).
 Downloaded material lives under `assets/external/<short_name>/` (archives unmodified; hashes verified against the
 publisher's listing where one exists). Anything marked "hypothesis" is unverified.

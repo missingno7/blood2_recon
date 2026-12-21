@@ -14,7 +14,7 @@
     {"id": "jmarshall23_blood2", "name": "jmarshall23/Blood2 (DeepWiki only)", "url": "https://deepwiki.com/jmarshall23/Blood2", "owner": "jmarshall23", "license": "unknown", "class": "unknown", "contents": "DeepWiki claims recreated 64-bit Vulkan engine + ObjectDLL/ClientShellDLL + editor; github.com/jmarshall23 and the repo return 404 on 2026-10-06", "relevance": "unverifiable", "risk": "unknown provenance; do not rely"},
     {"id": "matt105_port", "name": "Blood-2-Port-VC-", "url": "https://github.com/matt105/Blood-2-Port-VC-", "owner": "matt105", "last_push": "2017-11-17", "license": "GPL-3.0", "class": "empty", "contents": "LICENSE + 1-line README only", "relevance": "none"},
     {"id": "vgp_blood2", "name": "videogamepreservation/blood2", "url": "https://github.com/videogamepreservation/blood2", "owner": "videogamepreservation", "last_push": "2014-10-27", "license": "none (Monolith EULA)", "class": "official mirror", "contents": "official B2 source tree incl. softdib.ren", "relevance": "none beyond our assets/blood2src"},
-    {"id": "jsj2008_lithtech", "name": "jsj2008/lithtech", "url": "https://github.com/jsj2008/lithtech", "owner": "jsj2008", "last_push": "2015-09-01", "license": "none in repo; README claims apparent GPL release of Jupiter Ex Enterprise Edition Build 69", "lt_generation": "Jupiter Ex (+official Blood2/Shogo/NOLF/FEAR game trees)", "class": "leak/unclear", "contents": "CMake port of Jupiter engine (runtime, libs/stdlith,lith,ltmem,LTGUIMgr,rezmgr, sdk, tools); author ported Shogo game tree to the engine", "relevance": "structural cross-reference only", "risk": "HIGH provenance; do not use as source (forks: MWisBest, Lastnote, Katana-Steel, poz1, pauliver, branung)"},
+    {"id": "jsj2008_lithtech", "name": "jsj2008/lithtech", "url": "https://github.com/jsj2008/lithtech", "owner": "jsj2008", "last_push": "2015-09-01", "license": "none in repo; README claims apparent GPL release of Jupiter Ex Enterprise Edition Build 69", "lt_generation": "Jupiter Ex (+official Blood2/Shogo/NOLF/FEAR game trees)", "class": "claimed GPL, unconfirmed", "contents": "CMake port of Jupiter engine (runtime, libs/stdlith,lith,ltmem,LTGUIMgr,rezmgr, sdk, tools); author ported Shogo game tree to the engine", "relevance": "structural cross-reference only", "risk": "HIGH provenance; do not use as source (forks: MWisBest, Lastnote, Katana-Steel, poz1, pauliver, branung)"},
     {"id": "avp2_reconstructed", "name": "AVP2-Reconstructed", "url": "https://github.com/lemiur/AVP2-Reconstructed", "owner": "lemiur", "last_push": "2026-10-06", "created": "2026-10-03", "license": "none", "lt_generation": "2.2 Talon", "class": "RE (matching decompilation)", "contents": "lithtech.exe 1.0.9.6 4558/4774 functions matched, VC6 SP5+Processor Pack /MT /O2; d3d.ren with VC6 RTM 12.00.8168 (48.9% by bytes); reccmp-style annotations; objdiff reports on decomp.dev; tools/ build.py mktarget.py libmatch.py relink.py icfscan.py permute.py hillclimb.py inline_scan.py flagscan.py pefacts.py + Ghidra scripts", "relevance": "method reference very high; LT2 structures medium", "risk": "README states LithTech Jupiter source used as reference for some headers; do not import names/headers wholesale"},
     {"id": "avp2_reconstructed_burmaraider", "name": "burmaraider/AVP2-Reconstructed", "url": "https://github.com/burmaraider/AVP2-Reconstructed", "last_push": "2026-10-05", "class": "RE fork", "contents": "renderer names"}
   ],
@@ -34,8 +34,8 @@
   ],
   "A_other_generation": [
     {"name": "relith", "url": "https://github.com/alex-nax/relith", "note": "LT2.x engine replacement, NOLF1 playable"},
-    {"name": "ltjs", "url": "https://github.com/bibendovsky/ltjs", "note": "NOLF2 port on Jupiter source (leak-derived)"},
-    {"name": "lithtech-singularity", "url": "https://github.com/Open-FoM/lithtech-singularity", "note": "Jupiter revamp (leak-derived)"},
+    {"name": "ltjs", "url": "https://github.com/bibendovsky/ltjs", "note": "NOLF2 port on Jupiter source"},
+    {"name": "lithtech-singularity", "url": "https://github.com/Open-FoM/lithtech-singularity", "note": "Jupiter revamp"},
     {"name": "globalops-modernization", "url": "https://github.com/ColettesCorvette/globalops-modernization", "note": "Talon game RE"}
   ],
   "B_tools": [
@@ -107,7 +107,7 @@
     "sdw-decomp compiler rules and lemiur libmatch/relink/icfscan/permute tooling (verify on VC5)",
     "ReproBit for final certification ledger",
     "Investigate Client.exe 2.x linker anomaly",
-    "Keep jsj2008/lithtech and jmarshall23/Blood2 out of source tree (leak/unknown provenance)",
+    "Advice of October 2026, replaced for jsj2008/lithtech by docs/licensing.md: keep jsj2008/lithtech and jmarshall23/Blood2 out of the source tree until their provenance is clear",
     "Optional: contribute VC5 to decomp.me compilers"
   ]
 }

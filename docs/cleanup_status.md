@@ -20,7 +20,7 @@ prevent, and what can follow. The condition for every step was that no proven fu
 ## What the original compilers prevent
 
 - **Some declarations stay local.** Visual C++ 5 chooses registers and instruction order partly by how many names a file declares
-  before a function. 766 local engine declarations were tried with the shared header, and the change altered a proven function.
+  before a function. 769 local engine declarations were tried with the shared header, and the change altered a proven function.
 - **A few macros still select declarations per file**, for the same reason. [context_switches.tsv](../recon/knowledge/headers/context_switches.tsv)
   lists each one and the functions lost without it.
 - **Some include orders and repeated includes look odd.** They are left where a change alters the compiled code.
@@ -30,7 +30,7 @@ These limits apply to the matching build only. A port with a modern compiler can
 
 ## Open
 
-- About 1,000 local engine declarations have not been tried with the shared header yet.
+- 967 local engine declarations have not been tried with the shared header. Of those that were tried, nearly all change the code.
 - A handful of engine functions are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
 - Most of the software renderer is not reconstructed. The port does not need it.
 

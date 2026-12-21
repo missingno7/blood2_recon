@@ -1,5 +1,9 @@
 # Online projects survey (Blood II / LithTech 1.x and MSVC matching-decomp tooling)
 
+> This survey is a record of October 2026. Its remarks on the licence of Jupiter and AVP2-Reconstructed, and its advice not to use
+> Jupiter source, are replaced by [licensing.md](licensing.md). Parts of the engine source here did start from Jupiter files, which
+> [source_origins.tsv](../recon/knowledge/licensing/source_origins.tsv) lists one by one.
+
 Survey date: 2026-10-06. Machine-readable twin: `analysis/online_projects.json`.
 Method: GitHub API (`gh`), web search, and raw-file range reads of PE headers (first 1 KB and last 20 KB only; nothing
 downloaded). No compiler, archive or binary was downloaded. Nothing here was run or built.
@@ -80,8 +84,8 @@ Relevance: the `B2_LITE` item is worth checking against our shipping-flag decisi
 | project | URL | note |
 |---|---|---|
 | relith | https://github.com/alex-nax/relith | LT2.x engine **replacement** (NOLF1 playable; AVP2 next; VR). No licence, 2026-09-29. Not LT1. |
-| ltjs | https://github.com/bibendovsky/ltjs | NOLF2 source port on Jupiter source (leak-derived). |
-| lithtech-singularity | https://github.com/Open-FoM/lithtech-singularity | Jupiter revamp (Vulkan/DX12). Leak-derived. |
+| ltjs | https://github.com/bibendovsky/ltjs | NOLF2 source port on Jupiter source. |
+| lithtech-singularity | https://github.com/Open-FoM/lithtech-singularity | Jupiter revamp (Vulkan/DX12). |
 | globalops-modernization | https://github.com/ColettesCorvette/globalops-modernization | RE of a Talon game (MIT). |
 | AVP2 mod/fix repos | https://github.com/acegoibniu/AVP2-Mod-Stub , `avp2-dinput`; https://github.com/thecanonmaster/d3d7fix_avp2 | how people hook LT2 `lithtech.exe`; Talon client/server DLL interface notes. |
 | FEAR/NOLF2 modernizers | https://github.com/haekb/nolf2-modernizer , https://github.com/DR-89/fear-vr | later engines |
