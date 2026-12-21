@@ -29,7 +29,7 @@ Nothing found so far speaks against a release at the level of OpenBlood2 or vide
 | Terms differ by origin | Solved: `LICENSE`, `NOTICE`, `docs/licensing.md`, one row per file, licence lines in files adapted from Jupiter |
 | The released game source has no general permission to pass it on | Accepted by the owner. It is public elsewhere for years; notices and terms are kept |
 | Four headers of a 1998 LithTech developer pack, which the sound driver needs, have no licence text | Included so that a clone builds. They are older versions of headers that Monolith released in 1999. `NOTICE` says it |
-| A few names, macros and one clipping template of about 40 lines follow the unreleased Sudden Attack source | Open: accept, or rewrite the template and rename. Disclosed in `docs/licensing.md` |
+| A few names, macros and one clipping template of about 40 lines follow the unreleased Sudden Attack source | Accepted by the owner. Disclosed in `docs/licensing.md` |
 | Licence choice for our own work | Decided 2026-12-21: GPL-2.0-or-later for the engine code, MIT for the tools and documentation |
 
 ### Hypothetical points
