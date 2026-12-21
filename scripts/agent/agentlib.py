@@ -1018,9 +1018,10 @@ def load_patch(path):
     return patch_value(Path(path).read_bytes())
 
 
-def patch_value(data):
+def patch_value(data, allow_empty=False):
+    """A patch document. ALLOW_EMPTY: a manifest delta carries the whole change, so there may be no text edits."""
     p = json.loads(data.decode('utf-8'))
-    if not isinstance(p, dict) or not isinstance(p.get('edits'), list) or not p['edits']:
+    if not isinstance(p, dict) or not isinstance(p.get('edits'), list) or not (p['edits'] or allow_empty):
         raise ValueError('Empty TU patch')
     for e in p['edits']:
         if not isinstance(e, dict) or not all(isinstance(e.get(k), str) for k in ('file', 'old', 'new')):
@@ -1134,7 +1135,7 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'set_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
              'declare_not_linked')
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
@@ -1351,8 +1352,11 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
 
     ops: set_flags {tu, cflags: {module: flags | null for the module default}};
-         set_include_dirs {tu, include_dirs: [directory]}: the TU's complete ordered project include path. New entries must
-             be directories of the source tree; toolchain and SDK directories stay as they are listed;
+         set_include_dirs {tu, include_dirs: [directory] | null}: the TU's complete ordered project include path, or null to
+             use the suite's default. New entries must be directories of the source tree; toolchain and SDK directories
+             stay as they are listed;
+         set_default_include_dirs {include_dirs: [directory]}: the suite's default, same rules; every TU that uses the
+             default before the change must be claimed;
          add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
@@ -1402,6 +1406,15 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
         if tu_key(t) not in report['created'] + report['touched']:
             report['touched'].append(tu_key(t))
 
+    def include_dirs_change(now, dirs, what):
+        if not (isinstance(dirs, list) and dirs and all(isinstance(d, str) for d in dirs) and len(set(dirs)) == len(dirs)):
+            raise ValueError('Manifest delta %s: include_dirs is a non-empty list of distinct directories' % what)
+        foreign = [d for d in dirs if d not in now and not (
+            d == suites.SOURCE_DIR or d.startswith(suites.SOURCE_DIR + '/') and '..' not in d.split('/') and '\\' not in d)]
+        dropped = [d for d in now if d not in dirs and not suites.local_include(d)]
+        if foreign or dropped:
+            raise ValueError('Manifest delta %s: only source-tree directories may change (added %s, dropped %s)' % (what, foreign, dropped))
+
     for n, op in enumerate(value['ops'], 1):
         kind = op.get('op') if isinstance(op, dict) else None
         what = 'op %d (%s)' % (n, kind)
@@ -1432,16 +1445,21 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
         elif kind == 'set_include_dirs':
             _delta_fields(op, ('op', 'tu', 'include_dirs'), what)
             t = _delta_tu(out, op.get('tu'), what)
-            now, dirs = t.get('include_dirs', out.get('include_dirs', [])), op.get('include_dirs')
-            if not (isinstance(dirs, list) and dirs and all(isinstance(d, str) for d in dirs) and len(set(dirs)) == len(dirs)):
-                raise ValueError('Manifest delta %s: include_dirs is a non-empty list of distinct directories' % what)
-            foreign = [d for d in dirs if d not in now and not (
-                d == suites.SOURCE_DIR or d.startswith(suites.SOURCE_DIR + '/') and '..' not in d.split('/') and '\\' not in d)]
-            dropped = [d for d in now if d not in dirs and not suites.local_include(d)]
-            if foreign or dropped:
-                raise ValueError('Manifest delta %s: only source-tree directories may change (added %s, dropped %s)' % (what, foreign, dropped))
-            t['include_dirs'] = list(dirs)
+            default = out.get('include_dirs', [])
+            dirs = default if op.get('include_dirs', ()) is None else op.get('include_dirs')
+            include_dirs_change(t.get('include_dirs', default), dirs, what)
+            if op['include_dirs'] is None:
+                t.pop('include_dirs', None)
+            else:
+                t['include_dirs'] = list(dirs)
             touch(t)
+        elif kind == 'set_default_include_dirs':
+            _delta_fields(op, ('op', 'include_dirs'), what)
+            include_dirs_change(out.get('include_dirs', []), op.get('include_dirs'), what)
+            out['include_dirs'] = list(op['include_dirs'])
+            for t in tus:
+                if 'include_dirs' not in t:
+                    touch(t)
         elif kind == 'add_tu':
             _delta_fields(op, ('op', 'tu', 'after', 'before'), what)
             if ('after' in op) == ('before' in op):

@@ -106,6 +106,26 @@ class ApplyTests(unittest.TestCase):
             with self.subTest(dirs=dirs), self.assertRaisesRegex(ValueError, 'include_dirs|source-tree'):
                 apply(op(*dirs), man=man)
 
+    def test_the_default_include_path_touches_every_unit_that_uses_it(self):
+        man = json.loads(json.dumps(MAN)); man['include_dirs'] = ['src/a', 'C:/sdk']
+        man['translation_units'][0]['include_dirs'] = ['src/b', 'C:/sdk']
+        default = {'op': 'set_default_include_dirs', 'include_dirs': ['src/a', 'src/b', 'C:/sdk']}
+        out, report = apply([default], man=man)
+        self.assertEqual((out['include_dirs'], report['touched']), (default['include_dirs'], [TWO, PART]))
+        out, report = apply([default, {'op': 'set_include_dirs', 'tu': ONE, 'include_dirs': None}], man=man)
+        self.assertNotIn('include_dirs', out['translation_units'][0])
+        self.assertEqual(report['touched'], [TWO, PART, ONE])
+        for ops in ([dict(default, include_dirs=['src/a'])], [dict(default, include_dirs=None)], [dict(default, tu=ONE)],
+                    [{'op': 'set_include_dirs', 'tu': ONE}]):
+            with self.subTest(ops=ops), self.assertRaisesRegex(ValueError, 'include_dirs|source-tree|unknown fields'):
+                apply(ops, man=man)
+
+    def test_only_a_delta_may_come_without_text_edits(self):
+        empty = b'{"edits": []}'
+        self.assertEqual(A.patch_value(empty, allow_empty=True), {'edits': []})
+        with self.assertRaisesRegex(ValueError, 'Empty TU patch'):
+            A.patch_value(empty)
+
     def test_refusals(self):
         dup = json.loads(json.dumps(MAN))
         dup['translation_units'][1]['functions']['a.ren']['f'] = '0x10'
