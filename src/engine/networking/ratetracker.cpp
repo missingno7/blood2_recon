@@ -1,11 +1,10 @@
 // ratetracker.cpp -- RateTracker: a quantity's increment per second (net send/receive rates).
 // Blood II 2.1 Server.dll 0x1b411 (ctor), 0x1b426 (Update), 0x1b452 (Cycle): the whole TU (link order
 // parse_world_info.cpp < ratetracker.cpp < s_client.cpp).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/ratetracker): Jupiter runtime/shared/src/ratetracker.cpp, unchanged code (the
 //   AVP2-Reconstructed copy has the same bodies); RateTracker::Init(float) is not linked in Server.dll.
-// Layout (total, seconds, cycle time) as managers netmgr_lt1.h [STRICT IncSendCounter / IsClientInTrouble].
+// Layout (total, seconds, cycle time) as managers netmgr_lt1.h (IncSendCounter / IsClientInTrouble).
 // Ours: these comments.
 
 #include "bdefs.h"

@@ -1,4 +1,4 @@
-// Lead-owned startup ABI. CmdLineArgs is the seed's pointer/count record,
+// Reconstructed startup ABI. CmdLineArgs is the seed's pointer/count record,
 // independently recovered from both native entry paths. No shared header edits.
 #define __CLIENTSHELL_METHODS__
 #include "bdefs.h"
@@ -131,7 +131,7 @@ BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
 }
 
 
-// Private ordinary-source fragment for the Client startup body at RVA 0x3200.
+// Reconstructed Client startup body at RVA 0x3200.
 // Primary source ancestry: pinned AVP2 src/kernel/sys/win/client.cpp at
 // 589e337b99e89de37529e1d7cc41999ea90f3528, source SHA-256
 // 64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b.
@@ -287,7 +287,7 @@ END_MAINLOOP:
     return nExitValue;
 }
 
-// OURS private boundary declarations/prefix view, all measured in native3700.
+// OURS: local boundary declarations/prefix view, all measured in native3700.
 // Reuse genuine/recovered shared layouts, never alter shared headers.
 #include "musicmgr.h"
 #include "soundmgr.h"

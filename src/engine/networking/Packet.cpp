@@ -1,6 +1,5 @@
 // Packet.cpp -- packet allocation (free list) and the out-of-line CPacket members.
-//
-// SEED-PASS CANDIDATE (Blood II reconstruction, packet strand) -- NOT original Monolith source.
+// RECONSTRUCTED (Blood II reconstruction, packet strand) -- NOT original Monolith source.
 // Original: C:\proj\DE\NewNet\Packet.cpp (Shogo 2.2 debug server.dll; its ASSERTs: line 36
 //   "g_FreePackets.GetSize() == g_nPacketsAllocated", lines 113 / 146 "(m_ReadWritePos+len) <= m_wMaxPacketLen").
 //   Blood II 2.1 Server.dll: between objectmgr.cpp and PacketCompress.cpp (alphabetical link order), 0x1af58..0x1b1fe.
@@ -8,7 +7,7 @@
 //   arguments (Init(MAX_PACKET_LEN, MAX_PACKET_LEN)); LT1 member names (debug ASSERTs) and LT1 function names
 //   from the Shogo Linux server.dll symbols (ShutdownRefObj, Append, WriteRaw, SmartPointer<CPacket>).
 //   packet_Term expands the delete loop inline; WriteString's zero byte is a function-scope local.
-// Ours: comments, local names, the placement of the debug ASSERTs (codegen-neutral in release).
+// Ours: comments, local names, the placement of the debug ASSERTs (release-neutral in release).
 
 #include "bdefs.h"
 #include "packet.h"

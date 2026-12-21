@@ -2,10 +2,8 @@
 // Original header: Huffman.h (paired debug source path); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
 // OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // Huffman.h -- static Huffman coder used for packet compression (Huffman tables are built offline by
 // HuffmanBuilder and loaded from a file by the server; see CServerMgr::Init).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Original: C:\proj\DE\Shared\Huffman.cpp / Huffman.h (Shogo 2.2 debug build source path of the .cpp).
 // Names: classes HNode, Huffman, HBNode, HuffmanBuilder, struct HRep and every method name/parameter list

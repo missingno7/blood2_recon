@@ -5,11 +5,8 @@
 // Layout: allocation 0x28, zero ten dwords, copy init seven dwords to +8;
 // current file +0, ID +4, init +8, user data +0x24, global pointer VA0x490308.
 // OURS: comments and unknown callback names; native code/protected callers determine ABI.
-// 2026-10-14 (evidence, docs/vc5_phase_model.md section 4): ftc_ProcessPacket reads and writes through the LT1
-//   typed wrappers; native calls ReadType<WORD>, ReadType<DWORD> and WriteType<WORD> out of line at every site
-//   (the VC5 per-caller inline budget signature of wrapper calls). Its packet-ID test guards a block instead of
-//   returning: native sends that path to the shared CPacketRef destructor test (0x23489, keeping the entry
-//   xor edi,edi alive), which a return statement would fold past.
+// Keep typed packet wrappers and the guarded block for shared CPacketRef cleanup.
+// Client.exe 0x23489 is the shared destructor path.
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols)
 #include <string.h>
 #include "servermgr_lt1.h"

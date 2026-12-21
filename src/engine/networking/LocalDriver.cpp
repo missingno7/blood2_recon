@@ -1,7 +1,6 @@
 // LocalDriver.cpp -- the local (same process) network driver: the client's and the server's
 // CLocalDriver talk to each other directly, without a transport.
 // Blood II 2.1 Server.dll 0x13048..0x1375f (the whole TU), Client.exe 0x35570..0x35dcb.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\NewNet\LocalDriver.cpp (Shogo 2.2 debug server.dll path).
 // Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/kernel/net/localdriver.cpp +
@@ -10,7 +9,7 @@
 // Names: Shogo Linux server.dll symbols (CPacketHolder, CLocalDriver methods and their parameter types,
 //   CreateLocalDriver -- kept under the AVP2 name ld_CreateDriver that NetMgr.cpp's AddDriver binds);
 //   member names (A).
-// Code generation [STRICT, both modules]: every function of the file is compiled without optimization
+// Code generation [, both modules]: every function of the file is compiled without optimization
 //   (frame pointer, `this` spilled, no register allocation) while inline expansion stays on (the
 //   CBaseDriver constructor / destructor are expanded) and the template COMDAT CMoArray::GetArray is
 //   optimized (Server.dll 0x1375f `mov eax,[ecx]; ret`). That is what `#pragma optimize("", off)` around
@@ -29,7 +28,7 @@
 #define DISCONNECTREASON_LOCALDRIVER	1
 
 
-// Packet buffer (0x1c bytes [STRICT new 0x1c]). Holders are kept on a size-sorted free list and
+// Packet buffer (0x1c bytes (new 0x1c)). Holders are kept on a size-sorted free list and
 // a doubly-linked waiting list.
 class CPacketHolder
 {
@@ -47,7 +46,7 @@ public:
 };
 
 
-// 0xa0 bytes [STRICT new 0xa0]; vtable Server.dll 0x424f8 (CBaseDriver's 26 slots + 4).
+// 0xa0 bytes (new 0xa0); vtable Server.dll 0x424f8 (CBaseDriver's 26 slots + 4).
 class CLocalDriver : public CBaseDriver
 {
 public:

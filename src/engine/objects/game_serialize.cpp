@@ -2,7 +2,6 @@
 // and their per-object helpers. Blood II 2.1 Server.dll 0xcc07..0xe260 (the whole TU: after
 // FullIntersectLine.cpp, before geomroutines.cpp's static initializer at 0xe261) and its Client.exe copy
 // 0x25710..0x2721f (the client links the server for local games).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/server/game_serialize.cpp (LT2.2 Talon,
 //   community byte-matching reconstruction) with our back-evolution edits.
@@ -39,10 +38,10 @@
 #include "world_portal.h"
 
 // CPacket::m_ErrorFlags bit 0: the packet is a save-game message (object references by serialize ID;
-// slmessagehelper.cpp) [STRICT]. Name ours.
+// slmessagehelper.cpp) . Name ours.
 #define PACKETFLAG_SAVING       1
 
-// The size the object messages may grow to (ours: name; 0x2000 [STRICT]).
+// The size the object messages may grow to (ours: name; 0x2000).
 #define SERIALIZE_PACKET_LEN    0x2000
 
 #define INVALID_SERIALIZEID	0xFFFF

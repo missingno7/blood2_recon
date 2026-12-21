@@ -1,7 +1,7 @@
 // OURS: ordinary reconstruction of native LT1 console command callbacks.
 // Ancestry: assets/external/gh_avp2_recon/src/client/consolecommands.cpp; native Blood II
 // bytes, data and call lifetimes establish target differences. Original target filename/TU
-// attribution remains uncertain; strict proof is recorded per image in the ledger.
+// attribution remains uncertain.
 #define __CLIENTSHELL_METHODS__ // This TU calls InitConsole and SendCommandToServer.
 #include <new.h>
 #include <stdio.h>
@@ -445,7 +445,7 @@ void con_SoftSky(int argc, char *argv[])
     CClientMgr *pClientMgr = g_pClientMgr2;
     if(!pClientMgr)
         return;
-    memset(pClientMgr->m_Unk_101C, 0, sizeof(pClientMgr->m_Unk_101C));
+    memset(pClientMgr->m_SoftSkyTextures, 0, sizeof(pClientMgr->m_SoftSkyTextures));
     if(argc > 0)
     {
         _AddSoftSkyTexture(pClientMgr, 0, argv[0], "_lf.dtx");
@@ -456,7 +456,7 @@ void con_SoftSky(int argc, char *argv[])
         _AddSoftSkyTexture(pClientMgr, 5, argv[0], "_fr.dtx");
     }
     if(r_IsRenderInitted())
-        r_GetRenderStruct()->SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
+        r_GetRenderStruct()->SetSoftSky((SharedTexture **)pClientMgr->m_SoftSkyTextures);
 }
 
 // Target helper at RVA 0x17a70; native name is supported by the Shogo Mac sibling symbol.
@@ -469,7 +469,7 @@ void _AddSoftSkyTexture(CClientMgr *pClientMgr, int nIndex, char *pTexture, char
     ref.m_FileType = FILE_ANYFILE;
     ref.m_pFilename = filename;
     SharedTexture *pSharedTexture = cm_AddSharedTexture(pClientMgr, &ref);
-    pClientMgr->m_Unk_101C[nIndex] = (DDWORD)pSharedTexture;
+    pClientMgr->m_SoftSkyTextures[nIndex] = (DDWORD)pSharedTexture;
     if(!pSharedTexture)
         dsi_PrintToConsole("Unable to find sky texture '%s'", filename);
 }
@@ -590,7 +590,7 @@ DECommandStruct g_LTCommandStructs[30] = {
 };
 LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
 
-// OUR candidate body for the existing Scale callback registration.
+// OUR reconstructed body for the existing Scale callback registration.
 // AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
 // Blood II Client.exe command-table/atlas entry: RVA 0x17490, 104 bytes.
 // Uses the current TU's consumed INPUTEX::ScaleTrigger view; no API or layout change is proposed.

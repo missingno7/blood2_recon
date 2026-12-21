@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_PARTICLE_SYSTEM_H
-#define OURS_PARTICLE_SYSTEM_H
+#ifndef ENGINE_PARTICLE_SYSTEM_H
+#define ENGINE_PARTICLE_SYSTEM_H
 
 #include "client_de.h"
 #include "sprite_lt1.h"

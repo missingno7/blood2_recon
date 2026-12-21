@@ -5,7 +5,7 @@
 // Names: input_Init and input_IsInitted follow a Jupiter naming hypothesis; native symbols are not recovered.
 // OURS: input_Init's int return type is inferred from the verified full-EAX return bytes; the original declaration type remains uncertain.
 // OURS: callback identity follows seed ancestry and the target DirectInput EnumDevices pointer; native scope is uncertain.
-// Verification: Client.exe input_Init EXACT_MATCH at 0x2c940 and input_IsInitted EXACT_MATCH at 0x2ca70. Server.dll does not compile this TU.
+// Client.exe: input_Init 0x2c940; input_IsInitted 0x2ca70.
 #include "input_lt1.h"
 #include "input_bindings.h"
 #include <stdio.h>
@@ -44,14 +44,14 @@ struct ConsoleState_t;
 DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
 void cc_SetConsoleVariable(ConsoleState_t*,char*,char*);
 void cc_HandleCommand(ConsoleState_t*,char*);
-// The accepted OURS InputMgr tag at 0x2c8e0 is the console-variable node in the
-// AVP2 ancestry, not the public interface table. Preserve its ledger identity.
+// OURS: InputMgr at 0x2c8e0 is the console-variable node in the
+// AVP2 ancestry; its native class spelling remains unknown.
 struct InputMgr {
-    TriggerAction *field0;
-    DECommandVar_t *field4;
+    TriggerAction *m_pTriggerAction;
+    DECommandVar_t *m_pCommandVar;
     InputMgr *next;
     ~InputMgr(); // OURS: restored ancestor CV-node destructor; native class spelling remains unknown.
-    InputMgr() { field0=0; field4=0; }
+    InputMgr() { m_pTriggerAction=0; m_pCommandVar=0; }
     char *GetCommandName();
     void InitCommandVar();
     void SetFloat(float);
@@ -220,7 +220,7 @@ static int input_ShowDeviceObjects(char*);
 
 BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName);
 
-// PRIVATE WORKER FRAGMENT -- bounded Blood II input.cpp recovery.
+// Reconstructed Blood II input-device bindings.
 // Seed ancestry: AVP2-Reconstructed kernel/sys/win/input.cpp, adapted to the existing LT1 views.
 // DirectInputDevice2 QueryInterface and Poll are supported by Client.exe oracle calls.
 // Integrator supplies CTriggerActionConsoleVar alias/methods, InputMgr globals, and prototypes.
@@ -705,8 +705,8 @@ static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID
 // Native ClearBindings and AddBinding inline this unlink before deallocating the CV node.
 inline InputMgr::~InputMgr()
 {
-    field0 = 0;
-    field4 = 0;
+    m_pTriggerAction = 0;
+    m_pCommandVar = 0;
     if (g_pInputMgrHead == this) {
         g_pInputMgrHead = next;
     } else {
@@ -726,21 +726,21 @@ inline InputMgr::~InputMgr()
 // continuity with the accepted deleting-destructor reconstruction.
 // OURS: restore the surviving Jupiter CV-node accessor source branch; field aliases remain reconstructed.
 inline char *InputMgr::GetCommandName() {
- if (field0 == LTNULL) return LTNULL;
- return field0->m_pAction->m_ActionName;
+ if (m_pTriggerAction == LTNULL) return LTNULL;
+ return m_pTriggerAction->m_pAction->m_ActionName;
 }
 
-inline void InputMgr::InitCommandVar() {field4=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
+inline void InputMgr::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
 
 // OURS: null-first like GetCommandName; Client.exe 0x2cf10 inlines it with the null case as the fall-through
 // (fldz, jmp) and the node load after it at all three console-variable sites of input_ReadInput.
 inline float InputMgr::GetFloat() {
- if (field4 == LTNULL) return 0.0f;
- return field4->floatVal;
+ if (m_pCommandVar == LTNULL) return 0.0f;
+ return m_pCommandVar->floatVal;
 }
 
 inline void InputMgr::SetFloat(float val) {
- char text[100]; if(field0) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
+ char text[100]; if(m_pTriggerAction) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
  cc_SetConsoleVariable((ConsoleState_t*)g_pInputConsoleState,GetCommandName(),text); }
 }
 
@@ -1345,7 +1345,7 @@ int input_AddBinding(InputMgr *pMgr,
 	pAction->m_RangeHigh = rangeHigh;
 	pAction->m_pConsoleVar = pConVar;
 
-    if (pConVar != LTNULL) pConVar->field0 = pAction;
+    if (pConVar != LTNULL) pConVar->m_pTriggerAction = pAction;
 
 	// If pActionDef is LTNULL then it's a console string.
 	pAction->m_pAction = pActionDef;

@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_DE_WORLD_H
-#define OURS_DE_WORLD_H
+#ifndef ENGINE_DE_WORLD_H
+#define ENGINE_DE_WORLD_H
 
 // Engine declarations for de_mainworld.cpp.
 

@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SHELLBIND_H
-#define OURS_SHELLBIND_H
+#ifndef ENGINE_SHELLBIND_H
+#define ENGINE_SHELLBIND_H
 
 // Engine declarations for shellbind.cpp.
 

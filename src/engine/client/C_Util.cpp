@@ -1,6 +1,5 @@
 // C_Util.cpp -- client manager utilities (slice): error handling, command forwarding, object map.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file name: C_Util.cpp (Mac Shogo 2000-11 traceback TU name, SIBLING_SYMBOL); Blood II 2.1
 //   Client.exe 0x1600..0x2970 (link order between bindmgr.cpp and classbind.cpp). Only this slice is
 //   reconstructed. Native remainder recovery retains ordinary LT1 algorithms.
@@ -230,7 +229,7 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_Flags|=0x10;
         if(s->m_pSprite) {
             spr_UpdateTracker(&s->m_SpriteTracker,ms);
-            // OURS form: if/else texture store (measured: the ?: spelling is not strict).
+            // Keep the conditional texture store in this form for historical compiler output.
             if(s->m_SpriteTracker.m_pCurFrame) s->m_pCurTexture=(SharedTexture *)s->m_SpriteTracker.m_pCurFrame->m_Value;
             else s->m_pCurTexture=NULL;
         }
@@ -455,7 +454,7 @@ void cm_TagUsedTextures(CClientMgr *pMgr)
     head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head;
     for(p=head->m_pNext;p!=head;p=p->m_pNext) TagTexture(((ParticleSystem_t *)p->m_pData)->m_pCurTexture);
     TagTexture(pMgr->m_pMasterPalette);
-    for(i=0;i<6;++i) TagTexture((SharedTexture *)pMgr->m_Unk_101C[i]);
+    for(i=0;i<6;++i) TagTexture((SharedTexture *)pMgr->m_SoftSkyTextures[i]);
     CUtilRenderView_OURS *render=(CUtilRenderView_OURS *)&g_Render;
     if(render->m_bInitted) {
         TagTexture(render->m_pEnvMap);

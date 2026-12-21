@@ -1,7 +1,6 @@
 // s_client.cpp -- the server's client handling: connection setup and removal, attachments, client
 // states, putting clients into the world, the per-frame client update (object changes, events, sound
 // tracks, object removes) and the sky. Blood II 2.1 Server.dll 0x1b46b..0x1d5e2 (the whole TU).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_client.cpp is the structural seed
 //   (function set and order, statement structure); most bodies are back-evolved / decompiled to the LT1
@@ -31,7 +30,7 @@
 #include "PacketCompress.h"
 #include "world_node.h"
 
-// LT1 server-to-client packet IDs (values [STRICT]; names (A) unless marked).
+// LT1 server-to-client packet IDs (values ; names (A) unless marked).
 #define SMSG_NETPROTOCOLVERSION	4
 #define SMSG_UNLOADWORLD		5
 #define SMSG_LOADWORLD			6
@@ -49,7 +48,7 @@
 #define SMSG_PRELOADLIST		21
 #define SMSG_COMPRESSIONTABLE       22      // OURS
 
-#define LT_NET_PROTOCOL_VERSION     5       // [STRICT sm_OnNewConnection] (A name)
+#define LT_NET_PROTOCOL_VERSION     5       // (sm_OnNewConnection) (A name)
 
 // Preload list types (SMSG_PRELOADLIST) and the file types of the cache list (A).
 #define PRELOADTYPE_START		0
@@ -67,7 +66,7 @@
 #define COMPRESSIONTABLE_END        2
 #define COMPRESSIONTABLE_CHUNKSIZE  0x300
 
-// Client states, putting-into-world stages, flags (values [STRICT]; names (J) unless marked).
+// Client states, putting-into-world stages, flags (values ; names (J) unless marked).
 #define CLIENT_CONNECTED			0
 #define CLIENT_PUTTINGINWORLD		2
 #define PUTTINGINTOWORLD_LOADINGWORLD	0
@@ -114,8 +113,8 @@ typedef struct FTInitStruct_t
     CNetMgr         *m_pNetMgr;
     CBaseConn       *m_ConnID;
 } FTInitStruct;
-#define FTSFLAG_LOCAL               (1<<2)  // [STRICT sm_OnNewConnection] (A)
-#define FFLAG_SENDWAIT              (1<<1)  // [STRICT sm_OnNewConnection] (A)
+#define FTSFLAG_LOCAL               (1<<2)  // (sm_OnNewConnection) (A)
+#define FFLAG_SENDWAIT              (1<<1)  // (sm_OnNewConnection) (A)
 
 struct FTServ_t*    fts_Init(FTInitStruct *pStruct, DDWORD flags);                  // 0xaee4
 void        fts_Term(struct FTServ_t *hServ);                                       // 0xaf9a
@@ -166,7 +165,7 @@ struct VisitPVSRequest
     void            *m_pUserData;   // +0x18
     D_WORD          m_VisitCode;    // +0x1c (DObject::m_WTFrameCode of the objects added)
 };
-DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT [STRICT])
+DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
 extern VisitPVSRequest *g_pCurVisitRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; OURS: name)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree).

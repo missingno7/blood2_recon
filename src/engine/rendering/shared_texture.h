@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SHARED_TEXTURE_H
-#define OURS_SHARED_TEXTURE_H
+#ifndef ENGINE_SHARED_TEXTURE_H
+#define ENGINE_SHARED_TEXTURE_H
 
 #include "dlink.h"
 

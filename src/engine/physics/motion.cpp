@@ -36,14 +36,14 @@ public:
 
 typedef struct MotionInfo_t
 {
-    DObject     *m_pObj;            // +0x00 [STRICT GetPhysicsVector] (A)
+    DObject     *m_pObj;            // +0x00 (GetPhysicsVector) (A)
     float       m_dt;               // +0x04 (A)
     DDWORD      m_Flags;            // +0x08 (A)
     DVector     *m_pVelocity;       // +0x0c (A)
     DVector     *m_pAcceleration;   // +0x10 (A)
-    DVector     m_Force;            // +0x14 [STRICT serverde_impl.cpp GetGlobalForce] (ours: names of the force fields)
-    DVector     m_ForceDir;         // +0x20 [STRICT SetForce]
-    float       m_ForceMag;         // +0x2c [STRICT SetForce]
+    DVector     m_Force;            // +0x14 (serverde_impl.cpp GetGlobalForce) (ours: names of the force fields)
+    DVector     m_ForceDir;         // +0x20 (SetForce)
+    float       m_ForceMag;         // +0x2c (SetForce)
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
@@ -114,7 +114,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 {
                     VEC_NORM(q);
                     slopeAccel = q.Cross(*n);
-                    // OURS: scalar name; staging proven by Shogo debug 0x34769..0x3478e.
+                    // OURS: scalar name inferred from Shogo debug 0x34769..0x3478e.
                     float fAccelMag = (float)sqrt(accelMagSqr);
                     a = slopeAccel * fAccelMag;
                 }

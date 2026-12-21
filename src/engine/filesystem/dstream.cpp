@@ -11,11 +11,7 @@
 //   strict in both modules. WriteString uses the header's template operator<< (the by-value
 //   temporary is visible in the code). The Shogo Linux server.dll has DStream::ReadString/WriteString
 //   right after dhashtable's functions, i.e. an engine file of their own.
-// TU context: with only bdefs.h + dstream.h one SIB byte of ReadString differs ([pStr+len] vs the
-//   original [len+pStr]); VC5's operand order depends on the amount of preceding declarations
-//   (docs/seed_pass/util.md section 2). Including the released server_de.h (the engine's own
-//   interface header) reproduces it in both modules. That this file included server_de.h is OUR
-//   hypothesis -- the original include list is unknown; it stands for "the real, larger context".
+// Keep server_de.h included to preserve historical compiler output; original header ownership is uncertain.
 // Ours: everything except the class/method names and signatures (released header).
 
 #include "bdefs.h"

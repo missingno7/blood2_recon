@@ -1,6 +1,5 @@
 // CSBase.cpp -- the obsolete HMESSAGE helpers of CSBase (base of ClientDE and ServerDE), forwarding to
 // the LMessage interface.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS. Released interface: AppHeaders CSBase.h / lmessage.h. Original
 //   function names: the RETURN_ERROR strings of Blood II 2.1 Server.dll (0x485f..0x5104); in link
@@ -13,7 +12,6 @@
 //   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly
 //   (Server.dll 0x12a5b: forwards to the packet). That class and method name are OURS
 //   (LMessageImpl::ReadStringPointer) until lmessage.cpp is reconstructed.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments, local names.
 
 #include "bdefs.h"

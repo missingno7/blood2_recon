@@ -1,5 +1,4 @@
 // de_objects.cpp -- LT1 object BSP membership and PolyGrid leaf links.
-//
 // LT1 ownership is a hypothesis supported by the contiguous Shogo object symbol family and the
 // later AVP2-Reconstructed src/world/de_nodes.cpp and src/world/de_objects.cpp descendants.
 // The later split is not treated as an LT1 TU boundary. This is ordinary recovered source,
@@ -222,7 +221,7 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 // gr_SetupTransformation with the grid's position/rotation/scale here, as the native call shows).
 // Server 0x811b: EXACT with the extents form below. OURS, from the Shogo debug body (0x1482b): the
 // half extents are one DVector local (ext [ebp-0x4c], between pts and mat) with ext.y = 127.0f,
-// and the eight corners copy its components; the AVP2 seed's halfX/halfZ floats were not strict.
+// and the eight corners copy its components; the AVP2 seed's halfX/halfZ float intermediates change historical compiler output.
 // Client 0x1c9d0: 49 of 620 bytes differ (inlined MatVMul_InPlace_H x87 operand grouping; open).
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 {
@@ -294,7 +293,7 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 		else
 		{
 			dl_Insert(pNode->m_Objects.m_pPrev, (DLink *)((BYTE *)pObject + 0x0c));
-			if (pObject->m_ObjectType == 7)
+			if (pObject->m_ObjectType == OT_POLYGRID)
 				obj_AddPolyGridToLeaves(pWorldBsp, (PolyGrid *)pObject);
 		}
 
@@ -319,13 +318,12 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 		pObject->m_pBspLinks = 0;
 	}
 
-	if (pObject->m_ObjectType == 7)
+	if (pObject->m_ObjectType == OT_POLYGRID)
 		obj_RemovePolyGridFromLeaves((PolyGrid *)pObject);
 }
 
 
 // de_objects.cpp -- world-model forward and inverse transforms.
-//
 // Ownership evidence: AVP2-Reconstructed src/world/de_objects.cpp contains
 // obj_SetupWorldModelTransform (LITHTECH 0x004306c0); AVP2 and the later Jupiter source keep this
 // routine in de_objects.cpp, while MoveObject.cpp only declares/calls it. Blood II's Server.dll
@@ -341,7 +339,7 @@ struct WorldModelInstance_t;
 struct OriginalWorldBspTransformView
 {
 	BYTE        m_Unk_00[0x11c];
-	DVector     m_WorldTranslation;     // +0x11c (de_world_lt1.h, strict world layout)
+	DVector     m_WorldTranslation;     // +0x11c (de_world_lt1.h, world layout)
 };
 
 struct WorldDataTransformView
@@ -405,10 +403,9 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 }
 
 // Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.
-// OUR candidate for Blood II's DebugOut boundary, back-evolved from
+// OUR reconstruction of Blood II's DebugOut boundary, back-evolved from
 // AVP2-Reconstructed src/world/de_objects.cpp and checked against Client.exe
-// 0x1dba0 (57 bytes) and Server.dll 0x890b (50 bytes).
-//
+// 0x1dba0 and Server.dll 0x890b.
 // The AVP2 seed uses _vsnprintf(msg, 9999, ...). Both Blood II images instead
 // pass exactly (destination, format, va_list) to a three-argument formatter,
 // consistent with vsprintf. Source ownership in Blood II remains uncertain;

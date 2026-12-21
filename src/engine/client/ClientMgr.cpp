@@ -1,6 +1,5 @@
 // ClientMgr.cpp -- the client manager, Blood II 2.1 Client.exe 0xdf60..0x1037f.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file name: ClientMgr.cpp (Jupiter/AVP2/Mac Shogo agree; Blood II link order and the
 //   g_DLinkBank(64, 1024) initialiser that Jupiter keeps in clientmgr.cpp locate the TU at 0xdf60).
 // Seeds: Jupiter runtime/client/src/clientmgr.cpp (CREATED November 7 1996; the g_DLinkBank
@@ -1174,7 +1173,7 @@ CClientMgr* cm_Init()
 	pClientMgr->m_ModelHookUser = DNULL;
 	pClientMgr->m_nResTrees = 0;
 	pClientMgr->m_pMasterPalette = DNULL;
-	memset(pClientMgr->m_Unk_101C, 0, sizeof(pClientMgr->m_Unk_101C));
+	memset(pClientMgr->m_SoftSkyTextures, 0, sizeof(pClientMgr->m_SoftSkyTextures));
 
 	pClientMgr->m_pMessageHelper = new CLMessageHelper(pClientMgr);
 	if(!pClientMgr->m_pMessageHelper)

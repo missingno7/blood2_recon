@@ -1,7 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // AVP2 demomgr.cpp back-evolution, Shogo sibling names, measured LT1 fields.
-// Eleven methods strict in private probe; All eleven emitted methods require strict verification.
-// OURS candidate: DemoMgr::StartPlayback, guided by AVP2-Reconstructed CDemoMgr::PlayDemo.
+// OURS: StartPlayback follows AVP2-Reconstructed CDemoMgr::PlayDemo.
 #include "clientmgr_lt1.h"
 #include "streamsim.h"
 #include "dstream.h"

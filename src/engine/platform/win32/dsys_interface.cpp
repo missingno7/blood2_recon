@@ -1,6 +1,5 @@
 // dsys_interface.cpp -- the server engine's system interface (dsi_*): startup/shutdown of the engine
 // subsystems, error messages from the message DLL, loading of the object module and server shell.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\dsys_interface.cpp (ASSERT path in the Shogo 2.2 debug server.dll).
 // Names: every function name and the globals g_StringMap/g_hResourceModule agree with the symbolised
@@ -14,7 +13,6 @@
 //   build: names OURS); dsi_PrintToConsole/dsi_OnMemoryFailure report through the server
 //   application's ServerAppHandler; dsi_OnReturnError is empty (its body is folded with other empty
 //   functions at 0x25cdb, among them df_Term).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments, local names, the names of the extra init/term pair.
 // Client.exe (DE_CLIENT_COMPILE; legacy seed pass, docs/seed_pass/jupiter_legacy.md): the same file is
 //   compiled into Client.exe (0x21490..0x22519, between DStream and dtxmgr in link order); the server part

@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SERVERMGR_INL_H
-#define OURS_SERVERMGR_INL_H
+#ifndef ENGINE_SERVERMGR_INL_H
+#define ENGINE_SERVERMGR_INL_H
 
 #include "servermgr_lt1.h"
 

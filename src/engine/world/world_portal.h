@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_WORLD_PORTAL_H
-#define OURS_WORLD_PORTAL_H
+#ifndef ENGINE_WORLD_PORTAL_H
+#define ENGINE_WORLD_PORTAL_H
 
 #include "basetypes_de.h"
 

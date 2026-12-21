@@ -1,7 +1,6 @@
 // slmessagehelper.cpp -- SLMessageHelper, the server's LMessageHelper: reads / writes object references
 // (object ID, or serialize ID for save games) and formatted HSTRINGs for LMessageImpl.
 // Blood II 2.1 Server.dll 0x28a96..0x28be5 (the whole TU; vtable 0x42bf0).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Provenance: BINARY_DECOMPILED from Server.dll; statement structure cross-checked against the Shogo Linux
 //   server.dll (GCC, unoptimized) bodies of the same methods. No seed text.
@@ -13,10 +12,10 @@
 #include "servermgr_lt1.h"
 #include "shellbind.h"
 
-// The object's serialize ID (save games): DObject +0x6a [STRICT ReadObjectFL / WriteObject] (ours: name).
+// The object's serialize ID (save games): DObject +0x6a (ReadObjectFL / WriteObject) (ours: name).
 #define OBJ_SERIALIZEID(pObj)   (*(D_WORD*)((DBYTE*)(pObj) + 0x6a))
 
-// CPacket::m_ErrorFlags bit 0 [STRICT]: the message is being saved / loaded (object references go by
+// CPacket::m_ErrorFlags bit 0: the message is being saved / loaded (object references go by
 // serialize ID instead of object ID). Name ours.
 #define PACKETFLAG_SAVING       1
 

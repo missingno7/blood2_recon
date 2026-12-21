@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_CLIENT_MUSIC_MGR_H
-#define OURS_CLIENT_MUSIC_MGR_H
+#ifndef ENGINE_CLIENT_MUSIC_MGR_H
+#define ENGINE_CLIENT_MUSIC_MGR_H
 
 #include "musicmgr.h"
 

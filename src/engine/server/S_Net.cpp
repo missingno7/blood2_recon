@@ -1,6 +1,5 @@
 // S_Net.cpp -- the server's network side: connection notifications, sending to clients, server events,
 // incoming packet dispatch and the packet handlers. Complete for Blood II 2.1 Server.dll 0x1dbd5..0x1ec6f.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_net.cpp with our back-evolution
 //   edits. Original: C:\proj\DE\MiniServ\S_Net.cpp (Shogo 2.2 debug build path); Blood II 2.1 Server.dll
@@ -49,7 +48,7 @@
 #define PUTTINGINTOWORLD_LOADEDWORLD	1
 #define PUTTINGINTOWORLD_PRELOADED		3
 
-// Object change flags (LT1 s_object.h; values [STRICT FillPacketFromInfo], names AVP2).
+// Object change flags (LT1 s_object.h; values (FillPacketFromInfo), names AVP2).
 #define CF_NEWOBJECT		(1<<0)
 #define CF_POSITION			(1<<1)
 #define CF_ROTATION			(1<<2)

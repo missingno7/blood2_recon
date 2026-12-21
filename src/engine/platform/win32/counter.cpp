@@ -1,5 +1,4 @@
 // counter.cpp -- high-resolution profiling counters (QueryPerformanceCounter).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/kernel/src/sys/win/counter.cpp). In Blood II 2.1
 //   the code (0x47bb..0x485e) lies between the collision/console code and CSBase, consistent with
@@ -8,7 +7,6 @@
 //   statements. Back-evolved to 2.1: no g_CountDiv/CountDivSetter (Win2K-era addition), so
 //   EndMicro returns raw ticks; cnt_NumTicksPerSecond only in the client, no CountPercent.
 // StartMicro and StartMS have identical code; the linker folded them (both resolve to 0x47e0).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments.
 
 #include "bdefs.h"

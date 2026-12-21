@@ -2,7 +2,6 @@
 // game's object.dll), its PhysicsLT / CommonLT helper objects, and the si_* functions that fill the
 // ServerDE function pointer table. Blood II 2.1 Server.dll 0x211b4..0x25cda (the whole TU) and its
 // Client.exe copy (0x4e3c0..0x55100; the client links the server for local games).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original: C:\proj\DE\MiniServ\serverde_impl.cpp (path in the Shogo 2.2 debug server.dll; the Dreamcast
 //   KISS build names LITH\DE\MiniServ\serverde_impl.cpp). Link position: after server_interface.cpp's
@@ -18,9 +17,7 @@
 //   members and their prototypes are the released Blood II AppHeaders (server_de.h, physics_lt.h,
 //   common_de.h); RETURN_ERROR function names are the strings in the image. Everything else (struct views,
 //   local names, comments) is OURS.
-// Layout views: the parts of engine structures this TU reads that servermgr_lt1.h does not spell out are
-//   declared here as views (SI* types, OURS) instead of growing the shared header (TU-context: the shared
-//   header's declaration count shifts S_Net.cpp's code, recon/engine/LOG.md).
+// OURS: TU-local structure views preserve the shared header declaration context.
 #define __SOUNDTRACK_ISDONE__   // OURS: CSoundTrack::IsDone inline for si_IsSoundDone (servermgr_lt1.h guard)
 #include <string.h>
 #include <stdio.h>
@@ -45,7 +42,7 @@
 #include "quat_lt1.h"
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of engine structures; offsets [STRICT] from this TU's code.
+// Views (OURS) of engine structures; offsets  from this TU's code.
 // ---------------------------------------------------------------------------------------------
 
 // Light table sample: b, g, r (+ pad), 4 bytes (w_DoLightLookup indexes by 4).
@@ -922,8 +919,8 @@ DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
         pFrame = ((SIModelInstance*)pInstance)->m_pCurKeyFrame;
         if(pFrame)
         {
-            VEC_ADD(*pMin, pFrame->ours_min04, pObj->m_Pos);
-            VEC_ADD(*pMax, pFrame->ours_max10, pObj->m_Pos);
+            VEC_ADD(*pMin, pFrame->m_MinBounds, pObj->m_Pos);
+            VEC_ADD(*pMax, pFrame->m_MaxBounds, pObj->m_Pos);
             return LT_OK;
 }
 
@@ -1220,7 +1217,7 @@ static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)
 
             VEC_SUB(vTo, pObj->m_Pos, g_ConeCenter);
             distSqr = VEC_MAGSQR(vTo);
-            if(distSqr < pObj->m_Radius*g_ConeRadiusTimes2 + pObj->m_Unk_64 + g_ConeRadius)
+            if(distSqr < pObj->m_Radius*g_ConeRadiusTimes2 + pObj->m_TestRadiusSqr + g_ConeRadius)
             {
                 pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
                 pLink->m_hObject = pObj;
@@ -1300,7 +1297,7 @@ NextNode:
 
         VEC_SUB(vTo, pObj->m_Pos, *g_pSphereTouchPos);
         distSqr = VEC_MAGSQR(vTo);
-        if(distSqr < pObj->m_Radius*g_SphereTouchRadiusTimes2 + pObj->m_Unk_64 + g_SphereTouchRadiusSqr)
+        if(distSqr < pObj->m_Radius*g_SphereTouchRadiusTimes2 + pObj->m_TestRadiusSqr + g_SphereTouchRadiusSqr)
         {
             pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
             pLink->m_hObject = pObj;
@@ -2855,10 +2852,10 @@ static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
 
     pModel = (ModelLoadView*)ToModel(pObj)->m_AnimTracker.m_pModel;
-    if(!pModel->ours_commandsd0)
+    if(!pModel->m_pCommandString)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
 
-    strncpy(pStr, pModel->ours_commandsd0, maxLen);
+    strncpy(pStr, pModel->m_pCommandString, maxLen);
     return LT_OK;
 }
 
@@ -3041,7 +3038,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->ours_nodeCount84)
             {
                 if(ic_FindModelNode((Model*)pNewModel,
-                    ((OursModelNode38**)pOldModel->ours_nodes80)[pCur->m_iSocket]->ours_name00, &iNode))
+                    ((OursModelNode38**)pOldModel->ours_nodes80)[pCur->m_iSocket]->m_pName, &iNode))
                     pCur->m_iSocket = iNode;
 			}
 		}

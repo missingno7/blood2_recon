@@ -1,5 +1,4 @@
 // SoundData.cpp -- CSoundData: duration of a wave file used by the server's sound tracking.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\SoundData.cpp (ASSERT path in the Shogo 2.2 debug server.dll,
 //   functions at 0x610a0 Init, 0x61136 Term, 0x6114b wave parser).
@@ -7,7 +6,6 @@
 //   RIFF/WAVE chunk walk) -- names and outline; the Shogo 2.2 debug build -- LT1 shape (member parser
 //   with ASSERTs, DStream reads of 4-byte ids, word alignment of chunks, 0.5 s added to the duration).
 // Back-evolution to 2.1: Init sets m_dwFlags (+0x14) to SOUNDDATAFLAG_TOUCHED and Term clears it (not in the Shogo debug build).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: local variable names, the parser's member name (Jupiter), comments.
 
 #include "bdefs.h"

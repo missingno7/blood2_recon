@@ -1,6 +1,5 @@
 // stringmgr.cpp -- engine string manager: reference-counted HSTRINGs and strings formatted from a
 // bound module's string table.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\stringmgr.cpp (path from the ASSERTs of the Shogo 2.2 debug server.dll,
 //   whose stringmgr functions sit at 0x626e0..0x62c00 in the same order as below).
@@ -12,7 +11,6 @@
 //   _mbsicmp). Back-evolution to 2.1: the NULL checks of the Jupiter form are present in Blood II
 //   2.1 (CreateString/CreateStringAnsi/CopyString/Compare*/GetStringBytes), not yet in the Shogo
 //   debug build (which ASSERTs instead).
-// Verified (Blood II 2.1 Server.dll, strict): str_Init 0x29670 .. str_GetStringBytes 0x2991b.
 //   str_GetString and str_GetNumStringCharacters exist in the debug build but are not linked into
 //   2.1 (unreferenced; /O1 implies /Gy, link /OPT:REF).
 // Ours: comments, local variable names, g_bDebugStrings (Jupiter name of the global at 0x4eea0),

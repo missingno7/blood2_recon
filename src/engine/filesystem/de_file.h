@@ -2,9 +2,7 @@
 // Original header: de_file.h (debug-directory hypothesis); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
 // OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // de_file.h -- engine file trees: DOS directories and rez files behind one interface (df_*).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Original: de_file.h of the LT1 engine (C:\proj\DE\win\ per the Shogo 2.2 debug build's source
 //   paths for the win directory; the exact location is a hypothesis).

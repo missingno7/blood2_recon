@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_DEBUG_OUTPUT_H
-#define OURS_DEBUG_OUTPUT_H
+#ifndef ENGINE_DEBUG_OUTPUT_H
+#define ENGINE_DEBUG_OUTPUT_H
 
 // Engine declarations for de_objects.cpp.
 

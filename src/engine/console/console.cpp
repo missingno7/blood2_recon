@@ -4,8 +4,7 @@
 // Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).
 // Names/signatures: Shogo Mac/Linux sibling symbols and Blood II caller/disassembly evidence.
 // Layout names/fields for ConsoleState and TextLine are OURS, inferred from disassembly offsets.
-// con_PrintString: list order follows native store order (tail insertion) and is strict in this candidate.
-// Verification: scratch build against Blood II 2.1 Client.exe; strict status recorded separately.
+// con_PrintString: list order follows native store order (tail insertion) and preserves tail insertion.
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -440,7 +439,7 @@ CConCommandBox::CConCommandBox()
     flashTime=500;
 }
 void CConCommandBox::Term() { console=0; }
-// OURS: cursorRect.left is re-read from the local copy after con_GetTextWidth (native stack reload) (strict).
+// OURS: cursorRect.left is re-read from the local copy after con_GetTextWidth (native stack reload).
 void CConCommandBox::Draw()
 {
     if(!console || !console->render) return;
@@ -460,7 +459,7 @@ void CConCommandBox::OnKeyPress(char key)
     if (key==8) { if(length>0) text[length-1]=0; }
     else if(length<255) { text[length]=key; text[length+1]=0; }
 }
-// OURS: native branchless line=(line==lineHead)?0:line in the removal loop (strict).
+// OURS: native branchless line=(line==lineHead)?0:line in the removal loop.
 void con_Term(int removeText)
 {
     if(removeText)
@@ -502,7 +501,7 @@ int con_LoadBackground()
     return result;
 }
 // Native callers ignore the result, but the native body returns success/failure.
-// OURS: local visibleLines and native store order (console, visibleLines, top, bottom, left, right) (strict).
+// OURS: local visibleLines and native store order (console, visibleLines, top, bottom, left, right).
 BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
 {
     HWND window=dsi_GetMainWindow();
@@ -558,7 +557,7 @@ void con_DrawSmall(int count)
 {
     if(g_Console.fontPixels) con_DrawTextLines(&g_Console,count);
 }
-// OURS: tail insertion before lineHead (native store order), unsigned lineCount test (native jbe), windows.h OutputDebugStringA import declaration (native IAT hoist) (strict).
+// OURS: tail insertion before lineHead (native store order), unsigned lineCount test (native jbe), windows.h OutputDebugStringA import declaration (native IAT hoist).
 void con_PrintString(uint32 color, int filterLevel, char *text)
 {
     if (filterLevel > g_Console.filterLevel)

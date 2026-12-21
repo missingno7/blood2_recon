@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_EFFECTS_H
-#define OURS_EFFECTS_H
+#ifndef ENGINE_EFFECTS_H
+#define ENGINE_EFFECTS_H
 
 // Engine declarations for effects.cpp.
 

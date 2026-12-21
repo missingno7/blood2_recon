@@ -1,7 +1,6 @@
 // S_Object.cpp -- server objects: the world object, BSP status, new-object change flags, per-frame object
 // update and physics, world-file object loading, removal lists, object-ID lookups, special-effect
 // messages, active/inactive state, client references.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_object.cpp with our
 //   back-evolution edits. Original: C:\proj\DE\MiniServ\S_Object.cpp (Shogo 2.2 debug build path);
@@ -26,7 +25,7 @@
 #include "motion.h"
 #include "animtracker.h"
 
-#define IFLAG_INACTIVE_MASK 0x38        // name: Shogo 2.2 debug ASSERT text; value [STRICT sm_SetObjectStateFlags]
+#define IFLAG_INACTIVE_MASK 0x38        // name: Shogo 2.2 debug ASSERT text; value (sm_SetObjectStateFlags)
 #define IFLAG_FROMCLIENTREF (1<<7)      // (A)
 
 #define CF_NEWOBJECT		(1<<0)
@@ -39,14 +38,14 @@
 #define CF_TELEPORT			(1<<9)
 #define CF_SNAPROTATION		(1<<10)
 
-#define MO_DETACHSTANDING   (1<<0)      // (A) names; value 5 [STRICT UpdateObject]
+#define MO_DETACHSTANDING   (1<<0)      // (A) names; value 5 (UpdateObject)
 #define MO_MOVESTANDINGONS	(1<<2)
 
 #define INVALID_OBJECTID		0xFFFF
 #define PT_STRING_LOAD      0
 
 // Object-creation property: the list on CServerMgr::m_pCurProps, built by LoadObjects and read by the
-// GetProp* functions of serverde_impl (AVP2 layout; dalloc(propLen + 0x5b) [STRICT]).
+// GetProp* functions of serverde_impl (AVP2 layout; dalloc(propLen + 0x5b)).
 struct PropEntry
 {
 	DDWORD		m_Type;			// 0x00 PT_

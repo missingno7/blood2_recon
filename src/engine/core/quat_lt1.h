@@ -1,6 +1,5 @@
 // quat_lt1.h -- quaternion routines as INLINE header functions (LT1 form hypothesis).
-//
-// SEED-PASS CANDIDATE HEADER (Blood II reconstruction, math strand) -- NOT original Monolith source.
+// RECONSTRUCTED HEADER (Blood II reconstruction, math strand) -- NOT original Monolith source.
 // Source: NOLF 1.003 official SDK LT2/sdk/inc/ltquatbase.cpp/.h (function bodies verbatim, Monolith).
 // Back-evolution (ours, from Blood II 2.1 evidence):
 //  - functions are __inline header functions: Client.exe (/O2) inlines quat_Slerp, quat_ConvertFromMatrix
@@ -9,7 +8,7 @@
 //    each placed directly after its first referencing engine function (COMDAT emission order), e.g.
 //    quat_GetVectors 0xeb82 after CommonLT::GetRotationVectors 0xeb65, quat_Slerp 0xf939 after
 //    ServerDE::InterpolateRotation 0xf91a -- not as one quaternion TU;
-//  - parameters without const (codegen-neutral; LT1 has no const-correct math API).
+//  - parameters without const (release-neutral; LT1 has no const-correct math API).
 // LT1 inventory (unstripped Shogo Linux server.dll, GCC 2.95.2): quat_ConvertToMatrix(float*, ...),
 //   quat_ConvertFromMatrix(float*, ...), quat_GetVectors(float*, float*, float*, float*), quat_Slerp(float*, float*,
 //   float*, float) -- non-const, as here -- plus DRotation&/DMatrix& overloads, quat_Identity and

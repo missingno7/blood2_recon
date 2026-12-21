@@ -1,8 +1,8 @@
 // LT1 Leech shared native view. Names follow existing Shogo-supported consumers.
 // Native bank allocates 24-byte records; consumed Leech fields occupy first20 bytes.
 // The unobserved final bank-slot dword has no supported field interpretation.
-#ifndef LEECH_LT1_H_OURS
-#define LEECH_LT1_H_OURS
+#ifndef ENGINE_LEECH_LT1_H
+#define ENGINE_LEECH_LT1_H
 #include "struct_bank.h"
 #include "dlink.h"
 class Leech;

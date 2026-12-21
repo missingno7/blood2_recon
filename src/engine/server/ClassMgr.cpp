@@ -1,5 +1,4 @@
 // ClassMgr.cpp -- loads the server binaries (object module, server shell) and keeps per-class data.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\MiniServ\ClassMgr.cpp (ASSERT path in the Shogo 2.2 debug server.dll,
 //   functions 0x5feb..0x676f there; RETURN_ERROR names LoadServerBinaries, InitExtraClassData).
@@ -11,7 +10,6 @@
 //   function pointers; CreateStaticObjects passes PRECREATE_NORMAL (a float in LT1); the CClassData
 //   record has no constructor; CClassMgr::FindClassData (seed) is in neither Server.dll nor Client.exe
 //   2.1 and is omitted.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments; local variable names.
 
 #include "bdefs.h"

@@ -1,10 +1,8 @@
 // dsys_interface.h -- the engine's system interface (dsi_*) and the client globals (ClientGlob).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: Jupiter tools/shared/engine/dsys_interface.h (the tools' older engine snapshot; the live
 //   runtime/kernel/src/sys/win/dsys_interface.h has the same ClientGlob). Original name/location: the
 //   LT1 file sat next to C:\proj\DE\win\dsys_interface.cpp (hypothesis).
-// Verified (Blood II 2.1 Client.exe /O2): every ClientGlob offset below is used by a strictly matched
 //   dsys_interface.cpp function with g_ClientGlob at 0x48eda0 (m_bBreakOnError +0x5c dsi_OnReturnError,
 //   m_hMainWnd +0x44, m_hInstance +0x48, m_WndCaption +0x50, m_bClientActive +0x60,
 //   m_bRendererShutdown +0x70, m_KeyDowns +0x274, m_KeyUps +0x404, m_KeyDownReps +0x594,

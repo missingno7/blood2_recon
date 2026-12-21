@@ -1,4 +1,4 @@
-// BINARY_DECOMPILED ordinary-source candidate for the Client Leech bank family.
+// BINARY_DECOMPILED ordinary-source reconstruction of the Client Leech bank family.
 // BaseLeechFn is confirmed by ShogoMac symbol evidence and the B2.1 g_BaseLeechDef table.
 // Lifecycle names use the existing ld_InitLeechBank/ld_TermLeechBank source identity;
 // exact Client.exe symbol names and owner TU remain unresolved (OURS identity).
@@ -34,7 +34,7 @@ DRESULT BaseLeechFn(Nexus *pNexus, Leech *pLeech, int msg, void *pUserData)
         dl_Remove(&pLeech->m_Link);
         sb_Free(&g_LeechBank, pLeech);
     }
-    return 0;
+    return DE_OK;
 }
 
 // Existing source/API identity, OURS for Client.exe: native RVA 0x41820.

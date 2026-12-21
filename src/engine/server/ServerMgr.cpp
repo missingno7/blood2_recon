@@ -1,6 +1,5 @@
-// ServerMgr.cpp -- the server manager (C:\proj\DE\MiniServ\ServerMgr.cpp), staging reconstruction.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
+// ServerMgr.cpp -- the server manager (C:\proj\DE\MiniServ\ServerMgr.cpp), reconstruction.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file: C:\proj\DE\MiniServ\ServerMgr.cpp (Shogo 2.2 debug server.dll source path; Blood II
 //   2.1 attribution by link order). Functions appear in their Blood II 2.1 order; functions of the TU
 //   that are not reconstructed yet are listed as comments at their place (RVA, size, identification).
@@ -795,10 +794,7 @@ void sm_FinishUpdateFrame(CServerMgr *pServerMgr)
 
 	// Merge the change lists into the client lists.
 	sm_MergeClientChangeLists(pServerMgr);
-
-	// Remove the objects that were waiting to go away.
-    // Codegen form (ours): only a pointer to m_pNext held across the loop reproduces 2.1's register
-    // assignment (edi = &head.m_pNext, ebx = &head); five plainer spellings differ (seed_mgr_try.py).
+// Preserve this statement and declaration order for historical compiler output.
     ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;
     while(*ppNext != &pServerMgr->m_RemovedObjectHead)
 		sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);
@@ -1034,16 +1030,16 @@ BOOL CServerMgr::Update(long flags, float curTime)
 
 				if((m_InternalFlags & SIFLAG_PLAYINGDEMO) && !(m_InternalFlags & SIFLAG_TIMEDEMO))
 					{
-					while(m_Unk_21C == 0)
+					while(m_DemoFramesRemaining == 0)
 						{
-						sm_UpdateDemoPlayback(this, &m_Unk_21C);
+						sm_UpdateDemoPlayback(this, &m_DemoFramesRemaining);
 						if(!(m_InternalFlags & SIFLAG_PLAYINGDEMO))
 							{
 							m_ClassMgr.m_pServerShell->OnPlaybackFinish(m_ClassMgr.m_pServerShell);
 							return TRUE;
 							}
 						}
-					m_Unk_21C--;
+					m_DemoFramesRemaining--;
 					}
 
 				if(m_ClassMgr.m_pServerShell)
@@ -1218,7 +1214,7 @@ DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct,
     pRet->m_ChangeFlags = 0;
     pRet->m_NetFlags = 0;
 
-    pObject->m_Unk_64 = 1.0f;
+    pObject->m_TestRadiusSqr = 1.0f;
     pObject->m_Radius = 1.0f;
 
     // Add its name to the hash table.
@@ -2176,7 +2172,7 @@ struct VisitPVSRequest
     VisitPVSRequest()
     {
         m_pViewNode = NULL;
-        m_Unk_04 = 0;
+        m_WorldBsp = 0;
         m_ObjectCallback = DummyIterateObject;
         m_LeafCallback = DummyIterateLeaf;
         m_AddObjects = AddClientObjects;
@@ -2185,7 +2181,7 @@ struct VisitPVSRequest
     }
 
     Leaf_t          *m_pViewNode;   // +0x00
-    DDWORD          m_Unk_04;       // +0x04 the world BSP (sm_IterateVisList)
+    DDWORD          m_WorldBsp;     // +0x04 the world BSP (sm_IterateVisList)
     VisitObjectFn   m_ObjectCallback;   // +0x08
     VisitLeafFn     m_LeafCallback; // +0x0c
     AddObjectsFn    m_AddObjects;   // +0x10
@@ -2302,7 +2298,7 @@ DRESULT sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest)
 		RETURN_ERROR(1, ServerDE::sm_IterateVisList, DE_ERROR);
 
 	pRequest->m_VisitCode = om_IncFrameCode(&pServerMgr->m_ObjectMgr);
-	pRequest->m_Unk_04 = (DDWORD)pServerMgr->m_pWorld->m_pWorldBsp;
+	pRequest->m_WorldBsp = (DDWORD)pServerMgr->m_pWorld->m_pWorldBsp;
 	VisitPVS(pRequest);
 	return DE_OK;
 }

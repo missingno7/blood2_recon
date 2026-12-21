@@ -1,22 +1,15 @@
 // Huffman.cpp -- static Huffman coder: tree loading, code table, encoding; and the builder that
 // counts byte frequencies and saves a tree.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\Shared\Huffman.cpp (Shogo 2.2 debug build); Blood II 2.1 Server.dll
 //   0xe3a7..0xea5c (between FullIntersectLine.cpp and impl_common.cpp in link order).
 // Names: from the symbolised Shogo Linux server.dll (see Huffman.h). The Linux build also has
 //   HNode::GetIndex, HNode::TracePath, Huffman::Decode and ShowBytes; Blood II 2.1 Server.dll has no
 //   copy of them (not referenced in the server). Client.exe has Huffman::Decode at 0x27920 (called by
-//   pc_UncompressPacket): it is written below under DE_CLIENT_COMPILE, binary-guided (2026-10-22, Codex
-//   lane codex-huffbody); the other three have no Blood II copy and stay out (LT1 bodies unknown).
+//   pc_UncompressPacket): it is written below under DE_CLIENT_COMPILE, binary-guided;
+//   the other three have no Blood II copy and stay out (LT1 bodies unknown).
 // Seed: none (binary-guided decompilation).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// TU context: VC5's operand order of commutative operations depends on what precedes a function in
-//   its TU (docs/seed_pass/util.md section 2).
-// PopSmallest is a static, non-inline function: Client.exe (/O2, which expands only inline functions)
-//   calls it, and both images place it right after Save. VC5 emits a static after its first user wherever
-//   the source defines it (VC5-CTX-13), so the image order does not show the definition position; the
-//   position below (directly before its user Save) is OURS, measured (see the definition).
+// Keep the static helper definition order for historical compiler output.
 // Ours: all statement text, local names, g_ClearMasks.
 
 #include "bdefs.h"
@@ -292,13 +285,7 @@ DRESULT HuffmanBuilder::FeedData(void *pData, DWORD len)
 }
 
 
-// Removes and returns the node with the smallest count.
-// OURS: definition position (hypothesis, measured with compiler_kb try --peers). The ancestors (Shogo
-// Linux, Mac) define PopSmallest between HBNode::Count and HuffmanBuilder::Begin; at that position the
-// Server stays strict but the Client does not (the other local orders give the reverse): the residue is an
-// id-ordered key comparison of the two element loads, and the Client-only Huffman::Decode puts the Client's
-// front-end ids at a different phase than the Server's. Defined directly before its user Save, both images
-// are strict.
+// Preserve the native statement and declaration order for historical compiler output.
 static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
 {
     DWORD i, iSmallest;

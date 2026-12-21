@@ -35,14 +35,14 @@ BOOL pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles)
 	pg_Term(pGrid);
 
 	if(width < 2 || height < 2)
-		return 0;
+		return FALSE;
 	else if(width*height > 65000)
-		return 0;
+		return FALSE;
 
 	((PolyGridInitView*)pGrid)->m_Data = (char*)dalloc_z(width*height);
 
 	// Seed topology from AVP2; LT1 field offsets come from Blood II client accessors
-	// and pg_Init's strict-oracle field accesses.
+	// and pg_Init's field accesses.
 	xSize = width - 1;
 	ySize = height - 1;
 
@@ -76,7 +76,7 @@ BOOL pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles)
 	((PolyGridInitView*)pGrid)->m_Width = width;
 	((PolyGridInitView*)pGrid)->m_Height = height;
 
-	return 1;
+	return TRUE;
 }
 
 void pg_Term(PolyGrid *pGrid)

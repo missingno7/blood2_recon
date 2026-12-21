@@ -21,9 +21,7 @@
 #define DIRECTENGINE_COMPILE
 
 #include "basedefs_de.h"        // released Blood II AppHeaders (DRESULT, DE_* codes via de_codes.h)
-
-// OURS: sized integer names as used by the Jupiter seeds. Whether the LT1 engine spelled them this way
-// (or DBYTE/D_WORD/DDWORD from basetypes_de.h) is unknown; codegen-neutral (they only appear in
+// OURS: sized integer names follow Jupiter; the original LT1 spellings remain uncertain.
 // mangled names, which the image does not record).
 typedef unsigned char   uint8;
 typedef unsigned short  uint16;
@@ -39,7 +37,7 @@ extern int  g_DebugLevel;
 extern char *g_ReturnErrString;
 
 // ASSERT: the Shogo 2.2 debug build calls an assert handler (expr, __FILE__, __LINE__); in the release
-// build it expands to nothing. Expansion of the release form is ours (codegen-neutral).
+// build it expands to nothing. Expansion of the release form is reconstructed.
 #ifndef ASSERT
     #ifdef _DEBUG
         extern void dsi_Assert(char *pExpr, char *pFile, int line);   // OURS: name of the debug handler

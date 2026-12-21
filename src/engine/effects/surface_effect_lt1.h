@@ -1,7 +1,7 @@
 // Native LT1 surface-effect registration record, shared with the world/shell consumer.
 // Field offsets0/4/8/c/10 are measured; text follows existing reconstructed world header.
-#ifndef SURFACE_EFFECT_LT1_H_OURS
-#define SURFACE_EFFECT_LT1_H_OURS
+#ifndef ENGINE_SURFACE_EFFECT_LT1_H
+#define ENGINE_SURFACE_EFFECT_LT1_H
 typedef struct SurfaceEffectReg_t
 {
     void*           (*InitEffect)(SurfaceData *pSurfaceData, int argc, char **argv);   // +0x00

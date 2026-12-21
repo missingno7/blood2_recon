@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_ANIMTRACKER_H
-#define OURS_ANIMTRACKER_H
+#ifndef ENGINE_ANIMTRACKER_H
+#define ENGINE_ANIMTRACKER_H
 
 // Engine declarations for animtracker.cpp.
 

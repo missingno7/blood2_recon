@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SERVER_WORLD_H
-#define OURS_SERVER_WORLD_H
+#ifndef ENGINE_SERVER_WORLD_H
+#define ENGINE_SERVER_WORLD_H
 
 // Engine declarations for ServerMgr.cpp.
 

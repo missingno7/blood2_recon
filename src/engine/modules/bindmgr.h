@@ -2,9 +2,7 @@
 // Original header: bindmgr.h (debug-directory evidence); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
 // OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // bindmgr.h -- binds the engine to modules (DLLs).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: LithTech Jupiter runtime/kernel/toport/src/bindmgr.h (older, not-yet-ported copy inside the
 //   Jupiter tree; later generation, provenance unclear) -- names and BIND_* values.

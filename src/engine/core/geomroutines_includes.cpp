@@ -1,6 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // AVP2 geomroutines.cpp ancestry with released LT1 types; native filename/path remains uncertain.
-// Candidate include-context hypothesis for the source-absent LT1 geometry TU.
+// Reconstructed geometry include context; native header boundary uncertain.
 #include "dsys.h"
 #include <math.h>
 #include "bdefs.h"

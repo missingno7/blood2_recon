@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_MODEL_OPS_H
-#define OURS_MODEL_OPS_H
+#ifndef ENGINE_MODEL_OPS_H
+#define ENGINE_MODEL_OPS_H
 
 // Engine declarations for model_ops.cpp.
 

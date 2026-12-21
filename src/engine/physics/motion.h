@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_MOTION_H
-#define OURS_MOTION_H
+#ifndef ENGINE_MOTION_H
+#define ENGINE_MOTION_H
 
 // Engine declarations for motion.cpp.
 

@@ -2,7 +2,6 @@
 // Original file: objectmgr.cpp. Seed: AVP2-Reconstructed/Jupiter object manager, used for structural comparison only.
 // Seed licence status: unclear; this file is our independently written LT1 hypothesis.
 // Names/signatures: Shogo sibling symbols and Blood II return-error names. Layouts: recon/engine/LOG.md and servermgr_lt1.h.
-// Verification: full strict Server.dll and Client.exe builds; om_Term is strict in both images (wave 6).
 #include "servermgr_lt1.h"
 #include "objectmgr.h"
 #include "animtracker.h"
@@ -63,7 +62,7 @@ DRESULT om_Term(ObjectMgr *pMgr)
 			break;
 		}
 	}
-    return 0;
+    return DE_OK;
 }
 
 DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,
@@ -71,7 +70,7 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
 {
     Attachment *pAttachment = (Attachment *)sb_Allocate(&pMgr->m_AttachmentBank);
     if (pAttachment == 0) {
-        return 1;
+        return DE_ERROR;
 	}
 	pAttachment->m_pNext = pParent->m_Attachments;
 	pParent->m_Attachments = pAttachment;
@@ -701,7 +700,7 @@ D_WORD om_IncFrameCode(ObjectMgr *pMgr)
     return g_ObjectFrameCode_OURS;
 }
 
-// Native Server.dll 0x1af2d (43 bytes); Shogo Linux om_ClearSerializeIDs__FP11ObjectMgr_t follows om_IncFrameCode.
+// Native Server.dll 0x1af2d; Shogo Linux om_ClearSerializeIDs__FP11ObjectMgr_t follows om_IncFrameCode.
 // Called by game_serialize.cpp before numbering the objects; 0xFFFF is its INVALID_SERIALIZEID.
 void om_ClearSerializeIDs(ObjectMgr *pMgr)
 {

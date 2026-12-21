@@ -1,5 +1,4 @@
 // de_memory.cpp -- engine memory manager: dalloc/dfree with allocation counters and failure callbacks.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/kernel/mem/src/sys/win/de_memory.cpp). In Blood II
 //   2.1 the code lies between de_mainworld.cpp and dhashtable.cpp, consistent with alphabetical link
@@ -13,8 +12,7 @@
 // Not linked into Server.dll 2.1 (unreferenced): dm_HeapCompact, dm_AddCleanupHandler.
 // Function names agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL); the seed calls
 //   dm_AddCleanupHandler dm_AddMemoryFailureCallback.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// The two functions not linked into Server.dll are linked into Client.exe and verified strict there
+// The two functions not linked into Server.dll are linked into Client.exe
 //   (Client.exe 0x1c520 dm_HeapCompact, 0x1c610 dm_AddCleanupHandler).
 // Ours: comments.
 

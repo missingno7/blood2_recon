@@ -1,5 +1,4 @@
 // Client sound instances -- LT1 (Blood II 2.1 Client.exe) layout.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: AVP2-Reconstructed include/soundinstance.h (Talon layout; Jupiter runtime/sound/src/soundinstance.h).
 // Names: Shogo Mac (PEF, 2000-11) symbols (CSoundInstance ctor/dtor, Init, Term, Stop, Silence, Pause, Resume,
@@ -102,21 +101,21 @@ public:
 
 public:
 
-	SoundType		m_eType;				// 0x04 [STRICT CSoundMgr::RemoveInstance]
-	CSoundBuffer	*m_pSoundBuffer;		// 0x08 [STRICT CSoundMgr::Term]
+	SoundType		m_eType;				// 0x04 (CSoundMgr::RemoveInstance)
+	CSoundBuffer	*m_pSoundBuffer;		// 0x08 (CSoundMgr::Term)
 	DBYTE			m_Unknown0C[0x14 - 0x0c];	// OURS
-	DDWORD			m_dwPlaySoundFlags;		// 0x14 [STRICT CSoundMgr::FindSoundInstance]
-	HSOUNDDE		m_hSound;				// 0x18 [STRICT CSoundMgr::FindSoundInstance]
+	DDWORD			m_dwPlaySoundFlags;		// 0x14 (CSoundMgr::FindSoundInstance)
+	HSOUNDDE		m_hSound;				// 0x18 (CSoundMgr::FindSoundInstance)
 	DBYTE			m_nPriority;			// 0x1c (ctor: byte store)
-	float			m_fModifiedPriority;	// 0x20 [STRICT CSoundMgr::CompareSoundInstances]
+	float			m_fModifiedPriority;	// 0x20 (CSoundMgr::CompareSoundInstances)
 	DBYTE			m_nVolume;				// 0x24 (ctor: byte store)
-	DDWORD			m_dwTimer;				// 0x28 [STRICT CSoundMgr::CompareSoundInstances]
+	DDWORD			m_dwTimer;				// 0x28 (CSoundMgr::CompareSoundInstances)
 	DBYTE			m_Unknown2C[0x3c - 0x2c];	// OURS
-	DDWORD			m_dwSoundInstanceFlags;	// 0x3c [STRICT CSoundMgr::Update]
-	HSAMPLE			m_hSample;				// 0x40 [STRICT CSoundMgr::Update]
-	H3DSAMPLE		m_h3DSample;			// 0x44 [STRICT CSoundMgr::Update]
+	DDWORD			m_dwSoundInstanceFlags;	// 0x3c (CSoundMgr::Update)
+	HSAMPLE			m_hSample;				// 0x40 (CSoundMgr::Update)
+	H3DSAMPLE		m_h3DSample;			// 0x44 (CSoundMgr::Update)
 	D_WORD			m_nNumCollisions;		// 0x48 (ctor: word store; seed name)
-	DDWORD			m_dwListIndex;			// 0x4c [STRICT CSoundMgr::RemoveInstance]
+	DDWORD			m_dwListIndex;			// 0x4c (CSoundMgr::RemoveInstance)
 	DLink			m_BufferLink;			// 0x50 (ctor: tied off)
 	DBYTE			m_Unknown5C[0x70 - 0x5c];	// OURS
 };

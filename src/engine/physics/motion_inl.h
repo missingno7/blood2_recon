@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_MOTION_INL_H
-#define OURS_MOTION_INL_H
+#ifndef ENGINE_MOTION_INL_H
+#define ENGINE_MOTION_INL_H
 
 // The MotionInfo constructor sets the default gravity (Shogo MotionState ancestry).
 inline MotionInfo_t::MotionInfo_t()

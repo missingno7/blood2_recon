@@ -1,6 +1,5 @@
 // de_mainworld.cpp -- world loading: the main world, its BSPs and world models, the light and fog
 // tables, the fast (object) tree, world model transforms.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\Common\World\de_mainworld.cpp (Shogo 2.2 debug server.dll paths). Link
 //   position: Server.dll de_file.cpp < de_mainworld.cpp (0x5b6f..0x7e0b) < de_memory.cpp (dm_Init
@@ -19,13 +18,8 @@
 //   w_ReadLightmapData, w_FreeWorldLightmapData, w_FreeLightmapData) is compiled only with
 //   DE_CLIENT_COMPILE. Server.dll 2.1 has none of them; the Shogo Linux server.dll (a later build)
 //   does. Their absence from the server compile is also what both images' code generation needs.
-// TU context (OURS, labelled): VC5's commutative operand order / CSE canonical order and some
-//   register choices depend on the number of symbols declared before a function (recon/engine/LOG.md).
-//   The static prototype block, the compile-time layout checks (LT1_CHECKOFFSET, typedefs only, no
-//   code) and the position of w_ReadClientData (right before its only user) are the context that
-//   makes both images' code; the real header set of the original TU is unknown.
-// Verified (scripts/build_engine.py): Server.dll 27 of 28 EXACT (MatVMul COMDAT open);
-//   Client.exe 29 of 30 EXACT (w_TransformWorldModel open).
+// Keep prototypes, layout checks and reader definitions in this order for historical compiler output.
+// The original header set remains uncertain.
 
 #include "counter.h"
 #include "bdefs.h"
@@ -1067,7 +1061,7 @@ DRESULT w_LoadWorld(LoadWorldRequest *pRequest)
 
 	STREAM_READ(version);
 	if (version != 0x38)
-		return 1;
+		return DE_ERROR;
 
 	precalcTicks = loadTicks = 0;
 

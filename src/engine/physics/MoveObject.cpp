@@ -1,7 +1,6 @@
 // MoveObject.cpp -- object movement: MoveObject, collision response between objects (boxes, WorldModels,
 // containers), dimension changes and WorldModel rotation. Compiled into Server.dll and (the client's local
 // server and client-side movement) Client.exe.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\Shared\MoveObject.cpp (ASSERT path in the Shogo 2.2 beta debug server.dll;
 //   MoveObject.h is its header there). Blood II 2.1 Server.dll 0x15b03..0x18505 (link order: model_ops.cpp <
@@ -25,7 +24,7 @@
 // LT1 vs the seed: the MoveAbstract parameters are typed SMoveAbstract here (the engine strand has no
 //   abstract base class; the calls are virtual either way).
 //   Vector copies are VEC_COPY wherever the image copies member-wise and struct assignments where it uses
-//   movsd [STRICT per function]. The inline functions are the ones the Shogo Linux build defers as inline
+//   movsd (per function). The inline functions are the ones the Shogo Linux build defers as inline
 //   (SetObjectBoundingBox, CollideAgainstWorld, DoObjectsIntersect, DoNonsolidCollision, GetMovementBox,
 //   MaybeCollide, DoSolidWMCollision, DoSolidBBoxCollision, CheckIntersectOnMovement, IsWorldModel); Client.exe
 //   (/O2) inlines them where VC5's budget allows, Server.dll (/O1) keeps out-of-line copies after the first user.
@@ -66,7 +65,7 @@ template<> inline void _CVector<float>::Norm(float nVal)
 
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of the world structures this file reads; offsets [STRICT] from this file's code.
+// Views (OURS) of the world structures this file reads; offsets  from this file's code.
 // ---------------------------------------------------------------------------------------------
 struct FastNode_t;
 struct Node_t
@@ -303,7 +302,7 @@ void SetupWorldModelDims(WorldModelInstance *pInstance, DMatrix *pTransform)
 	VEC_MULSCALAR(*pDims, *pDims, 0.5f);
 
 	pInstance->m_Object.m_Radius = VEC_MAG(*pDims) + 0.1f;
-	pInstance->m_Object.m_Unk_64 = pInstance->m_Object.m_Radius * pInstance->m_Object.m_Radius;
+	pInstance->m_Object.m_TestRadiusSqr = pInstance->m_Object.m_Radius * pInstance->m_Object.m_Radius;
 }
 
 
@@ -1400,7 +1399,7 @@ DRESULT ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushOb
 	}
 
 	pObj->m_Radius = pObj->m_Dims.Mag() + 0.5f;
-	pObj->m_Unk_64 = pObj->m_Dims.Dot(pObj->m_Dims);
+	pObj->m_TestRadiusSqr = pObj->m_Dims.Dot(pObj->m_Dims);
 
 	DetachObjectStanding(pObj);
 	SetObjectBoundingBox(pObj, TRUE);

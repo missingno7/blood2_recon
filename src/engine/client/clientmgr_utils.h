@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_CLIENTMGR_UTILS_H
-#define OURS_CLIENTMGR_UTILS_H
+#ifndef ENGINE_CLIENTMGR_UTILS_H
+#define ENGINE_CLIENTMGR_UTILS_H
 
 // Engine declarations for C_Util.cpp.
 

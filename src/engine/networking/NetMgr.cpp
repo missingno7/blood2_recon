@@ -1,6 +1,5 @@
 // NetMgr.cpp -- the network manager (slice), C:\proj\DE\NewNet\NetMgr.cpp.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file: C:\proj\DE\NewNet\NetMgr.cpp (Shogo 2.2 debug server.dll path); Blood II 2.1
 //   Server.dll 0x1872a..0x1a0d0 (Client.exe has the same TU, /O2).
 // Seeds: AVP2-Reconstructed src/kernel/net/netmgr.cpp (LT2.2; primary: same function set and order
@@ -38,11 +37,11 @@ float g_PiggybackAckTime = 0.125f;          // Server.dll 0x48c3c (A) name
 // How long a connection waits before sending an ack on its own.
 float g_AckSendTime = 1.0f / 3.0f;          // Server.dll 0x48c40 (A) name
 
-float g_OutOfOrderAckTime = 2.0f;           // Server.dll 0x48c44 (name ours) [STRICT HandleReceivedPacket: forces an ack]
-float g_MaxDropChance = 0.7f;               // Server.dll 0x48c48 (name ours) [STRICT ReallySendPacket]
-float g_PingFrameTimeScale = 0.75f;         // Server.dll 0x48c4c (name ours) [STRICT CheckUnguaranteedInternal]
+float g_OutOfOrderAckTime = 2.0f;           // Server.dll 0x48c44 (name ours) (HandleReceivedPacket: forces an ack)
+float g_MaxDropChance = 0.7f;               // Server.dll 0x48c48 (name ours) (ReallySendPacket)
+float g_PingFrameTimeScale = 0.75f;         // Server.dll 0x48c4c (name ours) (CheckUnguaranteedInternal)
 
-#define PACKETERR_FRAGMENTED    (1<<3)      // CPacket::m_ErrorFlags (A) names; values [STRICT ReallySendPacket]
+#define PACKETERR_FRAGMENTED    (1<<3)      // CPacket::m_ErrorFlags (A) names; values (ReallySendPacket)
 #define PACKETERR_GROUPED       (1<<4)
 
 // Just used for the timestamp in debug output (this is a global so when debugging
@@ -634,8 +633,8 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 		{
 			pQueued = pConn->m_Unk4CQueue.GetNext(pos);
 
-			memcpy(pPacket->GetData(), pQueued->m_pData, pQueued->m_Unk_10);
-			pPacket->m_DataLen = (D_WORD)pQueued->m_Unk_10;
+			memcpy(pPacket->GetData(), pQueued->m_pData, pQueued->m_DataLen);
+			pPacket->m_DataLen = (D_WORD)pQueued->m_DataLen;
 			pPacket->m_ReadWritePos = 1;
 			pPacket->m_pSender = pConn;
 
@@ -658,7 +657,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 				if(pConn->m_ConnFlags & CONNFLAG_CRC)
 					headerLen = 6;
 
-				pPacket->m_DataLen = (D_WORD)(pQueued->m_Unk_10 - headerLen);
+				pPacket->m_DataLen = (D_WORD)(pQueued->m_DataLen - headerLen);
 				memcpy(pPacket->GetData(), pQueued->m_pData, pPacket->m_DataLen);
 
 				pConn->m_SentQueue.RemoveAt(pQueued);
@@ -687,7 +686,7 @@ void CNetMgr::ResendConnQueues(CBaseConn *pConn)
 	for(pos=pConn->m_SendQueue; pos; )
 	{
 		pPacket = pConn->m_SendQueue.GetNext(pos);
-		pConn->m_pDriver->SendPacket(pPacket->m_pData, pPacket->m_Unk_10, pPacket->m_nBytes - pPacket->m_Unk_10, pConn);
+		pConn->m_pDriver->SendPacket(pPacket->m_pData, pPacket->m_DataLen, pPacket->m_nBytes - pPacket->m_DataLen, pConn);
 	}
 }
 
@@ -811,7 +810,7 @@ void CNetMgr::DisconnectNotify(CBaseConn *id)
 
 // OURS (name): the caller's packet, restored when ReallySendPacket returns (a guaranteed packet gets its
 // frame number appended). A local object with an inline destructor: the image has the restore at every
-// return, scheduled into the preceding code [STRICT].
+// return, scheduled into the preceding code .
 class CPacketRestore
 {
 public:
@@ -880,7 +879,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 		{
 			pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
 			memcpy(pQueued->m_pData, pPacket->GetData(), pPacket->m_DataLen);
-			pQueued->m_Unk_10 = pPacket->m_DataLen;
+			pQueued->m_DataLen = pPacket->m_DataLen;
 			pQueued->m_FrameCode = idSendTo->m_OutgoingFrame;
 			idSendTo->m_SendQueue.AddTail(pQueued);
 		}
@@ -924,7 +923,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 			if(!pCur->m_Unk_1C)
 				continue;
 
-			if((int)(pCur->m_Unk_10 + 4) < pPacket->NumBytesToWrite())
+			if((int)(pCur->m_DataLen + 4) < pPacket->NumBytesToWrite())
 			{
 				if(!IsGroupPacket(pPacket))
 				{
@@ -933,11 +932,11 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 					pPacket = cGroup;
 				}
 
-				AddToGroup2(pPacket, pCur->m_pData, pCur->m_Unk_10);
+				AddToGroup2(pPacket, pCur->m_pData, pCur->m_DataLen);
 			}
 			else
 			{
-				idSendTo->m_pDriver->SendPacket(pCur->m_pData, pCur->m_Unk_10, pCur->m_nBytes - pCur->m_Unk_10, idSendTo);
+				idSendTo->m_pDriver->SendPacket(pCur->m_pData, pCur->m_DataLen, pCur->m_nBytes - pCur->m_DataLen, idSendTo);
 				pCur->m_Unk_1C = FALSE;
 			}
 		}
@@ -1060,7 +1059,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 			{
 				// Hold onto it until we get the frames before it.
 				pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
-				pQueued->m_Unk_10 = pPacket->m_DataLen;
+				pQueued->m_DataLen = pPacket->m_DataLen;
 				memcpy(pQueued->m_pData, pPacket->GetData(), pPacket->m_DataLen);
 				pQueued->m_FrameCode = frame;
 				SortPacketIntoList(pSender->m_SentQueue, pQueued);
@@ -1174,30 +1173,30 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 			if(pQueued)
 			{
 				// Only every other request is answered.
-				if(!(pQueued->m_Unk_14 & 1))
+				if(!(pQueued->m_ResendRequests & 1))
 				{
 					NetDebugOut2(id, 2, "Resending frame %d (%s)", frame, (i >= nRequested) ? "extra" : "requested");
 					++id->m_nResent;
 
-					if(cResend->NumBytesToWrite() <= (int)(pQueued->m_Unk_10 + 2))
+					if(cResend->NumBytesToWrite() <= (int)(pQueued->m_DataLen + 2))
 					{
 						id->m_pDriver->SendPacket(cResend->GetData(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
 						cResend->ResetWrite();
 						cResend->WriteByte(3);
 					}
 
-					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_Unk_10 + 2))
+					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_DataLen + 2))
 					{
-						cResend->WriteWord((D_WORD)pQueued->m_Unk_10);
-						cResend->WriteRaw(pQueued->m_pData, (D_WORD)pQueued->m_Unk_10);
+						cResend->WriteWord((D_WORD)pQueued->m_DataLen);
+						cResend->WriteRaw(pQueued->m_pData, (D_WORD)pQueued->m_DataLen);
 					}
 					else
 					{
-						id->m_pDriver->SendPacket(pQueued->m_pData, pQueued->m_Unk_10, pQueued->m_nBytes - pQueued->m_Unk_10, id);
+						id->m_pDriver->SendPacket(pQueued->m_pData, pQueued->m_DataLen, pQueued->m_nBytes - pQueued->m_DataLen, id);
 					}
 				}
 
-				++pQueued->m_Unk_14;
+				++pQueued->m_ResendRequests;
 			}
 			else
 			{
@@ -1234,7 +1233,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 			{
 				pQueued = GetFreeQueuedPacket(groupLen);
 				packet.ReadRaw(pQueued->m_pData, groupLen);
-				pQueued->m_Unk_10 = groupLen;
+				pQueued->m_DataLen = groupLen;
 				id->m_Unk4CQueue.AddTail(pQueued);
 			}
 			else
@@ -1301,7 +1300,7 @@ void CNetMgr::AddPacketToFreeList(CQueuedPacket *pPacket)
 	GPOS pos;
     CQueuedPacket *pCur, *pPrev;
 
-    pPacket->m_Unk_10 = 0;
+    pPacket->m_DataLen = 0;
 
     pPrev = NULL;
     pos = m_FreeQueuedPackets.GetHeadPosition();
@@ -1356,7 +1355,7 @@ CQueuedPacket* CNetMgr::GetFreeQueuedPacket(DDWORD size)
 		if(pPacket->m_nBytes >= (int)size)
 		{
 			m_FreeQueuedPackets.RemoveAt(pPacket);
-			pPacket->m_Unk_14 = 0;
+			pPacket->m_ResendRequests = 0;
 			pPacket->m_Unk_1C = 0;
 			return pPacket;
 		}

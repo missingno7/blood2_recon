@@ -66,7 +66,7 @@ int music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr)
 	return 0; // Native return value: OK.
 }
 
-// OURS candidate spelling, inferred from the paired AVP2 seed and native callers.
+// OURS reconstructed spelling, inferred from the paired AVP2 seed and native callers.
 void music_TermDriver()
 {
 	if (g_pMusicMgr)

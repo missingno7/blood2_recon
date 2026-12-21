@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_INPUT_BINDINGS_H
-#define OURS_INPUT_BINDINGS_H
+#ifndef ENGINE_INPUT_BINDINGS_H
+#define ENGINE_INPUT_BINDINGS_H
 
 // Engine declarations for input.cpp.
 #include <stdio.h>

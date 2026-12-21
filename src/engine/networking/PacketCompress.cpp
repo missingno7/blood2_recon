@@ -1,9 +1,8 @@
 // PacketCompress.cpp -- packet measuring (Huffman statistics) and packet compression.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original: C:\proj\DE\Shared\PacketCompress.cpp; Blood II 2.1 Server.dll 0x1b201..0x1b321 (between
 //   Packet.cpp and the world-info parser; the link order is alphabetical).
-// Seed: none. Provenance: BINARY_DECOMPILED from Server.dll (verified strict), names from the Shogo Linux
+// Seed: none. Provenance: BINARY_DECOMPILED from Server.dll, names from the Shogo Linux
 //   server.dll symbols (see PacketCompress.h). The destructor and EndMeasuring have the same body (the
 //   linker folded them, Server.dll 0x1b268). Client.exe's copy also has pc_UncompressPacket (not
 //   reconstructed here).
@@ -16,7 +15,7 @@
 #include "streamsim.h"
 #include "PacketCompress.h"
 
-#define COMPRESS_BUFFER_SIZE    0x2000      // [STRICT pc_CompressPacket] (OURS: name)
+#define COMPRESS_BUFFER_SIZE    0x2000      // (pc_CompressPacket) (OURS: name)
 
 
 PacketMeasure::PacketMeasure(char *pFilename)

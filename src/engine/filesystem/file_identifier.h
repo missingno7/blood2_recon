@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_FILE_IDENTIFIER_H
-#define OURS_FILE_IDENTIFIER_H
+#ifndef ENGINE_FILE_IDENTIFIER_H
+#define ENGINE_FILE_IDENTIFIER_H
 
 #include "dlink.h"
 

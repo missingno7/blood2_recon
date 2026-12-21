@@ -1,12 +1,10 @@
-// Private candidate for the unmapped Client.exe line-system unit (RVA 0x33210..0x33919).
+// Private reconstruction of the unmapped Client.exe line-system unit (RVA 0x33210..0x33919).
 // This is reconstructed ordinary C++ from the AVP2/Jupiter source family and the target's
 // static instructions; it is not original Monolith source. Do not promote without parent review.
-//
 // Original owner is probably the client line-system translation unit (AVP2/Jupiter:
 // src/client/linesystem.cpp and client/src/linesystem.cpp). Shogo Mac names the five public
 // routines and nearby helpers, but attributes them to `DemoMgr.cpp | setupobject.cpp` with low
 // confidence, so neither that exact TU nor the target source path is asserted here.
-//
 // The private views below use native offsets proved by Client.exe 2.1 static disassembly:
 // DObject base size 0x128; bank +0x128; changed +0x12c; circular head +0x130; endpoints +0x174
 // and +0x180; center +0x18c; radius +0x198; LineSystem size 0x19c; LSLine size 0x44.
@@ -111,7 +109,7 @@ inline void linesystem_CalcExtents(LineSystemView_OURS *pSystem)
 }
 
 
-// Target ClientDE callback, RVA 0x33210 (53 bytes), public identity from AppHeaders slot +0x2ec.
+// Target ClientDE callback, RVA 0x33210, public identity from AppHeaders slot +0x2ec.
 HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
 {
     LineSystemView_OURS *pSystem = (LineSystemView_OURS *)hObj;
@@ -125,7 +123,7 @@ HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
     return (HDELINE)pLine;
 }
 
-// Target ClientDE callback, RVA 0x33250 (84 bytes), public identity from AppHeaders slot +0x2f0.
+// Target ClientDE callback, RVA 0x33250, public identity from AppHeaders slot +0x2f0.
 void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 {
     if (!hLine || !pFillIn)
@@ -133,7 +131,7 @@ void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
     linesystem_CopyLSLineView_OURSToDELine((LSLineView_OURS *)hLine, pFillIn);
 }
 
-// Target ClientDE callback, RVA 0x332b0 (728 bytes), public identity from AppHeaders slot +0x2f4.
+// Target ClientDE callback, RVA 0x332b0, public identity from AppHeaders slot +0x2f4.
 // Seed member form: pLine->m_pSystem is read at each call after the copy (native reloads it there).
 void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
@@ -149,7 +147,7 @@ void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
     pLine->m_pSystem->m_bChanged = 1;
 }
 
-// Target ClientDE callback, RVA 0x33590 (653 bytes), public identity from AppHeaders slot +0x2f8.
+// Target ClientDE callback, RVA 0x33590, public identity from AppHeaders slot +0x2f8.
 HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 {
     LineSystemView_OURS *pSystem = (LineSystemView_OURS *)hObj;
@@ -172,10 +170,10 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
     return (HDELINE)pLine;
 }
 
-// Target RVA 0x33820 (189 bytes), semantically proven as the extents helper by its callers/body.
+// Target RVA 0x33820, semantically proven as the extents helper by its callers/body.
 // Public source name `linesystem_CalcExtents` is a likely AVP2/Jupiter-family identity only.
 
-// Target ClientDE callback, RVA 0x338e0 (57 bytes), public identity from AppHeaders slot +0x2fc.
+// Target ClientDE callback, RVA 0x338e0, public identity from AppHeaders slot +0x2fc.
 void linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)
 {
     LineSystemView_OURS *pSystem;

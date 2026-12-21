@@ -3,8 +3,8 @@
 // declarations. The LT1 manager embeds these subsystems. Its shell holds the server
 // manager by pointer only. Use the actual world definitions for surface registration.
 // Header grouping and order inferred. See clientmgr_lt1.h for the member witnesses.
-#ifndef CLIENTMGR_CLIENT_DEPS_LT1_H_OURS
-#define CLIENTMGR_CLIENT_DEPS_LT1_H_OURS
+#ifndef ENGINE_CLIENTMGR_CLIENT_DEPS_LT1_H
+#define ENGINE_CLIENTMGR_CLIENT_DEPS_LT1_H
 
 // Request the complete client methods and embedded objects as in ClientMgr.cpp.
 #define __CLIENTSHELL_METHODS__
@@ -15,9 +15,9 @@
 #include "GoodLinkList.h"
 #include "dhashtable.h"
 
-#define RECORDTYPE_LTOBJECT     1                       // [STRICT sm_FindObject] (J)
+#define RECORDTYPE_LTOBJECT     1                       // (sm_FindObject) (J)
 #define RECORDTYPE_SOUNDTRACK   2                       // [TRACK CSoundTrack::Init 0x29038 stores 2] (ours)
-#define MAX_ERRORSTRING_LEN     300                     // [STRICT sm_SetupError] (A) name
+#define MAX_ERRORSTRING_LEN     300                     // (sm_SetupError) (A) name
 #define MAX_SKYOBJECTS          30                      // [INIT memset 0x3c] (A) name
 #include "de_world_lt1.h"
 typedef struct SObjData_t SObjData;
@@ -31,19 +31,19 @@ class Huffman;
 // Intact shared definitions from servermgr_lt1.h. Same provenance tags.
 typedef struct DRecord_t
 {
-    BYTE    m_nRecordType;      // +0x0 [STRICT sm_CreateNewID, sm_FindObject, cm_FindObject] (J,A)
-    void    *m_pRecordData;     // +0x4 [STRICT sm_FindObject, cm_FindObject] (J,A)
+    BYTE    m_nRecordType;      // +0x0 (sm_CreateNewID, sm_FindObject, cm_FindObject) (J,A)
+    void    *m_pRecordData;     // +0x4 (sm_FindObject, cm_FindObject) (J,A)
 } DRecord;
 typedef struct MotionInfo_t
 {
-    DObject     *m_pObj;            // +0x00 [STRICT GetPhysicsVector] (A)
+    DObject     *m_pObj;            // +0x00 (GetPhysicsVector) (A)
     float       m_dt;               // +0x04 (A)
     DDWORD      m_Flags;            // +0x08 (A)
     DVector     *m_pVelocity;       // +0x0c (A)
     DVector     *m_pAcceleration;   // +0x10 (A)
-    DVector     m_Force;            // +0x14 [STRICT serverde_impl.cpp GetGlobalForce] (ours: names of the force fields)
-    DVector     m_ForceDir;         // +0x20 [STRICT SetForce]
-    float       m_ForceMag;         // +0x2c [STRICT SetForce]
+    DVector     m_Force;            // +0x14 (serverde_impl.cpp GetGlobalForce) (ours: names of the force fields)
+    DVector     m_ForceDir;         // +0x20 (SetForce)
+    float       m_ForceMag;         // +0x2c (SetForce)
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
@@ -51,7 +51,7 @@ typedef struct MotionInfo_t
     // out-of-line SetForce copy, Client.exe 0xf620).
     MotionInfo_t();
     // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an
-    // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) [STRICT both].
+    // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) (both).
     void        SetForce(DVector *pForce)
 	{
 		m_Force = *pForce;
@@ -84,7 +84,7 @@ typedef struct ObjectMgr_t
     BYTE        m_Unk_000[0x44];
     StructBank  m_AttachmentBank;               // +0x44 [shellnet UnpackObjectChange: inline om_RemoveAttachments] (A)
     BYTE        m_Unk_060[0x178 - 0x60];
-    DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [STRICT sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
+    DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;
 typedef struct FileIDInfo_t

@@ -1,5 +1,4 @@
 // classbind.cpp -- binds the object module (object.lto) and fetches its ClassDefs.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS. In the Shogo 2.2 debug server.dll these functions (0x5d80..0x5f17,
 //   string "ObjectDLLSetup") lie between bindmgr.cpp and ClassMgr.cpp; Blood II 2.1 links sources in
@@ -9,7 +8,6 @@
 //   call. Back-evolved to the 2.1 code: the module record is allocated after ObjectDLLSetup is found,
 //   it is 0x14 bytes (two leading dwords not touched by this file), and cb_LoadModule calls an empty
 //   function with the new record before returning (debug build 0x5ede, a 'ret' only).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments; m_Unknown0/4; the name and purpose of the empty hook; local names.
 
 #include "bdefs.h"

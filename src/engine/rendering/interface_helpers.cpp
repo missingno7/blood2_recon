@@ -1,10 +1,10 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// AVP2 source ancestry; seven Client helper bodies strictly verified in private builds.
+// AVP2 source ancestry; reconstructed Client engine helper bodies.
 // The three cis_DrawWarp variants remain source-guided UNPROVEN LT1 adaptations.
-// RECONSTRUCTION CANDIDATE -- sibling-source-guided interface helper TU.
+// RECONSTRUCTED SOURCE -- sibling-source-guided interface helper TU.
 // Donor text: AVP2-Reconstructed src/kernel/sys/win/interface_helpers.cpp; source SHA-256 b52d3be8a1a0612fcb86d09bde617c775f9e0785367467b50a74400ee9f3b2d9.
-// Blood II correspondence is supported by seven Client.exe strict bodies and Shogo Mac warp anchors; the native TU boundary remains an inference.
-// Candidate-local interface_helpers.h contains ordinary measured LT1 views; it does not import Jupiter SDK inline assembler.
+// Blood II correspondence is supported by seven Client.exe bodies and Shogo Mac warp anchors; the native TU boundary remains an inference.
+// Local interface_helpers.h contains ordinary measured LT1 views; it does not import Jupiter SDK inline assembler.
 // Jupiter runtime/kernel/src/sys/win/interface_helpers.cpp
 // The unit runs 00442130-00443c60: the out-of-line Pixel32 cis_DrawWarp_T instantiations and the
 // bottom WarpPolyClip<> sit after cis_DrawWarpSolidColor (00443080-00443c60).
@@ -62,8 +62,7 @@ LTBOOL cis_RectIntersection(LTRect *pDest, LTRect *pRect1, LTRect *pRect2)
 	pDest->bottom = LTMIN(pRect1->bottom, pRect2->bottom);
 
 	// Test for rejection..
-	// OURS (sonnet-missing): statement form measured against Client.exe 0x2fda0 (VC5 SP3 /O2, 100 B byte-identical in a
-	// scratch compile); the AVP2 ternary form compiles to 112 B and does not match.
+	// Keep the separate rejection branches for historical compiler output.
 	if(pDest->left >= pDest->right)
 		return LTFALSE;
 	return pDest->top < pDest->bottom;

@@ -1,10 +1,8 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: client_filemgr.cpp; TU range and public names follow Shogo Mac symbol evidence.
-// Seeds: AVP2-Reconstructed/Jupiter used as structural evidence; source licence is unclear, so any
-// integrated seed-backed material must remain in copy-range seed.json/edits.json form.
+// Seeds: AVP2-Reconstructed/Jupiter are structural evidence; source licence is uncertain.
 // Names and class/member layouts follow Shogo Mac symbols, Blood II callsites, and Client.exe disassembly.
-// OURS: the LT1 bodies are our reconstructions; offsets and control flow are recorded in the wave-5 report.
-// Verified: private Client.exe strict build; only exact entries listed in the ten-function manifest count.
+// OURS: LT1 bodies reconstructed from native calls and field accesses.
 #include <windows.h>
 #include "client_filemgr.h"
 #include <string.h>

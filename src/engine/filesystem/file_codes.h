@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_FILE_CODES_H
-#define OURS_FILE_CODES_H
+#ifndef ENGINE_FILE_CODES_H
+#define ENGINE_FILE_CODES_H
 
 // File-reference modes and file-identifier type codes from native file manager callers.
 #define FILE_ANYFILE 0

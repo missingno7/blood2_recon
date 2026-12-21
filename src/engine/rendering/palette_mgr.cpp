@@ -1,7 +1,7 @@
-// BINARY_DECOMPILED reconstruction candidate; this is not recovered Monolith source.
+// BINARY_DECOMPILED reconstruction; this is not recovered Monolith source.
 // Native identities below are supported by the ShogoMac API names and Blood II Client.exe.
 // Exact original owner TU and native C++ tag identity remain unknown. Current renderer.cpp
-// and dtxmgr.cpp consumers both spell the palette tag DEPalette, so this candidate follows
+// and dtxmgr.cpp consumers both spell the palette tag DEPalette, so this reconstruction follows
 // that current canonical API spelling while treating the name as an integration choice.
 // Struct/member names beyond established API/type spellings are OURS descriptive names.
 // Native evidence: assets/b2.1/Client.exe, SHA-256
@@ -97,7 +97,7 @@ BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight)
         ++p;
         ++q;
     }
-    return 1;
+    return TRUE;
 }
 
 void pal_ForEachPalette(DEPalMgr_t *pMgr, PaletteVisitorFn pCallback, void *pUser)

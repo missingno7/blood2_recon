@@ -6,7 +6,7 @@
 // LT1 AIL_set_3D_sample_distances consumes four U32s (native __ftol pushes),
 // unlike the later Miles F32 declaration in the shared partial header.
 // ObjectBank construction/destruction uses the released ordinary allocator API.
-// Generated stream-bank initialization and all bodies remain subject to the unchanged gate.
+// Stream-bank initialization follows the native object lifetime.
 #include "bdefs.h"
 #include "dlink.h"
 #include "object_bank.h"
@@ -20,7 +20,6 @@ class DStream;
 DXDEC void AILCALL AIL_set_3D_sample_distances(H3DSAMPLE, U32, U32, U32, U32);
 
 // Client sound buffers -- LT1 (Blood II 2.1 Client.exe) layout.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: AVP2-Reconstructed include/soundbuffer.h (Talon layout; Jupiter runtime/sound/src/soundbuffer.h).
 // Names: Shogo Mac (PEF, 2000-11) symbols CSoundBuffer / CStreamingSoundBuffer (ctor, dtor, Init(FileIdentifier_t&,
@@ -47,14 +46,14 @@ class CSoundInstance;
 // CreateBuffer__9CSoundMgrFR16FileIdentifier_tUl; member names AVP2 client_filemgr.h.
 struct FileIdentifier_t
 {
-	void		*m_pData;		// 0x00 [STRICT CSoundMgr::CreateBuffer]
+	void		*m_pData;		// 0x00 (CSoundMgr::CreateBuffer)
 	DLink		m_Link;			// 0x04
 	void		*m_hFileTree;	// 0x10
 	D_WORD		m_FileID;		// 0x14
 	D_WORD		m_NameLen;		// 0x16
-	DBYTE		m_TypeCode;		// 0x18 [STRICT CSoundMgr::CreateBuffer]
+	DBYTE		m_TypeCode;		// 0x18 (CSoundMgr::CreateBuffer)
 	DBYTE		m_Flags;		// 0x19
-	char		*m_Filename;	// 0x1c [STRICT CSoundMgr::Term]
+	char		*m_Filename;	// 0x1c (CSoundMgr::Term)
 };
 
 #define TYPECODE_SOUND		4
@@ -111,14 +110,14 @@ public:
 
 public:
 
-	FileIdentifier_t *m_pFileIdent;			// 0x04 [STRICT CSoundMgr::Term]
-	DDWORD			m_dwFlags;				// 0x08 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	FileIdentifier_t *m_pFileIdent;			// 0x04 (CSoundMgr::Term)
+	DDWORD			m_dwFlags;				// 0x08 (CSoundMgr::CreateBuffer, RemoveBuffer)
 	BYTE *m_pFileData; DDWORD m_dwFileSize; DDWORD m_dwDataSize;
  WAVEFORMATEX m_WaveFormat; // OURS names; measured offsets C,10,14,18
-	DDWORD			m_dwDuration;			// 0x2c [STRICT CSoundMgr::CompareSoundInstances]
+	DDWORD			m_dwDuration;			// 0x2c (CSoundMgr::CompareSoundInstances)
 	S32 m_nSampleType; AILSOUNDINFO m_SoundInfo; // measured 30,34
-	DList			m_InstanceList;			// 0x58 [STRICT CSoundMgr::RemoveAllUntaggedSoundBuffers]
-	DLink			m_Link;					// 0x68 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	DList			m_InstanceList;			// 0x58 (CSoundMgr::RemoveAllUntaggedSoundBuffers)
+	DLink			m_Link;					// 0x68 (CSoundMgr::CreateBuffer, RemoveBuffer)
 };
 
 // 0x80 bytes.
@@ -146,7 +145,6 @@ public:
 #endif  // __SOUNDBUFFER_H__
 
 // Client sound instances -- LT1 (Blood II 2.1 Client.exe) layout.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: AVP2-Reconstructed include/soundinstance.h (Talon layout; Jupiter runtime/sound/src/soundinstance.h).
 // Names: Shogo Mac (PEF, 2000-11) symbols (CSoundInstance ctor/dtor, Init, Term, Stop, Silence, Pause, Resume,
@@ -260,21 +258,21 @@ public:
 
 public:
 
-	SoundType		m_eType;				// 0x04 [STRICT CSoundMgr::RemoveInstance]
-	CSoundBuffer	*m_pSoundBuffer;		// 0x08 [STRICT CSoundMgr::Term]
+	SoundType		m_eType;				// 0x04 (CSoundMgr::RemoveInstance)
+	CSoundBuffer	*m_pSoundBuffer;		// 0x08 (CSoundMgr::Term)
 	CSoundStream *m_pStream; FileIdentifier_t *m_pFileIdent;
-	DDWORD			m_dwPlaySoundFlags;		// 0x14 [STRICT CSoundMgr::FindSoundInstance]
-	HSOUNDDE		m_hSound;				// 0x18 [STRICT CSoundMgr::FindSoundInstance]
+	DDWORD			m_dwPlaySoundFlags;		// 0x14 (CSoundMgr::FindSoundInstance)
+	HSOUNDDE		m_hSound;				// 0x18 (CSoundMgr::FindSoundInstance)
 	DBYTE			m_nPriority;			// 0x1c (ctor: byte store)
-	float			m_fModifiedPriority;	// 0x20 [STRICT CSoundMgr::CompareSoundInstances]
+	float			m_fModifiedPriority;	// 0x20 (CSoundMgr::CompareSoundInstances)
 	DBYTE			m_nVolume;				// 0x24 (ctor: byte store)
-	DDWORD			m_dwTimer;				// 0x28 [STRICT CSoundMgr::CompareSoundInstances]
+	DDWORD			m_dwTimer;				// 0x28 (CSoundMgr::CompareSoundInstances)
 	DDWORD m_dwOffsetTime, m_dwLastTime, m_dwPauseCount, m_dwResumeTime;
-	DDWORD			m_dwSoundInstanceFlags;	// 0x3c [STRICT CSoundMgr::Update]
-	HSAMPLE			m_hSample;				// 0x40 [STRICT CSoundMgr::Update]
-	H3DSAMPLE		m_h3DSample;			// 0x44 [STRICT CSoundMgr::Update]
+	DDWORD			m_dwSoundInstanceFlags;	// 0x3c (CSoundMgr::Update)
+	HSAMPLE			m_hSample;				// 0x40 (CSoundMgr::Update)
+	H3DSAMPLE		m_h3DSample;			// 0x44 (CSoundMgr::Update)
 	D_WORD			m_nNumCollisions;		// 0x48 (ctor: word store; seed name)
-	DDWORD			m_dwListIndex;			// 0x4c [STRICT CSoundMgr::RemoveInstance]
+	DDWORD			m_dwListIndex;			// 0x4c (CSoundMgr::RemoveInstance)
 	DLink			m_BufferLink;			// 0x50 (ctor: tied off)
 	DVector m_vPosition; float m_fInnerRadius, m_fOuterRadius;
 };
@@ -385,7 +383,7 @@ void CSoundStream::Term() {
  m_Buffers[1]=0; m_Position=0; m_pSoundBuffer=0;
 }
 // Form: binary-guided; the stream is re-read through the buffer for every call and the past-end
-// case returns from the else branch [STRICT Client.exe 0x5ebb0].
+// case returns from the else branch (Client.exe 0x5ebb0).
 DDWORD CSoundStream::Read(void *pData, DDWORD length)
 {
 	DDWORD newPos, readSize;
@@ -406,7 +404,7 @@ DDWORD CSoundStream::Read(void *pData, DDWORD length)
 	return readSize;
 }
 // Form: binary-guided; the buffer pointer is cached, locals declared size-first (SIB order)
-// [STRICT Client.exe 0x5ec20].
+// (Client.exe 0x5ec20).
 DDWORD CSoundStream::FillBuffer(BYTE index)
 {
 	DDWORD size, more;
@@ -452,7 +450,7 @@ CSoundInstance::CSoundInstance()
 
 DRESULT CSoundInstance::GetPosition(DVector &vPos)
 {
-    VEC_COPY(vPos, m_vPosition);    // member-wise copy [STRICT Client.exe 0x5ecd0]
+    VEC_COPY(vPos, m_vPosition);    // member-wise copy (Client.exe 0x5ecd0)
     return LT_OK;
 }
 
@@ -480,7 +478,7 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
     m_pFileIdent = m_pSoundBuffer->GetFileIdent();
     m_dwPlaySoundFlags = playSoundInfo.m_dwFlags;
     m_nPriority = playSoundInfo.m_nPriority;
-    if (m_dwPlaySoundFlags & 0x40)
+    if (m_dwPlaySoundFlags & PLAYSOUND_CTRL_VOL)
         m_nVolume = playSoundInfo.m_nVolume;
     else
         m_nVolume = 100;
@@ -503,7 +501,7 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
         }
     }
 
-    if (m_dwPlaySoundFlags & 0x100)
+    if (m_dwPlaySoundFlags & PLAYSOUND_CLIENT)
     {
         m_hSound = (HSOUNDDE)0xffff;
         playSoundInfo.m_hSound = (HSOUNDDE)this;
@@ -525,7 +523,7 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
     {
         if (m_dwOffsetTime > duration)
         {
-            if (m_dwPlaySoundFlags & 4)
+            if (m_dwPlaySoundFlags & PLAYSOUND_LOOP)
             {
                 SetTimer(m_dwTimer - ((m_dwOffsetTime - duration) % duration));
             }
@@ -549,7 +547,7 @@ void CSoundInstance::Term()
 {
     Stop();
 
-    if ((WORD)m_hSound != 0xffff && !(m_dwPlaySoundFlags & 0x100))
+    if ((WORD)m_hSound != 0xffff && !(m_dwPlaySoundFlags & PLAYSOUND_CLIENT))
         cm_ClearObjectMapEntry(g_pClientMgr, (WORD)m_hSound);
 
     m_hSound = (HSOUNDDE)0xffff;
@@ -694,7 +692,7 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
         SetTimer(m_dwTimer - dwFrameTime);
     }
 
-    if (m_dwTimer == 0 && !(m_dwPlaySoundFlags & 4))
+    if (m_dwTimer == 0 && !(m_dwPlaySoundFlags & PLAYSOUND_LOOP))
     {
         if (!(m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM) ||
             (m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_ENDLOOP))
@@ -707,8 +705,7 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 // OURS: ordinary-source back-evolution of Client sample assignment/rendering.
 // Reconstructed from Client.exe 0x5f180, 0x5f280, and 0x5f3e0, with AVP2
 // soundinstance.cpp as the ancestry reference; names/comments remain reconstructed.
-//
-// Client soundbuffer.h field names supplied by the owning lead: m_pFileData
+// Client soundbuffer.h field names supplied by the buffer interface: m_pFileData
 // +0x0c, m_dwFileSize +0x10, m_dwDataSize +0x14, m_WaveFormat +0x18,
 // m_nSampleType +0x30, m_SoundInfo +0x34; stream extension data starts at
 // CStreamingSoundBuffer::m_dwDataStart +0x78.  CSoundStream::m_Position is a
@@ -742,7 +739,7 @@ DRESULT CSoundInstance::SetSample(void *hSample)
     AIL_set_sample_pan(m_hSample, 0x40);
 
     CSoundMgr *pSoundMgr = GetSoundMgr();
-    if (!pSoundMgr->m_bSWReverb || !(m_dwPlaySoundFlags & 0x80))
+    if (!pSoundMgr->m_bSWReverb || !(m_dwPlaySoundFlags & PLAYSOUND_REVERB))
         AIL_set_sample_reverb(m_hSample, 0.0f, 0.0f, 0.0f);
 
     AIL_set_sample_volume(m_hSample, SoundVolumeToAIL(m_nVolume));
@@ -799,7 +796,7 @@ DRESULT CSoundInstance::Set3DSample(void *h3DSample)
     AIL_set_3D_velocity_vector(m_h3DSample, 0.0f, 0.0f, 0.0f);
 
     CSoundMgr *pSoundMgr = GetSoundMgr();
-    if (pSoundMgr->m_b3DReverb && !(m_dwPlaySoundFlags & 0x80))
+    if (pSoundMgr->m_b3DReverb && !(m_dwPlaySoundFlags & PLAYSOUND_REVERB))
     {
         fReverbMix = 0.0f;
         AIL_set_3D_sample_preference(m_h3DSample,
@@ -917,7 +914,7 @@ DRESULT CSoundInstance::StartRendering()
 // Client.exe 2.1; private ABI fields above are constrained by native accesses.
 
 // Form: Jupiter runtime/sound/src/soundbuffer.cpp CSoundBuffer::CanPlay (accessor calls, ABS-style
-// timer difference), back-evolved to the LT1 member of CSoundInstance [STRICT Client.exe 0x5f660].
+// timer difference), back-evolved to the LT1 member of CSoundInstance (Client.exe 0x5f660).
 BOOL CSoundInstance::CanPlay()
 {
     DLink *pCur;
@@ -1233,7 +1230,7 @@ DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD)
 
 // OURS: recovered 3D instance; exact source spelling remains uncertain.
 // Provenance: SIBLING_SOURCE_GUIDED from AVP2-Reconstructed soundinstance.cpp,
-// back-evolved against candidates/region-lead-3/sound-instance-named.asm.
+// back-evolved to LT1 3D sound behaviour.
 // The member names below follow Shogo Mac / AVP2 names where available. The
 // flag spellings and local variable names are hypotheses; comments identify
 // the places where the Client image gives an address but not a decoded value.

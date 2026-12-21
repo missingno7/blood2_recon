@@ -1,5 +1,4 @@
 // s_record.cpp -- server demo recording / playback (LT1 only).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name and location OURS. Blood II 2.1 Server.dll 0x1f995..0x1feeb, between S_Object.cpp
 //   and server_extradata.cpp; the link order is alphabetical, so the original name sorts between
@@ -7,7 +6,7 @@
 //   code after S_Object.cpp's inline COMDATs (strings "Couldn't load demo file: %s.", "%s is an invalid
 //   demo file.", "Played back in %.2f seconds." and an sm_StartDemoRecord that 2.1 no longer has).
 // Seed: none (no later generation keeps a server-side demo; AVP2 has a client CDemoMgr). Provenance:
-//   BINARY_DECOMPILED from Server.dll (verified strict in Server.dll and Client.exe); every function name
+//   BINARY_DECOMPILED from Server.dll (verified in Server.dll and Client.exe); every function name
 //   except sm_PlayDemo's console use is OURS, as are the record type names.
 // Demo file: a DWORD world name length (<= 250), the world name, then records {DBYTE type, D_WORD len,
 //   len bytes (<= 8)}. The recorders pass their word through a one-element array (a plain D_WORD local is
@@ -42,7 +41,7 @@ DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_W
 DRESULT sm_ReadDemoData(CServerMgr *pServerMgr, void *pData, int len)
 {
 	if((int)(pServerMgr->m_pDemoEnd - pServerMgr->m_pDemoPos) < len)
-		return 1;
+		return DE_ERROR;
 
 	memcpy(pData, pServerMgr->m_pDemoPos, len);
 	pServerMgr->m_pDemoPos += len;
@@ -158,7 +157,7 @@ DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo)
 	if(!fp)
 	{
 		dsi_PrintToConsole("Couldn't load demo file: %s.", pFilename);
-		return 1;
+		return DE_ERROR;
 	}
 
 	fseek(fp, 0, SEEK_END);
@@ -179,14 +178,14 @@ DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo)
 		sm_ReadDemoData(pServerMgr, worldName, nameLen) != DE_OK)
 	{
 		dsi_PrintToConsole("%s is an invalid demo file.", pFilename);
-		return 1;
+		return DE_ERROR;
 	}
 
 	worldName[nameLen] = 0;
 
 	pServerMgr->m_DemoStartTime = time_GetTime();
 	pServerMgr->m_InternalFlags |= SIFLAG_PLAYINGDEMO;
-	pServerMgr->m_Unk_21C = 0;
+	pServerMgr->m_DemoFramesRemaining = 0;
 	if(bTimeDemo)
 		pServerMgr->m_InternalFlags |= SIFLAG_TIMEDEMO;
 
@@ -250,7 +249,7 @@ DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_W
 	}
 
 	sm_FreeDemoBuffer(pServerMgr);
-	return 1;
+	return DE_ERROR;
 }
 
 

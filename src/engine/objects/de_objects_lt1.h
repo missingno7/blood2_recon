@@ -1,11 +1,10 @@
-// de_objects_lt1.h -- LT1 client-object subclasses used by clientde_impl.cpp (layout draft).
-//
-// RECONSTRUCTED HEADER DRAFT -- Blood II reconstruction project, lineage-mining pass; NOT original source.
+// de_objects_lt1.h -- LT1 client-object subclasses used by clientde_impl.cpp (layout).
+// RECONSTRUCTED HEADER -- Blood II reconstruction project, lineage-mining pass; NOT original source.
 // Class and member names: AVP2-Reconstructed include/de_objects.h (A). Offsets: Blood II 2.1 Client.exe
 // accessors (ClientDE functions of clientde_impl.cpp, cited per member). DObject (servermgr_lt1.h) is
 // 0x128 bytes; the subclass members follow it directly (the camera rect at +0x128 confirms the size).
 // Original file: de_objects.h (later-generation name; LT1 location unknown).
-// Wave 4 (clientde_impl.cpp 0x4c40..0x6e00, 0xa1b0..0xaf30): PSParticle_t / ParticleSystem_t / PolyGrid_t (Shogo
+// Layout evidence (clientde_impl.cpp 0x4c40..0x6e00, 0xa1b0..0xaf30): PSParticle_t / ParticleSystem_t / PolyGrid_t (Shogo
 // Mac type names; AVP2 members), SpriteObject (name ours), ContainerObject's world data / back transform.
 
 #ifndef __DE_OBJECTS_LT1_H__

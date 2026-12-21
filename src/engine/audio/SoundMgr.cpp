@@ -1,6 +1,5 @@
 // SoundMgr.cpp -- the client sound manager (CSoundMgr), Blood II 2.1 Client.exe.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, engine wave 4; NOT original Monolith source.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project, engine; NOT original Monolith source.
 // Original file name: SoundMgr.cpp (Shogo Mac traceback TU name, atlas); link order between SoundInstance.cpp
 //   and SoundTrack.cpp: Client.exe 0x60760 (ctor) .. 0x636a1 (CLocalSoundInstance ctor COMDAT). Client only.
 // Seed: AVP2-Reconstructed src/sound/soundmgr.cpp (LT2.2 Talon, byte-matched VC6 decompilation; Talon drives

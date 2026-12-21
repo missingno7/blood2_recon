@@ -1,5 +1,4 @@
 // concommand.cpp -- console variables and commands.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/shared/src/concommand.cpp). In Blood II 2.1 the
 //   code (0x3e13..0x4607) precedes conparse.cpp, consistent with alphabetical link order.
@@ -9,7 +8,6 @@
 //   on demand (lasm code, Server.dll 0x12005); cc_SetConsoleVariable clears the LASM-mode flag and does
 //   not mark a changed value as changed (only new variables reach the callbacks); cc_FindCommand is
 //   not linked into Server.dll (it is in Client.exe).
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // The client build (DE_CLIENT_COMPILE, macro name from the Jupiter seed) prints LASM debug output on
 //   the console; verified against Client.exe (/O2), where cc_UpperStrcmp is inlined (it is an inline
 //   function that /O1 declines to inline in Server.dll).

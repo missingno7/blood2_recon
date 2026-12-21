@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_RENDER_HOOKS_H
-#define OURS_RENDER_HOOKS_H
+#ifndef ENGINE_RENDER_HOOKS_H
+#define ENGINE_RENDER_HOOKS_H
 
 // Engine declarations for render.cpp.
 

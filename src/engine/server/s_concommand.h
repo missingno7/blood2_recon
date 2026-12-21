@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_S_CONCOMMAND_H
-#define OURS_S_CONCOMMAND_H
+#ifndef ENGINE_S_CONCOMMAND_H
+#define ENGINE_S_CONCOMMAND_H
 
 // Engine declarations for s_concommand.cpp.
 

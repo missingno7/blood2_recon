@@ -16,11 +16,7 @@
 //   the server (manifest per-TU cflags): /O2's intrinsic sqrt (/Oi is not switched off by the pragma)
 //   would replace the image's call to _sqrt in i_IntersectSegment; the TU's functions are not 16-byte
 //   aligned in Client.exe either.
-// Definition order: VC5 emits a static / inline function after the first function that references it,
-//   in definition order, depth first -- the order below gives both images' function order
-//   (i_IntersectSegment, Server, HandlePossible, BoundingBox, QuickSphere, Client, HPoly, Find,
-//   TestWorldModels, MatVMul_H, FreeLinks); the Shogo Linux build lists the statics before
-//   i_IntersectSegment too.
+// Keep helper definition order for historical compiler output.
 // Names: Shogo Linux server.dll symbols (i_IntersectSegment(IntersectQuery*, IntersectInfo_t*,
 //   WorldBsp_t*, int), i_CheckNodeObjectsServer/Client(Node_t*), i_FindIntersectionsHPoly,
 //   i_FindIntersections, i_HandlePossibleIntersection, i_TestWorldModels(), i_FreeLinks(DLink*),
@@ -30,9 +26,7 @@
 //   g_VPTimesInvVV, g_LineLen, g_FindIntersectionsFn, g_hWorldPoly, g_IntersectTicks); the rest from
 //   the seed. OURS: IsServerObject, ILineCallback, IntersectRequest::m_Callback, the DObject view and
 //   comments. Local names: the seed's where it has them (InvVV, VP, testMag); 'counter', 'pBsp' and
-//   'worldHPoly' are ours -- VC5 (/Od) orders a function's locals in the frame by a hash of their
-//   names, and these give i_IntersectSegment's frame (pBsp -4, counter -0xc, InvVV, VP, worldHPoly,
-//   testMag -0x1c).
+//   'worldHPoly' are reconstructed names; original local spellings remain unknown.
 
 // For some reason we can't use certain optimizations in this module or
 // else the raycasting is all screwed up.  This module also can't use
@@ -246,7 +240,7 @@ inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
     // Now see if it's within range.
     VEC_ADDSCALED(closest, g_pCurQuery->m_From, g_V, t);
     VEC_SUB(vecTo, closest, pServerObj->m_Pos);
-    return VEC_MAGSQR(vecTo) < pServerObj->m_Unk_64 ? TRUE : FALSE;
+    return VEC_MAGSQR(vecTo) < pServerObj->m_TestRadiusSqr ? TRUE : FALSE;
 }
 
 

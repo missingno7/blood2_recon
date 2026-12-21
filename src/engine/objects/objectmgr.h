@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_OBJECTMGR_H
-#define OURS_OBJECTMGR_H
+#ifndef ENGINE_OBJECTMGR_H
+#define ENGINE_OBJECTMGR_H
 
 // Engine declarations for objectmgr.cpp.
 

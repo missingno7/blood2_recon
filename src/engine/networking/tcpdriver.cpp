@@ -2,7 +2,7 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: C:\proj\DE\NewNet\tcpdriver.cpp.
 // Body text is own; later Jupiter session flow is supporting ancestry (provenance.json).
-// Verification: pinned VC5 SP3 WinSock2 import declaration; full dual-module scratch build.
+// Preserve the WinSock2 import declaration for the historical compiler.
 // Own-text binary-guided partial reconstruction. SendTo's signature is supported by Shogo Linux
 // symbols; the call arguments, address length, and full-length success test follow retail 2.1
 // Server.dll and Client.exe disassembly at Server 0x29cba / Client 0x64b60.
@@ -67,7 +67,7 @@ public:
 // virtual ~BaseService() {}, m_pDriver). Native has ONE such vtable (Server 0x10042420) used by the
 // TCP service member and by the DirectPlay service destructor phase, so tcpdriver.cpp and
 // DPlayDriver2.cpp declare the same class. The shared netmgr_lt1.h view stays non-polymorphic:
-// changing it shifts the count context of every consumer (search 20261031T184014815066Z).
+// Keep this view local: sharing it changes compiler declaration context.
 class OursBaseService
 {
 public:
@@ -310,10 +310,10 @@ extern void dsi_PrintToConsole(char *pMsg, ...);
 
 
 // Bounded Client.exe 2.1 packet-path reconstruction fragment.
-// Scratch only: based on the AVP2 UDP driver ancestry and constrained by both
+// Based on the AVP2 UDP driver ancestry and compared with both
 // Blood II 2.1 Client.exe and Server.dll disassembly. Names marked below are
 // reconstruction names where no Shogo symbol is available.
-// Required class ABI members are listed in ABI_NOTES.md; this is not a canonical TU.
+// The class ABI is reconstructed from the native callers.
 
 // AVP2 include/udpdriver.h names; values are confirmed by Blood II 2.1 packet
 // comparisons/writes at Client 0x65bf0 and Server 0x2a8bd.
@@ -329,8 +329,7 @@ extern void dsi_PrintToConsole(char *pMsg, ...);
 
 
 // Existing Shogo symbol: ?FindConnByAddr@TCPDriver@@...; body follows Client
-// 0x64bd0 and Server 0x29d1c. Retained here only as a dependency fragment if
-// the integrator has not yet supplied this manifest-listed member.
+// 0x64bd0 and Server 0x29d1c. The implementation uses the recovered connection layout;
 // Requires TCPQuery fields: float m_SendTimes[32] at +0; DDWORD m_iTime at
 // +0x80; float m_LastResponseTime at +0x84; sockaddr_in address at +0x88;
 // char *m_pName at +0x98; float m_Ping at +0xa0 (0x9c is opaque).
@@ -338,7 +337,7 @@ extern void dsi_PrintToConsole(char *pMsg, ...);
 
 
 
-// Private ordinary-source fragment for the two Client TCPDriver wrappers.
+// Reconstructed implementation for the two Client TCPDriver wrappers.
 // Names use the existing reconstruction's TCPDriver/helper declarations.
 
 
@@ -613,7 +612,7 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
         m_lastQuerySendTime = time_GetTime() - 2.0f;
         UpdateQuery();
     }
-    return 0;
+    return DE_OK;
 }
 
 int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
@@ -833,7 +832,7 @@ DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
             }
         }
     }
-    return 0;
+    return DE_OK;
 }
 
 DRESULT TCPDriver::EndQuery()
@@ -844,7 +843,7 @@ DRESULT TCPDriver::EndQuery()
         m_querySocket = 0;
     }
     m_queries.Term();
-    return 0;
+    return DE_OK;
 }
 
 DRESULT TCPDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
@@ -862,7 +861,7 @@ DRESULT TCPDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
     }
     GetQueryResults(pListHead);
     EndQuery();
-    return 0;
+    return DE_OK;
 }
 
 DRESULT TCPDriver::GetSessionName(char *pName, DDWORD maxLen)
@@ -873,7 +872,7 @@ DRESULT TCPDriver::GetSessionName(char *pName, DDWORD maxLen)
         strncpy(pName, m_pSessionName, maxLen);
         pName[maxLen - 1] = 0;
     }
-    return 0;
+    return DE_OK;
 }
 
 DRESULT TCPDriver::SetSessionName(const char *pName)
@@ -881,16 +880,16 @@ DRESULT TCPDriver::SetSessionName(const char *pName)
     if (m_pSessionName && strlen(m_pSessionName) >= strlen(pName))
     {
         strcpy(m_pSessionName, pName);
-        return 0;
+        return DE_OK;
     }
     delete [] m_pSessionName;
     m_pSessionName = new char[strlen(pName) + 1];
     if (m_pSessionName)
     {
         strcpy(m_pSessionName, pName);
-        return 0;
+        return DE_OK;
     }
-    return 1;
+    return DE_ERROR;
 }
 
 // Empty in LT1 (Shogo Linux TCPDriver::Update, defined after SetSessionName); B2.1 folds it with

@@ -1,6 +1,5 @@
 // clientde_impl_sys.cpp -- the system-dependent (Win32) part of the ClientDE implementation (partial LT1 surface interface),
 // Blood II 2.1 Client.exe.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.
 // Original file name: Shogo Mac __sinit_clientde_impl_sys_cpp names clientde_impl_sys.cpp; Blood II ownership is inferred; "clientde_impl_sys.cpp" (atlas TU label) sorts between clientde_impl.cpp
 //   and ClientMgr.cpp as Blood II's alphabetical link order requires (Jupiter/AVP2: winclientde_impl.cpp,
@@ -199,7 +198,7 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*
 
 
 
-// OURS resource-only view; +0x124 is independently corroborated by strictly matched
+// OURS resource-only view; +0x124 is independently corroborated by reconstructed
 // dsi_InitClientShellDE and ci_FormatString in canonical clientmgr_lt1.h. No other layout asserted.
 class CClientMgr { public: BYTE m_Opaque[0x124]; CBindModuleType *m_hClientResourceModule; BYTE m_Opaque128[0x1044-0x128]; struct ClientFileMgr_t *m_pFileMgr; };
 DRESULT bm_GetInstanceHandle(CBindModuleType*,void**);
@@ -257,7 +256,7 @@ static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 
 
-// Bounded source fragment for clientde_impl_sys.cpp.
+// Reconstructed implementation for clientde_impl_sys.cpp.
 // AVP2-Reconstructed seed: src/client/sys/win/winclientde_impl.cpp, functions below.
 // Back-evolution labels: the 16-bit packing/table paths and scan helpers are confirmed by
 // Blood II Client.exe disassembly; the exact original local names remain uncertain.
@@ -280,12 +279,11 @@ WORD cis_ConvertColor(HDECOLOR color); // TU helper: packs 0x00RRGGBB as target 
 
 
 
-// Private reconstruction fragment for the Blood II 2.1 LT1 ClientDE blit routines.
+// Reconstructed implementation for the Blood II 2.1 LT1 ClientDE blit routines.
 // Seed ancestry: AVP2-Reconstructed src/client/sys/win/winclientde_impl.cpp.
 // This is a source-guided back-evolution, not a verbatim AVP2 copy: the target is fixed
 // 16-bit, uses WORD-pixel pitches, and has no same-surface callback argument or alpha field.
 // The target function names below follow the AVP2 seed where the LT1 binary has no symbols.
-//
 // Parent TU declarations required (owned by the integrator):
 //   DrawFn = DDWORD (*)(WORD *src, WORD *dest, DDWORD srcPitchPixels,
 //                      DDWORD destPitchPixels, DRect *srcRect, DRect *destRect)
@@ -450,7 +448,7 @@ void cis_Term();
 
 
 // Form: AVP2 winclientde_impl.cpp cis_DrawBitmapToSurface (NULL-surface check first); LT1 cis_LoadPcx
-// returns the bitmap, which is destroyed after the copy [STRICT Client.exe 0xbf90].
+// returns the bitmap, which is destroyed after the copy (Client.exe 0xbf90).
 
 
 

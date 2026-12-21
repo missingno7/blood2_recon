@@ -1,5 +1,5 @@
 // Recovered ordinary source for the native LT1 world BSP line walkers.
-// Original translation-unit attribution remains unresolved; proof is per image in the ledger.
+// Original translation-unit attribution remains unresolved.
 // Ancestry: AVP2 / Katana intersect_line.cpp; names IntersectLine,
 // IntersectLineNode and InsideConvex are corroborated by Shogo Linux symbols.
 // RayStack from Shogo Mac __ct__8RayStackFv at 0x556f4. OURS member and local names.
@@ -8,7 +8,6 @@
 // original-start reread after hit stores, solid edges rejected below zero,
 // and 400 x32 deferred entries with a nested OUT-leaf pop loop.
 // Actual LT1 VEC_CROSS reverses mathematical argument order; preserve it.
-// Private source evidence/falsifiers: converge-engine-line-1011 and continue-line-1011.
 
 #include "bdefs.h"
 #include <math.h>

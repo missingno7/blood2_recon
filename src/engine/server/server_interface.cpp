@@ -1,5 +1,4 @@
 // server_interface.cpp -- the ServerInterface given to the server application (CreateServer/DeleteServer).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\win\server_interface.cpp (ASSERT path "!m_bUpdating" in the Shogo 2.2
 //   debug server.dll). Interface: the released Blood II Misc/server_interface.h.
@@ -10,7 +9,6 @@
 //   global server manager and critical-section guard) -- statement shapes only. Back-evolved to 2.1:
 //   the interface object owns the CServerMgr pointer (m_pServerMgr, +4) and an m_bUpdating flag (+8);
 //   console calls go to the server's own ConsoleState; drivers come from the server's CNetMgr.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json. CServerMgr's constructor/destructor
 //   (inline COMDATs first emitted by this file, 0x20f30/0x2106e) are the ServerMgr.h inlines.
 // Ours: comments; member names m_pServerMgr/m_bUpdating (the ASSERT confirms m_bUpdating).
 

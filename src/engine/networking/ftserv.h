@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_FTSERV_H
-#define OURS_FTSERV_H
+#ifndef ENGINE_FTSERV_H
+#define ENGINE_FTSERV_H
 
 // Engine declarations for ftserv.cpp.
 

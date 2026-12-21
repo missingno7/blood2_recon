@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SETUPOBJECT_H
-#define OURS_SETUPOBJECT_H
+#ifndef ENGINE_SETUPOBJECT_H
+#define ENGINE_SETUPOBJECT_H
 
 #include "file_ref.h"
 #include "basedefs_de.h"

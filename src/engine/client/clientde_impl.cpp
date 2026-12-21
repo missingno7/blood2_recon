@@ -1,7 +1,6 @@
 // clientde_impl.cpp -- the client's ClientDE implementation (LTClientDE and its CommonLT / CPhysicsLT helpers,
 // the ci_ function table, the client tick counters), Blood II 2.1 Client.exe.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project (lineage-mining pass + wave 4); NOT original source.
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project ; NOT original source.
 // Original file name: clientde_impl.cpp (Jupiter / AVP2 file name; Shogo Mac traceback TU). Extent: Client.exe
 //   0x49c0..0xaf94 (link order client_filemgr.cpp (cf_CopyFile ends 0x49b7) < clientde_impl.cpp <
 //   clientde_impl_sys.cpp); original function order (the image order; as AVP2: classes, the ci_ functions
@@ -65,7 +64,7 @@ void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL
 void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
 void	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
 void	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
-int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 [STRICT conparse.cpp]
+int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 (conparse.cpp)
 void	cis_Init(ClientDE *pClientDE);			// Client.exe 0xb7e0 (clientde_impl_sys)
 void	cis_Term();								// Client.exe 0xdab0 (clientde_impl_sys)
 
@@ -370,7 +369,7 @@ void ci_Init(ClientDE *pClientDE);
 #define FILE_ANYFILE	0		// (A) name
 #define FILE_CLIENTFILE	1		// (A) name
 
-// OURS: views of the world structures (layouts [STRICT] from this TU's code; serverde_impl.cpp has the
+// OURS: views of the world structures (layouts  from this TU's code; serverde_impl.cpp has the
 // same shapes under its own names).
 struct DRGBColor
 {
@@ -2958,7 +2957,7 @@ DRESULT ci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale)
 	return LT_OK;
 }
 
-// The image multiplies by 255.0f here too (constant Client.exe 0x7f528) [STRICT].
+// The image multiplies by 255.0f here too (constant Client.exe 0x7f528) .
 void ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a)
 {
 	if(!hObject)

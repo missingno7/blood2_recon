@@ -4,7 +4,7 @@
 // Seed licence: n/a; no source seed used. Evidence: Shogo Linux/Mac symbol and call-graph evidence; no seed source text copied.
 // Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
 // OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
-// Verified: eleven reconstructed LASM functions are strict in both shipping images; immediate-float helper at Server 0x11880 /25 B and Client 0x31b00 /32 B. The stack-top pointer is recovered; backing storage extent remains unresolved.
+// The stack-top pointer is recovered; backing storage extent remains unresolved.
 
 #include "de_memory.h"
 
@@ -37,8 +37,7 @@ struct LAsmMgr_t {
     char function_name[100];                        // +0xa4
 };
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
-// OURS: the remaining library/allocator declarations sit with the other file-scope externs, ahead of the VM
-// state (the original declared them through headers; internal_Printf codegen depends on their position).
+// Keep library declarations before VM state to preserve historical compiler output.
 extern "C" int strcmp(const char *, const char *);
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" void *memcpy(void *, const void *, unsigned int);
@@ -508,9 +507,9 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 }
 
 
-// CANDIDATE: bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
+// Bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
 // Names not backed by Shogo Linux/Mac symbols are descriptive OURS labels. No sibling source text
-// was copied. Manager/function offsets remain local to this candidate pending parent review.
+// was copied. Manager/function offsets remain local to this translation unit.
 extern __hhashtable *hs_CreateHashTable(unsigned long, int);
 struct ConsoleState_t;
 struct DECommandVar_t { char m_Buffer[16]; char *pVarName; char *pStringVal; float floatVal; char private_1c[8]; };
@@ -830,7 +829,7 @@ unsigned long lasm_Create(LAsmMgr_t **out)
 // Source form: Shogo debug sibling 0x2c6a0 (medium confidence): statement order, the switch on type (case order 8,0,2,3,4,5,6,7),
 // `return 1` after each lasm_Error, and the state test before the VM start. Release evidence (both images): the 9-entry
 // jump table has no body for case 1, type 4 (bare name) is the function-variable push, type 5 (`[name]`) the console push.
-// OURS: char command[112] is the largest size that fits the release frame (0xe4) beside token[100].
+// OURS: command storage extent is inferred; the original buffer length remains uncertain.
 // Native evidence: the CRT calls are atoi (label), atof (float), strncpy (function name, n=99) and memcpy
 // (struct copy of 0x70 bytes; Client inlines it as rep movsd, Server calls the memcpy shared with AddOp).
 unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)

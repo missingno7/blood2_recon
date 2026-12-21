@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_CONSOLECOMMANDS_H
-#define OURS_CONSOLECOMMANDS_H
+#ifndef ENGINE_CONSOLECOMMANDS_H
+#define ENGINE_CONSOLECOMMANDS_H
 
 // Engine declarations for consolecommands.cpp.
 

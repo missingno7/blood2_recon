@@ -28,7 +28,7 @@ extern Sprite_t *spr_Create(CClientMgr *, DStream *);
 extern Model *model_Load(DStream *);
 #include "model_views_lt1.h"
 
-// The existing ClientShell.cpp local views, repeated here only for this candidate.
+// The existing ClientShell.cpp local views, repeated here only for this reconstruction.
 #include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;
 
@@ -39,7 +39,7 @@ extern LeechDef g_ClientModelLeechDef;
 
 
 // BINARY_GUIDED body for Client.exe 0x58b10 / 511 bytes.
-// model_Load at 0x36170 is the parent-supplied strict v6 body. The synchronous
+// model_Load at 0x36170 is the reconstructed body. The synchronous
 // load/cache/list/leech path is measured from Blood II; AVP2 setupobject.cpp is
 // used only for structural ancestry, not as the loader-thread implementation.
 
@@ -49,7 +49,7 @@ extern LeechDef g_ClientModelLeechDef;
 // the conditional dsi_PrintToConsole call from bdefs.h.
 
 
-// Private ordinary-source candidate. Include into the private setupobject TU after its
+// Private ordinary-source reconstruction. Include into the private setupobject TU after its
 // record views and LoadModel/LoadSprite/WorldModelExtraInit definitions. No canonical changes.
 // Callback labels follow AVP2 setupobject.cpp's structurally corresponding object-type table;
 // B2.1 confirms the callback addresses/roles by its table and call graph, not these names.

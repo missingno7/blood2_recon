@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_CLIENT_INTERFACE_H
-#define OURS_CLIENT_INTERFACE_H
+#ifndef ENGINE_CLIENT_INTERFACE_H
+#define ENGINE_CLIENT_INTERFACE_H
 
 // Engine declarations for clientde_impl.cpp.
 

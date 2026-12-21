@@ -16,8 +16,8 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-// Candidate Render.cpp fragment from the LT1 sys-cache initialization in AVP2/Jupiter.
-// Blood II target layout and owner are hypotheses; the routine is independently strict-matched.
+// Reconstructed Render.cpp fragment from the LT1 sys-cache initialization in AVP2/Jupiter.
+// Blood II target layout and ownership remain hypotheses.
 #include "dlink.h"
 
 struct SysCache
@@ -294,7 +294,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
             }
             SetFocus(hWnd);
             pClientMgr->BindSharedTextures();
-            g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
+            g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_SoftSkyTextures);
             memcpy(&g_RMode,&init.m_Mode,sizeof(RMode));
             sprintf(str,"carddesc %s",init.m_Mode.m_InternalName); c_CommandHandler(str);
             sprintf(str,"renderdll %s",init.m_Mode.m_RenderDLL); c_CommandHandler(str);

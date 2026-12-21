@@ -1,5 +1,4 @@
 // conparse.cpp -- console command tokenizer (cp_Parse) and the ConParse helper class.
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: name/location OURS (Jupiter: runtime/shared/src/conparse.cpp). In Blood II 2.1 the
 //   code (0x4608..0x47ba) lies between the console command code and counter.cpp, consistent with
@@ -9,7 +8,6 @@
 //   basetypes_de.h PARSE_MAXARGS/PARSE_MAXARGLEN).
 // Back-evolved to 2.1: cp_GetNextToken is the older, simpler tokenizer -- one optional quoted token
 //   (bInQuotes), no '%' escapes, no parenthesised tokens, no recursive helpers; cp_AddChar is inline.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: the LT1 cp_GetNextToken text (binary-guided), comments.
 
 #include "bdefs.h"
@@ -184,9 +182,9 @@ BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **arg
 		{
 			// Got a semicolon.. finish up and tell them that there are more.
 			*pNewCommandPos = pCurPos;
-			return 1;
+			return TRUE;
 		}
 	}
 
-	return 0;
+	return FALSE;
 }

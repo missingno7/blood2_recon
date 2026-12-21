@@ -1,10 +1,9 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: client_filemgr.cpp (Shogo Mac TU name; exact source path inferred from atlas region).
 // Seed: AVP2-Reconstructed used as structural evidence only; declarations and bodies below are ours.
-// Names: Shogo Mac symbols; types/layouts follow strict Blood II engine headers and measured field offsets.
-// Verified: private Client.exe VC5 scratch build with strict engverify; final per-function status in the report.
-#ifndef OURS_CLIENT_FILEMGR_LT1_H
-#define OURS_CLIENT_FILEMGR_LT1_H
+// Names: Shogo Mac symbols; types/layouts follow Blood II engine headers and measured field offsets.
+#ifndef ENGINE_CLIENT_FILEMGR_LT1_H
+#define ENGINE_CLIENT_FILEMGR_LT1_H
 #include <windows.h>
 #include "dlink.h"
 #include "de_file.h"

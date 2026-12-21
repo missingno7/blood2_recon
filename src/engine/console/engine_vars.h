@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_ENGINE_VARS_H
-#define OURS_ENGINE_VARS_H
+#ifndef ENGINE_ENGINE_VARS_H
+#define ENGINE_ENGINE_VARS_H
 
 // Engine declarations for engine_vars.cpp.
 

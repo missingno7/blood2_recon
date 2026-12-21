@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_VISIT_PVS_H
-#define OURS_VISIT_PVS_H
+#ifndef ENGINE_VISIT_PVS_H
+#define ENGINE_VISIT_PVS_H
 
 // Engine declarations for visit_pvs.cpp.
 

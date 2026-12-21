@@ -3,7 +3,6 @@
 // transform / rotation helpers, compressed vector / position / rotation packet helpers, model node
 // queries and file lists. Blood II 2.1 Server.dll 0xea5c..0x110ec (the whole TU) and its Client.exe
 // copy (0x27d80..0x2c65f).
-//
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Original file: C:\proj\DE\Shared\impl_common.cpp (Shogo 2.2 debug build path; link order
 //   Huffman.cpp < impl_common.cpp < interlink.cpp bounds the TU).
@@ -27,7 +26,6 @@
 //   WriteWord / WriteFloat (Shogo Linux symbols; inline wrappers of ReadType / WriteType): VC5 /O2 limits
 //   the inline expansions per function, and the wrappers reproduce which packet template call Client.exe
 //   leaves out of line (ic_ReallyWriteCompressRotation keeps its first WriteType<DBYTE> call).
-// Verified: Server.dll / Client.exe strict (scripts/build_engine.py -> engverify); residues in the report.
 
 // OURS: include and declaration order inferred. Use the same LT1 packet interface and
 // base, StdLith, memory and system headers as S_Net.cpp. StdLith supplies Helpers.h.
@@ -59,7 +57,7 @@
 #include "stringmgr.h"
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of the engine structures this TU reads; offsets [STRICT] from its code.
+// Views (OURS) of the engine structures this TU reads; offsets  from its code.
 // ---------------------------------------------------------------------------------------------
 
 struct WorldBsp_t;
@@ -840,10 +838,8 @@ DBOOL ic_UpperStrcmp(char *pStr1, char *pStr2)
 #define SIGN(x)                     ((x)<0 ? -1 : 1)
 
 // Writes a vector in 9 bytes:
-//
 // Range value:		4 bytes
 // Vector vals:		3 bytes
-//
 // Coord A is used as the range and it can be x,y or z.  The Order bits tell which position the Coord A is.
 void ic_WriteCompressVector(CPacket *pPacket, DVector *pVal)
 {

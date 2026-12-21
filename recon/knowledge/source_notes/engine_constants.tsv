@@ -1,0 +1,99 @@
+file	old	new	evidence	confidence
+src/engine/objects/de_objects.cpp	m_ObjectType == 7	m_ObjectType == OT_POLYGRID	basetypes_de.h defines OT_POLYGRID=7; both branches cast to PolyGrid and call polygrid leaf routines.	proven
+src/engine/audio/SoundInstance.cpp	m_dwPlaySoundFlags & 0x40)	m_dwPlaySoundFlags & PLAYSOUND_CTRL_VOL)	basedefs_de.h:564-576 defines PlaySoundInfo flags; CSoundInstance stores the PlaySoundInfo flags; tested use matches volume/client/reverb/loop domain.	proven
+src/engine/audio/SoundInstance.cpp	m_dwPlaySoundFlags & 0x100)	m_dwPlaySoundFlags & PLAYSOUND_CLIENT)	basedefs_de.h:564-576 defines PlaySoundInfo flags; CSoundInstance stores the PlaySoundInfo flags; tested use matches volume/client/reverb/loop domain.	proven
+src/engine/audio/SoundInstance.cpp	m_dwPlaySoundFlags & 0x80)	m_dwPlaySoundFlags & PLAYSOUND_REVERB)	basedefs_de.h:564-576 defines PlaySoundInfo flags; CSoundInstance stores the PlaySoundInfo flags; tested use matches volume/client/reverb/loop domain.	proven
+src/engine/audio/SoundInstance.cpp	m_dwPlaySoundFlags & 4)	m_dwPlaySoundFlags & PLAYSOUND_LOOP)	basedefs_de.h:564-576 defines PlaySoundInfo flags; CSoundInstance stores the PlaySoundInfo flags; tested use matches volume/client/reverb/loop domain.	proven
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::InitializeAddress(void *address, DWORD size)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::HostLobbyLaunchSession(NetHost *host)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::SetSessionName(const char *name)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::HostSession(NetHost *host)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::GetServiceList(NetService *&head)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CDPlayDriver2::Init()
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::ConnectTCP(char *pAddress)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::JoinLobbyLaunchSession()
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::HostLobbyLaunchSession(NetHost *pHostInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetLobbyLaunchInfo(void **ppInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetSessionName(char *pName, DDWORD maxLen)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::SetSessionName(const char *pName)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::JoinSession(NetSession *pSession)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::HostSession(NetHost *pHostInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::EndQuery()
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetQueryResults(NetSession *&pListHead)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::UpdateQuery()
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::StartQuery(char *pInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::SelectService(BaseService *pService)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"DRESULT CBaseDriver::GetServiceList(NetService *&pListHead)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::SetSessionName(const char *pName)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::GetSessionName(char *pName, DDWORD maxLen)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::EndQuery()
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/networking/tcpdriver.cpp	"DRESULT TCPDriver::StartQuery(char *pInfo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/objects/leech.cpp	"DRESULT BaseLeechFn(Nexus *pNexus, Leech *pLeech, int msg, void *pUserData)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/objects/objectmgr.cpp	"DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,
+                            DVector *offset, DRotation *rotation, Attachment * *outAttachment)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/objects/objectmgr.cpp	"DRESULT om_Term(ObjectMgr *pMgr)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/server/s_record.cpp	"DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/server/s_record.cpp	"DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/server/s_record.cpp	"DRESULT sm_ReadDemoData(CServerMgr *pServerMgr, void *pData, int len)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/world/de_mainworld.cpp	"DRESULT w_LoadWorld(LoadWorldRequest *pRequest)
+{"	DE_OK / DE_ERROR returns	Function explicitly returns DRESULT; released de_codes.h defines DE_OK=0 and DE_ERROR=1.	proven value and domain
+src/engine/console/conparse.cpp	"BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs)
+{"	FALSE / TRUE returns	Explicit BOOL function; existing Win32 FALSE=0 and TRUE=1 definitions preserve the exact returned values.	proven value and domain
+src/engine/effects/polygrid.cpp	"BOOL pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles)
+{"	FALSE / TRUE returns	Explicit BOOL function; existing Win32 FALSE=0 and TRUE=1 definitions preserve the exact returned values.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	"BOOL CBaseDriver::IsLobbyLaunched()
+{"	FALSE / TRUE returns	Explicit BOOL function; existing Win32 FALSE=0 and TRUE=1 definitions preserve the exact returned values.	proven value and domain
+src/engine/rendering/palette_mgr.cpp	"BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight)
+{"	FALSE / TRUE returns	Explicit BOOL function; existing Win32 FALSE=0 and TRUE=1 definitions preserve the exact returned values.	proven value and domain
+src/engine/networking/DPlayDriver2.cpp	host->m_dwFlags | 0x1040	host->m_dwFlags | (DPSESSION_CLIENTSERVER | DPSESSION_KEEPALIVE)	Pinned TU include C:/tools/dx61sdk/INCLUDE/dplay.h defines DPSESSION_CLIENTSERVER=0x1000 and DPSESSION_KEEPALIVE=0x40; target is DPSESSIONDESC2::dwFlags.	proven
+src/engine/networking/DPlayDriver2.cpp	DWORD dataSize = 0x400;	DWORD dataSize = MAX_PACKET_LEN;	CPacket receive capacity; packet.h and released basedefs_de.h both define MAX_PACKET_LEN=1024. Both ReceiveHost and ReceiveClient pass it with CPacket::GetData.	proven
+src/engine/networking/DPlayDriver2.cpp	filter.dwSize = 0x50;	filter.dwSize = sizeof(DPSESSIONDESC2);	Pinned DirectX 6.1 DPSESSIONDESC2 has 80-byte layout; dwSize describes the structure passed to the DirectPlay session API.	proven
+src/engine/networking/DPlayDriver2.cpp	description.dwSize = 0x50;	description.dwSize = sizeof(DPSESSIONDESC2);	Pinned DirectX 6.1 DPSESSIONDESC2 has 80-byte layout; dwSize describes the structure passed to the DirectPlay session API.	proven

@@ -3,8 +3,8 @@
 // ClientMgr body; the nearby client-manager relationship is evidence, not TU attribution.
 // Seed: AVP2 cobject.cpp and mss.h (licence unclear); generic signature/type lines use copy ranges.
 // OURS: structures and the remaining body are binary-layout reconstructions.
-// Names are hypotheses except where independently shared with the private sprite candidate.
-// Verified: Client.exe strict exact at RVA 0x1bf0 in a private full-module build.
+// Names remain hypotheses except for shared sprite declarations.
+// Client.exe 0x1bf0.
 class CClientMgr;
 #include "sprite_lt1.h"
 #include "client_time_data.h"

@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_CLIENT_RESOURCE_LOAD_H
-#define OURS_CLIENT_RESOURCE_LOAD_H
+#ifndef ENGINE_CLIENT_RESOURCE_LOAD_H
+#define ENGINE_CLIENT_RESOURCE_LOAD_H
 
 // Engine declarations for setupobject.cpp.
 

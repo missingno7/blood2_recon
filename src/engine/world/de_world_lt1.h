@@ -1,6 +1,5 @@
 // de_world_lt1.h -- LithTech 1.0 world structures (main world, world BSP, nodes, leaves, polies,
 // surfaces, light / fog tables) as Blood II 2.1 loads them.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // OURS: this header (file name, layout of the declarations, comments). Included only by
 //   de_mainworld.cpp for now (TU context: shared engine headers keep their declaration counts).
@@ -9,7 +8,7 @@
 //   FASTNODE_IN/FASTNODE_OUT); member names follow the released AppHeaders / Jupiter / AVP2-
 //   Reconstructed where a member has a descendant there (m_Polies, m_Leafs, m_RootNode, m_Sides,
 //   m_TextureNames, O/P/Q, m_PBlockTable ...), otherwise they are ours.
-// Layouts: [STRICT] from the Blood II 2.1 Server.dll code of de_mainworld.cpp (w_LoadWorldBsp's reads
+// Layouts:  from the Blood II 2.1 Server.dll code of de_mainworld.cpp (w_LoadWorldBsp's reads
 //   and allocations, w_DestroyWorldBsp's frees, the memory-use sum: sizeof(WorldBsp_t) = 0x168,
 //   sizeof(Node_t) = 0x34, sizeof(Surface) = 0x5c, sizeof(Leaf) = 0x30, sizeof(MainWorld_t) = 0xcc);
 //   cross-checked with the Shogo 2.2 debug server.dll and the d_ren LT1 renderer notes.

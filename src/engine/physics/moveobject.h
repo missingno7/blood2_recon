@@ -2,9 +2,7 @@
 // Original header: moveobject.h (descendant filename); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
 // OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // moveobject.h -- object movement state (MoveObject.cpp).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Original: MoveObject.cpp is a Blood II 2.1 translation unit (link order ... < model_ops < MoveObject <
 //   NetMgr < ...); the header name is a hypothesis (AVP2-Reconstructed / Jupiter moveobject.h).
@@ -34,9 +32,7 @@ public:
 	DDWORD				m_nCustomTestObjects;	// 0x14
 
 #ifdef __MOVEOBJECT_CPP__	// OURS: TU-context guard -- the members MoveObject.cpp uses; the other includers keep
-							// the declaration count they were matched with (serverde_impl.cpp si_AnyPointsOn*: LOG.md)
-	// Inline (A, Shogo Linux MoveState::SetupCall / Inherit); Server.dll keeps out-of-line copies after
-	// MoveObject (0x1641c, 0x1642c).
+// Keep these declarations local to preserve historical compiler context.
 	void	SetupCall()
 	{
 		m_bServer = m_pAbstract->IsServer();
@@ -47,7 +43,7 @@ public:
 		Setup(pOther->m_pWorldBsp, pOther->m_pAbstract, pObj, pOther->m_BPriority);
 	}
 
-	// Used internally by MoveObject.cpp (A names; offsets [STRICT MoveObject.cpp]).
+	// Used internally by MoveObject.cpp (A names; offsets (MoveObject.cpp)).
 	DDWORD				m_bServer;			// 0x18
 	DVector				*m_pStartPos;		// 0x1c
 	DVector				m_DestPos;			// 0x20
@@ -82,7 +78,7 @@ inline void MoveState::SetupBP(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbs
 DRESULT	ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bClient, BOOL bForce);	// 0x17a10 (S)
 void	MoveObject(MoveState *pState, DVector newPos, DDWORD flags);	// 0x15f5d (S: MoveObject(MoveState*, _CVector<float>, unsigned long); A: void)
 
-// MoveObject flags (A names; values [STRICT SMoveAbstract::MoveAttachments: 0xd]).
+// MoveObject flags (A names; values (SMoveAbstract::MoveAttachments: 0xd)).
 #define MO_DETACHSTANDING	(1<<0)
 #define MO_MOVESTANDINGONS	(1<<2)
 #define MO_TELEPORT			(1<<3)

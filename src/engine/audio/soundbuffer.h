@@ -1,5 +1,4 @@
 // Client sound buffers -- LT1 (Blood II 2.1 Client.exe) layout.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: AVP2-Reconstructed include/soundbuffer.h (Talon layout; Jupiter runtime/sound/src/soundbuffer.h).
 // Names: Shogo Mac (PEF, 2000-11) symbols CSoundBuffer / CStreamingSoundBuffer (ctor, dtor, Init(FileIdentifier_t&,
@@ -24,17 +23,17 @@ class CSoundInstance;
 
 // FileIdentifier (client file manager): tag name FileIdentifier_t from the Mac symbol
 // CreateBuffer__9CSoundMgrFR16FileIdentifier_tUl; member names AVP2 client_filemgr.h.
-#ifndef OURS_CLIENT_FILEMGR_LT1_H
+#ifndef ENGINE_CLIENT_FILEMGR_LT1_H
 struct FileIdentifier_t
 {
-	void		*m_pData;		// 0x00 [STRICT CSoundMgr::CreateBuffer]
+	void		*m_pData;		// 0x00 (CSoundMgr::CreateBuffer)
 	DLink		m_Link;			// 0x04
 	void		*m_hFileTree;	// 0x10
 	D_WORD		m_FileID;		// 0x14
 	D_WORD		m_NameLen;		// 0x16
-	DBYTE		m_TypeCode;		// 0x18 [STRICT CSoundMgr::CreateBuffer]
+	DBYTE		m_TypeCode;		// 0x18 (CSoundMgr::CreateBuffer)
 	DBYTE		m_Flags;		// 0x19
-	char		*m_Filename;	// 0x1c [STRICT CSoundMgr::Term]
+	char		*m_Filename;	// 0x1c (CSoundMgr::Term)
 };
 #endif
 
@@ -76,13 +75,13 @@ public:
 
 public:
 
-	FileIdentifier_t *m_pFileIdent;			// 0x04 [STRICT CSoundMgr::Term]
-	DDWORD			m_dwFlags;				// 0x08 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	FileIdentifier_t *m_pFileIdent;			// 0x04 (CSoundMgr::Term)
+	DDWORD			m_dwFlags;				// 0x08 (CSoundMgr::CreateBuffer, RemoveBuffer)
 	DBYTE			m_Unknown0C[0x2c - 0x0c];	// OURS
-	DDWORD			m_dwDuration;			// 0x2c [STRICT CSoundMgr::CompareSoundInstances]
+	DDWORD			m_dwDuration;			// 0x2c (CSoundMgr::CompareSoundInstances)
 	DBYTE			m_Unknown30[0x58 - 0x30];	// OURS
-	DList			m_InstanceList;			// 0x58 [STRICT CSoundMgr::RemoveAllUntaggedSoundBuffers]
-	DLink			m_Link;					// 0x68 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	DList			m_InstanceList;			// 0x58 (CSoundMgr::RemoveAllUntaggedSoundBuffers)
+	DLink			m_Link;					// 0x68 (CSoundMgr::CreateBuffer, RemoveBuffer)
 };
 
 // 0x80 bytes.

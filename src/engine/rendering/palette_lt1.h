@@ -1,8 +1,8 @@
 // Native LT1 palette records. Field names are reconstructed descriptive names.
 // Renderer Colour tag and DTX DEColor_t tag preserve existing native API views.
 // Both four-byte records use alpha/red/green/blue order; original tag lineage uncertain.
-#ifndef PALETTE_LT1_H_OURS
-#define PALETTE_LT1_H_OURS
+#ifndef ENGINE_PALETTE_LT1_H
+#define ENGINE_PALETTE_LT1_H
 #include "dlink.h"
 struct Colour { unsigned char a,r,g,b; };
 struct DEColor_t { unsigned char a,r,g,b; };

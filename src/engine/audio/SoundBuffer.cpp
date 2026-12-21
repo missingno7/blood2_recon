@@ -1,5 +1,5 @@
 // SoundBuffer.cpp -- reconstructed LT1 Client sound-buffer loading and lifecycle.
-// Seed: AVP2 src/sound/soundbuffer.cpp and existing strict LT1 SoundData wave parser.
+// Seed: AVP2 src/sound/soundbuffer.cpp and the LT1 SoundData wave parser.
 // Original class/TU ancestry: Shogo Mac CSoundBuffer and CStreamingSoundBuffer methods,
 // soundmgr.h traced layouts, contiguous native family preceding SoundData/SoundInstance.
 // OURS: stream/parser helper spellings, comments and unproved field/local names.
@@ -11,7 +11,6 @@
 #include "object_bank.h"
 #include "client_filemgr.h"
 // Client sound buffers -- LT1 (Blood II 2.1 Client.exe) layout.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seed: AVP2-Reconstructed include/soundbuffer.h (Talon layout; Jupiter runtime/sound/src/soundbuffer.h).
 // Names: Shogo Mac (PEF, 2000-11) symbols CSoundBuffer / CStreamingSoundBuffer (ctor, dtor, Init(FileIdentifier_t&,
@@ -101,14 +100,14 @@ public:
 
 public:
 
-	FileIdentifier_t *m_pFileIdent;			// 0x04 [STRICT CSoundMgr::Term]
-	DDWORD			m_dwFlags;				// 0x08 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	FileIdentifier_t *m_pFileIdent;			// 0x04 (CSoundMgr::Term)
+	DDWORD			m_dwFlags;				// 0x08 (CSoundMgr::CreateBuffer, RemoveBuffer)
 	BYTE *m_pFileData; DDWORD m_dwFileSize; DDWORD m_dwDataSize;
  WAVEFORMATEX m_WaveFormat; // OURS names; measured offsets C,10,14,18
-	DDWORD			m_dwDuration;			// 0x2c [STRICT CSoundMgr::CompareSoundInstances]
+	DDWORD			m_dwDuration;			// 0x2c (CSoundMgr::CompareSoundInstances)
 	S32 m_nSampleType; AILSOUNDINFO m_SoundInfo; // measured 30,34
-	DList			m_InstanceList;			// 0x58 [STRICT CSoundMgr::RemoveAllUntaggedSoundBuffers]
-	DLink			m_Link;					// 0x68 [STRICT CSoundMgr::CreateBuffer, RemoveBuffer]
+	DList			m_InstanceList;			// 0x58 (CSoundMgr::RemoveAllUntaggedSoundBuffers)
+	DLink			m_Link;					// 0x68 (CSoundMgr::CreateBuffer, RemoveBuffer)
 };
 
 // 0x80 bytes.
@@ -183,7 +182,7 @@ DRESULT CSoundBuffer::Unload() {
  return LT_OK;
 }
 // OURS: ordinary-source recovery of the Client buffer load path.
-// Native bodies: Init 0x5d930 (640 bytes), Reload 0x5dcb0 (612 bytes).
+// Native bodies: Init 0x5d930, Reload 0x5dcb0.
 // AVP2 soundbuffer.cpp supplies ancestry, but its whole-file loading, decompression,
 // cue-point policy, and Miles lock brackets are not copied into this Client path.
 
@@ -232,8 +231,7 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     {
         if (m_WaveFormat.wBitsPerSample == 16 && m_WaveFormat.wFormatTag == 1)
         {
-            // OURS: statement order chosen by measured native match (permutation search);
-            // the seed has no equivalent sequence.
+// Preserve the native statement and declaration order for historical compiler output.
             m_dwFileSize >>= 1;
             m_dwDataSize = m_dwFileSize;
             m_WaveFormat.wBitsPerSample = 8;
@@ -261,7 +259,7 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     }
 
     // OURS: field order follows AVP2 seed soundbuffer.cpp (format, data_len, rate, bits,
-    // channels, samples, block_size, data_ptr, initial_ptr); reproduces the native codegen.
+    // channels, samples, block_size, data_ptr, initial_ptr).
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
@@ -272,7 +270,7 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
-    // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
+// Preserve the native statement and declaration order for historical compiler output.
     m_dwDuration = static_cast<DDWORD>(
         (m_dwFileSize * 1000.0f) / m_WaveFormat.nAvgBytesPerSec + 0.5f);
 
@@ -321,8 +319,7 @@ DRESULT CSoundBuffer::Reload()
     {
         if (m_WaveFormat.wBitsPerSample == 16 && m_WaveFormat.wFormatTag == 1)
         {
-            // OURS: statement order chosen by measured native match (permutation search);
-            // the seed has no equivalent sequence.
+// Preserve the native statement and declaration order for historical compiler output.
             m_dwFileSize >>= 1;
             m_dwDataSize = m_dwFileSize;
             m_WaveFormat.wBitsPerSample = 8;
@@ -350,7 +347,7 @@ DRESULT CSoundBuffer::Reload()
     }
 
     // OURS: field order follows AVP2 seed soundbuffer.cpp (format, data_len, rate, bits,
-    // channels, samples, block_size, data_ptr, initial_ptr); reproduces the native codegen.
+    // channels, samples, block_size, data_ptr, initial_ptr).
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
@@ -361,7 +358,7 @@ DRESULT CSoundBuffer::Reload()
     m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
-    // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
+// Preserve the native statement and declaration order for historical compiler output.
     m_dwDuration = static_cast<DDWORD>(
         (m_dwFileSize * 1000.0f) / m_WaveFormat.nAvgBytesPerSec + 0.5f);
 
@@ -372,12 +369,12 @@ DRESULT CSoundBuffer::Reload()
 }
 
 // OURS: recovered native wave parser and converter; names are hypotheses.
-// Function names below are worker hypotheses. The RIFF parser follows the client
+// Function names below are reconstructed hypotheses. The RIFF parser follows the client
 // control flow; the sample converter is guided by AVP2's CopySoundData16to8.
 
 
 // OURS: free cdecl name/signature from call sites and the four stack arguments.
-// OURS: recovered native wave parser; the statement structure follows the strict
+// OURS: recovered native wave parser; the statement structure follows the
 // sibling CSoundData::GetWaveInfo (recon/engine/DE/win/SoundData.cpp, Client 0x5e840,
 // same 432-byte body): one shared chunkID slot for the RIFF form type, while-loop.
 BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
@@ -439,7 +436,7 @@ BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
     return FALSE;
 }
 
-// OURS: member spelling is a worker hypothesis, not an original symbol. Signature and
+// OURS: member spelling is a hypothesis, not an original symbol. Signature and
 // conversion are supported by AVP2 CSoundBuffer::CopySoundData16to8.
 DRESULT CSoundBuffer::Convert16To8(DBYTE *pDest, DBYTE *pSource, DDWORD nSize)
 {
@@ -458,17 +455,14 @@ DRESULT CSoundBuffer::Convert16To8(DBYTE *pDest, DBYTE *pSource, DDWORD nSize)
 }
 
 // OURS: recovered LT1 streaming-buffer methods.
-// Assumes the lead's complete ABI view of CSoundBuffer/CStreamingSoundBuffer and
+// Assumes the reconstructed ABI view of CSoundBuffer/CStreamingSoundBuffer and
 // the TU's existing client/sound headers.  `soundbuffer_GetWaveInfo` is OURS:
 // its truth value follows the target helper at 0x5df20 (1 means valid RIFF/WAVE
 // fmt and data chunks were found; 0 means failure).
 
-// OURS: stand-in for the header-inline CSoundMgr::GetStreamingBufferSize(CStreamingSoundBuffer &) (Shogo Mac name:
-// a 256-byte member that calls CSoundBuffer::GetWaveFormat; CStreamingSoundBuffer::Init/Reload and CStreamingData::Init
-// call GetSoundMgr()->GetStreamingBufferSize). Client.exe expands it in Init 0x5e170 and Reload 0x5e4c0 (the same block
-// as CSoundStream::Init) with a separate return temporary (return 0 / return size), the manager fetched before the null
-// test. It is a static function here because CSoundMgr declares no member for it (a header declaration costs front-end
-// ids in every includer of soundmgr.h); the body is binary-guided.
+// OURS: TU-local form of Shogo Mac CSoundMgr::GetStreamingBufferSize(CStreamingSoundBuffer &).
+// Enforce the device and minimum stream-time sizes, then round down to block alignment.
+// Keep this helper local to preserve shared-header declaration context.
 static inline DDWORD soundbuffer_GetStreamingBufferSize(CSoundMgr *pSoundMgr, CStreamingSoundBuffer &soundBuffer)
 {
     WAVEFORMATEX *pWaveFormat;

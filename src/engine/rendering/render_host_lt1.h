@@ -5,8 +5,8 @@
 // B1.0..B2.1 and SDK d3d/soft.ren) and the Client callers' measured absolute addresses (0x4911c0..0x491238),
 // which previously were declared as separate OURS globals (g_RenderClear, g_RenderWidth, ...). Function-pointer
 // signatures follow the Client call sites; names follow the AVP2/D-source members.
-#ifndef RENDER_HOST_LT1_OURS_H
-#define RENDER_HOST_LT1_OURS_H
+#ifndef ENGINE_RENDER_HOST_LT1_H
+#define ENGINE_RENDER_HOST_LT1_H
 struct SharedTexture; struct DEPalette; struct DEPalMgr_t;
 struct RenderStructInit_t; struct RenderContextInit_t; struct SceneDesc_t;
 struct BlitRequest {

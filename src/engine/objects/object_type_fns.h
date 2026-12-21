@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_OBJECT_TYPE_FNS_H
-#define OURS_OBJECT_TYPE_FNS_H
+#ifndef ENGINE_OBJECT_TYPE_FNS_H
+#define ENGINE_OBJECT_TYPE_FNS_H
 
 #include "basedefs_de.h"
 

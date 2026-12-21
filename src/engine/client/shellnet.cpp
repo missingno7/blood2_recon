@@ -1,52 +1,11 @@
-// shellnet.cpp -- CClientShell's network side: the server-to-client packet handlers, the update
-// unpacking and the handler table. Blood II 2.1 Client.exe 0x590a0..0x5ce4f (client only; link order
-// shellbind.cpp < shellnet.cpp < slmessagehelper.cpp).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/client/shellnet.cpp (LT2.2 Talon,
-//   byte-matched VC6 decompilation; structure, handler set, most names) back-evolved to LT1 from the
-//   Client.exe code. Jupiter runtime/client/src/shellnet.cpp (secondary evidence: ReadEndPacket,
-//   m_ServerPeriod, g_CV_UpdateRate) was read, not copied.
-// Original file name: shellnet.cpp (Jupiter/AVP2 name; the LT1 evidence -- the Mac Shogo client's
-//   traceback symbols, build/sibling_symbols/pef_retail10_2000-11_Shogo.json -- lists these functions as one
-//   block in this order: SwitchModelAnim .. CClientShell::GetClientObject).
-// Names: the Mac Shogo client symbols (SwitchModelAnim, PrintPacketDebugInfo, UnpackObjectChange,
-//   ReadNewObjectInfo, OnYourIDPacket, OnLoadWorldPacket, OnUnloadWorldPacket, ReadPlaySound,
-//   ReadNewSoundInfo, ReadObjectRemoves, ReadEndPacket, OnPacketGroupPacket, OnUpdatePacket,
-//   ReadSoundSubPacket, ReadObjectSubPacket, OnUpdatePacket_C, OnUnguaranteedUpdatePacket(_C),
-//   OnMessagePacket, OnChangeObjectFilenamesPacket, OnConsoleVar, OnSkyDef, OnInstantSpecialEffect,
-//   OnClientObjectID, OnPortalFlagsPacket, RelightWorldPoints, w_DoFogLookup, OnFogLightPacket,
-//   OnPreloadListPacket, OnNetProtocolVersionPacket, OnCTablePacket, the CClientShell methods, and the
-//   callees' names / parameter types); the RETURN_ERROR strings ("OnMessageGroupPacket",
-//   "ReadObjectSubPacket", "OnUpdatePacket_C", ...). Handler IDs: InitHandlers' stores into the
-//   256-entry table (Client.exe 0x491730).
-// LT1 vs the seed: one tracker per model (the animation byte: index | 0x80 looping, a 0..255 percent);
-//   SwitchModelAnim checks the index; colors arrive as two bytes of nibbles expanded through
-//   CClientShell::m_ColorTable; full-resolution positions / rotations as floats, others through
-//   ic_ReadCompressWorldPosition / ic_ReadCompressRotation; attachments are followed by the model's
-//   hidden-node list; sounds have no pitch, user data or fading; unguaranteed updates carry the flags in
-//   the object ID word and a single animation byte; compression tables (OnCTablePacket) and the _C
-//   handlers decompress with Huffman tables sent by the server; the fog light packet relights the
-//   world's fog table (no global light, light animations, peer auth, thread loading in LT1).
-// Inline budget (VC5 /O2; the decisive evidence for the packet reads): the handlers read through the
-//   one-line CPacket accessors ReadByte() / ReadWord() / ReadDWord() / ReadFloat() / WriteByte() (Shogo
-//   Linux symbols; packet.h, under this TU's guard), not ReadType directly: each accessor is a free inline
-//   site and its ReadType child gets the share (budget - charges) / (1 + pending sites after it), which
-//   is why the image calls the FIRST reads of a function out of line and inlines the later ones. With
-//   packet.h's ASSERT(( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen) kept as an expression (the
-//   StdLith release ASSERT, see GoodLinkList.h below) the ReadType cost equals the original's: the call
-//   patterns of all 11 reading functions match the image. CClientMgr::SetupError (inline over
-//   cm_SetupError) and CClientShell::GetWorld() (inline) are such sites too (OnUpdatePacket,
-//   ReadPlaySound). Function order follows the Mac Shogo symbol order (ReadSoundSubPacket and the inline
-//   ReadObjectSubPacket after OnUpdatePacket: OnUpdatePacket's operand order depends on it).
-// Ours: the edits, the comments, names marked OURS.
+// Preserve this statement and declaration order for historical compiler output.
 #define __SHELLNET_WORLD__          // OURS: servermgr_lt1.h TU-context guard (WorldBsp_t::m_Polies, the fog table)
 #define __PACKET_ACCESSORS__        // OURS: packet.h TU-context guard (CPacket::ReadByte .. WriteByte)
 #include <windows.h>
 #include <string.h>
 #include "GoodLinkList.h"           // OURS (context hypothesis): the released StdLith header defines the release
                                     //   ASSERT as an empty object-like macro, so ASSERT(x) leaves the expression
-                                    //   (x) in inline bodies -- it counts in VC's inline budget (packet.h ReadType)
+                                    //   (x) in inline bodies. Keep this include for historical compiler output.
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "clientshell_de.h"

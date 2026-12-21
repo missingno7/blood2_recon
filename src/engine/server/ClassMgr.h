@@ -1,5 +1,4 @@
 // ClassMgr.h -- the server's information about the object module's classes.
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Seeds: Jupiter runtime/server/src/classmgr.h, AVP2-Reconstructed include/classmgr.h (names).
 // Layouts verified against Blood II 2.1 Server.dll (ClassMgr.cpp 0x15c1..0x19e9, sizes from
@@ -43,7 +42,7 @@ public:
     StructBank  m_ObjectBank;
     ClassDef    *m_pClass;
     D_WORD      m_ClassID;          // Unique ID for the class.
-    DDWORD      m_nTicks;           // +0x2c [STRICT CServerMgr::PreUpdateObjects] ticks this update (OURS: names;
+    DDWORD      m_nTicks;           // +0x2c (CServerMgr::PreUpdateObjects) ticks this update (OURS: names;
     DDWORD      m_nUpdated;         // +0x30   AVP2 m_nTicksThisUpdate, m_nUpdated, m_nTotal)
     DDWORD      m_nTotal;           // +0x34
     DObject     *m_pStaticObject;   // Static object for this class, if any.

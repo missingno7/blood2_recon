@@ -2,9 +2,7 @@
 // Original header: server_extradata.h (descendant filename); attribution details remain below.
 // Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
 // OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // server_extradata.h -- per-object-type extra data of server objects (server_extradata.cpp).
-//
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 // Original: server_extradata.cpp is a Blood II 2.1 translation unit (Server.dll 0x1feec..0x20485, link order
 //   S_Object < (demo TU) < server_extradata < server_filemgr < server_interface); header name: AVP2 /

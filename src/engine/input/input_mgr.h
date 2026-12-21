@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_INPUT_MGR_H
-#define OURS_INPUT_MGR_H
+#ifndef ENGINE_INPUT_MGR_H
+#define ENGINE_INPUT_MGR_H
 
 #include <windows.h>
 #include "basedefs_de.h"

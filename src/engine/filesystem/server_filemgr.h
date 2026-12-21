@@ -1,6 +1,6 @@
 // OURS: reconstructed declarations.
-#ifndef OURS_SERVER_FILEMGR_H
-#define OURS_SERVER_FILEMGR_H
+#ifndef ENGINE_SERVER_FILEMGR_H
+#define ENGINE_SERVER_FILEMGR_H
 
 // Engine declarations for server_filemgr.cpp.
 

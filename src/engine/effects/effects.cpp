@@ -1,7 +1,7 @@
 // RECONSTRUCTED PARTIAL SOURCE -- NOT original Monolith source.
 // AVP2 effects.cpp ancestry and Shogo Mac InitPan name; native TU and linkage scope unknown.
 // InitPan is an ordinary externally declared partial-TU entry, pending recovery of its registration/callers.
-// Native se_CreateData Client0x22af0 is reconstructed below; strict status requires the gate.
+// se_CreateData: Client.exe 0x22af0.
 // OURS/native SEData view: vector offsets0/c/18/24, speed30, offset38, size40.
 #include <stdlib.h>
 #include <string.h>
