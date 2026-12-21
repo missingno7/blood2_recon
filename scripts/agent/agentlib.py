@@ -1406,8 +1406,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
         if tu_key(t) not in report['created'] + report['touched']:
             report['touched'].append(tu_key(t))
 
-    # Outside directories whose headers are now in the tree: src/engine/public and src/drivers/audio/devpack.
-    retired = ('build/src/b2_21/AppHeaders', 'build/engine_evidence/os_ltdev/image/appheaders')
+    retired = ('build/src/b2_21/AppHeaders',)         # the assembled game tree; its headers are src/engine/public
 
     def include_dirs_change(now, dirs, what):
         if not (isinstance(dirs, list) and dirs and all(isinstance(d, str) for d in dirs) and len(set(dirs)) == len(dirs)):

@@ -8,7 +8,7 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 | Area | Where it comes from | Terms |
 |---|---|---|
 | `src/game` | Monolith's 1999 source release, with a few corrections ([game_source.md](game_source.md)) | Copyright Monolith Productions; `src/game/EULA.txt` |
-| `src/engine/public`, and released headers in `src/libraries`, `src/engine` and `src/drivers` | The same release. `src/drivers/audio/devpack` holds four headers from Monolith's LithTech developer pack of May 1998 | The same |
+| `src/engine/public`, and released headers in `src/libraries`, `src/engine` and `src/drivers` | The same release | The same |
 | Other files in `src/engine`, `src/renderer`, `src/libraries`, `src/drivers` | This reconstruction. Some files are adapted from Jupiter or AVP2-Reconstructed | GPL-2.0-or-later |
 | `scripts`, `tools`, `docs`, `recon`, `analysis` | This project | MIT |
 
@@ -20,7 +20,7 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 | `adapted` | 24 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
 | `avp2-reconstructed` | 74 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
 | `jupiter` | 81 | Started from, or mostly identical to, a Jupiter file |
-| `monolith-release` | 76 | Released by Monolith, nearly all of it with the Blood II source |
+| `monolith-release` | 76 | Released by Monolith with the Blood II source |
 | `nolf-release` | 3 | Started from the No One Lives Forever source release |
 
 The percentages in the table count equal code lines without comments. Short declarations are often equal in independent code, so

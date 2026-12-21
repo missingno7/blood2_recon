@@ -15,6 +15,8 @@ Put these files from your own copies at the paths below. Nothing else is read by
 - Blood II updated to 2.1, and the Nightmare Levels expansion
 - The four libraries of the 1999 source release
 - The two renderers of the LithTech SDK 24.2a, which serve as a second comparison
+- Four interface headers of the LithTech developer pack of May 1998. The sound driver was built with this older version, and it does
+  not match with the released one
 
 Then run `python scripts/inventory.py` once. It takes the game modules out of the `.REZ` archives.
 
@@ -37,6 +39,10 @@ Then run `python scripts/inventory.py` once. It takes the game modules out of th
 | `assets/blood2src/Misc/GameSpyMgr.lib` | `7cab9f9566605021658753656d774396a6df9f13671f83e47ff4617a82ec0df3` |
 | `build/engine_evidence/ltsdk242/data/core/d3d.ren` | `f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb` |
 | `build/engine_evidence/ltsdk242/data/core/soft.ren` | `36745a37d34dad6d969d1956e5edbc038e7d9924e1e3a7b847d9129542b391f9` |
+| `build/engine_evidence/os_ltdev/image/appheaders/basetypes_de.h` | `486df0d277bc678bcefafead2e982e297a2fa23d8529003f60763e588d0f0572` |
+| `build/engine_evidence/os_ltdev/image/appheaders/de_codes.h` | `32aa7ca2e4470952ff03edcd40885b4159116b1ae5b7247aec9e57ce6e375194` |
+| `build/engine_evidence/os_ltdev/image/appheaders/dlink.h` | `00335297e7bf04b210c589360b7c032d5ac610b5d991048b3ea095054bfb78c8` |
+| `build/engine_evidence/os_ltdev/image/appheaders/matrix_ops.h` | `59ef99f1f5a62c85bd0b8ce4a37acc4e6624629b1c7e7ee9edef0b59b13ef2b1` |
 
 ## Local evidence sets (`assets/`)
 
