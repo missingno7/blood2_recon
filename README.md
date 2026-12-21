@@ -100,6 +100,8 @@ function. [docs/WORKFLOW.md](docs/WORKFLOW.md) explains it.
 
 ## Documentation
 
+[docs/README.md](docs/README.md) lists every page and says which ones are old records. The most useful ones:
+
 | Topic | Page |
 |---|---|
 | Goals and rules of the project | [GOALS.md](docs/GOALS.md) |
