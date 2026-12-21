@@ -29,6 +29,20 @@ Replaying VC5 inline symbol order (44ac28, low 10 bits) over uniform shifts -512
 Related s_client WriteType bodies versus 23f70 (DWORD) and 491d0 (float) differ only in SIB bytes +6d and +69/+6d/+80/+d5 respectively.
 First instructions +6b store [eax+ebp-1] vs [ebp+eax-1] and +67 load [eax+edx-1] vs [edx+eax-1]. No ownership claim.
 
+## Client packet group: one source gives all four (not accepted)
+sm_FlushUpdate, WriteUnguaranteedInfo and the linked WriteType copies 0x23f70 (DWORD) and 0x491d0 (float) all match in one ordinary build of
+s_client.cpp with two changes:
+- `#include "StdLith.h"` right after `servermgr_lt1.h`. S_Net.cpp includes it too; the exact position here is not proven.
+- `WriteWord` instead of `WriteType` for the two attachment object IDs, as in the Mac program (7e8c, 7f94).
+
+Client +4 and Server +0, but the copies of WriteType<BYTE> and WriteType<WORD> in s_client.obj stop matching (four address-form bytes each).
+The linker discards those two copies: 0x1820 and 0x235e0 come from other objects, which stay exact. The gate protects every copy, so the
+change is not accepted.
+Both groups cannot match in one file with the template order that all sibling programs show. A fitted model of the compiler's numbering
+reproduces about 17,000 comparisons and finds no common position in a million combinations. All 31 combinations of the October header
+steps (header_chain/header_completion_branch.md) lose far more. That branch's claim that S_Net owns 0x23f70 and 0x491d0 is not proven; call
+order favours ftserv for the first and s_client for the second.
+
 ## Client 0x3bef0 CheckIntersectOnMovement
 +ba mov edx,[esp+1ch] vs mov edi,[esp+20h]. Only the three reloads through +c2 rotate from EDX ECX EDI to EDI EDX ECX.
 C2 scheduler receives that order. Register allocator rebuild 10, boundary 934, emits split fragments in ascending live-range ID.
