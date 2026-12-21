@@ -95,6 +95,17 @@ class ApplyTests(unittest.TestCase):
         _, report = apply([{'op': 'move_functions', 'from': ONE, 'to': PART, 'functions': ['?m@@YAXXZ']}])
         self.assertEqual(report['moved'][0]['emitted_only'], ['?m@@YAXXZ'])
 
+    def test_include_directories_change_only_inside_the_source_tree(self):
+        man = json.loads(json.dumps(MAN)); man['include_dirs'] = ['src/a', 'C:/sdk']
+        op = lambda *dirs: [{'op': 'set_include_dirs', 'tu': ONE, 'include_dirs': list(dirs)}]
+        out, report = apply(op('src/b', 'src/a', 'C:/sdk'), man=man)
+        self.assertEqual(out['translation_units'][0]['include_dirs'], ['src/b', 'src/a', 'C:/sdk'])
+        self.assertEqual(out['include_dirs'], man['include_dirs'])
+        self.assertEqual(report['touched'], [ONE])
+        for dirs in (['src/a'], ['src/a', 'C:/sdk', 'C:/other'], ['src/../x', 'C:/sdk'], ['src/a', 'src/a', 'C:/sdk'], [], ['srcx', 'C:/sdk']):
+            with self.subTest(dirs=dirs), self.assertRaisesRegex(ValueError, 'include_dirs|source-tree'):
+                apply(op(*dirs), man=man)
+
     def test_refusals(self):
         dup = json.loads(json.dumps(MAN))
         dup['translation_units'][1]['functions']['a.ren']['f'] = '0x10'

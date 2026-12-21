@@ -228,7 +228,7 @@ def region_candidate(root, man, scope, path, patch=False, originals=None):
         return files,data,'region_source',artifact
     data = Path(path).read_bytes()
     value = A.patch_value(data)
-    private = {rel for t in scope['tus'] for rel in A.private_files(root,man,t)}
+    private = A.private_files_many(root, man, scope['tus'])
     new_files = {A.tu_text_path(t) for t in scope['tus'] if A.tu_key(t) in scope.get('created', ())}
     files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True, new_files=new_files)
     files = {rel:b for rel,b in files.items() if not (root/rel).exists() or (root/rel).read_bytes()!=b}
@@ -256,7 +256,7 @@ def prepare_candidate(root, man, scope, path, patch, unit=None):
         A.delta_defined(root, unit)
         changes.update({rel: (b'', (root / rel).read_bytes()) for rel in unit['files']})
         changes.update({rel: ((A.ROOT / rel).read_bytes(), b'') for rel in unit['deleted']})
-    reconfigured = bool(unit and any(op['op'] in ('add_tu', 'remove_tu', 'drop_modules', 'set_flags')
+    reconfigured = bool(unit and any(op['op'] in ('add_tu', 'remove_tu', 'drop_modules', 'set_flags', 'set_include_dirs')
                                      for op in unit['value']['ops']))
     A.core_source_syntax(changes, root, bodies=[data.decode('latin-1')] if kind == 'body' else (),
                          reconfigured=reconfigured)

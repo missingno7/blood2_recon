@@ -284,7 +284,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         croot = gate.enter_context(S.tree(man=cand_man, overrides=unit and unit['files'], label='accept-cand'))
         if unit:
             A.delta_tree(croot, unit)
-        private = {rel for t in scope['tus'] for rel in A.private_files(croot, cand_man, t)}
+        private = A.private_files_many(croot, cand_man, scope['tus'])
         files, submission, _, _ = prepare_candidate(croot, cand_man if region else man, scope, winner, patch, unit)
         if correction:
             from correction import Review, check_submission

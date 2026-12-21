@@ -222,8 +222,8 @@ NOT_LINKED/IGNORED, verified vtables, relocations/data/IAT bindings and conflict
 of engverify or linker checks is part of consolidation. `--verify-only` is an intermediate dry
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
-available. Reviewed TU structure changes (split, merge, one TU's cflags, new locators, audited absent functions) travel as a manifest delta: JSON
-{version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu/
+available. Reviewed TU structure changes (split, merge, one TU's cflags or include path, new locators, audited absent functions) travel as a manifest delta: JSON
+{version 1, suite, base {manifest file: sha256}, ops set_flags/set_include_dirs/add_tu/move_functions/remove_tu/
 rename_functions/locate_functions/drop_modules/declare_not_linked, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new

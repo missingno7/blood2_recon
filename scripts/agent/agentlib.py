@@ -942,23 +942,28 @@ def tu_include_dirs(root, man, tu):
     for d in man.get('libraries',{}).get(tu.get('lib'),{}).get('include_dirs',[]): dirs.insert(0,d)
     return [Path(root) / d for d in dict.fromkeys(dirs)]
 
-def closures(root, man):
-    root = Path(root)
-    return {tu_key(t): include_closure(root, root / tu_text_path(t), tu_include_dirs(root, man, t))
-            for t in man['translation_units']}
-
-
 def private_files(root, man, tu):
     """Files of the scratch tree included by TU and by no other TU (its source + private headers)."""
-    cl = closures(root, man)
-    mine = cl[tu_key(tu)]
-    others = set().union(*[v for k, v in cl.items() if k != tu_key(tu)])
+    return private_files_many(root, man, [tu])
+
+
+def private_files_many(root, man, tus):
+    """Union of private_files over TUS; every include closure is computed once, not once per TU."""
+    root, cache = Path(root), {}
+    users, peers = collections.defaultdict(set), collections.defaultdict(set)      # file -> TU keys of MAN, peer sources
+    own = {}
+    for t in man['translation_units']:
+        own[tu_key(t)] = include_closure(root, root / tu_text_path(t), tu_include_dirs(root, man, t), cache)
+        for f in own[tu_key(t)]: users[f].add(tu_key(t))
     for suite in suites.SUITES:
-        peer_man=suites.manifest(suite,root)
+        peer_man = suites.manifest(suite, root)
         for peer in peer_man['translation_units']:
-            if peer['source']==tu['source']: continue
-            others |= include_closure(root,Path(root)/peer['source'],tu_include_dirs(root,peer_man,peer))
-    return {f for f in mine if f not in others} | {tu_text_path(tu)}
+            for f in include_closure(root, root / peer['source'], tu_include_dirs(root, peer_man, peer), cache):
+                peers[f].add(peer['source'])
+    out = set()
+    for tu in tus:
+        out |= {f for f in own[tu_key(tu)] if users[f] == {tu_key(tu)} and peers.get(f, set()) <= {tu['source']}} | {tu_text_path(tu)}
+    return out
 
 
 SOURCE_TREES = suites.source_prefixes(ROOT)
@@ -967,7 +972,7 @@ HEADER_SUFFIXES = ('.h', '.hpp', '.inl')
 
 def dependency_graph(root, overrides=None):
     """{relpath: {(suite, TU key)}}: every file under ROOT reachable through #include from a manifest TU of any
-    suite (TU texts included). The same include resolution as private_files/closures."""
+    suite (TU texts included). The same include resolution as private_files."""
     root = Path(root)
     out = {}
     cache = {(root / rel).resolve(): syntax_gate.include_names(data.decode('latin-1'))
@@ -1125,7 +1130,7 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
              'declare_not_linked')
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
@@ -1342,6 +1347,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
 
     ops: set_flags {tu, cflags: {module: flags | null for the module default}};
+         set_include_dirs {tu, include_dirs: [directory]}: the TU's complete ordered project include path. New entries must
+             be directories of the source tree; toolchain and SDK directories stay as they are listed;
          add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
@@ -1417,6 +1424,19 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                 t['cflags'] = merged
             else:
                 t.pop('cflags', None)
+            touch(t)
+        elif kind == 'set_include_dirs':
+            _delta_fields(op, ('op', 'tu', 'include_dirs'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            now, dirs = t.get('include_dirs', out.get('include_dirs', [])), op.get('include_dirs')
+            if not (isinstance(dirs, list) and dirs and all(isinstance(d, str) for d in dirs) and len(set(dirs)) == len(dirs)):
+                raise ValueError('Manifest delta %s: include_dirs is a non-empty list of distinct directories' % what)
+            foreign = [d for d in dirs if d not in now and not (
+                d == suites.SOURCE_DIR or d.startswith(suites.SOURCE_DIR + '/') and '..' not in d.split('/') and '\\' not in d)]
+            dropped = [d for d in now if d not in dirs and not suites.local_include(d)]
+            if foreign or dropped:
+                raise ValueError('Manifest delta %s: only source-tree directories may change (added %s, dropped %s)' % (what, foreign, dropped))
+            t['include_dirs'] = list(dirs)
             touch(t)
         elif kind == 'add_tu':
             _delta_fields(op, ('op', 'tu', 'after', 'before'), what)
