@@ -102,7 +102,7 @@ def args_of(case, text=None):
 
 
 def peers(case, text):
-    """Accepted functions of the unit that this whole-file candidate loses, in each image"""
+    """Accepted functions of the unit that this whole-file candidate loses, in each image (the target itself in the other image)"""
     m, source, name, symbol = case
     t, lost = A.unit(source), []
     for x in [m]+[y for y in t['modules'] if y != m]:
@@ -111,7 +111,7 @@ def peers(case, text):
         if data is None:
             return [f'{x}: does not compile: {log[-600:]}']
         new, old = V.Object(data), V.Object(old)
-        lost += [f'{x}: {s}' for s in A.strict(t, x) if s in old.where and s != symbol and (s not in new.where or new.code(s) != old.code(s))]
+        lost += [f'{x}: {s}' for s in A.strict(t, x) if s in old.where and (x != m or s != symbol) and (s not in new.where or new.code(s) != old.code(s))]
     return lost
 
 

@@ -938,6 +938,43 @@ class TestInventoryCorrection(unittest.TestCase):
             self.run_inventory()
 
 
+LIBCMT = Path(r'C:\tools\msvc5_sp3/VC/LIB/LIBCMT.LIB')
+CLIENT = Path(__file__).resolve().parents[2] / 'assets/b2.1/Client.exe'
+
+
+@unittest.skipUnless(LIBCMT.exists() and CLIENT.exists(), 'needs the pinned archive and the original image')
+class TestFixedLibcmt(unittest.TestCase):
+    """Client.exe has no relocations: absolute operands decide between sections with equal literal bytes."""
+    @classmethod
+    def setUpClass(cls):
+        cls.native = C.Native(CLIENT)
+        cls.archive = C.inventory_archive('LIBCMT.LIB', 'THIRD_PARTY_EXTERNAL')
+
+    def prove(self, member, section, rva):
+        return C.inventory_member(self.native, dict(archive='LIBCMT.LIB', member='build\\intel\\mt_obj\\' + member,
+                                                    section=section, section_rva=hex(rva)), self.archive)[0]
+
+    def test_import_and_data_operands_resolve(self):
+        sites = self.prove('mlock.obj', 11, 0x704b0)['fixed_dir32'].values()
+        self.assertEqual({(s['symbol'], s['kind']) for s in sites},
+                         {('__iob', 'data'), ('__imp__LeaveCriticalSection@4', 'import')})
+
+    def test_other_import_refuses(self):
+        with self.assertRaisesRegex(ValueError, 'fixed-base import differs'):
+            self.prove('mlock.obj', 9, 0x704b0)     # _lock_file: same bytes, EnterCriticalSection
+
+    def test_other_data_refuses(self):
+        archive = self.archive
+        name = '..\\build\\intel\\mt_obj\\intrncvt.obj'
+        for section, ok in ((20, True), (18, False)):   # float and double format tables
+            ev = dict(archive='LIBCMT.LIB', member=name, section=section, section_rva='0x78c30')
+            if ok:
+                self.assertIn('fixed_dir32', C.inventory_member(self.native, ev, archive)[0])
+            else:
+                with self.assertRaisesRegex(ValueError, 'fixed-base data differs'):
+                    C.inventory_member(self.native, ev, archive)
+
+
 class TestAlias(unittest.TestCase):
     """Run the actual verifier using synthetic COFF sections and raw PE HIGHLOW blocks."""
     def setUp(self):

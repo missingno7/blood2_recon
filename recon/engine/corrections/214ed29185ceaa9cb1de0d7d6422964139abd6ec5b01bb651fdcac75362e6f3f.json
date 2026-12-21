@@ -1,0 +1,1537 @@
+{
+ "scope": "native inventory",
+ "kind": "inventory-only",
+ "tus": [],
+ "row_changes": [],
+ "strict_rows": {
+  "Client.exe": 2398,
+  "d3d.ren": 394,
+  "d3d.ren@sdk24.2a": 347,
+  "ima.dll": 93,
+  "Server.dll": 1704,
+  "soft.ren": 161,
+  "soft.ren@sdk24.2a": 143,
+  "softsnd.dll": 182
+ },
+ "correction": {
+  "record": "recon/engine/corrections/214ed29185ceaa9cb1de0d7d6422964139abd6ec5b01bb651fdcac75362e6f3f.json",
+  "sha256": "214ed29185ceaa9cb1de0d7d6422964139abd6ec5b01bb651fdcac75362e6f3f",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "05dc29e7f9af214fe37455ee53568379a0bebb693175fff1e4dddf08134d6892"
+   },
+   "description": "Client.exe VC5 SP3 LIBCMT inventory: 21 spans. Inventory attribution only. No TU or strict delta.",
+   "ops": [
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x734f0",
+      "size": 114,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 128-byte section at 0x734f0, target +0. 3 archive candidate(s) match the bytes; relocations decide: __lock_fhandle@0x79450(112B); __write_lk@0x73570(528B); __unlock_fhandle@0x794c0(48B); __errno@0x72e20(16B); ___doserrno@0x72e30(16B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\write.obj",
+      "section": 1,
+      "section_rva": "0x734f0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x73240",
+      "size": 114,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 128-byte section at 0x73240, target +0. 3 archive candidate(s) match the bytes; relocations decide: __lock_fhandle@0x79450(112B); __read_lk@0x732c0(560B); __unlock_fhandle@0x794c0(48B); __errno@0x72e20(16B); ___doserrno@0x72e30(16B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\read.obj",
+      "section": 1,
+      "section_rva": "0x73240",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x7d480",
+      "size": 113,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 128-byte section at 0x7d480, target +0. 3 archive candidate(s) match the bytes; relocations decide: import InterlockedIncrement; import InterlockedDecrement; __lock@0x703a0(128B); __wcstombs_lk@0x7d500(496B); __unlock@0x70420(32B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\wcstombs.obj",
+      "section": 1,
+      "section_rva": "0x7d480",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x78c90",
+      "size": 56,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 64-byte section at 0x78c90, target +0. 2 archive candidate(s) match the bytes; relocations decide: ___strgtold12 at 0x79890 and __ld12tof at 0x78c30 (float format operand).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 28,
+      "section_rva": "0x78c90",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6d6a0",
+      "size": 55,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 64-byte section at 0x6d6a0, target +0. 2 archive candidate(s) match the bytes; relocations decide: __lock_file@0x70440(64B); __fwrite_lk@0x6d6e0(336B); __unlock_file@0x704b0(64B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\fwrite.obj",
+      "section": 1,
+      "section_rva": "0x6d6a0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x704b0",
+      "size": 54,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 64-byte section at 0x704b0, target +0. 2 archive candidate(s) match the bytes; relocations decide: __unlock@0x70420(32B); import LeaveCriticalSection.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 11,
+      "section_rva": "0x704b0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x704f0",
+      "size": 40,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 48-byte section at 0x704f0, target +0. 2 archive candidate(s) match the bytes; relocations decide: __unlock@0x70420(32B); import LeaveCriticalSection.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 12,
+      "section_rva": "0x704f0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x70480",
+      "size": 40,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 48-byte section at 0x70480, target +0. 2 archive candidate(s) match the bytes; relocations decide: __lock@0x703a0(128B); import EnterCriticalSection.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 10,
+      "section_rva": "0x70480",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x7c000",
+      "size": 32,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 32-byte section at 0x7c000, target +0. 2 archive candidate(s) match the bytes; relocations decide: import IsBadWritePtr.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\validate.obj",
+      "section": 3,
+      "section_rva": "0x7c000",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x7bfe0",
+      "size": 32,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 32-byte section at 0x7bfe0, target +0. 2 archive candidate(s) match the bytes; relocations decide: import IsBadReadPtr.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\validate.obj",
+      "section": 1,
+      "section_rva": "0x7bfe0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6f170",
+      "size": 30,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 32-byte section at 0x6f170, target +0. 5 archive candidate(s) match the bytes; relocations decide: calls ??1type_info at 0x6f140 (unique typinfo.obj section 2) and the program's own operator delete 0x17bf0.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\typinfo.obj",
+      "section": 10,
+      "section_rva": "0x6f170",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x78c30",
+      "size": 24,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 32-byte section at 0x78c30, target +0. 2 archive candidate(s) match the bytes; relocations decide: format operand 0x8e110 holds the float format (128,-127,24,8,32,127); __ld12cvt at 0x78a40.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 20,
+      "section_rva": "0x78c30",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x78c10",
+      "size": 24,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 32-byte section at 0x78c10, target +0. 2 archive candidate(s) match the bytes; relocations decide: format operand 0x8e0f8 holds the double format (1024,-1023,53,11,64,1023); __ld12cvt at 0x78a40.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 18,
+      "section_rva": "0x78c10",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6ce50",
+      "size": 14,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 16-byte section at 0x6ce50, target +0. 9 archive candidate(s) match the bytes; relocations decide: _atol@0x6cdb0(160B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\atox.obj",
+      "section": 3,
+      "section_rva": "0x6ce50",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x78ec0",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 16-byte section at 0x78ec0, target +0. 1 archive candidate(s) match the bytes; relocations decide: __amsg_exit@0x6ec90(48B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0fp.obj",
+      "section": 1,
+      "section_rva": "0x78ec0",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6ea15",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 204-byte section at 0x6ea10, target +5. 1 archive candidate(s) match the bytes; relocations decide: the 204-byte section has no other archive candidate.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\strchr.obj",
+      "section": 1,
+      "section_rva": "0x6ea10",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6ca30",
+      "size": 11,
+      "old": "SYMBOLS_ONLY",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 16-byte section at 0x6ca30, target +0. 1 archive candidate(s) match the bytes; relocations decide: __amsg_exit@0x6ec90(48B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\purevirt.obj",
+      "section": 1,
+      "section_rva": "0x6ca30",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6c670",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 16-byte section at 0x6c670, target +0. 2 archive candidate(s) match the bytes; relocations decide: __unlock@0x70420(32B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0dat.obj",
+      "section": 16,
+      "section_rva": "0x6c670",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6c660",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 16-byte section at 0x6c660, target +0. 2 archive candidate(s) match the bytes; relocations decide: __lock@0x703a0(128B).",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0dat.obj",
+      "section": 14,
+      "section_rva": "0x6c660",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6ed30",
+      "size": 7,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 7-byte section at 0x6ed30, target +0. 3 archive candidate(s) match the bytes; relocations decide: three identical bodies of this member folded by the linker; called as ?_CallMemberFunction0@@YGXPAX0@Z, ?_CallMemberFunction1@@YGXPAX00@Z, ?_CallMemberFunction2@@YGXPAX00H@Z from frame.obj section 18 at 0x77d10, frame.obj section 18 at 0x77d2d, frame.obj section 20 at 0x77db3; trnsctrl.obj section 5 follows at 0x6ed40.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\trnsctrl.obj",
+      "section": 2,
+      "section_rva": "0x6ed30",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "Client.exe",
+     "classification": {
+      "rva": "0x6ea10",
+      "size": 5,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "reason": "VC5 SP3 LIBCMT.LIB SHA-256 200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3. Complete 204-byte section at 0x6ea10, target +0. 1 archive candidate(s) match the bytes; relocations decide: the 204-byte section has no other archive candidate.",
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\strchr.obj",
+      "section": 1,
+      "section_rva": "0x6ea10",
+      "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+     }
+    }
+   ]
+  },
+  "proofs": [
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x734f0",
+     "size": 114,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\write.obj",
+    "member_sha256": "09050af5a8563179480190b45a0f1230733c3ab8f3af8650caa48e7b4b4c4dd5",
+    "section": 1,
+    "section_rva": "0x734f0",
+    "section_size": 128,
+    "section_sha256": "2718e56d432e7c656db72bfe986f16681081b61bbd7b84d5e6b7a0c113bd80f4",
+    "fixups": 7,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x734f1": {
+      "symbol": "__nhandle",
+      "target": "0x93480",
+      "kind": "storage"
+     },
+     "0x7350f": {
+      "symbol": "___pioinfo",
+      "target": "0x93380",
+      "kind": "storage"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x734f0",
+     "size": 114,
+     "sha256": "b9d567933dd1ae3f4060874a260ff0de4911798d38b43f4f5d399388792f2e6d",
+     "prefix": "a180344900568b742408573bf073478b",
+     "suffix": "daf8ffffc700000000005f83c8ff5ec3",
+     "highlow": [],
+     "references": {
+      "0x734f0": [
+       [
+        "E8",
+        "0x6d7a1"
+       ],
+       [
+        "E8",
+        "0x6dbfe"
+       ],
+       [
+        "E8",
+        "0x70da6"
+       ],
+       [
+        "E8",
+        "0x70e07"
+       ]
+      ],
+      "0x73562": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x73240",
+     "size": 114,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\read.obj",
+    "member_sha256": "40ad843325ce413b6259e5c74432500df5be63c639647a86909421b3537dcc39",
+    "section": 1,
+    "section_rva": "0x73240",
+    "section_size": 128,
+    "section_sha256": "873b1ae0cdcc23128eaa5154a133377dc73ef8d908d43641b34a8d9a0dcd7be4",
+    "fixups": 7,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x73241": {
+      "symbol": "__nhandle",
+      "target": "0x93480",
+      "kind": "storage"
+     },
+     "0x7325f": {
+      "symbol": "___pioinfo",
+      "target": "0x93380",
+      "kind": "storage"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x73240",
+     "size": 114,
+     "sha256": "4fcc00f883cdb27f4c6f0a2d16dbcad6c40d4dd72b08c4c0d7037c2c924f191e",
+     "prefix": "a180344900568b742408573bf073478b",
+     "suffix": "8afbffffc700000000005f83c8ff5ec3",
+     "highlow": [],
+     "references": {
+      "0x73240": [
+       [
+        "E8",
+        "0x6d606"
+       ],
+       [
+        "E8",
+        "0x72c00"
+       ]
+      ],
+      "0x732b2": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x7d480",
+     "size": 113,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\wcstombs.obj",
+    "member_sha256": "607e80505ad291b699546413a43506e8b953f12c6210f18195833bc6e3d52e5f",
+    "section": 1,
+    "section_rva": "0x7d480",
+    "section_size": 128,
+    "section_sha256": "317a2865ea58a932488ad50cfff039b858ce8e5963eaa1a3ce6f36ed2f9b8856",
+    "fixups": 9,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x7d484": {
+      "symbol": "___unguarded_readlc_active",
+      "target": "0x93368",
+      "kind": "storage"
+     },
+     "0x7d48a": {
+      "symbol": "__imp__InterlockedIncrement@4",
+      "target": "0x7f1d0",
+      "kind": "import"
+     },
+     "0x7d48f": {
+      "symbol": "___setlc_active",
+      "target": "0x93364",
+      "kind": "storage"
+     },
+     "0x7d495": {
+      "symbol": "__imp__InterlockedDecrement@4",
+      "target": "0x7f1cc",
+      "kind": "import"
+     },
+     "0x7d49e": {
+      "symbol": "___unguarded_readlc_active",
+      "target": "0x93368",
+      "kind": "storage"
+     },
+     "0x7d4e5": {
+      "symbol": "___unguarded_readlc_active",
+      "target": "0x93368",
+      "kind": "storage"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x7d480",
+     "size": 113,
+     "sha256": "7a8f85d2dd15f48db57c57714afce8653b4612e2723bb62a0eda89166c728586",
+     "prefix": "5356576868334900ff15d0f14700a164",
+     "suffix": "5e5bc36868334900ffd75f8bc35e5bc3",
+     "highlow": [],
+     "references": {
+      "0x7d480": [
+       [
+        "E8",
+        "0x7a415"
+       ],
+       [
+        "E8",
+        "0x7a42a"
+       ]
+      ],
+      "0x7d4f1": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x78c90",
+     "size": 56,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 28,
+    "section_rva": "0x78c90",
+    "section_size": 64,
+    "section_sha256": "1edc9c5426e6c503c9a4360c1204d7c9f101dc0ec5834f0351aa75ad6553405b",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x78c90",
+     "size": 56,
+     "sha256": "8e9976b0d4862d402af2bf530aeeeefe484c64ae0a4a0486075dea2f70f899fd",
+     "prefix": "8b44240883ec0c8d4c24148d5424006a",
+     "suffix": "24005051e86fffffff83c40883c40cc3",
+     "highlow": [],
+     "references": {
+      "0x78c90": [
+       [
+        "E8",
+        "0x6fefc"
+       ]
+      ],
+      "0x78cc8": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6d6a0",
+     "size": 55,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\fwrite.obj",
+    "member_sha256": "c7c146762ec501bc0dcef8200cc1401976129731b827cb9ab37ce8a5ed26e42a",
+    "section": 1,
+    "section_rva": "0x6d6a0",
+    "section_size": 64,
+    "section_sha256": "76e785815cb11583501ff04762503c2112316d43ed290eeebe8f409d6034f903",
+    "fixups": 3,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6d6a0",
+     "size": 55,
+     "sha256": "2c6eb300ff42c5c5c18689d2374a5cd5e83164fda9c73584c85378bfb631a2a2",
+     "prefix": "568b7424145756e8942d00008b442418",
+     "suffix": "8bf856e8e12d000083c4048bc75f5ec3",
+     "highlow": [],
+     "references": {
+      "0x6d6a0": [
+       [
+        "E8",
+        "0x194ad"
+       ],
+       [
+        "E8",
+        "0x4d169"
+       ],
+       [
+        "E8",
+        "0x4d181"
+       ],
+       [
+        "E8",
+        "0x4d1a2"
+       ],
+       [
+        "E8",
+        "0x63df3"
+       ],
+       [
+        "E8",
+        "0x6ba4d"
+       ],
+       [
+        "E8",
+        "0x6ba6d"
+       ],
+       [
+        "E8",
+        "0x6c012"
+       ],
+       [
+        "E8",
+        "0x6c035"
+       ]
+      ],
+      "0x6d6d7": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x704b0",
+     "size": 54,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 11,
+    "section_rva": "0x704b0",
+    "section_size": 64,
+    "section_sha256": "8b81fe33db05214668b466e7eee92b543d59a6890160dda10b343a6e6dec9b4e",
+    "fixups": 5,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x704b7": {
+      "symbol": "__iob",
+      "target": "0x8da48",
+      "kind": "data"
+     },
+     "0x704be": {
+      "symbol": "__iob",
+      "target": "0x8da48",
+      "kind": "data"
+     },
+     "0x704c5": {
+      "symbol": "__iob",
+      "target": "0x8da48",
+      "kind": "data"
+     },
+     "0x704e0": {
+      "symbol": "__imp__LeaveCriticalSection@4",
+      "target": "0x7f13c",
+      "kind": "import"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x704b0",
+     "size": 54,
+     "sha256": "42f764ac190e24141a7e8c4e839882550da1ae4ac449f907ff272e0777453eaa",
+     "prefix": "558bec8b45083d48da4800721d3da8dc",
+     "suffix": "c4045dc383c02050ff153cf147005dc3",
+     "highlow": [],
+     "references": {
+      "0x704b0": [
+       [
+        "E8",
+        "0x6c750"
+       ],
+       [
+        "E8",
+        "0x6c7fa"
+       ],
+       [
+        "E8",
+        "0x6cd30"
+       ],
+       [
+        "E8",
+        "0x6cd46"
+       ],
+       [
+        "E8",
+        "0x6cd9b"
+       ],
+       [
+        "E8",
+        "0x6d27b"
+       ],
+       [
+        "E8",
+        "0x6d465"
+       ],
+       [
+        "E8",
+        "0x6d54a"
+       ],
+       [
+        "E8",
+        "0x6d6ca"
+       ],
+       [
+        "E8",
+        "0x6db7a"
+       ]
+      ],
+      "0x704e6": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x704f0",
+     "size": 40,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 12,
+    "section_rva": "0x704f0",
+    "section_size": 48,
+    "section_sha256": "a0edc531c38aad17e50a758c3d7ff0d8d9a2e555c2b541709f69d236ce033a14",
+    "fixups": 2,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x70512": {
+      "symbol": "__imp__LeaveCriticalSection@4",
+      "target": "0x7f13c",
+      "kind": "import"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x704f0",
+     "size": 40,
+     "sha256": "bb08578ead706bab789e5eef614887f29bb9bee9b51bef33274dfc7fca64751f",
+     "prefix": "558bec8b450883f8147d0e83c01c50e8",
+     "suffix": "c38b450c83c02050ff153cf147005dc3",
+     "highlow": [],
+     "references": {
+      "0x704f0": [
+       [
+        "E8",
+        "0x6dcde"
+       ],
+       [
+        "E8",
+        "0x71c5e"
+       ]
+      ],
+      "0x70518": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x70480",
+     "size": 40,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 10,
+    "section_rva": "0x70480",
+    "section_size": 48,
+    "section_sha256": "acd3a7e69eed1a44a07d183da8cce7f731a72057ac62c2cae176231b0686edf3",
+    "fixups": 2,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x704a2": {
+      "symbol": "__imp__EnterCriticalSection@4",
+      "target": "0x7f140",
+      "kind": "import"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x70480",
+     "size": 40,
+     "sha256": "b010d488a03f127dba769bb6276b292202335c74eb663dee9dbd9787ce7b5dcb",
+     "prefix": "558bec8b450883f8147d0e83c01c50e8",
+     "suffix": "c38b450c83c02050ff1540f147005dc3",
+     "highlow": [],
+     "references": {
+      "0x70480": [
+       [
+        "E8",
+        "0x6dc89"
+       ],
+       [
+        "E8",
+        "0x71c46"
+       ]
+      ],
+      "0x704a8": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x7c000",
+     "size": 32,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\validate.obj",
+    "member_sha256": "7377322bdd6bd2d3f0c765e3b96f42ab03be50537278f16337aa884e2a3c59ef",
+    "section": 3,
+    "section_rva": "0x7c000",
+    "section_size": 32,
+    "section_sha256": "c5cf79a7b43a7ada426f976dc491cd5cf4893aab8ea549b4b89210c5f456d23f",
+    "fixups": 1,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x7c012": {
+      "symbol": "__imp__IsBadWritePtr@8",
+      "target": "0x7f184",
+      "kind": "import"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x7c000",
+     "size": 32,
+     "sha256": "c5cf79a7b43a7ada426f976dc491cd5cf4893aab8ea549b4b89210c5f456d23f",
+     "prefix": "8b4424088b4c2404565051be01000000",
+     "suffix": "ff1584f1470085c0740233f68bc65ec3",
+     "highlow": [],
+     "references": {
+      "0x7c000": [
+       [
+        "E8",
+        "0x77bd9"
+       ],
+       [
+        "E8",
+        "0x77c29"
+       ],
+       [
+        "E8",
+        "0x77c95"
+       ],
+       [
+        "E8",
+        "0x77cd7"
+       ]
+      ],
+      "0x7c020": [
+       [
+        "E8",
+        "0x77ce7"
+       ],
+       [
+        "E8",
+        "0x77fc6"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x7bfe0",
+     "size": 32,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\validate.obj",
+    "member_sha256": "7377322bdd6bd2d3f0c765e3b96f42ab03be50537278f16337aa884e2a3c59ef",
+    "section": 1,
+    "section_rva": "0x7bfe0",
+    "section_size": 32,
+    "section_sha256": "2815057b3fbea44b80b454cfd02bd08e50e84145147641b48b211051a46e5c83",
+    "fixups": 1,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x7bff2": {
+      "symbol": "__imp__IsBadReadPtr@8",
+      "target": "0x7f188",
+      "kind": "import"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x7bfe0",
+     "size": 32,
+     "sha256": "2815057b3fbea44b80b454cfd02bd08e50e84145147641b48b211051a46e5c83",
+     "prefix": "8b4424088b4c2404565051be01000000",
+     "suffix": "ff1588f1470085c0740233f68bc65ec3",
+     "highlow": [],
+     "references": {
+      "0x7bfe0": [
+       [
+        "E8",
+        "0x7755b"
+       ],
+       [
+        "E8",
+        "0x77bc6"
+       ],
+       [
+        "E8",
+        "0x77c16"
+       ],
+       [
+        "E8",
+        "0x77c82"
+       ],
+       [
+        "E8",
+        "0x77cc8"
+       ]
+      ],
+      "0x7c000": [
+       [
+        "E8",
+        "0x77bd9"
+       ],
+       [
+        "E8",
+        "0x77c29"
+       ],
+       [
+        "E8",
+        "0x77c95"
+       ],
+       [
+        "E8",
+        "0x77cd7"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6f170",
+     "size": 30,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\typinfo.obj",
+    "member_sha256": "886a477a8edb56a13d2f793bab373b0f83be8d07d3ff2fc2bd229f56d21a7bf4",
+    "section": 10,
+    "section_rva": "0x6f170",
+    "section_size": 32,
+    "section_sha256": "8a677b8e4f2bca6b33e4f045e5d2d081736a9c67606ecc4ac7a9b55410edaff1",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6f170",
+     "size": 30,
+     "sha256": "83593729113cd0f07f370f8d250dbad39b1f4f31e32dcfc34801f064f34c068d",
+     "prefix": "568bf1e8c8fffffff644240801740956",
+     "suffix": "0956e86b8afaff83c4048bc65ec20400",
+     "highlow": [],
+     "references": {
+      "0x6f170": [],
+      "0x6f18e": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x78c30",
+     "size": 24,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 20,
+    "section_rva": "0x78c30",
+    "section_size": 32,
+    "section_sha256": "d2277a6e867347180e07fa850e3814ef636fd25e21395cce9ade11bcddeb0c93",
+    "fixups": 2,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x78c39": {
+      "symbol": "_FloatFormat$S202",
+      "target": "0x8e110",
+      "kind": "data"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x78c30",
+     "size": 24,
+     "sha256": "405867372ff5f82354f7c0c8b4d68d0d34a6b9ab39ba731226f41c36114a2eaa",
+     "prefix": "8b4424088b4c24046810e148005051e8",
+     "suffix": "6810e148005051e8fcfdffff83c40cc3",
+     "highlow": [],
+     "references": {
+      "0x78c30": [
+       [
+        "E8",
+        "0x78cbc"
+       ]
+      ],
+      "0x78c48": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x78c10",
+     "size": 24,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 18,
+    "section_rva": "0x78c10",
+    "section_size": 32,
+    "section_sha256": "60ce9954b7f5c9328bf30e86e4e00775a17202bd13f893764b1b805102d62b0d",
+    "fixups": 2,
+    "section_alignment": 16,
+    "fixed_dir32": {
+     "0x78c19": {
+      "symbol": "_DoubleFormat$S201",
+      "target": "0x8e0f8",
+      "kind": "data"
+     }
+    },
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x78c10",
+     "size": 24,
+     "sha256": "32b3d21b2d39ae3ed70129ba437889f1bc27987b691427137209b21075959dd4",
+     "prefix": "8b4424088b4c240468f8e048005051e8",
+     "suffix": "68f8e048005051e81cfeffff83c40cc3",
+     "highlow": [],
+     "references": {
+      "0x78c10": [
+       [
+        "E8",
+        "0x72abb"
+       ],
+       [
+        "E8",
+        "0x78c7c"
+       ]
+      ],
+      "0x78c28": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6ce50",
+     "size": 14,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\atox.obj",
+    "member_sha256": "e0e3fbaeab60b992bc0e727bcebdf4d7d34f9dcf2ee53b090b002564914bb83f",
+    "section": 3,
+    "section_rva": "0x6ce50",
+    "section_size": 16,
+    "section_sha256": "50bb0ab4004093fa57f884346a1b18b8271e68e2394ace5534894f07830696b5",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6ce50",
+     "size": 14,
+     "sha256": "5eb0d3cfbe2f5ab45ec31827ecdaddf76df05ca2148729d7b1ce95ea9e9d0ba2",
+     "prefix": "8b44240450e856ffffff83c404c3",
+     "suffix": "8b44240450e856ffffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x6ce50": [
+       [
+        "E8",
+        "0x16486"
+       ],
+       [
+        "E8",
+        "0x1761c"
+       ],
+       [
+        "E8",
+        "0x1768e"
+       ],
+       [
+        "E8",
+        "0x17773"
+       ],
+       [
+        "E8",
+        "0x17784"
+       ],
+       [
+        "E8",
+        "0x2e69a"
+       ],
+       [
+        "E8",
+        "0x327d3"
+       ],
+       [
+        "E8",
+        "0x49330"
+       ],
+       [
+        "E8",
+        "0x4943d"
+       ],
+       [
+        "E8",
+        "0x64720"
+       ],
+       [
+        "E8",
+        "0x64d7a"
+       ]
+      ],
+      "0x6ce5e": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x78ec0",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0fp.obj",
+    "member_sha256": "bfa739c3036e50ef630f6e52d7b30d13753cd385b736377eee738464c8ef5040",
+    "section": 1,
+    "section_rva": "0x78ec0",
+    "section_size": 16,
+    "section_sha256": "55a464791c1a0483266f182b6242989c48e4ddf4879b799989867ecc4da5c786",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x78ec0",
+     "size": 11,
+     "sha256": "a2bec9205e7a1246c5f2c1d1ea31b5e86aeba990f78567ac187f6f73c3f86788",
+     "prefix": "6a02e8c95dffff83c404c3",
+     "suffix": "6a02e8c95dffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x78ec0": [],
+      "0x78ecb": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6ea15",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\strchr.obj",
+    "member_sha256": "fbb86c47a3c9bea3966110eee3b89ecce76517065130474721135ad3624423d6",
+    "section": 1,
+    "section_rva": "0x6ea10",
+    "section_size": 204,
+    "section_sha256": "3fa452f00bece3426750ce0afd3e80eaab96fffc4d170e628c257866e181a8d3",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6ea15",
+     "size": 11,
+     "sha256": "42f35d77bb5bf2945730e3c0eb2414a3cf07605355592c712bf53fcdfd9f51d6",
+     "prefix": "2e8bc02e8bc02e8bc08bc0",
+     "suffix": "2e8bc02e8bc02e8bc08bc0",
+     "highlow": [],
+     "references": {
+      "0x6ea15": [],
+      "0x6ea20": [
+       [
+        "E8",
+        "0x646f4"
+       ],
+       [
+        "E8",
+        "0x64d6c"
+       ],
+       [
+        "E8",
+        "0x6abf5"
+       ],
+       [
+        "E8",
+        "0x6ac67"
+       ],
+       [
+        "E8",
+        "0x6ad17"
+       ],
+       [
+        "E8",
+        "0x6aded"
+       ],
+       [
+        "E8",
+        "0x6ae55"
+       ],
+       [
+        "E8",
+        "0x7da06"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6ca30",
+     "size": 11,
+     "old": "SYMBOLS_ONLY",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\purevirt.obj",
+    "member_sha256": "b1550d0b7401431cf5d4c465ddb174b9c9b829ffbdf1da14fdaea3a1e81c0d4d",
+    "section": 1,
+    "section_rva": "0x6ca30",
+    "section_size": 16,
+    "section_sha256": "b4c4b88ce8a4f4064dee951ce5dbe1453107920bbae4c3c6c00dae2c6136c3cf",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6ca30",
+     "size": 11,
+     "sha256": "1a0e6473bd5c040da08acae7a4fdf57d8b4d09f27feb71218b3f0f8323b557b1",
+     "prefix": "6a19e85922000083c404c3",
+     "suffix": "6a19e85922000083c404c3",
+     "highlow": [],
+     "references": {
+      "0x6ca30": [],
+      "0x6ca3b": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6c670",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0dat.obj",
+    "member_sha256": "2375772969272236aef6a0220f89b88f60d2d9b6905a09e00d16182d60328037",
+    "section": 16,
+    "section_rva": "0x6c670",
+    "section_size": 16,
+    "section_sha256": "a69c5e98d7f7f5885c9ecbdb2649a304c4c69d17838590467dc7c22bcdc03e87",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6c670",
+     "size": 11,
+     "sha256": "44cf305226ac0af9585c68a77c438d2bde7843d1c4b9de52c80f60cf0d34f016",
+     "prefix": "6a0de8a93d000083c404c3",
+     "suffix": "6a0de8a93d000083c404c3",
+     "highlow": [],
+     "references": {
+      "0x6c670": [
+       [
+        "E8",
+        "0x6c634"
+       ],
+       [
+        "E8",
+        "0x6cafb"
+       ],
+       [
+        "E8",
+        "0x6cb36"
+       ]
+      ],
+      "0x6c67b": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6c660",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0dat.obj",
+    "member_sha256": "2375772969272236aef6a0220f89b88f60d2d9b6905a09e00d16182d60328037",
+    "section": 14,
+    "section_rva": "0x6c660",
+    "section_size": 16,
+    "section_sha256": "accb01b44402ccd0523f78f512208cc18065d307f0644e9159b46986ac0d1fb2",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6c660",
+     "size": 11,
+     "sha256": "b0ae88e994515ccf48a3c99576a671c1cf80672e41c9de417bced92f17136090",
+     "prefix": "6a0de8393d000083c404c3",
+     "suffix": "6a0de8393d000083c404c3",
+     "highlow": [],
+     "references": {
+      "0x6c660": [
+       [
+        "E8",
+        "0x6c5a3"
+       ],
+       [
+        "E8",
+        "0x6cab1"
+       ]
+      ],
+      "0x6c66b": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6ed30",
+     "size": 7,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\trnsctrl.obj",
+    "member_sha256": "5819b5330bb4b10e4484fbb654c268808150e16e20ba44537fe0967b3546b27f",
+    "section": 2,
+    "section_rva": "0x6ed30",
+    "section_size": 7,
+    "section_sha256": "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6ed30",
+     "size": 7,
+     "sha256": "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65",
+     "prefix": "5859870424ffe0",
+     "suffix": "5859870424ffe0",
+     "highlow": [],
+     "references": {
+      "0x6ed30": [
+       [
+        "E8",
+        "0x77d10"
+       ],
+       [
+        "E8",
+        "0x77d2d"
+       ],
+       [
+        "E8",
+        "0x77db3"
+       ]
+      ],
+      "0x6ed37": []
+     }
+    }
+   },
+   {
+    "module": "Client.exe",
+    "classification": {
+     "rva": "0x6ea10",
+     "size": 5,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\strchr.obj",
+    "member_sha256": "fbb86c47a3c9bea3966110eee3b89ecce76517065130474721135ad3624423d6",
+    "section": 1,
+    "section_rva": "0x6ea10",
+    "section_size": 204,
+    "section_sha256": "3fa452f00bece3426750ce0afd3e80eaab96fffc4d170e628c257866e181a8d3",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+     "rva": "0x6ea10",
+     "size": 5,
+     "sha256": "129f1135daa1b60c707996d1ed0561b8f4731388ee1f4732c0a27db4c5e3a907",
+     "prefix": "8d42ff5bc3",
+     "suffix": "8d42ff5bc3",
+     "highlow": [],
+     "references": {
+      "0x6ea10": [],
+      "0x6ea15": []
+     }
+    }
+   }
+  ],
+  "inputs_sha256": "c996f5857be79f8737292ab24303acfb330a16855ca2ab01d763ebb14689dc4d",
+  "outputs": {
+   "recon/engine/manifest.json": "8e02779b06282f54d225e67a820ea04ca93ab8bc4589acef04461de0c54a9407"
+  }
+ },
+ "publish": [
+  "recon/engine/manifest.json",
+  "recon/engine/corrections/214ed29185ceaa9cb1de0d7d6422964139abd6ec5b01bb651fdcac75362e6f3f.json"
+ ]
+}

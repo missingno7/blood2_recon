@@ -500,6 +500,61 @@ def dinput_fixed_sites(native, obj, index, base, data):
     return sites
 
 
+def libcmt_fixed_sites(native, obj, index, base, data, members):
+    """Resolve every absolute operand of a LIBCMT section in an image without relocations.
+
+    An import must have the same name in the image's import table. Any other symbol must have one definition
+    (in this member, or in the archive) whose complete section agrees with the image at the resolved address;
+    uninitialised storage must lie in a data section and read as zero."""
+    imports = {i.address - native.base: (i.name or b'').decode('latin1')
+               for d in getattr(native.pe, 'DIRECTORY_ENTRY_IMPORT', []) for i in d.imports}
+    storage = [s for s in native.pe.sections if not s.Characteristics & 0x20]
+    symbols = {s['index']: s for s in obj.symbols}
+    sites = {}
+    for off, sym, typ in obj.relocs(index):
+        if typ != 6:
+            continue
+        name = symbols[sym]['name']
+        addend = struct.unpack_from('<I', data, off)[0]
+        target = (struct.unpack('<I', native.pe.get_data(base + off, 4))[0] - native.base - addend) & 0xffffffff
+        if name.startswith('__imp__'):
+            wanted = re.sub(r'@\d+$', '', name[len('__imp__'):])
+            require(not addend and imports.get(target) == wanted, 'fixed-base import differs: ' + name)
+            sites[hex(base + off)] = dict(symbol=name, target=hex(target), kind='import')
+            continue
+        if symbols[sym]['section'] > 0:
+            found = [(obj, symbols[sym])]
+        else:
+            found = []
+            for _, body in members:
+                if name.encode() not in body:
+                    continue
+                other = coff.CoffObj(body)
+                if not other.is_import:
+                    found += [(other, s) for s in other.symbols if s['name'] == name and s['class'] == 2 and
+                              (s['section'] > 0 or not s['section'] and s['value'])]
+        require(len(found) == 1, 'fixed-base symbol needs one archive definition: ' + name)
+        owner, symbol = found[0]
+        number = symbol['section'] - 1
+        bss = number < 0 or bool(owner.sections[number]['flags'] & 0x80)
+        if bss:
+            size = symbol['value'] if number < 0 else 4
+            image = native.pe.get_data(target, size)
+            require(any(s.VirtualAddress <= target and target + size <= s.VirtualAddress + s.Misc_VirtualSize
+                        for s in storage) and not any(image), 'fixed-base storage differs: ' + name)
+        else:
+            body = owner.section_data(number)
+            fixups = {j for at, _, _ in owner.relocs(number) for j in range(at, at + 4)}
+            start = target - symbol['value']
+            require(start >= 0, 'fixed-base data differs: ' + name)
+            image = native.pe.get_data(start, len(body))
+            require(len(body) > len(fixups) and len(image) == len(body) and
+                    all(a == b or j in fixups for j, (a, b) in enumerate(zip(image, body))),
+                    'fixed-base data differs: ' + name)
+        sites[hex(base + off)] = dict(symbol=name, target=hex(target), kind='storage' if bss else 'data')
+    return sites
+
+
 def inventory_member(native, witness, archive):
     """Re-read the complete containing .text contribution, including bytes outside a fragment."""
     sha, members = archive
@@ -516,7 +571,9 @@ def inventory_member(native, witness, archive):
     complete = native.span(base, len(data), [])
     # Archive fragments can precede the first function symbol, as in strchr.obj.
     fixed_dinput = native.fixed and witness['archive'] == 'DINPUT.LIB'
-    check_section(native, base, len(data), (obj, index, (), data, mask), require_pe_sites=not fixed_dinput)
+    fixed_libcmt = native.fixed and witness['archive'] == 'LIBCMT.LIB' and any(t == 6 for _, _, t in obj.relocs(index))
+    check_section(native, base, len(data), (obj, index, (), data, mask),
+                  require_pe_sites=not (fixed_dinput or fixed_libcmt))
     proof = dict(archive=witness['archive'], archive_sha256=sha, member=name, member_sha256=A.sha(bodies[0]),
                  section=index + 1, section_rva=hex(base), section_size=len(data), section_sha256=complete['sha256'],
                  fixups=len(list(obj.relocs(index))))
@@ -525,6 +582,8 @@ def inventory_member(native, witness, archive):
         proof['section_alignment'] = 1 << (alignment_code - 1)
     if fixed_dinput:
         proof['fixed_dir32'] = dinput_fixed_sites(native, obj, index, base, data)
+    if fixed_libcmt:
+        proof['fixed_dir32'] = libcmt_fixed_sites(native, obj, index, base, data, members)
     return proof, mask
 
 
