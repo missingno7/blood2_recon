@@ -15,18 +15,8 @@
 #include "StringHolder.h"
 #include "object_bank.h"
 struct ClientFileTree_t { DLink m_Link; HDEFILETREE m_hFileTree; };
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
-struct FileIdentifier_t {
-    void *m_pData;
-    DLink m_Link;
-    HDEFILETREE m_hFileTree;
-    unsigned short m_FileID;
-    unsigned short m_NameLen;
-    unsigned char m_TypeCode;
-    unsigned char m_Flags;
-    unsigned short m_Unused_1a;
-    char *m_Filename;
-};
+#include "file_ref.h"
+#include "file_identifier.h"
 struct ServerFile_t {
     DLink m_Link;
     HDEFILETREE m_hFileTree;

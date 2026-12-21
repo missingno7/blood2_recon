@@ -3872,7 +3872,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/world"
    ]
   },
   {
@@ -3941,7 +3942,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/input"
    ]
   },
   {
@@ -5154,7 +5156,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/world"
    ]
   },
   {
@@ -5237,7 +5240,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/world"
    ]
   },
   {
@@ -6195,7 +6199,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/world"
    ]
   },
   {
@@ -7385,7 +7390,8 @@
     "src/libraries/ltguimgr/include",
     "src/libraries/gamespy",
     "src/engine/resources",
-    "src/engine/console"
+    "src/engine/console",
+    "src/engine/client"
    ]
   },
   {
@@ -7876,7 +7882,8 @@
     "src/libraries/gamespy",
     "src/engine/resources",
     "src/engine/console",
-    "src/engine/client"
+    "src/engine/client",
+    "src/engine/input"
    ],
    "functions": {
     "Client.exe": {
@@ -8427,7 +8434,8 @@
     "src/engine/resources",
     "src/engine/console",
     "src/engine/client",
-    "src/engine/world"
+    "src/engine/world",
+    "src/engine/input"
    ],
    "notes": "region-lead-6 complete Client consolecommand unit:32indexed missingfunctions3398nativeB plusnative14Ballocatorcallback missingfromleveragefunction inventory. Native30entry/29callbackcommandtable and2savehooks retained. Scale/RebindTextures/inputSaveBindings/pingstub areexisting independentownership dependencies. NativeStartGameRequest11f8, mode4/0, inputScale4floats,Show slots58/5c withoutInputMgrargs retained inTUprivateviews; no sharedABIheader edits."
   },

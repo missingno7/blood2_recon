@@ -168,14 +168,7 @@ public:
     DRESULT     SetSessionName(const char *pName);                  // 0x188fd [STRICT] (S)
     DRESULT     GetLocalIpAddress(char *pAddress, DDWORD bufLen, unsigned short &hostPort);  // 0x18918 [STRICT] (S)
     CBaseDriver* AddDriver(char *pInfo);                            // 0x18db8 [STRICT] (S)
-#ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard -- declared only for clientde_impl.cpp (the caller); these three
-                                //   member declarations cost the declaration-count windows of NetMgr.cpp, S_Net.cpp,
-                                //   s_client.cpp, serverde_impl.cpp, game_serialize.cpp and shellnet.cpp otherwise
-    CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]
-    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
-    DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
-#endif
-#ifdef __SERVERMGR_LOCAL_DRIVER_API__ // OURS: local-driver API view used by CServerMgr::TransferNetDriver.
+#ifdef __SERVERMGR_IMPL__ // OURS: local-driver API view used by CServerMgr::TransferNetDriver.
     void        SetMainDriver(CBaseDriver *pDriver) { m_pMainDriver = pDriver; }
 #endif
     void        RemoveDriver(CBaseDriver *pDriver);                 // 0x18e50 [STRICT] (S)
@@ -211,10 +204,11 @@ public:
     BOOL        NewConnectionNotify(CBaseConn *id);
     void        DisconnectNotify(CBaseConn *id);
 #endif
+#if defined(__CLIENTDE_IMPL_CPP__) || (defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE))
+    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
+    DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
+#endif
 #if defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE)
-    CBaseDriver* GetDriver(char *pDriverName);
-    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);
-    DRESULT     FreeSessionList(NetSession *pListHead);
 #endif
     void        StartGettingPackets();                              // 0x18f2f [STRICT] (S)
     BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // 0x18ed1 (S) (engine strand)
@@ -230,9 +224,11 @@ public:
     CQueuedPacket* FindFrameInList(CGLinkedList<CQueuedPacket*> &list, DDWORD frame);  // 0x19e7c (S)
     void        DeletePacketList(CGLinkedList<CQueuedPacket*> &list);  // 0x19f1d (S)
     void        SetAppGuid(DGUID *pAppGuid);                        // 0x19fe8 [STRICT] (S)
+#if defined(__CLIENTDE_IMPL_CPP__) || defined(__CLIENTSHELL_METHODS__) || (defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE))
+    CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]
+#endif
 #ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)
     DGUID*      GetAppGuid()        {return &m_guidApp;}            // (S) inline [ClientShell.cpp CreateServerMgr: inline budget]
-    CBaseDriver* GetDriver(char *pName);                            // Client.exe 0x415d0 (S) [ClientMgr.cpp StartShell]
 #endif
     void        NetDebugOut(int debugLevel, char *pMsg, ...);       // 0x1a017 [STRICT] (S)
     void        NetDebugOut2(CBaseConn *pConn, int debugLevel, char *pMsg, ...);  // 0x1a06b (S)

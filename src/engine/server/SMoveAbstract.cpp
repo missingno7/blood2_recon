@@ -13,8 +13,8 @@
 //   FullMoveObject; LT1 MoveState::SetupBP.
 // Ours: the edits and comments.
 // OURS: infer the inline ServerMgr.h definitions shared with server_interface.cpp.
-#define __SERVERMGR_INLINES__
 #include "servermgr_lt1.h"
+#include "servermgr_inl.h"
 #undef __SERVERMGR_INLINES__
 #include "moveobject.h"
 #include "s_Object.h"

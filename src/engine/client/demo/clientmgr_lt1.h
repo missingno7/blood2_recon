@@ -47,7 +47,6 @@ public:
                                     //   declarations move the declaration-count windows of the other TUs
                     CClientShell();                     // 0x10380 (S)
     BOOL            Init(CClientMgr *pClientMgr);       // 0x104a0 (S)
-    DRESULT         HandleDone(DDWORD expected);
     void            Term();                             // 0x104e0 (S)
     DRESULT         StartupClient(CBaseDriver *pDriver);    // 0x10620 (S)
     DRESULT         StartupLocal(StartGameRequest *pRequest, BOOL bHost, CBaseDriver *pServerDriver);   // 0x10630 (S)
@@ -125,32 +124,7 @@ public:
 struct SharedTexture;
 
 struct ConsoleState_t;
-struct InputMgr                     // (J,A) name: LT1 input driver interface (C function table); slot
-{                                   //   offsets = AVP2 include/input.h, verified by clientde_impl users
-    BOOL            (*Init)(InputMgr *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)
-    void            (*Term)(InputMgr *pMgr);                                                        // 0x04 (A)
-    BOOL            (*IsInitted)(InputMgr *pMgr);                                                   // 0x08 (A)
-    void            (*ListDevices)(InputMgr *pMgr);                                                 // 0x0c (A)
-    void            (*PlayJoystickEffect)(InputMgr *pMgr, char *pEffectName, float x, float y);     // 0x10 [clientde_impl]
-    void            (*ReadInput)(InputMgr *pMgr, BYTE *pActionsOn, float axisOffsets[3]);           // 0x14 (A)
-    BOOL            (*FlushInputBuffers)(InputMgr *pMgr);                                           // 0x18 (A)
-    DRESULT         (*ClearInput)();                                                                // 0x1c (A)
-    void            (*AddAction)(InputMgr *pMgr, char *pActionName, int actionCode);                // 0x20 (A)
-    BOOL            (*EnableDevice)(InputMgr *pMgr, char *pDeviceName);                             // 0x24 [clientde_impl]
-    BOOL            (*ClearBindings)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName);        // 0x28 (A)
-    BOOL            (*AddBinding)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName,
-                        char *pActionName, float rangeLow, float rangeHigh);                        // 0x2c (A)
-    BOOL            (*ScaleTrigger)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName, float scale);  // 0x30 (A; LT1 args unknown)
-    DeviceBinding*  (*GetDeviceBindings)(DDWORD nDevice);                                           // 0x34 [clientde_impl]
-    void            (*FreeDeviceBindings)(DeviceBinding *pBindings);                                // 0x38 [clientde_impl]
-    BOOL            (*StartDeviceTrack)(InputMgr *pMgr, DDWORD nDevices, DDWORD nBufferSize);       // 0x3c [clientde_impl]
-    BOOL            (*TrackDevice)(DeviceInput *pInputArray, DDWORD *pnInOut);                      // 0x40 [clientde_impl]
-    BOOL            (*EndDeviceTrack)();                                                            // 0x44 [clientde_impl]
-    DeviceObject*   (*GetDeviceObjects)(DDWORD nDeviceFlags);                                       // 0x48 [clientde_impl]
-    void            (*FreeDeviceObjects)(DeviceObject *pList);                                      // 0x4c [clientde_impl]
-    BOOL            (*GetDeviceName)(DDWORD nDeviceType, char *pStrBuffer, DDWORD nBufferSize);     // 0x50 [clientde_impl]
-    BOOL            (*IsDeviceEnabled)(char *pDeviceName);                                          // 0x54 [clientde_impl]
-};
+#include "input_mgr.h"
 
 DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); declared here for the
                                                                                // inline SetupError (the declaration below is
@@ -189,13 +163,13 @@ public:
     void        ProcessAllInput(BOOL bForceClear);                      // 0xf0c0 (S)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S)
     void        UpdateAllSounds(float fFrameTime);                      // 0xf2a0 (S)
-    CPacket*    GetPacket();                                            // 0xf930 (S)
 #else
-    CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
 #ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard (one more member declaration here costs shellnet.cpp OnUpdatePacket)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S) [clientde_impl ci_FlipScreen] (argument name ours)
 #endif
 #endif
+
+    CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
 
     void            *m_pMessageHelper;          // +0x000 CLMessageHelper* [ClientMgr.cpp cm_Init, GetPacket] (S type name)
     void            *m_pClientDE;               // +0x004 ClientDE* [STRICT dsi_InitClientShellDE: CreateClientShell arg] (A)
@@ -217,13 +191,8 @@ public:
     BYTE            m_SoundMgr[0x8c8 - 0x284];  // +0x284 [STRICT GetSoundMgr] CSoundMgr (S type name)
 #endif
     BYTE            m_MusicMgr[0x934 - 0x8c8];  // +0x8c8 [STRICT GetMusicMgr] (A) m_MusicMgr: SMusicMgr (musicmgr.h, 0x6c bytes)
-#ifdef __CLIENTMGR_IMPL__
     char            m_MusicDLLName[256];        // +0x934 [ClientMgr.cpp AppInitMusic, cm_Init] (A)
     DLink           m_Models;                   // +0xa34 [ClientMgr.cpp cm_Init: dl_TieOff; ~CClientMgr: FreeModelList] (J)
-#else
-    char            m_MusicDLLName[0xa30 - 0x934];
-    DList           m_Models;                   // +0xa30 [shellnet OnPreloadListPacket: Model_t::m_Link list] (J) (the head is +0xa34)
-#endif
     DList           m_Sprites;                  // +0xa40 [ClientMgr.cpp cm_Init, ~CClientMgr: FreeSpriteList] (A)
     DList           m_SharedTextures;           // +0xa50 [STRICT BindSharedTextures] (A)
     ObjectMgr       m_ObjectMgr;                // +0xa60 [shellnet: attachments, model list] (A)

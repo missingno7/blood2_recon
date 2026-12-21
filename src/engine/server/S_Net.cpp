@@ -31,6 +31,7 @@
 #include "ServerMgr.h"
 #include "s_Object.h"
 #include "impl_common.h"
+#include "s_concommand.h"
 
 // LT1 client-to-server packet IDs (Talon's plus 30).
 #define CMSG_HELLO              35
@@ -68,7 +69,6 @@ DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance);                          
 FileIDInfo* sm_GetClientFileIDInfo(Client *pClient, D_WORD wFileID);                         // s_client.cpp 0x1d534 (S)
 void GetSoundFileIDInfoFlags(FileIDInfo *pFileIDInfo, FileIDInfo *pCurrent);
 
-DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand);
 
 ServerPacketHandlerFn g_ServerHandlers[256];
 

@@ -1,6 +1,6 @@
 // OURS: shared LT1 DObject declaration extracted intact from servermgr_lt1.h.
 // Reconstructed, not original source. See the member evidence and the provenance
-// in servermgr_lt1.h. The filename is OURS. Requires bdefs, DLink and SObjData.
+// in servermgr_lt1.h. The filename is OURS. Requires bdefs and DLink.
 #ifndef __DOBJECT_LT1_H__
 #define __DOBJECT_LT1_H__
 
@@ -9,6 +9,7 @@
 // used by matched server code.
 // ---------------------------------------------------------------------------------------------
 struct Attachment_t;
+struct SObjData_t;
 class DObject
 	{
 public:
@@ -54,7 +55,7 @@ public:
     BYTE        m_Unk_0E0[0x11c - 0xe0];
     WORD        m_ClientFlags;      // +0x11c [clientde_impl ci_Get/SetObjectClientFlags] (A)
     BYTE        m_Unk_11E[0x124 - 0x11e];
-    SObjData    *sd;                // +0x124 [STRICT] (A) (AVP2: +0x124 too)
+    SObjData_t    *sd;                // +0x124 [STRICT] (A) (AVP2: +0x124 too)
 };
 
 #endif

@@ -942,7 +942,7 @@ DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
 // All recovered helper/member labels in this fragment are OURS unless explicitly linked
 // to existing released declarations. Static-only reconstruction; no exact-codegen claim.
 
-void DebugOut(char *pMsg, ...); // Existing engine logging boundary.
+#include "debug_output.h"
 
 // Client.exe 0x20280 (109 bytes). Deletes each non-null connection, then terminates the
 // CMoArray storage. The native body makes no NetMgr disconnect notifications here.

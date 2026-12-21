@@ -36,7 +36,6 @@
 extern ServerPacketHandlerFn g_ServerHandlers[256];             // S_Net.cpp
 Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id);   // s_client.cpp 0x1d3f3 (ours: name)
 DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen);
-DRESULT sm_StopDemoPlayback(CServerMgr *pServerMgr);
 
 
 // Reads len bytes of the demo being played; 1 if there are not enough left.

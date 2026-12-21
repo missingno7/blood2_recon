@@ -6,8 +6,10 @@
 // OURS: the LT1 bodies are our reconstructions; offsets and control flow are recorded in the wave-5 report.
 // Verified: private Client.exe strict build; only exact entries listed in the ten-function manifest count.
 #include <windows.h>
+#include "client_filemgr.h"
 #include <string.h>
 #include "client_filemgr_lt1.h"
+#include "client_console.h"
 
 static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
@@ -246,7 +248,6 @@ extern void ftc_Term(FTClient_t *hClient);
 extern void *ftc_GetUserData1(FTClient_t *hClient);
 extern void ftc_SetUserData1(FTClient_t *hClient, void *pUserData);
 extern void ftc_ProcessPacket(FTClient_t *hClient, CPacket *pPacket);
-extern void con_WhitePrintf(char *pMsg, ...);
 
 
 // Native Client.exe 0x4060, 224 bytes: cf_Init(CClientMgr*). The new-expression runs the implicit

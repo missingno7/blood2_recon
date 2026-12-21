@@ -47,7 +47,7 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_INLINES__)  // OURS: TU-context guard
+#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard
     // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
     // out-of-line SetForce copy, Client.exe 0xf620).
     MotionInfo_t();
@@ -106,6 +106,6 @@ struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init
 	DDWORD		m_Unk_00[9];
 };
 
-class CMusicMgr : public SMusicMgr {};  // GetMusicMgr()
+#include "client_music_mgr.h"
 
 #endif

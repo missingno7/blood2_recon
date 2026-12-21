@@ -21,7 +21,6 @@
 #include "de_memory.h"
 #include "nexus.h"
 #include "de_world_lt1.h"
-typedef struct SObjData_t SObjData;
 #include "dobject_lt1.h"
 #include "cpp_client_de.h"
 #include "load_pcx.h"

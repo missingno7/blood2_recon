@@ -8,7 +8,6 @@
 // the leaf lists, then indexes the world portal array at 0x55f94.
 #include "bdefs.h"
 #include "dlink.h"
-typedef struct SObjData_t SObjData;
 #include "dobject_lt1.h"
 #include "de_world_lt1.h"
 

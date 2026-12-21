@@ -6,6 +6,10 @@
 #include "render_host_lt1.h"
 #include "dsys.h"
 #include "struct_bank.h"
+#include "debug_output.h"
+#include "client_music_mgr.h"
+#include "render_hooks.h"
+#include "engine_vars.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <float.h>
@@ -28,8 +32,6 @@ char *cl_FindArg(const char *, int, char **);
 BOOL StartClient(ClientGlob *, CmdLineArgs *);
 CClientMgr *cm_Init();
 LRESULT CALLBACK MainWndProc(HWND, UINT, WPARAM, LPARAM);
-void DebugOut(char *, ...);
-void dsi_MessageBox(const char *, const char *);
 
 
 // OURS: partial private reconstruction of the client startup TU from the AVP2/Jupiter
@@ -37,7 +39,6 @@ void dsi_MessageBox(const char *, const char *);
 #include <stdio.h>
 #include <stdlib.h>
 #include "helpers.h"
-extern char g_EmptyString[];
 
 char* cl_FindArg(const char *pArgName, int argc, char **argv)
 {
@@ -289,17 +290,8 @@ END_MAINLOOP:
 // Reuse genuine/recovered shared layouts, never alter shared headers.
 #include "musicmgr.h"
 #include "soundmgr.h"
-class CMusicMgr : public SMusicMgr {};
-CSoundMgr *GetSoundMgr();
-CMusicMgr *GetMusicMgr();
-extern RMode g_RMode;
-DRESULT r_InitRender(CClientMgr *, RMode *);
-void dsi_OnClientShutdown(char *);
-BOOL dsi_IsConsoleUp();
 void con_CycleCommandsBack();
 void con_CycleCommandsForward();
-extern int g_CV_NumConsoleLines;
-extern char g_SSFile[];
 #define CLIENT_SOUNDMGR() ((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)
 
 // AVP2/Jupiter callback back-evolved to native LT1 3700. No original source

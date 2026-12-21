@@ -7,6 +7,7 @@
 // OURS: callback identity follows seed ancestry and the target DirectInput EnumDevices pointer; native scope is uncertain.
 // Verification: Client.exe input_Init EXACT_MATCH at 0x2c940 and input_IsInitted EXACT_MATCH at 0x2ca70. Server.dll does not compile this TU.
 #include "input_lt1.h"
+#include "input_bindings.h"
 #include <stdio.h>
 #include <new.h>
 #include <string.h>
@@ -67,11 +68,9 @@ struct DeviceObject;
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
 #define INPUTNAME_LEN 100
 #define LTNULL 0
-typedef unsigned long uint32;
 #define MAX_OBJECT_BINDINGS 150
 #define INPUT_BUFFER_SIZE 64
 #define DIDEVTYPE_JOYSTICK 4
-typedef int LTBOOL;
 typedef InputMgr CTriggerActionConsoleVar;
 struct TriggerAction {
     float m_RangeLow, m_RangeHigh;
@@ -165,9 +164,6 @@ class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
 
 // Released LT1 API records from basedefs_de.h, reproduced locally to retain the
 // accepted OURS DeviceObject tag. Field spelling is released source; comments ours.
-typedef unsigned char uint8;
-typedef unsigned short uint16;
-typedef long int32;
 typedef struct GameAction_t { int nActionCode; char strActionName[30]; float nRangeLow,nRangeHigh; GameAction_t *pNext; } GameAction;
 typedef struct DeviceBinding_t { char strDeviceName[100],strTriggerName[100]; float nScale,nRangeScaleMin,nRangeScaleMax,nRangeScalePreCenterOffset; GameAction *pActionHead; DeviceBinding_t *pNext; } DeviceBinding;
 typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128]; unsigned long m_ControlType; char m_ControlName[64]; unsigned long m_InputValue; } DeviceInput;
@@ -194,7 +190,7 @@ typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128
 #define SAFE_STRCPY(d,s) {strncpy(d,s,sizeof(d)-1); (d)[sizeof(d)-1]=0;}
 extern int g_DebugLevel;
 // CV names follow seed ancestry; InputRate DWORD identity at 0x90290 remains provisional.
-extern int32 g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
+extern long g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
 struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; CJoystickEffect *m_pNext; };
 static CJoystickEffect *g_pJoystickEffects;
 static DeviceDef *g_pCurrentEnumDevice;
@@ -205,14 +201,14 @@ void input_Term(InputMgr*);
 int input_ClearBindings(InputMgr*,char*,char*);
 int input_AddBinding(InputMgr*,char*,char*,char*,float,float);
 int input_ScaleTrigger(InputMgr*,char*,char*,float,float,float,float);
-void input_ReadInput(InputMgr*,uint8*,float[3]);
+void input_ReadInput(InputMgr*,unsigned char*,float[3]);
 void input_SaveBindings(FILE*);
-static DeviceBinding *input_GetDeviceBindings(uint32);
+static DeviceBinding *input_GetDeviceBindings(unsigned long);
 static void input_FreeDeviceBindings(DeviceBinding*);
-static int input_StartDeviceTrack(InputMgr*,uint32,uint32);
-static int input_TrackDevice(DeviceInput*,uint32*);
-static DeviceObject *input_GetDeviceObjects(uint32);
-static int input_GetDeviceName(uint32,char*,uint32);
+static int input_StartDeviceTrack(InputMgr*,unsigned long,unsigned long);
+static int input_TrackDevice(DeviceInput*,unsigned long*);
+static DeviceObject *input_GetDeviceObjects(unsigned long);
+static int input_GetDeviceName(unsigned long,char*,unsigned long);
 static int input_IsDeviceEnabled(char*);
 static int input_ShowDeviceObjects(char*);
 
@@ -222,7 +218,7 @@ static int input_ShowDeviceObjects(char*);
 // TrackObjectInfo, DeviceBinding, GameAction and DeviceInput layouts are supplied
 // by the input TU owner; see the handoff for measured offsets and remaining ABI notes.
 
-LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName);
+BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName);
 
 // PRIVATE WORKER FRAGMENT -- bounded Blood II input.cpp recovery.
 // Seed ancestry: AVP2-Reconstructed kernel/sys/win/input.cpp, adapted to the existing LT1 views.
@@ -456,7 +452,7 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerN
 			}
 			else if(isalnum(pTriggerName[2]))
 			{
-				g_SpecialType = (uint32)atoi(&pTriggerName[2]);
+				g_SpecialType = (unsigned long)atoi(&pTriggerName[2]);
 			}
 		}
 	}
@@ -546,9 +542,9 @@ static int input_SetupDeviceFormats(DeviceDef *pDevice)
     TriggerObject *pTrigger;
     int iTrigger;
     HRESULT hResult;
-    uint32 curOffset;
-    uint32 dwStates[MAX_OBJECT_BINDINGS];
-    LTBOOL bDuplicate;
+    unsigned long curOffset;
+    unsigned long dwStates[MAX_OBJECT_BINDINGS];
+    BOOL bDuplicate;
     TriggerObject *ptr;
     GPOS pos, pos2;
 
@@ -618,8 +614,8 @@ static int input_SetupDeviceFormats(DeviceDef *pDevice)
             int nPreCenterOffset = (int)pTrigger->m_fRangeScalePreCenterOffset;
             int nInitialSample = (int)(((pTrigger->m_DataMax - pTrigger->m_DataMin) * 0.5f) +
                                        nPreCenterOffset);
-            pTrigger->m_State = (int)((uint32)nInitialSample * 10000);
-            pTrigger->m_LastSample = (int)((uint32)pTrigger->m_State * 0.0001f);
+            pTrigger->m_State = (int)((unsigned long)nInitialSample * 10000);
+            pTrigger->m_LastSample = (int)((unsigned long)pTrigger->m_State * 0.0001f);
         } else {
             pTrigger->m_State = pTrigger->m_LastSample = 0;
         }
@@ -642,7 +638,7 @@ static int input_SetupDeviceFormats(DeviceDef *pDevice)
                 pTrigger->m_InputType == Input_AbsAxis) {
                 pTrigger->m_State = (int)(dwStates[pTrigger->m_StateIndex] * 10000);
                 pTrigger->m_LastSample =
-                    (int)((uint32)pTrigger->m_State * 0.0001f);
+                    (int)((unsigned long)pTrigger->m_State * 0.0001f);
             } else {
                 pTrigger->m_State = (int)dwStates[pTrigger->m_StateIndex];
                 pTrigger->m_LastSample = pTrigger->m_State;
@@ -827,7 +823,7 @@ int input_Init(InputMgr *pMgr, ConsoleState *pState)
     return 1;
 }
 
-LTBOOL input_IsInitted(InputMgr *pMgr)
+BOOL input_IsInitted(InputMgr *pMgr)
 {
 	return g_pDirectInput != 0;
 }
@@ -850,7 +846,7 @@ long input_PlayJoystickEffect(InputMgr *pMgr,char *name,float x,float y)
 // OURS: input_EnableDevice follows the AVP2 seed control flow (GUID copy, mouse/keyboard
 // special names, CreateDevice/QueryInterface/SetCooperativeLevel/SetDataFormat/Acquire); each
 // failure is a separate inline return FALSE as in the Client.exe listing (no shared Failed label).
-LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
+BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 {
 	DeviceDef *pDevice;
 	HRESULT hResult;
@@ -929,25 +925,25 @@ LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 // ReadInput recovery from Client.exe 0x2cf10.
 // The target uses integer fixed-point state (scale 10000) and a per-trigger
 // elapsed-time rate accumulator; the AVP2 three-sample float average is not used.
-void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
+void input_ReadInput(InputMgr *pMgr, unsigned char *pActionsOn, float axisOffsets[3])
 {
 	DeviceDef *pDevice;
 	TriggerObject *pTrigger;
 	TriggerAction *pAction;
 	DIDEVICEOBJECTDATA data[INPUT_BUFFER_SIZE];
 	HRESULT hResult;
-	uint32 i;
-	uint32 nEvents;
+	unsigned long i;
+	unsigned long nEvents;
 	int actionCode;
 	float addAmt;
-	uint32 dwTickCount;
-	uint32 dwFrameDelta;
-	uint32 nEventDelta;
-	uint32 nMinimumSampleInterval;
-	uint32 nAppliedTime;
-	int32 nSample;
-	int32 nSampleDelta;
-	int32 nFixedDelta;
+	unsigned long dwTickCount;
+	unsigned long dwFrameDelta;
+	unsigned long nEventDelta;
+	unsigned long nMinimumSampleInterval;
+	unsigned long nAppliedTime;
+	long nSample;
+	long nSampleDelta;
+	long nFixedDelta;
 	GPOS pos;
 	CTriggerActionConsoleVar *pTrigConVar;
 
@@ -1008,14 +1004,14 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 					if (data[i].dwData != 0) {
 						if (!pTrigger->m_State)
 							pTrigger->m_bJustWentDown = TRUE;
-						pTrigger->m_State = (int32)data[i].dwData;
+						pTrigger->m_State = (long)data[i].dwData;
 					}
 					continue;
 				}
 
 				if (pTrigger->m_InputType == Input_Pov) {
 					pTrigger->m_State =
-						(int32)(data[i].dwData * (uint32)10000);
+						(long)(data[i].dwData * (unsigned long)10000);
 					continue;
 				}
 
@@ -1033,7 +1029,7 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 				// OURS: the image subtracts in each arm after the compare (not before it).
 				if (pTrigger->m_AccumulatedTime < (dwFrameDelta + dwFrameDelta)) {
 					nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
-                    nMinimumSampleInterval = (uint32)g_CV_InputRate;
+                    nMinimumSampleInterval = (unsigned long)g_CV_InputRate;
 					if (nEventDelta <= nMinimumSampleInterval)
 						nEventDelta = nMinimumSampleInterval;
 					// OURS: shipping +0x2a4 continues with the clamped interval.
@@ -1045,14 +1041,14 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 
 				// OURS: the shipping relative and absolute paths each finish their rate calculation.
 				if (pTrigger->m_InputType == Input_RelAxis) {
-					nFixedDelta = (int32)(data[i].dwData * (uint32)10000);
+					nFixedDelta = (long)(data[i].dwData * (unsigned long)10000);
 					pTrigger->m_Rate = (pTrigger->m_Rate + (float)nFixedDelta) /
 						(float)pTrigger->m_AccumulatedTime;
 				} else {
-					nSample = (int32)data[i].dwData;
+					nSample = (long)data[i].dwData;
 					nSampleDelta = nSample - pTrigger->m_LastSample;
 					pTrigger->m_LastSample = nSample;
-					nFixedDelta = (int32)((uint32)nSampleDelta * (uint32)10000);
+					nFixedDelta = (long)((unsigned long)nSampleDelta * (unsigned long)10000);
 					pTrigger->m_Rate = (pTrigger->m_Rate + (float)nFixedDelta) /
 						(float)pTrigger->m_AccumulatedTime;
 				}
@@ -1068,7 +1064,7 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 						pTrigger->m_bRateInitialized) {
 						// OURS: minimum as ?: (image: dwFrameDelta preloaded, replaced when the accumulated time is smaller).
 						nAppliedTime = (pTrigger->m_AccumulatedTime < dwFrameDelta) ? pTrigger->m_AccumulatedTime : dwFrameDelta;
-						pTrigger->m_State += (int32)
+						pTrigger->m_State += (long)
 							(pTrigger->m_Rate * (float)nAppliedTime);
 
 						// OURS: subtract arm first (image: jbe to the reset arm).
@@ -1076,8 +1072,8 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 							pTrigger->m_AccumulatedTime -= nAppliedTime;
 						} else {
 							pTrigger->m_bRateInitialized = FALSE;
-							pTrigger->m_LastSample = (int32)
-								((uint32)pTrigger->m_State * 0.0001f);
+							pTrigger->m_LastSample = (long)
+								((unsigned long)pTrigger->m_State * 0.0001f);
 							pTrigger->m_Rate = 0.0f;
 							pTrigger->m_AccumulatedTime = 0;
 						}
@@ -1189,7 +1185,7 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 				pTrigger = pDevice->m_TriggerTable[data[i].dwOfs >> 2];
 				if (pTrigger->m_InputType == Input_PushButton &&
 					data[i].dwData == 0) {
-					pTrigger->m_State = (int32)data[i].dwData;
+					pTrigger->m_State = (long)data[i].dwData;
 				}
 				// OURS: shipping +0x9bf..0x9c4 also clears the relative event state.
 				if (pTrigger->m_InputType == Input_RelAxis)
@@ -1526,7 +1522,7 @@ static void input_FreeDeviceBindings(DeviceBinding *pBindings)
 // FUNCTION: Client.exe 0x2eeb0
 // OURS: declaration and initialization order follow the AVP2 seed (pBindingsHead, then
 // pDevice/pTrigger assignments); the Client.exe body copies only device and trigger names.
-static DeviceBinding *input_GetDeviceBindings(uint32 nDevice)
+static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
 {
     DeviceDef *pDevice;
     DeviceBinding *pBindingsHead = LTNULL;
@@ -1609,7 +1605,7 @@ static DeviceBinding *input_GetDeviceBindings(uint32 nDevice)
 // FUNCTION: Client.exe 0x2f330
 static BOOL CALLBACK DeviceObjectCountProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
 {
-    uint32 *pCount = (uint32 *)pvRef;
+    unsigned long *pCount = (unsigned long *)pvRef;
     ++(*pCount);
     return DIENUM_CONTINUE;
 }
@@ -1627,7 +1623,7 @@ static BOOL CALLBACK EnumTrackObjectProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID 
 }
 
 // FUNCTION: Client.exe 0x2f090
-static LTBOOL input_StartDeviceTrack(InputMgr *pMgr, uint32 nDevices, uint32 nBufferSize)
+static BOOL input_StartDeviceTrack(InputMgr *pMgr, unsigned long nDevices, unsigned long nBufferSize)
 {
     if (nBufferSize > MAX_INPUT_BUFFER_SIZE)
         return FALSE;
@@ -1636,7 +1632,7 @@ static LTBOOL input_StartDeviceTrack(InputMgr *pMgr, uint32 nDevices, uint32 nBu
     for (i = 0; i < 4; ++i) {
         DeviceDef *pDevice = LTNULL;
         HRESULT hResult = DI_OK;
-        uint32 nObjects = 0;
+        unsigned long nObjects = 0;
         TrackObjectInfo *pInfo = LTNULL;
         DIOBJECTDATAFORMAT *pObjectDataFormats = LTNULL;
         DIDATAFORMAT deviceDataFormat;
@@ -1699,7 +1695,7 @@ static LTBOOL input_StartDeviceTrack(InputMgr *pMgr, uint32 nDevices, uint32 nBu
             pDevice->m_pTrackObjects = LTNULL;
             break;
         }
-        for (uint32 objectIndex = 0; objectIndex < nObjects; ++objectIndex) {
+        for (unsigned long objectIndex = 0; objectIndex < nObjects; ++objectIndex) {
             pObjectDataFormats[objectIndex].pguid = &pDevice->m_pTrackObjects[objectIndex].guidType;
             pObjectDataFormats[objectIndex].dwOfs = objectIndex << 2;
             pObjectDataFormats[objectIndex].dwType = pDevice->m_pTrackObjects[objectIndex].dwType;
@@ -1739,12 +1735,12 @@ static LTBOOL input_StartDeviceTrack(InputMgr *pMgr, uint32 nDevices, uint32 nBu
 }
 
 // FUNCTION: Client.exe 0x2f3b0
-static LTBOOL input_TrackDevice(DeviceInput *pInputArray, uint32 *pnInOut)
+static BOOL input_TrackDevice(DeviceInput *pInputArray, unsigned long *pnInOut)
 {
     HRESULT hResult;
     DIDEVICEOBJECTDATA data[MAX_INPUT_BUFFER_SIZE];
     unsigned long nEvents;
-    uint32 nArraySize = *pnInOut;
+    unsigned long nArraySize = *pnInOut;
     *pnInOut = 0;
 
     DeviceDef *pDevice = g_pDeviceHead;
@@ -1768,7 +1764,7 @@ static LTBOOL input_TrackDevice(DeviceInput *pInputArray, uint32 *pnInOut)
             }
 
             if (hResult == DI_OK || hResult == DI_BUFFEROVERFLOW) {
-                for (uint32 i = 0; i < nEvents; ++i) {
+                for (unsigned long i = 0; i < nEvents; ++i) {
                     if (*pnInOut == nArraySize)
                         return TRUE;
 
@@ -1790,7 +1786,7 @@ static LTBOOL input_TrackDevice(DeviceInput *pInputArray, uint32 *pnInOut)
                             pDevice->m_InstanceName,
                             sizeof(pInputArray[*pnInOut].m_DeviceName) - 1);
 
-                    uint32 nOffset = data[i].dwOfs >> 2;
+                    unsigned long nOffset = data[i].dwOfs >> 2;
                     // OURS: no local pointer to the track object: the image re-reads pDevice->m_pTrackObjects[nOffset] at
                     // each GUID compare and again for tszName (byte offset kept, base reloaded after the stores).
                     if (nOffset < pDevice->m_nTrackObjects) {
@@ -1910,10 +1906,10 @@ static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID
 }
 
 // FUNCTION: Client.exe 0x2f890
-static DeviceObject *input_GetDeviceObjects(uint32 nDeviceFlags)
+static DeviceObject *input_GetDeviceObjects(unsigned long nDeviceFlags)
 {
     HRESULT hResult = DI_OK;
-    uint32 nCurrentDeviceType = 0;
+    unsigned long nCurrentDeviceType = 0;
     DeviceDef *pDevice = LTNULL;
     DeviceObject *pList = LTNULL;
     DeviceObject *pListPtr = LTNULL;
@@ -1977,7 +1973,7 @@ static void input_FreeDeviceObjects(DeviceObject *pObjectList)
 }
 
 // FUNCTION: Client.exe 0x2fc10
-static LTBOOL input_GetDeviceName(uint32 nDeviceType, char *pStrBuffer, uint32 nBufferSize)
+static BOOL input_GetDeviceName(unsigned long nDeviceType, char *pStrBuffer, unsigned long nBufferSize)
 {
     if (!pStrBuffer)
         return FALSE;
@@ -1999,7 +1995,7 @@ static LTBOOL input_GetDeviceName(uint32 nDeviceType, char *pStrBuffer, uint32 n
 }
 
 // FUNCTION: Client.exe 0x2fc70
-static LTBOOL input_IsDeviceEnabled(char *pDeviceName)
+static BOOL input_IsDeviceEnabled(char *pDeviceName)
 {
     DeviceDef *pDevice = input_FindDeviceByName(pDeviceName);
     if (!pDevice)
@@ -2008,7 +2004,7 @@ static LTBOOL input_IsDeviceEnabled(char *pDeviceName)
 }
 
 // FUNCTION: Client.exe 0x2fc90
-static LTBOOL input_ShowDeviceObjects(char *sDeviceName)
+static BOOL input_ShowDeviceObjects(char *sDeviceName)
 {
     HRESULT hResult = DI_OK;
     DeviceDef *pDevice = LTNULL;
@@ -2061,10 +2057,10 @@ static int input_ShowInputDevices()
 struct InputInterface {
     int (*Init)(InputMgr*,ConsoleState*);
     void (*Term)(InputMgr*);
-    LTBOOL (*IsInitted)(InputMgr*);
+    BOOL (*IsInitted)(InputMgr*);
     void (*ListDevices)(InputMgr*);
     long (*PlayJoystickEffect)(InputMgr*,char*,float,float);
-    void (*ReadInput)(InputMgr*,uint8*,float*);
+    void (*ReadInput)(InputMgr*,unsigned char*,float*);
     int (*FlushInputBuffers)(InputMgr*);
     int (*ClearInput)();
     void (*AddAction)(InputMgr*,const char*,int);
@@ -2072,14 +2068,14 @@ struct InputInterface {
     int (*ClearBindings)(InputMgr*,char*,char*);
     int (*AddBinding)(InputMgr*,char*,char*,char*,float,float);
     int (*ScaleTrigger)(InputMgr*,char*,char*,float,float,float,float);
-    DeviceBinding *(*GetDeviceBindings)(uint32);
+    DeviceBinding *(*GetDeviceBindings)(unsigned long);
     void (*FreeDeviceBindings)(DeviceBinding*);
-    int (*StartDeviceTrack)(InputMgr*,uint32,uint32);
-    int (*TrackDevice)(DeviceInput*,uint32*);
+    int (*StartDeviceTrack)(InputMgr*,unsigned long,unsigned long);
+    int (*TrackDevice)(DeviceInput*,unsigned long*);
     int (*EndDeviceTrack)();
-    DeviceObject *(*GetDeviceObjects)(uint32);
+    DeviceObject *(*GetDeviceObjects)(unsigned long);
     void (*FreeDeviceObjects)(DeviceObject*);
-    int (*GetDeviceName)(uint32,char*,uint32);
+    int (*GetDeviceName)(unsigned long,char*,unsigned long);
     int (*IsDeviceEnabled)(char*);
     int (*ShowDeviceObjects)(char*);
     int (*ShowInputDevices)();

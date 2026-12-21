@@ -41,32 +41,14 @@
 #pragma optimize("as", on)
 
 #include "bdefs.h"
+#include "full_intersect_line.h"
 #include <math.h>
 #include "counter.h"
 #include "de_world_lt1.h"
 #include "object_bank.h"
 
 
-// The DObject as the world code sees it (OURS: view; offsets [STRICT] from this TU's code, names as
-// in servermgr_lt1.h).
-class DObject
-{
-public:
-    DBYTE       m_Unk_00[0x28];
-    DDWORD      m_Flags;            // +0x28 FLAG_
-    DBYTE       m_Unk_2C[0x38 - 0x2c];
-    DVector     m_Pos;              // +0x38
-    DBYTE       m_Unk_44[0x60 - 0x44];
-    float       m_Radius;           // +0x60
-    float       m_RadiusSquared;    // +0x64 (ours: name)
-    DBYTE       m_Unk_68[0x6e - 0x68];
-    char        m_ObjectType;       // +0x6e OT_
-    DBYTE       m_Unk_6F[0xa0 - 0x6f];
-    DVector     m_MinBox;           // +0xa0
-    DVector     m_MaxBox;           // +0xac
-    DBYTE       m_Unk_B8[0x124 - 0xb8];
-    void        *sd;                // +0x124 server data (NULL: a client object)
-};
+#include "dobject_lt1.h"
 
 inline DBOOL HasWorldModel(DObject *pObj)
 {
@@ -264,7 +246,7 @@ inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
     // Now see if it's within range.
     VEC_ADDSCALED(closest, g_pCurQuery->m_From, g_V, t);
     VEC_SUB(vecTo, closest, pServerObj->m_Pos);
-    return VEC_MAGSQR(vecTo) < pServerObj->m_RadiusSquared ? TRUE : FALSE;
+    return VEC_MAGSQR(vecTo) < pServerObj->m_Unk_64 ? TRUE : FALSE;
 }
 
 

@@ -12,6 +12,7 @@
 #define __PACKET_ACCESSORS__       // OURS: packet.h TU-context guard (Shogo debug: ReadByte/WriteByte wrappers)
 #include "netmgr.h"
 #include "libraries/stdlith/renderer/Dynarray.h"
+#include "debug_output.h"
 
 // OURS: low-confidence name for the private query-list address lookup at
 // Client.exe 0x65630. Shogo has no exported symbol at this body; it is called
@@ -83,8 +84,6 @@ public:
 #define TCPSUB_NOTSAMEGUID 7
 extern char *g_CV_IP;
 extern int32 g_CV_IPDebug;
-extern void DebugOut(char *, ...);
-extern void dsi_PrintToConsole(char *, ...);
 inline CBaseDriver::CBaseDriver() { m_Bandwidth=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
 
@@ -252,7 +251,6 @@ static TCPErrorText s_TCPErrorTexts[] =
 
 // OURS helper name follows the already-declared Jupiter-compatible call site;
 // the binary/sibling identity is Shogo tcp_BuildSockaddrFromString.
-extern void DebugOut(char *pMsg, ...);
 
 
 
@@ -359,7 +357,6 @@ SOCKET udp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
 char *tcp_GetLastError();
 static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list);
 TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress);
-CBaseDriver* tcp_CreateDriver();
 int udp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
 {
     hostent *pHostName;

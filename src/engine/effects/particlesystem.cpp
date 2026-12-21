@@ -16,31 +16,11 @@
 #include "dutil.h"
 #include "struct_bank.h"
 
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
+#include "file_ref.h"
+#include "particle_system.h"
+#include "clientmgr_utils.h"
+#include "client_interface.h"
 typedef FileRef_t FileRef;
-typedef struct PSParticle_t : public DEParticle
-{
-    DVector m_Pos;
-    float m_Lifetime;
-    PSParticle_t *m_pPrev;
-} PSParticle;
-typedef struct ParticleSystem_t : public DObject
-{
-    PSParticle m_ParticleHead;       // +128
-    StructBank *m_pParticleBank;     // +158
-    SharedTexture *m_pCurTexture;    // +15c
-    DBYTE m_SoftwareR, m_SoftwareG, m_SoftwareB, m_Unknown163;
-    Sprite_t *m_pSprite;            // +164
-    SpriteTracker_t m_SpriteTracker;// +168, sizeof14
-    DVector m_SystemCenter;         // +17c
-    float m_SystemRadius;           // +188
-    DVector m_OldCenter;            // +18c
-    float m_OldRadius;              // +198
-    DDWORD m_nParticles, m_nChangedParticles; // +19c,1a0
-    DVector m_MinPos, m_MaxPos;     // +1a4,1b0
-    float m_GravityAccel, m_ParticleRadius; // +1bc,1c0
-    DDWORD m_PSFlags;              // +1c4
-} ParticleSystem;
 LT1_CHECKSIZE(PSParticle_t,0x30)
 LT1_CHECKOFFSET(ParticleSystem_t,m_pCurTexture,0x15c)
 LT1_CHECKOFFSET(ParticleSystem_t,m_SpriteTracker,0x168)
@@ -48,8 +28,6 @@ LT1_CHECKOFFSET(ParticleSystem_t,m_SystemCenter,0x17c)
 LT1_CHECKOFFSET(ParticleSystem_t,m_MinPos,0x1a4)
 LT1_CHECKSIZE(ParticleSystem_t,0x1c8)
 extern DRESULT LoadSprite(CClientMgr*,FileRef_t*,Sprite_t**);
-extern SharedTexture *cm_AddSharedTexture(CClientMgr*,FileRef_t*);
-extern DBOOL ci_IntersectSegment(ClientIntersectQuery*,ClientIntersectInfo*);
 void ps_UpdateParticleBoundingBox(ParticleSystem*);
 #define VINTERP(dest,v1,v2,t1,t2,t3) (dest).Init((v1).x+((v2).x-(v1).x)*(t1),(v1).y+((v2).y-(v1).y)*(t2),(v1).z+((v2).z-(v1).z)*(t3));
 

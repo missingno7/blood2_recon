@@ -19,6 +19,8 @@
 #include "servermgr_lt1.h"
 #include "server_extradata.h"
 #include "moveobject.h"
+#include "animtracker.h"
+#include "de_world.h"
 
 #define DEBUG_PRINT(level, args) \
 { \
@@ -29,10 +31,7 @@
 	}
 
 Model*	model_Load(DStream *pStream);											// model.cpp 0x138bf (S)
-char*	model_AddToStringList(Model *pModel, char *pString);					// model.cpp 0x1516e (S)
-void	trk_Init(AnimTracker *pTracker, Model *pModel, DDWORD iAnim);			// animtracker 0x1000 (S)
-WorldData*	w_FindWorldModel(DLink *pListHead, char *pName);					// world 0x7b28 (S)
-DStream*	sf_OpenFile(ServerFileMgr *pMgr, char *pFilename);					// server_filemgr.cpp 0x2059d
+#include "model_views_lt1.h"
 #ifndef DE_SERVER_COMPILE
 void	clienthack_InheritModel(Model *pModel);									// Client.exe 0x116e0 (name: Mac Shogo symbol)
 #endif

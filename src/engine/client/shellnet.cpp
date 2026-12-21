@@ -133,7 +133,6 @@ extern int g_CV_UpdateRate;
 
 #define ST_TAGGED				(1<<0)		// (A) name
 
-#define RECORDTYPE_LTOBJECT	1
 #define RECORDTYPE_SOUND	2
 
 #define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
@@ -1438,7 +1437,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 		case PRELOADTYPE_START:
 		{
 			// Untag all the models.
-			pListHead = &pShell->m_pClientMgr->m_Models.m_Head;
+			pListHead = &pShell->m_pClientMgr->m_Models;
 			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 			{
 				((Model*)pCur->m_pData)->m_Flags &= ~MODELFLAG_CACHED;
@@ -1466,7 +1465,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 			}
 
 			// Free the models that weren't in the list.
-			pListHead = &pShell->m_pClientMgr->m_Models.m_Head;
+			pListHead = &pShell->m_pClientMgr->m_Models;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
 	{
 		pNext = pCur->m_pNext;

@@ -23,10 +23,10 @@
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientShell / CServerMgr / CNetMgr methods this TU defines or calls)
 #define __CLIENTSHELL_WORLD__       // OURS: TU-context guard (servermgr_lt1.h: the client's view of the world)
-#define __SERVERMGR_INLINES__       // OURS: TU-context guard (servermgr_lt1.h: inline CServerMgr ctor/dtor)
 #include <windows.h>
 #include <string.h>
 #include "clientmgr_lt1.h"
+#include "servermgr_inl.h"
 #include "render_host_lt1.h"
 #include "clientshell_de.h"
 #include "concommand.h"
@@ -35,12 +35,8 @@
 #define CMSG_COMMANDSTRING	40		// Talon's plus 30 (S_Net.cpp)
 #define MESSAGE_GUARANTEED	(1<<7)
 
-#define TYPECODE_WORLD		0
-#define TYPECODE_MODEL		1
+#include "file_codes.h"
 
-#define FILE_ANYFILE		0		// (A) name
-#define FILE_CLIENTFILE		1		// (A) name
-#define FILE_SERVERFILE		2		// (A) name
 
 #define SURF_SPRITEANIMATE	(1<<14)	// (A) name
 
@@ -49,18 +45,17 @@
 #define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 
 // Client-side types (LT1 layouts from this TU's code; names (S) / (A)).
-struct FileRef_t				// (S) type name; 12 bytes
-{
-	int			m_FileType;			// +0x00
-	char		*m_pFilename;		// +0x04
-	D_WORD		m_FileID;			// +0x08
-};
-typedef FileRef_t FileRef;
+#include "file_ref.h"
+#include "client_filemgr.h"
 
-struct FileIdentifier_t			// (S) type name
-{
-	void		*m_pData;			// +0x00 (A)
-};
+#include "file_identifier.h"
+#include "object_type_fns.h"
+#include "objectmgr.h"
+#include "engine_vars.h"
+#include "consolecommands.h"
+#include "clientmgr_utils.h"
+#include "client_resource_load.h"
+#include "de_world.h"
 
 struct SharedTexture;
 typedef struct SpriteAnimFrame_t	// OURS: name
@@ -69,7 +64,6 @@ typedef struct SpriteAnimFrame_t	// OURS: name
 } SpriteAnimFrame;
 
 struct Sprite_t;
-typedef struct Sprite_t Sprite;
 
 typedef struct SpriteTracker_t	// (S) type name
 	{
@@ -82,7 +76,7 @@ typedef struct SurfaceSprite_t	// (A) name; 0x20 bytes
 {
 	struct Surface_t		*m_pSurface;	// +0x00 (A)
 	struct SurfaceSprite_t	*m_pNext;		// +0x04 (A)
-	Sprite					*m_pSprite;		// +0x08 (A)
+	Sprite_t					*m_pSprite;		// +0x08 (A)
 	SpriteTracker			m_SpriteTracker;	// +0x0c (A)
 } SurfaceSprite;
 
@@ -136,14 +130,6 @@ typedef struct LoadWorldRequest_t
 extern LeechDef g_ClientModelLeechDef;		// Client.exe 0x486008 = {ModelInheritDestroy 0x10160, ..} (A) name
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
-typedef struct ObjectTypeFns_t
-{
-	void		*m_Fn0;
-	void		*m_Fn1;
-	DVector*	(*m_CenterFn)(DObject *pObj);		// +0x08
-	float		(*m_RadiusFn)(DObject *pObj);		// +0x0c
-} ObjectTypeFns;
-extern ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES];
 
 inline DVector* om_ObjectCenter(DObject *pObj)	{return g_ObjectTypeFns[pObj->m_ObjectType].m_CenterFn(pObj);}
 inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectTypeFns[pObj->m_ObjectType].m_RadiusFn(pObj);}
@@ -159,9 +145,7 @@ typedef struct RenderContextInit_t
 // no sibling defines it and its address (between ClientMgr.obj's g_pClientMgr and this unit's g_pClientShell) fits
 // ClientMgr.cpp equally well.
 MainWorld *g_pServerWorld;
-extern int g_bUpdateServer;						// Client.exe 0x48778c (A) name (console variable UpdateServer)
 extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (OURS: name)
-extern ConsoleState g_ClientConsoleState;		// Client.exe 0x48fff8 (J,A) name
 
 // Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
 extern DDWORD g_Ticks_ServerUpdate;				// Client.exe 0x48f6e0
@@ -174,25 +158,13 @@ void		cm_RemoveObjectsInList(CClientMgr *pClientMgr, DList *pList, int bServerOn
 void		cm_TermSpriteSurfaces(CClientMgr *pClientMgr);											// 0x10130 (S)
 void		cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName);						// 0x101c0 (S)
 void		cm_Ping(CClientMgr *pClientMgr);														// folded empty (S)
-void		cm_UntagAllTextures(CClientMgr *pClientMgr);											// 0x2160 (S)
 void		cm_TagUsedTextures(CClientMgr *pClientMgr);												// 0x2190 (S)
 void		cm_BindUnboundTextures(CClientMgr *pClientMgr);											// 0x2300 (S)
 void		cm_FreeUnusedSharedTextures(CClientMgr *pClientMgr);									// 0x2340 (S)
-SharedTexture* cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);							// 0x1f90 (S; LT1 has two arguments)
 void		r_DeletePalettes(CClientMgr *pClientMgr);												// 0x45840 (S)
-DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef *pRef, Sprite **ppSprite);					// 0x58970 (S)
-void		spr_InitTracker(SpriteTracker *pTracker, Sprite *pSprite);								// 0x63c60 (S)
-const char*	cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);							// 0x45e0 (S; return const-ness as the definition, undetermined for B2)
-FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
-DStream*	cf_OpenFile(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);								// 0x48b0 (S)
+void		spr_InitTracker(SpriteTracker *pTracker, Sprite_t *pSprite);								// 0x63c60 (S)
 void		pd_Update(CClientShell *pShell);														// 0x44040 (S)
 void		pd_InitialServerUpdate(CClientShell *pShell, float gameTime);							// 0x43d20 (S)
-DRESULT		w_LoadWorld(LoadWorldRequest *pRequest);												// 0x195c0 (S)
-DRESULT		w_ReadLightmapData(MainWorld *pWorld, DStream *pStream);								// 0x1be20 (S)
-void		w_FreeLightmapData(MainWorld *pWorld);													// 0x1c010 (S)
-void		w_GenerateTextureCoordinates(WorldPoly *pPoly);											// 0x1c410 (S)
-void		DetachObjectStanding(DObject *pObj);													// 0x39860 (S)
-void		DetachObjectsStandingOn(DObject *pObj);													// 0x398a0 (S)
 void		con_PrintString(DDWORD color, int filterLevel, char *pMsg);							// 0x16bb0 (A) name
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);							// 0x16ca0 (S)
 void		clienthack_Ping(int reason);															// (S) clienthack_Ping(PingReason)
@@ -218,7 +190,7 @@ static void SetWorldBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 	DDWORD i;
 	Surface *pSurface;
 	FileRef ref;
-	Sprite *pSprite;
+	Sprite_t *pSprite;
 	SurfaceSprite *pSurfaceSprite;
 	DRESULT dResult;
 

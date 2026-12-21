@@ -11,12 +11,8 @@
 #include "dsys.h"
 
 #define DEMO_VERSION 0xF0F0AABC
-#define LT_OK 0
-#define LT_ERROR 1
 #define LT_INVALIDVERSION 0x45
 
-extern void dsi_PrintToConsole(char *pMsg, ...);
-extern float time_GetTime();
 
 // OURS source spelling StopDemo retains the existing engine interface; Shogo Term is a sibling-name hypothesis.
 DemoMgr::DemoMgr()

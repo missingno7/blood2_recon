@@ -5,28 +5,25 @@
 // OURS: structures and the remaining body are binary-layout reconstructions.
 // Names are hypotheses except where independently shared with the private sprite candidate.
 // Verified: Client.exe strict exact at RVA 0x1bf0 in a private full-module build.
-typedef unsigned char	U8;
-typedef unsigned long	U32;
-typedef unsigned short	U16;
 class CClientMgr;
 #include "sprite_lt1.h"
 #include "client_time_data.h"
-struct SpriteSurfaceView { void *m_pSurface; SpriteSurfaceView *m_pNext; U32 m_Unknown08; SpriteTracker_t m_Tracker; };
-struct SurfaceView { U8 m_Unknown00[0x48]; void *m_pTexture; };
-struct ShellView { U8 m_Unknown00[0x2c]; float m_GameFrameTime; };
-struct ClientMgrView { U8 m_Unknown00[0xd50]; SpriteSurfaceView *m_pSurfaceSprites; U8 m_UnknownD54[0x2ac]; ShellView *m_pCurShell; };
+struct SpriteSurfaceView { void *m_pSurface; SpriteSurfaceView *m_pNext; unsigned long m_Unknown08; SpriteTracker_t m_Tracker; };
+struct SurfaceView { unsigned char m_Unknown00[0x48]; void *m_pTexture; };
+struct ShellView { unsigned char m_Unknown00[0x2c]; float m_GameFrameTime; };
+struct ClientMgrView { unsigned char m_Unknown00[0xd50]; SpriteSurfaceView *m_pSurfaceSprites; unsigned char m_UnknownD54[0x2ac]; ShellView *m_pCurShell; };
 
 void UpdateAnimations(CClientMgr *pClientMgr)
 {
     ClientMgrView *pMgr;
     ShellView *pShell;
     SpriteSurfaceView *pCur;
-    U32 msFrameTime;
+    unsigned long msFrameTime;
     pMgr = (ClientMgrView *)pClientMgr;
     pShell = pMgr->m_pCurShell;
     if(pShell)
 	{
-        msFrameTime = (U32)(pShell->m_GameFrameTime * g_ClientMillisecondsPerSecond_OURS);
+        msFrameTime = (unsigned long)(pShell->m_GameFrameTime * g_ClientMillisecondsPerSecond_OURS);
         if(msFrameTime > 0)
 		{
             for(pCur = pMgr->m_pSurfaceSprites; pCur; pCur = pCur->m_pNext)

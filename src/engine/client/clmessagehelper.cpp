@@ -14,10 +14,10 @@
 #include "clientmgr_lt1.h"
 #include "clmessagehelper.h"
 #include "stringmgr.h"
+#include "shellbind.h"
 
 struct ShellBindModule;
 class CBindModuleType;
-CBindModuleType*    sb_GetBindModule(ShellBindModule *pModule);
 
 
 CLMessageHelper::CLMessageHelper(CClientMgr *pClientMgr)

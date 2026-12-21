@@ -4,6 +4,7 @@
 // Global names use existing consuming declarations or sibling names; unknown names are hypotheses.
 // long pointer casts follow the released console descriptor interface; existing int globals retain ABI spelling.
 #include "bdefs.h"
+#include "engine_vars.h"
 #include "concommand.h"
 
 char* g_CV_BindIP = 0;

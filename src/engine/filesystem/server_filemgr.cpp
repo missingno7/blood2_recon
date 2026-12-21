@@ -11,8 +11,10 @@
 #include <windows.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "server_filemgr.h"
 #include "de_file.h"
 #include "de_memory.h"
+#include "ftserv.h"
 
 // LT1 spellings of the seed's Talon types (ours).
 #define LTRESULT        DRESULT
@@ -31,9 +33,7 @@
 
 struct FTServ_t;
 struct FileEntry_t;
-int fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize, DDWORD fileID, short flags);
-struct FileEntry_t* ic_GetFileList(void **pTrees, int nTrees, char *pDirName);
-void sf_ClearUsedFiles(ServerFileMgr *pMgr);
+#include "impl_common.h"
 
 
 void sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr)

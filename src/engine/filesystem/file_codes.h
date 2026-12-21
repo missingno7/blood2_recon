@@ -1,0 +1,14 @@
+// OURS: reconstructed declarations.
+#ifndef OURS_FILE_CODES_H
+#define OURS_FILE_CODES_H
+
+// File-reference modes and file-identifier type codes from native file manager callers.
+#define FILE_ANYFILE 0
+#define FILE_CLIENTFILE 1
+#define FILE_SERVERFILE 2
+#define TYPECODE_WORLD 0
+#define TYPECODE_MODEL 1
+#define TYPECODE_SOUND 4
+#define TYPECODE_DLL 5
+
+#endif

@@ -11,6 +11,7 @@
 #include <stdarg.h>
 #include "lmessagehelper.h"
 #include "servermgr_lt1.h"
+#include "shellbind.h"
 
 // The object's serialize ID (save games): DObject +0x6a [STRICT ReadObjectFL / WriteObject] (ours: name).
 #define OBJ_SERIALIZEID(pObj)   (*(D_WORD*)((DBYTE*)(pObj) + 0x6a))
@@ -21,9 +22,7 @@
 
 struct ShellBindModule;
 class CBindModuleType;
-CBindModuleType*    sb_GetBindModule(ShellBindModule *pModule);     // 0x28a8f (shell binding TU)
-DBYTE*              str_FormatString(CBindModuleType *hModule, int stringCode, va_list *marker, int *bufferLen);
-void                str_FreeStringBuffer(DBYTE *pBuffer);
+#include "stringmgr.h"
 
 
 SLMessageHelper::SLMessageHelper(CServerMgr *pServerMgr)

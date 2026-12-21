@@ -1,0 +1,17 @@
+// OURS: reconstructed declarations.
+#ifndef OURS_OBJECT_TYPE_FNS_H
+#define OURS_OBJECT_TYPE_FNS_H
+
+#include "basedefs_de.h"
+
+class DObject;
+struct ObjectMgr_t;
+
+// Callback roles and order from the engine factory table and Shogo symbols.
+typedef struct ObjectTypeFns_t {
+ void (*m_Fn0)(ObjectMgr_t *, ObjectCreateStruct *, DObject *);
+ void (*m_Fn1)(ObjectMgr_t *, DObject *);
+ DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
+} ObjectTypeFns;
+
+#endif

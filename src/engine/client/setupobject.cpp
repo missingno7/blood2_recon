@@ -4,6 +4,7 @@
 // Names/signatures are seed/native-supported; the offset-only views below remain OURS.
 #include <stddef.h>
 #include "bdefs.h"
+#include "client_resource_load.h"
 #define __CLIENTSHELL_WORLD__ // candidate TU needs the client Model/Nexus and MainWorld views
 #include "clientmgr_lt1.h"
 #include "dlink.h"
@@ -13,25 +14,19 @@
 
 // Minimal FileRef / FileIdentifier views used here. Do not pull in the full file-manager header:
 // its StructBank_t would collide with the server-manager layout included by clientmgr_lt1.h.
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
-struct FileIdentifier_t { void *m_pData; };
+#include "file_ref.h"
+#include "file_identifier.h"
 
 // Same measured 0x1c input record used by shellnet.cpp and ClientMgr.cpp.
-typedef struct InternalObjectSetup_t
-{
-    FileRef_t m_Filename;                  // +0x00, 0x0c bytes
-    FileRef_t m_SkinName;                  // +0x0c, 0x0c bytes
-    ObjectCreateStruct *m_pSetup;           // +0x18
-} InternalObjectSetup;
+#include "setupobject.h"
 
-extern WorldData *w_FindWorldModel(DLink *pListHead, char *pName);
-extern const char *cf_GetFilename(ClientFileMgr_t *, FileRef_t *);
-extern FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *, FileRef_t *, unsigned char);
-extern DStream *cf_OpenFile(ClientFileMgr_t *, FileRef_t *);
-extern DRESULT cm_SetupError(CClientMgr *, DRESULT, ...);
+#include "de_world.h"
+#include "client_filemgr.h"
+#include "animtracker.h"
+#include "clientmgr_utils.h"
 extern Sprite_t *spr_Create(CClientMgr *, DStream *);
 extern Model *model_Load(DStream *);
-extern char *model_AddToStringList(Model *, char *);
+#include "model_views_lt1.h"
 
 // The existing ClientShell.cpp local views, repeated here only for this candidate.
 #include "leech_lt1.h"
@@ -73,9 +68,6 @@ static DRESULT ModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, in
 static DRESULT WorldModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT SpriteExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT ContainerExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
-extern void trk_Init(AnimTracker *, Model *, DDWORD);
-extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef_t *);
-extern void spr_InitTracker(SpriteTracker_t *, Sprite_t *);
 
 // B2.1 Client.exe VA 0x48a1e0: ten native entries indexed by signed DObject::m_ObjectType.
 // The table's source-level name is OURS; its entries and order are static-image measured.
@@ -204,8 +196,8 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
             // OURS: direct spelling of the released dl_Insert splice. Blood II 2.0
             // and Shogo 2.2 both read the next link from the manager at +0xa38.
             // Only the sentinel at +0xa34 is used from this TU's list view.
-            pModel->m_Link.m_pPrev = &pClientMgr->m_Models.m_Head;
-            pModel->m_Link.m_pNext = pClientMgr->m_Models.m_Head.m_pNext;
+            pModel->m_Link.m_pPrev = &pClientMgr->m_Models;
+            pModel->m_Link.m_pNext = pClientMgr->m_Models.m_pNext;
             pModel->m_Link.m_pPrev->m_pNext = pModel->m_Link.m_pNext->m_pPrev = &pModel->m_Link;
             pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
 

@@ -114,9 +114,11 @@ public:
 #endif
 
     DDWORD          m_nFramesDrawn;                     // +0x00 [ClientMgr.cpp cm_Render: (S) DemoMgr::IncFramesDrawn] (ours: name)
-    DDWORD          m_Unk_04[2];
+    float           m_TimeOffset;
+    float           m_StartTime;
     class CClientMgr *m_pClientMgr;                     // +0x0c [ClientMgr.cpp cm_Init: (S) DemoMgr::SetClientMgr] (A)
-    DDWORD          m_Unk_10[2];
+    class DStream   *m_pStream;
+    class DStream   *m_pSaveStream;
     DDWORD          m_State;                            // +0x18 [ClientMgr.cpp ClearInput: (S) DemoMgr::GetState] DEMO_ (A)
 };
 struct SharedTexture;
@@ -185,13 +187,13 @@ public:
     void        ProcessAllInput(BOOL bForceClear);                      // 0xf0c0 (S)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S)
     void        UpdateAllSounds(float fFrameTime);                      // 0xf2a0 (S)
-    CPacket*    GetPacket();                                            // 0xf930 (S)
 #else
-    CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
 #ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard (one more member declaration here costs shellnet.cpp OnUpdatePacket)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S) [clientde_impl ci_FlipScreen] (argument name ours)
 #endif
 #endif
+
+    CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
 
     void            *m_pMessageHelper;          // +0x000 CLMessageHelper* [ClientMgr.cpp cm_Init, GetPacket] (S type name)
     void            *m_pClientDE;               // +0x004 ClientDE* [STRICT dsi_InitClientShellDE: CreateClientShell arg] (A)
@@ -213,13 +215,8 @@ public:
     BYTE            m_SoundMgr[0x8c8 - 0x284];  // +0x284 [STRICT GetSoundMgr] CSoundMgr (S type name)
 #endif
     BYTE            m_MusicMgr[0x934 - 0x8c8];  // +0x8c8 [STRICT GetMusicMgr] (A) m_MusicMgr: SMusicMgr (musicmgr.h, 0x6c bytes)
-#ifdef __CLIENTMGR_IMPL__
     char            m_MusicDLLName[256];        // +0x934 [ClientMgr.cpp AppInitMusic, cm_Init] (A)
     DLink           m_Models;                   // +0xa34 [ClientMgr.cpp cm_Init: dl_TieOff; ~CClientMgr: FreeModelList] (J)
-#else
-    char            m_MusicDLLName[0xa30 - 0x934];
-    DList           m_Models;                   // +0xa30 [shellnet OnPreloadListPacket: Model_t::m_Link list] (J) (the head is +0xa34)
-#endif
     DList           m_Sprites;                  // +0xa40 [ClientMgr.cpp cm_Init, ~CClientMgr: FreeSpriteList] (A)
     DList           m_SharedTextures;           // +0xa50 [STRICT BindSharedTextures] (A)
     ObjectMgr       m_ObjectMgr;                // +0xa60 [shellnet: attachments, model list] (A)

@@ -4,6 +4,7 @@
 // AVP2 time scaling, weight sets, invalid-animation allowance and per-animation transition are later.
 // OURS: private complete offset views and field names below; shared partial headers stay unchanged.
 #include <string.h>
+#include "animtracker.h"
 #include "bdefs.h"
 
 struct AnimTracker_t;

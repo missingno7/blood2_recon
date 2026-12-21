@@ -4,6 +4,10 @@
 // Names/signatures: Shogo sibling symbols and Blood II return-error names. Layouts: recon/engine/LOG.md and servermgr_lt1.h.
 // Verification: full strict Server.dll and Client.exe builds; om_Term is strict in both images (wave 6).
 #include "servermgr_lt1.h"
+#include "objectmgr.h"
+#include "animtracker.h"
+#include "particle_system.h"
+#include "object_type_fns.h"
 
 // OURS: retail data has two self-linked pointers and a null data field; the target initializes a DLink sentinel.
 DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
@@ -102,7 +106,6 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
 
 void BaseTerm(ObjectMgr *,DObject *);
 struct Model_t;
-extern void trk_Init(AnimTracker *, Model_t *, DDWORD);
 
 // OURS local concrete object views. C-style containment, offsets and initializer
 // operations are corroborated by B2.1 and Shogo ELF; member names follow the
@@ -150,34 +153,6 @@ typedef struct CameraInstance_t
     DVector m_LightAdd;
 } CameraInstance;
 // PSParticle_t / ParticleSystem_t names: Shogo; DEParticle's released prefix.
-typedef struct PSParticle_t
-{
-    DVector m_Velocity;
-    DVector m_Color;
-    struct PSParticle_t *m_pNext;
-    DVector m_Pos;
-    float m_Lifetime;
-    struct PSParticle_t *m_pPrev;
-} PSParticle;
-typedef struct ParticleSystem_t
-{
-    DObject m_Object;
-    PSParticle m_ParticleHead;
-    StructBank *m_pParticleBank;
-    SharedTexture *m_pCurTexture;
-    DBYTE m_SoftwareR, m_SoftwareG, m_SoftwareB, m_Padding;
-    Sprite_t *m_pSprite;
-    SpriteTracker_t m_SpriteTracker;
-    DVector m_SystemCenter;
-    float m_SystemRadius;
-    DVector m_OldCenter;
-    float m_OldRadius;
-    DDWORD m_nParticles, m_nChangedParticles;
-    DVector m_MinPos, m_MaxPos;
-    float m_GravityAccel;
-    float m_ParticleRadius;
-    DDWORD m_PSFlags; // OURS name; actual flag role established by SetupParticleSystem.
-} ParticleSystem;
 // PolyGrid_t name: Shogo. Fields follow the same native layout as clientde_impl.
 typedef struct PolyGrid_t
 {
@@ -416,10 +391,10 @@ void PSTerm(ObjectMgr *pMgr, DObject *pObject)
     VEC_SET(pSystem->m_MinPos, 1e37f, 1e37f, 1e37f);
     VEC_SET(pSystem->m_MaxPos, -1e37f, -1e37f, -1e37f);
     pSystem->m_pCurTexture = 0;
-    PSParticle *pCur = pSystem->m_ParticleHead.m_pNext;
+    PSParticle *pCur = static_cast<PSParticle *>(pSystem->m_ParticleHead.m_pNext);
     while (pCur != &pSystem->m_ParticleHead)
     {
-        PSParticle *pNext = pCur->m_pNext;
+        PSParticle *pNext = static_cast<PSParticle *>(pCur->m_pNext);
         sb_Free(&((ObjectMgrBanksView_OURS *)pMgr)->m_ParticleBank, pCur);
         pCur = pNext;
     }
@@ -525,11 +500,6 @@ void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObj
 
 // OURS table/global names reuse the already recovered ClientMgr/ClientShell API identity.
 // Callback roles/names are corroborated by Shogo; exact historical table name is unknown.
-typedef struct ObjectTypeFns_t {
- void (*m_Fn0)(ObjectMgr *, ObjectCreateStruct *, DObject *);
- void (*m_Fn1)(ObjectMgr *, DObject *);
- DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
-} ObjectTypeFns;
 void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
 ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] = {
  {BaseInit,BaseTerm,BaseGetCenter,BaseGetRadius},

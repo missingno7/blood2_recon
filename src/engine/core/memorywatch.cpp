@@ -6,18 +6,18 @@
 // their historical spelling/defining TU is uncertain. No new shared header/layout claims.
 #include "bdefs.h"
 #include "render_host_lt1.h"
+#include "engine_vars.h"
+#include "sound_buffer_stats.h"
+#include "de_world.h"
+#include "client_console.h"
 
 extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/lightmap/MP-saved texture memory
 
-extern int g_CV_ShowMemStats;       // canonical name, native4902c4
 extern DDWORD g_nTotalAllocations, g_nTotalFrees;
-extern DDWORD g_dwSoundMemory;      // native490e5c; currently defined by recovered SoundBuffer TU
 extern DDWORD g_ObjectMemory;      // canonical name, native491710
-extern DDWORD g_WorldGeometryMemory;// canonical name, native490098
 extern DDWORD g_ModelGeometryMemory;// OURS name, native490e60
 extern DDWORD g_ModelAnimationMemory;// OURS name, native490e64
 
-void con_WhitePrintf(char*, ...);   // canonical console interface, native16d00
 DDWORD cis_GetSurfaceMemory();     // OURS query spelling; native df20 sums surface dimensions/backup
 DDWORD r_GetInternalTextureMemory();// OURS query spelling; native44e30 returns counter490f9c
 DDWORD r_GetRendererTextureMemory();// OURS query spelling; native44e40 returns counter4911a0

@@ -23,6 +23,8 @@
 #include "s_Object.h"
 #include "classbind.h"
 #include "de_memory.h"
+#include "motion.h"
+#include "animtracker.h"
 
 #define IFLAG_INACTIVE_MASK 0x38        // name: Shogo 2.2 debug ASSERT text; value [STRICT sm_SetObjectStateFlags]
 #define IFLAG_FROMCLIENTREF (1<<7)      // (A)
@@ -54,8 +56,6 @@ struct PropEntry
 };
 
 void    FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pPos, DDWORD flags);   // SMoveAbstract.cpp 0x28e08 (S)
-BOOL    CalcMotion(MotionInfo *pInfo);                                                      // motion.cpp 0x15373 (S)
-void    trk_Update(AnimTracker *pTracker, DDWORD msDelta);                                  // animtracker 0x1055 (S)
 
 BOOL    GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *pVec);
 void    UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj);

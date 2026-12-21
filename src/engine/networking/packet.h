@@ -151,7 +151,6 @@ public:
     void    SetPacketSender(void *pSender) { m_pSender = pSender; }
     void*   GetPacketSender()       { return m_pSender; }
     DBYTE   GetFullPacketID()       { return m_Data[0]; }
-    void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__)
     // OURS context guard. Shogo Mac TCPDriver::UpdateQuery calls ResetRead at 0x3be84.
@@ -160,15 +159,13 @@ public:
 #ifdef __LT1_PACKET_MEMBERS__
     void    ResetReadData()         { m_ReadWritePos = m_Unknown3A; }
     void    ResetLen()              { m_DataLen = 1; }
-    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
-    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
-    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
-    float   ReadFloat()             {return ReadType((float)0);}
     void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
+#endif
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__PACKET_ACCESSORS__)
+    void    WriteByte(DBYTE val)    {WriteType(val);}
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__)
     // OURS: Shogo Mac sm_SetPortalFlags calls WriteWord (0x258b4) and WriteByte (0x258c8).
-    void    WriteByte(DBYTE val)    {WriteType(val);}
     void    WriteWord(D_WORD val)   {WriteType(val);}
 #endif
 #ifdef __LT1_PACKET_MEMBERS__
@@ -180,19 +177,10 @@ public:
     // OURS: Mac GetReadPos at 0x3fd3c calls byte-array operator[] with m_ReadWritePos.
     DBYTE*  GetReadPos()            { return &m_Data[m_ReadWritePos]; }
     D_WORD  GetWritePos()           { return m_DataLen; }
-    DDWORD  GetFlags()              { return m_ErrorFlags; }
-    void    SetFlags(DDWORD flags)  { m_ErrorFlags = flags; }
-    LMessage* GetLMessage()         { return &m_Message; }
 #endif
-    // LT1 inline accessors (names: Shogo Linux CPacket::GetFlags / SetFlags / SetExtraHeaderBytes /
-    // GetLMessage, which its unoptimized build calls from sm_SaveObjectData, sm_RestoreNextObject,
-    // OnMessagePacket, MaybeResetRead, the LTServerDE Start*Message functions, ...). Their use in
-    // game_serialize.cpp is [STRICT]: Client.exe's /O2 inline decisions there (CMoArray<BYTE>::_InitArray and
-    // ::Init kept out of line) need these inline expansions.
-    // OURS: TU-context guard -- declared for every TU they change the declaration context of TUs verified
-    // without them (Client CMoArray<BYTE>::Insert, Server OnSoundUpdatePacket, si_AnyPointsOnFront/Backside,
-    // NumBytesToWrite); only game_serialize.cpp defines __GAME_SERIALIZE__.
-#ifdef __GAME_SERIALIZE__
+    // LT1 message and packet-state accessors, used by sm_SaveObjectData,
+    // sm_RestoreNextObject and the message handlers (Shogo Linux symbols).
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__GAME_SERIALIZE__)
     DDWORD  GetFlags()          { return m_ErrorFlags; }
     void    SetFlags(DDWORD flags) { m_ErrorFlags = flags; }
     void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }
@@ -200,20 +188,6 @@ public:
 #endif
 
 
-#ifdef __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes
-    void    WriteWord(D_WORD val)    {WriteType(val);}
-    void    WriteDWord(DDWORD val)   {WriteType(val);}
-    void    WriteFloat(float val)    {WriteType(val);}
-#endif
-#ifdef __IMPL_COMMON_CPP__       // OURS: TU-context guard (impl_common.cpp only): the same LT1 typed helpers,
-                                //   plus WriteWord / WriteFloat (Shogo Linux symbols) for the ic_ compressed writers.
-    DBYTE   ReadByte()          { return ReadType((DBYTE)0); }
-    D_WORD  ReadWord()          { return ReadType((D_WORD)0); }
-    float   ReadFloat()         { return ReadType((float)0.0f); }
-    void    WriteByte(DBYTE val)    { WriteType(val); }
-    void    WriteWord(D_WORD val)   { WriteType(val); }
-    void    WriteFloat(float val)   { WriteType(val); }
-#endif
 
 	template<class T>
     void    WriteType(T val)
@@ -274,18 +248,15 @@ public:
 		return 0;
 	}
 
-#ifdef __PACKET_ACCESSORS__     // OURS: TU-context guard (shellnet, NetMgr, lmessage). The typed accessors are LT1 CPacket
-                                //   members (Shogo Linux symbols CPacket::ReadByte() .. WriteFloat(float)), one-line
-                                //   inlines over ReadType / WriteType; declaring them for every TU moves the
-                                //   declaration-count windows of S_Net.cpp, serverde_impl.cpp, SMoveAbstract.cpp,
-                                //   ... (recon/engine/LOG.md); only the measured callers enable them.
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__PACKET_ACCESSORS__)
     DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
     D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
     DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
     float   ReadFloat()             {return ReadType((float)0);}
-    void    WriteByte(DBYTE val)    {WriteType(val);}
 #endif
-#ifdef __LMESSAGE_PACKET_ACCESSORS__ // OURS: LMessageImpl LT1 typed-write context
+
+#ifdef __LMESSAGE_PACKET_ACCESSORS__
+    // Shogo Linux CPacket typed writers, used by LMessageImpl and file transfer.
     void    WriteWord(D_WORD val)    {WriteType(val);}
     void    WriteDWord(DDWORD val)   {WriteType(val);}
     void    WriteFloat(float val)    {WriteType(val);}

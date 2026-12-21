@@ -63,7 +63,7 @@
 #define SIFLAG_REMOVINGALLOBJECTS   1                   // [STRICT sm_RemoveAllObjectsFromWorld] (A)
 #define SFLAG_BUILDINGCACHELIST     (1<<4)              // [STRICT sm_StartCachingFiles] (A) (in m_InternalFlags)
 
-#define CLIENT_INWORLD          3                       // [STRICT sm_MergeClientChangeLists] (A)
+#define CLIENT_INWORLD          3                       // [STRICT sm_MergeClientChangeLists, SendToClientsInWorld] (A)
 #define DISCONNECTREASON_KICKED 6                       // [STRICT BootPlayer] (J) name
 
 inline DWORD GetLinkID(DLink *pLink)            {return (DWORD)pLink->m_pData;}    // (J)
@@ -331,12 +331,8 @@ typedef struct Model_t
 {
     DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
     char        *m_pFilename;       // +0x0c [STRICT sm_EndCachingFiles] (ours; Jupiter GetFilename())
-#ifdef __CLIENTSHELL_WORLD__        // OURS: TU-context guard (ClientShell.cpp only)
     BYTE        m_Unk_10[0x34 - 0x10];
     Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
-#else
-    BYTE        m_Unk_10[0x40 - 0x10];
-#endif
     DDWORD      m_FileID;           // +0x40 [STRICT se_LoadModel] (A)
     DDWORD      m_Flags;            // +0x44 [STRICT sm_StartCachingFiles, sm_EndCachingFiles] MODELFLAG_ (A)
     BYTE        m_Unk_48[0xf4 - 0x48];
@@ -420,13 +416,9 @@ typedef struct WorldBsp_t
     DDWORD      m_Unk_64;
     char        **m_TextureNames;   // +0x68 [STRICT CServerMgr::LoadWorld] (name ours)
     DDWORD      m_nTextures;        // +0x6c [STRICT CServerMgr::LoadWorld] (name ours)
-#ifdef __CLIENTSHELL_WORLD__
     char        m_WorldName[0x64];  // +0x70 (A WorldBsp::m_WorldName)
     DDWORD      m_Unk_D4;
     DObject     *m_pClientWorldObject;  // +0xd8 [ClientShell.cpp DoLoadWorld: CClientMgr +0xd24; ClientMgr.cpp cm_AddObjectToClientWorld] (ours)
-#else
-    char        m_WorldName[0xdc - 0x70];   // +0x70 [STRICT FillPacketFromInfo] (A WorldBsp::m_WorldName)
-#endif
     DObject     *m_pWorldObject;    // +0xdc [STRICT CreateTheWorldObject, se_InitWorldModel] (ours)
     DVector     m_MinBox;           // +0xe0 [STRICT se_InitWorldModel] (A)
     DVector     m_MaxBox;           // +0xec [STRICT se_InitWorldModel] (A)
@@ -438,9 +430,7 @@ typedef struct WorldBsp_t
 typedef struct WorldData_t          // (A WorldData; LT1 layout ours)
 {
     WorldBsp    *m_pOriginalBsp;    // +0x00 [STRICT FillPacketFromInfo] (A; AVP2 +0x04)
-#ifdef __CLIENTSHELL_WORLD__        // OURS: TU-context guard (ClientShell.cpp only)
     WorldBsp    *m_pBsp04;          // +0x04 [ClientShell.cpp SetPolyTexturePointers] (de_world_lt1.h: m_pOriginalBsp)
-#endif
 } WorldData;
 typedef struct WorldModelInstance_t
 {
@@ -582,7 +572,6 @@ typedef struct Client_t
 } Client;
 #define CFLAG_LOCAL         (1<<1)  // [STRICT] (A)
 #define CFLAG_GOT_HELLO     (1<<8)  // [STRICT OnHelloPacket] (A)
-#define CLIENT_INWORLD      3       // [STRICT SendToClientsInWorld] (A)
 
 
 // ---------------------------------------------------------------------------------------------
@@ -738,11 +727,9 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_INLINES__)  // OURS: TU-context guard
     // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
     // out-of-line SetForce copy, Client.exe 0xf620).
     MotionInfo_t();
-#endif
     // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an
     // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) [STRICT both].
     void        SetForce(DVector *pForce)
@@ -804,7 +791,7 @@ public:
     DRESULT     LoadWorld(DStream *pStream, char *pWorldName);              // 0x26fcc (A)
     void        PreUpdateObjects();                                         // 0x26845 (S)
 #endif
-#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_LOCAL_DRIVER_API__) // Genuine local-driver API consumers.
+#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_IMPL__) // Genuine local-driver API consumers.
     BOOL        Listen(char *pDriverInfo, char *pListenInfo);               // Client.exe 0x55b50 (A)
     BOOL        TransferNetDriver(CBaseDriver *pDriver);                    // Client.exe 0x55ba0 (A)
     CBaseDriver* GetLocalDriver();                                          // Client.exe 0x57790 (A)
@@ -1005,11 +992,9 @@ typedef struct MainWorld_t
     DStream     *m_pWorldStream;    // +0x9c [STRICT DoStartWorld, DoEndWorld: Release] (A m_World.m_pWorldStream)
     BYTE        m_Unk_A0[0xac - 0xa0];
     DLink       m_WorldModels;      // +0xac [STRICT se_InitWorldModel: w_FindWorldModel(&+0xac)] (ours)
-#ifdef __CLIENTSHELL_WORLD__
     char        *m_pInfoString;     // +0xb8 (de_mainworld.cpp)
     DLink       m_ShellLink;        // +0xbc [ClientShell.cpp DoLoadWorld: CClientShell::m_Worlds] (ours)
     void        *m_hRenderContext;  // +0xc8 [ClientShell.cpp BindWorlds/UnbindWorlds] (ours; AVP2 m_Unknown1C8)
-#endif
 } MainWorld;
 void        w_DestroyWorld(MainWorld *pWorld);                      // Server.dll 0x7a5c (ours: name)
 extern float g_ServerFPS;           // Server.dll 0x47ce0 (A) name
@@ -1187,27 +1172,5 @@ DObject*   sm_FindObject(CServerMgr *pServerMgr, WORD objectID);
 DRecord*   sm_FindRecord(CServerMgr *pServerMgr, WORD objectID);
 DLink*      sm_FindInFreeList(CServerMgr *pServerMgr, WORD objectID);
 
-#ifdef __SERVERMGR_INLINES__       // OURS: TU-context guard (the TUs that construct a CServerMgr)
-// The CServerMgr constructor and destructor are inline in the original ServerMgr.h (COMDATs first emitted by
-// server_interface.cpp, Server 0x20f30/0x2106e, and ClientShell.cpp in Client; the Mac build calls them out of
-// line). MotionInfo's constructor sets the default gravity.
-inline MotionInfo_t::MotionInfo_t()
-{
-	DVector vGravity;
-
-	VEC_SET(vGravity, 0.0f, -2000.0f, 0.0f);
-	SetForce(&vGravity);
-	m_SlideRatio = -0.7071f;
-}
-
-inline CServerMgr::CServerMgr()
-{
-}
-
-inline CServerMgr::~CServerMgr()
-{
-	Term();
-}
-#endif
 
 #endif  // __SERVERMGR_LT1_H__

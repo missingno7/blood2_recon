@@ -36,7 +36,6 @@ struct FTClient_t
     void *m_pUserData1;
 };
 typedef void (*FTCFileFn)(FTClient_t*, void*, DDWORD);
-typedef SmartPointer<CPacket> CPacketRef;
 static FTClient_t *g_pFTClient;
 
 FTClient_t* ftc_Init(FTCInitStruct_t *pStruct)

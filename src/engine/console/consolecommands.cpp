@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bdefs.h"
+#include "consolecommands.h"
 #include "de_memory.h"
 #include "concommand.h"
 #include "dhashtable.h"
@@ -18,10 +19,13 @@
 
 #include "dsys.h"
 // OURS TU-private consumed views, measured in native callbacks. No shared-header context changes.
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
-typedef FileRef_t FileRef;
+#include "file_ref.h"
+#include "client_filemgr.h"
+#include "file_codes.h"
+#include "client_console.h"
+#include "engine_vars.h"
+#include "input_bindings.h"
 struct FileIdentifier_t;
-FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *,FileRef_t *,DBYTE);
 struct ConsoleInputView {
     unsigned char beforeScale[0x30];
     BOOL (*ScaleTrigger)(InputMgr *,char *,char *,float,float,float,float);
@@ -33,32 +37,18 @@ LT1_CHECKOFFSET(ConsoleInputView,ShowDeviceObjects,0x58)
 LT1_CHECKOFFSET(ConsoleInputView,ShowInputDevices,0x5c)
 #define INPUTEX ((ConsoleInputView *)INPUTMGR)
 #define CONRGB(r,g,b) (((r)<<16)|((g)<<8)|(b))
-#define FILE_ANYFILE 0
-#define FILE_CLIENTFILE 1
 #define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 
-#define TYPECODE_WORLD 0
 #define INPUTMGR (g_pClientMgr2->m_InputMgr)
 
 // The console commands' client manager (AVP2 g_pCommandClientMgr; set by ClientMgr.cpp). Client .bss 0x90044,
 // directly after this unit's g_ClientConsoleState (0x8fff8 + 0x4c) and before de_file's data.
 CClientMgr *g_pClientMgr2;
-extern DVector g_ConsoleModelAdd;
-extern DVector g_ConsoleModelDirAdd;
-extern char g_SSFile[];
-extern BOOL g_bUpdateServer;
 extern int g_ScreenWidth;
 extern int g_ScreenHeight;
-extern void dm_HeapCompact();
-extern void con_WhitePrintf(char *pMsg, ...);
 extern void con_Printf(uint32 color, int bLine, char *pMsg, ...);
 extern DEEngineVar *GetEngineVars();
-extern int GetNumEngineVars();
-extern void input_SaveBindings(FILE *fp);
-extern void dsi_PrintToConsole(char *pMsg, ...);
 extern DRESULT cm_StartRenderFromGlobals(CClientMgr *);
-extern DRESULT cm_ProcessError(CClientMgr *, DRESULT);
-extern DRESULT r_TermRender(CClientMgr *, int);
 extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 ConsoleState g_ClientConsoleState;

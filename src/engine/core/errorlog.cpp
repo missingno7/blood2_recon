@@ -2,6 +2,7 @@
 // Native Client error-log island; AVP2 src/client/errorlog.cpp is the structural seed.
 #include "bdefs.h"
 #include "concommand.h"
+#include "consolecommands.h"
 void con_SetErrorLog(void (*)(char *));
 // OURS: exploratory ordinary-C++ hypothesis for Client.exe error-log bodies
 // at 0x23200 and 0x23240. AVP2 src/client/errorlog.cpp is a seed, not proof.
@@ -10,7 +11,6 @@ void con_SetErrorLog(void (*)(char *));
 
 extern int g_bErrorLog;         // Native data 0x4902dc; source-derived name.
 extern int g_bAlwaysFlushLog;   // Native data 0x4902e0; source-derived name.
-extern ConsoleState g_ClientConsoleState; // Existing engine global, data 0x48fff8.
 static FILE *g_ErrorLogFP;      // OURS name from AVP2 seed; native data 0x490304.
 
 void PrintToErrorLog(char *pMsg)

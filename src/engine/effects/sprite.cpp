@@ -10,6 +10,8 @@
 #include "bdefs.h"
 #include "de_memory.h"
 #include "sprite_lt1.h"
+#include "file_ref.h"
+#include "clientmgr_utils.h"
 
 
 void spr_Destroy(Sprite_t *pSprite)
@@ -74,10 +76,8 @@ void spr_UpdateTracker(SpriteTracker_t *pTracker, unsigned long msFrameTime)
 #include <string.h>
 class CClientMgr;
 struct SharedTexture;
-struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
 typedef FileRef_t FileRef;
 enum { FILE_CLIENTFILE = 1 };
-extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 {

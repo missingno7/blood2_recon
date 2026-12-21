@@ -19,13 +19,13 @@
 #include "ClassMgr.h"
 #include "ServerMgr.h"
 #include "s_Object.h"
+#include "shellbind.h"
 
 
 
 struct ShellBindModule;
-void sb_UnloadShellModule(ShellBindModule *pModule);
 
-DRESULT dsi_LoadServerObjects(CClassMgr *pInfo);
+#include "dsys_interface.h"
 
 static DRESULT InitExtraClassData(CClassMgr *pInfo);
 static void SetupClassFunctions(CClassMgr *pInfo);

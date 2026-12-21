@@ -18,10 +18,7 @@
 #define __CLIENTSHELL_WORLD__
 #include "bdefs.h"
 #include "dlink.h"
-struct SharedTexture {
-    DDWORD m_Tagged; void *m_pEngineData; void *m_pRenderData;
-    DLink m_Link; DDWORD m_Unk18[2]; struct FileIdentifier_t *m_pFile;
-};
+#include "shared_texture.h"
 #include "servermgr_lt1.h"
 // OURS: shared FileRef_t and FileIdentifier_t as in AVP2 cutil.cpp and soundbuffer.h.
 #include "client_filemgr_lt1.h"
@@ -29,6 +26,7 @@ struct SharedTexture {
 #include "cutil_clientmgr_lt1.h"
 #include "dsys.h"
 #include "client_time_data.h"
+#include "object_type_fns.h"
 
 
 // Native Client0x1600/541B, AVP2 cnet.cpp ancestry back-evolved to LT1.
@@ -184,16 +182,11 @@ struct CUtilWorldView_OURS {
     WorldData **m_pWorldModels; DDWORD m_nWorldModels;
 };
 struct CUtilSurfaceView_OURS { BYTE m_Unk00[0x48]; SharedTexture *m_pTexture; BYTE m_Unk4C[0x5c-0x4c]; };
-typedef struct ObjectTypeFns_t {
-    void *m_Fn0; void *m_Fn1;
-    DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
-} ObjectTypeFns;
 extern ObjectTypeFns g_ObjectTypeFns[10]; // Existing ObjectMgr native callback table identity.
 struct CUtilRenderView_OURS {
     BYTE m_Unk00[0x3c]; BOOL m_bInitted; BYTE m_Unk40[0xdc-0x40];
     SharedTexture *m_pEnvMap; struct Pan { SharedTexture *m_pTexture; BYTE m_Unk04[0x10]; } m_Pans[2];
 };
-extern struct RenderStruct_t g_Render;
 typedef char CUtil_SharedTexture_size[(sizeof(SharedTexture)==0x24)?1:-1];
 typedef char CUtil_PS_changed[(offsetof(ParticleSystem_t,m_nChangedParticles)==0x1a0)?1:-1];
 typedef char CUtil_PG_sprite[(offsetof(CUtilPolyGridView_OURS,m_pSprite)==0x130)?1:-1];
@@ -213,12 +206,10 @@ void ps_StartUpdatingPositions(ParticleSystem_t *);
 void ps_UpdateParticles(ParticleSystem_t *,float);
 BOOL ps_EndUpdatingPositions(ParticleSystem_t *);
 FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *,FileRef_t *,DBYTE);
-void cm_OnTextureBound(CClientMgr *);
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);
-void *obj_AddNodeObjToBsp(WorldBsp_t *,DObject *,DVector *,float);
 void obj_SetupWorldModelTransform(WorldModelInstance *);
 void RetransformWorldModel(WorldModelInstance *);
 
@@ -434,7 +425,7 @@ void cm_FreeSharedTextures(CClientMgr *pMgr)
     DLink *head=&pMgr->m_SharedTextures.m_Head,*next;
     for(DLink *p=head->m_pNext;p!=head;p=next) { next=p->m_pNext; cm_FreeSharedTexture(pMgr,(SharedTexture *)p->m_pData); }
 }
-void TagTexture(SharedTexture *t) { if(t) t->m_Tagged|=1; }
+void TagTexture(SharedTexture *t) { if(t) t->m_Flags|=1; }
 void _TagSpriteTextures(Sprite_t *pSprite)
 {
     CUtilSpriteView_OURS *s=(CUtilSpriteView_OURS *)pSprite;
@@ -444,7 +435,7 @@ void _TagSpriteTextures(Sprite_t *pSprite)
 void cm_UntagAllTextures(CClientMgr *pMgr)
 {
     DLink *head=&pMgr->m_SharedTextures.m_Head;
-    for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) ((SharedTexture *)p->m_pData)->m_Tagged&=~1UL;
+    for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) ((SharedTexture *)p->m_pData)->m_Flags&=~1UL;
 }
 void cm_TagUsedTextures(CClientMgr *pMgr)
 {
@@ -489,7 +480,7 @@ void cm_FreeUnusedSharedTextures(CClientMgr *pMgr)
     DLink *head=&pMgr->m_SharedTextures.m_Head,*next;
     for(DLink *p=head->m_pNext;p!=head;p=next) {
         next=p->m_pNext; SharedTexture *t=(SharedTexture *)p->m_pData;
-        if(!(t->m_Tagged&1)) cm_FreeSharedTexture(pMgr,t);
+        if(!(t->m_Flags&1)) cm_FreeSharedTexture(pMgr,t);
     }
 }
 

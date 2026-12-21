@@ -14,8 +14,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "s_concommand.h"
 #include "server_de.h"
 #include "de_memory.h"
+#include "engine_vars.h"
+#include "server_world.h"
+#include "s_net.h"
 
 // LT1 spellings of the seed's Talon types (ours).
 #define LTRESULT        DRESULT
@@ -33,13 +37,7 @@
 #define dsi_ConsolePrint dsi_PrintToConsole
 
 extern LTEngineVar* GetEngineVars();
-extern int GetNumEngineVars();
 
-float time_GetTime();
-void BPrint(char *pMsg, ...);
-LTRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);
-void sm_ClearAutoDeactivate(CServerMgr *pServerMgr);
-void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags);	// void: S_Net.cpp strict definition
 LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
 BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, int bServer);   // FullIntersectLine.cpp (S: int bServer; returns int)
 

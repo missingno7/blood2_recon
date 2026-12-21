@@ -36,13 +36,7 @@
 
 
 // A world portal (WorldBsp::m_Portals, 0x24 bytes; as s_client.cpp / serverde_impl.cpp view it).
-struct WorldPortal_t
-{
-    DDWORD      m_Unk_00;
-    D_WORD      m_Unk_04;
-    D_WORD      m_Flags;            // +0x06 [STRICT sm_SaveObjects]
-    BYTE        m_Unk_08[0x24 - 8];
-};
+#include "world_portal.h"
 
 // CPacket::m_ErrorFlags bit 0: the packet is a save-game message (object references by serialize ID;
 // slmessagehelper.cpp) [STRICT]. Name ours.
@@ -63,7 +57,6 @@ void		trk_SetCurTime(AnimTracker *pTracker, DDWORD time, DBOOL bAllowTransition)
 void		FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);	// SMoveAbstract.cpp
 DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
 				DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);	// objectmgr.cpp 0x1addb (S)
-float		time_GetTime();
 
 
 // Object casts (Shogo Linux ToModel / ToWorldModel; inline -- the LT1 header that has them is not

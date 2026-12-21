@@ -5,9 +5,11 @@
 // OURS: stream/parser helper spellings, comments and unproved field/local names.
 // Complete private view preserves the existing shared SoundMgr header compilation.
 #include "bdefs.h"
+#include "sound_buffer_stats.h"
 #include "dstream.h"
 #include "dlink.h"
 #include "object_bank.h"
+#include "client_filemgr.h"
 // Client sound buffers -- LT1 (Blood II 2.1 Client.exe) layout.
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
@@ -37,7 +39,7 @@ class CSoundInstance;
 // dormant reconstructed header in recon/engine/include/client_filemgr (relative include).
 #include "client_filemgr_lt1.h"
 
-#define TYPECODE_SOUND		4
+#include "file_codes.h"
 
 
 // 0x74 bytes.
@@ -142,7 +144,6 @@ public:
 
 #include "clientmgr_lt1.h"
 #include "soundmgr.h"
-extern DStream *cf_OpenFileIdent(ClientFileMgr_t*, FileIdentifier_t*);
 // OURS ownership hypothesis: native sound-allocation counter at Client490e5c.
 DDWORD g_dwSoundMemory=0;
 static BOOL soundbuffer_GetWaveInfo(DStream*,void*,DDWORD*,DDWORD*);

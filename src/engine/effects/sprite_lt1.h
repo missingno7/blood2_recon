@@ -5,6 +5,9 @@
 // Seed evidence: AVP2-Reconstructed sprite declarations are used as structural evidence only;
 // no seed text is copied. Licence status is unclear. Member names below are OURS hypotheses.
 // Layout facts are checked against Client.exe 2.1 sprite functions at 0x63c00..0x63ca0.
+#ifndef OURS_SPRITE_LT1_H
+#define OURS_SPRITE_LT1_H
+
 struct SpriteEntry_t
 {
     unsigned long m_Value;
@@ -40,6 +43,8 @@ struct SpriteTracker_t
     unsigned long m_Flags;
 };
 
-void spr_Destroy(Sprite_t *pSprite);
+void spr_Destroy(Sprite_t *pSprite);  // 0x63c00 (S)
 void spr_InitTracker(SpriteTracker_t *pTracker, Sprite_t *pSprite);
 void spr_UpdateTracker(SpriteTracker_t *pTracker, unsigned long msFrameTime);
+
+#endif

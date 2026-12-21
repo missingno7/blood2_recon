@@ -29,6 +29,7 @@
 #include "impl_common.h"
 #include "counter.h"
 #include "PacketCompress.h"
+#include "world_node.h"
 
 // LT1 server-to-client packet IDs (values [STRICT]; names (A) unless marked).
 #define SMSG_NETPROTOCOLVERSION	4
@@ -169,16 +170,6 @@ DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest)
 extern VisitPVSRequest *g_pCurVisitRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; OURS: name)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree).
-struct Node_t
-{
-    DDWORD          m_Flags;        // +0x00 NF_IN | NF_OUT: a leaf
-    DDWORD          m_Unk_04;
-    DPlane          *m_pPlane;      // +0x08
-    DDWORD          m_Unk_0C;
-    Leaf_t          *m_pLeaf;       // +0x10
-    BYTE            m_Unk_14[0x2c - 0x14];
-    Node_t          *m_Sides[2];    // +0x2c back, front
-};
 #define NF_IN       1
 #define NF_OUT      2
 

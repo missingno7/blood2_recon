@@ -18,13 +18,12 @@
 #include "dstream.h"
 #include "server_de.h"
 #include "impl_common.h"
-extern char g_EmptyString[];
 #include <stdlib.h>
 #include <string.h>
 #include "bdefs.h"
+#include "model_ops.h"
 
 struct Model_t;
-typedef struct Model_t Model;
 struct ModelAnim_t;
 
 #include "model_views_lt1.h"
@@ -328,7 +327,6 @@ void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner);
 void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
 void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
 void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p);
-void model_ParseCommandString(Model *pModel);
 
 // Shogo-supported native name/signature. Header magic/sections come from the
 // Blood II v6 stream; AVP2 v9-v12 provides ancestry only, not format substitution.

@@ -18,9 +18,16 @@
 //   AddResources also loads the server binaries (AVP2/Jupiter split it into LoadBinaries).
 // Ours: comments, local names, CSoundTrack::Term's name.
 
-#define __SERVERMGR_LOCAL_DRIVER_API__ // Native Listen/GetLocalDriver definitions in this TU.
 #define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
 #include "servermgr_lt1.h"
+#include "world_fast_node.h"
+#include "full_intersect_line.h"
+#include "de_world.h"
+#include "s_net.h"
+#include "visit_pvs.h"
+#include "world_node.h"
+#include "objectmgr.h"
+#include "world_portal.h"
 
 // Globals defined by this unit (Shogo Linux server.dll: static initializer keyed to g_pServerMgr follows
 // CServerMgr::SetupPacket; Blood II Server.dll .bss 0x4f5c0/0x4f5c4 after g_DLinkBank). g_ObjectMemory
@@ -935,9 +942,6 @@ extern int      g_CV_ShowSphereFindTicks;   // Server.dll 0x4eed8 (A name)
 extern float    g_CV_TimeScale;             // Server.dll 0x47ce4 (A name)
 extern DDWORD   g_Ticks_MoveObject;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
-extern DDWORD   g_IntersectTicks;           // Server.dll 0x4f594 (A names)
-extern DDWORD   g_nIntersectCalls;          // Server.dll 0x4f598
-extern float    g_IntersectLineLen;         // Server.dll 0x4f59c
 extern DDWORD   g_SphereFindTicks;          // serverde_impl.cpp 0x4f58c
 extern DDWORD   g_SphereFindCount;          // serverde_impl.cpp 0x4f590
 DRESULT     ProcessIncomingPackets(CServerMgr *pServerMgr);         // S_Net.cpp 0x1e854
@@ -1102,7 +1106,6 @@ typedef struct LoadWorldRequest_t
     DDWORD              m_Unk_0C;
     struct MainWorld_t  **m_ppWorld;    // +0x10
 } LoadWorldRequest;
-DRESULT     w_LoadWorld(LoadWorldRequest *pRequest);                 // de_mainworld.cpp 0x5bab (S)
 void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
 void        clienthack_Ping(int reason);    // Client.exe 0x117c0 (S name; Shogo Linux: clienthack_Ping(PingReason))
 
@@ -1937,7 +1940,6 @@ CSoundData* CServerMgr::GetSoundData(UsedFile *pFile)
 }
 
 
-void        SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD flags);    // S_Net.cpp 0x1e0a8 (void: strict definition)
 
 // Prints a message on all the clients' consoles.
 void BPrint(char *pMsg, ...)
@@ -2161,21 +2163,13 @@ void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)
 // Visibility queries (visit_pvs.cpp's interface; declarations as in s_client.cpp, OURS).
 // ----------------------------------------------------------------------- //
 
-struct FastNode_t
-{
-    DLink       m_Objects;          // +0x00 the objects in this node (OURS: name)
-};
 struct Leaf_t;
 struct UserPortal_t;
 typedef void (*VisitObjectFn)(DObject *pObject, void *pUser);
 typedef void (*VisitLeafFn)(struct Leaf_t *pLeaf, void *pUser);
 typedef void (*AddObjectsFn)(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
 typedef BOOL (*PortalTestFn)(struct UserPortal_t *pPortal);
-void        DummyIterateObject(DObject *pObject, void *pUser);    // folded empty body (0x25cdb)
-void        DummyIterateLeaf(struct Leaf_t *pLeaf, void *pUser);  // folded empty body (0x25cdb)
-void        AddClientObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b881
 void        AddServerObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b8cf (S)
-BOOL        DummyPortalTest(struct UserPortal_t *pPortal);        // return TRUE (0x28de5, folded)
 
 struct VisitPVSRequest
 {
@@ -2203,16 +2197,6 @@ extern VisitPVSRequest *g_pCurVisitRequest;     // Server.dll 0x4f5f8 (visit_pvs
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree; as in s_client.cpp).
-struct Node_t
-{
-    DDWORD          m_Flags;        // +0x00 NF_IN | NF_OUT: a leaf
-    DDWORD          m_Unk_04;
-    DPlane          *m_pPlane;      // +0x08
-    DDWORD          m_Unk_0C;
-    Leaf_t          *m_pLeaf;       // +0x10
-    BYTE            m_Unk_14[0x2c - 0x14];
-    Node_t          *m_Sides[2];    // +0x2c back, front
-};
 #define NF_IN       1
 #define NF_OUT      2
 
@@ -2235,9 +2219,7 @@ inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
         pRoot = *(pRoot->m_Sides + (dot >= -0.0001f));
 	}
 }
-D_WORD      om_IncFrameCode(ObjectMgr *pMgr);                    // objectmgr.cpp 0x1aed3 (S)
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);
-void        sm_ActivateObject(DObject *pObj, void *pUser);
 
 
 // Wakes up the objects that can see pObj (Shogo Linux name).
@@ -2274,17 +2256,8 @@ void sm_ActivateObject(DObject *pObj, void *pUser)
 }
 
 
-struct WorldPortal_t                // WorldBsp_t::m_Portals (0x24 bytes; OURS: name and layout)
-{
-    BYTE            m_Unk_00[6];
-    D_WORD          m_Flags;        // +0x06 (A m_Flags)
-    D_WORD          m_Index;        // +0x08 [STRICT sm_SetPortalFlags: sent to the clients] (name ours)
-    BYTE            m_Unk_0A[0x24 - 0xa];
-};
 WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_mainworld.cpp 0x7dcd (S)
 void        SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket);    // S_Net.cpp
-DDWORD      sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID,
-                                       CPacket *pPacket, DDWORD flags);  // S_Net.cpp 0x1e15d
 DRESULT     se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // server_extradata.cpp
 extern int  g_CV_CacheFiles;                // Server.dll 0x47c20 (A) name
 

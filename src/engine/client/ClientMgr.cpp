@@ -49,10 +49,7 @@ public:
 	BYTE		m_Unk_589[0x644 - 0x589];
 };
 
-struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init(.., 0x24, ..))
-{
-	DDWORD		m_Unk_00[9];
-};
+#include "shared_texture.h"
 
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
@@ -71,7 +68,7 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 #define MESSAGE_GUARANTEED	(1<<7)
 #define CMD_USERCOMMAND		(1<<0)
 #define MUSIC_IMMEDIATE		0
-#define TYPECODE_SOUND		4
+#include "file_codes.h"
 
 #define MUSICDRIVER_CANTLOADLIBRARY		1	// (A) names
 #define MUSICDRIVER_INVALIDDLL			2
@@ -92,27 +89,14 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 #define SOUNDMGR(pMgr)	(&(pMgr)->m_SoundMgr)
 #define MUSICMGR(pMgr)		((SMusicMgr*)(pMgr)->m_MusicMgr)
 
-class CMusicMgr : public SMusicMgr {};      // GetMusicMgr() returns the embedded driver struct (clientde_impl.cpp)
+#include "client_music_mgr.h"
 
-struct FileRef_t				// (S) type name; 12 bytes
-{
-	int			m_FileType;			// +0x00
-	char		*m_pFilename;		// +0x04
-	D_WORD		m_FileID;			// +0x08
-};
-typedef FileRef_t FileRef;
+#include "file_ref.h"
+#include "client_filemgr.h"
 
-struct FileIdentifier_t			// (S) type name
-{
-	void		*m_pData;			// +0x00 (A)
-};
+#include "file_identifier.h"
 
-typedef struct InternalObjectSetup_t	// (S) type name
-{
-	FileRef					m_Filename;		// +0x00
-	FileRef					m_SkinName;		// +0x0c
-	ObjectCreateStruct		*m_pSetup;		// +0x18
-} InternalObjectSetup;
+#include "setupobject.h"
 
 typedef struct SurfaceSprite_t	// (A) name (ClientShell.cpp)
 {
@@ -176,14 +160,8 @@ typedef struct SceneDesc_t
 CClientMgr *g_pClientMgr;
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
-typedef struct ObjectTypeFns_t
-{
-	void		*m_Fn0;
-	void		*m_Fn1;
-	DVector*	(*m_CenterFn)(DObject *pObj);		// +0x08
-	float		(*m_RadiusFn)(DObject *pObj);		// +0x0c
-} ObjectTypeFns;
-extern ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES];
+#include "object_type_fns.h"
+#include "objectmgr.h"
 
 inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectTypeFns[pObj->m_ObjectType].m_RadiusFn(pObj);}
 
@@ -205,8 +183,7 @@ public:
 // Externs.
 // ------------------------------------------------------------------ //
 
-extern ConsoleState g_ClientConsoleState;		// Client.exe 0x48fff8 (J,A) name
-extern RenderStruct_t g_Render;					// Client.exe 0x491158 (A) name
+#include "consolecommands.h"
 
 // Console variables (OURS: names after the engine variable table entries).
 extern int		g_ScreenWidth;					// Client.exe 0x487798 "ScreenWidth" (A) name
@@ -217,14 +194,11 @@ extern int		g_ClientSleepMS;				// Client.exe 0x4902bc "ClientSleepMS" (A) name
 extern int		g_bMusicEnable;					// Client.exe 0x48780c "MusicEnable" (A) name
 extern int		g_bSoundEnable;					// Client.exe 0x487810 "SoundEnable" (A) name
 extern int		g_CV_ShowFrameRate;				// Client.exe 0x4902e8 "ShowFrameRate"
-extern int		g_CV_ShowMemStats;				// Client.exe 0x4902c4 "ShowMemStats"
 extern float	g_CV_MaxFPS;					// Client.exe 0x490268 "MaxFPS"
 extern int		g_bSoundShowCounts;				// Client.exe 0x4902d4 "DebugNumSounds" (A) name
-extern int		g_bNullRender;					// Client.exe 0x49029c "NullRender" (A) name
-extern int		g_CV_NumConsoleLines;			// Client.exe 0x4877a0 "NumConsoleLines"
+#include "render_hooks.h"
+#include "engine_vars.h"
 extern float	g_CV_FarZ;						// Client.exe 0x487790 "FarZ" (A) name
-extern DVector	g_ConsoleModelAdd;				// Client.exe 0x490238 (A) name
-extern DVector	g_ConsoleModelDirAdd;			// Client.exe 0x490228 (A) name
 
 // Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
 extern DDWORD g_Ticks_Total;					// Client.exe 0x48f6d4
@@ -237,13 +211,11 @@ extern DDWORD g_Ticks_Render_WorldModels;		// Client.exe 0x48f6cc
 extern DDWORD g_Ticks_Render_ParticleSystems;	// Client.exe 0x48f6e4
 extern DDWORD g_Ticks_Lighting;				// Client.exe 0x48f6dc (printed as "Lighting" by ctik_ShowTickStatus; cm_Render times the poly grids with it)
 
-extern LeechDef g_BaseLeechDef;					// Client.exe 0x4890d0 (OURS: name)
 extern int __argc;
 extern char **__argv;
 
 // Other TUs.
 void		r_InitRenderStruct(BOOL bFull);										// 0x44e50 (S)
-DRESULT		r_InitRender(CClientMgr *pClientMgr, RMode *pMode);					// 0x45230 (S)
 void		mw_ResetWatches();													// 0x35eb0 (S)
 void		mw_ShowMemoryWatches();												// 0x35ed0 (S)
 ClientDE*	CreateLTClientDE(CClientMgr *pClientMgr);							// 0x4c40 (S)
@@ -255,52 +227,30 @@ ClientFileMgr_t* cf_Init(CClientMgr *pClientMgr);								// 0x4060 (S)
 void		cf_Term(ClientFileMgr_t *hFileMgr);									// 0x4140 (S)
 void		cf_OnConnect(ClientFileMgr_t *hFileMgr, CBaseConn *pConn);			// 0x4200 (S)
 void		cf_OnDisconnect(ClientFileMgr_t *hFileMgr);							// 0x4490 (S)
-const char*	cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);		// 0x45e0 (S; return const-ness as the definition, undetermined for B2)
-FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
-DRESULT		dsi_InitClientShellDE(CClientMgr *pClientMgr);						// 0x21fb0 (S)
 void		c_InitConsoleCommands();											// 0x17c00 (S)
 void		c_TermConsoleCommands();											// 0x17c80 (S)
-void		c_CommandHandler(char *pCommand);									// 0x17c90 (A) name
 BOOL		con_InitBare();														// 0x16210 (S)
 BOOL		con_Init(DRect *pRect, void (*fn)(char *pCommand), RenderStruct_t *pRender);	// 0x16350 (S)
 void		con_Draw();															// 0x167d0 (S)
 void		con_DrawSmall(int nLines);											// 0x16b90 (S)
 void		con_OnKeyPress(char key);											// 0x16d40 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);		// 0x16ca0 (S)
-void		con_WhitePrintf(char *pMsg, ...);									// 0x16d00 (S)
+#include "client_console.h"
 void		InitErrorLog();														// 0x23240 (S)
 void		TermErrorLog();														// 0x23290 (S)
-void		ee_TermSurfaceEffects(CClientMgr *pClientMgr);						// 0x23150 (S)
+#include "effects.h"
 void		vid_Term();															// 0x1d5e0 (OURS: name; the Smacker glue)
 BOOL		vid_Init();															// 0x1d5a0 (OURS: name)
 int			input_GetManager(InputMgr **ppMgr);									// 0x2fd90 (S)
 int			music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr);			// 0x3e7e0 (S)
-DRESULT		om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **ppObject);	// 0x420e0 (R)
-DRESULT		om_DestroyObject(ObjectMgr *pMgr, DObject *pObject);				// 0x42330 (S)
-D_WORD		om_IncFrameCode(ObjectMgr *pMgr);									// 0x425a0 (S)
-DRESULT		so_ExtraInit(CClientMgr *pClientMgr, DObject *pObject, InternalObjectSetup *pSetup, int bNewObject);	// 0x58ef0 (S)
-void		cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// 0x26b0 (A,S)
-void		cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);		// 0x2860 (A,S)
-void		cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// 0x28c0 (A)
-void		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// 0x24b0 (S)
 void		cm_FreeSharedTextures(CClientMgr *pClientMgr);						// 0x20c0 (S)
-SharedTexture* cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);		// 0x1f90 (S; LT1 has two arguments)
-void		DetachObjectStanding(DObject *pObj);								// 0x39860 (S)
-void		DetachObjectsStandingOn(DObject *pObj);								// 0x398a0 (S)
-void		spr_Destroy(Sprite_t *pSprite);										// 0x63c00 (S)
+#include "clientmgr_utils.h"
+#include "sprite_lt1.h"
 DDWORD		dm_GetBytesAllocated();												// 0x1c5f0 (S)
 DDWORD		dm_GetNumAllocations();												// 0x1c600 (S)
 DDWORD		cnt_NumTicksPerSecond();											// 0x17cb0 (OURS: name)
 typedef void (*StringShowFn)(char *pString, void *pUser);
-void		str_ShowAllStringsAllocated(StringShowFn fn, void *pUser);			// 0x64390 (S)
-D_WORD		dsi_NumKeyDowns();													// 0x22300 (S)
-DDWORD		dsi_GetKeyDown(DDWORD i);											// 0x22320 (S)
-void		dsi_ClearKeyDowns();												// 0x22350 (S)
-void		dsi_ClearKeyUps();													// 0x22360 (S)
-void		dsi_ClientSleep(DDWORD ms);											// 0x222e0 (S)
-void*		dsi_GetInstanceHandle();											// 0x224a0 (S)
-void*		dsi_GetMainWindow();												// 0x224b0 (S)
-float		time_GetTime();														// 0x67ba0 (S)
+#include "stringmgr.h"
 
 // This file.
 void cm_OnEnterServer(CClientMgr *pClientMgr);
@@ -311,11 +261,8 @@ void		cm_TermSpriteSurfaces(CClientMgr *pClientMgr);
 void		cm_RemoveObjectsInList(CClientMgr *pClientMgr, DList *pList, int bServerOnly);
 
 // shellbind.cpp / bindmgr.cpp (the server-typed declaration, as dsys_interface.cpp).
-typedef void* (*CreateShellFn)(void *pClientDE);
-typedef void (*DeleteShellFn)(void *pShell);
-void		sb_UnloadShellModule(ShellBindModule *pModule);						// 0x59050
-void		sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);	// 0x59070
-void		bm_UnbindModule(CBindModuleType *hModule);							// 0x1510
+#include "shellbind.h"
+#include "bindmgr.h"
 
 
 CSoundMgr* GetSoundMgr()
@@ -482,8 +429,8 @@ void CClientMgr::TermClientShellDE()
 {
 	DEExtraCommandStruct *pCommand;
 	DLink *pCur, *pNext;
-	CreateShellFn pCreate;
-	DeleteShellFn pDelete;
+	CreateClientShellFn pCreate;
+	DeleteClientShellFn pDelete;
 
 	// Clear rendering hooks.
 	m_ModelHookFn = DNULL;
@@ -1152,15 +1099,7 @@ void cm_MemoryCleanup(void *pUser)
 }
 
 
-// MotionInfo's constructor sets the default gravity (ClientShell.cpp has the same inline).
-inline MotionInfo_t::MotionInfo_t()
-{
-	DVector vGravity;
-
-	VEC_SET(vGravity, 0.0f, -2000.0f, 0.0f);
-	SetForce(&vGravity);
-	m_SlideRatio = -0.7071f;
-}
+#include "motion_inl.h"
 
 
 CClientMgr* cm_Init()

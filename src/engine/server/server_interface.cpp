@@ -14,19 +14,17 @@
 //   (inline COMDATs first emitted by this file, 0x20f30/0x2106e) are the ServerMgr.h inlines.
 // Ours: comments; member names m_pServerMgr/m_bUpdating (the ASSERT confirms m_bUpdating).
 
-#define __SERVERMGR_INLINES__       // OURS: TU-context guard (servermgr_lt1.h: inline CServerMgr ctor/dtor)
 #include "bdefs.h"
 #include "ServerMgr.h"
+#include "servermgr_inl.h"
+#include "server_filemgr.h"
+#include "s_concommand.h"
 
 
 struct FileEntry_t;
-FileEntry_t* sf_GetFileList(ServerFileMgr *pFileMgr, char *pDirName);
-void ic_FreeFileList(FileEntry_t *pList);
-DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand);   // OURS (name, signature): Server.dll 0x1db8d
-float time_GetTime();
+#include "impl_common.h"
 
-int dsi_Init();
-void dsi_Term();
+#include "dsys_interface.h"
 
 
 class MyServerInterface : public ServerInterface

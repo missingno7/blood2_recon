@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "de_codes.h"
+#include "shellbind.h"
 #include "basedefs_de.h"
 #include "serverobj_de.h"
 #include "servershell_de.h"

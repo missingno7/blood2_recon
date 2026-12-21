@@ -35,6 +35,7 @@
 #include "appresource.h"
 #include "de_file.h"
 #include "dsys_interface.h"
+#include "shellbind.h"
 
 
 
@@ -47,11 +48,7 @@ int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a
 
 struct ShellBindModule;
 int     sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion);
-void    sb_UnloadShellModule(ShellBindModule *pModule);
-void    sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);
 
-int     dsi_Init();
-void    dsi_Term();
 
 #define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects
 #define SB_NOTSHELLMODULE   1
@@ -396,33 +393,19 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 		// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
 		#define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
 		void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         // 0x16bb0
-		DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode);                     // 0x45230
-		extern RMode g_RMode;                                                           // 0x490fb0 (J name)
-		void    ee_InitSurfaceEffects(CClientMgr *pClientMgr);                          // 0x23120 (J name)
+#include "render_hooks.h"
+#include "effects.h"
 
-		struct FileIdentifier_t                 // (A) FileIdentifier; LT1 tag name ours
-		{
-			void        *m_pData;
-			DLink       m_Link;
-			HDEFILETREE m_hFileTree;            // +0x10 [STRICT _GetOrCopyClientFile]
-		};
-		struct FileRef_t                        // (S) type name (cf_GetFileIdentifier mangling)
-		{
-			int         m_FileType;
-			char        *m_pFilename;
-			void        *m_pUnknown;            // OURS: LT1 FileRef_t is 12 bytes (stack frame of _GetOrCopyClientFile)
-		};
-		#define FILE_ANYFILE    0               // (A) name; value from the image
-		#define TYPECODE_DLL    5               // (A) name; value from the image
-		FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);   // 0x4690 (S)
+#include "file_identifier.h"
+#include "file_ref.h"
+#include "file_codes.h"
+#include "client_filemgr.h"
 		DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
 
 		struct ShellBindModule;
 		#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
 		// shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
 		// sb_UnloadShellModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
-		typedef void* (*CreateShellFn)(void *pClientDE);
-		typedef void  (*DeleteShellFn)(void *pShell);
 
 		typedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)
 		typedef void (*FreeModeListFn)(RMode *pModes);
@@ -619,8 +602,8 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 			char fileName[256], path[200];
 			int status, version;
 			DRESULT dResult;
-			CreateShellFn createFn;
-			DeleteShellFn deleteFn;
+			CreateClientShellFn createFn;
+			DeleteClientShellFn deleteFn;
 
 
 			pClientMgr->m_hClientResourceModule = NULL;
@@ -662,7 +645,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 				// Try to create a client shell.
 				sb_GetShellFunctions(pClientMgr->m_hShellModule, (CreateServerShellFn*)&createFn, (DeleteServerShellFn*)&deleteFn);
 
-				pClientMgr->m_pClientShell = (ClientShellDE*)createFn(pClientMgr->m_pClientDE);
+				pClientMgr->m_pClientShell = createFn((ClientDE*)pClientMgr->m_pClientDE);
 				if(!pClientMgr->m_pClientShell)
 				{
 					RETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);

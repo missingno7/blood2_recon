@@ -23,8 +23,8 @@
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h declares CNetMgr::NewConnectionNotify / DisconnectNotify
 #include "servermgr_lt1.h"
 
-void DebugOut(char *pMsg, ...);                 // serverde_impl.cpp (Server.dll 0x890b)
-extern int  g_CV_ForceRemote;                   // 0x4ee6c "ForceRemote"
+#include "debug_output.h"
+#include "engine_vars.h"
 
 #define DISCONNECTREASON_LOCALDRIVER	1
 

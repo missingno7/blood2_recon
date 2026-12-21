@@ -14,7 +14,6 @@
 #include "impl_common.h"
 // OURS: model declaration context inferred from Jupiter runtime model.h (dynarray.h).
 #include "Dynarray.h"
-extern char g_EmptyString[];
 // Complete LT1 model string/animation-record/command closure; recovered ordinary source.
 // Client.exe 2.1 model helper cluster: 0x38950 (172), 0x38a00 (101),
 // 0x38a70 (88), 0x38ad0 (331). The 0x38950 and 0x38ad0 names are supported

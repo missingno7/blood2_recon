@@ -10,6 +10,7 @@
 #include <string.h>
 #include "bdefs.h"
 #include "servermgr_lt1.h"
+#include "world_fast_node.h"
 // Released client record definitions are required by the protected PolyGrid view.
 #include "client_de.h"
 class SharedTexture; // OURS forward declaration required by the protected object view.
@@ -64,12 +65,6 @@ struct Node_t
 
 // These views are complete only to the extent exercised here. FastNode offsets are independently
 // confirmed by obj_FindMinimumNode; Leaf::m_LeafLinks begins at +0x14 in both image peers.
-struct FastNode_t
-{
-	DLink       m_Objects;             // +0x00
-	Node_t      *m_pNode;              // +0x0c
-	FastNode_t  *m_Sides[2];           // +0x10
-};
 
 struct Leaf_t
 {
@@ -122,7 +117,6 @@ void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DM
 void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
 	DObject *pObject, DLink *pObjectLeafList);
 static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius);
-void obj_RemoveNodeObjFromBsp(DObject *pObject);
 
 
 void obj_Init()
