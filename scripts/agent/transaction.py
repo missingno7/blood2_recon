@@ -8,7 +8,7 @@ ALLOWED_PREFIXES = tuple(p + '/' for p in A.suites.LEGACY_SOURCE_DIRS[:-1]) + (
     A.suites.SOURCE_DIR + '/', A.suites.MANIFEST_DIR + '/', A.suites.CORRECTION_DIR + '/')
 ALLOWED_FILES = ('analysis/engine_recon_status.json',
                  'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json',
-                 'analysis/match_status.json')
+                 'analysis/match_status.json', 'recon/discarded_copies.tsv')
 
 
 def safe(root, rel, migration=False):

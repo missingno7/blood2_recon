@@ -90,13 +90,7 @@ def engine_program(mod):
         shutil.rmtree(out)
     (out / 'obj').mkdir(parents=True)
     log = out / 'build.log'
-    groups, jobs = collections.defaultdict(list), []
-    for tu in man['translation_units']:
-        if mod in tu['modules']:
-            obj = out / 'obj' / suites.object_name(tu)
-            group = 'StdLith' if '/libraries/stdlith/' in tu['source'] else tu.get('lib', 'main')
-            groups['main' if group == 'softsound' else group].append(obj)
-            jobs.append((tu, obj))
+    jobs = [(tu, out / 'obj' / suites.object_name(tu)) for tu in man['translation_units'] if mod in tu['modules']]
 
     def compile_one(job):
         tu, obj = job
@@ -111,7 +105,17 @@ def engine_program(mod):
     failed = [s for s, ok, _ in results if not ok]
     if failed:
         return 'compile failed: %s (%s)' % (', '.join(failed), log)
+    return link_program(mod, man, {suites.object_name(tu): obj for tu, obj in jobs}, out, OUT / mod)
 
+
+def link_program(mod, man, objects, out, image):
+    """Link the compiled objects {name: path} of one program to IMAGE. Returns the problem, or None. Writes OUT/MOD.map."""
+    suite, cfg, log = SUITE[mod], man['modules'][mod], out / 'build.log'
+    groups = collections.defaultdict(list)
+    for tu in man['translation_units']:
+        if mod in tu['modules']:
+            group = 'StdLith' if '/libraries/stdlith/' in tu['source'] else tu.get('lib', 'main')
+            groups['main' if group == 'softsound' else group].append(Path(objects[suites.object_name(tu)]))
     env = dict(build.toolchain_env('msvc5_sp3', 'dx61sdk'))
     env['LIB'] = str(out) + ';' + env['LIB']
     for name in SYSTEM[mod].split():
@@ -119,9 +123,10 @@ def engine_program(mod):
             import_library(name, out, env, log)
     libraries = sorted(g for g in groups if g != 'main')
     for g in libraries:
-        if run([build.tool(env, 'link'), '/lib', '/nologo', '/out:%s.lib' % g] + groups[g], log, cwd=out, env=env).returncode:
+        (out / (g + '.rsp')).write_text('\n'.join('"%s"' % o for o in groups[g]) + '\n')
+        if run([build.tool(env, 'link'), '/lib', '/nologo', '/out:%s.lib' % g, '@%s.rsp' % g], log, cwd=out, env=env).returncode:
             return 'library failed: %s (%s)' % (g, log)
-    flags = ['/nologo', '/machine:ix86', '/incremental:no', '/subsystem:windows', '/map:%s.map' % mod, '/out:' + str(OUT / mod)]
+    flags = ['/nologo', '/machine:ix86', '/incremental:no', '/subsystem:windows', '/map:%s.map' % mod, '/out:"%s"' % image]
     if mod != 'Client.exe':
         flags += ['/dll', '/implib:%s.imp.lib' % mod]
     if suite == 'renderer':
@@ -131,10 +136,10 @@ def engine_program(mod):
         libraries += ['libmmt']
     (out / 'link.rsp').write_text('\n'.join(
         flags + ['"%s"' % o for o in sorted(groups['main'])] + [x + '.lib' for x in SYSTEM[mod].split() + libraries + ['libcmt']]) + '\n')
-    if (OUT / mod).exists():
-        (OUT / mod).unlink()
+    if image.exists():
+        image.unlink()
     r = run([build.tool(env, 'link'), '@link.rsp'], log, cwd=out, env=env)
-    if r.returncode or not (OUT / mod).exists():
+    if r.returncode or not image.exists():
         errors = [l for l in r.stdout.splitlines() if 'error' in l.lower()]
         return 'link failed (%s)\n   %s' % (log, '\n   '.join(errors[:12]))
 

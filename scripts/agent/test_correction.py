@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import agentlib as A
 import correction as C
 import coff_alias
+import discarded
 import engverify
 import ledgercheck as L
 import promote as P
@@ -282,6 +283,146 @@ class TestCorrection(unittest.TestCase):
         self.copy = (*self.copy[:3], b'abcdefgX', self.copy[-1])
         with self.assertRaisesRegex(ValueError, 'bytes differ'):
             self.review(base).check(cand)
+
+    WITNESS = dict(file=TU, change='shared header instead of a local copy', witness='Shogo Mac 0x1234')
+
+    def discarded_fixture(self):
+        """f in u.obj was strict and differs in the candidate; v.obj keeps the exact copy. g is the new match."""
+        self.strict_old()
+        del self.man['translation_units'][0]['functions'][M][S]
+        self.new = dict(obj=O, func=S, status='UNPROVEN', size=8, expected=None, problems=[])
+        self.op['old']['fact'] = None
+        self.op['new'].update(row=C.fact(self.new), fact=None)
+        self.op['discarded'] = dict(source=[dict(self.WITNESS)])
+        self.ledger['images'][M].append(['v.obj', S, '0x1008', 8, EXACT, V])
+        self.op['evidence']['cases'] = self.controls()
+        exact, differing, gain = self.comdat(S), self.comdat(S), Section('g', b'prefix__').fixture()
+        self.sections = {'exact': exact, 'differing': (*differing[:3], b'abcdefgX', differing[4]), 'g': gain}
+        base, cand = self.build(self.old), self.build(self.new)
+        for b in (base, cand):
+            b['status'][M]['results'].append(row(S, 0x1008, 8, 'v.obj'))
+        cand['status'][M]['results'].append(row('g', 0x1000, 8))
+        self.enterContext(patch.object(C, 'section', side_effect=lambda b, k: self.sections[
+            'g' if k[2] == 'g' else 'differing' if b is cand and k == K else 'exact']))
+        self.pick = dict(object='v.obj', rva='0x2000')
+        return base, cand
+
+    def discarded_review(self, base):
+        man, report = self.apply()
+        return C.Review(dict(report, value=self.value, manifest=man), SOURCE, self.ledger, base, self.man,
+                        link=lambda built, module, symbols, section: {n: self.pick for n in symbols})
+
+    def test_discarded_copy_may_differ_when_the_linker_keeps_an_exact_one(self):
+        base, cand = self.discarded_fixture()
+        review = self.discarded_review(base)
+        proof = review.check(cand)[0]
+        self.assertEqual((proof['status'], proof['linked_object'], proof['retained'], proof['physical_loss']),
+                         ('DIVERGENT_DISCARDED_COPY', 'v.obj', [[M, 'v.obj', S]], 0))
+        self.assertNotEqual(proof['differing_code_sha256'], proof['code_sha256'])
+        self.assertIn(dict(key=list(K), accepted=C.fact(self.old), baseline=C.fact(self.old), candidate=['UNPROVEN', None, 8]),
+                      review.transitions(cand))
+
+    def test_discarded_copy_needs_the_linker_to_select_an_exact_copy(self):
+        base, cand = self.discarded_fixture()
+        for obj in (O, 'other.obj'):
+            self.pick = dict(object=obj, rva='0x2000')
+            with self.assertRaisesRegex(ValueError, 'linker selects'):
+                self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_needs_an_unchanged_exact_survivor(self):
+        base, cand = self.discarded_fixture()
+        kept = cand['status'][M]['results'][2]
+        self.assertEqual(kept['obj'], 'v.obj')
+        for change in (dict(status='UNPROVEN'), dict(status='FUNCTION_MATCH_STRICT'), dict(size=7), dict(rva='0x1007'),
+                       dict(checks=[['other', '0x1008', 'bind']])):
+            with patch.dict(kept, change), self.assertRaises(ValueError):
+                self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_may_not_lose_the_survivor_but_may_gain_another(self):
+        base, cand = self.discarded_fixture()
+        results = cand['status'][M]['results']
+        results.append(row(S, 0x1008, 8, 'w.obj'))
+        self.discarded_review(base).check(cand)
+        del results[-1], results[2]
+        with self.assertRaisesRegex(ValueError, 'exact copies in other objects'):
+            self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_must_stay_the_same_definition(self):
+        base, cand = self.discarded_fixture()
+        for part in ('exact', 'differing'):         # both copies call x: one REL32 at offset 0, recorded in the COMDAT header
+            sec = self.sections[part]
+            obj = sec[0]
+            obj.symbols.append(dict(name='x', section=0, value=0, type=32, index=3, **{'class': 2}))
+            obj.refs, obj.data = [(0, 3, 20)], obj.data[:-18] + struct.pack('<IH8xB3x', 8, 1, 2)
+            self.sections[part] = (*sec[:4], [0, 0, 0, 0, 1, 1, 1, 1])
+        self.discarded_review(base).check(cand)
+        obj = self.sections['differing'][0]
+        for mut in (patch.dict(obj.symbols[-1], name='y'), patch.dict(obj.sections[0], flags=obj.sections[0]['flags'] | 0x400000)):
+            with mut, self.assertRaisesRegex(ValueError, 'same definition'):
+                self.discarded_review(base).check(cand)
+
+    def test_the_only_copy_of_a_function_may_not_differ(self):
+        base, cand = self.discarded_fixture()
+        self.ledger['images'][M].pop()
+        self.op['evidence']['cases'] = self.controls()
+        for b in (base, cand):
+            del b['status'][M]['results'][2]
+        with self.assertRaisesRegex(ValueError, 'exact copies in other objects'):
+            self.discarded_review(base).check(cand)
+
+    def test_a_static_or_different_function_is_no_discarded_copy(self):
+        base, cand = self.discarded_fixture()
+        for part in ('exact', 'differing'):
+            obj = self.sections[part][0]
+            for mut in (patch.dict(obj.symbols[0], {'class': 3}), patch.dict(obj.sections[0], flags=32),
+                        patch.object(obj, 'data', obj.data[:-4] + b'\x01\0\0\0')):
+                with mut, self.assertRaises(ValueError):
+                    self.discarded_review(base).check(cand)
+        with patch.object(self.sections['differing'][0], 'refs', [(0, 0, 20)]), self.assertRaises(ValueError):
+            self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_keeps_bindings_callers_and_all_other_functions(self):
+        base, cand = self.discarded_fixture()
+        st = cand['status'][M]
+        for mut in (patch.dict(st['bindings'], {S: '0x1007'}), patch.dict(st['conflicts'], {S: ['0x1007', '0x1008']}),
+                    patch.dict(st['results'][0], checks=[]), patch.dict(st['results'][0], status='UNPROVEN')):
+            with mut, self.assertRaises(ValueError):
+                self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_needs_more_matching_original_bytes(self):
+        base, cand = self.discarded_fixture()
+        cand['status'][M]['results'].pop()
+        with self.assertRaisesRegex(ValueError, 'more original bytes'):
+            self.discarded_review(base).check(cand)
+
+    def test_discarded_copy_needs_a_source_witness_for_every_edited_file(self):
+        self.discarded_fixture()
+        for spec in ({}, dict(source=[]), dict(source=[dict(self.WITNESS, witness=' ')]), dict(source=[dict(file=TU)]),
+                     dict(source=[self.WITNESS], note='x')):
+            self.op['discarded'] = spec
+            with self.assertRaises(ValueError):
+                self.apply()
+        self.op['discarded'] = dict(source=[self.WITNESS])
+        patch_ = json.dumps(dict(edits=[dict(file=TU), dict(file=V)])).encode()
+        unit = dict(value=dict(candidate_sha256=A.sha(patch_)), corrections=[self.op])
+        with self.assertRaisesRegex(ValueError, 'every edited file'):
+            C.check_submission(unit, patch_, dict(tus=[]), True)
+        self.op['discarded']['source'].append(dict(self.WITNESS, file=V))
+        C.check_submission(unit, patch_, dict(tus=[]), True)
+
+    def test_discarded_copy_cannot_hide_another_change(self):
+        self.discarded_fixture()
+        for new in (['CODEGEN_EQUIVALENT', '0x1008', 8], ['CONTENT_EQUIVALENT_AMBIGUOUS', '0x1008', 8], ['IGNORED', None, 8], None):
+            self.op['new']['row'] = new
+            with self.assertRaisesRegex(ValueError, 'strict to UNPROVEN'):
+                self.apply()
+
+    def test_without_the_record_a_differing_copy_is_still_refused(self):
+        base, cand = self.discarded_fixture()
+        del self.op['discarded']
+        with self.assertRaises(ValueError):
+            self.discarded_review(base).check(cand)
+        self.assertTrue(L.compare(L.expand(self.ledger), cand['status']))
 
     def fold_fixture(self):
         unit, peer = self.man['translation_units']
@@ -611,6 +752,31 @@ class TestCorrection(unittest.TestCase):
         self.assertIn('0x1008', A.MANIFEST.read_text())
         with self.assertRaisesRegex(ValueError, 'stale old manifest fact'):
             run()
+
+    def test_discarded_copy_is_published_with_the_list_and_checked_again_later(self):
+        base, cand = self.discarded_fixture()
+        self.op['discarded']['source'][0]['file'] = A.tu_text_path(self.man['translation_units'][0])
+        run = self.fake_gate()
+        copies = {'accept-base': base}
+        self.enterContext(patch.object(P.S, 'build', side_effect=lambda folder, pin_rev=None: deepcopy(
+            copies.get((folder / '.label').read_text(), cand))))
+        self.enterContext(patch.object(C, 'section', side_effect=lambda b, k: self.sections[
+            'g' if k[2] == 'g' else 'differing' if k == K and L.rows(b['status'])[K]['status'] == 'UNPROVEN' else 'exact']))
+        self.enterContext(patch.object(P, 'correction_section', C.section))
+        self.enterContext(patch.object(P, 'reproducibility_status', lambda s: {m: v['results'] for m, v in s.items()}))
+        self.enterContext(patch.object(discarded, 'linked', side_effect=lambda b, m, names, s: {n: self.pick for n in names}))
+        result = run(verify_only=True)
+        self.assertFalse((self.root / discarded.TABLE).exists())
+        result = run()
+        listed, = discarded.load(self.root)
+        self.assertEqual([listed[c] for c in discarded.COLUMNS[:7]], [M, O, S, '0x1008', '8', EXACT, 'v.obj'])
+        self.assertTrue((self.root / A.suites.correction_path('renderer', listed['correction'] + '.json', self.root)).exists())
+        self.assertNotIn('\t'.join((O, S)), (self.root / 'recon/state/toy.ren.tsv').read_text())
+        self.assertIn('no longer counted as strict', Path(result['review_card']).read_text())
+        # An unrelated later promotion: the copy still differs, and the linker now selects it.
+        self.pick = dict(object=O, rva='0x2000')
+        with self.assertRaisesRegex(RuntimeError, 'not an exact copy'):
+            discarded.verify(cand, discarded.load(self.root), None)
 
     def change_parent(self, relevant=False):
         man = json.loads(A.MANIFEST.read_bytes())

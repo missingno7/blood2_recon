@@ -13,6 +13,7 @@ from pathlib import Path
 import agentlib as A
 import coff
 import coff_alias
+import discarded
 import ledgercheck as L
 import objmatch
 import pefile
@@ -41,6 +42,11 @@ def check_submission(unit, submission, scope, patch):
     """Revalidate the frozen candidate before compiling. apply_edits checks patch preimages."""
     value = unit['value']
     require(value.get('candidate_sha256') == A.sha(submission), 'wrong candidate bytes')
+    edited = {e['file'] for e in json.loads(submission)['edits']} if patch else {A.tu_text_path(scope['tus'][0])}
+    for op in unit['corrections']:
+        if 'discarded' in op:
+            require({w['file'] for w in op['discarded']['source']} == edited,
+                    'every edited file needs its own source witness: ' + ', '.join(sorted(edited)))
     if patch:
         require('source_sha256' not in value, 'patch preimages belong in base_sha256')
         return
@@ -88,7 +94,7 @@ def _facts(t, m, symbol):
 def apply_op(man, op, report, number):
     """Compare-and-swap a single fact on the manifest copy inside apply_delta."""
     fields = {'op', 'module', 'old', 'new', 'accepted', 'reason', 'evidence'}
-    require(isinstance(op, dict) and fields <= set(op) <= fields | {'classification', 'alias'} and
+    require(isinstance(op, dict) and fields <= set(op) <= fields | {'classification', 'alias', 'discarded'} and
             op['op'] == 'correct' and isinstance(op['reason'], str) and op['reason'].strip() and
             isinstance(op['evidence'], dict), 'incomplete or mixed correction op')
     m, old, new = op['module'], op['old'], op['new']
@@ -139,6 +145,17 @@ def apply_op(man, op, report, number):
         require(not any(x['module'] == m and x.get('classification', {}).get('rva') ==
                         op['classification'].get('rva') for x in changes), 'duplicate classification')
         classify(man['modules'][m], m, op['classification'])
+    if 'discarded' in op:
+        spec = op['discarded']
+        require(set(op) == fields | {'discarded'} and a == b and old['tu'] == new['tu'] and old['fact'] is new['fact'] is None and
+                op['accepted'] and op['accepted'] == old['row'] and old['row'][0] in A.STRICT and
+                new['row'] and new['row'][:2] == ['UNPROVEN', None] and
+                op['evidence'].get('idiom') == 'coff-section' and op['evidence'].get('caller') is None,
+                'a discarded copy keeps its identity and changes from strict to UNPROVEN, nothing else')
+        require(isinstance(spec, dict) and set(spec) == {'source'} and isinstance(spec['source'], list) and spec['source'] and
+                all(isinstance(w, dict) and set(w) == {'file', 'change', 'witness'} and
+                    all(isinstance(v, str) and v.strip() for v in w.values()) for w in spec['source']),
+                'a discarded copy needs file, change and witness of every source edit')
     if 'alias' in op:
         spec = op['alias']
         require(A.SUITE == 'renderer' and 'classification' not in op and not op['accepted'] and
@@ -350,6 +367,11 @@ def witness(build, rows, module, spec, symbol, target, native=None):
 def comdat_definition(native, start, size, sec, name):
     """Whole external IMAGE_COMDAT_SELECT_ANY including padding and COFF addends."""
     check_section(native, start, size, sec)
+    return comdat_shape(size, sec, name)
+
+
+def comdat_shape(size, sec, name):
+    """The section is one external select-any COMDAT. Says nothing about the original bytes."""
     o, i, fs, data, _ = sec
     header = o.sections[i]
     symbols = [s for s in o.symbols if s['section'] == i+1]
@@ -389,6 +411,25 @@ def incoming(status, name, rva):
                              for i, (n, t, how) in enumerate(r['checks']) if related(n, t)),
                 slots=sorted((v['vtable'], *slot) for v in status.get('vtables', [])
                              for slot in v['slots'] if related(slot[1], slot[2])))
+
+
+def keeps_graph(before, after, dropped):
+    """Bindings, conflicts, vtable slots and every strict call stay. Newly strict callers may join, at the same address."""
+    calls = [c for c in before['calls'] if tuple(c[:2]) not in dropped]
+    return (all(before[f] == after[f] for f in ('bindings', 'conflicts', 'slots')) and
+            all(c in after['calls'] for c in calls) and
+            {c[5] for c in after['calls']} <= {c[5] for c in before['calls']} | {t for _, t in before['bindings']})
+
+
+def coverage(rows, module):
+    """Merged strict intervals of one image."""
+    out = []
+    for lo, n in sorted(_extent(r) for k, r in rows.items() if k[0] == module and _strict(r)):
+        if out and lo <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], lo + n)
+        else:
+            out.append([lo, lo + n])
+    return out
 
 
 def check_absent(native, sec):
@@ -708,8 +749,10 @@ def _check_row(build, k, side, row, *, baseline=False):
 
 class Review:
     """Check proposed changes against the old ledger, baseline and each fresh output."""
-    def __init__(self, unit, candidate, ledger, baseline, man):
+    def __init__(self, unit, candidate, ledger, baseline, man, link=None):
         self.ops = unit['corrections']
+        self.link = link or discarded.linked
+        self.diverging = {key(op, 'old') for op in self.ops if 'discarded' in op}
         self.man = unit['manifest']
         self.base = baseline
         self.before = L.rows(baseline['status'])
@@ -767,6 +810,8 @@ class Review:
         proofs = []
         for op in self.ops:
             proofs.append(self.check_one(op, build, rows))
+        if self.diverging:
+            self.covers_more(rows)
         # A patch can emit additional copies or resolve other objects' bindings. A peer
         # gain cannot be used to smuggle in a second boundary change.
         destinations = {key(op, 'new') for op in self.ops}
@@ -825,6 +870,55 @@ class Review:
                 'changed incoming COMDAT ownership')
         return dict(key=list(k), status='RETIRED_COMDAT', retained=[list(p) for p in sorted(others)],
                     covered=[hex(start), size], physical_loss=0, incoming_sha256=A.digest(graph), **original)
+
+    def covers_more(self, rows):
+        """A copy may differ only for a real gain: no original byte loses its strict cover, and more bytes are covered."""
+        total = 0
+        for m in self.images:
+            old, new = coverage(self.accepted, m), coverage(rows, m)
+            for lo, hi in old:
+                require(any(a <= lo and hi <= b for a, b in new), '%s loses strict bytes in %#x..%#x' % (m, lo, hi))
+            total += sum(b - a for a, b in new) - sum(b - a for a, b in old)
+        require(total > 0, 'a discarded copy may differ only when more original bytes match')
+
+    def diverge(self, op, build, rows, native, start, size):
+        """A copy that the linker discards no longer matches. The original of that copy is lost, so only the kept copy can prove the
+        function. Everything that can be compared with the original must stay as it is."""
+        k = key(op, 'old')
+        m, ob, name = k
+        claim, old, new = self.accepted.get(k), self.before[k], rows[k]
+        require(_extent(claim) == _extent(old) == (start, size) and fact(claim) == fact(old), 'not an accepted copy at this extent')
+        require(new['status'] == 'UNPROVEN' and not new.get('rva') and not new.get('expected'), 'not a merely differing copy')
+
+        def copies(table):
+            return {p for p, r in table.items() if p[0] == m and p[2] == name and _strict(r)}
+        kept = copies(self.accepted) - self.diverging
+        require(kept and not kept & self.keys and copies(self.before) == copies(self.accepted) and kept <= copies(rows),
+                'needs unchanged exact copies in other objects')
+        before = section(self.base, k)
+        original = comdat_copy(native, start, size, before, old)
+        for other in sorted(kept):
+            for result, table in ((self.base, self.before), (build, rows)):
+                require(fact(table[other]) == fact(self.accepted[other]) == fact(claim) and
+                        comdat_copy(native, start, size, section(result, other), table[other]) == original,
+                        'different exact copy or target graph')
+        sec = section(build, k)
+        shape = comdat_shape(new['size'], sec, name)
+
+        def targets(s):
+            names = {x['index']: x['name'] for x in s[0].symbols}
+            return sorted((names[i], typ) for _, i, typ in s[0].relocs(s[1]))
+        require((shape['selection'], shape['flags']) == (original['selection'], original['flags']) and targets(sec) == targets(before),
+                'the copy is no longer the same definition')
+        graphs = [incoming(b['status'][m], name, hex(start)) for b in (self.base, build)]
+        require(not graphs[0]['conflicts'] and self.base['status'][m]['bindings'].get(name, hex(start)) == hex(start) and
+                keeps_graph(*graphs, {p[1:] for p in self.diverging if p[0] == m}), 'changed ownership or callers of the kept copy')
+        pick = self.link(build, m, {name}, section)[name]
+        require((m, pick['object'], name) in kept and rows[m, pick['object'], name]['status'] == 'EXACT_MATCH',
+                'the linker selects %s, which is not an exact copy' % pick['object'])
+        return dict(key=list(k), status='DIVERGENT_DISCARDED_COPY', linked_object=pick['object'], linked_rva=pick['rva'],
+                    retained=[list(p) for p in sorted(kept)], covered=[hex(start), size], physical_loss=0,
+                    differing_code_sha256=shape['code_sha256'], source=op['discarded']['source'], **original)
 
     def fold(self, op, build, rows, native, start, size, sec):
         """A new name for a retained whole section cannot authorize a new boundary."""
@@ -941,6 +1035,9 @@ class Review:
         require(status != 'NOT_LINKED_UNCONFIRMED', 'unconfirmed absence')
         if not new and _strict(old):
             return self.retire(op, build, rows, native, start, size)
+        if 'discarded' in op:
+            require(new, 'the copy is gone: use a retirement')
+            return self.diverge(op, build, rows, native, start, size)
         check_inventory(op.get('classification'), self.man, m, b, start, size, self.accepted, rows)
         prior = _extent(old) or _extent(claim)
         if 'alias' in op:

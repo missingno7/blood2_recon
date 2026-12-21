@@ -6,7 +6,7 @@
 Rows are keyed by (image, object, symbol), so moving a source file changes nothing here. `compare` fails (exit 1) when a strict row
 is lost, when its address or size changes, when original bytes covered by strict rows are no longer covered, or when a verified vtable, a
 NOT_LINKED/IGNORED fact or a binding gets worse. A strict row whose identity moved is listed with the rows that now cover its bytes:
-that needs a reviewed line in recon/baselines/reviewed_moves.tsv and is never silently equal. Read-only for the checkout; the build runs in a scratch tree."""
+that needs a reviewed line in recon/baselines/reviewed_moves.tsv or recon/discarded_copies.tsv and is never silently equal. Read-only for the checkout; the build runs in a scratch tree."""
 import gzip, json, os, subprocess, sys
 from pathlib import Path
 
@@ -15,6 +15,7 @@ import suites
 
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 VERSION = 1
+DISCARDED = Path(__file__).resolve().parent.parent / 'recon' / 'discarded_copies.tsv'
 MOVES = Path(__file__).resolve().parent.parent / 'recon' / 'baselines' / 'reviewed_moves.tsv'
 
 
@@ -24,6 +25,14 @@ def reviewed_moves(path=MOVES):
         return {}
     rows = [l.split('\t') for l in Path(path).read_text(encoding='utf-8').splitlines()[1:] if l]
     return {(r[0], r[1]): r[2] for r in rows}
+
+
+def discarded_copies(path=DISCARDED):
+    """{(image, key): object of the kept copy} of the duplicates that a reviewed correction allows to differ."""
+    if not Path(path).exists():
+        return {}
+    rows = [l.split('\t') for l in Path(path).read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')][1:]
+    return {(r[0], '%s!%s' % (r[1], r[2])): r[6] for r in rows}
 
 
 def git(*args):
@@ -91,9 +100,10 @@ def covered(lo, hi, intervals):
     return any(a <= lo and hi <= b for a, b in intervals)
 
 
-def compare(old, new, log=print, moves=None):
+def compare(old, new, log=print, moves=None, dropped=None):
     failures = 0
     moves = reviewed_moves() if moves is None else moves
+    dropped = discarded_copies() if dropped is None else dropped
 
     def fail(text):
         nonlocal failures
@@ -115,6 +125,9 @@ def compare(old, new, log=print, moves=None):
                 keep = [k for k, n in b['rows'].items() if n[0] in STRICT and n[1:] == r[1:]]
                 if moves.get((image, key)) in keep:
                     log('note %s: reviewed move %s %s -> %s' % (image, r[1], key, moves[image, key]))
+                elif now and '%s!%s' % (dropped.get((image, key)), key.split('!', 1)[1]) in keep:
+                    log('note %s: discarded copy %s differs now; the linked copy of %s is still exact at %s' % (
+                        image, key, dropped[image, key], r[1]))
                 elif keep:
                     moved.append('%s %s -> %s' % (r[1], key, ', '.join(keep)))
                 else:

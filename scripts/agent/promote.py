@@ -6,7 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
 import evidence as E
+import discarded
 import ledgercheck
+from correction import section as correction_section
 import transaction as T
 import knowledge as K
 from search import (parse_rvas, with_rvas, prepare_candidate, region_feedback, failure_summary,
@@ -347,9 +349,13 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             gained, weakened, per = target_gate(B['status'], C['status'], fn)
             report['target'] = per
             protected = B['status']
+            listed = discarded.load()
             if audit:
                 report['row_changes'] = audit.transitions(C)
                 proofs = audit.check(C)
+                listed += [dict(zip(discarded.COLUMNS, (*p['key'], *map(str, p['covered']), op['accepted'][0], p['linked_object'],
+                                                        unit['identity'], op['reason'])))
+                           for op, p in zip(audit.ops, proofs) if p.get('status') == 'DIVERGENT_DISCARDED_COPY']
                 protected = audit.unchanged(B['status'])
                 # Keep raw departures and arrivals in row_changes. Relabelling an
                 # existing strict extent is not a target gain.
@@ -374,6 +380,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             if bad:
                 retained = retain_refusal('strict-peers', inputs=inputs, baseline=broot, candidate=croot)
                 raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
+            # A listed copy that differs must still be one that the linker discards, whatever this change was.
+            checked = discarded.verify(C, listed, correction_section)
+            if checked:
+                report['discarded_copies'] = checked
             report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
             if region and not audit:
                 report['region_feedback'] = region_feedback(C,B,scope)[0]
@@ -423,6 +433,8 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 ledger = ledgercheck.updated(ledger, C['status'], suite, croot)
             sources = dict(publish)
             publish.update(ledgercheck.state_files(ledger))
+            if listed != discarded.load():
+                publish[discarded.TABLE] = discarded.text(listed)
             if audit:
                 # The evidence and the exact changes belong to the same rollback journal as the ledger.
                 record = A.suites.correction_path(A.SUITE, unit['identity'] + '.json', A.ROOT)
@@ -457,6 +469,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                         review['protected'] += ('\n\nFolded `%s` onto the retained %s (%d bytes). '
                                                 'Zero additional image bytes.' %
                                                 ('!'.join(proof['key']), *proof['fold']['extent']))
+                    if proof.get('status') == 'DIVERGENT_DISCARDED_COPY':
+                        review['protected'] += ('\n\nThe discarded copy `%s` differs now and is no longer counted as strict. The '
+                                                'linked program has the exact copy of `%s`. %s lists it.' %
+                                                ('!'.join(proof['key']), proof['linked_object'], discarded.TABLE))
                     if proof.get('status') == 'RETIRED_COMDAT':
                         review['protected'] += ('\n\nRetired duplicate COMDAT `%s` at %s. '
                                                 'All %d bytes remain strict in %d retained copies.' %

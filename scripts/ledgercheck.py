@@ -299,6 +299,16 @@ def status_report(root=suites.ROOT, apply=False):
                  '|---|---:|---:|---:|---:|']
         lines += ['| %s | %d | %d | %d | %d |' % (m,c['strict_functions'],c['strict_bytes'],
                     c['statuses']['EXACT_MATCH'],c['statuses']['FUNCTION_MATCH_STRICT']) for m,c in counts.items()]
+        table = root / 'recon/discarded_copies.tsv'
+        if table.exists():
+            strict = {(m, r[0], r[1]) for m, rr in ledger['images'].items() for r in rr}
+            rows_ = [l.split('\t') for l in table.read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')][1:]
+            open_ = [r for r in rows_ if tuple(r[:3]) not in strict]
+            lines += ['', '## Discarded copies that differ', '',
+                      'Not counted above. The linker drops these duplicates of a function, and the copy that it keeps is exact.',
+                      'See [CORRECTIONS.md](CORRECTIONS.md) and `recon/discarded_copies.tsv`.', '',
+                      '| image | object | function | address of the kept copy | kept copy from |', '|---|---|---|---|---|']
+            lines += ['| %s | %s | `%s` | %s | %s |' % (r[0], r[1], r[2], r[3], r[6]) for r in open_]
         (root/'docs').mkdir(exist_ok=True)
         (root/'docs/STRICT_STATUS.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
     return counts

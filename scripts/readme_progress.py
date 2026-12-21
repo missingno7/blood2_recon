@@ -114,6 +114,9 @@ def render():
     lines.append('- Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of '
                  'the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is '
                  'excluded. A function counts when every byte of it is covered by strict rows.')
+    lines.append('- The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours '
+                 'counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. '
+                 '`recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.')
     lines.append(f'- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released '
                  f'source (`scripts/measure.py`, measured {game_date}); CRT/MFC objects are not counted.')
     lines.append('- SDK 24.2a renderer oracles (comparison images, no native inventory): ' + '; '.join(

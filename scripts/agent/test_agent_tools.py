@@ -808,20 +808,22 @@ class CleanBuildTests(Base):
                 self.assertIn('Strict acceptance passed', result['result'])
                 self.assertIn(tu['source'], result['publish'])
                 self.assertEqual(before, A.canonical_inputs())
-            # Actual Intel generated-symbol normalization must still reject a code-byte edit.
-            import coff
-            original=A.ROOT/'build/renderer/d3d.ren/d3d_particles.obj'
-            left=self.tmp/'intel-a/build/renderer/d3d.ren/d3d_particles.obj'
-            right=self.tmp/'intel-b/build/renderer/d3d.ren/d3d_particles.obj'
-            for p in (left,right): p.parent.mkdir(parents=True); p.write_bytes(original.read_bytes())
-            self.assertTrue(P.same_object(left,right))
-            data=bytearray(right.read_bytes()); obj=coff.CoffObj(data)
-            section=next(s for s in obj.sections if s['flags'] & 0x20 and s['size'])
-            data[section['ptr']] ^= 1; right.write_bytes(data)
-            self.assertFalse(P.same_object(left,right))
         finally:
             P.T.publish = real
             A.configure(original_suite)
+
+    def test_intel_symbol_normalization_still_rejects_a_code_byte_edit(self):
+        import coff
+        original=A.ROOT/'build/renderer/d3d.ren/d3d_particles.obj'
+        if not original.exists(): self.skipTest('needs one renderer build in this checkout: python scripts/build_renderer.py')
+        left=self.tmp/'intel-a/build/renderer/d3d.ren/d3d_particles.obj'
+        right=self.tmp/'intel-b/build/renderer/d3d.ren/d3d_particles.obj'
+        for p in (left,right): p.parent.mkdir(parents=True); p.write_bytes(original.read_bytes())
+        self.assertTrue(P.same_object(left,right))
+        data=bytearray(right.read_bytes()); obj=coff.CoffObj(data)
+        section=next(s for s in obj.sections if s['flags'] & 0x20 and s['size'])
+        data[section['ptr']] ^= 1; right.write_bytes(data)
+        self.assertFalse(P.same_object(left,right))
 
 
 class LedgerTests(Base):
