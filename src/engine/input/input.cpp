@@ -1061,7 +1061,7 @@ void input_ReadInput(InputMgr *pMgr, unsigned char *pActionsOn, float axisOffset
 				pTrigger = pDevice->m_Triggers.GetNext(pos);
 
 				if (pTrigger->m_InputType == Input_PushButton) {
-					addAmt = (float)pTrigger->m_State * pTrigger->m_Scale;
+					addAmt = pTrigger->m_State * pTrigger->m_Scale;
 				} else {
 					if (pTrigger->m_InputType != Input_Pov &&
 						pTrigger->m_bRateInitialized) {

@@ -282,7 +282,7 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 	if(changeFlags & CF_FLAGS)
 	{
 		pPacket->WriteWord((D_WORD)pObj->m_Flags);
-		pPacket->WriteDWord((DDWORD)pObj->m_UserFlags);
+		pPacket->WriteDWord(pObj->m_UserFlags);
 		}
 
 	if(changeFlags & CF_RENDERINFO)

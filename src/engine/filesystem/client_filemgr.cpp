@@ -437,7 +437,7 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
 
     if(pDesc->m_FileType == FILE_SERVERFILE)
     {
-        pFile = cf_FindServerFile(pMgr, (unsigned short)pDesc->m_FileID);
+        pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
         if(!pFile)
             return 0;
 

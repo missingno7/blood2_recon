@@ -254,7 +254,7 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
 
             while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
                 if (msg.message == WM_QUIT) {
-                    nExitValue = (int)msg.wParam;
+                    nExitValue = msg.wParam;
                     goto END_MAINLOOP;
                 }
 
@@ -362,8 +362,8 @@ case WM_KEYDOWN:
 	}
 	if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
 	{
-		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)wParam;
-		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = (BOOL)(lParam & 0x7FFF);
+		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = wParam;
+		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = (lParam & 0x7FFF);
 		++g_ClientGlob.m_nKeyDowns;
 	}
 	return 0;
@@ -395,7 +395,7 @@ case WM_KEYUP:
 	}
 	else if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyUps < MAX_KEYBUFFER)
 	{
-		g_ClientGlob.m_KeyUps[g_ClientGlob.m_nKeyUps++] = (DWORD)wParam;
+		g_ClientGlob.m_KeyUps[g_ClientGlob.m_nKeyUps++] = wParam;
 	}
 	return 0;
 }
@@ -404,7 +404,7 @@ case WM_CHAR:
 {
 	if (dsi_IsConsoleUp() && wParam != 0x60 && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
 	{
-		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)(wParam & 0x7F);
+		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (wParam & 0x7F);
 		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] =
 			(BOOL)(((DWORD)lParam >> 14) & 1);
 		++g_ClientGlob.m_nKeyDowns;

@@ -817,7 +817,7 @@ void cm_HandleMaxFPS(DDWORD frameTicks)
 		g_CV_MaxFPS = 200.0f;
 
 	minFrameTime = 1.0f / g_CV_MaxFPS;
-	frameTime = (float)frameTicks / (float)cnt_NumTicksPerSecond();
+	frameTime = (float)frameTicks / cnt_NumTicksPerSecond();
 	if(frameTime < minFrameTime)
 	{
 	startTime = time_GetTime();

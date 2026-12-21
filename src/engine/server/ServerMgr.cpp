@@ -1951,7 +1951,7 @@ void BPrint(char *pMsg, ...)
 	va_end(marker);
 
 		cPacket = packet_Get();
-		cPacket->WriteByte((DBYTE)0);
+		cPacket->WriteByte(0);
 		cPacket->WriteString(msg);
 		SendServerMessage(g_pServerMgr, 13, cPacket, MESSAGE_GUARANTEED);
 	}
