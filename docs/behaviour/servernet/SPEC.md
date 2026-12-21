@@ -416,7 +416,7 @@ SetObjectSFXMessage stores a copy excluding the packet ID and updates BSP eligib
 
 ## OpenBlood2 divergences
 
-47 rules give **36 divergent**, **10 missing** and **1 equivalent**. Divergent means an implementation exists with different semantics. Missing means the specific engine contract has no counterpart in the inspected path. Equivalent is limited to the stated scope. Rankings prioritize simulation and presentation over compatibility with old wire bytes. Paths below are relative to `D:/Prog/OpenBlood2/`. The rule ID links to the original evidence.
+47 rules give **36 divergent**, **10 missing** and **1 equivalent**. Divergent means an implementation exists with different semantics. Missing means the specific engine contract has no counterpart in the inspected path. Equivalent is limited to the stated scope. Rankings prioritize simulation and presentation over compatibility with old wire bytes. Paths below are relative to `OpenBlood2/`. The rule ID links to the original evidence.
 
 ### High impact
 

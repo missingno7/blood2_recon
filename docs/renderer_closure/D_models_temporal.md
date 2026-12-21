@@ -185,7 +185,7 @@ The original timing must not change: one RenderScene per client loop, with the e
 
 ## Corrections to existing docs/headers
 
-1. docs/seed_pass/port_notes/model.md "Lighting": *"transformed by the inverse view matrix. That makes it camera-relative: the light comes from above and behind the viewer"* → **wrong**. ViewParams+0x9c is S·Rᵀ·T(−pos), the world→camera matrix (NATIVE d3d.ren 0x143b6..0x14621), so the model light is the fixed world direction normalize(0,2,1). The same error is in D:/Prog/LithTech-1-Renderer/source/vulkan_renderer.d:3488-3493 (`2*up − forward`).
+1. docs/seed_pass/port_notes/model.md "Lighting": *"transformed by the inverse view matrix. That makes it camera-relative: the light comes from above and behind the viewer"* → **wrong**. ViewParams+0x9c is S·Rᵀ·T(−pos), the world→camera matrix (NATIVE d3d.ren 0x143b6..0x14621), so the model light is the fixed world direction normalize(0,2,1). The same error is in LithTech-1-Renderer/source/vulkan_renderer.d:3488-3493 (`2*up − forward`).
 2. recon/renderer/common/common_draw.cpp:46-48 and d3d_model_core.cpp ViewParams field names `m_mInvView`(+0x9c) / `m_mView`(+0x11c) are misleading. +0x9c = world→camera (rigid, × view-box scale); +0x11c = FOV-scale·shear·(+0x9c) ("normalized clip camera space" for the 45° clippers). The labels are OURS and should be renamed or annotated.
 3. renderer_port_abi.md 4.3 "0xa8 UV/frame data (0x30 per frame)" → per-face texel UVs, 0x18 B per face. 0x30 is the per-LOD-level stride (2 faces). STRICT Client 0x36960/0x36070; NATIVE d3d.ren 0x5740..0x5776.
 4. d3d_model_core.cpp `ours_ModelFrame`, `frameStarts`, `ours_ModelBaseFrame` are LOD quantities (LOD index, LOD vertex-start table, LodOffset CV), not animation frames.

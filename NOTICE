@@ -1,0 +1,45 @@
+blood2_recon
+A source reconstruction of Blood II: The Chosen
+Copyright 2026 The blood2_recon contributors
+
+Blood II: The Chosen, Blood II: The Nightmare Levels and the LithTech engine
+were created by Monolith Productions. Copyrights and trademarks belong to
+their respective owners. Original copyright notices are kept in the files that
+carry them.
+
+This is an independent community project for preservation and modernization.
+It is free and non-commercial. It is not affiliated with, sponsored by or
+endorsed by the owners of Blood II or LithTech.
+
+The repository contains no game data, retail programs, game libraries or
+compilers. Playing the game needs a legally obtained copy of Blood II.
+Bundles that add commercial game files are not part of this project.
+
+
+Material from others
+
+Blood II source release, Monolith Productions, 1999
+    src/game, src/engine/public and the released headers in src/libraries.
+    Released so that the community could make modifications for the game.
+    Terms: src/game/EULA.txt.
+
+LithTech Jupiter, Monolith Productions, LithTech Inc. and Touchdown
+Entertainment
+    Several engine files are adapted from public copies of its source:
+    https://github.com/jsj2008/lithtech and https://github.com/no-lith/Jupiter
+    Both describe it as released under the GNU General Public License.
+
+AVP2-Reconstructed, by lemiur and contributors
+    https://github.com/lemiur/AVP2-Reconstructed
+    Many engine files began as an adaptation of this reconstruction of a later
+    LithTech version. It is dedicated to the public domain under CC0 1.0, except
+    for files marked GPL-2.0-or-later.
+
+No One Lives Forever source release, Monolith Productions
+    Starting point for src/libraries/barelist/BareList.cpp,
+    src/engine/core/quat_lt1.h and src/renderer/d3d/d3d_quat_convert.cpp.
+
+Reference only
+    The symbols of Monolith's own Shogo: Mobile Armor Division releases, and
+    LithTech-1-Renderer (https://github.com/Five-Damned-Dollarz/LithTech-1-Renderer),
+    helped to identify names and data layouts.

@@ -1,9 +1,9 @@
 # Renderer reconstruction, phase 9
 
-Worker: `renderer-phase9`, dedicated worktree `D:\Prog\blood2_recon_wt_renderer`,
+Worker: `renderer-phase9`, dedicated worktree `blood2_recon_wt_renderer`,
 branch `renderer-phase9`, base `c278559`. The main checkout was read only for
 oracle images, surviving sources, and prior ignored experiment artifacts.
-`BLOOD2_ORACLE_ROOT=D:\Prog\blood2_recon` and `PYTHONHASHSEED=0` were retained.
+`BLOOD2_ORACLE_ROOT=<main checkout>` and `PYTHONHASHSEED=0` were retained.
 Six requested GPT-6-Luna workers used separate private scratch directories;
 this worker alone integrated canonical renderer changes. No commit was made.
 

@@ -1,0 +1,21 @@
+This repository holds material of different origins, so it has no single licence.
+
+  scripts/, tools/, docs/, recon/, analysis/
+      MIT License: LICENSES/MIT.txt
+
+  src/engine/, src/renderer/, src/libraries/, src/drivers/
+      GNU General Public License, version 2 or later: LICENSES/GPL-2.0-or-later.txt
+      This covers the contributions of this project and the text adapted from
+      the LithTech Jupiter engine source and from AVP2-Reconstructed.
+      It does not cover the files that Monolith released with the Blood II
+      source in 1999, such as src/engine/public.
+
+  src/game/, and the files marked "monolith-release" or "nolf-release" in
+  recon/knowledge/licensing/source_origins.tsv
+      Copyright Monolith Productions. The terms of the original release apply:
+      src/game/EULA.txt. This project grants no rights to them.
+
+These grants cover only what the contributors can license. They do not change
+any right that the original copyright holders have in Blood II or LithTech.
+
+NOTICE has the credits and the disclaimer. docs/licensing.md has the details.

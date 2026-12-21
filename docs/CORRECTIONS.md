@@ -7,7 +7,7 @@ Use `promote.py --correction` when a specific earlier interpretation conflicts w
 Run at the worktree root on the proposal's parent manifests, sources and accepted state, with the historical toolchains installed. Current manifests are in `recon/manifests/` and correction records in `recon/corrections/<suite>/`. The saved `.patch` is the supplied JSON patch, retained byte-for-byte including its line endings. On a worktree set `BLOOD2_ORACLE_ROOT` to the checkout containing read-only inputs.
 
 ```powershell
-$env:BLOOD2_ORACLE_ROOT = 'D:\Prog\blood2_recon'
+$env:BLOOD2_ORACLE_ROOT = 'C:\path\to\main-checkout'
 python -B scripts/agent/promote.py --suite renderer --tu src/renderer/d3d/d3d_sky_objects.cpp --patch --correction recon/experiments/corrections/sdk-d3d-sky.json --verify-only recon/experiments/corrections/sdk-d3d-sky.patch
 python -B scripts/agent/receipts.py --read recon/results/20261212T180244469371Z-worker-549d565141cd.json
 python -B scripts/agent/test_correction.py

@@ -16,6 +16,13 @@
 #include "matrix_ops.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free, sb_Init2, sb_Term
+#include "r_lighting.h"
+#include "r_scene.h"
+#include "r_world_bsp.h"
+#include "r_frame.h"
+#include "d3d_clip_state.h"
+#include "r_console_vars.h"
+#include "d3d_panning_sky.h"
 
 
 // UserPortal_t pointer name is supported by Shogo Linux soft/glx and Mac renderer symbols.
@@ -25,12 +32,6 @@ struct UserPortal_t
 	uint32		m_Unknown00[3];
 	DVector		m_Center;					// +0x0c
 	DVector		m_Dims;						// +0x18 half extents
-};
-
-struct LightLink
-{
-	LightLink	*m_pNext;					// +0x00
-	void		*m_pLight;					// +0x04
 };
 
 struct LitWorldPoly
@@ -53,8 +54,6 @@ int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 
 
 // OURS: fields established from the LT1 renderer reads.
-struct LMSceneDesc { int m_DrawMode; uint8 m_Prefix[0x84]; DVector m_ViewMin, m_ViewMax; };
-struct WorldBsp { uint8 m_Prefix[0xe0]; DVector m_ExtentsMin, m_ExtentsMax; };
 LMSceneDesc *g_pSceneDesc;
 WorldBsp *g_pWorldBsp;
 
@@ -528,7 +527,6 @@ struct FrameBspLeaf
     uint8 m_Unknown14[0x18];
     FrameBspLeaf *m_Sides[2];               // +0x2c
 };
-struct FramePackedColor { uint8 b, g, r, a; };
 
 // ORIGINAL_JUPITER_SOURCE: copied verbatim from
 // mainassets/external/gh_jupiter/Jupiter/Engine/runtime/render_a/src/sys/d3d/common_draw.h
@@ -585,13 +583,10 @@ int g_nLightmapUploads;
 int g_nLightmapUploadFailures;
 uint32 g_nNumObjectDynamicLights;
 float g_TriAreaDrawn;
-extern uint32 g_ClipMask;
 DVector g_GlobalLightScale;
-extern int g_CV_CoolFog; // CV name/default confirmed from the shipping table; link address 0x10052bec.
 extern int g_CV_LockPVS; // CV name/default confirmed from the shipping table; link address 0x10052bac.
 MainWorld *g_pMainWorld;
 struct SharedTexture;
-struct PanningSkyInfo { SharedTexture *m_pCloudMap; };
 PanningSkyInfo *g_pPanningSkyInfo;
 class TLVertex; TLVertex *g_pClipVerts;
 int r_InitFrustrum(ViewParams *, float, float, float, float, float, float, float,

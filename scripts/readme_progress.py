@@ -121,7 +121,7 @@ def render():
     lines.append(f'- Launcher and setup programs ({", ".join(LAUNCHERS)}; {launch:,} first-party bytes) are classified '
                  'but not counted; GOALS.md reconstructs them only when their value justifies it.')
     lines.append('- Linking runnable executables, first-party resources and gameplay validation are separate closure '
-                 'steps; see [docs/STRICT_STATUS.md](docs/STRICT_STATUS.md) for per-image strict counts.')
+                 'steps; `recon/state` lists the strict functions per image.')
     lines += ['', END]
     return '\n'.join(lines)
 

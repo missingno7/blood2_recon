@@ -1,7 +1,7 @@
 # Blood II engine behaviour reference
 
 Behaviour specifications derived from the verified reconstruction, written to make the OpenBlood2 fork
-(`D:/Prog/OpenBlood2`, base v0.7.0) behave like the retail engine. Static analysis, 2026-12-13.
+(`OpenBlood2`, base v0.7.0) behave like the retail engine. Static analysis, 2026-12-13.
 
 Every rule cites the reconstructed function that defines it (image, translation unit, RVA). Rules resting
 on code that is not yet strict are labelled as such. Each `divergences.tsv` compares the rule with the

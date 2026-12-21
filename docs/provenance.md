@@ -27,13 +27,12 @@ Oracle material lives under `assets/` (git-ignored, never modified in place). De
 
 The original distribution archives of the source and tools releases (historically `Blood2Src*.exe/zip`
 and `Blood2Tools*.exe` style installers on Monolith's FTP) are not beside the extracted directories.
-Locating and preserving them under `assets/archives/` is tracked in `docs/external_material_survey.md`.
 
-## External material
+## Related engine versions
 
-Tracked in `docs/external_material_survey.md` and `analysis/external_material.json`
-(URL, filename, size, hashes, retrieval date, relevance, original/mirror/leak classification).
+`recon/provenance.json` names the base of each adapted file: repository, commit, path and hash. [licensing.md](licensing.md) describes
+those sources and their terms.
 
 ## Toolchains
 
-Tracked in `docs/toolchain.md`; raw download provenance JSON under `C:\tools\provenance\`.
+See [toolchain.md](toolchain.md).

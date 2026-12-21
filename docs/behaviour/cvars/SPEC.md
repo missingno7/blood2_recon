@@ -8,7 +8,7 @@ The engine starts with **Prediction = 0**, **AutoDeactivate = 0** and **FarZ = 1
 
 ## Scope and evidence
 
-This is a static reading of the retail reconstruction and the local `D:/Prog/OpenBlood2` source. No game, build or verification run was performed. An initial value here comes from linked storage, a descriptor, or an API initializer as identified below. Installed configuration, caller choices and game scripts can replace it. The table covers the complete fixed engine and renderer registries plus named lookups and adjacent startup, command and sound settings found in the surveyed code. Arbitrary assignments, action accumulators, programs registered by a shell, game-defined world properties and user-selected bindings form an open namespace.
+This is a static reading of the retail reconstruction and the local `OpenBlood2` source. No game, build or verification run was performed. An initial value here comes from linked storage, a descriptor, or an API initializer as identified below. Installed configuration, caller choices and game scripts can replace it. The table covers the complete fixed engine and renderer registries plus named lookups and adjacent startup, command and sound settings found in the surveyed code. Arbitrary assignments, action accumulators, programs registered by a shell, game-defined world properties and user-selected bindings form an open namespace.
 
 The 70 engine rows and 95 renderer rows represent **163 distinct case-insensitive keys**. Two pairs overlap. `MasterPaletteMode` starts at 2 in engine storage and an absent key becomes 0 at renderer creation. `LODScale` and `LodScale` share text and default to 1. Twelve more named console values bring the union to **175**. The other 60 settings include command state, fixed globals, launch options and audio fields. They are not additional console names.
 
@@ -673,7 +673,7 @@ Of 320 rules, **265 missing**, **54 divergent** and **1 equivalent** describe th
 4. **Sample renderer settings at the original boundaries.** Start with FarZ, fog and filtering. Preserve the client float values, cache invalidation and texture creation timing.
 5. **Honor Prediction = 0 for remote objects.** Bypass the fixed interpolation delay on the default path. Keep local player prediction independent.
 
-Paths in this section are relative to `D:/Prog/OpenBlood2`. Each listed ID refers to the native rule above. In each group apply the fix to those exact rows, including their cited handlers or readers. [divergences.tsv](divergences.tsv) expands groups into individual rows with the original witnesses. For missing interfaces the implementation site is the closest relevant entry point inspected. Treat suggestions involving a question mark as provisional. Do not copy unsafe buffer handling or infer behavior for a binding with no identified reader.
+Paths in this section are relative to `OpenBlood2`. Each listed ID refers to the native rule above. In each group apply the fix to those exact rows, including their cited handlers or readers. [divergences.tsv](divergences.tsv) expands groups into individual rows with the original witnesses. For missing interfaces the implementation site is the closest relevant entry point inspected. Treat suggestions involving a question mark as provisional. Do not copy unsafe buffer handling or infer behavior for a binding with no identified reader.
 
 ### High impact
 

@@ -9,6 +9,7 @@ defined in more than one file. The rule now is **one owner per declaration, incl
 |---|---|---:|---:|
 | Renderer | `86c1cdc29` | 61 | 1,037 to 438 |
 | Engine | `2c3d9d12e` | 66 | 590 to 367 |
+| Renderer, second round | see `git log` | 8 | 146 of 202 local declarations gone |
 
 Sites are lexical counts by the two workers, including version branches; `console.cpp` was left out of the engine change
 afterwards, so its few sites are still local. No accepted strict row, vtable, conflict or absence fact changed in any of the
@@ -27,8 +28,9 @@ lists the rest with what each selects and the strict rows lost without it.
 | `why_local` | Engine | Renderer | Meaning |
 |---|---:|---:|---|
 | changes code | 766 | 31 | Trying the shared declaration changed accepted functions. The first lost rows are listed. |
-| refused by source check | 0 | 130 | The unit holds asm or pragma code, and the source gate could not show that new includes leave it alone. |
-| not tested | 1,072 | 41 | Found by the survey; nobody has tried it yet. |
+| refused by source check | 0 | 20 | The unit holds asm or pragma code, and the source gate could not show that new includes leave it alone. |
+| other record layout | 0 | 5 | The owner's record lacks a member this unit uses. |
+| not tested | 1,072 | 0 | Found by the survey; nobody has tried it yet. |
 
 These are rows of the survey, not types: one type tried in ten units gives ten rows. "Not tested" is open work, not a proven limit.
 The "refused" group predates [the measured check](WORKFLOW.md) (`scripts/agent/expansion.py`) and can be tried again.

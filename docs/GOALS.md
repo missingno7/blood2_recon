@@ -53,9 +53,8 @@ Every reconstructed function/subsystem carries a provenance class, e.g. `ORIGINA
 Reconstructed names/comments/layouts are labelled as ours; behaviourally-correct-but-unproven and
 other-generation code are labelled as such. Prefer uncertainty labels to invented certainty.
 
-The private working repository stores normal reconstructed source in `src/`, including seed-derived text,
-with ancestry recorded in `recon/provenance.json`. Copy-range metadata and seed-text auditing are
-optional future public-export tooling, not requirements of private builds or promotion.
+Reconstructed source is stored as ordinary source in `src/`, including text adapted from related engine versions. Its ancestry is
+recorded in `recon/provenance.json`, and the terms in [licensing.md](licensing.md).
 
 ## 8. Third-party middleware is out of scope
 Microsoft runtimes, DirectX, Miles, codecs, GameSpy internals, system DLLs: use authentic binaries

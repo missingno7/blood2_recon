@@ -186,7 +186,7 @@ inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
 #include "r_sprite_transform.h"
 // The triangle classifier of the model shadow unit (0x8610): 0 inside, 1 outside, else crossing (*pOutFlags = the
 // planes still to clip). Name of the kept definition OURS.
-extern int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes, TLVertex *v0, TLVertex *v1, TLVertex *v2);
+#include "d3d_model_shadow_geometry.h"
 
 // The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
 // texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).

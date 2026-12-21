@@ -134,7 +134,7 @@ static inline OursShadowClassification ours_ClassifyShadowTriangle_08610(uint32 
 
 #else
 typedef int OursShadowClassification;
-extern int ours_ClassifyShadowTriangle_08610(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
+#include "d3d_model_shadow_geometry.h"
 #endif
 
 // The shared clippers and their dispatcher (d3d_clipper.h), expanded inline in the clipped path below.

@@ -1,16 +1,22 @@
-# Blood II: The Chosen — build reconstruction
+# Blood II: The Chosen, reconstructed source
 
-Matching reconstruction of the Blood II (Monolith, 1998–99) build from surviving original material:
-retail binaries, official patches, the official Blood II source release, tools, and the Nightmare
-Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](docs/GOALS.md)). Source layout: [`docs/architecture.md`](docs/architecture.md). Status and findings: [`docs/STATUS.md`](docs/STATUS.md); toolchain evidence:
-[`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
-external material: [`docs/external_material_survey.md`](docs/external_material_survey.md).
+The source code of Blood II (Monolith Productions, 1998) and its LithTech 1 engine, in a form that compiles back into the original
+machine code.
 
-## Progress
+Monolith released the source of the game modules in 1999. The engine, the renderers and the sound drivers were never released. This
+project reconstructs them function by function. A function counts as done only when the original compiler produces the same bytes as the
+original program, and every address in it points to the right place.
 
-Only byte-identical (STRICT) functions count toward these bars. Each bar is measured against the original
-images' first-party code, so it can only grow by proving more of the original. Regenerate with
-`python scripts/readme_progress.py`.
+The goal is a faithful native version of Blood II and The Nightmare Levels for modern systems, based on SDL3 and running on the
+original game data. That port has not started. This repository is the verified base for it.
+
+## Status
+
+- The game code matches the original 2.1 programs and the expansion completely.
+- The engine and the Direct3D renderer are complete as source, and nearly all of their functions are proven identical.
+- `Client.exe` and `Server.dll` link from this source and run in the original game: a new game starts, the first level loads, and a
+  dedicated server runs a map.
+- The software renderer is mostly not reconstructed. It serves as a reference only, because the port will not need it.
 
 <!-- progress:begin -->
 
@@ -30,109 +36,94 @@ images' first-party code, so it can only grow by proving more of the original. R
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-12); CRT/MFC objects are not counted.
 - SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 143 strict functions, 26,576 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
-- Linking runnable executables, first-party resources and gameplay validation are separate closure steps; see [docs/STRICT_STATUS.md](docs/STRICT_STATUS.md) for per-image strict counts.
+- Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 
 <!-- progress:end -->
 
-## What is in this private repository
+Update the table with `python scripts/readme_progress.py`.
 
-- **Private working repository:** normal reconstructed source, including source-derived headers and
-  seeded ancestry with a pinned provenance index. Retail game data, disc images, toolchains and
-  auto-generated build output remain external. Oracle material is expected under
-  `assets/` (see `docs/provenance.md` for the expected layout and hashes); toolchains under `C:\tools`
-  (`docs/toolchain.md`).
-- **Included:** ordinary reconstructed source in `src/`, build manifests in `recon/manifests/`,
-  source provenance, accepted per-image state and immutable experiment history.
-  The repository also contains scripts, curated classification (`analysis/components.json`), the external-material
-  record (`analysis/external_material.json`), documentation, and reconstruction changes as
-  evidence-annotated patches against the released source (`recon/patches/<series>/`).
+## What you need
 
-## Regenerating the generated artifacts
+This repository holds source code, tools and documentation. It does not contain game data, original programs, libraries or compilers.
 
-```
-python scripts/inventory.py      # oracle/manifests/*, analysis/pe_metadata.json, oracle/extracted/*
-python scripts/components.py     # docs/component_inventory.md
-python scripts/measure.py        # build all source-available targets -> analysis/match_status.json
-python scripts/debt.py           # analysis/reconstruction_debt.json, docs/reconstruction_debt.md
-python scripts/engine_inventory.py  # analysis/engine_functions.json, docs/engine_function_inventory.md (no-source modules)
-python scripts/build_engine.py     # compile engine TUs from src/, strict-verify -> analysis/engine_recon_status.json
-python scripts/errnames.py         # RETURN_ERROR original names -> analysis/engine_errnames.json
-python scripts/atlas.py            # analysis/atlas.json, docs/atlas.md (reconstruction atlas)
-python scripts/seedsweep.py --seed avp2 --module Client.exe --module Server.dll
-python scripts/leverage.py --top 40 # analysis/leverage.json, docs/leverage.md
-python scripts/build_drivers.py     # compile and strictly verify sound/music drivers
-python scripts/build_renderer.py    # compile and strictly verify renderer TUs
-python scripts/deltaclass.py pe:assets/b2.1/Server.dll:0x13ab pe:assets/b2.1/Client.exe:0x14d0
-python scripts/deltacalib.py [--min-size N] [--exclude-ifdef] # raw and filtered cross-module calibration
-python scripts/ledgercheck.py --baseline build/refactor_baseline # per-function migration check
-python scripts/provenance.py diff src/engine/modules/bindmgr.cpp # current vs pinned base
-```
+| To do this | You need |
+|---|---|
+| Read or study the source | Nothing else |
+| Compile and verify it | Windows, Python 3.11 or later with `capstone` and `pefile`, the compilers in [docs/toolchain.md](docs/toolchain.md), and the files of a legally obtained copy of Blood II 2.1 in `assets/` ([layout and hashes](docs/provenance.md)) |
 
-`analysis/atlas_corrections.json` is reviewed evidence and is committed; the atlas JSON and Markdown
-are regenerated from it along with the inventory, strict status and sibling evidence. The
-`deltaclass.py` example compares strict `bm_BindModule` copies without changing strict status.
-`deltacalib.py` prints a fresh same-source positive / nearest-size negative calibration. Seed sweeps
-need their source snapshot, historical toolchain and SDK includes under the paths described
-in the script headers; `--recompile` rebuilds cached seed objects.
+The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the renderers. The scripts look for them in `C:\tools`; set
+`B2_TOOLS` to use another directory.
 
-Dreamcast evidence regeneration (retail disc image stays under ignored `assets/`):
+## Source tree
+
+| Directory | Contents |
+|---|---|
+| [`src/engine`](src/engine) | The LithTech 1 engine: client, server, world, physics, models, networking, resources |
+| [`src/renderer`](src/renderer) | The Direct3D renderer, parts of the software renderer, and what they share |
+| [`src/drivers`](src/drivers) | Sound and interactive music drivers |
+| [`src/libraries`](src/libraries) | Monolith's shared libraries: containers, resource archives, menus |
+| [`src/game`](src/game) | The released game code, with a few corrections that the original programs prove |
+| [`recon`](recon) | What is compiled into which program, the list of proven functions, and the origin of every file |
+| [`scripts`](scripts), [`tools`](tools) | Builds, comparison with the original programs, and research tools |
+
+[docs/architecture.md](docs/architecture.md) describes the programs and how they talk to each other.
+
+## Build and verify
 
 ```
-python scripts/gdrom.py extract "<cue>" build/candidates/kiss_dc/fs
-python scripts/shsyms.py
-python scripts/kiss_dc.py [--report] # analysis/kiss_dc_evidence.json
+python scripts/build_engine.py      # Client.exe and Server.dll functions
+python scripts/build_renderer.py    # renderers
+python scripts/build_drivers.py     # sound and music drivers
+python scripts/measure.py           # game modules, linked and compared as whole files
 ```
 
-Compiler knowledge: `docs/compiler_knowledge.md` (rules in `recon/knowledge/compiler/`, retrieval via
-`python scripts/agent/context.py hints FUNC`); portable VC5 reference: `docs/vc5_compiler_reference.md`.
+Each command compiles the source with the original compiler and compares every function with the original program.
 
-`python scripts/iclidioms.py FILE [FILE...]` counts Intel compiler code-generation idioms in PE images
-or COFF objects. Engine function work uses `scripts/agent/` in scratch copies:
+To change the source, work on a copy and pass the result through the gate. `scripts/agent/promote.py` handles the engine, the renderers and
+the drivers, and `scripts/gate.py` handles the game code. The gate makes three clean builds and refuses a change that loses a proven
+function. [docs/WORKFLOW.md](docs/WORKFLOW.md) explains it.
 
-```
-python scripts/agent/context.py --tu NAME
-python scripts/agent/context.py FUNC --more --diff --seed
-python scripts/agent/search.py FUNC candidates/me/a.cpp candidates/me/b.cpp
-python scripts/agent/promote.py --tu NAME candidates/me/a.cpp
-python scripts/agent/promote.py --recover
-python scripts/agent/test_agent_tools.py [--fast]
-```
+## Documentation
 
-Generated scratch output stays under ignored `build/`; transient `analysis/` reports are listed
-explicitly in `.gitignore`. Checked-in evidence inputs, including seed-pass JSON and
-`analysis/atlas_corrections.json`, remain tracked. `candidates/` and legacy `experiments/` remain scratch-only; useful experiment records are tracked
-under `recon/results/`; compact facts replace retired histories under `recon/knowledge/`.
+| Topic | Page |
+|---|---|
+| Goals and rules of the project | [GOALS.md](docs/GOALS.md) |
+| Structure of the source | [architecture.md](docs/architecture.md), [header_consolidation.md](docs/header_consolidation.md), [source_tree_migration.md](docs/source_tree_migration.md) |
+| Game code and its corrections | [game_source.md](docs/game_source.md) |
+| What stands between this source and a modern port | [portability.md](docs/portability.md), [renderer_modern_interface.md](docs/renderer_modern_interface.md) |
+| How the original game behaves, in detail | [docs/behaviour](docs/behaviour) |
+| How the Direct3D renderer works | [renderer_closure.md](docs/renderer_closure.md) |
+| Code generation of Visual C++ 5 and Intel C++ | [compiler_knowledge.md](docs/compiler_knowledge.md), [vc5_compiler_reference.md](docs/vc5_compiler_reference.md) |
+| Compilers and libraries of the original build | [toolchain.md](docs/toolchain.md) |
+| Functions that do not match yet | [open_functions.md](recon/knowledge/compiler/open_functions.md) |
 
-Game source (released by Monolith, plus our patches): `docs/game_source.md`.
-`scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
-`scripts/build.py` builds one project/configuration with a chosen historical toolchain.
+## How names and comments are marked
 
-`src/libraries/barelist/BareList.cpp` replaces the released BareList archive in normal
-CShell/Object measurement builds. It is compiled with VC5 SP3; the authentic archive stays
-a read-only comparison oracle. This closes source for five library methods without adding
-engine/renderer/driver ledger claims.
+The original programs contain no source names for most of the code. Names come from released headers, related LithTech games with
+debug symbols, and text inside the programs. Where no such evidence exists, the name is ours. Many such names have `Ours` or `ours_` in
+them, or a comment says so. `recon/provenance.json` records where each file came from.
 
-## Reconstruction workflow
+## Legal
 
-Read [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). All three historical suites build
-directly from ordinary source; full builds regenerate accepted per-image state. Engine, four
-renderer images (including SDK oracles), and both drivers share the same scratch/search/promotion gate.
-Promotion protects all eight images and proves a clean rebuild before journaled source/state publication.
-The coordinator reviews and commits. Public copy-range export and its audit are optional tooling.
+Blood II: The Chosen and LithTech were created by Monolith Productions, and all rights belong to their respective owners. This is an
+independent, free and non-commercial community project. It is not affiliated with or endorsed by the owners. It complements the original
+game and needs a legally obtained copy.
 
-The engine/renderer/driver suites compile and verify object files. Linking complete runtime
-executables/DLLs, recovering first-party resources and validating gameplay are separate closure
-steps; an all-eight promotion alone does not establish a runnable game.
+Monolith published the game source in 1999 so that players could make modifications. Its licence contemplates free community
+modifications, but it does not automatically allow redistribution. The source stays under Monolith's copyright and original terms, with
+all notices intact.
 
-```powershell
-python scripts/agent/context.py FUNC --suite engine --body --diff --history
-python scripts/agent/search.py FUNC candidates/me/file.cpp --suite engine
-python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite engine
-python scripts/agent/promote.py --recover
-python scripts/agent/test_agent_tools.py
-```
+The parts of this repository have different origins and terms:
 
-The suite registry can locate ignored oracle images in the main checkout when using a Git worktree;
-set BLOOD2_ORACLE_ROOT explicitly when needed. Historical include order and compiler flags are evidence,
-not formatting preferences. See WORKFLOW.md for source candidates, private headers, neutral maintenance,
-rollback, the ledger, and provenance diff/export.
+- Reconstructed engine, renderers, libraries and drivers: GPL-2.0-or-later, because some files are adapted from LithTech Jupiter
+- Tools, documentation and research data: MIT
+- Released game code and headers: Monolith's terms in [EULA.txt](src/game/EULA.txt)
+
+See [LICENSE](LICENSE), [NOTICE](NOTICE) and [docs/licensing.md](docs/licensing.md).
+
+## Thanks
+
+To Monolith Productions for the game and for releasing its source, and to the people behind
+[AVP2-Reconstructed](https://github.com/lemiur/AVP2-Reconstructed), [OpenBlood2](https://github.com/demonixis/OpenBlood2),
+[LithTech-1-Renderer](https://github.com/Five-Damned-Dollarz/LithTech-1-Renderer) and the archives that keep LithTech games and
+sources available.

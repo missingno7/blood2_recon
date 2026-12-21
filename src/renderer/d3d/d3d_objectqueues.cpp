@@ -14,20 +14,9 @@
 #include "r_object_queues.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
+#include "r_dynamic_light.h"
 
 // The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
-struct LTObject
-{
-	uint32		m_Unknown00[10];
-	uint32		m_Flags;				// +0x28 FLAG_*
-	uint32		m_Unknown2c;
-	uint8		m_ColorR, m_ColorG, m_ColorB, m_ColorA;	// +0x30
-	uint32		m_Unknown34[61];
-	void		*m_pWorldData;			// +0x128 world models: the WorldData (its WorldBsp first)
-	uint32		m_Unknown12c[5];
-	void		*m_pModelData;			// +0x140 models
-};
-
 
 // What ProcessWorldModel looks at: the first polygon's surface flags (layout: soft_device.cpp, renderer.md A07).
 struct QSurface		{ uint32 m_Unknown00[20]; uint32 m_Flags; };				// +0x50
@@ -72,7 +61,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	QWorldBsp *pBsp;
 	ObjectLink *pLink;
 
-	pBsp = *(QWorldBsp**)pObject->m_pWorldData;
+	pBsp = *(QWorldBsp**)*(void **)((uint8 *)pObject + 0x128);
 	if(!pBsp->m_nPolies)
 		return;
 
@@ -130,7 +119,7 @@ void d3d_ProcessModel(LTObject *pObject)
 	DLink *pList;
 	ObjectLink *pLink;
 
-	if(g_CV_DrawModels && pObject->m_pModelData)
+	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
 	{
 		pList = (pObject->m_ColorA == 255) ? &g_SolidModelList : &g_TranslucentModelList;
 

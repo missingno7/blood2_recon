@@ -418,7 +418,7 @@ a modern path may linearise but must document it as an extension.
 Registered but with no direct reader in d3d.ren (NATIVE scan): `Texture4444`, `BumpMap`, `ShadowLight`, `BrightRamps`,
 `SoftBrightScale` (soft.ren), `Saturate` except one read at 0xe2db.
 
-### E.3 Static lighting in the D renderer (D:/Prog/LithTech-1-Renderer) -- audit
+### E.3 Static lighting in the D renderer (LithTech-1-Renderer) -- audit
 
 The lightmaps are baked by Monolith's preprocessor, which is **not** part of any shipped binary; no original code for
 the bake exists. The D renderer's `static_lighting.d` / `world_file.d` read the static lamp objects from the .dat and use a
@@ -429,7 +429,7 @@ Fitted formula (D: `static_lighting.d:7-9`, `modernisation.md:49-58`):
 `cone = (cos t - cos(FOV/2)) / (1 - cos(FOV/2))` for DirLight, 1 for Light; 0..255 display-space units; no N.L.
 
 Reproduction for this closure: `lighting_fit.py` as shipped needs a runtime `d_DumpLighting` dump, so it was **not** run
-as is. Its unmodified `main()` was run on DRLM records rebuilt in memory from the .dat inside `D:/Prog/blood2_check/BLOOD2.REZ`
+as is. Its unmodified `main()` was run on DRLM records rebuilt in memory from the .dat inside `BLOOD2.REZ`
 (layout from STRICT Client `w_LoadWorldBsp`/`w_ReadClientData`); no game launch, no asset bytes written. Scripts and
 numeric results: `build/claude-1012/rclose/scratch_E_materials_lighting/dfit/` (offline_fit.py, extra_checks.py, *_fit.txt).
 

@@ -582,7 +582,7 @@ Subtract used. On expiry copy actual pose back, zero time and unlink. A new pack
 
 ## OpenBlood2 divergences
 
-Paths below are relative to `D:/Prog/OpenBlood2`. Rank reflects expected frequency and severity during play. **Divergent** means a corresponding implementation differs. **Missing** means the specific behavior has no counterpart on the inspected path, even if related features exist. **Equivalent** applies only to the stated scope. Each entry points back to its original rule and evidence. The TSV uses the same order.
+Paths below are relative to `OpenBlood2`. Rank reflects expected frequency and severity during play. **Divergent** means a corresponding implementation differs. **Missing** means the specific behavior has no counterpart on the inspected path, even if related features exist. **Equivalent** applies only to the stated scope. Each entry points back to its original rule and evidence. The TSV uses the same order.
 
 ### Critical impact
 

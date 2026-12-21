@@ -1,6 +1,6 @@
 ﻿# OpenBlood2 v0.7.0 engine survey
 
-Read-only comparison of `D:/Prog/openblood2_ref` against the accepted Blood II engine reconstruction. Scope is OpenBlood2's engine and its engine-facing integration; code under `src/game/original` is not counted as an engine implementation. Classification describes OpenBlood2 coverage against the shipping LithTech/Blood II behavior, not source similarity. Player impact assumes the relevant OpenBlood2 path is used in a running game. `EXACT_MATCH` below is the accepted strict state for the cited reconstruction function/TU.
+Read-only comparison of `OpenBlood2` against the accepted Blood II engine reconstruction. Scope is OpenBlood2's engine and its engine-facing integration; code under `src/game/original` is not counted as an engine implementation. Classification describes OpenBlood2 coverage against the shipping LithTech/Blood II behavior, not source similarity. Player impact assumes the relevant OpenBlood2 path is used in a running game. `EXACT_MATCH` below is the accepted strict state for the cited reconstruction function/TU.
 
 ## Subsystem map
 

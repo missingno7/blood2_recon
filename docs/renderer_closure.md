@@ -41,7 +41,7 @@ Images: Blood II 2.1 `Client.exe`, `Server.dll`, `d3d.ren`, `soft.ren`. RVAs are
   `docs/seed_pass/port_notes/*.md`, the reconstructed renderer (`recon/renderer`, d3d.ren largely strict), the
   reconstructed engine (`recon/engine`, render host and object manager mostly strict).
 - `lt1_port_abi.h` already carried most interface layouts, with the RMode error (X3) and several gaps.
-- The independent D/Vulkan renderer (`D:/Prog/LithTech-1-Renderer`) runs the game; it is a behavioural reference
+- The independent D/Vulkan renderer (`LithTech-1-Renderer`) runs the game; it is a behavioural reference
   only and disagrees with native evidence in several places (A.9 #13, X1).
 - There was no runtime instrumentation of the renderer boundary.
 

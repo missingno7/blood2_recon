@@ -1,6 +1,6 @@
 # Renderer reconstruction, phase 11 / 11b: completed source contexts
 
-Worktree `D:/Prog/blood2_recon_wt_renderer`, base `f35b006`; the main checkout and
+Worktree `blood2_recon_wt_renderer`, base `f35b006`; the main checkout and
 shipping images are read-only static oracles. No oracle executed or patched,
 compiler/verifier weakened, history changed, or shared library edited.
 The parent integrated; Luna workers used private source copies.

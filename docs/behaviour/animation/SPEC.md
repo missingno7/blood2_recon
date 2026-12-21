@@ -524,7 +524,7 @@ After a local clip request, accepted network switch before seek, or a changed mo
 
 ## OpenBlood2 divergences
 
-Paths below are relative to `D:/Prog/OpenBlood2`. Each entry names the implementation or, for a missing rule, the closest integration point found. **Divergent** means the corresponding operation exists with a different outcome. **Missing** means a distinct operation or state is absent from the paths inspected. **Equivalent** applies to the stated scope. The first 41 entries are ranked by estimated player impact. Equal behavior follows for reference.
+Paths below are relative to `OpenBlood2`. Each entry names the implementation or, for a missing rule, the closest integration point found. **Divergent** means the corresponding operation exists with a different outcome. **Missing** means a distinct operation or state is absent from the paths inspected. **Equivalent** applies to the stated scope. The first 41 entries are ranked by estimated player impact. Equal behavior follows for reference.
 
 ### High impact
 

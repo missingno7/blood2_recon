@@ -21,82 +21,36 @@
 #include <string.h>
 #define ASSERT(exp)
 #include "struct_bank.h"
+#include "r_shared_texture.h"
+#include "r_frame.h"
+#include "r_world_geometry.h"
+#include "d3d_polygon_queue.h"
+#include "d3d_clip_state.h"
+#include "r_world.h"
+#include "r_common.h"
+#include "d3d_vertex_buffer.h"
+#include "r_object_queues.h"
+#include "d3d_texture.h"
 
-struct SharedTexture;
 struct RTexture;
 struct LMPoly;
-
-struct FramePackedColor { uint8 b, g, r, a; };
-struct SPolyVertex
-{
-    DVector *m_pPoint; // +0
-    float m_U, m_V;    // +4,+8
-    float m_LMU, m_LMV;// +0c,+10
-    uint8 m_Color[4];  // +14
-};
-struct Surface
-{
-    uint8 m_Unknown00[0x24];
-    DVector m_LightmapP;        // +24, lightmap U axis
-    DVector m_LightmapQ;        // +30, lightmap V axis
-    uint8 m_Unknown3c[0xc];
-    SharedTexture *m_pTexture;  // +48
-    void *m_pPlane;             // +4c
-    uint32 m_Flags;             // +50
-};
-struct WorldPoly
-{
-    uint8 m_Unknown00[0x10];
-    Surface *m_pSurface;          // +10
-    uint8 m_Unknown14[4];
-    void *m_pLightLinks;          // +18, non-null selects dynamic LM rebuild
-    uint8 m_Unknown1c[4];
-    DVector m_LightmapOrigin;     // +20
-    void *m_pCachedPage;          // +2c
-    uint8 m_Unknown30[0x10];
-    WORD m_nVertices;             // +40
-    WORD m_nExtraVertices;        // +42
-    SPolyVertex m_Vertices[1];    // +44
-};
-struct PolyQ
-{
-    WorldPoly *m_pPoly;           // +00
-    uint32 m_VertexOffset;        // +04
-    uint32 m_VertexCount;         // +08
-    uint32 m_bWasClipped;         // +0c
-    uint32 m_ClipMask;            // +10
-    PolyQ *m_pNext;               // +14
-};
-struct SharedTexture
-{
-    uint8 m_Unknown00[0x18];
-    TextureQ *m_pQueues[2];     // +18, one queue head per queue slot
-};
 
 typedef char TLVertexSizeMustBe32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char WorldPolyVerticesAt44[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char ViewParamsProjAt21c[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
-extern uint32 g_ClipMask;
-extern int g_nWorldPoliesDrawn;
-extern FramePackedColor g_FrameLightColorPacked;
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern TLVertex *g_pTLVertexBuffer;
-extern int g_nTLVertexBuffer, g_VertexQCount;
-extern StructBank g_TextureQBank, g_ObjectQueueBank;
+#include "ours_d3d_texture_queue.h"
 #ifdef D3D_SDK242
-extern float g_LightmapUVScale[2];
 #define LIGHTMAP_UV_SCALE(iStage, i)	g_LightmapUVScale[i]	// OURS: the SDK keeps one lightmap scale pair
 #else
-extern float g_TextureUVScale[2][2];
 #define LIGHTMAP_UV_SCALE(iStage, i)	g_TextureUVScale[iStage][i]
 #endif
 
 #ifdef D3D_SDK242
 // SDK 0xe340+0xd expands the vertex selection from d3d_worldpoly_verts.h.
 // Shogo Mac r_ReallyDrawLMDualPass calls r_GetPolyVertices at 0x15b148.
-extern int		g_CV_FixTJunc;		// 0x10052c58 "FixTJunc"
+#include "r_console_vars.h"
 
 // The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
 inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
@@ -113,10 +67,9 @@ inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int 
 	}
 }
 #else
-extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
+#include "d3d_poly_vertices.h"
 #endif
 extern int d3d_SetTLVertexBufferSize(int);
-extern int d3d_BindLightmap(LMPoly *);
 #ifdef D3D_SDK242
 // SDK cached bind from d3d_bsp_segment_query.cpp. The two paths each use it
 // for both fallback cases. SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
@@ -128,15 +81,10 @@ struct CachedLightmapPage
     uint32 m_Unknown10;
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern RenderStruct *g_pStruct;
-extern RTexture *g_pBoundTextures[2];              // 0x10053560
-extern int g_LightmapTextureStage;                 // 0x10053078
-extern WORD g_CurFrameCode;                        // 0x10052a5c
 
 inline int r_BindCachedLightmap(WorldPoly *pPoly)
 {
-    CachedLightmapPage *pPage = (CachedLightmapPage *)pPoly->m_pCachedPage;
+    CachedLightmapPage *pPage = (CachedLightmapPage *)pPoly->m_pLightmapPage;
 
     if(!pPage)
         return 0;
@@ -153,9 +101,7 @@ inline int r_BindCachedLightmap(WorldPoly *pPoly)
     return 1;
 }
 #else
-extern int r_BindCachedLightmap(WorldPoly *pPoly);
 #endif
-extern void r_QueueFlatPoly(WorldPoly *);
 
 // The camera transform and the screen projection of a clipped vertex. Inline here (c840 expands both); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0 (project_screen.cpp), which these bodies reproduce.
@@ -557,12 +503,12 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
             pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
-            pQueue->m_VertexOffset = g_VertexQCount;
-            pQueue->m_VertexCount = nVertices;
+            pQueue->m_FirstTLVertex = g_VertexQCount;
+            pQueue->m_nTLVertices = nVertices;
             if(pVertices != localVertices)
-                pQueue->m_bWasClipped = 1;
+                pQueue->m_bRebuildFromPoly = 1;
             else
-                pQueue->m_bWasClipped = 0;
+                pQueue->m_bRebuildFromPoly = 0;
             pQueue->m_ClipMask = g_ClipMask;
 
             // The vertex queue test compares unsigned (jbe); the original operand types are unknown.
@@ -616,9 +562,9 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
         pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
-        pQueue->m_VertexOffset = g_VertexQCount;
-        pQueue->m_VertexCount = nVertices;
-        pQueue->m_bWasClipped = 0;
+        pQueue->m_FirstTLVertex = g_VertexQCount;
+        pQueue->m_nTLVertices = nVertices;
+        pQueue->m_bRebuildFromPoly = 0;
         pQueue->m_ClipMask = g_ClipMask;
 
         ++g_nWorldPoliesDrawn;

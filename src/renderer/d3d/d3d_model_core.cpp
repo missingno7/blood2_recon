@@ -13,6 +13,12 @@
 #include "r_slots.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
+#include "r_model.h"
+#include "r_world.h"
+#include "r_lighting.h"
+#include "d3d_panning_sky.h"
+#include "r_console_vars.h"
+#include "d3d_clip_state.h"
 
 #ifdef D3D_SDK242
 // SDK model unit supplies the 0xfe40 copy. Same ordinary sampler as lt1_light_grid_sample.h
@@ -156,16 +162,8 @@ struct OursModelSceneDescView
 typedef char OursModelSceneDescViewSize[(sizeof(OursModelSceneDescView) == 0x34) ? 1 : -1];
 typedef char OursModelHookDataSize[(sizeof(OursModelHookData) == 0x10) ? 1 : -1];
 
-extern LTObject *ours_ModelCurrentObject;        // B2 +0x52418, shared with d3d_model_core.cpp.
-extern uint32 ours_ModelOpaquePath;              // B2 +0x523fc.
-extern LMSceneDesc *g_pSceneDesc;                  // B2 +0x52a68.
-extern MainWorld *g_pMainWorld;                  // B2 +0x52a60.
-extern WorldBsp *g_pWorldBsp;                    // B2 +0x52a64.
-extern PanningSkyInfo *g_pPanningSkyInfo;        // B2 +0x52a70.
-extern DVector g_GlobalLightScale;               // B2 +0x52a34, common_draw.cpp provider.
 extern uint32 g_CloudMapSize[2];                 // B2 +0x52cac, d3d_draw.cpp provider.
 extern uint32 g_CloudMapMask[2];                 // B2 +0x52ca4, d3d_draw.cpp provider.
-extern uint8 *g_pCloudMapIntensity;              // B2 +0x52cb4, d3d_draw.cpp provider.
 extern int g_CV_CloudMapLight; // Common convar provider owns native linked storage.
 
 // Ordinary global views of three independently measured output locations.
@@ -179,7 +177,6 @@ uint8 ours_ModelFrameAlpha;                      // B2 +0x5236c; byte store only
 OursModelHookData ours_ModelHookData = { 0, 0, 0, &ours_ModelFrameLightColor };
 
 typedef void (*OursModelHookFn)(OursModelHookData *, void *);
-extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
 // The direct call at B2 +0x10680 uses a measured six-argument cdecl query
 // seam at +0xc390. The query walks the WorldBsp root against the object position
@@ -189,21 +186,15 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 #include "lt1_segment_query.h"
 
 extern void *ours_ModelNormalScratch[3];    // B2 +0x52378, 3-slot pointer array
-extern void *ours_ModelBuffer94B;            // B2 +0x52374
 extern void *ours_ModelPoseBufferA;          // B2 +0x52384
 extern void *ours_ModelPoseBufferC;          // B2 +0x52388
-extern void *ours_ModelBuffer94A;            // B2 +0x52394
 extern WORD *ours_ModelIndexBuffer;          // B2 +0x5239c, model-mesh TU
-extern uint8 *ours_ModelNodeVisibility;      // B2 +0x523a4
 void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
 
 // r_SetupWarbleTable (0x12a60) precedes d3d_ModelTerm in this unit: its constant pool is
 // followed by this unit's static-initializer pool entry (0x57250) and then by the
 // d3d_ModelInit pool (0x57254), both in this unit. Called by
 // d3d_draw.cpp when the WarbleScale console value changes.
-extern float g_CV_WarbleScale;               // B2 +0x52c50
-extern float g_WarbleTable1[32];             // B2 +0x5242c
-extern float g_WarbleTable2[32];             // B2 +0x524ac
 
 // ---- Model vertex callbacks (B2 0x10c50..0x10ddf; not present in SDK 24.2a) ----
 #ifndef D3D_SDK242
@@ -211,12 +202,6 @@ extern float g_WarbleTable2[32];             // B2 +0x524ac
 // The AVP2 setupmodel.cpp has the same projection. ModelWarble advances its 32-entry table once per vertex.
 #include "r_slots.h"
 #include "3d_ops.h"
-
-extern DDWORD	g_WarbleIndex;			// d3d.ren 0x10052420, soft.ren 0x1003d000
-extern float	g_WarbleScale;			// d3d.ren 0x10052424
-extern float	g_WarbleStart;			// d3d.ren 0x10052428, soft.ren 0x1003d008
-extern float	g_WarbleTable1[32];		// d3d.ren 0x1005242c
-extern float	g_WarbleTable2[32];		// d3d.ren 0x100524ac
 
 #endif
 
@@ -507,8 +492,6 @@ typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 
 // Shared renderer state below uses established global names; model-owned
 // scratch variables are defined in this candidate TU at their measured RVAs.
-extern uint32 g_ClipMask;                          // Existing renderer global, B2 +0x52554
-extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, B2 +0x52a68
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
 // File-local scratch shared with term and init.
@@ -538,27 +521,21 @@ LTObject *ours_ModelCurrentObject;                   // B2 +0x52418
 OursModelData *ours_ModelCurrentData;                // B2 +0x5241c
 
 extern uint8 ours_ModelColorBias;                   // B2 +0x52550
-extern int g_CV_CoolFog;        // B2 +0x52bec
 extern uint32 ours_ModelAlternatePlaneMode;         // B2 +0x52cbc
-extern int g_CV_EnvMapAll;             // B2 +0x52c38
 extern int g_CV_EnvMapEnable;             // B2 +0x52c34
 extern uint32 ours_ModelForceHookMode;              // B2 +0x52bf0
 extern uint32 ours_ModelBaseFrame;                  // B2 +0x52b7c
 extern float ours_ModelLODScale;                    // B2 +0x4e178
 extern uint32 ours_ModelTextureFeature;             // B2 +0x4e190
-extern int g_CV_DrawModels;                          // Existing renderer console variable, B2 +0x4e180
 
 // Existing APIs and direct helpers identified by the call graph.
 extern void ours_SetupModelFrameState();                       // B2 +0x10840; helper identity not yet bound
-extern void ours_SampleModelFogAlpha(const float *position, uint8 *rgba); // B2 +0x12e60
 extern void ours_DrawModelMeshes(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
 extern void ours_BlendModelPose(void *modelArgument, OursModelAnim *animA,
                                 OursModelAnim *animB, uint32 frameA,
                                 uint32 frameB, float blend,
                                 const DMatrix *parent, DMatrix *outputMatrices);
 #ifdef D3D_SDK242
-extern int ours_ModelTriangleAccumulator;
-extern int g_nModelTrisDrawn;
 #else
 extern void ours_ModelHookDispatch(void *eaxValue, void *edxValue, void *ecxValue); // B2 +0x10e7c
 #endif
@@ -587,23 +564,13 @@ struct OursModelVertex
 };
 typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : -1];
 
-extern MainWorld *g_pMainWorld;
 // CVar names/links/defaults measured in both tables; C++ owners are OURS.
-extern int g_CV_EnvMapEnable, g_CV_EnvMapAll; // Common convar provider owns native linked storage.
-extern int g_CV_CoolFog;                // B2 +0x52bec, verified by console-variable table.
 
-extern OursModelData *ours_ModelCurrentData; // B2 +0x5241c.
-extern OursAnimTracker *ours_ModelCurrentTracker; // B2 +0x52414.
-extern int ours_ModelFrame;               // B2 +0x52410.
-extern void *ours_ModelBuffer94B;            // B2 +0x52374, dword lookup/remap table.
 extern void *ours_ModelNormalScratch[3];      // B2 +0x52378, measured three-slot buffer array.
 extern void *ours_ModelPoseBufferA;           // B2 +0x52384, 64-byte per-type matrix records.
-extern void *ours_ModelBuffer94A;              // B2 +0x52394, output stream.
 extern DVector ours_ModelInverseLightColor;   // B2 +0x52354.
 extern DVector ours_ModelFrameLightColor;     // B2 +0x52360.
 extern uint8 ours_ModelFrameAlpha;            // B2 +0x5236c.
-extern float g_EnvUScale, g_EnvVScale;        // B2 +0x5252c/+0x52530 as bound by the strict d3d_RenderScene.
-extern float g_EnvUAdd, g_EnvVAdd;            // B2 +0x52538/+0x52534.
 
 // BINARY_GUIDED: the zero-argument begin callback uses fastcall register-call lowering.
 typedef void (__fastcall *OursModelBeginCallback)(void);
@@ -740,9 +707,6 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
 // Shogo Mac SW-Renderer r_SetupVertexLists (0x8124) walks separate transform and colour cursors,
 // updates each record in both loops and calls SetTCoordsRaw. Its environment mapping helper at 0x7f94
 // uses just two matrix rows. Only 16 entries of the inferred 32-word local palette are filled.
-extern DDWORD	g_WarbleIndex;			// d3d.ren 0x10052420, SDK 0x10048414
-extern float	g_WarbleScale;			// d3d.ren 0x10052424
-extern float	g_WarbleStart;			// d3d.ren 0x10052428, soft.ren 0x1003d008
 
 struct OursPlainUV
 {
@@ -1334,10 +1298,8 @@ void d3d_DrawModel(LTObject *object)
 #include "d3d_model_shadow_helpers.cpp"
 #include "d3d_model_module_lifecycle.cpp"
 #else
-extern float ours_ModelShadowMatrix3x3_523a8[9];
 extern OursModelVector3 ours_ModelAuxDirection523d8;
-extern DLink g_TranslucentModelList;
-extern DLink g_SolidModelList;
+#include "r_object_queues.h"
 #endif
 
 // ---- Shadow helpers (B2 0x126d0..0x1283f) ----

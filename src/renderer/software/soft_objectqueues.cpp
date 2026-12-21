@@ -13,18 +13,9 @@
 #include "r_object_queues.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
+#include "r_dynamic_light.h"
 
 // The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
-struct LTObject
-{
-	uint32		m_Unknown00[10];
-	uint32		m_Flags;				// +0x28 FLAG_*
-	uint32		m_Unknown2c;
-	uint8		m_ColorR, m_ColorG, m_ColorB, m_ColorA;	// +0x30
-	uint32		m_Unknown34[67];
-	void		*m_pModelData;			// +0x140 models
-};
-
 
 extern DLink		g_ModelList;			// 0x1003cfd0
 extern DLink		g_WorldModelList;		// 0x1005c1f0
@@ -83,7 +74,7 @@ void d3d_ProcessModel(LTObject *pObject)
 {
 	ObjectLink *pLink;
 
-	if(g_CV_DrawModels && pObject->m_pModelData)
+	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
 	{
 		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
 		pLink->m_pObject = pObject;

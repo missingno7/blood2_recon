@@ -500,7 +500,7 @@ VisibleObjectCallback adds the parent and then direct mapped children in attachm
 
 ## OpenBlood2 divergences
 
-The 43 differences below are ordered by likely player impact. High covers recurring simulation, spawn, contact or lifetime changes. Medium covers narrower object classes or replication cases. Low covers unusual inputs and teardown or restoration edges. The last four entries identify behavior to preserve. Function-table names under ServerAdapter refer to the lambdas assigned in its constructor. All src paths are relative to D:/Prog/OpenBlood2.
+The 43 differences below are ordered by likely player impact. High covers recurring simulation, spawn, contact or lifetime changes. Medium covers narrower object classes or replication cases. Low covers unusual inputs and teardown or restoration edges. The last four entries identify behavior to preserve. Function-table names under ServerAdapter refer to the lambdas assigned in its constructor. All src paths are relative to OpenBlood2.
 
 ### High impact
 

@@ -302,7 +302,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/renderer_interface.d:135",
+     "ref": "LithTech-1-Renderer/source/renderer_interface.d:135",
      "note": "ushort key + pad + trailing void*: refuted"
     }
    ],
@@ -1472,7 +1472,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/doc/renderer_compatibility.md:46-52",
+     "ref": "LithTech-1-Renderer/doc/renderer_compatibility.md:46-52",
      "note": "finding verified natively"
     }
    ],
@@ -3277,7 +3277,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/doc/modernisation.md:151-152",
+     "ref": "LithTech-1-Renderer/doc/modernisation.md:151-152",
      "note": "D renderer excludes sky portals, invisible, translucent models, ReallyClose from shadows"
     },
     {
@@ -3331,7 +3331,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/lt_objects.d:75-96 ForEachWorldObject",
+     "ref": "LithTech-1-Renderer/source/lt_objects.d:75-96 ForEachWorldObject",
      "note": "enumerates all objects; matches native only in DrawAll"
     }
    ],
@@ -3713,7 +3713,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/model_draw.d:665-711",
+     "ref": "LithTech-1-Renderer/source/model_draw.d:665-711",
      "note": "D renderer implements the same and renders correctly"
     }
    ],
@@ -4005,7 +4005,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/vulkan_renderer.d:3488-3493",
+     "ref": "LithTech-1-Renderer/source/vulkan_renderer.d:3488-3493",
      "note": "D uses camera-relative 2*up-forward (disagrees with native)"
     }
    ],
@@ -4529,7 +4529,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/model_draw.d",
+     "ref": "LithTech-1-Renderer/source/model_draw.d",
      "note": "working reference"
     },
     {
@@ -5488,13 +5488,13 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/static_lighting.d:7-9",
+     "ref": "LithTech-1-Renderer/source/static_lighting.d:7-9",
      "note": "D renderer fitted formula"
     }
    ],
    "sources": [
-    "D:/Prog/LithTech-1-Renderer/source/static_lighting.d",
-    "D:/Prog/LithTech-1-Renderer/tools/lighting_fit.py"
+    "LithTech-1-Renderer/source/static_lighting.d",
+    "LithTech-1-Renderer/tools/lighting_fit.py"
    ],
    "native_rvas": {},
    "depends_on": [
@@ -6087,7 +6087,7 @@
    "evidence": [
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/source/static_lighting.d",
+     "ref": "LithTech-1-Renderer/source/static_lighting.d",
      "note": "audited"
     },
     {
@@ -6102,9 +6102,9 @@
     }
    ],
    "sources": [
-    "D:/Prog/LithTech-1-Renderer/source/static_lighting.d",
-    "D:/Prog/LithTech-1-Renderer/source/world_file.d",
-    "D:/Prog/LithTech-1-Renderer/tools/lighting_fit.py"
+    "LithTech-1-Renderer/source/static_lighting.d",
+    "LithTech-1-Renderer/source/world_file.d",
+    "LithTech-1-Renderer/tools/lighting_fit.py"
    ],
    "native_rvas": {},
    "depends_on": [
@@ -6504,7 +6504,7 @@
     },
     {
      "class": "SIBLING_HYPOTHESIS",
-     "ref": "D:/Prog/LithTech-1-Renderer/readme.md (Game speed)",
+     "ref": "LithTech-1-Renderer/readme.md (Game speed)",
      "note": "2.4x speed at 240 fps; GetTickCount mouse quantisation above ~64 fps"
     }
    ],

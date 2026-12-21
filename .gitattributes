@@ -13,3 +13,37 @@ recon/engine/LOG.md merge=union
 recon/experiments/**/*.jsonl merge=union
 recon/provenance.json merge=jsonkeys
 src/** -text
+
+# Left out of `git archive`, which makes the public snapshot (docs/publishing.md): work instructions, raw gate and
+# search receipts, dated process reports, and surveys that list download places of material we do not redistribute.
+/AGENTS.md export-ignore
+/docs/publishing.md export-ignore
+/docs/experiments export-ignore
+/docs/header_chain export-ignore
+/docs/PRIVATE_WORKFLOW_MIGRATION.md export-ignore
+/docs/STRATEGY.md export-ignore
+/docs/calibration_audit.md export-ignore
+/docs/consolidation_report.md export-ignore
+/docs/debug_artifact_search.md export-ignore
+/docs/external_material_survey.md export-ignore
+/docs/leverage_pass.md export-ignore
+/docs/online_projects_survey.md export-ignore
+/docs/process_efficiency_2026-12-01.md export-ignore
+/docs/provenance_audit.md export-ignore
+/docs/sibling_pass.md export-ignore
+/docs/sibling_survey_2026-12-01.md export-ignore
+/docs/source_leads.md export-ignore
+/docs/suddenattack_johnson.md export-ignore
+/docs/toolchain_acquisition_log.md export-ignore
+/analysis/external_material.json export-ignore
+/analysis/online_projects.json export-ignore
+/recon/baselines export-ignore
+/recon/drivers export-ignore
+/recon/engine export-ignore
+/recon/experiments/* export-ignore
+/recon/experiments/corrections -export-ignore
+/recon/knowledge/receipt-facts export-ignore
+/recon/knowledge/regions export-ignore
+/recon/results export-ignore
+/scripts/iclpin.py export-ignore
+/scripts/johnsonsweep.py export-ignore

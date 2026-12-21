@@ -2,7 +2,7 @@
 
 Worker: `renderer-phase9`, continued as phase 10 in the same dedicated worktree,
 branch `renderer-phase9`, base `5708372`. Main checkout and shipping binaries were
-read only. `BLOOD2_ORACLE_ROOT=D:\Prog\blood2_recon`, `PYTHONHASHSEED=0`. Requested
+read only. `BLOOD2_ORACLE_ROOT=<main checkout>`, `PYTHONHASHSEED=0`. Requested
 GPT-6-Luna workers used individual private scratch copies; this worker alone
 integrated canonical files. No commit or history change.
 

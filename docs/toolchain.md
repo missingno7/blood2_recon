@@ -14,10 +14,23 @@ Status markers: **[EVIDENCE]** measured fact, **[HYPOTHESIS]** not yet proven, *
 | `intel_cc_2.4` | `C:\tools\intel_cc_2.4_icc98012` | `scripts/env/intel_cc_2.4.cmd` | Intel C/C++ 2.4 P98012 (+ msvc5_sp3 headers/libs/link): B1.0 / SDK 24.2a renderers. |
 | `intel_cc_3.0` | `C:\tools\intel_cc_3.0_p98309` | `scripts/env/intel_cc_3.0.cmd` | Intel C/C++ 3.0 98309 (+ msvc5_sp3): B2.0/2.1 renderers (`recon/manifests/renderer.json`). |
 
-Per-tree tool versions/hashes: `C:	ools\provenancelood2_toolchain_inventory.json`. Note: link.exe
+`C:\tools` is the default place; set `B2_TOOLS` to use another one. A strict match depends on these exact files:
+
+| Compiler | File | SHA-256 |
+|---|---|---|
+| Visual C++ 5.0 SP3 | `CL.EXE` | `bf9f9c74f756fed96e13f7f9a4273495c7dde0a1fb968e3ef6d760ad6d73dfeb` |
+| Visual C++ 5.0 SP3 | `C1.DLL` | `7f12a4a889c5a0277f12c391ca462657dc81ef7be769faf629331bd117983d5d` |
+| Visual C++ 5.0 SP3 | `C1XX.DLL` | `e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9` |
+| Visual C++ 5.0 SP3 | `C2.EXE` | `e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae` |
+| Visual C++ 5.0 SP3 | `LINK.EXE` | `04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579` |
+| Intel C++ 3.0 | `icl.exe` | `52cf776fef327cff805828da63f405b169f776812a918124f35b26ecfde5844a` |
+| Intel C++ 3.0 | `mcpcom.exe` | `e91f52e238f84185a40384531440e204bd274008be503174045ec813221890c9` |
+| Intel C++ 2.4 | `icl.exe` | `3fb83eae6ceb07338db78fbcf6f88e297d500790ab7fa67fe6da6066952de8e2` |
+| Intel C++ 2.4 | `mcpcom.exe` | `bb669984c9cb4c154dceae5b948a5674102e499a412465dbc92aad3960be67ad` |
+
+Note: link.exe
 needs `msvcp50.dll` next to it (copied from `VC\REDIST` into `SHAREDIDE\BIN`).
-Env scripts touch only PATH/INCLUDE/LIB of the calling process (no registry, no IDE). Acquisition
-details and per-file hashes: `docs/toolchain_acquisition_log.md`, `C:\tools\provenance\blood2_*.json`.
+Env scripts touch only PATH/INCLUDE/LIB of the calling process (no registry, no IDE).
 
 Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compiler tree> [--link-tc <linker tree>] --src build/src/game --map`
 (`scripts/measure.py` builds and measures all eight source-available targets).
@@ -113,8 +126,7 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   generated EXP control repeats byte-for-byte and preserves every measured sort property.
   Known builds: 5.00.7022 (RTM), 5.02.7132 (SP1/SP2, no Rich), 5.10.7168 (PSDK 11/97,
   no Rich), 5.010.7255 (CE beta1, no Rich), **5.10.7287 (target)**, 5.10.7303 (SP3),
-  5.011.7351 (CE 2.0). The 7287 binary was not found on the media searched
-  (`docs/toolchain_acquisition_log.md`). **[HYPOTHESIS]** It was an SP3 pre-release;
+  5.011.7351 (CE 2.0). The 7287 binary was not found on the media searched. **[HYPOTHESIS]** It was an SP3 pre-release;
   remaining source/input/layout differences require their own controls before attribution
   to that unavailable patch build.
 - **[EVIDENCE]** 1.0 game modules (CSHELL/OBJECT/CRES/SRES, Nov 1998) were linked by a **5.00**
@@ -192,7 +204,7 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   of soft.ren's), and the SDK 24.2a builds serve as the second (ICL-2.4-era) oracle.
 - **[EVIDENCE] Renderer toolchain pin (2026-10): B2.0/2.1 d3d.ren and soft.ren = Intel C/C++ 3.0** (measured with build
   **3.0 98309**, the "Plug-in V3.0 P98309 Patch" of 12/18/98, binaries 1998-11-10; `C:\tools\intel_cc_3.0_p98309`,
-  `scripts/env/intel_cc_3.0.cmd`; acquisition in docs/toolchain_acquisition_log.md). Probes: ICL 3.0 emits `call [reg+disp]`
+  `scripts/env/intel_cc_3.0.cmd`). Probes: ICL 3.0 emits `call [reg+disp]`
   through struct members/vtables, `(x-1)|(y-1)` for `x==1 && y==1`, `add r,r` chains for `*8`, where ICL 2.4 P98012 emits
   `mov r,[r+disp]; call r`, two compares and `shl`/`lea [r*8]`. Strict (`build_renderer.py`, unchanged engverify) with the
   same source and flags: **d3d.ren 2.1 18 of 20 functions EXACT_MATCH (2,144 B; ICL 2.4: 5 / 208 B), soft.ren 2.1 21 of 23
@@ -258,7 +270,6 @@ rows of the eight images hold. The layout is one fixed choice for all units; the
   blob-identical to them. **SP1 and SP2 ship the same compiler and linker** (only `eecxx.dll`
   changed), so `msvc5_sp2` = the SP1/SP2 toolchain. c2 builds: RTM 11.00 (1997-01-23), SP1/SP2
   11.00.7153 (1997-06-05), SP3 11.00.7303 (1997-11-04). decomp.me hosts no VC 5.0 at all.
-  Details: `docs/online_projects_survey.md`.
 
 ## Build-procedure notes (deviations from the IDE that are codegen-neutral)
 - **Corrected 2026-10:** `/YX` is *not* codegen-neutral (it shifts the TU symbol count, on which VC5

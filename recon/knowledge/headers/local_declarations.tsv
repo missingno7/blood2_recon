@@ -1837,205 +1837,59 @@ engine	w_GetInfoString	src/engine/client/clientde_impl.cpp	changes code	3	Client
 engine	w_GetInfoString	src/engine/world/de_mainworld.cpp	not tested	0	
 engine	w_TransformWorldModel	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	w_TransformWorldModel	src/engine/world/de_mainworld.cpp	not tested	0	
-renderer	ASSERT	recon/renderer/renderer release units	refused by source check	0	
 renderer	DummyIterateLeaf	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	DummyIterateObject	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	FramePackedColor	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	FramePackedColor	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	FramePackedColor	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	Include-context refusal	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	Include-context refusal	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	Include-context refusal	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	Include-context refusal	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	Include-context refusal	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	Inline clip and projection forms	src/renderer/d3d/d3d_model_draw.cpp; common/drawsprite.cpp; common/project_screen.cpp	not tested	0	
-renderer	LMSceneDesc	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	LMSceneDesc	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	LMSceneDesc	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	LTObject	src/renderer/common/r_object.h	not tested	0	
+renderer	LMSceneDesc	src/renderer/d3d/d3d_model_core.cpp	r_scene.h lacks the modelTicks member used by this unit; including the owner header fails compilation.	0	
+renderer	LMSceneDesc	src/renderer/d3d/d3d_texture.cpp	r_scene.h lacks m_pTicks_LightmapUpload used by this unit; including the owner header fails compilation.	0	
+renderer	LTObject	src/renderer/common/r_object.h	r_dynamic_light.h is a partial LTObject view; it lacks this record?s m_Radius, m_FrameCode, m_ObjectType and m_ObjectListStop fields.	0	
 renderer	LTObject	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	LTObject	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	LTObject	src/renderer/d3d/d3d_objectqueues.cpp	not tested	0	
-renderer	LTObject	src/renderer/software/soft_objectqueues.cpp	not tested	0	
-renderer	LightLink	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	LightLink	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
+renderer	LTObject	src/renderer/d3d/d3d_model_core.cpp	r_dynamic_light.h is layout-incompatible: this unit accesses LTObject position, rotation and scale members absent from the owner view.	0	
 renderer	Node	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	Node	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	ObjectHandler	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	PanningSkyInfo	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	PanningSkyInfo	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	Plane	src/renderer/common/visit_pvs.cpp	not tested	0	
+renderer	Plane	src/renderer/common/visit_pvs.cpp	Recorded owner r_world_geometry.h does not define Plane (it defines LightmapPlane); retain the unit-local view pending owner correction.	0	
 renderer	Plane	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	PolyFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	PolyQ	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	PolyQ	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	ProjectVertexToScreen	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	RTexture	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	RTexture	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	RTexture	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	RTextureNode	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	RTextureNode	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	SDK compiler reproducibility	src/renderer/common/world_visibility.cpp	changes code	1	d3d.ren@sdk24.2a r_DrawBspPrepass 0x35350, 1488→1520 B, first difference +0x2a5.
-renderer	SPolyVertex	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	SPolyVertex	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	SPolyVertex	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	SharedTexture	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	SharedTexture	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	SharedTexture	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	Surface	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	Surface	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	Surface	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	TextureData	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	TextureMipData	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	Visibility records and declarations	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	WorldBsp	src/renderer/common/common_draw.cpp	refused by source check	0	
 renderer	WorldBsp	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	WorldModelSurfaceView	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	WorldPoly	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	WorldPoly	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	WorldPoly	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	WorldPoly	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	d3d_ApplyGouraudPolyLights	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	d3d_BindLightmap	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	d3d_BindWorldTexture	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	d3d_CalcLightAdd	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	d3d_CountSetBits	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	d3d_DisableTexture	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	d3d_FreeAllTextures	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	d3d_GetPolyVertices	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	d3d_GetPolyVertices	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	d3d_GetPolyVertices	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	d3d_LoadTexture	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_CV_CoolFog	src/renderer/common/common_draw.cpp	refused by source check	0	
-renderer	g_CV_CoolFog	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_CV_CoolFog	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_CV_DrawFlat	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_CV_DrawModels	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_CV_EnvMapAll	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_CV_FixTJunc	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_CV_FixTJunc	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_CV_FogEnable	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_CV_WarbleScale	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_ClipMask	src/renderer/common/common_draw.cpp	refused by source check	0	
 renderer	g_ClipMask	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_ClipMask	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_ClipMask	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_ClipMask	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_ClipMask	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_CurFrameCode	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_CurFrameCode	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_CurFrameCode	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_CurFrameCode	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_EnvUAdd	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_EnvUAdd	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_EnvUScale	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_EnvUScale	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_EnvVAdd	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_EnvVAdd	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_EnvVScale	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_EnvVScale	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_FlatFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_FrameByte_52a14	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_FrameByte_52a14	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_FrameLightColorPacked	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_GlobalLightScale	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_GouraudFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_LightScaleMaps	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_LightScaleMaps	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	g_LightmapFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_LightmapTextureStage	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_LightmapTextureStage	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_LightmapUVScale	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_NormalTextureStage	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_NormalTextureStage	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_NormalTextureStage	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_NormalTextureStage	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_NormalTextureUScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_NormalTextureVScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_ObjectOutputLimit	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_ObjectQueueBank	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_ObjectQueueBank	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_PanningSkyFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_PanningSkyUOffset	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_PanningSkyUScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_PanningSkyVOffset	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_PanningSkyVScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_SolidModelList	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_TextureQBank	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_TextureQBank	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_TextureUVScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_TextureUVScale	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_TextureUVScale	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_Textures	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_TranslucentModelList	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_VertexQCount	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_VertexQCount	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_WarbleIndex	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_WarbleScale	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_WarbleStart	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_WarbleTable1	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_WarbleTable2	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_bLightmapping	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_bNoFullbrites	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_nClipTests	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_nLightTests	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	g_nLightmapUploadFailures	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_nLightmapUploads	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_nModelTrisDrawn	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_nTLVertexBuffer	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_nTLVertexBuffer	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_nTextureChanges	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
 renderer	g_nVisibleLeaves	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_nWorldPoliesDrawn	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_nWorldPoliesDrawn	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_nWorldPoliesProcessed	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pBoundTextures	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pBoundTextures	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pBoundTextures	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_pBoundTextures	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_pClipVerts	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pClipVerts	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_pCloudMapIntensity	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_pD3DDevice	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pD3DDevice	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pD3DDevice	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
-renderer	g_pD3DDevice	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_pMainWorld	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pMainWorld	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	g_pMainWorld	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_pPanningSkyInfo	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	g_pPanningSkyInfo	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pSceneDesc	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
 renderer	g_pSceneDesc	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_pStruct	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pStruct	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
-renderer	g_pTLVertexBuffer	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_pTLVertexBuffer	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	g_pTagDrawContext	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pWorldBsp	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pWorldBsp	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ClassifyShadowTriangle_08610	src/renderer/d3d/d3d_model_shadow_geometry.cpp	refused by source check	0	
-renderer	ours_ModelBuffer94A	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	ours_ModelBuffer94A	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelBuffer94B	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	ours_ModelBuffer94B	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelCurrentData	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	ours_ModelCurrentData	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelCurrentObject	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelCurrentTracker	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	ours_ModelCurrentTracker	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelFrame	src/renderer/d3d/d3d_model_callbacks.cpp	not tested	0	
-renderer	ours_ModelFrame	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelNodeVisibility	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelOpaquePath	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelShadowMatrix3x3_523a8	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_ModelTriangleAccumulator	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	ours_SampleModelFogAlpha	src/renderer/d3d/d3d_model_core.cpp	refused by source check	0	
-renderer	r_BindCachedLightmap	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	r_CollectVisibleObjects	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	r_QueueFlatPoly	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	refused by source check	0	
 renderer	r_ReallyDrawFlatPoly	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	r_ReallyDrawFlatPoly	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	
 renderer	r_RenderWorldBlocks	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	r_TransformFlatClipVertex	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	r_TransformFlatClipVertex	src/renderer/d3d/d3d_translucent_world_tree.cpp	not tested	0	

@@ -587,7 +587,7 @@ At client preload, after portal and preload data but before sky, send reliable I
 
 ## OpenBlood2 divergences
 
-46 rules cover 32 divergent implementations, 8 missing behaviors and 6 equivalent behaviors. Ranks estimate player-visible impact across single-player and multiplayer. High ranks affect simulation, brush identity or entire visible sets. Medium ranks affect particular scenes, transitions or consumers. Low ranks primarily concern compatibility edges. A missing behavior can have related code at the listed site. Equivalent applies to the stated scope on supported inputs. All paths here are relative to D:/Prog/OpenBlood2.
+46 rules cover 32 divergent implementations, 8 missing behaviors and 6 equivalent behaviors. Ranks estimate player-visible impact across single-player and multiplayer. High ranks affect simulation, brush identity or entire visible sets. Medium ranks affect particular scenes, transitions or consumers. Low ranks primarily concern compatibility edges. A missing behavior can have related code at the listed site. Equivalent applies to the stated scope on supported inputs. All paths here are relative to OpenBlood2.
 
 ### High impact
 

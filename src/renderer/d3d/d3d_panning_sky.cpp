@@ -10,60 +10,29 @@
 #include "struct_bank.h"
 #include <stddef.h>
 #include <string.h>
-
-struct SharedTexture;
-struct WorldPoly;
-struct Surface
-{
-    uint8 unknown00[0x48];
-    SharedTexture *texture;
-};
-struct SPolyVertex
-{
-    DVector *position;
-    float u, v, lmU, lmV;
-    uint8 BGRA[4];
-};
-struct WorldPoly
-{
-    uint8 unknown00[0x10];
-    Surface *surface; // +0x10
-    uint8 unknown14[0x2c];
-    WORD m_nVertices;
-    WORD m_nExtraVertices;
-    SPolyVertex m_Vertices[1];
-};
-struct SharedTexture
-{
-    uint32 unknown00;
-    void *engineData;
-    void *renderData;
-    uint8 unknown0c[0x0c];
-    TextureQ *queuedPolies[2]; // SharedTexture +0x18, one queue head per queue slot (OUR label)
-};
-struct PolyQ
-{
-    WorldPoly *poly;       // +0
-    uint32 firstVertex;    // +4
-    uint32 vertexCount;    // +8
-    uint32 wasClipped;     // +0x0c
-    uint32 clipMask;       // +0x10
-    PolyQ *next;           // +0x14
-};
+#include "r_shared_texture.h"
+#include "r_world_geometry.h"
+#include "d3d_polygon_queue.h"
+#include "d3d_clip_state.h"
+#include "r_lighting.h"
+#include "r_frame.h"
+#include "r_common.h"
+#include "r_world.h"
+#include "d3d_vertex_buffer.h"
+#include "r_object_queues.h"
+#include "d3d_panning_sky.h"
+#include "d3d_texture.h"
 
 typedef char OursSPolyVertex24[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char OursWorldPolyVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char OursPlainVertex32[(sizeof(TLVertex)==0x20)?1:-1];
-typedef char OursSurfaceTexture48[(offsetof(Surface,texture)==0x48)?1:-1];
-typedef char OursSharedTextureQueue18[(offsetof(SharedTexture,queuedPolies)==0x18)?1:-1];
+typedef char OursSurfaceTexture48[(offsetof(Surface,m_pTexture)==0x48)?1:-1];
+typedef char OursSharedTextureQueue18[(offsetof(SharedTexture,m_pQueues)==0x18)?1:-1];
 typedef char OursTextureQueue12[(sizeof(TextureQ)==0x0c)?1:-1];
 typedef char OursPolyQueue18[(sizeof(PolyQ)==0x18)?1:-1];
-typedef char OursPolyQueueMaskOffset[(offsetof(PolyQ,clipMask)==0x10)?1:-1];
-typedef char OursPolyQueueNextOffset[(offsetof(PolyQ,next)==0x14)?1:-1];
+typedef char OursPolyQueueMaskOffset[(offsetof(PolyQ,m_ClipMask)==0x10)?1:-1];
+typedef char OursPolyQueueNextOffset[(offsetof(PolyQ,m_pNext)==0x14)?1:-1];
 
-extern uint32 g_ClipMask;
-extern uint8 g_LightScaleMaps[3][256];
-extern uint8 g_FrameByte_52a14;
 #ifdef D3D_SDK242
 // OURS. The SDK queue flush writes two offsets and two scales at 0x482d4..0x482e3.
 // Its polygon loop hoists all four values. The shared world-stage globals remain separate.
@@ -74,48 +43,13 @@ static OursPanningUV s_Pan;
 #define g_PanningSkyUScale s_Pan.scale[0]
 #define g_PanningSkyVScale s_Pan.scale[1]
 #else
-extern float g_PanningSkyUScale, g_PanningSkyVScale;
-extern float g_PanningSkyUOffset, g_PanningSkyVOffset;
 #endif
-extern TLVertex *g_pClipVerts;
-extern IDirect3DDevice3 *g_pD3DDevice;
-extern int g_nWorldPoliesDrawn;
-extern int g_VertexQCount;
-extern int g_nTLVertexBuffer;
-extern TLVertex *g_pTLVertexBuffer;
-extern StructBank g_TextureQBank;  // B2 +0x52ffc
-extern StructBank g_ObjectQueueBank; // B2 +0x53018
 PolyQ *g_PanningSkyQueueHead; // OURS view of B2 +0x522e0.
-struct PanningSkyInfo { SharedTexture *cloud; float offsetX, offsetZ, scaleX, scaleZ; };
-extern PanningSkyInfo *g_pPanningSkyInfo;
-extern int g_NormalTextureStage;
 extern void r_UpdatePanningSkyUV();
 #ifndef D3D_SDK242
 // B2 0x9430 expands the whole stage bind inline (the steps of d3d_BindWorldTexture 0xae40), as the cached world body
 // 0xe2b0 does (d3d_world_cached.cpp); ours: the same local inline helpers, with this unit's RTexture view.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-};
-extern RTexture *g_pBoundTextures[2];
-extern float g_TextureUVScale[2][2];
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
+#include "d3d_texture_types.h"
 inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
 {
     RTexture *pCur;
@@ -131,7 +65,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -144,7 +78,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
     // The list head is tested before the lookup (native: an empty list goes straight to the load path).
-    RTexture *pTexture, *pHead=(RTexture *)pShared->renderData;
+    RTexture *pTexture, *pHead=(RTexture *)pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -152,7 +86,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     }
     else
     {
-        pTexture=(RTexture *)pShared->renderData;
+        pTexture=(RTexture *)pShared->m_pRenderData;
         if(pTexture)
         {
             RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
@@ -179,42 +113,26 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 // at +0x18), setting the normal-stage scale pair. The unit's out-of-line d3d_BindWorldTexture (d3d_world_dispatch.cpp)
 // also has the lightmap-stage branch; this one does not. Native reads the texture fields through the node and the
 // stage once at the merge, keeping it in a register across the list update. Views and names (r_BindSDKCloud) are ours.
-struct RTexture
-{
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    IDirectDrawSurface4 *m_pSurface;
-    uint32 m_MemoryBytes;
-    WORD m_FrameCode;
-    void *m_pData;
-};
-struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
-extern RTexture *g_pBoundTextures[2];
-extern RTextureNode *d3d_LoadTexture(SharedTexture *);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-extern RenderStruct *g_pStruct;
-extern float g_NormalTextureUScale, g_NormalTextureVScale;
+#include "d3d_texture_types.h"
 
 // OURS name. SDK 0xb750 is called by the normal binder at 0x2492f.
 // This unit expands the same update at 0xb9a0, including the frame-code
 // check, LRU list update, SetTexture and the two scale stores.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
-    RTextureNode *pNode = (RTextureNode *)pShared->renderData;
-    RTexture *pTexture = &pNode->m_Texture;
+    RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
+    RTexture *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
-    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
-        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
-    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
 }
 
@@ -222,9 +140,9 @@ inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 // path the same test and the stage update (callee of 0x2492f) expand inline.
 inline int r_BindSDKCloud(SharedTexture *pShared)
 {
-    if(pShared->renderData)
+    if(pShared->m_pRenderData)
     {
-        if(&((RTextureNode *)pShared->renderData)->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_pBoundTextures[g_NormalTextureStage])
             return 1;
     }
     else if(!d3d_LoadTexture(pShared))
@@ -254,9 +172,9 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->z = z;
 }
 #else
-extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
-extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
+#include "d3d_poly_vertices.h"
+#include "d3d_gouraud_light_api.h"
+#include "r_clip_transform.h"
 #endif
 extern int d3d_SetTLVertexBufferSize(int);
 
@@ -351,8 +269,8 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 inline PolyQ *r_QueueTexturePoly(WorldPoly *pPoly, TextureQ **ppHead, int iQueue)
 {
-    SharedTexture *pTexture = pPoly->surface->texture;
-    TextureQ *pTextureQ = pTexture->queuedPolies[iQueue];
+    SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;
+    TextureQ *pTextureQ = pTexture->m_pQueues[iQueue];
     PolyQ *pPolyQ;
 
     if(pTextureQ)
@@ -360,16 +278,16 @@ inline PolyQ *r_QueueTexturePoly(WorldPoly *pPoly, TextureQ **ppHead, int iQueue
 
     pTextureQ = (TextureQ *)sb_Allocate(&g_TextureQBank);
     pTextureQ->m_pTexture = pTexture;
-    pTexture->queuedPolies[iQueue] = pTextureQ;
+    pTexture->m_pQueues[iQueue] = pTextureQ;
     pTextureQ->m_pPolies = 0;
     pTextureQ->m_pNext = *ppHead;
     *ppHead = pTextureQ;
 
 HaveQueue:
     pPolyQ = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    pPolyQ->next = pTextureQ->m_pPolies;
+    pPolyQ->m_pNext = pTextureQ->m_pPolies;
     pTextureQ->m_pPolies = pPolyQ;
-    pPolyQ->poly = pPoly;
+    pPolyQ->m_pPoly = pPoly;
     return pPolyQ;
 }
 
@@ -408,11 +326,11 @@ static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
         float u, v;
 
         --remaining;
-        position=source->position;
+        position=source->m_pPoint;
         VEC_COPY(out->m_Vec,*position);
-        out->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];
-        out->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];
-        out->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];
+        out->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
+        out->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
+        out->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
         out->rgb.a=g_FrameByte_52a14;
         u=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;
         v=(position->z+g_PanningSkyVOffset)*g_PanningSkyVScale;
@@ -430,13 +348,13 @@ static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
 
         polyQueue=r_QueueTexturePoly(poly,&g_LMQHead,0);
-        polyQueue->firstVertex=g_VertexQCount;
-        polyQueue->vertexCount=count;
+        polyQueue->m_FirstTLVertex=g_VertexQCount;
+        polyQueue->m_nTLVertices=count;
         if(vertices!=localVertices)
-            polyQueue->wasClipped=1;
+            polyQueue->m_bRebuildFromPoly=1;
         else
-            polyQueue->wasClipped=0;
-        polyQueue->clipMask=g_ClipMask;
+            polyQueue->m_bRebuildFromPoly=0;
+        polyQueue->m_ClipMask=g_ClipMask;
 
         // The vertex queue test compares unsigned (jbe); the original operand types are unknown.
         if((uint32)(g_VertexQCount+count)>(uint32)g_nTLVertexBuffer)
@@ -460,14 +378,14 @@ void r_DrawPanningSkyPolies()
     if(g_PanningSkyQueueHead)
     {
         // Native nonempty queue requires the frame panning-info/cloud pointers.
-        r_BindPanningCloud(g_pPanningSkyInfo->cloud,g_NormalTextureStage);
+        r_BindPanningCloud(g_pPanningSkyInfo->m_pCloudMap,g_NormalTextureStage);
 #ifdef D3D_SDK242
         // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
         // B2 helper's null test.
-        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->scaleX;
-        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->scaleZ;
-        g_PanningSkyUOffset=g_pPanningSkyInfo->offsetX;
-        g_PanningSkyVOffset=g_pPanningSkyInfo->offsetZ;
+        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_ScaleX;
+        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_ScaleZ;
+        g_PanningSkyUOffset=g_pPanningSkyInfo->m_OffsetX;
+        g_PanningSkyVOffset=g_pPanningSkyInfo->m_OffsetZ;
         g_PanningSkyUScale=uScale;
         g_PanningSkyVScale=vScale;
 #else
@@ -477,9 +395,9 @@ void r_DrawPanningSkyPolies()
         current=g_PanningSkyQueueHead;
         while(current)
         {
-            next=current->next;
-            g_ClipMask=current->clipMask;
-            ours_DrawQueuedPanningSkyPoly(current->poly);
+            next=current->m_pNext;
+            g_ClipMask=current->m_ClipMask;
+            ours_DrawQueuedPanningSkyPoly(current->m_pPoly);
             sb_Free(&g_ObjectQueueBank,current);
             current=next;
         }
@@ -494,9 +412,9 @@ void r_QueuePanningSkyPoly(WorldPoly *poly)
     if(entry)
     {
         PolyQ *next=g_PanningSkyQueueHead;
-        entry->clipMask=g_ClipMask;
+        entry->m_ClipMask=g_ClipMask;
         g_PanningSkyQueueHead=entry;
-        entry->poly=poly;
-        entry->next=next;
+        entry->m_pPoly=poly;
+        entry->m_pNext=next;
     }
 }

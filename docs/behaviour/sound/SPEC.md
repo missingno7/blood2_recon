@@ -573,7 +573,7 @@ These are predictions from the rules above for a port test harness. No shipping 
 
 ## OpenBlood2 divergences
 
-43 rules compared against paths relative to `D:/Prog/OpenBlood2`. **31 divergent, 9 missing, 3 equivalent.** Divergent means an existing mechanism behaves differently. Missing means the cited nearest integration point lacks the rule. Equivalent applies only to the stated scope. Rankings estimate player impact on the traced client path. The companion [divergences.tsv](divergences.tsv) has the same order.
+43 rules compared against paths relative to `OpenBlood2`. **31 divergent, 9 missing, 3 equivalent.** Divergent means an existing mechanism behaves differently. Missing means the cited nearest integration point lacks the rule. Equivalent applies only to the stated scope. Rankings estimate player impact on the traced client path. The companion [divergences.tsv](divergences.tsv) has the same order.
 
 ### High impact
 

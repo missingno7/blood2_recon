@@ -64,9 +64,11 @@ These layouts are what a 64-bit port has to separate from the in-memory types: s
 | `recon/state` | Accepted byte-identical functions per program; written only by the gate |
 | `recon/provenance.json` | Where each file came from: released source, sibling engine versions, or binary evidence |
 | `recon/knowledge` | Compiler rules, header owners, portability table, research records |
-| `recon/corrections`, `recon/results`, `recon/path_migrations.tsv` | Corrections, gate receipts, old-to-new paths |
-| `recon/engine`, `recon/drivers` | Frozen logs from before the move |
+| `recon/corrections`, `recon/path_migrations.tsv` | Corrections of earlier claims; old-to-new paths |
 | `scripts` | Builds, verifier, gate and tools; `scripts/baseline.py` compares every accepted function between two revisions |
+
+Evidence fields and some documents name files under `recon/results`, `recon/experiments`, `recon/engine`, `docs/experiments` and
+`candidates`. Those are raw records of the reconstruction work and are not part of the published repository.
 
 The working rules are in [QUICKSTART.md](QUICKSTART.md) and [WORKFLOW.md](WORKFLOW.md); declarations in
 [header_consolidation.md](header_consolidation.md); old paths in [source_tree_migration.md](source_tree_migration.md).
