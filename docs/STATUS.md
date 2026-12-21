@@ -15,3 +15,5 @@ Goals and priorities are in [GOALS.md](GOALS.md); the active process is [WORKFLO
 The earlier status narrative and measurements are cold history at Git revision
 `a58aa68390afaa0851e10aed82cb37e3506f0e89:docs/STATUS.md`. LOG and seed-pass phase reports are
 frozen history. Quantitative counters are no longer copied into this narrative page.
+
+Engine functions that are still open, with their diagnoses: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
