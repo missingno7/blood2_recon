@@ -23,14 +23,14 @@ original game data. That port has not started. This repository is the verified b
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
 | LithTech engine client (Client.exe) | `█████████████████████████████░`  98.3% | 2,284 / 2,291 | 415,059 / 422,165 |
-| LithTech engine server (Server.dll) | `██████████████████████████████`  98.4% | 1,545 / 1,550 | 186,454 / 189,406 |
+| LithTech engine server (Server.dll) | `██████████████████████████████`  98.6% | 1,546 / 1,550 | 186,699 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
 | Software renderer (soft.ren) | `██████░░░░░░░░░░░░░░░░░░░░░░░░`  19.0% | 288 / 539 | 30,766 / 162,023 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.7% | 4,951 / 5,214 | 921,465 / 1,062,780 |
-| **Whole game (engine + game code)** | `████████████████████████████░░`  94.1% | — | 2,249,308 / 2,390,623 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████░░░░`  86.7% | 4,952 / 5,214 | 921,710 / 1,062,780 |
+| **Whole game (engine + game code)** | `████████████████████████████░░`  94.1% | — | 2,249,553 / 2,390,623 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-21); CRT/MFC objects are not counted.

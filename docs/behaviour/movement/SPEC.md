@@ -8,7 +8,7 @@ The most useful first comparison is a free fall onto a step. F01 fixes the time 
 
 - **S** means Server.dll and **C** means Client.exe. Each citation gives the reconstruction path, function and hexadecimal RVA in that image from `recon/state/Server.dll.tsv` or `recon/state/Client.exe.tsv`. All listed RVA witnesses are **EXACT_MATCH**. Inline code is cited through its exact enclosing body or emitted translation unit. Names and record layouts follow the reconstruction and may be inferred. The descriptions, rankings and tests are ours.
 - **Non-strict** calls out individual unproven helpers. The opposite image supplies evidence for the proposed behavior, never a strict claim for the other binary. A strict entry point proves the actions at that level. For any call through M03, apply M06's client caveat on long object moves, K01–K06's server caveats on the relevant world path and K08's server caveat for two-body response. This includes recursive pushes, riding, resizing, teleport overlaps and client placement. Q03's server caveat follows every ordinary non-HPOLY line walk, including deferred models and point movement. No unverified helper is assigned a guessed RVA.
-- The accepted tables and the unproven residues in `analysis/engine_recon_status.json` distinguish C CheckIntersectOnMovement from S ClipBoxIntoTree2, StairStepCollide2, FitIntoPushawayPlanes, AddAndMoveBack, DoPointCollision, DoInterObjectCollisionResponse and IntersectLine. This distinction applies even though MoveObject itself is exact at S 0x15f5d and C 0x39e00. For AddAndMoveBack the client comparison is the inline path in ClipBoxIntoTree2. C04 separates console data from function evidence.
+- The accepted tables and the unproven residues in `analysis/engine_recon_status.json` distinguish C CheckIntersectOnMovement from S ClipBoxIntoTree2, StairStepCollide2, FitIntoPushawayPlanes, DoPointCollision, DoInterObjectCollisionResponse and IntersectLine. This distinction applies even though MoveObject itself is exact at S 0x15f5d and C 0x39e00. For AddAndMoveBack the client comparison is the inline path in ClipBoxIntoTree2. C04 separates console data from function evidence.
 - The comparison is static. No builds, runtime traces or OpenBlood2 executions were used. The prior survey's direct-write description does not describe this checkout's ordinary ServerAdapter::MoveObject. Its TeleportObject lambda does directly assign position. Player-visible effects are predictions from the code. Game-specific damage, swim tuning and network transport are outside the verified engine claims.
 
 ## Conventions
@@ -288,7 +288,7 @@ Stop on failed setup, revert to start on 50 iterations. For differing states onl
 
 ### K05 · Wall sliding and corners
 
-**Non-strict dependency** — S ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack. See the opposite-image evidence below.
+**Non-strict dependency** — S ClipBoxIntoTree2, FitIntoPushawayPlanes. See the opposite-image evidence below.
 
 On front contact prefer a support with strictly greater n.y above 0.01, issue K07, increment hits and recompute endpoint minimum signed distance m if needed. Slide by adding n × (0.1−m) to end. Without sliding use d=end−start, b=m−d·n and replace end by start+d × (−b/(m−b)). After correction remember at most 20 planes, deduplicating non-null plane identities.
 

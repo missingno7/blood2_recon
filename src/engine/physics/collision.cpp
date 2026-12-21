@@ -22,7 +22,7 @@
 //   counters); the Linux build expands no inline function, so its calls also show where the source used
 //   the _CVector operators and where it used the VEC_ macros. Locals, macros and comments: the seed (A) or
 //   OURS.
-// Order: the Shogo Linux function order (FindMinimumSubtree is kept although nothing in 2.1 calls it: it
+// Order: the Shogo Linux non-inline function order (FindMinimumSubtree is kept although nothing in 2.1 calls it: it
 //   is in the Linux build between ClassifyLowZ and SetupAxisAlignedBox and is part of the TU context).
 //   VC5 emits the static functions after their first user, as the image shows (SimpleBoxBSPIntersect
 //   after DoesBoxIntersectBSP, SetupAxisAlignedBox / ClipBoxIntoTree2 / StairStepCollide2 after
@@ -463,6 +463,33 @@ Node* FindMinimumSubtree(Node *pRoot, DVector &center, float radius)
 // Setting up the box.
 // ------------------------------------------------------------------ //
 
+// OURS: forward declarations for inline helpers called before their definitions.
+// Shogo Mac has SetupAxisAlignedBox before SetupBoxMinMax and MoveToFrontside
+// before AddAndMoveBack. The original source order of the inlines is uncertain.
+inline void SetupBoxMinMax(DVector *pMin, DVector *pMax);
+inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP);
+inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist);
+
+// Sets up the box around the whole movement: its min and max, the sphere around it, the points
+// of the top and bottom faces and the box planes' distances.
+static void SetupAxisAlignedBox(DVector &min, DVector &max)
+{
+	DVector vHalf;
+
+	VEC_MIN(min, g_Pos[0], g_Pos[1]);
+	VEC_MAX(max, g_Pos[0], g_Pos[1]);
+
+	max += g_Offset + g_pRequest->m_Dims;
+	min += g_Offset - g_pRequest->m_Dims;
+
+	// The sphere around the box.
+	vHalf = (max - min) * 0.5f;
+	g_WholeSphere.m_Center = min + vHalf;
+	g_WholeSphere.m_Radius = vHalf.Mag() + 1.0f;
+
+	SetupBoxMinMax(&min, &max);
+}
+
 // Sets up the points of the top and bottom faces of the box and the box planes' distances.
 inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
 {
@@ -490,26 +517,6 @@ inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
 	g_MovePlanes[3].m_Dist = -pMax->y;
 	g_MovePlanes[4].m_Dist = pMin->z;
 	g_MovePlanes[5].m_Dist = -pMax->z;
-}
-
-// Sets up the box around the whole movement: its min and max, the sphere around it, the points
-// of the top and bottom faces and the box planes' distances.
-static void SetupAxisAlignedBox(DVector &min, DVector &max)
-{
-	DVector vHalf;
-
-	VEC_MIN(min, g_Pos[0], g_Pos[1]);
-	VEC_MAX(max, g_Pos[0], g_Pos[1]);
-
-	max += g_Offset + g_pRequest->m_Dims;
-	min += g_Offset - g_pRequest->m_Dims;
-
-	// The sphere around the box.
-	vHalf = (max - min) * 0.5f;
-	g_WholeSphere.m_Center = min + vHalf;
-	g_WholeSphere.m_Radius = vHalf.Mag() + 1.0f;
-
-	SetupBoxMinMax(&min, &max);
 }
 
 // Sets up the box points, spheres and planes for the movement from g_Pos[0] to g_Pos[1].
@@ -657,72 +664,9 @@ inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
 				}
 			}
 
-// Moves the end of the movement back along the movement to the plane and adds the plane to the
-// pushaway planes.
-inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
-			{
-	DVector v;
-	float dot1;
-	int i;
-
-	// Get the amount the start point is above the plane.
-	VEC_SUB(v, g_Pos[1], g_Pos[0]);
-	dot1 = dist - VEC_DOT(v, pPlane->m_Normal);
-	VEC_ADDSCALED(g_Pos[1], g_Pos[0], v, -dot1 / (dist - dot1));
-
-	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
-	{
-		// Don't add the same plane twice.
-		if (pID)
-		{
-			for (i=0; i < g_nPushawayPlanes; i++)
-			{
-				if (g_PushawayPlanes[i].m_pID == pID)
-					return;
-			}
-		}
-
-		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
-		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
-		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
-		g_nPushawayPlanes++;
-
-		if (g_nPushawayPlanes > 1)
-			FitIntoPushawayPlanes();
-	}
-}
-
-
 // ------------------------------------------------------------------ //
 // Clipping the box into the PBlock's tree.
 // ------------------------------------------------------------------ //
-
-// Moves the end of the movement back to the front side of the plane the box went into.
-inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
-{
-	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
-{
-		if (!g_pCollideInfo->m_pStandingOn ||
-			g_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)
-{
-			g_pCollideInfo->m_pStandingOn = pRoot;
-		}
-	}
-
-	DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
-		REQUEST_WORLDOBJ(g_pRequest), pRoot);
-	pInfo->m_nHits++;
-
-	if (!*pCP[0].m_bCalcMinMax)
-		ReallyClassifyPointsGeneric(&pCP[1]);
-
-	if (g_pRequest->m_bSlide)
-		AddAndPushAway(pRoot->m_pPlane, pRoot->m_pPlane, -pCP[1].min);
-	else
-		AddAndMoveBack(pRoot->m_pPlane, pRoot->m_pPlane, pCP[1].min);
-
-	return SetupBox();
-}
 
 // Collides the box with the PBlock's tree.  bPushOffIntersecting pushes the box back out of polies
 // it intersects (later iterations of CollideWithWorld).
@@ -1298,6 +1242,70 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 // ------------------------------------------------------------------ //
 // Collision response.
 // ------------------------------------------------------------------ //
+
+// OURS: group the front-side move and its non-slide helper with the responses.
+// Server 0x3371 and 0x36bb follow CollideWithWorld and precede the object responses.
+// Moves the end of the movement back to the front side of the plane the box went into.
+inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
+{
+	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
+{
+		if (!g_pCollideInfo->m_pStandingOn ||
+			g_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)
+{
+			g_pCollideInfo->m_pStandingOn = pRoot;
+		}
+	}
+
+	DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
+		REQUEST_WORLDOBJ(g_pRequest), pRoot);
+	pInfo->m_nHits++;
+
+	if (!*pCP[0].m_bCalcMinMax)
+		ReallyClassifyPointsGeneric(&pCP[1]);
+
+	if (g_pRequest->m_bSlide)
+		AddAndPushAway(pRoot->m_pPlane, pRoot->m_pPlane, -pCP[1].min);
+	else
+		AddAndMoveBack(pRoot->m_pPlane, pRoot->m_pPlane, pCP[1].min);
+
+	return SetupBox();
+}
+
+// Moves the end of the movement back along the movement to the plane and adds the plane to the
+// pushaway planes.
+inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
+			{
+	DVector v;
+	float dot1;
+	int i;
+
+	// Get the amount the start point is above the plane.
+	VEC_SUB(v, g_Pos[1], g_Pos[0]);
+	dot1 = dist - VEC_DOT(v, pPlane->m_Normal);
+	VEC_ADDSCALED(g_Pos[1], g_Pos[0], v, -dot1 / (dist - dot1));
+
+	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
+	{
+		// Don't add the same plane twice.
+		if (pID)
+		{
+			for (i=0; i < g_nPushawayPlanes; i++)
+			{
+				if (g_PushawayPlanes[i].m_pID == pID)
+					return;
+			}
+		}
+
+		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
+		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
+		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
+		g_nPushawayPlanes++;
+
+		if (g_nPushawayPlanes > 1)
+			FitIntoPushawayPlanes();
+	}
+}
 
 // Sets up the collision info and stops the object's velocity on the plane it hit.
 void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,

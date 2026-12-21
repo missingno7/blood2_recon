@@ -572,6 +572,7 @@ classbind.obj	?cb_OnModuleLoaded@@YAXPAUClassBindModule@@@Z	0x1a356	1	EXACT_MATC
 classbind.obj	?cb_UnloadModule@@YAXPAX@Z	0x154a	23	EXACT_MATCH	src/engine/modules/classbind.cpp
 classbind.obj	?cb_VerifyClassDefProperties@@YAXPAUClassBindModule@@@Z	0x14ee	92	EXACT_MATCH	src/engine/modules/classbind.cpp
 clippoly.obj	?ClipPolyIntoBox@@YAHPAUWorldPoly_t@@@Z	0x1a43	571	EXACT_MATCH	src/engine/physics/clippoly.cpp
+collision.obj	?AddAndMoveBack@@YAXPAUDPlane_t@@0M@Z	0x36bb	245	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?AddAndPushAway@@YAXPAUDPlane_t@@0M@Z	0x341b	232	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?CalculateCollisionResponse@@YAHPAVDObject@@PAV?$_CVector@M@@111@Z	0x3b55	196	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyHighX@@YAHPAUClassifyPoints@@@Z	0x1e37	76	EXACT_MATCH	src/engine/physics/collision.cpp

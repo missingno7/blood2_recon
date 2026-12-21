@@ -1,7 +1,7 @@
 # Open engine functions: what is known (2026-12-21)
 
-Diagnoses of the two matching rounds of 2026-12-21 for functions that are still not exact. Their statements are right: all but
-`AddAndMoveBack` match exactly in the other program. What differs is operand order, register choice or address form, which Visual C++ 5
+Diagnoses of the two matching rounds of 2026-12-21 for functions that are still not exact. Their statements are right: all
+match exactly in the other program, apart from helpers that exist in one program only. What differs is operand order, register choice or address form, which Visual C++ 5
 derives from the internal numbers of symbols, and those depend on every name declared before the function. "Replay" means
 forcing one internal compiler decision to prove a cause; it is never a proof of the source.
 
@@ -97,8 +97,21 @@ Offsets are function-relative, native then candidate. Counts exclude relocation 
 - 0x279a DoPointCollision, 14/397. +0x4d fld [ebp-24h] vs fld [ebp-28h]. Both 437 bytes, 21 fld and 11 fstp each. Two Y/Z sorts differ. Scoping t or delaying dir broke Client.
 - 0x2ee8 ClipBoxIntoTree2, 611/883. +0x130 je +0x434 vs je +0x432. At +0x151 mov edx,[edx] vs fld [g_WholeSphere.m_Center.x]. Native 1161 bytes, candidate 1159.
 - Shogo local dot and CountAdder order did not close Clip. Reversing sphere comparisons 4593/4594 still leaves 608 differing bytes. Investigate node addressing and control flow before further dot changes.
-- 0x36bb AddAndMoveBack, 10/169. +0x3e fld [ebp-8] vs fld st(0). Shogo 0x9a45 separate multiply/add was inert. Debug helper order can close Add but loses strict peers. Mac weak order failed too.
 - 0x1134d IntersectLine, 8 to 20/549 from the shared declaration. +0xa5 fld [ebp-14h] vs fld [ebp-18h]. Baseline first difference was +0x9f. No walker edits included.
 - Scoping either side or intersectionT to the split closes all 577 Server bytes but loses Client 0x31440. Scoping both preserves Client and leaves Server open. Walker API and system includes failed joint retention.
-- causal.py isolated pairs 2527/2680 (Point), 6226/6227 (Add) and 510/539 (Line) in jointS/lineW replay. Each pair removes all respective unmasked differences in isolation.
+- causal.py isolated pairs 2527/2680 (Point) and 510/539 (Line) in jointS/lineW replay. Each pair removes all respective unmasked differences in isolation.
 - Stopped without an independent witness for further declaration changes preserving both images. Compiler replays and losing variants are excluded from the patch.
+
+Third round:
+- 0x36bb AddAndMoveBack matches once the inline helpers stand in the order that the retail, Mac and Linux programs suggest.
+- 0x2ee8 ClipBoxIntoTree2: the body is right. The two missing bytes come from two late comparisons of the node address (events 4559 and 4560;
+  keys 30694 XOR 1ch and 30941 XOR 160h). With these and the sphere and start-position pairs forced, our unchanged body gives all 1161 bytes.
+  Server needs ID bits (g_WholeSphere & 48h) = 48h and (g_Pos & 48h) = 40h, Client needs 0 and 8. A shift between the two programs
+  of 17 to 31 names would satisfy both; today it is 1.
+- 0x279a DoPointCollision: matches in both programs with a shift of 10 or 22 names between them, but each time at least four Server functions
+  are lost, first DoInterObjectCollisionResponse. Filters by those peers leave 23 and 25 as possible shifts.
+- 0x1134d IntersectLine: needs the Server names 9 lower and the Client names unchanged. One variant does that without any loss: a header of
+  ours that hides the object layer of de_world_lt1.h behind a switch and declares six world functions that the file does not use. It is not
+  accepted, because its contents are chosen by their count and no sibling shows such a header. The order RayStack, then InsideConvex is
+  Jupiter's. A real split of the header into two files lost 15 functions.
+- What would help all three: a real list of the declarations that only one of the two programs saw (DE_CLIENT_COMPILE).
