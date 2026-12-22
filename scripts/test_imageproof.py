@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
-from imageproof import (Findings, ObjectBytes, Pair, Relation, Site, biased_loop, compare_imports,
+from imageproof import (Findings, ObjectBytes, Pair, Relation, Site, biased_loop, compare_imports, guarded_byte,
                         compare_resources, digest, level, physical, range_map, reference_graph,
                         validate_receipt, verify_object)
 
@@ -167,6 +167,37 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(biased_loop(list(md.disasm(code, 0)), 7, 12), (0, 12, 12))
         bad = code[:13] + b'\x08' + code[14:]
         self.assertIsNone(biased_loop(list(md.disasm(bad, 0)), 7, 12))
+
+    def test_a_range_check_bounds_a_character_index(self):
+        md = Cs(CS_ARCH_X86, CS_MODE_32)
+        md.detail = True
+        # libcmt __output: cmp bl,' ' / jl / cmp bl,'x' / jg / movsx eax,bl / mov al,[eax+table-32] / ret / nop / ret
+        good = bytes.fromhex('80fb207c1280fb787f0d0fbec38a80e0ffffffc3909090c3')
+        run = lambda code, entries=(), size=None: guarded_byte(list(md.disasm(code, 0)), 15, -32, size or len(code), set(entries))
+        self.assertEqual(run(good), (0, 89, 89))
+        change = lambda at, value: good[:at] + bytes.fromhex(value) + good[at + len(value) // 2:]
+        for name, code in (('another register is checked', change(5, '80f9')), ('another register is widened', change(10, '0fbec1')),
+                           ('unsigned lower check', change(3, '72')), ('no upper check', change(8, '9090')),
+                           ('zero extension', change(10, '0fb6c3')), ('empty range', change(7, '10')),
+                           ('a check that stays inside', change(9, '00')), ('a branch behind the checks', change(20, 'ebf4'))):
+            with self.subTest(name):
+                self.assertIsNone(run(code))
+        self.assertIsNone(run(good, entries=[10]))                      # a jump table leads behind the checks
+        self.assertIsNone(run(good, size=len(good) + 4))                # unread bytes could hold a branch
+        self.assertEqual(run(good, entries=[len(good)], size=len(good) + 4), (0, 89, 89))
+
+    def test_a_signed_loop_may_have_x87_code_between_comparison_and_branch(self):
+        md = Cs(CS_ARCH_X86, CS_MODE_32)
+        md.detail = True
+        # model_ops: xor eax,eax / add eax,4 / cmp eax,16 / faddp / fstp [eax+table-4] / jl
+        good = bytes.fromhex('33c083c00483f810dec1d998fcffffff7cf0c3')
+        run = lambda code: biased_loop(list(md.disasm(code, 0)), 12, -4)
+        self.assertEqual(run(good), (0, 16, 16))
+        for name, at, value in (('fcomip sets the flags', 8, 'dff1'), ('the flags are changed', 8, '85c0'),
+                                ('no whole number of steps', 7, '11'), ('unsigned less or equal', 16, '76'),
+                                ('the index changes again', 8, '8bc1')):
+            with self.subTest(name):
+                self.assertIsNone(run(good[:at] + bytes.fromhex(value) + good[at + len(value) // 2:]))
 
     def test_proven_boundary_vs_adjacent_global(self):
         pair = Pair(100, 200, 8, '.bss extent', 'array.obj', ('array',), 'checked extent', True)

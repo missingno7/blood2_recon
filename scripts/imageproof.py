@@ -704,6 +704,46 @@ class Relation:
         return site.original, site.linked
 
 
+def guarded_byte(instructions, offset, addend, size, entries):
+    """Prove the accessed byte interval of a table indexed by a character that a range check admits:
+    cmp r8,LOW / jl away / cmp r8,HIGH / jg away / movsx r32,r8 / access [r32+table+addend], without another way in.
+    ENTRIES are the offsets that relocations of the section itself name (jump tables and their targets)."""
+    at = next((i for i, ins in enumerate(instructions)
+               if ins.disp_size == 4 and ins.address + ins.disp_offset == offset), None)
+    if at is None or at < 5:
+        return None
+    low, below, high, above, widen, access = instructions[at - 5:at + 1]
+    if [i.mnemonic for i in (low, below, high, above, widen)] != ['cmp', 'jl', 'cmp', 'jg', 'movsx']:
+        return None
+    memory = [op for op in access.operands if op.type == X86_OP_MEM]
+    index, char = widen.operands
+    if (len(memory) != 1 or memory[0].mem.index or memory[0].mem.segment or memory[0].mem.disp != addend or
+            memory[0].mem.base != index.reg or index.size != 4 or char.type != X86_OP_REG or char.size != 1):
+        return None
+    limits = []
+    for check in (low, high):
+        left, right = check.operands
+        if left.type != X86_OP_REG or left.reg != char.reg or right.type != X86_OP_IMM:
+            return None
+        limits.append(struct.unpack('b', struct.pack('B', right.imm & 0xFF))[0])
+    if limits[0] > limits[1]:
+        return None
+    # Every way into the sequence must pass both checks, so the whole section has to be readable as code. Only a table
+    # that the section's own relocations name may end it.
+    end = instructions[-1].address + instructions[-1].size
+    if end < size and not any(access.address < entry <= end for entry in entries):
+        return None
+    if any(low.address < entry <= access.address for entry in entries):
+        return None
+    for ins in instructions:
+        if (ins.mnemonic.startswith(('j', 'loop')) and ins.operands[0].type == X86_OP_IMM and
+                low.address < ins.operands[0].imm <= access.address):
+            return None
+    if any(low.address < j.operands[0].imm <= access.address for j in (below, above)):
+        return None
+    return limits[0] + addend, limits[1] + addend + memory[0].size, limits[1] - limits[0] + 1
+
+
 def biased_loop(instructions, offset, addend):
     """Prove the accessed byte interval for an indexed Intel counted-loop operand."""
     for i, ins in enumerate(instructions):
@@ -731,7 +771,7 @@ def biased_loop(instructions, offset, addend):
     for latch in range(i + 1, len(instructions)):
         jump = instructions[latch]
         head = branch(jump)
-        if jump.mnemonic not in ('jne', 'jb') or head is None or head > ins.address:
+        if jump.mnemonic not in ('jne', 'jb', 'jl') or head is None or head > ins.address:
             continue
         entry = next((p for p, op in enumerate(instructions[:i + 1]) if op.address == head), None)
         if entry is None:
@@ -741,10 +781,15 @@ def biased_loop(instructions, offset, addend):
         if len(updates) != 1:
             continue
         step_at, step = updates[0]
-        stop = 0 if jump.mnemonic == 'jne' else immediate(instructions[latch - 1], 'cmp')
+        # These x87 instructions between the comparison and its branch leave the flags alone.
+        compare = latch - 1
+        while (jump.mnemonic == 'jl' and compare > step_at and instructions[compare].mnemonic in
+               ('fld', 'fst', 'fstp', 'fxch', 'fadd', 'faddp', 'fsub', 'fsubp', 'fmul', 'fmulp')):
+            compare -= 1
+        stop = 0 if jump.mnemonic == 'jne' else immediate(instructions[compare], 'cmp')
         if step <= 0 or stop is None or (jump.mnemonic == 'jne' and step_at != latch - 1):
             continue
-        if step_at >= latch - (jump.mnemonic == 'jb'):
+        if step_at >= (latch if jump.mnemonic == 'jne' else compare):
             continue
         initializer = next((p for p in range(entry - 1, -1, -1)
                             if reg in instructions[p].regs_access()[1]), None)
@@ -1340,7 +1385,9 @@ def graph_report(old, new, entries, groups, objects, first, spans, endpoints, pa
     def window(node, fixup):
         if node.key not in decoded:
             decoded[node.key] = list(md.disasm(node.body,0))
-        return biased_loop(decoded[node.key],fixup.offset,fixup.addend)
+        entries = {f.local[1] + f.addend for f in node.fixups if f.local and f.local[0] == node.key}
+        return (biased_loop(decoded[node.key],fixup.offset,fixup.addend) or
+                guarded_byte(decoded[node.key],fixup.offset,fixup.addend,len(node.body),entries))
     graph.bias_window = window
     for p in pairs:
         if p.kind == 'thunk':
