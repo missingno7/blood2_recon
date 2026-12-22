@@ -54,7 +54,7 @@ char* cl_FindArg(const char *pArgName, int argc, char **argv)
 			if(i < argc-1)
 				return argv[i+1];
 			else
-				return g_EmptyString;
+				return "";
 		}
 	}
 

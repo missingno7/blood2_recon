@@ -137,7 +137,7 @@ DRESULT LoadServerBinaries(CClassMgr *pInfo)
     pInfo->m_pServerShell = pInfo->m_CreateServerShellFn(pInfo->m_pServerMgr->m_pServerInterface);
     if(!pInfo->m_pServerShell)
 	{
-        sm_SetupError(pInfo->m_pServerMgr, DE_CANTCREATESERVERSHELL, g_EmptyString);
+        sm_SetupError(pInfo->m_pServerMgr, DE_CANTCREATESERVERSHELL, "");
         RETURN_ERROR(1, LoadServerBinaries, DE_ERROR);
 	}
 

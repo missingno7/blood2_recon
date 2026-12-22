@@ -76,7 +76,7 @@ extern char *g_ReturnErrString;
 }
 
 // GENERATE_ERROR (name: Jupiter seed): report without returning (verified: CSBase::ReadFromMessage*,
-// Server.dll 0x4c6d.., which pass g_EmptyString as the parameter and then return a default).
+// Server.dll 0x4c6d.., which pass an empty string as the parameter and then return a default).
 #define GENERATE_ERROR(debugLevel, fnName, err, param) \
 { \
     dsi_OnReturnError(err);\
@@ -86,6 +86,8 @@ extern char *g_ReturnErrString;
     }\
 }
 
-extern char g_EmptyString[];    // name: seeds; Server.dll 0x4e924 (an initialized "" array)
+// OURS: the original has only the pooled literal "" here (Client.exe 0x8ed98, Server.dll 0x4e924). Four files still
+// read this name (recon/knowledge/semantics/findings.tsv); do not use it in others.
+extern char g_EmptyString[];
 
 #endif  // __BDEFS_H__

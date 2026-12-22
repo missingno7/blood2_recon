@@ -300,13 +300,13 @@ const char *cf_GetFilename(ClientFileMgr_t *pMgr, FileRef_t *pFileRef)
 {
     ServerFile_t *pServerFile;
     if (!pMgr)
-        return g_EmptyString;
+        return "";
     if (pFileRef->m_FileType == FILE_SERVERFILE) {
         pServerFile = cf_FindServerFile(pMgr, pFileRef->m_FileID);
         if (pServerFile)
             return pServerFile->m_ClientFilename;
         else
-            return g_EmptyString;
+            return "";
     }
     return pFileRef->m_pFilename;
 }

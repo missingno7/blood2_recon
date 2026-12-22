@@ -11,6 +11,8 @@
 #include "clientshell_de.h"
 #include "concommand.h"
 #include "streamsim.h"
+#include "client_console.h"
+#include "shared_texture.h"
 
 #define SMSG_NETPROTOCOLVERSION		4
 #define SMSG_UNLOADWORLD			5
@@ -90,8 +92,6 @@ extern int g_CV_UpdateRate;
 #define CTABLE_END				2
 #define NUM_CTABLES				2
 
-#define ST_TAGGED				(1<<0)		// (A) name
-
 #define RECORDTYPE_SOUND	2
 
 #define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
@@ -116,18 +116,6 @@ typedef struct InternalObjectSetup_t	// (S) type name
 	FileRef_t					m_SkinName;		// +0x0c
 	ObjectCreateStruct		*m_pSetup;		// +0x18
 } InternalObjectSetup;
-
-// The layout of shared_texture.h; including that header changes OnUpdatePacket. This unit uses
-// only the flags. m_pEngineData is a TextureData *.
-struct SharedTexture
-{
-    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
-    void *m_pEngineData;                         // +0x04 engine buffer
-    void *m_pRenderData;                         // +0x08 renderer data
-    DLink m_Link;                                // +0x0c
-    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
-    struct FileIdentifier_t *m_pFile;            // +0x20
-};
 
 #define FOGTABLE_SPACING		400.0f		// OURS: name
 
@@ -199,7 +187,6 @@ DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, 
 				DVector *pOffset, DRotation *pRotationOffset, Attachment **ppAttachment);	// 0x42470 (S)
 BOOL		pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket);					// 0x42da0 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);					// 0x16ca0 (S)
-void		con_WhitePrintf(char *pMsg, ...);											// 0x16d00 (S)
 
 
 // The main list of packet handlers.
@@ -274,7 +261,7 @@ static void PrintPacketDebugInfo(DObject *pObject, DDWORD flags)
 {
 	if(g_bDebugPackets == 2)
 	{
-		con_WhitePrintf(g_EmptyString);
+		con_WhitePrintf("");
 		con_WhitePrintf("ObjectID: %d, type %d, flags %d",
 			pObject->m_ObjectID, pObject->m_ObjectType, flags);
 
@@ -291,7 +278,7 @@ static void PrintPacketDebugInfo(DObject *pObject, DDWORD flags)
 	{
 		if(flags & CF_NEWOBJECT)
 		{
-			con_WhitePrintf(g_EmptyString);
+			con_WhitePrintf("");
 			con_WhitePrintf("ObjectID: %d, type: %d, flags %d",
 				pObject->m_ObjectID, pObject->m_ObjectType, flags);
 			con_WhitePrintf("CF_NEWOBJECT");
@@ -818,7 +805,7 @@ static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
 	if(g_bDebugPackets > 3)
 	{
 		con_WhitePrintf("Update packet with game time %f", pShell->m_GameTime);
-		con_WhitePrintf(g_EmptyString);
+		con_WhitePrintf("");
 	}
 
 	// The grouped sub-packets come first.

@@ -25,7 +25,7 @@
     { RETURN_ERROR(2, fnName, DE_INVALIDPARAMS); }
 
 #define CHECK_PARAMS_NORETURN(fnName) \
-    GENERATE_ERROR(2, fnName, DE_INVALIDPARAMS, g_EmptyString)
+    GENERATE_ERROR(2, fnName, DE_INVALIDPARAMS, "")
 
 
 DRESULT CSBase::WriteToMessageFloat(HMESSAGEWRITE hMessage, float val)

@@ -9,8 +9,6 @@
 #include "server_de.h"
 #include "impl_common.h"
 #include <stdlib.h>
-#include <string.h>
-#include "bdefs.h"
 #include "model_ops.h"
 
 struct ModelAnim_t;
@@ -20,26 +18,27 @@ struct ModelAnim_t;
 static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex,
                             unsigned long iKeyFrame)
 {
+    ModelGeometryTablesView *pGeometry = (ModelGeometryTablesView *)pModel;
     ModelLoadAnimationView *pAnim =
-        (ModelLoadAnimationView *)((ModelGeometryTablesView *)pModel)->m_Anims + animationIndex;
+        (ModelLoadAnimationView *)pGeometry->m_Anims + animationIndex;
     ModelKeyBoundsView *key =
         (ModelKeyBoundsView *)pAnim->m_KeyFrames + iKeyFrame;
     model_CreateTransforms(pModel, pAnim, pAnim,
-                         iKeyFrame, iKeyFrame, 0.0f, (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms);
+                         iKeyFrame, iKeyFrame, 0.0f, (DMatrix *)pGeometry->m_pTransforms);
 
-    float *coords = (float *)((ModelGeometryTablesView *)pModel)->m_pSkinCoords;
-    ModelTri *pCurTri = (ModelTri *)((ModelGeometryTablesView *)pModel)->m_pTris;
-    ModelTri *pEndTri = pCurTri + ((ModelGeometryTablesView *)pModel)->m_nTris;
+    float *coords = (float *)pGeometry->m_pSkinCoords;
+    ModelTri *pCurTri = (ModelTri *)pGeometry->m_pTris;
+    ModelTri *pEndTri = pCurTri + pGeometry->m_nTris;
     DVector points[3];
     unsigned long corner;
     DVector cross, edge1, edge2;
     for (; pCurTri < pEndTri; ++pCurTri) {
         for (corner = 0; corner < 3; ++corner) {
             ModelVert_t *vertex =
-                (ModelVert_t *)((ModelGeometryTablesView *)pModel)->m_pVerts + pCurTri->m_Indices[corner];
+                (ModelVert_t *)pGeometry->m_pVerts + pCurTri->m_Indices[corner];
             // The vertex follows the transform of its node.
             MatVMul(&points[corner],
-                (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms + vertex->m_iNode,
+                (DMatrix *)pGeometry->m_pTransforms + vertex->m_iNode,
                 (DVector *)vertex->m_Pos);
         }
         VEC_SUB(edge1, points[2], points[0]);
@@ -391,8 +390,8 @@ void *model_Create()
     ModelLoadView *p = (ModelLoadView *)dalloc(sizeof(ModelLoadView));
     memset(p, 0, sizeof(ModelLoadView));
     p->m_GeometryMemory += sizeof(ModelLoadView);
-    p->m_pFilename = g_EmptyString;
-    p->m_CommandString = g_EmptyString;
+    p->m_pFilename = "";
+    p->m_CommandString = "";
     p->m_pLinkData = p;
     VEC_SET(p->m_MinBounds, 200.0f, 200.0f, 200.0f);
     VEC_SET(p->m_MaxBounds, -200.0f, -200.0f, -200.0f);

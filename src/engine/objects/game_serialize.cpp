@@ -194,7 +194,6 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 {
 	DDWORD curPos, nextPos, objDataPos;
 	CPacket *pPacket;
-	char *pStr;
 	D_WORD i;
 	D_WORD skyIndex;
 	DDWORD animIndex;
@@ -227,10 +226,7 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 	STREAM_WRITE(pObj->m_Rotation);
 	STREAM_WRITE(pObj->m_UserFlags);
 
-	if (pObj->sd->m_hName)
-		pStr = (char*)hs_GetElementKey(pObj->sd->m_hName, NULL);
-	else
-		pStr = g_EmptyString;
+	char *pStr = pObj->sd->m_hName ? (char*)hs_GetElementKey(pObj->sd->m_hName, NULL) : "";
 
 	pStream->WriteString(pStr);
 

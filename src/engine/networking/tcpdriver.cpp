@@ -1007,7 +1007,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
             cReply = packet_Get();
             cReply->SetPacketID(0);
             cReply->WriteByte(TCPSUB_QUERYRESPONSE);
-            cReply->WriteString(m_pSessionName ? m_pSessionName : g_EmptyString);
+            cReply->WriteString(m_pSessionName ? m_pSessionName : "");
             cReply->WriteByte(queryIndex);
             SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_Len, pSender);
         }
@@ -1220,7 +1220,7 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 
 	if(g_CV_IPDebug)
 	{
-		dsi_PrintToConsole("---- %d IP device%s ----", nAddr, nAddr > 1 ? "s" : g_EmptyString);
+		dsi_PrintToConsole("---- %d IP device%s ----", nAddr, nAddr > 1 ? "s" : "");
 		for(i=0; i < nAddr; i++)
 		{
 			pAddrList = (unsigned char*)pHostName->h_addr_list[i];
