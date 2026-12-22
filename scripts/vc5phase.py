@@ -47,7 +47,8 @@ import struct, argparse, contextlib, json, os, posixpath, queue, re, shutil, sub
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suites
-from build import toolchain_env, tool, run_compiler
+from build import compile_slot, toolchain_env, tool, run_compiler
+from compiler_process import compile as compile_process
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
@@ -280,8 +281,9 @@ def _compile_tu(man, tu, mod, root, obj, text=None, flags='', extra=()):
     os.makedirs(os.path.dirname(obj), exist_ok=True)
     if os.path.exists(obj):
         os.remove(obj)
-    r = run_compiler(cmd + list(extra) + ['/c', '/Fo' + obj, os.path.basename(src)], env=env, cwd=os.path.dirname(src),
-                     capture_output=True, text=True, errors='replace')
+    with compile_slot():                # icl.exe gets the fixed memory layout, as in build_renderer.py
+        r = compile_process(cmd + list(extra) + ['/c', '/Fo' + obj, os.path.basename(src)], env=env, cwd=os.path.dirname(src),
+                            capture_output=True, text=True, errors='replace')
     if r.returncode or not os.path.exists(obj):
         return None, ((r.stdout or '') + (r.stderr or ''))[-1200:]
     return obj, None

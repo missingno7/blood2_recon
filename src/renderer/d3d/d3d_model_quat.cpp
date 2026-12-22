@@ -54,7 +54,7 @@ void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
-#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
+#ifdef D3D_SDK242
 // ORIGINAL_RELEASED_SOURCE: MatMul from matrix_ops.h, ordinary out-of-line copy.
 #define M1 pMat1->m
 #define M2 pMat2->m

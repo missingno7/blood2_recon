@@ -62,7 +62,13 @@ void r_InitSkyClipperPolies()
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
 }
 
+#ifdef RENDERER_SOFT
+// Shogo soft.ren name. B2 0x5e60 inserts a bare DLink in the same list
+// that r_CalcSkyExtents drains. There is no separate soft teardown call.
+void r_QueueSkyClipperPoly(WorldPoly_t *pPoly)
+#else
 void r_AddSkyPoly(WorldPoly_t *pPoly)
+#endif
 {
     DLink *pLink;
     if ((pLink = (DLink *)sb_Allocate(&g_DLinkBank)) != 0)
@@ -72,6 +78,7 @@ void r_AddSkyPoly(WorldPoly_t *pPoly)
     }
 }
 
+#ifndef RENDERER_SOFT
 void r_TermSkyClipperPolies()
 {
     SkyPolyLink *pLink = g_SkyQueueSentinel.m_pPrev;
@@ -84,6 +91,8 @@ void r_TermSkyClipperPolies()
     g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
 }
+
+#endif
 
 // B2 0x2ce30: the screen extents of the queued sky-portal polygons. Each polygon goes through the view matrix
 // (MatVMul_H) into a 50-vertex local, is clipped by the shared dispatcher against all six planes (inlined with its

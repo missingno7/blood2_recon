@@ -730,6 +730,15 @@ Lines 40–41
 // not reconstructed here yet: its g_PaletteList / g_TextureList stores come out in a different relocation order (see docs/seed_pass/renderer_phase4.md).
 ```
 
+## Software renderer units added 2026-12-22
+
+- Shared Direct3D sources (model core and pose, particles, polygrid queues, sky, sprites) also build soft.ren under `RENDERER_SOFT`. Names come from the Shogo Linux `soft.ren` and `glx.ren` symbols; file names of the new units are OURS.
+- One option set, `-O2 -Qip -Qrcd -Qmem -GX`, reproduces every newly matched unit of 2.1 except `soft_spans.cpp`, which needs no `-GX`. The same set makes `RenderTable`, `ProcessScanline`, `r_GetSpecularFromPoint` and `d3d_StrUpper` exact in SDK 24.2a.
+- `CSLRenderer` is a unit of its own (0x13620..0x141ff), and `CPolyEdgePerspective` is separate from its base class: joining either pair expands a constructor or method in place that the image calls.
+- `DWordClear` is the fill from the surviving LithTech `3d_ops.h`. Its `repnz stosd` (F2 AB) never comes from the compiler, whose own fills are F3 AB.
+- Eight 16-byte exit callbacks (0xa0b0..0xa0e0, 0x14f30, 0x14f40, 0x15d10, 0x15d20) are written but not claimed: the compiler derives their names from the folder path, so no stable name identifies them.
+- Not matched yet: sky extents 0x5ed0, model body 0xf770, model set-up 0x10eb0, `AddPolygon` 0x114a0, polygrid body 0x1b24c, sky box 0x1d770, sky objects 0x1da90, `r_DrawRotateableSprite` and `r_DrawParticleBatch`.
+
 ## Function identity proposals
 
 | Existing symbol | Proposed spelling | Evidence |

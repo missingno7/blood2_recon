@@ -20,6 +20,22 @@ struct Node_t
     float m_Radius;
     TagDLink *m_pFastObjects; // Node_t +0x28: FastNode starts with a DLink sentinel.
     Node_t *m_Sides[2];
+
+    Node_t() {}
+    // LT1 constructor of the two leaf markers (engine/objects/de_objects.cpp).
+    Node_t(uint32 flags)
+    {
+        m_Flags = flags;
+        m_pPoly = 0;
+        m_pPlane = 0;
+        m_PlaneType = 0;
+        m_pLeaf = 0;
+        m_pWorldBsp = 0;
+        VEC_INIT(m_Center)
+        m_Radius = 0.0f;
+        m_pFastObjects = 0;
+        m_Sides[0] = m_Sides[1] = 0;
+    }
 };
 
 #endif

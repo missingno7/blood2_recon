@@ -15,6 +15,13 @@
 struct LTObject;
 
 #ifdef RENDERER_SOFT
+void r_DrawTranslucentParticles();
+#define d3d_DrawParticleSystems r_DrawTranslucentParticles
+// Software polygrid and particle names from the Shogo renderer.
+void r_DrawSolidPolyGrids();
+void r_DrawTranslucentPolyGrids();
+#define d3d_DrawSolidPolyGrids r_DrawSolidPolyGrids
+#define d3d_DrawTranslucentPolyGrids r_DrawTranslucentPolyGrids
 void d3d_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
 void d3d_DrawModels();					// soft.ren 0x10015f10
 void d3d_DrawTranslucentSprites();		// soft.ren 0x10021990

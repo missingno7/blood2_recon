@@ -27,7 +27,8 @@ struct ParticleSystem_t
     PSParticle_t *firstParticle;     // embedded particle head next, +0x140
     uint8 unknown144[0x18];
     SharedTexture *texture;          // +0x15c
-    uint8 unknown160[0x3c];
+    uint8 particleRGB[3];            // soft 0x1ab66..0x1aba4
+    uint8 unknown163[0x39];
     int particleCount;               // +0x19c
     uint8 unknown1a0[0x20];
     float particleRadius;            // +0x1c0

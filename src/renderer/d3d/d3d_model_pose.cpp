@@ -8,6 +8,9 @@
 // quat_Slerp (quat_lt1.h), quat_ConvertToMatrixTransposed, MatMul, MAT_SET / MAT_COPY, the saved output pointer.
 // Inline the node routine into model_CreateTransforms2. The out-of-line quaternion conversion is supplied by d3d_model_quat.cpp.
 
+// Soft 2.1 84e0, 8920, 9410. Shogo ELF identities. The software
+// build scalarizes the packed point array across iterations (-Qmem).
+
 #include <math.h>
 #include <stddef.h>
 #include "r_common.h"

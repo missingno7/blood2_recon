@@ -1137,8 +1137,9 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
              'declare_not_linked')
+CLASS_PATTERN = r're:^\?\?_G'                            # ICL's scalar deleting destructor of a named class
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
 TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
@@ -1363,6 +1364,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
+         add_modules {tu, modules: [image], cflags: {image: flags} (optional)}: the TU is also built for those images of the
+             suite (the inverse of drop_modules). It owns no fact there yet; locate_functions adds the locators;
          drop_modules {tu, modules: [image]}: the TU stops building for those images once it owns no fact (locator,
              not_linked, ignore) there (move them first); its per-image build settings go with them (reported in
              `dropped`). The images must be built into the TU and may not be all of them (use remove_tu). The accepted and
@@ -1401,7 +1404,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
     located_facts, placed, gone, solo = collections.Counter(), {}, [], {}   # located: declared like add_tu's facts, not key-checked across TUs
     report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': [], 'folded': [],
-              'dropped': [], 'not_linked_declared': []}
+              'added': [], 'dropped': [], 'not_linked_declared': []}
     not_linked_seen = collections.defaultdict(list)
 
     def touch(t):
@@ -1497,7 +1500,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                                  'after the move' % (what, away, tu_key(src)))
             emitted = []
             for s in syms:
-                if s.startswith('re:'):
+                if s.startswith('re:') and not s.startswith(CLASS_PATTERN):     # a '??_G' pattern names a class, not a TU
                     raise ValueError('Manifest delta %s: generated-name pattern %s names its own TU; use a reviewed migration'
                                      % (what, s))
                 found = False
@@ -1624,6 +1627,22 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
             declared.update(('not_linked', mod, symbol, None) for symbol in added)
             report['not_linked_declared'].append({'op': n, 'tu': me, 'obj': tu_obj(t), 'module': mod,
                                                   'functions': functions})
+            touch(t)
+        elif kind == 'add_modules':
+            _delta_fields(op, ('op', 'tu', 'modules', 'cflags'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            if 'modules' not in op:
+                raise ValueError('Manifest delta %s: modules lists the images to add to %s' % (what, tu_key(t)))
+            mods, flags = _delta_modules(op, out, (), what), op.get('cflags', {})
+            built = [m for m in mods if m in t['modules']]
+            if built:
+                raise ValueError('Manifest delta %s: %s is already built for %s' % (what, tu_key(t), built))
+            if not (isinstance(flags, dict) and all(m in mods and isinstance(f, str) and f.strip() for m, f in flags.items())):
+                raise ValueError('Manifest delta %s: cflags maps the added images to flags' % what)
+            t['modules'] = t['modules'] + mods
+            if flags:
+                t['cflags'] = dict(t.get('cflags', {}), **flags)
+            report['added'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'modules': list(mods), 'settings': {'cflags': dict(flags)}})
             touch(t)
         elif kind == 'drop_modules':
             _delta_fields(op, ('op', 'tu', 'modules'), what)

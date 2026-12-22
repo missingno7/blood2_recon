@@ -16,12 +16,26 @@
 #define TLVERTEX_FORMAT (BASE_TLVERTEX_FORMAT | D3DFVF_TEX1)
 #define LMVERTEX_FORMAT (BASE_TLVERTEX_FORMAT | D3DFVF_TEX2)
 
+#include "r_common.h"
 #include "r_tl_vertex.h"
 
 // STRUCTURES
 
 // Our internal structure for a D3DTLVERTEX which makes it easier to
 // access the color values.
+
+// Asm version of this useful routine (Johnson Engine tools/shared/engine/3d_ops.h, unchanged). Its repne stosd (F2 AB) is
+// in all four renderers: the node visibility fill of the model body and the software Z clears.
+static inline void DWordClear(void *pDest, uint32 val, int nBlocks)
+{
+	__asm
+	{
+		mov ecx, nBlocks
+		mov edi, pDest
+		mov eax, val
+		repnz stosd
+	}
+}
 
 #endif
 

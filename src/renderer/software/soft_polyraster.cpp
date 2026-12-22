@@ -5,84 +5,7 @@
 // g_pZbuffer, methods DrawTriangle/DrawTrianglePoints/DrawTriangleAffine/DrawScanLineAffineStipple/GetArea2/ConvertVertex/Step
 // and the DrawTriangle static "verts" from Shogo Linux soft.ren symbols (GCC 2.95 port); member/field names OURS.
 // Enable exception handling for rasterizer cleanup and use the FPU rounding mode for integer conversions.
-#include "r_common.h"
-#include "r_tl_vertex.h"
-#include "soft_raster.h"
-#include "ours_lt1_view_params.h"
-#include "soft_gradients.h"
-#include <math.h>
-typedef unsigned short uint16;
-class CSWStipple {
-public:
- CSWStipple();
- virtual ~CSWStipple();
- static uint8 *m_pStippleMap[100];
- uint8 *m_pattern;
- uint8 m_row;
-};
-// OURS: LT1 TLVertex form of renderer_jupiter/3d_ops.h (colour bytes b,g,r,a at +0x10).
-// Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
-struct UVPair_t { float u,v; };
-extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture.
-extern uint32 g_TileRowOffsets[256]; // OURS name (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
-// Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.
-class CPolyEdge {
-public:
- CPolyEdge();
- virtual ~CPolyEdge();
-};
-class CPolyEdgeAffine : public CPolyEdge {
-public:
- CPolyEdgeAffine();
- ~CPolyEdgeAffine();
- void Init(CGradientsAffine const &Gradients,_SWPOINT *pVerts,int Top,int Bottom);
- void InitEdgeOnly(CGradientsAffine const &Gradients,_SWPOINT *pVerts,int Top,int Bottom);
- void Step();
- long X,XStep,Numerator,Denominator,ErrorTerm;
- int Y,Height;
- long U,UStep,UStepExtra;
- long V,VStep,VStepExtra;
- uint32 Z,ZStep,ZStepExtra;
-};
-class CPolyRasterize {
-public:
- CPolyRasterize();
- ~CPolyRasterize();
- void SetDestBuffer(unsigned short*,int,int,int);
- void SetTexture(SoftTextureRef*);
- void SetAlpha(uint8);
- void DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs);
- inline void DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs); // OURS inline: no out-of-line copy in B2/SDK
- // GetArea2/ConvertVertex: Shogo Linux weak (inline) symbols; fully inlined into DrawTriangle in B2.
- float GetArea2(DVector *a,DVector *b,DVector *c) {
-  return a->x*b->y-a->y*b->x+a->y*c->x-a->x*c->y+b->x*c->y-c->x*b->y;
- }
- void ConvertVertex(_SWPOINT *pt,TLVertex *pVert,UVPair_t *pUV) {
-  pt->x=(long)(pVert->m_Vec.x*16.0f);
-  pt->y=(long)((float)ceil(pVert->m_Vec.y)*16.0f);
-  pt->u=textureWidth*pUV->u;
-  pt->v=textureHeight*pUV->v;
-  pt->oneOverZ=pVert->rhw;
-  pt->z=pVert->m_Vec.z*65535.0f;
-  pt->light=(uint8)(((pVert->rgb.r+pVert->rgb.g+pVert->rgb.b)>>2)+32)>>3;
- }
- void DrawTriangleAffine(_SWPOINT *pVerts); // soft.ren 0xc680 (-Qip stub; register entry 0xc684), not yet written
- void DrawScanLineAffineStipple(CGradientsAffine const &Gradients,CPolyEdgeAffine const &Left,CPolyEdgeAffine const &Right);
- int width,height,pitch;
- int textureWidth,textureHeight;
- uint32 *lookupY;
- uint32 *zLine;          // OURS: current z-buffer row
- unsigned short *dest;
- unsigned short *destLine; // OURS: current destination row
- unsigned short *lightPalette; // OURS: 256-entry 16-bit palette of the current light level
- uint32 unknown28;
- void *palette;
- uint32 unknown30;
- uint8 *texture;
- int stippled;
- CSWStipple stipple;
- static uint32 m_dwTexXMask,m_dwTexYMask;
-};
+#include "soft_polyraster.h"
 uint32 CPolyRasterize::m_dwTexXMask;
 uint32 CPolyRasterize::m_dwTexYMask;
 CPolyRasterize::CPolyRasterize() : stipple() {}
@@ -182,5 +105,99 @@ void CPolyRasterize::DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs) {
   ConvertVertex(&verts[1],ppVerts[1],&pUVs[1]);
   ConvertVertex(&verts[2],ppVerts[2],&pUVs[2]);
   DrawTriangleAffine(verts);
+ }
+}
+
+// Soft 2.1 c680. The sort indices and the Y values are named statics
+// in the Shogo ELF. Native c7e3..c89d constructs one gradient and three
+// persistent edges, registering a separate destructor for each.
+void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
+{
+ static int nTop, nMiddle, nBottom, nMiddleForCompare, nBottomForCompare;
+ static long Y0, Y1, Y2;
+ Y0=pVerts[0].y;
+ Y1=pVerts[1].y;
+ Y2=pVerts[2].y;
+ if(Y0<Y1) {
+  if(Y2<Y0) {
+   nTop=2; nMiddle=nMiddleForCompare=0; nBottom=nBottomForCompare=1;
+  } else {
+   nTop=0;
+   if(Y1<Y2) {
+    nMiddle=nMiddleForCompare=1; nBottom=nBottomForCompare=2;
+   } else {
+    nMiddle=nMiddleForCompare=2; nBottom=nBottomForCompare=1;
+   }
+  }
+ } else {
+  if(Y2<Y1) {
+   nTop=2; nMiddle=nMiddleForCompare=1; nBottom=nBottomForCompare=0;
+  } else {
+   nTop=1;
+   if(Y0<Y2) {
+    nMiddle=0; nMiddleForCompare=3; nBottom=nBottomForCompare=2;
+   } else {
+    nMiddle=nMiddleForCompare=2; nBottom=0; nBottomForCompare=3;
+   }
+  }
+ }
+
+ static CGradientsAffine Gradients;
+ Gradients.Init(pVerts);
+ static CPolyEdgeAffine TopToBottom, TopToMiddle, MiddleToBottom;
+ lightPalette=(unsigned short*)palette+(pVerts[nTop].light<<8);
+ if(nBottomForCompare>nMiddleForCompare) {
+  TopToBottom.Init(Gradients,pVerts,nTop,nBottom);
+  TopToMiddle.InitEdgeOnly(Gradients,pVerts,nTop,nMiddle);
+ } else {
+  TopToMiddle.Init(Gradients,pVerts,nTop,nMiddle);
+  TopToBottom.InitEdgeOnly(Gradients,pVerts,nTop,nBottom);
+ }
+ destLine=dest+pitch*TopToMiddle.Y;
+ zLine=g_pZbuffer+width*TopToMiddle.Y;
+
+ CPolyEdgeAffine *Left,*Right;
+ for(int half=0;half<2;++half) {
+  CPolyEdgeAffine *ShortEdge=half ? &MiddleToBottom : &TopToMiddle;
+  if(nBottomForCompare>nMiddleForCompare) {
+   if(half) ShortEdge->InitEdgeOnly(Gradients,pVerts,nMiddle,nBottom);
+   Left=&TopToBottom;
+   Right=ShortEdge;
+  } else {
+   if(half) ShortEdge->Init(Gradients,pVerts,nMiddle,nBottom);
+   Left=ShortEdge;
+   Right=&TopToBottom;
+  }
+  int rows=ShortEdge->Height;
+  while(rows--) {
+   if(stippled) {
+    DrawScanLineAffineStipple(Gradients,*Left,*Right);
+   } else {
+    int x=Left->X;
+    int count=Right->X-x;
+    if(count>0) {
+     uint32 *pZ=zLine+x;
+     unsigned short *pDest=destLine+x;
+     long U=Left->U,V=Left->V;
+     uint32 Z=Left->Z;
+     while(--count) {
+      if(Z<*pZ) {
+       *pZ=Z;
+       *pDest=lightPalette[texture[g_TileRowOffsets[U>>16]+lookupY[V>>16]]];
+      }
+      ++pZ; ++pDest;
+      U+=Gradients.dUdX; V+=Gradients.dVdX; Z+=Gradients.dZdX;
+     }
+     if(Z<*pZ) {
+      *pZ=Z;
+      *pDest=lightPalette[texture[g_TileRowOffsets[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
+     }
+    }
+    zLine+=width;
+    destLine+=pitch;
+   }
+   Left->Step();
+   Right->Step();
+  }
  }
 }

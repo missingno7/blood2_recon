@@ -97,6 +97,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 
 // The draw pass of the model queue (d3d_FlushObjectQueues, drawobjects.cpp; soft.ren 2.1 0x15f10): the software
 // renderer draws every queued model and gives the links back to the bank.
+void r_DrawModel(LTObject *);
 void d3d_DrawModels()
 {
 	DLink *pCur, *pNext;
@@ -111,4 +112,21 @@ void d3d_DrawModels()
 	}
 
 	dl_TieOff(&g_ModelList);
+}
+
+// Shogo soft.ren list lifecycle. The software list stores bare DLinks.
+void r_InitWorldModelList()
+{
+    dl_TieOff(&g_WorldModelList);
+}
+
+void r_TermWorldModelList()
+{
+    DLink *link, *next;
+    for(link=g_WorldModelList.m_pNext; link != &g_WorldModelList; link=next)
+    {
+        next=link->m_pNext;
+        sb_Free(&g_DLinkBank, link);
+    }
+    g_WorldModelList.m_pPrev = g_WorldModelList.m_pNext = &g_WorldModelList;
 }

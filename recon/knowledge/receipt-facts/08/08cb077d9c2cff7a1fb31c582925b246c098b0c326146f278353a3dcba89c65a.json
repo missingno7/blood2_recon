@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"r_CalcDoubleArea":"0x1d660","r_DrawIndexedTris":"0x1aee0","r_DrawPolyGrid":"0x1b240","r_DrawSolidPolyGrids":"0x1b1d0","r_DrawTranslucentPolyGrids":"0x1d6a0","r_InitPolyGridDraw":"0x1d750","r_SetupVertexPos":"0x1d5b0","r_SetupVertexPosU":"0x1d500","r_TermPolyGridDraw":"0x1d710"}}

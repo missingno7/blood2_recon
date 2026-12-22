@@ -40,10 +40,17 @@ struct LTParticleSystem
 
 extern int			g_CV_DrawParticles;		// 0x1004e17c "DrawParticles"
 
+#ifdef RENDERER_SOFT
+#include "../software/soft_particle_batch.h"
+#include "r_particle_draw.h"
+#define d3d_ProcessParticleSystem r_ProcessParticles
+#else
 CMoArray<WORD>		g_ParticleIndices;		// 0x100536e0 the triangle list indices of PARTICLE_QUADS quads
-DLink				g_ParticleSystemList;	// 0x100536ec
+#endif
+DLink g_ParticleSystemList;	// 0x100536ec
 
 
+#ifndef RENDERER_SOFT
 void d3d_ParticleSystemPreFrame()
 {
 	uint32 i;
@@ -71,6 +78,8 @@ void d3d_ParticleSystemPreFrame()
 		}
 	}
 }
+
+#endif
 
 // The shared sphere clip test, expanded inline in d3d_ProcessParticleSystem (this unit emits no copy: the
 // image's out-of-line copy at B2 0x2a1c0 and its constant belong to the polygrid unit, d3d_polygrid_queues.cpp).
@@ -101,7 +110,11 @@ void d3d_ProcessParticleSystem(LTObject *pObject)
 	DDWORD clipFlags;
 	ObjectLink *pLink;
 
-	if(!g_CV_DrawParticles || g_ParticleIndices.GetSize() != PARTICLE_INDEX_COUNT)
+	if(!g_CV_DrawParticles
+#ifndef RENDERER_SOFT
+	   || g_ParticleIndices.GetSize() != PARTICLE_INDEX_COUNT
+#endif
+	  )
 		return;
 
 	pSystem = (LTParticleSystem*)pObject;
@@ -117,7 +130,11 @@ void d3d_ProcessParticleSystem(LTObject *pObject)
 	}
 }
 
+#ifdef RENDERER_SOFT
+void r_DrawTranslucentParticles()
+#else
 void d3d_DrawParticleSystems()
+#endif
 {
 	DLink *pCur, *pNext;
 	ObjectLink *pLink;
@@ -128,9 +145,12 @@ void d3d_DrawParticleSystems()
 		{
 			pLink = (ObjectLink*)pCur->m_pData;
 			pNext = pCur->m_pNext;
-			r_DrawParticleSystem(pLink->m_pObject);
+#ifdef RENDERER_SOFT
+            r_DrawParticleSystem((ParticleSystem_t *)pLink->m_pObject);
+#else
+            r_DrawParticleSystem(pLink->m_pObject);
+#endif
 			sb_Free(&g_ObjectBank, pLink);
 		}
 	}
 }
-

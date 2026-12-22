@@ -6,6 +6,7 @@
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
+#ifndef RENDERER_SOFT
 struct Model;
 struct OursShadowFace
 {
@@ -63,6 +64,8 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
     dest->m_Vec.z = (source->x*m->m[2][0] + source->y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
+#endif
+
 // BINARY_DECOMPILED ordinary source for B2.1
 // d3d.ren RVA 0x08610 (896 bytes, cdecl). Plane tests run in native order:
 // near(1), left(4), top(8), right(16), bottom(32), far(2). Each block counts
@@ -70,7 +73,13 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 // is mixed and *clipPlanes receives the planes still active from that block.
 // Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
 
-int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
+// Soft 2.1 0x17db0. LT 3d_ops.h calls this test r_GetTriClipStatus.
+#ifdef RENDERER_SOFT
+int r_GetTriClipStatus(
+#else
+int ours_ClassifyShadowTriangle_08610(
+#endif
+                                     uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {
     unsigned int inside;
@@ -137,6 +146,7 @@ int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
     return 0;
 }
 
+#ifndef RENDERER_SOFT
 // OURS: the native 0x8990 body expands this projection three times (0x8aae, 0x8b97, 0x8c87): the 0x8520
 // statement order. Shogo Linux/Mac siblings support a float running bias and float helper formal.
 static inline void ours_ShadowNoClipProject(TLVertex *source, TLVertex *dest, float bias)
@@ -232,3 +242,5 @@ void r_TermModelDrawExtra()
     }
     ours_ModelTermState_522d0 = 0;
 }
+
+#endif

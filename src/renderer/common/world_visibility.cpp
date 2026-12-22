@@ -82,6 +82,14 @@ struct LTObject // OURS field labels; renderer runtime offsets are binary-observ
     uint32 m_ObjectListStop; // OURS +0x124; nonzero ends the callback list walk.
 };
 
+// The engine's record that links one object into one leaf (engine/objects/de_objects.cpp).
+struct LeafLink
+{
+    DLink m_LeafLink; // Leaf_t::m_ObjectList
+    DLink m_ObjLink;
+    LTObject *m_pObject; // +0x18
+};
+
 struct TagAttachment // OURS: inferred chain node with next at +0x24.
 {
     uint8 prefix00[0x24];
@@ -374,8 +382,7 @@ static inline void r_AddLeafPolyGrids(Leaf_t *pLeaf)
     TagDLink *pHead = &pLeaf->m_ObjectList;
     for (TagDLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
     {
-        // Leaf_t object links store an object-tree record; object pointer is at record +0x18.
-        LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
+        LTObject *pObject = ((LeafLink *)pLink->m_pData)->m_pObject;
         if (pObject->m_Type == OT_POLYGRID && (pObject->m_Flags & FLAG_VISIBLE) &&
             pObject->m_FrameCode != g_CurObjectFrameCode)
         {
@@ -677,7 +684,7 @@ static void r_VLTagPolies(int drawWorld)
 // Private names are OURS; globals are observed retail0x5c630/+4 / SDK0x58620/+4.
 static int s_SoftClipPlaneIndex;
 static float s_SoftClipDistance;
-extern void r_SoftDrawWorldPoly(WorldPoly_t *); // OURS label: retail0x15a80 / SDK0x15fc0; Shogo r_RouteWorldPoly family.
+extern void r_RouteWorldPoly(WorldPoly_t *); // OURS label: retail0x15a80 / SDK0x15fc0; Shogo r_RouteWorldPoly family.
 static inline int r_SoftClipNode(Node_t *pNode, uint32 *pMask)
 {
     for (s_SoftClipPlaneIndex = 0; s_SoftClipPlaneIndex < 6; ++s_SoftClipPlaneIndex)
@@ -722,7 +729,7 @@ static inline void r_ExpandSoftDrawBSP(Node_t *pNode, uint32 inheritedMask)
     if (pNode->m_Sides[side]->m_Flags & 8)
         r_DrawBSP(pNode->m_Sides[side], clipMask);
     if (side == 1 && pNode->m_pPoly && pNode->m_pPoly->m_FrameCode == g_CurFrameCode)
-        r_SoftDrawWorldPoly(pNode->m_pPoly);
+        r_RouteWorldPoly(pNode->m_pPoly);
     if (pNode->m_Sides[!side]->m_Flags & 8)
         r_DrawBSP(pNode->m_Sides[!side], clipMask);
 }
@@ -737,7 +744,7 @@ void r_DrawBSP(Node_t *pNode, uint32 inheritedMask)
     if (pNode->m_Sides[side]->m_Flags & 8)
         r_DrawBSP(pNode->m_Sides[side], clipMask);
     if (side == 1 && pNode->m_pPoly && pNode->m_pPoly->m_FrameCode == g_CurFrameCode)
-        r_SoftDrawWorldPoly(pNode->m_pPoly);
+        r_RouteWorldPoly(pNode->m_pPoly);
     if (pNode->m_Sides[!side]->m_Flags & 8)
         r_DrawBSP(pNode->m_Sides[!side], clipMask);
 }
@@ -758,7 +765,7 @@ static void r_VLTagPolies(int drawWorld)
             for (TagDLink *pLink = pLeaf->m_ObjectList.m_pNext;
                  pLink != &pLeaf->m_ObjectList; pLink = pLink->m_pNext)
             {
-                LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
+                LTObject *pObject = ((LeafLink *)pLink->m_pData)->m_pObject;
                 if (pObject->m_Type == OT_POLYGRID && (pObject->m_Flags & FLAG_VISIBLE) &&
                     pObject->m_FrameCode != g_CurObjectFrameCode)
                 {

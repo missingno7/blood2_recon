@@ -1,4 +1,5 @@
 # Origin of every source file outside src/game. Lines in common (percent of the code lines, comments left out) with: Monolith's 1999 release, the public Jupiter sources, AVP2-Reconstructed.
+# Rows of the software renderer files added 2026-12-22 were measured on code lines longer than 12 characters; the rows before them agree with that measure to about 4 points.
 file	origin	terms	base_path	released_pct	jupiter_pct	avp2_pct
 src/drivers/audio/devpack/basetypes_de.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
 src/drivers/audio/devpack/de_codes.h	monolith-release	Copyright Monolith Productions; no licence text found		0	0	0
@@ -376,6 +377,7 @@ src/renderer/common/r_clip_transform.h	project	GPL-2.0-or-later		0	25	0
 src/renderer/common/r_common.h	project	GPL-2.0-or-later		4	24	24
 src/renderer/common/r_console_vars.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_dynamic_light.h	project	GPL-2.0-or-later		20	10	10
+src/renderer/common/r_fog_sample.h	project	GPL-2.0-or-later		0	4	17
 src/renderer/common/r_frame.h	project	GPL-2.0-or-later		0	12	0
 src/renderer/common/r_lighting.h	project	GPL-2.0-or-later		0	7	7
 src/renderer/common/r_model.h	project	GPL-2.0-or-later		0	4	0
@@ -384,12 +386,17 @@ src/renderer/common/r_object.h	project	GPL-2.0-or-later		8	15	15
 src/renderer/common/r_object_queues.h	project	GPL-2.0-or-later		0	3	16
 src/renderer/common/r_object_transform.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_object_types.h	jupiter	GPL-2.0-or-later		8	58	50
+src/renderer/common/r_particle_draw.h	project	GPL-2.0-or-later		0	1	7
 src/renderer/common/r_projection.h	project	GPL-2.0-or-later		0	25	0
 src/renderer/common/r_quaternion.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/common/r_quaternion_body.h	adapted	GPL-2.0-or-later		0	90	83
 src/renderer/common/r_scene.h	adapted	GPL-2.0-or-later		11	37	32
 src/renderer/common/r_shared_texture.h	project	GPL-2.0-or-later		0	0	6
 src/renderer/common/r_slots.h	adapted	GPL-2.0-or-later		0	26	33
+src/renderer/common/r_sprite_color.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/common/r_sprite_mip.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_sprite_transform.h	project	GPL-2.0-or-later		0	33	0
+src/renderer/common/r_strupper.h	adapted	GPL-2.0-or-later		50	50	67
 src/renderer/common/r_texture_data.h	project	GPL-2.0-or-later		0	25	25
 src/renderer/common/r_world.h	project	GPL-2.0-or-later		0	3	3
 src/renderer/common/r_world_bsp.h	project	GPL-2.0-or-later		0	4	12
@@ -468,18 +475,38 @@ src/renderer/d3d/d3d_worldmodel_queues.cpp	project	GPL-2.0-or-later		1	2	5
 src/renderer/d3d/d3d_worldpoly_singlepass.cpp	project	GPL-2.0-or-later		0	2	4
 src/renderer/d3d/d3d_worldpoly_verts.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/ours_d3d_texture_queue.h	adapted	GPL-2.0-or-later		0	10	30
+src/renderer/d3d/r_full_setup.h	project	GPL-2.0-or-later		0	5	10
 src/renderer/d3d/r_tl_vertex.h	jupiter	GPL-2.0-or-later		0	69	0
 src/renderer/software/soft_device.cpp	project	GPL-2.0-or-later		1	15	27
 src/renderer/software/soft_draw.cpp	project	GPL-2.0-or-later		0	10	20
+src/renderer/software/soft_edges.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_edges.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_edges_perspective.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_extra.cpp	project	GPL-2.0-or-later		4	18	14
 src/renderer/software/soft_gradients.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients_affine.cpp	project	GPL-2.0-or-later		0	6	6
 src/renderer/software/soft_gradients_perspective.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_model.h	project	GPL-2.0-or-later		0	6	0
+src/renderer/software/soft_model_tris.cpp	project	GPL-2.0-or-later		0	4	4
+src/renderer/software/soft_nodes.cpp	project	GPL-2.0-or-later		0	29	29
 src/renderer/software/soft_objectqueues.cpp	project	GPL-2.0-or-later		4	22	19
+src/renderer/software/soft_particle_batch.h	project	GPL-2.0-or-later		3	4	3
+src/renderer/software/soft_pass.cpp	project	GPL-2.0-or-later		0	5	7
 src/renderer/software/soft_polyraster.cpp	project	GPL-2.0-or-later		0	1	0
+src/renderer/software/soft_polyraster.h	project	GPL-2.0-or-later		2	6	2
 src/renderer/software/soft_raster.h	project	GPL-2.0-or-later		0	10	10
+src/renderer/software/soft_render_table.cpp	project	GPL-2.0-or-later		0	4	1
 src/renderer/software/soft_scanline.cpp	project	GPL-2.0-or-later		0	0	2
+src/renderer/software/soft_scanline.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_sky.cpp	project	GPL-2.0-or-later		2	5	2
+src/renderer/software/soft_spans.cpp	project	GPL-2.0-or-later		0	5	5
+src/renderer/software/soft_spans.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_sprite.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_sprite_mip.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_stipple.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_stipple.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_stubs.cpp	project	GPL-2.0-or-later		0	20	20
 src/renderer/software/soft_texture.cpp	project	GPL-2.0-or-later		4	11	10
+src/renderer/software/soft_world_poly.cpp	project	GPL-2.0-or-later		1	4	3

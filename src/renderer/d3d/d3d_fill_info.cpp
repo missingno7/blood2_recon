@@ -30,44 +30,7 @@ void r_QueueFlatPoly(WorldPoly_t *poly)
 
 
 #ifndef D3D_SDK242
-// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformFlatClipVertex(pVert, pParams);
-        ++pVert;
-    }
-
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        ProjectVertexToScreen(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
-
-#include "d3d_clipper.h"
+#include "r_full_setup.h"
 
 // OURS name: twice the signed screen area of a fan triangle (B2 0x17d8c, a global function: its in-unit caller uses
 // the -Qip register entry, 0x17d80 is the stack-to-register stub).

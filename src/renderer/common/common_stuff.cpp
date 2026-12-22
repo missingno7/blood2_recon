@@ -133,13 +133,7 @@ void r_ReadConsoleVariables()
 		g_CV_LightMap = 0;
 }
 
-void d3d_StrUpper(char *pStr)
-{
-	unsigned int i;
-
-	for (i = 0; i < strlen(pStr); i++)
-		pStr[i] = toupper(pStr[i]);
-}
+#include "r_strupper.h"
 
 int d3d_CountSetBits(uint32 mask)
 {

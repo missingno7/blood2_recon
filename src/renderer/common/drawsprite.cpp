@@ -14,6 +14,7 @@
 #include "r_lighting.h"
 #include "r_object_queues.h"
 #include "r_world.h"
+#include "r_scene.h"
 #include "../software/soft_raster.h"
 #include "d3d_clip_state.h"
 #include "d3d_texture.h"
@@ -25,7 +26,7 @@
 #include "struct_bank.h"
 #include "counter.h"
 
-#if !defined(DRAWSPRITE_PART) || defined(D3D_SDK242) || DRAWSPRITE_PART == 3
+#if !defined(SOFT_SPRITE_DRAW) && (!defined(DRAWSPRITE_PART) || defined(D3D_SDK242) || DRAWSPRITE_PART == 3)
 // B2 d3d.ren builds it alone (DRAWSPRITE_PART 3, drawsprite_xform.obj). Its native home is the polygrid unit: 0x2cbd0 lies
 // between r_DrawPolyGrid and d3d_DrawTranslucentPolyGrids and its 1.0 constant (0x58ec0) is in that unit's pool, which
 // cannot be laid out until r_DrawPolyGrid is reconstructed; it is not in the sprite helper unit (pool 0x58f50 there).
@@ -45,7 +46,7 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 	}
 }
 #endif
-#if defined(DRAWSPRITE_PART) && !defined(D3D_SDK242) && DRAWSPRITE_PART != 3
+#if defined(SOFT_SPRITE_DRAW) || (defined(DRAWSPRITE_PART) && !defined(D3D_SDK242) && DRAWSPRITE_PART != 3)
 #include "r_sprite_transform.h"
 #endif
 
@@ -53,6 +54,9 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 #include "r_projection.h"
 
 #if !defined(DRAWSPRITE_PART) && !defined(D3D_SDK242)
+#ifdef SOFT_SPRITE_DRAW
+inline
+#endif
 void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 {
     if(nVerts)
@@ -456,36 +460,7 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 
 #if defined(D3D_SDK242) || DRAWSPRITE_PART == 1
 
-// B2 0x2e4c0: the sprite colour (static inline: its out-of-line copy takes -Qip register arguments and, compiled with
-// the default heuristic only, calls w_GetLightVal; r_DrawSprite expands both). Lit sprites add the light-grid sample
-// and the dynamic-light add to the object colour scaled by the scene's GlobalLightScale (0x10052a34..3c), clamped to
-// 0..255; FLAG_NOLIGHT gives the scaled object colour unclamped. The third argument (the camera-space position) is
-// not read. The FLAG_NOLIGHT case is tested first: native jumps to it out of line (then-part) and its rounding
-// temporaries take the lowest frame slots (first defined).
-static inline void r_SpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, DVector *pUnused)
-{
-    DVector add, c;
-    SpriteRGB lightRGB;
-    pColor->a=pInstance->m_Color.a;
-    if(pInstance->m_Flags & FLAG_NOLIGHT)
-    {
-        pColor->r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
-        pColor->g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
-        pColor->b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
-    }
-    else
-    {
-        w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        r_CalcLightAdd((LTObject *)pInstance,&add);
-        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
-        c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
-        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
-        c.y=c.y<0.0f ? 0.0f : (c.y>255.0f ? 255.0f : c.y);
-        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
-        c.z=c.z<0.0f ? 0.0f : (c.z>255.0f ? 255.0f : c.z);
-        pColor->r=(uint8)RoundFloatToInt(c.x); pColor->g=(uint8)RoundFloatToInt(c.y); pColor->b=(uint8)RoundFloatToInt(c.z);
-    }
-}
+#include "r_sprite_color.h"
 
 #ifdef D3D_SDK242
 inline void r_ProjectSpriteVertex(TLVertex *pVert)
@@ -959,7 +934,7 @@ static void d3d_DrawSpriteList(DLink *pList)
         sb_Free(&g_ObjectBank,pLink);
     }
     dl_TieOff(pList);
-    *(*(uint32 **)((uint8 *)g_pSceneDesc+0x0c))+=cnt_EndCounter(&counter);
+    *g_pSceneDesc->m_pTicks_RenderSprites+=cnt_EndCounter(&counter);
 }
 
 void d3d_DrawSprites()
@@ -1148,14 +1123,11 @@ static int r_SoftClipFrustum(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pScrat
 #endif
 }
 
-static int r_SoftBindSprite(SpriteTexture *pTexture)
-{
-    if(!pTexture) return 0;
-    d3d_BindTexture((SharedTexture *)pTexture);
-    if(!d3d_SetTexture((SharedTexture *)pTexture,0,0) || !g_pCurTexture || !g_CurTexture.m_pTexture)
-        return 0;
-    return 1;
-}
+#ifndef SOFT_SPRITE_DRAW
+#include "r_sprite_mip.h"
+#else
+int r_GetSpriteMipmap(float);
+#endif
 
 static void r_SoftDrawTriangle(TLVertex *a, TLVertex *b, TLVertex *c, uint32 color, uint8 alpha)
 {
@@ -1287,31 +1259,7 @@ static int r_SoftClipWorld(SpriteInstance_t *pInstance, ViewParams *pParams,
 // B2 soft.ren r_DrawSprite 0x1f540 (colour at 0x1ff43..0x20178) uses the same form as d3d.ren: the
 // object colour scaled by the raw GlobalLightScale copy (0x1003b8d4..dc), plus the light-grid
 // sample and the dynamic-light add, clamped to 0..255; FLAG_NOLIGHT gives the scaled colour.
-static uint32 r_SoftSpriteColor(SpriteInstance_t *pInstance)
-{
-    TLRGB color;
-    color.a=pInstance->m_Color.a;
-    if(!(pInstance->m_Flags & FLAG_NOLIGHT))
-    {
-        SpriteRGB lightRGB; DVector add,c;
-        w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        r_CalcLightAdd((LTObject *)pInstance,&add);
-        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
-        if(c.x<0.0f)c.x=0.0f; else if(c.x>255.0f)c.x=255.0f;
-        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
-        if(c.y<0.0f)c.y=0.0f; else if(c.y>255.0f)c.y=255.0f;
-        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
-        if(c.z<0.0f)c.z=0.0f; else if(c.z>255.0f)c.z=255.0f;
-        color.r=(uint8)RoundFloatToInt(c.x); color.g=(uint8)RoundFloatToInt(c.y); color.b=(uint8)RoundFloatToInt(c.z);
-    }
-    else
-    {
-        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
-        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
-        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
-    }
-    return *(uint32 *)&color;
-}
+#include "r_sprite_color.h"
 
 static void r_SoftClipToView(ViewParams *pParams, TLVertex *pVerts, uint32 *pCount, TLVertex *pScratch)
 {
@@ -1323,9 +1271,11 @@ static void r_SoftClipToView(ViewParams *pParams, TLVertex *pVerts, uint32 *pCou
         *pCount=0;
 }
 
-void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance,
+#if defined(SOFT_SDK242) || defined(SOFT_SPRITE_DRAW)
+void r_DrawRotateableSprite(SpriteInstance_t *pInstance,
                                       DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
 {
+    ViewParams *pParams = &g_ViewParams;
     TLVertex verts[4], scratch[600], *pVerts=verts;
     DMatrix rotation;
     DVector forward,facing;
@@ -1334,7 +1284,8 @@ void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance,
     int i;
     float width,height;
     (void)fScaleX; (void)fScaleY;
-    if(!r_SoftBindSprite(pTexture)) return;
+    if(!d3d_SetTexture((SharedTexture *)pTexture,3,
+        r_GetSpriteMipmap(VEC_DIST(g_ViewParams.m_Pos,pInstance->m_Position)))) return;
     width=(float)g_CurTexture.m_pTexture->m_Mips[g_CurTexture.m_MipLevel].m_Width;
     height=(float)g_CurTexture.m_pTexture->m_Mips[g_CurTexture.m_MipLevel].m_Height;
     d3d_SetupTransformation(pPos,pInstance->m_Rotation,&pInstance->m_Scale,&rotation);
@@ -1343,7 +1294,7 @@ void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance,
        facing.y*(pParams->m_Pos.y-pPos->y)+
        facing.z*(pParams->m_Pos.z-pPos->z)<0.0f)
     { order[0]=3; order[1]=2; order[2]=1; order[3]=0; }
-    color=r_SoftSpriteColor(pInstance);
+    r_GetSpriteColor(pInstance,(TLRGB *)&color,pPos);
     for(i=0;i<4;i++)
     {
         int nVert=order[i];
@@ -1361,6 +1312,11 @@ void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance,
     r_SoftDrawFan(pVerts,n,color,pInstance->m_Color.a);
 }
 
+#else
+void r_DrawRotateableSprite(SpriteInstance_t *, DVector *, float, float, SpriteTexture *);
+#endif
+
+#ifndef SOFT_SPRITE_DRAW
 void r_DrawSprite(SpriteInstance_t *pInstance)
 {
     ViewParams *pParams=&g_ViewParams;
@@ -1385,11 +1341,12 @@ void r_DrawSprite(SpriteInstance_t *pInstance)
 #endif
     if(pInstance->m_Flags & FLAG_ROTATEABLESPRITE)
     {
-        r_DrawRotatableSprite(pParams,pInstance,&pInstance->m_Position,
+        r_DrawRotateableSprite(pInstance,&pInstance->m_Position,
                               pInstance->m_Scale.x,pInstance->m_Scale.y,pTexture);
         return;
     }
-    if(!d3d_SetTexture((SharedTexture *)pTexture,3,0)) return;
+    if(!d3d_SetTexture((SharedTexture *)pTexture,3,
+        r_GetSpriteMipmap(VEC_DIST(g_ViewParams.m_Pos,pInstance->m_Position)))) return;
     MatVMul(&camera,&pParams->m_mView,&pInstance->m_Position);
     if(camera.z<=7.0f) return;
     halfX=(float)g_CurTexture.m_pTexture->m_Mips[g_CurTexture.m_MipLevel].m_Width*pParams->m_fFovXScale*pInstance->m_Scale.x;
@@ -1400,7 +1357,7 @@ void r_DrawSprite(SpriteInstance_t *pInstance)
         if(f<0.0f) f=0.0f; if(f>1.0f) f=1.0f;
         f=1.9f*f+0.1f; halfX*=f; halfY*=f;
     }
-    color=r_SoftSpriteColor(pInstance);
+    r_GetSpriteColor(pInstance,(TLRGB *)&color,&camera);
     verts[0].m_Vec.Init(camera.x-halfX,camera.y+halfY,camera.z);
     verts[1].m_Vec.Init(camera.x+halfX,camera.y+halfY,camera.z);
     verts[2].m_Vec.Init(camera.x+halfX,camera.y-halfY,camera.z);
@@ -1437,7 +1394,7 @@ void d3d_DrawSolidSprites()
     dl_TieOff(&g_ChromaKeySpriteList);
     {
         uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+        uint32 *pTicks=g_pSceneDesc->m_pTicks_RenderSprites;
         *pTicks+=elapsed;
     }
 }
@@ -1458,8 +1415,9 @@ void d3d_DrawTranslucentSprites()
     dl_TieOff(&g_SpriteList);
     {
         uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+        uint32 *pTicks=g_pSceneDesc->m_pTicks_RenderSprites;
         *pTicks+=elapsed;
     }
 }
+#endif
 #endif

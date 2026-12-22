@@ -2,32 +2,10 @@
 // Original file: software scanline renderer; Windows TU filename unknown.
 // Seed: none; OURS binary-derived body and partial layouts.
 // Names: CSLEdgeTable, CSLRenderer and methods supported by Shogo Linux symbols.
-#include "r_common.h"
+#include "soft_scanline.h"
 struct StructBank_t;
 extern StructBank_t g_SLPolygonStructBank;
 void sb_FreeAll(StructBank_t*);
-struct SLEdgeLink {
- SLEdgeLink *prev,*next;
- int endY,stepX,x,mip;
- int light,stepLight;
- float u,v,stepU,stepV;
- int fixedU,fixedStepU,fixedV,fixedStepV;
- void *polygon; // OURS field names, observed offsets and 0x44-byte stride.
-};
-class CSLEdgeTable {
-public:
- CSLEdgeTable();
- virtual ~CSLEdgeTable() { if(initted) Term(); }
- int Init(int);
- void Clear();
- void Term();
- int initted,height;
- SLEdgeLink *edges;
- uint32 minimumZ;
- uint8 polygonStorage[0x320a0]; // OURS: fixed storage region; internal layout unresolved.
- uint32 polygonCount;
- float mipScale[9];
-};
 CSLEdgeTable::CSLEdgeTable() {
  mipScale[0]=1.0f;
  mipScale[1]=0.5f;
@@ -70,24 +48,115 @@ int CSLEdgeTable::Init(int h) {
  initted=1;
  return 1;
 }
-class CSLRenderer {
-public:
- CSLRenderer();
- virtual ~CSLRenderer();
- int Init();
- void Term();
- int initted;
-};
-CSLRenderer::CSLRenderer() { initted=0; }
-CSLRenderer::~CSLRenderer() { Term(); }
-void CSLRenderer::Term() { if(initted) initted=0; }
-int CSLRenderer::Init() { initted=1;return 1; }
 
 // OURS fields: initialization clears four observed polygon state fields; second argument is unused.
-struct _SLPolygon { int untracked0; int m_a; int m_b; int m_c; int m_d; int untracked14[9]; int untracked38; };
-void SLPolygonInit(_SLPolygon *p, int n) { p->untracked38=0; p->m_d=0; p->m_a=0; p->m_b=0; }
+void SLPolygonInit(_SLPolygon *p, int n) {
+ p->active=0; p->link=0; p->edges[0]=0; p->edges[1]=0;
+}
 
-// OURS: partial declaration; only the observed constructor vptr effect is reconstructed.
-// Class identity is supported by Shogo symbols and the target vtable relocation; no complete size/layout claim.
-class CSLActiveEdgeTable { public: CSLActiveEdgeTable(); virtual ~CSLActiveEdgeTable(); };
+CSLActiveEdgeTable::~CSLActiveEdgeTable() { if(initted) Term(); }
 CSLActiveEdgeTable::CSLActiveEdgeTable() {}
+
+void CSLActiveEdgeTable::Term() {
+ dl_Remove((DLink *)&end);
+ initted=0;
+}
+int CSLActiveEdgeTable::Init() {
+ root.next=root.prev=&end;
+ end.prev=end.next=&root;
+ root.x=-10000;
+ root.polygon=0;
+ end.x=0x270fd900; // measured fixed-point sentinel
+ initted=1;
+ return 1;
+}
+
+// Function boundaries and link array from Shogo ELF. Native m_linkArray
+// runs from 3d120 to the span state at 40000 (3000 pointers).
+#include "soft_raster.h"
+SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
+
+inline void CSLActiveEdgeTable::RemoveExpired(int y)
+{
+ SLEdgeLink *p, *next;
+ p=root.next;
+ while(p!=&end) {
+  if(y>=p->endY) {
+   next=p->next;
+   dl_Remove((DLink *)p);
+   p=next;
+  } else
+   p=p->next;
+ }
+}
+
+inline void CSLActiveEdgeTable::UpdateSortOrder(SLEdgeLink *p)
+{
+ static SLEdgeLink *pCurrentLink;
+ pCurrentLink=p->prev;
+ if(pCurrentLink->x > p->x) {
+  do pCurrentLink=pCurrentLink->prev;
+  while(pCurrentLink->x > p->x);
+  dl_Remove((DLink *)p);
+  dl_Insert((DLink *)pCurrentLink,(DLink *)p);
+ } else {
+  pCurrentLink=p->next;
+  if(pCurrentLink->x < p->x) {
+   do pCurrentLink=pCurrentLink->next;
+   while(pCurrentLink->x < p->x);
+   dl_Remove((DLink *)p);
+   dl_Insert((DLink *)pCurrentLink->prev,(DLink *)p);
+  }
+ }
+}
+
+inline void CSLActiveEdgeTable::Interpolate()
+{
+ int n=0;
+ SLEdgeLink *p;
+ for(p=root.next; p!=&end; p=p->next)
+  m_linkArray[n++]=p;
+ int maxX=(g_dwScreenWidth-1)<<16;
+ while(n--) {
+  p=m_linkArray[n];
+  p->x+=p->stepX;
+  p->u+=p->stepU;
+  if(p->x<0) p->x=0;
+  if(p->x>maxX) p->x=maxX;
+  p->light+=p->stepLight;
+  p->v+=p->stepV;
+  p->fixedV+=p->fixedStepV;
+  p->fixedU+=p->fixedStepU;
+  UpdateSortOrder(p);
+ }
+}
+
+inline void CSLActiveEdgeTable::AddEdge(SLEdgeLink *p)
+{
+ p->polygon->edges[p->side]=p;
+ for(SLEdgeLink *other=root.next; other!=&end; other=other->next) {
+  if(p->x<other->x) {
+   dl_Insert((DLink *)other->prev,(DLink *)p);
+   return;
+  }
+ }
+ dl_Insert((DLink *)end.prev,(DLink *)p);
+}
+
+inline void CSLActiveEdgeTable::AddNewEdges(CSLEdgeTable *table,int y)
+{
+ SLEdgeLink *head=table->edges+y;
+ for(SLEdgeLink *p=head->next; p!=head; p=head->next) {
+  dl_Remove((DLink *)p);
+  AddEdge(p);
+ }
+}
+
+int CSLActiveEdgeTable::Update(CSLEdgeTable *table,int y,int mode)
+{
+ RemoveExpired(y);
+ Interpolate();
+ AddNewEdges(table,y);
+ return 1;
+}
+

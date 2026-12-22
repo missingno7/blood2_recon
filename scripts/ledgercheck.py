@@ -25,7 +25,9 @@ def stable_symbol(module, obj, symbol):
     # Intel's initializer/destructor names have compiler-generated hashes. The manifest
     # already resolves these by a unique regex; use that declared identity, without
     # changing verification, bytes, RVAs, or accepting an unmatched generated symbol.
-    names = [n for n in generated_patterns().get((module,obj),[]) if re.match(n[3:],symbol)]
+    # A reviewed delta move of a class pattern declares it for the receiving object as well.
+    moved = {new[2] for new, _, _ in _SCOPED_MOVES.values() if new[:2] == (module, obj) and new[2].startswith('re:')}
+    names = [n for n in moved.union(generated_patterns().get((module,obj),())) if re.match(n[3:],symbol)]
     if len(names) == 1: return names[0]
     return symbol
 

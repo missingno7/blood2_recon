@@ -870,6 +870,9 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
             changed = {n for n in old_defs.keys() | new_defs.keys()
                        if without_import_export_bindings(old_defs.get(n, ())) !=
                        without_import_export_bindings(new_defs.get(n, ()))}
+            if not before_after[rel][0]:
+                # A new file has no earlier binding, and an unconditional empty macro (a release ASSERT) adds no tokens.
+                changed = {n for n in changed if any(branch or body for branch, _, body in new_defs[n])}
             if changed:
                 changed_bindings[rel] = propagate(changed, consumers, patterns)
             old_includes, new_includes = [tuple((d.kind, values(d.args), d.branch) for d in dirs if d.kind == 'include')

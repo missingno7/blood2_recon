@@ -929,6 +929,52 @@ class ModuleFilterTests(unittest.TestCase):
                 self.assertEqual(P.target_gate(base, bad, scope)[1], ['b.ren'])
 
 
+class AddModulesTests(unittest.TestCase):
+    """add_modules: an existing TU is also built for further images; it owns nothing there until it is located."""
+    ADD = {'op': 'add_modules', 'tu': UNIT, 'modules': ['b.ren'], 'cflags': {'b.ren': '-O2'}}
+    run_ops = lambda self, ops: apply(ops, man=SETTINGS, exists=lambda rel: rel in (ONE, UNIT))
+
+    def test_the_tu_is_built_for_the_image(self):
+        before = json.dumps(SETTINGS)
+        man, report = self.run_ops([self.ADD, LOC(UNIT, 'b.ren', {'z': '0x999'})])
+        one, unit = man['translation_units']
+        old = SETTINGS['translation_units'][1]
+        self.assertEqual(json.dumps(SETTINGS), before)
+        self.assertEqual(one, SETTINGS['translation_units'][0])
+        self.assertEqual((unit['modules'], unit['cflags']), (old['modules'] + ['b.ren'], dict(old.get('cflags', {}), **{'b.ren': '-O2'})))
+        self.assertEqual(unit['functions'], dict(old['functions'], **{'b.ren': {'z': '0x999'}}))
+        self.assertEqual((report['added'][0]['modules'], report['touched']), (['b.ren'], [UNIT]))
+        self.assertEqual(self.run_ops([self.ADD, {'op': 'drop_modules', 'tu': UNIT, 'modules': ['b.ren']}])[0]['translation_units'][1]['modules'],
+                         old['modules'])
+
+    def test_refusals(self):
+        for message, ops in [('already built for', [dict(self.ADD, modules=['a.ren'], cflags={})]),
+                             ('already built for', [self.ADD, self.ADD]),
+                             ('unknown images', [dict(self.ADD, modules=['z.ren'], cflags={})]),
+                             ('modules lists distinct images', [dict(self.ADD, modules=['b.ren', 'b.ren'])]),
+                             ('modules lists the images to add', [{'op': 'add_modules', 'tu': UNIT}]),
+                             ('cflags maps the added images', [dict(self.ADD, cflags={'a.ren': '-O2'})]),
+                             ('cflags maps the added images', [dict(self.ADD, cflags={'b.ren': ' '})]),
+                             ('unknown fields', [dict(self.ADD, defines={})])]:
+            with self.subTest(message=message, ops=ops), self.assertRaisesRegex(ValueError, message):
+                self.run_ops(ops)
+
+    def test_a_class_pattern_moves_and_a_file_pattern_does_not(self):
+        key = r're:^\?\?_GCThing@'
+        man = dict(MAN, translation_units=[{'source': ONE, 'modules': ['a.ren'], 'functions': {'a.ren': {key: '0x10', 're:^__[0-9a-f]+$': '0x20'}}},
+                                           {'source': UNIT, 'modules': ['a.ren'], 'functions': {}}])
+        move = lambda s: apply([{'op': 'move_functions', 'from': ONE, 'to': UNIT, 'functions': [s]}], man=man,
+                               exists=lambda rel: rel in (ONE, UNIT))[0]['translation_units']
+        self.assertEqual([t['functions'] for t in move(key)], [{'a.ren': {'re:^__[0-9a-f]+$': '0x20'}}, {'a.ren': {key: '0x10'}}])
+        with self.assertRaisesRegex(ValueError, 'generated-name'):
+            move('re:^__[0-9a-f]+$')
+        # During the run the receiving object's emitted destructor has the moved identity, and only there.
+        emitted = '??_GCThing@@UAEPAXI@Z'
+        with L.reviewed_moves({('a.ren', 'one.obj', key): (('a.ren', 'unit.obj', key), '0x10', 48)}):
+            self.assertEqual([L.stable_symbol('a.ren', o, emitted) for o in ('unit.obj', 'two.obj')], [key, emitted])
+        self.assertEqual(L.stable_symbol('a.ren', 'unit.obj', emitted), emitted)
+
+
 class DropModulesTests(unittest.TestCase):
     """drop_modules: a TU stops building for images it owns nothing in; its accepted and protected rows there must move."""
     exists = staticmethod(lambda rel: rel in (ONE, UNIT))

@@ -9,7 +9,9 @@
 #include "d3d_texture_types.h"
 #include "r_lighting.h"
 #include "r_object_queues.h"
+#ifndef RENDERER_SOFT
 #include "d3d_texture.h"
+#endif
 #include "r_frame.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
@@ -102,6 +104,11 @@ static float g_PolyGridAlphaScale;                    // 0x10053728
 // The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
 // only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
 #define ALL_CLIP_FLAGS 0x3f
+#ifdef RENDERER_SOFT
+// Soft calls the kept common/setupmodel and transform copies at 0x1b332 / 0x1b4a9.
+#include "r_object_transform.h"
+int d3d_GetSphereClipFlags(DVector *, float, DPlane *, DDWORD *);
+#else
 inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {
 	int i;
@@ -123,6 +130,7 @@ inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes,
 }
 
 #include "lt1_object_transform.h"
+#endif
 
 #ifdef D3D_SDK242
 // Same SDK binding code as the sprite and model units. SDK 0x28494 calls 0x248f0,
@@ -188,6 +196,41 @@ inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
 // planes still to clip). Name of the kept definition OURS.
 #include "d3d_model_shadow_geometry.h"
 
+#ifdef RENDERER_SOFT
+// LT1 software renderer, Shogo ELF signatures. The existing texture and
+// triangle helpers are shared with other software drawing passes.
+#define ours_ClassifyShadowTriangle_08610 r_GetTriClipStatus
+extern int r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
+extern int d3d_SetTexture(SharedTexture *, int, int);
+extern void d3d_DisableTexture();
+extern float g_GridTextureScale[2]; // OURS, 0x5c648
+#include "../software/soft_spans.h"
+
+float r_CalcDoubleArea(DVector *, DVector *, DVector *);
+
+// Soft 0x1aee0. The software span walker requires consistent winding.
+void r_DrawIndexedTris(TLVertex *verts, WORD *indices, int count)
+{
+    TLVertex tri[3];
+    while(count >= 3)
+    {
+        if(r_CalcDoubleArea(&verts[indices[0]].m_Vec, &verts[indices[1]].m_Vec, &verts[indices[2]].m_Vec) > 0.0f)
+        {
+            tri[0] = verts[*indices++];
+            tri[1] = verts[*indices++];
+            tri[2] = verts[*indices++];
+        }
+        else
+        {
+            tri[2] = verts[*indices++];
+            tri[1] = verts[*indices++];
+            tri[0] = verts[*indices++];
+        }
+        r_RasterizePoly(tri, 3, 0, 255, 1, r_DrawTRW);
+        count -= 3;
+    }
+}
+#else
 // The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
 // texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
 
@@ -247,6 +290,7 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
     return 1;
 }
 
+#endif
 #endif
 #include "d3d_clipper.h"
 #include "lt1_project_vertex.h"
@@ -337,8 +381,19 @@ inline void r_ProjectPoints(V *pVerts, int nVerts)
 }
 
 #endif
-static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, uint32 value);
-static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, int value);
+#ifdef RENDERER_SOFT
+// Mac SW-Renderer r_SetupVertexPosU / r_SetupVertexPos take unsigned
+// and signed byte samples respectively.
+#define PolyGrid_SetupVertexUnsigned r_SetupVertexPosU
+#define PolyGrid_SetupVertexSigned r_SetupVertexPos
+typedef uint8 GridUnsignedSample;
+typedef char GridSignedSample;
+#else
+typedef uint32 GridUnsignedSample;
+typedef int GridSignedSample;
+#endif
+static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, GridUnsignedSample value);
+static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, GridSignedSample value);
 static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid);
 
 // B2 0x2a360 (stack entry) / 0x2a36c (register body, 9,444 bytes). Bounding-sphere test, base texture bind, the UV and
@@ -416,7 +471,10 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
         return;
 
     if(!pGrid->m_pSprite || !pGrid->m_SpriteTracker.m_pCurFrame || !pGrid->m_SpriteTracker.m_pCurFrame->m_pTex ||
-#ifdef D3D_SDK242
+#ifdef RENDERER_SOFT
+        !d3d_SetTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, 0, 0))
+        d3d_DisableTexture();
+#elif defined(D3D_SDK242)
         !r_BindSpriteTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex))
         r_DisableTexture();
 #else
@@ -424,6 +482,16 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
         d3d_DisableTexture();
 #endif
 
+#ifdef RENDERER_SOFT
+    // 0x1b37d..0x1b464: raw pan, reciprocal texture scales, no second pass.
+    g_PolyGridUOffset = pGrid->m_xPan;
+    g_PolyGridVOffset = pGrid->m_yPan;
+    g_PolyGridUScale = (g_GridTextureScale[1] / pGrid->m_xScale) * pGrid->m_Scale.x;
+    g_PolyGridVScale = (g_GridTextureScale[0] / pGrid->m_yScale) * pGrid->m_Scale.z;
+    g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
+    pGrid->m_Flags |= FLAG_INTERNAL1;
+    bClip = OURS_GridNeedsClip(clipFlags);
+#else
     bEnvMap = 0;
 #ifdef D3D_SDK242
     // Shogo Linux glx.ren r_DrawPolyGrid +0x271..+0x32b. First apply the reciprocal
@@ -450,6 +518,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     bClip = OURS_GridNeedsClip(clipFlags);
 #endif
 
+#endif
     vScale.x = pGrid->m_Scale.x * (float)(pGrid->m_Width + 1) / (float)pGrid->m_Width;
     vScale.y = pGrid->m_Scale.y;
     vScale.z = pGrid->m_Scale.z * (float)(pGrid->m_Height + 1) / (float)pGrid->m_Height;
@@ -475,6 +544,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
         g_PolyGridVertexCapacity = nVerts;
     }
 
+#ifndef RENDERER_SOFT
 #ifdef D3D_SDK242
     for(;;)
     {
@@ -482,6 +552,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
 DrawPass:
 #endif
     if(!(pGrid->m_Flags & FLAG_ENVIRONMENTMAPONLY) || bEnvMap)
+#endif
     {
         pVerts = g_pPolyGridVertices;
         pVert = pVerts;
@@ -534,10 +605,30 @@ DrawPass:
             }
         }
 
+#ifndef RENDERER_SOFT
         if(bEnvMap)
             PolyGrid_SetupEnvMapUVs(pGrid);
+#endif
 
+#ifdef RENDERER_SOFT
+        // 1b734..1bc71 handles the unclipped grid first, then exits.
+        if(!bForceClip && !bClip)
+        {
+            MatMul(&mTemp2, &pParams->m_FullTransform, &mObject);
+            MatMul(&mFinal, &mTemp2, &mCenter);
+            pVert = pVerts;
+            for(i = nVerts; i--; )
+            {
+                pVert->rhw = MatVMul_InPlace_H(&mFinal, &pVert->m_Vec);
+                ++pVert;
+            }
+            if(pGrid->m_nIndices)
+                r_DrawIndexedTris(pVerts, pGrid->m_pIndices, pGrid->m_nIndices);
+            return;
+        }
+#else
         if(bForceClip || bClip)
+#endif
         {
             // Native grows the index list without freeing the previous one.
             if(pGrid->m_nIndices > g_PolyGridIndexCapacity)
@@ -614,7 +705,24 @@ DrawPass:
 #else
                             uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; ProjectVertexToScreen(pProj,&g_ViewParams); ++pProj; }
 #endif
+#ifdef RENDERER_SOFT
+                            // 0x1d1b8..0x1d32e: sum fan areas and reverse a clockwise polygon.
+                            float area = 0.0f;
+                            int k;
+                            for(k=0; k<nClip-2; ++k)
+                                area += r_CalcDoubleArea(&pClip[0].m_Vec, &pClip[k+1].m_Vec, &pClip[k+2].m_Vec);
+                            if(area < 0.0f)
+                            {
+                                static TLVertex reversed[20]; // 0x5bf4c..0x5c1cb
+                                for(k=0; k<nClip; ++k)
+                                    reversed[nClip-1-k] = pClip[k];
+                                r_RasterizePoly(reversed, nClip, 0, 255, 1, r_DrawTRW);
+                            }
+                            else
+                                r_RasterizePoly(pClip, nClip, 0, 255, 1, r_DrawTRW);
+#else
                             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pClip, nClip, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+#endif
                         }
                     }
                     pTri += 3;
@@ -630,10 +738,15 @@ DrawPass:
 #else
                 OURS_GridGlobalStage(pVerts,nVerts);
 #endif
+#ifdef RENDERER_SOFT
+                r_DrawIndexedTris(pVerts, g_pPolyGridIndices, nIndices);
+#else
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
                     g_pPolyGridIndices, nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+#endif
             }
         }
+#ifndef RENDERER_SOFT
         else
         {
 #ifdef D3D_SDK242
@@ -656,8 +769,10 @@ DrawPass:
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
                     pGrid->m_pIndices, pGrid->m_nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
+#endif
     }
 
+#ifndef RENDERER_SOFT
 #ifdef D3D_SDK242
         if(!pGrid->m_pEnvMap || bEnvMap || !r_BindSpriteTexture(pGrid->m_pEnvMap))
             break;
@@ -673,37 +788,51 @@ DrawPass:
         }
     }
 #endif
+#endif
 }
 
 // B2 0x2c850 (unsigned data) / 0x2c990 (signed: colour index biased by 128): one grid vertex from its column x, row z
 // and height sample. -Qip static helpers: grid, vertex and sample in eax/edx/ecx, the column in st0 (the first float
 // argument), the row on the stack; that argument order is fixed by those slots. The specular word is not written.
-static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, uint32 value)
+static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, GridUnsignedSample value)
 {
     pVert->m_Vec.x = x;
     pVert->m_Vec.y = (float)value;
     pVert->m_Vec.z = z;
+#ifdef RENDERER_SOFT
+    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value].r;
+    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value].g;
+    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value].b;
+#else
     pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value].r];
     pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value].g];
     pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value].b];
+#endif
     pVert->rgb.a = (uint8)(g_PolyGridAlphaScale * pGrid->m_ColorTable[value].a);
     pVert->tu = (x + g_PolyGridUOffset) * g_PolyGridUScale;
     pVert->tv = (z + g_PolyGridVOffset) * g_PolyGridVScale;
 }
 
-static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, int value)
+static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, GridSignedSample value)
 {
     pVert->m_Vec.x = x;
     pVert->m_Vec.y = (float)value;
     pVert->m_Vec.z = z;
+#ifdef RENDERER_SOFT
+    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value+128].r;
+    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value+128].g;
+    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value+128].b;
+#else
     pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value+128].r];
     pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value+128].g];
     pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value+128].b];
+#endif
     pVert->rgb.a = (uint8)(g_PolyGridAlphaScale * pGrid->m_ColorTable[value+128].a);
     pVert->tu = (x + g_PolyGridUOffset) * g_PolyGridUScale;
     pVert->tv = (z + g_PolyGridVOffset) * g_PolyGridVScale;
 }
 
+#ifndef RENDERER_SOFT
 // B2 0x2cad0: the environment-map UVs of the interior vertices from the (signed) height field: the sample plus its
 // left and upper neighbours give the two slope terms, normalised and biased into 0..1. Border vertices keep the base
 // UVs.
@@ -737,6 +866,16 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
     }
 }
 
+#else
+// Soft 0x1d660. Signed double area for winding in screen space.
+float r_CalcDoubleArea(DVector *a, DVector *b, DVector *c)
+{
+    return a->x*b->y - b->x*a->y + a->y*c->x - a->x*c->y + c->y*b->x - c->x*b->y;
+}
+
+#define d3d_DrawSolidPolyGrids r_DrawSolidPolyGrids
+#define d3d_DrawTranslucentPolyGrids r_DrawTranslucentPolyGrids
+#endif
 // Polygrid queue drivers, d3d.ren 2.1 0x2a2f0 and 0x2cc90.
 #include "r_slots.h"
 #define ASSERT(exp)

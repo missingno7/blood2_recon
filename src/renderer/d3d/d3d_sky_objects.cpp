@@ -32,6 +32,7 @@ typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 typedef char SkyViewPositionOffset[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 
+#ifndef RENDERER_SOFT
 extern int g_CV_ShowSkySplits;
 #include "d3d_worldpoly_verts.h"
 
@@ -285,6 +286,7 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX, vertices,count,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 }
 
+#endif
 struct SpriteInstance_t;
 struct PolyGrid_t;
 struct OursSkyNode
@@ -338,37 +340,163 @@ inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
     OursSkyNode *pNode;
     int side;
 
+#ifdef RENDERER_SOFT
+    pBsp = pObject->world->current;
+#else
     pBsp = pObject->world->original;
+#endif
     if(pBsp->count > 0)
     {
         pStack = stack;
         pNode = pBsp->root;
         for(;;)
         {
+#ifdef RENDERER_SOFT
+            if(pNode->flags & 3)
+#else
             while(pNode->flags & 3)
+#endif
             {
                 if(pStack == stack)
                     return;
                 pNode = *--pStack;
+#ifdef RENDERER_SOFT
+                continue;
+#endif
             }
 
             if(pNode->plane->m_Normal.Dot(g_SkyViewParams.m_Pos) - pNode->plane->m_Dist > 0.0f)
             {
                 side = 1;
+#ifndef RENDERER_SOFT
                 if(!(pNode->poly->m_pSurface->m_Flags & SURF_INVISIBLE))
                     r_DrawSkyPoly(pNode->poly, &pObject->transform);
+#endif
             }
             else
             {
                 side = 0;
             }
 
+#ifdef RENDERER_SOFT
+            // The software walk visits the other side first and emits no polygons.
+            *pStack++ = pNode->sides[!side];
+            pNode = pNode->sides[side];
+#else
             *pStack++ = pNode->sides[side];
             pNode = pNode->sides[!side];
+#endif
         }
     }
 }
 
+#ifdef RENDERER_SOFT
+struct FrameRenderContext;
+extern FrameRenderContext *g_pContext;
+extern SharedTexture *g_pSoftSkyTextures[6];
+#include "../software/soft_raster.h"
+#include "../software/soft_scanline.h"
+
+int d3d_SetTexture(SharedTexture *, int, int);
+struct SkyContext
+{
+    uint8 unknown00[0x10];
+    WorldPoly_t *faces[6];
+    Surface surfaces[6];
+    LightmapPlane planes[6];
+};
+
+// The axis pairs at soft.ren 37ab0 are Shogo's g_Other.
+int g_Other[3][2] = { {1,2}, {0,2}, {1,0} };
+
+static inline void r_SetVec(DVector *point, int axis, DVector *center,
+                                float dist, float x, float y)
+{
+    float *out=(float *)point;
+    float *pos=(float *)center;
+    out[axis]=pos[axis]+dist;
+    out[g_Other[axis][0]]=pos[g_Other[axis][0]]+x;
+    out[g_Other[axis][1]]=pos[g_Other[axis][1]]+y;
+}
+
+void r_DrawSoftSkyBox()
+{
+    int forward[6]={1,0,0,1,0,1};
+    SkyContext *context=(SkyContext *)g_pContext;
+    DVector center=g_SkyViewParams.m_Pos;
+    for(int i=0; i<6; i++)
+    {
+        float sign=(i&1) ? -1.0f : 1.0f;
+        int axis=i>>1;
+        if(!g_pSoftSkyTextures[i] || !d3d_SetTexture(g_pSoftSkyTextures[i],0,0)) continue;
+        WorldPoly_t *poly=context->faces[i];
+        SPolyVertex *v=poly->m_Vertices;
+        context->surfaces[i].m_pTexture=g_pSoftSkyTextures[i];
+        context->planes[i].m_Distance=center.x-sign*50.0f;
+        float dist=sign*-50.0f;
+        if(forward[i])
+        {
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, 50.0f, 50.0f);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-50.0f, 50.0f);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-50.0f,-50.0f);
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, 50.0f,-50.0f);
+        }
+        else
+        {
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, 50.0f, 50.0f);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-50.0f, 50.0f);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-50.0f,-50.0f);
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, 50.0f,-50.0f);
+        }
+        float w=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Width;
+        float h=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Height;
+        v[0].m_U=w; v[0].m_V=0.0f;
+        v[1].m_U=w; v[1].m_V=h;
+        v[2].m_U=0.0f; v[2].m_V=h;
+        v[3].m_U=0.0f; v[3].m_V=0.0f;
+        if(i==3)
+        {
+            v[3].m_U=w; v[3].m_V=0.0f;
+            v[0].m_U=w; v[0].m_V=h;
+            v[1].m_U=0.0f; v[1].m_V=h;
+            v[2].m_U=0.0f; v[2].m_V=0.0f;
+        }
+        g_pEdgeTable->AddPolygon(context->faces[i],&g_SkyViewParams,0);
+    }
+}
+
+
+// Soft 1da90. Prefer the sky box if all six faces are available in
+// the context and at least one sky texture has been supplied.
+static inline int r_ShouldDrawSoftSkyBox()
+{
+    if(!g_pContext) return 0;
+    int missing=0;
+    for(int i=0; i<6; i++)
+    {
+        if(!((SkyContext *)g_pContext)->faces[i]) return 0;
+        if(!g_pSoftSkyTextures[i]) ++missing;
+    }
+    if(missing==6) return 0;
+    return 1;
+}
+
+void r_DrawSkyObjects()
+{
+    if(r_ShouldDrawSoftSkyBox())
+    {
+        r_DrawSoftSkyBox();
+        return;
+    }
+    int i;
+    for(i=g_pSceneDesc->m_nSkyObjects-1; i>=0; --i)
+    {
+        OursSkyObject *object=(OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
+        if((object->flags & FLAG_VISIBLE) && object->type==OT_WORLDMODEL)
+            r_DrawSkyWorldModel(object);
+    }
+}
+#else
 // OURS name: a sky world model is drawn translucent when its first polygon's surface is.
 inline int r_IsSkyWorldModelTranslucent(OursSkyBsp *pBsp)
 {
@@ -469,3 +597,5 @@ void r_DrawSkyObjects()
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, oldColorOp);
 #endif
 }
+
+#endif

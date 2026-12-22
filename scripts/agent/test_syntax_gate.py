@@ -225,6 +225,20 @@ class SyntaxControls(unittest.TestCase):
                          register=self.register, configurations=lambda _: {},
                          related_sources=lambda _: [(SOURCE, consumer)])
 
+    def test_a_new_file_may_define_an_unconditional_empty_macro(self):
+        header = b'inline void f(int e) { ASSERT(e); }\n'
+        def compare(before, final):
+            return gate.compare({SOURCE: (before, final)}, macro_sources=gate.macro_definitions(b'#define ASSERT(e) __asm { int 3 }\n'),
+                                root=self.root, oracle_root=self.root, register=self.register, configurations=lambda _: {},
+                                related_sources=lambda _: [('defs.h', header), (SOURCE, final)])
+        empty = b'#define ASSERT(e)\nint g;\n'
+        compare(b'', empty)
+        for before, final in ((b'int g;\n', empty),                                             # an existing file: its binding changes
+                              (b'', b'#define ASSERT(e) (void)(e)\n'),                          # not empty
+                              (b'', b'#ifdef X\n#define ASSERT(e)\n#endif\n')):                # conditional
+            with self.subTest(final=final), self.assertRaisesRegex(gate.Review, 'macro binding changed'):
+                compare(before, final)
+
     def test_existing_construct_in_a_new_config_requires_coverage(self):
         final = BODY.replace('{}', '{ ' + ASM + ' }')
         row = self.row(final, 'asm')
@@ -279,9 +293,9 @@ class SyntaxControls(unittest.TestCase):
             with self.assertRaisesRegex(gate.Review, 'replacement of asm'):
                 search.prepare_candidate(self.root, {}, scope, patch_path, True)
 
-    def test_migrated_records_bind_one_optimize_island_and_six_asm_blocks(self):
+    def test_migrated_records_bind_one_optimize_island_and_seven_asm_blocks(self):
         records = gate.load_register(A.ROOT / gate.REGISTER)
-        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 6 + ['optimize-island'])
+        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 7 + ['optimize-island'])
         for (_, item), row in records.items():
             with self.subTest(owner=item.owner, path=row['path']):
                 before = (A.ROOT / row['path']).read_bytes().decode('latin-1')

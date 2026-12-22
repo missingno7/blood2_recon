@@ -362,6 +362,63 @@
         "path": "recon/results/20261217T082347293816Z-worker-7220424f727c.json",
         "sha256": "62d98e6cfbeda21e1460002d31427ea0f169f5a49dee93af3f25c3afb372d1f5"
       }
+    },
+    {
+      "path": "src/renderer/common/3d_ops.h",
+      "owner": "DWordClear",
+      "kind": "asm",
+      "images": [
+        "d3d.ren",
+        "soft.ren",
+        "d3d.ren@sdk24.2a",
+        "soft.ren@sdk24.2a"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "ecx",
+            ",",
+            "nBlocks"
+          ],
+          [
+            "mov",
+            "edi",
+            ",",
+            "pDest"
+          ],
+          [
+            "mov",
+            "eax",
+            ",",
+            "val"
+          ],
+          [
+            "repnz",
+            "stosd"
+          ]
+        ]
+      ],
+      "range_sha256": "f45925b9e152feb1af9fe0a59cabe4fde46fc49e0d161dd226fccef40569b7e5",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "ancestry",
+        "artifact": {
+          "root": "oracle",
+          "path": "assets/external/gh_suddenattack/code/Johnson_Engine/Tools/shared/engine/3d_ops.h",
+          "sha256": "9099e6720b3a92aac3295e1f9ca08e61cbed182d17fea68c55015ad4f3a52422"
+        },
+        "scope_and_effects": "Loads the block count, destination and value from their stack homes and stores exactly nBlocks dwords. Writes ECX, EDI and EAX; no call and no other memory.",
+        "detail": "The surviving LithTech 3d_ops.h has this function with the same four instructions (repnz and repne are one opcode). Native: F2 AB occurs once in d3d.ren 2.1 (0x12474, the node visibility fill of r_DrawModelObject) and SDK 24.2a d3d.ren (0x12616), and seven times each in soft.ren 2.1 (0x10a11, 0x13829, 0x139b6, 0x13a69, 0x13afc, 0x13e2f, 0x15c07) and SDK 24.2a soft.ren; at 0x12446..0x12474 and 0x13819..0x13829 the three operands are staged in stack temporaries and reloaded in the order ecx, edi, eax. Mac Shogo ClearZBuffer and r_SetupVisibleNodes call DWordClear at the corresponding places."
+      },
+      "negative_control": "The ICL block fills are rep stosd (F3 AB): 31 sites in d3d.ren 2.1 and 22 in soft.ren 2.1. None of them is F2 AB.",
+      "reviewer": "Integrator review 2026-12-22 (corresponding historical source plus native evidence; owner rule 2026-10-13: code most likely originally asm is written as asm)",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261222T000938056872Z-worker-5af629534629.json",
+        "sha256": "af27af46ef26fbaa0c405f4c4ce29379b1620bc974c687c1b6568f015bba2d8e"
+      }
     }
   ]
 }

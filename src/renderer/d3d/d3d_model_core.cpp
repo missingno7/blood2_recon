@@ -7,6 +7,13 @@
 // BINARY_GUIDED, B2 d3d.ren 2.1 model lighting state and callbacks.
 // The source names for the three output globals are OURS labels; their storage
 // extents and writes are measured at 0x52354, 0x52360, and 0x5236c.
+// Soft 2.1 shares the model pipeline. Use LT1 names from Shogo soft.ren
+// where available. The soft queue calls r_DrawModel.
+#ifdef RENDERER_SOFT
+#define ours_InvokeModelHook_010630 r_CallModelHook
+#define g_SolidModels g_ModelList
+#endif
+
 #include <math.h>
 #include "ours_lt1_view_params.h"
 #include <stddef.h>
@@ -530,7 +537,11 @@ extern uint32 g_CV_TintModels;             // B2 +0x4e190
 
 // Existing APIs and direct helpers identified by the call graph.
 extern void r_SetupModelLight();                       // B2 +0x10840; helper identity not yet bound
+#ifdef RENDERER_SOFT
+extern void r_DoModelDrawing(DMatrix *transform);
+#else
 extern void r_DoModelDrawing(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
+#endif
 extern void model_CreateTransforms2(void *modelArgument, ModelAnim *animA,
                                 ModelAnim *animB, uint32 frameA,
                                 uint32 frameB, float blend,
@@ -685,7 +696,13 @@ void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
     TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->vertexCount - 1 - start);
     out = transformOutput;
     source = end + g_LodNum - 1;
+#ifdef RENDERER_SOFT
+    // 0xf663 scales the frame separately, then 0xf685 forms the
+    // reverse cursor from the last base vertex and that byte offset.
+    pRemap = pEnd - 1 + g_LodNum;
+#else
     pRemap = pEnd + g_LodNum - 1;
+#endif
     for(; source >= end; --source)
     {
         if(*pRemap == (uint32)out)
@@ -854,18 +871,6 @@ static Model *ours_ModelFromObject(LTObject *object)
     return object->tracker.model;
 }
 
-// OURS: fills count dwords with value. B2 0x12446..0x12474 stores the three operands to stack temporaries and then
-// runs `repne stosd` from them: the code of an inline __asm helper (ours; its LT1 name is unknown).
-inline void ours_FillDwords(void *pDest, uint32 value, uint32 count)
-{
-    __asm
-    {
-        mov ecx, count
-        mov edi, pDest
-        mov eax, value
-        repne stosd
-    }
-}
 
 // SIBLING_GUIDED: Shogo Linux glx.ren r_SizeAllLists (static; FALSE when an allocation fails, the failing list's
 // size is zeroed except for the three light-direction buffers). Expanded into the body by -Qip.
@@ -984,7 +989,7 @@ inline void r_TransformLightDirs()
 inline void r_SetupVisibleNodes()
 {
     uint8 *pHidden;
-    ours_FillDwords(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
     if(g_pInstance->hiddenNodes)
     {
         pHidden = g_pInstance->hiddenNodes;
@@ -1067,10 +1072,15 @@ static void r_DrawModelObject(LTObject *object)
     g_pModel = ours_TrackerFromObject(object)->GetModel();
 #endif
     g_pInstance = object;
+#ifdef RENDERER_SOFT
+    // 0xf7a7 clears this even when the object requests environment mapping.
+    g_bEnvMap = 0;
+#else
     if((g_CV_EnvMapAll || (object->flags & FLAG_ENVIRONMENTMAP)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
         g_bEnvMap = 1;
     else
         g_bEnvMap = 0;
+#endif
 
 #ifndef D3D_SDK242
     if(!g_CV_DrawGuns && (object->flags & FLAG_REALLYCLOSE))
@@ -1198,7 +1208,7 @@ static void r_DrawModelObject(LTObject *object)
     lightDir.v[2] = -g_ModelDirectionalLights.z;
     r_TransformLightDirs(pLightDir);
 
-    ours_FillDwords(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
     if(g_pInstance->hiddenNodes)
     {
         pHidden = g_pInstance->hiddenNodes;

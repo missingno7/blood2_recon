@@ -227,7 +227,7 @@ preprocesses it before and after in every configuration, and each unchanged line
 (`scripts/agent/expansion.py`). What cannot be measured, or a changed line that uses such a macro, still needs review.
 Reviewed TU structure changes (split, merge, one TU's cflags or include path, new locators, audited absent functions) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/set_include_dirs/set_default_include_dirs/add_tu/move_functions/remove_tu/
-rename_functions/locate_functions/drop_modules/declare_not_linked, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+rename_functions/locate_functions/add_modules/drop_modules/declare_not_linked, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
 identity (a rename's new symbol must be defined in the TU's text or include closure; a function-template instance, ICL's
@@ -235,12 +235,15 @@ plain-looking `?DoClip@@...` or VC5's `??$DoClip@...`, is defined by a template 
 `??$` one by a definition under a `template<...>` header, any other base name or count by nothing), let a listed function's
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
-Defines and generated-name (re:) facts still need hand integration.
+Defines and generated-name (re:) facts still need hand integration, except that move_functions takes a class pattern
+(`re:^\?\?_G<Class>`), which does not name its TU.
 `move_functions` and `rename_functions` take an optional `modules` list of images, each built into both TUs of a move (into the
 TU of a rename): only those images' facts (locators, not_linked, ignore) and accepted-row identity moves change, the other images'
 stay where they are (retail d3d.ren places the six clippers in unit A while the SDK images keep them in d3d_clip.obj). Fact
 conservation holds per image, and a symbol moves or is renamed once per delta whatever the filter; without the field the op acts
 on every image, as before. The receipt keeps each step with its filter (`manifest_delta.moved` / `renamed`).
+`add_modules` {tu, modules [image], cflags {image: flags}} also builds an existing TU for further images of the suite; it
+owns no fact there until `locate_functions` adds one.
 `drop_modules` {tu, modules [image]} takes images out of a TU's `modules` once it owns nothing there (the retail model unit
 owns w_GetLightVal, so w_get_light_val.cpp stops building for d3d.ren and emits no stray duplicate copy there, while the SDK
 images keep it). It refuses a TU that still owns a fact (locator, not_linked, ignore) for a listed image (move those first),
