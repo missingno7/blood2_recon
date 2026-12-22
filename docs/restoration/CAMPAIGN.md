@@ -19,8 +19,21 @@ started. [CHECKLIST.md](CHECKLIST.md) holds the audit items that must be answere
 | `recon/knowledge/semantics/types.tsv` | offset, size and declaration of every member in every view, measured with the original compilers | `scripts/type_layouts.py build` |
 | `recon/knowledge/semantics/views.tsv` | which view describes which native type | reviewed by hand |
 | `recon/knowledge/semantics/findings.tsv` | what was learned, its evidence, and whether the source has it | workers, reviewed |
+| `recon/knowledge/semantics/original_assertions.txt` | assertions of debug builds: original members, locals, files, lines | `tools/restore/asserts.py` |
 | `recon/baselines/2026-12-22-before-restoration.json.gz` | everything the verifier accepted before the campaign | `scripts/baseline.py` |
+
+## Workers
+
+The first trial compared two models on the same region (networking) and three more regions. Both kept every match. Claude Sonnet 5.6 was
+the better finder: the assertions of the debug builds, with original member names, were its discovery, and it merged duplicate structures
+boldly. GPT-6.2 Sol (medium) explained fields and packet flow better and recorded more negative results. Mistakes of the trial, now
+caught by tools: original names or comments replaced by own ones (`tools/restore/words.py`), invented constants without a mark, one lost
+match hidden in a compiler copy (`restore.py check`). Both models work on the campaign; the supervisor reviews every diff.
 
 ## Progress
 
-See the end of this file for each published step.
+| Step | Content |
+|---|---|
+| 1 | Physics, collision and networking: block table members named, movement state from Jupiter, queues and packet flags explained |
+
+`python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

@@ -328,6 +328,7 @@ class ReproductionAndPublicationTests(unittest.TestCase):
                 patch.object(gate.mktree, 'make', make), \
                 patch.object(gate.mktree, 'apply_patch', apply), patch.object(game_patch, 'validate_patch', return_value=[]), \
                 patch.object(gate.measure, 'target_oracle', side_effect=lambda path, _: path), \
+                patch.object(gate.measure, 'toolchain_inputs', return_value={}), \
                 patch.object(gate.measure, 'target_status', return_value={}), patch.object(gate, 'build_round', build_round), \
                 patch.object(gate, 'reproducible', return_value=[]), patch.object(gate.transaction, 'publish', side_effect=publish), \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -346,6 +347,8 @@ class ReproductionAndPublicationTests(unittest.TestCase):
         self.assertEqual(status['_meta']['source'], 'src/game')
         self.assertEqual(status['_meta']['gate']['files'], ['src/game/a.cpp'])
         self.assertEqual(status['_meta']['ltguimgr_pch'], 'per-tu')
+        self.assertTrue(status['_meta']['complete'])
+        self.assertEqual(status['cres_nm']['provenance']['source_sha256'], status['_meta']['source_sha256'])
 
     def test_promotion_writes_the_source_and_publishes_all_target_status(self):
         self.publication_control()

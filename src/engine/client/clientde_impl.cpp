@@ -285,7 +285,7 @@ DDWORD	g_Ticks_Lighting;
 DDWORD	g_Ticks_Sound;
 
 extern int		g_ShowTickCounts;		// Client.exe 0x902c0 (J) name (console variable)
-extern DDWORD	g_Ticks_MoveObject;		// MoveObject.cpp (A)
+extern DDWORD	g_MoveObjectTicks;		// MoveObject.cpp (A)
 extern DDWORD	g_nMoveObjectCalls;		// MoveObject.cpp (A)
 extern DDWORD	g_IntersectTicks;		// (A) names, as ServerMgr.cpp
 extern DDWORD	g_nIntersectCalls;
@@ -341,7 +341,7 @@ void ctik_ShowTickStatus()
 	if(g_ShowTickCounts > 4)
 {
 		con_WhitePrintf("- MoveObject: (%d%% / %lu) (%d calls)",
-			TICK_PERCENT(g_Ticks_MoveObject), g_Ticks_MoveObject, g_nMoveObjectCalls);
+			TICK_PERCENT(g_MoveObjectTicks), g_MoveObjectTicks, g_nMoveObjectCalls);
 		con_WhitePrintf("- Intersect: ticks=%d, calls=%d, avg. length=%.2f",
 			g_IntersectTicks, g_nIntersectCalls, g_IntersectLineLen / (float)g_nIntersectCalls);
 	}

@@ -17,7 +17,7 @@
 //   - MAX_PACKET_LEN = 1024 (ctor 0x1a156 and packet_Get pass 0x400, 0x400; Talon: 1100);
 //   - GENERATE_ERROR(1, CPacket::WriteType/ReadType, LT_ERROR, "ERROR: Packet write/read overrun!");
 //   - LT1 has no WriteType->WriteTypeImpl double wrapper (not needed by any verified copy).
-// Ours / unknown: names of 0x3a, 0x3c, the LMessage implementation's class and fields beyond m_pPacket, the
+// Unresolved: the original member names for the remaining LMessage storage and the sender, the
 //   order of declarations, the line layout (the debug build puts WriteType's ASSERT at line 148).
 
 #ifndef __PACKET_H__
@@ -49,7 +49,7 @@
 class CPacket;
 
 // The LMessage implementation embedded in every packet (vtable Server.dll 0x426a0; methods elsewhere).
-// Class and field names are Talon's (hypotheses); only m_pPacket (+0x08 here, packet +0x10) is verified.
+// Shogo symbols identify LMessageImpl; packet initialization supplies its back-pointer.
 class LMessageImpl : public LMessage
 {
 public:
@@ -88,11 +88,11 @@ public:
     virtual DRESULT     GetStatus(DDWORD &flags);
 
 #ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)
-    char*               ReadStringPointer();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name
+    char*               OLD_ReadString();       // Server.dll 0x12a5b (CSBase::ReadFromMessageString)
 #endif
 
 public:
-    DDWORD      m_Unknown04;        // +0x04
+    DDWORD      m_pHelper;        // +0x04 Client or server LMessageHelper address.
     CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)
     DDWORD      m_Unknown0C[5];     // +0x0c..+0x1f (Talon: message type, client, sender, object, id)
     DVector     m_Unknown20;        // +0x20 (Talon: m_Pos). OURS: member type from the Shogo Mac LMessageImpl constructor, which calls
@@ -106,7 +106,7 @@ class CPacket : public RefObj
 public:
 	CPacket()
 	{
-		m_Unknown3A = 1;
+		m_ExtraHeaderBytes = 1;
         m_ErrorFlags = 0;     // order: AVP2 packet.h; Client.exe inline copy in CSoundMgr::CSoundMgr stores +0x3a first
 		Init(MAX_PACKET_LEN, MAX_PACKET_LEN);
 	}
@@ -157,7 +157,7 @@ public:
     void    ResetRead()             { m_ReadWritePos = 1; }
 #endif
 #ifdef __LT1_PACKET_MEMBERS__
-    void    ResetReadData()         { m_ReadWritePos = m_Unknown3A; }
+    void    ResetReadData()         { m_ReadWritePos = m_ExtraHeaderBytes; }
     void    ResetLen()              { m_DataLen = 1; }
     void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
 #endif
@@ -183,7 +183,7 @@ public:
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__GAME_SERIALIZE__) || defined(__LMESSAGE_IMPL__)
     DDWORD  GetFlags()          { return m_ErrorFlags; }
     void    SetFlags(DDWORD flags) { m_ErrorFlags = flags; }
-    void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }
+    void    SetExtraHeaderBytes(D_WORD n) { m_ExtraHeaderBytes = n; }
     LMessage* GetLMessage()     { return &m_Message; }
 #endif
 
@@ -267,7 +267,7 @@ public:
     D_WORD          m_DataLen;          // 0x34 bytes written (byte 0 is the packet ID)
     D_WORD          m_wMaxPacketLen;    // 0x36 (original name: debug ASSERT)
     D_WORD          m_ReadWritePos;     // 0x38 (original name: debug ASSERT)
-    D_WORD          m_Unknown3A;        // 0x3a
+    D_WORD          m_ExtraHeaderBytes;        // 0x3a Starting offset used by ResetReadData.
     void            *m_pSender;         // 0x3c (Talon: CBaseConn*)
     DDWORD          m_ErrorFlags;       // 0x40
 	CMLLNode		m_FreeLink;		// 0x44
@@ -280,7 +280,7 @@ inline void CPacket::Init(D_WORD maxSize, D_WORD cacheSize)
 	m_DataLen = 1;
     m_wMaxPacketLen = maxSize;
     m_ReadWritePos = 1;
-	m_Unknown3A = 1;
+	m_ExtraHeaderBytes = 1;
 	m_ErrorFlags = 0;
 	m_Message.m_pPacket = this;
 

@@ -8,9 +8,8 @@ Inputs:
   analysis/engine_functions.json  native function inventory (scripts/engine_inventory.py): fixed denominators
   analysis/match_status.json      game modules built from the released source (scripts/measure.py)
 
-Only strict rows count. Denominators are the original images' first-party native functions (identified
-CRT/MFC/DirectX/Intel math runtime code is excluded), never candidate sizes, so a bar can only grow
-by proving more of the original. Strict row extents are merged per image (emitted COMDAT copies at one
+Only strict rows count. Engine denominators use the native inventory. Game denominators use the
+first-party function extents in each edition's linked maps. Strict row extents are merged per image (emitted COMDAT copies at one
 address count once) and clipped to native function extents. SDK 24.2a renderer oracles have no native
 inventory and are listed without a percentage.
 """
@@ -21,6 +20,8 @@ import json
 import os
 import sys
 from pathlib import Path
+import measure
+from pecompare import display_pct
 
 ROOT = Path(__file__).resolve().parent.parent
 ANALYSIS_ROOT = Path(os.environ.get('BLOOD2_ANALYSIS_ROOT', ROOT / 'analysis')).resolve()
@@ -42,13 +43,35 @@ GAME = [  # match_status key -> first-party origins (the rest is CRT/MFC/system 
     ('object_2.1', 'Object.lto', ('game', 'BareList')),
     ('blood2sv_2.1', 'Blood2sv.exe', ('game', 'GameSpyMgr')),
 ]
+EXPANSION = [
+    ('cshell_nm', 'CShell.dll', ('game', 'BareList', 'LTGUIMgr')),
+    ('object_nm', 'Object.lto', ('game', 'BareList')),
+    ('b2nmsrv_nm', 'B2NmSrv.exe', ('game', 'GameSpyMgr')),
+]
 LAUNCHERS = ['Blood2.exe', 'Launch.dll', 'DE_Msg.dll', 'AutoRun.exe']
 
 
 def bar(done, total, width=30):
     frac = done / total if total else 0.0
-    n = round(frac * width)
-    return f"`{'█' * n}{'░' * (width - n)}` {100 * frac:5.1f}%"
+    n = min(round(frac * width), width - int(done < total))
+    return f"`{'█' * n}{'░' * (width - n)}` {display_pct(done, total, 1):5.1f}%"
+
+
+def game_totals(status, targets, current=None):
+    keys = [key for key, _, _ in targets]
+    problem = measure.status_problem(status, keys, current=current, root=ROOT)
+    if problem:
+        return None, problem
+    done = total = 0
+    for key, _, origins in targets:
+        by_origin = status[key].get('bytes_by_origin', {})
+        if any(origin not in by_origin for origin in origins):
+            return None, 'incomplete first-party map'
+        for origin in origins:
+            matched, size = by_origin[origin]
+            done += matched
+            total += size
+    return (done, total), None
 
 
 def strict_rows(image):
@@ -85,31 +108,29 @@ def collect():
         done = [covered(ext, s, s + n) for s, n in funcs]
         rows.append((label, sum(done), sum(n for _s, n in funcs),
                      sum(d == n for d, (_s, n) in zip(done, funcs)), len(funcs)))
-    ms = json.load(open(ANALYSIS_ROOT / 'match_status.json', encoding='utf-8'))
-    game = [0, 0]
-    for key, _name, origins in GAME:
-        for o in origins:
-            s, t = ms[key]['bytes_by_origin'].get(o, (0, 0))
-            game[0] += s
-            game[1] += t
+    path = ANALYSIS_ROOT / 'match_status.json'
+    ms = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    games = [game_totals(ms, targets) for targets in (GAME, EXPANSION)]
     oracles = [(img, rs) for img in ORACLES for rs in [strict_rows(img)]]
     launch = sum(n for m in LAUNCHERS for _s, n in native[m])
-    return rows, game, ms['_meta'].get('generated', '?')[:10], oracles, launch
+    return rows, games, oracles, launch
 
 
 def render():
-    rows, game, game_date, oracles, launch = collect()
-    names = ', '.join(n for _k, n, _o in GAME)
+    rows, games, oracles, launch = collect()
     lines = [BEGIN, '', '| Part | Byte-identical (STRICT) | Functions | Bytes |', '|---|---|---:|---:|']
     for label, done, total, fd, ft in rows:
         lines.append(f'| {label} | {bar(done, total)} | {fd:,} / {ft:,} | {done:,} / {total:,} |')
-    lines.append(f'| Game code from the released source ({names}) | {bar(game[0], game[1])} | — | '
-                 f'{game[0]:,} / {game[1]:,} |')
+    for title, targets, (totals, problem) in zip(('Blood II 2.1', 'Nightmare Levels'), (GAME, EXPANSION), games):
+        names = ', '.join(n for _k, n, _o in targets)
+        coverage = f'{bar(*totals)} | — | {totals[0]:,} / {totals[1]:,}' if totals else f'Unavailable ({problem}) | — | —'
+        lines.append(f'| {title} game code ({names}) | {coverage} |')
     eng = [sum(r[i] for r in rows) for i in (1, 2)]
     lines.append(f'| **LithTech engine, renderers and drivers** | {bar(*eng)} | {sum(r[3] for r in rows):,} / '
                  f'{sum(r[4] for r in rows):,} | {eng[0]:,} / {eng[1]:,} |')
-    whole = (eng[0] + game[0], eng[1] + game[1])
-    lines.append(f'| **Whole game (engine + game code)** | {bar(*whole)} | — | {whole[0]:,} / {whole[1]:,} |')
+    if games[0][0]:
+        whole = tuple(e + g for e, g in zip(eng, games[0][0]))
+        lines.append(f'| **Blood II 2.1 (engine + game code)** | {bar(*whole)} | — | {whole[0]:,} / {whole[1]:,} |')
     lines.append('')
     lines.append('- Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of '
                  'the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is '
@@ -117,8 +138,8 @@ def render():
     lines.append('- The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours '
                  'counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. '
                  '`recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.')
-    lines.append(f'- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released '
-                 f'source (`scripts/measure.py`, measured {game_date}); CRT/MFC objects are not counted.')
+    lines.append('- Game code: strict bytes out of the first-party function bytes in the linked maps for each edition '
+                 '(`scripts/measure.py`). CRes is resource-only. CRT/MFC and other third-party objects are excluded.')
     lines.append('- SDK 24.2a renderer oracles (comparison images, no native inventory): ' + '; '.join(
         f'{img} {len(rs):,} strict functions, {sum(int(r["size"]) for r in rs):,} bytes' for img, rs in oracles) + '.')
     lines.append(f'- Launcher and setup programs ({", ".join(LAUNCHERS)}; {launch:,} first-party bytes) are classified '

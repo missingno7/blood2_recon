@@ -1387,21 +1387,33 @@ def main(argv):
     print('\n'.join(log))
 
 
-VALIDATION = [  # source-built modules: function starts located by pecompare (rebuilt map) = ground truth
-    ('OBJECT.LTO 2.1', P(ROOT, 'oracle', 'extracted', 'b2.1', 'BLOOD2P2.REZ', 'OBJECT.LTO'), 'object_2.1', 'Object.lto', 'Object.map'),
-    ('CSHELL.DLL 2.1', P(ROOT, 'oracle', 'extracted', 'b2.1', 'BLOOD2P2.REZ', 'CSHELL.DLL'), 'cshell_2.1', 'CShell.dll', 'CShell.map'),
-]
-
-
 def validate_boundaries():
     """Discovery vs ground truth on modules we can rebuild from source (needs scripts/measure.py output)."""
+    from pathlib import Path
+    import measure
     import pecompare
+    status_path = Path(ROOT) / 'analysis/match_status.json'
+    if not status_path.is_file():
+        return []
+    status = json.loads(status_path.read_text(encoding='utf-8'))
     out = []
-    for label, orig, key, img_name, map_name in VALIDATION:
-        d = P(ROOT, 'build', 'measure', 'msvc5_sp3', key)
-        new, mp = P(d, img_name), P(d, map_name)
-        if not (os.path.exists(orig) and os.path.exists(new) and os.path.exists(mp)):
+    for target in measure.TARGETS:
+        key, _, _, img_name, orig = target
+        if key not in ('object_2.1', 'cshell_2.1') or measure.status_problem(status, [key]):
             continue
+        row = status[key]
+        if 'artifacts' not in row:
+            continue
+        d = Path(ROOT) / 'build/measure' / measure.build_directory(row['provenance']) / key
+        try:
+            orig = measure.target_oracle(orig, False)
+            if measure.artifacts((*target[:4], orig), d) != row['artifacts']:
+                continue
+        except (OSError, RuntimeError):
+            continue
+        label = img_name.upper() + ' 2.1'
+        new = str(d / img_name)
+        mp = str((d / img_name).with_suffix('.map'))
         res = pecompare.compare_functions(pecompare.Image(orig), pecompare.Image(new), mp)
         true = {r[3]: (r[4], r[0]) for r in res if r[3] is not None}
         img = X.PEImg(orig)

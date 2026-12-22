@@ -279,7 +279,8 @@ def run(a, work, report):
     R, _ = build_round(tree, active, targets, a)
     if game_patch.snapshot(tree) != candidate:
         raise ValueError('Reproduction source changed during the build')
-    verdict, details, status = [], {}, {'_meta': measure.metadata(a, tree)}
+    inputs_measured = measure.metadata(a, tree, root=ROOT)
+    verdict, details, status = [], {}, {}
     gained = lost = 0
     for target in targets:
         name = target[0]
@@ -304,6 +305,7 @@ def run(a, work, report):
         if c_rows != r_rows:
             verdict.append(name + ': function rows differ in reproduction')
         status[name] = measure.target_status(target, c, a, True)
+        status[name]['provenance'] = measure.stamp(inputs_measured)
         status[name]['link_host'] = build.game_link_host(target[1], a.link_tc or a.tc, os.environ)
         print(f'  {name}: strict rows {d["strict_rows"]}, native bytes {d["strict_bytes"]}, '
               f'attribution changes {len(d["attribution_changes"])}, duplicate names '
@@ -327,12 +329,12 @@ def run(a, work, report):
         if source_inputs(released, targets) != inputs:
             verdict.append('Game source or build inputs changed during verification')
         else:
-            status['_meta']['library_builds'] = libraries
-            status['_meta']['gate'] = {
+            gate_meta = {
                 'patch_sha256': summary['candidate_sha256'], 'inputs_sha256': A.digest(inputs),
                 'files': [rel for rel, _, _ in sources],
                 'gained': gained, 'lost': lost, 'reproduced_targets': len(targets), 'neutral_reason': a.allow_neutral,
             }
+            measure.status_summary(status, inputs_measured, library_builds=libraries, gate=gate_meta)
             changes = [*sources, (STATUS, previous_status, json_bytes(status))]
     summary.update(passed=not verdict, refusals=verdict)
     A.atomic_bytes(report, json_bytes(summary))

@@ -50,17 +50,28 @@ def apply_patch(patch, dst, quiet=False, backend='patch', strict=False):
                           ['-d', dst, '-i', os.path.abspath(patch)], capture_output=True, text=True)
 
 
-def make(dst=None, root=ROOT, released=None):
-    """Assemble the tree from the sources under root. released: the released package that holds the libraries."""
+def library_inputs(root, released=None):
     import suites
 
-    dst = str(dst or os.path.join(ROOT, 'build', 'src', 'game'))
     if released is None:
         try:
             released = suites.input_path(RELEASED)
         except RuntimeError:                    # no original files on this computer
             released = Path(ROOT) / RELEASED
     released = Path(released)
+    for name in LIBRARIES:
+        source = Path(root) / PREBUILT.get(name, 'src/libraries') / name
+        if not source.is_file():
+            source = released / 'Misc' / name
+        if source.is_file():
+            yield 'Misc/' + name, source
+        elif name in PREBUILT:
+            raise FileNotFoundError(source)
+
+
+def make(dst=None, root=ROOT, released=None):
+    """Assemble the tree from the sources under root. released: the released package that holds the libraries."""
+    dst = str(dst or os.path.join(ROOT, 'build', 'src', 'game'))
     if os.path.exists(dst):
         shutil.rmtree(dst)
     shutil.copytree(Path(root) / GAME, dst)
@@ -71,14 +82,8 @@ def make(dst=None, root=ROOT, released=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(root) / source, target)
     (Path(dst) / 'Misc').mkdir(exist_ok=True)
-    for name in LIBRARIES:
-        source = Path(root) / PREBUILT.get(name, 'src/libraries') / name
-        if not source.is_file():
-            source = released / 'Misc' / name
-        if source.is_file():
-            shutil.copyfile(source, Path(dst) / 'Misc' / name)
-        elif name in PREBUILT:
-            raise FileNotFoundError(source)
+    for rel, source in library_inputs(root, released):
+        shutil.copyfile(source, Path(dst) / rel)
     return dst
 
 

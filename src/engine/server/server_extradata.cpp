@@ -186,7 +186,7 @@ DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreate
 	{
 		pModelBsp = pWorldData->m_pOriginalBsp;
 		pInstance->m_pWorldData = pWorldData;
-		pWorldData->m_pOriginalBsp->m_pWorldObject = pObject;
+		pWorldData->m_pOriginalBsp->m_WorldObjects[1] = pObject;
 
 		// Move the OBJECT to the center of the world model geometry.
 		VEC_COPY(pObject->m_Pos, pModelBsp->m_WorldTranslation);

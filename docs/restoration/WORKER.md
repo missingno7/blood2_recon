@@ -31,6 +31,7 @@ compiler. Never change behaviour, not even an obvious bug. No inline assembly, `
 ```
 python -B MAIN/scripts/correspondence.py show NAME      the same function in Shogo, Jupiter and AVP2-Reconstructed, with the evidence for the pair
 python -B MAIN/scripts/correspondence.py source NAME    prints the related source functions
+python -B MAIN/tools/restore/asserts.py REGEX           assertions of debug builds: original member, local and constant names, file and line
 python -B MAIN/scripts/type_layouts.py show TYPE        every view of a native type in our source, member by member, with exact offsets
 python -B MAIN/scripts/type_layouts.py gaps [TYPE]      fields that one view names and another leaves unknown or names otherwise
 python -B MAIN/tools/restore/words.py .                 at the end: where each new and removed name comes from, original comments lost
@@ -42,7 +43,7 @@ replacement has better evidence, and a removed original comment always goes back
 ## Evidence, best first
 
 1. **Blood II itself**: strings in the programs, the released SDK headers (`src/engine/public`), the released game source (`src/game`).
-2. **Original symbols of Shogo**, the same engine a few months later:
+2. **Original symbols of Shogo**, the same engine a few months later: `asserts.py` first (it has members and locals, the symbols do not), then
    `python -B MAIN/tools/restore/shogo.py server|glx|soft --find REGEX` and `... server NAME` (Linux: names, parameter
    types, calls, constants); `python -B MAIN/scripts/vc5phase.py maccalls NAME` (Mac);
    `python -B MAIN/scripts/debug_sibling.py NAME` (unoptimised debug server: statement order, locals, macros).

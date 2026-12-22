@@ -8,14 +8,17 @@
 // previous index is updated before distance and the inside flag.
 // The float conversion on the squared radius is inferred from the retail
 // schedule, Mac 0x56ad8 and the LT1 container traversals.
+// The other half of SetupBox / ClipBoxIntoTree2 (collision.cpp): does a world poly touch the moving box?
 #include "bdefs.h"
 #include "counter.h"
 #include "de_world_lt1.h"
 
 #include "collision_sphere_lt1.h"
+#define SURF_SOLID (1<<0)    // (J) Jupiter de_world.h
 extern DPlane g_MovePlanes[6];
 extern DDWORD g_nClipPolyIntoBoxCalls;
 extern DDWORD g_ClipPolyTicks;
+// +1 for the box planes facing +x/+y/+z, -1 for the ones facing -x/-y/-z (see g_MovePlanes).
 static float g_ClipSigns[6] = { 1.0f, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f };
 
 BOOL ClipPolyIntoBox(WorldPoly *pPoly)
@@ -32,9 +35,10 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
     g_nClipPolyIntoBoxCalls++;
     CountAdder count(&g_ClipPolyTicks);
 
-    if (!(((Surface*)pPoly->m_pSurface)->m_Flags & 1))
+    if (!(pPoly->m_pSurface->m_Flags & SURF_SOLID))
         return FALSE;
 
+    // Quick reject: the poly's sphere against the sphere around the whole movement.
     fRadius = g_WholeSphere.m_Radius + pPoly->m_Radius;
     if (VEC_DISTSQR(g_WholeSphere.m_Center, pPoly->m_Center) > (float)(fRadius * fRadius))
         return FALSE;
@@ -46,18 +50,20 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
     for (i=0; i < pPoly->m_nVertices; i++)
         inVerts[i] = pPoly->m_Vertices[i].m_pPoint;
 
+    // Clip the poly against the six box planes in turn (Sutherland-Hodgman); the output of one
+    // plane is the input of the next.  Nothing left means the poly is outside the box.
     for (iPlane=0; iPlane < 6; iPlane++)
     {
         pPlane = &g_MovePlanes[iPlane];
         sign = g_ClipSigns[iPlane];
         axis = iPlane >> 1;
         iPrev = nIn - 1;
-        prevDist = sign * (&pIn[iPrev]->x)[axis] - pPlane->m_Dist;
+        prevDist = sign * (*pIn[iPrev])[axis] - pPlane->m_Dist;
         bPrevInside = prevDist > 0.001f;
 
         for (j=0; j < nIn; j++)
         {
-            curDist = sign * (&pIn[j]->x)[axis] - pPlane->m_Dist;
+            curDist = sign * (*pIn[j])[axis] - pPlane->m_Dist;
             bCurInside = curDist > 0.001f;
 
             if (bPrevInside)

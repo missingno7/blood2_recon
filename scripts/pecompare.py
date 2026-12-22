@@ -278,6 +278,14 @@ def _sites(img, rva, size, md):
 STRICT_CLASSES = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 
 
+def display_pct(done, total, digits=2):
+    scale = 10 ** digits
+    percent = round(100 * scale * done / max(total, 1))
+    if done < total:
+        percent = min(percent, 100 * scale - 1)
+    return percent / scale
+
+
 def extent_sha256(img, rva, size):
     data = img.get(rva, size)
     if len(data) != size:
@@ -516,7 +524,7 @@ def main(argv):
         same = sum(1 for i in range(L) if bo[i] == bn[i]) if L < 4_000_000 else None
         secs[name] = {'vsize': [so.Misc_VirtualSize, sn.Misc_VirtualSize], 'raw': [len(bo), len(bn)],
                       'rva': [hex(so.VirtualAddress), hex(sn.VirtualAddress)],
-                      'identical': bo == bn, 'same_offset_pct': round(100.0 * same / max(len(bo), 1), 2) if same is not None else None}
+                      'identical': bo == bn, 'same_offset_pct': display_pct(same, len(bo)) if same is not None else None}
     rep['sections'] = secs
     io, inn = o.imports(), n.imports()
     rep['imports'] = {'identical': io == inn,
@@ -536,12 +544,16 @@ def main(argv):
         for f in fr:
             by[f[5]] += 1; byb[f[5]] += f[4]
         rep['functions'] = {'count': len(fr), 'bytes': tot, 'by_class': dict(by), 'bytes_by_class': dict(byb),
-                            'matched_byte_pct': round(100.0 * (byb['SAME_ADDR_EXACT'] + byb['MASKED_MATCH']) / max(tot, 1), 2)}
+                            'matched_byte_pct': display_pct(byb['SAME_ADDR_EXACT'] + byb['MASKED_MATCH'], tot)}
         strict = verify_targets(o, n, fr, a.map)
         sb = collections.Counter()
+        sc = collections.Counter()
         for f in fr:
             sb[strict[f[2]][0]] += f[4]
+            sc[strict[f[2]][0]] += 1
         rep['functions']['strict_bytes'] = dict(sb)
+        strict_count = sum(sc[c] for c in STRICT_CLASSES)
+        rep['functions']['strict_count'] = strict_count
         rep['functions']['reasons'] = dict(REASONS)
         rep['functions']['status'] = {'%s|%s' % (f[0], f[1]): strict[f[2]][0] for f in fr}
         aliases = collections.defaultdict(list)
@@ -554,7 +566,8 @@ def main(argv):
              'native_sha256': extent_sha256(o, ro, size) if strict[rn][0] in STRICT_CLASSES else None}
             for symbol, owner, rn, ro, size, _, _ in fr
         ]
-        rep['functions']['strict_match_pct'] = round(100.0 * sum(sb[c] for c in STRICT_CLASSES) / max(tot, 1), 2)
+        pct = display_pct(sum(sb[c] for c in STRICT_CLASSES), tot)
+        rep['functions']['strict_match_pct'] = min(pct, 99.99) if strict_count < len(fr) else pct
         rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2], strict[f[2]][3]) for f in fr
                                               if strict[f[2]][0] in ('CODEGEN_EQUIVALENT', 'CONTENT_EQUIVALENT_AMBIGUOUS')]
         # per object: [strict-matched bytes, total bytes, effective(masked)-matched bytes]

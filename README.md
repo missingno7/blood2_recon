@@ -28,13 +28,14 @@ original game data. That port has not started. This repository is the verified b
 | Software renderer (soft.ren) | `██████████████████████████████` 100.0% | 513 / 513 | 161,048 / 161,048 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
-| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
+| Blood II 2.1 game code (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
+| Nightmare Levels game code (CShell.dll, Object.lto, B2NmSrv.exe) | `██████████████████████████████` 100.0% | — | 1,367,358 / 1,367,358 |
 | **LithTech engine, renderers and drivers** | `██████████████████████████████` 100.0% | 5,188 / 5,188 | 1,061,805 / 1,061,805 |
-| **Whole game (engine + game code)** | `██████████████████████████████` 100.0% | — | 2,389,648 / 2,389,648 |
+| **Blood II 2.1 (engine + game code)** | `██████████████████████████████` 100.0% | — | 2,389,648 / 2,389,648 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
-- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-21); CRT/MFC objects are not counted.
+- Game code: strict bytes out of the first-party function bytes in the linked maps for each edition (`scripts/measure.py`). CRes is resource-only. CRT/MFC and other third-party objects are excluded.
 - SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 251 strict functions, 122,416 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.

@@ -11,7 +11,7 @@
 // ReadFromMessageString: its RETURN_ERROR prints "CSBase::ReadFromMessageWord" (original copy-paste,
 //   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly
 //   (Server.dll 0x12a5b: forwards to the packet). That class and method name are OURS
-//   (LMessageImpl::ReadStringPointer) until lmessage.cpp is reconstructed.
+//   (LMessageImpl::OLD_ReadString) until lmessage.cpp is reconstructed.
 // Ours: comments, local names.
 
 #include "bdefs.h"
@@ -24,7 +24,7 @@
 class LMessageImpl : public LMessage
 {
 public:
-    char*   ReadStringPointer();
+    char*   OLD_ReadString();
 };
 
 
@@ -208,7 +208,7 @@ char* CSBase::ReadFromMessageString(HMESSAGEREAD hMessage)
         return NULL;
     }
 
-    return ((LMessageImpl*)hMessage)->ReadStringPointer();
+    return ((LMessageImpl*)hMessage)->OLD_ReadString();
 }
 
 void CSBase::ReadFromMessageVector(HMESSAGEREAD hMessage, DVector *pVal)

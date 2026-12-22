@@ -1299,14 +1299,14 @@ CPacket* CClientMgr::GetPacket()
 	cPacket = packet_Get();
 	pPacket = cPacket;
 	pPacket->AddRef();
-	pPacket->m_Message.m_Unknown04 = (DDWORD)m_pMessageHelper;
+	pPacket->m_Message.m_pHelper = (DDWORD)m_pMessageHelper;
 	return pPacket;
 }
 
 
 void CClientMgr::SetupPacket(CPacket *pPacket)
 {
-	pPacket->m_Message.m_Unknown04 = (DDWORD)m_pMessageHelper;
+	pPacket->m_Message.m_pHelper = (DDWORD)m_pMessageHelper;
 }
 
 
@@ -1529,7 +1529,7 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, unsigned short objectI
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_pClientWorldObject = pObject;
+		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_WorldObjects[0] = pObject;
 		InitialWorldModelRotate((WorldModelInstance*)pObject);
 	}
 
@@ -1545,7 +1545,7 @@ DRESULT cm_RemoveObjectFromClientWorld(CClientMgr *pClientMgr, DObject *pObject)
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_pClientWorldObject = DNULL;
+		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_WorldObjects[0] = DNULL;
 	}
 
 	// Tell the client shell.

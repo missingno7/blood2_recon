@@ -10,12 +10,14 @@ This is the single authoritative measurement of source-available modules. For ea
   - linked-function matching (pecompare --map): bytes SAME_ADDR_EXACT / MASKED_MATCH / UNMATCHED
   - per-object unmatched bytes, and the list of unmatched functions
 """
-import argparse, hashlib, json, os, subprocess, sys, time
+import argparse, hashlib, json, os, subprocess, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
 import mktree
+from pecompare import STRICT_CLASSES, display_pct
 import suites
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -34,7 +36,8 @@ TARGETS = [
 
 
 def target_oracle(path, lane):
-    return suites.input_path(os.path.relpath(path, ROOT)) if lane or not os.path.isfile(path) else path
+    return suites.input_path(os.path.relpath(path, ROOT)) if (
+        lane or os.environ.get('BLOOD2_ORACLE_ROOT') or not os.path.isfile(path)) else path
 
 
 def toolchain_tag(a):
@@ -47,15 +50,127 @@ def ltguimgr_pch(a):
     return 'shared' if a.shared_pch else 'per-tu'
 
 
-def metadata(a, src):
-    """src: the assembled game tree that was built."""
-    files = {p.relative_to(src).as_posix(): p.read_bytes() for p in sorted(Path(src).rglob('*')) if p.is_file()}
+def build_directory(provenance):
+    stock = '-stock' if provenance['link_host_selection'] == 'stock' else ''
+    return provenance['toolchain'] + stock + '-ltgui-' + provenance['ltguimgr_pch']
+
+
+def tree_files(tree):
+    tree = Path(tree)
+    return {p.relative_to(tree).as_posix(): p for p in tree.rglob('*') if p.is_file()}
+
+
+def file_hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def files_hash(files):
     digest = hashlib.sha256()
-    for rel, data in files.items():
-        digest.update(('%s %s\n' % (rel, hashlib.sha256(data).hexdigest())).encode())
-    return {'source': mktree.GAME, 'source_sha256': digest.hexdigest(), 'toolchain': toolchain_tag(a), 'dx': a.dx,
+    for rel, path in sorted(files.items()):
+        digest.update(('%s %s\n' % (rel, file_hash(path))).encode())
+    return digest.hexdigest()
+
+
+def source_identity(src=None, root=None):
+    root = Path(root or ROOT)
+    if src is None:
+        files = tree_files(root / mktree.GAME)
+        for rel, path in mktree.shared_headers(root).items():
+            if rel in files:
+                raise ValueError('A game file hides the shared header ' + path)
+            files[rel] = root / path
+        files.update(mktree.library_inputs(root))
+    else:
+        files = tree_files(src)
+    libraries = {}
+    for name in ('barelist', 'ltguimgr'):
+        component = suites.source_component(name, root)
+        libraries.update({f'{component}/{rel}': path
+                          for rel, path in tree_files(root / component).items()})
+    return {'source': mktree.GAME, 'source_sha256': files_hash(files),
+            'library_source_sha256': files_hash(libraries)}
+
+
+def metadata(a, src, root=None):
+    overrides = {k: os.environ[k] for k in ('B2_TOOLS', 'B2_CL_DIR', 'B2_LINK_DIR',
+                                            'CL', '_CL_', 'LINK', '_LINK_') if os.environ.get(k)}
+    return {**source_identity(src, root), 'toolchain': toolchain_tag(a), 'dx': a.dx,
             'ltguimgr_pch': ltguimgr_pch(a),
-            'generated': time.strftime('%Y-%m-%d %H:%M:%S')}
+            'ltguimgr_tc': None if a.released_ltguimgr else getattr(a, 'ltguimgr_tc', 'msvc5_sp3'),
+            'link_host_selection': 'stock' if getattr(a, 'stock_link_host', False) else 'configured',
+            'toolchain_overrides_sha256': hashlib.sha256(json.dumps(overrides, sort_keys=True).encode()).hexdigest(),
+            **toolchain_inputs(a)}
+
+
+def toolchain_inputs(a):
+    """Fingerprint the selected tool files and their SDK inputs."""
+    import build
+    import shutil
+
+    configurations = [(a.tc, a.dx), (a.link_tc or a.tc, a.dx), ('msvc5_sp3', None)]
+    if not a.released_ltguimgr:
+        configurations.append((getattr(a, 'ltguimgr_tc', 'msvc5_sp3'), None))
+    identities = []
+    for tc, dx in dict.fromkeys(configurations):
+        try:
+            env = build.toolchain_env(tc, dx)
+        except (SystemExit, OSError):
+            identities.append([tc, dx, None])
+            continue
+        files = {}
+        dirs = []
+        for name in ('cl', 'link', 'rc', 'lib'):
+            path = shutil.which(name, path=env['PATH'])
+            if path:
+                dirs.append(Path(path).parent)
+        for var in ('INCLUDE', 'LIB'):
+            dirs.extend(Path(p) for p in env.get(var, '').split(os.pathsep) if p)
+        if env.get('MSVC_ROOT'):
+            dirs.append(Path(env['MSVC_ROOT']) / 'VC/REDIST')
+        for i, directory in enumerate(dict.fromkeys(dirs)):
+            files.update({f'{i}/{rel}': path for rel, path in tree_files(directory).items()})
+        identities.append([tc, dx, files_hash(files)])
+    return {'toolchain_inputs': identities}
+
+
+def stamp(inputs):
+    return {**inputs, 'generated': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+
+
+def cohort(provenance):
+    return {k: v for k, v in provenance.items() if k != 'generated'}
+
+
+def status_problem(status, names=None, current=None, root=None):
+    """Return why these rows cannot be used together. Legacy rows remain readable."""
+    names = [t[0] for t in TARGETS] if names is None else names
+    if status.get('_meta', {}).get('exploratory'):
+        return 'exploratory measurement'
+    if any(name not in status for name in names):
+        return 'missing targets'
+    rows = [status[name] for name in names]
+    if any(r.get('state') in ('BUILD_FAILED', 'MEASURE_FAILED') for r in rows):
+        return 'failed targets'
+    if any(not r.get('provenance', {}).get('generated') for r in rows):
+        return 'legacy results lack per-target provenance'
+    inputs = cohort(rows[0]['provenance'])
+    if any(cohort(r['provenance']) != inputs for r in rows):
+        return 'mixed target inputs'
+    if current is None:
+        current = source_identity(root=root)
+    if any(inputs.get(k) != v for k, v in current.items()):
+        return 'stale target inputs'
+    return None
+
+
+def status_summary(status, inputs, **extra):
+    summary = status['_meta'] = {'schema': 2, **extra}
+    problem = status_problem(status, current=inputs)
+    summary['complete'] = problem is None
+    if problem:
+        summary['problem'] = problem
+    else:
+        summary.update(inputs, generated=max(status[t[0]]['provenance']['generated'] for t in TARGETS))
 
 
 class BuildRound:
@@ -109,6 +224,15 @@ def compare_target(target, bdir):
     return json.loads(js.read_text())
 
 
+def artifacts(target, bdir):
+    _, proj, _, outname, oracle = target
+    image = bdir / outname
+    hashes = {'image': file_hash(image), 'oracle': file_hash(oracle)}
+    if proj != 'cres':
+        hashes['map'] = file_hash(image.with_suffix('.map'))
+    return hashes
+
+
 def image_state(rep):
     if rep['whole_file_identical']:
         return 'EXACT'
@@ -128,13 +252,16 @@ def target_status(target, rep, a, lane, stock=False):
         origin[o][0] += v[0]
         origin[o][1] += v[1]
     state = image_state(rep)
+    strict_bytes = sum(f.get('strict_bytes', {}).get(c, 0) for c in STRICT_CLASSES)
+    strict_count = f.get('strict_count', 0)
+    total, count = f.get('bytes', 0), f.get('count', 0)
+    closed = total > 0 and count > 0 and strict_count == count and strict_bytes == total
     if state == 'OTHER':
-        pct = f.get('strict_match_pct', 0)
-        state = 'CODE_CLOSED' if pct >= 99.999 else 'NEAR_MATCH' if pct >= 90 else 'PARTIAL'
+        state = 'CODE_CLOSED' if closed else 'NEAR_MATCH' if total and strict_bytes * 10 >= total * 9 else 'PARTIAL'
     return {
         'project': proj, 'config': cfg,
         **({'ltguimgr_pch': ltguimgr_pch(a)} if proj == 'cshell' else {}),
-        'oracle': os.path.relpath(oracle, suites.oracle_root() if lane else ROOT).replace(chr(92), '/'),
+        'oracle': os.path.relpath(oracle, suites.oracle_root()).replace(chr(92), '/'),
         'toolchain': toolchain_tag(a), 'link_host_selection': 'stock' if stock else 'configured', 'state': state,
         'identical_except_timestamps': rep['identical_except_timestamps'],
         'rich_identical': rep['rich_identical'], 'header_diffs': rep['header_diffs'],
@@ -142,9 +269,11 @@ def target_status(target, rep, a, lane, stock=False):
         'imports_identical': rep['imports']['identical'], 'resources_differ': rep['resources']['data_differs'],
         'relocs': rep['relocs'],
         'function_bytes': f.get('bytes'), 'function_bytes_by_class': f.get('bytes_by_class'),
-        'strict_match_pct': f.get('strict_match_pct'),
+        'strict_match_pct': min(display_pct(strict_bytes, total), 100 if closed else 99.99) if f else None,
         'effective_match_pct': f.get('matched_byte_pct'),
         'function_bytes_strict': f.get('strict_bytes'),
+        'function_count': f.get('count'), 'function_count_strict': f.get('strict_count'),
+        'per_object': f.get('per_object', {}),
         'effective_only_functions': f.get('effective_only', []),
         'bytes_by_origin': origin,
         'unmatched_bytes_by_object': dict(sorted(per_obj.items(), key=lambda kv: -kv[1])),
@@ -158,8 +287,9 @@ def main(argv):
     ap.add_argument('--link-tc')
     ap.add_argument('--stock-link-host', action='store_true', help='measure with the previous linker host selection')
     ap.add_argument('--dx', default='dx6sdk')
-    ap.add_argument('--only', action='append')
-    ap.add_argument('--no-build', action='store_true')
+    ap.add_argument('--only', action='append', choices=[t[0] for t in TARGETS])
+    ap.add_argument('--no-build', action='store_true',
+                    help='recompare only artifacts recorded for the current inputs in this report')
     ap.add_argument('--released-ltguimgr', action='store_true', help='link the released Misc/LTGUIMgr.lib instead')
     ap.add_argument('--shared-pch', action='store_true', help='diagnostic LTGUIMgr automatic PCH reuse across TUs')
     ap.add_argument('--ltguimgr-tc', default='msvc5_sp3')
@@ -180,19 +310,17 @@ def main(argv):
     default = Path(ROOT) / 'analysis/match_status.json'
     with mktree.private_output(a.lane_dir, a.out, 'match_status.json') as (lane, report):
         report = Path(report) if report else default
-        if report.resolve() == default.resolve():
+        if lane is None:
             with agentlib.exclusive(agentlib.LOCK):
                 agentlib.ensure_consistent()
                 if agentlib.RECOVERY_LOCK.exists():
                     raise RuntimeError('Publication recovery is in progress')
-                run(a, lane, report)
+                return run(a, lane, report)
         else:
-            run(a, lane, report)
+            return run(a, lane, report)
 
 
 def run(a, lane, report):
-    tag = toolchain_tag(a)
-    build_tag = tag + ('-stock' if a.stock_link_host else '') + '-ltgui-' + ltguimgr_pch(a)
     if lane:
         src = mktree.make(lane / 'src')
         if a.candidate:
@@ -203,34 +331,59 @@ def run(a, lane, report):
         src = mktree.make() if not a.no_build else os.path.join(ROOT, 'build', 'src', 'game')
     output = str(lane / 'measure') if lane else os.path.join(ROOT, 'build', 'measure')
     status = json.loads(Path(report).read_text()) if os.path.exists(report) else {}
-    status.setdefault('_meta', {})
-    for stale in ('gate', 'series', 'patches'):
-        status['_meta'].pop(stale, None)
-    status['_meta'].update(metadata(a, src))
-    if lane:
-        status['_meta'].update(patch_backend=a.patch_backend, exploratory=True,
-                               candidate=str(a.candidate.resolve()) if a.candidate else None)
-    round_build = BuildRound(src, Path(output) / build_tag, a, a.stock_link_host)
+    inputs = metadata(a, None if a.no_build else src)
+    failed = False
+    round_build = BuildRound(src, Path(output) / build_directory(inputs), a, a.stock_link_host)
     for target in TARGETS:
         name, _, _, _, oracle = target
         if a.only and name not in a.only:
             continue
-        target = (*target[:4], target_oracle(oracle, lane))
         bdir = round_build.output / name
-        if not a.no_build:
-            r = round_build.build(target, bdir)
-            if r.returncode:
-                status[name] = {'state': 'BUILD_FAILED', 'log': (r.stdout + r.stderr)[-2000:]}
-                print(name, 'BUILD_FAILED')
-                continue
-        status[name] = row = target_status(target, compare_target(target, bdir), a, lane, a.stock_link_host)
-        print('%-13s %-22s strict=%s%% effective=%s%%' %
-              (name, row['state'], row['strict_match_pct'], row['effective_match_pct']))
+        phase = 'MEASURE_FAILED' if a.no_build else 'BUILD_FAILED'
+        provenance = stamp(inputs)
+        try:
+            target = (*target[:4], target_oracle(oracle, lane))
+            if not a.no_build:
+                r = round_build.build(target, bdir)
+                if r.returncode:
+                    raise subprocess.CalledProcessError(r.returncode, r.args, r.stdout, r.stderr)
+            phase = 'MEASURE_FAILED'
+            hashes = artifacts(target, bdir)
+            if a.no_build:
+                before = status.get(name, {})
+                if (before.get('artifacts') != hashes or
+                        cohort(before.get('provenance', {})) != inputs):
+                    raise ValueError('No matching build provenance. Rebuild this target first.')
+                provenance = before['provenance']
+            row = target_status(target, compare_target(target, bdir), a, lane, a.stock_link_host)
+            if artifacts(target, bdir) != hashes:
+                raise ValueError('Comparison inputs changed during measurement')
+        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
+            log = ((exc.stdout or '') + (exc.stderr or '')
+                   if isinstance(exc, subprocess.CalledProcessError) else str(exc))
+            print(name, phase, log[-2000:])
+            if not a.no_build:
+                status[name] = {'state': phase, 'log': log[-2000:], 'provenance': provenance}
+            failed = True
+            continue
+        status[name] = {**row, 'provenance': provenance, 'artifacts': hashes}
+        detail = (f" strict={row['strict_match_pct']}% effective={row['effective_match_pct']}%"
+                  if row['strict_match_pct'] is not None else '')
+        print(f"{name:<13} {row['state']}{detail}", flush=True)
+    current = metadata(a, src) if lane else metadata(a, None)
+    if inputs != current or (not lane and not a.no_build and
+                             any(inputs[k] != v for k, v in source_identity(src).items())):
+        raise RuntimeError('Measurement inputs changed during the run')
+    extra = {}
     if lane:
-        status['_meta']['library_builds'] = round_build.library_builds()
+        extra.update(patch_backend=a.patch_backend, exploratory=True,
+                     candidate=a.candidate.name if a.candidate else None,
+                     library_builds=round_build.library_builds())
+    status_summary(status, inputs, **extra)
     from agent import agentlib
     agentlib.atomic_bytes(report, json.dumps(status, indent=1).encode())
+    return int(failed)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

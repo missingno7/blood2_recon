@@ -33,10 +33,9 @@ void packet_Term()
 		if(g_PacketInitCount == 0)
 		{
             ASSERT(g_FreePackets.GetSize() == g_nPacketsAllocated);
-            // Expanded inline in Blood II (the released StdLith MDeleteAndRemoveElements template is not
-            // inline under /Ob1): either written out like this or an inline helper in the engine's StdLith.
+            // Every allocated packet is back in the pool at shutdown.
             MPOS pos;
-            for(pos=g_FreePackets.GetHeadPosition(); pos != NULL; )
+            for(pos=g_FreePackets; pos != NULL; )
                 delete g_FreePackets.GetNext(pos);
             g_FreePackets.RemoveAll();
 			g_nPacketsAllocated = 0;
@@ -120,7 +119,7 @@ void CPacket::ReadRaw(void *pData, D_WORD len)
 
 void CPacket::WriteString(char *pStr)
 {
-    char zero;      // function scope: its own stack slot ([ebp-1]); Talon's block-scope form reuses pStr's slot
+    char zero;      // Keep at function scope for the retail build.
 
 	if(pStr)
 	{

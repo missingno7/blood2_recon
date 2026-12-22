@@ -67,6 +67,7 @@ template<> inline void _CVector<float>::Norm(float nVal)
 
 // ---------------------------------------------------------------------------------------------
 // Views (OURS) of the world structures this file reads; offsets  from this file's code.
+// Kept local: including world_node.h / world_fast_node.h instead changes the code VC5 produces.
 // ---------------------------------------------------------------------------------------------
 struct FastNode_t;
 struct Node_t
@@ -80,7 +81,7 @@ struct Node_t
 };
 #define NF_IN		1
 #define NF_OUT		2
-#define NF_HASOBJECTS	8			// OURS: name (RecurseAndCollideWorldModel stops at nodes without it)
+#define NF_SPLITS	8			// OURS: name (set on every node by the loader, not on the leaf dummies)
 
 struct FastNode_t
 {
@@ -102,10 +103,6 @@ struct MOWorldBsp					// WorldBsp_t
 
 void	obj_SetupWorldModelTransform(WorldModelInstance *pWorldModel);		// 0x838a (S)
 void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform);	// 0x7b5d (S)
-
-// MoveObject flags (A).
-#define MO_SETCHANGEFLAG	(1<<1)
-#define MO_GOTHRUWORLD		(1<<4)
 
 #define CF_POSITION			(1<<1)		// (A)
 #define CF_TELEPORT			(1<<9)		// (A)
@@ -149,7 +146,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj);
 void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode);
 
 
-DDWORD g_Ticks_MoveObject;		// Server.dll 0x4f050 (A)
+DDWORD g_MoveObjectTicks;		// Server.dll 0x4f050 (A)
 DDWORD g_nMoveObjectCalls;		// Server.dll 0x4f054 (A)
 
 
@@ -220,7 +217,7 @@ void RetransformWorldModel(WorldModelInstance *pWorldModel)
 {
 	if(pWorldModel->m_pWorldData)
 	{
-	obj_SetupWorldModelTransform(pWorldModel);
+		obj_SetupWorldModelTransform(pWorldModel);
 		if(!(pWorldModel->m_Object.m_Flags & FLAG_BOXPHYSICS))
 			w_TransformWorldModel(pWorldModel, &pWorldModel->m_Transform);
 	}
@@ -288,6 +285,8 @@ void InitialWorldModelRotate(WorldModelInstance *pInstance)
 }
 
 
+// pState->m_pObj moves to P1: it collides with objects (pushing or standing on them), then with the
+// world, and carries along what stands on it.
 // This will move MAX_CARRIED_OBJECTS objects standing on the moving object. If there are more than MAX_CARRIED_OBJECTS, 
 // then they won't be moved
 void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
@@ -315,7 +314,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	if(pState->m_pAbstract->CanOptimizeObject(pState->m_pObj))
 	{
 		VEC_COPY(pState->m_pObj->m_Pos, P1);
-			return;
+		return;
 	}
 
 	// Don't bother if it isn't really moving.
@@ -325,7 +324,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 
 	++g_nMoveObjectCalls;
 	pState->m_pAbstract->CheckMaxPos(pState, &P1);
-	CountAdder cnt(&g_Ticks_MoveObject);
+	CountAdder cnt(&g_MoveObjectTicks);
 
 	// Stack the collision info so this function is re-entrant
 	pOldCollisionInfo = pState->m_pAbstract->GetCollisionInfo();
@@ -363,7 +362,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	{
 		// Transfer the objects that are on object now, so we can move them later...
 		pCur = pState->m_pObj->m_ObjectsStandingOn.m_pNext;
-	nNumObjectsStanding = -1;
+		nNumObjectsStanding = -1;
 
 		while(pCur != &pState->m_pObj->m_ObjectsStandingOn)
 		{
@@ -457,8 +456,8 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 
 			// Only reset the object to be standing on us if it's still near...
 			if(DoBoxesIntersect(pObjOn->m_MinBox, pObjOn->m_MaxBox, 
-				pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, -(1.0f/100.0f)))
-			{
+			pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, -(1.0f/100.0f)))
+		{
 				SetObjectStanding(pObjOn, pState->m_pObj, NULL); // It's still standing on me...
 			}
 			
@@ -469,9 +468,9 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	if(pWasStandingOnObj && !pWasStandingOnObj->HasWorldModel())
 	{
 		if(DoObjectsIntersect(pWasStandingOnObj, pState->m_pObj, &pWasStandingOnObj->m_MinBox, 
-			&pWasStandingOnObj->m_MaxBox, &pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
-			-(1.0f/100.0f), &bWorldModel))
-		{
+		&pWasStandingOnObj->m_MaxBox, &pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
+		-(1.0f/100.0f), &bWorldModel))
+	{
 			SetObjectStanding(pState->m_pObj, pWasStandingOnObj, NULL);
 		}
 	}
@@ -480,7 +479,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	pState->m_pObj->m_InternalFlags &= ~IFLAG_MOVING;
 
 	// Set its change flag.
-		if(flags & MO_SETCHANGEFLAG)
+	if(flags & MO_SETCHANGEFLAG)
 	{
 		pState->m_pAbstract->SetObjectChangeFlags(pState->m_pObj, CF_POSITION);
 
@@ -494,6 +493,8 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 }
 
 
+// Moves pObj from P0 to P1 through pWorldBsp (the main world or a WorldModel's BSP).  P1 returns where it
+// ended up.  bNotify also updates the object (standing on, touch notification, velocity).
 inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, DObject *pObj,
 	DVector &P0, DVector &P1, BOOL bSlide, BOOL bNotify)
 {
@@ -504,16 +505,16 @@ inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, DObject 
 	if(pObj->m_Flags & FLAG_GOTHRUWORLD)
 		return FALSE;
 
-		request.m_pAbstract		= pState->m_pAbstract;
-		request.m_bServer		= pState->m_bServer;
-		request.m_pCollisionInfo = pState->m_pAbstract->GetCollisionInfo();
-		request.m_pWorld		= pWorldBsp;
+	request.m_pAbstract		= pState->m_pAbstract;
+	request.m_bServer		= pState->m_bServer;
+	request.m_pCollisionInfo = pState->m_pAbstract->GetCollisionInfo();
+	request.m_pWorld		= pWorldBsp;
 	VEC_COPY(request.m_OriginalPos, P0);
 	VEC_COPY(request.m_NewPos, P1);
 	VEC_COPY(request.m_Dims, pObj->m_Dims);
-		request.m_bStairStep	= !!(pObj->m_Flags & FLAG_STAIRSTEP);
-		request.m_pObject		= pObj;
-		request.m_bSlide		= bSlide;
+	request.m_bStairStep	= !!(pObj->m_Flags & FLAG_STAIRSTEP);
+	request.m_pObject		= pObj;
+	request.m_bSlide		= bSlide;
 	CollideWithWorld(&request, &info);
 
 	VEC_COPY(P1, info.m_FinalPos);
@@ -550,9 +551,9 @@ inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, DObject 
 BOOL DoBoxesIntersect(DVector &min1, DVector &max1, DVector &min2, DVector &max2, float fTolerance)
 {
 	if(	min1.x - max2.x >= -fTolerance || max1.x - min2.x <= fTolerance ||
-		min1.y - max2.y >= -fTolerance || max1.y - min2.y <= fTolerance ||
-		min1.z - max2.z >= -fTolerance || max1.z - min2.z <= fTolerance )
-	{
+	min1.y - max2.y >= -fTolerance || max1.y - min2.y <= fTolerance ||
+	min1.z - max2.z >= -fTolerance || max1.z - min2.z <= fTolerance )
+{
 		return FALSE;
 	}
 	else
@@ -621,12 +622,12 @@ void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPo
 	DObject *pTestObj;
 
 	pState->m_pStartPos = &startPos;
-	pState->m_DestPos = destPos;
-	pState->m_Delta = destPos - startPos;
-	pState->m_MoveCenter = startPos + pState->m_Delta * 0.5f;
-	pState->m_MoveRadius = VEC_MAG(pState->m_pObj->m_Dims) + (0.5f * VEC_MAG(pState->m_Delta));
+	pState->m_vDestPos = destPos;
+	pState->m_vDeltaPos = destPos - startPos;
+	pState->m_vMoveCenter = startPos + pState->m_vDeltaPos * 0.5f;
+	pState->m_fMoveRadius = VEC_MAG(pState->m_pObj->m_Dims) + (0.5f * VEC_MAG(pState->m_vDeltaPos));
 
-	GetMovementBox(&pState->m_MoveMin, &pState->m_MoveMax, &pState->m_Delta,
+	GetMovementBox(&pState->m_vMoveMin, &pState->m_vMoveMax, &pState->m_vDeltaPos,
 		&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox);
 
 	if(pState->m_CustomTestObjects)
@@ -656,9 +657,9 @@ void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPo
 			// Start over with the new movement.
 			i = nObjects;
 			nCollisions++;
-			pState->m_DestPos = pState->m_pObj->m_Pos;
-			pState->m_Delta = pState->m_DestPos - startPos;
-	}
+			pState->m_vDestPos = pState->m_pObj->m_Pos;
+			pState->m_vDeltaPos = pState->m_vDestPos - startPos;
+		}
 	}
 }
 
@@ -705,41 +706,41 @@ inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj)
 		return FALSE;
 
 	// If it moves further than its size, check along the whole movement so it can't tunnel.
-	if(pState->m_pObj->m_Dims.x < fabs(pState->m_Delta.x) ||
-		pState->m_pObj->m_Dims.y < fabs(pState->m_Delta.y) ||
-		pState->m_pObj->m_Dims.z < fabs(pState->m_Delta.z))
-	{
+	if(pState->m_pObj->m_Dims.x < fabs(pState->m_vDeltaPos.x) ||
+	pState->m_pObj->m_Dims.y < fabs(pState->m_vDeltaPos.y) ||
+	pState->m_pObj->m_Dims.z < fabs(pState->m_vDeltaPos.z))
+{
 		return CheckIntersectOnMovement(pState, pTestObj);
 	}
 
 	// Make sure the objects actually intersect before we do any collision and movement...
 	if(DoObjectsIntersect(pState->m_pObj, pTestObj, &pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
-		&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.0f, &bWorldModel))
-	{
-	// Possibly push them away from eachother.
-	bPushAway = (pTestObj->m_Flags & FLAG_SOLID) && (pState->m_pObj->m_Flags & FLAG_SOLID);
+	&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.0f, &bWorldModel))
+{
+		// Possibly push them away from eachother.
+		bPushAway = (pTestObj->m_Flags & FLAG_SOLID) && (pState->m_pObj->m_Flags & FLAG_SOLID);
 		if(bPushAway)
 		{
 			if(bWorldModel)
 			{
-				bRet = DoSolidWMCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_DestPos,
+				bRet = DoSolidWMCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_vDestPos,
 					TRUE, bCollision);
 				if(bRet)
-					pState->m_pObj->m_Pos = pState->m_DestPos;
+					pState->m_pObj->m_Pos = pState->m_vDestPos;
 				return bRet;
 			}
 			else
 			{
-				bRet = DoSolidBBoxCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_DestPos);
+				bRet = DoSolidBBoxCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_vDestPos);
 				if(bRet)
-					pState->m_pObj->m_Pos = pState->m_DestPos;
+					pState->m_pObj->m_Pos = pState->m_vDestPos;
 				return bRet;
 			}
-	}
-	else
-	{
-		// Notify the objects.
-		DoNonsolidCollision(pState->m_pAbstract, pTestObj, pState->m_pObj);
+		}
+		else
+		{
+			// Notify the objects.
+			DoNonsolidCollision(pState->m_pAbstract, pTestObj, pState->m_pObj);
 			return FALSE; // Nothing moved.
 		}
 	}
@@ -774,7 +775,7 @@ inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObjec
 
 	if(pObj2->m_ObjectType == OT_CONTAINER)
 		pAbstract->PutObjectInContainer(pObj1, pObj2);
-	}
+}
 
 
 inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos, BOOL bNotify, BOOL &bCollision)
@@ -787,6 +788,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 	bCollision = FALSE;
 
 	// Worldmodel moving into an object...
+	// Collide the object, moving backwards by the model's movement (pos1 to pos2), against the model's BSP.
 	if(pState->m_pObj->HasWorldModel())
 	{
 		// pInputObj is pushing pTestObj.
@@ -801,13 +803,13 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// See if the blocker collides with the mover at any point during the move...
 		if(CollideAgainstWorld(pState,
-			(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp, 
-			pTestObj,
-			pos1,
-			pos2, 
-			!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
-			bNotify))
-		{
+		(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp, 
+		pTestObj,
+		pos1,
+		pos2, 
+		!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
+		bNotify))
+	{
 			bCollision = TRUE;
 
 			if(pState->m_pAbstract->ShouldPushObject(pState, pState->m_pObj, pTestObj))
@@ -830,9 +832,9 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 				maxBox.z -= 0.1f;
 
 				if(!DoObjectsIntersect(pState->m_pObj, pTestObj,
-					&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
-					&minBox, &maxBox, 0.1f, &bWorldModel))
-				{
+				&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
+				&minBox, &maxBox, 0.1f, &bWorldModel))
+			{
 					// Mover wasn't blocked...
 					return FALSE;
 				}
@@ -863,12 +865,12 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// Move the object into the worldobject to see how far it can get...
 		if(CollideAgainstWorld(pState, 
-			(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp, 
-			pState->m_pObj,
-			startPos, pos2, 
-			!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
-			bNotify))
-		{
+		(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp, 
+		pState->m_pObj,
+		startPos, pos2, 
+		!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
+		bNotify))
+	{
 			// There was a hit...
 			bCollision = TRUE;
 
@@ -895,9 +897,9 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 				// by the blocker.  Only consider it crushing if there is significant penetration, otherwise
 				// it's just date-crushing.
 				if(DoObjectsIntersect(pState->m_pObj, pTestObj,
-					&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
-					&minBox, &maxBox, 0.1f, &bWorldModel))
-				{
+				&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox, 
+				&minBox, &maxBox, 0.1f, &bWorldModel))
+			{
 					// Still intersecting.. send a crush message to pTestObj.
 					pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
 
@@ -935,19 +937,21 @@ inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &
 	DVector pushAmount, pushDest, delta, normal;
 	MoveState moveState;
 	int pushPlane;
-	float planeDist, moveDist, t;
+	float planeDist, fDot2, fDot1;
 
 	if((pTestObj->m_Flags & FLAG_NOSLIDING) || (pState->m_pObj->m_Flags & FLAG_NOSLIDING))
 	{
 		VEC_SUB(delta, destPos, startPos);
 	}
 
-			if(pState->m_pAbstract->ShouldPushObject(pState, pState->m_pObj, pTestObj))
-			{
+	if(pState->m_pAbstract->ShouldPushObject(pState, pState->m_pObj, pTestObj))
+	{
 		// Push the test object out of the way.
 		GetSmallestPushaway(pTestObj->m_MinBox, pTestObj->m_MaxBox, pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox,
 			pushAmount, pushPlane);
 
+		// The distance of the face that pushed (the blocker here is the mover).
+		// Bug: the even case should read the mover's m_MaxBox, not pTestObj's (Jupiter has the same).
 		if(pushPlane & 1)
 			planeDist = -pState->m_pObj->m_MinBox[(pushPlane-1) >> 1];
 		else
@@ -973,23 +977,24 @@ inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &
 		}
 		else
 		{
-			moveDist = -VEC_MAG(pushAmount);
-			VEC_DIVSCALAR(normal, pushAmount, -moveDist);
-			t = VEC_DOT(normal, delta) + moveDist;
-			VEC_MULSCALAR(pushDest, delta, 1.0f - (-t / (moveDist - t)));
+			// Not sliding: stop it where the movement line crosses the pushing face.
+			fDot2 = -VEC_MAG(pushAmount);
+			VEC_DIVSCALAR(normal, pushAmount, -fDot2);
+			fDot1 = VEC_DOT(normal, delta) + fDot2;
+			VEC_MULSCALAR(pushDest, delta, 1.0f - (-fDot1 / (fDot2 - fDot1)));
 			VEC_ADD(pushDest, pushDest, pTestObj->m_Pos);
 		}
 
-				moveState.Inherit(pState, pTestObj);
+		moveState.Inherit(pState, pTestObj);
 		MoveObject(&moveState, pushDest, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
 		DoInterObjectCollisionResponse(pState->m_pAbstract, pTestObj, pState->m_pObj, &g_PushPlanes[pushPlane], planeDist);
 
 		// Still intersecting?  Then it's crushed.
 		if(DoBoxesIntersect(pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, pTestObj->m_MinBox, pTestObj->m_MaxBox, 0.1f))
-			{
-				pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
-			}
+		{
+			pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
+		}
 		else
 		{
 			return FALSE;
@@ -1003,7 +1008,7 @@ inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &
 	if(pushPlane & 1)
 		planeDist = -pTestObj->m_MinBox[(pushPlane-1) >> 1];
 	else
-		planeDist = pTestObj->m_MaxBox[pushPlane >> 1];
+	planeDist = pTestObj->m_MaxBox[pushPlane >> 1];
 
 	if(pushPlane == 2 || pushPlane == 3)
 	{
@@ -1025,10 +1030,10 @@ inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &
 	}
 	else
 	{
-		moveDist = -VEC_MAG(pushAmount);
-		VEC_DIVSCALAR(normal, pushAmount, -moveDist);
-		t = moveDist - VEC_DOT(normal, delta);
-		VEC_MULSCALAR(destPos, delta, -t / (moveDist - t));
+		fDot2 = -VEC_MAG(pushAmount);
+		VEC_DIVSCALAR(normal, pushAmount, -fDot2);
+		fDot1 = fDot2 - VEC_DOT(normal, delta);
+		VEC_MULSCALAR(destPos, delta, -fDot1 / (fDot2 - fDot1));
 		VEC_ADD(destPos, destPos, startPos);
 	}
 
@@ -1037,6 +1042,8 @@ inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &
 }
 
 
+// The smallest single-axis move that takes the mover's box out of the blocker's box.  pushPlane is the
+// index into g_PushPlanes of the blocker face it goes to: axis*2, +1 for the face on the minimum side.
 void GetSmallestPushaway(DVector &moverMin, DVector &moverMax, DVector &blockerMin, DVector &blockerMax,
 	DVector &pushAmount, int &pushPlane)
 {
@@ -1100,11 +1107,11 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 			t1 = t2 = 0.0f;
 
 			// Find parameterized value of movement...
-			if(pState->m_Delta[i] < 0.0f || pState->m_Delta[i] > 0.0f)
+			if(pState->m_vDeltaPos[i] < 0.0f || pState->m_vDeltaPos[i] > 0.0f)
 			{
-				t1 = (pTestObj->m_MinBox[i] - (*pState->m_pStartPos)[i]) / pState->m_Delta[i];
+				t1 = (pTestObj->m_MinBox[i] - (*pState->m_pStartPos)[i]) / pState->m_vDeltaPos[i];
 				t1 = DCLAMP(t1, 0.0f, 1.0f);
-				t2 = (pTestObj->m_MaxBox[i] - (*pState->m_pStartPos)[i]) / pState->m_Delta[i];
+				t2 = (pTestObj->m_MaxBox[i] - (*pState->m_pStartPos)[i]) / pState->m_vDeltaPos[i];
 				t2 = DCLAMP(t2, 0.0f, 1.0f);
 			}
 
@@ -1126,15 +1133,15 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 			{
 				// Check for collisions at this plane if non-solid or if we are moving toward the test object's
 				// minimum plane...
-				if(!bPushAway || (bClosestIsT1 && pState->m_Delta[i] > 0.0f) || (!bClosestIsT1 && pState->m_Delta[i] < 0.0f))
+				if(!bPushAway || (bClosestIsT1 && pState->m_vDeltaPos[i] > 0.0f) || (!bClosestIsT1 && pState->m_vDeltaPos[i] < 0.0f))
 				{
 					bMoved = TRUE;
-					VEC_LERP(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_DestPos, tClosest);
+					VEC_LERP(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_vDestPos, tClosest);
 					SetObjectBoundingBox(pState->m_pObj, TRUE);
 
 					if(DoBoxesIntersect(pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox,
-						pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
-					{
+					pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
+				{
 						bCollide = TRUE;
 					}
 				}
@@ -1146,15 +1153,15 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 			{
 				// Check for collisions at this plane if non-solid or if we are moving toward the test object's
 				// maximum plane...
-				if(!bPushAway || (bClosestIsT1 && pState->m_Delta[i] < 0.0f) || (!bClosestIsT1 && pState->m_Delta[i] > 0.0f))
+				if(!bPushAway || (bClosestIsT1 && pState->m_vDeltaPos[i] < 0.0f) || (!bClosestIsT1 && pState->m_vDeltaPos[i] > 0.0f))
 				{
 					bMoved = TRUE;
-					VEC_LERP(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_DestPos, tFarthest);
+					VEC_LERP(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_vDestPos, tFarthest);
 					SetObjectBoundingBox(pState->m_pObj, TRUE);
 
 					if(DoBoxesIntersect(pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox,
-						pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
-					{
+					pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
+				{
 						bCollide = TRUE;
 					}
 				}
@@ -1165,7 +1172,7 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 				bMoved = FALSE;
 
 				// Reset the position to the end of the movement...
-				VEC_ADD(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_Delta);
+				VEC_ADD(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_vDeltaPos);
 				SetObjectBoundingBox(pState->m_pObj, TRUE);
 			}
 		}
@@ -1179,15 +1186,15 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 				// destination.  No tunneling is possible...
 				if(bWorldModel)
 				{
-					VEC_COPY(pState->m_pObj->m_Pos, pState->m_DestPos);
+					VEC_COPY(pState->m_pObj->m_Pos, pState->m_vDestPos);
 					SetObjectBoundingBox(pState->m_pObj, TRUE);
 
 					bStopped = DoSolidWMCollision(pState, pTestObj, *pState->m_pStartPos,
-						pState->m_DestPos, TRUE, bCollide);
+						pState->m_vDestPos, TRUE, bCollide);
 
 					if(bStopped)
 					{
-						VEC_COPY(pState->m_pObj->m_Pos, pState->m_DestPos);
+						VEC_COPY(pState->m_pObj->m_Pos, pState->m_vDestPos);
 						SetObjectBoundingBox(pState->m_pObj, TRUE);
 					}
 				}
@@ -1204,7 +1211,7 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 				{
 					// We have to copy destpos into a temp variable, cuz CollideAgainstWorld will
 					// change it...
-					VEC_COPY(vTempDestPos, pState->m_DestPos);
+					VEC_COPY(vTempDestPos, pState->m_vDestPos);
 
 					if(pTestObj->HasWorldModel() && !(pTestObj->m_Flags & FLAG_BOXPHYSICS))
 					{
@@ -1235,7 +1242,7 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 		if(bMoved && !bStopped)
 		{
 			// Reset the position to the end of the movement...
-			VEC_ADD(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_Delta);
+			VEC_ADD(pState->m_pObj->m_Pos, *pState->m_pStartPos, pState->m_vDeltaPos);
 			SetObjectBoundingBox(pState->m_pObj, TRUE);
 		}
 
@@ -1280,7 +1287,7 @@ void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList
 
 			pStackPos--;
 			pNode = *pStackPos;
-	}
+		}
 
 		for(pCur=pNode->m_Objects[pState->m_bServer]; pCur != &pNode->m_Objects; pCur=(*pCur)[pState->m_bServer])
 		{
@@ -1296,12 +1303,12 @@ void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList
 
 			// The client only collides with solid objects.
 			if(!pState->m_bServer)
-	{
+			{
 				if((pObj->m_Flags & FLAG_CLIENTNONSOLID) || !(pObj->m_Flags & FLAG_SOLID))
 					continue;
 			}
 
-			if(!DoBoxesIntersect(pObj->m_MinBox, pObj->m_MaxBox, pState->m_MoveMin, pState->m_MoveMax, -1.0f))
+			if(!DoBoxesIntersect(pObj->m_MinBox, pObj->m_MaxBox, pState->m_vMoveMin, pState->m_vMoveMax, -1.0f))
 				continue;
 
 			pList[nObjects] = pObj;
@@ -1310,12 +1317,12 @@ void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList
 				return;
 		}
 
-		dist = DIST_TO_PLANE(pState->m_MoveCenter, *pNode->m_pNode->m_pPlane);
-		if(dist < -pState->m_MoveRadius)
+		dist = DIST_TO_PLANE(pState->m_vMoveCenter, *pNode->m_pNode->m_pPlane);
+		if(dist < -pState->m_fMoveRadius)
 		{
-		pNode = pNode->m_Sides[0];
-	}
-		else if(dist > pState->m_MoveRadius)
+			pNode = pNode->m_Sides[0];
+		}
+		else if(dist > pState->m_fMoveRadius)
 		{
 			pNode = pNode->m_Sides[1];
 		}
@@ -1323,10 +1330,10 @@ void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList
 		{
 			*pStackPos = pNode->m_Sides[1];
 			pStackPos++;
-		pNode = pNode->m_Sides[0];
-	}
+			pNode = pNode->m_Sides[0];
 		}
 	}
+}
 
 
 DRESULT ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushObjects, BOOL bTrivialReject)
@@ -1350,23 +1357,23 @@ DRESULT ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushOb
 		if(pObj->m_Dims.y >= newDims.y)
 			pObj->m_Dims.y = newDims.y;
 		else
-			GrowDim(pState, 1, newDims.y);
+		GrowDim(pState, 1, newDims.y);
 
 		if(pObj->m_Dims.x >= newDims.x)
 			pObj->m_Dims.x = newDims.x;
 		else
-			GrowDim(pState, 0, newDims.x);
+		GrowDim(pState, 0, newDims.x);
 
 		if(pObj->m_Dims.z >= newDims.z)
 			pObj->m_Dims.z = newDims.z;
 		else
-			GrowDim(pState, 2, newDims.z);
+		GrowDim(pState, 2, newDims.z);
 
 		VEC_SUB(vDiff, vDims, pObj->m_Dims);
 		if(VEC_MAGSQR(vDiff) < 0.001f)
 			bRet = TRUE;
 		else
-			bRet = FALSE;
+		bRet = FALSE;
 
 		VEC_COPY(newDims, pObj->m_Dims);
 	}
@@ -1387,12 +1394,14 @@ DRESULT ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushOb
 }
 
 
+// Grows one half-dimension (nDim 0..2) by moving the object to both sides to find the room there is,
+// then centring it in that range.
 void GrowDim(MoveState *pState, int nDim, float &newDim)
 {
 	MoveState moveState;
 	DVector vNewPos, vTemp;
-	float fDiff, fOldPos, fLow, fHigh, fMove;	// fMove: the half-range is its own local, not fDiff (Shogo debug
-												// 0x38943 [ebp-0x88]; release parameter-slot reuse needs it). OURS: name
+	float fDiff, fOldPos, fLow, fHigh, fMove;	// fMove: half the free range, its own local, not fDiff
+												// (Shogo debug 0x38943 [ebp-0x88]; the match needs it). OURS: name
 	DObject *pObj;
 
 	pObj = pState->m_pObj;
@@ -1540,11 +1549,12 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 			{
 				nNumObjectsStanding++;
 				startPosInfo[nNumObjectsStanding].m_pObj = pObjOn;
+				// The position before the rotation (absolute here, not relative).
 				VEC_COPY(startPosInfo[nNumObjectsStanding].m_vRelPos, pObjOn->m_Pos);
 			}
 			// Too many...
 			else
-				DetachObjectStanding(pObjOn);
+			DetachObjectStanding(pObjOn);
 		}
 	}
 	
@@ -1599,17 +1609,18 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 
 	// Don't worry about it if they don't even intersect.
 	if(!DoBoxesIntersect(pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, 
-		pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
-		return;
+	pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
+	return;
 
 	if(!DoesBoxIntersectBSP(((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pOriginalBsp->m_RootNode,
-		&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
-		return;
+	&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
+	return;
 
 	// Do a solid collision?
 	if((pState->m_pObj->m_Flags & FLAG_SOLID) && (pTestObj->m_Flags & FLAG_SOLID))
 	{
 		// pInputObj is pushing pTestObj.
+		// pos1 is where the rotation takes the object's position.
 		VEC_COPY(pos2, pTestObj->m_Pos);
 		MatVMul_H(&pos1, pState->m_pWMObjectTransform, &pos2);
 
@@ -1655,8 +1666,8 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 			// If they're still intersecting, this means the world model pushed the object into the world
 			// so send the object a crush message.
 			if(DoesBoxIntersectBSP(pWorldData->m_pOriginalBsp->m_RootNode,
-				&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
-			{
+			&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
+		{
 				pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
 			}
 		}
@@ -1668,7 +1679,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 }
 
 
-// Walks the FastNode tree with the WorldModel's sphere and collides the objects it touches.
+// Walks the FastNode tree with the WorldModel's bounding sphere (m_Pos, m_Radius) and collides the objects it touches.
 void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 {
 	DObject *objList[MAX_WM_OBJECTS];
@@ -1679,14 +1690,14 @@ void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 
 	while(1)
 	{
-		if(!(pNode->m_pNode->m_Flags & NF_HASOBJECTS))
-		return;
+		if(!(pNode->m_pNode->m_Flags & NF_SPLITS))
+			return;
 
 		// Copy the list first: moving the objects relinks them.
 		nObjects = 0;
 		for(pCur=pNode->m_Objects[pState->m_bServer]; pCur != &pNode->m_Objects && nObjects < MAX_WM_OBJECTS;
-			pCur=(*pCur)[pState->m_bServer])
-		{
+		pCur=(*pCur)[pState->m_bServer])
+	{
 			pObj = (DObject*)pCur->m_pData;
 			if(IsServerObject(pObj) != pState->m_bServer)
 				break;
@@ -1696,12 +1707,12 @@ void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 				objList[nObjects] = pObj;
 				nObjects++;
 			}
-}
+		}
 
 		for(i=0; i < nObjects; i += 1)
-{
+		{
 			MaybeCollideWorldModel(pState, objList[i]);
-}
+		}
 
 		dist = DIST_TO_PLANE(pState->m_pObj->m_Pos, *pNode->m_pNode->m_pPlane);
 		if(dist < -pState->m_pObj->m_Radius)
@@ -1715,7 +1726,7 @@ void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 		else
 		{
 			RecurseAndCollideWorldModel(pState, pNode->m_Sides[1]);
-		pNode = pNode->m_Sides[0];
+			pNode = pNode->m_Sides[0];
+		}
 	}
-}
 }

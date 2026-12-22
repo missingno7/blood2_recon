@@ -82,7 +82,7 @@ DRESULT CreateTheWorldObject(CServerMgr *pServerMgr)
 	dResult = sm_AddObjectToWorld(pServerMgr, pObject, pClass, &theStruct, INVALID_OBJECTID, 0.0f,
 		&pServerMgr->m_pWorldObject);
 
-	pServerMgr->m_pWorld->m_pWorldBsp->m_pWorldObject = pServerMgr->m_pWorldObject;
+	pServerMgr->m_pWorld->m_pWorldBsp->m_WorldObjects[1] = pServerMgr->m_pWorldObject;
 	return dResult;
 }
 

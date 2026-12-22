@@ -73,11 +73,15 @@ def lib_coverage(path, tcs):
 
 
 def main(argv):
+    import measure
     ap = argparse.ArgumentParser()
     ap.add_argument('--libs-tc', default='msvc5_sp3,msvc5_rtm')
     a = ap.parse_args(argv)
     tcs = a.libs_tc.split(',')
     status = json.load(open(os.path.join(ROOT, 'analysis', 'match_status.json')))
+    problem = measure.status_problem(status)
+    if problem:
+        sys.exit('Game measurements unavailable: ' + problem)
     rows = []
     for name, path, key in MODULES:
         t = text_size(path)
@@ -105,7 +109,7 @@ def main(argv):
     tot = {c: sum(r[c] for r in rows if not r['module'].endswith('(NM)')) for c in COLS + ['text_bytes']}
     json.dump({'_doc': __doc__, 'columns': COL_DOC, 'totals_2.1': tot, 'modules': rows},
               open(os.path.join(ROOT, 'analysis', 'reconstruction_debt.json'), 'w'), indent=1)
-    render(rows, tot, status.get('_meta', {}))
+    render(rows, tot, status['cshell_2.1']['provenance'])
 
 
 COLS = ['src_matched', 'src_unmatched', 'fplib_matched', 'fplib_unmatched',

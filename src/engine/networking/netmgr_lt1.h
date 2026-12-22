@@ -51,7 +51,7 @@ public:
     char                m_Name[0x40];   // +0x04 (CLocalDriver::Init strcpy "local") (A)
     DDWORD              m_DriverFlags;  // +0x44 (engine strand MyServerInterface::SendTo) NETDRIVER_ (ours)
     CNetMgr             *m_pNetMgr;     // +0x48 (AddDriver) (A,J)
-    float               m_Bandwidth;    // +0x4c (CLocalDriver::CLocalDriver) (A)
+    float               m_Bandwidth;    // +0x4c Seconds without a packet before Update drops the connection. The name is AVP2R's and does not fit.
 };
 
 struct BaseService                  // (A) name; HNETSERVICE points at it
@@ -80,7 +80,7 @@ class CBaseConn
 public:
                         CBaseConn();    // Server.dll 0x1858d (NetMgr.cpp; out of line (LocalDriver.cpp calls))
                         ~CBaseConn();   // Server.dll 0x185e2
-    BOOL                IsInTrouble();  // Server.dll 0x18691 (S); not reconstructed
+    BOOL                IsInTrouble();  // 0x18691 (S)
 
     RateTracker         m_SendBPS;      // +0x00 (IncSendCounter) (A)
     RateTracker         m_SendPPS;      // +0x0c (IncSendCounter) (A)
@@ -88,22 +88,22 @@ public:
     RateTracker         m_RecvPPS;      // +0x24 (IncRecvCounter) (A)
     CBaseDriver         *m_pDriver;     // +0x30 (CNetMgr::Disconnect) (A)
     CGLinkedList<struct CQueuedPacket*> m_SendQueue;   // +0x34 (IsClientInTrouble) (A m_SendQueue)
-    CGLinkedList<struct CQueuedPacket*> m_SentQueue;   // +0x3c (OnRecvGuaranteedPacket) (ours)
+    CGLinkedList<struct CQueuedPacket*> m_RecvQueue;   // +0x3c (OnRecvGuaranteedPacket): guaranteed packets awaiting earlier frames.
 #ifdef __NETMGR_DRIVER_CALLS__
     CGLinkedList<struct LatentPacket*> m_Latent;    // +0x44 (~CBaseConn: GDeleteAndRemoveElementsOB) (A)
 #else
     CGLinkedList<struct CQueuedPacket*> m_Latent_;  // OURS: TU-context stand-in (same 8 bytes) -- instantiating
 // Keep these declarations local to preserve historical compiler context.
 #endif
-    CGLinkedList<struct CQueuedPacket*> m_Unk4CQueue;   // +0x4c (~CBaseConn: DeletePacketList) (name ours)
+    CGLinkedList<struct CQueuedPacket*> m_ReadyQueue;   // +0x4c Subpackets extracted from received groups.
     DDWORD              m_Unk_54;       // +0x54 (CBaseConn::CBaseConn = 0) (A m_Unknown64)
     DDWORD              m_Unk_58;       // +0x58 (CBaseConn::CBaseConn = 0) (A m_Unknown68)
     DDWORD              m_Unk_5C;       // +0x5c (CNetMgr::NewConnectionNotify = 0) (A m_Unknown6C)
     DDWORD              m_ConnFlags;    // +0x60 (NetDebugOut2) CONNFLAG_ (A,J)
     DDWORD              m_OutgoingFrame;    // +0x64 (~CBaseConn "total sent") (A)
     DDWORD              m_nResent;      // +0x68 (~CBaseConn "resent") (A)
-    DDWORD              m_AckFrame;     // +0x6c (OnRecvGuaranteedPacket) (ours)
-    DDWORD              m_HighestFrame; // +0x70 (CNetMgr::NewConnectionNotify) (A)
+    DDWORD              m_IncomingFrame;     // +0x6c Next guaranteed frame expected.
+    DDWORD              m_HighestFrame; // +0x70 Next outgoing frame reported by the peer.
     float               m_RecvWait;     // +0x74 (CNetMgr::NewConnectionNotify) (A)
     float               m_SendWait;     // +0x78 (CNetMgr::NewConnectionNotify) (A)
     DDWORD              m_nPacketsReceived; // +0x7c (CNetMgr::HandleReceivedPacket) (A)
@@ -123,15 +123,15 @@ public:
 #define DISCONNECTREASON_FORCED 2               // (CNetMgr::Update) (A)
 #define DISCONNECTREASON_DEAD   3               // (CNetMgr::Update) (A)
 
-// CQueuedPacket (S) name: a guaranteed packet waiting for its ack (CGLLNode first).
+// A packet buffer shared by the send, receive, ready and free queues.
 struct CQueuedPacket : public CGLLNode
 {
     BYTE                *m_pData;       // +0x08 (DeletePacketList) (ours)
-    int                 m_nBytes;       // +0x0c (DeletePacketList, AddPacketToFreeList) (ours)
+    int                 m_AllocSize;       // +0x0c Allocated buffer size, used by DeletePacketList and AddPacketToFreeList.
     DDWORD              m_DataLen;      // +0x10 (AddPacketToFreeList = 0) (data length: ResendConnQueues)
     DDWORD              m_ResendRequests;
     DDWORD              m_FrameCode;    // +0x18 (SortPacketIntoList, FindFrameInList) (ours)
-    DDWORD              m_Unk_1C;       // +0x1c; sizeof 0x20 (GetFreeQueuedPacket: new 0x20, = 0)
+    DDWORD              m_bResend;       // +0x1c Pending send or resend during grouped sends.
 };
 #ifdef __NETMGR_DRIVER_CALLS__
 // (S) name: a packet held back by the latency simulation; 0x68 bytes [CNetMgr::CNetMgr sb_Init(bank,
@@ -234,7 +234,7 @@ public:
     CGLinkedList<CQueuedPacket*> m_FreeQueuedPackets;   // +0xa4 (~CNetMgr, Term) (ours; CQueuedPacket (S))
     char            *m_pCurPrefix;      // +0xac (Init, NetDebugOut) (A)
     float           m_FrameTime;        // +0xb0 (CNetMgr::CNetMgr = 0.0f) (A)
-    DDWORD          m_nGPacketBytes;    // +0xb4 (Init, Term) (A) (LT1 meaning: queued bytes?)
+    DDWORD          m_nGPacketBytes;    // +0xb4 Allocated queued-packet buffer bytes, including pooled buffers.
     DDWORD          m_nDroppedPackets;  // +0xb8 (Init) (A)
     float           m_fLastTime;        // +0xbc (Init) (A)
     DGUID           m_guidApp;          // +0xc0 (SetAppGuid) (A) (W: m_AppGuid)

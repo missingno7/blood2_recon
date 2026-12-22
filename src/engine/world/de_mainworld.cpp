@@ -213,7 +213,7 @@ static void w_DestroyWorldBsp(WorldBsp *pBsp)
 		return;
 
 	for (i=0; i < (DDWORD)pBsp->m_PBlockTable.m_nBlocks; i++)
-		dfree(pBsp->m_PBlockTable.m_Blocks[i].m_pData);
+		dfree(pBsp->m_PBlockTable.m_Blocks[i].m_pNodes);
 	dfree(pBsp->m_PBlockTable.m_Blocks);
 
 	for (i=0; i < pBsp->m_nPortals; i++)
@@ -702,14 +702,14 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	pTable->m_XSizeTimesYSize = pTable->m_Size[0] * pTable->m_Size[1];
 	pTable->m_nBlocks = pTable->m_XSizeTimesYSize * pTable->m_Size[2];
 	pTable->m_Blocks = (PBlock*)dalloc_z(pTable->m_nBlocks * sizeof(PBlock));
-	STREAM_READ(pTable->m_Min);
 	STREAM_READ(pTable->m_BlockSize);
+	STREAM_READ(pTable->m_Origin);
 	for (i=0; i < pTable->m_nBlocks; i++)
 	{
-		STREAM_READ(pTable->m_Blocks[i].m_Size);
-		STREAM_READ(pTable->m_Blocks[i].m_Unknown06);
-		pTable->m_Blocks[i].m_pData = (DBYTE*)dalloc(pTable->m_Blocks[i].m_Size * 6);
-		pStream->Read(pTable->m_Blocks[i].m_pData, pTable->m_Blocks[i].m_Size * 6);
+		STREAM_READ(pTable->m_Blocks[i].m_nNodes);
+		STREAM_READ(pTable->m_Blocks[i].m_iRoot);
+		pTable->m_Blocks[i].m_pNodes = (DBYTE*)dalloc(pTable->m_Blocks[i].m_nNodes * 6);
+		pStream->Read(pTable->m_Blocks[i].m_pNodes, pTable->m_Blocks[i].m_nNodes * 6);
 	}
 
 	if (bProgress)

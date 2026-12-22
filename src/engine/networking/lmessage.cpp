@@ -9,15 +9,15 @@
 //   released AppHeaders lmessage.h (LT1).
 // LT1 vs the seed: the methods call the packet directly (ReadType / WriteType / ReadRaw / WriteRaw /
 //   ReadString / WriteString of CPacket, not the LMessage helpers); after every read a shared inline
-//   auto-reset check taking the message (CheckAutoReset, name OURS) resets the read position at the end of
+//   auto-reset check taking the message (MaybeResetRead) resets the read position at the end of
 //   a message unless the packet's flag bit 0 (saving, slmessagehelper.cpp) is set; ReadStringFL copies the
 //   packet's string (strncpy) and reports errors as "LMessage::ReadStringFL"; ReadHStringFL creates the
 //   string from the packet data in place; ReadMessageFL builds the copy through SmartPointer<CPacket>;
 //   WriteHString / WriteMessage write through the packet; object references, the world and string
 //   resources come from the LMessageHelper at +0x04 (lmessagehelper.h).
 // Names: class and methods (Shogo Linux ReadStringFL__12LMessageImplPcUl; released lmessage.h);
-//   ReadStringPointer (the non-virtual string reader CSBase::ReadFromMessageString calls, 0x12a5b) OURS
-//   as in CSBase.cpp; ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names
+//   OLD_ReadString is the raw reader used by CSBase::ReadFromMessageString (Server.dll 0x12a5b).
+//   ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names
 //   (impl_common.h lists them as not located before this TU).
 // Ours: the edits and comments.
 //   Method order follows both retail images and Shogo Linux. The client header split is inferred
@@ -38,26 +38,26 @@
 #include "impl_common.h"
 #include "stringmgr.h"
 
-#define GetHelper()		((LMessageHelper*)m_Unknown04)
+#define GetHelper()		((LMessageHelper*)m_pHelper)
 
 void	ic_ReadCompressVector(CPacket *pPacket, DVector *pVec);								// Server.dll 0xfd04 (S)
 void	ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);	// 0xfea7 (S)
 
-// Reading past the end of a message resets it so it can be read again (not while saving / loading).
-// OURS: Shogo MaybeResetRead reloads the packet for GetFlags. The branch local and direct
-// position store are inferred. Shogo calls ResetRead for the same store.
-inline void CheckAutoReset(LMessageImpl *pMsg)
+#define PACKETFLAG_SAVING (1<<0)
+
+// Rewind a fully read message except during savegame serialization.
+inline void MaybeResetRead(LMessageImpl *pMsg)
 {
 	if(pMsg->m_pPacket->NumBytesToRead() <= 0)
 	{
 		CPacket *pPacket = pMsg->m_pPacket;
-		if(!(pPacket->GetFlags() & 1))
+		if(!(pPacket->GetFlags() & PACKETFLAG_SAVING))
 			pPacket->m_ReadWritePos = 1;
 	}
 }
 
 
-char* LMessageImpl::ReadStringPointer()
+char* LMessageImpl::OLD_ReadString()
 {
 	return m_pPacket->ReadString();
 }
@@ -65,34 +65,34 @@ char* LMessageImpl::ReadStringPointer()
 DRESULT LMessageImpl::Release()
 {
 	m_pPacket->Release();
-			return LT_OK;
-	}
+	return LT_OK;
+}
 
 DRESULT LMessageImpl::ReadByteFL(DBYTE &val)
-	{
+{
 	val = m_pPacket->ReadByte();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadWordFL(D_WORD &val)
 {
 	val = m_pPacket->ReadWord();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadDWordFL(DDWORD &val)
 {
 	val = m_pPacket->ReadDWord();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadFloatFL(float &val)
 {
 	val = m_pPacket->ReadFloat();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
@@ -110,7 +110,7 @@ DRESULT LMessageImpl::ReadStringFL(char *pData, DDWORD maxBytes)
 			pData[maxBytes-1] = 0;
 		}
 
-		CheckAutoReset(this);
+		MaybeResetRead(this);
 		return LT_OK;
 	}
 
@@ -135,19 +135,19 @@ DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)
 			CPacket *pPacket = m_pPacket;	// [STRICT] add ecx, [array]
 			hString = str_CreateString(&pPacket->m_Data[pPacket->m_ReadWritePos]);
 			m_pPacket->m_ReadWritePos += len;
-			}
-			}
+		}
+	}
 
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
-			}
+}
 
 DRESULT LMessageImpl::ReadRawFL(void *pData, DDWORD len)
 {
 	m_pPacket->ReadRaw(pData, (D_WORD)len);
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
-		}
+}
 
 DRESULT LMessageImpl::ReadObjectFL(HOBJECT &hObj)
 {
@@ -155,7 +155,7 @@ DRESULT LMessageImpl::ReadObjectFL(HOBJECT &hObj)
 
 	dResult = GetHelper()->ReadObjectFL(this, hObj);
 	if(dResult == LT_OK)
-		CheckAutoReset(this);
+		MaybeResetRead(this);
 
 	return dResult;
 }
@@ -165,14 +165,14 @@ DRESULT LMessageImpl::ReadVectorFL(DVector &vec)
 	vec.x = m_pPacket->ReadFloat();
 	vec.y = m_pPacket->ReadFloat();
 	vec.z = m_pPacket->ReadFloat();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadCompVectorFL(DVector &vec)
 {
 	ic_ReadCompressVector(m_pPacket, &vec);
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
@@ -182,7 +182,7 @@ DRESULT LMessageImpl::ReadCompPosFL(DVector &vec)
 
 	GetHelper()->GetWorld(pWorld);
 	ic_ReadCompressWorldPosition(m_pPacket, &vec, pWorld);
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
@@ -192,14 +192,14 @@ DRESULT LMessageImpl::ReadRotationFL(DRotation &rot)
 	rot.m_Vec.y = m_pPacket->ReadFloat();
 	rot.m_Vec.z = m_pPacket->ReadFloat();
 	rot.m_Spin = m_pPacket->ReadFloat();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadCompRotationFL(DRotation &rot)
 {
 	ic_ReadCompressRotation(m_pPacket, &rot);
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 
@@ -225,7 +225,7 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 
 	pPacket->AddRef();
 	pPacket->ResetRead();
-	CheckAutoReset(this);
+	MaybeResetRead(this);
 	return LT_OK;
 }
 

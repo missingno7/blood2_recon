@@ -1426,7 +1426,7 @@ inline BOOL IsClientInTrouble(Client *pClient)
     pConn = pClient->m_ConnectionID;
     if(pConn)
 	{
-        if(pConn->m_SentQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
+        if(pConn->m_RecvQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
             pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
             (g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > g_CV_SendBandwidth) ||
             pConn->IsInTrouble())

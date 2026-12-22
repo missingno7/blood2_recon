@@ -26,6 +26,7 @@ class LMessageImpl;
 struct MainWorld_t;
 
 
+// Resolves message objects, world positions and formatted strings in the owning engine context.
 class LMessageHelper
 {
 public:

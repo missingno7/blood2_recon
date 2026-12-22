@@ -30,7 +30,7 @@ Partition (primary class = best *implementation* guidance available now):
   HARD_BLIND                  reserved: unresolved after its surrounding subsystem is reconstructed
   THIRD_PARTY                 Microsoft CRT/MFC etc. (out of scope)
 """
-import collections, json, os, re
+import collections, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ANCESTRY_ORDER = ['b1.0', 'sdk24.2a', 'shogo_demo2.1', 'b2_demo', 'b2.0']   # oldest first
@@ -283,14 +283,16 @@ def primary_seed(cls, depth, dbg, ss):
 
 
 def game_tu_rows():
+    import measure
     st = json.load(open(os.path.join(ROOT, 'analysis', 'match_status.json')))
+    keys = ('cshell_2.1', 'object_2.1', 'blood2sv_2.1', 'cshell_nm', 'object_nm', 'b2nmsrv_nm')
+    problem = measure.status_problem(st, keys)
+    if problem:
+        print('Game TU results unavailable: ' + problem, file=sys.stderr)
+        return []
     out = []
-    for key in ('cshell_2.1', 'object_2.1', 'blood2sv_2.1', 'cshell_nm', 'object_nm', 'b2nmsrv_nm'):
-        s = st.get(key, {})
-        cj = os.path.join(ROOT, 'build', 'measure', st['_meta']['toolchain'], key, 'compare.json')
-        if not os.path.exists(cj):
-            continue
-        per = json.load(open(cj))['functions']['per_object']
+    for key in keys:
+        per = st[key]['per_object']
         for obj, (strict, total, eff) in per.items():
             origin = obj.split(':')[0] if ':' in obj else 'game'
             out.append({'target': key, 'tu': obj, 'origin': origin, 'bytes': total, 'strict': strict, 'effective': eff})

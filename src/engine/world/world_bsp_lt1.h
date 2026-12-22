@@ -122,16 +122,16 @@ typedef struct WorldPortal_t
 // Physics block table (PBlockTable; 0x30 bytes at WorldBsp_t +0x138).
 struct PBlock
 {
-    DBYTE           *m_pData;           // +0x00 m_Size entries of 6 bytes
-    D_WORD          m_Size;             // +0x04
-    D_WORD          m_Unknown06;        // +0x06
+    DBYTE           *m_pNodes;          // +0x00 m_nNodes mini-BSP nodes of 6 bytes (PBlockNode, collision.cpp)
+    D_WORD          m_nNodes;           // +0x04
+    D_WORD          m_iRoot;            // +0x06 index of the root node (0xfffe / 0xffff: empty block)
 };
 
 typedef struct PBlockTable_t
 {
-    DVector         m_Min;              // +0x00
-    DVector         m_BlockSize;        // +0x0c
-    int             m_Size[3];          // +0x18
+    DVector         m_BlockSize;        // +0x00 size of one block
+    DVector         m_Origin;           // +0x0c position of block (0, 0, 0)
+    int             m_Size[3];          // +0x18 blocks in x, y, z
     int             m_XSizeTimesYSize;  // +0x24
     int             m_nBlocks;          // +0x28
     PBlock          *m_Blocks;          // +0x2c

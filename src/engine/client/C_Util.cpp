@@ -44,7 +44,7 @@ inline BOOL IsConnectionFucked(CBaseConn *pConn)
 {
     if(!pConn)
         return FALSE;
-    if(pConn->m_SentQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
+    if(pConn->m_RecvQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
        pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3)
         return TRUE;
     if(g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > (float)g_CV_SendBandwidth)

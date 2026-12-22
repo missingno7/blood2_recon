@@ -1650,6 +1650,7 @@ linesystem.obj	?linesystem_RemoveLine@@YAXPAVDObject@@PAUHDELINE_t@@@Z	0x338e0	6
 linesystem.obj	?linesystem_SetLineInfo@@YAXPAUHDELINE_t@@PAUDELine_t@@@Z	0x332b0	736	EXACT_MATCH	src/engine/effects/linesystem.cpp
 lmessage.obj	?GetStatus@LMessageImpl@@UAEKAAK@Z	0x35110	48	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	src/engine/networking/lmessage.cpp
+lmessage.obj	?OLD_ReadString@LMessageImpl@@QAEPADXZ	0x33920	16	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadByteFL@LMessageImpl@@UAEKAAE@Z	0x33940	176	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z	0x33ff0	96	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadCompRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z	0x34260	64	EXACT_MATCH	src/engine/networking/lmessage.cpp
@@ -1662,7 +1663,6 @@ lmessage.obj	?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z	0x33dd0	64	EXACT_M
 lmessage.obj	?ReadRawFL@LMessageImpl@@UAEKPAXK@Z	0x33d90	64	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z	0x34050	528	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadStringFL@LMessageImpl@@UAEKPADK@Z	0x33c00	160	EXACT_MATCH	src/engine/networking/lmessage.cpp
-lmessage.obj	?ReadStringPointer@LMessageImpl@@QAEPADXZ	0x33920	16	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadType@CPacket@@QAEEE@Z	0x2c300	128	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadType@CPacket@@QAEGG@Z	0x234d0	144	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z	0x33e10	416	EXACT_MATCH	src/engine/networking/lmessage.cpp

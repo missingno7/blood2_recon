@@ -3,7 +3,7 @@
   python tools/restore/words.py [WORKSPACE]
 
 Lists every identifier the change introduces and every one it removes, with the donors that contain it:
-  B2   Blood II's own released headers and game source, or a string in its programs      SHOGO  symbols of Shogo (Linux, Mac)
+  B2   Blood II's own released headers and game source, or a string in its programs      SHOGO  symbols of Shogo (Linux, Mac), assertions of debug builds
   JUP  Jupiter source                                                                     AVP2R  AVP2-Reconstructed (its names can be invented)
 A comment that Jupiter or Blood II's own source also has is original and must stay. A removed name that a better donor has than its replacement is a mistake to undo. A new name without a donor must be a plain descriptive
 word, or be marked as ours. The index of donor words is kept in build/correspondence/words.json; delete it when a donor changes."""
@@ -58,6 +58,10 @@ def index(root):
             if f.get('sig'):
                 out['SHOGO'].update(WORD.findall(f['sig']['demangled']))
             out['SHOGO'].update(g for g in f.get('data_syms', []) if isinstance(g, str))
+    import asserts
+    for b in asserts.BUILDS:
+        for _, _, _, e, _ in asserts.load(b):
+            out['SHOGO'].update(WORD.findall(e))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({k: sorted(v) for k, v in out.items()}), encoding='utf-8')
     return out

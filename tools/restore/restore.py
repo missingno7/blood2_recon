@@ -298,12 +298,17 @@ def run(jobs, root, names, acc, stop=False):
             if stop:
                 halt.set()
             return job, None, err, None
-        a = {fix(k): (c, [(o, t, fix(n) if isinstance(n, str) else n) for o, t, n in r]) for k, (c, r) in
-             functions(base_object(job, cache, basetree)).items()}
         b = functions(obj)
+        # a name that the new object still has was not renamed in this unit
+        kept = {*b, *(n for _, r in b.values() for _, _, n in r if isinstance(n, str))}
+        now = lambda n: n if n in kept else fix(n)
+        base = functions(base_object(job, cache, basetree))
+        a = {now(k): (c, [(o, t, now(n) if isinstance(n, str) else n) for o, t, n in r]) for k, (c, r) in base.items()}
         diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+        # Intel's compiler can put the body into 'name.' and leave a stub in 'name'; the accepted function is both together
+        diff = sorted({*diff, *(k.replace('.@', '@') for k in diff if '.@' in k and k.replace('.@', '@') in b)})
         res = judge(job, obj, names, acc, diff) if diff else {}
-        was = {fix(k): k for k in functions(base_object(job, cache, basetree))}
+        was = {now(k): k for k in base}
         if stop and any(is_accepted(acc, job[3], obj_name, was.get(k, k)) and res.get(k, {}).get('status') not in STRICT for k in diff):
             halt.set()
         return job, (diff, b, was), None, res

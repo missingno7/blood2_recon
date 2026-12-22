@@ -966,8 +966,9 @@ leech.obj	?BaseLeechFn@@YAKPAUNexus_t@@PAVLeech@@HPAX@Z	0x1a2c8	44	EXACT_MATCH	s
 leech.obj	?ld_InitLeechBank@@YAHXZ	0x1a2f4	22	EXACT_MATCH	src/engine/objects/leech.cpp
 leech.obj	?ld_TermLeechBank@@YAHXZ	0x1a30a	14	EXACT_MATCH	src/engine/objects/leech.cpp
 lmessage.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	src/engine/networking/lmessage.cpp
-lmessage.obj	?CheckAutoReset@@YAXPAVLMessageImpl@@@Z	0x12a8e	34	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?GetStatus@LMessageImpl@@UAEKAAK@Z	0x12fa5	39	EXACT_MATCH	src/engine/networking/lmessage.cpp
+lmessage.obj	?MaybeResetRead@@YAXPAVLMessageImpl@@@Z	0x12a8e	34	EXACT_MATCH	src/engine/networking/lmessage.cpp
+lmessage.obj	?OLD_ReadString@LMessageImpl@@QAEPADXZ	0x12a5b	8	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadByteFL@LMessageImpl@@UAEKAAE@Z	0x12a6e	32	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z	0x12c91	50	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadCompRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z	0x12d1c	30	EXACT_MATCH	src/engine/networking/lmessage.cpp
@@ -980,7 +981,6 @@ lmessage.obj	?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z	0x12c07	36	EXACT_M
 lmessage.obj	?ReadRawFL@LMessageImpl@@UAEKPAXK@Z	0x12be7	32	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z	0x12cc3	89	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadStringFL@LMessageImpl@@UAEKPADK@Z	0x12b15	118	EXACT_MATCH	src/engine/networking/lmessage.cpp
-lmessage.obj	?ReadStringPointer@LMessageImpl@@QAEPADXZ	0x12a5b	8	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadType@CPacket@@QAEEE@Z	0x10a79	104	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadType@CPacket@@QAEGG@Z	0xb548	109	EXACT_MATCH	src/engine/networking/lmessage.cpp
 lmessage.obj	?ReadType@CPacket@@QAEKK@Z	0x10ae1	106	EXACT_MATCH	src/engine/networking/lmessage.cpp

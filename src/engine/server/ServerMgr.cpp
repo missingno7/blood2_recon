@@ -939,7 +939,7 @@ extern int      g_CV_ShowCompressionRatio;  // Server.dll 0x4ee24 (OURS: name)
 extern int      g_CV_ShowGameTime;          // Server.dll 0x4eed0 (A name)
 extern int      g_CV_ShowSphereFindTicks;   // Server.dll 0x4eed8 (A name)
 extern float    g_ServerTimeScale;             // Server.dll 0x47ce4 (A name)
-extern DDWORD   g_Ticks_MoveObject;         // MoveObject.cpp 0x4f050
+extern DDWORD   g_MoveObjectTicks;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
 extern DDWORD   g_SphereFindTicks;          // serverde_impl.cpp 0x4f58c
 extern DDWORD   g_SphereFindCount;          // serverde_impl.cpp 0x4f590
@@ -972,7 +972,7 @@ BOOL CServerMgr::Update(long flags, float curTime)
 	m_NetMgr.Update("Server: ", curTime, TRUE);
 
 	// Clear the profiling counters.
-	g_Ticks_MoveObject = 0;
+	g_MoveObjectTicks = 0;
 	g_nMoveObjectCalls = 0;
 	g_IntersectTicks = g_nIntersectCalls = 0;
 	g_IntersectLineLen = 0.0f;
@@ -2476,7 +2476,7 @@ CPacket* CServerMgr::GetPacket()
 	CPacketRef cPacket;
 
 	cPacket = packet_Get();
-	cPacket->m_Message.m_Unknown04 = (DDWORD)m_pMessageHelper;
+	cPacket->m_Message.m_pHelper = (DDWORD)m_pMessageHelper;
 	cPacket->AddRef();
 	return cPacket;
 }
@@ -2484,7 +2484,7 @@ CPacket* CServerMgr::GetPacket()
 
 void CServerMgr::SetupPacket(CPacket *pPacket)
 {
-	pPacket->m_Message.m_Unknown04 = (DDWORD)m_pMessageHelper;
+	pPacket->m_Message.m_pHelper = (DDWORD)m_pMessageHelper;
 }
 
 

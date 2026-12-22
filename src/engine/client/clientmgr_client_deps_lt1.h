@@ -42,7 +42,7 @@ typedef struct MotionInfo_t
     DVector     *m_pVelocity;       // +0x0c (A)
     DVector     *m_pAcceleration;   // +0x10 (A)
     DVector     m_Force;            // +0x14 (serverde_impl.cpp GetGlobalForce) (ours: names of the force fields)
-    DVector     m_ForceDir;         // +0x20 (SetForce)
+    DVector     m_UnitForce;         // +0x20 (SetForce)
     float       m_ForceMag;         // +0x2c (SetForce)
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
@@ -58,12 +58,12 @@ typedef struct MotionInfo_t
 		m_ForceMag = m_Force.Mag();
 		if(m_ForceMag > 0.00001f)
 		{
-            m_ForceDir = m_Force;
-            m_ForceDir /= m_ForceMag;
+            m_UnitForce = m_Force;
+            m_UnitForce /= m_ForceMag;
         }
         else
         {
-            VEC_INIT(m_ForceDir);
+            VEC_INIT(m_UnitForce);
         }
     }
 } MotionInfo;

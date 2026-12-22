@@ -9,7 +9,7 @@
 // MoveState: LT1 layout from se_InitWorldModel (Server.dll 0x2022a: a 0x64-byte local set up by the inline
 //   SetupBP); names (A) AVP2 MoveState, SetupBP and ChangeObjectDimensions's parameter types: Shogo Linux
 //   symbols (MoveState::SetupBP(WorldBsp_t*, MoveAbstract*, DObject*), ChangeObjectDimensions(MoveState*,
-//   _CVector<float>&, int, int)). Everything else here is OURS.
+//   _CVector<float>&, int, int)). The movement members have Jupiter names; everything else here is OURS.
 
 #ifndef __MOVEOBJECT_H__
 #define __MOVEOBJECT_H__
@@ -46,12 +46,12 @@ struct MoveState
 	// Used internally by MoveObject.cpp (A names; offsets (MoveObject.cpp)).
 	DDWORD				m_bServer;			// 0x18
 	DVector				*m_pStartPos;		// 0x1c
-	DVector				m_DestPos;			// 0x20
-	DVector				m_Delta;			// 0x2c
-	DVector				m_MoveCenter;		// 0x38
-	float				m_MoveRadius;		// 0x44
-	DVector				m_MoveMin;			// 0x48
-	DVector				m_MoveMax;			// 0x54
+	DVector				m_vDestPos;			// 0x20
+	DVector				m_vDeltaPos;			// 0x2c
+	DVector				m_vMoveCenter;		// 0x38
+	float				m_fMoveRadius;		// 0x44
+	DVector				m_vMoveMin;			// 0x48
+	DVector				m_vMoveMax;			// 0x54
 	DMatrix				*m_pWMObjectTransform;	// 0x60 (RotateWorldModel)
 #else
 	BYTE				m_Unk_18[0x64 - 0x18];
@@ -75,12 +75,16 @@ inline void MoveState::SetupBP(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbs
 	Setup(pWorldBsp, pAbstract, pObj, pObj->m_BPriority);
 }
 
-DRESULT	ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bClient, BOOL bForce);	// 0x17a10 (S)
+// bPushObjects: grow by moving the object (GrowDim), returning the size it got in newDims.
+// bTrivialReject: do nothing if the dims are already these.
+DRESULT	ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushObjects, BOOL bTrivialReject);	// 0x17a10 (S)
 void	MoveObject(MoveState *pState, DVector newPos, DDWORD flags);	// 0x15f5d (S: MoveObject(MoveState*, _CVector<float>, unsigned long); A: void)
 
 // MoveObject flags (A names; values (SMoveAbstract::MoveAttachments: 0xd)).
 #define MO_DETACHSTANDING	(1<<0)
+#define MO_SETCHANGEFLAG	(1<<1)
 #define MO_MOVESTANDINGONS	(1<<2)
 #define MO_TELEPORT			(1<<3)
+#define MO_GOTHRUWORLD		(1<<4)		// Don't do world collision.
 
 #endif  // __MOVEOBJECT_H__

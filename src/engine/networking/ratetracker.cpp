@@ -43,6 +43,7 @@ void RateTracker::Cycle()
 {
 	float curRate;
 
+	// Carry the current rate into the next sample.
 	curRate = GetRate();
 	m_Seconds = 0.1f;
 	m_Total = curRate * m_Seconds;

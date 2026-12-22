@@ -20,7 +20,7 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 
 | # | Item | Belongs to | Status | Work area | Evidence and result | Left to do |
 |---|---|---|---|---|---|---|
-| 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | `scripts/type_layouts.py` measures every type with its own compiler | list, classify, unify or explain |
+| 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | Every unit measured with its own compiler: 632 types, 71 with more than one definition in one program (22 differ in size, 22 in layout, 27 only in names): `python scripts/type_layouts.py odr` | unify or explain each |
 | 1b | LatentPacket changes with `__NETMGR_DRIVER_CALLS__` | H | open | types | | |
 | 1c | Canonical layout description for types that must stay split | H+P | open | types | | |
 | 2a | Which linked function copies are proven, not only which native functions | H | open | link integrity | | review discarded.py `verify`/`inexact` and the gate |
@@ -31,15 +31,15 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 | 3a | Link soft.ren from source and compare it with the original | H | open | soft.ren link | | |
 | 3b | Run soft.ren with the reconstructed engine | H | open | runtime | | |
 | 3c | soft.ren in the normal build and in the checks | H | open | soft.ren link | | |
-| 4a | measure.py `--only` mixes old results with new hashes and times | H | open | measurement | | |
-| 4b | BUILD_FAILED does not give a failing exit status | H | open | measurement | | |
-| 4c | Completion decided from a rounded percentage | H | open | measurement | | |
-| 4d | Regression tests for 4a to 4c | H | open | measurement | | |
+| 4a | measure.py `--only` mixes old results with new hashes and times | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: each target records its sources, toolchain and time; mixed, stale or old rows are not totalled |  |
+| 4b | BUILD_FAILED does not give a failing exit status | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: exit status 1 |  |
+| 4c | Completion decided from a rounded percentage | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: exact counts decide; an incomplete value never shows as 100 % |  |
+| 4d | Regression tests for 4a to 4c | H | done | measurement | `scripts/test_measure.py` |  |
 | 5a | Does StdLith.lib contribute anything to the 2.x game modules | H | open | libraries | | |
 | 5b | GameSpyMgr.lib and any other prebuilt first-party library: functions and bytes | H | open | libraries | | |
 | 5c | Build the remaining first-party libraries from source | H | open | libraries | | |
 | 6a | `ours_unknown04` in model_construct.cpp is `m_AnimLength` | H | running | models | servermgr_lt1.h, S_Net.cpp and shellnet.cpp know it | |
-| 6b | Same field known in one file and unknown in another, everywhere | H | running | types | `scripts/type_layouts.py gaps` | |
+| 6b | Same field known in one file and unknown in another, everywhere | H | running | types | `python scripts/type_layouts.py gaps` lists them | the region workers use the list |
 | 7 | Inventory of historical C++ and floating point assumptions (aliasing, alignment, pointer size, shifts, evaluation order, x87, serialised layouts) | P | open | port notes | | extend docs/portability.md; no source change |
 | 8a | One reproducible, verified historical build kept as reference | H | open | runtime | | |
 | 8b | Start, play, save and load in the reconstructed game; saves of the original load and the reverse | H | open | runtime | | |
@@ -48,5 +48,6 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 | 8e | List of later test ideas, cheap fixtures kept | P | open | runtime | | |
 | 9a | README, STATUS, cleanup_status, GOALS, architecture, build text agree with the present state | H | open | documents | | |
 | 9b | Metrics kept apart: matching, source, prebuilt code, linked programs, runtime, base game, expansion, resources, launcher and setup | H | open | documents | | |
-| 9c | README game total counts only the base game | H | open | measurement | | |
+| 9c | README game total counts only the base game | H | done | measurement | Confirmed. README shows both editions apart: 1,327,843 and 1,367,358 bytes, all exact |  |
 | 10 | Independent final review of this list | H | open | supervisor | | |
+| 11 | `LocalDriver.cpp` cannot be edited: its `#pragma optimize("", off)` spans several functions and the gate accepts an evidence record only for one function | H | open | owner | The pragma is in the accepted source since the first match; the names CreateLocalDriver, g_bForceRemote, CPacket::m_Len and a better name for CBaseDriver::m_Bandwidth wait for it | owner decides whether the gate may accept one reviewed record for a whole-file range |

@@ -1822,8 +1822,8 @@
    ],
    "functions": {
     "Server.dll": {
-     "?ReadStringPointer@LMessageImpl@@QAEPADXZ": "0x12a5b",
-     "?CheckAutoReset@@YAXPAVLMessageImpl@@@Z": "0x12a8e",
+     "?OLD_ReadString@LMessageImpl@@QAEPADXZ": "0x12a5b",
+     "?MaybeResetRead@@YAXPAVLMessageImpl@@@Z": "0x12a8e",
      "?Release@LMessageImpl@@UAEKXZ": "0x12a63",
      "?ReadByteFL@LMessageImpl@@UAEKAAE@Z": "0x12a6e",
      "?ReadWordFL@LMessageImpl@@UAEKAAG@Z": "0x12ab0",
@@ -1868,7 +1868,7 @@
      "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z": "0xb523"
     },
     "Client.exe": {
-     "?ReadStringPointer@LMessageImpl@@QAEPADXZ": "0x33920",
+     "?OLD_ReadString@LMessageImpl@@QAEPADXZ": "0x33920",
      "?Release@LMessageImpl@@UAEKXZ": "0x33930",
      "?ReadByteFL@LMessageImpl@@UAEKAAE@Z": "0x33940",
      "?ReadWordFL@LMessageImpl@@UAEKAAG@Z": "0x339f0",

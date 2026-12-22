@@ -17,7 +17,7 @@
 // ltdynarray.h and the LT1 manager view includes the released Dynarray.h.
 #include "Dynarray.h"
 
-// OURS: partial layout as in collision.cpp, including the standing node.
+// OURS: partial view of dobject_lt1.h; kept local because including it changes CalcMotion's code.
 class DObject
 {
 public:
@@ -42,7 +42,7 @@ typedef struct MotionInfo_t
     DVector     *m_pVelocity;       // +0x0c (A)
     DVector     *m_pAcceleration;   // +0x10 (A)
     DVector     m_Force;            // +0x14 (serverde_impl.cpp GetGlobalForce) (ours: names of the force fields)
-    DVector     m_ForceDir;         // +0x20 (SetForce)
+    DVector     m_UnitForce;         // +0x20 (SetForce)
     float       m_ForceMag;         // +0x2c (SetForce)
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
@@ -53,6 +53,10 @@ typedef struct MotionInfo_t
 
 #include "motion.h"
 
+// One physics step: applies gravity (the MotionInfo force) and friction to the velocity and acceleration and
+// returns the displacement in pInfo->m_Offset.  When standing, the motion is redirected along the ground
+// plane n: velocity into the ground is dropped (all but -10 of it) and gravity only presses down unless the
+// slope is steeper than m_SlideRatio allows.  FALSE: the object stopped and its physics are switched off.
 BOOL CalcMotion(MotionInfo *pInfo)
 {
     DVector velocityDelta, accelDelta;
@@ -67,7 +71,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 #define v (*pInfo->m_pVelocity)
 #define a (*pInfo->m_pAcceleration)
 #define dr (pInfo->m_Offset)
-    // OURS: inferred alias for the two displacement terms. Other reads use m_dt directly.
+    // OURS: inferred alias used by the two displacement terms.
     const float &dt = pInfo->m_dt;
 
     bFriction = FALSE;
@@ -102,11 +106,11 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 n = &pObj->m_pNodeStandingOn->m_pPlane->m_Normal;
             else
             {
-                n = &objectNormal;
-                VEC_MULSCALAR(objectNormal, pInfo->m_ForceDir, -1.0f);
+                n = &objectNormal;      // standing on an object: up is against the force
+                VEC_MULSCALAR(objectNormal, pInfo->m_UnitForce, -1.0f);
             }
-            // OURS: LT1 constructs tangent directions with the released
-            // reversed Cross convention; the AVP2 projection block is newer.
+            // Turn the acceleration and velocity along the ground: n x v is the across-ground axis q,
+            // q x n the direction of travel on the plane (the released Cross is reversed).
             if(accelMagSqr > 0.001f)
             {
                 q = n->Cross(a);
@@ -114,7 +118,6 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 {
                     VEC_NORM(q);
                     slopeAccel = q.Cross(*n);
-                    // OURS: scalar name inferred from Shogo debug 0x34769..0x3478e.
                     float fAccelMag = (float)sqrt(accelMagSqr);
                     a = slopeAccel * fAccelMag;
                 }
@@ -131,7 +134,6 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 {
                     VEC_INIT(slopeVel);
                 }
-                // OURS: scalar name; native normal dot has its own local.
                 float fNormalDot = v.Dot(*n);
                 if(fNormalDot < 0.001f)
                 {
@@ -144,13 +146,13 @@ BOOL CalcMotion(MotionInfo *pInfo)
                     {
                         if(fNormalDot <= -10.0f)
                         {
-                            // OURS: scalar name; Shogo debug stages at 0x34959..0x34976.
+                            // Hitting the ground fast: limit the speed into it to 10 units/s.
                             float fClampScale = fNormalDot + 10.0f;
                             vTemp = *n * fClampScale;
                             v -= vTemp;
                             velocityMagSqr = v.MagSqr();
                         }
-                        // OURS: scalar name; native reuses this slot for dot and magnitude.
+                        // fTangent: first the speed along the ground, then its square.
                         float fTangent = slopeVel.Dot(v);
                         vel = slopeVel * fTangent;
                         fTangent = vel.MagSqr();
@@ -165,7 +167,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 }
                 if(velocityMagSqr >= 0.1f && pInfo->m_ForceMag > 0.001f)
                 {
-                    // OURS: scalar name; Shogo debug stages force dot at 0x34aa5.
+                    // The force into the ground.
                     float fForceDot = pInfo->m_Force.Dot(*n);
                     if(fForceDot < pInfo->m_SlideRatio * pInfo->m_ForceMag)
                     {
@@ -191,6 +193,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 	// If friction
 	// new velocity is given by:		v = ( a / k ) + ( v_0 - a / k ) * exp( -k * t )
 	// new position is given by:		x = x_0 + ( a / k ) * t + ( k * v_0 - a ) * ( 1 - exp( -k * t )) / k^2
+	// (k: the object's friction coefficient)
 	if(bFriction && pObj->m_FrictionCoefficient > 0.0f)
 	{
 		// Velocity...
@@ -210,7 +213,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 	}
 	// If no friction
 	// new velocity is given by:	v = v_0 + a * t
-	// OURS: the LT1 oracle preserves a quarter-dt-squared displacement term.
+	// The acceleration's displacement is a quarter of dt^2 (not the usual half): historical behaviour.
 	else
 	{
 		// Find the change in velocity...
@@ -227,7 +230,6 @@ BOOL CalcMotion(MotionInfo *pInfo)
 		v = pObj->m_Velocity;
 	}
 
-	// OURS: Shogo debug 0x34dd1 joins the no-friction path at 0x34ec9.
 	return TRUE;
 
 	#undef v

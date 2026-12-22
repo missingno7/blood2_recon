@@ -24,7 +24,7 @@ public:
     virtual void    ShutdownRefObj()    { delete this; }
 
 public:
-    unsigned long   m_RefCount;         // +0x04
+    unsigned long   m_RefCount;         // +0x04 Number of outstanding references.
 };
 
 
@@ -32,50 +32,49 @@ template<class T>
 class SmartPointer
 {
 public:
-    SmartPointer()                  { m_pObj = 0; }
-    SmartPointer(T *pObj)
+    SmartPointer()                  { m_pObject = 0; }
+    SmartPointer(T *pObject)
     {
-        m_pObj = pObj;
-        if(m_pObj)
-            m_pObj->AddRef();
+        m_pObject = pObject;
+        if(m_pObject)
+            m_pObject->AddRef();
     }
     ~SmartPointer()
     {
-        if(m_pObj)
-            m_pObj->Release();
+        if(m_pObject)
+            m_pObject->Release();
     }
 
-    // LT1 returns the pointer (Server.dll 0xe1c2 =(T*), 0xb523 =(const SmartPointer&): both return
-    // m_pObj in eax) -- managers/engine strands; the copy assignment is out of line in S_Net.cpp's object.
-    T*          operator=(T *pObj)
+    // Both assignment overloads return the stored pointer (Server.dll 0xe1c2 and 0xb523).
+    T*          operator=(T *pObject)
     {
-        if(m_pObj)
-            m_pObj->Release();
-        m_pObj = pObj;
-        if(m_pObj)
-            m_pObj->AddRef();
-        return m_pObj;
+        if(m_pObject)
+            m_pObject->Release();
+        m_pObject = pObject;
+        if(m_pObject)
+            m_pObject->AddRef();
+        return m_pObject;
     }
 
     T*          operator=(const SmartPointer<T> &other)
     {
-        if(m_pObj)
-            m_pObj->Release();
-        m_pObj = other.m_pObj;
-        if(m_pObj)
-            m_pObj->AddRef();
-        return m_pObj;
+        if(m_pObject)
+            m_pObject->Release();
+        m_pObject = other.m_pObject;
+        if(m_pObject)
+            m_pObject->AddRef();
+        return m_pObject;
     }
 
 #ifdef __S_CLIENT_CPP__
     // OURS: inferred LT1 forwarding form for the client packet writers.
     T*          operator->()            {return *this;}
 #else
-    T*          operator->()            {return m_pObj;}
+    T*          operator->()            {return m_pObject;}
 #endif
-                operator T*()           {return m_pObj;}
+                operator T*()           {return m_pObject;}
 
-    T           *m_pObj;
+    T           *m_pObject;
 };
 
 #endif

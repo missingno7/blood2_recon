@@ -22,14 +22,13 @@
 //   counters); the Linux build expands no inline function, so its calls also show where the source used
 //   the _CVector operators and where it used the VEC_ macros. Locals, macros and comments: the seed (A) or
 //   OURS.
-// Order (inferred): the classifiers and FindMinimumSubtree follow Shogo Linux. The Mac build
-// also has axis setup before box setup and plane fitting before the clip walk. Jupiter puts
-// MoveToFrontside between SetupBox and ClipBoxIntoTree2. Shogo debug places both push helpers
-// and DoStairStep between the walks. VC5 emits static helpers after their first caller.
-// Several source orders give the same code. The placement of SimpleBoxBSPIntersect among the
-// helpers and the grouping of the forward declarations in particular are uncertain.
-// PBlock coordinates use one int[3] aggregate for the contiguous stack region.
-// The array and its name are inferred.
+// Function order (inferred) follows Shogo Linux / Mac / debug; VC5 emits static helpers after their first
+// caller, so several source orders give the same code.
+//
+// Method: CollideWithWorld picks the PBlock (a small BSP) holding the start point, then repeats: SetupBox
+// (box corners and planes for the movement g_Pos[0] -> g_Pos[1]) and ClipBoxIntoTree2, which walks the
+// tree and, when the end box is behind a poly's plane and the start box in front, moves g_Pos[1] out of
+// it (sliding) or back along the movement, until nothing is hit.
 
 // OURS: LT1 equivalents of the Jupiter world, collision, objects, intersection and movement
 // includes. AVP2 de_objects.h pulls in packet and tracker support. Use the complete packet
@@ -96,14 +95,16 @@ struct PBlockNode
 #define PBLOCK_IN	0xfffe		// OURS: names
 #define PBLOCK_OUT	0xffff
 
+// One of the two boxes (start / end of the movement) against a node's plane.  The functions return
+// FrontSide, BackSide or Intersect.
 struct ClassifyPoints
 {
 	DPlane			*m_pPlane;		// 0x00
-	DVector			*m_pPoints;		// 0x04
-	PhysicsSphere	*m_pSphere;		// 0x08
-	float			min, max;		// 0x0c
-	int				*m_bCalcMinMax;	// 0x14
-	DVector			m_MinPos, m_MaxPos;	// 0x18
+	DVector			*m_pPoints;		// 0x04 the 8 corners
+	PhysicsSphere	*m_pSphere;		// 0x08 the box's bounding sphere
+	float			min, max;		// 0x0c signed distance of the box's nearest / farthest point
+	int				*m_bCalcMinMax;	// 0x14 cleared when the sphere alone decided (min / max unset)
+	DVector			m_MinPos, m_MaxPos;	// 0x18 the box
 };
 
 typedef int (*ClassifyFn)(ClassifyPoints *pClassify);
@@ -112,7 +113,7 @@ typedef int (*ClassifyFn)(ClassifyPoints *pClassify);
 struct PushPlane
 {
 	DPlane		m_Plane;	// 0x00
-	DPlane		*m_pID;		// 0x10 what it came from (to skip duplicates)
+	DPlane		*m_pID;		// 0x10 the node plane it came from, to skip duplicates
 };
 
 // ------------------------------------------------------------------ //
@@ -129,7 +130,7 @@ PhysicsSphere g_StartSphere, g_EndSphere, g_WholeSphere;
 // g_Pos in SetupBox's offset positions).
 static DVector g_Pos[2], g_Offset;
 
-// The planes the box got pushed out of.
+// The planes the box got pushed out of in this movement (reset by CollideWithWorld).
 static PushPlane g_PushawayPlanes[MAX_PUSHAWAY_PLANES];
 
 // The box's corners at the start and end of the movement.
@@ -148,7 +149,7 @@ DPlane g_MovePlanes[6] =
 
 // AVP2 groups the current movement state after the planes. The Linux zero-initialized
 // pointers are in .data in this order. Their position among the .bss declarations is inferred.
-static float g_Radius;
+static float g_Radius;		// of the box's bounding sphere
 
 // The current collision request (CollideWithWorld) and its output.
 static CollideInfo *g_pCollideInfo = NULL;
@@ -228,6 +229,8 @@ int ClassifyPointsGeneric(ClassifyPoints *pClassify)
 	}
 }
 
+// Planes whose normal is an axis (Node::m_PlaneType 0..5) need only the box's min / max.
+// High: normal +axis; Low: normal -axis.
 int ClassifyHighX(ClassifyPoints *pClassify)
 {
 	pClassify->min = (pClassify->m_MinPos.x) - pClassify->m_pPlane->m_Dist;
@@ -270,6 +273,7 @@ int ClassifyLowZ(ClassifyPoints *pClassify)
 	return (int)(pClassify->min <= -0.001f && pClassify->max > -0.001f) ? Intersect : (int)(pClassify->min > -0.001f);
 }
 
+// Indexed by Node::m_PlaneType (6: any plane).
 ClassifyFn g_ClassifyFns[] =
 {
 	ClassifyHighX, ClassifyLowX,
@@ -312,7 +316,7 @@ Node* FindMinimumSubtree(Node *pRoot, DVector &center, float radius)
 // Setting up the box.
 // ------------------------------------------------------------------ //
 
-// The other half of the box clipping (the file before this one): does the poly touch the box?
+// clippoly.cpp: does the poly touch the box of g_MovePlanes?
 BOOL ClipPolyIntoBox(WorldPoly *pPoly);
 
 void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
@@ -405,7 +409,8 @@ BOOL SetupBox()
 	return TRUE;
 }
 
-// Moves the end of the movement back to the front side of the plane the box went into.
+// Moves the end of the movement back to the front side of the plane the box went into.  A plane that
+// faces up (normal.y > 0.01) is remembered as the standing node, the most upright one winning.
 inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
 {
 	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
@@ -461,7 +466,8 @@ inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
 	g_MovePlanes[5].m_Dist = -pMax->z;
 }
 
-// Pushes the box at the end of the movement out of all the planes it touches.
+// Pushes the box at the end of the movement out of all the planes it touches: whenever a corner is closer
+// than 0.09 to a plane, move it to 0.1 and test all planes again (at most MAX_PUSHAWAY_ITERATIONS times).
 static void FitIntoPushawayPlanes()
 {
 	// Shogo debug uses separate counters for testing and moving the points (0x9889, 0x9982).
@@ -514,7 +520,8 @@ static void FitIntoPushawayPlanes()
 // ------------------------------------------------------------------ //
 
 // Collides the box with the PBlock's tree.  bPushOffIntersecting pushes the box back out of polies
-// it intersects (later iterations of CollideWithWorld).
+// that both the start and the end box cross (later iterations of CollideWithWorld); the first pass only
+// records the hit.  Returns FALSE when the box can't move any more.
 static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffIntersecting)
 {
 	D_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;
@@ -524,7 +531,6 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 	Node *pRoot;
 	PBlockNode *pBN;
 	ClassifyPoints cp[2];
-	// Shogo Linux +0x496..0x4e4 subtracts into vTemp before negating.
 	DVector vTemp, moveDir, vBasePt;
 	DDWORD count;
 	CountAdder cntAdd(&g_ClipBoxIntoTreeTicks);
@@ -555,7 +561,7 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 		}
 
 		g_nNodesTested++;
-		pBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];
+		pBN = &((PBlockNode*)g_pPBlock->m_pNodes)[iRoot];
 		pRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];
 
 		// Do the fast test on the whole movement area.
@@ -784,11 +790,11 @@ inline void DoStairStep(CollideInfo *pInfo)
 	DVector min, max;
 
 	SetupAxisAlignedBox(min, max);
-	StairStepCollide2(g_pPBlock->m_Unknown06, pInfo);
+	StairStepCollide2(g_pPBlock->m_iRoot, pInfo);
 }
 
-// Collides the lower part of the box with the floor polies of the PBlock's tree and moves the
-// movement up onto them.
+// Collides the lower part of the box with the floor polies (normal.y > 0.3) of the PBlock's tree and
+// moves the movement up onto them.  Polies the object moves away from are ignored.
 static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 {
 	// OURS: names and declaration order inferred. Shogo debug 0x9e35..0x9e56
@@ -812,7 +818,7 @@ static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 			iRoot = *pStackPos;
 		}
 
-		pBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];
+		pBN = &((PBlockNode*)g_pPBlock->m_pNodes)[iRoot];
 		pRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];
 
 		// Do the fast test on the whole movement area.
@@ -927,11 +933,10 @@ Node* IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
 	DVector *pIPos, DPlane *pIPlane, ILineCallback callback);
 BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest);
 
-// Does a point collision (FLAG_POINTCOLLIDE): moves the point back to what the movement hits.
+// Does a point collision (FLAG_POINTCOLLIDE): casts the ray along the movement and, while it ends up behind
+// the plane hit, slides (onto the plane) or moves back along the movement (to 0.1 in front of it).
 void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 {
-	// Local order from Shogo Linux. Shogo debug 0x84cc constructs dir, then
-	// intersectPt and intersectPlane. The non-slide path divides t at 0x8709.
 	int i;
 	Node *pNode;
 	float t, dist;
@@ -1038,17 +1043,16 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 	VEC_COPY(g_Pos[1], pRequest->m_NewPos);
 	VEC_INIT(g_Offset);
 
-	// Find the PBlock the start point is in.  (The block table stores the block size first, then
-	// the table's origin: de_world_lt1.h's m_Min / m_BlockSize names are swapped -- OURS.)
+	// Find the PBlock the start point is in.
 	{
 		// OURS: int[3] represents the observed contiguous 12-byte coordinate region.
 		int indices[3];
 
 		pWorld = g_pRequest->m_pWorld;
 		pTable = &pWorld->m_PBlockTable;
-		indices[0] = (int)((g_Pos[0].x - pTable->m_BlockSize.x) / pTable->m_Min.x);
-		indices[1] = (int)((g_Pos[0].y - pTable->m_BlockSize.y) / pTable->m_Min.y);
-		indices[2] = (int)((g_Pos[0].z - pTable->m_BlockSize.z) / pTable->m_Min.z);
+		indices[0] = (int)((g_Pos[0].x - pTable->m_Origin.x) / pTable->m_BlockSize.x);
+		indices[1] = (int)((g_Pos[0].y - pTable->m_Origin.y) / pTable->m_BlockSize.y);
+		indices[2] = (int)((g_Pos[0].z - pTable->m_Origin.z) / pTable->m_BlockSize.z);
 
 		indices[0] = DCLAMP(indices[0], 0, pTable->m_Size[0]-1);
 		indices[1] = DCLAMP(indices[1], 0, pTable->m_Size[1]-1);
@@ -1091,7 +1095,7 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 		nHits = pInfo->m_nHits;
 
 		if (SetupBox())
-			ClipBoxIntoTree2(g_pPBlock->m_Unknown06, pInfo, i > 0);
+			ClipBoxIntoTree2(g_pPBlock->m_iRoot, pInfo, i > 0);
 
 		if (nHits == pInfo->m_nHits)
 			break;
@@ -1120,6 +1124,8 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 // Collision response.
 // ------------------------------------------------------------------ //
 
+// Computes the velocity change that stops *pObjectVel on the plane with normal *pStopPlane (plus a little
+// into it) and the impact force; FALSE if the object is moving away from the plane.
 // Inline helper immediately before DoObjectCollisionResponse as in AVP2 and Jupiter. Server.dll
 // keeps the out-of-line copy after its first user. LT1 adds the friction zone
 // on every floor and wall (no 0.7071 normal test as in the seed).
@@ -1189,7 +1195,8 @@ void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo
 	}
 }
 
-// Sets up the collision info and stopping velocities for two objects hitting each other.
+// Sets up the collision info and stopping velocities for two objects hitting each other.  pPlane points
+// from pObj2 to pObj1.  Only the object with the not higher blocking priority has its velocity changed.
 void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
 	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist)
 {

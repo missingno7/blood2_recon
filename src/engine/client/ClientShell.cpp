@@ -741,7 +741,7 @@ DRESULT CClientShell::DoLoadWorld(CPacket *pPacket, BOOL bLocal)
 		}
 	}
 
-	pWorld->m_pWorldBsp->m_pClientWorldObject = m_pClientMgr->m_pWorldObject;
+	pWorld->m_pWorldBsp->m_WorldObjects[0] = m_pClientMgr->m_pWorldObject;
 	m_pWorld = pWorld;
 	dl_AddHead(&m_Worlds, &pWorld->m_ShellLink, pWorld);
 
