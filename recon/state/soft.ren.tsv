@@ -51,7 +51,11 @@ d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x13d0	544	EXACT_MATCH	src/rende
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xe2a0	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0xeb50	64	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TCalcEnvMap@@YIXPAUModelVert_t@@PAVTLVertex@@@Z	0xf300	144	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TCalcNone@@YIXPAUModelVert_t@@PAVTLVertex@@@Z	0xf180	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TransformNormal@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0xf190	128	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TransformStartNormal@@YAXXZ	0xf180	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TransformStartWarble@@YAXXZ	0xf210	32	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TransformWarble@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0xf230	208	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_CallModelHook@@YAXXZ	0xeb90	80	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_DrawModel@@YAXPAULTObject@@@Z	0x10c60	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_DrawModelObject@@YAXPAULTObject@@@Z	0xf770	5120	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
@@ -102,9 +106,6 @@ d3d_surface.obj	?d3d_ReallyBlitToScreen@@YAXPAUBlitRequest@@@Z	0x5210	288	EXACT_
 d3d_surface.obj	?d3d_SwapBuffers@@YAXXZ	0x5770	464	EXACT_MATCH	src/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_UnlockScreen@@YAXXZ	0x51d0	64	EXACT_MATCH	src/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_UnlockSurface@@YAXPAURSurface@@@Z	0x50d0	48	EXACT_MATCH	src/renderer/d3d/d3d_surface.cpp
-drawmodel.obj	?TransformNormal@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0xf190	128	EXACT_MATCH	src/renderer/common/drawmodel.cpp
-drawmodel.obj	?TransformStartWarble@@YAXXZ	0xf210	32	EXACT_MATCH	src/renderer/common/drawmodel.cpp
-drawmodel.obj	?TransformWarble@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0xf230	208	EXACT_MATCH	src/renderer/common/drawmodel.cpp
 drawobjects.obj	?d3d_FlushObjectQueues@@YAXXZ	0x199f0	48	EXACT_MATCH	src/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectModules@@YAXXZ	0x19a40	64	EXACT_MATCH	src/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectQueues@@YAXXZ	0x19a20	32	EXACT_MATCH	src/renderer/common/drawobjects.cpp
@@ -193,6 +194,7 @@ soft_objectqueues.obj	?d3d_ProcessSprite@@YAXPAULTObject@@@Z	0x21880	128	EXACT_M
 soft_objectqueues.obj	?d3d_ProcessWorldModel@@YAXPAULTObject@@@Z	0x21a20	96	EXACT_MATCH	src/renderer/software/soft_objectqueues.cpp
 soft_objectqueues.obj	?d3d_SpritePreFrame@@YAXXZ	0x21850	48	EXACT_MATCH	src/renderer/software/soft_objectqueues.cpp
 soft_objectqueues.obj	?r_InitWorldModelList@@YAXXZ	0x227a0	16	EXACT_MATCH	src/renderer/software/soft_objectqueues.cpp
+soft_objectqueues.obj	?r_RenderWorldModelList@@YAXXZ	0x21a80	3264	EXACT_MATCH	src/renderer/software/soft_objectqueues.cpp
 soft_objectqueues.obj	?r_TermWorldModelList@@YAXXZ	0x22740	96	EXACT_MATCH	src/renderer/software/soft_objectqueues.cpp
 soft_pass.obj	?r_RouteWorldPoly@@YAXPAUWorldPoly_t@@@Z	0x15a80	64	EXACT_MATCH	src/renderer/software/soft_pass.cpp
 soft_pass.obj	?r_SoftwareDraw@@YAXXZ	0x15ac0	528	EXACT_MATCH	src/renderer/software/soft_pass.cpp

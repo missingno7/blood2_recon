@@ -230,3 +230,4 @@ src/renderer/common/r_sprite_transform.h	d3d_TransformSpriteVerts	r_TransformPoi
 src/renderer/d3d/d3d_polygrid_queues.cpp	g_GridTextureScale	g_vMul, g_uMul	Shogo Linux symbols; two scalars at 0x5c648 and 0x5c64c in d3d.ren, not an array.	proven by cited use or source
 src/renderer/common/common_init.cpp	g_FrameStat0..g_FrameStat5	g_bBilinearInitted, g_bDitherInitted, g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted, g_bWarbleScaleInitted	Same chained store and address spacing as d3d.ren 0x52b14..0x52b50.	proven by cited use or source
 src/renderer/common/common_init.cpp	g_FrameStat6	g_nFramesDrawn	r_InitFrame increments the same soft.ren variable, 0x3bb20.	proven by cited use or source
+src/renderer/d3d/d3d_model_core.cpp	d3d_CopyNoExtra (as model callback)	TransformStartNormal, TCalcNone	Shogo Linux soft.ren symbols 0x26c04 and 0x26d00; empty bodies folded by the linker.	proven by cited use or source

@@ -207,7 +207,7 @@ void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 
 // ---- Model vertex callbacks (B2 0x10c50..0x10ddf; not present in SDK 24.2a) ----
 #ifndef D3D_SDK242
-// Retail copies the model vertex projection from common/drawmodel.cpp. The projection uses released AppHeaders MatVMul_H and the Jupiter-derived TLVertex.
+// Retail copies the model vertex projection of the software renderer. The projection uses released AppHeaders MatVMul_H and the Jupiter-derived TLVertex.
 // The AVP2 setupmodel.cpp has the same projection. ModelWarble advances its 32-entry table once per vertex.
 #include "r_slots.h"
 #include "3d_ops.h"
@@ -365,6 +365,11 @@ MODEL_UNIT_INLINE void r_SetupModelLight()
 }
 
 #ifndef D3D_SDK242
+// The callbacks have the names and the order of Shogo Linux soft.ren (TransformStartNormal 0x26c04 .. TCalcEnvMap 0x26d04).
+void TransformStartNormal()
+{
+}
+
 void __fastcall TransformNormal(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 {
 	pDest->rhw = MatVMul_H(&pDest->m_Vec, pMat, pSrc);
@@ -582,14 +587,13 @@ extern void model_CreateTransforms2(void *modelArgument, ModelAnim *animA,
 #else
 extern void r_SetupVertexLists(void *eaxValue, void *edxValue, void *ecxValue); // B2 +0x10e7c
 #endif
-// Existing callbacks recovered in common/drawmodel.cpp; B2 addresses are
-// 0x10010c50, 0x10010cd0, and 0x10010d10 respectively.
 extern void __fastcall TransformNormal(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
 extern void TransformStartWarble(void);
 extern void __fastcall TransformWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
-// The empty +0x05200 callback is the existing clipping completion helper.
-extern void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource);
+// The two empty callbacks are folded into one address (d3d.ren 0x5200, soft.ren 0xf180).
+extern void TransformStartNormal(void);
 struct ModelVert_t;
+extern void __fastcall TCalcNone(ModelVert_t *, TLVertex *);
 extern void __fastcall TCalcEnvMap(ModelVert_t *, TLVertex *); // target function RVA +0x10de0
 
 // OURS: native shared model callback/TU context.
@@ -626,6 +630,10 @@ void model_InterpolateDVertices(Model *model, ModelAnim *animA,
                                     uint32 frameB, float blend);
 
 #ifndef D3D_SDK242
+void __fastcall TCalcNone(ModelVert_t *, TLVertex *)
+{
+}
+
 // BINARY_GUIDED B2 +0x10de0 (139 bytes). Registers are logical input/source in
 // ECX and output in EDX; only output UVs +0x18/+0x1c are written. The 64-byte
 // table rows are per-type matrices (DMatrix records); their owner name is unknown.
@@ -887,9 +895,9 @@ void r_SetupShadowVertexLists()
     OursNormalTransform normal;
     r_SetupVertexLists(&plain, &lighting, &normal);
 #else
-    r_SetupVertexLists((void *)&d3d_CopyNoExtra,
+    r_SetupVertexLists((void *)&TransformStartNormal,
                           (void *)&TransformNormal,
-                          (void *)&d3d_CopyNoExtra);
+                          (void *)&TCalcNone);
 #endif
 }
 
@@ -1310,16 +1318,16 @@ static void r_DrawModelObject(LTObject *object)
                 (void *)&TCalcEnvMap);
         else
             r_SetupVertexLists((void *)&TransformStartWarble, (void *)&TransformWarble,
-                (void *)&d3d_CopyNoExtra);
+                (void *)&TCalcNone);
     }
     else
     {
         if(g_bEnvMap)
-            r_SetupVertexLists((void *)&d3d_CopyNoExtra, (void *)&TransformNormal,
+            r_SetupVertexLists((void *)&TransformStartNormal, (void *)&TransformNormal,
                 (void *)&TCalcEnvMap);
         else
-            r_SetupVertexLists((void *)&d3d_CopyNoExtra, (void *)&TransformNormal,
-                (void *)&d3d_CopyNoExtra);
+            r_SetupVertexLists((void *)&TransformStartNormal, (void *)&TransformNormal,
+                (void *)&TCalcNone);
     }
 #endif
 

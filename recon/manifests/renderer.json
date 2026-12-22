@@ -400,22 +400,6 @@
    }
   },
   {
-   "source": "src/renderer/common/drawmodel.cpp",
-   "modules": [
-    "soft.ren"
-   ],
-   "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT"
-   },
-   "functions": {
-    "soft.ren": {
-     "TransformNormal": "0xf190",
-     "TransformStartWarble": "0xf210",
-     "TransformWarble": "0xf230"
-    }
-   }
-  },
-  {
    "source": "src/renderer/common/drawsprite.cpp",
    "modules": [
     "d3d.ren",
@@ -2422,7 +2406,9 @@
      "r_ModelPreFrame": "0x12840",
      "r_SetupWarbleTable": "0x12a60",
      "r_TermModelDraw": "0x12b10",
-     "r_InitModelDraw": "0x12c10"
+     "r_InitModelDraw": "0x12c10",
+     "?TransformStartNormal@@YAXXZ": "0x5200",
+     "?TCalcNone@@YIXPAUModelVert_t@@PAVTLVertex@@@Z": "0x5200"
     },
     "d3d.ren@sdk24.2a": {
      "ours_InvokeModelHook_010630": "0x106e0",
@@ -2459,7 +2445,12 @@
      "r_SetupVertexLists": "0xf390",
      "___sti__d3d_model_core_cpp_a50f668c": "0x10e90",
      "w_GetLightVal": "0xe300",
-     "r_InitModelDraw": "0x10eb0"
+     "r_InitModelDraw": "0x10eb0",
+     "TransformNormal": "0xf190",
+     "TransformStartWarble": "0xf210",
+     "TransformWarble": "0xf230",
+     "?TransformStartNormal@@YAXXZ": "0xf180",
+     "?TCalcNone@@YIXPAUModelVert_t@@PAVTLVertex@@@Z": "0xf180"
     }
    },
    "defines": {

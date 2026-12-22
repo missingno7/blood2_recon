@@ -14,7 +14,7 @@ float g_ModelWarbleBetween;
 float g_ModelWarbleBetween;                  // B2 +0x52424
 float g_ModelWarbleOffset;                  // B2 +0x52428
 #endif
-DDWORD g_TempWarbleOffset;                       // existing common/drawmodel.cpp nominal type, B2 +0x52420
+DDWORD g_TempWarbleOffset;                       // type of its use in d3d_model_core.cpp, B2 +0x52420
 float g_ModelWarbleTableDiff[32];                    // B2 +0x5242c; sole candidate storage
 float g_ModelWarbleTable[32];                    // B2 +0x524ac; sole candidate storage
 

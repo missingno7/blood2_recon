@@ -133,7 +133,9 @@ d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	src/rende
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd80	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0x105f0	64	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TCalcEnvMap@@YIXPAUModelVert_t@@PAVTLVertex@@@Z	0x10de0	144	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TCalcNone@@YIXPAUModelVert_t@@PAVTLVertex@@@Z	0x5200	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TransformNormal@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10c50	128	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?TransformStartNormal@@YAXXZ	0x5200	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TransformStartWarble@@YAXXZ	0x10cd0	64	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TransformWarble@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10d10	208	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x10630	80	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp

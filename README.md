@@ -25,12 +25,12 @@ original game data. That port has not started. This repository is the verified b
 | LithTech engine client (Client.exe) | `██████████████████████████████` 100.0% | 2,291 / 2,291 | 422,165 / 422,165 |
 | LithTech engine server (Server.dll) | `██████████████████████████████`  99.2% | 1,548 / 1,550 | 187,808 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
-| Software renderer (soft.ren) | `█████████████████████████████░`  97.9% | 501 / 513 | 157,650 / 161,048 |
+| Software renderer (soft.ren) | `██████████████████████████████`  99.9% | 505 / 513 | 160,928 / 161,048 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████████`  99.5% | 5,174 / 5,188 | 1,056,809 / 1,061,805 |
-| **Whole game (engine + game code)** | `██████████████████████████████`  99.8% | — | 2,384,652 / 2,389,648 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████████`  99.8% | 5,178 / 5,188 | 1,060,087 / 1,061,805 |
+| **Whole game (engine + game code)** | `██████████████████████████████`  99.9% | — | 2,387,930 / 2,389,648 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.

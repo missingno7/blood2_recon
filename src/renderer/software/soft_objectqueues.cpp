@@ -139,31 +139,41 @@ void r_TermWorldModelList()
 // Shogo Linux/Mac r_RenderWorldModelList and retail soft.ren 0x21a80.
 // The first polygon's surface selects the two-sided pass for the instance.
 // The native polygon loop uses different plane tolerances for the two modes.
-// Unproven.
 void r_DrawWorldPoly(WorldPoly_t *pPoly, int mode, int reverse);
 
-// The same pair of restores as the retail D3D world-model queues.
-static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
+// As in d3d_DrawSolidWorldModels, restore both camera matrices after each model.
+// Linux 0x37005..0x37032 and 0x37afc..0x37b18 use the matrix addresses for
+// the two pairs of copies. The helper boundary and local names are inferred.
+static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform,
+                                       const DMatrix *pSavedView, const DMatrix *pSavedFull)
 {
-    g_ViewParams.m_mView = *pView;
-    g_ViewParams.m_FullTransform = *pFullTransform;
+    *pView = *pSavedView;
+    *pFullTransform = *pSavedFull;
 }
 
 void r_RenderWorldModelList()
 {
     const uint32 ours_SurfaceTranslucent = 1 << 3;
-    ViewParams *pParams = &g_ViewParams;
+    DMatrix savedView, savedFull;
+    DVector viewPos;
+    DMatrix *pView = &g_ViewParams.m_mView;
+    DMatrix *pFullTransform = &g_ViewParams.m_FullTransform;
+
     g_ClipMask = 0x3f;
     for(DLink *pLink = g_WorldModelList.m_pNext; pLink != &g_WorldModelList; pLink = pLink->m_pNext)
     {
         LT1WorldModelInstance *pModel = (LT1WorldModelInstance *)pLink->m_pData;
         WorldBsp_t *pBsp = (WorldBsp_t *)pModel->m_pWorldData->m_pOriginalBsp;
-        DMatrix savedView = pParams->m_mView;
-        DMatrix savedFull = pParams->m_FullTransform;
-        DVector viewPos;
-        MatMul(&g_ViewParams.m_mView, &savedView, (DMatrix *)&pModel->m_Transform);
-        MatMul(&g_ViewParams.m_FullTransform, &g_ViewParams.m_DeviceTimesProjection, &g_ViewParams.m_mView);
-        MatVMul_H(&viewPos, (DMatrix *)&pModel->m_BackTransform, &g_ViewParams.m_Pos);
+
+        savedView = *pView;
+        savedFull = *pFullTransform;
+
+        // Mac 0x167bc..0x167e8 uses one ViewParams base for both MatMul
+        // calls and MatVMul_H. The second product consumes the new view.
+        ViewParams *pParams = &g_ViewParams;
+        MatMul(&pParams->m_mView, &savedView, (DMatrix *)&pModel->m_Transform);
+        MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
+        MatVMul_H(&viewPos, (DMatrix *)&pModel->m_BackTransform, &pParams->m_Pos);
 
         int translucent = 0;
         if(pBsp->m_nPolies > 0 && (pBsp->m_ppPolies[0]->m_pSurface->m_Flags & ours_SurfaceTranslucent))
@@ -177,15 +187,17 @@ void r_RenderWorldModelList()
 
             if(translucent)
             {
-                if(VEC_DOT(viewPos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Distance > 0.001f)
+                if(VEC_DOT(pPoly->m_pSurface->m_pPlane->m_Normal, viewPos)
+                   - pPoly->m_pSurface->m_pPlane->m_Distance > 0.001f)
                     r_DrawWorldPoly(pPoly, translucent, 0);
                 else
                     r_DrawWorldPoly(pPoly, translucent, 1);
             }
-            else if(VEC_DOT(viewPos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Distance > 0.0001f)
+            else if(VEC_DOT(pPoly->m_pSurface->m_pPlane->m_Normal, viewPos)
+                   - pPoly->m_pSurface->m_pPlane->m_Distance > 0.0001f)
                 r_DrawWorldPoly(pPoly, translucent, 0);
         }
 
-        ours_RestoreViewTransforms(&savedView, &savedFull);
+        ours_RestoreViewTransforms(pView, pFullTransform, &savedView, &savedFull);
     }
 }
