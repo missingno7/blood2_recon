@@ -21,20 +21,21 @@
 
 
 
-// The view state the draw code fills each frame (d3d.ren 0x1005255c; layout from the binary; names ours).
-
-
+DLink g_Particles; // d3d 0x536ec, soft 0x5bef8
 
 #ifdef RENDERER_SOFT
+#ifndef SOFT_SDK242
 #include "../software/soft_particle_batch.h"
 #include "r_particle_draw.h"
+#endif
+
+void r_ParticlePreFrame()
+{
+	dl_TieOff(&g_Particles);
+}
 #else
 CMoArray<WORD>		g_ParticleIndices;		// 0x100536e0 the triangle list indices of PARTICLE_QUADS quads
-#endif
-DLink g_Particles;	// 0x100536ec
 
-
-#ifndef RENDERER_SOFT
 void r_ParticlePreFrame()
 {
 	uint32 i;
@@ -65,6 +66,7 @@ void r_ParticlePreFrame()
 
 #endif
 
+#ifndef SOFT_SDK242
 // The shared sphere clip test, expanded inline in r_ProcessParticles (this unit emits no copy: the
 // image's out-of-line copy at B2 0x2a1c0 and its constant belong to the polygrid unit, d3d_polygrid_queues.cpp).
 inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
@@ -134,3 +136,4 @@ void r_DrawTranslucentParticles()
 		}
 	}
 }
+#endif

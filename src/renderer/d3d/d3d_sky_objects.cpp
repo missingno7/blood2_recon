@@ -456,7 +456,7 @@ void r_DrawSkyObjects()
     {
         for(int i=g_pSceneDesc->m_nSkyObjects-1; i>=0; --i)
         {
-            DObject *object=g_pSceneDesc->m_pSkyObjects[i];
+            DObject *object=g_pSceneDesc->m_SkyObjects[i];
             if((object->m_Flags & FLAG_VISIBLE) && object->m_ObjectType==OT_WORLDMODEL)
                 r_DrawSkyWorldModel((WorldModelInstance_t *)object);
         }
@@ -495,7 +495,7 @@ void r_DrawSkyObjects()
 
     for(i=0; i < g_pSceneDesc->m_nSkyObjects; i++)
     {
-        pObject = g_pSceneDesc->m_pSkyObjects[i];
+        pObject = g_pSceneDesc->m_SkyObjects[i];
         if(!(pObject->m_Flags & FLAG_VISIBLE))
             continue;
 

@@ -20,7 +20,25 @@
 typedef char OursLineViewMatrixOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:-1];
 typedef char OursLineViewProjectionOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
-DLink g_LineSystems;           // B2 RVA 0x536c0
+static DLink g_LineSystems;           // B2 RVA 0x536c0
+void d3d_LineSystemPreFrame()
+{
+	dl_TieOff(&g_LineSystems);
+}
+
+void d3d_ProcessLineSystem(DObject *pObject)
+{
+	ObjectLink *pLink;
+
+	if(!g_CV_DrawLineSystems)
+		return;
+
+	pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+	pLink->m_pObject = pObject;
+	pLink->m_Link.m_pData = pLink;
+	dl_Insert(&g_LineSystems, &pLink->m_Link);
+}
+
 // d3d_SetupTransformation and ProjectVertexToScreen come from headers; their order fixes the constants at .data1
 // 0x10058da0.
 #include "lt1_object_transform.h"

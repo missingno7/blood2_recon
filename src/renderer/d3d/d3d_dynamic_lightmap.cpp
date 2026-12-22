@@ -11,27 +11,8 @@
 
 // OURS name: both native initializers and all channel lookups address one
 // contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
-WORD g_ClampTable[768];
-int g_SaturateTable[64];
-
-// FastLight console registration binds B2.1 +0x52b84 / SDK +0x48b74.
-// This C++ global label is OURS; existing registration ownership remains external.
-
-void r_InitClampTable()
-{
-#ifdef D3D_SDK242
-    WORD i;
-#else
-    int i;
-#endif
-
-    for(i=0; i < 256; i++)
-    {
-        g_ClampTable[i] = 0;
-        g_ClampTable[256+i] = (WORD)i;
-        g_ClampTable[512+i] = 255;
-    }
-}
+static WORD g_ClampTable[768];
+static int g_SaturateTable[64];
 
 // OURS: helper at B2.1 +0x369d0; it fills the 64-entry 16.16 attenuation LUT.
 void r_InitSaturateTable(float intensity)
@@ -48,6 +29,22 @@ void r_InitSaturateTable(float intensity)
         if(ramp > 1.0f)
             ramp = 1.0f;
         g_SaturateTable[i] = (int)(ramp * 65536.0f);
+    }
+}
+
+void r_InitClampTable()
+{
+#ifdef D3D_SDK242
+    WORD i;
+#else
+    int i;
+#endif
+
+    for(i=0; i < 256; i++)
+    {
+        g_ClampTable[i] = 0;
+        g_ClampTable[256+i] = (WORD)i;
+        g_ClampTable[512+i] = 255;
     }
 }
 

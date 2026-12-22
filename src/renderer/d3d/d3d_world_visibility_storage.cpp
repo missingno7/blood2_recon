@@ -5,4 +5,5 @@
 #include "libraries/stdlith/renderer/Dynarray.h"
 #include "d3d_gouraud_light_api.h"
 CMoArray<WorldPoly_t *> g_VisiblePolies(500);
+uint32 g_nVisiblePolies;
 typedef char OursWorldQueueSize[(sizeof(g_VisiblePolies)==12)?1:-1];

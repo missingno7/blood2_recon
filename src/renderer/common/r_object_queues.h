@@ -13,11 +13,7 @@ struct PolyQ_t;
 
 extern StructBank g_ObjectDrawBank; // d3d.ren 2.1 RVA 0x52ad8, soft.ren 2.1 RVA 0x3b978.
 extern StructBank g_PolyQBank, g_DLinkBank; // Object queue at d3d.ren 2.1 RVA 0x53018.
-extern DLink g_SolidSprites, g_TranslucentSprites; // soft.ren 2.1 RVAs 0x5c1d0, 0x5c1dc.
-extern DLink g_NoZSprites;
 extern DLink g_SolidModels, g_TranslucentModels; // d3d.ren 2.1 RVAs 0x523f0, 0x523e4.
-extern DLink g_SolidPolyGrids, g_TranslucentPolyGrids;
-extern DLink g_SolidWorldModels, g_TranslucentWorldModels;
 extern DLink g_Particles; // d3d.ren 2.1 RVA 0x536ec, soft.ren 2.1 RVA 0x5bef8.
 extern int g_nParticlesDrawn;
 

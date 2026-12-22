@@ -1,7 +1,7 @@
 // Blood II reconstruction -- shared declarations of the LT1 renderers (d3d.ren / soft.ren).
 // OURS (BEHAVIOR/ABI-derived): layouts from the verified renderer ABI (docs/seed_pass/renderer.md) and from the
 // binary; names follow the LT2.2 Talon / Jupiter renderer naming (d3d_*, g_p*) -- a hypothesis, not original
-// LT1 symbols (docs/seed_pass/renderer_avp2.md). Built with Intel C/C++ 2.4 against the DirectX 6.1 SDK headers
+// LT1 symbols (docs/seed_pass/renderer_avp2.md). Built with Intel C/C++ 3.0 (LithTech SDK 24.2a: 2.4) against the DirectX 6.1 SDK headers
 // (the renderers use IDirectDraw4 / IDirectDrawSurface4 / IDirect3DDevice3: DX6 interfaces, no DX7).
 #ifndef R_COMMON_H
 #define R_COMMON_H
@@ -157,14 +157,7 @@ void	*dalloc_z(unsigned long size);
 void	dfree(void *ptr);
 void	AddDebugMessage(int level, const char *pMsg, ...);
 
-struct OursModelHookData   // the SDK's ModelHookData (basedefs_de.h), declared again for the renderers
-{
-    HLOCALOBJ m_hObject;   // +0x00
-    uint32 m_Flags;        // +0x04, MHF_
-    uint32 m_ObjectFlags;  // +0x08, FLAG_
-    DVector *m_LightAdd;   // +0x0c, RGB 0..255
-};
-extern OursModelHookData g_ModelHookData;
+extern ModelHookData g_ModelHookData;
 
 struct D3DDeviceCaps
 {

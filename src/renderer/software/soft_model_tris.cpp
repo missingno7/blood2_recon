@@ -4,9 +4,10 @@
 #include "soft_model.h"
 #include "soft_polyraster.h"
 
+float g_TextureUMul, g_TextureVMul;
 uint8 *g_pTextureBytes;
 int g_TextureWidth, g_TextureHeight;
-float g_TextureUMul, g_TextureVMul;
+
 
 #define R_CLIPPOLY_TEMPLATE
 #include "d3d_clipper.h"
@@ -100,7 +101,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
     out[0] = &projected[0];
     out[1] = &projected[1];
     out[2] = &projected[2];
-    TLVertex **map = (TLVertex **)g_PseudoIndices;
+    TLVertex **map = g_PseudoIndices;
     UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
     ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
     int count = g_pModel->m_nTris - 2*g_LodNum;
@@ -229,7 +230,7 @@ void r_DrawModelTrisClipped(int mode, int flags)
     out[0] = &projected[0];
     out[1] = &projected[1];
     out[2] = &projected[2];
-    TLVertex **map = (TLVertex **)g_PseudoIndices;
+    TLVertex **map = g_PseudoIndices;
     UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
     ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
     int count = g_pModel->m_nTris - 2*g_LodNum;
@@ -322,7 +323,7 @@ void r_DrawModelTrisUnclipped(int mode, int flags)
 
     ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
     UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
-    TLVertex **map = (TLVertex **)g_PseudoIndices;
+    TLVertex **map = g_PseudoIndices;
     int count = g_pModel->m_nTris - 2*g_LodNum;
     while(count--)
     {

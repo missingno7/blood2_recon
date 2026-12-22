@@ -16,16 +16,18 @@ struct RPaletteColor
 	uint8			m_Unused, r, g, b;
 };
 
+// Shogo's g_MipmapMuls and the four IEEE words at soft.ren 0x37af0.
+static float g_MipmapMuls[4] = {1.0f, 0.5f, 0.25f, 0.125f};
 // The sentinels are already self-linked in the retail image's data section.
 DECLARE_DLIST(g_PaletteTables)
 DECLARE_DLINK(g_Textures)
-// Shogo's g_MipmapMuls and the four IEEE words at soft.ren 0x37af0.
-float g_MipmapMuls[4] = {1.0f, 0.5f, 0.25f, 0.125f};
-TexInfo_t g_CurrentTexture;
-TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;
-float g_uMul, g_vMul;		// texture coordinate scales of the current mip level
-float					g_LastBrightScale = 1.0f;		// 0x10037b1c (ours)
+float g_LastBrightScale = 1.0f;
 
+// Native soft.ren tables at 0x5c654 and 0x60254.
+uint32 g_dwTChunkLookupX[256], g_dwTChunkLookupY[15][256];
+float g_uMul, g_vMul;		// texture coordinate scales of the current mip level
+static TexInfo_t g_CurrentTexture;
+TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;
 
 void r_FreeTexture(SoftTexture_t *pTexture)
 {
@@ -426,9 +428,6 @@ void r_UpdateBrightScale()
 
 // Shogo's software texture manager initializes its 4-by-4 tile tables
 // and ties off the two lists (Blood II soft.ren 0x25e50).
-// Native soft.ren tables at 0x5c654 and 0x60254.
-uint32 g_dwTChunkLookupX[256], g_dwTChunkLookupY[15][256];
-
 int r_InitSoftTMan()
 {
 	for(int x=0; x < 256; ++x)

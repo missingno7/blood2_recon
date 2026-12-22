@@ -16,20 +16,37 @@ typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
 typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_Polies) == 0x20 ? 1 : -1];
 typedef char TagCheckObjectRadius[offsetof(DObject, m_Radius) == 0x60 ? 1 : -1];
 typedef char TagCheckContextFrame[offsetof(VisitPVSRequest, m_FrameCode) == 0x1c ? 1 : -1];
-#ifdef RENDERER_SOFT
 // VisitPVS initializes the traversal state used by its recursive walker.
-DObject **g_pMaxStackPos, **pNewList, **pTempObjects;
-VisitPVSRequest *g_pVisitPVSRequest;
-uint32 g_TraverseBit;
-uint8 *g_TraverseData;
+// Scratch lists shared by recursive calls to RecurseAndCallback.
 int nNewList;
-#endif
+DObject **pTempObjects, **pNewList;
+uint8 *g_TraverseData;
+uint32 g_TraverseBit;
+VisitPVSRequest *g_pVisitPVSRequest;
+DObject **g_pMaxStackPos;
 
-extern uint32 g_TraverseBit; // D3D +0x54fe8.
-extern uint8 *g_TraverseData; // D3D +0x54fec.
-extern DObject **pTempObjects; // D3D +0x555b8; callbacks may update globals.
-extern DObject **pNewList; // D3D +0x555b4.
-extern int nNewList; // D3D +0x555bc.
+void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
+{
+    DLink *pLink;
+    DObject *pObject;
+    for(pLink=pNode->m_Objects.m_pPrev; pLink!=&pNode->m_Objects; pLink=pLink->m_pPrev)
+    {
+        pObject=(DObject *)pLink->m_pData;
+        if(pObject->sd) return;
+        if(
+#ifndef D3D_SDK242
+           ppObjects < g_pMaxStackPos &&
+#endif
+           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
+        {
+            ppObjects[nObjects++] = pObject;
+        }
+    }
+}
+
+void DummyIterateObject(DObject *pObject, void *pUser) {}
+void DummyIterateLeaf(Leaf_t *pLeaf, void *pUser) {}
+int DummyPortalTest(UserPortal_t *pPortal) { return 1; }
 
 static inline uint8 ReadTraverseBit()
 {
@@ -188,6 +205,3 @@ void VisitPVS(VisitPVSRequest *pRequest)
         }
     }
 }
-
-void DummyIterateObject(DObject *pObject, void *pUser) {}
-void DummyIterateLeaf(Leaf_t *pLeaf, void *pUser) {}

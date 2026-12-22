@@ -64,9 +64,7 @@ struct PaletteData
 
 
 int		g_TextureSizes[NUM_TEXTURESIZES] = {4, 8, 16, 32, 64, 128, 256};		// 0x1004e920
-static uint32	g_SysToVidTicks;					// 0x1005346c "Sys to vid mem ticks: %d"
-static int		g_bTexMgrInitted;					// 0x10053470
-static uint32	g_HDToSysTicks;						// 0x10053474 "HD to system ticks: %d"
+
 
 DECLARE_DLINK(g_TextureFormatList);		// 0x1004e93c the enumerated formats
 DECLARE_DLIST(g_PaletteList);			// 0x1004e948 the PaletteDatas
@@ -75,15 +73,40 @@ uint32	g_LightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {4, 8, 16};					// 0x1004e964
 float	g_InvLightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {0.25f, 0.125f, 0.0625f};	// 0x1004e970
 uint32	g_LightingSurfaceCounts[NUM_LIGHTMAPSIZES] = {125, 72, 24};					// 0x1004e97c
 
+// The rest of the unit's globals (bss; names ours).
+// ------------------------------------------------------------------------------------------------------------------
+int				g_UploadCounts[NUM_TEXTURESIZES][NUM_TEXTURESIZES];	// 0x10053580 per (width, height) size index
+TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
+PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
+RTexture_t		*g_CurTex[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
+#ifdef D3D_SDK242
+float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture coordinate scale (u, v)
+#define LIGHTMAP_UVSCALE	g_LightmapUVScale
+#else
+float			g_TMul[2][2];				// 0x10053550 texture coordinate scale per stage (u, v)
+#define LIGHTMAP_UVSCALE	g_TMul[g_LightmapTextureStage]
+#endif
+StructBank		g_RTextureBank;						// 0x10053534 RTextures
+DLink			g_LightingSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053510 the video memory lightmap pages per size
+RTextureNode	*g_LightingUploadSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053504 system memory copy source per page size
+
+// DirectDraw pixel format diagnostics.
+char g_PFFlagString[128];
+static uint32	g_HDToSysTicks;						// 0x10053474 "HD to system ticks: %d"
+static int		g_bTexMgrInitted;					// 0x10053470
+static uint32	g_SysToVidTicks;					// 0x1005346c "Sys to vid mem ticks: %d"
+
+static uint8	g_PaletteRemap[256];				// 0x1005336c texture palette index -> master palette index
+static int		g_bRemapPalette;					// 0x10053368 ... through g_PaletteRemap
+static uint8	g_TextureSizeIndex[257];			// 0x10053264 size -> index of the next g_TextureSizes entry
+static int		g_bUseMasterPalette;				// 0x10053260 the texture being created uses the master palette
+
 static char *d3d_AddToString(char *pStr, const char *pToAdd)
 {
 	strcat(pStr, pToAdd);
 	strcat(pStr, " ");
 	return &pStr[strlen(pStr)];
 }
-
-// The flag string buffer (0x10053478). It must stay at file scope for the match (.bss order); its size is inferred.
-char g_PFFlagString[128];
 
 static char *d3d_GetPFFlagString(uint32 flags)
 {
@@ -317,30 +340,6 @@ static TextureFormat *d3d_GetLightmapTextureFormat()
 }
 
 // ------------------------------------------------------------------------------------------------------------------
-// The rest of the unit's globals (bss; names ours).
-// ------------------------------------------------------------------------------------------------------------------
-RTextureNode	*g_LightingUploadSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053504 system memory copy source per page size
-DLink			g_LightingSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053510 the video memory lightmap pages per size
-StructBank		g_RTextureBank;						// 0x10053534 RTextures
-#ifdef D3D_SDK242
-float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture coordinate scale (u, v)
-#define LIGHTMAP_UVSCALE	g_LightmapUVScale
-#else
-float			g_TMul[2][2];				// 0x10053550 texture coordinate scale per stage (u, v)
-#define LIGHTMAP_UVSCALE	g_TMul[g_LightmapTextureStage]
-#endif
-RTexture_t		*g_CurTex[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
-PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
-TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
-int				g_UploadCounts[NUM_TEXTURESIZES][NUM_TEXTURESIZES];	// 0x10053580 per (width, height) size index
-static int		g_bUseMasterPalette;				// 0x10053260 the texture being created uses the master palette
-static uint8	g_TextureSizeIndex[257];			// 0x10053264 size -> index of the next g_TextureSizes entry
-static int		g_bRemapPalette;					// 0x10053368 ... through g_PaletteRemap
-static uint8	g_PaletteRemap[256];				// 0x1005336c texture palette index -> master palette index
-
-
-
-
 extern int		g_CV_MasterPaletteMode;				// 0x10052c30 "MasterPaletteMode"
 
 

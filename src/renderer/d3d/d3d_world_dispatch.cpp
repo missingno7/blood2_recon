@@ -1,7 +1,7 @@
 // Single-pass world queue: r_QueueLMSinglePass groups polygons by texture, r_DrawLMPolies draws them (lit, fullbright
 // and panning-sky ones deferred to their own passes) and r_Set/UnsetSinglePassLMStates set the two texture stages.
 // d3d.ren 2.1 0x3da30, 0x3dfe0, 0x3e0a0, 0x3e190 (2.0 alike); SDK 24.2a 0x33aa0, 0x33b60, 0x33c90, its dispatcher
-// (0x32e00) is in d3d_worldpoly_singlepass.cpp. Also r_InitSkyPanInfo (0xabc0). Helper names are OURS.
+// (0x32e00) is in d3d_worldpoly_singlepass.cpp. Helper names are OURS.
 // Shogo Mac build: lm_singlepass.cpp (by code order).
 #include "r_common.h"
 #include "d3d_lightmap_vertex.h"
@@ -30,23 +30,8 @@ extern int r_IsFullbriteTexture(SharedTexture *,uint32);
 extern int r_DrawLMPoly(WorldPoly_t *);
 extern int r_DrawSPMTFullbrite(WorldPoly_t *);
 extern int r_DrawSPMTPanningSkyPoly(WorldPoly_t *);
+extern void r_InitSkyPanInfo();
 #endif
-float g_SkyPanScale[2],g_SkyPanOffsets[2];
-// OURS role label, B2 +abc0: texture scale divided by world panning scale.
-void r_InitSkyPanInfo()
-{
-    if (g_pPanningSkyInfo) {
-#ifdef D3D_SDK242
-        g_SkyPanScale[0]=g_LightmapUVScale[0]/g_pPanningSkyInfo->m_ScaleX;
-        g_SkyPanScale[1]=g_LightmapUVScale[1]/g_pPanningSkyInfo->m_ScaleZ;
-#else
-        g_SkyPanScale[0]=g_TMul[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_ScaleX;
-        g_SkyPanScale[1]=g_TMul[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_ScaleZ;
-#endif
-        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
-        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
-    }
-}
 
 #ifdef D3D_SDK242
 int d3d_BindWorldTexture(SharedTexture *shared,int stage)
@@ -80,54 +65,6 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
     return r_IsFullbriteTexture(shared,g_NormalTextureStage);
 }
 #endif
-
-void r_QueueLMSinglePass(WorldPoly_t *poly)
-{
-    // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
-    // neither allocation is checked.
-    SharedTexture *texture=poly->m_pSurface->m_pTexture;
-    TextureQ_t *q=texture->m_pQueues[0];
-    if (!q)
-    {
-        q=(TextureQ_t *)sb_Allocate(&g_TextureQBank);
-        q->m_pTexture=texture;
-        texture->m_pQueues[0]=q;
-        q->m_pPolies=0;
-        q->m_pNext=g_LMQHead;
-        g_LMQHead=q;
-    }
-    PolyQ_t *p=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
-    p->m_pNext=q->m_pPolies;
-    q->m_pPolies=p;
-    p->m_pPoly=poly;
-    p->m_ClipMask=g_ClipMask;
-}
-
-void r_SetSinglePassLMStates()
-{
-#ifdef D3D_SDK242
-    // Measured SDK-only calls at 33b63..33b92; B2 moved these to device setup.
-    g_pD3DDevice->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
-    g_pD3DDevice->SetTextureStageState(1,D3DTSS_TEXCOORDINDEX,1);
-#endif
-    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
-    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
-    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLORARG2,D3DTA_DIFFUSE);
-    if (g_CV_LightmapsOnly) {
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG1,D3DTA_TEXTURE);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG2,D3DTA_CURRENT);
-    } else {
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_MODULATE);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG1,D3DTA_TEXTURE);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG2,D3DTA_CURRENT);
-    }
-}
-void r_UnsetSinglePassLMStates()
-{
-    g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
-    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
-}
 
 #ifndef D3D_SDK242
 // B2 0x3da30. Its two stage binds expand the world-texture bind that the cached and panning passes also
@@ -279,3 +216,51 @@ void r_DrawLMPolies()
     g_LMQHead=0;
 }
 #endif
+
+void r_QueueLMSinglePass(WorldPoly_t *poly)
+{
+    // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
+    // neither allocation is checked.
+    SharedTexture *texture=poly->m_pSurface->m_pTexture;
+    TextureQ_t *q=texture->m_pQueues[0];
+    if (!q)
+    {
+        q=(TextureQ_t *)sb_Allocate(&g_TextureQBank);
+        q->m_pTexture=texture;
+        texture->m_pQueues[0]=q;
+        q->m_pPolies=0;
+        q->m_pNext=g_LMQHead;
+        g_LMQHead=q;
+    }
+    PolyQ_t *p=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
+    p->m_pNext=q->m_pPolies;
+    q->m_pPolies=p;
+    p->m_pPoly=poly;
+    p->m_ClipMask=g_ClipMask;
+}
+
+void r_SetSinglePassLMStates()
+{
+#ifdef D3D_SDK242
+    // Measured SDK-only calls at 33b63..33b92; B2 moved these to device setup.
+    g_pD3DDevice->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
+    g_pD3DDevice->SetTextureStageState(1,D3DTSS_TEXCOORDINDEX,1);
+#endif
+    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
+    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLORARG2,D3DTA_DIFFUSE);
+    if (g_CV_LightmapsOnly) {
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG2,D3DTA_CURRENT);
+    } else {
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_MODULATE);
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG1,D3DTA_TEXTURE);
+        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLORARG2,D3DTA_CURRENT);
+    }
+}
+void r_UnsetSinglePassLMStates()
+{
+    g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
+    g_pD3DDevice->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_MODULATE);
+}

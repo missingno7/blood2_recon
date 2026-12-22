@@ -1,27 +1,172 @@
+// The debug bounding box of a model (d3d.ren 0x26080..0x28440): the box of its animation drawn as twelve lines, clipped
+// with the shared line clipper (d3d_line_clipper.h). The vertical edges are expanded inline, the others call the helper.
+#include "r_slots.h"
+#include "d3d_device.h"
+#include "r_model.h"
+#include "d3d_texture.h"
+#include "ours_lt1_view_params.h"
+#include "matrix_ops.h"
+#include "3d_ops.h"
+// The SDK locator name of the same clipper.
+#ifdef D3D_SDK242
+#define ours_ClipLineSegment ours_ModelDebugClipSegment
+#endif
+#include "d3d_line_clipper.h"
+#include "r_projection.h"
+#include "lt1_project_vertex.h"
+#include "d3d_texture_types.h"
+#include "r_console_vars.h"
+#include "d3d_clip_state.h"
+#include "r_frame.h"
+#include "d3d_model_shadow_geometry.h"
+#include "dlink.h"
+#include <stddef.h>
+
+typedef char OursViewParams_ViewOffset[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
+typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXScale) == 0x21c) ? 1 : -1];
+
+// The SDK build shares this inline copy with r_DrawPolyGrid (0x248a0).
+#ifndef D3D_SDK242
+static
+#endif
+inline void r_DisableTexture()
+{
+    if (g_CurTex[g_NormalTextureStage])
+    {
+        g_pD3DDevice->SetTexture(0, 0);
+        g_CurTex[g_NormalTextureStage] = 0;
+    }
+}
+
+// OURS: B2 0x28370. Transforms two points to camera space, clips and projects them and draws one line. The
+// compiler also keeps it out of line.
+static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVector &b, uint32 color)
+{
+    TLVertex vertices[2];
+    vertices[1].color = color;
+    vertices[0].color = color;
+    vertices[0].m_Vec.x = a.x;
+    vertices[0].m_Vec.y = a.y;
+    vertices[0].m_Vec.z = a.z;
+    vertices[1].m_Vec.x = b.x;
+    vertices[1].m_Vec.y = b.y;
+    vertices[1].m_Vec.z = b.z;
+
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[0].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
+    if (ours_ClipLineSegment(vertices, 0x3f))
+    {
+        ProjectVertexToScreen(&vertices[0], &g_ViewParams);
+        ProjectVertexToScreen(&vertices[1], &g_ViewParams);
+        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX,
+                                    vertices, 2, D3DDP_DONOTCLIP);
+    }
+}
+
+// OURS: the same with the projection written out.
+static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVector &b, uint32 color)
+{
+    TLVertex vertices[2];
+    vertices[1].color = color;
+    vertices[0].color = color;
+    vertices[0].m_Vec.x = a.x;
+    vertices[0].m_Vec.y = a.y;
+    vertices[0].m_Vec.z = a.z;
+    vertices[1].m_Vec.x = b.x;
+    vertices[1].m_Vec.y = b.y;
+    vertices[1].m_Vec.z = b.z;
+
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[0].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
+    if (ours_ClipLineSegment(vertices, 0x3f))
+    {
+        {
+            TLVertex *pVert = &vertices[0];
+            ViewParams_t *pParams = &g_ViewParams;
+            float reciprocalZ = 1.0f / pVert->m_Vec.z;
+            pVert->rhw = reciprocalZ;
+            pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+            pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+            pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
+        }
+        {
+            TLVertex *pVert = &vertices[1];
+            ViewParams_t *pParams = &g_ViewParams;
+            float reciprocalZ = 1.0f / pVert->m_Vec.z;
+            pVert->rhw = reciprocalZ;
+            pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+            pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+            pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
+        }
+        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX,
+                                    vertices, 2, D3DDP_DONOTCLIP);
+    }
+}
+
+// B2 0x269b0: draws the box of the current model's animation dimensions, with the Z buffer off.
+void r_DrawModelBox()
+{
+    ModelInstance_t *object;
+    ModelAnim *pAnim;
+    DVector corners[8];
+    int i;
+
+#ifdef D3D_SDK242
+    r_DisableTexture();
+#else
+    d3d_DisableTexture();
+#endif
+    object = (ModelInstance_t *)g_pInstance;
+    if (object->m_AnimTracker.m_pCurAnim)
+    {
+        pAnim = object->m_AnimTracker.m_pCurAnim;
+
+        corners[0].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+        corners[0].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+        corners[0].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+        corners[1].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+        corners[1].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+        corners[1].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+        corners[2].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+        corners[2].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+        corners[2].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+        corners[3].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+        corners[3].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+        corners[3].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+        corners[4].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+        corners[4].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+        corners[4].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+        corners[5].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+        corners[5].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+        corners[5].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+        corners[6].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+        corners[6].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+        corners[6].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+        corners[7].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+        corners[7].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+        corners[7].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, 0);
+        for (i = 0; i < 4; i++)
+        {
+            ours_DrawModelDebugPerimeterEdge(corners[i + 4], corners[(i + 1) % 4 + 4], 0xffffffff);
+            ours_DrawModelDebugPerimeterEdge(corners[i], corners[(i + 1) % 4], 0xffffffff);
+            ours_DrawVerticalModelDebugEdge(corners[i], corners[i + 4], 0xffffffff);
+        }
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
+    }
+}
+
 // Model shadows (B2 0x28440) and the render states of the model passes (0x29190). Names are those of Shogo glx.ren
 // and Mac. Both are in one unit so that r_DrawModelShadows keeps its register entry. r_DoModelDrawing is in
 // drawmodel.cpp in the Shogo Mac build (assertion file name).
-#include <stddef.h>
-#include "ours_lt1_view_params.h"
-#include "r_slots.h"
-#include "d3d_texture_types.h"
-#include "d3d_device.h"
-#include "r_console_vars.h"
-#include "r_model.h"
-#include "d3d_clip_state.h"
-#include "d3d_texture.h"
-#include "r_frame.h"
-#include "matrix_ops.h"
-#include "3d_ops.h"
-#include "d3d_model_shadow_geometry.h"
 
 typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 extern float g_DistToModel;                   // B2 +0x1005240c
 extern float g_ModelBoundingRadius;                // B2 +0x10052404
-// Console variables (table entries 82 and 83; defaults 100 and 1).
-
-
 
 // In d3d_model_core.cpp and d3d_model_pose.cpp.
 extern void model_CreateTransforms2(Model *pModel, ModelAnim *animA,
@@ -34,29 +179,28 @@ extern void r_SetupShadowVertexLists(void);
 extern void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse);
 
 // OURS: MatMul of matrix_ops.h with the operands of m[3][2]*m[2][3] swapped, which the retail code requires.
-	static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
-	{
-		pDest->m[0][0] = pMat1->m[0][0]*pMat2->m[0][0] + pMat1->m[0][1]*pMat2->m[1][0] + pMat1->m[0][2]*pMat2->m[2][0] + pMat1->m[0][3]*pMat2->m[3][0];
-		pDest->m[1][0] = pMat1->m[1][0]*pMat2->m[0][0] + pMat1->m[1][1]*pMat2->m[1][0] + pMat1->m[1][2]*pMat2->m[2][0] + pMat1->m[1][3]*pMat2->m[3][0];
-		pDest->m[2][0] = pMat1->m[2][0]*pMat2->m[0][0] + pMat1->m[2][1]*pMat2->m[1][0] + pMat1->m[2][2]*pMat2->m[2][0] + pMat1->m[2][3]*pMat2->m[3][0];
-		pDest->m[3][0] = pMat1->m[3][0]*pMat2->m[0][0] + pMat1->m[3][1]*pMat2->m[1][0] + pMat1->m[3][2]*pMat2->m[2][0] + pMat1->m[3][3]*pMat2->m[3][0];
+static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
+{
+    pDest->m[0][0] = pMat1->m[0][0] * pMat2->m[0][0] + pMat1->m[0][1] * pMat2->m[1][0] + pMat1->m[0][2] * pMat2->m[2][0] + pMat1->m[0][3] * pMat2->m[3][0];
+    pDest->m[1][0] = pMat1->m[1][0] * pMat2->m[0][0] + pMat1->m[1][1] * pMat2->m[1][0] + pMat1->m[1][2] * pMat2->m[2][0] + pMat1->m[1][3] * pMat2->m[3][0];
+    pDest->m[2][0] = pMat1->m[2][0] * pMat2->m[0][0] + pMat1->m[2][1] * pMat2->m[1][0] + pMat1->m[2][2] * pMat2->m[2][0] + pMat1->m[2][3] * pMat2->m[3][0];
+    pDest->m[3][0] = pMat1->m[3][0] * pMat2->m[0][0] + pMat1->m[3][1] * pMat2->m[1][0] + pMat1->m[3][2] * pMat2->m[2][0] + pMat1->m[3][3] * pMat2->m[3][0];
 
-		pDest->m[0][1] = pMat1->m[0][0]*pMat2->m[0][1] + pMat1->m[0][1]*pMat2->m[1][1] + pMat1->m[0][2]*pMat2->m[2][1] + pMat1->m[0][3]*pMat2->m[3][1];
-		pDest->m[1][1] = pMat1->m[1][0]*pMat2->m[0][1] + pMat1->m[1][1]*pMat2->m[1][1] + pMat1->m[1][2]*pMat2->m[2][1] + pMat1->m[1][3]*pMat2->m[3][1];
-		pDest->m[2][1] = pMat1->m[2][0]*pMat2->m[0][1] + pMat1->m[2][1]*pMat2->m[1][1] + pMat1->m[2][2]*pMat2->m[2][1] + pMat1->m[2][3]*pMat2->m[3][1];
-		pDest->m[3][1] = pMat1->m[3][0]*pMat2->m[0][1] + pMat1->m[3][1]*pMat2->m[1][1] + pMat1->m[3][2]*pMat2->m[2][1] + pMat1->m[3][3]*pMat2->m[3][1];
+    pDest->m[0][1] = pMat1->m[0][0] * pMat2->m[0][1] + pMat1->m[0][1] * pMat2->m[1][1] + pMat1->m[0][2] * pMat2->m[2][1] + pMat1->m[0][3] * pMat2->m[3][1];
+    pDest->m[1][1] = pMat1->m[1][0] * pMat2->m[0][1] + pMat1->m[1][1] * pMat2->m[1][1] + pMat1->m[1][2] * pMat2->m[2][1] + pMat1->m[1][3] * pMat2->m[3][1];
+    pDest->m[2][1] = pMat1->m[2][0] * pMat2->m[0][1] + pMat1->m[2][1] * pMat2->m[1][1] + pMat1->m[2][2] * pMat2->m[2][1] + pMat1->m[2][3] * pMat2->m[3][1];
+    pDest->m[3][1] = pMat1->m[3][0] * pMat2->m[0][1] + pMat1->m[3][1] * pMat2->m[1][1] + pMat1->m[3][2] * pMat2->m[2][1] + pMat1->m[3][3] * pMat2->m[3][1];
 
-		pDest->m[0][2] = pMat1->m[0][0]*pMat2->m[0][2] + pMat1->m[0][1]*pMat2->m[1][2] + pMat1->m[0][2]*pMat2->m[2][2] + pMat1->m[0][3]*pMat2->m[3][2];
-		pDest->m[1][2] = pMat1->m[1][0]*pMat2->m[0][2] + pMat1->m[1][1]*pMat2->m[1][2] + pMat1->m[1][2]*pMat2->m[2][2] + pMat1->m[1][3]*pMat2->m[3][2];
-		pDest->m[2][2] = pMat1->m[2][0]*pMat2->m[0][2] + pMat1->m[2][1]*pMat2->m[1][2] + pMat1->m[2][2]*pMat2->m[2][2] + pMat1->m[2][3]*pMat2->m[3][2];
-		pDest->m[3][2] = pMat1->m[3][0]*pMat2->m[0][2] + pMat1->m[3][1]*pMat2->m[1][2] + pMat1->m[3][2]*pMat2->m[2][2] + pMat1->m[3][3]*pMat2->m[3][2];
+    pDest->m[0][2] = pMat1->m[0][0] * pMat2->m[0][2] + pMat1->m[0][1] * pMat2->m[1][2] + pMat1->m[0][2] * pMat2->m[2][2] + pMat1->m[0][3] * pMat2->m[3][2];
+    pDest->m[1][2] = pMat1->m[1][0] * pMat2->m[0][2] + pMat1->m[1][1] * pMat2->m[1][2] + pMat1->m[1][2] * pMat2->m[2][2] + pMat1->m[1][3] * pMat2->m[3][2];
+    pDest->m[2][2] = pMat1->m[2][0] * pMat2->m[0][2] + pMat1->m[2][1] * pMat2->m[1][2] + pMat1->m[2][2] * pMat2->m[2][2] + pMat1->m[2][3] * pMat2->m[3][2];
+    pDest->m[3][2] = pMat1->m[3][0] * pMat2->m[0][2] + pMat1->m[3][1] * pMat2->m[1][2] + pMat1->m[3][2] * pMat2->m[2][2] + pMat1->m[3][3] * pMat2->m[3][2];
 
-		pDest->m[0][3] = pMat1->m[0][0]*pMat2->m[0][3] + pMat1->m[0][1]*pMat2->m[1][3] + pMat1->m[0][2]*pMat2->m[2][3] + pMat1->m[0][3]*pMat2->m[3][3];
-		pDest->m[1][3] = pMat1->m[1][0]*pMat2->m[0][3] + pMat1->m[1][1]*pMat2->m[1][3] + pMat1->m[1][2]*pMat2->m[2][3] + pMat1->m[1][3]*pMat2->m[3][3];
-		pDest->m[2][3] = pMat1->m[2][0]*pMat2->m[0][3] + pMat1->m[2][1]*pMat2->m[1][3] + pMat1->m[2][2]*pMat2->m[2][3] + pMat1->m[2][3]*pMat2->m[3][3];
-		pDest->m[3][3] = pMat1->m[3][0]*pMat2->m[0][3] + pMat1->m[3][1]*pMat2->m[1][3] + pMat2->m[2][3]*pMat1->m[3][2] + pMat1->m[3][3]*pMat2->m[3][3];
-	}
-
+    pDest->m[0][3] = pMat1->m[0][0] * pMat2->m[0][3] + pMat1->m[0][1] * pMat2->m[1][3] + pMat1->m[0][2] * pMat2->m[2][3] + pMat1->m[0][3] * pMat2->m[3][3];
+    pDest->m[1][3] = pMat1->m[1][0] * pMat2->m[0][3] + pMat1->m[1][1] * pMat2->m[1][3] + pMat1->m[1][2] * pMat2->m[2][3] + pMat1->m[1][3] * pMat2->m[3][3];
+    pDest->m[2][3] = pMat1->m[2][0] * pMat2->m[0][3] + pMat1->m[2][1] * pMat2->m[1][3] + pMat1->m[2][2] * pMat2->m[2][3] + pMat1->m[2][3] * pMat2->m[3][3];
+    pDest->m[3][3] = pMat1->m[3][0] * pMat2->m[0][3] + pMat1->m[3][1] * pMat2->m[1][3] + pMat2->m[2][3] * pMat1->m[3][2] + pMat1->m[3][3] * pMat2->m[3][3];
+}
 
 // Shogo Mac r_GetSphereClipMask: sets the planes the sphere crosses; returns 0 when it is outside one.
 static inline int r_GetSphereClipMask(DVector *center, float radius,
@@ -124,17 +268,17 @@ void r_DrawModelShadows(DMatrix *objectTransform)
         DPlane *record = &pointRecordsStorage[acceptedCount];
         if (r_SetupShadowPlane(
                 &g_pInstance->m_Pos, record,
-                (DVector *)&g_ModelShadowLights[i * 3]) &&
+                &g_ModelShadowLights[i]) &&
             pointRecordsStorage[acceptedCount].m_Normal.y > 0.7f)
         {
             // The indices differ on purpose as in the binary: the light is i, the accepted slot acceptedCount. When a light was
             // skipped, pointVectorsStorage[i] is read before it was written.
             {
-                pointVectorsStorage[acceptedCount].x = -g_ModelShadowLights[i * 3 + 0];
+                pointVectorsStorage[acceptedCount].x = -g_ModelShadowLights[i].x;
                 pointVectorsStorage[acceptedCount].x = 200.0f * pointVectorsStorage[i].x;
-                pointVectorsStorage[acceptedCount].y = -g_ModelShadowLights[i * 3 + 1];
+                pointVectorsStorage[acceptedCount].y = -g_ModelShadowLights[i].y;
                 pointVectorsStorage[acceptedCount].y = 200.0f * pointVectorsStorage[i].y;
-                pointVectorsStorage[acceptedCount].z = -g_ModelShadowLights[i * 3 + 2];
+                pointVectorsStorage[acceptedCount].z = -g_ModelShadowLights[i].z;
                 pointVectorsStorage[acceptedCount].z = 200.0f * pointVectorsStorage[i].z;
                 VEC_ADD(pointVectorsStorage[acceptedCount], pointVectorsStorage[i], g_pInstance->m_Pos);
             }
@@ -182,7 +326,7 @@ void r_DrawModelShadows(DMatrix *objectTransform)
         DMatrix *parent = &parentStorage;
         DPlane *pointRecords = &pointRecordsStorage[i];
         DVector *pointScratch = &pointVectorsStorage[i];
-        DVector *shadowMatrixRow = (DVector *)&g_ModelShadowLights[i * 3];
+        DVector *shadowMatrixRow = &g_ModelShadowLights[i];
         r_SetupShadowMatrix(planeMatrix, pointRecords,
                                          pointScratch, shadowMatrixRow);
         MatMul(viewPlane, &g_ViewParams.m_mView, planeMatrix);
@@ -229,38 +373,16 @@ void r_DrawModelShadows(DMatrix *objectTransform)
 }
 
 // ---- The model passes. ----
-#include <stddef.h>
-#include "r_slots.h"
-#include "matrix_ops.h"
-#include "3d_ops.h"
-#include "dlink.h"
-
-
-
 
 extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
-
-
 
 extern uint32 g_CV_TextureModels;                        // B2 +0x1004e158; nonzero test
 uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backend GetRenderState output
 
-
 // In d3d_model_draw.cpp.
 extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
-extern void r_DrawModelShadows(DMatrix *objectTransform);
-extern void r_DrawModelBox(void);
 
 // Shogo names r_DisableTexture and r_SetTexture.
-static inline void r_DisableTexture()
-{
-    if (g_CurTex[g_NormalTextureStage])
-    {
-        g_pD3DDevice->SetTexture(0, 0);
-        g_CurTex[g_NormalTextureStage] = 0;
-    }
-}
-
 #ifndef D3D_SDK242
 // OURS: the texture of the chain that was made for this stage.
 static inline RTexture_t *ours_FindTextureStage(RTexture_t *texture, uint8 stage)

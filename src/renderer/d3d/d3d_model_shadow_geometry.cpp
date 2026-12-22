@@ -184,7 +184,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
     float rz[3];
     DVector pt0, pt1, pt2;
 
-    vertexMap = (TLVertex **)g_PseudoIndices;
+    vertexMap = g_PseudoIndices;
     pFace = g_pModel->m_pTris + g_LodNum * 2;
     pFaceEnd = g_pModel->m_pTris +
         g_pModel->m_nTris;
@@ -218,7 +218,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
                     if(pBatch == pBatchEnd)
                     {
 #ifdef D3D_SDK242
-                        ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+                        g_nCurrentModelTris += (pBatch - batch) / 3;
 #else
                         g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif
@@ -251,7 +251,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
                 if(pBatch + (nVerts - 2) * 3 >= pBatchEnd)
                 {
 #ifdef D3D_SDK242
-                    ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+                    g_nCurrentModelTris += (pBatch - batch) / 3;
 #else
                     g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif
@@ -271,7 +271,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
     if(pBatch != batch)
     {
 #ifdef D3D_SDK242
-        ours_ModelTriangleAccumulator += (pBatch - batch) / 3;
+        g_nCurrentModelTris += (pBatch - batch) / 3;
 #else
         g_nModelTrisDrawn += (pBatch - batch) / 3;
 #endif

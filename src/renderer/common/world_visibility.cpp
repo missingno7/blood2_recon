@@ -104,6 +104,31 @@ inline BOOL CMoArray<WorldPoly_t *, DefaultCache>::Insert(DWORD index, WorldPoly
     return TRUE;
 }
 
+// g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
+extern void r_QueueSkyClipperPoly(WorldPoly_t *pPoly); // D3D 0x2cd60.
+extern void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly); // D3D 0x22ae0.
+
+static void r_ProcessObject(DObject *pObject, void *pUser)
+{
+    // The opaque second callback argument is passed by the visibility walker, but not read here.
+#ifdef RENDERER_SOFT
+    if (!(pObject->m_Flags & FLAG_VISIBLE) || (pObject->m_Flags & FLAG_HARDWAREONLY) ||
+        !g_ObjectHandlers[pObject->m_ObjectType].m_ProcessObjectFn)
+        return;
+#endif
+    g_ObjectHandlers[pObject->m_ObjectType].m_ProcessObjectFn(pObject);
+    for (Attachment_t *pAttachment = pObject->m_Attachments;
+         pAttachment; pAttachment = pAttachment->m_pNext)
+    {
+        DObject *pAttached = (DObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);
+        if (pAttached && (pAttached->m_Flags & FLAG_VISIBLE) && pAttached->m_WTFrameCode != g_CurObjectFrameCode)
+        {
+            g_ObjectHandlers[pAttached->m_ObjectType].m_ProcessObjectFn(pAttached);
+            pAttached->m_WTFrameCode = g_CurObjectFrameCode;
+        }
+    }
+}
+
 // The fast tree also contains server objects. Stop at the first one in this link order.
 void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 {
@@ -127,50 +152,6 @@ void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
            !(pObject->m_Flags & FLAG_SKYOBJECT))
         {
             ppObjects[nObjects++] = pObject;
-        }
-    }
-}
-
-void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
-{
-    DLink *pLink;
-    DObject *pObject;
-    for(pLink=pNode->m_Objects.m_pPrev; pLink!=&pNode->m_Objects; pLink=pLink->m_pPrev)
-    {
-        pObject=(DObject *)pLink->m_pData;
-        if(pObject->sd) return;
-        if(
-#ifndef D3D_SDK242
-           ppObjects < g_pMaxStackPos &&
-#endif
-           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
-        {
-            ppObjects[nObjects++] = pObject;
-        }
-    }
-}
-
-// g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
-extern void r_QueueSkyClipperPoly(WorldPoly_t *pPoly); // D3D 0x2cd60.
-extern void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly); // D3D 0x22ae0.
-
-static void r_ProcessObject(DObject *pObject, void *pUser)
-{
-    // The opaque second callback argument is passed by the visibility walker, but not read here.
-#ifdef RENDERER_SOFT
-    if (!(pObject->m_Flags & FLAG_VISIBLE) || (pObject->m_Flags & FLAG_HARDWAREONLY) ||
-        !g_ObjectHandlers[pObject->m_ObjectType].m_ProcessObjectFn)
-        return;
-#endif
-    g_ObjectHandlers[pObject->m_ObjectType].m_ProcessObjectFn(pObject);
-    for (Attachment_t *pAttachment = pObject->m_Attachments;
-         pAttachment; pAttachment = pAttachment->m_pNext)
-    {
-        DObject *pAttached = (DObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);
-        if (pAttached && (pAttached->m_Flags & FLAG_VISIBLE) && pAttached->m_WTFrameCode != g_CurObjectFrameCode)
-        {
-            g_ObjectHandlers[pAttached->m_ObjectType].m_ProcessObjectFn(pAttached);
-            pAttached->m_WTFrameCode = g_CurObjectFrameCode;
         }
     }
 }

@@ -10,6 +10,25 @@
 #include "d3d_render_states.h"
 
 
+#include "r_console_vars.h"
+#include "r_model.h"
+
+void d3d_ProcessModel(DObject *pObject)
+{
+	DLink *pList;
+	ObjectLink *pLink;
+
+	if(g_CV_DrawModels && ((ModelInstance_t *)pObject)->m_AnimTracker.m_pModel)
+	{
+		pList = (pObject->m_ColorA == 255) ? &g_SolidModels : &g_TranslucentModels;
+
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(pList, &pLink->m_Link);
+	}
+}
+
 void d3d_DrawSolidModels()
 {
 	DLink *pCur, *pNext;

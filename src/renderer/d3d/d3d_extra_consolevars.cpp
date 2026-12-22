@@ -13,36 +13,22 @@
 
 typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3DPRIMCAPS,dwRasterCaps)==0x138)?1:-1];
 
-// Canonical existing renderer/device symbols.
-
-// Console-variable links identified in the shipping 20-byte RConVar table.
-// These OURS ordinary owners use the measured defaults. RConVar link/table
-// source remains an explicit integration dependency; no fixed placement is used.
-
-
-
-
-
-
-// Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
-// are independent C++ variables, with no fixed addresses or placement rules.
-// Raster caps at531dc belong to g_DeviceCaps.m_TriCaps, not a detached global.
-int g_bGammaInitted;
-float g_CurrentGamma;
-int g_bFogInitted;
-int g_CurrentFogEnable;
-int g_CurrentFogColor[3];    // red, green, blue
-float g_CurrentFogNearZ;
-float g_CurrentFogFarZ;
-float g_fFogColor[3];   // stores at +0,+4,+8
-float g_SpriteFogFactor[3];
-float g_FogDistance;
-int g_bMipmapBiasInitted;
-float g_CurrentMipmapBias;
-int g_bDitherInitted;
-int g_CurrentDither;
-int g_bBilinearInitted;
-int g_CurrentBilinear;
+extern int g_bGammaInitted;
+extern float g_CurrentGamma;
+extern int g_bFogInitted;
+extern int g_CurrentFogEnable;
+extern int g_CurrentFogColor[3];
+extern float g_CurrentFogNearZ;
+extern float g_CurrentFogFarZ;
+extern float g_fFogColor[3];
+extern float g_SpriteFogFactor[3];
+extern float g_FogDistance;
+extern int g_bMipmapBiasInitted;
+extern float g_CurrentMipmapBias;
+extern int g_bDitherInitted;
+extern int g_CurrentDither;
+extern int g_bBilinearInitted;
+extern int g_CurrentBilinear;
 
 void r_ReadExtraConsoleVariables()
 {

@@ -63,7 +63,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/networking/packet.h: CPacket::ReadType/WriteType | unaligned *(T*)&m_Data[pos] access | CPU: fault or slow on strict-alignment targets; UB under sanitizers | memcpy |
 | engine/core/lasm.cpp: vm_Number | float read from an unaligned code byte stream | CPU | memcpy |
 | engine/rendering/dtxmgr.cpp: dtx_Create (SectionHeader) | struct with char[15]+char[10]+DDWORD read with sizeof (3 padding bytes, size 32) | CC with different padding; LP64 size 40 | explicit field reads |
-| renderer/common/lt1_port_abi.h and about 250 size/offset asserts in engine and renderer: compile-time layout checks | 32-bit offsets of engine/renderer shared structs are asserted (clientmgr_lt1.h, servermgr_lt1.h, netmgr_lt1.h, de_mainworld.cpp, ...) | x64: these stop the build (useful map of assumptions) | keep as a 32-bit-only check; port replaces raw views |
+| renderer/common/r_common.h, tools/renderer_trace/abi_check.cpp and about 250 size/offset asserts in engine and renderer: compile-time layout checks | 32-bit offsets of engine/renderer shared structs are asserted (clientmgr_lt1.h, servermgr_lt1.h, netmgr_lt1.h, de_mainworld.cpp, ...) | x64: these stop the build (useful map of assumptions) | keep as a 32-bit-only check; port replaces raw views |
 
 ## Aliasing and type punning
 
@@ -71,7 +71,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 |---|---|---|---|
 | renderer/d3d/d3d_worldpoly_singlepass.cpp, d3d_world_lightmap_dualpass.cpp, d3d_world_material.cpp: lightmap setup | colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor) | CC: strict aliasing; CPU: byte order | memcpy or explicit packing |
 | renderer/d3d/d3d_extra_consolevars.cpp, d3d_sky_objects.cpp: fog state setup | float cvar bits passed to SetRenderState through *(DWORD*)& | CC: aliasing | bit_cast/memcpy |
-| renderer/d3d/d3d_extra_consolevars.cpp, d3d_init.cpp, d3d_renderer_tables.cpp: g_CV_MipmapBias | integer cvar holds float bits, read as *(float*)& | CC, x64 (long) | float cvar type |
+| renderer/d3d/d3d_extra_consolevars.cpp, d3d_init.cpp, renderer/common/common_stuff.cpp: g_CV_MipmapBias | integer cvar holds float bits, read as *(float*)& | CC, x64 (long) | float cvar type |
 | engine/core/lasm.cpp: lasm_PushFloat | float/unsigned long punning and union | CC, LP64 | memcpy, uint32 |
 | engine/public (DVector.h) and users of DRotation: VEC_INDEX, quat functions | vector/rotation struct used as float array ((float*)&v)[i]; quaternion = DVector + spin | CC: aliasing, padding | array union or accessors |
 | engine/core/impl_common.cpp: DMatrix indexing | m[i>>2][i&3] over the matrix | CC: optimiser may assume in-row index (already in range) | fine; keep index below 16 |
@@ -179,7 +179,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/public (client_de.h, server_de.h): ClientDE/ServerDE | function-pointer tables filled by the engine and called by game modules; order and signatures are the ABI | CC: keep all modules on one header and compiler; x64 new ABI | rebuild game with engine; no 1998 binaries |
 | engine/public (common_de.h, physics_lt.h, lmessage.h, dstream.h): virtual interfaces | virtual method order (MSVC groups overloads) shared across modules | CC: Itanium ABI differs (destructor slots, overloads) | same compiler for all modules |
 | engine/public/engineobjects, cpp_engineobjects: ClassDef tables | C and C++ views of the same class records; engine constructs game objects by size | x64, CC | one description |
-| renderer/common/lt1_port_abi.h, engine/rendering/render.cpp: RenderStruct | engine/renderer contract of fields and 34 callbacks at fixed offsets | x64 | shared real struct (see docs/renderer_modern_interface.md) |
+| renderer/common/r_common.h, tools/renderer_trace/abi_check.cpp, engine/rendering/render.cpp: RenderStruct | engine/renderer contract of fields and 34 callbacks at fixed offsets | x64 | shared real struct (see docs/renderer_modern_interface.md) |
 
 ## Old-compiler rules
 

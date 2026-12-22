@@ -1,9 +1,8 @@
-// Two 0x34-byte records and a pointer to each, built by static initializers (d3d.ren 2.1 0x22980). Nothing in the
-// renderer reads them; their type and the meaning of their members are unknown.
+// Two tagged records initialized at 0x22980. Only the constructor and pointer table survive in this build.
 #include "r_common.h"
 #include <stddef.h>
 
-struct OURS_D3DFormatPayload
+struct D3DFormatRecord
 {
     uint32 m_TypeTag;
     uint32 m_Unknown04;
@@ -19,7 +18,7 @@ struct OURS_D3DFormatPayload
     uint32 m_Unknown28;
     uint32 m_Unknown2c[2];
 
-    OURS_D3DFormatPayload(uint32 typeTag)
+    D3DFormatRecord(uint32 typeTag)
         : m_TypeTag(typeTag)
     {
         m_Unknown14 = m_Unknown10 = m_Unknown0c = m_Unknown08 = m_Unknown04 = 0;
@@ -30,16 +29,16 @@ struct OURS_D3DFormatPayload
 };
 
 typedef char D3DFormatWordSize[(sizeof(uint32) == 4) ? 1 : -1];
-typedef char D3DFormatPayloadSize[(sizeof(OURS_D3DFormatPayload) == 0x34) ? 1 : -1];
-typedef char D3DFormatWordOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown0c) == 0x0c) ? 1 : -1];
-typedef char D3DFormatTailOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown10) == 0x10) ? 1 : -1];
+typedef char D3DFormatPayloadSize[(sizeof(D3DFormatRecord) == 0x34) ? 1 : -1];
+typedef char D3DFormatWordOffset[(offsetof(D3DFormatRecord,m_Unknown0c) == 0x0c) ? 1 : -1];
+typedef char D3DFormatTailOffset[(offsetof(D3DFormatRecord,m_Unknown10) == 0x10) ? 1 : -1];
 
 // The tag 2 record lies below the tag 1 record; the pointers are in tag order.
-OURS_D3DFormatPayload g_OURS_D3DFormatPayloadTag1(1);
-OURS_D3DFormatPayload g_OURS_D3DFormatPayloadTag2(2);
-OURS_D3DFormatPayload *g_OURS_D3DFormatPayloadsByObservedTag[2] =
+D3DFormatRecord g_FormatRecord1(1);
+D3DFormatRecord g_FormatRecord2(2);
+D3DFormatRecord *g_FormatRecords[2] =
 {
-    &g_OURS_D3DFormatPayloadTag1,
-    &g_OURS_D3DFormatPayloadTag2
+    &g_FormatRecord1,
+    &g_FormatRecord2
 };
 

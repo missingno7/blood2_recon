@@ -83,9 +83,10 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 #include "r_object_transform.h"
 
 // OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).
+DVector g_ParticleColorScale;
 float g_ParticleLeft, g_ParticleTop;
 float g_ParticleRight, g_ParticleBottom;
-DVector g_ParticleColorScale;
+
 
 // Mode 1 transforms, culls and clips up to nCount screen-aligned quads and draws them; other modes only walk the list.
 // All quads have the system radius; no per-particle size or alpha. Returns the particle after the last one walked.

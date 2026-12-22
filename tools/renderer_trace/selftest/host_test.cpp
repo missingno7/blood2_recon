@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-#include "lt1_port_abi.h"
+#include "render_layout.h"
 
 static int g_Fail;
 #define CHECK(c, what) do { if (!(c)) { printf("FAIL: %s\n", what); g_Fail = 1; } else printf("ok:   %s\n", what); } while (0)
@@ -15,11 +15,11 @@ static int g_GetTextureCalls, g_UnknownCalls;
 static unsigned g_ConsoleVar = 0x1234;
 
 static void *__cdecl cbGetAttachment(void *, void *) { return 0; }
-static void *__cdecl cbGetTexture(LT1SharedTexture *, void *pOut) { ++g_GetTextureCalls; *(void **)pOut = (void *)0x5150; return (void *)0x5150; }
-static void __cdecl cbFreeTexture(LT1SharedTexture *) {}
-static LT1DEPalette *__cdecl cbDLinkToPalette(LT1Link *) { return 0; }
-static void *__cdecl cbGetPal(LT1DEPalette *) { return 0; }
-static void __cdecl cbSetPal(LT1DEPalette *, void *) {}
+static void *__cdecl cbGetTexture(SharedTexture *, void *pOut) { ++g_GetTextureCalls; *(void **)pOut = (void *)0x5150; return (void *)0x5150; }
+static void __cdecl cbFreeTexture(SharedTexture *) {}
+static DEPalette_t *__cdecl cbDLinkToPalette(DLink *) { return 0; }
+static void *__cdecl cbGetPal(DEPalette_t *) { return 0; }
+static void __cdecl cbSetPal(DEPalette_t *, void *) {}
 static void __cdecl cbRunConsole(char *) {}
 static void __cdecl cbCPrint(char *fmt, ...)
 {
@@ -33,13 +33,13 @@ static float __cdecl cbGetFloat(void *h) { return h == &g_ConsoleVar ? 3.25f : -
 static char *__cdecl cbGetString(void *) { return (char *)"str"; }
 static void __cdecl cbUnknown5() { ++g_UnknownCalls; }
 
-typedef void (__cdecl *SetupFn)(LT1RenderStruct *);
-typedef int (__cdecl *ModesFn)(LT1RMode **);
-typedef void (__cdecl *FreeModesFn)(LT1RMode *);
-typedef int (__cdecl *InitFn)(LT1RenderStructInit *);
+typedef void (__cdecl *SetupFn)(RenderStruct *);
+typedef int (__cdecl *ModesFn)(RMode **);
+typedef void (__cdecl *FreeModesFn)(RMode *);
+typedef int (__cdecl *InitFn)(RenderStructInit_t *);
 typedef void (__cdecl *VoidFn)();
-typedef void (__cdecl *BindFn)(LT1SharedTexture *, int);
-typedef int (__cdecl *SceneFn)(LT1SceneDesc *);
+typedef void (__cdecl *BindFn)(SharedTexture *, int);
+typedef int (__cdecl *SceneFn)(SceneDesc_t *);
 
 int main(int argc, char **argv)
 {
@@ -55,16 +55,16 @@ int main(int argc, char **argv)
     HMODULE h = LoadLibraryA(path);
     CHECK(h != NULL, "LoadLibrary(trace.ren) for enumeration");
     if (!h) return 1;
-    LT1RMode *modes = 0;
+    RMode *modes = 0;
     int nModes = ((ModesFn)GetProcAddress(h, "GetSupportedModes"))(&modes);
     CHECK(nModes == 1 && modes && modes->m_Width == 640 && !strcmp(modes->m_InternalName, "mock"),
           "GetSupportedModes forwarded (1 mode, 640, 'mock')");
-    LT1RMode mode = *modes;
+    RMode mode = *modes;
     ((FreeModesFn)GetProcAddress(h, "FreeModeList"))(modes);
     FreeLibrary(h);
 
     // r_InitRender: engine fills the callbacks, loads the DLL, calls RenderDLLSetup then Init.
-    static LT1RenderStruct rs;
+    static RenderStruct rs;
     memset(&rs, 0, sizeof(rs));
     void *cbs[13] = { (void *)cbGetAttachment, (void *)cbGetTexture, (void *)cbFreeTexture, (void *)cbDLinkToPalette,
                       (void *)cbGetPal, (void *)cbGetPal, (void *)cbSetPal, (void *)cbRunConsole, (void *)cbCPrint,
@@ -78,41 +78,41 @@ int main(int argc, char **argv)
     HMODULE hMock = GetModuleHandleA("mock.ren");
     CHECK(hMock != NULL, "real renderer (mock.ren) loaded by trace.ren");
     MEMORY_BASIC_INFORMATION mbi;
-    VirtualQuery(rs.m_Slots[LT1RS_Init], &mbi, sizeof(mbi));
+    VirtualQuery(reinterpret_cast<const void *>(rs.Init), &mbi, sizeof(mbi));
     if (level > 0) CHECK(mbi.AllocationBase == (void *)h, "Init slot points into trace.ren (thunk installed)");
     else CHECK(mbi.AllocationBase == (void *)hMock, "level 0: Init slot points straight into the real renderer");
 
-    LT1RenderStructInit init;
+    RenderStructInit_t init;
     memset(&init, 0, sizeof(init));
     init.m_Mode = mode;
-    int r = ((InitFn)rs.m_Slots[LT1RS_Init])(&init);
+    int r = ((InitFn)rs.Init)(&init);
     CHECK(r == 7, "Init return value forwarded (7)");
     CHECK(!strcmp(g_LastPrint, "init 42 x 1.50"), "varargs callback CPrint forwarded intact");
     float *pMockFloat = (float *)GetProcAddress(hMock, "g_LastFloat");
     (void)pMockFloat;
 
     static unsigned tex[16];
-    BindFn bind = (BindFn)rs.m_Slots[LT1RS_BindTexture];
-    bind((LT1SharedTexture *)tex, 5);
+    BindFn bind = (BindFn)reinterpret_cast<BindFn>(rs.BindTexture);
+    bind((SharedTexture *)tex, 5);
     CHECK(tex[2] == 0xB0DE0005u, "BindTexture forwarded with both arguments; renderer +0x08 write visible");
     CHECK(g_GetTextureCalls == 1, "renderer->engine GetTexture callback forwarded");
 
-    LT1SceneDesc desc;
+    SceneDesc_t desc;
     memset(&desc, 0, sizeof(desc));
     desc.m_DrawMode = 2;
     desc.m_ModelHookUser = tex;
-    r = ((SceneFn)rs.m_Slots[LT1RS_RenderScene])(&desc);
+    r = ((SceneFn)rs.RenderScene)(&desc);
     CHECK(r == 20, "RenderScene return forwarded (20)");
     CHECK(tex[2] == 0xB0DE0009u, "renderer re-entered its own slot through the RenderStruct");
     CHECK(g_UnknownCalls == 1, "UnknownFunc_5 callback forwarded");
     CHECK(g_GetTextureCalls == 2, "nested callback inside re-entrant slot forwarded");
 
     // Float return through the callback thunk: call it directly as the renderer would.
-    float fv = rs.GetVarValueFloat(&g_ConsoleVar);
+    float fv = rs.GetVarValueFloat(reinterpret_cast<HCONSOLEVAR>(&g_ConsoleVar));
     CHECK(fv == 3.25f, "float-returning callback (st0) preserved through the thunk");
 
     // r_TermRender: Term, then FreeLibrary.
-    ((VoidFn)rs.m_Slots[LT1RS_Term])();
+    ((VoidFn)rs.Term)();
     int restored = 1, i;
     for (i = 0; i < 13; ++i) if (((void **)&rs)[i] != cbs[i]) restored = 0;
     CHECK(restored, "Term restored all 13 engine callbacks in the RenderStruct");

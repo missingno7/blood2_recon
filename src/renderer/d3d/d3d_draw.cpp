@@ -58,7 +58,7 @@ struct DEPalette_t
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
 struct RTexture_t;
-DECLARE_STRUCTBANK(g_PolyQBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
+
 
 // Console variables (common_stuff's table; names: glx.ren)
 extern int		g_CV_LightAddPoly;			// 0x1004e120
@@ -81,29 +81,35 @@ extern int		g_nHardwareTriangles;		// 0x100529e8
 
 
 // The poly routing of the world draw (who draws / queues each kind of world poly).
-PolyFn		g_GouraudFn;					// 0x10052cdc
-PolyFn		g_FlatFn;						// 0x10052ce0
-PolyFn		g_LightmapFn;					// 0x10052ce4
-PolyFn		g_PanningSkyFn;					// 0x10052ce8
-int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
-int			g_bGouraudFullbrites;			// 0x10052cec
-uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
-PolyQ_t		*g_FlatQHead;					// 0x10052ff0
-TextureQ_t	*g_GouraudQHead;				// 0x10052ff4
-TextureQ_t		*g_LMQHead;						// 0x10052ff8
-StructBank	g_TextureQBank;					// 0x10052ffc
-StructBank	g_SkyClipperBank;				// 0x10053034
-int			g_VertexQCount;					// 0x10053054
 DVector		g_PrevLightScale(5.0f, 5.0f, 5.0f);	// 0x1005305c the light scale the tables were built for
-int			g_bLightSaturateInitted;		// 0x10052c60
-float		g_CV_OldLightSaturate;			// 0x10052c64
-int			g_bWarbleScaleInitted;			// 0x10052b50
-float		g_CurrentWarbleScale;			// 0x10052b4c
-uint32		g_CloudMapSize[2];				// 0x10052cac
-uint32		g_CloudMapMask[2];				// 0x10052ca4
-uint32		g_ClipMask;						// 0x10052554 (the clip planes of the poly being drawn)
-SharedTexture	*g_pLastCloudMap;				// 0x10052ca0 the cloud map g_pCloudMapIntensity was made from
-uint8		*g_pCloudMapIntensity;			// 0x10052cb4 its grey levels (CloudMapSize[0] x [1] bytes)
+TLVertex *g_VertexQ;
+int			g_VertexQCount;					// 0x10053054
+int g_VertexQSize;
+
+StructBank	g_SkyClipperBank;				// 0x10053034
+DECLARE_STRUCTBANK(g_PolyQBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
+StructBank	g_TextureQBank;					// 0x10052ffc
+TextureQ_t		*g_LMQHead;						// 0x10052ff8
+TextureQ_t	*g_GouraudQHead;				// 0x10052ff4
+PolyQ_t		*g_FlatQHead;					// 0x10052ff0
+uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
+
+int			g_bGouraudFullbrites;			// 0x10052cec
+PolyFn		g_PanningSkyFn;					// 0x10052ce8
+PolyFn		g_LightmapFn;					// 0x10052ce4
+PolyFn		g_FlatFn;						// 0x10052ce0
+PolyFn		g_GouraudFn;					// 0x10052cdc
+int g_nRendersSinceClear;
+static int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
+
+extern int			g_bLightSaturateInitted;
+extern float		g_CV_OldLightSaturate;
+extern int			g_bWarbleScaleInitted;
+extern float		g_CurrentWarbleScale;
+extern uint32		g_CloudMapSize[2];
+extern uint32		g_CloudMapMask[2];
+extern SharedTexture	*g_pLastCloudMap;
+extern uint8		*g_pCloudMapIntensity;
 
 void	r_QueueGouraudPoly(WorldPoly_t *pPoly);		// 0x10022a20
 void	r_QueuePanningSkyPoly(WorldPoly_t *pPoly);	// 0x1000ab60
@@ -719,7 +725,7 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 
 			cnt_StartCounter(&cnt);
 			r_FlushObjectQueues();
-			*g_pSceneDesc->m_pTicks_RenderObjects += cnt_EndCounter(&cnt);
+			*g_pSceneDesc->m_pTicks_Render_Objects += cnt_EndCounter(&cnt);
 
 			r_DrawLightAddPoly(&pDesc->m_GlobalLightAdd);
 		}

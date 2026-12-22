@@ -22,7 +22,16 @@ typedef char OursSkyAssert_Poly[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char OursSkyAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1:-1];
 
-ViewParams_t g_SkyParams;                   // B2 D3D RVA 0x53750; OURS label.
+// Each link holds a sky-portal WorldPoly_t.
+#ifdef RENDERER_SOFT
+DLink g_SkyClipperPolies;
+#else
+static DLink g_SkyClipperPolies;
+#endif
+// Shogo soft.ren 0x58160 reserves 100 vertices next to g_SkyParams.
+// B2 uses a stack buffer but retains all 3200 bytes at 0x53b1c / 0x3bfdc.
+TLVertex g_SkyClipVerts[100];
+ViewParams_t g_SkyParams;
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53740.
 
 // d3d_clipper.h must come here: its discarded copies put their constants at the head of this unit's .data1 (0x58ed0;
@@ -36,7 +45,6 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53
 extern int r_InitFrustrum2(ViewParams_t *, ViewBoxDef_t *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 
-static DLink g_SkyClipperPolies;	// m_pData is the sky-portal WorldPoly_t
 
 void r_InitSkyClipperPolies()
 {

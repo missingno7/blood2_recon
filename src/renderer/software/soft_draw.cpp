@@ -12,34 +12,6 @@ void d3d_BlitToScreen3D(BlitRequest *pRequest)
 	d3d_ReallyBlitToScreen(pRequest);
 }
 
-void d3d_Clear(LTRect *pRect, uint32 flags)
-{
-	DDBLTFX fx;
-	RECT rect;
-
-	if(!g_pOffscreen)
-		return;
-
-	if(flags & CLEARSCREEN_SCREEN)
-	{
-		memset(&fx, 0, sizeof(fx));
-		fx.dwSize = sizeof(fx);
-		rect.left = pRect->left;
-		rect.top = pRect->top;
-		rect.right = pRect->right;
-		rect.bottom = pRect->bottom;
-		g_pOffscreen->Blt(&rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx);
-	}
-}
-
-int r_PostInitializeDevice()
-{
-	r_InitObjectModules();
-	r_DrawCommonInit();
-	d3d_NullPreFrameCallback();
-	return 0;
-}
-
 // Blood II soft.ren 0x23ec0. Shogo calls this slot r_RenderScene.
 // The framebuffer lock supplies the colour pitch. The depth buffer has its own pitch.
 void r_SoftwareDraw();
@@ -71,4 +43,32 @@ int d3d_RenderScene(SceneDesc_t *scene)
   g_pOffscreen->Unlock(0);
  }
  return 0;
+}
+
+void d3d_Clear(LTRect *pRect, uint32 flags)
+{
+	DDBLTFX fx;
+	RECT rect;
+
+	if(!g_pOffscreen)
+		return;
+
+	if(flags & CLEARSCREEN_SCREEN)
+	{
+		memset(&fx, 0, sizeof(fx));
+		fx.dwSize = sizeof(fx);
+		rect.left = pRect->left;
+		rect.top = pRect->top;
+		rect.right = pRect->right;
+		rect.bottom = pRect->bottom;
+		g_pOffscreen->Blt(&rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx);
+	}
+}
+
+int r_PostInitializeDevice()
+{
+	r_InitObjectModules();
+	r_DrawCommonInit();
+	d3d_NullPreFrameCallback();
+	return 0;
 }

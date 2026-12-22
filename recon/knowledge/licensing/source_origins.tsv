@@ -382,8 +382,6 @@ src/renderer/common/lt1_light_grid.h	project	GPL-2.0-or-later		0	0	8
 src/renderer/common/lt1_light_grid_sample.h	adapted	GPL-2.0-or-later		0	0	78
 src/renderer/common/lt1_object_transform.h	jupiter	GPL-2.0-or-later		0	81	81
 src/renderer/common/lt1_particle.h	project	GPL-2.0-or-later		0	0	3
-src/renderer/common/lt1_port_abi.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/lt1_port_abi.h	project	GPL-2.0-or-later		2	5	5
 src/renderer/common/lt1_project_vertex.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/lt1_segment_query.h	project	GPL-2.0-or-later		0	0	12
 src/renderer/common/ours_light_poly_bounds.h	project	GPL-2.0-or-later		0	0	0
@@ -445,7 +443,6 @@ src/renderer/d3d/d3d_drawstate.cpp	project	GPL-2.0-or-later		2	5	7
 src/renderer/d3d/d3d_dynamic_lightmap.cpp	project	GPL-2.0-or-later		2	3	5
 src/renderer/d3d/d3d_extra_consolevars.cpp	project	GPL-2.0-or-later		0	4	10
 src/renderer/d3d/d3d_fill_info.cpp	project	GPL-2.0-or-later		0	1	3
-src/renderer/d3d/d3d_globals.cpp	project	GPL-2.0-or-later		0	4	2
 src/renderer/d3d/d3d_gouraud_light_api.h	project	GPL-2.0-or-later		0	25	25
 src/renderer/d3d/d3d_gouraud_lights.h	project	GPL-2.0-or-later		2	3	5
 src/renderer/d3d/d3d_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_init.cpp	1	8	26
@@ -457,7 +454,6 @@ src/renderer/d3d/d3d_line_systems.cpp	project	GPL-2.0-or-later		1	4	9
 src/renderer/d3d/d3d_list_device_caps.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_model_backend.cpp	project	GPL-2.0-or-later		0	6	5
 src/renderer/d3d/d3d_model_core.cpp	project	GPL-2.0-or-later		0	0	9
-src/renderer/d3d/d3d_model_debug_bounds.cpp	project	GPL-2.0-or-later		1	1	5
 src/renderer/d3d/d3d_model_draw.cpp	project	GPL-2.0-or-later		0	4	6
 src/renderer/d3d/d3d_model_module_lifecycle.cpp	project	GPL-2.0-or-later		0	14	0
 src/renderer/d3d/d3d_model_pose.cpp	project	GPL-2.0-or-later		1	12	11
@@ -478,7 +474,6 @@ src/renderer/d3d/d3d_polygrid_queues.cpp	project	GPL-2.0-or-later		4	8	7
 src/renderer/d3d/d3d_quat_convert.cpp	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	0	0	0
 src/renderer/d3d/d3d_render_context.h	project	GPL-2.0-or-later		0	0	8
 src/renderer/d3d/d3d_render_states.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_renderer_tables.cpp	project	GPL-2.0-or-later		0	1	2
 src/renderer/d3d/d3d_sky.cpp	project	GPL-2.0-or-later		1	5	6
 src/renderer/d3d/d3d_sky_objects.cpp	project	GPL-2.0-or-later		0	3	9
 src/renderer/d3d/d3d_surface.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_surface.cpp	0	30	52
@@ -531,9 +526,9 @@ src/renderer/software/soft_scanline.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_sky.cpp	project	GPL-2.0-or-later		2	5	2
 src/renderer/software/soft_spans.cpp	project	GPL-2.0-or-later		0	5	5
 src/renderer/software/soft_spans.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_state.cpp	project	GPL-2.0-or-later		0	5	5
 src/renderer/software/soft_stipple.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_stipple.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_stipple_skip.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_stubs.cpp	project	GPL-2.0-or-later		0	20	20
 src/renderer/software/soft_texture.cpp	project	GPL-2.0-or-later		4	11	10
 src/renderer/software/soft_triangles.cpp	project	GPL-2.0-or-later		0	0	0

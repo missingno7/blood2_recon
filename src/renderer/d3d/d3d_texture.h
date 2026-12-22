@@ -18,7 +18,7 @@ extern float g_TMul[2][2]; // d3d.ren 2.1 RVA 0x53550, per-stage UV scale.
 extern float g_NormalTextureUScale, g_NormalTextureVScale; // SDK 24.2a RVAs 0x4954c, 0x49548.
 extern float g_LightmapUVScale[2]; // SDK 24.2a RVA 0x49540.
 extern TextureFormat *g_TextureFormats[5]; // d3d.ren 2.1 RVA 0x5356c, FORMAT_LIGHTMAP is index 4.
-extern int g_SurfaceMemoryCaps; // d3d.ren 2.1 RVA 0x52c8c, controls DDSCAPS_VIDEOMEMORY in common_init.
+extern int g_MemoryMask; // d3d.ren 2.1 RVA 0x52c8c, controls DDSCAPS_VIDEOMEMORY in common_init.
 extern int g_BitDepth; // d3d.ren 2.1 RVA 0x52c94, SetDisplayMode bit depth.
 extern int g_bPowerVR; // d3d.ren 2.1 RVA 0x5320c, set for the PowerVR.
 extern int g_nLightTextureUploads; // d3d.ren 2.1 RVA 0x529dc, reset each frame.

@@ -16,6 +16,13 @@ CSLEdgeTable *g_pEdgeTable;
 CSLRenderer g_slRenderer;
 CPolyRasterize g_polyRasterize;
 
+// Destination surface and depth buffer for the software pass.
+int g_ScreenPitch, g_ScreenPitchWords;
+uint8 *g_pScreenBytes;
+uint32 g_dwScreenHeight, g_dwScreenWidth, g_dwScreenWidthFixed;
+int g_ZPitch, g_ZBPitchDWords;
+uint32 *g_pZbuffer;
+
 void r_UpdateBrightScale();
 void r_InitSkyClipperPolies();
 void r_InitWorldModelList();

@@ -1,5 +1,5 @@
-// Shogo Mac soft_draw.cpp contains r_TermExtra.
-// Blood II soft.ren 0x141d0 and 0x14210.
+// Software device shutdown, soft.ren 0x141d0 and 0x14210 (beside soft_device.cpp in the original; Shogo Mac
+// soft_draw.cpp contains r_TermExtra), and device initialization, soft.ren 0x240d0 and SDK 24.2a 0x20930.
 #include <stdlib.h>
 #include "r_slots.h"
 #include "d3d_texture.h"
@@ -8,8 +8,8 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-uint32 *g_ZBuffer;
-extern int g_ZBPitch; // soft_draw.cpp, +0x40044
+extern int g_ZBPitch;
+extern uint32 *g_ZBuffer;
 StructBank g_SLPolygonStructBank, g_SLEdgeStructBank;
 void d3d_FreePaletteTables();
 void r_DrawCommonTerm();
@@ -42,7 +42,6 @@ void r_TermExtra()
     sb_Term(&g_SLPolygonStructBank);
 }
 
-
 // The software version of the common InitDevice slot initializes the tables
 // from Shogo's r_InitExtra before creating the Windows display surfaces.
 // Reconstructed from soft.ren 2.1 RVA 0x240d0.
@@ -56,9 +55,9 @@ struct D3DDeviceNode
     char m_Description[100];
 };
 
-extern int g_SysMem;
-unsigned char g_nShiftTable[1 << 14];
-float g_fRecipTable[8192], g_fRecipTableFixedPoint[8192];
+extern int g_bDrawToSystemMemory;
+extern unsigned char g_nShiftTable[];
+extern float g_fRecipTable[], g_fRecipTableFixedPoint[];
 
 void d3d_FreeDDraw();
 int r_InitSoftTMan();
@@ -121,7 +120,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
     if(overlays)
         AddDebugMessage(0, "This device supports %s overlays!", scaledOverlays ? "scaled" : "unscaled");
 
-    if(g_bRunWindowed || g_SysMem || g_ScreenScaleX != 1 || g_ScreenScaleY != 1)
+    if(g_bRunWindowed || g_bDrawToSystemMemory || g_ScreenScaleX != 1 || g_ScreenScaleY != 1)
     {
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(desc);
@@ -136,7 +135,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(desc);
-        desc.ddsCaps.dwCaps = g_SurfaceMemoryCaps;
+        desc.ddsCaps.dwCaps = g_MemoryMask;
         desc.dwBackBufferCount = 0;
         desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
         desc.dwWidth = pInit->m_Mode.m_Width;

@@ -34,14 +34,20 @@ struct D3DDeviceNode
 	char		m_Description[100];		// +0x88
 };
 
-RMode				*g_pModeList;			// Genuine sibling source name/type; native initial NULL.
-D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
+LPDIRECTDRAW4 g_pDirectDraw;
+LPDIRECTDRAWSURFACE4 g_pPrimary;
+LPDIRECTDRAWSURFACE4 g_pBackBuffer;
+LPDIRECTDRAWSURFACE4 g_pOffscreen;
+LPDIRECTDRAWSURFACE4 g_pZBuffer;
+LPDIRECTDRAWCOLORCONTROL g_pColorControl;
+
 DECLARE_STRUCTBANK(g_ObjectDrawBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
+RMode *g_pModeList;
+D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
-extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable
+extern int				g_bDrawToSystemMemory;				// 0x10052c70: the "SysMem" console variable
 extern int				g_bSoftwareMMX, g_bSoftwareRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
-// Cache flags of the console variables. In d3d.ren d3d_extra_consolevars and d3d_draw own the first six. The last one
-// is the frame counter of common_draw.
+// The console variable caches are reset on device initialization.
 extern int g_bBilinearInitted, g_bDitherInitted;
 extern int g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted;
 extern int g_bWarbleScaleInitted, g_nFramesDrawn;
@@ -216,12 +222,12 @@ int d3d_Init(RenderStructInit_t *pInit)
 	pWindowed = g_pStruct->GetVarValueString(g_pStruct->GetConsoleVar("windowed"));
 	g_bRunWindowed = pWindowed ? (atoi(pWindowed) == 1) : 0;
 
-	g_SysMem = (int)g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("SysMem"));
+	g_bDrawToSystemMemory = (int)g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("SysMem"));
 
 	g_hWnd = pInit->m_hWnd;
 	g_BitDepth = 16;
 	g_bSoftware = 0;
-	g_SurfaceMemoryCaps = 0x4000;
+	g_MemoryMask = 0x4000;
 	g_ScreenScaleX = g_ScreenScaleY = 1;
 #ifdef RENDERER_SOFT
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("pixeldouble")) != 0.0f)
@@ -230,7 +236,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 	g_ScreenHeight = pInit->m_Mode.m_Height / g_ScreenScaleY;
 	g_BitDepth = 16;
 	g_bSoftware = 1;
-	g_SurfaceMemoryCaps = 0x800;
+	g_MemoryMask = 0x800;
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("d3dmmx")) == 1.0f)
 	{
 		g_bSoftwareMMX = 1;

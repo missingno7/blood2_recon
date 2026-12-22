@@ -22,7 +22,7 @@
 //    run above 100 fps advances the game faster than real time and distorts every behavioural comparison.
 //  * level 0: no thunks at all (pure pass-through: the engine calls the real slots directly).
 //
-// Structured reads of engine/renderer memory use the canonical layouts in src/renderer/common/lt1_port_abi.h
+// Structured reads of engine/renderer memory use the canonical layouts in the native renderer and world headers
 // and are guarded by SEH (an unreadable pointer becomes "null"/"bad" in the log, never a crash).
 // Output: JSON lines (one record per line). No asset content is written: textures and worlds are identified by
 // file name, objects by pointer + object id.
@@ -33,16 +33,59 @@
 #include <string.h>
 #include <stdarg.h>
 #include <ctype.h>
-#include "lt1_port_abi.h"
+#include "render_layout.h"
+#include "r_model.h"
+#include "r_world_model.h"
+#include "world_bsp_lt1.h"
 
 #if !defined(_M_IX86)
 #error trace.ren must be built for 32-bit x86 (the LithTech 1 .ren ABI is 32-bit only)
 #endif
 
 // ----------------------------------------------------------------------------------------------- call table
-enum { NUM_CALLBACKS = 13, NUM_SLOTS = 34, NUM_FUNCS = NUM_CALLBACKS + NUM_SLOTS };
+enum {
+    LT1RS_Init = (offsetof(RenderStruct, Init) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_Term = (offsetof(RenderStruct, Term) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_SetSoftSky = (offsetof(RenderStruct, SetSoftSky) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_BindTexture = (offsetof(RenderStruct, BindTexture) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_UnbindTexture = (offsetof(RenderStruct, UnbindTexture) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_QueryDeletePalette = (offsetof(RenderStruct, QueryDeletePalette) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_SetMasterPalette = (offsetof(RenderStruct, SetMasterPalette) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_CreateContext = (offsetof(RenderStruct, CreateContext) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_DeleteContext = (offsetof(RenderStruct, DeleteContext) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_Clear = (offsetof(RenderStruct, Clear) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_Start3D = (offsetof(RenderStruct, Start3D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_End3D = (offsetof(RenderStruct, End3D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_IsIn3D = (offsetof(RenderStruct, IsIn3D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_StartOptimized2D = (offsetof(RenderStruct, StartOptimized2D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_EndOptimized2D = (offsetof(RenderStruct, EndOptimized2D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_IsInOptimized2D = (offsetof(RenderStruct, IsInOptimized2D) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_RenderScene = (offsetof(RenderStruct, RenderScene) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_RenderCommand = (offsetof(RenderStruct, RenderCommand) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_GetHook = (offsetof(RenderStruct, GetHook) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_SwapBuffers = (offsetof(RenderStruct, SwapBuffers) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_GetInfoFlags = (offsetof(RenderStruct, GetInfoFlags) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_GetBufferFormat = (offsetof(RenderStruct, GetBufferFormat) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_CreateSurface = (offsetof(RenderStruct, CreateSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_DeleteSurface = (offsetof(RenderStruct, DeleteSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_GetSurfaceInfo = (offsetof(RenderStruct, GetSurfaceInfo) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_LockSurface = (offsetof(RenderStruct, LockSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_UnlockSurface = (offsetof(RenderStruct, UnlockSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_OptimizeSurface = (offsetof(RenderStruct, OptimizeSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_UnoptimizeSurface = (offsetof(RenderStruct, DeoptimizeSurface) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_LockScreen = (offsetof(RenderStruct, LockScreen) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_UnlockScreen = (offsetof(RenderStruct, UnlockScreen) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_BlitToScreen = (offsetof(RenderStruct, BlitToScreen) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_MakeScreenShot = (offsetof(RenderStruct, MakeScreenShot) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    LT1RS_ReadConsoleVariables = (offsetof(RenderStruct, ReadConsoleVariables) - offsetof(RenderStruct, Init)) / sizeof(void *),
+};
+enum {
+    NUM_CALLBACKS = offsetof(RenderStruct, m_Width) / sizeof(void *),
+    NUM_SLOTS = (offsetof(RenderStruct, m_UnknownD8) - offsetof(RenderStruct, Init)) / sizeof(void *),
+    NUM_FUNCS = NUM_CALLBACKS + NUM_SLOTS
+};
 
-// Callbacks: RenderStruct +0x00..+0x30. Slots: +0x50..+0xd4 (index 13 + LT1RenderSlot).
+// Callbacks: RenderStruct +0x00..+0x30. Slots: +0x50..+0xd4 (index NUM_CALLBACKS + slot index).
 static const char *g_Names[NUM_FUNCS] = {
     "cb.GetAttachmentObject", "cb.GetTexture", "cb.FreeTexture", "cb.DLinkToPalette", "cb.GetPaletteColours",
     "cb.GetPaletteRenderData", "cb.SetPaletteRenderData", "cb.RunConsoleString", "cb.CPrint", "cb.GetConsoleVar",
@@ -113,7 +156,7 @@ static Config           g_Cfg;
 static int              g_CfgLoaded;
 static char             g_Dir[MAX_PATH];
 static HMODULE          g_hSelf, g_hReal;
-static LT1RenderStruct  *g_pStruct;
+static RenderStruct  *g_pStruct;
 static void             *g_Real[NUM_FUNCS];      // real targets: callbacks = engine functions, slots = renderer
 static int              g_Installed;
 static FILE             *g_Out;
@@ -134,9 +177,9 @@ static void RemoveBackground();
 static void RunCommands();
 static void FrameCap();
 
-typedef int  (__cdecl *GetSupportedModesFn)(LT1RMode **pList);
-typedef void (__cdecl *FreeModeListFn)(LT1RMode *pList);
-typedef void (__cdecl *RenderDLLSetupFn)(LT1RenderStruct *pStruct);
+typedef int  (__cdecl *GetSupportedModesFn)(RMode **pList);
+typedef void (__cdecl *FreeModeListFn)(RMode *pList);
+typedef void (__cdecl *RenderDLLSetupFn)(RenderStruct *pStruct);
 
 // ----------------------------------------------------------------------------------------------- guarded reads
 static int SafeRead(const void *p, void *out, unsigned n)
@@ -282,17 +325,17 @@ static void BfVec(Buf *b, const char *key, const float *v)
     Bf(b, ",\"%s\":[%.6g,%.6g,%.6g]", key, v[0], v[1], v[2]);
 }
 
-static void SceneRecord(const LT1SceneDesc *pIn)
+static void SceneRecord(const SceneDesc_t *pIn)
 {
-    LT1SceneDesc d;
+    SceneDesc_t d;
     char mem[4096];
     Buf b = { mem, 0, sizeof(mem) };
     if (!SafeRead(pIn, &d, sizeof(d))) { Note("scene", "\"bad\":\"%08x\"", (unsigned)pIn); return; }
     Head(&b, "scene");
     Bf(&b, ",\"n\":%u,\"desc\":\"%08x\",\"drawMode\":%d,\"ctx\":\"%08x\"", g_Scenes, (unsigned)pIn, d.m_DrawMode,
-       (unsigned)d.m_pRenderContext);
+       (unsigned)d.m_hRenderContext);
     BfVec(&b, "pos", &d.m_Pos.x);
-    Bf(&b, ",\"rot\":[%.6g,%.6g,%.6g,%.6g]", d.m_Rotation.x, d.m_Rotation.y, d.m_Rotation.z, d.m_Rotation.w);
+    Bf(&b, ",\"rot\":[%.6g,%.6g,%.6g,%.6g]", d.m_Rotation.m_Vec.x, d.m_Rotation.m_Vec.y, d.m_Rotation.m_Vec.z, d.m_Rotation.m_Spin);
     Bf(&b, ",\"rect\":[%d,%d,%d,%d],\"fov\":[%.6g,%.6g],\"farZ\":%.6g", d.m_Rect.left, d.m_Rect.top, d.m_Rect.right,
        d.m_Rect.bottom, d.m_xFov, d.m_yFov, d.m_FarZ);
     Bf(&b, ",\"frameTime\":%.6g,\"frameCode\":%u", d.m_FrameTime, (unsigned)d.m_FrameCode);
@@ -309,7 +352,7 @@ static void SceneRecord(const LT1SceneDesc *pIn)
        d.m_SkyDef.m_ViewMax.x, d.m_SkyDef.m_ViewMax.y, d.m_SkyDef.m_ViewMax.z, d.m_nSkyObjects);
     Bf(&b, ",\"objectList\":%d,\"modelHook\":\"%08x\",\"modelHookUser\":\"%08x\"", d.m_ObjectListSize,
        (unsigned)d.m_ModelHookFn, (unsigned)d.m_ModelHookUser);
-    if (d.m_DrawMode == LT1_DRAWMODE_OBJECTLIST && d.m_pObjectList) {
+    if (d.m_DrawMode == DRAWMODE_OBJECTLIST && d.m_pObjectList) {
         int i, n = d.m_ObjectListSize > 256 ? 256 : d.m_ObjectListSize;
         Bf(&b, ",\"objects\":[");
         for (i = 0; i < n; ++i) {
@@ -339,30 +382,30 @@ static void ObjectRecord(Buf *b, const void *o, int first, unsigned short frameC
 {
     unsigned char hdr[0x128];
     if (!SafeRead(o, hdr, sizeof(hdr))) { Bf(b, "%s{\"p\":\"%08x\",\"bad\":1}", first ? "" : ",", (unsigned)o); return; }
-    const LT1DObject *d = (const LT1DObject *)hdr;
+    const DObject *d = (const DObject *)hdr;
     Bf(b, "%s{\"p\":\"%08x\",\"id\":%u,\"type\":%d,\"drawn\":%d,\"flags\":\"%08x\",\"userFlags\":\"%08x\",\"rgba\":[%u,%u,%u,%u]",
        first ? "" : ",", (unsigned)o, (unsigned)d->m_ObjectID, (int)d->m_ObjectType, d->m_WTFrameCode == frameCode,
        d->m_Flags, d->m_UserFlags, d->m_ColorR, d->m_ColorG, d->m_ColorB, d->m_ColorA);
     BfVec(b, "pos", &d->m_Pos.x);
-    Bf(b, ",\"rot\":[%.6g,%.6g,%.6g,%.6g]", d->m_Rotation.x, d->m_Rotation.y, d->m_Rotation.z, d->m_Rotation.w);
+    Bf(b, ",\"rot\":[%.6g,%.6g,%.6g,%.6g]", d->m_Rotation.m_Vec.x, d->m_Rotation.m_Vec.y, d->m_Rotation.m_Vec.z, d->m_Rotation.m_Spin);
     BfVec(b, "scale", &d->m_Scale.x);
     Bf(b, ",\"radius\":%.6g,\"clientFlags\":\"%04x\"", d->m_Radius, (unsigned)d->m_ClientFlags);
     switch (d->m_ObjectType) {
-    case LT1_OT_MODEL: {
-        LT1ModelInstance m;
+    case OT_MODEL: {
+        ModelInstance_t m;
         if (SafeRead(o, &m, sizeof(m))) {
-            const LT1AnimTracker *t = &m.m_AnimTracker;
+            const AnimTracker *t = &m.m_AnimTracker;
             Bf(b, ",\"anim\":{\"model\":\"%08x\",\"cur\":\"%08x\",\"curFrame\":%u,\"curTime\":%u,\"prev\":\"%08x\","
                "\"prevFrame\":%u,\"percent\":%.6g,\"flags\":%u,\"interpMS\":%u}",
-               (unsigned)t->m_pModel, (unsigned)t->m_KeyB.m_pAnim, t->m_KeyB.m_iKey, t->m_KeyB.m_Time,
-               (unsigned)t->m_KeyA.m_pAnim, t->m_KeyA.m_iKey, t->m_Percent, (unsigned)t->m_Flags,
+               (unsigned)t->m_pModel, (unsigned)t->m_pCurAnim, t->m_iCurFrame, t->m_CurTime,
+               (unsigned)t->m_pPrevAnim, t->m_iPrevFrame, t->m_Percent, (unsigned)t->m_Flags,
                (unsigned)t->m_InterpolationMS);
             BfTex(b, "skin", m.m_pSkin);
         }
         break;
     }
-    case LT1_OT_WORLDMODEL: {
-        LT1WorldModelInstance w;
+    case OT_WORLDMODEL: {
+        WorldModelInstance_t w;
         if (SafeRead(o, &w, sizeof(w))) {
             const float *m = &w.m_Transform.m[0][0];
             int i;
@@ -372,24 +415,24 @@ static void ObjectRecord(Buf *b, const void *o, int first, unsigned short frameC
         }
         break;
     }
-    case LT1_OT_LIGHT: {
+    case OT_LIGHT: {
         float r = 0;
         SafeRead((char *)o + 0x128, &r, 4);
         Bf(b, ",\"lightRadius\":%.6g", r);
         break;
     }
-    case LT1_OT_SPRITE: {
+    case OT_SPRITE: {
         unsigned frame = RdU32(o, 0x130, NULL);
         unsigned tex = frame ? RdU32((void *)frame, 0, NULL) : 0;
         BfTex(b, "frameTex", (void *)tex);
         Bf(b, ",\"clipperPoly\":\"%08x\"", RdU32(o, 0x13c, NULL));
         break;
     }
-    case LT1_OT_PARTICLESYSTEM:
+    case OT_PARTICLESYSTEM:
         Bf(b, ",\"nParticles\":%u,\"psFlags\":\"%08x\"", RdU32(o, 0x19c, NULL), RdU32(o, 0x1c4, NULL));
         BfTex(b, "tex", (void *)RdU32(o, 0x15c, NULL));
         break;
-    case LT1_OT_POLYGRID:
+    case OT_POLYGRID:
         Bf(b, ",\"grid\":[%u,%u]", RdU32(o, 0x170, NULL), RdU32(o, 0x174, NULL));
         break;
     }
@@ -403,17 +446,17 @@ static int Seen(void **seen, unsigned n, void *o)
     return 0;
 }
 
-static void SnapshotRecord(const LT1SceneDesc *pIn)
+static void SnapshotRecord(const SceneDesc_t *pIn)
 {
-    LT1SceneDesc d;
+    SceneDesc_t d;
     int ok;
     if (!SafeRead(pIn, &d, sizeof(d))) return;
-    unsigned ctx = (unsigned)d.m_pRenderContext;
+    unsigned ctx = (unsigned)d.m_hRenderContext;
     unsigned world = RdU32((void *)ctx, 0x08, &ok);        // d3d.ren RenderContext +0x08 MainWorld* (reference)
     if (!ok || !world) return;
     unsigned bsp = RdU32((void *)world, 0x04, &ok);
     if (!ok || !bsp) return;
-    LT1WorldBsp wb;
+    WorldBsp_t wb;
     if (!SafeRead((void *)bsp, &wb, sizeof(wb))) return;
 
     unsigned maxObj = (unsigned)g_Cfg.maxObjects;
@@ -428,7 +471,7 @@ static void SnapshotRecord(const LT1SceneDesc *pIn)
        "\"nSurfaces\":%u,\"nNodes\":%u,\"nFastNodes\":%u,\"objects\":[", g_Scenes, (unsigned)d.m_FrameCode, world, bsp,
        wb.m_nLeafs, wb.m_nPolies, wb.m_nSurfaces, wb.m_nNodes, wb.m_nFastNodes);
     for (i = 0; i < wb.m_nFastNodes && i < 200000 && nSeen < maxObj; ++i) {
-        const char *head = (const char *)wb.m_FastNodes + i * 0x18;
+        const char *head = (const char *)&wb.m_FastNodes[i].m_Objects;
         unsigned cur = RdU32(head, 0, &ok);                 // head.m_pPrev = tail
         while (ok && cur && cur != (unsigned)head && links < 1000000 && nSeen < maxObj) {
             unsigned obj = RdU32((void *)cur, 8, &ok);
@@ -448,13 +491,13 @@ static void SnapshotRecord(const LT1SceneDesc *pIn)
     }
     unsigned leaf, nGrids = 0;
     for (leaf = 0; leaf < wb.m_nLeafs && leaf < 200000 && nSeen < maxObj; ++leaf) {
-        const char *head = (const char *)wb.m_Leafs + leaf * sizeof(LT1Leaf) + 0x14;
+        const char *head = (const char *)&wb.m_Leafs[leaf].m_LeafLinks;
         unsigned cur = RdU32(head, 4, &ok);
         unsigned guard = 0;
         while (ok && cur && cur != (unsigned)head && ++guard < 4096 && nSeen < maxObj) {
             unsigned obj = RdU32((void *)cur, 8, &ok);
             signed char type = -1;
-            if (ok && obj && SafeRead((char *)obj + 0x6e, &type, 1) && type == LT1_OT_POLYGRID && !Seen(seen, nSeen, (void *)obj)) {
+            if (ok && obj && SafeRead((char *)obj + 0x6e, &type, 1) && type == OT_POLYGRID && !Seen(seen, nSeen, (void *)obj)) {
                 seen[nSeen] = (void *)obj;
                 ObjectRecord(&b, (void *)obj, nSeen == 0, d.m_FrameCode);
                 ++nSeen; ++nGrids;
@@ -547,7 +590,7 @@ extern "C" unsigned __int64 __cdecl trace_pre(int idx, unsigned *args, void *ret
         Bf(&b, "]");
         switch (idx) {
         case F_Init: {
-            LT1RenderStructInit in;
+            RenderStructInit_t in;
             char dll[260], internalName[260], desc[260];
             if (SafeRead((void *)args[0], &in, sizeof(in))) {
                 g_hWnd = (HWND)in.m_hWnd;
@@ -596,7 +639,7 @@ extern "C" unsigned __int64 __cdecl trace_pre(int idx, unsigned *args, void *ret
         }
         case F_BlitToScreen: {
             unsigned r[6] = { 0 };
-            LT1Rect src = { 0 }, dst = { 0 };
+            LTRect src = { 0 }, dst = { 0 };
             SafeRead((void *)args[0], r, sizeof(r));
             SafeRead((void *)r[3], &src, sizeof(src));
             SafeRead((void *)r[4], &dst, sizeof(dst));
@@ -611,7 +654,7 @@ extern "C" unsigned __int64 __cdecl trace_pre(int idx, unsigned *args, void *ret
     }
     if (idx == F_RenderScene && g_Cfg.level >= 2) {
         if (g_Cfg.sceneEvery > 0 && (g_Scenes % (unsigned)g_Cfg.sceneEvery) == 1 % (unsigned)g_Cfg.sceneEvery)
-            SceneRecord((LT1SceneDesc *)args[0]);
+            SceneRecord((SceneDesc_t *)args[0]);
         if (g_ForceSnapshot || (g_Cfg.level >= 3 && g_Cfg.snapshotEvery > 0 && (g_Scenes % (unsigned)g_Cfg.snapshotEvery) == 1)) {
             g_ForceSnapshot = 0;
             g_SnapPending = 1;                              // taken after the renderer has stamped visible objects
@@ -668,7 +711,7 @@ extern "C" void *__cdecl trace_post(unsigned eax, unsigned edx, const double *pF
     if (f.idx == F_CreateContext && eax) ++g_Contexts;
     if (f.idx == F_RenderScene && g_SnapPending) {
         g_SnapPending = 0;
-        SnapshotRecord((LT1SceneDesc *)f.args[0]);
+        SnapshotRecord((SceneDesc_t *)f.args[0]);
     }
     if (f.idx == F_SwapBuffers) {
         FrameCap();
@@ -973,14 +1016,14 @@ static int LoadReal()
 }
 
 // ----------------------------------------------------------------------------------------------- exports
-extern "C" __declspec(dllexport) int __cdecl GetSupportedModes(LT1RMode **pList)
+extern "C" __declspec(dllexport) int __cdecl GetSupportedModes(RMode **pList)
 {
     LoadConfig(); OpenOutput();
     if (!LoadReal()) { *pList = NULL; return 0; }
     GetSupportedModesFn fn = (GetSupportedModesFn)GetProcAddress(g_hReal, "GetSupportedModes");
     int r = fn ? fn(pList) : 0;
     if (Logging()) {
-        LT1RMode *m;
+        RMode *m;
         int n = 0;
         for (m = *pList; m && n < 64; m = m->m_pNext, ++n) {
             char name[260], desc[260];
@@ -994,13 +1037,13 @@ extern "C" __declspec(dllexport) int __cdecl GetSupportedModes(LT1RMode **pList)
     return r;
 }
 
-extern "C" __declspec(dllexport) void __cdecl FreeModeList(LT1RMode *pList)
+extern "C" __declspec(dllexport) void __cdecl FreeModeList(RMode *pList)
 {
     FreeModeListFn fn = g_hReal ? (FreeModeListFn)GetProcAddress(g_hReal, "FreeModeList") : NULL;
     if (fn) fn(pList);
 }
 
-extern "C" __declspec(dllexport) void __cdecl RenderDLLSetup(LT1RenderStruct *pStruct)
+extern "C" __declspec(dllexport) void __cdecl RenderDLLSetup(RenderStruct *pStruct)
 {
     int i;
     LoadConfig(); OpenOutput();
@@ -1012,11 +1055,11 @@ extern "C" __declspec(dllexport) void __cdecl RenderDLLSetup(LT1RenderStruct *pS
     if (g_Cfg.level <= 0) return;                           // pure pass-through
     void **cb = (void **)pStruct;
     for (i = 0; i < NUM_CALLBACKS; ++i) g_Real[i] = cb[i];
-    for (i = 0; i < NUM_SLOTS; ++i) g_Real[NUM_CALLBACKS + i] = pStruct->m_Slots[i];
+    for (i = 0; i < NUM_SLOTS; ++i) g_Real[NUM_CALLBACKS + i] = RenderSlots(pStruct)[i];
     for (i = 0; i < NUM_FUNCS; ++i) {
         if (!g_Real[i]) continue;                           // keep a null slot null
         if (i < NUM_CALLBACKS) cb[i] = g_Thunks[i];
-        else pStruct->m_Slots[i - NUM_CALLBACKS] = g_Thunks[i];
+        else RenderSlots(pStruct)[i - NUM_CALLBACKS] = g_Thunks[i];
     }
     g_Installed = 1;
     if (!g_PrevFilter) g_PrevFilter = SetUnhandledExceptionFilter(CrashFilter);

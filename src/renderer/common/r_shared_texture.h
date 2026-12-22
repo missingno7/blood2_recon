@@ -13,7 +13,6 @@ struct RTextureNode;
 struct SoftTexture_t;
 
 // Engine-owned texture handle. The renderer owns the binding and both queue heads.
-// See lt1_port_abi.h for the per-field client and renderer witnesses.
 struct SharedTexture
 {
     uint32 m_Flags;              // +0x00

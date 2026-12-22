@@ -27,11 +27,26 @@
 // control is the back buffer's IDirectDrawColorControl (QueryInterface with IID_IDirectDrawColorControl; NULL if the
 // driver has none); the viewport is the one Clear uses (IDirect3DViewport3::Clear); the material is the viewport's
 // black background.
-extern LPDIRECT3DMATERIAL3	g_pD3DMaterial;	// 0x1005322c
-extern LPDIRECT3D3			g_pDirect3D;	// 0x10053230
-extern int			g_bWantZBufferFormat;	// 0x100530a0 (ours)
-extern DDPIXELFORMAT	g_ZBufferFormat;	// 0x10053080
+LPDIRECT3DDEVICE3 g_pD3DDevice;
+int g_bZBufferEnable;
+LPDIRECT3D3 g_pDirect3D;
+LPDIRECT3DMATERIAL3 g_pD3DMaterial;
+LPDIRECT3DVIEWPORT3 g_pD3DViewport;
+int g_bLightmapCapable;
+int g_bGouraudFullbriteCapable;
+int g_bSinglePassLM;
+int g_bLightAddPolyCapable;
+int g_bZBufferHSR;
+int g_bShadowCapable;
+int g_bPowerVR;
 
+D3DDeviceCaps g_DeviceCaps; // OURS sole storage owner, native zero-initialized BSS +0x530a4.
+int g_bWantZBufferFormat;
+DDPIXELFORMAT g_ZBufferFormat;
+int g_NormalTextureStage;
+int g_LightmapTextureStage;
+int g_bIn3D;
+int g_bInOptimized2D;
 
 void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
 void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
@@ -408,17 +423,17 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	{
 		g_pStruct->CPrint("USING DIRECT3D REFERENCE RASTERIZER (SLOOOOOOOW!)");
 		deviceGuid = IID_IDirect3DRefDevice;
-		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
+		g_MemoryMask = DDSCAPS_SYSTEMMEMORY;
 	}
 	else if(g_CV_RGBRast)
 	{
 		deviceGuid = IID_IDirect3DRGBDevice;
-		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
+		g_MemoryMask = DDSCAPS_SYSTEMMEMORY;
 	}
 	else if(g_CV_MMXRast)
 	{
 		deviceGuid = IID_IDirect3DMMXDevice;
-		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
+		g_MemoryMask = DDSCAPS_SYSTEMMEMORY;
 	}
 	else
 	{
@@ -489,7 +504,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 		}
 
 		memset(&ddsd, 0, sizeof(ddsd));
-		ddsd.ddsCaps.dwCaps = g_SurfaceMemoryCaps | DDSCAPS_3DDEVICE;
+		ddsd.ddsCaps.dwCaps = g_MemoryMask | DDSCAPS_3DDEVICE;
 		ddsd.dwBackBufferCount = 0;
 		ddsd.dwSize = sizeof(ddsd);
 		ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
@@ -566,7 +581,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
 		ddsd.dwWidth = pInit->m_Mode.m_Width;
 		ddsd.dwHeight = pInit->m_Mode.m_Height;
-	ddsd.ddsCaps.dwCaps = g_SurfaceMemoryCaps | DDSCAPS_ZBUFFER;
+	ddsd.ddsCaps.dwCaps = g_MemoryMask | DDSCAPS_ZBUFFER;
 	memcpy(&ddsd.ddpfPixelFormat, &g_ZBufferFormat, sizeof(DDPIXELFORMAT));
 	if(g_pDirectDraw->CreateSurface(&ddsd, &g_pZBuffer, 0) != DD_OK)
 		{

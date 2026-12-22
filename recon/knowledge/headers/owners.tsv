@@ -254,10 +254,8 @@ renderer	g_CV_FogNearZ	extern	src/renderer/common/r_console_vars.h	2	1
 renderer	g_CV_LightmapsOnly	extern	src/renderer/common/r_console_vars.h	2	1
 renderer	g_CV_SkyScale	extern	src/renderer/common/r_console_vars.h	2	1
 renderer	g_CV_WarbleScale	extern	src/renderer/common/r_console_vars.h	2	2
-renderer	g_SolidSprites	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_ClipMask	extern	src/renderer/d3d/d3d_clip_state.h	19	7
 renderer	g_CurFrameCode	extern	src/renderer/common/r_frame.h	21	6
-renderer	g_CurrentTexture	extern	src/renderer/software/soft_raster.h	2	1
 renderer	g_DLinkBank	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_DeviceList	extern	src/renderer/d3d/d3d_device.h	2	1
 renderer	g_EnvUAdd	extern	src/renderer/common/r_model.h	3	3
@@ -277,7 +275,6 @@ renderer	g_LightmapTextureStage	extern	src/renderer/d3d/d3d_texture.h	8	3
 renderer	g_LightmapUVScale	extern	src/renderer/d3d/d3d_texture.h	6	2
 renderer	g_CV_MipmapBias	extern	src/renderer/common/r_console_vars.h	2	1
 renderer	g_NearZ	extern	src/renderer/d3d/d3d_clip_state.h	1	1
-renderer	g_NoZSprites	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_NormalTextureStage	extern	src/renderer/d3d/d3d_texture.h	22	5
 renderer	g_NormalTextureUScale	extern	src/renderer/d3d/d3d_texture.h	10	2
 renderer	g_NormalTextureVScale	extern	src/renderer/d3d/d3d_texture.h	10	2
@@ -292,16 +289,11 @@ renderer	g_Particles	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_ScreenPitch	extern	src/renderer/software/soft_raster.h	2	1
 renderer	g_ScreenPitchWords	extern	src/renderer/software/soft_raster.h	2	1
 renderer	g_SolidModels	extern	src/renderer/common/r_object_queues.h	3	2
-renderer	g_SolidPolyGrids	extern	src/renderer/common/r_object_queues.h	3	1
-renderer	g_SolidWorldModels	extern	src/renderer/common/r_object_queues.h	2	1
-renderer	g_TranslucentSprites	extern	src/renderer/common/r_object_queues.h	4	1
 renderer	g_TextureFormats	extern	src/renderer/d3d/d3d_texture.h	2	1
 renderer	g_TextureQBank	extern	src/renderer/d3d/ours_d3d_texture_queue.h	6	3
 renderer	g_TMul	extern	src/renderer/d3d/d3d_texture.h	15	4
 renderer	g_Textures	extern	src/renderer/d3d/d3d_texture.h	17	3
 renderer	g_TranslucentModels	extern	src/renderer/common/r_object_queues.h	3	2
-renderer	g_TranslucentPolyGrids	extern	src/renderer/common/r_object_queues.h	3	1
-renderer	g_TranslucentWorldModels	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_TriAreaDrawn	extern	src/renderer/common/r_world.h	2	1
 renderer	g_VertexQCount	extern	src/renderer/d3d/d3d_vertex_buffer.h	3	3
 renderer	g_TempWarbleOffset	extern	src/renderer/common/r_model.h	3	3
@@ -365,7 +357,6 @@ renderer	g_LodNum	extern	src/renderer/common/r_model.h	6	3
 renderer	g_VisibleNodes	extern	src/renderer/common/r_model.h	4	2
 renderer	g_bTintModel	extern	src/renderer/common/r_model.h	2	2
 renderer	g_ModelShadowLights	extern	src/renderer/common/r_model.h	2	2
-renderer	ours_ModelTriangleAccumulator	extern	src/renderer/common/r_model.h	3	2
 renderer	r_GetSpecularFromPoint	prototype	src/renderer/common/r_lighting.h	3	2
 renderer	g_CV_ShadowZRange	extern	src/renderer/common/r_model.h	2	1
 renderer	quat_ConvertToMatrix	prototype	src/renderer/common/r_quaternion.h	3	1

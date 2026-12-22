@@ -26,9 +26,10 @@
 #define LM_OCCUPANCY_BYTES 0x80         // one bit per cell
 
 // Statistics of the pages built by r_CreateLMPages, in bytes.
+uint32 g_TotalLMDataSize;          // 0x54f00: the lightmaps themselves
 uint32 g_TotalLMPageSize;          // 0x54efc: all pages
 uint32 g_ApproxLMSize;             // 0x54ef8: the lightmaps rounded up to power of two sizes
-uint32 g_TotalLMDataSize;          // 0x54f00: the lightmaps themselves
+
 
 RenderContext_t *g_pLeafCBContext; // 0x54ef4, the context r_LeafCB adds to
 LMPage_t **g_pLeafCBPage;          // 0x54ef0
@@ -317,43 +318,7 @@ static void r_ClearLMPageInfo(WorldBsp_t *pBsp)
         pBsp->m_Polies[polyIndex]->m_LightmapProcessed = 0;
 }
 
-static void r_ClearLMRenderData(WorldBsp_t *pBsp)
-{
-    for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
-        pBsp->m_Polies[i]->m_pLightmapPage = 0;
-}
-
-
-
-static void d3d_FreeLightmapPageObjects(RenderContext_t *pContext)
-{
-    d3d_FreePageOccupancy(pContext->m_pLightmapPages);
-    LMPage_t *pPage = pContext->m_pLightmapPages;
-    while (pPage)
-    {
-        LMPage_t *pNext = pPage->m_pNext;
-        if (pPage->m_pTexture)
-            pPage->m_pTexture->Release();
-        if (pPage->m_pSurface)
-        {
-            pPage->m_pSurface->Release();
-            g_pStruct->m_TextureMemory -= pPage->m_MemoryUse;
-        }
-        dfree(pPage);
-        pPage = pNext;
-    }
-    pContext->m_pLightmapPages = 0;
-}
-
-// d3d.ren 2.1 0x37670.
-void r_DestroyLMPages(RenderContext_t *pContext)
-{
-    d3d_FreeLightmapPageObjects(pContext);
-    r_ClearLMRenderData(pContext->m_pMainWorld->m_pWorldBsp);
-    DLink *pHead = &pContext->m_pMainWorld->m_WorldModelList.m_Head;
-    for (DLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
-        r_ClearLMRenderData(((WorldData *)pLink->m_pData)->m_pOriginalBsp);
-}
+void r_DestroyLMPages(RenderContext_t *pContext);
 
 // d3d.ren 2.1 0x36be0. The visibility walk calls this with each leaf; a polygon that fails to page stops the leaf
 // (the walk cannot report an error).
@@ -430,6 +395,44 @@ int r_CreateLMPages(RenderContext_t *pContext)
         AddDebugMessage(0, "Lightmaps paged in %.1f seconds.", elapsed);
     }
     return 1;
+}
+
+static void r_ClearLMRenderData(WorldBsp_t *pBsp)
+{
+    for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
+        pBsp->m_Polies[i]->m_pLightmapPage = 0;
+}
+
+
+
+static void d3d_FreeLightmapPageObjects(RenderContext_t *pContext)
+{
+    d3d_FreePageOccupancy(pContext->m_pLightmapPages);
+    LMPage_t *pPage = pContext->m_pLightmapPages;
+    while (pPage)
+    {
+        LMPage_t *pNext = pPage->m_pNext;
+        if (pPage->m_pTexture)
+            pPage->m_pTexture->Release();
+        if (pPage->m_pSurface)
+        {
+            pPage->m_pSurface->Release();
+            g_pStruct->m_TextureMemory -= pPage->m_MemoryUse;
+        }
+        dfree(pPage);
+        pPage = pNext;
+    }
+    pContext->m_pLightmapPages = 0;
+}
+
+// d3d.ren 2.1 0x37670.
+void r_DestroyLMPages(RenderContext_t *pContext)
+{
+    d3d_FreeLightmapPageObjects(pContext);
+    r_ClearLMRenderData(pContext->m_pMainWorld->m_pWorldBsp);
+    DLink *pHead = &pContext->m_pMainWorld->m_WorldModelList.m_Head;
+    for (DLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
+        r_ClearLMRenderData(((WorldData *)pLink->m_pData)->m_pOriginalBsp);
 }
 
 // r_SetupLitLMVertices (0x37760) and r_SetupLitLMTCoords (0x37830) are static helpers of the

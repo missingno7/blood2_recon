@@ -43,10 +43,11 @@ static OursPanningUV s_Pan;
 #define g_SkyPanOffsets s_Pan.offset
 #define g_SkyPanScale s_Pan.scale
 #else
+float g_SkyPanOffsets[2], g_SkyPanScale[2];
 #endif
 PolyQ_t *g_PanningSkyPolies; // B2 +0x522e0.
-extern void r_InitSkyPanInfo();
 #ifndef D3D_SDK242
+void r_InitSkyPanInfo();
 // B2 0x9430 expands the whole stage bind inline (the steps of d3d_BindWorldTexture 0xae40), as the cached world body
 // 0xe2b0 does (d3d_world_cached.cpp); ours: the same local inline helpers, with this unit's RTexture_t view.
 #include "d3d_texture_types.h"
@@ -413,3 +414,16 @@ void r_QueuePanningSkyPoly(WorldPoly_t *poly)
         entry->m_pNext=next;
     }
 }
+
+#ifndef D3D_SDK242
+// OURS role label, B2 +abc0: texture scale divided by world panning scale.
+void r_InitSkyPanInfo()
+{
+    if (g_pPanningSkyInfo) {
+        g_SkyPanScale[0]=g_TMul[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_ScaleX;
+        g_SkyPanScale[1]=g_TMul[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_ScaleZ;
+        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
+        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
+    }
+}
+#endif

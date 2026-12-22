@@ -879,7 +879,7 @@ def existing_owner(s, definition):
     }
     if p.name == 'common_draw.cpp' and ('LitPoly' in definition.name or 'LightLink' in definition.name):
         return 'src/renderer/common/r_lit_polys.h'
-    if p.name == 'd3d_renderer_tables.cpp' and definition.name.startswith('g_CV_'):
+    if p.name == 'common_stuff.cpp' and definition.name.startswith('g_CV_'):
         return 'src/renderer/common/r_console_vars.h'
     if p.name in structural_owners:
         return structural_owners[p.name]

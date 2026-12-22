@@ -13,8 +13,6 @@
 #include "r_lit_polys.h"
 #include "ours_light_poly_bounds.h"
 
-DynamicLight_t *g_VisibleLights[40];
-
 void r_ProcessLight(DObject *pObject)
 {
     CountAdder profile(g_pSceneDesc->m_pTicks_Lighting);

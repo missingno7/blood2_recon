@@ -51,7 +51,7 @@ struct LeafLink
 void DummyIterateObject(DObject *pObject, void *pUser);
 void DummyIterateLeaf(Leaf_t *pLeaf, void *pUser);
 void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects);
-static int DummyPortalTest(UserPortal_t *) { return 1; }
+int DummyPortalTest(UserPortal_t *pPortal);
 
 struct VisitPVSRequest
 {

@@ -13,7 +13,6 @@ PATH_MIGRATIONS = 'recon/path_migrations.tsv'
 LEGACY_BARELIST_SOURCE = 'recon/libs/barelist/BareList.cpp'
 LEGACY_BARELIST_HEADER = 'recon/libs/misc/common/BareList.h'
 LEGACY_LTGUI_DIR = 'recon/ltguimgr'
-LEGACY_RENDERER_ABI = 'recon/renderer/include/lt1_port_abi.h'
 LEGACY_COMPONENT_MANIFESTS = {
     'de_msg': 'recon/engine/resources/DE_Msg/manifest.json',
     'server_resources': 'recon/engine/resources/Server/manifest.json',
@@ -91,13 +90,6 @@ def migrated_directories(directory, root=ROOT):
     return tuple(sorted({Path(after).parent.as_posix() for before, after in paths.items()
                          if before.startswith(prefix) and after.startswith(SOURCE_DIR + '/')}))
 
-
-if __name__ == '__main__':
-    import argparse
-    parser = argparse.ArgumentParser(description='Locate canonical inputs for the build tools')
-    parser.add_argument('--renderer-abi-includes', action='store_true', required=True)
-    parser.parse_args()
-    print(Path(migrated_path(LEGACY_RENDERER_ABI)).parent)
 
 def oracle_root():
     """Ignored assets may live in the main checkout when running in a git worktree."""

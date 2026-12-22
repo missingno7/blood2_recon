@@ -16,8 +16,8 @@
 void d3d_DestroyTiles(RSurface_t *pSurface);			// d3d.ren 0x1ded0 (optimized-surface tiles); soft.ren: empty
 void d3d_BlitToScreen3D(BlitRequest *pRequest);		// d3d.ren 0x1e990, soft.ren 0x23ea0
 
-extern int g_bScreenLocked;			// d3d.ren 0x10053240 / soft.ren 0x1003bb70 (defined with the screen state)
-extern RECT g_ScreenLockRect;		// d3d.ren 0x10053244 / soft.ren 0x1003bb74
+RECT g_ScreenLockRect;
+int g_bScreenLocked;
 
 RSurface_t *d3d_CreateSurface(int width, int height)
 {

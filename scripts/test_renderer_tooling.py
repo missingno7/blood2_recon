@@ -265,6 +265,14 @@ class Diagnostics(unittest.TestCase):
                 self.assertEqual(r.get('differing_bytes'),0,r)
                 peers=r['peers']
                 accepted=sum(row[0]==obj for row in ledger['images'][mod])
+                # The report binds one object alone. These four use variables that other units own, which only a build of
+                # the whole module can bind (the gate does); their bytes are equal.
+                elsewhere=['?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z','?ours_ClipLineSegment@@YAHPAVTLVertex@@K@Z',
+                           '?r_DrawModelBox@@YAXXZ','?r_DrawModelShadows@@YAXPAUDMatrix@@@Z'] if obj=='d3d_model_backend.obj' else []
+                # Not accepted in this comparison image.
+                unproven=['?r_InitFrame@@YAHPAUSceneDesc_t@@PAVTLVertex@@@Z'] if (mod,obj)==('soft.ren@sdk24.2a','common_draw.obj') else []
+                self.assertEqual(peers['still_not_strict'],elsewhere+unproven,r)
+                accepted-=len(elsewhere)
                 self.assertEqual((peers['strict_before'],peers['strict_after']),(accepted,accepted),r)
                 self.assertEqual((peers['gained'],peers['lost']),([],[]))
 

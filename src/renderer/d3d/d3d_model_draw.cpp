@@ -19,24 +19,7 @@
 #include "3d_ops.h"
 #endif
 
-// B2 0x5210. Maps one 0..255 colour channel of a tinted model to the right shift that approximates it.
-uint8 GetColorShift(uint8 value)
-{
-    if(value >= 0xfd)
-        return 0;
-    if(value >= 0x7e)
-        return 1;
-    if(value >= 0x3e)
-        return 2;
-    if(value >= 0x1e)
-        return 3;
-    return 7;
-}
-
 #ifdef RENDERER_D3D
-
-// Shogo name.
-
 #ifdef D3D_SDK242
 // OURS policy names: the SDK build passes the UV source (transformed vertex or face) and the specular step as
 // template objects instead of callbacks (SDK 0x1040; Shogo Mac 0x14d36c.. has the two UV setters).
@@ -112,8 +95,23 @@ void __fastcall Env_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 void __fastcall Null_GetSpecular(TLVertex *pDest, TLVertex *pSource)
 {
 }
+#endif
 
+// B2 0x5210. Maps one 0..255 colour channel of a tinted model to the right shift that approximates it.
+uint8 GetColorShift(uint8 value)
+{
+    if(value >= 0xfd)
+        return 0;
+    if(value >= 0x7e)
+        return 1;
+    if(value >= 0x3e)
+        return 2;
+    if(value >= 0x1e)
+        return 3;
+    return 7;
+}
 
+#ifdef RENDERER_D3D
 // OURS: per-triangle UV triple (3 UVPair_t, 0x18 bytes).
 struct OursModelTriUVs
 {
@@ -126,11 +124,11 @@ typedef char OursAssert_ModelViewMatrix[(offsetof(ViewParams_t, m_DeviceTimesPro
 
 
 extern uint32 g_bDrawModelIndexed;                      // B2 +0x52400 (glx: g_bDrawModelIndexed)
-uint32 g_DrawIndexedIndicesSize;                    // B2 +0x52398 (glx: g_DrawIndexedIndicesSize)
-WORD *g_DrawIndexedIndices;                       // B2 +0x5239c (glx: g_DrawIndexedIndices)
+extern uint32 g_DrawIndexedIndicesSize;
+extern WORD *g_DrawIndexedIndices;
 #ifdef D3D_SDK242
 // SDK +0x48340: a per-model triangle count, used by the shadow geometry.
-#define MODEL_TRIANGLE_TOTAL ours_ModelTriangleAccumulator
+#define MODEL_TRIANGLE_TOTAL g_nCurrentModelTris
 #else
 #define MODEL_TRIANGLE_TOTAL g_nModelTrisDrawn
 #endif
@@ -423,7 +421,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	pVert = verts; \
 	pEndVert = &verts[MODEL_MAX_VERTS]; \
 	pModel = g_pModel; \
-	pPseudoIndices = (V**)g_PseudoIndices; \
+	pPseudoIndices = g_PseudoIndices; \
 	pTri = &pModel->m_pTris[g_LodNum * 2]; \
 	pUVs = &pModel->m_pTriUVs[g_LodNum * 6]; \
 	nTris = pModel->m_nTris - g_LodNum * 2; \
@@ -510,7 +508,7 @@ template<class V>
 void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
 {
-	D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices (B2 constructs no TLVertex array here)
+	V vertBuffer[MODEL_MAX_VERTS];
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
 	ModelTri *pTri;
@@ -523,11 +521,11 @@ void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UV
 	V *pSrc;
 	Model *pModel;
 
-	verts = (V*)vertBuffer;
+	verts = vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = g_pModel;
-	pPseudoIndices = (V**)g_PseudoIndices;
+	pPseudoIndices = g_PseudoIndices;
 	pTri = &pModel->m_pTris[g_LodNum * 2];
 	pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 	nTris = pModel->m_nTris - g_LodNum * 2;
@@ -606,7 +604,7 @@ template<class V>
 void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
 {
-	D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices (B2 constructs no TLVertex array here)
+	V vertBuffer[MODEL_MAX_VERTS];
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
 	ModelTri *pTri;
@@ -619,11 +617,11 @@ void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, U
 	V *pSrc;
 	Model *pModel;
 
-	verts = (V*)vertBuffer;
+	verts = vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = g_pModel;
-	pPseudoIndices = (V**)g_PseudoIndices;
+	pPseudoIndices = g_PseudoIndices;
 	pTri = &pModel->m_pTris[g_LodNum * 2];
 	pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 	nTris = pModel->m_nTris - g_LodNum * 2;
@@ -746,13 +744,13 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	pTri = g_pModel->m_pTris + g_LodNum * 2;
 	nTris = g_pModel->m_nTris - g_LodNum * 2;
 #ifdef D3D_SDK242
-	pBase = (V*)g_TransformedVerts;
+	pBase = g_TransformedVerts;
 #else
 	pVisible = g_VisibleNodes;
 #endif
-	pPseudoIndices = (V**)g_PseudoIndices;
+	pPseudoIndices = g_PseudoIndices;
 #ifndef D3D_SDK242
-	pBase = (V*)g_TransformedVerts;
+	pBase = g_TransformedVerts;
 #endif
 	while(nTris)
 	{
@@ -823,7 +821,7 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 		return;
 
 	{
-		D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices
+		V vertBuffer[MODEL_MAX_VERTS];
 		V *verts, *pVert, *pEndVert;
 		V *pVerts[3];
 		V **pPseudoIndices;
@@ -835,22 +833,22 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 #ifdef D3D_SDK242
 		// glx.ren r_DrawModelTrisUnclipped +0x5a..+0xa3 reads both tables before the batch.
 		pModel = g_pModel;
-		pPseudoIndices = (V**)g_PseudoIndices;
-		verts = (V*)vertBuffer;
+		pPseudoIndices = g_PseudoIndices;
+		verts = vertBuffer;
 		pVert = verts;
 		pEndVert = &verts[MODEL_MAX_VERTS];
 		pTri = &pModel->m_pTris[g_LodNum * 2];
 		pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 		nTris = pModel->m_nTris - g_LodNum * 2;
 #else
-		verts = (V*)vertBuffer;
+		verts = vertBuffer;
 		pVert = verts;
 		pEndVert = &verts[MODEL_MAX_VERTS];
 		pModel = g_pModel;
 		pTri = &pModel->m_pTris[g_LodNum * 2];
 		pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 		nTris = pModel->m_nTris - g_LodNum * 2;
-		pPseudoIndices = (V**)g_PseudoIndices;
+		pPseudoIndices = g_PseudoIndices;
 #endif
 
 		// This path submits the accumulated vertex count when the batch fills.

@@ -1,6 +1,9 @@
 // Draw translucent queues and walk solid world-model BSPs. Private views and helper names are inferred.
 // d3d.ren 2.1 0x32d40, 0x337a0, 0x35110 and 0x35fa0.
 #include "r_slots.h"
+
+static DLink g_SolidWorldModels;
+static DLink g_TranslucentWorldModels;
 #include "d3d_texture_types.h"
 #include "r_bsp_node.h"
 #include "r_world_bsp.h"
@@ -21,6 +24,30 @@
 #include <stddef.h>
 #define ASSERT(exp)
 #include "struct_bank.h"
+
+void d3d_WorldModelPreFrame()
+{
+	dl_TieOff(&g_TranslucentWorldModels);
+	dl_TieOff(&g_SolidWorldModels);
+}
+
+void d3d_ProcessWorldModel(DObject *pObject)
+{
+	WorldBsp_t *pBsp;
+	ObjectLink *pLink;
+
+	pBsp = ((WorldModelInstance_t *)pObject)->m_pWorldData->m_pWorldBsp;
+	if(!pBsp->m_nPolies)
+		return;
+
+	pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+	pLink->m_pObject = pObject;
+	pLink->m_Link.m_pData = pLink;
+	if(pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSPARENT)
+		dl_Insert(&g_TranslucentWorldModels, &pLink->m_Link);
+	else
+		dl_Insert(&g_SolidWorldModels, &pLink->m_Link);
+}
 
 typedef char OursAssert_Full[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];

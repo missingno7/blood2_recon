@@ -22,51 +22,81 @@
 
 // Keep the light-grid and quaternion inline definitions ahead of the model-lighting helpers.
 #include "lt1_light_grid_sample.h"
-#ifndef D3D_SDK242
 #include "quat_lt1.h"
 #include "lt1_object_transform.h"
-#define OURS_MODEL_UNIT_MEMBER      // the included tail files below compile as parts of this object
-#endif
-extern uint32 g_CloudMapSize[2];                 // B2 +0x52cac, d3d_draw.cpp provider.
-extern uint32 g_CloudMapMask[2];                 // B2 +0x52ca4, d3d_draw.cpp provider.
+#include "matrix_ops.h"
+#include "counter.h"
+#include "dlink.h"
+#include "r_object_queues.h"
 
+float g_EnvUAdd;
+float g_EnvVAdd;
+float g_EnvVScale;
+float g_EnvUScale;
+
+extern uint32 g_CloudMapSize[2];
+extern uint32 g_CloudMapMask[2];
+
+float g_ModelWarbleTable[32];
+float g_ModelWarbleTableDiff[32];
+float g_ModelWarbleOffset;
+float g_ModelWarbleBetween;
+DDWORD g_TempWarbleOffset;
+
+// Working state of the current model.
+Model *g_pModel;
+DObject *g_pInstance;
+AnimTracker *g_pTracker;
+int g_LodNum;
+float g_DistToModel;
+uint32 g_bEnvMap;
+float g_ModelBoundingRadius;
+uint32 g_bDrawModelIndexed;
+uint32 g_bTintModel;
+
+DLink g_SolidModels;
+DLink g_TranslucentModels;
+DVector g_FogDir;
+#ifdef RENDERER_SOFT
+DVector g_ModelDirectionalLights[1];
+#else
+DVector g_ModelDirectionalLights;
+#endif
+DVector g_ModelShadowLights[3];
+
+// Model buffers allocated by r_SizeAllLists and released by r_TermModelDraw.
+uint8 *g_VisibleNodes;
+uint32 g_VisibleNodesSize;
+WORD *g_DrawIndexedIndices;
+uint32 g_DrawIndexedIndicesSize;
+TLVertex *g_TransformedVerts;
+uint32 g_TransformedVertsSize;
+uint8 g_ModelSpecular[4];
+DMatrix *g_FogTransforms;
+static DMatrix *g_DirTransforms;
+DMatrix *g_NormalTransforms;
+static uint32 g_NormalTransformsSize;
+// Light directions in node space, scaled by 1024.
+struct ModelLightDir { int x, y, z; };
+ModelLightDir *g_TransformedLightDirs[3];
+TLVertex **g_PseudoIndices;
+uint32 g_PseudoIndicesSize;
+static uint32 g_DirTransformsSize;
+static DMatrix *g_pDirTransforms;
 
 // The light of the current model (Shogo names): the directional light added by the normal, the ambient colour and alpha.
-DVector g_ModelLightScale;                  // B2 +0x52354
-DVector g_ModelLightAdd(0.0f, 0.0f, 0.0f);  // B2 +0x52360, RGB 0..255
-uint8 g_ModelAlpha;                         // B2 +0x5236c
+uint8 g_ModelAlpha;
+DVector g_ModelLightAdd(0.0f, 0.0f, 0.0f);
+DVector g_ModelLightScale;
 
 // The last field is initialised to the light vector; r_CallModelHook sets the others.
-OursModelHookData g_ModelHookData = { 0, 0, 0, &g_ModelLightAdd };
+ModelHookData g_ModelHookData = { 0, 0, 0, &g_ModelLightAdd };
 
 #include "lt1_segment_query.h"
 
-extern void *g_FogTransforms;               // B2 +0x52388
-#ifndef RENDERER_SOFT
-extern WORD *g_DrawIndexedIndices;          // B2 +0x5239c, model-mesh TU
-#endif
 void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 
 // r_SetupWarbleTable is defined below; d3d_draw.cpp calls it when the WarbleScale console value changes.
-
-// ---- Model vertex callbacks (B2 0x10c50..0x10ddf; not present in SDK 24.2a) ----
-#ifndef D3D_SDK242
-// The vertex is projected to clip space with MatVMul_H; warbling models advance their 32-entry table once per vertex.
-#include "r_slots.h"
-#include "3d_ops.h"
-
-#endif
-
-// ---- Model draw: hook callbacks, the draw body, visibility, r_DrawModel (B2 0x10de0..0x126cf) ----
-
-#include <math.h>
-#include <stddef.h>
-#include "r_slots.h"
-#include "3d_ops.h"
-#include "matrix_ops.h"
-#include "quat_lt1.h"
-#include "counter.h"
-#include "lt1_object_transform.h"
 
 // B2 +0x10630. Lets the game's model hook change the light colour and flags of the model about to be drawn.
 inline void r_CallModelHook()
@@ -224,13 +254,6 @@ void __fastcall TransformWarble(ModelVert_t *pSrc, TLVertex *pDest, DMatrix *pMa
 #endif
 
 
-struct OursModelVector3
-{
-    float x, y, z;
-};
-
-
-
 typedef char OursAssert_TrackerSize[(sizeof(AnimTracker) == 0x44) ? 1 : -1];
 typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
 typedef char OursAssert_ViewInvView[(offsetof(ViewParams_t, m_mInvView) == 0x9c) ? 1 : -1];
@@ -240,61 +263,6 @@ typedef char OursAssert_ViewPlanes[(offsetof(ViewParams_t, m_ClipPlanes) == 0x2d
 typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams_t, m_ReallyCloseClipPlanes) == 0x330) ? 1 : -1];
 typedef char OursAssert_ViewPosition[(offsetof(ViewParams_t, m_Pos) == 0x3b4) ? 1 : -1];
 typedef char OursAssert_ViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
-typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
-
-// Scratch buffers and working state of the current model (B2 addresses).
-
-// Model-owned scratch/working globals, defined by this recovered core TU.
-// File-local scratch shared with term and init.
-#ifdef RENDERER_SOFT
-// soft.ren places this storage in descending address order: the warble state and queues, then the buffers.
-#include "d3d_model_module_lifecycle.cpp"
-#include "d3d_model_shadow_helpers.cpp"
-
-// soft.ren 0x10f84..0x10fbb: r_SizeAllLists and r_TermModelDraw identify each allocation.
-OursModelVector3 g_ModelDirectionalLights[1];       // soft +0x3cfac
-uint8 *g_VisibleNodes;
-uint32 g_VisibleNodesSize;
-WORD *g_DrawIndexedIndices;
-uint32 g_DrawIndexedIndicesSize;
-void *g_TransformedVerts;
-uint32 g_TransformedVertsSize;
-uint8 g_ModelSpecular[4];
-void *g_FogTransforms;
-static void *g_DirTransforms;
-void *g_NormalTransforms;
-static uint32 g_NormalTransformsSize;
-void *g_TransformedLightDirs[3];
-void *g_PseudoIndices;
-uint32 g_PseudoIndicesSize;
-static uint32 g_DirTransformsSize;
-static void *g_pDirTransforms;
-#else
-static uint32 g_DirTransformsSize;              // B2 +0x52340
-static void *g_DirTransforms;                        // B2 +0x52344
-static void *g_pDirTransforms;                        // B2 +0x52348
-static uint32 g_NormalTransformsSize;                  // B2 +0x5234c
-uint32 g_PseudoIndicesSize;                 // B2 +0x52370
-void *g_PseudoIndices;                          // B2 +0x52374
-void *g_TransformedLightDirs[3];                   // B2 +0x52378, 3-slot pointer array
-void *g_NormalTransforms;                        // B2 +0x52384
-void *g_FogTransforms;                        // B2 +0x52388
-uint8 g_ModelSpecular[4];                         // B2 +0x5238c
-uint32 g_TransformedVertsSize;                 // B2 +0x52390
-void *g_TransformedVerts;                          // B2 +0x52394
-uint32 g_VisibleNodesSize;                  // B2 +0x523a0
-uint8 *g_VisibleNodes;                    // B2 +0x523a4
-OursModelVector3 g_ModelDirectionalLights;          // B2 +0x523cc
-#endif
-uint32 g_bTintModel;                        // B2 +0x523fc
-uint32 g_bDrawModelIndexed;                              // B2 +0x52400
-float g_ModelBoundingRadius;                        // B2 +0x52404
-uint32 g_bEnvMap;                       // B2 +0x52408
-float g_DistToModel;                           // B2 +0x5240c
-int g_LodNum;                             // B2 +0x52410
-AnimTracker *g_pTracker;          // B2 +0x52414
-DObject *g_pInstance;                   // B2 +0x52418
-Model *g_pModel;                // B2 +0x5241c
 
 extern uint8 g_CoolFogExtra;                   // B2 +0x52550
 extern uint32 g_CV_DrawGuns;         // B2 +0x52cbc
@@ -347,7 +315,7 @@ void __fastcall TCalcNone(ModelVert_t *, TLVertex *)
 void __fastcall TCalcEnvMap(ModelVert_t *source, TLVertex *output)
 {
     DVector normal, transformed;
-    DMatrix *pMat = &((DMatrix *)g_NormalTransforms)[source->m_iNode];
+    DMatrix *pMat = &g_NormalTransforms[source->m_iNode];
     float u, v;
 
     normal.x = (float)source->m_Normal[0];
@@ -361,9 +329,6 @@ void __fastcall TCalcEnvMap(ModelVert_t *source, TLVertex *output)
 }
 #endif
 
-// OURS name: a light direction in a node's space, scaled by 1024.
-struct OursModelNormal { int x, y, z; };
-
 // OURS: transforms one vertex, lights it from the palette and gives it its UVs.
 #ifndef D3D_SDK242
 static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLVertex *transformOutput,
@@ -373,7 +338,7 @@ static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLV
 {
     DMatrix *matrix = &g_pModel->m_pTransforms[source->m_iNode];
     transform(source, transformOutput, matrix);
-    OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->m_iNode;
+    ModelLightDir *normal = g_TransformedLightDirs[0] + (uint32)source->m_iNode;
     int light = source->m_Normal[0] * normal->x +
                   source->m_Normal[1] * normal->y +
                   source->m_Normal[2] * normal->z;
@@ -397,8 +362,8 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
     uint32 i;
     ModelVert_t *end = g_pModel->m_pVerts + g_pModel->m_nBaseVerts;
     ModelVert_t *first = g_pModel->m_pVerts + start;
-    uint32 *remap = (uint32 *)g_PseudoIndices;
-    uint32 *pEnd = remap + g_pModel->m_nBaseVerts;
+    TLVertex **remap = g_PseudoIndices;
+    TLVertex **pEnd = remap + g_pModel->m_nBaseVerts;
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
@@ -415,21 +380,21 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
     }
     begin();
     ModelVert_t *source;
-    uint32 *pRemap = (uint32 *)g_PseudoIndices + start;
-    TLVertex *out = (TLVertex *)g_TransformedVerts;
+    TLVertex **pRemap = g_PseudoIndices + start;
+    TLVertex *out = g_TransformedVerts;
     for(source = first; source < end; ++source)
     {
-        *pRemap++ = (uint32)out;
+        *pRemap++ = out;
         ours_TransformModelRecord(source, out, out, transform, vertexCallback, palette);
         ++out;
     }
-    out = (TLVertex *)g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
-    uint32 *mapEnd = pEnd + g_LodNum;
+    out = g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
+    TLVertex **mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
-        *pRemap = (uint32)out++;
+        *pRemap = out++;
 
     // The second loop keeps separate output cursors for the transform and the colour, as Shogo does.
-    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
+    TLVertex *transformOutput = g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
     out = transformOutput;
     source = end + g_LodNum - 1;
 #ifdef RENDERER_SOFT
@@ -440,7 +405,7 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
 #endif
     for(; source >= end; --source)
     {
-        if(*pRemap == (uint32)out)
+        if(*pRemap == out)
             ours_TransformModelRecord(source, out, transformOutput, transform, vertexCallback, palette);
         remap[source->m_iReplaced0] = *pRemap;
         remap[source->m_iReplaced1] = *pRemap;
@@ -465,7 +430,7 @@ struct OursEnvUV
 {
     void Apply(ModelVert_t *source, TLVertex *output)
     {
-        DMatrix *m = &((DMatrix *)g_NormalTransforms)[source->m_iNode];
+        DMatrix *m = &g_NormalTransforms[source->m_iNode];
         float u = source->m_Normal[0] * m->m[0][0] + source->m_Normal[1] * m->m[0][1] + source->m_Normal[2] * m->m[0][2];
         float v = source->m_Normal[0] * m->m[1][0] + source->m_Normal[1] * m->m[1][1] + source->m_Normal[2] * m->m[1][2];
         output->SetTCoords(g_EnvUAdd + u * g_EnvVScale, g_EnvVAdd + v * g_EnvUScale);
@@ -476,7 +441,7 @@ struct OursModelLighting
 {
     void Apply(ModelVert_t *source, TLVertex *output, uint32 *palette)
     {
-        OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->m_iNode;
+        ModelLightDir *normal = g_TransformedLightDirs[0] + (uint32)source->m_iNode;
         int light = source->m_Normal[0] * normal->x +
                       source->m_Normal[1] * normal->y +
                       source->m_Normal[2] * normal->z;
@@ -519,8 +484,8 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
     uint32 i;
     ModelVert_t *end = g_pModel->m_pVerts + g_pModel->m_nBaseVerts;
     ModelVert_t *first = g_pModel->m_pVerts + start;
-    uint32 *remap = (uint32 *)g_PseudoIndices;
-    uint32 *pEnd = remap + g_pModel->m_nBaseVerts;
+    TLVertex **remap = g_PseudoIndices;
+    TLVertex **pEnd = remap + g_pModel->m_nBaseVerts;
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
@@ -537,11 +502,11 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
     }
     transform->Begin();
     ModelVert_t *source;
-    uint32 *pRemap = (uint32 *)g_PseudoIndices + start;
-    TLVertex *out = (TLVertex *)g_TransformedVerts;
+    TLVertex **pRemap = g_PseudoIndices + start;
+    TLVertex *out = g_TransformedVerts;
     for(source = first; source < end; ++source)
     {
-        *pRemap++ = (uint32)out;
+        *pRemap++ = out;
         DMatrix *matrix = &g_pModel->m_pTransforms[source->m_iNode];
         transform->Apply(&source->m_Pos, out, matrix);
         lighting->Apply(source, out, palette);
@@ -549,19 +514,19 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
         uv->Apply(source, out);
         ++out;
     }
-    out = (TLVertex *)g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
-    uint32 *mapEnd = pEnd + g_LodNum;
+    out = g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
+    TLVertex **mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
-        *pRemap = (uint32)out++;
+        *pRemap = out++;
 
     // The second loop keeps separate output cursors for the transform and the colour, as Shogo does.
-    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
+    TLVertex *transformOutput = g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
     out = transformOutput;
     source = end + g_LodNum - 1;
     pRemap = pEnd + g_LodNum - 1;
     for(; source >= end; --source)
     {
-        if(*pRemap == (uint32)out)
+        if(*pRemap == out)
         {
             DMatrix *matrix = &g_pModel->m_pTransforms[source->m_iNode];
             transform->Apply(&source->m_Pos, transformOutput, matrix);
@@ -618,7 +583,7 @@ static int r_SizeAllLists()
     if(g_pModel->m_nVerts > g_TransformedVertsSize)
     {
         dfree(g_TransformedVerts);
-        g_TransformedVerts = dalloc(g_pModel->m_nVerts * sizeof(TLVertex));
+        g_TransformedVerts = (TLVertex *)dalloc(g_pModel->m_nVerts * sizeof(TLVertex));
         if(!g_TransformedVerts)
         {
             g_TransformedVertsSize = 0;
@@ -629,7 +594,7 @@ static int r_SizeAllLists()
     if(g_pModel->m_nVerts > g_PseudoIndicesSize)
     {
         dfree(g_PseudoIndices);
-        g_PseudoIndices = dalloc(g_pModel->m_nVerts * sizeof(TLVertex *));
+        g_PseudoIndices = (TLVertex **)dalloc(g_pModel->m_nVerts * sizeof(TLVertex *));
         if(!g_PseudoIndices)
         {
             g_PseudoIndicesSize = 0;
@@ -640,7 +605,7 @@ static int r_SizeAllLists()
     if(g_pModel->m_nTransforms > g_NormalTransformsSize)
     {
         dfree(g_NormalTransforms);
-        g_NormalTransforms = dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
+        g_NormalTransforms = (DMatrix *)dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
         if(!g_NormalTransforms)
         {
             g_NormalTransformsSize = 0;
@@ -652,8 +617,8 @@ static int r_SizeAllLists()
     {
         dfree(g_FogTransforms);
         dfree(g_DirTransforms);
-        g_DirTransforms = dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
-        g_FogTransforms = dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
+        g_DirTransforms = (DMatrix *)dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
+        g_FogTransforms = (DMatrix *)dalloc(g_pModel->m_nTransforms * sizeof(DMatrix));
         if(!g_DirTransforms || !g_FogTransforms)
         {
             g_DirTransformsSize = 0;
@@ -663,7 +628,7 @@ static int r_SizeAllLists()
         for(i=0; i < 3; i++)
         {
             dfree(g_TransformedLightDirs[i]);
-            g_TransformedLightDirs[i] = dalloc(g_pModel->m_nTransforms * sizeof(OursModelNormal));
+            g_TransformedLightDirs[i] = (ModelLightDir *)dalloc(g_pModel->m_nTransforms * sizeof(ModelLightDir));
             if(!g_TransformedLightDirs[i])
                 return 0;
         }
@@ -680,7 +645,7 @@ static inline void r_TransformLightDirs()
 {
     DVector nodeDir, lightDir;
     DMatrix *pPose;
-    OursModelNormal *pScratch;
+    ModelLightDir *pScratch;
     uint32 i;
     float mag;
     int n;
@@ -691,8 +656,8 @@ static inline void r_TransformLightDirs()
         lightDir.y = -g_ModelDirectionalLights[n].y;
         lightDir.z = -g_ModelDirectionalLights[n].z;
         MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
-        pScratch = (OursModelNormal *)g_TransformedLightDirs[n];
-        pPose = (DMatrix *)g_pDirTransforms;
+        pScratch = g_TransformedLightDirs[n];
+        pPose = g_pDirTransforms;
         for(i=g_pModel->m_nTransforms; i; i--)
         {
             MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
@@ -729,7 +694,7 @@ inline void r_TransformLightDirs()
     lightDir.z = -g_ModelDirectionalLights.z;
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
     pScratch = (int *)g_TransformedLightDirs[0];
-    pPose = (DMatrix *)g_pDirTransforms;
+    pPose = g_pDirTransforms;
     for(i=g_pModel->m_nTransforms; i; i--)
     {
         MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
@@ -780,7 +745,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, lightDir);
     pScratch = (int *)g_TransformedLightDirs[0];
-    pPose = (DMatrix *)g_pDirTransforms;
+    pPose = g_pDirTransforms;
     for(i=g_pModel->m_nTransforms; i; i--)
     {
         MatVMul_Transposed3x3(pNodeDir, pPose, lightDir);
@@ -807,7 +772,6 @@ inline void r_TransformLightDirs(DVector *lightDir)
 // B2 0x11230. Draws one model: picks the level of detail from the camera distance, sets up the lighting, grows the
 // scratch buffers, builds the object transform (with the handedness flipped), poses the nodes, turns the light
 // direction into every node and passes the model to r_DoModelDrawing.
-// Note: the local lightDir struct and the order of the statements are needed for the match.
 static void r_DrawModelObject(DObject *object)
 {
     DMatrix transform;
@@ -815,7 +779,7 @@ static void r_DrawModelObject(DObject *object)
     DMatrix finalTransform;
     DVector delta;
 #if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
-    struct OursLightDir { float v[3]; } lightDir;  // OURS indexed storage for the vector
+    struct { float v[3]; } lightDir;
 #endif
     ModelAnim *pPrevAnim, *pCurAnim;
     float nearTier, farTier, step;
@@ -884,7 +848,7 @@ static void r_DrawModelObject(DObject *object)
 
     r_SetupModelLight();
 #ifdef D3D_SDK242
-    ours_ModelTriangleAccumulator = 0;
+    g_nCurrentModelTris = 0;
 #endif
     if((g_LodNum * 2) >= (int)g_pModel->m_nTris)
         return;
@@ -900,7 +864,7 @@ static void r_DrawModelObject(DObject *object)
 
     // The object transform, then the handedness change (negated third column).
 #if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
-    DVector *pLightDir = (DVector *)&lightDir;  // OURS vector view
+    DVector *pLightDir = (DVector *)&lightDir;
 #endif
     d3d_SetupTransformation(&g_pInstance->m_Pos, (float *)&g_pInstance->m_Rotation,
         &g_pInstance->m_Scale, &transform);
@@ -912,7 +876,7 @@ static void r_DrawModelObject(DObject *object)
     if(g_bEnvMap)
         model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
             g_pTracker->m_iCurFrame, g_pTracker->m_Percent, &transform,
-            (DMatrix *)g_NormalTransforms);
+            g_NormalTransforms);
 
     if(g_CV_CoolFog)
     {
@@ -934,7 +898,7 @@ static void r_DrawModelObject(DObject *object)
         MatMul(&invViewTransform, &g_ViewParams.m_mInvView, &transform);
         model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
             g_pTracker->m_iCurFrame, g_pTracker->m_Percent, &invViewTransform,
-            (DMatrix *)g_DirTransforms);
+            g_DirTransforms);
         g_pDirTransforms = g_DirTransforms;
         MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &transform);
     }
@@ -1006,7 +970,7 @@ static void r_DrawModelObject(DObject *object)
 
     r_DoModelDrawing(&transform);
 #ifdef D3D_SDK242
-    g_nModelTrisDrawn += ours_ModelTriangleAccumulator;
+    g_nModelTrisDrawn += g_nCurrentModelTris;
 #endif
 }
 
@@ -1060,17 +1024,9 @@ void r_DrawModel(DObject *object)
         cnt_StartCounter(&counter);
         r_DrawModelObject(object);
         elapsed = cnt_EndCounter(&counter);
-        *g_pSceneDesc->m_pTicks_RenderModels += elapsed;
+        *g_pSceneDesc->m_pTicks_Render_Models += elapsed;
     }
 }
-
-#ifdef D3D_SDK242
-extern OursModelVector3 g_FogDir;
-#include "r_object_queues.h"
-#elif !defined(RENDERER_SOFT)
-#include "d3d_model_shadow_helpers.cpp"
-#include "d3d_model_module_lifecycle.cpp"
-#endif
 
 // Finds the plane that receives the shadow: the first surface within 3000 units below position (the direction is not used).
 int r_SetupShadowPlane(DVector *position, DPlane *pPlane, DVector *unusedDirection)
@@ -1114,8 +1070,6 @@ void r_SetupShadowMatrix(DMatrix *out, DPlane *pPlane, DVector *unusedPoint, DVe
 
 void r_ModelPreFrame()
 {
-    DVector *rows = (DVector *)g_ModelShadowLights;
-
 #ifdef RENDERER_SOFT
     VEC_SET(g_ModelDirectionalLights[0], 0.0f, -2.0f, -1.0f);
     VEC_NORM(g_ModelDirectionalLights[0]);
@@ -1125,12 +1079,12 @@ void r_ModelPreFrame()
 #endif
     VEC_SET(g_FogDir, 0.0f, -2.0f, 0.0f);
     VEC_NORM(g_FogDir);
-    VEC_SET(rows[0], 0.0f, -1.0f, -1.0f);
-    VEC_SET(rows[1], -2.0f, -2.0f, -2.0f);
-    VEC_SET(rows[2], 2.0f, -2.0f, -1.0f);
-    VEC_NORM(rows[0]);
-    VEC_NORM(rows[1]);
-    VEC_NORM(rows[2]);
+    VEC_SET(g_ModelShadowLights[0], 0.0f, -1.0f, -1.0f);
+    VEC_SET(g_ModelShadowLights[1], -2.0f, -2.0f, -2.0f);
+    VEC_SET(g_ModelShadowLights[2], 2.0f, -2.0f, -1.0f);
+    VEC_NORM(g_ModelShadowLights[0]);
+    VEC_NORM(g_ModelShadowLights[1]);
+    VEC_NORM(g_ModelShadowLights[2]);
 
     dl_TieOff(&g_SolidModels);
     dl_TieOff(&g_TranslucentModels);
@@ -1188,9 +1142,6 @@ void r_TermModelDraw()
 
 
 // B2 0x12c10. Module init of models, registered in g_ObjectHandlers[1].
-#ifndef RENDERER_SOFT
-extern uint32 g_DrawIndexedIndicesSize;      // B2 +0x52398, model-mesh TU
-#endif
 void r_InitModelDraw()
 {
     int i;

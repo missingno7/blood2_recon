@@ -123,6 +123,21 @@ void r_FlushObjectQueues()
 #endif
 }
 
+void r_InitObjectModules()
+{
+	uint32 i;
+
+	for(i=0; i < NUM_OBJECTTYPES; i++)
+	{
+		if(g_ObjectHandlers[i].m_ModuleInit)
+		{
+			g_ObjectHandlers[i].m_ModuleInit();
+		}
+
+		g_ObjectHandlers[i].m_bModuleInitted = true;
+	}
+}
+
 void r_InitObjectQueues()
 {
 	int i;
@@ -135,18 +150,3 @@ void r_InitObjectQueues()
 		}
 	}
 }
-
-void r_InitObjectModules()
-{
-	uint32 i;
-
-	for(i=0; i < NUM_OBJECTTYPES; i++)
-	{
-		if(g_ObjectHandlers[i].m_ModuleInit)
-		{
-			g_ObjectHandlers[i].m_ModuleInit();
-			}
-		
-		g_ObjectHandlers[i].m_bModuleInitted = true;
-		}
-	}

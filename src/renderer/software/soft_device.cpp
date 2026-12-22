@@ -26,8 +26,10 @@ struct RenderContext_t
 	WorldPoint_t	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
 };
 
-SharedTexture *g_SoftSkyTextures[6];
+int g_ZBPitch;
+uint32 *g_ZBuffer;
 int g_bIn3D, g_bInOptimized2D;
+SharedTexture *g_SoftSkyTextures[6];
 
 void d3d_DeleteContext(RenderContext_t *pContext)
 {

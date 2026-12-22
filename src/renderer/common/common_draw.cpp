@@ -27,16 +27,55 @@
 #include "3d_ops.h"
 
 
+LitPoly_t			*g_LitPolyHead;				// d3d 0x10052acc the polys lit this frame
+int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)
 StructBank		g_LitPolyBank;				// d3d 0x10052a90: LitPolys (8 bytes)
 StructBank		g_DLinkBank;				// d3d 0x10052a74: 12-byte DLinks of the object queues (soft_objectqueues.cpp)
-LitPoly_t			*g_LitPolyHead;				// d3d 0x10052acc the polys lit this frame
-int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 
-
-// OURS: fields established from the LT1 renderer reads.
+PanningSkyInfo *g_pPanningSkyInfo;
+struct FrameRenderContext *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
 SceneDesc_t *g_pSceneDesc;
 WorldBsp_t *g_pWorldBsp;
+MainWorld *g_pMainWorld;
+WORD g_CurFrameCode;
+WORD g_CurObjectFrameCode; // Shared with world_visibility.cpp at retail D3D 0x52a58.
+
+DVector g_GlobalLightColor;
+DVector g_GlobalLightDir;
+DVector g_GlobalLightScale;
+DVector g_GlobalLightScale255;
+DVector g_GlobalLightScaleOver255;
+FramePackedColor g_GlobalLightScaleColor;
+uint8 g_GlobalAlpha; // observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+
+int g_nWorldPoliesDrawn;
+int g_nWorldPoliesProcessed;
+int g_nObjectsDrawn; // individual counter slot observed cleared at 0x10052a08.
+int g_nModelTrisDrawn;
+int g_nParticlesDrawn;
+int g_nLightTests;
+int g_nClipTests;
+int g_nVisibleLeaves;
+int g_nSkyPortals;
+int g_nSkyPolies;
+int g_nHardwareTriangles;
+float g_TriAreaDrawn;
+int g_nTextureUploadSaves;
+int g_nLightTextureUploads;
+DynamicLight_t *g_VisibleLights[40];
+uint32 g_nVisibleLights;
+int g_nTextureChanges;
+int g_nTextureUploads;
+int g_nLightRejections;
+Leaf_t *g_pViewerLeaf;
+
+ViewParams_t g_ViewParams;
+TLVertex *g_pClipVerts;
+uint32 g_ClipMask;
+uint8 g_CoolFogExtra; // Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
+
+extern int g_nFramesDrawn;
 
 static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
@@ -148,8 +187,6 @@ void r_DrawCommonTerm()
 	sb_Term(&g_DLinkBank);
 }
 
-ViewParams_t g_ViewParams;
-
 int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
 	DVector *pPos, DRotation *pRot, DVector *pScale);
@@ -158,9 +195,6 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 // Keep this definition order for the deferred Intel inline functions.
 // OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
 // Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
-// OURS: native camera reciprocal/trig constants have distinct data identities
-// from the existing common portal/perspective literal pool. Original names
-// and historical storage filename remain unknown; no placement is asserted.
 int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
@@ -169,12 +203,12 @@ int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
     DVector scale(1.0f, 1.0f, 1.0f);
     // float half-angles (widened to double only for sin/cos): SDK 24.2a frame layout of box/scale requires it
-    float ax = g_OURS_CameraHalfPi - xFov * g_OURS_CameraHalf;
-    float ay = g_OURS_CameraHalfPi - yFov * g_OURS_CameraHalf;
+    float ax = MATH_HALFPI - xFov * 0.5f;
+    float ay = MATH_HALFPI - yFov * 0.5f;
     box.m_NearZ = nearZ;
     box.m_FarZ = farZ;
-    box.m_WindowSize[0] = (float)(g_OURS_CameraReciprocal / (sin(ax) / cos(ax)));
-    box.m_WindowSize[1] = (float)(g_OURS_CameraReciprocal / (sin(ay) / cos(ay)));
+    box.m_WindowSize[0] = 1.0f / (float)(sin(ax) / cos(ax));
+    box.m_WindowSize[1] = 1.0f / (float)(sin(ay) / cos(ay));
     box.m_COP.Init(0.0f, 0.0f, 1.0f);
     r_InitFrustrum2(pParams, &box, minX, minY, maxX, maxY, pPos, pRot, &scale);
     return 1;
@@ -455,47 +489,6 @@ inline void d3d_SetFPState()
 }
 
 
-// Names for globals whose original names have not been established. The slots and
-// stores are visible in the two LT1 frame bodies; cross-unit meaning remains open.
-WORD g_CurFrameCode;
-#ifdef RENDERER_D3D
-WORD g_CurObjectFrameCode; // Shared with world_visibility.cpp at retail D3D 0x52a58.
-#else
-WORD g_CurObjectFrameCode;
-#endif
-FrameRenderContext *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
-Leaf_t *g_pViewerLeaf;
-DVector g_GlobalLightColor;
-DVector g_GlobalLightDir;
-DVector g_GlobalLightScale255;
-DVector g_GlobalLightScaleOver255;
-FramePackedColor g_GlobalLightScaleColor;
-uint8 g_GlobalAlpha; // observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
-uint8 g_CoolFogExtra; // Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
-int g_nObjectsDrawn; // individual counter slot observed cleared at 0x10052a08.
-
-int g_nFramesDrawn; // increment-only frame sequence slot at 0x10052c80.
-int g_nWorldPoliesProcessed;
-int g_nWorldPoliesDrawn;
-int g_nModelTrisDrawn;
-int g_nParticlesDrawn;
-int g_nClipTests;
-int g_nLightTests;
-int g_nSkyPortals;
-int g_nSkyPolies;
-int g_nLightRejections;
-int g_nHardwareTriangles;
-int g_nTextureUploads;
-int g_nTextureChanges;
-int g_nLightTextureUploads;
-int g_nTextureUploadSaves;
-uint32 g_nVisibleLights;
-float g_TriAreaDrawn;
-DVector g_GlobalLightScale;
-
-MainWorld *g_pMainWorld;
-PanningSkyInfo *g_pPanningSkyInfo;
- TLVertex *g_pClipVerts;
 int r_InitFrustrum(ViewParams_t *, float, float, float, float, float, float, float,
     float, float, float, float, DVector *, DRotation *);
 
@@ -606,7 +599,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     g_pSceneDesc = pDesc;
     g_pPanningSkyInfo = g_pStruct->m_GlobalPans;
 
-    pContext = (FrameRenderContext *)pDesc->m_pRenderContext;
+    pContext = (FrameRenderContext *)pDesc->m_hRenderContext;
     if (pDesc->m_DrawMode == DRAWMODE_NORMAL)
     {
         if (!pContext)

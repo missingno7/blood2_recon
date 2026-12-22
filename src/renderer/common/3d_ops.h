@@ -37,10 +37,6 @@ static inline void DWordClear(void *pDest, uint32 val, int nBlocks)
 	}
 }
 
-extern const float g_OURS_CameraReciprocal;
-extern const float g_OURS_CameraHalf;
-extern const float g_OURS_CameraHalfPi;
-
 #endif
 
 

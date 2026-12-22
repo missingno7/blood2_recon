@@ -8,6 +8,7 @@
 #include "r_lighting.h"
 #include "r_object.h"
 #include "r_object_queues.h"
+
 #include "d3d_clip_state.h"
 #ifndef RENDERER_SOFT
 #include "d3d_texture.h"
@@ -20,8 +21,16 @@
 #include <stddef.h>
 #include <string.h>
 
+#define ASSERT(exp)
+#include "struct_bank.h"
+#include "r_object_types.h"
+#include "r_console_vars.h"
+
+static DLink g_SolidPolyGrids, g_TranslucentPolyGrids;
+
+#ifndef SOFT_SDK242
 // d3d.ren 2.1 unit 0x2a180..0x2cd5f, in code and .data1 (0x10058e50..) order: header inline copies, PreFrame and
-// ProcessPolyGrid (here in d3d_objectqueues.cpp), the queue drawers, r_DrawPolyGrid (0x2a360 / 0x2a36c), its helpers
+// ProcessPolyGrid, the queue drawers, r_DrawPolyGrid (0x2a360 / 0x2a36c), its helpers
 // 0x2c850, 0x2c990, 0x2cad0, r_TransformPoints 0x2cbd0, Term and Init.
 
 // The current frame of the grid's texture sprite (engine: SpriteTracker_t, engine/effects/sprite_lt1.h).
@@ -71,7 +80,6 @@ static uint32 g_TriIndexListSize;       // 0x10053734
 static float g_xPan, g_yPan;    // 0x10053718
 static float g_xScale, g_yScale;      // 0x10053720
 static float g_PolyGridAlpha;                    // 0x10053728
-
 
 // The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
 // only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
@@ -387,6 +395,53 @@ static inline void r_ProjectGridPoints(TLVertex *pVert, uint32 i)
     }
 }
 #endif
+#endif
+
+void d3d_PolyGridPreFrame()
+{
+	dl_TieOff(&g_TranslucentPolyGrids);
+	dl_TieOff(&g_SolidPolyGrids);
+}
+
+void d3d_ProcessPolyGrid(DObject *pObject)
+{
+	DLink *pList;
+	ObjectLink *pLink;
+
+	if(g_CV_DrawPolyGrids)
+	{
+		pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGrids : &g_TranslucentPolyGrids;
+
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(pList, &pLink->m_Link);
+	}
+}
+
+#ifndef SOFT_SDK242
+static void r_DrawPolyGridList(DLink *head)
+{
+    DLink *link, *next;
+    ObjectLink *entry;
+
+    for(link=head->m_pNext; link!=head; link=next)
+    {
+        entry=(ObjectLink *)link->m_pData;
+        next=link->m_pNext;
+        r_DrawPolyGrid((PolyGrid_t *)entry->m_pObject,&g_ViewParams,0);
+        sb_Free(&g_ObjectDrawBank,entry);
+    }
+    dl_TieOff(head);
+}
+
+void r_DrawSolidPolyGrids()
+{
+    if(g_SolidPolyGrids.m_pNext==&g_SolidPolyGrids)
+        return;
+    r_DrawPolyGridList(&g_SolidPolyGrids);
+}
+
 void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
 {
     TLVertex clipVerts[3];
@@ -824,34 +879,6 @@ float r_CalcDoubleArea(DVector *a, DVector *b, DVector *c)
 }
 
 #endif
-// Polygrid queue drivers, d3d.ren 2.1 0x2a2f0 and 0x2cc90.
-#include "r_slots.h"
-#define ASSERT(exp)
-#include "struct_bank.h"
-#include "r_object_types.h"
-
-// OURS helper name.
-static void r_DrawPolyGridList(DLink *head)
-{
-    DLink *link, *next;
-    ObjectLink *entry;
-
-    for(link=head->m_pNext; link!=head; link=next)
-    {
-        entry=(ObjectLink *)link->m_pData;
-        next=link->m_pNext;
-        r_DrawPolyGrid((PolyGrid_t *)entry->m_pObject,&g_ViewParams,0);
-        sb_Free(&g_ObjectDrawBank,entry);
-    }
-    dl_TieOff(head);
-}
-void r_DrawSolidPolyGrids()
-{
-    if(g_SolidPolyGrids.m_pNext==&g_SolidPolyGrids)
-        return;
-    r_DrawPolyGridList(&g_SolidPolyGrids);
-}
-
 void r_DrawTranslucentPolyGrids()
 {
     if(g_TranslucentPolyGrids.m_pNext==&g_TranslucentPolyGrids)
@@ -877,3 +904,4 @@ void r_TermPolyGridDraw()
     g_TriIndexList = 0;
     g_TriIndexListSize = 0;
 }
+#endif

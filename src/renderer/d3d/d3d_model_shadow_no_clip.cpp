@@ -10,9 +10,8 @@
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 #ifdef D3D_SDK242
-// OURS name: the SDK's per-model triangle count (+0x48340), reset at +0x1145d and added to the frame total.
-int ours_ModelTriangleAccumulator;
-#else
+// The SDK's per-model triangle count (+0x48340), reset at +0x1145d and added to the frame total.
+int g_nCurrentModelTris;
 #endif
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
@@ -57,7 +56,7 @@ static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
 {
     int count = pCur - pStart;
 #ifdef D3D_SDK242
-    ours_ModelTriangleAccumulator += count / 3;
+    g_nCurrentModelTris += count / 3;
 #else
     g_nModelTrisDrawn += count / 3;
 #endif
@@ -70,7 +69,7 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
 {
     TLVertex batch[1500];
     // The order of these declarations follows Shogo and is needed for the match.
-    TLVertex **vertexMap = (TLVertex **)g_PseudoIndices;
+    TLVertex **vertexMap = g_PseudoIndices;
     TLVertex *pEnd = &batch[1500];
     TLVertex *pVert = batch;
     ModelTri *pFace = g_pModel->m_pTris + g_LodNum * 2;
@@ -113,17 +112,17 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
 }
 
 // B2 0x8e90, called by r_TermModelDraw.
-extern IUnknown *ours_ModelReleaseObject_522d4;
-extern uint32 ours_ModelTermState_522d0;
-// OURS: releases one object of the renderer and clears the state word next to it; what they are is not known.
+IUnknown *g_pModelDrawResource;
+uint32 g_ModelDrawResourceState;
+
 void r_TermModelDrawExtra()
 {
-    if (ours_ModelReleaseObject_522d4)
+    if (g_pModelDrawResource)
     {
-        ours_ModelReleaseObject_522d4->Release();
-        ours_ModelReleaseObject_522d4 = 0;
+        g_pModelDrawResource->Release();
+        g_pModelDrawResource = 0;
     }
-    ours_ModelTermState_522d0 = 0;
+    g_ModelDrawResourceState = 0;
 }
 
 #endif

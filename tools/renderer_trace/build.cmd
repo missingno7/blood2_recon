@@ -5,10 +5,7 @@ rem Usage: tools\renderer_trace\build.cmd [test]   ("test" also runs the self-te
 setlocal
 set ROOT=%~dp0..\..
 set OUT=%ROOT%\build\renderer_trace
-set "ABI_INCLUDE="
-for /f "delims=" %%I in ('python -B "%ROOT%\scripts\suites.py" --renderer-abi-includes') do set "ABI_INCLUDE=%%I"
-if not defined ABI_INCLUDE exit /b 1
-set INC=/I"%ROOT%\%ABI_INCLUDE%"
+set INC=/I"%ROOT%\src\renderer\common" /I"%ROOT%\src\engine\public" /I"%ROOT%\src\engine\world" /I"%~dp0."
 if not defined VSCMD_VER (
   for %%V in ("%ProgramFiles%\Microsoft Visual Studio\2022\Community" "%ProgramFiles%\Microsoft Visual Studio\2022\Professional" "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise" "%ProgramFiles%\Microsoft Visual Studio\18\Community") do (
     if exist "%%~V\VC\Auxiliary\Build\vcvars32.bat" if not defined VSCMD_VER call "%%~V\VC\Auxiliary\Build\vcvars32.bat" >nul

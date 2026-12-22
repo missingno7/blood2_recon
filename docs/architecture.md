@@ -50,7 +50,7 @@ both. The two `@sdk24.2a` renderer configurations are comparison builds against 
 - **Engine and game:** the game DLLs receive `ClientDE` / `ServerDE` and export a shell object and a class list.
   Declared in `src/engine/public`.
 - **Engine and renderer:** the engine loads a `.ren` file, calls its setup export and exchanges fixed-layout function tables and
-  scene records (`src/renderer/common/lt1_port_abi.h`).
+  scene records (`src/engine/rendering/render_host_lt1.h` and `src/renderer/common/r_scene.h`).
 - **Client and server:** always packets, also in single player, through the local driver.
 - **Data files:** worlds, models, textures, sprites and archives have fixed 32-bit layouts.
 

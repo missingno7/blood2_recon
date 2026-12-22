@@ -658,7 +658,7 @@ def full_report(old, new, entries, groups, module, folder, libraries, add, *, ob
     original_data_rvas = sorted({v for values in native_points.values() if len(values) == 1 for v in values})
     declared_sizes = {
         '?g_SSFile@@3PADA': 100,             # engine_vars.cpp, char[100]
-        '?g_ConVars@@3PAURConVar@@A': 1900,  # d3d_renderer_tables.cpp, 95 five-word records
+        '?g_ConVars@@3PAURConVar@@A': 1900,  # common_stuff.cpp, 95 five-word records
     }
     for owner, names in by_owner.items():
         unit = objects.get(owner)
@@ -915,7 +915,7 @@ def renderer_convars(old, new, nr, sr, entries, native_names, add):
     for e in entries:
         by_rva[e.rva].add(e.symbol)
     # These are element pointers into arrays, not eleven separate globals.
-    # Their declared bounds are in d3d_renderer_tables.cpp.
+    # Their declared bounds are in common_stuff.cpp.
     array_addresses = defaultdict(set)
     for rva, symbols in by_rva.items():
         for symbol in symbols & CONVAR_ARRAYS.keys():

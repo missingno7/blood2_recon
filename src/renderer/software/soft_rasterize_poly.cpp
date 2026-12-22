@@ -5,6 +5,11 @@
 #include "soft_spans.h"
 #include <math.h>
 
+// Lookup tables initialized by r_PreInitializeDevice. The Shogo software
+// renderer also reserves the endpoint of each table.
+unsigned char g_nShiftTable[(1 << 14) + 1];
+float g_fRecipTable[8192 + 1], g_fRecipTableFixedPoint[8192 + 1];
+
 extern float g_uMul,g_vMul;
 
 // Bias the summed RGB channels before converting the result to a shade index.

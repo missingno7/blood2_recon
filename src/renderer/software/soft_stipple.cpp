@@ -1,8 +1,8 @@
 // The selector maps opacity to an 8x8 repeating coverage pattern.
-// The skip variant stores the lengths of the draw and skip runs at each starting pixel.
-#include <string.h>
 #include "r_common.h"
 #include "soft_stipple.h"
+
+uint8 *CSWStipple::m_pStippleMap[100];
 uint8 CSWStipple::s_stipple_3[8] = { 0x00, 0x20, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00 };
 uint8 CSWStipple::s_stipple_6[8] = { 0x20, 0x00, 0x02, 0x00, 0x80, 0x00, 0x08, 0x00 };
 uint8 CSWStipple::s_stipple_12[8] = { 0x20, 0x02, 0x80, 0x08, 0x20, 0x02, 0x80, 0x08 };
@@ -15,189 +15,25 @@ uint8 CSWStipple::s_stipple_87[8] = { 0xdf, 0xfd, 0x7f, 0xf7, 0xdf, 0xfd, 0x7f, 
 uint8 CSWStipple::s_stipple_93[8] = { 0xff, 0xdf, 0xff, 0xff, 0xff, 0xfd, 0xff, 0xff };
 uint8 CSWStipple::s_stipple_100[8] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
 
-uint8 *CSWStipple::m_pStippleMap[100];
 CSWStipple::~CSWStipple() {}
+
 void CSWStipple::SetupStippleMap(int begin, int end, uint8 *pattern)
 {
- for(int i=begin; i<end; ++i) m_pStippleMap[i]=pattern;
+    for (int i = begin; i < end; ++i)
+        m_pStippleMap[i] = pattern;
 }
+
 CSWStipple::CSWStipple()
 {
- SetupStippleMap(0,4,s_stipple_3);
- SetupStippleMap(4,9,s_stipple_6);
- SetupStippleMap(9,19,s_stipple_12);
- SetupStippleMap(19,31,s_stipple_25);
- SetupStippleMap(31,44,s_stipple_37);
- SetupStippleMap(44,56,s_stipple_50);
- SetupStippleMap(56,68,s_stipple_62);
- SetupStippleMap(68,81,s_stipple_75);
- SetupStippleMap(81,90,s_stipple_87);
- SetupStippleMap(90,96,s_stipple_93);
- SetupStippleMap(96,100,s_stipple_100);
-}
-
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_0;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_3;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_6;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_12;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_25;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_37;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_50;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_62;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_75;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_87;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_93;
-_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_100;
-
-_SWStippleSkipPattern *CSWStippleSkip::s_pStippleMap[100];
-CSWStippleSkip::~CSWStippleSkip() {}
-void CSWStippleSkip::SetupStippleMap(int begin, int end, _SWStippleSkipPattern *pattern)
-{
- for(int i=begin; i<end; ++i) s_pStippleMap[i]=pattern;
-}
-CSWStippleSkip::CSWStippleSkip()
-{
- SetupStippleMap(0,3,&s_stipple_skip_0);
- SetupStippleMap(3,6,&s_stipple_skip_3);
- SetupStippleMap(6,12,&s_stipple_skip_6);
- SetupStippleMap(12,25,&s_stipple_skip_12);
- SetupStippleMap(25,37,&s_stipple_skip_25);
- SetupStippleMap(37,50,&s_stipple_skip_37);
- SetupStippleMap(50,62,&s_stipple_skip_50);
- SetupStippleMap(62,75,&s_stipple_skip_62);
- SetupStippleMap(75,87,&s_stipple_skip_75);
- SetupStippleMap(87,93,&s_stipple_skip_87);
- SetupStippleMap(93,100,&s_stipple_skip_93);
- InitStipplePatterns();
-}
-
-void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int startX)
-{
- int x=startX;
- int run=0;
- while(x < 8 && row[x] != ' ') { ++x; ++run; }
- *draw=(uint8)run;
- run=0;
- while(x < 8 && row[x] == ' ') { ++x; ++run; }
- *skip=(uint8)run;
-}
-void CSWStippleSkip::SetupStipplePattern(_SWStippleSkipPattern *out, uint8 pattern[8][8])
-{
- for(int y=0; y<8; ++y)
-  for(int x=0; x<8; ++x)
-   SetupStipplePixel(&out->draw[y][x], &out->skip[y][x], pattern[y], x);
-}
-void CSWStippleSkip::InitStipplePatterns()
-{
- // OURS: packed eight-byte rows with a spare row for strcpy's final terminator.
- // The target reserves 72 bytes here; its exact original array declaration is uncertain.
- uint8 pattern[9][8];
- strcpy((char*)pattern[0], "        ");
- strcpy((char*)pattern[1], "        ");
- strcpy((char*)pattern[2], "        ");
- strcpy((char*)pattern[3], "        ");
- strcpy((char*)pattern[4], "        ");
- strcpy((char*)pattern[5], "        ");
- strcpy((char*)pattern[6], "        ");
- strcpy((char*)pattern[7], "        ");
- SetupStipplePattern(&s_stipple_skip_0, pattern);
- strcpy((char*)pattern[0], "        ");
- strcpy((char*)pattern[1], "        ");
- strcpy((char*)pattern[2], "  *     ");
- strcpy((char*)pattern[3], "        ");
- strcpy((char*)pattern[4], "        ");
- strcpy((char*)pattern[5], "      * ");
- strcpy((char*)pattern[6], "        ");
- strcpy((char*)pattern[7], "        ");
- SetupStipplePattern(&s_stipple_skip_3, pattern);
- strcpy((char*)pattern[0], "  *     ");
- strcpy((char*)pattern[1], "        ");
- strcpy((char*)pattern[2], "      * ");
- strcpy((char*)pattern[3], "        ");
- strcpy((char*)pattern[4], "*       ");
- strcpy((char*)pattern[5], "        ");
- strcpy((char*)pattern[6], "    *   ");
- strcpy((char*)pattern[7], "        ");
- SetupStipplePattern(&s_stipple_skip_6, pattern);
- strcpy((char*)pattern[0], "  *     ");
- strcpy((char*)pattern[1], "      * ");
- strcpy((char*)pattern[2], "*       ");
- strcpy((char*)pattern[3], "    *   ");
- strcpy((char*)pattern[4], "  *     ");
- strcpy((char*)pattern[5], "      * ");
- strcpy((char*)pattern[6], "*       ");
- strcpy((char*)pattern[7], "     *  ");
- SetupStipplePattern(&s_stipple_skip_12, pattern);
- strcpy((char*)pattern[0], " *   *  ");
- strcpy((char*)pattern[1], "   *   *");
- strcpy((char*)pattern[2], " *   *  ");
- strcpy((char*)pattern[3], "   *   *");
- strcpy((char*)pattern[4], " *   *  ");
- strcpy((char*)pattern[5], "   *   *");
- strcpy((char*)pattern[6], " *   *  ");
- strcpy((char*)pattern[7], "   *   *");
- SetupStipplePattern(&s_stipple_skip_25, pattern);
- strcpy((char*)pattern[0], "* * * * ");
- strcpy((char*)pattern[1], " *   *  ");
- strcpy((char*)pattern[2], "* * * * ");
- strcpy((char*)pattern[3], "   *   *");
- strcpy((char*)pattern[4], "* * * * ");
- strcpy((char*)pattern[5], " *   *  ");
- strcpy((char*)pattern[6], "* * * * ");
- strcpy((char*)pattern[7], "   *   *");
- SetupStipplePattern(&s_stipple_skip_37, pattern);
- strcpy((char*)pattern[0], "* * * * ");
- strcpy((char*)pattern[1], " * * * *");
- strcpy((char*)pattern[2], "* * * * ");
- strcpy((char*)pattern[3], " * * * *");
- strcpy((char*)pattern[4], "* * * * ");
- strcpy((char*)pattern[5], " * * * *");
- strcpy((char*)pattern[6], "* * * * ");
- strcpy((char*)pattern[7], " * * * *");
- SetupStipplePattern(&s_stipple_skip_50, pattern);
- strcpy((char*)pattern[0], " * * * *");
- strcpy((char*)pattern[1], "* *** **");
- strcpy((char*)pattern[2], " * * * *");
- strcpy((char*)pattern[3], "*** *** ");
- strcpy((char*)pattern[4], " * * * *");
- strcpy((char*)pattern[5], "* *** **");
- strcpy((char*)pattern[6], " * * * *");
- strcpy((char*)pattern[7], "*** *** ");
- SetupStipplePattern(&s_stipple_skip_62, pattern);
- strcpy((char*)pattern[0], "* *** **");
- strcpy((char*)pattern[1], "*** *** ");
- strcpy((char*)pattern[2], "* *** **");
- strcpy((char*)pattern[3], "*** *** ");
- strcpy((char*)pattern[4], "* *** **");
- strcpy((char*)pattern[5], "*** *** ");
- strcpy((char*)pattern[6], "* *** **");
- strcpy((char*)pattern[7], "*** *** ");
- SetupStipplePattern(&s_stipple_skip_75, pattern);
- strcpy((char*)pattern[0], "** *****");
- strcpy((char*)pattern[1], "****** *");
- strcpy((char*)pattern[2], " *******");
- strcpy((char*)pattern[3], "**** ***");
- strcpy((char*)pattern[4], "** *****");
- strcpy((char*)pattern[5], "****** *");
- strcpy((char*)pattern[6], " *******");
- strcpy((char*)pattern[7], "**** ***");
- SetupStipplePattern(&s_stipple_skip_87, pattern);
- strcpy((char*)pattern[0], "********");
- strcpy((char*)pattern[1], "** *****");
- strcpy((char*)pattern[2], "********");
- strcpy((char*)pattern[3], "********");
- strcpy((char*)pattern[4], "********");
- strcpy((char*)pattern[5], "****** *");
- strcpy((char*)pattern[6], "********");
- strcpy((char*)pattern[7], "********");
- SetupStipplePattern(&s_stipple_skip_93, pattern);
- strcpy((char*)pattern[0], "********");
- strcpy((char*)pattern[1], "********");
- strcpy((char*)pattern[2], "********");
- strcpy((char*)pattern[3], "********");
- strcpy((char*)pattern[4], "********");
- strcpy((char*)pattern[5], "********");
- strcpy((char*)pattern[6], "********");
- strcpy((char*)pattern[7], "********");
- SetupStipplePattern(&s_stipple_skip_100, pattern);
+    SetupStippleMap(0, 4,s_stipple_3);
+    SetupStippleMap(4, 9,s_stipple_6);
+    SetupStippleMap(9, 19,s_stipple_12);
+    SetupStippleMap(19, 31,s_stipple_25);
+    SetupStippleMap(31, 44,s_stipple_37);
+    SetupStippleMap(44, 56,s_stipple_50);
+    SetupStippleMap(56, 68,s_stipple_62);
+    SetupStippleMap(68, 81,s_stipple_75);
+    SetupStippleMap(81, 90,s_stipple_87);
+    SetupStippleMap(90, 96,s_stipple_93);
+    SetupStippleMap(96, 100,s_stipple_100);
 }

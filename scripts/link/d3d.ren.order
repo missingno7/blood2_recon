@@ -19,7 +19,6 @@ d3d_model_core.obj # 0x10630
 common_draw.obj # 0x131a0
 common_init.obj # 0x159d0
 common_stuff.obj # 0x16430
-d3d_renderer_tables.obj # .data g_ConVars 0x4e194 after g_DeviceList 0x4e0f0 and before texture sizes 0x4e900
 counter.obj # 0x16680
 d3d_drawstate.obj # 0x16700
 d3d_fill_info.obj # 0x169e0
@@ -36,24 +35,22 @@ d3d_texture_format_storage.obj # 0x22980
 d3d_world_gouraud.obj # 0x22a20
 d3d_lightadd.obj # 0x240e0
 d3d_world_light_add.obj # 0x241d0
-d3d_objectqueues.obj # 0x247b0
-d3d_line_systems.obj # 0x24830
-d3d_model_debug_bounds.obj # 0x26080
-d3d_model_backend.obj # 0x28440
-d3d_drawqueues.obj # 0x29c10
+d3d_line_systems.obj # 0x247b0 callbacks, 0x24830 draw
+d3d_model_backend.obj # 0x26080 bounding box, 0x28440 shadows, 0x29190 model draw
+d3d_drawqueues.obj # 0x29b80
 drawobjects.obj # 0x29d40
 d3d_particles.obj # 0x29e70
 d3d_polygrid_queues.obj # 0x2a1c0
 d3d_sky.obj # 0x2cd60
 drawsprite.obj # 0x2e4c0
-d3d_worldmodel_queues.obj # 0x32d40
+d3d_worldmodel_queues.obj # 0x32c60 callbacks, 0x32d40 draw
 d3d_device_enumeration.obj # 0x35fc0
 d3d_dynamic_lightmap.obj # 0x361f0
 d3d_lightmap_pages.obj # 0x36a60
 d3d_worldpoly_singlepass.obj # 0x37760
-d3d_world_dispatch.obj # 0x3da30..0x3e1cf four lightmap functions. r_InitSkyPanInfo alone is at 0xabc0.
+d3d_world_dispatch.obj # 0x3da30..0x3e1cf
 d3d_model_quat.obj # 0x3e1d0
 d3d_model_pose.obj # 0x3e2d0
 world_visibility.obj # 0x3f370
 d3d_world_visibility_storage.obj # 0x40760
-renderer_visit_pvs.obj # 0x40860
+renderer_visit_pvs.obj # 0x407e0 AddClientObjects, 0x40850 DummyPortalTest, 0x40860 VisitPVS

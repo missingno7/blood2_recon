@@ -11,6 +11,7 @@
 #include "d3d_device.h"
 #include "r_lighting.h"
 #include "r_object_queues.h"
+#include "r_console_vars.h"
 #include "r_world.h"
 #include "r_world_bsp.h"
 #include "r_world_geometry.h"
@@ -366,15 +367,19 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 
 #ifdef RENDERER_SOFT
 #include "r_sprite_mip.h"
-float g_SpriteDists[3] = {800.0f, 1300.0f, 1800.0f};
-DLink g_SolidSprites, g_TranslucentSprites;
-#include "r_console_vars.h"
 #include "soft_spans.h"
 #include "r_clip_transform.h"
 
 int d3d_SetTexture(SharedTexture *, int, int);
 int r_GetSphereClipMask(DVector *, float, DPlane *, DDWORD *);
 
+#endif
+
+#ifdef RENDERER_SOFT
+static DLink g_SolidSprites, g_TranslucentSprites;
+static uint32 g_bChromakeyedSprite;
+#else
+static DLink g_TranslucentSprites, g_NoZSprites;
 #endif
 
 #include "r_sprite_color.h"
@@ -960,6 +965,37 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     }
 }
 
+void d3d_SpritePreFrame()
+{
+#ifdef RENDERER_SOFT
+	dl_TieOff(&g_TranslucentSprites);
+	dl_TieOff(&g_SolidSprites);
+#else
+	dl_TieOff(&g_NoZSprites);
+	dl_TieOff(&g_TranslucentSprites);
+#endif
+}
+
+void d3d_ProcessSprite(DObject *pObject)
+{
+	DLink *pList;
+	ObjectLink *pLink;
+
+	if(g_CV_DrawSprites)
+	{
+#ifdef RENDERER_SOFT
+		pList = (pObject->m_Flags & FLAG_SPRITECHROMAKEY) ? &g_SolidSprites : &g_TranslucentSprites;
+#else
+		pList = (pObject->m_Flags & FLAG_SPRITE_NOZ) ? &g_NoZSprites : &g_TranslucentSprites;
+#endif
+
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(pList, &pLink->m_Link);
+	}
+}
+
 #ifndef RENDERER_SOFT
 // OURS: queue pass name and scene tick field are assigned from B2/SDK caller evidence.
 static void d3d_DrawSpriteList(DLink *pList)
@@ -976,7 +1012,7 @@ static void d3d_DrawSpriteList(DLink *pList)
         sb_Free(&g_ObjectDrawBank,pLink);
     }
     dl_TieOff(pList);
-    *g_pSceneDesc->m_pTicks_RenderSprites+=cnt_EndCounter(&counter);
+    *g_pSceneDesc->m_pTicks_Render_Sprites+=cnt_EndCounter(&counter);
 }
 
 void d3d_DrawSprites()
@@ -1048,8 +1084,6 @@ void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance)
 #ifdef RENDERER_SOFT
 // OURS: names follow the protected handler driver; list identity follows B2/SDK static callers.
 class DObject;
-// OURS: unnamed dword at soft.ren 0x1005c1e8, written by both sprite passes; role provisional.
-uint32 g_bChromakeyedSprite;
 void r_DrawSolidSprites()
 {
     g_bChromakeyedSprite=1;
@@ -1067,7 +1101,7 @@ void r_DrawSolidSprites()
     dl_TieOff(&g_SolidSprites);
     {
         uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=g_pSceneDesc->m_pTicks_RenderSprites;
+        uint32 *pTicks=g_pSceneDesc->m_pTicks_Render_Sprites;
         *pTicks+=elapsed;
     }
 }
@@ -1088,7 +1122,7 @@ void r_DrawTranslucentSprites()
     dl_TieOff(&g_TranslucentSprites);
     {
         uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=g_pSceneDesc->m_pTicks_RenderSprites;
+        uint32 *pTicks=g_pSceneDesc->m_pTicks_Render_Sprites;
         *pTicks+=elapsed;
     }
 }

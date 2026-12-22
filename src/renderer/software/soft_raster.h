@@ -3,7 +3,7 @@
 
 struct TexInfo_t;
 
-extern TexInfo_t g_CurrentTexture, *g_pCurrentTexture;
+extern TexInfo_t *g_pCurrentTexture;
 extern unsigned char *g_pScreenBytes;
 extern unsigned long g_dwScreenWidth, g_dwScreenHeight;
 extern unsigned long *g_pZbuffer;
