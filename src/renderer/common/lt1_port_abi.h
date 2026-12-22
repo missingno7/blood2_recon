@@ -429,7 +429,7 @@ struct LT1TextureMip
 {
     lt1_u32         m_Width, m_Height, m_Pitch;     // +0x00
     lt1_u8          *m_Data;                // +0x0c 8-bit palette indices
-    lt1_u8          *m_AlphaData;           // +0x10 4-bit alpha mask
+    lt1_u8          *m_AlphaMask;           // +0x10 4-bit alpha mask
 };
 LT1P_SIZE(LT1TextureMip, 0x14)
 

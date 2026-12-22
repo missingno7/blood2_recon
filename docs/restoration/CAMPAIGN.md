@@ -35,5 +35,6 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | Step | Content |
 |---|---|
 | 1 | Physics, collision and networking: block table members named, movement state from Jupiter, queues and packet flags explained |
+| 2 | Direct3D textures and lightmaps: four private copies of structures replaced by shared headers, `LMPoly` was the known `WorldPoly_t`, a console variable has its original name again |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

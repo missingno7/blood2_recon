@@ -721,8 +721,8 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 		g_GouraudQHead = 0;
 		g_FlatQHead = 0;
 		g_VertexQCount = 0;
-		g_pStruct->m_Unknown40[1] = 0;
-		g_pStruct->m_Unknown40[0] = 0;
+		g_pStruct->m_SceneMemory[1] = 0;
+		g_pStruct->m_SceneMemory[0] = 0;
 
 		SETRS(D3DRENDERSTATE_FILLMODE, g_CV_Wireframe ? D3DFILL_WIREFRAME : D3DFILL_SOLID);
 		d3d_SetD3DTransformStates();

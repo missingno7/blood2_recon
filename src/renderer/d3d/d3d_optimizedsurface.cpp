@@ -8,6 +8,7 @@
 // blending (IDirect3DDevice3 render states / texture stage states).
 #include "r_slots.h"
 #include "d3d_texture.h"
+#include "d3d_texture_types.h"
 #include "r_console_vars.h"
 #include "3d_ops.h"
 #include <stddef.h>
@@ -32,29 +33,6 @@ struct OptTiles
 
 typedef char OptTileSizeCheck[(sizeof(OptTile) == 0x20) ? 1 : -1];
 typedef char OptTilesHeaderCheck[(offsetof(OptTiles, m_Tiles) == 8) ? 1 : -1];
-
-// The original TextureFormat tag is private to d3d_texture.cpp. Keep its external array
-// declaration type-compatible, and access only the measured fields through this OURS view.
-struct TextureFormat;
-
-struct TextureFormatView
-{
-	DLink			m_Link;
-	DDPIXELFORMAT	m_PF;
-	uint32			m_RBits;
-	uint32			m_GBits;
-	uint32			m_BBits;
-	uint32			m_ABits;
-	int				m_Shifts[20];
-	WORD			m_RMask, m_GMask, m_BMask, m_AMask;
-	int				m_b1555;
-	int				m_b565;
-};
-
-typedef char TextureFormatSizeCheck[(sizeof(TextureFormatView) == 0x9c) ? 1 : -1];
-typedef char TextureFormatPFOffsetCheck[(offsetof(TextureFormatView, m_PF) == 0x0c) ? 1 : -1];
-typedef char TextureFormatShiftOffsetCheck[(offsetof(TextureFormatView, m_Shifts) == 0x3c) ? 1 : -1];
-typedef char TextureFormatMaskOffsetCheck[(offsetof(TextureFormatView, m_RMask) == 0x8c) ? 1 : -1];
 
 // Existing g_DeviceCaps record as declared by d3d_init.cpp and d3d_extra_consolevars.cpp.
 
@@ -154,7 +132,7 @@ DBOOL d3d_IsInOptimized2D()
 // decrementing the opaque loop counter. Shift pairs load second-first as in native.
 int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
-	TextureFormatView *pFormat = (TextureFormatView*)pDestFormat;
+	TextureFormat *pFormat = pDestFormat;
 	int rShiftR, rShiftL, gShiftR, gShiftL, bShiftR, bShiftL;
 	uint32 transparentPixel, alphaMask;
 	RECT rect;
@@ -353,7 +331,7 @@ int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 				desc.ddsCaps.dwCaps2 = DDSCAPS2_TEXTUREMANAGE;
 				desc.dwWidth = pTile->m_TextureWidth;
 				desc.dwHeight = pTile->m_TextureHeight;
-				memcpy(&desc.ddpfPixelFormat, &((TextureFormatView*)pFormat)->m_PF, sizeof(DDPIXELFORMAT));
+				memcpy(&desc.ddpfPixelFormat, &pFormat->m_PF, sizeof(DDPIXELFORMAT));
 				if (g_pDirectDraw->CreateSurface(&desc, &pTile->m_pSurface, NULL) != DD_OK)
 				{
 					d3d_DestroyTiles(pSurface);

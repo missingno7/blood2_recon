@@ -395,7 +395,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
     {
         dl_Remove(&texture->m_Link);
         dl_Insert(g_Textures.m_pPrev, &texture->m_Link);
-        g_pStruct->m_Unknown40[0] += texture->m_MemoryUse;
+        g_pStruct->m_SceneMemory[0] += texture->m_MemoryUse;
         texture->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(texture->m_Stage, texture->m_pD3DTexture);
@@ -430,7 +430,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
     {
         dl_Remove(&node->m_Link);
         dl_Insert(g_Textures.m_pPrev, &node->m_Link);
-        g_pStruct->m_Unknown40[0] += node->m_Tex.m_MemoryUse;
+        g_pStruct->m_SceneMemory[0] += node->m_Tex.m_MemoryUse;
         node->m_Tex.m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(normalStage, node->m_Tex.m_pD3DTexture);

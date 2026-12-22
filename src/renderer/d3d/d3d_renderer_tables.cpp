@@ -252,7 +252,7 @@ RConVar g_ConVars[NUM_RCONVARS] =
     CV_I("DrawLineSystems", g_CV_DrawLineSystems, 1.0f),
     CV_I("ShowSplits", g_CV_ShowSplits, 0.0f),
     CV_I("ShadowLight", g_CV_ShadowLight, 0.0f),
-    CV_I("DynamicLight_t", g_CV_DynamicLight, 1.0f),
+    CV_I("DynamicLight", g_CV_DynamicLight, 1.0f),
     CV_I("FastLight", g_CV_FastLight, 0.0f),
     CV_I("LightModels", g_CV_LightModels, 1.0f),
     CV_IP("ModelFullbrite", &g_CV_ModelFullbrite, 1.0f),

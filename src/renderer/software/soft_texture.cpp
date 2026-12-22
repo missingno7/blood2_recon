@@ -300,7 +300,7 @@ static inline void r_ConvertTextureData(SoftTexture_t *pTex, TextureData_t *pDat
 		pTex->m_Mips[iMip].m_pData = pDest;
 		pTex->m_Mips[iMip].m_Width = pData->m_Mips[iMip].m_Width;
 		pTex->m_Mips[iMip].m_Height = pData->m_Mips[iMip].m_Height;
-		pAlpha = pData->m_Mips[iMip].m_AlphaData;
+		pAlpha = pData->m_Mips[iMip].m_AlphaMask;
 		pSrc = pData->m_Mips[iMip].m_Data;
 		pCopyDest = pTex->m_Mips[iMip].m_pData;
 		if(pAlpha)

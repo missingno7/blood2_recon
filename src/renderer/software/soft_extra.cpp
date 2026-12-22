@@ -106,7 +106,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
     if(!g_bRunWindowed)
     {
         if(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height,
-            g_TexturePageSize, 0, 0) != DD_OK)
+            g_BitDepth, 0, 0) != DD_OK)
         {
             AddDebugMessage(1, "SetDisplayMode failed.");
             d3d_FreeDDraw();
@@ -136,7 +136,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(desc);
-        desc.ddsCaps.dwCaps = g_TextureMemory;
+        desc.ddsCaps.dwCaps = g_SurfaceMemoryCaps;
         desc.dwBackBufferCount = 0;
         desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
         desc.dwWidth = pInit->m_Mode.m_Width;

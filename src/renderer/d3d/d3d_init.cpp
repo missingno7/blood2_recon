@@ -20,26 +20,7 @@
 #include "r_console_vars.h"
 #include "r_object_queues.h"
 #include "d3d_texture.h"
-
-// The renderer context (CreateContext dalloc_z's 0x430 bytes; docs/seed_pass/renderer.md A06: the world at +8, the
-// frame code word 0xffff at +0xc; the rest is not typed yet).
-struct RenderContextInit_t
-{
-	void		*m_pMainWorld;
-};
-
-struct RenderContext_t
-{
-	uint32		m_Unknown00[2];
-	void		*m_pMainWorld;			// +0x08
-	WORD		m_CurFrameCode;			// +0x0c
-#ifdef D3D_SDK242
-	int			m_Unknown10;			// LithTech SDK 24.2a only: set to 1 by CreateContext (0x434-byte context)
-	BYTE		m_Unknown14[0x434 - 0x14];
-#else
-	BYTE		m_Unknown0e[0x430 - 0x0e];
-#endif
-};
+#include "d3d_render_context.h"
 
 // The DirectDraw / Direct3D objects of the device, created by r_PreInitializeDevice and released in this order by
 // r_InternalTermExtra (names ours; the Talon release order with LT1's colour control, viewport and material). The colour
@@ -427,17 +408,17 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	{
 		g_pStruct->CPrint("USING DIRECT3D REFERENCE RASTERIZER (SLOOOOOOOW!)");
 		deviceGuid = IID_IDirect3DRefDevice;
-		g_TextureMemory = DDSCAPS_SYSTEMMEMORY;
+		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
 	}
 	else if(g_CV_RGBRast)
 	{
 		deviceGuid = IID_IDirect3DRGBDevice;
-		g_TextureMemory = DDSCAPS_SYSTEMMEMORY;
+		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
 	}
 	else if(g_CV_MMXRast)
 	{
 		deviceGuid = IID_IDirect3DMMXDevice;
-		g_TextureMemory = DDSCAPS_SYSTEMMEMORY;
+		g_SurfaceMemoryCaps = DDSCAPS_SYSTEMMEMORY;
 	}
 	else
 	{
@@ -479,7 +460,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
 	if(!g_bRunWindowed)
 	{
-		if(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height, g_TexturePageSize, 0, 0) != DD_OK)
+		if(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height, g_BitDepth, 0, 0) != DD_OK)
 		{
 			AddDebugMessage(1, "SetDisplayMode failed.");
 			d3d_FreeDDraw();
@@ -508,7 +489,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 		}
 
 		memset(&ddsd, 0, sizeof(ddsd));
-		ddsd.ddsCaps.dwCaps = g_TextureMemory | DDSCAPS_3DDEVICE;
+		ddsd.ddsCaps.dwCaps = g_SurfaceMemoryCaps | DDSCAPS_3DDEVICE;
 		ddsd.dwBackBufferCount = 0;
 		ddsd.dwSize = sizeof(ddsd);
 		ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
@@ -585,7 +566,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
 		ddsd.dwWidth = pInit->m_Mode.m_Width;
 		ddsd.dwHeight = pInit->m_Mode.m_Height;
-	ddsd.ddsCaps.dwCaps = g_TextureMemory | DDSCAPS_ZBUFFER;
+	ddsd.ddsCaps.dwCaps = g_SurfaceMemoryCaps | DDSCAPS_ZBUFFER;
 	memcpy(&ddsd.ddpfPixelFormat, &g_ZBufferFormat, sizeof(DDPIXELFORMAT));
 	if(g_pDirectDraw->CreateSurface(&ddsd, &g_pZBuffer, 0) != DD_OK)
 		{

@@ -83,7 +83,7 @@ d3d_drawstate.obj	?r_FreePolyList@@YAXPAUPolyQ_t@@@Z	0x190d0	64	EXACT_MATCH	src/
 d3d_drawstate.obj	?r_SizeVertexQ@@YAHH@Z	0x16970	112	EXACT_MATCH	src/renderer/d3d/d3d_drawstate.cpp
 d3d_dynamic_lightmap.obj	?r_InitClampTable@@YAXXZ	0x36970	96	EXACT_MATCH	src/renderer/d3d/d3d_dynamic_lightmap.cpp
 d3d_dynamic_lightmap.obj	?r_InitSaturateTable@@YAXM@Z	0x369d0	144	EXACT_MATCH	src/renderer/d3d/d3d_dynamic_lightmap.cpp
-d3d_dynamic_lightmap.obj	?r_LightData@@YAHPAULMPoly@@PAXJKK1J@Z	0x361f0	1920	EXACT_MATCH	src/renderer/d3d/d3d_dynamic_lightmap.cpp
+d3d_dynamic_lightmap.obj	?r_LightData@@YAHPAUWorldPoly_t@@PAXJKK1J@Z	0x361f0	1920	EXACT_MATCH	src/renderer/d3d/d3d_dynamic_lightmap.cpp
 d3d_extra_consolevars.obj	?r_ReadExtraConsoleVariables@@YAXXZ	0x1bcf0	1504	EXACT_MATCH	src/renderer/d3d/d3d_extra_consolevars.cpp
 d3d_fill_info.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	src/renderer/d3d/d3d_fill_info.cpp
 d3d_fill_info.obj	?DoClip@@YAHAAVFarZClip@@AAPAVTLVertex@@AAH1@Z	0x4e30	688	EXACT_MATCH	src/renderer/d3d/d3d_fill_info.cpp
@@ -292,11 +292,12 @@ d3d_texture.obj	?d3d_SetMasterPalette@@YAHPAUSharedTexture@@@Z	0x22560	96	EXACT_
 d3d_texture.obj	?d3d_ShowTextureUploadStats@@YAXXZ	0x21e80	160	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_TransferTexture@@YAHPAUTextureData_t@@PAUIDirectDrawSurface4@@HKK@Z	0x20460	1936	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x22450	224	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
+d3d_texture.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?r_CreateLightingSurfaces@@YAXXZ	0x21410	1232	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?r_InitTextureManager@@YAHXZ	0x225c0	960	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?r_InternalSetTexture@@YAPAURTexture_t@@PAUSharedTexture@@KK@Z	0x22030	160	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?r_IsFullbriteTexture@@YAHPAUSharedTexture@@K@Z	0x22400	48	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
-d3d_texture.obj	?r_SetupLitLightmap@@YAHPAULMPoly@@@Z	0x220d0	816	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
+d3d_texture.obj	?r_SetupLitLightmap@@YAHPAUWorldPoly_t@@@Z	0x220d0	816	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?r_TermTextureManager@@YAXXZ	0x218e0	368	EXACT_MATCH	src/renderer/d3d/d3d_texture.cpp
 d3d_texture_format_storage.obj	re:^___sti__d3d_texture_format_storage_cpp_.*$	0x22980	160	EXACT_MATCH	src/renderer/d3d/d3d_texture_format_storage.cpp
 d3d_world_cached.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	src/renderer/d3d/d3d_world_cached.cpp

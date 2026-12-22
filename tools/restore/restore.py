@@ -8,7 +8,7 @@ Inside a workspace (run from its root):
   python tools/restore/restore.py isolate            find the largest part of the current edits that loses nothing; the rejected
                                                      part goes to rejected/<n>.diff and is taken out of the source
   python tools/restore/restore.py save TEXT          check, then record the current state as a commit of the workspace
-  python tools/restore/restore.py patch OUTDIR       promotion input: patch.json, delta.json and tus.txt per suite
+  python tools/restore/restore.py patch OUTDIR       promotion input: patch.json, delta.json (when functions are renamed) and tus.txt per suite
 
 `check` compares each object with the one of the base source: code bytes and relocation targets, function by function, after the
 renames found in the edit. An equal object cannot lose a match. A function that differs is judged by the strict verifier: LOST when it
@@ -147,7 +147,21 @@ def renames_of(edits):
     return {k: v.most_common(1)[0][0] for k, v in votes.items()}
 
 
+def signatures():
+    """symbols.tsv of the workspace: 'old<TAB>new' mangled names of functions whose parameter or return type changes on purpose."""
+    p = W / 'symbols.tsv'
+    return dict(l.split('\t')[:2] for l in p.read_text(encoding='utf-8').splitlines() if l.strip()) if p.exists() else {}
+
+
 def renamer(names):
+    exact = signatures()
+    if exact:
+        plain = _renamer(names)
+        return lambda s: exact.get(s) or plain(s)
+    return _renamer(names)
+
+
+def _renamer(names):
     if not names:
         return lambda s: s
     alt = '|'.join(sorted(map(re.escape, names), key=len, reverse=True))
@@ -278,6 +292,9 @@ def judge(job, obj, names, acc, changed):
     return {('__exit_callback' if re.match(r'__[0-9a-f]{7,8}$', r['func']) else r['func']): r for r in res}
 
 
+RENAMED = collections.defaultdict(dict)      # source -> {old symbol: (its new name, accepted)}, filled by run()
+
+
 def run(jobs, root, names, acc, stop=False):
     """Compile JOBS from ROOT and compare with the base objects. Returns (lost, changed, gained, failures). STOP: end at the first loss."""
     cache, basetree = base_cache(), BaseTree()
@@ -324,6 +341,7 @@ def run(jobs, root, names, acc, stop=False):
                     continue
                 diff, b, was = d
                 ob = suites.object_name(job[2])
+                RENAMED[job[2]['source']].update({old: (k, is_accepted(acc, job[3], ob, old)) for k, old in was.items() if k != old and k in b})
                 for k in diff:
                     ok = k in b and res.get(k, {}).get('status') in STRICT
                     before = is_accepted(acc, job[3], ob, was.get(k, k))
@@ -579,12 +597,17 @@ def patch(args):
     out.mkdir(parents=True, exist_ok=True)
     main = Path(json.loads(CONF.read_text())['main'])
     names = current_names()
-    fix = renamer(names)
+    lost, _, _, failed = run(affected(changed_files()), W, names, accepted())      # the objects tell which accepted functions got a new name
+    if lost or failed:
+        sys.exit('The edit is not neutral; run check.')
     split = lambda b: [(l.rstrip(b'\r\n'), l[len(l.rstrip(b'\r\n')):]) for l in b.splitlines(True)]
     suite_of = lambda f: 'renderer' if f.startswith('src/renderer') else 'drivers' if f.startswith('src/drivers') else 'engine'
     edits = collections.defaultdict(list)
     for f in changed_files():
         a, b = base_text(f), (W / f).read_bytes() if (W / f).exists() else None
+        if a is None and f.lower().endswith('.h'):
+            edits[suite_of(f)].append({'file': f, 'create': True, 'old': '', 'new': b.decode('latin-1')})
+            continue
         if a is None or b is None:
             print('ADD/REMOVE by hand:', f)
             continue
@@ -606,11 +629,13 @@ def patch(args):
                 tus.append(j[2])
         for tu in tus:
             old = {s for field in ('functions', 'not_linked', 'ignore') for v in tu.get(field, {}).values() for s in v if not s.startswith('re:')}
-            pairs = {s: fix(s) for s in sorted(old) if fix(s) != s}
+            pairs = {s: new for s, (new, is_acc) in RENAMED[tu['source']].items() if is_acc or s in old}
             if pairs:
                 ops.append({'op': 'rename_functions', 'tu': tu['source'], 'renames': pairs})
         base = {p.relative_to(now).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in suites.manifest_paths(suite, now)}
-        (d / 'delta.json').write_text(json.dumps({'version': 1, 'suite': suite, 'base': base, 'ops': ops}, indent=1))
+        (d / 'delta.json').unlink(missing_ok=True)
+        if ops:
+            (d / 'delta.json').write_text(json.dumps({'version': 1, 'suite': suite, 'base': base, 'ops': ops}, indent=1))
         (d / 'tus.txt').write_text(','.join(dict.fromkeys(t['source'] for t in tus)))
         print(suite, len(ed), 'files', len(tus), 'units', sum(len(o['renames']) for o in ops), 'function names')
 

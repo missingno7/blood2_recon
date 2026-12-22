@@ -48,7 +48,6 @@
 #include <stddef.h>
 
 struct SharedTexture;
-struct LMPoly;
 
 // OURS view of ViewParams_t: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
 // (+0x21c..+0x230).
@@ -365,7 +364,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -527,7 +526,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
 
     if(pPoly->m_pLightLinks)
     {
-        if(r_SetupLitLightmap((LMPoly *)pPoly))
+        if(r_SetupLitLightmap(pPoly))
         {
             if(vertices==localVertices)
             {
@@ -581,24 +580,16 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
 #define ASSERT(exp)
 #endif
 #include "struct_bank.h"
-struct CachedTextureNode
-{
-    DLink m_Link;                  // +0x00
-    WORD m_Width, m_Height;        // +0x0c
-    SharedTexture *m_pShared;      // +0x10
-    WORD m_bFullbrite, m_b8Bit;    // +0x14
-    RTexture_t m_Tex;                // +0x18
-};
 // The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
 // texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
 static inline int r_BindNormalTexture(SharedTexture *pShared)
 {
-    CachedTextureNode *pNode;
+    RTextureNode *pNode;
     RTexture_t *pTexture;
     int stage;
     if(pShared->m_pRenderData)
     {
-        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
         if(pTexture==g_CurTex[stage])
@@ -608,7 +599,7 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         if(!r_InternalSetTexture(pShared))
             return 0;
-        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
     }
@@ -617,7 +608,7 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
         pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
@@ -626,17 +617,9 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
     ++g_nTextureChanges;
     return 1;
 }
-struct LMPage_t
-{
-    uint32 m_Unknown00[2];
-    uint32 m_MemoryUse;          // +0x08
-    uint32 m_FrameCode;            // +0x0c
-    uint32 m_Unknown10;
-    LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
-};
 static inline int r_SetLightmap(WorldPoly_t *pPoly)
 {
-    LMPage_t *pPage = *(LMPage_t **)((uint8 *)pPoly + 0x2c);
+    LMPage_t *pPage = pPoly->m_pLightmapPage;
 
     if(!pPage)
         return 0;
@@ -645,7 +628,7 @@ static inline int r_SetLightmap(WorldPoly_t *pPoly)
 
     if(pPage->m_FrameCode != g_CurFrameCode)
     {
-        g_pStruct->m_Unknown40[1] += pPage->m_MemoryUse; // RenderStruct +0x44
+        g_pStruct->m_SceneMemory[1] += pPage->m_MemoryUse;
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
@@ -685,7 +668,7 @@ static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
 
     if(pPoly->m_pLightLinks)
     {
-        if(r_SetupLitLightmap((LMPoly *)pPoly))
+        if(r_SetupLitLightmap(pPoly))
         {
             if(vertices==localVertices)
             {

@@ -1,4 +1,40 @@
 region	kind	where	old	new	class	confidence	status	evidence
+d3d textures	behaviour	d3d_texture.cpp::d3d_TransferTexture	iSizeX,iSizeY computed, never read	none	USE	high	METADATA_ONLY	dead statements kept
+d3d textures	comment	region files	matching experiment remarks	short descriptions; match warnings kept	USE	high	APPLIED_STRICT	check OK
+d3d textures	constant	d3d_dynamic_lightmap.cpp::r_LightData	0x10	FLAG_SOLIDLIGHT	B2	high	APPLIED_STRICT	engine/public/basetypes_de.h:295 (use the fastlight method)
+d3d textures	constant	d3d_lightmap_pages.cpp	0x80/0x1000 surface flags, 0x1000/0x14/0x21 DirectDraw values	SURF_LIGHTMAP, SURF_GOURAUDSHADE, DDSCAPS_TEXTURE, DDSCAPS2_TEXTUREMANAGE|HINTDYNAMIC, DDLOCK_WAIT|WRITEONLY	JUPITER	high	APPLIED_STRICT	Jupiter de_world.h:66,70; DirectX headers
+d3d textures	constant	d3d_texture.cpp	4 mipmaps, group clamp 9	NUM_DTX_MIPMAPS, MAX_GROUP_OFFSETS (names inferred)	USE	high	APPLIED_STRICT	TextureData_t::m_Mips[4], GroupOffset0..9
+d3d textures	constant	lightmap units	20.0, 1/64, 0x40, 0x80, 4	LM_TEXEL_SIZE, LM_PAGE_SIDE, LM_CELLS_PER_ROW, LM_OCCUPANCY_BYTES, LM_CELL_SIZE (names inferred)	USE	high	APPLIED_STRICT	check OK
+d3d textures	function	d3d_lightmap_pages.cpp	d3d_ForgetPageOccupancy	d3d_FreePageOccupancy	USE	high	APPLIED_STRICT	it dfrees the bitmaps
+d3d textures	global	d3d_globals.cpp 0x52c8c	g_TextureMemory	g_SurfaceMemoryCaps	USE	high	APPLIED_STRICT	holds DDSCAPS_VIDEOMEMORY/SYSTEMMEMORY for back and Z buffers
+d3d textures	global	d3d_globals.cpp 0x52c94	g_TexturePageSize	g_BitDepth	SHOGO	medium	APPLIED_STRICT	glx g_BitDepth; value 16 passed to SetDisplayMode as bpp
+d3d textures	local	d3d_lightmap_pages.cpp, d3d_dynamic_lightmap.cpp	direct, second pEnd, lightMin	bDirectCopy, pVertexEnd, lightInvColor	USE	high	APPLIED_STRICT	check OK
+d3d textures	local	d3d_texture.cpp	shift, offset, x/y, pSysTex, pLightmap, bBuilt, noFullbriteSpecs	pixelShift, mipOffset, iWidth/iHeight, pUploadTex, pPage, bLit, powerVRSpecs	USE	high	APPLIED_STRICT	ShowTextureUploadStats printed width from the first index
+d3d textures	member	RPaletteColor+0	m_Unused	a	B2	medium	APPLIED_STRICT	engine palette_lt1.h Colour {a,r,g,b}
+d3d textures	member	RTexture_t+0x32 / RTextureNode+0x16	m_b8Bit	m_bUsesMasterPalette	USE	high	APPLIED_STRICT	assigned g_bUseMasterPalette in d3d_CreateAndLoadTexture
+d3d textures	member	RenderContext_t+0x4	m_Unknown04	m_nLightmapPages	USE	high	APPLIED_STRICT	incremented per page in r_CreateNewPage; AVP2R agrees
+d3d textures	member	RenderStruct+0x40	m_Unknown40[2]	m_SceneMemory[2] ([0] textures, [1] lightmaps)	B2	medium	APPLIED_STRICT	engine memorywatch prints Textures/Lightmaps; two separate members lose r_DrawLMDualPass (sdk), so array kept
+d3d textures	member	RenderStruct+0x4c	m_TextureMemory8Bit	m_MPTextureMemorySaved	B2	high	APPLIED_STRICT	memorywatch.cpp "MP Memory Saved"; lt1_port_abi.h
+d3d textures	member	TextureData_t+0x14 flag 0x20	DTX_32BITSYSCOPY	Jupiter value is 1<<9	JUPITER	low	UNRESOLVED	LT1 bit 0x20 meaning unconfirmed; name kept
+d3d textures	member	TextureData_t+0x34,+0x3c	m_MemoryUse, m_Unknown3c	m_AllocSize, m_pSections	USE	high	APPLIED_STRICT	engine/rendering/dtxmgr.cpp TextureData_t
+d3d textures	member	TextureData_t+0x44	m_Flags (bit 2 = has palette, renderer)	engine calls it m_Unknown44	USE	low	UNRESOLVED	d3d_TransferTexture tests &2; engine allocator does not set it (dtxmgr.cpp)
+d3d textures	member	TextureFormat+0x8c	m_Masks[4]	m_RMask,m_GMask,m_BMask,m_AMask	USE	high	APPLIED_STRICT	one layout shared with lightmap/optimized units
+d3d textures	member	TextureMipData+0x10	m_AlphaData	m_AlphaMask	USE	medium	APPLIED_STRICT	engine dtxmgr.cpp TextureMipData
+d3d textures	shape	d3d_lightmap_pages.cpp::d3d_ApplyWorldPolyLights (SDK)	component-wise vector code	VEC_COPY/VEC_DOT/VEC_SUB/VEC_MAGSQR	B2	high	APPLIED_STRICT	released SDK macros
+d3d textures	shape	d3d_lightmap_pages.cpp::r_AddToLMPage	open-coded occupancy marking loop	d3d_MarkLightmapRect	USE	medium	BLOCKED_CODEGEN	the body of r_AddToLMPage is in the compiler's dotted copy, native 0x3705c, and the call changes it
+d3d textures	shape	d3d_lightmap_pages.cpp::r_ClearLMPageInfo	byte offset i*0x30+0x26	pLeaves[i].m_FrameCode	USE	high	APPLIED_STRICT	visit_pvs.h Leaf_t
+d3d textures	shape	d3d_lightmap_pages.cpp::r_CreateLMPages	LMPage_t **ppPage temporary	g_pLeafCBPage = &pCurPage	USE	low	BLOCKED_CODEGEN	loses r_CreateLMPages in both builds
+d3d textures	shape	d3d_texture.cpp::d3d_CreateAndLoadTexture	byte indexing pColors[i*4+1]	RPaletteColor members	USE	high	APPLIED_STRICT	check OK
+d3d textures	shape	d3d_texture.cpp::r_CreateLightingSurfaces	open-coded list insert	d3d_AddToPage(i, pTex)	USE	high	APPLIED_STRICT	gains exact out-of-line dl_Insert in both builds
+d3d textures	type	d3d_dynamic_lightmap.cpp::r_LightData	LMPoly, LightmapBuildLight/Link/Surface	WorldPoly_t, DynamicLight_t, LightLink, Surface	SHOGO	high	APPLIED_STRICT	glx.ren r_LightData(WorldPoly_t*,...); same offsets as d3d_ApplyWorldPolyLights
+d3d textures	type	d3d_lightmap_pages.cpp	PageInMainWorldView, LightmapWorldModel(Link)	MainWorld, WorldData, DLink	USE	high	APPLIED_STRICT	engine WorldData/DLink layout
+d3d textures	type	d3d_texture_format_storage.cpp	OURS_D3DFormatPayload and its members	unknown (not the Jupiter PFormat layout)	JUPITER	low	UNRESOLVED	0x34 bytes, unreferenced; PFormat has BPPIdent, BPP, masks, bits, first bits
+d3d textures	view	d3d_bsp_segment_query.cpp, d3d_worldpoly_singlepass.cpp, d3d_world_lightmap_dualpass.cpp, d3d_lightmap_pages.cpp	four partial LMPage_t	one LMPage_t in d3d_texture_types.h	USE	high	APPLIED_STRICT	identical offsets +8/+c/+14
+d3d textures	view	d3d_init.cpp, d3d_lightmap_pages.cpp	two RenderContext_t	one in new d3d_render_context.h; MainWorld* member	USE	high	APPLIED_STRICT	+0 pages, +4 count, +8 world, +c frame code
+d3d textures	view	d3d_optimizedsurface.cpp	TextureFormatView	TextureFormat	USE	high	APPLIED_STRICT	identical 0x9c layout
+d3d textures	view	d3d_texture.cpp	private TextureFormat/SharedTexture/TextureData_t/TextureMipData/RTexture_t copies	shared headers d3d_texture_types.h, r_shared_texture.h, r_texture_data.h	USE	high	APPLIED_STRICT	same offsets; check OK
+d3d textures	view	d3d_texture.cpp::LMPoly,LMSurface,LMSceneDesc	LMPoly/LMSurface/LMSceneDesc	WorldPoly_t/LMPage_t/r_scene.h LMSceneDesc	SHOGO	high	APPLIED_STRICT	glx.ren r_SetupLitLightmap(WorldPoly_t*)
+d3d textures	view	d3d_worldpoly_singlepass.cpp, d3d_world_cached.cpp	CachedTextureNode	RTextureNode	USE	high	APPLIED_STRICT	identical 0x34-byte layout (SDK build)
 networking	comment	NetMgr.cpp	methods marked as unreconstructed	retain retail addresses without obsolete progress notes	B2	high	APPLIED_STRICT	NetMgr.cpp implements Update, BuildAckPacket, SendPacket and GetFreeQueuedPacket at the cited Server.dll addresses.
 networking	comment	Packet.cpp::packet_Term	inlining history	state free-list shutdown invariant	B2	high	APPLIED_STRICT	The Shogo debug packet_Term assertion compares free-list size with the allocated packet count before deleting the pool.
 networking	comment	lmessage.cpp	misindented message reader scopes	align scopes with control flow	USE	high	APPLIED_STRICT	Release, ReadByteFL, ReadHStringFL and ReadRawFL use the same bodies with corrected brace and return indentation.

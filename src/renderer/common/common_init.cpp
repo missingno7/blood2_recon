@@ -217,18 +217,18 @@ int d3d_Init(RenderStructInit_t *pInit)
 	g_SysMem = (int)g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("SysMem"));
 
 	g_hWnd = pInit->m_hWnd;
-	g_TexturePageSize = 16;
+	g_BitDepth = 16;
 	g_bSoftware = 0;
-	g_TextureMemory = 0x4000;
+	g_SurfaceMemoryCaps = 0x4000;
 	g_ScreenScaleX = g_ScreenScaleY = 1;
 #ifdef RENDERER_SOFT
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("pixeldouble")) != 0.0f)
 		g_ScreenScaleY = g_ScreenScaleX = 2;
 	g_ScreenWidth = pInit->m_Mode.m_Width / g_ScreenScaleX;
 	g_ScreenHeight = pInit->m_Mode.m_Height / g_ScreenScaleY;
-	g_TexturePageSize = 16;
+	g_BitDepth = 16;
 	g_bSoftware = 1;
-	g_TextureMemory = 0x800;
+	g_SurfaceMemoryCaps = 0x800;
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("d3dmmx")) == 1.0f)
 	{
 		g_bSoftwareMMX = 1;
@@ -236,7 +236,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 	else if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("d3drgb")) == 1.0f)
 	{
 		g_bSoftwareRGB = 1;
-		g_TexturePageSize = 16;
+		g_BitDepth = 16;
 	}
 #else
 	g_ScreenWidth = pInit->m_Mode.m_Width;

@@ -225,7 +225,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     {
         dl_Remove(&pTexture->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
@@ -267,24 +267,16 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 }
 #else
 // SDK 24.2a 0xf2c0 expands the SDK form of the bind inline (one RTextureNode per SharedTexture).
-struct CachedTextureNode
-{
-    DLink m_Link;                  // +0x00
-    WORD m_Width, m_Height;        // +0x0c
-    SharedTexture *m_pShared;      // +0x10
-    WORD m_bFullbrite, m_b8Bit;    // +0x14
-    RTexture_t m_Tex;                // +0x18
-};
 // The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
 // texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
 inline int r_BindNormalTexture(SharedTexture *pShared)
 {
-    CachedTextureNode *pNode;
+    RTextureNode *pNode;
     RTexture_t *pTexture;
     int stage;
     if(pShared->m_pRenderData)
     {
-        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
         if(pTexture==g_CurTex[stage])
@@ -294,7 +286,7 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         if(!r_InternalSetTexture(pShared))
             return 0;
-        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
     }
@@ -303,7 +295,7 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
         pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);

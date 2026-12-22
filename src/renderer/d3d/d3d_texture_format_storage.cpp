@@ -1,14 +1,8 @@
-// BINARY_DECOMPILED: ordinary storage/initializer model for B2 d3d.ren RVA 0x22980.
-// The original semantic owner and class are unresolved. Names and the payload type are OURS; the
-// shape records only the two observed 0x34-byte blocks and their initial values. The later AVP2
-// PFormat is ancestry evidence for a similar payload/enum, not a claimed type identity or seed.
+// Two 0x34-byte records and a pointer to each, built by static initializers (d3d.ren 2.1 0x22980). Nothing in the
+// renderer reads them; their type and the meaning of their members are unknown.
 #include "r_common.h"
 #include <stddef.h>
 
-// BINARY_GUIDED, OURS layout. In both images ICL groups the eight stores at +18h..+24h
-// across both records, after the integer fields. F32 zeroes give this ordering. The last
-// two DWORDs clear in opposite orders in the two records, consistent with an indexed pair.
-// The zero values alone do not prove the member types or original assignment syntax.
 struct OURS_D3DFormatPayload
 {
     uint32 m_TypeTag;
@@ -40,8 +34,7 @@ typedef char D3DFormatPayloadSize[(sizeof(OURS_D3DFormatPayload) == 0x34) ? 1 : 
 typedef char D3DFormatWordOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown0c) == 0x0c) ? 1 : -1];
 typedef char D3DFormatTailOffset[(offsetof(OURS_D3DFormatPayload,m_Unknown10) == 0x10) ? 1 : -1];
 
-// B2 places the tag-2 record at the lower address and tag-1 immediately after it.
-// The pointer pair's observed order is the reverse: tag 1, then tag 2.
+// The tag 2 record lies below the tag 1 record; the pointers are in tag order.
 OURS_D3DFormatPayload g_OURS_D3DFormatPayloadTag1(1);
 OURS_D3DFormatPayload g_OURS_D3DFormatPayloadTag2(2);
 OURS_D3DFormatPayload *g_OURS_D3DFormatPayloadsByObservedTag[2] =

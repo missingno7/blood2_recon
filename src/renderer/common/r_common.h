@@ -64,9 +64,9 @@ struct RenderStruct
 	uint32		m_Width;									// +0x34 screen width (the renderer divides it by its scale)
 	uint32		m_Height;									// +0x38
 	int			m_bInitted;									// +0x3c (engine)
-	uint32		m_Unknown40[2];								// +0x40 .. +0x44 (engine)
+	uint32		m_SceneMemory[2];							// +0x40 bytes bound in the scene: [0] textures, [1] lightmap pages
 	uint32		m_TextureMemory;							// +0x48 bytes of the renderer's textures (d3d_texture; name ours)
-	uint32		m_TextureMemory8Bit;						// +0x4c ... of them in 8-bit palettized surfaces (name ours)
+	uint32		m_MPTextureMemorySaved;						// +0x4c ... saved by the master palette (name ours)
 
 	int			(*Init)(RenderStructInit_t *pInit);								// +0x50
 	void		(*Term)();														// +0x54

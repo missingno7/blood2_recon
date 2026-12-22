@@ -1,45 +1,11 @@
 // Dynamic lightmap texels use smooth distance attenuation unless FastLight selects the hard-radius path. d3d.ren 2.1 0x361f0.
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "r_dynamic_light.h"
+#include "r_lighting.h"
+#include "r_world_geometry.h"
 #include <math.h>
 #include <string.h>
-
-struct LightmapBuildSurface
-{
-    uint8 m_Unknown00[0x24];
-    DVector m_UAxis;                    // +0x24
-    DVector m_VAxis;                    // +0x30
-};
-
-struct LightmapBuildLight;
-struct LightmapBuildLink
-{
-    LightmapBuildLink *m_pNext;         // +0x00
-    LightmapBuildLight *m_pLight;       // +0x04
-};
-
-struct LightmapBuildLight
-{
-    uint8 m_Unknown00[0x28];
-    uint32 m_Flags;                     // +0x28, bit 0x10 selects hard in-radius color.
-    uint8 m_Unknown2c[4];
-    // OURS: inferred RGB bit fields; native SDK masks and renderer style support this view.
-    uint32 m_ColorR:8, m_ColorG:8, m_ColorB:8, m_ColorA:8; // +0x30 R,G,B; fourth byte unobserved
-    uint8 m_Unknown34[4];
-    DVector m_Position;                // +0x38
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;                    // +0x128
-};
-
-// OURS: measured LMPoly field view; removes the separate private cast alias.
-struct LMPoly
-{
-    uint8 m_Unknown00[0x10];
-    LightmapBuildSurface *m_pSurface;   // +0x10
-    uint32 m_Unknown14;
-    LightmapBuildLink *m_pDynamicLights; // +0x18
-    uint32 m_Unknown1c;
-    DVector m_LightmapOrigin;           // +0x20
-};
 
 // OURS name: both native initializers and all channel lookups address one
 // contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
@@ -118,52 +84,52 @@ inline void d3d_LightmapDiffs(const DVector &origin, const DVector &axis, float 
 
 // The target uses 20 world units per lightmap texel and walks the squared light distance with first and second
 // differences (rows: V axis, pixels: U axis).
-int r_LightData(LMPoly *pPoly, void *pData, long pitch,
+int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch,
                       uint32 width, uint32 height, void *pData2, long pitch2)
 {
-    LightmapBuildLink *pLink;
-    LightmapBuildLight *pLight;
+    LightLink *pLink;
+    DynamicLight_t *pLight;
     WORD *pSrcLine, *pDestLine, *pSrc, *pDest;
     DVector vU, vV, vPos;
     float fMag;
     float fRowStep, fRowStepDelta, fColStep, fColStepDelta; // OURS: reference-output hypothesis.
     float fInitialColumnStep;
     float fRowDist, fCurDist, fRadiusSq, fInvRadiusSq;
-    int lightColor[3], lightMin[3];
+    int lightColor[3], lightInvColor[3];
     WORD hardColor;
     int bLit, bFast, sat;
     int pixelColor[3]; // OURS: native consecutive RGB channel homes.
     uint32 x, y;
 
     bLit = 0;
-    if(pPoly->m_pDynamicLights)
+    if(pPoly->m_pLightLinks)
     {
-        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_UAxis));
-        VEC_MULSCALAR(vU, pPoly->m_pSurface->m_UAxis, fMag * 20.0f * fMag);
-        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_VAxis));
-        VEC_MULSCALAR(vV, pPoly->m_pSurface->m_VAxis, fMag * 20.0f * fMag);
+        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_LightmapP));
+        VEC_MULSCALAR(vU, pPoly->m_pSurface->m_LightmapP, fMag * LM_TEXEL_SIZE * fMag);
+        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_LightmapQ));
+        VEC_MULSCALAR(vV, pPoly->m_pSurface->m_LightmapQ, fMag * LM_TEXEL_SIZE * fMag);
 
-        for(pLink=pPoly->m_pDynamicLights; pLink; pLink=pLink->m_pNext)
+        for(pLink=pPoly->m_pLightLinks; pLink; pLink=pLink->m_pNext)
         {
-            pLight = pLink->m_pLight;
-            fRadiusSq = pLight->m_Radius * pLight->m_Radius;
+            pLight = (DynamicLight_t *)pLink->m_pLight;
+            fRadiusSq = pLight->m_LightRadius * pLight->m_LightRadius;
             fInvRadiusSq = 1.0f / fRadiusSq;
 
-            hardColor = (WORD)(((((WORD)(uint8)pLight->m_ColorR) << 8) & 0xf800) | ((((WORD)(uint8)pLight->m_ColorG) << 3) & 0x07e0) |
-                (((WORD)(uint8)pLight->m_ColorB) >> 3));
+            hardColor = (WORD)(((((WORD)pLight->m_ColorR) << 8) & 0xf800) | ((((WORD)pLight->m_ColorG) << 3) & 0x07e0) |
+                (((WORD)pLight->m_ColorB) >> 3));
             lightColor[0] = pLight->m_ColorR << 16;
-            lightMin[0] = 0xff0000 - lightColor[0];
-            lightColor[0] -= lightMin[0];
+            lightInvColor[0] = 0xff0000 - lightColor[0];
+            lightColor[0] -= lightInvColor[0];
             lightColor[1] = pLight->m_ColorG << 16;
-            lightMin[1] = 0xff0000 - lightColor[1];
-            lightColor[1] -= lightMin[1];
+            lightInvColor[1] = 0xff0000 - lightColor[1];
+            lightColor[1] -= lightInvColor[1];
             lightColor[2] = pLight->m_ColorB << 16;
-            lightMin[2] = 0xff0000 - lightColor[2];
-            lightColor[2] -= lightMin[2];
+            lightInvColor[2] = 0xff0000 - lightColor[2];
+            lightColor[2] -= lightInvColor[2];
 
             VEC_COPY(vPos, pPoly->m_LightmapOrigin);
-            VEC_SUB(vPos, vPos, pLight->m_Position);
-            bFast = g_CV_FastLight || (pLight->m_Flags & 0x10);
+            VEC_SUB(vPos, vPos, pLight->m_Pos);
+            bFast = g_CV_FastLight || (pLight->m_Flags & FLAG_SOLIDLIGHT);
 
             d3d_LightmapDiffs(vPos, vV, fRowStep, fRowStepDelta);
             d3d_LightmapDiffs(vPos, vU, fColStep, fColStepDelta);

@@ -298,7 +298,6 @@ renderer	g_SolidPolyGrids	extern	src/renderer/common/r_object_queues.h	3	1
 renderer	g_SolidWorldModels	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_TranslucentSprites	extern	src/renderer/common/r_object_queues.h	4	1
 renderer	g_TextureFormats	extern	src/renderer/d3d/d3d_texture.h	2	1
-renderer	g_TextureMemory	extern	src/renderer/d3d/d3d_texture.h	2	1
 renderer	g_TexturePageSize	extern	src/renderer/d3d/d3d_texture.h	2	1
 renderer	g_TextureQBank	extern	src/renderer/d3d/ours_d3d_texture_queue.h	6	3
 renderer	g_TMul	extern	src/renderer/d3d/d3d_texture.h	15	4

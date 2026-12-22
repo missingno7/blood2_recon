@@ -1,29 +1,17 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: texture formats, palettes and texture surfaces (the d3d_texture unit,
-// d3d.ren 2.1 0x1f5b0-0x22a00; LithTech SDK 24.2a d3d.ren 0x1e100-0x21470).
-// OURS: written from the binary (BINARY_DECOMPILED); the unit shape and several names follow the LT2.2 Talon unit of the
-// AVP2 reconstruction and the Jupiter / LithTech d3d_texture.cpp descendants (d3d_EnumTextureFormatsCallback,
-// d3d_PrintFormatInfo, d3d_AddToString, TextureFormat), which are later generations of the same unit; nothing of their
-// text is reused. Layouts: from the field accesses of the binary.
+// Blood II reconstruction -- LT1 Direct3D renderer: texture formats, palettes, texture surfaces and lightmap upload
+// (d3d.ren 2.1 0x1f5b0-0x22a00; LithTech SDK 24.2a d3d.ren 0x1e100-0x21470). Written from the binary, not original text;
+// function names follow Shogo's symbols and the later Jupiter / LithTech d3d_texture.cpp where those have them.
 #include "r_slots.h"
+#include "d3d_texture_types.h"
+#include "d3d_texture.h"
+#include "r_texture_data.h"
+#include "r_world_geometry.h"
+#include "r_scene.h"
+#include "r_frame.h"
 #include <string.h>
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate, sb_Allocate_z, sb_Free
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter, CountAdder
-
-// One enumerated texture pixel format (dalloc(0x9c) in the enumeration callback; layout from the binary, names ours).
-struct TextureFormat
-{
-	DLink			m_Link;				// +0x00 in g_TextureFormatList, m_pData = this
-	DDPIXELFORMAT	m_PF;				// +0x0c the enumerated format
-	uint32			m_RBits;			// +0x2c bits set in the channel masks
-	uint32			m_GBits;			// +0x30
-	uint32			m_BBits;			// +0x34
-	uint32			m_ABits;			// +0x38
-	int				m_Shifts[20];		// +0x3c (right, left) shift pairs: R G B A of 8888, R G B of 565, R G B of 555
-	WORD			m_Masks[4];			// +0x8c the low words of the R G B A masks
-	int				m_b1555;			// +0x94
-	int				m_b565;				// +0x98
-};
 
 // A wanted texture format (the search tables of the format selection; layout from the binary, names ours).
 struct TextureFormatSpec
@@ -33,54 +21,13 @@ struct TextureFormatSpec
 	uint32		m_FlagsNone;		// none of these
 };
 
-struct SharedTexture;
-
 #ifdef D3D_SDK242
-// LithTech SDK 24.2a build (Dec 1998) layout (OURS, from that build's field accesses): the texture is a 0x34-byte
-// StructBank node whose last 0x1c bytes are the part the draw code binds (g_CurTex point to +0x18; m_pData
-// there points back to the node). The node has no stage / owner flags / chained textures, LoadTexture takes only the
-// SharedTexture, and the texture release is an inline function (no d3d_FreeTexture / r_IsFullbriteTexture symbols).
-struct RTexture_t
-{
-	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
-	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
-	IDirectDrawSurface4		*m_pSurface;			// +0x0c
-	uint32					m_MemoryUse;			// +0x10 bytes (all mipmaps)
-	WORD					m_FrameCode;			// +0x14 (lightmap pages: the frame they were last filled in)
-	void					*m_pData;				// +0x18 the RTextureNode
-};
-
+// LithTech SDK 24.2a build (Dec 1998): the texture is a 0x34-byte StructBank node whose last 0x1c bytes are the part
+// the draw code binds (d3d_texture_types.h). LoadTexture takes only the SharedTexture, and the texture release is an
+// inline function.
 typedef RTexture_t RTextureInfo;		// what d3d_CreateTextureSurface fills in
-
-struct RTextureNode
-{
-	DLink					m_Link;					// +0x00 in g_Textures or a lightmap page list
-	WORD					m_Width, m_Height;		// +0x0c
-	SharedTexture			*m_pSharedTexture;		// +0x10
-	WORD					m_bFullbrite;			// +0x14
-	WORD					m_b8Bit;				// +0x16 8-bit palettized surface
-	RTexture_t				m_Tex;					// +0x18
-};
+#define TEX(pNode)		(&(pNode)->m_Tex)		// (ours) the bound part of a texture node
 #else
-// The renderer's texture (StructBank g_RTextureBank, 0x3c bytes; layout from the binary, names ours).
-struct RTexture_t
-{
-	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
-	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
-	IDirectDrawSurface4		*m_pSurface;			// +0x0c
-	uint32					m_MemoryUse;			// +0x10 bytes (all mipmaps)
-	WORD					m_FrameCode;			// +0x14 (lightmap pages: the frame they were last filled in)
-	void					*m_pData;				// +0x18 this
-	DLink					m_Link;					// +0x1c in g_Textures or a lightmap page list
-	WORD					m_Width, m_Height;		// +0x28
-	SharedTexture			*m_pSharedTexture;		// +0x2c
-	uint8					m_bFullbrite;			// +0x30
-	uint8					m_Stage;				// +0x31 the texture stage it was created for
-	WORD					m_b8Bit;				// +0x32 8-bit palettized surface (counted in the video memory statistic)
-	uint32					m_Flags;				// +0x34 RT_* (bit 0: not owned by the SharedTexture)
-	RTexture_t				*m_pNext;				// +0x38 chained textures
-};
-
 // What d3d_CreateTextureSurface fills in (the first fields of an RTexture_t; 0x1c bytes; names ours).
 struct RTextureInfo
 {
@@ -91,20 +38,13 @@ struct RTextureInfo
 	WORD					m_FrameCode;
 	void					*m_pData;
 };
-
-typedef RTexture_t RTextureNode;		// (2.1: one structure)
-#endif
-
-#ifdef D3D_SDK242
-#define TEX(pNode)		(&(pNode)->m_Tex)		// (ours) the bound part of a texture node
-#else
 #define TEX(pNode)		(pNode)
 #endif
 
 // A palette entry as the engine's DEPalette_t holds it (RenderStruct GetPaletteColours; name ours).
 struct RPaletteColor
 {
-	uint8		m_Unused, r, g, b;
+	uint8		a, r, g, b;
 };
 
 // The renderer's per-palette data (RenderStruct GetPaletteUnknown / SetPaletteUnknown; dalloc(0x414); names ours).
@@ -116,65 +56,10 @@ struct PaletteData
 	DEPalette_t			*m_pPalette;			// +0x410
 };
 
-// The engine's SharedTexture and TextureData_t as far as the renderer reads them (docs/seed_pass/renderer.md; names ours).
-struct SharedTexture
-{
-	uint32				m_Unknown00;
-	struct TextureData_t	*m_pEngineData;			// +0x04
-	RTextureNode		*m_pRenderData;			// +0x08
-};
-
-struct TextureMipData
-{
-	uint32		m_Width, m_Height;				// +0x00
-	uint32		m_Pitch;						// +0x08
-	uint8		*m_Data;						// +0x0c
-	uint8		*m_AlphaData;					// +0x10 4-bit alpha mask (DTX_ALPHA_MASKS)
-};
-
-struct TextureData_t
-{
-	uint32			m_Unknown00;
-	uint32			m_ResType, m_Version;			// +0x04 the DTX header
-	WORD			m_BaseWidth, m_BaseHeight;		// +0x0c
-	WORD			m_nMipmaps;						// +0x10
-	uint32			m_DtxFlags;						// +0x14 DTX_*
-	uint32			m_UserFlags;					// +0x18
-	uint8			m_TextureGroup;					// +0x1c
-	uint8			m_nMipmapsToUse;				// +0x1d
-	uint8			m_Unknown1e[6];
-	uint32			m_Unknown24;
-	DLink			m_Link;							// +0x28
-	uint32			m_MemoryUse;					// +0x34
-	DEPalette_t		*m_pPalette;					// +0x38
-	void			*m_Unknown3c;
-	SharedTexture	*m_pSharedTexture;				// +0x40
-	uint32			m_Flags;						// +0x44
-	TextureMipData	m_Mips[4];						// +0x48
-};
-
-#define DTX_FULLBRITE		1
-#define DTX_ALPHAMASKS		2
-#define DTX_32BITSYSCOPY	0x20		// (ours: no 16-bit conversion; the texture keeps its 8-bit data)
-
-#define RT_NOTOWNED			1		// (ours)
-
 #define NUM_TEXTURESIZES	7
 #define NUM_LIGHTMAPSIZES	3
 
-#define FORMAT_ALPHA		0		// g_TextureFormats indices (the ListTextureFormats labels)
-#define FORMAT_NORMAL		1
-#define FORMAT_PALETTIZED	2
-#define FORMAT_INTERFACE	3
-#define FORMAT_LIGHTMAP		4
-#define NUM_FORMATS			5
-
-int r_GetBitCount(uint32 mask);						// common_stuff
-
-extern int		g_bPowerVR;		// 0x1005320c (d3d_init)
 extern int		g_bLightmapCapable;		// 0x10053224 (d3d_init)
-extern int		g_LightmapTextureStage;	// 0x10053078 (d3d_init)
-extern int		g_NormalTextureStage;	// 0x1005307c (d3d_init)
 
 int		g_TextureSizes[NUM_TEXTURESIZES] = {4, 8, 16, 32, 64, 128, 256};		// 0x1004e920
 static uint32	g_SysToVidTicks;					// 0x1005346c "Sys to vid mem ticks: %d"
@@ -195,9 +80,7 @@ static char *d3d_AddToString(char *pStr, const char *pToAdd)
 	return &pStr[strlen(pStr)];
 }
 
-// The flag string buffer (0x10053478). OURS: a file-scope buffer. The binary places it after the unit's static tick
-// counters in .bss; a function-local static is laid out first by ICL 3.0 (first-reference order), which would put it
-// at the start of the object's .bss. Its size is unknown (at most 0x8c bytes before the next variable).
+// The flag string buffer (0x10053478). It must stay at file scope for the match (.bss order); its size is inferred.
 char g_PFFlagString[128];
 
 static char *d3d_GetPFFlagString(uint32 flags)
@@ -332,10 +215,10 @@ HRESULT CALLBACK d3d_EnumTextureFormatsCallback(LPDDPIXELFORMAT pPF, LPVOID pUse
 		d3d_CalcShift(0x3E0, pPF->dwGBitMask, &pFormat->m_Shifts[16], &pFormat->m_Shifts[17]);
 		d3d_CalcShift(0x1F, pPF->dwBBitMask, &pFormat->m_Shifts[18], &pFormat->m_Shifts[19]);
 
-		pFormat->m_Masks[0] = (WORD)pPF->dwRBitMask;
-		pFormat->m_Masks[1] = (WORD)pPF->dwGBitMask;
-		pFormat->m_Masks[2] = (WORD)pPF->dwBBitMask;
-		pFormat->m_Masks[3] = (WORD)pPF->dwRGBAlphaBitMask;
+		pFormat->m_RMask = (WORD)pPF->dwRBitMask;
+		pFormat->m_GMask = (WORD)pPF->dwGBitMask;
+		pFormat->m_BMask = (WORD)pPF->dwBBitMask;
+		pFormat->m_AMask = (WORD)pPF->dwRGBAlphaBitMask;
 
 		pFormat->m_b1555 = pPF->dwRBitMask == 0x7C00 && pPF->dwGBitMask == 0x3E0 && pPF->dwBBitMask == 0x1F &&
 			pPF->dwRGBAlphaBitMask == 0x8000;
@@ -406,14 +289,14 @@ static TextureFormat *d3d_GetNormalTextureFormat()
 		{4, 4, 4, 4, DDPF_ALPHAPIXELS, DDPF_LUMINANCE},
 		{8, 3, 3, 2, DDPF_ALPHAPIXELS, DDPF_LUMINANCE}
 	};
-	TextureFormatSpec noFullbriteSpecs[2] =
+	TextureFormatSpec powerVRSpecs[2] =
 	{
 		{5, 5, 5, 0, DDPF_RGB, DDPF_FOURCC},
 		{4, 4, 4, 1, DDPF_LUMINANCE, 0}
 	};
 
 	if(g_bPowerVR)
-		return d3d_FindTextureFormat(noFullbriteSpecs, 2);
+		return d3d_FindTextureFormat(powerVRSpecs, 2);
 	else
 		return d3d_FindTextureFormat(specs, 4);
 }
@@ -464,6 +347,7 @@ extern float	g_CV_ColorScale;					// 0x10052cc0 "ColorScale"
 #define SET_DESC_SIZE(d)	((d).dwSize = sizeof(d))
 #define CLEAR_DESC(d)		memset(&(d), 0, sizeof(d)); SET_DESC_SIZE(d)
 
+#define MAX_GROUP_OFFSETS		10		// GroupOffset0 .. GroupOffset9
 #define PALETTE_FULLBRITE_START		246		// (ours) the last palette entries get the alpha bit in the 16-bit tables
 
 PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
@@ -487,8 +371,7 @@ PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
 		if(!pData)
 			return 0;
 
-		// The list insert is spelled out (m_pData first, then the head insert and the count): the binary stores
-		// m_Link.m_pPrev before m_Link.m_pData, which dl_AddHead's nested inline order does not give.
+		// The list insert is written out (not dl_AddHead) for the match.
 		pData->m_Link.m_pData = pData;
 		pData->m_pDDPalette = 0;
 		pData->m_pPalette = pPalette;
@@ -506,21 +389,21 @@ PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
 			pColor = pColors;
 			for(j=0; j < 256; j++)
 			{
-				// The channel is widened as a WORD before the rounding add (SDK 24.2a zero-extends it; and 0xffff).
+				// The channel is widened as a WORD before the rounding add.
 				r = (WORD)RoundFloatToInt((float)((WORD)pColor->r + rRound) * g_CV_ColorScale);
 				if(r > 255)
 					r = 255;
-				rPart = (WORD)(((r >> pFormat->m_Shifts[0]) << pFormat->m_Shifts[1]) & pFormat->m_Masks[0]);
+				rPart = (WORD)(((r >> pFormat->m_Shifts[0]) << pFormat->m_Shifts[1]) & pFormat->m_RMask);
 
 				g = (WORD)RoundFloatToInt((float)((WORD)pColor->g + gRound) * g_CV_ColorScale);
 				if(g > 255)
 					g = 255;
-				gPart = (WORD)(((g >> pFormat->m_Shifts[2]) << pFormat->m_Shifts[3]) & pFormat->m_Masks[1]);
+				gPart = (WORD)(((g >> pFormat->m_Shifts[2]) << pFormat->m_Shifts[3]) & pFormat->m_GMask);
 
 				b = (WORD)RoundFloatToInt((float)((WORD)pColor->b + bRound) * g_CV_ColorScale);
 				if(b > 255)
 					b = 255;
-				bPart = (WORD)(((b >> pFormat->m_Shifts[4]) << pFormat->m_Shifts[5]) & pFormat->m_Masks[2]);
+				bPart = (WORD)(((b >> pFormat->m_Shifts[4]) << pFormat->m_Shifts[5]) & pFormat->m_BMask);
 
 				*pOut = rPart | gPart | bPart;
 				pColor++;
@@ -571,12 +454,8 @@ static void d3d_FreePaletteData(PaletteData *pData)
 	dfree(pData);
 }
 
-// Converts an 8-bit palettized image into a 16-bit surface through a palette table (pitch in pixels). OURS (name);
-// the hand-written loops are in the binary (loopne / stosw / stosd: not compiler output). That the 1- / 4-pixel
-// selection (mov/and/je and the jmp over the 4-pixel loop) is part of the same asm block is a strongly supported
-// hypothesis, not proven original source: the binary tests with mov/and and branches with near jcc encodings even
-// over short distances, as ICL's inline assembler emits, while its compiler tests a register and uses a short je for
-// every C form tried (if, switch, %, != 0, a local copy); the label names are ours.
+// Converts an 8-bit palettized image into a 16-bit surface through a palette table (pitch in pixels). The loops were
+// written in assembly (loopnz / stosw / stosd), taken to include the choice between the 1 and 4 pixel loops.
 inline void d3d_ConvertTo16Bit(uint32 width, uint32 height, void *pDest, uint32 pitch, void *pSrc, WORD *pTable)
 {
 	uint32 skip;
@@ -669,7 +548,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 	uint32 x;
 	uint32 nRepeat, i, nRepeatY;
 	uint8 *pCopySrc, *pCopyDest, *pCopyEnd;
-	uint32 ticks;						// (ours) the binary stores cnt_EndCounter's result in its own slot
+	uint32 ticks;
 
 	pFormat = g_TextureFormats[iFormat];
 	pPalData = 0;
@@ -700,8 +579,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 	width = ddsd.dwWidth;
 	height = ddsd.dwHeight;
 	{
-		// (ours) copies for the statistics: the binary keeps them in registers across AddDebugMessage, which ICL
-		// does only for values that are not live across the conversion asm
+		// Copies for the statistics (needed for the match).
 		uint32 w = width, h = height;
 		AddDebugMessage(4, "Uploading a (%dx%d) texture", w, h);
 		g_UploadCounts[g_TextureSizeIndex[w]][g_TextureSizeIndex[h]]++;
@@ -738,10 +616,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 					pRemapDest = pDestLine;
 					pRemapSrc = pSrc;
 					x = mipWidth;
-					// OURS spelling: the source cursor steps in its own statement. The retail binary updates the
-					// destination cursor's home before the source cursor's (ICL 3.0), and the SDK 24.2a object keeps
-					// g_PaletteRemap before g_SysToVidTicks in .bss (ICL 2.4); the forms that move the destination
-					// step out of the store change that .bss order.
+					// The source cursor steps in its own statement (needed for the match).
 					while(x--)
 					{
 						*pRemapDest++ = g_PaletteRemap[*pRemapSrc];
@@ -767,7 +642,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 
 			if(pData->m_DtxFlags & DTX_ALPHAMASKS)
 			{
-				pAlphaRow = pMip->m_AlphaData;
+				pAlphaRow = pMip->m_AlphaMask;
 				for(pDest=(WORD*)ddsd.lpSurface, pDestEnd16=pDest+mipHeight*pitch; pDest != pDestEnd16; pDest += pitch)
 				{
 					pAlpha = pAlphaRow;
@@ -833,14 +708,14 @@ static int d3d_CreateTextureSurface(TextureData_t *pData, RTextureInfo *pInfo, i
 	LPDIRECT3DTEXTURE2 pD3DTexture;
 	uint32 createTime, uploadTime, size;
 
-	if(iStartMip >= 4)
+	if(iStartMip >= NUM_DTX_MIPMAPS)
 		return 0;
 
 	if(nMips <= 0)
 		nMips = 1;
 
-	if(iStartMip + nMips > 4)
-		nMips = 4 - iStartMip;
+	if(iStartMip + nMips > NUM_DTX_MIPMAPS)
+		nMips = NUM_DTX_MIPMAPS - iStartMip;
 
 	cnt_StartCounter(&cntCreate);
 
@@ -911,9 +786,9 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 {
 	RTextureInfo info, *pInfo;
 	RTextureNode *pTex;
-	uint8 *pColors, *pMasterColors;
+	RPaletteColor *pColors, *pMasterColors;
 	DEPalette_t *pMasterPalette;
-	int iFormat, iStartMip, nMips, nAvail, offset, shift, group;
+	int iFormat, iStartMip, nMips, nAvail, mipOffset, pixelShift, group;
 	uint32 i, j, iMip, iBest, r, g, b;
 	int best, dist;
 	uint32 memUse;
@@ -951,24 +826,24 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 			}
 			else if(g_CV_MasterPaletteMode == 1)
 			{
-				pColors = (uint8*)g_pStruct->GetPaletteColours(pData->m_pPalette);
+				pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pData->m_pPalette);
 				if(pColors)
 				{
-					pMasterColors = (uint8*)g_pStruct->GetPaletteColours(pMasterPalette);
+					pMasterColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pMasterPalette);
 					if(pMasterColors)
 					{
 						for(i=0; i < 256; i++)
 						{
-							r = pColors[i*4+1];
-							g = pColors[i*4+2];
-							b = pColors[i*4+3];
+							r = pColors[i].r;
+							g = pColors[i].g;
+							b = pColors[i].b;
 							best = 0x50000;
 							iBest = 0;
 							for(j=0; j < 256; j++)
 							{
-								dist = (pMasterColors[j*4+1] - r) * (pMasterColors[j*4+1] - r) +
-									(pMasterColors[j*4+2] - g) * (pMasterColors[j*4+2] - g) +
-									(pMasterColors[j*4+3] - b) * (pMasterColors[j*4+3] - b);
+								dist = (pMasterColors[j].r - r) * (pMasterColors[j].r - r) +
+									(pMasterColors[j].g - g) * (pMasterColors[j].g - g) +
+									(pMasterColors[j].b - b) * (pMasterColors[j].b - b);
 								if(dist < best)
 								{
 									iBest = j;
@@ -991,15 +866,15 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 	memset(pInfo, 0, sizeof(RTextureInfo));
 
 	group = pData->m_TextureGroup;
-	if(group > 9)
-		group = 9;
-	offset = g_CV_MipmapOffset + g_CV_GroupOffsets[group];
-	iStartMip = LTCLAMP(offset, 0, 3);
+	if(group > MAX_GROUP_OFFSETS-1)
+		group = MAX_GROUP_OFFSETS-1;
+	mipOffset = g_CV_MipmapOffset + g_CV_GroupOffsets[group];
+	iStartMip = LTCLAMP(mipOffset, 0, NUM_DTX_MIPMAPS-1);
 	iStartMip = LTCLAMP(iStartMip, 0, pData->m_nMipmaps - 1);
 
 	nMips = pData->m_nMipmapsToUse;
 	if(!nMips)
-		nMips = 4;
+		nMips = NUM_DTX_MIPMAPS;
 
 	nAvail = pData->m_nMipmaps - iStartMip;
 	if(!nAvail)
@@ -1024,12 +899,12 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 
 	pTex->m_Tex = *pInfo;
 	pTex->m_Tex.m_pData = pTex;
-	pTex->m_b8Bit = (WORD)g_bUseMasterPalette;
+	pTex->m_bUsesMasterPalette = (WORD)g_bUseMasterPalette;
 
-	shift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
+	pixelShift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
 	pTex->m_Tex.m_MemoryUse = 0;
 	for(iMip=iStartMip; iMip < (uint32)(iStartMip+nMips); iMip++)
-		pTex->m_Tex.m_MemoryUse += (pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height) << shift;
+		pTex->m_Tex.m_MemoryUse += (pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height) << pixelShift;
 
 	pTex->m_pSharedTexture = pShared;
 	pShared->m_pRenderData = pTex;
@@ -1042,8 +917,8 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 
 	memUse = pTex->m_Tex.m_MemoryUse;
 	g_pStruct->m_TextureMemory += memUse;
-	if(pTex->m_b8Bit)
-		g_pStruct->m_TextureMemory8Bit += memUse;
+	if(pTex->m_bUsesMasterPalette)
+		g_pStruct->m_MPTextureMemorySaved += memUse;
 
 	return pTex;
 #else
@@ -1063,12 +938,12 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 	pTex->m_Stage = (uint8)stage;
 	*(RTextureInfo*)pTex = *pInfo;
 	pTex->m_pData = pTex;
-	pTex->m_b8Bit = (WORD)g_bUseMasterPalette;
+	pTex->m_bUsesMasterPalette = (WORD)g_bUseMasterPalette;
 
-	shift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
+	pixelShift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
 	pTex->m_MemoryUse = 0;
 	for(iMip=iStartMip; iMip < (uint32)(iStartMip+nMips); iMip++)
-		pTex->m_MemoryUse += (pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height) << shift;
+		pTex->m_MemoryUse += (pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height) << pixelShift;
 
 	pTex->m_pSharedTexture = pShared;
 	if(!(flags & RT_NOTOWNED))
@@ -1082,8 +957,8 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 
 	memUse = pTex->m_MemoryUse;
 	g_pStruct->m_TextureMemory += memUse;
-	if(pTex->m_b8Bit)
-		g_pStruct->m_TextureMemory8Bit += memUse;
+	if(pTex->m_bUsesMasterPalette)
+		g_pStruct->m_MPTextureMemorySaved += memUse;
 
 	return pTex;
 #endif
@@ -1173,10 +1048,7 @@ static void r_CreateLightingSurfaces()
 		for(j=0; j < g_LightingSurfaceCounts[i]; j++)
 		{
 			if((pTex = d3d_CreateLightmapTexture(i, DDSCAPS_TEXTURE|DDSCAPS_VIDEOMEMORY)) != 0)
-			{
-				pTex->m_Link.m_pData = pTex;
-				dl_Insert(&g_LightingSurfaces[i], &pTex->m_Link);
-			}
+				d3d_AddToPage(i, pTex);
 
 			g_LightingUploadSurfaces[i] = d3d_CreateLightmapTexture(i, DDSCAPS_TEXTURE|DDSCAPS_SYSTEMMEMORY);
 		}
@@ -1198,8 +1070,8 @@ inline void d3d_FreeTexture(RTextureNode *pTex)
 
 	memUse = pTex->m_Tex.m_MemoryUse;
 	g_pStruct->m_TextureMemory -= memUse;
-	if(pTex->m_b8Bit)
-		g_pStruct->m_TextureMemory8Bit -= memUse;
+	if(pTex->m_bUsesMasterPalette)
+		g_pStruct->m_MPTextureMemorySaved -= memUse;
 
 	for(i=0; i < 2; i++)
 	{
@@ -1341,8 +1213,8 @@ static void d3d_FreeTexture(RTexture_t *pTex, int bForce)
 
 	memUse = pTex->m_MemoryUse;
 	g_pStruct->m_TextureMemory -= memUse;
-	if(pTex->m_b8Bit)
-		g_pStruct->m_TextureMemory8Bit -= memUse;
+	if(pTex->m_bUsesMasterPalette)
+		g_pStruct->m_MPTextureMemorySaved -= memUse;
 
 	for(i=0; i < 2; i++)
 	{
@@ -1371,19 +1243,19 @@ void d3d_ClearTextureUploadStats()
 
 void d3d_ShowTextureUploadStats()
 {
-	uint32 x, y;
+	uint32 iWidth, iHeight;
 
 	if(!g_CV_ShowTextureUpload)
 		return;
 
 	g_pStruct->CPrint("- Texture uploads ------");
 	g_pStruct->CPrint("- ");
-	for(y=0; y < NUM_TEXTURESIZES; y++)
+	for(iWidth=0; iWidth < NUM_TEXTURESIZES; iWidth++)
 	{
-		for(x=0; x < NUM_TEXTURESIZES; x++)
+		for(iHeight=0; iHeight < NUM_TEXTURESIZES; iHeight++)
 		{
-			if(g_UploadCounts[y][x])
-				g_pStruct->CPrint("- Uploaded %d (%dx%d) textures", g_UploadCounts[y][x], g_TextureSizes[y], g_TextureSizes[x]);
+			if(g_UploadCounts[iWidth][iHeight])
+				g_pStruct->CPrint("- Uploaded %d (%dx%d) textures", g_UploadCounts[iWidth][iHeight], g_TextureSizes[iWidth], g_TextureSizes[iHeight]);
 		}
 	}
 	g_pStruct->CPrint("------------------------");
@@ -1446,51 +1318,26 @@ RTexture_t *r_InternalSetTexture(SharedTexture *pShared, uint32 stage, uint32 fl
 }
 #endif
 
-// The lightmap of a world polygon as the world draw code hands it to r_SetupLitLightmap (layouts from the binary,
-// names ours): the polygon's lightmap surface and its rectangle in it.
-struct LMSurface
-{
-	uint32					m_Unknown00[4];
-	LPDIRECTDRAWSURFACE4	m_pSurface;			// +0x10
-};
-
-struct LMPoly
-{
-	uint32		m_Unknown00[11];
-	LMSurface	*m_pLightmap;			// +0x2c
-	uint8		m_LMX, m_LMY;			// +0x30 the rectangle in m_pLightmap
-	uint8		m_LMWidth, m_LMHeight;	// +0x32
-};
-
-struct LMSceneDesc
-{
-	uint32		m_Unknown00[6];
-	uint32		*m_pTicks_LightmapUpload;	// +0x18 (ours)
-};
-
 extern LMSceneDesc	*g_pSceneDesc;			// 0x10052a68 (r_InitFrame)
-extern WORD			g_CurFrameCode;			// 0x10052a5c
-extern int			g_nLightTextureUploads;		// 0x100529dc (cleared per frame)
-extern int			g_nTextureUploadSaves;	// 0x100529e0
 
-// Builds the polygon's lightmap into the system memory page texture (0x100361f0, the lightmap unit).
-int r_LightData(LMPoly *pPoly, void *pData, long pitch, uint32 width, uint32 height, void *pData2, long pitch2);
+// Builds the polygon's lightmap with its dynamic lights into the upload surface (0x100361f0).
+int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch, uint32 width, uint32 height, void *pData2, long pitch2);
 
 // Copies a polygon's lightmap into the least recently used video memory page of its size and binds it to the
 // lightmap texture stage.
-int r_SetupLitLightmap(LMPoly *pPoly)
+int r_SetupLitLightmap(WorldPoly_t *pPoly)
 {
 	uint32 i, width;
 	DLink *pList;
-	LMSurface *pLightmap;
-	RTextureNode *pSysTex, *pTex;
-	LPDIRECTDRAWSURFACE4 pSysSurface;
+	LMPage_t *pPage;
+	RTextureNode *pUploadTex, *pTex;
+	LPDIRECTDRAWSURFACE4 pUploadSurface;
 	DDSURFACEDESC2 ddsd;
 	RECT srcRect, lockRect;
-	int bBuilt, bRet;
+	int bLit, bRet;
 	float *pUVScale;
 
-	if(!pPoly->m_pLightmap)
+	if(!pPoly->m_pLightmapPage)
 		return 0;
 
 	pList = 0;
@@ -1508,10 +1355,10 @@ int r_SetupLitLightmap(LMPoly *pPoly)
 		return 0;
 
 	{
-		CountAdder cntAdd(g_pSceneDesc->m_pTicks_LightmapUpload);
+		CountAdder cntAdd(g_pSceneDesc->m_pTicks_Lighting);
 
 		bRet = 0;
-		pLightmap = pPoly->m_pLightmap;
+		pPage = pPoly->m_pLightmapPage;
 		CLEAR_DESC(ddsd);
 		srcRect.left = pPoly->m_LMX;
 		srcRect.top = pPoly->m_LMY;
@@ -1519,21 +1366,21 @@ int r_SetupLitLightmap(LMPoly *pPoly)
 		srcRect.bottom = pPoly->m_LMY + pPoly->m_LMHeight;
 		g_nLightTextureUploads++;
 
-		pSysTex = g_LightingUploadSurfaces[i];
-		pSysSurface = TEX(pSysTex)->m_pSurface;
+		pUploadTex = g_LightingUploadSurfaces[i];
+		pUploadSurface = TEX(pUploadTex)->m_pSurface;
 		lockRect.top = 0;
 		lockRect.left = 0;
 		lockRect.right = pPoly->m_LMWidth;
 		lockRect.bottom = pPoly->m_LMHeight;
-		if(pSysSurface->BltFast(0, 0, pLightmap->m_pSurface, &srcRect, DDBLTFAST_WAIT) == DD_OK)
+		if(pUploadSurface->BltFast(0, 0, pPage->m_pSurface, &srcRect, DDBLTFAST_WAIT) == DD_OK)
 		{
-			if(pSysSurface->Lock(&lockRect, &ddsd, DDLOCK_WAIT|DDLOCK_NOSYSLOCK, 0) == DD_OK)
+			if(pUploadSurface->Lock(&lockRect, &ddsd, DDLOCK_WAIT|DDLOCK_NOSYSLOCK, 0) == DD_OK)
 			{
-				bBuilt = r_LightData(pPoly, ddsd.lpSurface, ddsd.lPitch, pPoly->m_LMWidth, pPoly->m_LMHeight,
+				bLit = r_LightData(pPoly, ddsd.lpSurface, ddsd.lPitch, pPoly->m_LMWidth, pPoly->m_LMHeight,
 					ddsd.lpSurface, ddsd.lPitch);
-				pSysSurface->Unlock(&lockRect);
+				pUploadSurface->Unlock(&lockRect);
 
-				if(bBuilt)
+				if(bLit)
 				{
 					pTex = (RTextureNode*)pList->m_pNext->m_pData;
 					if(TEX(pTex)->m_FrameCode == g_CurFrameCode)
@@ -1541,7 +1388,7 @@ int r_SetupLitLightmap(LMPoly *pPoly)
 					else
 						TEX(pTex)->m_FrameCode = g_CurFrameCode;
 
-					if(TEX(pTex)->m_pD3DTexture->Load(TEX(pSysTex)->m_pD3DTexture) == DD_OK)
+					if(TEX(pTex)->m_pD3DTexture->Load(TEX(pUploadTex)->m_pD3DTexture) == DD_OK)
 					{
 						dl_Remove(&pTex->m_Link);
 						dl_Insert(pList->m_pPrev, &pTex->m_Link);
@@ -1549,7 +1396,7 @@ int r_SetupLitLightmap(LMPoly *pPoly)
 						g_pD3DDevice->SetTexture(g_LightmapTextureStage, TEX(pTex)->m_pD3DTexture);
 						pUVScale = LIGHTMAP_UVSCALE;
 #ifdef D3D_SDK242
-						pUVScale[0] = pUVScale[1] = g_InvLightingSurfaceSizes[i];	// (SDK build: the opposite chain)
+						pUVScale[0] = pUVScale[1] = g_InvLightingSurfaceSizes[i];
 #else
 						pUVScale[1] = pUVScale[0] = g_InvLightingSurfaceSizes[i];
 #endif
@@ -1644,7 +1491,7 @@ int d3d_SetMasterPalette(SharedTexture *pTexture)
 	return 1;
 }
 
-void r_InitClampTable();		// 0x10036970 (ours)
+void r_InitClampTable();		// 0x10036970
 
 int r_InitTextureManager()
 {

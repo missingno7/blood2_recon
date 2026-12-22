@@ -4,6 +4,8 @@
 #include "r_common.h"
 
 #define SURF_INVISIBLE		(1<<2)
+#define SURF_LIGHTMAP		(1<<7)
+#define SURF_GOURAUDSHADE	(1<<12)
 
 struct LightLink;
 struct LMPage_t;

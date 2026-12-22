@@ -80,7 +80,7 @@ inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
     {
         dl_Remove(&pNode->m_Link);
         dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
         pNode->m_Tex.m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);

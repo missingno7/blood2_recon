@@ -23,21 +23,21 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 | 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | Every unit measured with its own compiler: 632 types, 71 with more than one definition in one program (22 differ in size, 22 in layout, 27 only in names): `python scripts/type_layouts.py odr` | unify or explain each |
 | 1b | LatentPacket changes with `__NETMGR_DRIVER_CALLS__` | H | open | types | | |
 | 1c | Canonical layout description for types that must stay split | H+P | open | types | | |
-| 2a | Which linked function copies are proven, not only which native functions | H | open | link integrity | | review discarded.py `verify`/`inexact` and the gate |
-| 2b | Global data, initialised data, vtables, function tables compared in the linked programs | H | open | link integrity | | |
-| 2c | Static constructors, destructors and their order | H | open | link integrity | | |
-| 2d | Imports, exports, cross-module interfaces | H | open | link integrity | | |
-| 2e | Missing or unexpected first-party code and data in the linked programs | H | open | link integrity | | |
-| 3a | Link soft.ren from source and compare it with the original | H | open | soft.ren link | | |
+| 2a | Which linked function copies are proven, not only which native functions | H | running | link integrity | scripts/linkcheck.py compares every linked copy. Finding was right: the gate checks only the listed discarded copies. WriteType(unsigned long) in Client.exe and d3d_ClipPolygon in d3d.ren are linked from an object whose copy is not exact, although an exact copy exists | link order of the original |
+| 2b | Global data, initialised data, vtables, function tables compared in the linked programs | H | running | link integrity | Two wrong values found that function matching cannot see: the console variable DynamicLight was renamed by mistake in commit e9e842c46, and the angle constant of softsnd.dll is 180.0f / 3.14159f, not 57.29578f | fix both; classify the open data units |
+| 2c | Static constructors, destructors and their order | H | running | link integrity | Order equal in Client.exe, Server.dll, softsnd.dll and ima.dll; three constructors of d3d.ren in another order | object order of d3d.ren |
+| 2d | Imports, exports, cross-module interfaces | H | running | link integrity | Import sets, export names and ordinals equal in all five programs | vtable and table signatures between modules |
+| 2e | Missing or unexpected first-party code and data in the linked programs | H | running | link integrity | Resources (icon, version, dialogs) missing in Client.exe, Server.dll, d3d.ren | resource sources; unidentified units |
+| 3a | Link soft.ren from source and compare it with the original | H | running | soft.ren link | All 58 objects compile. The link stops at 5 duplicate and 71 missing symbols: declarations with another type or without the owning unit | right owners |
 | 3b | Run soft.ren with the reconstructed engine | H | open | runtime | | |
 | 3c | soft.ren in the normal build and in the checks | H | open | soft.ren link | | |
 | 4a | measure.py `--only` mixes old results with new hashes and times | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: each target records its sources, toolchain and time; mixed, stale or old rows are not totalled |  |
 | 4b | BUILD_FAILED does not give a failing exit status | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: exit status 1 |  |
 | 4c | Completion decided from a rounded percentage | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: exact counts decide; an incomplete value never shows as 100 % |  |
 | 4d | Regression tests for 4a to 4c | H | done | measurement | `scripts/test_measure.py` |  |
-| 5a | Does StdLith.lib contribute anything to the 2.x game modules | H | open | libraries | | |
-| 5b | GameSpyMgr.lib and any other prebuilt first-party library: functions and bytes | H | open | libraries | | |
-| 5c | Build the remaining first-party libraries from source | H | open | libraries | | |
+| 5a | Does StdLith.lib contribute anything to the 2.x game modules | H | done | libraries | Right: StdLith.lib of the released source gives nothing to any program. Removed from the build; all eight game modules stay equal. docs/restoration/audits/prebuilt-libraries.md |  |
+| 5b | GameSpyMgr.lib and any other prebuilt first-party library: functions and bytes | H | done | libraries | GameSpyMgr.lib was the only one: 31 functions, 5,534 bytes in Blood2Sv.exe, 32 and 5,550 in B2NmSrv.exe. Now 0 |  |
+| 5c | Build the remaining first-party libraries from source | H | done | libraries | src/libraries/gamespy/GameSpyMgr.cpp and gsutils.cpp: all 42 code and 31 data sections equal to the library, both servers unchanged |  |
 | 6a | `ours_unknown04` in model_construct.cpp is `m_AnimLength` | H | running | models | servermgr_lt1.h, S_Net.cpp and shellnet.cpp know it | |
 | 6b | Same field known in one file and unknown in another, everywhere | H | running | types | `python scripts/type_layouts.py gaps` lists them | the region workers use the list |
 | 7 | Inventory of historical C++ and floating point assumptions (aliasing, alignment, pointer size, shifts, evaluation order, x87, serialised layouts) | P | open | port notes | | extend docs/portability.md; no source change |

@@ -28,8 +28,8 @@ float g_EnvUAdd;                     // owner unit unknown, address 0x52538
 float g_EnvVScale;                   // owner unit unknown, address 0x52530
 float g_EnvUScale;                   // owner unit unknown, address 0x5252c
 DynamicLight_t *g_VisibleLights[40]; // owner unit unknown, address 0x5293c
-int g_TexturePageSize;               // OURS: owner unit unknown, address 0x52c94
-int g_TextureMemory;                 // OURS: owner unit unknown, address 0x52c8c
+int g_BitDepth;               // OURS: owner unit unknown, address 0x52c94
+int g_SurfaceMemoryCaps;                 // OURS: owner unit unknown, address 0x52c8c
 int g_bSinglePassLM;          // owner unit unknown, address 0x5321c
 LPDIRECT3DVIEWPORT3 g_pD3DViewport;   // OURS: owner unit unknown, address 0x53228
 int g_nVisibleLeaves;                // owner unit unknown, address 0x529f4

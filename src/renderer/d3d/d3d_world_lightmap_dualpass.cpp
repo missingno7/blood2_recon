@@ -30,10 +30,10 @@
 #include "r_common.h"
 #include "d3d_vertex_buffer.h"
 #include "r_object_queues.h"
+#include "d3d_texture_types.h"
 #include "d3d_texture.h"
 
 struct RTexture_t;
-struct LMPoly;
 
 typedef char TLVertexSizeMustBe32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];
@@ -73,18 +73,9 @@ extern int r_SizeVertexQ(int);
 #ifdef D3D_SDK242
 // SDK cached bind from d3d_bsp_segment_query.cpp. The two paths each use it
 // for both fallback cases. SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
-struct LMPage_t
-{
-    uint32 m_Unknown00[2];
-    uint32 m_MemoryBytes;          // +0x08
-    uint32 m_FrameCode;            // +0x0c
-    uint32 m_Unknown10;
-    LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
-};
-
 inline int r_SetLightmap(WorldPoly_t *pPoly)
 {
-    LMPage_t *pPage = (LMPage_t *)pPoly->m_pLightmapPage;
+    LMPage_t *pPage = pPoly->m_pLightmapPage;
 
     if(!pPage)
         return 0;
@@ -93,7 +84,7 @@ inline int r_SetLightmap(WorldPoly_t *pPoly)
 
     if(pPage->m_FrameCode != g_CurFrameCode)
     {
-        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
+        g_pStruct->m_SceneMemory[1] += pPage->m_MemoryUse;
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
@@ -464,7 +455,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
         {
             if(pPoly->m_pLightLinks)
             {
-                if(r_SetupLitLightmap((LMPoly *)pPoly))
+                if(r_SetupLitLightmap(pPoly))
                 {
                     if(pVertices == localVertices)
                     {
@@ -536,7 +527,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
 
         if(pPoly->m_pLightLinks)
         {
-            if(r_SetupLitLightmap((LMPoly *)pPoly))
+            if(r_SetupLitLightmap(pPoly))
             {
 #ifdef D3D_SDK242
                 r_SetupLitLMTCoords(pPoly, pVertices, pSource, nVertices, (TCoord_NoTranslate *)0);

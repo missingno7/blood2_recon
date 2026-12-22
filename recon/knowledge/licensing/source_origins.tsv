@@ -459,6 +459,7 @@ src/renderer/d3d/d3d_poly_vertices.h	project	GPL-2.0-or-later		0	0	25
 src/renderer/d3d/d3d_polygon_queue.h	project	GPL-2.0-or-later		0	12	25
 src/renderer/d3d/d3d_polygrid_queues.cpp	project	GPL-2.0-or-later		4	8	7
 src/renderer/d3d/d3d_quat_convert.cpp	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	0	0	0
+src/renderer/d3d/d3d_render_context.h	project	GPL-2.0-or-later		0	0	8
 src/renderer/d3d/d3d_render_states.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_renderer_tables.cpp	project	GPL-2.0-or-later		0	1	2
 src/renderer/d3d/d3d_sky.cpp	project	GPL-2.0-or-later		1	5	6

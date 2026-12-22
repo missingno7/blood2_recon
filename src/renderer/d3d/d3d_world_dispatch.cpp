@@ -61,7 +61,7 @@ int d3d_BindWorldTexture(SharedTexture *shared,int stage)
     g_CurTex[stage]=tex;
     if (tex->m_FrameCode!=g_CurFrameCode) {
         dl_Remove(link); dl_Insert(g_Textures.m_pPrev,link);
-        g_pStruct->m_Unknown40[0]+=tex->m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=tex->m_MemoryUse;
         tex->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,tex->m_pD3DTexture);
@@ -147,7 +147,7 @@ inline void r_SetCurrentTexture(RTexture_t *tex)
     g_CurTex[tex->m_Stage]=tex;
     if (tex->m_FrameCode!=g_CurFrameCode) {
         dl_Remove(&tex->m_Link); dl_Insert(g_Textures.m_pPrev,&tex->m_Link);
-        g_pStruct->m_Unknown40[0]+=tex->m_MemoryUse;
+        g_pStruct->m_SceneMemory[0]+=tex->m_MemoryUse;
         tex->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(tex->m_Stage,tex->m_pD3DTexture);
