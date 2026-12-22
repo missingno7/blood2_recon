@@ -36,7 +36,7 @@
 #include <math.h>
 #include <assert.h>
 #include "servermgr_lt1.h"
-#define __MOVEOBJECT_CPP__		// OURS: selects the MoveState members this file uses (moveobject.h)
+#define __LT1_MOVE_MEMBERS__		// OURS: selects the MoveState members this file uses (moveobject.h)
 #include "moveobject.h"
 #include "counter.h"
 #include "quat_lt1.h"
@@ -98,34 +98,8 @@ struct MOWorldBsp					// WorldBsp_t
 };
 #define MOBSP(pBsp)	((MOWorldBsp*)(pBsp))
 
-// Collision with the world BSP (collision.cpp; LT1 layouts, A names).
-struct CollideRequest				// 0x40 bytes
-{
-	SMoveAbstract	*m_pAbstract;		// 0x00
-	CollisionInfo	*m_pCollisionInfo;	// 0x04
-	DDWORD			m_bServer;			// 0x08
-	WorldBsp		*m_pWorld;			// 0x0c
-	DVector			m_OriginalPos;		// 0x10
-	DVector			m_NewPos;			// 0x1c
-	DVector			m_Dims;				// 0x28
-	BOOL			m_bStairStep;		// 0x34
-	DObject			*m_pObject;			// 0x38
-	BOOL			m_bSlide;			// 0x3c
-};
+#include "collision_lt1.h"
 
-struct CollideInfo					// 0x2c bytes
-{
-	DVector		m_FinalPos;			// 0x00
-	DDWORD		m_nHits;			// 0x0c
-	Node_t		*m_pStandingOn;		// 0x10
-	DVector		m_vForce;			// 0x14
-	DVector		m_VelOffset;		// 0x20
-};
-
-void	CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo);	// 0x294f (S)
-BOOL	DoesBoxIntersectBSP(Node_t *pRoot, DVector *pMin, DVector *pMax);	// 0x2393 (S)
-void	DoInterObjectCollisionResponse(SMoveAbstract *pAbstract, DObject *pObj1, DObject *pObj2,
-			DVector *pNormal, float planeDist);							// 0x3c19 (S)
 void	obj_SetupWorldModelTransform(WorldModelInstance *pWorldModel);		// 0x838a (S)
 void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform);	// 0x7b5d (S)
 
@@ -133,7 +107,6 @@ void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform)
 #define MO_SETCHANGEFLAG	(1<<1)
 #define MO_GOTHRUWORLD		(1<<4)
 
-#define IFLAG_MOVING		(1<<1)		// (A)
 #define CF_POSITION			(1<<1)		// (A)
 #define CF_TELEPORT			(1<<9)		// (A)
 

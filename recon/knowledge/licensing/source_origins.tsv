@@ -166,11 +166,13 @@ src/engine/objects/objectmgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/physics/MoveObject.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/moveobject.cpp	2	33	36
 src/engine/physics/clippoly.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/clippoly.cpp	0	0	36
 src/engine/physics/collision.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/collision.cpp	1	18	25
+src/engine/physics/collision_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/collision.h	4	16	16
 src/engine/physics/collision_sphere_lt1.h	adapted	GPL-2.0-or-later		20	40	40
 src/engine/physics/motion.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/motion.cpp	5	28	34
 src/engine/physics/motion.h	project	GPL-2.0-or-later		0	0	0
 src/engine/physics/motion_inl.h	project	GPL-2.0-or-later		17	17	17
 src/engine/physics/moveobject.h	project	GPL-2.0-or-later		0	28	26
+src/engine/physics/smoveabstract_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/smoveabstract.h	0	5	20
 src/engine/platform/win32/counter.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/counter.cpp	0	65	81
 src/engine/platform/win32/counter.h	jupiter	GPL-2.0-or-later		0	63	68
 src/engine/platform/win32/de_video.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/sys/win/smackvideomgrimpl.cpp	1	5	13
@@ -264,6 +266,7 @@ src/engine/world/parse_world_info.cpp	jupiter	GPL-2.0-or-later	tools/shared/engi
 src/engine/world/server_world.h	project	GPL-2.0-or-later		0	20	20
 src/engine/world/visit_pvs.cpp	project	GPL-2.0-or-later		1	3	10
 src/engine/world/visit_pvs.h	project	GPL-2.0-or-later		0	0	0
+src/engine/world/world_bsp_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	4	10	15
 src/engine/world/world_fast_node.h	project	GPL-2.0-or-later		0	0	0
 src/engine/world/world_node.h	project	GPL-2.0-or-later		15	8	8
 src/engine/world/world_portal.h	project	GPL-2.0-or-later		12	0	0

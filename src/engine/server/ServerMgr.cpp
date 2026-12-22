@@ -28,6 +28,9 @@
 #include "objectmgr.h"
 #include "world_portal.h"
 
+// Server object bank element size (sb_Init in CServerMgr).
+LT1_CHECKSIZE(SObjData, 0x4c)
+
 // Globals defined by this unit (Shogo Linux server.dll: static initializer keyed to g_pServerMgr follows
 // CServerMgr::SetupPacket; Blood II Server.dll .bss 0x4f5c0/0x4f5c4 after g_DLinkBank). g_ObjectMemory
 // (0x4f588) placement in this unit is OURS (Linux neighbours g_DLinkBank; owner not proven).

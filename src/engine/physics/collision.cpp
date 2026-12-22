@@ -22,73 +22,69 @@
 //   counters); the Linux build expands no inline function, so its calls also show where the source used
 //   the _CVector operators and where it used the VEC_ macros. Locals, macros and comments: the seed (A) or
 //   OURS.
-// Order: the Shogo Linux non-inline function order (FindMinimumSubtree is kept although nothing in 2.1 calls it: it
-//   is in the Linux build between ClassifyLowZ and SetupAxisAlignedBox and is part of the TU context).
-//   VC5 emits the static functions after their first user, as the image shows (SimpleBoxBSPIntersect
-//   after DoesBoxIntersectBSP, SetupAxisAlignedBox / ClipBoxIntoTree2 / StairStepCollide2 after
-//   CollideWithWorld, FitIntoPushawayPlanes after AddAndPushAway).
-// Remaining Server differences include node address generation and x87 dot product order.
+// Order (inferred): the classifiers and FindMinimumSubtree follow Shogo Linux. The Mac build
+// also has axis setup before box setup and plane fitting before the clip walk. Jupiter puts
+// MoveToFrontside between SetupBox and ClipBoxIntoTree2. Shogo debug places both push helpers
+// and DoStairStep between the walks. VC5 emits static helpers after their first caller.
+// Several source orders give the same code. The placement of SimpleBoxBSPIntersect among the
+// helpers and the grouping of the forward declarations in particular are uncertain.
 // PBlock coordinates use one int[3] aggregate for the contiguous stack region.
 // The array and its name are inferred.
 
-#include <math.h>
+// OURS: LT1 equivalents of the Jupiter world, collision, objects, intersection and movement
+// includes. AVP2 de_objects.h pulls in packet and tracker support. Use the complete packet
+// interface as in impl_common.cpp and the MoveState inlines as in MoveObject.cpp.
+#define __LT1_MOVE_MEMBERS__
+#define __LT1_PACKET_MEMBERS__
 #include "bdefs.h"
-#include "counter.h"
-#include "de_world_lt1.h"
-// OURS: the shared sphere declaration belongs with the world types (inferred).
+#include "dsys.h"
+#include "StdLith.h"
+#include "de_memory.h"
+#include <math.h>
+
+#include "world_bsp_lt1.h"
+#include "de_world.h"
+#include "collision_lt1.h"
+
+#include "packet.h"
+#include "animtracker.h"
+#include "dobject_lt1.h"
+#include "client_de.h"
+#include "struct_bank.h"
+struct SharedTexture;
+#include "de_objects_lt1.h"
+
 #include "collision_sphere_lt1.h"
-
-
-// ------------------------------------------------------------------ //
-// Views (OURS) of the engine structures this file uses; offsets [STRICT] from this file's code, names as
-// in servermgr_lt1.h (A).
-// ------------------------------------------------------------------ //
-
-class DObject
-{
-public:
-	DBYTE		m_Unk_00[0x28];
-	DDWORD		m_Flags;			// +0x28 FLAG_
-	DBYTE		m_Unk_2C[0x6f - 0x2c];
-	DBYTE		m_BPriority;		// +0x6f
-	DBYTE		m_Unk_70[4];
-	DVector		m_Velocity;			// +0x74
-	DBYTE		m_Unk_80[0x90 - 0x80];
-	float		m_Mass;				// +0x90
-	float		m_ForceIgnoreLimitSqr;	// +0x94
-	DBYTE		m_Unk_98[0xdc - 0x98];
-	DDWORD		m_InternalFlags;	// +0xdc IFLAG_
-};
-
-#define IFLAG_APPLYPHYSICS	(1<<6)	// (A)
-
-// OURS: the movement and physics interfaces correspond to the descendant
-// collision unit's moveobject.h and iltphysics.h. SetupBP needs DObject above.
+#include "impl_common.h"
+#include "intersect_line_lt1.h"
+#include "smoveabstract_lt1.h"
 #include "moveobject.h"
+#include "counter.h"
+#include "quat_lt1.h"
 #include "physics_lt.h"
-
-// The movement abstraction (SMoveAbstract.cpp; slot order of the Shogo Linux vtable).
-class SMoveAbstract
-{
-public:
-	virtual void			SetObjectChangeFlags(DObject *pObj, DDWORD flags);
-	virtual CollisionInfo*&	GetCollisionInfo();
-	virtual void			DoTouchNotify(DObject *pMain, DObject *pTouching, DVector &stopVel, float forceMag);
-	virtual void			PutObjectInContainer(DObject *pObj, DObject *pContainer);
-	virtual void			BreakContainerLinks(DObject *pObj);
-	virtual void			MoveAttachments(MoveState *pState);
-	virtual BOOL			ShouldPushObject(MoveState *pState, DObject *pPusher, DObject *pPushee);
-	virtual void			DoCrush(DObject *pObject, DObject *pCrusher);
-	virtual void			CheckMaxPos(MoveState *pState, DVector *pPos);
-	virtual BOOL			IsServer();
-	virtual BOOL			CanOptimizeObject(DObject *pObj);
-	virtual char*			GetObjectClassName(DObject *pObj);
-};
 
 // Node flags (A; MoveObject.cpp).
 #define NF_IN		1
 #define NF_OUT		2
 #define NF_SPLITS	8			// OURS: name (set on every node by the loader)
+
+// Shogo Mac 0x5a410..0x5a43c combines the shifted BSP index with the node index.
+#define MAKE_HPOLY(pNode) \
+	(((HPOLY)(pNode)->m_pWorldBsp->m_Index << 16) | ((pNode) - (pNode)->m_pWorldBsp->m_Nodes))
+
+// The world object of the BSP for the side doing the collision.
+#define REQUEST_WORLDOBJ(pRequest)	((pRequest)->m_pWorld->m_WorldObjects[(pRequest)->m_bServer])
+
+#define IMPULSE_TIME_CONSTANT	0.01f
+#define EXTRA_PENETRATION_ADD	0.05f
+
+#define MAX_PHYSICS_ITERATIONS	40
+#define NUM_BOX_POINTS	8
+#define MAX_INTERSECT_PUSHBACK_ITERATIONS	50
+#define MAX_PUSHAWAY_PLANES					20		// OURS: names
+#define MAX_PUSHAWAY_ITERATIONS				10
+#define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
+#define MAX_CREAL							1e37	// (A)
 
 // One node of a PBlock's mini BSP (6 bytes; A).
 struct PBlockNode
@@ -100,151 +96,17 @@ struct PBlockNode
 #define PBLOCK_IN	0xfffe		// OURS: names
 #define PBLOCK_OUT	0xffff
 
-// Shogo Mac 0x5a410..0x5a43c combines the shifted BSP index with the node index.
-#define MAKE_HPOLY(pNode) \
-	(((HPOLY)(pNode)->m_pWorldBsp->m_Index << 16) | ((pNode) - (pNode)->m_pWorldBsp->m_Nodes))
-
-// The world object of the BSP for the side doing the collision.
-#define REQUEST_WORLDOBJ(pRequest)	((pRequest)->m_pWorld->m_WorldObjects[(pRequest)->m_bServer])
-
-
-// ------------------------------------------------------------------ //
-// Interface (collision.h in the seed; layouts [STRICT] here and in MoveObject.cpp).
-// ------------------------------------------------------------------ //
-
-// 0x40 bytes.
-struct CollideRequest
+struct ClassifyPoints
 {
-	SMoveAbstract	*m_pAbstract;		// 0x00
-	CollisionInfo	*m_pCollisionInfo;	// 0x04
-	DDWORD			m_bServer;			// 0x08 (MoveState::m_bServer)
-
-	// The world to collide against.
-	WorldBsp		*m_pWorld;			// 0x0c
-
-	// The movement.
-	DVector			m_OriginalPos;		// 0x10
-	DVector			m_NewPos;			// 0x1c
-
-	// Dimensions of the object trying to move.
-	DVector			m_Dims;				// 0x28
-
-	// FLAG_STAIRSTEP is set on the object.
-	BOOL			m_bStairStep;		// 0x34
-
-	// The object doing the movement.  This MUST be set.  It will calculate
-	// collision response, modify its velocity, and notify the object.
-	DObject			*m_pObject;			// 0x38
-
-	// Should the object slide along polygons
-	BOOL			m_bSlide;			// 0x3c
+	DPlane			*m_pPlane;		// 0x00
+	DVector			*m_pPoints;		// 0x04
+	PhysicsSphere	*m_pSphere;		// 0x08
+	float			min, max;		// 0x0c
+	int				*m_bCalcMinMax;	// 0x14
+	DVector			m_MinPos, m_MaxPos;	// 0x18
 };
 
-// 0x2c bytes.
-struct CollideInfo
-{
-	// The final (unclipped) position the object wound up at.
-	DVector		m_FinalPos;			// 0x00
-
-	// CollideWithWorld() will set this, telling you how many times it pushed the object off of something.
-	DDWORD		m_nHits;			// 0x0c
-
-	// If FLAG_STAIRSTEP is specified, this will set m_pStandingOn to
-	// NULL or the object that it is standing on.
-	Node		*m_pStandingOn;		// 0x10
-
-	// Force of collisions
-	DVector		m_vForce;			// 0x14
-
-	// This is the velocity offset.  You should apply this after calling CollideWithWorld.
-	// This is here so you can do a touch notify on the object before changing the velocity.
-	DVector		m_VelOffset;		// 0x20
-};
-
-// intersect_line.cpp (names and layout as FullIntersectLine.cpp declares them).
-typedef void (*ILineCallback)(Node *pNode);
-
-struct IntersectRequest
-{
-// Input to the routine.
-	DVector			*m_pPoints[2];
-	DVector			*m_pIPos;	// Intersection position.
-	ILineCallback	m_Callback;
-
-// Output (if it returns TRUE).
-	Node			*m_pNodeHit;
-};
-
-Node* IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, ILineCallback callback);
-BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest);
-
-// impl_common.cpp: 1 = inside, 0 = outside, else intersecting.
-int ci_GetSphereBSPStatus(Node_t *pRoot, DVector *pCenter, float radius);
-int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);
-
-// The other half of the box clipping (the file before this one): does the poly touch the box?
-BOOL ClipPolyIntoBox(WorldPoly *pPoly);
-
-#define IMPULSE_TIME_CONSTANT	0.01f
-#define EXTRA_PENETRATION_ADD	0.05f
-
-// OURS: helper before the response declarations follows Jupiter collision.h.
-// An inline of the collision interface (a weak symbol of a header in the Shogo Linux build); Server.dll
-// keeps the out-of-line copy after its first user, DoObjectCollisionResponse. LT1 adds the friction zone
-// on every floor and wall (no 0.7071 normal test as in the seed).
-inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVector *pStopPlane,
-	DVector *pVelAdd, DVector *pForce)
-{
-	float vDotN;
-	DVector accel;
-	DVector frictionZone;
-
-	// *pVelAdd = -N * (V * N)
-	vDotN = VEC_DOT(*pObjectVel, *pStopPlane);
-
-	if (vDotN < 0.0f)
-	{
-		VEC_MULSCALAR(*pVelAdd, *pStopPlane, -vDotN);
-
-		// acceleration = *pVelAdd * IMPULSE_TIME_CONSTANT
-		// force = acceleration * pObj->m_Mass
-		VEC_MULSCALAR(accel, *pVelAdd, IMPULSE_TIME_CONSTANT);
-		VEC_MULSCALAR(*pForce, accel, pObj->m_Mass);
-
-		// This makes it so the velocity doesn't actually switch all the way
-		// to zero in the direction of the normal, so friction will still
-		// be applied and there is a tiny amount of force causing the guy
-		// to stick to the floor.
-		VEC_MULSCALAR(frictionZone, *pStopPlane, -EXTRA_PENETRATION_ADD);
-		VEC_ADD(*pVelAdd, *pVelAdd, frictionZone);
-
-		return TRUE;
-	}
-	else
-	{
-		// If they weren't moving in the direction of the normal, don't do anything.
-		return FALSE;
-	}
-}
-
-
-
-void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
-	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
-
-// OURS: paired declarations as in AVP2 collision.h, LT1 types from the matching definitions.
-void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
-	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist);
-
-#define MAX_PHYSICS_ITERATIONS	40
-#define NUM_BOX_POINTS	8
-#define MAX_INTERSECT_PUSHBACK_ITERATIONS	50
-#define MAX_PUSHAWAY_PLANES					20		// OURS: names
-#define MAX_PUSHAWAY_ITERATIONS				10
-#define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
-#define MAX_CREAL							1e37	// (A)
-
+typedef int (*ClassifyFn)(ClassifyPoints *pClassify);
 
 // A plane the box got pushed out of (0x14 bytes).
 struct PushPlane
@@ -252,7 +114,6 @@ struct PushPlane
 	DPlane		m_Plane;	// 0x00
 	DPlane		*m_pID;		// 0x10 what it came from (to skip duplicates)
 };
-
 
 // ------------------------------------------------------------------ //
 // Globals.
@@ -270,7 +131,6 @@ static DVector g_Pos[2], g_Offset;
 
 // The planes the box got pushed out of.
 static PushPlane g_PushawayPlanes[MAX_PUSHAWAY_PLANES];
-static int g_nPushawayPlanes;
 
 // The box's corners at the start and end of the movement.
 static DVector g_MovePoints[2][NUM_BOX_POINTS];
@@ -286,12 +146,16 @@ DPlane g_MovePlanes[6] =
 	DPlane(0.0f, 0.0f, -1.0f, 0.0f)
 };
 
-// OURS: AVP2 collision.cpp groups request, output and radius after the box planes.
-// The current collision request (CollideWithWorld) and its output.
-static CollideRequest *g_pRequest;
-static CollideInfo *g_pCollideInfo;
-
+// AVP2 groups the current movement state after the planes. The Linux zero-initialized
+// pointers are in .data in this order. Their position among the .bss declarations is inferred.
 static float g_Radius;
+
+// The current collision request (CollideWithWorld) and its output.
+static CollideInfo *g_pCollideInfo = NULL;
+static CollideRequest *g_pRequest = NULL;
+
+// Number of planes in g_PushawayPlanes.
+static int g_nPushawayPlanes;
 
 // The physics block the movement is collided in.
 static PBlock *g_pPBlock;
@@ -305,23 +169,9 @@ DDWORD g_AddAndPushAwayTicks;
 DDWORD g_nNodesTested;
 DDWORD g_nClassifyPointsCalls;
 
-
 // ------------------------------------------------------------------ //
 // Point classification.
 // ------------------------------------------------------------------ //
-
-struct ClassifyPoints
-{
-	DPlane			*m_pPlane;		// 0x00
-	DVector			*m_pPoints;		// 0x04
-	PhysicsSphere	*m_pSphere;		// 0x08
-	float			min, max;		// 0x0c
-	int				*m_bCalcMinMax;	// 0x14
-	DVector			m_MinPos, m_MaxPos;	// 0x18
-};
-
-typedef int (*ClassifyFn)(ClassifyPoints *pClassify);
-
 
 int ReallyClassifyPointsGeneric(ClassifyPoints *pClassify)
 {
@@ -428,7 +278,6 @@ ClassifyFn g_ClassifyFns[] =
 	ClassifyPointsGeneric
 };
 
-
 // Finds the smallest subtree that contains the whole sphere (not used in Blood II 2.1: not linked).
 Node* FindMinimumSubtree(Node *pRoot, DVector &center, float radius)
 {
@@ -459,17 +308,21 @@ Node* FindMinimumSubtree(Node *pRoot, DVector &center, float radius)
 	}
 }
 
-
 // ------------------------------------------------------------------ //
 // Setting up the box.
 // ------------------------------------------------------------------ //
 
-// OURS: forward declarations for inline helpers called before their definitions.
-// Shogo Mac has SetupAxisAlignedBox before SetupBoxMinMax and MoveToFrontside
-// before AddAndMoveBack. The original source order of the inlines is uncertain.
+// The other half of the box clipping (the file before this one): does the poly touch the box?
+BOOL ClipPolyIntoBox(WorldPoly *pPoly);
+
+void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
+	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
+
+// Forward declarations for the box and stair helpers called below.
 inline void SetupBoxMinMax(DVector *pMin, DVector *pMax);
-inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP);
+inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist);
 inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist);
+static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo);
 
 // Sets up the box around the whole movement: its min and max, the sphere around it, the points
 // of the top and bottom faces and the box planes' distances.
@@ -489,35 +342,6 @@ static void SetupAxisAlignedBox(DVector &min, DVector &max)
 	g_WholeSphere.m_Radius = vHalf.Mag() + 1.0f;
 
 	SetupBoxMinMax(&min, &max);
-}
-
-// Sets up the points of the top and bottom faces of the box and the box planes' distances.
-inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
-{
-	VEC_SET(g_MovePoints[0][0], pMin->x, pMax->y, pMin->z);
-	VEC_SET(g_MovePoints[0][1], pMin->x, pMax->y, pMax->z);
-	VEC_SET(g_MovePoints[0][2], pMax->x, pMax->y, pMax->z);
-	VEC_SET(g_MovePoints[0][3], pMax->x, pMax->y, pMin->z);
-	VEC_COPY(g_MovePoints[0][4], g_MovePoints[0][0]);
-	VEC_COPY(g_MovePoints[0][5], g_MovePoints[0][1]);
-	VEC_COPY(g_MovePoints[0][6], g_MovePoints[0][2]);
-	VEC_COPY(g_MovePoints[0][7], g_MovePoints[0][3]);
-
-	VEC_SET(g_MovePoints[1][0], pMin->x, pMin->y, pMin->z);
-	VEC_SET(g_MovePoints[1][1], pMin->x, pMin->y, pMax->z);
-	VEC_SET(g_MovePoints[1][2], pMax->x, pMin->y, pMax->z);
-	VEC_SET(g_MovePoints[1][3], pMax->x, pMin->y, pMin->z);
-	VEC_COPY(g_MovePoints[1][4], g_MovePoints[1][0]);
-	VEC_COPY(g_MovePoints[1][5], g_MovePoints[1][1]);
-	VEC_COPY(g_MovePoints[1][6], g_MovePoints[1][2]);
-	VEC_COPY(g_MovePoints[1][7], g_MovePoints[1][3]);
-
-	g_MovePlanes[0].m_Dist = pMin->x;
-	g_MovePlanes[1].m_Dist = -pMax->x;
-	g_MovePlanes[2].m_Dist = pMin->y;
-	g_MovePlanes[3].m_Dist = -pMax->y;
-	g_MovePlanes[4].m_Dist = pMin->z;
-	g_MovePlanes[5].m_Dist = -pMax->z;
 }
 
 // Sets up the box points, spheres and planes for the movement from g_Pos[0] to g_Pos[1].
@@ -581,10 +405,61 @@ BOOL SetupBox()
 	return TRUE;
 }
 
+// Moves the end of the movement back to the front side of the plane the box went into.
+inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
+{
+	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
+	{
+		if (!g_pCollideInfo->m_pStandingOn ||
+			g_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)
+		{
+			g_pCollideInfo->m_pStandingOn = pRoot;
+		}
+	}
 
-// ------------------------------------------------------------------ //
-// Pushing the box out of planes.
-// ------------------------------------------------------------------ //
+	DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
+		REQUEST_WORLDOBJ(g_pRequest), pRoot);
+	pInfo->m_nHits++;
+
+	if (!*pCP[0].m_bCalcMinMax)
+		ReallyClassifyPointsGeneric(&pCP[1]);
+
+	if (g_pRequest->m_bSlide)
+		AddAndPushAway(pRoot->m_pPlane, pRoot->m_pPlane, -pCP[1].min);
+	else
+		AddAndMoveBack(pRoot->m_pPlane, pRoot->m_pPlane, pCP[1].min);
+
+	return SetupBox();
+}
+
+// Sets up the points of the top and bottom faces of the box and the box planes' distances.
+inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
+{
+	VEC_SET(g_MovePoints[0][0], pMin->x, pMax->y, pMin->z);
+	VEC_SET(g_MovePoints[0][1], pMin->x, pMax->y, pMax->z);
+	VEC_SET(g_MovePoints[0][2], pMax->x, pMax->y, pMax->z);
+	VEC_SET(g_MovePoints[0][3], pMax->x, pMax->y, pMin->z);
+	VEC_COPY(g_MovePoints[0][4], g_MovePoints[0][0]);
+	VEC_COPY(g_MovePoints[0][5], g_MovePoints[0][1]);
+	VEC_COPY(g_MovePoints[0][6], g_MovePoints[0][2]);
+	VEC_COPY(g_MovePoints[0][7], g_MovePoints[0][3]);
+
+	VEC_SET(g_MovePoints[1][0], pMin->x, pMin->y, pMin->z);
+	VEC_SET(g_MovePoints[1][1], pMin->x, pMin->y, pMax->z);
+	VEC_SET(g_MovePoints[1][2], pMax->x, pMin->y, pMax->z);
+	VEC_SET(g_MovePoints[1][3], pMax->x, pMin->y, pMin->z);
+	VEC_COPY(g_MovePoints[1][4], g_MovePoints[1][0]);
+	VEC_COPY(g_MovePoints[1][5], g_MovePoints[1][1]);
+	VEC_COPY(g_MovePoints[1][6], g_MovePoints[1][2]);
+	VEC_COPY(g_MovePoints[1][7], g_MovePoints[1][3]);
+
+	g_MovePlanes[0].m_Dist = pMin->x;
+	g_MovePlanes[1].m_Dist = -pMax->x;
+	g_MovePlanes[2].m_Dist = pMin->y;
+	g_MovePlanes[3].m_Dist = -pMax->y;
+	g_MovePlanes[4].m_Dist = pMin->z;
+	g_MovePlanes[5].m_Dist = -pMax->z;
+}
 
 // Pushes the box at the end of the movement out of all the planes it touches.
 static void FitIntoPushawayPlanes()
@@ -631,38 +506,6 @@ static void FitIntoPushawayPlanes()
 			i = -1;
 			nIterations++;
 		}
-	}
-}
-
-// Pushes the end of the movement away from the plane and adds the plane to the pushaway planes.
-inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
-{
-	int i;
-	DVector move;
-	CountAdder cntAdd(&g_AddAndPushAwayTicks);
-
-	VEC_MULSCALAR(move, pPlane->m_Normal, dist + 0.1f);
-	VEC_ADD(g_Pos[1], g_Pos[1], move);
-
-	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
-	{
-		// Don't add the same plane twice.
-		if (pID)
-		{
-			for (i=0; i < g_nPushawayPlanes; i++)
-			{
-				if (g_PushawayPlanes[i].m_pID == pID)
-					return;
-			}
-		}
-
-		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
-		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
-		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
-		g_nPushawayPlanes++;
-
-		if (g_nPushawayPlanes > 1)
-			FitIntoPushawayPlanes();
 	}
 }
 
@@ -819,10 +662,130 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 	return TRUE;
 }
 
+// Goes thru the BSP and tests if the box intersects the BSP.
+// It uses the sphere as a quick approximation to the box first.
+static BOOL SimpleBoxBSPIntersect(Node *pRoot, PhysicsSphere *pSphere)
+{
+	float dot;
+	Node *stack[1000], **stackPos;
+
+	stackPos = stack;
+	while (1)
+	{
+		// Done?
+		while (pRoot->m_Flags & (NF_IN | NF_OUT))
+		{
+			if (stackPos == stack)
+				return FALSE;
+
+			--stackPos;
+			pRoot = *stackPos;
+		}
+
+		dot = DIST_TO_PLANE(pSphere->m_Center, *pRoot->m_pPlane);
+
+		if (dot > pSphere->m_Radius)
+		{
+			pRoot = pRoot->m_Sides[FrontSide];
+		}
+		else if (dot < -pSphere->m_Radius)
+		{
+			pRoot = pRoot->m_Sides[BackSide];
+		}
+		else
+		{
+			// Does it really intersect?
+			if (pRoot->m_pPoly && ClipPolyIntoBox(pRoot->m_pPoly))
+				return TRUE;
+
+			// Go into both sides.
+			*stackPos++ = pRoot->m_Sides[BackSide];
+			pRoot = pRoot->m_Sides[FrontSide];
+		}
+	}
+
+	return FALSE;
+}
+
+// Pushes the end of the movement away from the plane and adds the plane to the pushaway planes.
+inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
+{
+	int i;
+	DVector move;
+	CountAdder cntAdd(&g_AddAndPushAwayTicks);
+
+	VEC_MULSCALAR(move, pPlane->m_Normal, dist + 0.1f);
+	VEC_ADD(g_Pos[1], g_Pos[1], move);
+
+	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
+	{
+		// Don't add the same plane twice.
+		if (pID)
+		{
+			for (i=0; i < g_nPushawayPlanes; i++)
+			{
+				if (g_PushawayPlanes[i].m_pID == pID)
+					return;
+			}
+		}
+
+		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
+		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
+		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
+		g_nPushawayPlanes++;
+
+		if (g_nPushawayPlanes > 1)
+			FitIntoPushawayPlanes();
+	}
+}
+
+// Moves the end of the movement back along the movement to the plane and adds the plane to the
+// pushaway planes.
+inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
+{
+	int i;
+	DVector v;
+	float dot1;
+
+	// Get the amount the start point is above the plane.
+	VEC_SUB(v, g_Pos[1], g_Pos[0]);
+	dot1 = dist - VEC_DOT(pPlane->m_Normal, v);
+	VEC_MULSCALAR(g_Pos[1], v, -dot1 / (dist - dot1));
+	VEC_ADD(g_Pos[1], g_Pos[1], g_Pos[0]);
+
+	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
+	{
+		// Don't add the same plane twice.
+		if (pID)
+		{
+			for (i=0; i < g_nPushawayPlanes; i++)
+			{
+				if (g_PushawayPlanes[i].m_pID == pID)
+					return;
+			}
+		}
+
+		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
+		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
+		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
+		g_nPushawayPlanes++;
+
+		if (g_nPushawayPlanes > 1)
+			FitIntoPushawayPlanes();
+	}
+}
 
 // ------------------------------------------------------------------ //
 // Stair stepping.
 // ------------------------------------------------------------------ //
+
+inline void DoStairStep(CollideInfo *pInfo)
+{
+	DVector min, max;
+
+	SetupAxisAlignedBox(min, max);
+	StairStepCollide2(g_pPBlock->m_Unknown06, pInfo);
+}
 
 // Collides the lower part of the box with the floor polies of the PBlock's tree and moves the
 // movement up onto them.
@@ -915,63 +878,13 @@ static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 	}
 }
 
-inline void DoStairStep(CollideInfo *pInfo)
-{
-	DVector min, max;
-
-	SetupAxisAlignedBox(min, max);
-	StairStepCollide2(g_pPBlock->m_Unknown06, pInfo);
-}
-
-
 // ------------------------------------------------------------------ //
 // The box against a BSP.
 // ------------------------------------------------------------------ //
 
-// Goes thru the BSP and tests if the box intersects the BSP.
-// It uses the sphere as a quick approximation to the box first.
-static BOOL SimpleBoxBSPIntersect(Node *pRoot, PhysicsSphere *pSphere)
-{
-	float dot;
-	Node *stack[1000], **stackPos;
-
-	stackPos = stack;
-	while (1)
-	{
-		// Done?
-		while (pRoot->m_Flags & (NF_IN | NF_OUT))
-		{
-			if (stackPos == stack)
-				return FALSE;
-
-			--stackPos;
-			pRoot = *stackPos;
-		}
-
-		dot = DIST_TO_PLANE(pSphere->m_Center, *pRoot->m_pPlane);
-
-		if (dot > pSphere->m_Radius)
-		{
-			pRoot = pRoot->m_Sides[FrontSide];
-		}
-		else if (dot < -pSphere->m_Radius)
-		{
-			pRoot = pRoot->m_Sides[BackSide];
-		}
-		else
-		{
-			// Does it really intersect?
-			if (pRoot->m_pPoly && ClipPolyIntoBox(pRoot->m_pPoly))
-				return TRUE;
-
-			// Go into both sides.
-			*stackPos++ = pRoot->m_Sides[BackSide];
-			pRoot = pRoot->m_Sides[FrontSide];
-		}
-	}
-
-	return FALSE;
-}
+// impl_common.cpp: 1 = inside, 0 = outside, else intersecting.
+int ci_GetSphereBSPStatus(Node_t *pRoot, DVector *pCenter, float radius);
+int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);
 
 // Does this box intersect this BSP tree?
 BOOL DoesBoxIntersectBSP(Node *pRoot, DVector *pMin, DVector *pMax)
@@ -1005,10 +918,14 @@ BOOL DoesBoxIntersectBSP(Node *pRoot, DVector *pMin, DVector *pMax)
 	return SimpleBoxBSPIntersect(pRoot, &g_WholeSphere);
 }
 
-
 // ------------------------------------------------------------------ //
 // CollideWithWorld.
 // ------------------------------------------------------------------ //
+
+// intersect_line.cpp (names and layout as FullIntersectLine.cpp declares them).
+Node* IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
+	DVector *pIPos, DPlane *pIPlane, ILineCallback callback);
+BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest);
 
 // Does a point collision (FLAG_POINTCOLLIDE): moves the point back to what the movement hits.
 void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
@@ -1199,73 +1116,45 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 	g_pCollideInfo = pOldInfo;
 }
 
-
 // ------------------------------------------------------------------ //
 // Collision response.
 // ------------------------------------------------------------------ //
 
-// OURS: group the front-side move and its non-slide helper with the responses.
-// Server 0x3371 and 0x36bb follow CollideWithWorld and precede the object responses.
-// Moves the end of the movement back to the front side of the plane the box went into.
-inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
+// Inline helper immediately before DoObjectCollisionResponse as in AVP2 and Jupiter. Server.dll
+// keeps the out-of-line copy after its first user. LT1 adds the friction zone
+// on every floor and wall (no 0.7071 normal test as in the seed).
+inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVector *pStopPlane,
+	DVector *pVelAdd, DVector *pForce)
 {
-	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
+	float vDotN;
+	DVector accel;
+	DVector frictionZone;
+
+	// *pVelAdd = -N * (V * N)
+	vDotN = VEC_DOT(*pObjectVel, *pStopPlane);
+
+	if (vDotN < 0.0f)
 	{
-		if (!g_pCollideInfo->m_pStandingOn ||
-			g_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)
-		{
-			g_pCollideInfo->m_pStandingOn = pRoot;
-		}
+		VEC_MULSCALAR(*pVelAdd, *pStopPlane, -vDotN);
+
+		// acceleration = *pVelAdd * IMPULSE_TIME_CONSTANT
+		// force = acceleration * pObj->m_Mass
+		VEC_MULSCALAR(accel, *pVelAdd, IMPULSE_TIME_CONSTANT);
+		VEC_MULSCALAR(*pForce, accel, pObj->m_Mass);
+
+		// This makes it so the velocity doesn't actually switch all the way
+		// to zero in the direction of the normal, so friction will still
+		// be applied and there is a tiny amount of force causing the guy
+		// to stick to the floor.
+		VEC_MULSCALAR(frictionZone, *pStopPlane, -EXTRA_PENETRATION_ADD);
+		VEC_ADD(*pVelAdd, *pVelAdd, frictionZone);
+
+		return TRUE;
 	}
-
-	DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
-		REQUEST_WORLDOBJ(g_pRequest), pRoot);
-	pInfo->m_nHits++;
-
-	if (!*pCP[0].m_bCalcMinMax)
-		ReallyClassifyPointsGeneric(&pCP[1]);
-
-	if (g_pRequest->m_bSlide)
-		AddAndPushAway(pRoot->m_pPlane, pRoot->m_pPlane, -pCP[1].min);
 	else
-		AddAndMoveBack(pRoot->m_pPlane, pRoot->m_pPlane, pCP[1].min);
-
-	return SetupBox();
-}
-
-// Moves the end of the movement back along the movement to the plane and adds the plane to the
-// pushaway planes.
-inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
-{
-	int i;
-	DVector v;
-	float dot1;
-
-	// Get the amount the start point is above the plane.
-	VEC_SUB(v, g_Pos[1], g_Pos[0]);
-	dot1 = dist - VEC_DOT(pPlane->m_Normal, v);
-	VEC_MULSCALAR(g_Pos[1], v, -dot1 / (dist - dot1));
-	VEC_ADD(g_Pos[1], g_Pos[1], g_Pos[0]);
-
-	if (g_nPushawayPlanes < MAX_PUSHAWAY_PLANES)
 	{
-		// Don't add the same plane twice.
-		if (pID)
-		{
-			for (i=0; i < g_nPushawayPlanes; i++)
-			{
-				if (g_PushawayPlanes[i].m_pID == pID)
-					return;
-			}
-		}
-
-		VEC_COPY(g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Normal, pPlane->m_Normal);
-		g_PushawayPlanes[g_nPushawayPlanes].m_Plane.m_Dist = pPlane->m_Dist;
-		g_PushawayPlanes[g_nPushawayPlanes].m_pID = pID;
-		g_nPushawayPlanes++;
-
-		if (g_nPushawayPlanes > 1)
-			FitIntoPushawayPlanes();
+		// If they weren't moving in the direction of the normal, don't do anything.
+		return FALSE;
 	}
 }
 

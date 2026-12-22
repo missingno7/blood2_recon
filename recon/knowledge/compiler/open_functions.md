@@ -1,5 +1,7 @@
 # Open engine functions: what is known (2026-12-22)
 
+The Client and the Server have no open function since 2026-12-22. The file stays as a record of what was tried and why it failed.
+
 Diagnoses of the two matching rounds of 2026-12-21 for functions that are still not exact. Their statements are right: all
 match exactly in the other program, apart from helpers that exist in one program only. What differs is operand order, register choice or address form, which Visual C++ 5
 derives from the internal numbers of symbols, and those depend on every name declared before the function. "Replay" means
@@ -70,34 +72,17 @@ Weak points, inferred only: the exact include order of de_objects.cpp and inters
 General lesson: a private copy of a shared structure in a .cpp file is the first suspect when a right body does not match. Next come repeated
 prototypes and the place of a client-only block.
 
-## Server collision.cpp
-Offsets are function-relative, native then candidate. Counts exclude relocation bytes. See winner/Server.dll for paired listings.
-- 0x279a DoPointCollision, 14/397. +0x4d fld [ebp-24h] vs fld [ebp-28h]. Both 437 bytes, 21 fld and 11 fstp each. Two Y/Z sorts differ. Scoping t or delaying dir broke Client.
-- 0x2ee8 ClipBoxIntoTree2, 611/883. +0x130 je +0x434 vs je +0x432. At +0x151 mov edx,[edx] vs fld [g_WholeSphere.m_Center.x]. Native 1161 bytes, candidate 1159.
-- Shogo local dot and CountAdder order did not close Clip. Reversing sphere comparisons 4593/4594 still leaves 608 differing bytes. Investigate node addressing and control flow before further dot changes.
-- causal.py isolated the pair 2527/2680 (Point) in replay. It removes all unmasked differences.
-- Stopped without an independent witness for further declaration changes preserving both images. Compiler replays and losing variants are excluded from the patch.
+## Server collision.cpp: solved on 2026-12-22
+DoPointCollision (0x279a) and ClipBoxIntoTree2 (0x2ee8) are exact, and so are all other functions of the file in both programs. No function body changed.
+The file had private copies of DObject, SMoveAbstract, CollideRequest, CollideInfo and other declarations. It now takes them from shared
+headers in the order of Jupiter's collision.cpp, with AVP2's packet, tracker, counter and math includes. The client-only names in those headers put every Client name 9 numbers after its
+Server name (D = 9; it was 1). The two pointers `g_pCollideInfo` and `g_pRequest` are zero-initialized, as in the Shogo Linux program's .data.
 
-Third round:
-- 0x36bb AddAndMoveBack matches once the inline helpers stand in the order that the retail, Mac and Linux programs suggest.
-- 0x2ee8 ClipBoxIntoTree2: the body is right. The two missing bytes come from two late comparisons of the node address (events 4559 and 4560;
-  keys 30694 XOR 1ch and 30941 XOR 160h). With these and the sphere and start-position pairs forced, our unchanged body gives all 1161 bytes.
-  Server needs ID bits (g_WholeSphere & 48h) = 48h and (g_Pos & 48h) = 40h, Client needs 0 and 8. A shift between the two programs
-  of 17 to 31 names would satisfy both; today it is 1.
-- 0x279a DoPointCollision: matches in both programs with a shift of 10 or 22 names between them, but each time at least four Server functions
-  are lost, first DoInterObjectCollisionResponse. Filters by those peers leave 23 and 25 as possible shifts.
+Earlier rounds concluded that ClipBoxIntoTree2 needs D = 23, 25 or 27, and that a group of 22 or 24 client-only names is missing. Both are wrong: they
+assumed the old order of the globals and functions. A bound of this kind holds only for the layout it was computed with.
+The steered form of DoPointCollision (`intersectPlane` declared first) was never published and is not used.
 
-Fourth round (2026-12-22). D is the number of a name in the Client minus its number in the Server, now 1:
-- The Mac program has no ASSERT in any function of this file, so release ASSERT statements are no source of names here.
-- DoPointCollision cannot match at D = 1 by reordering its own ten locals: `dir` and `intersectPlane` would have to be 16 names apart.
-- At D = 7 (Server 6 names lower) it matches, and only StairStepCollide2 is lost, if MoveToFrontside also stands before CollideWithWorld and
-  DoObjectCollisionResponse is declared before CalculateCollisionResponse. Neither move has a witness, and no source of the 6 names is known.
-- ClipBoxIntoTree2 with StairStepCollide2 needs D = 23, 25 or 27. In a model of the comparisons no layout then fits DoInterObjectCollisionResponse.
-- `setjmp.h` only for the Client (15 names) loses functions in six files.
-
-A steered match, not accepted: DoPointCollision is exact in both programs at D = 1, with nothing lost, when `intersectPlane` is declared first and
-`dir` only in the non-slide branch (plus two early returns in DoesBoxIntersectBSP and a named PBlock index). Shogo's debug (0x84cc) and Mac
-(0x59a90) programs both construct `dir`, `intersectPt` and then the plane on entry, so the order has no support except its effect on the numbers.
-With the order they show, this function fits at D = 23 or 25, and ClipBoxIntoTree2 with StairStepCollide2 needs 23, 25 or 27. The likely cause of
-both is therefore one missing group of 22 or 24 client-only names, and the peers lost at that D may be the ones with a wrong local order.
-`ClientGlob` costs 9 to 11 names in the forms the siblings show. A static initializer of it does not exist in Client.exe.
+What is inferred: the exact order of definitions. Shogo Linux, Mac and debug, Jupiter and AVP2 support most of it. No source supports the place of
+SimpleBoxBSPIntersect, the grouping of the forward declarations, the place of the two pointers among the globals and the `quat_lt1.h` include
+(MoveObject.cpp has it in the same place). These were chosen because the whole file then matches. The search found 1,208 layouts in nine orders of definition that pass the
+masked comparison, and the published one is one of them, so the match does not prove this order.

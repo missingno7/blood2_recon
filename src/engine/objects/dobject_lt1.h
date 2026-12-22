@@ -58,4 +58,13 @@ public:
     SObjData_t    *sd;                // +0x124 (A) (AVP2: +0x124 too)
 };
 
+#define IFLAG_OBJECTGOINGAWAY       (1<<0)              // (sm_RemoveObjectFromWorld) (A) name
+#define IFLAG_MOVING                (1<<1)              // (MoveObject.cpp) (A)
+#define IFLAG_INWORLD               (1<<2)              // (sm_AddObjectToWorld: = 0x44) (A) name
+#define IFLAG_APPLYPHYSICS          (1<<6)              // (sm_AddObjectToWorld) (A) name
+#define IFLAG_INSKY                 (1<<8)              // (sm_RemoveObjectFromWorld) (A) name
+#define IFLAG_AUTODEACTIVATED       (1<<5)              //  (A) name
+#define IFLAG_HASCLIENTREF          (1<<7)              // (sm_DestroyServerData) (A) name
+#define IFLAG_INACTIVE_TICK_MASK    0x18                //  (A) name
+
 #endif

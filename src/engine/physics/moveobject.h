@@ -18,9 +18,9 @@ struct WorldBsp_t;
 class SMoveAbstract;
 class DObject;
 
-class MoveState
+// VC5 names in the movement units use PAUMoveState, as in the SMoveAbstract declaration.
+struct MoveState
 {
-public:
 	void	Setup(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbstract, DObject *pObj, DDWORD bPriority);
 	void	SetupBP(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbstract, DObject *pObj);
 
@@ -31,8 +31,8 @@ public:
 	DObject				**m_CustomTestObjects;	// 0x10
 	DDWORD				m_nCustomTestObjects;	// 0x14
 
-#ifdef __MOVEOBJECT_CPP__	// OURS: TU-context guard -- the members MoveObject.cpp uses; the other includers keep
-// Keep these declarations local to preserve historical compiler context.
+// OURS: the two movement units use the complete inline interface.
+#ifdef __LT1_MOVE_MEMBERS__
 	void	SetupCall()
 	{
 		m_bServer = m_pAbstract->IsServer();

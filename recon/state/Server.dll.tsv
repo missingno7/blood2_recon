@@ -582,9 +582,11 @@ collision.obj	?ClassifyLowX@@YAHPAUClassifyPoints@@@Z	0x1e83	80	EXACT_MATCH	src/
 collision.obj	?ClassifyLowY@@YAHPAUClassifyPoints@@@Z	0x1f1f	80	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	0x1fbb	80	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z	0x1ddd	90	EXACT_MATCH	src/engine/physics/collision.cpp
+collision.obj	?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z	0x2ee8	1161	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z	0x294f	966	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z	0x3c19	463	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z	0x3a7c	217	EXACT_MATCH	src/engine/physics/collision.cpp
+collision.obj	?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z	0x279a	437	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?DoesBoxIntersectBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@1@Z	0x2393	333	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?FitIntoPushawayPlanes@@YAXXZ	0x3503	440	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?Mag@?$_CVector@M@@QBEMXZ	0x3de8	43	EXACT_MATCH	src/engine/physics/collision.cpp

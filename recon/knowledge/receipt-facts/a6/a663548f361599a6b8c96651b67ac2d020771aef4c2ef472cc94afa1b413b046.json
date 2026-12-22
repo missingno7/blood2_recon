@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":[],"losses":[]},"Server.dll":{"gains":["collision.obj!?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z","collision.obj!?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z"],"losses":[]}}}
