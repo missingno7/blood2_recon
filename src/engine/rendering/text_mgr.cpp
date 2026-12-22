@@ -10,7 +10,7 @@
 // LT1 vs the seed: ClientDE (released client_de.h) slots, no Set/GetFontExtraSpace; fonts are malloc'ed;
 //   16-bit only: the text is rasterized straight into the locked 16-bit surface, colours converted to
 //   5-6-5 or 5-5-5 after the renderer's GetBufferFormat (RenderStruct +0xa4) (masks).
-// OURS: the conversion helper name and the LT1 header split. The dependency
+// OURS: the LT1 header split. The dependency
 // order follows Jupiter text_mgr.cpp. The bdefs group ends at nexus.h.
 // clientmgr -> objectmgr -> de_objects supplies world and object types.
 // sysclientde_impl -> winclientde_impl supplies load_pcx before interface_helpers.
@@ -26,6 +26,7 @@
 #include "cpp_client_de.h"
 #include "load_pcx.h"
 #include "interface_helpers.h"
+#include "surface_color_data.h"
 #include "stringmgr.h"
 
 
@@ -289,15 +290,6 @@ static void tmgr_SizeTextSurface(SIZE *pSize)
 }
 
 
-// OURS: the 24-bit colour -> screen pixel conversion (the renderer reports 5-6-5 or 5-5-5).
-inline WORD tmgr_ConvertColor(HDECOLOR hColor)
-{
-	if(!g_pCisRenderStruct->GetBufferFormat())
-		return (WORD)(((hColor >> 3) & 0x1F) | ((hColor >> 5) & 0x7E0) | ((hColor >> 8) & 0xF800));
-	else
-		return (WORD)(((hColor >> 3) & 0x1F) | ((hColor >> 6) & 0x3E0) | ((hColor >> 9) & 0x7C00));
-}
-
 inline void tmgr_RasterizeTextBackground(
 	DBYTE *pSrcLine, DDWORD srcX, WORD *pDestLine,
 	DDWORD destPitch, DDWORD rectWidth, DDWORD rectHeight, WORD bkColor)
@@ -412,21 +404,21 @@ static void tmgr_DrawTextToSurface(CisSurface *pDest, DRect *pSrcRect, DRect *pD
 		tmgr_RasterizeTextBackground(
 				pSrcLine, srcRect.left, pDestLine, destPitch,
 				srcRect.right - srcRect.left, srcRect.bottom - srcRect.top,
-			tmgr_ConvertColor(hBackColor));
+			ColorToWord(hBackColor));
 		}
 	else if(GETT(hBackColor))
 		{
 		tmgr_RasterizeTextForeground(
 				pSrcLine, srcRect.left, pDestLine, destPitch,
 				srcRect.right - srcRect.left, srcRect.bottom - srcRect.top,
-			tmgr_ConvertColor(hForeColor));
+			ColorToWord(hForeColor));
 	}
 	else
 	{
 		tmgr_RasterizeText(
 				pSrcLine, srcRect.left, pDestLine, destPitch,
 				srcRect.right - srcRect.left, srcRect.bottom - srcRect.top,
-			tmgr_ConvertColor(hForeColor), tmgr_ConvertColor(hBackColor));
+			ColorToWord(hForeColor), ColorToWord(hBackColor));
 	}
 
 	cis_UnlockSurface(pDest);

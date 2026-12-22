@@ -15,7 +15,7 @@
 //   CLMessageHelper, CMoveAbstract, ModelInheritDestroy, cm_Ping ...); console variable names from the
 //   client's engine variable table (Client.exe 0x878xx: "MaxFPS", "ShowFrameRate", ...).
 // Static functions: defined before their first user (Mac order); VC5 emits them after it.
-// Ours: comments, the name SetupGlobals (0xed20; Mac ClientMgrEntry), names marked OURS.
+// Ours: comments, names marked OURS. ClientMgrEntry (0xed20) is named in Shogo Mac.
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientMgr / CClientShell / DemoMgr methods this TU defines or calls)
 #define __CLIENTMGR_IMPL__          // OURS: TU-context guard (clientmgr_lt1.h: the members with constructors)
@@ -327,7 +327,7 @@ DRESULT CClientMgr::Init(char **resTrees, DDWORD nResTrees, char *pConfigFile)
 
 	mw_ResetWatches();
 
-	SetupGlobals();
+	ClientMgrEntry();
 
 	m_LastUpdateRate = 10;
 	m_bInputState = TRUE;
@@ -788,7 +788,7 @@ void CClientMgr::TermConsole()
 }
 
 
-void CClientMgr::SetupGlobals()
+void CClientMgr::ClientMgrEntry()
 {
 	g_pClientMgr = this;
     g_pClientMgr2 = this;
@@ -833,7 +833,7 @@ DRESULT CClientMgr::Update()
 	Counter cntTotal, cntSound;
 	DDWORD frameTicks;
 
-	SetupGlobals();
+	ClientMgrEntry();
 	ctik_ResetCounters();
 
 	cnt_StartCounter(&cntTotal);

@@ -62,9 +62,6 @@ struct SharedTexture;
 #include "quat_lt1.h"
 #include "physics_lt.h"
 
-// Node flags (A; MoveObject.cpp).
-#define NF_SPLITS	8			// OURS: name (set on every node by the loader)
-
 // Shogo Mac 0x5a410..0x5a43c combines the shifted BSP index with the node index.
 #define MAKE_HPOLY(pNode) \
 	(((HPOLY)(pNode)->m_pWorldBsp->m_Index << 16) | ((pNode) - (pNode)->m_pWorldBsp->m_Nodes))

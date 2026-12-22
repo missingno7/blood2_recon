@@ -146,7 +146,7 @@ public:
     void        BindSharedTextures();                                   // 0xec40  (S)
     void        UnbindSharedTextures();                                 // 0xec90  (S)
     void        TermConsole();                                          // 0xed10  (S)
-    void        SetupGlobals();                                         // 0xed20  (ours; Mac order: ClientMgrEntry)
+    void        ClientMgrEntry();                                     // 0xed20  (Shogo Mac)
     DRESULT     SetupError(DRESULT theError)    {return cm_SetupError(this, theError);}   // (A) name
     void        SetupPacket(CPacket *pPacket);                          // 0xf980 (S) [shellnet: LMessageHelper into the packet's message]
     DRESULT     PlaySound(PlaySoundInfo *pPlaySoundInfo, struct FileRef_t *pFileRef, float fOffsetTime);   // 0xf1e0 (S)
@@ -250,8 +250,8 @@ void        cm_ClearObjectMapEntry(CClientMgr *pClientMgr, WORD id);           /
 DObject*    cm_FindObject(CClientMgr *pClientMgr, WORD id);                    // 0x2450 (S)
 DRecord*    cm_FindRecord(CClientMgr *pClientMgr, WORD id);                    // 0x2480 (S)
 
-extern CClientMgr   *g_pClientMgr;              // Client.exe 0x8f918 (SetupGlobals) (J,A) name
-extern CClientMgr   *g_pClientMgr2;             // Client.exe 0x90044 (SetupGlobals) (ours)
+extern CClientMgr   *g_pClientMgr;              // Client.exe 0x8f918 (ClientMgrEntry) (J,A) name
+extern CClientMgr   *g_pClientMgr2;             // Client.exe 0x90044 (ClientMgrEntry) (ours)
 CSoundMgr*  GetSoundMgr();                      // 0xdfb0  (S)
 CMusicMgr*  GetMusicMgr();                      // 0xdfc0  (S)
 extern ObjectBank<DLink> g_DLinkBank;           // Client.exe 0x8f8f8 (ClientMgr.cpp $E) (J)

@@ -277,7 +277,7 @@ DRESULT SharedCommonLT::CreateMessage(LMessage* &pMsg)
 	CPacket *pPacket;
 
 	pPacket = packet_Get();
-	pMsg = &((*pPacket).m_Message);
+	pMsg = &pPacket->m_Message;
     return LT_OK;
 }
 
@@ -1156,7 +1156,8 @@ void ic_WriteCompressRotation(CPacket *pPacket, DRotation *pRot)
 
 inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
-	// OURS: local order inferred from both VC5 builds.
+	// OURS: The first byte selects the short form by sign. In that form the
+	// second byte's sign tells whether to negate the reconstructed up vector.
 	BOOL bFlip;
 	DMatrix mat;
 	DVector right, up, forward;

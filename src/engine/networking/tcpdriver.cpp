@@ -16,10 +16,8 @@
 #include "debug_output.h"
 #include "engine_vars.h"
 
-// OURS: low-confidence name for the private query-list address lookup at
-// Client.exe 0x65630. Shogo has no exported symbol at this body; it is called
-// by GetQueryResults. Layout follows the retail 0xA4-byte query stride and +0x88
-// sockaddr field. This is a binary-guided hypothesis, not source recovery.
+// TCPQuery is named by the Shogo Linux and Mac CMoArray instantiations.
+// OURS: field names are inferred unless backed by the sibling drivers.
 class TCPQuery
 {
 public:
@@ -38,7 +36,7 @@ public:
     float m_SendTimes[32];
     DDWORD m_iTime;
     float m_LastResponseTime;
-    sockaddr_in address;
+    sockaddr_in m_Addr;
     char *m_pName;
     float m_unk9c;
     float m_Ping;
@@ -59,7 +57,7 @@ class TCPConn : public CBaseConn
 public:
     TCPConn() { m_socket = 0; }
     ~TCPConn() { if (m_socket) closesocket(m_socket); }
-    sockaddr_in address; // A0
+    sockaddr_in m_Addr; // A0
     CMLLNode link;       // B0
     SOCKET m_socket;    // BC
     BOOL connected;     // C0
@@ -116,14 +114,14 @@ public:
     DRESULT StartQuery(char *pInfo);
     DRESULT EndQuery();
 
-    CMoArray<TCPQuery> m_queries; // OURS layout hypothesis, array observed at +0x50
-    SOCKET m_querySocket;          // +0x5c by target accesses
-    float m_lastQuerySendTime; // target writes at +0x60
-    sockaddr_in m_queryAddress; // target uses +0x64
-    BOOL m_hosting; // 74
-    sockaddr_in m_hostAddress; // 78
+    CMoArray<TCPQuery> m_Queries; // +0x50, Jupiter UDP spelling
+    SOCKET m_QuerySocket;          // +0x5c by target accesses
+    float m_LastQueryTime; // +0x60, Talon reconstruction spelling
+    sockaddr_in m_QueryAddr; // target uses +0x64
+    BOOL m_bHosting; // 74
+    sockaddr_in m_HostAddr; // 78
     SOCKET m_socket; // 88
-    DDWORD m_maxConnections; // 8C
+    DDWORD m_MaxConnections; // +0x8c, OURS: spelling follows the Talon reconstruction.
     char *m_pSessionName;          // +0x90 observed
     CMultiLinkList<TCPConn*> m_Connections; // 94
     BOOL m_bWSAInitted; // 9C
@@ -148,14 +146,14 @@ public:
 // call order follow the retail 3.5-second interval and virtual call sequence.
 
 
-// OURS: Shogo-symbol-guided session record, informed by the later Jupiter CUDPSession
-// ancestry and constrained by retail field offsets/allocator size. Native class identity uncertain.
+// OURS: TCPNetSession class name. Shogo debug names m_pDriver in JoinSession;
+// Jupiter CUDPSession calls the socket address m_Addr.
 class TCPNetSession : public NetSession
 {
 public:
-    TCPNetSession(TCPDriver *pDriver) : NetSession(), m_pTCPDriver(pDriver) {}
-    TCPDriver *m_pTCPDriver;
-    sockaddr_in m_TcpAddress;
+    TCPNetSession(TCPDriver *pDriver) : NetSession(), m_pDriver(pDriver) {}
+    TCPDriver *m_pDriver;
+    sockaddr_in m_Addr;
 };
 
 // OURS body; Shogo symbols identify TCPDriver::EndQuery in both images.
@@ -169,10 +167,6 @@ public:
 
 
 
-// OURS: StartQuery body inferred from retail Server.dll/Client.exe disassembly.
-// Jupiter udpdriver.cpp and its helper names are later-generation supporting evidence only.
-extern SOCKET tcp_BindToPort(TCPDriver *pDriver, sockaddr_in *pAddress, sockaddr_in *pFinalAddress);
-extern int tcp_BuildSockaddrFromString(const char *text, sockaddr_in *address);
 
 
 
@@ -244,8 +238,6 @@ static TCPErrorText g_TCPErrorStrings[] =
 
 
 
-// Polls with a zero timeout. The driver argument is unused.
-extern int32 g_CV_IPDebug;
 
 
 
@@ -307,8 +299,6 @@ extern int32 g_CV_IPDebug;
 // comparisons/writes at Client 0x65bf0 and Server 0x2a8bd.
 #define NUM_QUERY_TIMES 32
 
-extern int32 g_CV_IPDebug;
-
 // OURS name: Client 0x66130 / Server 0x2ac34 scans the driver's connection
 // list and compares the complete 16-byte sockaddr_in. This differs from the
 // separate FindConnByAddr member used for disconnects (IP address + port only).
@@ -317,7 +307,7 @@ extern int32 g_CV_IPDebug;
 // Existing Shogo symbol: ?FindConnByAddr@TCPDriver@@...; body follows Client
 // 0x64bd0 and Server 0x29d1c. The implementation uses the recovered connection layout;
 // Requires TCPQuery fields: float m_SendTimes[32] at +0; DDWORD m_iTime at
-// +0x80; float m_LastResponseTime at +0x84; sockaddr_in address at +0x88;
+// +0x80; float m_LastResponseTime at +0x84; sockaddr_in m_Addr at +0x88;
 // char *m_pName at +0x98; float m_Ping at +0xa0 (0x9c is opaque).
 
 
@@ -333,7 +323,6 @@ extern int32 g_CV_IPDebug;
 
 
 // OURS ordering hypothesis: retail and descendant ordinary-source function family order.
-int tcp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo);
 int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
                        sockaddr_in *pSender);
 int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
@@ -360,9 +349,9 @@ int tcp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
     }
     else
     {
-        port = 0x6cf0;
-        strncpy(ip, pCmdData, 0xff);
-        ip[0xff] = 0;
+        port = DEFAULT_PORT;
+        strncpy(ip, pCmdData, sizeof(ip) - 1);
+        ip[sizeof(ip) - 1] = 0;
     }
 
     if (ip[0] >= '0' && ip[0] <= '9')
@@ -424,12 +413,12 @@ int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
 
 TCPDriver::TCPDriver()
 {
-    m_hosting = FALSE;
+    m_bHosting = FALSE;
     m_bWSAInitted = FALSE;
     m_socket = 0;
     m_pSessionName = 0;
-    m_maxConnections = 0;
-    m_querySocket = 0;
+    m_MaxConnections = 0;
+    m_QuerySocket = 0;
     strncpy(m_Name, "internet", sizeof(m_Name) - 1);
     m_Name[sizeof(m_Name) - 1] = 0;
     m_DriverFlags = NETDRIVER_TCPIP;
@@ -522,7 +511,7 @@ void TCPDriver::SendDisconnectMessage(TCPConn *pConn)
 	data[1] = TCPSUB_DISCONNECT;
 	for(i=0; i < 4; i++)
 	{
-		SendTo(m_socket, data, 3, &pConn->address);
+		SendTo(m_socket, data, 3, &pConn->m_Addr);
 	}
 }
 
@@ -535,8 +524,8 @@ TCPConn* TCPDriver::FindConnByAddr(sockaddr_in *pAddr)
 	{
 		pConn = m_Connections.GetNext(pos);
 
-		if(pConn->address.sin_port == pAddr->sin_port &&
-			pConn->address.sin_addr.s_addr == pAddr->sin_addr.s_addr)
+		if(pConn->m_Addr.sin_port == pAddr->sin_port &&
+			pConn->m_Addr.sin_addr.s_addr == pAddr->sin_addr.s_addr)
 		{
 			return pConn;
 		}
@@ -573,8 +562,8 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
     char *pTest;
 
     EndQuery();
-    if (!tcp_SetupLocalSockaddr(&m_queryAddress, 0) ||
-        !(m_querySocket = tcp_BindToPort(this, &m_queryAddress, &m_queryAddress)))
+    if (!tcp_SetupLocalSockaddr(&m_QueryAddr, 0) ||
+        !(m_QuerySocket = tcp_BindToPort(this, &m_QueryAddr, &m_QueryAddr)))
         RETURN_ERROR_PARAM(2, TCPDriver::StartQuery, LT_ERROR, "Can't bind to port");
     {
         parse.Init(pInfo);
@@ -589,24 +578,24 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
                     if (pTest)
                         port = (unsigned short)atoi(pTest + 1);
                     else
-                        port = 0x6cf0;
-                    query.address.sin_family = AF_INET;
-                    query.address.sin_port = htons(port);
-                    query.address.sin_addr.s_addr = 0xffffffff;
+                        port = DEFAULT_PORT;
+                    query.m_Addr.sin_family = AF_INET;
+                    query.m_Addr.sin_port = htons(port);
+                    query.m_Addr.sin_addr.s_addr = INADDR_BROADCAST;
                     query.m_iTime = 0xff;
                     query.m_LastResponseTime = time_GetTime();
-                    m_queries.Append(query);
+                    m_Queries.Append(query);
                 }
-                else if (tcp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
+                else if (tcp_BuildSockaddrFromString(parse.m_Args[0], &query.m_Addr))
                 {
                     query.m_LastResponseTime = time_GetTime();
-                    m_queries.Append(query);
+                    m_Queries.Append(query);
                 }
             }
         }
         trueValue = 1;
-        setsockopt(m_querySocket, SOL_SOCKET, SO_BROADCAST, (const char *)&trueValue, sizeof(trueValue));
-        m_lastQuerySendTime = time_GetTime() - 2.0f;
+        setsockopt(m_QuerySocket, SOL_SOCKET, SO_BROADCAST, (const char *)&trueValue, sizeof(trueValue));
+        m_LastQueryTime = time_GetTime() - 2.0f;
         UpdateQuery();
     }
     return DE_OK;
@@ -693,17 +682,17 @@ DRESULT TCPDriver::UpdateQuery()
     int index;
 
     queryIndex = 0;
-    if (!m_querySocket)
+    if (!m_QuerySocket)
         RETURN_ERROR(1, UpdateQuery, LT_NOTINITIALIZED);
 
-    if (time_GetTime() - m_lastQuerySendTime >= 1.0f)
+    if (time_GetTime() - m_LastQueryTime >= 1.0f)
     {
         cQueryPacket = packet_Get();
         cQueryPacket->SetPacketID(0);
 
-        for (i = 0; i < m_queries; ++i)
+        for (i = 0; i < m_Queries; ++i)
         {
-            pQuery = &m_queries[i];
+            pQuery = &m_Queries[i];
             cQueryPacket->ResetWrite();
             cQueryPacket->WriteByte(TCPSUB_QUERY);
             cQueryPacket->WriteRaw(&m_pNetMgr->m_guidApp,
@@ -721,14 +710,14 @@ DRESULT TCPDriver::UpdateQuery()
             }
 
             cQueryPacket->WriteByte(queryIndex);
-            SendTo(m_querySocket, cQueryPacket->GetData(),
-                   cQueryPacket->m_Len, &m_queries[i].address);
+            SendTo(m_QuerySocket, cQueryPacket->GetData(),
+                   cQueryPacket->m_Len, &m_Queries[i].m_Addr);
         }
-        m_lastQuerySendTime = time_GetTime();
+        m_LastQueryTime = time_GetTime();
     }
 
     cPacket = packet_Get();
-    while ((nBytes = tcp_RecvFromSocket(this, (int)m_querySocket,
+    while ((nBytes = tcp_RecvFromSocket(this, (int)m_QuerySocket,
                                         cPacket->GetData(),
                                         cPacket->m_Data.GetSize(), &addr)) != -1)
     {
@@ -744,19 +733,19 @@ DRESULT TCPDriver::UpdateQuery()
         if (cPacket->m_Flags & PACKETERR_READOVERFLOW)
             continue;
 
-        index = FindAddrInList(&addr, m_queries);
+        index = FindAddrInList(&addr, m_Queries);
         if (index == -1)
         {
             memset(&tempQuery, 0, sizeof(tempQuery));
-            tempQuery.address = addr;
-            if (m_queries.Append(tempQuery))
-                index = m_queries.LastI();
+            tempQuery.m_Addr = addr;
+            if (m_Queries.Append(tempQuery))
+                index = m_Queries.LastI();
         }
 
         if (index == -1)
             continue;
 
-        pQuery = &m_queries[index];
+        pQuery = &m_Queries[index];
         pQuery->m_LastResponseTime = time_GetTime();
         if (pQuery->m_pName)
             delete pQuery->m_pName;
@@ -774,9 +763,9 @@ DRESULT TCPDriver::UpdateQuery()
         }
     }
 
-    for (i = 0; i < m_queries; ++i)
+    for (i = 0; i < m_Queries; ++i)
     {
-        pQuery = &m_queries[i];
+        pQuery = &m_Queries[i];
         if (time_GetTime() - pQuery->m_LastResponseTime > g_CV_IPQueryTimeout)
         {
             if (pQuery->m_pName)
@@ -794,7 +783,7 @@ static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list)
 {
     for (DDWORD i = 0; i < list.GetSize(); ++i)
     {
-        if (memcmp(pAddr, &list[i].address, sizeof(sockaddr_in)) == 0)
+        if (memcmp(pAddr, &list[i].m_Addr, sizeof(sockaddr_in)) == 0)
             return (int)i;
     }
     return -1;
@@ -803,27 +792,27 @@ static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list)
 DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
 {
     pListHead = 0;
-    for (DDWORD i = 0; i < m_queries.GetSize(); ++i)
+    for (DDWORD i = 0; i < m_Queries.GetSize(); ++i)
     {
-        TCPQuery *pQuery = &m_queries[i];
+        TCPQuery *pQuery = &m_Queries[i];
         if (pQuery->m_pName)
         {
             TCPNetSession *pSession = new TCPNetSession(this);
             if (pSession)
             {
-                pSession->m_TcpAddress = pQuery->address;
-                strncpy(pSession->m_sName, pQuery->m_pName, 0xfff);
-                pSession->m_sName[0xfff] = 0;
+                pSession->m_Addr = pQuery->m_Addr;
+                strncpy(pSession->m_sName, pQuery->m_pName, MAX_NETSESSIONNAME_LEN - 1);
+                pSession->m_sName[MAX_NETSESSIONNAME_LEN - 1] = 0;
                 pSession->m_Ping = (DDWORD)(pQuery->m_Ping * 1000.0f);
                 memset(&pSession->m_guidInst, 0, sizeof(pSession->m_guidInst));
                 pSession->m_guidInst.a = (DDWORD)pQuery;
                 memset(&pSession->m_guidApp, 0, sizeof(pSession->m_guidApp));
                 sprintf(pSession->m_HostIP, "%d.%d.%d.%d",
-                    pQuery->address.sin_addr.S_un.S_un_b.s_b1,
-                    pQuery->address.sin_addr.S_un.S_un_b.s_b2,
-                    pQuery->address.sin_addr.S_un.S_un_b.s_b3,
-                    pQuery->address.sin_addr.S_un.S_un_b.s_b4);
-                pSession->m_HostPort = ntohs(pSession->m_TcpAddress.sin_port);
+                    pQuery->m_Addr.sin_addr.S_un.S_un_b.s_b1,
+                    pQuery->m_Addr.sin_addr.S_un.S_un_b.s_b2,
+                    pQuery->m_Addr.sin_addr.S_un.S_un_b.s_b3,
+                    pQuery->m_Addr.sin_addr.S_un.S_un_b.s_b4);
+                pSession->m_HostPort = ntohs(pSession->m_Addr.sin_port);
                 pSession->m_pNext = pListHead;
                 pListHead = pSession;
             }
@@ -834,12 +823,12 @@ DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
 
 DRESULT TCPDriver::EndQuery()
 {
-    if (m_querySocket)
+    if (m_QuerySocket)
     {
-        closesocket(m_querySocket);
-        m_querySocket = 0;
+        closesocket(m_QuerySocket);
+        m_QuerySocket = 0;
     }
-    m_queries.Term();
+    m_Queries.Term();
     return DE_OK;
 }
 
@@ -905,11 +894,11 @@ void TCPDriver::Disconnect(CBaseConn *id, int reason)
 	if(g_CV_IPDebug)
 	{
 		dsi_PrintToConsole("TCPDriver::Disconnect (%d) on %d.%d.%d.%d:%d", reason,
-			pConn->address.sin_addr.S_un.S_un_b.s_b1,
-			pConn->address.sin_addr.S_un.S_un_b.s_b2,
-			pConn->address.sin_addr.S_un.S_un_b.s_b3,
-			pConn->address.sin_addr.S_un.S_un_b.s_b4,
-			ntohs(pConn->address.sin_port));
+			pConn->m_Addr.sin_addr.S_un.S_un_b.s_b1,
+			pConn->m_Addr.sin_addr.S_un.S_un_b.s_b2,
+			pConn->m_Addr.sin_addr.S_un.S_un_b.s_b3,
+			pConn->m_Addr.sin_addr.S_un.S_un_b.s_b4,
+			ntohs(pConn->m_Addr.sin_port));
 	}
 
 	m_pNetMgr->DisconnectNotify(pConn);
@@ -931,10 +920,10 @@ DRESULT TCPDriver::HostSession(NetHost *pHost)
 	if(!port)
 		port = DEFAULT_PORT;
 
-	if(!tcp_SetupLocalSockaddr(&m_hostAddress, port))
+	if(!tcp_SetupLocalSockaddr(&m_HostAddr, port))
 		return LT_ERROR;
 
-	m_socket = tcp_BindToPort(this, &m_hostAddress, &addr);
+	m_socket = tcp_BindToPort(this, &m_HostAddr, &addr);
 	if(!m_socket)
 	{
 		sprintf(portStr, "%d", port);
@@ -951,15 +940,15 @@ DRESULT TCPDriver::HostSession(NetHost *pHost)
 			ntohs(addr.sin_port));
 	}
 
-	m_hosting = TRUE;
-	m_maxConnections = pHost->m_dwMaxPlayers;
+	m_bHosting = TRUE;
+	m_MaxConnections = pHost->m_dwMaxPlayers;
 	SetSessionName(pHost->m_sName);
 	return LT_OK;
 }
 
 DRESULT TCPDriver::JoinSession(NetSession *pSession)
 {
-	return ReallyJoinSession(&((TCPNetSession*)pSession)->m_TcpAddress);
+	return ReallyJoinSession(&((TCPNetSession*)pSession)->m_Addr);
 }
 
 void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
@@ -980,7 +969,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
     if (pPacket->m_Flags & PACKETERR_READOVERFLOW)
         return;
 
-    if (m_hosting)
+    if (m_bHosting)
     {
         if (tcp_FindConnByAddr(this, pSender))
             return;
@@ -1034,14 +1023,14 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
                 bAccepted = FALSE;
                 bWrongGUID = TRUE;
             }
-            else if (m_Connections.GetSize() >= m_maxConnections)
+            else if (m_Connections.GetSize() >= m_MaxConnections)
             {
                 bAccepted = FALSE;
             }
             else
             {
                 pConn = new TCPConn;
-                pConn->address = *pSender;
+                pConn->m_Addr = *pSender;
                 pConn->m_pDriver = this;
                 pConn->connected = FALSE;
 
@@ -1107,7 +1096,7 @@ TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress)
     for (pos = pDriver->m_Connections.GetHeadPosition(); pos; )
     {
         pConn = pDriver->m_Connections.GetNext(pos);
-        if (memcmp(&pConn->address, pAddress, sizeof(sockaddr_in)) == 0)
+        if (memcmp(&pConn->m_Addr, pAddress, sizeof(sockaddr_in)) == 0)
             return pConn;
     }
     return 0;
@@ -1166,7 +1155,7 @@ DRESULT TCPDriver::SendPacket(void *pData, DDWORD dataLen, DDWORD spaceAfter, CB
 	if(!pConn || !m_socket || !pConn->connected)
 		return FALSE;
 
-	return SendTo(m_socket, pData, dataLen, &pConn->address);
+	return SendTo(m_socket, pData, dataLen, &pConn->m_Addr);
 }
 
 // Formats the local address (Server 0x2ae91, Client 0x662b0).
@@ -1180,8 +1169,8 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 	int i, nAddr;
 	sockaddr_in addr;
 
-	if(m_hosting)
-		hostPort = ntohs(m_hostAddress.sin_port);
+	if(m_bHosting)
+		hostPort = ntohs(m_HostAddr.sin_port);
 	else
 		hostPort = 0xFFFF;
 
@@ -1238,7 +1227,7 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 	}
 
 	addr.sin_addr.s_addr = htonl(longAddr);
-	addr.sin_port = m_hostAddress.sin_port;
+	addr.sin_port = m_HostAddr.sin_port;
 
 	sprintf(sBuffer, "%d.%d.%d.%d",
 		addr.sin_addr.S_un.S_un_b.s_b1,
@@ -1366,7 +1355,7 @@ DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 			if(!pConn)
 				continue;
 
-			pConn->address = fromAddr;
+			pConn->m_Addr = fromAddr;
 			pConn->connected = TRUE;
 			pConn->m_pDriver = this;
 			if(!m_pNetMgr->NewConnectionNotify(pConn))

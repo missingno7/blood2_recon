@@ -47,8 +47,8 @@ inline void ps_UpdateBox(ParticleSystem *pSystem, DVector *pPos)
 // Remove a particle.
 inline void ps_RemoveParticle(ParticleSystem *pSystem, PSParticle *pParticle)
 {
-	pParticle->m_pPrev->m_pNext = (PSParticle*)pParticle->m_pNext;
-	((PSParticle*)pParticle->m_pNext)->m_pPrev = pParticle->m_pPrev;
+	pParticle->m_pPrev->m_pNext = pParticle->m_pNext;
+	static_cast<PSParticle *>(pParticle->m_pNext)->m_pPrev = pParticle->m_pPrev;
 	sb_Free(pSystem->m_pParticleBank, pParticle);
 	pSystem->m_nParticles--;
 }
@@ -73,7 +73,7 @@ inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVecto
 	// Add it to the end of the list.
 	pParticle->m_pPrev = pSystem->m_ParticleHead.m_pPrev;
 	pParticle->m_pNext = &pSystem->m_ParticleHead;
-	((PSParticle*)pParticle->m_pNext)->m_pPrev = pParticle;
+	static_cast<PSParticle *>(pParticle->m_pNext)->m_pPrev = pParticle;
 	pParticle->m_pPrev->m_pNext = pParticle;
 
 	++pSystem->m_nParticles;
@@ -171,7 +171,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 	float gravityAccel = t * pSystem->m_GravityAccel;
 
 	// Take one of 2 loops.
-	PSParticle *pParticle = (PSParticle*)pSystem->m_ParticleHead.m_pNext;
+	PSParticle *pParticle = static_cast<PSParticle *>(pSystem->m_ParticleHead.m_pNext);
 	PSParticle *pEnd = &pSystem->m_ParticleHead;
 	PSParticle *pNext;
 
@@ -185,7 +185,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 			ps_UpdateBox(pSystem, &pParticle->m_Pos);
 			pParticle->m_Velocity.y += gravityAccel;
 
-			pParticle = (PSParticle*)pParticle->m_pNext;
+			pParticle = static_cast<PSParticle *>(pParticle->m_pNext);
 		}
 	}
 	else
@@ -195,7 +195,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 			pParticle->m_Lifetime -= t;
 			if(pParticle->m_Lifetime < 0.0f)
 			{
-				pNext = (PSParticle*)pParticle->m_pNext;
+				pNext = static_cast<PSParticle *>(pParticle->m_pNext);
 				ps_RemoveParticle(pSystem, pParticle);
 				pParticle = pNext;
 				continue;
@@ -207,7 +207,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 			ps_UpdateBox(pSystem, &pParticle->m_Pos);
 			pParticle->m_Velocity.y += gravityAccel;
 
-			pParticle = (PSParticle*)pParticle->m_pNext;
+			pParticle = static_cast<PSParticle *>(pParticle->m_pNext);
 		}
 	}
 
@@ -223,7 +223,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 			float yCoord = iInfo.m_Plane.m_Normal.y * iInfo.m_Plane.m_Dist;
 			yCoord -= basePos.y;
 
-			pParticle = (PSParticle*)pSystem->m_ParticleHead.m_pNext;
+			pParticle = static_cast<PSParticle *>(pSystem->m_ParticleHead.m_pNext);
 			pEnd = &pSystem->m_ParticleHead;
 			while(pParticle != pEnd)
 			{
@@ -236,7 +236,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 					}
 				}
 
-				pParticle = (PSParticle*)pParticle->m_pNext;
+				pParticle = static_cast<PSParticle *>(pParticle->m_pNext);
 			}
 		}
 	}
@@ -296,19 +296,12 @@ void ps_OptimizeParticles(ParticleSystem *pSystem)
 	}
 	else
 	{
-		pCur = (PSParticle*)pSystem->m_ParticleHead.m_pNext;
+		pCur = static_cast<PSParticle *>(pSystem->m_ParticleHead.m_pNext);
 		pSystem->m_MinPos.Init(100000.0f, 100000.0f, 100000.0f);
 		pSystem->m_MaxPos.Init(-100000.0f, -100000.0f, -100000.0f);
 		while(pCur != &pSystem->m_ParticleHead)
 		{
-			if (pCur->m_Pos.x < pSystem->m_MinPos.x)	pSystem->m_MinPos.x = pCur->m_Pos.x;
-			if (pCur->m_Pos.y < pSystem->m_MinPos.y)	pSystem->m_MinPos.y = pCur->m_Pos.y;
-			if (pCur->m_Pos.z < pSystem->m_MinPos.z)	pSystem->m_MinPos.z = pCur->m_Pos.z;
-
-			if (pCur->m_Pos.x > pSystem->m_MaxPos.x)	pSystem->m_MaxPos.x = pCur->m_Pos.x;
-			if (pCur->m_Pos.y > pSystem->m_MaxPos.y)	pSystem->m_MaxPos.y = pCur->m_Pos.y;
-			if (pCur->m_Pos.z > pSystem->m_MaxPos.z)	pSystem->m_MaxPos.z = pCur->m_Pos.z;
-
+			ps_UpdateBox(pSystem, &pCur->m_Pos);
 			pCur = (PSParticle*)pCur->m_pNext;
 		}
 

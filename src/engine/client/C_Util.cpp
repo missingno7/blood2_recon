@@ -114,7 +114,8 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 
 
 // Native C_Util remainder; ordinary LT1 source reconstructed from AVP2/Jupiter
-// ancestry and read-only Client.exe 2.1 bodies. Private view and field names are OURS.
+// ancestry and read-only Client.exe 2.1 bodies. The private views use Shogo tags
+// where known. Unconfirmed field and view names remain OURS.
 #include "sprite_lt1.h"
 #include "client_de.h"
 #include "surface_effect_lt1.h"
@@ -148,13 +149,13 @@ struct ParticleSystem_t : public DObject
     float       m_ParticleRadius;   // +0x1c0 (A)
     DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
 };
-struct CUtilPolyGridView_OURS : public DObject {
+struct PolyGrid_t : public DObject {
     char *m_Data;
     unsigned short *m_Indices;
     Sprite_t *m_pSprite;
     SpriteTracker_t m_SpriteTracker;
 };
-struct CUtilLineView_OURS : public DObject { StructBank *m_pLineBank; BOOL m_bChanged; };
+struct LineSystem_t { DObject m_Object; StructBank *m_pLineBank; BOOL m_bChanged; };
 struct CUtilSpriteInstanceView_OURS : public DObject { SpriteTracker_t m_SpriteTracker; };
 typedef SharedTexture SharedTexture_t;
 #include "world_surface.h"
@@ -162,8 +163,8 @@ extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback ta
 #include "render_host_lt1.h"
 typedef char CUtil_SharedTexture_size[(sizeof(SharedTexture)==0x24)?1:-1];
 typedef char CUtil_PS_changed[(offsetof(ParticleSystem_t,m_nChangedParticles)==0x1a0)?1:-1];
-typedef char CUtil_PG_sprite[(offsetof(CUtilPolyGridView_OURS,m_pSprite)==0x130)?1:-1];
-typedef char CUtil_LS_changed[(offsetof(CUtilLineView_OURS,m_bChanged)==0x12c)?1:-1];
+typedef char CUtil_PG_sprite[(offsetof(PolyGrid_t,m_pSprite)==0x130)?1:-1];
+typedef char CUtil_LS_changed[(offsetof(LineSystem_t,m_bChanged)==0x12c)?1:-1];
 typedef char CUtil_Object_callback_size[(sizeof(ObjectTypeFns)==0x10)?1:-1];
 ModelInstance *g_pCUtilCurrentModelInstance; // native current callback instance, VA0x48ed94.
 void UpdateAnimations(CClientMgr *);
@@ -257,7 +258,7 @@ void cm_UpdatePolyGrids(CClientMgr *pMgr)
     if(ms) {
         DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_POLYGRID].m_Head;
         for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
-            CUtilPolyGridView_OURS *g=(CUtilPolyGridView_OURS *)p->m_pData; DDWORD flags=g->m_Flags;
+            PolyGrid_t *g=(PolyGrid_t *)p->m_pData; DDWORD flags=g->m_Flags;
             g->m_Flags&=~(FLAG_INTERNAL1 | FLAG_WASDRAWN);
             if(!(flags & FLAG_UPDATEUNSEEN) && !(flags & FLAG_INTERNAL1)) continue;
             g->m_Flags |= FLAG_WASDRAWN;
@@ -269,8 +270,9 @@ void cm_UpdateLineSystems(CClientMgr *pMgr)
 {
     DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_LINESYSTEM].m_Head;
     for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
-        CUtilLineView_OURS *s=(CUtilLineView_OURS *)p->m_pData;
-        if(s->m_bChanged) cm_MoveObject(pMgr,s,&s->m_Pos,TRUE);
+        LineSystem_t *s=(LineSystem_t *)p->m_pData;
+        if(s->m_bChanged)
+            cm_MoveObject(pMgr, &s->m_Object, &s->m_Object.m_Pos, TRUE);
         s->m_bChanged=FALSE;
     }
 }
@@ -544,9 +546,10 @@ void ShowBadRadius(DObject *o,float radius)
 void cm_RelocateObject(CClientMgr *pMgr,DObject *o) { cm_MoveObject(pMgr,o,&o->m_Pos,TRUE); }
 void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
 {
-    MoveState state; DObject *o=(DObject *)pInstance;
+    MoveState state;
+    DObject *o = &pInstance->m_Object;
     if(o->m_ClientFlags&CF_DONTSETDIMS) return;
-    ModelAnim_t *anim=((ModelInstance *)o)->m_AnimTracker.m_pCurAnim;
+    ModelAnim_t *anim = pInstance->m_AnimTracker.m_pCurAnim;
     if(!anim || !pMgr->m_pCurShell) return;
     MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
     if(!w) return;

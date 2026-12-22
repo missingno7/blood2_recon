@@ -17,7 +17,7 @@
 #define LVAR_FLOAT          1
 #define LVAR_STRING         2
 #define LVAR_REFERENCE      3   // l-value: a local variable slot
-#define LVAR_FUNCTION       4
+#define LVAR_FUNCTION       4   // Shogo debug lasm.cpp:259 names this tag.
 
 // LFunction_t::type. OURS: names. Operators are built in and cannot be redefined.
 #define LFUNCTION_OPERATOR  1
@@ -38,15 +38,10 @@
 #define LASM_STATE_DEFINING 1   // between a function declaration and 'end'
 
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
-extern "C" int strcmp(const char *, const char *);
-extern "C" void *memmove(void *, const void *, unsigned int);
-extern "C" void *memcpy(void *, const void *, unsigned int);
-extern "C" char *strcpy(char *, const char *);
-extern "C" char *strncpy(char *, const char *, unsigned int);
-extern "C" int sprintf(char *, const char *, ...);
 #include <stdarg.h>
-extern "C" int vsprintf(char *, const char *, va_list);
-extern "C" void *memset(void *, int, unsigned int);
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 struct LVar_t
 {
@@ -96,7 +91,7 @@ extern unsigned long lasm_RunFunction(LFunction_t *function);
 void vm_FunctionCall()
 {
     LFunction_t *function = *(LFunction_t **)g_FnState.code;
-    g_FnState.code += 4;
+    g_FnState.code += sizeof(function);
     lasm_RunFunction(function);
 }
 #include <ctype.h>
@@ -156,7 +151,7 @@ void lasm_PushFloat(float);
 void vm_Number()
 {
     lasm_PushFloat(*(float *)g_FnState.code);
-    g_FnState.code += 4;
+    g_FnState.code += sizeof(float);
 }
 
 void lasm_PushFloat(float value)
@@ -168,7 +163,7 @@ void lasm_PushFloat(float value)
 static void vm_Variable()
 {
     unsigned short index = *(unsigned short *)g_FnState.code;
-    g_FnState.code += 2;
+    g_FnState.code += sizeof(index);
     LVar_t *variable = g_FnState.return_value + index;
     lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)variable);
 }
@@ -177,7 +172,7 @@ static void vm_ConsoleVariable()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_FnState.code;
     lasm_PushGeneric(LVAR_CONSOLE_VAR, (unsigned long)variable);
-    g_FnState.code += 4;
+    g_FnState.code += sizeof(variable);
 }
 
 float lasm_PopFloat();
@@ -200,8 +195,6 @@ float lasm_PopFloat()
     return lasm_ReadLVarFloat(g_pStackPos);
 }
 
-extern "C" double atof(const char *text);
-extern "C" int atoi(const char *text);
 float lasm_ReadLVarFloat(LVar_t *pVar)
 {
     if (pVar->m_Type == LVAR_CONSOLE_VAR)
@@ -306,7 +299,6 @@ LVar_t *lasm_Pop()
     return g_pStackPos;
 }
 
-extern "C" double pow(double, double);
 // OURS reconstructed callback; the name/signature are high-confidence Shogo Linux/Mac evidence,
 // while the body is independently reconstructed from the uniquely identical Blood II 1.0 function.
 void internal_Pow(LAsmMgr_t *mgr)
@@ -734,7 +726,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 lasm_Error(mgr, "Error: Function %s does not exist", token);
                 return 1;
             }
-            lasm_AddOp(mgr, LASM_OP_CALL, &function, 4);
+            lasm_AddOp(mgr, LASM_OP_CALL, &function, sizeof(function));
             break;
         case LASM_STRING:
             lasm_AddOp(mgr, LASM_OP_STRING, token, strlen(token) + 1);
@@ -742,7 +734,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
         case LASM_NUMBER:
         {
             float value = (float)atof(token);
-            lasm_AddOp(mgr, LASM_OP_NUMBER, &value, 4);
+            lasm_AddOp(mgr, LASM_OP_NUMBER, &value, sizeof(value));
             break;
         }
         case LASM_LOCAL:
@@ -754,7 +746,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 index = (unsigned short)function->m_nVars;
                 lasm_AddFunctionVar(mgr, function, token);
             }
-            lasm_AddOp(mgr, LASM_OP_LOCAL, &index, 2);
+            lasm_AddOp(mgr, LASM_OP_LOCAL, &index, sizeof(index));
             break;
         }
         case LASM_CONSOLE_VAR:
@@ -772,7 +764,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                     return 1;
                 }
             }
-            lasm_AddOp(mgr, LASM_OP_CONSOLE_VAR, &variable, 4);
+            lasm_AddOp(mgr, LASM_OP_CONSOLE_VAR, &variable, sizeof(variable));
             break;
         }
         case LASM_DECLARE_FUNCTION:
@@ -783,7 +775,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             }
             function = &mgr->current_function;
             lasm_ClearFunction(mgr, function);
-            strncpy(mgr->function_name, token, 99);
+            strncpy(mgr->function_name, token, sizeof(mgr->function_name) - 1);
             while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
             {
                 lasm_AddFunctionVar(mgr, function, token);
@@ -862,7 +854,7 @@ unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name
     return 0;
 }
 
-// OURS recovered name supported by Shogo; native returns decimal 61 when the name is absent.
+// A missing local name returns the SDK result DE_NOTFOUND.
 unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned short *index)
 {
     for (unsigned long i = 0; i < function->m_nVars; ++i)

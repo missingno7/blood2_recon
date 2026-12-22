@@ -131,11 +131,11 @@ BOOL CalcMotion(MotionInfo *pInfo)
                             v -= vTemp;
                             velocityMagSqr = v.MagSqr();
                         }
-                        // fTangent: first the speed along the ground, then its square.
-                        float fTangent = slopeVel.Dot(v);
-                        vel = slopeVel * fTangent;
-                        fTangent = vel.MagSqr();
-                        if(fTangent > 1.0f)
+                        // OURS: fSlopeSpeed holds the speed along the ground, then its square.
+                        float fSlopeSpeed = slopeVel.Dot(v);
+                        vel = slopeVel * fSlopeSpeed;
+                        fSlopeSpeed = vel.MagSqr();
+                        if(fSlopeSpeed > 1.0f)
                             bFriction = TRUE;
                         else
                         {

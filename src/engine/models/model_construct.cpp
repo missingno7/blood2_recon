@@ -26,7 +26,7 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
     model_CreateTransforms(pModel, (ModelAnim_t *)pAnim, (ModelAnim_t *)pAnim,
                          iKeyFrame, iKeyFrame, 0.0f, (DMatrix *)pGeometry->m_pTransforms);
 
-    float *coords = (float *)pGeometry->m_pSkinCoords;
+    float *coords = pGeometry->m_pSkinCoords;
     ModelTri *pCurTri = (ModelTri *)pGeometry->m_pTris;
     ModelTri *pEndTri = pCurTri + pGeometry->m_nTris;
     DVector points[3];
@@ -35,7 +35,7 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
     for (; pCurTri < pEndTri; ++pCurTri) {
         for (corner = 0; corner < 3; ++corner) {
             ModelVert_t *vertex =
-                (ModelVert_t *)pGeometry->m_pVerts + pCurTri->m_Indices[corner];
+                pGeometry->m_pVerts + pCurTri->m_Indices[corner];
             // The vertex follows the transform of its node.
             MatVMul(&points[corner],
                 (DMatrix *)pGeometry->m_pTransforms + vertex->m_iNode,
@@ -101,8 +101,8 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
 
     *pStream >> pView->m_nVerts;
     *pStream >> pView->m_nBaseVerts;
-    pView->m_pVerts = (ModelVert_t *)dalloc(pView->m_nVerts * 0x1c);
-    pView->m_GeometryMemory += pView->m_nVerts * 0x1c;
+    pView->m_pVerts = (ModelVert_t *)dalloc(pView->m_nVerts * sizeof(*pVertex));
+    pView->m_GeometryMemory += pView->m_nVerts * sizeof(*pVertex);
     pVertex = pView->m_pVerts;
     for (i = 0; i < pView->m_nVerts; ++i) {
         pStream->Read(pVertex->m_Pos, 12);
@@ -144,7 +144,7 @@ static void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
     pStream->Read(pNode->m_pDeformVerts, pNode->m_nDeformVerts * 2);
     *pStream >> pNode->m_nChildren;
 
-    childBytes = pNode->m_nChildren * 0x38;
+    childBytes = pNode->m_nChildren * sizeof(*pNode->m_pChildren);
     pNode->m_pChildren = (ModelNode *)dalloc(childBytes);
     pOwner->m_GeometryMemory += childBytes;
     memset(pNode->m_pChildren, 0, childBytes);
@@ -185,7 +185,7 @@ static void model_LoadAnimNode(Model *pModel,
         memset(pNode->m_pChildren, 0, pModelNode->m_nChildren * sizeof(AnimNodeAnimationView));
         for (i = 0; i < pModelNode->m_nChildren; ++i) {
             model_LoadAnimNode(pModel, pAnimation,
-                (AnimNodeAnimationView *)((char *)pNode->m_pChildren + i * sizeof(AnimNodeAnimationView)),
+                &pNode->m_pChildren[i],
                 pNode,
                 &pModelNode->m_pChildren[i],
                 pStream);
@@ -509,7 +509,7 @@ static unsigned long model_CalcNumNodes(ModelFlaggedNodeView *node, unsigned lon
         count = 0;
     for (i = 0; i < node->m_nChildren; ++i) {
             count += model_CalcNumNodes(
-                (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), flagsOnly);
+                &node->m_pChildren[i], flagsOnly);
     }
     return count;
 }
@@ -519,15 +519,14 @@ static void model_FillNodeList(ModelFlaggedNodeOwnerView *owner,
                         ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    ((ModelNode *)node)->m_NodeIndex = (unsigned short)*index;
+    node->m_NodeIndex = (unsigned short)*index;
     ((ModelFlaggedNodeView **)owner->m_FlatNodeList)[*index] = node;
     ++*index;
 
     i = 0;
     if (i < node->m_nChildren) {
         do {
-            ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
-                ((unsigned char *)node->m_pChildren + i * 0x38);
+            ModelFlaggedNodeView *child = &node->m_pChildren[i];
             model_FillNodeList(owner, child, index);
             ++i;
         } while (i < node->m_nChildren);
@@ -545,7 +544,7 @@ static void model_FillDNodeList(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNo
     if (i < node->m_nChildren) {
         do {
             model_FillDNodeList(owner,
-                (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), index);
+                &node->m_pChildren[i], index);
             ++i;
         } while (i < node->m_nChildren);
     }
@@ -559,7 +558,7 @@ static void model_FillAnimNodeList(ModelNodeArrayOwnerView *owner, ModelNodeStor
     ++*index;
     if (((ModelNodeStorageOwnerView *)node->m_pNode)->m_nChildren <= 0) return;
     do {
-        model_FillAnimNodeList(owner, (ModelNodeStorageView *)((char *)node->m_pChildren + i * sizeof(AnimNodeAnimationView)), index);
+        model_FillAnimNodeList(owner, &node->m_pChildren[i], index);
         ++i;
     } while (i < ((ModelNodeStorageOwnerView *)node->m_pNode)->m_nChildren);
 }
@@ -575,7 +574,7 @@ static void model_FillAnimDNodeList(void *animation, ModelAnimNodeView *node, un
     if (i < ((ModelAnimModelNodeFlagsView *)node->m_pNode)->m_nChildren) {
         do {
             model_FillAnimDNodeList(animation,
-                (ModelAnimNodeView *)((char *)node->m_pChildren + i * sizeof(AnimNodeAnimationView)), index);
+                &node->m_pChildren[i], index);
             ++i;
         } while (i < ((ModelAnimModelNodeFlagsView *)node->m_pNode)->m_nChildren);
     }

@@ -9,7 +9,7 @@
 // Back-evolution: ClientDE (released client_de.h) instead of ILTClient; no CreateSurfaceFromString /
 //   GetSurfaceAlpha slots; CisSurface is 0x28 bytes (no m_Alpha; sb_Init size); LT1 builds a 32-entry
 //   5-bit -> 8-bit colour table first (no seed has it; binary-derived); text manager init via tmgr_Init.
-// Ours: comments, the names g_ColorScale5To8 and tmgr_Init's argument type.
+// Ours: comments and the name g_ColorScale5To8.
 
 // OURS: Win32 types precede the used StdLith list/bank umbrella; keep its CRT ASSERT policy before the engine fallback.
 #include <windows.h>
@@ -34,7 +34,7 @@ static StructBank	g_SurfaceBank;			// Client.exe 0x8f790 (A) name; file-local (s
 CisSurface	g_ScreenSurface;				// Client.exe 0x8f7b0 (A) name (m_Flags at 0x8f7cc)
 static DBYTE	g_MaskLookup[257];			// Client.exe 0x8f7d8 (A) name; size from the memset; file-local (static) in AVP2/Jupiter
 
-void	tmgr_Init(ClientDE *pClientDE);		// Client.exe 0x670d0 (A) name (text manager)
+void	tmgr_Init(ClientDE *pClientDE);		// Client.exe 0x670d0 (Shogo Mac tmgr_Init(ClientDE *))
 
 extern RenderStruct_t g_Render;
 // Shogo Mac calls r_GetRenderStruct for both screen blits (0x86608/58, 0x8746c/b8).
@@ -57,14 +57,8 @@ static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *
 static DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480 (A) name
 static DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80 (A,J) name
 
-// LT1 fixed 16-bit conversion. Native helper name is uncertain (OURS).
-inline WORD cis_ConvertColor(HDECOLOR color) {
- if(!g_pCisRenderStruct->GetBufferFormat())
-  return (WORD)(((color>>3)&0x1f)|((color>>5)&0x7e0)|((color>>8)&0xf800));
- return (WORD)(((color>>9)&0x7c00)|((color>>3)&0x1f)|((color>>6)&0x3e0));
-}
-inline void cis_SetTransparentColor(HDECOLOR color) { g_TransparentColor.wVal=cis_ConvertColor(color); }
-inline void cis_SetSolidColor(HDECOLOR color) { g_SolidColor.wVal=cis_ConvertColor(color); }
+inline void cis_SetTransparentColor(HDECOLOR color) { g_TransparentColor.wVal=ColorToWord(color); }
+inline void cis_SetSolidColor(HDECOLOR color) { g_SolidColor.wVal=ColorToWord(color); }
 // Slot functions (types of the released client_de.h ClientDE members).
 static HDECOLOR	cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
 static void	cis_DeleteColor(HDECOLOR hColor);
@@ -310,7 +304,7 @@ static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
 //   DrawFn = DDWORD (*)(WORD *src, WORD *dest, DDWORD srcPitchPixels,
 //                      DDWORD destPitchPixels, DRect *srcRect, DRect *destRect)
 //   CisSurface, g_ScreenSurface, g_pCisRenderStruct, g_pMask, g_MaskLookup[257]
-//   GenericColor g_TransparentColor, g_SolidColor; WORD cis_ConvertColor(HDECOLOR)
+//   GenericColor g_TransparentColor, g_SolidColor; WORD ColorToWord(HDECOLOR)
 //   WORD *cis_LockSurface(CisSurface *, DDWORD &pixelPitch)
 //   void cis_UnlockSurface(CisSurface *)
 //   cis_ClipRectsNonScaled(..., LTRect *srcRect, LTRect *destRect)
@@ -1051,7 +1045,7 @@ static BOOL cis_RestoreSurface(CisSurface *pSurface)
 	// Reoptimize it...
 	if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
 	{
-		color = cis_ConvertColor(pSurface->m_OptimizedTransparentColor);
+		color = ColorToWord(pSurface->m_OptimizedTransparentColor);
 		DBOOL bTransparent = GETT(pSurface->m_OptimizedTransparentColor);	// OURS name; byte-sized flag (native: shr 31 / test cl,1)
 		if(!bTransparent)
 			color = 0xFFFFFFFF;
@@ -1215,7 +1209,7 @@ static DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRec
     if(!pSurface->m_Width || !pSurface->m_Height)
         pRect->left = pRect->top = pRect->right = pRect->bottom = 0;
 
-    theColor = cis_ConvertColor(hColor);
+    theColor = ColorToWord(hColor);
 
     while(pRect->left < (int)pSurface->m_Width &&
           IsVertSpanSolidColor(pBuffer + pRect->left, theColor,
@@ -1247,7 +1241,7 @@ static DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor)
  pSurface->m_Flags|=SURFFLAG_OPTIMIZED;
  pSurface->m_OptimizedTransparentColor=hTransparentColor;
  if(g_pCisRenderStruct && g_pCisRenderStruct->m_bInitted) {
-  DDWORD color=cis_ConvertColor(hTransparentColor);
+  DDWORD color=ColorToWord(hTransparentColor);
   if(!(pSurface->m_OptimizedTransparentColor & COLOR_TRANSPARENCY_MASK)) color=0xffffffff;
   return g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer,color)?LT_OK:LT_ERROR;
  }
@@ -1374,7 +1368,7 @@ static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
 }
 
 // OURS: body reconstructed from cis_GetPixel's LT1 conversion; Shogo Mac calls WordToColor here.
-static inline HDECOLOR cis_ConvertWordToColor(WORD pixel)
+static inline HDECOLOR WordToColor(WORD pixel)
 {
  if(!g_pCisRenderStruct->GetBufferFormat())
   return (g_ColorScale5To8[pixel>>11]<<16) |
@@ -1400,7 +1394,7 @@ DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
         RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
 
     pixel = pBuffer[y * pSurface->m_Pitch + x];
-    *color = cis_ConvertWordToColor(pixel);
+    *color = WordToColor(pixel);
 
     g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
     return LT_OK;
@@ -1419,7 +1413,7 @@ DRESULT cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color)
     if(!pBuffer)
         RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
 
-    pBuffer[y * pSurface->m_Pitch + x] = cis_ConvertColor(color);
+    pBuffer[y * pSurface->m_Pitch + x] = ColorToWord(color);
     g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
     return LT_OK;
 }
@@ -1468,8 +1462,8 @@ static DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
 	if(!g_pCisRenderStruct)
 		RETURN_ERROR(1, DrawSurfaceSolidColor, LT_NOTINITIALIZED);
 
-	g_TransparentColor.wVal = cis_ConvertColor(hTransColor);
-	g_SolidColor.wVal = cis_ConvertColor(hFillColor);
+	g_TransparentColor.wVal = ColorToWord(hTransColor);
+	g_SolidColor.wVal = ColorToWord(hFillColor);
 	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_SolidColorDraw);
 }
 
@@ -1480,7 +1474,7 @@ static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMa
 		RETURN_ERROR(1, DrawSurfaceMasked, LT_NOTINITIALIZED);
 
 	g_pMask = (CisSurface*)hMask;
-	g_TransparentColor.wVal = cis_ConvertColor(hColor);
+	g_TransparentColor.wVal = ColorToWord(hColor);
 	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_MaskedDraw);
 }
 
@@ -1498,7 +1492,7 @@ static DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc
 	if(!g_pCisRenderStruct)
 		RETURN_ERROR(1, DrawSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
 
-	g_TransparentColor.wVal = cis_ConvertColor(hColor);
+	g_TransparentColor.wVal = ColorToWord(hColor);
 	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_TransparentDraw);
 }
 
@@ -1586,7 +1580,7 @@ static DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor) {
  CisSurface *pDest=(CisSurface*)hDest;
  DDWORD pitch;
  if(!g_pCisRenderStruct) RETURN_ERROR(1,FillRect,LT_NOTINITIALIZED);
- WORD color=cis_ConvertColor(hColor);
+ WORD color=ColorToWord(hColor);
  if(!pDest) RETURN_ERROR(1,FillRect,DE_INVALIDPARAMS);
  if(pRect) {
   tempRect.left=tempRect.top=0; tempRect.right=pDest->m_Width; tempRect.bottom=pDest->m_Height;

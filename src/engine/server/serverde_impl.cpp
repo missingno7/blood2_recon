@@ -1286,7 +1286,7 @@ static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
     DLink *pCur;
     DObject *pObj;
     ObjectLink *pLink;
-    float dist, distSqr;    // OURS: squared-distance local as at debug 0x518e4.
+    float dist, distSqr;    // distSqr: squared-distance local as at Shogo debug 0x518e4.
 
     pStackPos = nodeStack;
 
@@ -1322,17 +1322,17 @@ NextNode:
     dist = DIST_TO_PLANE(*g_pSphereTouchPos, *pNode->m_pNode->m_pPlane);
     if(dist < -g_SphereTouchRadius)
     {
-        pNode = pNode->m_Sides[0];
+        pNode = pNode->m_Sides[BackSide];
     }
     else if(dist > g_SphereTouchRadius)
     {
-        pNode = pNode->m_Sides[1];
+        pNode = pNode->m_Sides[FrontSide];
     }
     else
     {
-        *pStackPos = pNode->m_Sides[0];
+        *pStackPos = pNode->m_Sides[BackSide];
         pStackPos++;
-        pNode = pNode->m_Sides[1];
+        pNode = pNode->m_Sides[FrontSide];
     }
 
     goto NextNode;
@@ -1480,7 +1480,7 @@ static DRESULT si_GetPropReal(char *pPropName, float *pRet)
     pEntry = _FindProp(pPropName);
     if(pEntry && pEntry->m_Type == PT_REAL)
 	{
-        pValue = (float*)pEntry->m_String;
+        pValue = &PROP_FLOAT(pEntry);
         *pRet = *pValue;
 		return LT_OK;
 	}

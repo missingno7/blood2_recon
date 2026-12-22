@@ -2499,7 +2499,7 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 	FastNode_t *pNode;
 	DLink *pListHead, *pCur;
 	DObject *pObject;
-	float radiusSqr, negRadius, dist;
+	float radiusSqr, negRadius, dist; // OURS: signed center-to-plane distance.
 	DDWORD i;
 
 	negRadius = -radius;
@@ -2521,7 +2521,7 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 
 				pStackPos--;
 				pNode = *pStackPos;
-	}
+			}
 
 			for(pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)
 			{
@@ -2533,55 +2533,55 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 				{
 					pObject->m_Flags |= FLAG_INTERNAL2;
 
-				if(*nOutObjects < nInObjects)
-				{
-					inObjects[*nOutObjects] = pObject;
-					++(*nOutObjects);
-				}
+					if(*nOutObjects < nInObjects)
+					{
+						inObjects[*nOutObjects] = pObject;
+						++(*nOutObjects);
+					}
 
-				++(*nFound);
+					++(*nFound);
+				}
 			}
-		}
 
 			dist = DIST_TO_PLANE(*pCenter, *pNode->m_pNode->m_pPlane);
 			if(dist > radius)
-		{
-			pNode = pNode->m_Sides[1];
+			{
+				pNode = pNode->m_Sides[FrontSide];
 			}
 			else if(dist < negRadius)
-		{
-			pNode = pNode->m_Sides[0];
+			{
+				pNode = pNode->m_Sides[BackSide];
 			}
 			else
 			{
-				*pStackPos = pNode->m_Sides[0];
+				*pStackPos = pNode->m_Sides[BackSide];
 				pStackPos++;
-		pNode = pNode->m_Sides[1];
-	}
-}
-	}
-	else
-	{
-	// Just search them all.
-	for(i=0; i < NUM_OBJECTTYPES; i++)
-	{
-		pListHead = &g_pClientMgr->m_ObjectMgr.m_ObjectLists[i].m_Head;
-		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
-		{
-				pObject = (DObject*)pCur->m_pData;
-
-				if(VEC_DISTSQR(pObject->m_Pos, *pCenter) < radiusSqr)
-			{
-				if(*nOutObjects < nInObjects)
-				{
-					inObjects[*nOutObjects] = pObject;
-					++(*nOutObjects);
-				}
-
-				++(*nFound);
+				pNode = pNode->m_Sides[FrontSide];
 			}
 		}
 	}
+	else
+	{
+		// Just search them all.
+		for(i=0; i < NUM_OBJECTTYPES; i++)
+		{
+			pListHead = &g_pClientMgr->m_ObjectMgr.m_ObjectLists[i].m_Head;
+			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+			{
+				pObject = (DObject*)pCur->m_pData;
+
+				if(VEC_DISTSQR(pObject->m_Pos, *pCenter) < radiusSqr)
+				{
+					if(*nOutObjects < nInObjects)
+					{
+						inObjects[*nOutObjects] = pObject;
+						++(*nOutObjects);
+					}
+
+					++(*nFound);
+				}
+			}
+		}
 	}
 
 	return LT_OK;

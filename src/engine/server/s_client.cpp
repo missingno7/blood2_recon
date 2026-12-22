@@ -1652,12 +1652,12 @@ static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket)
 Client* sm_FindClient(CServerMgr *pServerMgr, CBaseConn *connID)
 {
     DLink *pCur;
-    // OURS: Keep the list sentinel explicit across the client scan.
-    DLink *pHead;
+    // Jupiter sm_FindClient uses pListHead for the client list sentinel.
+    DLink *pListHead;
 	Client *pClient;
 
-    pHead = &pServerMgr->m_Clients.m_Head;
-    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)
+    pListHead = &pServerMgr->m_Clients.m_Head;
+    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
         if(pClient->m_ConnectionID == connID)
@@ -1669,18 +1669,18 @@ Client* sm_FindClient(CServerMgr *pServerMgr, CBaseConn *connID)
 
 
 // The client created for a recorded client ID by demo playback (OURS: name).
-Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id)
+Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD virtualID)
 {
     DLink *pCur;
-    // OURS: Keep the list sentinel explicit across the client scan.
-    DLink *pHead;
+    // The client list sentinel, named as in sm_FindClient.
+    DLink *pListHead;
     Client *pClient;
 
-    pHead = &pServerMgr->m_Clients.m_Head;
-    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)
+    pListHead = &pServerMgr->m_Clients.m_Head;
+    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
-        if(pClient->m_VirtualID == id)
+        if(pClient->m_VirtualID == virtualID)
             return pClient;
     }
 

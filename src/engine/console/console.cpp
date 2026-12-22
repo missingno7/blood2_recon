@@ -3,7 +3,7 @@
 // Original file hypothesis: Console.cpp, from the Client.exe console-function cluster.
 // Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).
 // Names/signatures: Shogo Mac/Linux sibling symbols and Blood II caller/disassembly evidence.
-// Layout names/fields for ConsoleState and TextLine are OURS, inferred from disassembly offsets.
+// Shogo Mac names CConsole and CCommandBox. TextLine (CTextLine there), its list and the field names are OURS.
 // con_PrintString inserts at the tail of the circular line list.
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,9 +40,9 @@ struct RenderStruct_t;
 #include "engine_vars.h"
 #include "client_console.h"
 struct CConsole;
-class CConCommandBox {
+class CCommandBox {
 public:
-    CConCommandBox();
+    CCommandBox();
     void Term();
     void Draw();
     void OnKeyPress(char key);
@@ -54,7 +54,7 @@ public:
     CConsole *console;
     uint32 flashTime;
 };
-typedef char ConsoleCommandBoxSize[(sizeof(CConCommandBox)==0x128)?1:-1];
+typedef char ConsoleCommandBoxSize[(sizeof(CCommandBox)==0x128)?1:-1];
 // OURS list layout view, operations from GoodLinkList.h.
 struct ConsoleTextList {
     uint32 lineCount;
@@ -143,7 +143,7 @@ struct CConsole {
     int visibleLines;
     HistoryEntry *history;
     int historyPosition, historyCount;
-    CConCommandBox commandBox;
+    CCommandBox commandBox;
     void (*commandHandler)(char *);
     uint32 unknown394;
 };
@@ -204,7 +204,7 @@ static inline void con_WordFill(WORD *dest,WORD color,uint32 count)
     }
 }
 
-// OURS: Windows name uncertain. Mac con_BorderedRectangle at 76c64ff uses the same helpers.
+// Shogo Mac con_BorderedRectangle at 0x76c30 uses the same fill and color helpers.
 static void con_BorderedRectangle(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
 {
     WORD fillPixel=con_ColorrefToWord(fill,pRender);
@@ -442,7 +442,7 @@ static void con_AddCommandToList(CConsole *p,char *command)
         if(++p->historyPosition>=p->historyCount) p->historyPosition=0;
     }
 }
-CConCommandBox::CConCommandBox()
+CCommandBox::CCommandBox()
 {
     text[0]=0;
     color=0xffb4b4;
@@ -452,12 +452,12 @@ CConCommandBox::CConCommandBox()
     flashTime=500;
 }
 
-void CConCommandBox::Term()
+void CCommandBox::Term()
 {
     console=0;
 }
 
-void CConCommandBox::Draw()
+void CCommandBox::Draw()
 {
     if(!console || !console->render)
         return;
@@ -473,7 +473,7 @@ void CConCommandBox::Draw()
         console->fontPitch,console->metrics,console->metrics+FONT_WIDTHS,console->metrics[FONT_BITMAP_HEIGHT]);
 }
 
-void CConCommandBox::OnKeyPress(char key)
+void CCommandBox::OnKeyPress(char key)
 {
     int length=(int)strlen(text);
     if (key==VK_BACK)

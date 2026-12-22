@@ -39,7 +39,7 @@ static void     w_InitFogTable(FogTable *pTable, WorldBsp *pBsp);
 static void     w_CreateLightTable(LightTable *pTable, WorldBsp *pBsp, DVector *pAmbient);
 static void     w_LightLightTable(DVector *pPos, DVector *pColor, float radius, LightTable *pTable);
 static void     w_InitLightTableFromLightObjects(DStream *pStream, WorldBsp *pBsp, LightTable *pTable);
-static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefault);
+static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefaultLeaf);
 static DDWORD   w_CountFastNodes(Node *pNode);
 static void     w_SetupFastNodes(WorldBsp *pBsp);
 static void     w_DefaultPingFn(void *pUser);
@@ -296,7 +296,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 	void *pEffectData;
 	char *pCommandPos;
 	Counter loadCounter, precalcCounter;
-	DDWORD dummy, dummy2, nPoints, nPlanes, nSurfaces, nPolies, nLeafs, leafListDataSize;
+	DDWORD dummy, nVerts, nPoints, nPlanes, nSurfaces, nPolies, nLeafs, leafListDataSize;
 	DDWORD textureDataLen, curNamePos, polyDataSize, startPos, totalVerts, iCurLeafPoly, iCurListData;
 	DDWORD polyIndex, surfaceIndex, planeIndex, polyDummy, nodePolyIndex, portalDummy;
 	D_WORD i, k, tempWord, nLeafPolies, polyWord, pointIndex, leafIndex;
@@ -333,7 +333,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 	STREAM_READ(pBsp->m_nUserPortals);
 	STREAM_READ(nPolies);
 	STREAM_READ(nLeafs);
-	STREAM_READ(dummy2);
+	STREAM_READ(nVerts);
 	STREAM_READ(leafListDataSize);
 	STREAM_READ(pBsp->m_nLeafLists);
 	STREAM_READ(pBsp->m_nNodes);
@@ -955,20 +955,20 @@ inline FastNode_t* w_FixNode(FastNode_t *pNode)
 {
 	if (pNode != FASTNODE_IN && pNode != FASTNODE_OUT)
 	{
-		if (pNode->m_Sides[0] == FASTNODE_IN)
-			pNode->m_Sides[0] = FASTNODE_OUT;
+		if (pNode->m_Sides[BackSide] == FASTNODE_IN)
+			pNode->m_Sides[BackSide] = FASTNODE_OUT;
 
-		if (pNode->m_Sides[1] == FASTNODE_OUT)
-			pNode->m_Sides[1] = FASTNODE_IN;
+		if (pNode->m_Sides[FrontSide] == FASTNODE_OUT)
+			pNode->m_Sides[FrontSide] = FASTNODE_IN;
 		}
 
 	return pNode;
 }
 
 
-static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefault)
+static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefaultLeaf)
 {
-	FastNode_t *pRet;
+	FastNode_t *pFastNode; // OURS: fast-tree node allocated from the BSP node pool.
 
 	if (pNode == NODE_IN)
 		return FASTNODE_IN;
@@ -976,21 +976,21 @@ static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNod
 		return FASTNODE_OUT;
 
 	if (pNode->m_pPoly->m_pSurface->m_bNoFastNodes > 0)
-		return pDefault;
+		return pDefaultLeaf;
 
-	if (!pNode->m_pLeaf && pNode->m_Sides[1] != NODE_IN && pNode->m_Sides[0] == NODE_OUT)
-		return w_FixNode(w_RecurseAndSetupFastNodes(pNode->m_Sides[1], ppCurNode, pDefault));
+	if (!pNode->m_pLeaf && pNode->m_Sides[FrontSide] != NODE_IN && pNode->m_Sides[BackSide] == NODE_OUT)
+		return w_FixNode(w_RecurseAndSetupFastNodes(pNode->m_Sides[FrontSide], ppCurNode, pDefaultLeaf));
 
-	pRet = *ppCurNode;
+	pFastNode = *ppCurNode;
 	(*ppCurNode)++;
 
-	dl_TieOff(&pRet->m_Objects);
-	pRet->m_pNode = pNode;
-	pNode->m_pFastNode = pRet;
+	dl_TieOff(&pFastNode->m_Objects);
+	pFastNode->m_pNode = pNode;
+	pNode->m_pFastNode = pFastNode;
 
-	pRet->m_Sides[0] = w_RecurseAndSetupFastNodes(pNode->m_Sides[0], ppCurNode, FASTNODE_OUT);
-	pRet->m_Sides[1] = w_RecurseAndSetupFastNodes(pNode->m_Sides[1], ppCurNode, FASTNODE_IN);
-	return w_FixNode(pRet);
+	pFastNode->m_Sides[BackSide] = w_RecurseAndSetupFastNodes(pNode->m_Sides[BackSide], ppCurNode, FASTNODE_OUT);
+	pFastNode->m_Sides[FrontSide] = w_RecurseAndSetupFastNodes(pNode->m_Sides[FrontSide], ppCurNode, FASTNODE_IN);
+	return w_FixNode(pFastNode);
 }
 
 

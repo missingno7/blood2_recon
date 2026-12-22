@@ -5,7 +5,7 @@
 // Original file: input.cpp; LT1 directory and complete native contents are unconfirmed.
 // Seed: pinned AVP2-Reconstructed src/kernel/sys/win/input.cpp; back-evolved to LT1.
 // Region recovery adds the absent binding, lifecycle, tracking and reading algorithms.
-// Names: input_Init and input_IsInitted follow a Jupiter naming hypothesis; native symbols are not recovered.
+// Shogo Mac names input_Init and input_IsInitted; the Win32 body uses DirectInput.
 // OURS: input_Init's int return type is inferred from the verified full-EAX return bytes; the original declaration type remains uncertain.
 // OURS: callback identity follows seed ancestry and the target DirectInput EnumDevices pointer; native scope is uncertain.
 // Client.exe: input_Init 0x2c940; input_IsInitted 0x2ca70.
@@ -17,7 +17,9 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "GoodLinkList.h"
-#include "de_codes.h"
+#include "basetypes_de.h"
+#include "basedefs_de.h"
+#include "concommand.h"
 #include "lasm.h"
 struct ActionDef {
     int m_ActionCode;
@@ -35,12 +37,6 @@ static GUID g_SpecialGuid;
 
 // OURS: measured 0x0c-byte console-variable node; the native class spelling is unknown.
 struct TriggerAction;
-// concommand.h owns DECommandVar_t. Importing it in this DirectInput unit
-// exposes conflicting prerequisites and declarations from the console interface.
-struct DECommandVar_t { char m_Buffer[16]; char *pVarName,*pStringVal; float floatVal; void *hElement; unsigned long m_VarFlags; };
-DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
-void cc_SetConsoleVariable(ConsoleState_t*,char*,char*);
-void cc_HandleCommand(ConsoleState_t*,char*);
 // Class, member and list names: LithTech Jupiter input.cpp (deleting destructor 0x2c8e0, list head 0x90670).
 class CTriggerActionConsoleVar {
 public:
@@ -59,13 +55,10 @@ public:
 // DeviceDef: the recovered region supports the 0x300-byte LT1 layout below.
 // Trigger state names are OURS; native
 // spellings remain uncertain. State fields are constrained by Client oracle accesses.
-struct DeviceObject;
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
-#define INPUTNAME_LEN 100
 #define LTNULL 0
 #define MAX_OBJECT_BINDINGS 150
 #define INPUT_BUFFER_SIZE 64
-#define DIDEVTYPE_JOYSTICK 4
 struct TriggerAction {
     float m_RangeLow, m_RangeHigh;
     char *m_pConsoleString;
@@ -107,7 +100,7 @@ struct DeviceDef {
     LPDIRECTINPUTDEVICE2 m_pDevice;
     char *m_pSpecialName;
     unsigned long m_StateReadSize;
-    char m_InstanceName[100];
+    char m_InstanceName[INPUTNAME_LEN];
     GUID m_InstanceGuid;
     unsigned long m_DeviceType;
     CGLinkedList<TriggerObject *> m_Triggers;
@@ -123,7 +116,7 @@ struct DeviceDef {
       m_dwLastTime=GetTickCount(); m_bSysMouse=FALSE; m_pTrackObjects=0; m_nTrackObjects=0; }
     ~DeviceDef() { GPOS pos; for(pos=m_Triggers;pos;) delete m_Triggers.GetNext(pos); m_Triggers.RemoveAll(); }
     int IsEnabled() {return !!m_pDevice;}
-    int IsJoystick() { return (unsigned char)m_DeviceType == DIDEVTYPE_JOYSTICK; }
+    int IsJoystick() { return GET_DIDEVICE_TYPE(m_DeviceType) == DIDEVTYPE_JOYSTICK; }
 };
 
 void *dsi_GetInstanceHandle();
@@ -135,19 +128,9 @@ static BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 void dsi_PrintToConsole(char *format, ...);
 static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 
-// OURS: measured link-only object view; the next link is at +0xd0.
-struct DeviceObject {
-    unsigned long m_DeviceType; char m_DeviceName[128];
-    unsigned long m_ObjectType; char m_ObjectName[64]; float m_RangeLow,m_RangeHigh;
-    DeviceObject *m_pNext;
-};
+// Device bindings use the public basedefs_de.h records.
 
-// OURS: Jupiter-derived name hypothesis; verified data offsets are limited to
-// the list head, DeviceDef::m_InstanceName and DeviceDef::m_pNext.
-void dsi_PrintToConsole(char *format, ...);
-
-// OURS: name follows the Jupiter input API; the measured DeviceDef fields are
-// m_pDevice +0, tracking flags +0x2e4/+0x2e8, track storage +0x2ec, and link +0x2fc.
+// OURS: name follows the Jupiter input API. The per-device tracking storage belongs to DeviceDef.
 static int input_SetupDeviceFormats(DeviceDef *pDevice);
 
 // OURS: Jupiter/AVP2 family names and loop semantics; offsets and type-byte compare
@@ -156,33 +139,8 @@ class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
 
 // OURS: AVP2-derived LT1 trigger creation path; Blood II binary match remains the test.
 
-// Released LT1 API records from basedefs_de.h, reproduced locally to retain the
-// accepted OURS DeviceObject tag. Field spelling is released source; comments ours.
-// basedefs_de.h defines GameAction_t and DeviceBinding_t. Using all the released
-// input declarations changes three exact input functions.
-typedef struct GameAction_t { int nActionCode; char strActionName[30]; float nRangeLow,nRangeHigh; struct GameAction_t* pNext; } GameAction;
-typedef struct DeviceBinding_t { char strDeviceName[100],strTriggerName[100]; float nScale,nRangeScaleMin,nRangeScaleMax,nRangeScalePreCenterOffset; struct GameAction_t* pActionHead; struct DeviceBinding_t* pNext; } DeviceBinding;
-typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128]; unsigned long m_ControlType; char m_ControlName[64]; unsigned long m_InputValue; } DeviceInput;
-#define MAX_INPUT_BUFFER_SIZE 32
-#define DEVICETYPE_KEYBOARD 1
-#define DEVICETYPE_MOUSE 2
-#define DEVICETYPE_JOYSTICK 4
-#define DEVICETYPE_UNKNOWN 8
-#define CONTROLTYPE_UNKNOWN 0
-#define CONTROLTYPE_XAXIS 1
-#define CONTROLTYPE_YAXIS 2
-#define CONTROLTYPE_ZAXIS 3
-#define CONTROLTYPE_RXAXIS 4
-#define CONTROLTYPE_RYAXIS 5
-#define CONTROLTYPE_RZAXIS 6
-#define CONTROLTYPE_SLIDER 7
-#define CONTROLTYPE_BUTTON 8
-#define CONTROLTYPE_KEY 9
-#define CONTROLTYPE_POV 10
-#define MAX_ACTIONNAME_LEN 30
 #define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 #define LTLERP(a,b,t) ((a)+((b)-(a))*(t))
-#define SAFE_STRCPY(d,s) {strncpy(d,s,sizeof(d)-1); (d)[sizeof(d)-1]=0;}
 extern int g_DebugLevel;
 // CV names follow seed ancestry; InputRate DWORD identity at 0x90290 remains provisional.
 extern long g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
@@ -193,7 +151,7 @@ static BOOL g_bFoundObject = FALSE;
 static BOOL g_bLookingForSpecial = FALSE;
 static BOOL g_bSpecialGuid = FALSE;
 static DIDEVICEOBJECTINSTANCE g_DeviceEnumFindings = {0};
-static ConsoleState		*g_pInputConsoleState = 0;
+static ConsoleState_t		*g_pInputConsoleState = 0;
 static CTriggerActionConsoleVar *g_lstTriggerActionConsoleVariables = NULL;
 static HWND g_InputHWND = NULL;
 static LPDIRECTINPUT g_pDirectInput = NULL;
@@ -211,7 +169,7 @@ static DeviceBinding *input_GetDeviceBindings(unsigned long);
 static void input_FreeDeviceBindings(DeviceBinding*);
 static int input_StartDeviceTrack(InputMgr_t*,unsigned long,unsigned long);
 static int input_TrackDevice(DeviceInput*,unsigned long*);
-static DeviceObject *input_GetDeviceObjects(unsigned long);
+static DeviceObject_t *input_GetDeviceObjects(unsigned long);
 static int input_GetDeviceName(unsigned long,char*,unsigned long);
 static int input_IsDeviceEnabled(char*);
 static int input_ShowDeviceObjects(char*);
@@ -731,7 +689,7 @@ inline char *CTriggerActionConsoleVar::GetCommandName() {
  return m_pTriggerAction->m_pAction->m_ActionName;
 }
 
-inline void CTriggerActionConsoleVar::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
+inline void CTriggerActionConsoleVar::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar(g_pInputConsoleState,GetCommandName());}
 
 // OURS: null-first like GetCommandName; Client.exe 0x2cf10 inlines it with the null case as the fall-through
 // (fldz, jmp) and the node load after it at all three console-variable sites of input_ReadInput.
@@ -742,7 +700,7 @@ inline float CTriggerActionConsoleVar::GetFloat() {
 
 inline void CTriggerActionConsoleVar::SetFloat(float val) {
  char text[100]; if(m_pTriggerAction) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
- cc_SetConsoleVariable((ConsoleState_t*)g_pInputConsoleState,GetCommandName(),text); }
+ cc_SetConsoleVariable(g_pInputConsoleState,GetCommandName(),text); }
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
@@ -809,13 +767,14 @@ void input_Term(InputMgr_t *pMgr)
 	g_ActionDefHead.m_pPrev = g_ActionDefHead.m_pNext = &g_ActionDefHead;
 }
 
-int input_Init(InputMgr_t *pMgr, ConsoleState *pState)
+int input_Init(InputMgr_t *pMgr, ConsoleState_t *pState)
 {
 	HRESULT hResult;
 	g_InputHWND = (HWND)dsi_GetMainWindow();
 	g_pInputConsoleState = pState;
     hResult = DirectInputCreate((HINSTANCE)dsi_GetInstanceHandle(), DIRECTINPUT_VERSION, &g_pDirectInput, 0);
     if (hResult != DI_OK) {
+        // Fall back to the DirectInput 3 interface.
         hResult = DirectInputCreate((HINSTANCE)dsi_GetInstanceHandle(), 0x300, &g_pDirectInput, 0);
         if (hResult != DI_OK)
             return 0;
@@ -1105,7 +1064,7 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 				while (pAction != LTNULL) {
 					if (pAction->m_pConsoleString &&
 						pTrigger->m_bJustWentDown && g_pInputConsoleState) {
-						cc_HandleCommand((ConsoleState_t *)g_pInputConsoleState,
+						cc_HandleCommand(g_pInputConsoleState,
 							pAction->m_pConsoleString);
 					} else if (pAction->m_pAction != LTNULL) {
 						actionCode = pAction->m_pAction->m_ActionCode;
@@ -1250,7 +1209,7 @@ void input_AddAction(InputMgr_t *pMgr, const char *pActionName, int code)
     pDef->m_pPrev = g_ActionDefHead.m_pPrev;
     pDef->m_pNext = &g_ActionDefHead;
     pDef->m_pPrev->m_pNext = pDef->m_pNext->m_pPrev = pDef;
-    strncpy(pDef->m_ActionName, pActionName, 30);
+    strncpy(pDef->m_ActionName, pActionName, MAX_ACTIONNAME_LEN);
     pDef->m_ActionCode = code;
 }
 
@@ -1859,10 +1818,10 @@ static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID
 {
     HRESULT hResult;
     DIPROPRANGE dipr;
-    DeviceObject ***pppList = (DeviceObject ***)pvRef;
+    DeviceObject_t ***pppList = (DeviceObject_t ***)pvRef;
 
-    **pppList = new DeviceObject;
-    memset(**pppList, 0, sizeof(DeviceObject));
+    **pppList = new DeviceObject_t;
+    memset(**pppList, 0, sizeof(DeviceObject_t));
 
     if (pObj->guidType == GUID_XAxis)
         (**pppList)->m_ObjectType = CONTROLTYPE_XAXIS;
@@ -1907,13 +1866,13 @@ static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID
 }
 
 // FUNCTION: Client.exe 0x2f890
-static DeviceObject *input_GetDeviceObjects(unsigned long nDeviceFlags)
+static DeviceObject_t *input_GetDeviceObjects(unsigned long nDeviceFlags)
 {
     HRESULT hResult = DI_OK;
     unsigned long nCurrentDeviceType = 0;
     DeviceDef *pDevice = LTNULL;
-    DeviceObject *pList = LTNULL;
-    DeviceObject *pListPtr = LTNULL;
+    DeviceObject_t *pList = LTNULL;
+    DeviceObject_t *pListPtr = LTNULL;
     int nJoysticksFound = 0;
 
     for (;;) {
@@ -1944,7 +1903,7 @@ static DeviceObject *input_GetDeviceObjects(unsigned long nDeviceFlags)
 
         if (pDevice->m_pDevice) {
             g_pCurrentEnumDevice = pDevice;
-            DeviceObject **ppList = &pList;
+            DeviceObject_t **ppList = &pList;
             hResult = pDevice->m_pDevice->EnumObjects(DeviceObjectListProc, &ppList, DIDFT_ALL);
             g_pCurrentEnumDevice = LTNULL;
         }
@@ -1961,13 +1920,12 @@ static DeviceObject *input_GetDeviceObjects(unsigned long nDeviceFlags)
     }
 }
 
-// OURS: Jupiter-derived body with the only observed member at +0xd0. The native
-// DeviceObject declaration and the function's static/global linkage are uncertain.
-static void input_FreeDeviceObjects(DeviceObject *pObjectList)
+// The SDK m_pNext link is saved before deleting the current object. OURS: linkage.
+static void input_FreeDeviceObjects(DeviceObject_t *pObjectList)
 {
-    DeviceObject *pObject = pObjectList;
+    DeviceObject_t *pObject = pObjectList;
     while (pObject) {
-        DeviceObject *pNext = pObject->m_pNext;
+        DeviceObject_t *pNext = pObject->m_pNext;
         delete pObject;
         pObject = pNext;
     }
@@ -2009,8 +1967,8 @@ static BOOL input_ShowDeviceObjects(char *sDeviceName)
 {
     HRESULT hResult = DI_OK;
     DeviceDef *pDevice = LTNULL;
-    DeviceObject *pList = LTNULL;
-    DeviceObject *pListPtr = LTNULL;
+    DeviceObject_t *pList = LTNULL;
+    DeviceObject_t *pListPtr = LTNULL;
 
     if (sDeviceName == LTNULL)
         return FALSE;
@@ -2022,7 +1980,7 @@ static BOOL input_ShowDeviceObjects(char *sDeviceName)
         return FALSE;
 
     g_pCurrentEnumDevice = pDevice;
-    DeviceObject **ppList = &pList;
+    DeviceObject_t **ppList = &pList;
     hResult = pDevice->m_pDevice->EnumObjects(DeviceObjectListProc, &ppList, DIDFT_ALL);
     if (hResult != DI_OK)
         return FALSE;
@@ -2036,9 +1994,9 @@ static BOOL input_ShowDeviceObjects(char *sDeviceName)
         pListPtr = pListPtr->m_pNext;
     }
 
-    DeviceObject *pObject = pList;
+    DeviceObject_t *pObject = pList;
     while (pObject != LTNULL) {
-        DeviceObject *pNext = pObject->m_pNext;
+        DeviceObject_t *pNext = pObject->m_pNext;
         delete pObject;
         pObject = pNext;
     }
@@ -2056,7 +2014,7 @@ static int input_ShowInputDevices()
 }
 
 struct InputInterface {
-    int (*Init)(InputMgr_t*,ConsoleState*);
+    int (*Init)(InputMgr_t*,ConsoleState_t*);
     void (*Term)(InputMgr_t*);
     BOOL (*IsInitted)(InputMgr_t*);
     void (*ListDevices)(InputMgr_t*);
@@ -2074,8 +2032,8 @@ struct InputInterface {
     int (*StartDeviceTrack)(InputMgr_t*,unsigned long,unsigned long);
     int (*TrackDevice)(DeviceInput*,unsigned long*);
     int (*EndDeviceTrack)();
-    DeviceObject *(*GetDeviceObjects)(unsigned long);
-    void (*FreeDeviceObjects)(DeviceObject*);
+    DeviceObject_t *(*GetDeviceObjects)(unsigned long);
+    void (*FreeDeviceObjects)(DeviceObject_t*);
     int (*GetDeviceName)(unsigned long,char*,unsigned long);
     int (*IsDeviceEnabled)(char*);
     int (*ShowDeviceObjects)(char*);

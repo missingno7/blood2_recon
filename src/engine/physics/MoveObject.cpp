@@ -1325,17 +1325,17 @@ void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList
 		dist = DIST_TO_PLANE(pState->m_vMoveCenter, *pNode->m_pNode->m_pPlane);
 		if(dist < -pState->m_fMoveRadius)
 		{
-			pNode = pNode->m_Sides[0];
+			pNode = pNode->m_Sides[BackSide];
 		}
 		else if(dist > pState->m_fMoveRadius)
 		{
-			pNode = pNode->m_Sides[1];
+			pNode = pNode->m_Sides[FrontSide];
 		}
 		else
 		{
-			*pStackPos = pNode->m_Sides[1];
+			*pStackPos = pNode->m_Sides[FrontSide];
 			pStackPos++;
-			pNode = pNode->m_Sides[0];
+			pNode = pNode->m_Sides[BackSide];
 		}
 	}
 }
@@ -1405,8 +1405,7 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 {
 	MoveState moveState;
 	DVector vNewPos, vTemp;
-	float fDiff, fOldPos, fLow, fHigh, fMove;	// fMove: half the free range, its own local, not fDiff
-												// (Shogo debug 0x38943 [ebp-0x88]; the match needs it). OURS: name
+	float fDiff, fOldPos, fLow, fHigh, fHalfFreeRange; // OURS: the name fHalfFreeRange. A separate local, not fDiff (Shogo debug 0x38943).
 	DObject *pObj;
 
 	pObj = pState->m_pObj;
@@ -1441,8 +1440,8 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 		if(fOldPos - fDiff < fLow)
 		{
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fMove = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] -= fMove;
+			fHalfFreeRange = (fHigh - fLow) * 0.5f;
+			vNewPos[nDim] -= fHalfFreeRange;
 		}
 		else
 		{
@@ -1454,22 +1453,22 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 			VEC_COPY(vTemp, pObj->m_Pos);
 			fLow = vTemp[nDim];
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fMove = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] += fMove;
+			fHalfFreeRange = (fHigh - fLow) * 0.5f;
+			vNewPos[nDim] += fHalfFreeRange;
 		}
 	}
 	else
 	{
 		VEC_COPY(vNewPos, pObj->m_Pos);
-		fMove = (fHigh - fLow) * 0.5f;
-		vNewPos[nDim] -= fMove;
+		fHalfFreeRange = (fHigh - fLow) * 0.5f;
+		vNewPos[nDim] -= fHalfFreeRange;
 	}
 
 	// Center object...
 	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
 	// Set the dim...
-	pObj->m_Dims[nDim] += fMove;
+	pObj->m_Dims[nDim] += fHalfFreeRange;
 }
 
 

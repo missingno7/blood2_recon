@@ -756,3 +756,27 @@ nafxcw  strex dlgcomm timecore list_s list_p plex map_pp map_sp cmdtarg afxmem w
 | b2nmsrv_nm | `81c88ca88e46550442bd86080c2de009d36172c6e12564ec2f3887377b2e8715` |
 
 </details>
+
+## Object counts of the Rich record
+
+LINK 5.10 writes one entry per tool into the header, with the number of objects that carry its mark. VC5 objects carry none, so they
+are counted together under product 0. Controlled links of ima.dll (2026-12-23) show what this number contains: every object of the command
+line, also one whose code the linker drops completely (189 to 190), and every library member that is pulled in, also by dropped code (one
+dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 to 191).
+
+| Program | original | ours | our first-party objects on the command line |
+|---|---|---|---|
+| ima.dll | 189 | 189 | 1 and ImaMgr.lib |
+| softsnd.dll | 258 | 258 | 5, dsndmgr.lib and lith.lib |
+| Server.dll | 426 | 418 | 66, StdLith.lib and rezmgr.lib |
+| Client.exe | 507 | 492 | 101, StdLith.lib and rezmgr.lib |
+| d3d.ren | 261 | 271 | 51 and StdLith.lib |
+| soft.ren | 276 | 275 | 52 and StdLith.lib |
+
+- ima.dll and softsnd.dll agree, with all members that only dropped code pulls in (19 of LIBCMT in softsnd.dll). This supports their file split.
+- d3d.ren: our library members are all in the original program or belong to the group that ima.dll pulls in as well. The original can have
+  had at most 41 first-party objects on the command line. At least ten of our files are parts of other original files.
+- Server.dll and Client.exe have fewer objects than the original. The rest are files or library members whose code the linker dropped.
+- Client.exe counts 60 marked imports of the Miles library against our 59, with equal import tables: one more Miles function was called
+  in code that the linker dropped. No witness names it.
+- The LINK build is 7287 in the originals and 7303 here. Client.exe exports nothing and has no entry for it.

@@ -147,12 +147,12 @@ struct ModelNodeOwnerView
 // Model, as model_GetSkinCoordinates sees it.
 struct ModelGeometryTablesView {
     char ours_pad00[0x98];
-    unsigned char *m_pVerts;
+    ModelVert_t *m_pVerts;
     unsigned long m_nBaseVerts;
     unsigned long m_nTris;
     unsigned short *m_pTris;
     unsigned char *m_pTriUVs;
-    unsigned char *m_pSkinCoords;
+    float *m_pSkinCoords;
     char ours_padb0[0x18];
     float *m_pTransforms;
     char ours_padcc[0x28];

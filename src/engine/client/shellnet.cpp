@@ -86,7 +86,8 @@ extern int g_CV_UpdateRate;
 #define PRELOADTYPE_SPRITE		4
 #define PRELOADTYPE_SOUND		5
 
-// Compression table packets (OURS: names).
+// Compression table packets. CTABLE_START, CTABLE_UPDATE and CTABLE_END occur
+// in the native OnCTablePacket diagnostics. OURS: NUM_CTABLES name.
 #define CTABLE_START			0
 #define CTABLE_UPDATE			1
 #define CTABLE_END				2
@@ -1535,7 +1536,7 @@ static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket)
 			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_UPDATE");
 		}
 
-		nBytes = pPacket->m_Len - pPacket->m_ReadWritePos;
+		nBytes = pPacket->NumBytesToRead();
 		pPacket->ReadRaw(buf, (D_WORD)nBytes);
 		pShell->m_pCTableStreams[index]->Write(buf, nBytes);
 	}
