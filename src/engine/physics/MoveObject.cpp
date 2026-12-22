@@ -67,17 +67,22 @@ template<> inline void _CVector<float>::Norm(float nVal)
 
 // ---------------------------------------------------------------------------------------------
 // Views (OURS) of the world structures this file reads; offsets  from this file's code.
-// Kept local: including world_node.h / world_fast_node.h instead changes the code VC5 produces.
+// The movement code follows the BSP and fast-node links without reading polygons or leaves.
 // ---------------------------------------------------------------------------------------------
 struct FastNode_t;
 struct Node_t
 {
-	DDWORD		m_Flags;			// +0x00 NF_IN|NF_OUT: a leaf
-	DDWORD		m_Unk_04;
-	DPlane		*m_pPlane;			// +0x08
-	DDWORD		m_Unk_0C;
-	FastNode_t	*m_pFastNode;		// +0x10 (s_client.cpp view)
-	WorldBsp	*m_pWorldBsp;		// +0x14 the BSP the node belongs to (ours)
+    DDWORD          m_Flags;            // +0x00 (8 after loading)
+    void            *m_pPoly;           // +0x04 WorldPoly_t
+    DPlane          *m_pPlane;          // +0x08
+    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
+    D_WORD          m_Unknown0E;
+    void            *m_pLeaf;           // +0x10 Leaf_t
+    struct WorldBsp_t *m_pWorldBsp;     // +0x14
+    DVector         m_Center;           // +0x18
+    float           m_Radius;           // +0x24
+    struct FastNode_t *m_pFastNode;     // +0x28
+    struct Node_t   *m_Sides[2];        // +0x2c
 };
 #define NF_IN		1
 #define NF_OUT		2
@@ -85,9 +90,9 @@ struct Node_t
 
 struct FastNode_t
 {
-	DLink		m_Objects;			// +0x00 objects (server objects from the head, client objects from the tail)
-	Node_t		*m_pNode;			// +0x0c
-	FastNode_t	*m_Sides[2];		// +0x10 back, front
+    DLink           m_Objects;          // +0x00
+    struct Node_t   *m_pNode;           // +0x0c
+    struct FastNode_t *m_Sides[2];      // +0x10
 };
 
 struct MOWorldBsp					// WorldBsp_t
@@ -101,8 +106,8 @@ struct MOWorldBsp					// WorldBsp_t
 
 #include "collision_lt1.h"
 
-void	obj_SetupWorldModelTransform(WorldModelInstance *pWorldModel);		// 0x838a (S)
-void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform);	// 0x7b5d (S)
+void	obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel);		// 0x838a (S)
+void	w_TransformWorldModel(WorldModelInstance_t *pWorldModel, DMatrix *pTransform);	// 0x7b5d (S)
 
 #define CF_POSITION			(1<<1)		// (A)
 #define CF_TELEPORT			(1<<9)		// (A)
@@ -115,9 +120,9 @@ void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform)
 
 // Inline helpers (Shogo Linux names; defined with the object headers there).
 // OURS: original identity conversion helper, Shogo Linux ToWorldModel at 0xa60c4.
-inline WorldModelInstance *ToWorldModel(DObject *pObj)
+inline WorldModelInstance_t *ToWorldModel(DObject *pObj)
 {
-    return (WorldModelInstance*)pObj;
+    return (WorldModelInstance_t*)pObj;
 }
 
 inline DDWORD IsPhysical(DDWORD flags)			{return flags & (FLAG_SOLID|FLAG_TOUCH_NOTIFY);}
@@ -213,7 +218,7 @@ void SetObjectStanding(DObject *pObj, DObject *pStandingOn, Node_t *pNode)
 }
 
 
-void RetransformWorldModel(WorldModelInstance *pWorldModel)
+void RetransformWorldModel(WorldModelInstance_t *pWorldModel)
 {
 	if(pWorldModel->m_pWorldData)
 	{
@@ -231,12 +236,12 @@ inline void SetObjectBoundingBox(DObject *pObj, BOOL bTransformWorldModel)
 
 	if(bTransformWorldModel && pObj->HasWorldModel())
 	{
-		RetransformWorldModel((WorldModelInstance*)pObj);
+		RetransformWorldModel((WorldModelInstance_t*)pObj);
 	}
 }
 
 
-void SetupWorldModelDims(WorldModelInstance *pInstance, DMatrix *pTransform)
+void SetupWorldModelDims(WorldModelInstance_t *pInstance, DMatrix *pTransform)
 {
 	DVector pts[8], minPt, maxPt;
 	int i;
@@ -277,7 +282,7 @@ void SetupWorldModelDims(WorldModelInstance *pInstance, DMatrix *pTransform)
 }
 
 
-void InitialWorldModelRotate(WorldModelInstance *pInstance)
+void InitialWorldModelRotate(WorldModelInstance_t *pInstance)
 {
 	obj_SetupWorldModelTransform(pInstance);
 	SetupWorldModelDims(pInstance, &pInstance->m_Transform);
@@ -568,7 +573,7 @@ inline BOOL DoObjectsIntersect(DObject *pObj1, DObject *pObj2,
 	DVector *pObj1MinBox, DVector *pObj1MaxBox, DVector *pObj2MinBox, DVector *pObj2MaxBox,
 	float boxTolerance, BOOL *bWorldModel)
 {
-	WorldModelInstance *pWorldModel;
+	WorldModelInstance_t *pWorldModel;
 	DVector *pOtherMinBox, *pOtherMaxBox;
 
 	if(!DoBoxesIntersect(*pObj1MinBox, *pObj1MaxBox, *pObj2MinBox, *pObj2MaxBox, boxTolerance))
@@ -803,7 +808,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// See if the blocker collides with the mover at any point during the move...
 		if(CollideAgainstWorld(pState,
-		(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pWorldBsp, 
+		(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pWorldBsp,
 		pTestObj,
 		pos1,
 		pos2, 
@@ -865,7 +870,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// Move the object into the worldobject to see how far it can get...
 		if(CollideAgainstWorld(pState, 
-		(ToWorldModel(pTestObj))->m_pWorldData->m_pWorldBsp, 
+		(ToWorldModel(pTestObj))->m_pWorldData->m_pWorldBsp,
 		pState->m_pObj,
 		startPos, pos2, 
 		!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
@@ -1474,7 +1479,7 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 	DMatrix temp, backTrans, backRot, forwardRot, forwardTrans;
 	DVector newPos;
 	MoveState moveState;
-	WorldModelInstance *pObj;
+	WorldModelInstance_t *pObj;
 	DLink *pCur, *pNext;
 	DObject *pObjOn;
 	int nNumObjectsStanding;
@@ -1486,7 +1491,7 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 
 	pState->SetupCall();
 
-	pObj = (WorldModelInstance*)pState->m_pObj;
+	pObj = (WorldModelInstance_t*)pState->m_pObj;
 
 	// Build the rotation transformation for objects.
 
@@ -1605,14 +1610,14 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 	if(!pTestObj->sd)
 		return;
 
-	pWorldData = ((WorldModelInstance*)pState->m_pObj)->m_pWorldData;
+	pWorldData = ((WorldModelInstance_t*)pState->m_pObj)->m_pWorldData;
 
 	// Don't worry about it if they don't even intersect.
 	if(!DoBoxesIntersect(pState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, 
 	pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
 	return;
 
-	if(!DoesBoxIntersectBSP(((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pWorldBsp->m_RootNode,
+	if(!DoesBoxIntersectBSP(((WorldModelInstance_t*)pState->m_pObj)->m_pWorldData->m_pWorldBsp->m_RootNode,
 	&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
 	return;
 

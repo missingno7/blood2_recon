@@ -49,7 +49,7 @@ LoadedBitmap* pcx_Create(DStream *pStream)
 
 	// Read in the palette.
 	pStream->GetPos(&curPos);
-	pStream->SeekTo(pStream->GetLen() - 768);
+	pStream->SeekTo(pStream->GetLen() - sizeof(pBitmap->m_Palette));
 	pStream->Read(pBitmap->m_Palette, sizeof(pBitmap->m_Palette));
 	pStream->SeekTo(curPos);
 

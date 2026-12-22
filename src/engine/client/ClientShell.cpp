@@ -58,70 +58,31 @@
 #include "client_resource_load.h"
 #include "de_world.h"
 
-struct SharedTexture;
-typedef struct SpriteAnimFrame_t	// OURS: name
-{
-	SharedTexture	*m_pTex;		// +0x00 (A)
-} SpriteAnimFrame;
+typedef SharedTexture SharedTexture_t;
 
 struct Sprite_t;
 
-typedef struct SpriteTracker_t	// (S) type name
-	{
-	DDWORD			m_Unk_00[2];
-	SpriteAnimFrame	*m_pCurFrame;	// +0x08 (A)
-	DDWORD			m_Unk_0C[2];
-} SpriteTracker;
+#include "clientshell_surface_sprite.h"
+typedef SpriteTracker_t SpriteTracker;
 
-typedef struct SurfaceSprite_t	// (A) name; 0x20 bytes
-{
-	struct Surface_t		*m_pSurface;	// +0x00 (A)
-	struct SurfaceSprite_t	*m_pNext;		// +0x04 (A)
-	Sprite_t					*m_pSprite;		// +0x08 (A)
-	SpriteTracker			m_SpriteTracker;	// +0x0c (A)
-} SurfaceSprite;
+#include "world_surface.h"
+#include "world_poly.h"
 
-typedef struct Surface_t		// (A) name; 0x5c bytes (de_world_lt1.h)
-{
-	DVector			O, P, Q;			// +0x00
-	DVector			m_LMVecs[3];		// +0x24
-	SharedTexture	*m_pTexture;		// +0x48
-	void			*m_pPlane;			// +0x4c
-	DDWORD			m_Flags;			// +0x50 SURF_
-	D_WORD			m_TextureFlags;		// +0x54
-	D_WORD			m_iTexture;			// +0x56
-	D_WORD			m_iFirstPoly;		// +0x58
-	D_WORD			m_Unk_5A;
-} Surface;
-
-typedef struct WorldPoly_t		// (A) name (de_world_lt1.h)
-{
-	BYTE			m_Unk_00[0x38];
-	D_WORD			m_iNextPoly;		// +0x38 next poly with the same surface
-} WorldPoly;
+typedef WorldPoly_t WorldPoly;
 
 #include "surface_effect_lt1.h"
 
 typedef struct SurfaceEffectInst_t	// (A) name (de_world_lt1.h)
 {
 	WorldBsp			*m_pBsp;		// +0x00
-	Surface				*m_pSurface;	// +0x04
+	Surface_t			*m_pSurface;	// +0x04
 	void				*m_pData;		// +0x08
 	SurfaceEffectReg	*m_pEffect;		// +0x0c
 	struct SurfaceEffectInst_t *m_pNext;	// +0x10
 } SurfaceEffectInst;
 
-typedef void (*WorldPingFn)(void *pUser);
-
 // What w_LoadWorld gets (de_world_lt1.h; (S) type name).
-typedef struct LoadWorldRequest_t
-{
-	DStream				*m_pFile;			// +0x00
-	SurfaceEffectReg	*m_pSurfaceEffects;	// +0x04
-	WorldPingFn			m_PingFn;			// +0x08
-	void				*m_pPingUser;		// +0x0c
-	MainWorld			**m_ppWorld;		// +0x10
-} LoadWorldRequest;
+#include "load_world_request.h"
 
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t, nexus_CreateLeech, nexus_AddLeech; Nexus is the
 // released basetypes_de.h struct).
@@ -189,7 +150,7 @@ CClientShell *g_pClientShell;						// Client.exe 0x48f920 (A) name
 static void SetWorldBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 {
 	DDWORD i;
-	Surface *pSurface;
+	Surface_t *pSurface;
 	FileRef ref;
 	Sprite_t *pSprite;
 	SurfaceSprite *pSurfaceSprite;
@@ -672,7 +633,7 @@ DRESULT CClientShell::DoLoadWorld(CPacket *pPacket, BOOL bLocal)
 	BOOL bFlushUnusedTextures;
 	MainWorld *pServerWorld;
 	MainWorld *pWorld;
-	LoadWorldRequest request;
+	LoadWorldRequest_t request;
 
 	// Cleanup...
 	cs_UnloadWorld(this);

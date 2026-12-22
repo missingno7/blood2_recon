@@ -17,32 +17,12 @@
 #include "client_de.h"
 #include "struct_bank.h"
 
-struct LineSystem_t;
+#include "line_system_lt1.h"
 
-struct LSLineView_OURS
-{
-    DELinePt       m_Points[2];
-    LineSystem_t *m_pSystem;
-    LSLineView_OURS *m_pPrev;
-    LSLineView_OURS *m_pNext;
-};
-
-struct LineSystem_t
-{
-    DObject        m_Object;
-    StructBank    *m_pLineBank;
-    DDWORD         m_bChanged;       // OURS label; native stores DWORD 1 at +0x12c.
-    LSLineView_OURS m_LineHead;
-    DVector        m_MinPos;
-    DVector        m_MaxPos;
-    DVector        m_SystemCenter;
-    float          m_SystemRadius;
-};
-
-typedef char ls_line_view_size_check[(sizeof(LSLineView_OURS) == 0x44) ? 1 : -1];
-typedef char ls_line_view_system_offset[(offsetof(LSLineView_OURS, m_pSystem) == 0x38) ? 1 : -1];
-typedef char ls_line_view_prev_offset[(offsetof(LSLineView_OURS, m_pPrev) == 0x3c) ? 1 : -1];
-typedef char ls_line_view_next_offset[(offsetof(LSLineView_OURS, m_pNext) == 0x40) ? 1 : -1];
+typedef char ls_line_view_size_check[(sizeof(LSLine) == 0x44) ? 1 : -1];
+typedef char ls_line_view_system_offset[(offsetof(LSLine, m_pSystem) == 0x38) ? 1 : -1];
+typedef char ls_line_view_prev_offset[(offsetof(LSLine, m_pPrev) == 0x3c) ? 1 : -1];
+typedef char ls_line_view_next_offset[(offsetof(LSLine, m_pNext) == 0x40) ? 1 : -1];
 typedef char ls_system_bank_offset[(offsetof(LineSystem_t, m_pLineBank) == 0x128) ? 1 : -1];
 typedef char ls_system_changed_offset[(offsetof(LineSystem_t, m_bChanged) == 0x12c) ? 1 : -1];
 typedef char ls_system_head_offset[(offsetof(LineSystem_t, m_LineHead) == 0x130) ? 1 : -1];
@@ -53,8 +33,8 @@ typedef char ls_system_radius_offset[(offsetof(LineSystem_t, m_SystemRadius) == 
 typedef char ls_system_size_check[(sizeof(LineSystem_t) == 0x19c) ? 1 : -1];
 
 // AVP2 helper algorithms, back-evolved to native LT1 views.
-// Same native-evidenced copy form as linesystem_CopyLSLineView_OURSToDELine below (VEC_COPY for m_Pos).
-inline void linesystem_CopyDELineToLSLineView_OURS(DELine *pIn, LSLineView_OURS *pFillIn)
+// Same native-evidenced copy form as linesystem_CopyLSLineToDELine below (VEC_COPY for m_Pos).
+inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 {
 	int i;
 
@@ -72,7 +52,7 @@ inline void linesystem_CopyDELineToLSLineView_OURS(DELine *pIn, LSLineView_OURS 
 // Source form: the seed's per-point member copy; m_Pos is copied with VEC_COPY (x,y,z) instead of
 // a DVector assignment, because native GetLineInfo 0x33250 copies each point as one inline dword
 // sequence. A whole DELinePt struct copy compiles to rep movsd, which native does not use.
-inline void linesystem_CopyLSLineView_OURSToDELine(LSLineView_OURS *pIn, DELine *pFillIn)
+inline void linesystem_CopyLSLineToDELine(LSLine *pIn, DELine *pFillIn)
 {
 	int i;
 
@@ -90,8 +70,8 @@ inline void linesystem_CopyLSLineView_OURSToDELine(LSLineView_OURS *pIn, DELine 
 
 inline void linesystem_ExtendBounds(LineSystem_t *pSystem, DVector *pPt)
 {
-	VEC_MIN((pSystem)->m_MinPos, (pSystem)->m_MinPos, *pPt);
-	VEC_MAX((pSystem)->m_MaxPos, (pSystem)->m_MaxPos, *pPt);
+	VEC_MIN(pSystem->m_MinPos, pSystem->m_MinPos, *pPt);
+	VEC_MAX(pSystem->m_MaxPos, pSystem->m_MaxPos, *pPt);
 }
 
 
@@ -113,11 +93,11 @@ inline void linesystem_CalcExtents(LineSystem_t *pSystem)
 HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
 {
     LineSystem_t *pSystem = (LineSystem_t *)hObj;
-    LSLineView_OURS *pLine;
+    LSLine *pLine;
     if (!pSystem || pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return NULL;
 
-    pLine = hPrev ? ((LSLineView_OURS *)hPrev)->m_pNext : pSystem->m_LineHead.m_pNext;
+    pLine = hPrev ? ((LSLine *)hPrev)->m_pNext : pSystem->m_LineHead.m_pNext;
     if (pLine == &pSystem->m_LineHead)
         return NULL;
     return (HDELINE)pLine;
@@ -128,19 +108,19 @@ void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 {
     if (!hLine || !pFillIn)
         return;
-    linesystem_CopyLSLineView_OURSToDELine((LSLineView_OURS *)hLine, pFillIn);
+    linesystem_CopyLSLineToDELine((LSLine *)hLine, pFillIn);
 }
 
 // Target ClientDE callback, RVA 0x332b0, public identity from AppHeaders slot +0x2f4.
 // Seed member form: pLine->m_pSystem is read at each call after the copy (native reloads it there).
 void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
-    LSLineView_OURS *pLine;
+    LSLine *pLine;
     if (!hLine || !pInput)
         return;
 
-    pLine = (LSLineView_OURS *)hLine;
-    linesystem_CopyDELineToLSLineView_OURS(pInput, pLine);
+    pLine = (LSLine *)hLine;
+    linesystem_CopyDELineToLSLine(pInput, pLine);
     linesystem_ExtendBounds(pLine->m_pSystem, &pLine->m_Points[0].m_Pos);
     linesystem_ExtendBounds(pLine->m_pSystem, &pLine->m_Points[1].m_Pos);
     linesystem_CalcExtents(pLine->m_pSystem);
@@ -151,18 +131,18 @@ void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 {
     LineSystem_t *pSystem = (LineSystem_t *)hObj;
-    LSLineView_OURS *pLine;
+    LSLine *pLine;
     if (!pSystem || !pInput || pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return NULL;
 
-    pLine = (LSLineView_OURS *)sb_Allocate(pSystem->m_pLineBank);
+    pLine = (LSLine *)sb_Allocate(pSystem->m_pLineBank);
     pLine->m_pNext = &pSystem->m_LineHead;
     pLine->m_pPrev = pSystem->m_LineHead.m_pPrev;
     // Seed chained link form; native stores pNext->m_pPrev before pPrev->m_pNext.
     pLine->m_pPrev->m_pNext = pLine->m_pNext->m_pPrev = pLine;
     pLine->m_pSystem = pSystem;
 
-    linesystem_CopyDELineToLSLineView_OURS(pInput, pLine);
+    linesystem_CopyDELineToLSLine(pInput, pLine);
     linesystem_ExtendBounds(pSystem, &pLine->m_Points[0].m_Pos);
     linesystem_ExtendBounds(pSystem, &pLine->m_Points[1].m_Pos);
     linesystem_CalcExtents(pSystem);
@@ -177,12 +157,12 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 void linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)
 {
     LineSystem_t *pSystem;
-    LSLineView_OURS *pLine;
+    LSLine *pLine;
     if (!hObj || !hLine)
         return;
 
     pSystem = (LineSystem_t *)hObj;
-    pLine = (LSLineView_OURS *)hLine;
+    pLine = (LSLine *)hLine;
     if (pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return;
 

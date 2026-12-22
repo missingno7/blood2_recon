@@ -10,7 +10,7 @@
 //   m_TextureNames, O/P/Q, m_PBlockTable ...), otherwise they are ours.
 // Layouts:  from the Blood II 2.1 Server.dll code of de_mainworld.cpp (w_LoadWorldBsp's reads
 //   and allocations, w_DestroyWorldBsp's frees, the memory-use sum: sizeof(WorldBsp_t) = 0x168,
-//   sizeof(Node_t) = 0x34, sizeof(Surface) = 0x5c, sizeof(Leaf) = 0x30, sizeof(MainWorld_t) = 0xcc);
+//   sizeof(Node_t) = 0x34, sizeof(Surface_t) = 0x5c, sizeof(Leaf_t) = 0x30, sizeof(MainWorld_t) = 0xcc);
 //   cross-checked with the Shogo 2.2 debug server.dll and the d_ren LT1 renderer notes.
 
 #ifndef __DE_WORLD_LT1_H__
@@ -71,7 +71,7 @@ typedef struct SurfaceEffectReg_t
 typedef struct SurfaceEffectInst_t
 {
     WorldBsp        *m_pBsp;            // +0x00
-    Surface         *m_pSurface;        // +0x04
+    Surface_t       *m_pSurface;        // +0x04
     void            *m_pData;           // +0x08 what InitEffect returned
     SurfaceEffectReg *m_pEffect;        // +0x0c
     struct SurfaceEffectInst_t *m_pNext;    // +0x10
@@ -80,7 +80,7 @@ typedef struct SurfaceEffectInst_t
 // The loaded world (0xcc bytes).
 typedef struct MainWorld_t
 {
-    SurfaceEffectInst *m_pSurfaceEffects;   // +0x00
+    struct SurfaceEffectInst_t *m_pSurfaceEffects;   // +0x00
     WorldBsp        *m_pWorldBsp;       // +0x04
     FogTable        m_FogTable;         // +0x08
     LightTable      m_LightTable;       // +0x2c
@@ -98,22 +98,10 @@ typedef struct MainWorld_t
 } MainWorld;
 
 // What the server / client hand to w_LoadWorld.
-typedef struct LoadWorldRequest_t
-{
-    DStream         *m_pFile;           // +0x00
-    SurfaceEffectReg *m_pSurfaceEffects;    // +0x04
-    void            (*m_PingFn)(void *pUser); // +0x08 called between the world models
-    void            *m_pPingUser;       // +0x0c
-    MainWorld       **m_ppWorld;        // +0x10 the result
-} LoadWorldRequest;
+#include "load_world_request.h"
 
 // A world model object (DObject + its world data).
-typedef struct WorldModelInstance_t
-{
-    DBYTE           m_Object[0x128];    // the DObject
-    WorldData       *m_pWorldData;      // +0x128
-    DMatrix         m_Transform;        // +0x12c (FullIntersectLine.cpp)
-    DMatrix         m_BackTransform;    // +0x16c inverse of m_Transform (FullIntersectLine.cpp)
-} WorldModelInstance;
+#include "dobject_lt1.h"
+#include "world_model_instance.h"
 
 #endif  // __DE_WORLD_LT1_H__

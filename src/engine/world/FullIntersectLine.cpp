@@ -54,9 +54,9 @@ inline BOOL IsServerObject(DObject *pObj)
     return pObj->sd != NULL;
 }
 
-inline WorldModelInstance* ToWorldModel(DObject *pObj)
+inline WorldModelInstance_t* ToWorldModel(DObject *pObj)
 {
-    return (WorldModelInstance*)pObj;
+    return (WorldModelInstance_t*)pObj;
 }
 
 
@@ -387,7 +387,7 @@ inline void i_TestWorldModels()
 {
     DLink *pCur;
     DObject *pObj;
-    WorldModelInstance *pInstance;
+    WorldModelInstance_t *pInstance;
     Node *pNodeIntersection;
     DVector intersectionPt;
 				float distToIntersectionSqr;

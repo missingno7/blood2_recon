@@ -112,10 +112,10 @@ inline ModelInstance *ToModel(DObject *pObject)
 	return (ModelInstance*)pObject;
 }
 
-inline WorldModelInstance *ToWorldModel(DObject *pObject)
+inline WorldModelInstance_t *ToWorldModel(DObject *pObject)
 {
 	ASSERT(pObject->HasWorldModel());
-	return (WorldModelInstance*)pObject;
+	return (WorldModelInstance_t*)pObject;
 }
 
 inline ContainerInstance *ToContainer(DObject *pObject)

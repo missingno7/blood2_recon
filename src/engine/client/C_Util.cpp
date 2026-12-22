@@ -157,10 +157,30 @@ struct CUtilSpriteAnimView_OURS {
     BYTE m_Unk28[0x3c-0x28];
 };
 struct CUtilSpriteView_OURS { BYTE m_Unk00[0xc]; CUtilSpriteAnimView_OURS *m_pAnims; DDWORD m_nAnims; };
-struct ParticleSystem_t : public DObject {
-    BYTE m_Unk128[0x15c-0x128]; SharedTexture *m_pCurTexture; DDWORD m_Color;
-    Sprite_t *m_pSprite; SpriteTracker_t m_SpriteTracker;
-    BYTE m_Unk17C[0x1a0-0x17c]; int m_nChangedParticles;
+// The layout of effects/particle_system.h; including that header changes cm_MoveObject.
+// The list head (a PSParticle, 0x30) is bytes: this unit does not declare that type.
+struct ParticleSystem_t : public DObject
+{
+    BYTE        m_ParticleHead[0x30]; // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
+    struct StructBank_t *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
+    struct SharedTexture *m_pCurTexture;    // +0x15c
+    DBYTE       m_SoftwareR;        // +0x160 [ci_SetSoftwarePSColor] (A)
+    DBYTE       m_SoftwareG;        // +0x161 (A)
+    DBYTE       m_SoftwareB;        // +0x162 (A)
+    DBYTE       m_Unknown163;
+    struct Sprite_t *m_pSprite;     // +0x164
+    SpriteTracker_t m_SpriteTracker;    // +0x168, 0x14 bytes
+    DVector     m_SystemCenter;     // +0x17c
+    float       m_SystemRadius;     // +0x188
+    DVector     m_OldCenter;        // +0x18c
+    float       m_OldRadius;        // +0x198
+    DDWORD      m_nParticles;       // +0x19c (A)
+    DDWORD      m_nChangedParticles;    // +0x1a0 (A)
+    DVector     m_MinPos;           // +0x1a4 (A)
+    DVector     m_MaxPos;           // +0x1b0 (A)
+    float       m_GravityAccel;     // +0x1bc [ci_SetupParticleSystem] (A)
+    float       m_ParticleRadius;   // +0x1c0 (A)
+    DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
 };
 struct CUtilPolyGridView_OURS : public DObject {
     BYTE m_Unk128[0x130-0x128]; Sprite_t *m_pSprite; SpriteTracker_t m_SpriteTracker;
@@ -206,8 +226,8 @@ void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);
-void obj_SetupWorldModelTransform(WorldModelInstance *);
-void RetransformWorldModel(WorldModelInstance *);
+void obj_SetupWorldModelTransform(WorldModelInstance_t *);
+void RetransformWorldModel(WorldModelInstance_t *);
 
 void CClientMgr::UpdateObjects()
 {
@@ -228,7 +248,7 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         if(s->m_pSprite) {
             spr_UpdateTracker(&s->m_SpriteTracker,ms);
             // Keep the conditional texture store in this form for historical compiler output.
-            if(s->m_SpriteTracker.m_pCurFrame) s->m_pCurTexture=(SharedTexture *)s->m_SpriteTracker.m_pCurFrame->m_Value;
+            if(s->m_SpriteTracker.m_pCurFrame) s->m_pCurTexture=s->m_SpriteTracker.m_pCurFrame->m_pTex;
             else s->m_pCurTexture=NULL;
         }
         int changed=s->m_nChangedParticles;
@@ -426,7 +446,7 @@ void _TagSpriteTextures(Sprite_t *pSprite)
 {
     CUtilSpriteView_OURS *s=(CUtilSpriteView_OURS *)pSprite;
     for(DDWORD i=0;i<s->m_nAnims;++i) for(DDWORD j=0;j<s->m_pAnims[i].m_nFrames;++j)
-        TagTexture((SharedTexture *)s->m_pAnims[i].m_pFrames[j].m_Value);
+        TagTexture(s->m_pAnims[i].m_pFrames[j].m_pTex);
 }
 void cm_UntagAllTextures(CClientMgr *pMgr)
 {
@@ -573,7 +593,7 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         if(o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) {
-            WorldModelInstance *instance=(WorldModelInstance *)o; // OURS name
+            WorldModelInstance_t *instance=(WorldModelInstance_t *)o; // OURS name
             if(instance->m_pWorldData) RetransformWorldModel(instance);
         }
         o->m_Radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
@@ -588,7 +608,7 @@ void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
 {
     VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
-    if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
+    if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance_t *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance_t *)o);
 }
 // Form: Client.exe 2.1 cm_MoveAndRotateObject; pos and rotation copied member-wise (VEC_COPY + spin) and the
 //   DObject::HasWorldModel predicate written inline (same compares as cm_RotateObject).
@@ -597,7 +617,7 @@ void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *
     VEC_COPY(o->m_Pos,*pos); VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
-        if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
+        if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance_t *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance_t *)o);
         DVector *actualPos=g_ObjectInfos[o->m_ObjectType].m_CenterFn(o);
         o->m_Radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);

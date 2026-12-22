@@ -16,4 +16,17 @@ void DummyIterateLeaf(struct Leaf_t *pLeaf, void *pUser);  // folded empty body 
 void DummyIterateObject(DObject *pObject, void *pUser);  // folded empty body (0x25cdb)
 BOOL DummyPortalTest(struct UserPortal_t *pPortal);  // return TRUE (0x28de5, folded)
 
+#include "visit_pvs_request.h"
+
+inline VisitPVSRequest::VisitPVSRequest()
+{
+    m_pViewLeaf = NULL;
+    m_pWorldBsp = 0;
+    m_ObjectCB = DummyIterateObject;
+    m_LeafCB = DummyIterateLeaf;
+    m_AddObjects = AddClientObjects;
+    m_PortalTest = DummyPortalTest;
+    m_pUserData = NULL;
+}
+
 #endif

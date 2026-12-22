@@ -4,9 +4,7 @@
 // Source family: AVP2-Reconstructed src/client/particlesystem.cpp, commit
 // 589e337b99e89de37529e1d7cc41999ea90f3528; Jupiter sibling source and Shogo Mac
 // ps_* names/order corroborate ownership. Native Client.exe0x43180..0x43b7b.
-// OURS: complete TU-private ParticleSystem_t view; existing ClientDE consumed fields
-// and native instructions establish offsets. No later alpha/size/total-lifetime fields.
-// No shared header edits, template body duplication or force-placement techniques.
+
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <windows.h>
 #include <string.h>
@@ -20,6 +18,7 @@
 #include "struct_bank.h"
 
 #include "file_ref.h"
+#include "file_codes.h"
 #include "particle_system.h"
 #include "clientmgr_utils.h"
 #include "client_interface.h"
@@ -30,7 +29,7 @@ LT1_CHECKOFFSET(ParticleSystem_t,m_SpriteTracker,0x168)
 LT1_CHECKOFFSET(ParticleSystem_t,m_SystemCenter,0x17c)
 LT1_CHECKOFFSET(ParticleSystem_t,m_MinPos,0x1a4)
 LT1_CHECKSIZE(ParticleSystem_t,0x1c8)
-extern DRESULT LoadSprite(CClientMgr*,FileRef_t*,Sprite_t**);
+#include "client_resource_load.h"
 void ps_UpdateParticleBoundingBox(ParticleSystem*);
 #define VINTERP(dest,v1,v2,t1,t2,t3) (dest).Init((v1).x+((v2).x-(v1).x)*(t1),(v1).y+((v2).y-(v1).y)*(t2),(v1).z+((v2).z-(v1).z)*(t3));
 
@@ -50,7 +49,7 @@ inline void ps_RemoveParticle(ParticleSystem *pSystem, PSParticle *pParticle)
 {
 	pParticle->m_pPrev->m_pNext = (PSParticle*)pParticle->m_pNext;
 	((PSParticle*)pParticle->m_pNext)->m_pPrev = pParticle->m_pPrev;
-	sb_Free((StructBank*)pSystem->m_pParticleBank, pParticle);
+	sb_Free(pSystem->m_pParticleBank, pParticle);
 	pSystem->m_nParticles--;
 }
 
@@ -59,13 +58,13 @@ inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVecto
 {
 	PSParticle *pParticle;
 
-	pParticle = (PSParticle*)sb_Allocate((StructBank*)pSystem->m_pParticleBank);
+	pParticle = (PSParticle*)sb_Allocate(pSystem->m_pParticleBank);
 	if(!pParticle)
 		return NULL;
 
 	ps_UpdateBox(pSystem, pPos);
 
-	// Member-wise VEC_COPY (DVector.h) matches the native copies; struct assignment emits a base lea first.
+	// Particle positions, colors and velocities come from the supplied spawn values.
 	VEC_COPY(pParticle->m_Pos, *pPos);
 	VEC_COPY(pParticle->m_Color, *pColor);
 	VEC_COPY(pParticle->m_Velocity, *pVel);
@@ -94,7 +93,7 @@ DRESULT ps_SetTexture(ParticleSystem *pSystem, CClientMgr *pClientMgr, char *pNa
 	pSystem->m_pCurTexture = NULL;
 	pSystem->m_pSprite = NULL;
 
-	ref.m_FileType = 1;
+	ref.m_FileType = FILE_CLIENTFILE;
 	ref.m_pFilename = pName;
 
 	len = strlen(pName);
@@ -115,9 +114,9 @@ DRESULT ps_SetTexture(ParticleSystem *pSystem, CClientMgr *pClientMgr, char *pNa
 			if(dResult != LT_OK)
 				return dResult;
 
-			spr_InitTracker((SpriteTracker_t*)&pSystem->m_SpriteTracker, pSystem->m_pSprite);
-			if(((SpriteTracker_t*)&pSystem->m_SpriteTracker)->m_pCurFrame)
-				pSystem->m_pCurTexture = (SharedTexture*)((SpriteTracker_t*)&pSystem->m_SpriteTracker)->m_pCurFrame->m_Value;
+			spr_InitTracker(&pSystem->m_SpriteTracker, pSystem->m_pSprite);
+			if(pSystem->m_SpriteTracker.m_pCurFrame)
+				pSystem->m_pCurTexture = pSystem->m_SpriteTracker.m_pCurFrame->m_pTex;
 		}
 	}
 

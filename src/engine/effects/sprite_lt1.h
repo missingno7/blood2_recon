@@ -8,9 +8,13 @@
 #ifndef ENGINE_SPRITE_LT1_H
 #define ENGINE_SPRITE_LT1_H
 
+#include "dlink.h"
+
+struct SharedTexture;
+
 struct SpriteEntry_t
 {
-    unsigned long m_Value;
+    SharedTexture *m_pTex;
 };
 
 struct SpriteAnim_t
@@ -29,7 +33,7 @@ struct SpriteAnim_t
 
 struct Sprite_t
 {
-    unsigned char m_Link[0x0c];
+    DLink m_Link;
     SpriteAnim_t *m_Anims;
     unsigned long m_nAnims;
 };

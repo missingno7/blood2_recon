@@ -17,7 +17,6 @@
 
 #define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
 #include "servermgr_lt1.h"
-#include "world_fast_node.h"
 #include "full_intersect_line.h"
 #include "de_world.h"
 #include "s_net.h"
@@ -1095,14 +1094,7 @@ void CServerMgr::GetErrorString(char *pStr, int maxLen)
 
 
 // The world loader passes m_pPingUser to m_PingFn between loading world models.
-typedef struct LoadWorldRequest_t
-{
-    DStream             *m_pFile;       // +0x00
-    struct SurfaceEffectReg_t *m_pSurfaceEffects; // +0x04
-    void                (*m_PingFn)(); // +0x08 called while loading
-    void                *m_pPingUser;
-    struct MainWorld_t  **m_ppWorld;    // +0x10
-} LoadWorldRequest;
+#include "load_world_request.h"
 void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
 void        clienthack_Ping(int reason);    // Client.exe 0x117c0 (S name; Shogo Linux: clienthack_Ping(PingReason))
 
@@ -1119,7 +1111,7 @@ void _ServerLoadWorldPing()
 
 DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 {
-	LoadWorldRequest request;
+	LoadWorldRequest_t request;
 	DDWORD i;
 	DRESULT dResult;
 
@@ -1139,7 +1131,8 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 #else
 	request.m_pSurfaceEffects = (SurfaceEffectReg_t*)clienthack_GetEffects();    // the client build shares its world effects
 #endif
-	request.m_PingFn = _ServerLoadWorldPing;
+	// The no-argument cdecl callback ignores the user pointer passed by w_LoadWorld.
+	request.m_PingFn = (void (*)(void *))_ServerLoadWorldPing;
 	dResult = w_LoadWorld(&request);
 	if(dResult != DE_OK)
 	{
@@ -2160,36 +2153,9 @@ void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)
 // Visibility queries (visit_pvs.cpp's interface; declarations as in s_client.cpp, OURS).
 // ----------------------------------------------------------------------- //
 
-struct Leaf_t;
-struct UserPortal_t;
-typedef void (*VisitObjectFn)(DObject *pObject, void *pUser);
-typedef void (*VisitLeafFn)(struct Leaf_t *pLeaf, void *pUser);
-typedef void (*AddObjectsFn)(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
-typedef BOOL (*PortalTestFn)(struct UserPortal_t *pPortal);
 void        AddServerObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b8cf (S)
 
-struct VisitPVSRequest
-{
-    VisitPVSRequest()
-    {
-        m_pViewLeaf = NULL;
-        m_pWorldBsp = 0;
-        m_ObjectCB = DummyIterateObject;
-        m_LeafCB = DummyIterateLeaf;
-        m_AddObjects = AddClientObjects;
-        m_PortalTest = &DummyPortalTest;
-        m_pUserData = NULL;
-    }
 
-    Leaf_t          *m_pViewLeaf;   // +0x00
-    WorldBsp        *m_pWorldBsp;     // +0x04 the world BSP (sm_IterateVisList)
-    VisitObjectFn   m_ObjectCB;   // +0x08
-    VisitLeafFn     m_LeafCB; // +0x0c
-    AddObjectsFn    m_AddObjects;   // +0x10
-    PortalTestFn    m_PortalTest;   // +0x14
-    void            *m_pUserData;   // +0x18
-    D_WORD          m_FrameCode;    // +0x1c
-};
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 

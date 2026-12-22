@@ -16,8 +16,7 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-// Reconstructed Render.cpp fragment from the LT1 sys-cache initialization in AVP2/Jupiter.
-// Blood II target layout and ownership remain hypotheses.
+// Cache of engine texture data. The list is ordered from most to least recently used.
 #include "dlink.h"
 
 struct SysCache_t
@@ -65,19 +64,19 @@ void r_InitRenderStruct(int bFullClear)
         memset(&g_Render, 0, 0x108);
     else
         memset(&g_Render, 0, 0xd8);
-    g_Render.m_EngineCallback[0] = (void *)r_ProcessAttachment;
-    g_Render.m_EngineCallback[1] = (void *)r_GetTexture;
-    g_Render.m_EngineCallback[2] = (void *)r_FreeTexture;
-    g_Render.m_EngineCallback[3] = (void *)r_DLinkToPalette;
-    g_Render.m_EngineCallback[4] = (void *)r_GetPaletteColors;
-    g_Render.m_EngineCallback[5] = (void *)r_GetPaletteUserData;
-    g_Render.m_EngineCallback[6] = (void *)r_SetPaletteUserData;
-    g_Render.m_EngineCallback[7] = (void *)r_RunConsoleString;
-    g_Render.m_EngineCallback[8] = (void *)r_ConsolePrint;
-    g_Render.m_EngineCallback[9] = (void *)ci_GetConsoleVar;
-    g_Render.m_EngineCallback[10] = (void *)r_GetParameterValueFloat;
-    g_Render.m_EngineCallback[11] = (void *)ci_GetVarValueString;
-    g_Render.m_EngineCallback[12] = (void *)con_BlastServer;
+    g_Render.GetAttachmentObject = (void *)r_ProcessAttachment;
+    g_Render.GetTexture = (void *)r_GetTexture;
+    g_Render.FreeTexture = (void *)r_FreeTexture;
+    g_Render.DLinkToPalette = (void *)r_DLinkToPalette;
+    g_Render.GetPaletteColors = (void *)r_GetPaletteColors;
+    g_Render.GetPaletteUserData = (void *)r_GetPaletteUserData;
+    g_Render.SetPaletteUserData = (void *)r_SetPaletteUserData;
+    g_Render.RunConsoleString = (void *)r_RunConsoleString;
+    g_Render.CPrint = (void *)r_ConsolePrint;
+    g_Render.GetConsoleVar = (void *)ci_GetConsoleVar;
+    g_Render.GetVarValueFloat = (void *)r_GetParameterValueFloat;
+    g_Render.GetVarValueString = (void *)ci_GetVarValueString;
+    g_Render.BlastServer = (void *)con_BlastServer;
 }
 
 // Native LT1 texture and palette views. Members are measured in Client and both renderer oracles.
@@ -91,12 +90,15 @@ struct TextureData {
     SharedTexture *m_pSharedTexture;
     unsigned long m_CacheFlags; // OURS: native cache registration writes 2.
 };
-struct SharedTexture {
-    void *m_pRenderData;
-    TextureData *m_pEngineData;
-    unsigned long m_Unknown8;
-    unsigned char m_Remaining[0x20-0xc];
-    struct FileIdentifier_t *m_pFile;
+// The same layout as shared_texture.h; including that header changes r_ProcessAttachment.
+struct SharedTexture
+{
+    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
+    struct TextureData *m_pEngineData;           // +0x04 engine buffer
+    void *m_pRenderData;                         // +0x08 renderer data
+    DLink m_Link;                                // +0x0c
+    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
+    struct FileIdentifier_t *m_pFile;            // +0x20
 };
 #include "palette_lt1.h"
 struct TextureData_t;
@@ -148,7 +150,7 @@ void r_UnloadSystemTexture(TextureData *pTexture)
 // OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
 int r_MakeRoomForTexture(CClientMgr *,SysCache_t *pCache,unsigned long required)
 {
-    DLink *pHead;   // list head held in a register natively (cmp [head+4],head)
+    DLink *pHead;
     int evicted=0;
     pHead=&pCache->m_List.m_Head;
     while(required+pCache->m_CurMem>pCache->m_MaxMem) {
@@ -177,7 +179,7 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     pLink->m_pData=pData;
     pLink->m_pPrev=&g_SysCache.m_List.m_Head;
     pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
-    g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;   // OURS: native 0x44f70 re-reads the head global here (same as r_GetTexture)
+    g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;
     pLink->m_pPrev->m_pNext=pLink;
     ++g_SysCache.m_List.m_nElements;
     g_SysCache.m_CurMem+=pData->m_AllocSize;
@@ -186,7 +188,7 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     return pData;
 }
 
-// OURS: MRU-touch path of r_GetTexture; Client 0x44ef0/128 bytes incl. padding is EXACT with the head re-read above.
+// Client.exe 0x44ef0. A cache hit moves the texture to the front of the list.
 TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
 {
     TextureData *pData=pShared->m_pEngineData;
@@ -197,7 +199,7 @@ TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
         pLink->m_pData=pData;
         pLink->m_pPrev=&g_SysCache.m_List.m_Head;
         pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
-        g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;   // OURS: native 0x44ef0 re-reads the head global here (not the copied pLink->m_pNext)
+        g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;
         pLink->m_pPrev->m_pNext=pLink;
         ++g_SysCache.m_List.m_nElements;
         return pData;
@@ -231,13 +233,11 @@ float r_GetParameterValueFloat(HCONSOLEVAR_t *pVar) { return pVar?((DECommandVar
     if(g_DebugLevel>=1) dsi_PrintToConsole(g_ReturnErrString,"r_InitRender",#err,param); \
     g_ClientGlob.m_bInitializingRenderer=FALSE; return err; }
 
-// OURS: r_InitRender guard orientation (if(!flag){...} else return DE_OK), setup-NULL exit before the
-// setup call, and Init-failure exit as an if/else; chosen by native block layout (shared DE_OK epilogue,
-// fallthrough error tails). Residual 2-byte diff: native compares Init result with cmp eax,edi (zero reg).
+// Initialize the display mode, then bind the renderer to the client's worlds.
 DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
 {
     RenderStructInit_t init;
-    int initResult;   // OURS name: native compares the Init result with the zeroed edi (cmp eax,edi), a result local
+    int initResult;
     typedef void (*RenderDLLSetupFn)(RenderStruct_t *);
     RenderDLLSetupFn setup;
     char str[200];
@@ -285,7 +285,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
                 RETURN_INITRENDER_ERROR(DE_UNABLETORESTOREVIDEO," ");
             }
             g_Render.m_bInitted=TRUE;
-            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,5,0);
+            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERALMOSTINITTED,0);
             if(!pClientMgr->BindClientShellWorlds()) {
                 g_Render.m_bInitted=FALSE;
                 FreeLibrary(g_Render.m_hRenderDLL);
@@ -301,7 +301,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
             sprintf(str,"screenwidth %d",init.m_Mode.m_Width); c_CommandHandler(str);
             sprintf(str,"screenheight %d",init.m_Mode.m_Height); c_CommandHandler(str);
             con_LoadBackground();
-            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,3,0);
+            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERINIT,0);
             g_ClientGlob.m_bInitializingRenderer=FALSE;
             return DE_OK;
         }
@@ -312,7 +312,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
 DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)
 {
     if(!g_Render.m_bInitted) return DE_OK;
-    if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,4,0);
+    if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERTERM,0);
     vid_StopVideo();
     if(!cis_RendererGoingAway() && surfaceHandling==1) {
         cm_SetupError(pClientMgr,DE_UNABLETORESTOREVIDEO);
@@ -339,7 +339,7 @@ DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)
 }
 void r_BindTexture(SharedTexture *pTexture)
 {
-    pTexture->m_Unknown8=0;
+    pTexture->m_pRenderData=0;
     pTexture->m_pEngineData=0;
     if(g_Render.m_bInitted) g_Render.BindTexture(pTexture);
 }

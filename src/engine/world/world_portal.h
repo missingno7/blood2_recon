@@ -5,7 +5,7 @@
 #include "basetypes_de.h"
 
 // Portal (0x24 bytes). Shogo calls it UserPortal_t (VisitPVSRequest::m_PortalTest).
-typedef struct WorldPortal_t
+struct WorldPortal_t
 {
     char            *m_pName;           // +0x00
     D_WORD          m_Unknown04;        // +0x04 (read from the file)
@@ -14,6 +14,6 @@ typedef struct WorldPortal_t
     D_WORD          m_Unknown0A;
     DVector         m_Center;           // +0x0c
     DVector         m_Dims;             // +0x18
-} WorldPortal;
+};
 
 #endif

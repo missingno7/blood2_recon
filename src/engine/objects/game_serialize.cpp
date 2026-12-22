@@ -60,7 +60,7 @@ DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, 
 // Object casts (Shogo Linux ToModel / ToWorldModel; inline -- the LT1 header that has them is not
 // reconstructed, serverde_impl.cpp has its own ToModel).
 inline ModelInstance* ToModel(DObject *pObj)				{return (ModelInstance*)pObj;}
-inline WorldModelInstance* ToWorldModel(DObject *pObj)	{return (WorldModelInstance*)pObj;}
+inline WorldModelInstance_t* ToWorldModel(DObject *pObj)	{return (WorldModelInstance_t*)pObj;}
 
 
 // The save file version.

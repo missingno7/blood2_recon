@@ -92,8 +92,9 @@ public:
 #ifdef __NETMGR_DRIVER_CALLS__
     CGLinkedList<struct LatentPacket*> m_Latent;    // +0x44 (~CBaseConn: GDeleteAndRemoveElementsOB) (A)
 #else
-    CGLinkedList<struct CQueuedPacket*> m_Latent_;  // OURS: TU-context stand-in (same 8 bytes) -- instantiating
-// Keep these declarations local to preserve historical compiler context.
+    // The list holds LatentPacket (the branch above). The same 8 bytes: instantiating the
+    // LatentPacket list here changes CheckUnguaranteedInternal and other code.
+    CGLinkedList<struct CQueuedPacket*> m_Latent;    // +0x44
 #endif
     CGLinkedList<struct CQueuedPacket*> m_ReadyQueue;   // +0x4c subpackets of a group, not yet handed out
     DDWORD              m_Unk_54;       // +0x54 (CBaseConn::CBaseConn = 0) (A m_Unknown64)
@@ -142,7 +143,13 @@ struct LatentPacket : public CGLLNode       // (A) (CBaseConn::m_Latent list nod
     CPacket             m_Packet;       // +0x0c
 };
 #else
-struct LatentPacket { BYTE m_Data[0x68]; };    // OURS: TU-context stand-in (same size), see m_Latent above
+// The layout of the branch above with the CPacket as bytes: the CPacket member changes
+// exact non-driver routines through ObjectBank and the enclosing manager declarations.
+struct LatentPacket : public CGLLNode
+{
+    float               m_SendTimeCounter;  // +0x08
+    BYTE                m_Packet[0x68 - 0xc];   // +0x0c CPacket
+};
 #endif
 
 #define NETMGR_GETTINGPACKETS   1               // (StartGettingPackets) (A,J)

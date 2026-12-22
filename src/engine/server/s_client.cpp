@@ -106,6 +106,8 @@ struct FTServ_t;
 typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
 typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
 typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
+// ftserv.cpp declares the same 0x14 FTInitStruct_t; moving both into ftserv.h changes s_client
+// and fts_ProcessPacket.
 typedef struct FTInitStruct_t
 {
     FTOpenFn        m_OpenFn;
@@ -129,45 +131,9 @@ void        fts_Update(struct FTServ_t *hServ, float timeDelta);                
 
 // The PVS visit (visit_pvs.cpp; Shogo Linux VisitPVSRequest / sm_IterateVisList; member names OURS,
 // 0x20 bytes: the inline constructor fills +0x00..+0x18, VisitPVS uses +0x1c).
-struct FastNode_t
-{
-    DLink       m_Objects;          // +0x00 the objects in this node (OURS: name)
-    struct Node_t *m_pNode;
-    FastNode_t  *m_Sides[2];
-};
-struct Leaf_t;
-struct UserPortal_t;
-typedef void (*VisitObjectFn)(DObject *pObject, void *pUser);
-typedef void (*VisitLeafFn)(struct Leaf_t *pLeaf, void *pUser);
-typedef void (*AddObjectsFn)(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
-typedef BOOL (*PortalTestFn)(struct UserPortal_t *pPortal);
-void        DummyIterateObject(DObject *pObject, void *pUser);    // folded empty body (0x25cdb)
-void        DummyIterateLeaf(struct Leaf_t *pLeaf, void *pUser);  // folded empty body (0x25cdb)
-void        AddClientObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b881
-BOOL        DummyPortalTest(struct UserPortal_t *pPortal);        // return TRUE (0x28de5, folded)
 
-struct VisitPVSRequest
-{
-    VisitPVSRequest()
-    {
-        m_pViewLeaf = NULL;
-        m_pWorldBsp = 0;
-        m_ObjectCB = DummyIterateObject;
-        m_LeafCB = DummyIterateLeaf;
-        m_AddObjects = AddClientObjects;
-        m_PortalTest = DummyPortalTest;
-        m_pUserData = NULL;
-    }
 
-    Leaf_t          *m_pViewLeaf;   // +0x00
-    WorldBsp        *m_pWorldBsp;   // +0x04
-    VisitObjectFn   m_ObjectCB;   // +0x08
-    VisitLeafFn     m_LeafCB; // +0x0c
-    AddObjectsFn    m_AddObjects;   // +0x10
-    PortalTestFn    m_PortalTest;   // +0x14
-    void            *m_pUserData;   // +0x18
-    D_WORD          m_FrameCode;    // +0x1c (DObject::m_WTFrameCode of the objects added)
-};
+#include "visit_pvs.h"
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 
@@ -175,16 +141,7 @@ extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs
 #define NF_IN       1
 #define NF_OUT      2
 
-struct WorldPortal_t                // WorldBsp_t::m_UserPortals (0x24 bytes; OURS: name and layout)
-{
-    char            *m_pName;
-    D_WORD          m_Unknown04;
-    D_WORD          m_Flags;        // +0x06 (A m_Flags)
-    D_WORD          m_Index;
-    D_WORD          m_Unknown0A;
-    DVector         m_Center;
-    DVector         m_Dims;
-};
+#include "world_portal.h"
 
 // The engine's cache list entries (CServerMgr::m_CacheList; OURS: name; members (A)).
 typedef struct CachedFile_t

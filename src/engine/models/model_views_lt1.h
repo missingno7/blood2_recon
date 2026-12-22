@@ -188,7 +188,7 @@ struct ModelAnimKeyFrameView {
     unsigned long m_Time;
     DVector m_MinBounds, m_MaxBounds;
     char *m_pString;
-    unsigned char m_Type;
+    unsigned char m_KeyType;
     unsigned char m_Unknown21[3];
     AnimKeyCallbackFn m_Callback;
     void *m_pUser;

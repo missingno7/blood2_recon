@@ -6,18 +6,17 @@
 // Names remain hypotheses except for shared sprite declarations.
 // Client.exe 0x1bf0.
 class CClientMgr;
-#include "sprite_lt1.h"
+#include "clientshell_surface_sprite.h"
 #include "client_time_data.h"
-struct SpriteSurfaceView { void *m_pSurface; SpriteSurfaceView *m_pNext; unsigned long m_Unknown08; SpriteTracker_t m_Tracker; };
 struct SurfaceView { unsigned char m_Unknown00[0x48]; void *m_pTexture; };
 struct ShellView { unsigned char m_Unknown00[0x2c]; float m_GameFrameTime; };
-struct ClientMgrView { unsigned char m_Unknown00[0xd50]; SpriteSurfaceView *m_pSurfaceSprites; unsigned char m_UnknownD54[0x2ac]; ShellView *m_pCurShell; };
+struct ClientMgrView { unsigned char m_Unknown00[0xd50]; SurfaceSprite *m_pSurfaceSprites; unsigned char m_UnknownD54[0x2ac]; ShellView *m_pCurShell; };
 
 void UpdateAnimations(CClientMgr *pClientMgr)
 {
     ClientMgrView *pMgr;
     ShellView *pShell;
-    SpriteSurfaceView *pCur;
+    SurfaceSprite *pCur;
     unsigned long msFrameTime;
     pMgr = (ClientMgrView *)pClientMgr;
     pShell = pMgr->m_pCurShell;
@@ -28,9 +27,9 @@ void UpdateAnimations(CClientMgr *pClientMgr)
 		{
             for(pCur = pMgr->m_pSurfaceSprites; pCur; pCur = pCur->m_pNext)
 			{
-                spr_UpdateTracker(&pCur->m_Tracker, msFrameTime);
-                if(pCur->m_Tracker.m_pCurFrame)
-                    ((SurfaceView *)pCur->m_pSurface)->m_pTexture = (void *)pCur->m_Tracker.m_pCurFrame->m_Value;
+                spr_UpdateTracker(&pCur->m_SpriteTracker, msFrameTime);
+                if(pCur->m_SpriteTracker.m_pCurFrame)
+                    ((SurfaceView *)pCur->m_pSurface)->m_pTexture = pCur->m_SpriteTracker.m_pCurFrame->m_pTex;
 				}
 			}
 		}

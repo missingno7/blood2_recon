@@ -52,13 +52,15 @@ struct DRGBColor
 };
 
 // The world's light grid (MainWorld_t +0x2c).
+// de_world_lt1.h has the complete 0x48 LightTable_t. A narrow shared
+// include changes world-loader and light-lookup code.
 typedef struct LightTable_t
 {
     DRGBColor   *m_pData;           // +0x00
-    DDWORD      m_Unk_04;
-    DDWORD      m_Dims[3];          // +0x08
+    DDWORD      m_nData;
+    int         m_Dims[3];          // +0x08
     int         m_DimsMinus1[3];    // +0x14 (signed compares)
-    DDWORD      m_XSizeTimesYSize;  // +0x20
+    int         m_XSizeTimesYSize;  // +0x20
     DVector     m_BlockSize;        // +0x24
     DVector     m_InvBlockSize;     // +0x30
     DVector     m_LookupStart;      // +0x3c
@@ -168,12 +170,17 @@ struct SISurface
 // OURS: node stride and m_pPoly follow de_world_lt1.h.
 struct Node_t
 {
-    DDWORD      m_Flags;            // +0x00 (bit 0/1: in/out leaf)
-    SISurface   *m_pPoly;           // +0x04
-    DPlane      *m_pPlane;          // +0x08
-    BYTE        m_Unk_0C[0x24 - 0xc];
-    float       m_Radius;           // +0x24 (the root node's bounding radius)
-    BYTE        m_Unk_28[0x34 - 0x28];
+    DDWORD          m_Flags;            // +0x00 (8 after loading)
+    SISurface       *m_pPoly;           // +0x04 WorldPoly_t
+    DPlane          *m_pPlane;          // +0x08
+    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
+    D_WORD          m_Unknown0E;
+    void            *m_pLeaf;           // +0x10 Leaf_t
+    struct WorldBsp_t *m_pWorldBsp;     // +0x14
+    DVector         m_Center;           // +0x18
+    float           m_Radius;           // +0x24
+    struct FastNode_t *m_pFastNode;     // +0x28
+    struct Node_t   *m_Sides[2];        // +0x2c
 };
 // OURS: layout of the plane referenced by Node_t and the point tests.
 LT1_CHECKOFFSET(DPlane, m_Dist, 0xc)
@@ -181,20 +188,20 @@ LT1_CHECKSIZE(DPlane, 0x10)
 
 struct FastNode_t
 {
-    DLink       m_Objects;          // +0x00 objects in this node (m_pData = DObject)
-    Node_t      *m_pNode;           // +0x0c
-    FastNode_t  *m_Sides[2];        // +0x10 back, front
+    DLink           m_Objects;          // +0x00
+    struct Node_t   *m_pNode;           // +0x0c
+    struct FastNode_t *m_Sides[2];      // +0x10
 };
 
 struct WorldPortal_t
 {
-    char        *m_pName;
-    D_WORD      m_Unknown04;
-    D_WORD      m_Flags;            // +0x06
-    D_WORD      m_Index;
-    D_WORD      m_Unknown0A;
-    DVector     m_Center;
-    DVector     m_Dims;
+    char            *m_pName;           // +0x00
+    D_WORD          m_Unknown04;        // +0x04 (read from the file)
+    D_WORD          m_Flags;            // +0x06 PORTAL_ (sm_SetPortalFlags)
+    D_WORD          m_Index;            // +0x08
+    D_WORD          m_Unknown0A;
+    DVector         m_Center;           // +0x0c
+    DVector         m_Dims;             // +0x18
 };
 
 struct SIWorldBsp
@@ -262,6 +269,8 @@ struct SIClient                     // Client_t: the user data the game stores
 };
 
 // What the server keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h).
+// These offsets belong to LMessageImpl in packet.h.
+// Direct LMessageImpl fields changed si_AnyPointsOnBackside and the Client SendToClient implementation.
 struct LMessageInfo
 {
     DDWORD      m_MsgType;          // +0x0c MSGTYPE_
@@ -352,7 +361,7 @@ DRESULT     om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childI
                                 DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);  // 0x1addb (S)
 DRESULT     om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment);  // 0x1ae6e (S)
 void        RotateWorldModel(MoveState *pState, DRotation *pRot);       // 0x17dfd (S)
-void        RetransformWorldModel(WorldModelInstance *pInstance);       // 0x15c43 (S)
+void        RetransformWorldModel(WorldModelInstance_t *pInstance);       // 0x15c43 (S)
 DBOOL       ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);   // 0x1dba9
 void        FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);  // SMoveAbstract.cpp
 void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CPacket *pPacket,
@@ -2641,7 +2650,7 @@ static void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
     if(hObj->HasWorldModel())
     {
         if((oldFlags & FLAG_BOXPHYSICS) && !(flags & FLAG_BOXPHYSICS))
-				RetransformWorldModel((WorldModelInstance*)hObj);
+				RetransformWorldModel((WorldModelInstance_t*)hObj);
 }
 
     sm_UpdateInBspStatus(g_pServerMgr, hObj);

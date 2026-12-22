@@ -79,7 +79,7 @@ void spr_UpdateTracker(SpriteTracker_t *pTracker, unsigned long msFrameTime)
 class CClientMgr;
 struct SharedTexture;
 typedef FileRef_t FileRef;
-enum { FILE_CLIENTFILE = 1 };
+#include "file_codes.h"
 
 Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 {
@@ -94,7 +94,7 @@ Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 	// Setup the Sprite.
 	pSprite = (Sprite_t*)dalloc(sizeof(Sprite_t));
 	memset(pSprite, 0, sizeof(Sprite_t));
-	*(Sprite_t **)(pSprite->m_Link + 8) = pSprite;
+	pSprite->m_Link.m_pData = pSprite;
 
 	// Read in the animations
 	pSprite->m_nAnims = 1;  // Sprites only get one animation currently...
@@ -141,7 +141,7 @@ Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 
 			ref.m_FileType = FILE_CLIENTFILE;
 			ref.m_pFilename = s;
-			pAnim->m_Frames[i].m_Value = (unsigned long)cm_AddSharedTexture(pClientMgr, &ref);
+			pAnim->m_Frames[i].m_pTex = cm_AddSharedTexture(pClientMgr, &ref);
 		}
 	}
 

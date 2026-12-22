@@ -228,7 +228,7 @@ static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
         pStream->Read(&keys->m_MaxBounds, 12);
         pStream->ReadString(name, sizeof(name));
         keys->m_pString = model_AddToStringList(pModel, name);
-        keys->m_Type = 0;       // position key; the callback fields are left unset
+        keys->m_KeyType = 0;       // position key; the callback fields are left unset
     }
 
     if (animation->m_nKeyFrames) {

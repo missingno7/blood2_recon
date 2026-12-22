@@ -2,10 +2,9 @@
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/interface_helpers.cpp). See docs/licensing.md.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // AVP2 source ancestry; reconstructed Client engine helper bodies.
-// The three cis_DrawWarp variants remain source-guided UNPROVEN LT1 adaptations.
 // RECONSTRUCTED SOURCE -- sibling-source-guided interface helper TU.
 // Donor text: AVP2-Reconstructed src/kernel/sys/win/interface_helpers.cpp; source SHA-256 b52d3be8a1a0612fcb86d09bde617c775f9e0785367467b50a74400ee9f3b2d9.
-// Blood II correspondence is supported by seven Client.exe bodies and Shogo Mac warp anchors; the native TU boundary remains an inference.
+// Shogo Mac INTERFACE_HELPERS.CPP contains the rectangle, warp coordinate and clipped warp drawing routines.
 // Local interface_helpers.h contains ordinary measured LT1 views; it does not import Jupiter SDK inline assembler.
 // Jupiter runtime/kernel/src/sys/win/interface_helpers.cpp
 // The unit runs 00442130-00443c60: the out-of-line Pixel32 cis_DrawWarp_T instantiations and the

@@ -12,9 +12,6 @@
 // OURS: restore the memory interface included by the AVP2 effects.cpp ancestor.
 #include "de_memory.h"
 #include "matrix_ops.h"
-// OURS: public effect-registration declarations, corresponding to the AVP2 effects.h
-// interface; LT1 ee_ names/signatures are evidenced by Shogo Mac and the native callers.
-// Original LT1 header text/placement is not recovered.
 void ee_InitSurfaceEffects(CClientMgr *pClientMgr);
 void ee_TermSurfaceEffects(CClientMgr *pClientMgr);
 #include <ctype.h>
@@ -82,8 +79,7 @@ typedef char SEData_size_check[(sizeof(SEData)==0x40)?1:-1];
 typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
 
 // Complete native callback/registration remainder; AVP2 effects.cpp ancestry.
-// Pan_Update, native Client.exe RVA 0x22c50. Native returns EAX=1; SurfaceEffectDesc
-// declares int UpdateEffect and documents 1 as ?surface changed?.
+// Pan_Update, Client.exe 0x22c50. Translate the surface along its P and Q axes.
 static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
     DVector vOffset; // OURS name
@@ -136,7 +132,7 @@ static int Rotate_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
     SEData *pData = (SEData *)pVoidData;
     DMatrix mat;
-    DVector *pN, *pDP, *pDQ, *pP, *pQ;   // OURS names; native 0x22dc0 forms each vector's address before use
+    DVector *pN, *pDP, *pDQ, *pP, *pQ;
     pData->m_Speed[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[0];
     pN = &pData->m_Normal;
     Mat_SetupRot(&mat, pN, pData->m_Speed[1]);
@@ -181,7 +177,7 @@ static int Warble_Update(SurfaceData *pSurfaceData, void *pVoidData)
     pData->m_Offset[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[1];
     fPScale = (float)cos(pData->m_Offset[0]) + 1.2f;
     fQScale = (float)sin(pData->m_Offset[1]) + 1.3f;
-    // Member-wise macros: native has no DVector operator temporaries [Client.exe 0x23060].
+    // Scale the saved axes so the warble does not accumulate distortion.
     VEC_MULSCALAR(pSurfaceData->P, pData->m_P, fPScale);
     VEC_MULSCALAR(pSurfaceData->Q, pData->m_Q, fQScale);
     return 1;

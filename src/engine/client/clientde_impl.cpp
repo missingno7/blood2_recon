@@ -376,13 +376,15 @@ struct DRGBColor
 	DBYTE		b, g, r, a;
 };
 
+// de_world_lt1.h has the complete 0x48 LightTable_t. A narrow shared
+// include changes world-loader and light-lookup code.
 typedef struct LightTable_t
 {
 	DRGBColor	*m_pData;			// +0x00
-	DDWORD		m_Unk_04;
-	DDWORD		m_Dims[3];			// +0x08
+	DDWORD		m_nData;
+	int			m_Dims[3];			// +0x08
 	int			m_DimsMinus1[3];	// +0x14
-	DDWORD		m_XSizeTimesYSize;	// +0x20
+	int			m_XSizeTimesYSize;	// +0x20
 	DVector		m_BlockSize;		// +0x24
 	DVector		m_InvBlockSize;		// +0x30
 	DVector		m_LookupStart;		// +0x3c
@@ -426,17 +428,23 @@ struct WorldPolyRef					// OURS: the BSP's 0x34-byte poly records (HPOLY index)
 // The BSP nodes (as serverde_impl.cpp / s_client.cpp).
 struct Node_t
 {
-	DDWORD		m_Flags;			// +0x00 (bit 0/1: in/out leaf)
-	DDWORD		m_Unk_04;
-	DPlane		*m_pPlane;			// +0x08
-	BYTE		m_Unk_0C[0x24 - 0xc];
-	float		m_Radius;			// +0x24 (the root node's bounding radius)
+    DDWORD          m_Flags;            // +0x00 (8 after loading)
+    void            *m_pPoly;           // +0x04 WorldPoly_t
+    DPlane          *m_pPlane;          // +0x08
+    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
+    D_WORD          m_Unknown0E;
+    void            *m_pLeaf;           // +0x10 Leaf_t
+    struct WorldBsp_t *m_pWorldBsp;     // +0x14
+    DVector         m_Center;           // +0x18
+    float           m_Radius;           // +0x24
+    struct FastNode_t *m_pFastNode;     // +0x28
+    struct Node_t   *m_Sides[2];        // +0x2c
 };
 struct FastNode_t
 {
-	DLink		m_Objects;			// +0x00 objects in this node (m_pData = DObject)
-	Node_t		*m_pNode;			// +0x0c
-	FastNode_t	*m_Sides[2];		// +0x10 back, front
+    DLink           m_Objects;          // +0x00
+    struct Node_t   *m_pNode;           // +0x0c
+    struct FastNode_t *m_Sides[2];      // +0x10
 };
 
 struct CIWorldBsp
@@ -470,11 +478,16 @@ struct CIMainWorld
 #define CIWORLD(pWorld)	((CIMainWorld*)(pWorld))
 
 // What the client keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h; as serverde_impl.cpp).
+// These offsets belong to LMessageImpl in packet.h.
+// Naming these fields in LMessageImpl itself changes w_DoLightLookup.
 struct LMessageInfo
 {
-	DDWORD		m_MsgType;			// +0x0c
-	DDWORD		m_Unk_10[3];
-	DDWORD		m_MsgID;			// +0x1c
+    DDWORD      m_MsgType;          // +0x0c MSGTYPE_
+    HCLIENT     m_hClient;          // +0x10
+    HOBJECT     m_hSender;          // +0x14
+    HOBJECT     m_hObject;          // +0x18
+    DDWORD      m_MsgID;            // +0x1c
+    DVector     m_Pos;      // +0x20
 };
 #define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 
@@ -2854,10 +2867,12 @@ void ci_OffsetGlobalLightScale(DVector *pOffset)
 
 // What cm_AddObjectToClientWorld creates an object from (A InternalObjectSetup; LT1: one skin; 0x1c bytes
 // [ci_CreateObject frame]).
+// setupobject.h holds the shared 0x1c InternalObjectSetup_t.
+// Replacing the local FileRef declaration and including the setup header exposes a second FileRef_t definition.
 typedef struct InternalObjectSetup_t
 {
-	FileRef		m_Filename;			// +0x00
-	FileRef		m_SkinName;			// +0x0c
+	FileRef_t		m_Filename;			// +0x00
+	FileRef_t		m_SkinName;			// +0x0c
 	ObjectCreateStruct	*m_pSetup;	// +0x18
 } InternalObjectSetup;
 

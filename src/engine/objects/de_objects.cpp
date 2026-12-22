@@ -23,7 +23,12 @@ struct LeafList_t;
 // 0x8532 inside its span (sharing the 1.0f constant 0x42334 with the MatVMul_InPlace_H copy 0x8884).
 #include "quat_lt1.h"
 
-#include "world_fast_node.h"
+struct FastNode_t
+{
+    DLink           m_Objects;          // +0x00
+    struct Node_t   *m_pNode;           // +0x0c
+    struct FastNode_t *m_Sides[2];      // +0x10
+};
 // Released client record definitions are required by the protected PolyGrid view.
 #include "client_de.h"
 #include "de_objects_lt1.h"
@@ -38,17 +43,17 @@ extern FastNode_t *FASTNODE_OUT;
 // Full node view used by the object-leaf routines (0x34 bytes, Client cctors at 0x1c740/0x1c7a0).
 struct Node_t
 {
-	DDWORD          m_Flags;           // +0x00
-	WorldPoly_t     *m_pPoly;          // +0x04
-	DPlane          *m_pPlane;         // +0x08
-	D_WORD          m_PlaneType;       // +0x0c
-	D_WORD          m_Unknown0e;       // +0x0e
-	Leaf_t          *m_pLeaf;          // +0x10 (non-null selects a BSP leaf)
-	WorldBsp_t      *m_pWorldBsp;      // +0x14
-	DVector          m_Center;          // +0x18
-	float            m_Radius;          // +0x24
-	FastNode_t      *m_pFastNode;      // +0x28
-	Node_t          *m_Sides[2];       // +0x2c
+    DDWORD          m_Flags;            // +0x00 (8 after loading)
+    struct WorldPoly_t *m_pPoly;        // +0x04
+    DPlane          *m_pPlane;          // +0x08
+    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
+    D_WORD          m_Unknown0E;
+    struct Leaf_t   *m_pLeaf;           // +0x10
+    struct WorldBsp_t *m_pWorldBsp;     // +0x14
+    DVector         m_Center;           // +0x18
+    float           m_Radius;           // +0x24
+    struct FastNode_t *m_pFastNode;     // +0x28
+    struct Node_t   *m_Sides[2];        // +0x2c
 
 	Node_t(DDWORD flags)
 	{
@@ -65,22 +70,7 @@ struct Node_t
 	}
 };
 
-// These views are complete only to the extent exercised here. FastNode offsets are independently
-// confirmed by obj_FindMinimumNode; Leaf::m_LeafLinks begins at +0x14 in both image peers.
-
-struct Leaf_t
-{
-	DVector     m_Center;              // +0x00
-	float       m_Radius;              // +0x0c
-	LeafList_t  *m_pLeafLists;         // +0x10
-	DLink       m_LeafLinks;           // +0x14
-	WorldPoly_t **m_Polies;            // +0x20
-	D_WORD      m_nPolies;             // +0x24
-	D_WORD      m_FrameCode;           // +0x26
-	float       m_MaxVisDist;          // +0x28
-	D_WORD      m_nLeafLists;          // +0x2c
-	D_WORD      m_Unknown2e;
-};
+#include "world_leaf.h"
 
 struct WorldBspNodesView
 {

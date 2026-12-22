@@ -155,9 +155,76 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*
 
 
 
-// OURS resource-only view; +0x124 is independently corroborated by reconstructed
-// dsi_InitClientShellDE and ci_FormatString in canonical clientmgr_lt1.h. No other layout asserted.
-class CClientMgr { public: BYTE m_Opaque[0x124]; __HBINDMODULE *m_hClientResourceModule; BYTE m_Opaque128[0x1044-0x128]; struct ClientFileMgr_t *m_pFileMgr; };
+// The engine's client manager (clientmgr_lt1.h, 0x10b8 bytes), complete in place: including the manager and file-manager
+// headers here changes the client surface code. Types that this file does not declare are bytes or void pointers.
+class CClientMgr
+{
+public:
+    void *m_pMessageHelper;                        // +0x000
+    void *m_pClientDE;                             // +0x004
+    BYTE m_MotionInfo[0x40];                       // +0x008 MotionInfo
+    void *m_pCollisionInfo;                        // +0x048
+    void *m_MoveAbstract;                          // +0x04c
+    BYTE m_NetMgr[0xd4];                           // +0x050 CNetMgr
+    __HBINDMODULE *m_hClientResourceModule;        // +0x124
+    void *m_hShellModule;                          // +0x128
+    void *m_pClientShell;                          // +0x12c ClientShellDE *
+    char m_ErrorString[300+1];                     // +0x130
+    BYTE m_Unk_25D[3];                             // +0x25d
+    float m_vUnk260[3];                            // +0x260
+    float m_vUnk26C[3];                            // +0x26c
+    float m_GlobalLightScale[3];                   // +0x278
+    BYTE m_SoundMgr[0x644];                        // +0x284 CSoundMgr
+    BYTE m_MusicMgr[0x6c];                         // +0x8c8 CMusicMgr
+    char m_MusicDLLName[256];                      // +0x934
+    BYTE m_Models[0xc];                            // +0xa34 DLink
+    BYTE m_Sprites[0x10];                          // +0xa40 DList
+    BYTE m_SharedTextures[0x10];                   // +0xa50 DList
+    BYTE m_ObjectMgr[0x218];                       // +0xa60 ObjectMgr
+    BYTE m_FileIDInfoBank[0x1c];                   // +0xc78 StructBank
+    BYTE m_SharedTextureBank[0x20];                // +0xc94 ObjectBank<SharedTexture>
+    unsigned short m_SkyObjects[30];               // +0xcb4
+    unsigned short m_nSkyObjects;                  // +0xcf0
+    unsigned short m_Unk_CF2;                      // +0xcf2
+    BYTE m_SkyDef[0x30];                           // +0xcf4 SkyDef
+    void *m_pWorldObject;                          // +0xd24 DObject *
+    void *m_pSurfaceEffects;                       // +0xd28
+    void *m_ObjectMap;                             // +0xd2c DRecord *
+    unsigned long m_ObjectMapSize;                 // +0xd30
+    BYTE m_FPSTracker[0xc];                        // +0xd34 RateTracker
+    float m_LastTime;                              // +0xd40
+    float m_FrameTime;                             // +0xd44
+    float m_CurTime;                               // +0xd48
+    unsigned long m_Unk_D4C;                       // +0xd4c
+    void *m_SurfaceSprites;                        // +0xd50
+    BYTE m_ConsoleState[0x4c];                     // +0xd54 ConsoleState
+    BYTE m_Commands[2][255];                       // +0xda0
+    BYTE m_Unk_F9E[2];                             // +0xf9e
+    unsigned long m_iCurInputSlot;                 // +0xfa0
+    BYTE m_Unk_FA4[0x40];                          // +0xfa4
+    unsigned long m_nLastCommands;                 // +0xfe4
+    float m_TimeSinceUpdate;                       // +0xfe8
+    BYTE m_LastUpdateRate;                         // +0xfec
+    BYTE m_Unk_FED[3];                             // +0xfed
+    float m_AxisOffsets[3];                        // +0xff0
+    void *m_InputMgr;                              // +0xffc
+    void *m_pCurShell;                             // +0x1000 CClientShell *
+    unsigned long m_Unk_1004;                      // +0x1004
+    unsigned long m_Unk_1008;                      // +0x1008
+    int m_bCanSaveConfigFile;                      // +0x100c
+    int m_bInputState;                             // +0x1010
+    int m_bTrackingInputDevices;                   // +0x1014
+    void *m_pMasterPalette;                        // +0x1018 SharedTexture *
+    unsigned long m_SoftSkyTextures[6];            // +0x101c
+    void *m_ModelHookFn;                           // +0x1034
+    void *m_ModelHookUser;                         // +0x1038
+    int m_bRendering;                              // +0x103c
+    int m_bNotifyRemoves;                          // +0x1040
+    struct ClientFileMgr_t *m_hFileMgr;            // +0x1044
+    char *m_ResTrees[20];                          // +0x1048
+    unsigned long m_nResTrees;                     // +0x1098
+    BYTE m_DemoMgr[0x1c];                          // +0x109c DemoMgr
+};
 DRESULT bm_GetInstanceHandle(__HBINDMODULE*,void**);
 
 
@@ -1222,7 +1289,7 @@ static HSURFACE cis_GetScreenSurface()
 static LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
  FileRef_t ref; ref.m_FileType=1; ref.m_pFilename=pBitmapName;
  extern CClientMgr *g_pClientMgr;
- DStream *pStream=cf_OpenFile(g_pClientMgr->m_pFileMgr,&ref);
+ DStream *pStream=cf_OpenFile(g_pClientMgr->m_hFileMgr,&ref);
  if(!pStream) return DNULL;
  LoadedBitmap *pBitmap=pcx_Create(pStream);
  pStream->Release();

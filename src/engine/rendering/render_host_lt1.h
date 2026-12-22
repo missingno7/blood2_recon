@@ -21,7 +21,19 @@ typedef struct GlobalPanInfo_t {    // (A) GlobalPanInfo, 0x14 bytes (renderer l
     float m_xScale, m_zScale;       // +0x0c
 } GlobalPanInfo;
 struct RenderStruct_t {
-    void *m_EngineCallback[13];
+    void *GetAttachmentObject;
+    void *GetTexture;
+    void *FreeTexture;
+    void *DLinkToPalette;
+    void *GetPaletteColors;
+    void *GetPaletteUserData;
+    void *SetPaletteUserData;
+    void *RunConsoleString;
+    void *CPrint;
+    void *GetConsoleVar;
+    void *GetVarValueFloat;
+    void *GetVarValueString;
+    void *BlastServer;
     unsigned long m_Width,m_Height;                 // +0x34
     BOOL m_bInitted;                                // +0x3c
     unsigned long m_SceneTextureMemory,m_SceneLightmapMemory;  // +0x40 (OURS names: memorywatch "Textures"/"Lightmaps")

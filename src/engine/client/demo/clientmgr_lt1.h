@@ -23,6 +23,8 @@ struct MainWorld_t;                 // (S) type name (ic_ReadCompressWorldPositi
 
 // CClientShell (vtable Client.exe 0x7f6c0 = {~CClientShell 0x10440, NewConnectionNotify 0x590a0,
 // DisconnectNotify 0x590c0, HandleUnknownPacket 0x59100}: the CNetHandler interface, as CServerMgr).
+// The shared CClientShell is in ../clientmgr_lt1.h.
+// Including it here also changes the DemoMgr member interface required by DemoMgr.cpp.
 class CClientShell : public CNetHandler     // (S) name (ClientShell.cpp)
 {
 public:
@@ -121,6 +123,8 @@ struct ConsoleState_t;
 #include "input_mgr.h"
 
 DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); keep declaration order for historical compiler output.
+// ../clientmgr_lt1.h defines the full CClientMgr. The shared-header trial leaves
+// DemoMgr.cpp without required members including HandleDone and DemoSerialize.
 class CClientMgr
 {
 public:
@@ -185,7 +189,7 @@ public:
 #ifdef __CLIENTMGR_IMPL__
     ObjectBank<SharedTexture> m_SharedTextureBank;  // +0xc94 [ClientMgr.cpp cm_Init: sb_Init(.., 0x24, 32), Init(64, 64)] (A)
 #else
-    BYTE            m_Unk_C94[0xcb4 - 0xc94];
+    BYTE            m_SharedTextureBank[0xcb4 - 0xc94];   // +0xc94 ObjectBank<SharedTexture>
 #endif
     WORD            m_SkyObjects[MAX_SKYOBJECTS];   // +0xcb4 [shellnet OnSkyDef] (A)
     D_WORD          m_nSkyObjects;              // +0xcf0 [ClientMgr.cpp cm_Init = 0] (A)

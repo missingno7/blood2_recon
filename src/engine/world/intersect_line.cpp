@@ -36,9 +36,9 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
     float edgeDot;
     DVector vTemp;
     DVector *pNormal;
-    SPolyVertex *pPrev;
-    SPolyVertex *pCur;
-    SPolyVertex *pEnd;
+    SPolyVertex_t *pPrev;
+    SPolyVertex_t *pCur;
+    SPolyVertex_t *pEnd;
 
     if (!(pPoly->m_pSurface->m_Flags & SURF_SOLID))
         return FALSE;

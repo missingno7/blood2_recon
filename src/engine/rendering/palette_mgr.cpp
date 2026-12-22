@@ -25,7 +25,7 @@ DEPalMgr_t *pal_CreatePalMgr()
     // Native CreatePalMgr allocates 0x16c without zero-fill, writes count zero,
     // then ties off each of the 30 sentinel links.
     pMgr->m_nPalettes = 0;
-    for(i = 0; i < 30; ++i) {
+    for(i = 0; i < sizeof(pMgr->m_Buckets) / sizeof(pMgr->m_Buckets[0]); ++i) {
         pMgr->m_Buckets[i].m_pPrev = &pMgr->m_Buckets[i];
         pMgr->m_Buckets[i].m_pNext = &pMgr->m_Buckets[i];
     }
@@ -39,7 +39,7 @@ void pal_DestroyPalMgr(DEPalMgr_t *pMgr)
     if(!pMgr)
         return;
 
-    for(i = 0; i < 30; ++i) {
+    for(i = 0; i < sizeof(pMgr->m_Buckets) / sizeof(pMgr->m_Buckets[0]); ++i) {
         DLink *pHead = &pMgr->m_Buckets[i];
         DLink *pLink = pHead->m_pNext;
         while(pLink != pHead) {
@@ -63,7 +63,7 @@ DEPalette_t *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
 
     // The first key selects a bucket; both keys and all 0x400 color bytes
     // identify an existing palette.
-    bucketIndex = pKeys[0] % 30;
+    bucketIndex = pKeys[0] % (sizeof(pMgr->m_Buckets) / sizeof(pMgr->m_Buckets[0]));
     pHead = &pMgr->m_Buckets[bucketIndex];
     for(pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext) {
         pPalette = (DEPalette_t *)pLink->m_pData;
@@ -107,7 +107,7 @@ void pal_ForEachPalette(DEPalMgr_t *pMgr, PaletteVisitorFn pCallback, void *pUse
     if(!pMgr)
         return;
 
-    for(i = 0; i < 30; ++i) {
+    for(i = 0; i < sizeof(pMgr->m_Buckets) / sizeof(pMgr->m_Buckets[0]); ++i) {
         DLink *pHead = &pMgr->m_Buckets[i];
         DLink *pLink = pHead->m_pNext;
         while(pLink != pHead) {

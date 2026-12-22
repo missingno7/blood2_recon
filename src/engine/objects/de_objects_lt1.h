@@ -42,22 +42,32 @@ public:
 
 // A particle (Mac Shogo PSParticle_t; AVP2 PSParticle): the released DEParticle (velocity, color, next)
 // followed by the engine's members. Offsets [LTClientDE::AddParticle].
+// particle_system.h declares the same PSParticle_t and released DEParticle prefix.
+// Importing the particle declarations here changes ClipBoxIntoTree2 and ci_SetListener.
 typedef struct PSParticle_t : public DEParticle
 {
     DVector     m_Pos;              // +0x1c
     float       m_Lifetime;         // +0x28
-    struct PSParticle_t *m_pPrev;   // +0x2c
+    PSParticle_t *m_pPrev;   // +0x2c
 } PSParticle;
 
+// The layout of effects/particle_system.h; including that header changes collision code and
+// ci_FitPolyGrid. The tracker (SpriteTracker_t, 0x14) is bytes: this header does not declare it.
 typedef struct ParticleSystem_t : public DObject  // (S) ParticleSystem_t; AVP2 LTParticleSystem
 {
     PSParticle  m_ParticleHead;     // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
-    StructBank  *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
-    BYTE        m_Unk_15C[0x160 - 0x15c];
+    struct StructBank_t *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
+    struct SharedTexture *m_pCurTexture;    // +0x15c
     DBYTE       m_SoftwareR;        // +0x160 [ci_SetSoftwarePSColor] (A)
     DBYTE       m_SoftwareG;        // +0x161 (A)
     DBYTE       m_SoftwareB;        // +0x162 (A)
-    BYTE        m_Unk_163[0x19c - 0x163];
+    DBYTE       m_Unknown163;
+    struct Sprite_t *m_pSprite;     // +0x164
+    BYTE        m_SpriteTracker[0x14]; // +0x168, 0x14 bytes
+    DVector     m_SystemCenter;     // +0x17c
+    float       m_SystemRadius;     // +0x188
+    DVector     m_OldCenter;        // +0x18c
+    float       m_OldRadius;        // +0x198
     DDWORD      m_nParticles;       // +0x19c (A)
     DDWORD      m_nChangedParticles;    // +0x1a0 (A)
     DVector     m_MinPos;           // +0x1a4 (A)

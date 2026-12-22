@@ -9,7 +9,7 @@
 //   m_TextureNames, O/P/Q, m_PBlockTable ...), otherwise they are ours.
 // Layouts:  from the Blood II 2.1 Server.dll code of de_mainworld.cpp (w_LoadWorldBsp's reads
 //   and allocations, w_DestroyWorldBsp's frees, the memory-use sum: sizeof(WorldBsp_t) = 0x168,
-//   sizeof(Node_t) = 0x34, sizeof(Surface) = 0x5c, sizeof(Leaf) = 0x30, sizeof(MainWorld_t) = 0xcc);
+//   sizeof(Node_t) = 0x34, sizeof(Surface_t) = 0x5c, sizeof(Leaf_t) = 0x30, sizeof(MainWorld_t) = 0xcc);
 //   cross-checked with the Shogo 2.2 debug server.dll and the d_ren LT1 renderer notes.
 
 #ifndef __DE_BSP_LT1_H__
@@ -28,7 +28,7 @@ typedef struct WorldData_t
 
 // The leaf markers of the BSP (de_objects.cpp).
 extern Node *NODE_IN, *NODE_OUT;
-extern FastNode *FASTNODE_IN, *FASTNODE_OUT;
+extern FastNode_t *FASTNODE_IN, *FASTNODE_OUT;
 
 // OURS: external statistics view inferred from mw_ShowMemoryWatches (Client 0x35ed0).
 // de_mainworld.cpp owns and updates the counter in both builds.

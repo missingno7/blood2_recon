@@ -54,7 +54,17 @@ struct MoveState
 	DVector				m_vMoveMax;			// 0x54
 	DMatrix				*m_pWMObjectTransform;	// 0x60 (RotateWorldModel)
 #else
-	BYTE				m_Unk_18[0x64 - 0x18];
+	// The same members for the other units. The vectors are spelled float[3]: DVector members
+	// add constructors to MoveState there and change unrelated functions.
+	DDWORD				m_bServer;			// 0x18
+	DVector				*m_pStartPos;		// 0x1c
+	float				m_vDestPos[3];		// 0x20
+	float				m_vDeltaPos[3];		// 0x2c
+	float				m_vMoveCenter[3];	// 0x38
+	float				m_fMoveRadius;		// 0x44
+	float				m_vMoveMin[3];		// 0x48
+	float				m_vMoveMax[3];		// 0x54
+	DMatrix				*m_pWMObjectTransform;
 #endif
 };
 

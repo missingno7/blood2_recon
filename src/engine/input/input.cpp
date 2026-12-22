@@ -42,6 +42,8 @@ static DIDEVICEOBJECTINSTANCE g_DeviceEnumFindings;
 
 // OURS: measured 0x0c-byte console-variable node; the native class spelling is unknown.
 struct TriggerAction;
+// concommand.h owns DECommandVar_t. Importing it in this DirectInput unit
+// exposes conflicting prerequisites and declarations from the console interface.
 struct DECommandVar_t { char m_Buffer[16]; char *pVarName,*pStringVal; float floatVal; void *hElement; unsigned long m_VarFlags; };
 struct ConsoleState_t;
 DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
@@ -165,8 +167,10 @@ class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
 
 // Released LT1 API records from basedefs_de.h, reproduced locally to retain the
 // accepted OURS DeviceObject tag. Field spelling is released source; comments ours.
-typedef struct GameAction_t { int nActionCode; char strActionName[30]; float nRangeLow,nRangeHigh; GameAction_t *pNext; } GameAction;
-typedef struct DeviceBinding_t { char strDeviceName[100],strTriggerName[100]; float nScale,nRangeScaleMin,nRangeScaleMax,nRangeScalePreCenterOffset; GameAction *pActionHead; DeviceBinding_t *pNext; } DeviceBinding;
+// basedefs_de.h defines GameAction_t and DeviceBinding_t. Using all the released
+// input declarations changes three exact input functions.
+typedef struct GameAction_t { int nActionCode; char strActionName[30]; float nRangeLow,nRangeHigh; struct GameAction_t* pNext; } GameAction;
+typedef struct DeviceBinding_t { char strDeviceName[100],strTriggerName[100]; float nScale,nRangeScaleMin,nRangeScaleMax,nRangeScalePreCenterOffset; struct GameAction_t* pActionHead; struct DeviceBinding_t* pNext; } DeviceBinding;
 typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128]; unsigned long m_ControlType; char m_ControlName[64]; unsigned long m_InputValue; } DeviceInput;
 #define MAX_INPUT_BUFFER_SIZE 32
 #define DEVICETYPE_KEYBOARD 1

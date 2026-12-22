@@ -10,20 +10,7 @@
 #include "dlink.h"
 #include "dobject_lt1.h"
 #include "de_world_lt1.h"
-
-struct UserPortal_t;
-
-struct VisitPVSRequest
-{
-    Leaf_t *m_pViewLeaf;
-    WorldBsp *m_pWorldBsp;
-    void (*m_ObjectCB)(DObject *, void *);
-    void (*m_LeafCB)(Leaf_t *, void *);
-    void (*m_AddObjects)(FastNode_t *, DObject **&, int &);
-    BOOL (*m_PortalTest)(UserPortal_t *);
-    void *m_pUserData;
-    D_WORD m_FrameCode;
-};
+#include "visit_pvs_request.h"
 
 VisitPVSRequest *g_pVisitPVSRequest;
 DObject **g_pMaxStackPos;
@@ -43,7 +30,7 @@ BOOL DummyPortalTest(UserPortal_t *pPortal)
 
 
 
-// OURS: keep the existing private recursive interface. FastNode in de_world_lt1.h
+// OURS: keep the existing private recursive interface. FastNode_t in world_node.h
 // has the same links, Node pointer and two children at +0, +0xc and +0x10.
 struct VisitFastNodeView
 {
@@ -214,7 +201,7 @@ void VisitPVS(VisitPVSRequest *pRequest)
 {
     DObject *objectBuffer[5000];
     LeafList *pList;
-    WorldPortal *pPortal;
+    WorldPortal_t *pPortal;
     DObject **pObjects;
     int nObjects;
     DDWORD iList;

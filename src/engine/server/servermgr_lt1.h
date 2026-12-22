@@ -96,6 +96,8 @@ class  DObject;
 // ---------------------------------------------------------------------------------------------
 #define SOUNDDATAFLAG_TOUCHED   1                       // (ours)
 
+// audio/SoundData.h owns the complete CSoundData declaration.
+// Importing it changed exact manager and ServerDE routines.
 class CSoundData
 {
 public:
@@ -103,7 +105,7 @@ public:
     void        Term();                                                             // 0x28ed0
 
     DLink       m_Link;         // +0x00 (sm_RemoveAllUnusedSoundData dl_RemoveAt) (J)
-    UsedFile    *m_pFile;       // +0x0c (FindSoundData) (J)
+    UsedFile_t  *m_pFile;       // +0x0c (FindSoundData) (J)
     float       m_fDuration;    // +0x10 (CSoundData::Init 0x28e5f) (J)
     DWORD       m_dwFlags;      // +0x14 (UntouchAllSoundData, sm_RemoveAllUnusedSoundData) (J)
 };
@@ -257,7 +259,9 @@ typedef struct SObjData_t
 
 #include "dobject_lt1.h"
 
-// Model (model.cpp): only what the caching code touches.
+// Model (model.cpp), 0xfc bytes.
+// servermgr_lt1.h, core/impl_common.cpp and models/animtracker.cpp each declare this layout;
+// one shared header changes unrelated functions (VC5 numbers every declaration of a unit).
 typedef struct Model_t
 {
     DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
@@ -268,7 +272,29 @@ typedef struct Model_t
     Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
     DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
     DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
-    BYTE        m_Unk_48[0xf4 - 0x48];
+    char        m_RootNode[0x38];   // +0x48
+    void        **m_FlatNodeList;   // +0x80; model nodes
+    DDWORD      m_nNodes;           // +0x84
+    void        *m_DNodeList;       // +0x88
+    DDWORD      m_nDNodes, m_nNodeDWords;
+    DDWORD      m_nVerts;           // +0x94
+    void        *m_pVerts;          // +0x98; ModelVert_t
+    DDWORD      m_nBaseVerts, m_nTris;
+    void        *m_pTris;           // +0xa4; ModelTri
+    void        *m_pTriUVs, *m_pSkinCoords;
+    DDWORD      m_nLODs;            // +0xb0
+    float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
+    void        *m_pLODVertStarts, *m_pTransforms;
+    DDWORD      m_nTransforms;      // +0xcc
+    char        *m_pCommandString;  // +0xd0
+    void        *m_StringList;      // +0xd4
+    float       m_DrawIndexedDistance; // +0xd8
+    DDWORD      *m_pStripLengths;
+    DDWORD      m_nStrips;
+    WORD        *m_pStripIndices;
+    DDWORD      m_nStripIndices;
+    void        **m_pStripTris;
+    DDWORD      m_nStripTris;
     struct ModelAnim_t *m_Anims;    // +0xf4 (FillPacketFromInfo) (ours; AVP2 m_Anims)
     DDWORD      m_nAnims;           // +0xf8 [shellnet SwitchModelAnim] (ours; AVP2 NumAnims())
 } Model;
@@ -281,21 +307,28 @@ typedef struct ModelAnim_t
     char        *m_pName;
     DDWORD      m_AnimLength;       // +0x04 (FillPacketFromInfo) ms
     DVector     m_vDims;            // +0x08
-    BYTE        m_Unk_14[0x34 - 0x14];
+    void        *m_pDNodes;         // +0x14
+    DVector     m_MinBounds, m_MaxBounds;
+    float       m_Radius;           // +0x30
     struct AnimKeyFrame_t *m_KeyFrames; // +0x34
     DDWORD      m_nKeyFrames;       // +0x38
-    BYTE        m_Unk_3C[0x74 - 0x3c];
+    void        *m_pNodes;          // +0x3c
+    char        m_RootNode[0x34];   // +0x40
 } ModelAnim;
 
 // Animation tracker (LT1 animtracker; name: Shogo Linux AnimTracker / trk_*; one per model instance,
-// embedded at ModelInstance+0x12c). Only the fields the server code touches; names ours unless (A).
+// embedded at ModelInstance+0x12c); names ours unless (A). AnimKeyFrame_t is 0x2c bytes.
+typedef void (*StringKeyCallbackFn)(struct AnimTracker_t *pTracker, struct AnimKeyFrame_t *pFrame);
 typedef struct AnimKeyFrame_t
 {
     DDWORD      m_Time;
     DVector     m_MinBounds, m_MaxBounds;
     char        *m_pString;         // +0x1c (ServerStringKeyCallback) (A)
+    DBYTE       m_KeyType;          // +0x20
+    BYTE        m_Pad21[3];
+    StringKeyCallbackFn m_Callback; // +0x24
+    void        *m_pUser;           // +0x28
 } AnimKeyFrame;
-typedef void (*StringKeyCallbackFn)(struct AnimTracker_t *pTracker, AnimKeyFrame *pFrame);
 typedef struct AnimTracker_t
 {
     BYTE        m_Unk_00[0xc];
@@ -306,11 +339,11 @@ typedef struct AnimTracker_t
     D_WORD      m_Flags;            // +0x1c (FillPacketFromInfo, se_InitModel: or byte; game_serialize.cpp: 2 bytes; shellnet SwitchModelAnim: and word) AT_ (A)
     D_WORD      m_InterpolationMS;  // +0x1e; 0xffff when not transitioning
     ModelAnim   *m_pPrevAnim;       // +0x20
-    AnimKeyFrame *m_pPrevFrame;     // +0x24
+    struct AnimKeyFrame_t *m_pPrevFrame;     // +0x24
     DDWORD      m_PrevTime;         // +0x28
     DDWORD      m_iPrevFrame;       // +0x2c
     ModelAnim   *m_pCurAnim;        // +0x30 (FillPacketFromInfo)
-    AnimKeyFrame *m_pCurFrame;      // +0x34
+    struct AnimKeyFrame_t *m_pCurFrame;      // +0x34
     DDWORD      m_CurTime;          // +0x38 (FillPacketFromInfo) ms into the animation
     DDWORD      m_iCurFrame;        // +0x3c
     float       m_Percent;          // +0x40; sizeof 0x44
@@ -331,62 +364,80 @@ typedef struct ModelInstance_t
 
 // Other object types, C-style like ModelInstance_t (names: Shogo Linux ToWorldModel/ToContainer/
 // ToSprite/ToDynamicLight casts and AVP2 members; layouts: Blood II FillPacketFromInfo).
+// The loader in world_bsp_lt1.h owns the 0x168 BSP including its block table.
 typedef struct WorldBsp_t
 {
-#ifdef __CLIENTSHELL_WORLD__        // OURS: TU-context guard (ClientShell.cpp only)
-    BYTE        m_Unk_00[0x20];
-    struct Surface_t *m_Surfaces;   // +0x20 [ClientShell.cpp SetWorldBspTexturePointers] (A)
-    DDWORD      m_nSurfaces;        // +0x24 (A)
-    struct LeafList_t *m_LeafLists;
-    DDWORD      m_nLeafLists;
-    struct Leaf_t *m_Leafs;
-    DDWORD      m_nLeafs;
-    struct WorldPoly_t **m_LeafPolies;
-    DDWORD      m_nLeafPolies;
+    DDWORD               m_MemoryUse;         // +0x000
+    DDWORD               m_ClientDataPos;     // +0x004 file position of the lightmap data (w_ReadClientData)
+    DPlane               *m_Planes;           // +0x008
+    DDWORD               m_nPlanes;           // +0x00c
+    struct Node_t        *m_Nodes;            // +0x010
+    DDWORD               m_nNodes;            // +0x014
+    void                 *m_FastNodes;        // +0x018 FastNode_t
+    DDWORD               m_nFastNodes;        // +0x01c
+#if defined(__CLIENTSHELL_WORLD__)
+    struct Surface_t     *m_Surfaces;         // +0x020
+    DDWORD               m_nSurfaces;         // +0x024
+    struct LeafList_t    *m_LeafLists;        // +0x028
+    DDWORD               m_nLeafLists;        // +0x02c
+    struct Leaf_t        *m_Leafs;            // +0x030
+    DDWORD               m_nLeafs;            // +0x034
+    struct WorldPoly_t   **m_LeafPolies;      // +0x038
+    DDWORD               m_nLeafPolies;       // +0x03c
 #else
-    BYTE        m_Unk_00[0x40];
+    void                 *m_Surfaces;         // +0x020 Surface_t
+    DDWORD               m_nSurfaces;         // +0x024
+    void                 *m_LeafLists;        // +0x028 LeafList_t
+    DDWORD               m_nLeafLists;        // +0x02c
+    void                 *m_Leafs;            // +0x030 Leaf_t
+    DDWORD               m_nLeafs;            // +0x034
+    void                 **m_LeafPolies;      // +0x038 WorldPoly_t
+    DDWORD               m_nLeafPolies;       // +0x03c
 #endif
-    DDWORD      m_LeafListDataSize; // +0x40 (PreUpdateObjects: auto-deactivation needs vis data) (de_mainworld: leaf-list data size; name ours)
-    struct Node_t *m_RootNode;      // +0x44 (sm_UpdateClientInWorld: FindPointInTree) (A)
-    BYTE        m_Unk_48[4];
-#if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)  // OURS: TU-context guard (shellnet.cpp, ClientShell.cpp): the new tag WorldPoly_t in
-                                    //   this header costs Server.dll serverde_impl si_AnyPointsOnFrontside
-                                    //   (declaration-count window, recon/engine/LOG.md)
-    struct WorldPoly_t **m_Polies;  // +0x4c [shellnet RelightWorldPoints] (A m_Polies)
-    DDWORD      m_nPolies;          // +0x50 [shellnet RelightWorldPoints] (A)
+    DDWORD               m_LeafListDataSize;  // +0x040
+    struct Node_t        *m_RootNode;         // +0x044
+    void                 *m_FastRoot;         // +0x048 FastNode_t
+#if defined(__CLIENTSHELL_WORLD__) || defined(__SHELLNET_WORLD__)
+    struct WorldPoly_t   **m_Polies;          // +0x04c
 #else
-    BYTE        m_Unk_4C[8];
+    void                 **m_Polies;          // +0x04c WorldPoly_t
 #endif
-    BYTE        m_Unk_54[4];
-    DDWORD      m_nPoints;          // +0x58
-    struct WorldPortal_t *m_UserPortals; // +0x5c (sm_UpdatePuttingInWorld) (A; type in s_client.cpp)
-    DDWORD      m_nUserPortals;         // +0x60 (sm_UpdatePuttingInWorld) (A)
-    char        *m_TextureNameData; // +0x64 (de_mainworld.cpp)
-    char        **m_TextureNames;   // +0x68 (CServerMgr::LoadWorld) (name ours)
-    DDWORD      m_nTextures;        // +0x6c (CServerMgr::LoadWorld) (name ours)
-    char        m_WorldName[0x64];  // +0x70 (A WorldBsp::m_WorldName)
-    DDWORD      m_Unknown0D4;
-    DObject     *m_WorldObjects[2]; // +0xd8 the world object of the client [0] / server [1] (MoveObject.cpp, collision.cpp: [bServer])
-    DVector     m_MinBox;           // +0xe0 (se_InitWorldModel) (A)
-    DVector     m_MaxBox;           // +0xec (se_InitWorldModel) (A)
-    DVector     m_PosMin;           // +0xf8 (UpdateObject: remove-if-outside extents) (ours)
-    DVector     m_PosMax;           // +0x104 (UpdateObject) (ours)
-    DDWORD      m_WorldInfoFlags;   // +0x110 (de_mainworld.cpp)
-    DDWORD      m_Unk_114;
-    DDWORD      m_bLightmapped;     // +0x118
-    DVector     m_WorldTranslation; // +0x11c (se_InitWorldModel) (A)
+    DDWORD               m_nPolies;           // +0x050
+    void                 *m_Points;           // +0x054 WorldPoint_t
+    DDWORD               m_nPoints;           // +0x058
+    struct WorldPortal_t *m_UserPortals;      // +0x05c
+    DDWORD               m_nUserPortals;      // +0x060
+    char                 *m_TextureNameData;  // +0x064
+    char                 **m_TextureNames;    // +0x068
+    DDWORD               m_nTextures;         // +0x06c
+    char                 m_WorldName[0x64];   // +0x070
+    DDWORD          m_Unknown0D4;
+    HOBJECT              m_WorldObjects[2];   // +0x0d8 the world DObject of the client [0] / server [1]
+                                        //   (S_Object.cpp: +0xdc; FullIntersectLine.cpp: [bServer])
+    DVector              m_MinBox;            // +0x0e0
+    DVector              m_MaxBox;            // +0x0ec
+    DVector              m_PosMin;            // +0x0f8 m_MinBox - 100
+    DVector              m_PosMax;            // +0x104 m_MaxBox + 100
+    DDWORD               m_WorldInfoFlags;    // +0x110
+    DDWORD               m_Unknown114;        // +0x114 (client data)
+    DDWORD               m_bLightmapped;      // +0x118 a poly has a lightmap (client)
+    DVector              m_WorldTranslation;  // +0x11c
+    DBYTE                *m_pLightmapData;    // +0x128 the polies' lightmaps (client: w_ReadClientData)
+    D_WORD               m_Index;             // +0x12c world model index (0xffff: the main world)
+    D_WORD          m_Unknown12E;
+    DBYTE                *m_PolyData;         // +0x130 the polies (one block)
+    DBYTE                *m_LeafListData;     // +0x134
+    DBYTE                m_PBlockTable[0x30]; // +0x138 PBlockTable_t (world_bsp_lt1.h)
 } WorldBsp;
-typedef struct WorldData_t          // (A WorldData; LT1 layout ours)
+// de_bsp_lt1.h owns the allocated 0x14 WorldData_t.
+// The shared narrow header changed NetMgr and ServerDE code; this declaration includes the same link at +0x08.
+typedef struct WorldData_t
 {
     WorldBsp    *m_pWorldBsp;       // +0x00 world-space copy (FillPacketFromInfo)
     WorldBsp    *m_pOriginalBsp;    // +0x04 untransformed (ClientShell.cpp SetPolyTexturePointers)
+    DLink       m_Link;             // +0x08 in MainWorld_t::m_WorldModelList
 } WorldData;
-typedef struct WorldModelInstance_t
-{
-    DObject     m_Object;
-    WorldData   *m_pWorldData;      // +0x128 (FillPacketFromInfo) (ours)
-    DMatrix     m_Transform;        // +0x12c (MoveObject.cpp RetransformWorldModel) (A)
-} WorldModelInstance;
+#include "../world/world_model_instance.h"
 typedef struct ContainerInstance_t
 {
     DObject     m_Object;
@@ -868,7 +919,7 @@ void        sm_ActivateObject(DObject *pObj, void *pUser);
 // Other TUs.
 void        sm_SetObjectStateFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags);  // S_Object.cpp 0x1f832
 extern BOOL g_bAutoDeactivate;      // Server.dll 0x4eec8 (A) name
-// The loaded world (opaque here). +4: the main world (BSP/world tree owner).
+// The loaded world points to the main BSP at +4.
 #if !defined(__NETMGR_DRIVER_CALLS__) && !defined(__S_CLIENT_CPP__)
 // Keep this opaque local view conditional to preserve historical compiler context.
 class CTUContextPad
@@ -880,39 +931,44 @@ public:
 #endif
 #if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)  // OURS: TU-context guard (shellnet.cpp, ClientShell.cpp; see WorldBsp_t)
 // The world's fog table (OURS: layout from shellnet OnFogLightPacket / RelightWorldPoints; (S) type name).
+// de_world_lt1.h has the fog-grid dimensions as an array in FogTable_t.
+// Moving both grid declarations to a common header changed exact world and network routines.
 typedef struct FogTable_t
 {
     DBYTE       *m_pData;           // +0x00
-    DDWORD      m_Unk_04;
-    DDWORD      m_SizeX;            // +0x08
-    DDWORD      m_SizeY;            // +0x0c
-    DDWORD      m_SizeZ;            // +0x10
-    DDWORD      m_ZStride;          // +0x14 (m_SizeX * m_SizeY)
+    DDWORD      m_DataSize;         // +0x04
+    int         m_Dims[3];          // +0x08
+    int         m_XSizeTimesYSize;  // +0x14
     DVector     m_Min;              // +0x18
 } FogTable;
 #endif
+// de_world_lt1.h owns the allocated 0xcc MainWorld_t.
+// The client shell updates effects and the network handler updates fog samples directly.
 typedef struct MainWorld_t
 {
 #ifdef __CLIENTSHELL_WORLD__
-    struct SurfaceEffectInst_t *m_pSurfaceEffects; // +0x00 [ClientShell.cpp cs_UpdateSurfaceEffects] (A)
+    struct SurfaceEffectInst_t *m_pSurfaceEffects;   // +0x00
 #else
-    DDWORD      m_Unk_00;
+    void            *m_pSurfaceEffects; // +0x00 SurfaceEffectInst_t
 #endif
-    struct WorldBsp_t *m_pWorldBsp;      // +0x04 (sm_ClearAutoDeactivate) (ours)
+    WorldBsp        *m_pWorldBsp;       // +0x04
 #if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)
-    FogTable    m_FogTable;         // +0x08 [shellnet OnFogLightPacket] (ours)
-    BYTE        m_Unk_2C[0x98 - 0x2c];
+    FogTable        m_FogTable;         // +0x08
 #else
-    BYTE        m_Unk_08[0x98 - 8];
+    DBYTE           m_FogTable[0x24];   // +0x08 FogTable_t
 #endif
-    BOOL        m_bLoaded;          // +0x98 (DoStartWorld: =TRUE) (ours: name)
-    DStream     *m_pWorldStream;    // +0x9c (DoStartWorld, DoEndWorld: Release) (A m_World.m_pWorldStream)
-    WorldData   **m_WorldModels;    // +0xa0
-    DDWORD      m_nWorldModels;     // +0xa4
-    DList       m_WorldModelList;   // +0xa8 list of the WorldData (w_FindWorldModel)
-    char        *m_pInfoString;     // +0xb8 (de_mainworld.cpp)
-    DLink       m_ShellLink;        // +0xbc [ClientShell.cpp DoLoadWorld: CClientShell::m_Worlds] (ours)
-    void        *m_hRenderContext;  // +0xc8 [ClientShell.cpp BindWorlds/UnbindWorlds] (ours; AVP2 m_Unknown1C8)
+    DBYTE           m_LightTable[0x48]; // +0x2c LightTable_t
+    DVector         m_ExtentsMin;       // +0x74 world box - 200
+    DVector         m_ExtentsMax;       // +0x80 world box + 200
+    DVector         m_ExtentsDiffInv;   // +0x8c 1 / (max - min)
+    BOOL            m_bLoaded;          // +0x98 (DoStartWorld)
+    DStream         *m_pWorldStream;    // +0x9c the open world file (DoStartWorld / DoEndWorld)
+    WorldData       **m_WorldModels;    // +0xa0
+    DDWORD          m_nWorldModels;     // +0xa4
+    DList           m_WorldModelList;   // +0xa8
+    char            *m_pInfoString;     // +0xb8
+    DLink           m_ShellLink;        // +0xbc CClientShell::m_Worlds (ClientShell.cpp)
+    void            *m_hRenderContext;  // +0xc8 (ClientShell.cpp BindWorlds / UnbindWorlds)
 } MainWorld;
 void        w_DestroyWorld(MainWorld *pWorld);                      // Server.dll 0x7a5c (ours: name)
 extern float g_ServerFPS;           // Server.dll 0x47ce0 (A) name

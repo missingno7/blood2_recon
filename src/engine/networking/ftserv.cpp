@@ -41,15 +41,17 @@
 
 struct FTServ_t;
 
-struct FTInitStruct_t
+typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
+typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
+typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
+typedef struct FTInitStruct_t
 {
-	DStream*	(*m_OpenFn)(FTServ_t *pServ, char *pFilename);
-	void		(*m_CloseFn)(FTServ_t *pServ, DStream *pStream);
-	int			(*m_CantOpenFileFn)(FTServ_t *pServ, char *pFilename);
-	CNetMgr		*m_pNetMgr;
-	CBaseConn	*m_ConnID;
-};
-typedef FTInitStruct_t FTInitStruct;
+    FTOpenFn        m_OpenFn;
+    FTCloseFn       m_CloseFn;
+    FTCantOpenFileFn m_CantOpenFileFn;
+    CNetMgr         *m_pNetMgr;
+    CBaseConn       *m_ConnID;
+} FTInitStruct;
 
 struct FTFile_t
 {

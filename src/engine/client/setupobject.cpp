@@ -271,7 +271,7 @@ static DRESULT WorldModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
             pSetup->m_pSetup->m_Filename);
     }
 
-    ((WorldModelInstance *)pObject)->m_pWorldData = pWorldData;
+    ((WorldModelInstance_t *)pObject)->m_pWorldData = pWorldData;
     return DE_OK;
 }
 

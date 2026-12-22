@@ -174,13 +174,13 @@ DRESULT se_InitSprite(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStru
 
 DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {
-	WorldModelInstance *pInstance;
+	WorldModelInstance_t *pInstance;
 	WorldData *pWorldData;
 	WorldBsp *pModelBsp;
 	DVector newDims;
 	MoveState moveState;
 
-	pInstance = (WorldModelInstance*)pObject;
+	pInstance = (WorldModelInstance_t*)pObject;
 	pWorldData = w_FindWorldModel(&pServerMgr->m_pWorld->m_WorldModelList.m_Head, pStruct->m_Filename);
 	if(pWorldData)
 	{

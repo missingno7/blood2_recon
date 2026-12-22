@@ -16,7 +16,7 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 {
     sb_Init2(&pMgr->m_ObjectBanks[0], 0x128, 0x20, 0x20);    // DObject
     sb_Init2(&pMgr->m_ObjectBanks[1], 0x180, 0x20, 0x100);    // ModelInstance
-    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);    // WorldModelInstance
+    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);    // WorldModelInstance_t
     sb_Init2(&pMgr->m_ObjectBanks[3], 0x148, 0x20, 0x80);    // SpriteInstance
     sb_Init2(&pMgr->m_ObjectBanks[4], 0x12c, 0x20, 0x20);    // DynamicLight
     sb_Init2(&pMgr->m_ObjectBanks[5], 0x150, 0x20, 0x20);    // CameraInstance
@@ -146,39 +146,25 @@ typedef struct CameraInstance_t
 } CameraInstance;
 // PSParticle_t / ParticleSystem_t names: Shogo; DEParticle's released prefix.
 // PolyGrid_t name: Shogo. Fields follow the same native layout as clientde_impl.
-typedef struct PolyGrid_t
+// The layout of objects/de_objects_lt1.h; the tracker is SpriteTracker_t (0x14).
+typedef struct PolyGrid_t : public DObject
 {
-    DObject m_Object;
-    char *m_Data;
-    unsigned short *m_Indices;
-    Sprite_t *m_pSprite;
-    SpriteTracker_t m_SpriteTracker;
-    SharedTexture *m_pEnvMap;
-    float m_xPan, m_yPan, m_xScale, m_yScale;
-    DDWORD m_nTris, m_nIndices;
-    DLink m_LeafLinks;
-    DDWORD m_Width, m_Height;
-    PGColor m_ColorTable[256]; // Native allocation size 0x1178; untouched by PGInit.
+    char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
+    unsigned short *m_Indices;      // +0x12c (PGTerm)
+    struct Sprite_t *m_pSprite;     // +0x130 [ci_SetPolyGridTexture] (A)
+    BYTE        m_SpriteTracker[0x148 - 0x134];  // +0x134 SpriteTracker (A)
+    SharedTexture *m_pEnvMap;       // +0x148 [ci_SetPolyGridEnvMap] (A)
+    float       m_xPan;             // +0x14c [ci_Get/SetPolyGridTextureInfo] (A)
+    float       m_yPan;             // +0x150 (A)
+    float       m_xScale;           // +0x154 (A)
+    float       m_yScale;           // +0x158 (A)
+    DDWORD      m_nTris, m_nIndices; // +0x15c, +0x160 (PGInit)
+    DLink       m_LeafLinks;        // +0x164 (PGInit, obj_RemovePolyGridFromLeaves)
+    DDWORD      m_Width;            // +0x170 [ci_GetPolyGridInfo, ci_FitPolyGrid] (A)
+    DDWORD      m_Height;           // +0x174 (A)
+    PGColor     m_ColorTable[256];  // +0x178 native allocation size 0x1178; untouched by PGInit
 } PolyGrid;
-// LineSystem_t follows Shogo naming; LSLine_t tag spelling is OURS after the
-// descendant LSLine. Point/prev/next fields and 0x44-byte size are native-measured.
-struct LineSystem_t;
-struct LSLinePoint { DVector m_Pos; float r, g, b, a; };
-typedef struct LSLine_t
-{
-    LSLinePoint m_Points[2];
-    LineSystem_t *m_pSystem;
-    LSLine_t *m_pPrev, *m_pNext;
-} LSLine;
-typedef struct LineSystem_t
-{
-    DObject m_Object;
-    StructBank *m_pLineBank;
-    BOOL m_bChanged;
-    LSLine m_LineHead;
-    DVector m_MinPos, m_MaxPos, m_SystemCenter;
-    float m_SystemRadius;
-} LineSystem;
+#include "line_system_lt1.h"
 
 
 // OURS full consumed DObject view. Known fields follow servermgr_lt1.h; the
@@ -277,13 +263,13 @@ float ModelGetRadius(DObject *pObject)
 // RVA 0x419d0, 15 bytes.
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ((WorldModelInstance *)pObject)->m_pWorldData = 0;
+    ((WorldModelInstance_t *)pObject)->m_pWorldData = 0;
 }
 
 // RVA 0x41a00, 19 bytes. Table shares this body for WorldModel and Container radius.
 float WorldModelGetRadius(DObject *pObject)
 {
-    return ((WorldModelInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
+    return ((WorldModelInstance_t *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 }
 
 // RVA 0x41a20, 54 bytes.

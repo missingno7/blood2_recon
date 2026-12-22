@@ -59,7 +59,7 @@
 #include "stringmgr.h"
 
 // ---------------------------------------------------------------------------------------------
-// BSP and object layouts shared with the world and physics code. The local model and main-world
+// BSP and object layouts shared with the world and physics code. The local model
 // views below cover just the fields read in this unit.
 // ---------------------------------------------------------------------------------------------
 
@@ -71,43 +71,83 @@ typedef struct ModelNode_t
 	char		*m_pName;			// +0x00
 } ModelNode;
 
+// The animation (0x74), model (0xfc) and tracker (0x44) records of servermgr_lt1.h; one shared
+// header changes unrelated functions here. Pointers to types this unit does not declare stay
+// void *, named in the comment.
 typedef struct ModelAnim_t
 {
-	char		*m_pName;
-	DDWORD		m_AnimLength;
-	DVector		m_vDims;			// +0x08
-	BYTE		m_Unk_14[0x74 - 0x14];
+    char        *m_pName;
+    DDWORD      m_AnimLength;       // +0x04 (FillPacketFromInfo) ms
+    DVector     m_vDims;            // +0x08
+    void        *m_pDNodes;         // +0x14
+    DVector     m_MinBounds, m_MaxBounds;
+    float       m_Radius;           // +0x30
+    void        *m_KeyFrames;       // +0x34; AnimKeyFrame_t
+    DDWORD      m_nKeyFrames;       // +0x38
+    void        *m_pNodes;          // +0x3c
+    char        m_RootNode[0x34];   // +0x40
 } ModelAnim;
 
 typedef struct Model_t
 {
-	BYTE		m_Unk_00[0x80];
-	ModelNode	**m_FlatNodeList;	// +0x80
-	DDWORD		m_nNodes;			// +0x84
-	BYTE		m_Unk_88[0xf4 - 0x88];
-	ModelAnim	*m_Anims;			// +0xf4
-	DDWORD		m_nAnims;			// +0xf8
+    DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
+    char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
+    DDWORD      m_GeometryMemory, m_AnimationMemory;
+    DVector     m_MinBounds, m_MaxBounds;
+    float       m_Radius;           // +0x30 (ModelGetRadius)
+    Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
+    DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
+    DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
+    char        m_RootNode[0x38];   // +0x48
+    ModelNode   **m_FlatNodeList;   // +0x80
+    DDWORD      m_nNodes;           // +0x84
+    void        *m_DNodeList;       // +0x88
+    DDWORD      m_nDNodes, m_nNodeDWords;
+    DDWORD      m_nVerts;           // +0x94
+    void        *m_pVerts;          // +0x98; ModelVert_t
+    DDWORD      m_nBaseVerts, m_nTris;
+    void        *m_pTris;           // +0xa4; ModelTri
+    void        *m_pTriUVs, *m_pSkinCoords;
+    DDWORD      m_nLODs;            // +0xb0
+    float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
+    void        *m_pLODVertStarts, *m_pTransforms;
+    DDWORD      m_nTransforms;      // +0xcc
+    char        *m_pCommandString;  // +0xd0
+    void        *m_StringList;      // +0xd4
+    float       m_DrawIndexedDistance; // +0xd8
+    DDWORD      *m_pStripLengths;
+    DDWORD      m_nStrips;
+    WORD        *m_pStripIndices;
+    DDWORD      m_nStripIndices;
+    void        **m_pStripTris;
+    DDWORD      m_nStripTris;
+    struct ModelAnim_t *m_Anims;    // +0xf4 (FillPacketFromInfo) (ours; AVP2 m_Anims)
+    DDWORD      m_nAnims;           // +0xf8 [shellnet SwitchModelAnim] (ours; AVP2 NumAnims())
 } Model;
 
 // The model instance's animation tracker (embedded at +0x12c).
 typedef struct AnimTracker_t
 {
-	BYTE		m_Unk_00[0x14];
-	Model		*m_pModel;			// +0x14
-	DDWORD		m_CurKey;
-	D_WORD		m_Flags;
-	D_WORD		m_InterpolationMS;
-	ModelAnim	*m_pPrevAnim;		// +0x20 (ours)
-	void		*m_pPrevFrame;		// +0x24
-	DDWORD		m_PrevTime;		// +0x28
-	DDWORD		m_iPrevFrame;		// +0x2c
-	ModelAnim	*m_pCurAnim;		// +0x30
-	void		*m_pCurFrame;		// +0x34
-	DDWORD		m_CurTime;			// +0x38
-	DDWORD		m_iCurFrame;		// +0x3c
-	float		m_Percent;			// +0x40 (ours)
+    BYTE        m_Unk_00[0xc];
+    void        *m_StringKeyCallback; // +0x0c (UpdateServerObjectStuff) (A); StringKeyCallbackFn
+    void        *m_pUserData;       // +0x10 (ServerStringKeyCallback) the instance
+    Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)
+    DDWORD      m_CurKey;           // +0x18 (trk_ScanToKeyFrame)
+    D_WORD      m_Flags;            // +0x1c (FillPacketFromInfo, se_InitModel: or byte; game_serialize.cpp: 2 bytes; shellnet SwitchModelAnim: and word) AT_ (A)
+    D_WORD      m_InterpolationMS;  // +0x1e; 0xffff when not transitioning
+    ModelAnim   *m_pPrevAnim;       // +0x20
+    void        *m_pPrevFrame;      // +0x24; AnimKeyFrame_t
+    DDWORD      m_PrevTime;         // +0x28
+    DDWORD      m_iPrevFrame;       // +0x2c
+    ModelAnim   *m_pCurAnim;        // +0x30 (FillPacketFromInfo)
+    void        *m_pCurFrame;       // +0x34; AnimKeyFrame_t
+    DDWORD      m_CurTime;          // +0x38 (FillPacketFromInfo) ms into the animation
+    DDWORD      m_iCurFrame;        // +0x3c
+    float       m_Percent;          // +0x40; sizeof 0x44
 } AnimTracker;
 
+// servermgr_lt1.h has the manager definition of this 0x180 ModelInstance_t.
+// Naming the fields from ModelInit changed exact geometry and common-interface code here.
 typedef struct ModelInstance_t
 {
 	DObject		m_Object;
@@ -119,10 +159,21 @@ typedef struct ModelInstance_t
 
 typedef struct MainWorld_t
 {
-	BYTE		m_Unk_00[0x74];
-	DVector		m_ExtentsMin;		// +0x74
-	DVector		m_ExtentsMax;		// +0x80
-	DVector		m_ExtentsDiffInv;	// +0x8c
+    void            *m_pSurfaceEffects; // +0x00 SurfaceEffectInst_t
+    WorldBsp        *m_pWorldBsp;       // +0x04
+    DBYTE           m_FogTable[0x24];   // +0x08 FogTable_t
+    DBYTE           m_LightTable[0x48]; // +0x2c LightTable_t
+    DVector         m_ExtentsMin;       // +0x74 world box - 200
+    DVector         m_ExtentsMax;       // +0x80 world box + 200
+    DVector         m_ExtentsDiffInv;   // +0x8c 1 / (max - min)
+    BOOL            m_bLoaded;          // +0x98 (DoStartWorld)
+    DStream         *m_pWorldStream;    // +0x9c the open world file (DoStartWorld / DoEndWorld)
+    WorldData       **m_WorldModels;    // +0xa0
+    DDWORD          m_nWorldModels;     // +0xa4
+    DList           m_WorldModelList;   // +0xa8
+    char            *m_pInfoString;     // +0xb8
+    DLink           m_ShellLink;        // +0xbc CClientShell::m_Worlds (ClientShell.cpp)
+    void            *m_hRenderContext;  // +0xc8 (ClientShell.cpp BindWorlds / UnbindWorlds)
 } MainWorld;
 
 struct IC_FileEntry_t

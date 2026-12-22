@@ -33,18 +33,13 @@
 LT1_CHECKOFFSET(MainWorld, m_pWorldBsp, 0x4)
 
 // Internal functions.
-static Node*    w_NodeForIndex(WorldBsp *pBsp, int index);
 static void     w_CalcBoundingSpheres(WorldBsp *pBsp);
 static void     w_BuildSurfacePolyLists(WorldBsp *pBsp);
-static void     w_DestroyWorldBsp(WorldBsp *pBsp);
-static SurfaceEffectReg* w_FindEffect(SurfaceEffectReg *pList, char *pName);
-static DRESULT  w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOOL bProgress,
-	WorldBsp **ppBsp, DDWORD *pLoadTicks, DDWORD *pPrecalcTicks, BOOL bUsePlaneTypes);
 static void     w_InitFogTable(FogTable *pTable, WorldBsp *pBsp);
 static void     w_CreateLightTable(LightTable *pTable, WorldBsp *pBsp, DVector *pAmbient);
 static void     w_LightLightTable(DVector *pPos, DVector *pColor, float radius, LightTable *pTable);
 static void     w_InitLightTableFromLightObjects(DStream *pStream, WorldBsp *pBsp, LightTable *pTable);
-static FastNode* w_RecurseAndSetupFastNodes(Node *pNode, FastNode **ppCurNode, FastNode *pDefault);
+static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefault);
 static DDWORD   w_CountFastNodes(Node *pNode);
 static void     w_SetupFastNodes(WorldBsp *pBsp);
 static void     w_DefaultPingFn(void *pUser);
@@ -61,13 +56,13 @@ extern float g_CV_LightTableRes;            // console variable LightTableRes
 #define PT_REAL		3
 #define PT_BOOL		5
 
-DRESULT     w_LoadWorld(LoadWorldRequest *pRequest);
+DRESULT     w_LoadWorld(LoadWorldRequest_t *pRequest);
 void        w_DestroyWorld(MainWorld *pWorld);
 void        w_TermSurfaceEffects(MainWorld *pWorld);
 WorldData*  w_FindWorldModel(DLink *pListHead, char *pName);
-void        w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat);
+void        w_TransformWorldModel(WorldModelInstance_t *pInst, DMatrix *pMat);
 void        w_GenerateTextureCoordinates(WorldPoly *pPoly);
-WorldPortal* w_FindPortal(WorldBsp *pBsp, char *pName);
+WorldPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName);
 #ifdef DE_CLIENT_COMPILE
 DRESULT     w_GetInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
 DRESULT     w_ReadLightmapData(MainWorld *pWorld, DStream *pStream);
@@ -78,10 +73,10 @@ void        w_FreeLightmapData(MainWorld *pWorld);
 DDWORD g_WorldGeometryMemory = 0;
 
 // The fast tree's leaf markers.
-static FastNode _g_FastNode_In = {{0, 0, 0}, NODE_IN, {0, 0}};
-static FastNode _g_FastNode_Out = {{0, 0, 0}, NODE_OUT, {0, 0}};
-FastNode *FASTNODE_IN = &_g_FastNode_In;
-FastNode *FASTNODE_OUT = &_g_FastNode_Out;
+static FastNode_t _g_FastNode_In = {{0, 0, 0}, NODE_IN, {0, 0}};
+static FastNode_t _g_FastNode_Out = {{0, 0, 0}, NODE_OUT, {0, 0}};
+FastNode_t *FASTNODE_IN = &_g_FastNode_In;
+FastNode_t *FASTNODE_OUT = &_g_FastNode_Out;
 
 
 // -------------------------------------------------------------- //
@@ -107,7 +102,7 @@ static void w_CalcBoundingSpheres(WorldBsp *pBsp)
 {
 	DDWORD i, j;
 	int nPoints;
-	Leaf *pLeaf;
+	Leaf_t *pLeaf;
 	WorldPoly *pPoly, **ppPoly, **ppEnd;
 	float dist;
 
@@ -284,17 +279,17 @@ static SurfaceEffectReg* w_FindEffect(SurfaceEffectReg *pList, char *pName)
 }
 
 
-static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOOL bProgress,
+static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, BOOL bProgress,
 	WorldBsp **ppBsp, DDWORD *pLoadTicks, DDWORD *pPrecalcTicks, BOOL bUsePlaneTypes)
 {
 	DStream *pStream;
 	WorldBsp *pBsp;
 	WorldPoly *pPoly;
-	Surface *pSurface;
-	Leaf *pLeaf;
+	Surface_t *pSurface;
+	Leaf_t *pLeaf;
 	LeafList *pCurList;
 	Node *pNode;
-	WorldPortal *pPortal;
+	WorldPortal_t *pPortal;
 	PBlockTable *pTable;
 	SurfaceEffectReg *pEffect;
 	SurfaceEffectInst *pInst;
@@ -395,17 +390,17 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	pBsp->m_Points = (WorldPoint*)dalloc_z(nPoints * sizeof(WorldPoint));
 	pBsp->m_Nodes = (Node*)dalloc_z(pBsp->m_nNodes * sizeof(Node));
 	pBsp->m_Polies = (WorldPoly**)dalloc_z(nPolies * sizeof(WorldPoly*));
-	pBsp->m_Leafs = (Leaf*)dalloc_z(nLeafs * sizeof(Leaf));
+	pBsp->m_Leafs = (Leaf_t*)dalloc_z(nLeafs * sizeof(Leaf_t));
 	pBsp->m_Planes = (DPlane*)dalloc_z(nPlanes * sizeof(DPlane));
-	pBsp->m_Surfaces = (Surface*)dalloc_z(nSurfaces * sizeof(Surface));
+	pBsp->m_Surfaces = (Surface_t*)dalloc_z(nSurfaces * sizeof(Surface_t));
 	pBsp->m_LeafListData = (DBYTE*)dalloc_z(leafListDataSize);
 	pBsp->m_LeafPolies = (WorldPoly**)dalloc_z(pBsp->m_nLeafPolies * sizeof(WorldPoly*));
 	pBsp->m_LeafLists = (LeafList*)dalloc_z(pBsp->m_nLeafLists * sizeof(LeafList));
-	pBsp->m_UserPortals = (WorldPortal*)dalloc_z(pBsp->m_nUserPortals * sizeof(WorldPortal));
+	pBsp->m_UserPortals = (WorldPortal_t*)dalloc_z(pBsp->m_nUserPortals * sizeof(WorldPortal_t));
 
 	pBsp->m_MemoryUse = polyDataSize + nPoints*sizeof(WorldPoint) + pBsp->m_nNodes*sizeof(Node) +
-		nPolies*sizeof(WorldPoly*) + nLeafs*sizeof(Leaf) + nPlanes*sizeof(DPlane) + leafListDataSize +
-		nSurfaces*sizeof(Surface) + textureDataLen + pBsp->m_nLeafPolies*sizeof(WorldPoly*) +
+		nPolies*sizeof(WorldPoly*) + nLeafs*sizeof(Leaf_t) + nPlanes*sizeof(DPlane) + leafListDataSize +
+		nSurfaces*sizeof(Surface_t) + textureDataLen + pBsp->m_nLeafPolies*sizeof(WorldPoly*) +
 		pBsp->m_nTextures*sizeof(char*) + pBsp->m_nLeafLists*sizeof(LeafList) + sizeof(WorldBsp);
 
 	pBsp->m_nPoints = (D_WORD)nPoints;
@@ -593,7 +588,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 			STREAM_READ(pPoly->m_Vertices[k].m_Color[2]);
 			STREAM_READ(pPoly->m_Vertices[k].m_Color[1]);
 			STREAM_READ(pPoly->m_Vertices[k].m_Color[0]);
-			pPoly->m_Vertices[k].m_Color[3] = 0xFF;
+			pPoly->m_Vertices[k].m_FogVal = 0xFF;
 		}
 	}
 
@@ -956,7 +951,7 @@ static void w_InitLightTableFromLightObjects(DStream *pStream, WorldBsp *pBsp, L
 }
 
 
-inline FastNode* w_FixNode(FastNode *pNode)
+inline FastNode_t* w_FixNode(FastNode_t *pNode)
 {
 	if (pNode != FASTNODE_IN && pNode != FASTNODE_OUT)
 	{
@@ -971,9 +966,9 @@ inline FastNode* w_FixNode(FastNode *pNode)
 }
 
 
-static FastNode* w_RecurseAndSetupFastNodes(Node *pNode, FastNode **ppCurNode, FastNode *pDefault)
+static FastNode_t* w_RecurseAndSetupFastNodes(Node *pNode, FastNode_t **ppCurNode, FastNode_t *pDefault)
 {
-	FastNode *pRet;
+	FastNode_t *pRet;
 
 	if (pNode == NODE_IN)
 		return FASTNODE_IN;
@@ -1018,10 +1013,10 @@ static DDWORD w_CountFastNodes(Node *pNode)
 
 static void w_SetupFastNodes(WorldBsp *pBsp)
 {
-	FastNode *pCurNode;
+	FastNode_t *pCurNode;
 
 	pBsp->m_nFastNodes = w_CountFastNodes(pBsp->m_RootNode);
-	pBsp->m_FastNodes = (FastNode*)dalloc(pBsp->m_nFastNodes * sizeof(FastNode));
+	pBsp->m_FastNodes = (FastNode_t*)dalloc(pBsp->m_nFastNodes * sizeof(FastNode_t));
 
 	pCurNode = pBsp->m_FastNodes;
 	pBsp->m_FastRoot = w_FixNode(w_RecurseAndSetupFastNodes(pBsp->m_RootNode, &pCurNode, FASTNODE_OUT));
@@ -1037,7 +1032,7 @@ static void w_DefaultPingFn(void *pUser)
 // Interface functions.
 // -------------------------------------------------------------- //
 
-DRESULT w_LoadWorld(LoadWorldRequest *pRequest)
+DRESULT w_LoadWorld(LoadWorldRequest_t *pRequest)
 {
 	DStream *pStream;
 	MainWorld *pWorld;
@@ -1375,7 +1370,7 @@ LT1_CHECKOFFSET(WorldBsp, m_Leafs, 0x30)
 LT1_CHECKOFFSET(WorldBsp, m_nLeafs, 0x34)
 LT1_CHECKOFFSET(WorldBsp, m_LeafPolies, 0x38)
 LT1_CHECKOFFSET(WorldBsp, m_nLeafPolies, 0x3c)
-void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
+void w_TransformWorldModel(WorldModelInstance_t *pInst, DMatrix *pMat)
 {
 	DDWORD i;
 	DVector planePt;
@@ -1422,7 +1417,7 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 
 void w_GenerateTextureCoordinates(WorldPoly *pPoly)
 {
-	SPolyVertex *pVert, *pEnd;
+	SPolyVertex_t *pVert, *pEnd;
 	DVector vTemp;
 
 	pVert = pPoly->m_Vertices;
@@ -1437,7 +1432,7 @@ void w_GenerateTextureCoordinates(WorldPoly *pPoly)
 }
 
 
-WorldPortal* w_FindPortal(WorldBsp *pBsp, char *pName)
+WorldPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName)
 {
 	DDWORD i;
 

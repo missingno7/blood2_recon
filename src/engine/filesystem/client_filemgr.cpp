@@ -225,19 +225,7 @@ class CPacket;
 // The target's file-transfer init payload is 0x1c bytes; callback pointers occupy +0x00..+0x10,
 // CNetMgr* is +0x14, CBaseConn* is +0x18. The target's ftc_Init name evidence spells the type
 // FTCInitStruct_t. Callback field names beyond m_NewFile are sibling-source names.
-typedef int (*CFMNewFileCallback)(FTClient_t *, char *, unsigned long, unsigned long);
-typedef int (*CFMFileDoneCallback)(FTClient_t *);
-typedef void (*CFMVoidCallback)(void);
-struct FTCInitStruct_t
-{
-    CFMNewFileCallback m_NewFile;    // +0x00
-    CFMFileDoneCallback m_Fn04;      // +0x04
-    CFMVoidCallback m_Fn08;          // +0x08
-    CFMVoidCallback m_Fn0C;          // +0x0c
-    CFMVoidCallback m_Fn10;          // +0x10
-    CNetMgr *m_pNetMgr;                 // +0x14
-    CBaseConn *m_ConnID;                  // +0x18
-};
+#include "ftclient.h"
 
 extern FTClient_t *ftc_Init(FTCInitStruct_t *pInit);
 extern void ftc_Term(FTClient_t *hClient);

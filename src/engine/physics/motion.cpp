@@ -8,31 +8,10 @@
 // and in both release images); the q and slopeVel tests are VEC_MAGSQR (inline arithmetic in Shogo
 // debug; release reuses the q value for VEC_NORM's sqrt).
 #include <math.h>
-// OURS: use the LT1 world declaration shared with collision.cpp and a physics
-// view of DObject. Names and offsets follow servermgr_lt1.h. Original include
-// boundaries are uncertain. The released DVector operators are unchanged.
 #include "bdefs.h"
-#include "de_world_lt1.h"
-// OURS: object header context hypothesis. AVP2 de_objects.h includes
-// ltdynarray.h and the LT1 manager view includes the released Dynarray.h.
+#include "de_bsp_lt1.h"
 #include "Dynarray.h"
-
-// OURS: partial view of dobject_lt1.h; kept local because including it changes CalcMotion's code.
-class DObject
-{
-public:
-    DBYTE       m_Unk_00[0x74];
-    DVector     m_Velocity;
-    DVector     m_Acceleration;
-    float       m_FrictionCoefficient;
-    DBYTE       m_Unk_90[0x98 - 0x90];
-    DObject     *m_pStandingOn;
-    Node        *m_pNodeStandingOn;
-    DBYTE       m_Unk_A0[0xdc - 0xa0];
-    DDWORD      m_InternalFlags;
-};
-
-#define IFLAG_APPLYPHYSICS (1<<6)
+#include "dobject_lt1.h"
 
 typedef struct MotionInfo_t
 {

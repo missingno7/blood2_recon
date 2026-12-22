@@ -216,7 +216,7 @@ public:
 #ifdef __CLIENTMGR_IMPL__
     ObjectBank<SharedTexture> m_SharedTextureBank;  // +0xc94 [ClientMgr.cpp cm_Init: sb_Init(.., 0x24, 32), Init(64, 64)] (A)
 #else
-    BYTE            m_Unk_C94[0xcb4 - 0xc94];
+    BYTE            m_SharedTextureBank[0xcb4 - 0xc94];   // +0xc94 ObjectBank<SharedTexture>
 #endif
     WORD            m_SkyObjects[MAX_SKYOBJECTS];   // +0xcb4 [shellnet OnSkyDef] (A)
     D_WORD          m_nSkyObjects;              // +0xcf0 [ClientMgr.cpp cm_Init = 0] (A)

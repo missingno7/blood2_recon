@@ -110,40 +110,40 @@ typedef FileRef_t FileRef;
 struct FileIdentifier_t;		// (S)
 struct Sprite_t;				// (S)
 
+// setupobject.h holds the shared 0x1c InternalObjectSetup_t.
+// Using it with file_ref.h changed OnUpdatePacket and a second function in this unit.
 typedef struct InternalObjectSetup_t	// (S) type name
 {
-	FileRef					m_Filename;		// +0x00
-	FileRef					m_SkinName;		// +0x0c
+	FileRef_t					m_Filename;		// +0x00
+	FileRef_t					m_SkinName;		// +0x0c
 	ObjectCreateStruct		*m_pSetup;		// +0x18
 } InternalObjectSetup;
 
+// The layout of shared_texture.h; including that header changes OnUpdatePacket. This unit uses
+// only the flags. m_pEngineData is a TextureData *.
 struct SharedTexture
 {
-	DDWORD		m_Flags;			// +0x00 ST_ (A)
+    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
+    void *m_pEngineData;                         // +0x04 engine buffer
+    void *m_pRenderData;                         // +0x08 renderer data
+    DLink m_Link;                                // +0x0c
+    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
+    struct FileIdentifier_t *m_pFile;            // +0x20
 };
 
 #define FOGTABLE_SPACING		400.0f		// OURS: name
 
-typedef struct WorldVertex_t	// OURS: a polygon vertex (0x18 bytes)
-{
-	DVector		*m_pPoint;			// +0x00
-	BYTE		m_Unk_04[0x17 - 4];
-	DBYTE		m_FogVal;			// +0x17
-} WorldVertex;
+#include "world_poly.h"
 
-typedef struct WorldPoly_t		// (A) name
+struct WorldPortal_t
 {
-	BYTE		m_Unk_00[0x40];
-	D_WORD		m_nVertices;		// +0x40
-	D_WORD		m_Unk_42;
-	WorldVertex	m_Vertices[1];		// +0x44
-} WorldPoly;
-
-struct WorldPortal_t			// WorldBsp_t::m_UserPortals (0x24 bytes; OURS: name and layout, as s_client.cpp)
-{
-	BYTE		m_Unk_00[6];
-	D_WORD		m_Flags;			// +0x06 (A m_Flags)
-	BYTE		m_Unk_08[0x24 - 8];
+    char            *m_pName;           // +0x00
+    D_WORD          m_Unknown04;        // +0x04 (read from the file)
+    D_WORD          m_Flags;            // +0x06 PORTAL_ (sm_SetPortalFlags)
+    D_WORD          m_Index;            // +0x08
+    D_WORD          m_Unknown0A;
+    DVector         m_Center;           // +0x0c
+    DVector         m_Dims;             // +0x18
 };
 
 typedef struct Sprite_t Sprite;
@@ -1255,13 +1255,13 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 // sampler immediately after RelightWorldPoints (0xab28c, 0xab358).
 inline void w_SetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z, DBYTE val)
 {
-	pTable->m_pData[z*pTable->m_ZStride + y*pTable->m_SizeX + x] = val;
+	pTable->m_pData[z*pTable->m_XSizeTimesYSize + y*pTable->m_Dims[0] + x] = val;
 }
 
 
 inline DBYTE w_GetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z)
 {
-	return pTable->m_pData[z*pTable->m_ZStride + y*pTable->m_SizeX + x];
+	return pTable->m_pData[z*pTable->m_XSizeTimesYSize + y*pTable->m_Dims[0] + x];
 }
 
 
@@ -1270,7 +1270,7 @@ inline DBYTE w_DoFogLookup(FogTable *pTable, DVector *pPos);
 static void RelightWorldPoints(WorldBsp *pWorld, FogTable *pTable)
 {
 	DDWORD i, j;
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 
 	for(i=0; i < pWorld->m_nPolies; i++)
 	{
@@ -1306,14 +1306,14 @@ inline DBYTE w_DoFogLookup(FogTable *pTable, DVector *pPos)
 	inv.y = 1.0f - fSamplePt.y;
 	inv.z = 1.0f - fSamplePt.z;
 
-	pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_SizeX + grid[2]*pTable->m_ZStride];
-	samples[0] = pBase[pTable->m_SizeX];
-	samples[1] = pBase[pTable->m_SizeX+1];
+	pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_Dims[0] + grid[2]*pTable->m_XSizeTimesYSize];
+	samples[0] = pBase[pTable->m_Dims[0]];
+	samples[1] = pBase[pTable->m_Dims[0]+1];
 	samples[2] = pBase[0];
 	samples[3] = pBase[1];
-	pBase += pTable->m_ZStride;
-	samples[4] = pBase[pTable->m_SizeX];
-	samples[5] = pBase[pTable->m_SizeX+1];
+	pBase += pTable->m_XSizeTimesYSize;
+	samples[4] = pBase[pTable->m_Dims[0]];
+	samples[5] = pBase[pTable->m_Dims[0]+1];
 	samples[6] = pBase[0];
 	samples[7] = pBase[1];
 
@@ -1344,13 +1344,13 @@ static DRESULT OnFogLightPacket(CClientShell *pShell, CPacket *pPacket)
 		return DE_OK;
 
 	pTable = &pShell->m_pWorld->m_FogTable;
-	for(x=0; x < pTable->m_SizeX; x++)
+	for(x=0; x < pTable->m_Dims[0]; x++)
 	{
 		gridPos.x = ((float)x * FOGTABLE_SPACING) + pTable->m_Min.x;
-		for(y=0; y < pTable->m_SizeY; y++)
+		for(y=0; y < pTable->m_Dims[1]; y++)
 		{
 			gridPos.y = ((float)y * FOGTABLE_SPACING) + pTable->m_Min.y;
-			for(z=0; z < pTable->m_SizeZ; z++)
+			for(z=0; z < pTable->m_Dims[2]; z++)
 			{
 				gridPos.z = ((float)z * FOGTABLE_SPACING) + pTable->m_Min.z;
 

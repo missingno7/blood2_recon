@@ -52,7 +52,7 @@ struct TextureData_t {
  DEPalette_t *m_pPalette;
  DtxSection *m_pSections;
  SharedTexture *m_pSharedTexture;
- DDWORD m_Unknown44; // OURS name, meaning unrecovered; not initialized by allocator.
+ DDWORD m_CacheFlags; // OURS: r_LoadSystemTexture sets this when it registers the texture.
  TextureMipData m_Mips[1]; // Flexible allocation, target stride 0x14.
 };
 // OURS local name for the on-disk palette block. Header keys and 256 colours,
@@ -100,7 +100,7 @@ TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
  pRet->m_Header.m_nSections=0;
  pRet->m_Header.m_ExtraLong[0]=pRet->m_Header.m_ExtraLong[1]=pRet->m_Header.m_ExtraLong[2]=0;
 
- pOutData=(DBYTE*)pRet+sizeof(TextureData_t)-sizeof(TextureMipData)+nMipmaps*sizeof(TextureMipData);
+ pOutData=(DBYTE*)&pRet->m_Mips[nMipmaps];
  pOutAlpha=bAlphaMasks?pOutData+textureDataSize:DNULL;
  width=baseWidth;
  height=baseHeight;
@@ -154,7 +154,7 @@ DRESULT dtx_Create(DStream *pStream,DEPalMgr_t *pPalMgr,TextureData_t **ppOut,in
  pRet->m_pPalette=pPalette;
  pRet->m_pSharedTexture=DNULL;
  memcpy(&pRet->m_Header,&hdr,sizeof(DtxHeader));
- pData=(DBYTE*)pRet+sizeof(TextureData_t)-sizeof(TextureMipData)+hdr.m_nMipmaps*sizeof(TextureMipData);
+ pData=(DBYTE*)&pRet->m_Mips[hdr.m_nMipmaps];
  pStream->Read(pData,textureDataSize);
  if(hdr.m_IFlags&DTX_ALPHAMASK) {
   // OURS: Shogo Mac 135ad4-135b04 repeats the flag test to select the alpha pointer here.

@@ -29,6 +29,8 @@ class CServerMgr;
 class Huffman;
 
 // Intact shared definitions from servermgr_lt1.h. Same provenance tags.
+// servermgr_lt1.h also defines DRecord_t. The shared record header changed
+// exact Client and Server code despite identical fields.
 typedef struct DRecord_t
 {
     BYTE    m_nRecordType;      // +0x0 (sm_CreateNewID, sm_FindObject, cm_FindObject) (J,A)
@@ -88,6 +90,8 @@ typedef struct ObjectMgr_t
     DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;
+// servermgr_lt1.h also defines FileIDInfo_t. Moving this and DRecord into
+// one header changes exact manager consumers.
 typedef struct FileIDInfo_t
 {
     BYTE        m_nChangeFlags;         // +0x0
@@ -100,9 +104,16 @@ typedef struct FileIDInfo_t
 // ClientMgr.cpp supplies the CMusicMgr and SharedTexture definitions.
 #include "musicmgr.h"
 #include "soundmgr.h"
+// The layout of shared_texture.h; including that header changes effects.cpp Rotate_Init.
+// m_pEngineData is a TextureData * (naming the type here changes unrelated functions).
 struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init(.., 0x24, ..))
 {
-	DDWORD		m_Unk_00[9];
+    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
+    void *m_pEngineData;                         // +0x04 engine buffer
+    void *m_pRenderData;                         // +0x08 renderer data
+    DLink m_Link;                                // +0x0c
+    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
+    struct FileIdentifier_t *m_pFile;            // +0x20
 };
 
 #include "client_music_mgr.h"

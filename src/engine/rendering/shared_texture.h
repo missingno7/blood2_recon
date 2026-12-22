@@ -9,12 +9,12 @@
 // data at +0x08 are independently corroborated by render.cpp and the renderer.
 struct SharedTexture
 {
-    unsigned long m_Flags;
-    struct TextureData *m_pEngineData;
-    void *m_pRenderData;
-    DLink m_Link;
-    unsigned long m_Unk18[2];
-    struct FileIdentifier_t *m_pFile;
+    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
+    struct TextureData *m_pEngineData;           // +0x04 engine buffer
+    void *m_pRenderData;                         // +0x08 renderer data
+    DLink m_Link;                                // +0x0c
+    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
+    struct FileIdentifier_t *m_pFile;            // +0x20
 };
 
 #endif

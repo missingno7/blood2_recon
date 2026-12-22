@@ -11,49 +11,81 @@ typedef void (*StringKeyCallbackFn)(AnimTracker_t*,AnimKeyFrame_t*);
 typedef struct AnimKeyFrame_t
 {
     DDWORD m_Time;
-    DVector m_MinBounds, m_MaxBounds;
+    DVector m_MinBounds, m_MaxBounds; // Two loader vectors; bounds roles are inferred.
     char *m_pString;
-    DBYTE m_Type;
-    BYTE m_Unknown21[3];
+    DBYTE m_KeyType;
+    BYTE        m_Pad21[3];
     StringKeyCallbackFn m_Callback;
     void *m_pUser;
 } AnimKeyFrame;
+// The same records as in servermgr_lt1.h (0x74 animation, 0xfc model, 0x44 tracker).
 typedef struct ModelAnim_t
 {
-    char *m_pName;
-    DDWORD m_AnimLength;
-    DVector m_vDims;
-    void *m_pDNodes;
-    DVector m_MinBounds, m_MaxBounds;
-    float m_Radius;
-    AnimKeyFrame *m_KeyFrames;
-    DDWORD m_nKeyFrames;
-    BYTE m_Unknown3c[0x38];
+    char        *m_pName;
+    DDWORD      m_AnimLength;       // +0x04 (FillPacketFromInfo) ms
+    DVector     m_vDims;            // +0x08
+    void        *m_pDNodes;         // +0x14
+    DVector     m_MinBounds, m_MaxBounds;
+    float       m_Radius;           // +0x30
+    struct AnimKeyFrame_t *m_KeyFrames; // +0x34
+    DDWORD      m_nKeyFrames;       // +0x38
+    void        *m_pNodes;          // +0x3c
+    char        m_RootNode[0x34];   // +0x40
 } ModelAnim;
 typedef struct Model_t
 {
-    BYTE m_Unknown00[0xf4];
-    ModelAnim *m_Anims;
-    DDWORD m_nAnims;
+    DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
+    char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
+    DDWORD      m_GeometryMemory, m_AnimationMemory;
+    DVector     m_MinBounds, m_MaxBounds;
+    float       m_Radius;           // +0x30 (ModelGetRadius)
+    Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
+    DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
+    DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
+    char        m_RootNode[0x38];   // +0x48
+    void        **m_FlatNodeList;   // +0x80; model nodes
+    DDWORD      m_nNodes;           // +0x84
+    void        *m_DNodeList;       // +0x88
+    DDWORD      m_nDNodes, m_nNodeDWords;
+    DDWORD      m_nVerts;           // +0x94
+    void        *m_pVerts;          // +0x98; ModelVert_t
+    DDWORD      m_nBaseVerts, m_nTris;
+    void        *m_pTris;           // +0xa4; ModelTri
+    void        *m_pTriUVs, *m_pSkinCoords;
+    DDWORD      m_nLODs;            // +0xb0
+    float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
+    void        *m_pLODVertStarts, *m_pTransforms;
+    DDWORD      m_nTransforms;      // +0xcc
+    char        *m_pCommandString;  // +0xd0
+    void        *m_StringList;      // +0xd4
+    float       m_DrawIndexedDistance; // +0xd8
+    DDWORD      *m_pStripLengths;
+    DDWORD      m_nStrips;
+    WORD        *m_pStripIndices;
+    DDWORD      m_nStripIndices;
+    void        **m_pStripTris;
+    DDWORD      m_nStripTris;
+    struct ModelAnim_t *m_Anims;    // +0xf4 (FillPacketFromInfo) (ours; AVP2 m_Anims)
+    DDWORD      m_nAnims;           // +0xf8 [shellnet SwitchModelAnim] (ours; AVP2 NumAnims())
 } Model;
 typedef struct AnimTracker_t
 {
-    BYTE m_Unknown00[0xc];
-    StringKeyCallbackFn m_StringKeyCallback;
-    void *m_pUserData;
-    Model *m_pModel;
-    DDWORD m_CurKey;
-    D_WORD m_Flags;
-    D_WORD m_InterpolationMS;
-    ModelAnim *m_pPrevAnim;
-    AnimKeyFrame *m_pPrevFrame;
-    DDWORD m_PrevTime;
-    DDWORD m_iPrevFrame;
-    ModelAnim *m_pCurAnim;
-    AnimKeyFrame *m_pCurFrame;
-    DDWORD m_CurTime;
-    DDWORD m_iCurFrame;
-    float m_Percent;
+    BYTE        m_Unk_00[0xc];
+    StringKeyCallbackFn m_StringKeyCallback;    // +0x0c (UpdateServerObjectStuff) (A)
+    void        *m_pUserData;       // +0x10 (ServerStringKeyCallback) the instance
+    Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)
+    DDWORD      m_CurKey;           // +0x18 (trk_ScanToKeyFrame)
+    D_WORD      m_Flags;            // +0x1c (FillPacketFromInfo, se_InitModel: or byte; game_serialize.cpp: 2 bytes; shellnet SwitchModelAnim: and word) AT_ (A)
+    D_WORD      m_InterpolationMS;  // +0x1e; 0xffff when not transitioning
+    ModelAnim   *m_pPrevAnim;       // +0x20
+    struct AnimKeyFrame_t *m_pPrevFrame;     // +0x24
+    DDWORD      m_PrevTime;         // +0x28
+    DDWORD      m_iPrevFrame;       // +0x2c
+    ModelAnim   *m_pCurAnim;        // +0x30 (FillPacketFromInfo)
+    struct AnimKeyFrame_t *m_pCurFrame;      // +0x34
+    DDWORD      m_CurTime;          // +0x38 (FillPacketFromInfo) ms into the animation
+    DDWORD      m_iCurFrame;        // +0x3c
+    float       m_Percent;          // +0x40; sizeof 0x44
 } AnimTracker;
 typedef char AnimTracker_size_44[(sizeof(AnimTracker)==0x44)?1:-1];
 typedef char ModelAnim_size_74[(sizeof(ModelAnim)==0x74)?1:-1];
@@ -260,12 +292,12 @@ static void trk_ProcessKey(AnimTracker *pTracker, AnimKeyFrame *pKey, DDWORD iFr
 {
     DDWORD iNextFrame;
     AnimKeyFrame *pNext;
-    if(pKey->m_Type == KEYTYPE_CALLBACK)
+    if(pKey->m_KeyType == KEYTYPE_CALLBACK)
     {
         if((pTracker->m_Flags & AT_DOCALLBACKS) && pKey->m_Callback)
             pKey->m_Callback(pTracker,pKey);
     }
-    else if(pKey->m_Type == KEYTYPE_POSITION)
+    else if(pKey->m_KeyType == KEYTYPE_POSITION)
     {
         // String keys call back even without AT_DOCALLBACKS.
         if(pKey->m_pString[0] && pTracker->m_StringKeyCallback)
@@ -295,7 +327,7 @@ static AnimKeyFrame *trk_NextPositionFrame(AnimTracker *pTracker, DDWORD iStart,
     ModelAnim *pAnim = pTracker->m_pCurAnim;
     for(DDWORD i=iStart;i<pAnim->m_nKeyFrames;++i)
     {
-        if(pAnim->m_KeyFrames[i].m_Type == KEYTYPE_POSITION)
+        if(pAnim->m_KeyFrames[i].m_KeyType == KEYTYPE_POSITION)
         {
             iNextFrame = i;
             return &pAnim->m_KeyFrames[i];

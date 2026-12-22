@@ -24,8 +24,10 @@
 
 struct FileIdentifier_t;
 
-// The client sound manager (SoundMgr.cpp; soundmgr.h needs clientmgr_lt1.h first). OURS: only the
-// members this TU uses; layout as soundmgr.h.
+// The client sound manager (SoundMgr.cpp); soundmgr.h needs clientmgr_lt1.h first.
+// soundmgr.h defines the complete 0x644 CSoundMgr.
+// Including it changes the ClientMgr code, so the members of types this unit does not see
+// are bytes or plain pointers, with the type in the comment.
 class CSoundMgr
 {
 public:
@@ -39,14 +41,59 @@ public:
 	DRESULT		Pause();											// 0x63360
 	DRESULT		Resume();											// 0x633b0
 
-	BYTE		m_InitSoundInfo[0x120];		// 0x000
-	BOOL		m_bValid;					// 0x120
-	BOOL		m_bEnabled;					// 0x124
-	BYTE		m_Unk_128[0x530 - 0x128];
-	DDWORD		m_dwNumSoundInstances;		// 0x530
-	BYTE		m_Unk_534[0x588 - 0x534];
-	DBYTE		m_nNumSoundsHeard;			// 0x588
-	BYTE		m_Unk_589[0x644 - 0x589];
+	BYTE m_InitSoundInfo[0x120];                           // +0x000 InitSoundInfo
+	BOOL m_bValid;                                         // +0x120
+	BOOL m_bEnabled;                                       // +0x124
+	void *m_p3DProviderList;                               // +0x128 CProvider *
+	void *m_hDigDriver;                                    // +0x12c HDIGDRIVER
+	BOOL m_bDigitalHandleReleased;                         // +0x130
+	BOOL m_bReacquireDigitalHandle;                        // +0x134
+	BYTE m_3DProvider[0x250 - 0x138];                      // +0x138 CProvider
+	BYTE m_nNum3DSamples;                                  // +0x250
+	BYTE m_nMax3DSamples;                                  // +0x251
+	void *m_p3DSampleList;                                 // +0x254 CSample *
+	BYTE m_3DFreeSampleList[0x268 - 0x258];                // +0x258 DList
+	BYTE m_nNumSWSamples;                                  // +0x268
+	BYTE m_nMaxSWSamples;                                  // +0x269
+	void *m_pSWSampleList;                                 // +0x26c CSample *
+	BYTE m_SWFreeSampleList[0x280 - 0x270];                // +0x270 DList
+	BYTE m_SoundBufferBank[0x2a0 - 0x280];                 // +0x280 ObjectBank<CSoundBuffer>
+	BYTE m_StreamingSoundBufferBank[0x2c0 - 0x2a0];        // +0x2a0 ObjectBank<CStreamingSoundBuffer>
+	BYTE m_SoundBufferList[0x2d0 - 0x2c0];                 // +0x2c0 DList
+	BYTE m_LocalSoundInstanceBank[0x2f0 - 0x2d0];          // +0x2d0 ObjectBank<CLocalSoundInstance>
+	BYTE m_AmbientSoundInstanceBank[0x310 - 0x2f0];        // +0x2f0 ObjectBank<CAmbientSoundInstance>
+	BYTE m_3DSoundInstanceBank[0x330 - 0x310];             // +0x310 ObjectBank<C3DSoundInstance>
+	void *m_SoundInstanceList[128];                        // +0x330 CSoundInstance *
+	DDWORD m_dwNumSoundInstances;                          // +0x530
+	void *m_h3DListener;                                   // +0x534 H3DPOBJECT
+	float m_vListenerPosition[3];                          // +0x538 DVector
+	float m_vLastListenerPosition[3];                      // +0x544 DVector
+	float m_vListenerVelocity[3];                          // +0x550 DVector
+	float m_vListenerForward[3];                           // +0x55c DVector
+	float m_vListenerRight[3];                             // +0x568 DVector
+	float m_vListenerUp[3];                                // +0x574 DVector
+	BOOL m_bListenerInClient;                              // +0x580
+	float m_fDistanceFactor;                               // +0x584
+	DBYTE m_nNumSoundsHeard;                               // +0x588
+	float m_fMinStreamTime;                                // +0x58c
+	void *m_hThread;                                       // +0x590 HANDLE
+	BOOL m_bStopThread;                                    // +0x594
+	unsigned long m_dwThreadSleepTime;                     // +0x598
+	unsigned long m_dwThreadExitTimeout;                   // +0x59c
+	BYTE m_CriticalSection[0x5b8 - 0x5a0];                 // +0x5a0 CRITICAL_SECTION
+	unsigned long m_dwThreadID;                            // +0x5b8
+	BYTE m_SoundUpdatePacket[0x618 - 0x5bc];               // +0x5bc CPacket
+	BOOL m_bConvert16to8;                                  // +0x618
+	BOOL m_bSWReverb;                                      // +0x61c
+	BOOL m_b3DReverb;                                      // +0x620
+	DDWORD m_dwReverbAcoustics;                            // +0x624
+	float m_fReverbReflectTime;                            // +0x628
+	float m_fReverbVolume;                                 // +0x62c
+	float m_fReverbDecayTime;                              // +0x630
+	float m_fReverbDamping;                                // +0x634
+	DDWORD m_dwCurTime;                                    // +0x638
+	DDWORD m_dwCommitTime;                                 // +0x63c
+	DBOOL m_bCommitChanges;                                // +0x640
 };
 
 #include "shared_texture.h"
@@ -99,11 +146,7 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 #include "setupobject.h"
 
-typedef struct SurfaceSprite_t	// (A) name (ClientShell.cpp)
-{
-	struct Surface_t		*m_pSurface;	// +0x00
-	struct SurfaceSprite_t	*m_pNext;		// +0x04
-} SurfaceSprite;
+#include "clientshell_surface_sprite.h"
 
 struct Sprite_t;
 struct RenderStruct_t;
@@ -1529,8 +1572,8 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, unsigned short objectI
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = pObject;
-		InitialWorldModelRotate((WorldModelInstance*)pObject);
+		((WorldModelInstance_t*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = pObject;
+		InitialWorldModelRotate((WorldModelInstance_t*)pObject);
 	}
 
 	*ppObject = pObject;
@@ -1545,7 +1588,7 @@ DRESULT cm_RemoveObjectFromClientWorld(CClientMgr *pClientMgr, DObject *pObject)
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = DNULL;
+		((WorldModelInstance_t*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = DNULL;
 	}
 
 	// Tell the client shell.

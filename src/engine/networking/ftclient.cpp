@@ -14,18 +14,7 @@
 #include "Packet.h"
 #include "de_memory.h"
 
-struct FTClient_t;
-typedef int (*FTCNewFileFn)(FTClient_t*, char*, DDWORD, DDWORD);
-typedef int (*FTCIntFn)(FTClient_t*);
-typedef void (*FTCVoidFn)();
-struct FTCInitStruct_t
-{
-    FTCNewFileFn m_NewFile;
-    FTCIntFn m_Fn04;
-    FTCVoidFn m_Fn08, m_Fn0C, m_Fn10;
-    CNetMgr *m_pNetMgr;
-    CBaseConn *m_ConnID;
-};
+#include "ftclient.h"
 struct FTClient_t
 {
     void *m_pCurFile;
