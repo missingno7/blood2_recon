@@ -1,39 +1,29 @@
-// Blood II reconstruction -- out-of-line copies of the released AppHeaders inline functions in the renderers.
-// The functions themselves are ORIGINAL_RELEASED_SOURCE (assets/blood2src/AppHeaders matrix_ops.h, dlink.h:
-// INLINE_FN = __inline); this file is OURS: it only makes the compiler emit them. Intel C/C++ emits an inline function
-// that some call site did not inline as a COMDAT, and the linker keeps one copy per module, placed with the first
-// translation unit that emitted it (e.g. d3d.ren 2.1 MatMul 0xfb60, soft.ren 0x13d0). Until those translation units are
-// reconstructed, this file stands in for them (a proxy TU: the functions' bytes and relocations are proven, the TU they
-// came from is not). The manifest compiles it once per set (-D, separate objects): a function that loads an FP constant
-// references its original TU's constant pool (.data1), so copies that came from different TUs need separate objects.
-//   INL_SET_PLAIN  no FP constants (d3d.ren: + dl_Insert; with INL_SOFT, soft.ren: + MatVMul_InPlace_3x3)
-//   INL_SET_H      MatVMul_H (1.0f)
-//   INL_SET_IH     MatVMul_InPlace_H (1.0f)
-// This unit emits the out-of-line Mat_Identity used by the polygrid drawers.
+// Blood II reconstruction -- out-of-line copies of released AppHeaders inline functions in the renderers.
+// The functions are ORIGINAL_RELEASED_SOURCE (AppHeaders matrix_ops.h: INLINE_FN = __inline). This file is OURS: it only makes
+// the compiler emit them for the function records. The programs are linked without it (scripts/build_all.py), because real units
+// emit the same bytes: d3d_polygrid_queues.cpp Mat_Identity, d3d_model_core.cpp MatVMul_3x3 and MatVMul_InPlace_3x3,
+// soft_model_tris.cpp MatVMul_H. In the SDK software renderer no other unit emits the two 3x3 functions.
+//   INL_SET_PLAIN  Mat_Identity; with INL_SOFT also the 3x3 functions
+//   INL_SET_H      MatVMul_H (soft.ren)
 #include <windows.h>
 #include "basetypes_de.h"
 
 #ifdef INL_SET_PLAIN
 void *g_AppHeadersInlinesPlain[] =
-#else
-void *g_AppHeadersInlines[] =
-#endif
 {
-#ifdef INL_SET_PLAIN
 	(void *)Mat_Identity,
-	(void *)MatVMul,
-	(void *)MatVMul_3x3,
 #ifdef INL_SOFT
+	(void *)MatVMul_3x3,
 	(void *)MatVMul_InPlace_3x3,
-#else
-	(void *)dl_Insert,
-#endif
-#endif
-#ifdef INL_SET_H
-	(void *)MatVMul_H,
-#endif
-#ifdef INL_SET_IH
-	(void *)MatVMul_InPlace_H,
 #endif
 	0
 };
+#endif
+
+#ifdef INL_SET_H
+void *g_AppHeadersInlines[] =
+{
+	(void *)MatVMul_H,
+	0
+};
+#endif

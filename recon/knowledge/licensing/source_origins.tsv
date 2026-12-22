@@ -371,7 +371,6 @@ src/libraries/stdlith/struct_bank.h	monolith-release	Monolith notices and src/ga
 src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.cpp	0	15	24
 src/renderer/common/3d_ops.h	jupiter	GPL-2.0-or-later	tools/shared/engine/3d_ops.h	0	100	0
 src/renderer/common/appheaders_inl.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/appheaders_inl_o1.cpp	project	GPL-2.0-or-later		0	25	0
 src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_draw.cpp	2	14	20
 src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	2	19	22

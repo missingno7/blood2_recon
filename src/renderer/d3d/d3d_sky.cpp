@@ -23,11 +23,7 @@ typedef char OursSkyAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1:-1];
 
 // Each link holds a sky-portal WorldPoly_t.
-#ifdef RENDERER_SOFT
 DLink g_SkyClipperPolies;
-#else
-static DLink g_SkyClipperPolies;
-#endif
 // Shogo soft.ren 0x58160 reserves 100 vertices next to g_SkyParams.
 // B2 uses a stack buffer but retains all 3200 bytes at 0x53b1c / 0x3bfdc.
 TLVertex g_SkyClipVerts[100];
