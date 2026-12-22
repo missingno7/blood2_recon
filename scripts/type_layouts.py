@@ -3,7 +3,8 @@
   python scripts/type_layouts.py build           writes recon/knowledge/semantics/types.tsv (type, member, offset, size, declaration, files)
   python scripts/type_layouts.py gaps [TYPE]     same native object, same offset: a field one view names and another leaves unknown or names otherwise
   python scripts/type_layouts.py show TYPE       all views of one native object side by side
-  python scripts/type_layouts.py odr             types that units of one program define differently: size, layout or only names
+  python scripts/type_layouts.py odr [--check]   types that units of one program define differently: size, layout, members or only their types;
+                                                 with --check everything but a member's type is an error
 
 A probe that reads offsets and sizes is appended to a private copy of each unit, so inheritance, packing and vtables are the compiler's.
 Views of one object are found from casts between their pointers and from recon/knowledge/semantics/views.tsv (view, native)."""
@@ -191,8 +192,25 @@ def build():
     print(len(out), 'members of', len({r[0] for r in out}), 'types; units without a probe:', failed)
 
 
-def odr():
-    """Types whose definition differs between units of one program: different size, member offsets, or only different names."""
+# One scalar type under the names the SDK, windows.h and StdLith (as macros) give it.
+SCALARS = {n: kind for kind, names in {
+    'u8': 'BYTE DBYTE uint8 unsigned_char', 'u16': 'WORD D_WORD uint16 unsigned_short', 'i32': 'BOOL DBOOL int long signed_int signed_long',
+    'u32': 'DWORD DDWORD uint32 UINT unsigned unsigned_int unsigned_long'}.items() for n in names.split()}
+
+
+def plain(decl):
+    """A member declaration without the spelling: scalar aliases, struct/class keywords and spaces do not count, everything else does."""
+    decl = re.sub(r'\b(struct|class)\s+', '', decl)
+    decl = re.sub(r'\b(unsigned|signed)\s+(char|short|int|long)\b', r'\1_\2', decl)
+    head = re.match(r'\w+', decl)
+    if head and head[0] in SCALARS:
+        decl = SCALARS[head[0]] + decl[head.end():]
+    return re.sub(r'\s*([^\w\s])\s*', r'\1', ' '.join(decl.split()))
+
+
+def odr(check=False):
+    """Types whose definition differs between units of one program: different size, member offsets, member names,
+    or only the declared type of a member. With --check all but the last are errors: every copy must describe the same memory."""
     units = json.load(open(UNITS, encoding='utf-8'))
     variants = collections.defaultdict(lambda: collections.defaultdict(set))
     for u, types in units.items():
@@ -202,18 +220,28 @@ def odr():
     merged = collections.defaultdict(set)
     for (image, t), vs in variants.items():
         shapes = {(size, tuple((o, n) for o, n, _, _ in ms)) for size, _, ms in vs}
-        texts = {tuple((o, m, d) for o, _, m, d in ms) for _, _, ms in vs}
+        members = {tuple((o, m) for o, _, m, _ in ms) for _, _, ms in vs}
+        texts = {tuple((o, m, plain(d)) for o, _, m, d in ms) for _, _, ms in vs}
         if len(texts) > 1:
             sizes = {size for size, _, _ in vs}
-            kind = 'size' if len(sizes) > 1 else 'layout' if len(shapes) > 1 else 'names'
+            kind = 'size' if len(sizes) > 1 else 'layout' if len(shapes) > 1 else 'members' if len(members) > 1 else 'types'
             merged[t].add((kind, image, len(vs), tuple(sorted({(hex(size), f) for size, f, _ in vs}))))
     print('type\tdifference\tprograms\tdefinitions')
     count = collections.Counter()
     for t, xs in sorted(merged.items()):
-        kind = min((x[0] for x in xs), key=['size', 'layout', 'names'].index)
+        kind = min((x[0] for x in xs), key=['size', 'layout', 'members', 'types'].index)
         count[kind] += 1
         print('%s\t%s\t%s\t%s' % (t, kind, ', '.join(sorted({x[1] for x in xs})), '; '.join('%s %s' % d for d in sorted({d for x in xs for d in x[3]}))))
     print('#', dict(count))
+    sizes = collections.defaultdict(lambda: collections.defaultdict(set))
+    for (image, t), vs in variants.items():
+        for size, _, _ in vs:
+            sizes[t][size].add(image)
+    for t, xs in sorted(sizes.items()):
+        if len(xs) > 1 and t not in merged:
+            print('# %s has another size in another program: %s' % (t, '; '.join('%#x %s' % (z, ', '.join(sorted(i))) for z, i in sorted(xs.items()))))
+    if check and set(count) - {'types'}:
+        sys.exit('Copies of one structure disagree about its size, its offsets or the names of its members.')
 
 
 def load():
@@ -297,4 +325,4 @@ def show(name):
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in ('build', 'gaps', 'show', 'odr'):
         sys.exit(__doc__)
-    {'build': build, 'odr': odr, 'gaps': lambda: gaps(*sys.argv[2:3]), 'show': lambda: show(sys.argv[2])}[sys.argv[1]]()
+    {'build': build, 'odr': lambda: odr('--check' in sys.argv), 'gaps': lambda: gaps(*sys.argv[2:3]), 'show': lambda: show(sys.argv[2])}[sys.argv[1]]()

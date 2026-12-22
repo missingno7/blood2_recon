@@ -36,9 +36,20 @@ class RendererCommands(unittest.TestCase):
                     src = os.path.join(root, tu['source'])
                     obj = os.path.join(out, suites.object_name(tu))
                     env, cmd = V._cmdline(man, tu, mod, root=root, exact=True)
+                    if not tu.get('toolchain', {}).get(mod):
+                        obj = suites.relative_object(obj, os.path.dirname(src))
                     want.append((cmd + ['/c', '/Fo' + obj, os.path.basename(src)], env, os.path.dirname(src)))
                 self.assertEqual(calls, want, mod)
                 calls.clear()
+
+    def test_intel_commands_do_not_contain_the_location_of_the_repository(self):
+        man = suites.manifest('renderer')
+        commands = []
+        for root in ('C:/r', 'C:/a/much/longer/folder/name/for/the/same/repository'):
+            commands.append([V._cmdline(man, t, m, root=root, exact=True)[1] for t in man['translation_units'] for m in t['modules']
+                             if not t.get('toolchain', {}).get(m)])
+        self.assertTrue(commands[0])
+        self.assertEqual(*commands)
 
     def test_renderer_overrides_and_include_order(self):
         man = suites.manifest('renderer')
@@ -50,7 +61,7 @@ class RendererCommands(unittest.TestCase):
         self.assertIn('-Qip', cmd)
         self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_D3D','/DINL_SET_H'])
         self.assertEqual([cmd[i+1] for i,c in enumerate(cmd) if c == '/I'],
-                         [suites.include_path(V.ROOT,d) for d in tu.get('include_dirs', man['include_dirs']) + ['recon/extra']])
+                         [suites.relative_include(V.ROOT, d, tu['source']) for d in tu.get('include_dirs', man['include_dirs']) + ['recon/extra']])
         overrides = [t for t in man['translation_units'] if t.get('toolchain')]
         self.assertTrue(overrides)
         for t in overrides:

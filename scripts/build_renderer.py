@@ -59,7 +59,8 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
             tu_env, tu_cc = env, cc
         src = os.path.join(ROOT, tu['source'])
         dirs = tu.get('include_dirs', man['include_dirs']) + cfg.get('include_dirs', [])
-        tu_incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
+        own = tu_cc != cc
+        tu_incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d) if own else suites.relative_include(ROOT, d, tu['source']))]
         flags = flags_override or tu.get('cflags', {}).get(mod, cfg['cflags'])
         defs = []
         for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, []):
@@ -67,7 +68,7 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
         obj = os.path.join(out, (tu.get('object') or os.path.splitext(os.path.basename(src))[0]) + '.obj')
         if os.path.exists(obj):
             os.remove(obj)
-        cmd = [tu_cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
+        cmd = [tu_cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + (obj if own else suites.relative_object(obj, os.path.dirname(src))), os.path.basename(src)]
         with compile_slot():
             r = compile_process(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj):

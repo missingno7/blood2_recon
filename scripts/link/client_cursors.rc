@@ -1,0 +1,4 @@
+// Compile separately to preserve the cursor image IDs.
+LANGUAGE 9, 1
+
+30977 CURSOR "client/30977.cur"

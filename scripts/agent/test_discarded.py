@@ -60,7 +60,7 @@ class Discarded(unittest.TestCase):
 
     def test_an_image_that_we_cannot_link_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'Cannot link'):
-            D.linked({}, 'soft.ren', {'f'}, None)
+            D.linked({}, 'unsupported.dll', {'f'}, None)
 
     def verify(self, *results, pick='a.obj'):
         built = dict(status={'Client.exe': dict(results=list(results))})

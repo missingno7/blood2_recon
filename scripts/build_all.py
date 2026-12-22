@@ -1,21 +1,21 @@
 """Compile and link the whole game from this repository. No original game file is read.
 
-  python scripts/build_all.py              everything, into build/game
+  python scripts/build_all.py              default programs, into build/game
   python scripts/build_all.py d3d.ren      only the named programs
 
-Programs: Client.exe Server.dll d3d.ren softsnd.dll ima.dll, and the game modules CShell.dll Object.lto CRes.dll
+Programs: Client.exe Server.dll d3d.ren soft.ren softsnd.dll ima.dll, and the game modules CShell.dll Object.lto CRes.dll
 Blood2Sv.exe with their Nightmare Levels versions (cshell_nm object_nm cres_nm b2nmsrv_nm).
 The compilers and SDKs must be installed (docs/toolchain.md). This command does not compare anything:
 build_engine.py, build_renderer.py, build_drivers.py and measure.py do, and they need the original files.
 
-soft.ren is not linked, because its reconstruction is incomplete. The linked engine programs have no
-resources (icon, version, dialogs).
+The icon, cursor and bitmaps of Client.exe are artwork of the original game and not part of this repository. Take them from your
+own copy with python scripts/link/pictures.py; without them the program is linked without resources.
 """
 import argparse, collections, concurrent.futures as cf, os, re, shutil, subprocess, sys, types
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, measure, mktree, suites
+import build, compiler_process, measure, mktree, suites
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'build' / 'game'
@@ -23,11 +23,23 @@ SYSTEM = {
     'Client.exe': 'mss32 winmm dplayx dinput kernel32 user32 gdi32 ole32 wsock32 dxguid uuid',
     'Server.dll': 'winmm dplayx kernel32 user32 ole32 wsock32 dxguid uuid',
     'd3d.ren': 'ddraw winmm kernel32 user32 dxguid uuid',
+    'soft.ren': 'ddraw kernel32 user32 dxguid uuid',
     'softsnd.dll': 'kernel32 winmm user32 dsound dxguid uuid',
     'ima.dll': 'IMUSIC25 MSYNTH25 kernel32 uuid',
 }
-SUITE = {'Client.exe': 'engine', 'Server.dll': 'engine', 'd3d.ren': 'renderer', 'softsnd.dll': 'drivers', 'ima.dll': 'drivers'}
-RENDERER_EXPORTS = 'LIBRARY d3drender.DLL\nEXPORTS\n GetSupportedModes @1\n FreeModeList @2\n RenderDLLSetup @3\n'
+SUITE = {'Client.exe': 'engine', 'Server.dll': 'engine', 'd3d.ren': 'renderer', 'soft.ren': 'renderer',
+         'softsnd.dll': 'drivers', 'ima.dll': 'drivers'}
+RENDERER_EXPORTS = {
+    'd3d.ren': 'LIBRARY d3drender.DLL\nEXPORTS\n GetSupportedModes @1\n FreeModeList @2\n RenderDLLSetup @3\n',
+    'soft.ren': 'LIBRARY Soft.ren\nEXPORTS\n FreeModeList @1\n GetSupportedModes @2\n RenderDLLSetup @3\n',
+}
+PICTURES = ROOT / 'scripts/link/client'
+RESOURCES = {
+    'Client.exe': ('scripts/link/client.rc', 'scripts/link/client_cursors.rc'),
+    'Server.dll': ('src/engine/resources/server/server.rc',),
+    'd3d.ren': ('scripts/link/d3d.rc',),
+    'soft.ren': ('scripts/link/soft.rc',),
+}
 
 
 def run(cmd, log, **kw):
@@ -52,12 +64,13 @@ def command(suite, man, cfg, mod, tu, obj):
         defines = cfg.get('defines', []) + defines
     if suite == 'drivers':
         dirs = list(reversed(lib.get('include_dirs', []))) + cfg.get('include_dirs', []) + dirs
+    intel = compiler.lower() == 'icl.exe'
     for d in dirs:
         if suites.local_include(d) and not (ROOT / d).is_dir():
             raise SystemExit('Include directory is missing: ' + d)
     return ([build.tool(env, compiler)] + flags + ['/D' + d for d in defines] +
-            [x for d in dirs for x in ('/I', suites.include_path(str(ROOT), d))] +
-            ['/c', '/Fo' + str(obj), Path(tu['source']).name], env)
+            [x for d in dirs for x in ('/I', suites.relative_include(str(ROOT), d, tu['source']) if intel else suites.include_path(str(ROOT), d))] +
+            ['/c', '/Fo' + (suites.relative_object(obj, (ROOT / tu['source']).parent) if intel else str(obj)), Path(tu['source']).name], env)
 
 
 def import_library(name, out, env, log):
@@ -81,6 +94,29 @@ def import_library(name, out, env, log):
             raise SystemExit('Import library failed: %s, see %s' % (name, log))
 
 
+def combine_resources(paths, result):
+    """Keep the RC-generated records from each unit under one RES header."""
+    records = [path.read_bytes() for path in paths]
+    header = bytes.fromhex('0000000020000000ffff0000ffff000000000000000000000000000000000000')
+    if any(len(part) % 4 or not part.startswith(header) for part in records):
+        raise ValueError('invalid resource compiler output')
+    result.write_bytes(header + b''.join(part[len(header):] for part in records))
+
+
+def order_main(mod, objects):
+    """Use recorded input precedence where the shipping contribution order has witnesses."""
+    path = ROOT / 'scripts/link' / (mod + '.order')
+    objects = sorted(objects)
+    if not path.is_file():
+        return objects
+    names = [line.partition('#')[0].strip().lower() for line in path.read_text().splitlines()]
+    names = [name for name in names if name]
+    order = {name: index for index, name in enumerate(names)}
+    if len(order) != len(names):
+        raise ValueError('repeated object in ' + path.name)
+    return sorted(objects, key=lambda p: order.get(p.name.lower(), len(order)))
+
+
 def engine_program(mod):
     suite = SUITE[mod]
     man = suites.manifest(suite)
@@ -95,7 +131,13 @@ def engine_program(mod):
     def compile_one(job):
         tu, obj = job
         cmd, env = command(suite, man, cfg, mod, tu, obj)
-        r = build.run_compiler(cmd, env=env, cwd=ROOT / Path(tu['source']).parent, capture_output=True, text=True, errors='replace')
+        if Path(cmd[0]).name.lower() == 'icl.exe':
+            tmp = out / 'tmp' / obj.stem
+            tmp.mkdir(parents=True)
+            env = dict(env, TEMP=str(tmp), TMP=str(tmp))
+        with build.compile_slot():
+            r = compiler_process.compile(cmd, env=env, cwd=ROOT / Path(tu['source']).parent,
+                                         capture_output=True, text=True, errors='replace')
         return tu['source'], r.returncode == 0 and obj.exists(), r.stdout + r.stderr
     build.toolchain_env(cfg['toolchain'], cfg.get('dx'))
     with cf.ThreadPoolExecutor(8) as pool:
@@ -126,22 +168,43 @@ def link_program(mod, man, objects, out, image):
         (out / (g + '.rsp')).write_text('\n'.join('"%s"' % o for o in groups[g]) + '\n')
         if run([build.tool(env, 'link'), '/lib', '/nologo', '/out:%s.lib' % g, '@%s.rsp' % g], log, cwd=out, env=env).returncode:
             return 'library failed: %s (%s)' % (g, log)
-    flags = ['/nologo', '/machine:ix86', '/incremental:no', '/subsystem:windows', '/map:%s.map' % mod, '/out:"%s"' % image]
+    subsystem = 'windows,4.0' if mod == 'soft.ren' else 'windows'
+    flags = ['/nologo', '/machine:ix86', '/incremental:no', '/subsystem:' + subsystem,
+             '/map:%s.map' % mod, '/out:"%s"' % image]
     if mod != 'Client.exe':
         flags += ['/dll', '/implib:%s.imp.lib' % mod]
+    resources = []
     if suite == 'renderer':
-        (out / 'd3d.def').write_text(RENDERER_EXPORTS)
-        flags.append('/def:d3d.def')
+        (out / 'renderer.def').write_text(RENDERER_EXPORTS[mod])
+        flags.append('/def:renderer.def')
         env['LIB'] += ';' + build.toolchain_env(cfg['toolchain'], cfg.get('dx'))['LIB']
         libraries += ['libmmt']
+    if mod == 'soft.ren':
+        flags += ['/base:0x10000000', '/stack:1048576,4096', '/heap:1048576,4096']
+    wanted = RESOURCES.get(mod, ())
+    if mod == 'Client.exe' and not all((PICTURES / name).is_file() for name in re.findall(r'"client/(.+?)"', ''.join((ROOT / p).read_text() for p in wanted))):
+        print('   Client.exe: no pictures in scripts/link/client, linked without resources (see scripts/link/pictures.py)')
+        wanted = ()
+    for path in wanted:
+        resource = ROOT / path
+        result = out / (resource.stem + '.res')
+        if run([build.tool(env, 'rc'), '/fo', result, resource.name], log, cwd=resource.parent, env=env).returncode:
+            return 'resource compile failed (%s)' % log
+        resources.append(result)
+    if len(resources) > 1:
+        combined = out / 'resources.res'
+        combine_resources(resources, combined)
+        resources = [combined]
     (out / 'link.rsp').write_text('\n'.join(
-        flags + ['"%s"' % o for o in sorted(groups['main'])] + [x + '.lib' for x in SYSTEM[mod].split() + libraries + ['libcmt']]) + '\n')
+        flags + ['"%s"' % o for o in order_main(mod, groups['main']) + resources] +
+        [x + '.lib' for x in SYSTEM[mod].split() + libraries + ['libcmt']]) + '\n')
     if image.exists():
         image.unlink()
     r = run([build.tool(env, 'link'), '@link.rsp'], log, cwd=out, env=env)
     if r.returncode or not image.exists():
         errors = [l for l in r.stdout.splitlines() if 'error' in l.lower()]
-        return 'link failed (%s)\n   %s' % (log, '\n   '.join(errors[:12]))
+        shown = errors[:12] + [l for l in errors[12:] if 'fatal error' in l.lower()]
+        return 'link failed (%s)\n   %s' % (log, '\n   '.join(shown))
 
 
 def main(argv):
@@ -154,7 +217,7 @@ def main(argv):
     unknown = [p for p in a.programs if p.lower() not in names]
     if unknown:
         ap.error('unknown program: ' + ', '.join(unknown))
-    chosen = [names[p.lower()] for p in a.programs] or list(SUITE) + list(game)
+    chosen = [names[p.lower()] for p in a.programs] or [n for n in SUITE if n != 'soft.ren'] + list(game)
     OUT.mkdir(parents=True, exist_ok=True)
     failures = 0
 

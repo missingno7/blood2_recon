@@ -85,10 +85,10 @@ def base_text(name, against='base'):
 
 
 # ---- units and what they include
-def jobs_of_manifests():
+def jobs_of_manifests(root=W):
     out = []
     for suite in suites.SUITES:
-        man = suites.manifest(suite, W)
+        man = suites.manifest(suite, root)
         for tu in man['translation_units']:
             for mod in tu['modules']:
                 if mod in man['modules']:
@@ -277,15 +277,41 @@ class BaseTree:
         return self.path
 
 
-def judge(job, obj, names, acc, changed):
-    """Strict verdict of the changed functions: (lost, still or newly exact)."""
+def unit_renamer(names, job, root, have, cache={}):
+    """The renames as this unit sees them. An identifier can be renamed in one part of the source while another part still has its own
+    declaration of the old name (the engine's and the renderer's view of one structure). HAVE: every name in the unit's new object;
+    a symbol follows the full table unless only the table without the identifiers that the unit still uses gives a name in HAVE."""
+    full, part = renamer(names), []
+
+    def partial(n):
+        if not part:
+            used = set()
+            for f in includes(job, root, {}):
+                if f not in cache:
+                    cache[f] = {t.decode('latin-1') for t in tokens((Path(root) / f).read_bytes()) if WORD.match(t)}
+                used |= cache[f]
+            part.append(renamer({k: v for k, v in names.items() if k not in used}))
+        return part[0](n)
+
+    def new(n):
+        if n in have:
+            return n               # a name that the new object still has was not renamed in this unit
+        m = full(n)
+        if m in have:
+            return m
+        q = partial(n)
+        return q if q in have else m
+    return new
+
+
+def judge(job, obj, new, acc, changed):
+    """Strict verdict of the changed functions: (lost, still or newly exact). NEW: old symbol -> new symbol in this unit."""
     suite, man, tu, mod = job
-    f, tu2 = renamer(names), dict(tu)
+    tu2 = dict(tu)
     for field in ('functions', 'not_linked', 'ignore'):
         v = tu.get(field, {}).get(mod)
         if v:
-            syms = set(functions(obj))
-            ren = (lambda n: n if n in syms or n.startswith('re:') else f(n))
+            ren = (lambda n: n if n.startswith('re:') else new(n))
             tu2[field] = {**tu[field], mod: {ren(k): x for k, x in v.items()} if isinstance(v, dict) else [ren(k) for k in v]}
     engverify.ROOT = str(suites.oracle_root())
     res = build_renderer.verify(mod, man['modules'][mod], [(tu2, str(obj))])[0]
@@ -295,12 +321,19 @@ def judge(job, obj, names, acc, changed):
 RENAMED = collections.defaultdict(dict)      # source -> {old symbol: (its new name, accepted)}, filled by run()
 
 
+def base_keys():
+    """The units that the base builds, by job key."""
+    if not hasattr(base_keys, 'keys'):
+        base_keys.keys = {job_key(j) for j in jobs_of_manifests(BaseTree()())}
+    return base_keys.keys
+
+
 def run(jobs, root, names, acc, stop=False):
     """Compile JOBS from ROOT and compare with the base objects. Returns (lost, changed, gained, failures). STOP: end at the first loss."""
     cache, basetree = base_cache(), BaseTree()
     basetree()
     top = Path(tempfile.mkdtemp(prefix='rst_', dir=W / '.trial'))
-    fix = renamer(names)
+    known = base_keys()
 
     halt = threading.Event()
 
@@ -316,15 +349,14 @@ def run(jobs, root, names, acc, stop=False):
                 halt.set()
             return job, None, err, None
         b = functions(obj)
-        # a name that the new object still has was not renamed in this unit
-        kept = {*b, *(n for _, r in b.values() for _, _, n in r if isinstance(n, str))}
-        now = lambda n: n if n in kept else fix(n)
-        base = functions(base_object(job, cache, basetree))
+        have = {*b, *(n for _, r in b.values() for _, _, n in r if isinstance(n, str))}
+        now = unit_renamer(names, job, root, have)
+        base = functions(base_object(job, cache, basetree)) if job_key(job) in known else {}      # a unit that the edit adds
         a = {now(k): (c, [(o, t, now(n) if isinstance(n, str) else n) for o, t, n in r]) for k, (c, r) in base.items()}
         diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
         # Intel's compiler can put the body into 'name.' and leave a stub in 'name'; the accepted function is both together
         diff = sorted({*diff, *(k.replace('.@', '@') for k in diff if '.@' in k and k.replace('.@', '@') in b)})
-        res = judge(job, obj, names, acc, diff) if diff else {}
+        res = judge(job, obj, now, acc, diff) if diff else {}
         was = {now(k): k for k in base}
         if stop and any(is_accepted(acc, job[3], obj_name, was.get(k, k)) and res.get(k, {}).get('status') not in STRICT for k in diff):
             halt.set()
@@ -389,6 +421,11 @@ def check(args):
         print('GAINED ', *r)
     print('%d files changed, %d compiles, %.0fs: %d functions differ from the base, %d lost, %d gained, %d units do not compile'
           % (len(files), len(jobs), time.time() - t0, len(changed), len(lost), len(gained), len(failed)))
+    now = {job_key(j) for j in jobs_of_manifests()}
+    for k in sorted(base_keys() - now):
+        print('NO LONGER BUILT', k, '(its accepted functions need another owner)')
+    for k in sorted(now - base_keys()):
+        print('NEW UNIT', k)
     ok = not lost and not failed
     print('RESULT', 'OK' if ok else 'NOT NEUTRAL')
     return ok

@@ -1,0 +1,204 @@
+// Client.exe 2.1 resources. IDs and content from the shipping image.
+LANGUAGE 9, 1
+
+26567 BITMAP "client/26567.bmp"
+
+30994 BITMAP "client/30994.bmp"
+
+30995 BITMAP "client/30995.bmp"
+
+30996 BITMAP "client/30996.bmp"
+
+137 DIALOG 0, 0, 220, 190
+STYLE 0x80c808c0
+EXSTYLE 0x0
+CAPTION "LithTech v1.0 (alpha)"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL "", 1081, "Edit", 0x50810080, 68, 139, 120, 14, 0x0
+    CONTROL "OK", 1, "Button", 0x50010001, 52, 169, 50, 14, 0x0
+    CONTROL "Cancel", 2, "Button", 0x50010000, 118, 169, 50, 14, 0x0
+    CONTROL "", 1082, "Edit", 0x50810880, 68, 58, 120, 12, 0x0
+    CONTROL "", 1083, "Edit", 0x50810880, 68, 73, 120, 12, 0x0
+    CONTROL "", 1084, "Edit", 0x50810880, 68, 88, 120, 12, 0x0
+    CONTROL "To obtain your unlock key, please visit the LithTech website at http://www.lithtech.com.  The website contains instructions on how to register your demo.", -1, "Static", 0x50020000, 15, 19, 190, 36, 0x0
+    CONTROL "Username:", -1, "Static", 0x50020002, 16, 60, 50, 8, 0x0
+    CONTROL "Access Code:", -1, "Static", 0x50020002, 16, 75, 50, 8, 0x0
+    CONTROL "Key:", -1, "Static", 0x50020002, 16, 142, 50, 8, 0x0
+    CONTROL "Unlock", -1, "Button", 0x50000007, 7, 112, 206, 48, 0x0
+    CONTROL "Enter your key below to unlock LithTech:", -1, "Static", 0x50020000, 15, 124, 182, 8, 0x0
+    CONTROL "Info", -1, "Button", 0x50000007, 7, 7, 206, 100, 0x0
+    CONTROL "Expiration:", -1, "Static", 0x50020002, 16, 90, 50, 8, 0x0
+END
+
+30721 DIALOG 9, 26, 183, 70
+STYLE 0x80c800c4
+EXSTYLE 0x0
+CAPTION "New"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL "&New ", -1, "Static", 0x50000000, 6, 5, 123, 8, 0x0
+    CONTROL "", 100, "ListBox", 0x50a10001, 6, 15, 125, 49, 0x0
+    CONTROL "OK", 1, "Button", 0x50010001, 137, 6, 40, 14, 0x0
+    CONTROL "Cancel", 2, "Button", 0x50010000, 137, 23, 40, 14, 0x0
+    CONTROL "&Help", 57670, "Button", 0x50010000, 137, 43, 40, 14, 0x0
+END
+
+STRINGTABLE
+BEGIN
+    61440 "Open"
+    61441 "Save As"
+    61442 "All Files (*.*)"
+    61443 "Untitled"
+    61446 "an unnamed file"
+END
+
+STRINGTABLE
+BEGIN
+    61457 "&Hide"
+END
+
+STRINGTABLE
+BEGIN
+    61472 "No error message is available."
+    61473 "An unsupported operation was attempted."
+    61474 "A required resource was unavailable."
+    61475 "Out of memory."
+    61476 "An unknown error has occurred."
+END
+
+STRINGTABLE
+BEGIN
+    61696 "Invalid filename."
+    61697 "Failed to open document."
+    61698 "Failed to save document."
+    61699 "Save changes to %1?"
+    61700 "Failed to create empty document."
+    61701 "The file is too large to open."
+    61702 "Could not start print job."
+    61703 "Failed to launch help."
+    61704 "Internal application error."
+    61705 "Command failed."
+    61706 "Insufficient memory to perform operation."
+    61707 "System registry entries have been removed and the INI file (if any) was deleted."
+    61708 "Not all of the system registry entries (or INI file) were removed."
+    61709 "This program requires the file %s, which was not found on this system."
+    61710 "This program is linked to the missing export %s in the file %s. This machine may have an incompatible version of %s."
+END
+
+STRINGTABLE
+BEGIN
+    61712 "Please enter an integer."
+    61713 "Please enter a number."
+    61714 "Please enter an integer between %1 and %2."
+    61715 "Please enter a number between %1 and %2."
+    61716 "Please enter no more than %1 characters."
+    61717 "Please select a button."
+    61718 "Please enter an integer between 0 and 255."
+    61719 "Please enter a positive integer."
+    61720 "Please enter a date and/or time."
+    61721 "Please enter a currency."
+END
+
+STRINGTABLE
+BEGIN
+    61728 "Unexpected file format."
+    61729 "%1\nCannot find this file.\nPlease verify that the correct path and file name are given."
+    61730 "Destination disk drive is full."
+    61731 "Unable to read from %1, it is opened by someone else."
+    61732 "Unable to write to %1, it is read-only or opened by someone else."
+    61733 "An unexpected error occurred while reading %1."
+    61734 "An unexpected error occurred while writing %1."
+END
+
+STRINGTABLE
+BEGIN
+    61836 "Unable to read write-only property."
+    61837 "Unable to write read-only property."
+END
+
+STRINGTABLE
+BEGIN
+    61840 "Unable to load mail system support."
+    61841 "Mail system DLL is invalid."
+    61842 "Send Mail failed to send message."
+END
+
+STRINGTABLE
+BEGIN
+    61856 "No error occurred."
+    61857 "An unknown error occurred while accessing %1."
+    61858 "%1 was not found."
+    61859 "%1 contains an invalid path."
+    61860 "%1 could not be opened because there are too many open files."
+    61861 "Access to %1 was denied."
+    61862 "An invalid file handle was associated with %1."
+    61863 "%1 could not be removed because it is the current directory."
+    61864 "%1 could not be created because the directory is full."
+    61865 "Seek failed on %1"
+    61866 "A hardware I/O error was reported while accessing %1."
+    61867 "A sharing violation occurred while accessing %1."
+    61868 "A locking violation occurred while accessing %1."
+    61869 "Disk full while accessing %1."
+    61870 "An attempt was made to access %1 past its end."
+END
+
+STRINGTABLE
+BEGIN
+    61872 "No error occurred."
+    61873 "An unknown error occurred while accessing %1."
+    61874 "An attempt was made to write to the reading %1."
+    61875 "An attempt was made to access %1 past its end."
+    61876 "An attempt was made to read from the writing %1."
+    61877 "%1 has a bad format."
+    61878 "%1 contained an unexpected object."
+    61879 "%1 contains an incorrect schema."
+END
+
+STRINGTABLE
+BEGIN
+    61888 "pixels"
+END
+
+128 ICON "client/128.ico"
+
+1 VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            BLOCK "CompanyName"
+            BEGIN
+            END
+            VALUE "FileDescription", "Client MFC Application\0"
+            VALUE "FileVersion", "1, 0, 0, 1\0"
+            VALUE "InternalName", "Client\0"
+            VALUE "LegalCopyright", "Copyright (C) 1997\0"
+            BLOCK "LegalTrademarks"
+            BEGIN
+            END
+            VALUE "OriginalFilename", "Client.EXE\0"
+            VALUE "ProductName", "Client Application\0"
+            VALUE "ProductVersion", "1, 0, 0, 1\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 0x4b0
+    END
+END
+
+1 255
+BEGIN
+    0x409, 0x0
+END
+
+140 12345 "client/splash.pcx"

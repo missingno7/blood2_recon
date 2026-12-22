@@ -147,6 +147,24 @@ def external_dirs(man):
     for c in man.get('libraries', {}).values(): dirs += c.get('include_dirs', [])
     return sorted({d for d in dirs if not local_include(d)})
 
+def relative_include(root, path, source):
+    """The include directory as the Intel compiler gets it: from the folder of SOURCE up to the root and down again. Its code
+    depends on the length of these paths (r_DrawBSP changed when the root had 33 to 37 characters), so an absolute path would make
+    the result depend on where the repository lies."""
+    full = include_path(root, path)
+    if os.path.normcase(os.path.abspath(full)) != os.path.normcase(os.path.abspath(os.path.join(root, path))):
+        return full
+    return os.path.join(os.path.relpath(root, os.path.dirname(os.path.join(root, source))), os.path.normpath(path))
+
+
+def relative_object(obj, source_dir):
+    """The object as the Intel compiler gets it, for the same reason; absolute only when it lies on another drive."""
+    try:
+        return os.path.relpath(obj, source_dir)
+    except ValueError:
+        return str(obj)
+
+
 def include_path(root, path):
     p = Path(root) / path
     return str(p if p.exists() or local_include(path) else Path(input_path(path)))

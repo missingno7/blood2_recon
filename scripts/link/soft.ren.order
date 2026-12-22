@@ -1,0 +1,56 @@
+# First uniquely owned native code contribution per object, in ascending RVA.
+# Evidence: strict rows in recon/state/soft.ren.tsv and public COFF owners.
+# Shared or folded addresses need a native owner. See the manifest locators.
+# Objects without a code anchor use the default order. See the linked programs audit.
+3d_ops.obj # 0x1000
+common_draw.obj # 0x15f0
+common_init.obj # 0x3ee0
+common_stuff.obj # 0x4b40
+counter.obj # 0x4e10
+d3d_surface.obj # 0x4eb0
+soft_nodes.obj # 0x5940
+soft_light.obj # 0x59e0
+soft_sky.obj # 0x5e60
+d3d_device_enumeration.obj # 0x74a0
+soft_gradients.obj # 0x7730
+soft_gradients_affine.obj # 0x7780
+soft_gradients_perspective.obj # 0x7b70
+soft_bsp_segment_query.obj # 0x8090
+d3d_model_quat.obj # 0x83e0
+d3d_model_pose.obj # 0x84e0
+transform_q.obj # 0x95a0
+soft_edges.obj # 0x96a0
+soft_edges_perspective.obj # 0x9c60
+soft_edges_perspective_init.obj # 0x9da0
+soft_triangles.obj # 0xa0b0
+soft_polyraster.obj # 0xa0f0
+d3d_model_core.obj # 0xeb90
+soft_scanline.obj # 0x10ff0
+soft_addpoly.obj # 0x11310
+project_screen.obj # 0x12a30
+soft_render_table.obj # 0x13620
+soft_extra.obj # 0x141d0
+soft_device.obj # 0x14280
+appheaders_inl_h.obj # 0x14700
+soft_rasterize_poly.obj # 0x14780
+soft_spans.obj # 0x14ef0
+soft_trw.obj # 0x15050
+soft_pass.obj # 0x15a80
+soft_model.obj # 0x15d30
+soft_objectqueues.obj # 0x15e90
+soft_model_tris.obj # 0x15f70
+drawobjects.obj # 0x199b0
+d3d_particles.obj # 0x19a80
+setupmodel.obj # 0x1ac70
+transform_s.obj # 0x1acf0
+d3d_polygrid_queues.obj # 0x1aee0
+d3d_sky_objects.obj # 0x1d770
+drawsprite.obj # 0x1dc50
+soft_world_poly.obj # 0x227b0
+soft_draw.obj # 0x23ea0
+world_visibility.obj # 0x246f0
+soft_texture.obj # 0x24f20
+soft_trwc.obj # 0x25f20
+soft_stipple.obj # 0x26820
+soft_stubs.obj # 0x27c00
+renderer_visit_pvs.obj # 0x27c20

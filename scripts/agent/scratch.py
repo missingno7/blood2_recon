@@ -496,7 +496,7 @@ class _Guard:
         if exe not in ('cl.exe', 'icl.exe'):
             raise RuntimeError('agent scratch build refuses to run %s (only cl.exe/icl.exe)' % cmd[0])
         cwd = kw.get('cwd') or os.getcwd()
-        fo = next(a for a in cmd if str(a).startswith('/Fo'))[3:]
+        fo = os.path.join(cwd, next(a for a in cmd if str(a).startswith('/Fo'))[3:])
         src = os.path.join(cwd, str(cmd[-1]))
         self.compiled.append(os.path.basename(src))
         if self.traces is not None:

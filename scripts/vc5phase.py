@@ -80,7 +80,7 @@ def _cmdline(man, tu, mod, extra_flags='', root=None, exact=False):
         env = toolchain_env(tc or cfg['toolchain'], cfg.get('dx'))
         cc = tu.get('compiler', {}).get(mod, 'cl.exe') if tc else cfg.get('compiler', 'icl.exe')
         dirs = tu.get('include_dirs', man['include_dirs']) + cfg.get('include_dirs', [])
-        incs = [x for d in dirs for x in ('/I', suites.include_path(root, d))]
+        incs = [x for d in dirs for x in ('/I', suites.include_path(root, d) if tc else suites.relative_include(root, d, tu['source']))]
         cflags = tu.get('cflags', {}).get(mod, cfg['cflags']) + ' ' + extra_flags
         defs = ['/D' + d for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, [])]
         # One source per invocation preserves the manifest's -Qip compilation unit.
@@ -281,11 +281,19 @@ def _compile_tu(man, tu, mod, root, obj, text=None, flags='', extra=()):
     os.makedirs(os.path.dirname(obj), exist_ok=True)
     if os.path.exists(obj):
         os.remove(obj)
+    made = obj
+    if os.path.basename(cmd[0]).lower() == 'icl.exe':       # its code depends on the length of this path: use the one of the build
+        made = os.path.join(root, 'build', 'renderer', mod, suites.object_name(tu))
+        os.makedirs(os.path.dirname(made), exist_ok=True)
+        if os.path.exists(made):
+            os.remove(made)
     with compile_slot():                # icl.exe gets the fixed memory layout, as in build_renderer.py
-        r = compile_process(cmd + list(extra) + ['/c', '/Fo' + obj, os.path.basename(src)], env=env, cwd=os.path.dirname(src),
+        r = compile_process(cmd + list(extra) + ['/c', '/Fo' + (obj if made == obj else suites.relative_object(made, os.path.dirname(src))), os.path.basename(src)], env=env, cwd=os.path.dirname(src),
                             capture_output=True, text=True, errors='replace')
-    if r.returncode or not os.path.exists(obj):
+    if r.returncode or not os.path.exists(made):
         return None, ((r.stdout or '') + (r.stderr or ''))[-1200:]
+    if made != obj:
+        shutil.move(made, obj)
     return obj, None
 
 

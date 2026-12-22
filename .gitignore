@@ -2,6 +2,8 @@
 /assets/
 # Generated/temporary outputs
 /build/
+# Artwork of the original game, taken from your own copy (scripts/link/pictures.py)
+/scripts/link/client/
 /oracle/extracted/
 /analysis/cache/
 /analysis/disasm/
