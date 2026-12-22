@@ -13,6 +13,72 @@ MEM = 0x20 | 0x40 | 0x80
 
 
 @dataclass(frozen=True)
+class Contribution:
+    key: tuple
+    size: int
+    alignment: int
+
+
+def replay(start, end, rows, known):
+    """Lay out one map group. An address or extent disagreement invalidates the run."""
+    cursor, placed = start, []
+    for row in rows:
+        at = (cursor + row.alignment - 1) & -row.alignment
+        expected = known.get(row.key)
+        if expected and expected != {at}:
+            return None, dict(object=row.key[0], index=row.key[1], replayed=at, known=sorted(expected))
+        placed.append((cursor, at, row))
+        cursor = at + row.size
+    if cursor != end:
+        return None, dict(replayed_end=cursor, known_end=end)
+    if missing := known.keys() - {row.key for row in rows}:
+        return None, dict(missing=sorted(missing))
+    return placed, None
+
+
+def contribution_groups(inputs, entries, discarded):
+    """Keep COFF section order inside each map group and input order across objects."""
+    public = defaultdict(set)
+    for e in entries:
+        public[e.symbol].add(e.owner)
+    groups = defaultdict(list)
+    for owner, unit in inputs.items():
+        symbols, parents, names = defaultdict(set), {}, defaultdict(set)
+        symptr, = struct.unpack_from('<I', unit.data, 8)
+        for sym in unit.symbols:
+            i, name = sym['section'], sym['name']
+            if i <= 0 or sym['class'] not in (2, 3):
+                continue
+            section = unit.sections[i - 1]
+            if sym['class'] == 3 and name == section['name'] and sym['naux']:
+                aux = symptr + 18 * (sym['index'] + 1)
+                if unit.data[aux + 14] == 5:    # IMAGE_COMDAT_SELECT_ASSOCIATIVE
+                    parents[i], = struct.unpack_from('<H', unit.data, aux + 12)
+            elif name != section['name']:
+                names[i].add(name)
+                if sym['class'] == 2:
+                    symbols[i].add(name)
+        rejected = set()
+        for i, section in enumerate(unit.sections, 1):
+            if section['flags'] & 0x1000 and (
+                    names[i] & discarded.get(owner, set()) or
+                    symbols[i] and all(public[n] and owner not in public[n] for n in symbols[i])):
+                rejected.add(i)
+        for i, section in enumerate(unit.sections, 1):
+            flags = section['flags']
+            parent, seen = i, set()
+            while parent in parents and parent not in rejected and parent not in seen:
+                seen.add(parent)
+                parent = parents[parent]
+            if parent in seen:
+                raise ValueError('cyclic associative COMDAT in ' + owner)
+            if flags & MEM and not flags & 0xa00 and parent not in rejected:
+                align = 1 << max(0, ((flags >> 20) & 15) - 1)
+                groups[section['name']].append(Contribution((owner, i), section['size'], align))
+    return groups
+
+
+@dataclass(frozen=True)
 class Fixup:
     offset: int
     kind: int

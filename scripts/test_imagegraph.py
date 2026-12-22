@@ -407,6 +407,88 @@ class DisplacedTests(unittest.TestCase):
         self.assertEqual(placed.rows(user.key), [(0, 8, [])])
 
 
+class LayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [g.Contribution((name, 1), size, align) for name, size, align in
+                     [('a.obj', 10, 4), ('empty.obj', 0, 16), ('hidden.obj', 3, 1), ('b.obj', 4, 4)]]
+        self.known = {self.rows[0].key: {0x1000}, self.rows[-1].key: {0x1014}}
+
+    def replay(self, rows):
+        return g.replay(0x1000, 0x1018, rows, self.known)
+
+    def test_alignment_and_unnamed_payload(self):
+        rows, error = self.replay(self.rows)
+        self.assertIsNone(error)
+        self.assertEqual([(lo, at) for lo, at, _ in rows],
+                         [(0x1000, 0x1000), (0x100a, 0x1010), (0x1010, 0x1010), (0x1013, 0x1014)])
+
+    def test_bad_layouts(self):
+        a, empty, hidden, b = self.rows
+        for rows in ([replace(a, size=17), empty, hidden, b],
+                     [a, replace(empty, alignment=4), hidden, b],
+                     [b, empty, hidden, a], [a, hidden, b]):
+            with self.subTest(rows=rows):
+                placed, error = self.replay(rows)
+                self.assertIsNone(placed)
+                self.assertTrue(error)
+
+    def test_changed_gap_bytes(self):
+        payloads = [b'abcdefghij', b'', b'XYZ', b'1234']
+        units = {row.key[0]: SimpleNamespace(section_data=lambda _, b=body: b, sections=[
+            dict(name='.data', nreloc=0, flags=0x40, ptr=1)]) for row, body in zip(self.rows, payloads)}
+        placed, _ = self.replay(self.rows)
+        for at, value in ((None, b''), (0x100c, b'!'), (0x1011, b'!')):
+            with self.subTest(at=at):
+                data = dict(zip((0x1000, 0x100a, 0x1010, 0x1014), payloads))
+                if at is not None:
+                    data[at] = value
+                out = proof.Findings()
+                claims = [(0x1000, 10, 'initialised data', 'a.obj', (), 'proven'),
+                          (0x1014, 4, 'initialised data', 'b.obj', (), 'proven')]
+                proof.replay_claims(MemoryImage(data), placed, units, claims, out, 'original')
+                self.assertEqual([row[-1] for row in claims[2:]],
+                                 ['different' if at == 0x100c else 'derived',
+                                  'different' if at == 0x1011 else 'proven', 'derived'])
+                self.assertEqual([f['rva'] for f in out.items], [] if at is None else [at])
+
+
+class RichTests(unittest.TestCase):
+    def image(self, build=7303, unmarked=10, bad_key=False):
+        # VC5 sums rol(product/build, count), starting at the stub length.
+        key = 0x80 + 2 * (0x20000 | build) + int(bad_key)
+        words = [0x536e6144, 0, 0, 0, 0, unmarked, 0x20000 | build, 1]
+        region = b''.join(word(w ^ key) for w in words) + b'Rich' + word(key)
+        region += bytes(8 * (1 + (key >> 5) % 3))
+        end = 0x80 + len(region)
+        data = bytes(0x3c) + word(end) + bytes(0x40) + region + b'PE\0\0'
+        return SimpleNamespace(data=data, pe=SimpleNamespace(DOS_HEADER=SimpleNamespace(e_lfanew=end)),
+                               hdr={'MajorLinkerVersion': 5, 'MinorLinkerVersion': 10, 'SizeOfHeaders': 512}.get)
+
+    def test_equal_record(self):
+        out, claims = proof.Findings(), [[], []]
+        records = proof.checked_rich(self.image(), self.image(), claims, out)
+        self.assertEqual(records['original']['unmarked_objects'], 10)
+        self.assertTrue(records['original']['valid'])
+        self.assertEqual(claims[0][-1][-1], 'derived')
+        self.assertFalse(out.items)
+
+    def test_changed_entries_regenerate(self):
+        out, claims = proof.Findings(), [[], []]
+        records = proof.checked_rich(self.image(7287, 11), self.image(), claims, out)
+        self.assertTrue(all(r['valid'] for r in records.values()))
+        self.assertEqual([f['tool'] for f in out.items if f['kind'] == 'RICH'], [0, 2])
+        self.assertEqual(out.items[1]['original'][0]['build'], 7287)
+        self.assertEqual(out.items[1]['linked'][0]['build'], 7303)
+        self.assertTrue(all(rows[-1][-1] == 'different' for rows in claims))
+
+    def test_wrong_checksum(self):
+        out, claims = proof.Findings(), [[], []]
+        records = proof.checked_rich(self.image(bad_key=True), self.image(), claims, out)
+        self.assertFalse(records['original']['valid'])
+        self.assertEqual(out.items[0]['kind'], 'RICH')
+        self.assertTrue(all(rows[-1][-1] == 'unexplained' for rows in claims))
+
+
 @unittest.skipUnless('--ima' in sys.argv, 'enable private linked-image controls with --ima')
 class ImaTests(unittest.TestCase):
     def test_mutated_literal_and_removed_site(self):

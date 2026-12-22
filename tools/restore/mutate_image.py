@@ -1,10 +1,11 @@
 """Does the whole-image comparison notice a changed byte? Alter settled bytes of an original image in memory and compare again.
 
-  python -B tools/restore/mutate_image.py MODULE [--seed N] [--runs N] [--places N]
+  python -B tools/restore/mutate_image.py MODULE [--seed N] [--runs N] [--places N] [--at OFFSET ...]
 
 Every run alters PLACES bytes in ranges that the stored report (imageproof.py MODULE) calls proven or displaced: single bits,
 and, where the image has relocations, addresses replaced by the address of another site. An altered place that stays settled is
 an error of the comparison. A run in which almost nothing stays settled tests nothing and counts as an error too.
+With --at, each run changes one bit at every supplied settled file offset.
 
 The function check refuses a changed file by its identity alone. It gets the true file here, so that only the whole-image
 comparison sees the change. The altered copy lies in a temporary folder; the original is only read."""
@@ -28,12 +29,19 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--runs', type=int, default=4)
     ap.add_argument('--places', type=int, default=20)
+    ap.add_argument('--at', action='append', type=lambda s: int(s, 0),
+                    help='mutate this settled file offset, repeat for more offsets')
     args = ap.parse_args()
     base = json.loads((P.REPORTS / (args.module + '.json')).read_text(encoding='utf-8'))
     original, *rest = P.paths_for(args.module)
     raw, image, rnd = Path(original).read_bytes(), P.Image(original), random.Random(args.seed)
     if P.digest(raw) != base['sha256']['original']:
         raise SystemExit('the stored report belongs to another file; run imageproof.py first')
+    if args.at:
+        settled = [(r['start'], r['end']) for r in base['ranges']['original']
+                   if r['domain'] == 'file' and r['status'] in SETTLED]
+        if any(not any(lo <= at < hi for lo, hi in settled) for at in args.at):
+            ap.error('--at requires a settled file offset')
     proof = P.linkcheck.fresh_proof
     P.linkcheck.fresh_proof = lambda module, _, folder, **k: proof(module, image, folder, **k)
     rows = [r for r in base['ranges']['original'] if r['domain'] == 'file' and r['status'] in ('proven', 'displaced') and
@@ -50,8 +58,10 @@ def main():
         copy = Path(folder) / Path(original).name
         P.paths_for = lambda module: (copy, *rest)
         for run in range(args.runs):
-            data, places = bytearray(raw), set()
-            while len(places) < args.places:
+            data, places = bytearray(raw), set(args.at or ())
+            for at in sorted(places):
+                data[at] ^= 1 << rnd.randrange(8)
+            while not args.at and len(places) < args.places:
                 if sites and rnd.random() < .3:
                     at, other = rnd.sample(sites, 2)
                     if raw[at:at+4] == raw[other:other+4] or places & set(range(at - 3, at + 4)):

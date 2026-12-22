@@ -37,18 +37,37 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the renderer change: all six programs were linked again in the main repository and compared from fresh build
+2026-12-23, after the layout replay: all six programs were linked again in the main repository and compared from fresh build
 receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
-| Client.exe | 393,829 | 1,044 | 9,762 | 148,482 | 364 | 69,259 | 66,223 |
-| Server.dll | 227,564 | 12 | 21,038 | 90,362 | 24 | 1,216 | 505 |
-| d3d.ren | 122,558 | 8 | 23,124 | 231,357 | 20 | 1,589 | 778 |
-| soft.ren | 135,063 | 408 | 20,190 | 244,972 | 24 | 17,839 | 799 |
-| softsnd.dll | 90,255 | 4 | 9,606 | 8,293 | 22 | 676 | 688 |
-| ima.dll | 60,884 | 4 | 8,169 | 4 | 4 | 559 | 543 |
+| Client.exe | 393,969 | 1,044 | 9,887 | 148,482 | 436 | 68,922 | 65,716 |
+| Server.dll | 227,696 | 12 | 21,119 | 90,362 | 104 | 923 | 116 |
+| d3d.ren | 122,998 | 8 | 23,168 | 231,357 | 100 | 1,025 | 110 |
+| soft.ren | 135,499 | 408 | 20,219 | 244,972 | 104 | 17,294 | 166 |
+| softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
+| ima.dll | 61,232 | 4 | 8,226 | 4 | 68 | 90 | 102 |
 
 The mutation test ran there with five runs of eight places for each program: 240 altered places, all noticed, and in every run at least
 23,979 bytes stayed settled. The open causes are listed in
 findings.tsv.
+
+## Layout replay and Rich record
+
+The fresh-build receipt covers the verbose LINK trace, response file and traced inputs. The checker replays COFF sizes and alignments in input order within each map group, including empty and unnamed sections. A group must reproduce every known linked contribution address and its end. On the original side, replay must fit between independently checked neighbours and reproduce the intervening bytes and zero fill. In ima.dll the replay accounts for the empty contribution that aligns the end of `ctype.obj`, the unnamed initialized bytes of `tzset.obj`, and its separate zero-filled contribution. Replay stops at the first COMMON allocation. Main `.text` groups with unreproduced addresses, synthesized import contributions, and original ranges without matching bounds stay open.
+
+The DOS stub is compared with LINK's output. The Rich record is decoded, and its rotate-left checksum and zero padding predict `e_lfanew` on each side. VC5 LINK seeds the checksum with the DOS header and stub length of 0x80. The stub bytes are checked separately. The JSON reports the unmarked object counts and names the tool, build and count differences as RICH findings. An unequal record counts as different.
+
+Fresh builds kept all six programs at FUNCTION_STRICT. Each previously proven, one-reference, displaced, derived or different byte kept its status. Before and after counts are shown as unexplained / different.
+
+| Program | Original | Linked |
+|---|---:|---:|
+| ima.dll | 559 / 4 → 90 / 68 | 543 / 4 → 102 / 52 |
+| softsnd.dll | 676 / 22 → 160 / 86 | 688 / 22 → 169 / 94 |
+| Server.dll | 1,216 / 24 → 923 / 104 | 505 / 193 → 116 / 257 |
+| Client.exe | 69,259 / 364 → 68,922 / 436 | 66,223 / 527 → 65,716 / 615 |
+| d3d.ren | 1,589 / 20 → 1,025 / 100 | 778 / 583 → 110 / 647 |
+| soft.ren | 17,839 / 24 → 17,294 / 104 | 799 / 520 → 166 / 584 |
+
+Targeted mutations changed three newly closed original file offsets in ima.dll and three in softsnd.dll. The checker detected all six.

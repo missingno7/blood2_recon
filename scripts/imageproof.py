@@ -23,6 +23,7 @@ sys.dont_write_bytecode = True
 
 import build
 import build_all
+import coff
 import engverify
 import imagegraph
 import ledgercheck
@@ -580,6 +581,100 @@ def artifacts(image, mapfile, folder, libs):
     return hashes([image, mapfile, *folder.glob('*.obj'), *folder.glob('*.res'), *libs])
 
 
+def layout_trace(folder):
+    log, rsp = folder.parent / 'build.log', folder.parent / 'link.rsp'
+    if not (log.is_file() and rsp.is_file()):
+        return None
+    _, marker, trace = log.read_text(encoding='utf-8', errors='replace').rpartition(' @link.rsp\n')
+    if not marker or 'End Pass2' not in trace:
+        return None
+    trace = re.sub(r'Start Generating \.exp file.*?End Generating \.exp file', '', trace, flags=re.S)
+    search, _, selection = trace.partition('End Pass1')
+    libraries, loaded, found = {}, [], None
+    for line in search.splitlines():
+        if line.startswith('    Searching ') and line.endswith(':'):
+            path = folder.parent / line[14:-1]
+            libraries[path.name.lower()] = path
+        elif line.startswith('      Found '):
+            found = trace_symbol(line[12:])
+        elif match := re.fullmatch(r'        Loaded (.+?)\((.+)\)', line):
+            lib = libraries.get(Path(match[1]).name.lower())
+            if lib is None:
+                raise ValueError('loaded archive is absent from LINK search trace: ' + match[1])
+            loaded.append((lib, Path(match[2]).name.lower(), found))
+            found = None
+    direct = [folder.parent / line.strip('"') for line in rsp.read_text(encoding='latin1').splitlines()
+              if re.fullmatch(r'"[^"]+\.obj"|[^"\s]+\.obj', line, re.I)]
+    exports = list(folder.parent.glob('*.imp.exp'))
+    discarded = defaultdict(set)
+    replaced = False
+    for line in selection.splitlines():
+        if line.strip() == 'Replaced symbol(s):':
+            replaced = True
+        elif replaced and not line.strip():
+            replaced = False
+        elif replaced or line.startswith('    Discarded '):
+            symbol, sep, owner = line.strip().removeprefix('Discarded ').rpartition(' from ')
+            if sep:
+                if m := re.fullmatch(r'(.+?)\((.+)\)', owner):
+                    owner = Path(m[1]).stem + ':' + Path(m[2]).name
+                else:
+                    owner = Path(owner).name
+                discarded[owner.lower()].add(trace_symbol(symbol))
+    if not loaded or not direct:
+        raise ValueError('LINK trace lacks input order')
+    files = [log, rsp, *direct, *exports, *{p for p, _, _ in loaded}]
+    return files, exports + direct, loaded, discarded
+
+
+def trace_symbol(text):
+    if m := re.fullmatch(r'".*" \((.*)\)', text):
+        return m[1]
+    return text.strip('"')
+
+
+def layout_objects(direct, loaded):
+    units = {p.name.lower(): coff.CoffObj(p.read_bytes()) for p in direct}
+    archives, incomplete = {}, set()
+    for lib, member, symbol in loaded:
+        if lib not in archives:
+            members = defaultdict(list)
+            for name, body in linkcheck.archive_members(lib):
+                members[name].append(body)
+            archives[lib] = members
+        owner = lib.stem.lower() + ':' + member
+        copies = archives[lib][owner]
+        if not copies:
+            raise ValueError('LINK trace member is missing from its archive: ' + owner)
+        if len(copies) == 1:
+            unit = coff.CoffObj(copies[0])
+        else:
+            candidates = [coff.CoffObj(body) for body in copies]
+            matches = [u for u in candidates if
+                       (u.data[20:].split(b'\0', 1)[0].decode('latin1') == symbol if u.is_import else
+                        any(s['name'] == symbol and s['section'] > 0 and s['class'] == 2 for s in u.symbols))]
+            if len(matches) != 1:
+                # The short-import objects have no input section headers.
+                # Repeated members with no ordinary sections cannot affect a data replay.
+                if member.endswith('.dll') and all(u.is_import or
+                        all(s['name'].startswith(('.idata', '.text', '.debug')) for s in u.sections)
+                        for u in candidates):
+                    incomplete.update(s['name'] for u in candidates for s in u.sections)
+                    if any(u.is_import for u in candidates):
+                        incomplete.update(('.text', '.idata$2', '.idata$3', '.idata$4', '.idata$5', '.idata$6'))
+                    continue
+                raise ValueError('ambiguous LINK trace member: ' + owner)
+            unit = matches[0]
+            owner += '!' + symbol
+        if unit.is_import:
+            incomplete.update(('.text', '.idata$2', '.idata$3', '.idata$4', '.idata$5', '.idata$6'))
+        else:
+            if owner in units:
+                raise ValueError('repeated LINK trace object: ' + owner)
+            units[owner] = unit
+    return units, incomplete
+
+
 def receipt_path(module):
     return REPORTS / (module + '.build.json')
 
@@ -635,6 +730,8 @@ def build_fresh(modules, timeout):
         receipt_path(module).unlink(missing_ok=True)
     env = dict(os.environ, BLOOD2_COMPILE_SLOTS=str(min(6, int(os.environ.get('BLOOD2_COMPILE_SLOTS', 6)))),
                PYTHONDONTWRITEBYTECODE='1')
+    if any(module in build_all.SUITE for module in modules):
+        env['_LINK_'] = (env.get('_LINK_', '') + ' /verbose').strip()
     start = time.time_ns()
     source = stamp_sources()
     output = run_build(modules, env, timeout)
@@ -651,7 +748,16 @@ def build_fresh(modules, timeout):
         if len(required) < 3 or any(p.stat().st_mtime_ns < start for p in required):
             continue
         libs = libraries_for(module, folder, capture=True)
-        write_json(receipt_path(module), {'sources': source, 'artifacts': artifacts(image, mapfile, folder, libs)})
+        record = {'sources': source, 'artifacts': artifacts(image, mapfile, folder, libs)}
+        if module in build_all.SUITE:
+            try:
+                trace = layout_trace(folder)
+                if trace is None:
+                    raise ValueError('missing verbose LINK trace')
+                record['layout_inputs'] = hashes(trace[0])
+            except (OSError, ValueError) as err:
+                record['layout_problem'] = str(err)
+        write_json(receipt_path(module), record)
 
 @dataclass(frozen=True)
 class Site:
@@ -1107,6 +1213,203 @@ def graph_padding(image, placed, claims, out, side, occupied=()):
             out.add('VALUE', 'code' if pe_section.Characteristics & 0x20 else 'data', side=side,
                     rva=left, size=length, next_contribution=name, problem='wrong alignment fill', bytes=buf.hex())
 
+def replay_bytes(img, lo, hi, zero_fill):
+    sec = imagegraph.sector(img, lo, hi - lo)
+    if sec is None or any(img.relocations(lo - 3, hi)):
+        return None
+    raw = max(0, min(hi, sec.VirtualAddress + sec.SizeOfRawData) - lo)
+    if raw < hi - lo and not zero_fill:
+        return None
+    return (img.get(lo, raw) if raw else b'') + bytes(hi - lo - raw)
+
+
+def replay_payload(unit, index, size):
+    section = unit.sections[index - 1]
+    zero = bool(section['flags'] & 0x80 and not section['ptr'])
+    return (bytes(size) if zero else unit.section_data(index - 1)), zero
+
+
+def replay_claims(img, placed, units, claims, out, side):
+    """Keep replay claims inside holes in the existing ownership map."""
+    used = merged_intervals((rva, size) for rva, size, *_ in claims)
+    ends = [b for _, b in used]
+
+    def claim(lo, hi, kind, owner, names, expected, zero_fill, state):
+        i = bisect_right(ends, lo)
+        if i < len(used) and used[i][0] <= lo and hi <= used[i][1]:
+            return
+        buf = replay_bytes(img, lo, hi, zero_fill)
+        if buf is None or len(buf) != hi - lo:
+            return
+        if buf != expected:
+            code = img.pe.get_section_by_rva(lo).Characteristics & 0x20
+            if kind == 'alignment padding' and code:
+                return     # LINK also uses instruction fill in executable groups.
+            off = next(n for n, (a, b) in enumerate(zip(buf, expected)) if a != b)
+            out.add('VALUE', 'code' if code else 'data',
+                    side=side, rva=lo + off, owner=owner, contribution=names[-1],
+                    problem='layout replay byte differs', actual=buf[off], expected=expected[off])
+            state = 'different'
+        while i < len(used) and used[i][0] < hi:
+            a, b = used[i]
+            if a > lo:
+                claims.append((lo, a - lo, kind, owner, names, state))
+            lo = max(lo, b)
+            i += 1
+        if lo < hi:
+            claims.append((lo, hi - lo, kind, owner, names, state))
+
+    for before, at, row in placed:
+        owner, i = row.key
+        unit = units[owner]
+        section = unit.sections[i - 1]
+        name = f'{section["name"]}#{i}'
+        if before < at:
+            claim(before, at, 'alignment padding', 'linker',
+                  ('layout replay', f'{owner} {name} alignment {row.alignment}'), bytes(at - before), True, 'derived')
+        if not row.size or section['nreloc']:
+            continue
+        end = at + row.size
+        j = bisect_right(ends, at)
+        if j < len(used) and used[j][0] <= at and end <= used[j][1]:
+            continue
+        body, zero = replay_payload(unit, i, row.size)
+        if len(body) == row.size:
+            claim(at, end, classify(owner, section, (), False, ()), owner,
+                  ('layout replay', name), body, zero, 'proven')
+
+
+def original_replay_matches(img, placed, units, graph):
+    for before, at, row in placed:
+        if before < at and replay_bytes(img, before, at, True) != bytes(at - before):
+            return False
+        if not row.size:
+            continue
+        node = graph.nodes.get(row.key)
+        if node and node.places[0] and node.places[0] != {at}:
+            return False
+        owner, i = row.key
+        unit = units[owner]
+        if unit.sections[i - 1]['nreloc']:
+            if row.key not in graph.local or node.places[0] != {at}:
+                return False
+        else:
+            body, zero = replay_payload(unit, i, row.size)
+            if len(body) != row.size or replay_bytes(img, at, at + row.size, zero) != body:
+                return False
+    return True
+
+
+def checked_layout(old, new, graph, groups, entries, trace, claims, out, displaced):
+    """Replay separately between map group boundaries, stopping before COMMON."""
+    _, direct, extracted, discarded = trace
+    inputs, incomplete = layout_objects(direct, extracted)
+    by_group = imagegraph.contribution_groups(inputs, entries, discarded)
+    commons = sorted(e.rva for e in entries if e.owner == '<common>')
+    publics = defaultdict(set)
+    for e in entries:
+        publics[e.owner, e.symbol].add(e.rva)
+    addresses = defaultdict(set)
+    for owner, unit in inputs.items():
+        for sym in unit.symbols:
+            if sym['section'] > 0 and sym['class'] in (2, 3):
+                addresses[owner, sym['section']].update(rva - sym['value'] for rva in publics[owner, sym['name']])
+
+    report, original_runs, segments = [], [], []
+    for name, start, size in groups:
+        end = start + size
+        if name == '.bss':
+            end = min((at for at in commons if start <= at < end), default=end)
+        if name in incomplete:
+            report.append(dict(group=name, start=start, end=end, problem='LINK import contributions require synthesis'))
+            continue
+        rows = by_group.get(name, ())
+        if not rows or start == end:
+            report.append(dict(group=name, start=start, end=end, problem='no replayable COFF contributions'))
+            continue
+        keys = {r.key for r in rows}
+        known = {}
+        for key in keys:
+            node = graph.nodes.get(key)
+            positions = addresses[key] | (node.places[1] if node else set())
+            if positions:
+                known[key] = positions
+        for key, positions in addresses.items():
+            if (key not in keys and positions and inputs[key[0]].sections[key[1] - 1]['name'] == name and
+                    any(start <= at < end for at in positions)):
+                known[key] = positions
+        if not known:
+            report.append(dict(group=name, start=start, end=end, problem='no independent contribution address'))
+            continue
+        placed, error = imagegraph.replay(start, end, rows, known)
+        summary = dict(group=name, start=start, end=end, anchors=len(known))
+        if error:
+            report.append(dict(summary, mismatch=error))
+            continue
+        sec = imagegraph.sector(new, start, end - start)
+        if sec is None:
+            report.append(dict(summary, problem='map group crosses its PE section'))
+            continue
+        summary['contributions'] = [dict(object=r.key[0], index=r.key[1], rva=at, size=r.size,
+                                         alignment=r.alignment) for _, at, r in placed]
+        report.append(summary)
+        if segments and segments[-1][1] == start and segments[-1][0] == sec.Name:
+            segments[-1][2].extend(placed)
+            segments[-1] = sec.Name, end, segments[-1][2]
+        else:
+            segments.append((sec.Name, end, placed))
+
+    common = {next(iter(n.places[1])): next(iter(n.places[0])) for n in graph.nodes.values()
+              if n.key[0] == '<common>' and n.key in graph.local and n.key not in graph.bad and
+              all(len(p) == 1 for p in n.places)}
+    for section, end, placed in segments:
+        # A checked full contribution can bracket a run even when its
+        # references were proved by the displaced-parts check.
+        anchors = []
+        for i, (_, at, row) in enumerate(placed):
+            node = graph.nodes.get(row.key)
+            if (row.key in graph.local and row.key not in graph.bad and node.size == row.size and
+                    node.places[1] == {at} and len(node.places[0]) == 1):
+                anchors.append((i, next(iter(node.places[0])), row.size))
+            elif node and node.places[1] == {at}:
+                parts = displaced.get(row.key)
+                if parts and len(parts) == 1:
+                    off, size, originals = parts[0]
+                    if off == 0 and size == row.size and len(originals) == 1:
+                        anchors.append((i, originals[0], row.size))
+        if end in common:
+            anchors.append((len(placed), common[end], 0))
+        previous = None
+        for i, a, size in anchors:
+            if previous:
+                j, left = previous
+                window = [row for _, _, row in placed[j + 1:i]]
+                known = {}
+                if i < len(placed):
+                    right = placed[i][2]
+                    window.append(imagegraph.Contribution(right.key, 0, right.alignment))
+                    known[right.key] = {a}
+                sec = imagegraph.sector(old, left, a + size - left) if left < a else None
+                if sec is not None and sec.Name == section:
+                    placed_old, _ = imagegraph.replay(left, a, window, known)
+                    if placed_old and original_replay_matches(old, placed_old, inputs, graph):
+                        original_runs.append((left, a, placed_old))
+            previous = i, a + size
+    # Independently placed runs may cross after a reorder in the original.
+    # Neither run can give the same holes a second owner.
+    original_rows = []
+    furthest = 0
+    original_runs.sort(key=lambda run: run[:2])
+    for i, (start, end, rows) in enumerate(original_runs):
+        if start >= furthest and (i + 1 == len(original_runs) or end <= original_runs[i + 1][0]):
+            original_rows.extend(rows)
+        furthest = max(furthest, end)
+    linked_rows = [row for _, _, placed in segments for row in placed]
+    for img, rows, sink, side in zip((old, new), (original_rows, linked_rows), claims, ('original', 'linked')):
+        replay_claims(img, rows, inputs, sink, out, side)
+    return report
+
+
 def alignment_fill(buf, executable):
     if not executable:
         return not any(buf)
@@ -1239,7 +1542,90 @@ def checked_imports(old, new, claims, out):
             claims[side].append((rva,size,kind,'PE',tuple(sorted(labels)),'derived'))
 
 
-def checked_headers(old, new, claims, out):
+def rich_record(img):
+    """Decode LINK's DOS-stub metadata and independently regenerate its key and length."""
+    data = img.data
+    pe = img.pe.DOS_HEADER.e_lfanew
+    start = 0x80
+    if pe <= start:
+        return None
+    if not start < pe <= min(len(data) - 4, img.hdr('SizeOfHeaders')) or data[pe:pe+4] != b'PE\0\0':
+        raise ValueError('invalid PE offset for Rich record')
+    for stop in range(start + 16, pe - 7, 8):
+        if data[stop:stop+4] != b'Rich':
+            continue
+        words = struct.unpack_from('<' + 'I' * ((stop + 8 - start) // 4), data, start)
+        key = words[-1]
+        if tuple(w ^ key for w in words[:4]) != (0x536e6144, 0, 0, 0):
+            continue
+        entries = [(tag >> 16, tag & 0xffff, count) for tag, count in
+                   zip((w ^ key for w in words[4:-2:2]), (w ^ key for w in words[5:-2:2]))]
+        break
+    else:
+        raise ValueError('missing or malformed Rich framing')
+
+    def rol(word, count):
+        count %= 32
+        return ((word << count) | (word >> (32 - count))) & 0xffffffff
+
+    seed = start
+    if (img.hdr('MajorLinkerVersion'), img.hdr('MinorLinkerVersion')) != (5, 10):
+        seed += sum(rol(value, i) for i, value in enumerate(data[:start]) if not 0x3c <= i < 0x40)
+    # VC5 starts with the DOS header and stub length. The default 0x80-byte
+    # stub is copied separately and its bytes do not enter that linker's key.
+    expected = (seed + sum(rol(tool << 16 | build, count) for tool, build, count in entries)) & 0xffffffff
+    end = stop + 8
+    length = end + 8 * (1 + (expected >> 5) % 3)
+    valid = (key == expected and pe == length and not any(data[end:pe]) and
+             all(count for _, _, count in entries) and len({(t, b) for t, b, _ in entries}) == len(entries))
+    return dict(entries=[dict(tool=t, build=b, count=n) for t, b, n in entries],
+                unmarked_objects=next((n for t, b, n in entries if t == b == 0), 0),
+                key=key, expected_key=expected, pe_offset=pe, expected_pe_offset=length, valid=valid)
+
+
+def checked_rich(old, new, claims, out):
+    stub = [img.data[0x40:0x80] for img in (old, new)]
+    if all(img.pe.DOS_HEADER.e_lfanew >= 0x80 for img in (old, new)):
+        same = stub[0] == stub[1]
+        if not same:
+            out.add('VALUE', 'image', field='DOS stub', original=stub[0].hex(), linked=stub[1].hex())
+        for side in claims:
+            side.append((0x40, 0x40, 'headers', 'LINK', ('DOS stub',), 'proven' if same else 'different'))
+    records = {}
+    for side, img in zip(('original', 'linked'), (old, new)):
+        try:
+            record = rich_record(img)
+        except ValueError as err:
+            out.add('RICH', 'image', side=side, problem=str(err))
+            record = None
+        records[side] = record
+        if record and not record['valid']:
+            out.add('RICH', 'image', side=side, problem='Rich checksum, entries or padding do not regenerate',
+                    key=record['key'], expected_key=record['expected_key'],
+                    pe_offset=record['pe_offset'], expected_pe_offset=record['expected_pe_offset'])
+    a, b = records.values()
+    if a is None or b is None:
+        if a or b:
+            out.add('RICH', 'image', problem='missing or invalid peer record', original=a, linked=b)
+        return records
+    same = a['entries'] == b['entries']
+    if not same:
+        # A change in the key can alter every encoded word. Name the semantic
+        # differences, including build changes of the same tool.
+        tools = sorted({e['tool'] for r in (a, b) for e in r['entries']})
+        for tool in tools:
+            lhs, rhs = ([e for e in r['entries'] if e['tool'] == tool] for r in (a, b))
+            if lhs != rhs:
+                out.add('RICH', 'image', tool=tool, original=lhs, linked=rhs)
+        if sorted(a['entries'], key=lambda e: e['tool']) == sorted(b['entries'], key=lambda e: e['tool']):
+            out.add('RICH', 'image', problem='entry order differs', original=a['entries'], linked=b['entries'])
+    status = 'derived' if same and a['valid'] and b['valid'] else 'different' if not same else 'unexplained'
+    for side, record in zip(claims, (a, b)):
+        side.append((0x80, record['pe_offset'] - 0x80, 'Rich record', 'LINK', (), status))
+    return records
+
+
+def checked_headers(old, new, claims, out, rich):
     """Pair corresponding header fields and check layout-derived physical coordinates."""
     derived = {'TimeDateStamp', 'MajorLinkerVersion', 'MinorLinkerVersion',
                'VirtualAddress', 'PointerToRawData', 'Misc_VirtualSize', 'SizeOfRawData',
@@ -1291,13 +1677,12 @@ def checked_headers(old, new, claims, out):
                 state = 'derived'
             else:
                 state = 'different'
-                out.add('VALUE','image',field=name,original=lhs.hex(),linked=rhs.hex())
+                evidence = ({side: row['expected_pe_offset'] for side, row in rich.items() if row and row['valid']}
+                            if name == 'e_lfanew' else {})
+                out.add('VALUE','image',field=name,original=lhs.hex(),linked=rhs.hex(),
+                        **({'expected_pe_offsets': evidence} if evidence else {}))
             for i,base in enumerate((left,right)):
                 claims[i].append((base+start,end-start,'headers','PE',(name,),state))
-    a,b = old.pe.DOS_HEADER.sizeof(), min(old.pe.DOS_HEADER.e_lfanew,new.pe.DOS_HEADER.e_lfanew)
-    if old.data[a:b] == new.data[a:b] and b > a:
-        for i in (0,1):
-            claims[i].append((a,b-a,'headers','PE',('DOS stub',),'proven'))
     directories=[img.pe.OPTIONAL_HEADER.DATA_DIRECTORY for img in (old,new)]
     for k,(a,b) in enumerate(zip(*directories)):
         if (a.VirtualAddress,a.Size)==(b.VirtualAddress,b.Size):
@@ -1560,6 +1945,8 @@ def audit(module, reviewed=None):
     source_ok = False
     pairs, claims = [], [[], []]
     if old and new:
+        rich_claims = [[], []]
+        result['rich'] = checked_rich(old, new, rich_claims, out)
         if module in build_all.SUITE and module != 'Client.exe':
             for side,img in (('original',old),('linked',new)):
                 if not getattr(img.pe,'DIRECTORY_ENTRY_BASERELOC',None):
@@ -1570,8 +1957,8 @@ def audit(module, reviewed=None):
             receipt = receipt_path(module)
             current = artifacts(image, mapfile, folder, libs)
             result['build_artifacts'] = current
-            trusted = (receipt.is_file() and
-                       validate_receipt(json.loads(receipt.read_text(encoding='utf-8')), current, stamp_sources()))
+            recorded = json.loads(receipt.read_text(encoding='utf-8')) if receipt.is_file() else {}
+            trusted = validate_receipt(recorded, current, stamp_sources())
             if not trusted:
                 out.add('TARGET', 'input', problem='missing or stale fresh-build receipt', map=str(mapfile))
             result['fresh_build'] = trusted
@@ -1595,7 +1982,22 @@ def audit(module, reviewed=None):
                                                           detail.get('strict_anchors', ()))
                     checked_exports(old,new,graph,claims,out)
                     checked_resource_tree(old,new,claims)
-                    checked_headers(old,new,claims,out)
+                    for dest, rows in zip(claims, rich_claims):
+                        dest.extend(rows)
+                    checked_headers(old, new, claims, out, result['rich'])
+                    if trusted and recorded.get('layout_inputs'):
+                        try:
+                            trace = layout_trace(folder)
+                            if trace is None or hashes(trace[0]) != recorded['layout_inputs']:
+                                raise ValueError('stale LINK input trace')
+                            displaced = {(row['object'], row['index']): row['displaced']
+                                         for row in result['graph']['nodes'] if row['displaced']}
+                            result['layout_replay'] = checked_layout(old, new, graph, groups, entries, trace, claims,
+                                                                     out, displaced)
+                        except (OSError, ValueError, IndexError, struct.error) as err:
+                            result['layout_replay'] = dict(problem=str(err))
+                    elif trusted and recorded.get('layout_problem'):
+                        result['layout_replay'] = dict(problem=recorded['layout_problem'])
             except (OSError, ValueError, RuntimeError, KeyError, IndexError, struct.error) as err:
                 out.add('TARGET', 'input', problem=str(err))
         else:
@@ -1603,6 +2005,9 @@ def audit(module, reviewed=None):
         result['correspondence'] = [asdict(p) for p in sorted(set(pairs), key=lambda r: (r.old, r.new, r.owner, r.symbols))]
         if "graph" not in result:
             own_pairs(pairs, claims, out)
+            for dest, rows in zip(claims, rich_claims):
+                if not any(rva == 0 and kind == 'headers' for rva, _, kind, *_ in dest):
+                    dest.extend(rows)
         else:
             own_pairs([p for p in pairs if p.kind == "resource"], claims, out)
     for index, (side, img) in enumerate((('original', old), ('linked', new))):
