@@ -234,7 +234,7 @@ preprocesses it before and after in every configuration, and each unchanged line
 program starts to include: a `__declspec` in it needs evidence there, unless the preprocessed units show that it never reaches the compiler.
 Reviewed TU structure changes (split, merge, one TU's cflags or include path, new locators, audited absent functions) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/set_defines/set_include_dirs/set_default_include_dirs/add_tu/move_functions/remove_tu/
-rename_functions/locate_functions/add_modules/drop_modules/declare_not_linked/declare_alias, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+delete_header/delete_file/rename_functions/locate_functions/add_modules/drop_modules/declare_not_linked/declare_alias, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
 identity (a rename's new symbol must be defined in the TU's text or include closure; a function-template instance, ICL's
@@ -242,6 +242,11 @@ plain-looking `?DoClip@@...` or VC5's `??$DoClip@...`, is defined by a template 
 `??$` one by a definition under a `template<...>` header, any other base name or count by nothing), let a listed function's
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
+`delete_header {file}` and `delete_file {file}` retire a source file that is no longer used. The gate refuses while a translation unit of
+any suite is built from it or includes it, directly or through other files, in the final tree. It also refuses while another source names
+it in an `#include` on any preprocessor branch, a project or command file mentions it, or some `#include` takes its name from a macro.
+An unconditional empty macro (a release `ASSERT`) may disappear with such a deleted file, if only the file's own unit contained it before
+(owner decision of 2026-12-22). A macro with a body, a macro under `#if`, and every macro of a file that remains keep the full binding check.
 A rename to a name that another TU of the image already locates needs that TU's accepted row to show another overload.
 The vtable of a renamed class stays verified only at the same address, with the same slots and targets, under one new name.
 Defines and generated-name (re:) facts still need hand integration, except that move_functions takes a class pattern

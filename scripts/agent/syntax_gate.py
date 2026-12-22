@@ -931,7 +931,8 @@ def check_record(item, row, images, count, root, oracle_root):
 
 
 def compare(changes, *, root, oracle_root, register, configurations, macro_sources=(), bodies=(),
-            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
+            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None,
+            retired=None):
     """Check final file snapshots. Return accounted removals/introductions for callers that report them.
 
     CHANGES maps logical source paths to (before, final) byte pairs. CONFIGURATIONS
@@ -943,6 +944,8 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
     file to ordinary code; then a new or changed call of a macro that is something special elsewhere needs no evidence.
     ABSENT_CODE(path, text, word, images) returns '' when WORD never reaches the compiler in the units of IMAGES that contain
     the file; then an unchanged declspec of a header that those images start to include needs no evidence for them.
+    RETIRED(path) is true when the change deletes the file, no build reaches it afterwards and nothing but its own unit
+    contained it before; then its unconditional empty macros bound nothing outside it. Files that remain are never exempt.
     """
     for body in bodies:
         require_body(body)
@@ -994,6 +997,9 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
             if not before_after[rel][0]:
                 # A new file has no earlier binding, and an unconditional empty macro (a release ASSERT) adds no tokens.
                 changed = {n for n in changed if any(branch or body for branch, _, body in new_defs[n])}
+            elif not before_after[rel][1] and retired and retired(rel):
+                # A deleted file that only its own unit contained: its unconditional empty macros go with their only user.
+                changed = {n for n in changed if any(branch or body for branch, _, body in old_defs[n])}
             # A removed alias of plain words that nothing else defines: the name means itself again, as in every other file.
             changed = {n for n in changed if new_defs.get(n) or n in SPECIAL | risky or defined_in[n] - {rel} or
                        consumers[n] or any(set(body) & (SPECIAL | risky | defined_names) for _, _, body in old_defs[n])}

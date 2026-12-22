@@ -822,12 +822,14 @@ def fragment(path):
 
 
 def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
-                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
+                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None,
+                      retired=None):
     return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
                                register=ROOT / syntax_gate.REGISTER, configurations=configurations,
                                macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
                                related_sources=related_sources, new_configurations=new_configurations,
-                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code)
+                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code,
+                               retired=retired)
 
 
 def syntax_include_dirs(specs):
@@ -904,6 +906,15 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
     def absent_code(path, data, word, images):
         return unreached(path, data, word, frozenset(images))
 
+    def retired(path):
+        # Another unit that contained the file could have used its macros, so its own unit must have been the only one.
+        return (root != Path(ROOT) and not (root / path).exists() and path not in graph(True) and
+                all(tu_text_path(by_old_tu[t]) == path for t in graph(False).get(path, ())) and
+                all(not (root / p).exists() or p in deleted for p in named_by(root, path)))
+
+    by_old_tu = {(s, tu_key(t)): t for s in suites.SUITES for t in suites.manifest(s, ROOT)['translation_units']}
+    deleted = {rel for rel, (_, after) in changes.items() if not after}
+
     dirs = {ROOT / tree for tree in SOURCE_TREES}
     dirs.update(Path(suites.input_path(d)) for man in manifests.values() for d in external_include_dirs(man))
     specs = {(cfg['toolchain'], cfg.get('dx')) for cfg in modules.values() if 'toolchain' in cfg}
@@ -913,7 +924,7 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
                              related_sources=related_sources, new_configurations=new_configurations,
                              reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None,
                              ordinary_code=ordinary_code if root != Path(ROOT) else None,
-                             absent_code=absent_code if root != Path(ROOT) else None)
+                             absent_code=absent_code if root != Path(ROOT) else None, retired=retired)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -929,22 +940,30 @@ def include_closure(root, src, incdirs, cache=None):
 
 
 def include_closure_many(root, sources, incdirs, cache=None):
-    """Union of include closures for sources using the same include search directories."""
+    """Union of include closures for sources using the same include search directories. CACHE belongs to one caller and
+    one unchanged tree: it keeps the include names of each file and, per include path, the files they resolve to."""
     root = Path(root).resolve()
     seen, todo = set(), [Path(src).resolve() for src in sources]
     cache = {} if cache is None else cache
+    dirs = [Path(d) for d in incdirs]
+    path_key = tuple(map(str, dirs))
     while todo:
         p = todo.pop()
         if p in seen:
             continue
         seen.add(p)
+        found = cache.get((root, path_key, p))
+        if found is not None:
+            todo += found
+            continue
+        found = cache[root, path_key, p] = []
         if p not in cache:
             try:
                 cache[p] = syntax_gate.include_names(p.read_bytes().decode('latin-1'))
             except OSError:
                 cache[p] = []
         for kind, name in cache[p]:
-            cands = ([p.parent] if kind == '"' else []) + [Path(d) for d in incdirs]
+            cands = ([p.parent] if kind == '"' else []) + dirs
             for d in cands:
                 q = (d / name)
                 if q.is_file():
@@ -953,8 +972,9 @@ def include_closure_many(root, sources, incdirs, cache=None):
                         q.relative_to(root)
                     except ValueError:
                         break
-                    todo.append(q)
+                    found.append(q)
                     break
+        todo += found
     return {q.relative_to(root).as_posix() for q in seen if _under(q, root)}
 
 
@@ -1162,7 +1182,7 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'delete_header', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'delete_header', 'delete_file', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
              'declare_not_linked', 'declare_alias')
 CLASS_PATTERN = r're:^\?\?_G'                            # ICL's scalar deleting destructor of a named class
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
@@ -1390,7 +1410,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
-         delete_header {file}: retires a header that no TU of any suite includes any more (delta_tree refuses it otherwise);
+         delete_header {file}: retires a header that no TU of any suite includes any more (delta_retire refuses it otherwise);
+         delete_file {file}: the same for a .c, .cpp, .h or .inl file that is no TU's source any more;
          add_modules {tu, modules: [image], cflags: {image: flags} (optional)}: the TU is also built for those images of the
              suite (the inverse of drop_modules). It owns no fact there yet; locate_functions adds the locators;
          drop_modules {tu, modules: [image]}: the TU stops building for those images once it owns no fact (locator,
@@ -1733,12 +1754,13 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
             report['dropped'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'modules': list(mods),
                                       'remaining': list(t['modules']), 'settings': settings})
             touch(t)
-        elif kind == 'delete_header':
+        elif kind in ('delete_header', 'delete_file'):
             _delta_fields(op, ('op', 'file'), what)
-            header = op.get('file')
-            if not (isinstance(header, str) and header.lower().endswith('.h') and header.startswith(SOURCE_TREES)):
-                raise ValueError('Manifest delta %s: file names one header of the source tree' % what)
-            report['deleted'].append(header)
+            rel, suffixes = op.get('file'), ('.h',) if kind == 'delete_header' else ('.c', '.cpp', '.h', '.inl')
+            if not (isinstance(rel, str) and rel.lower().endswith(suffixes) and rel.startswith(SOURCE_TREES)):
+                raise ValueError('Manifest delta %s: file names one %s of the source tree' % (
+                    what, 'header' if kind == 'delete_header' else 'source file'))
+            report['deleted'].append(rel)
         else:
             _delta_fields(op, ('op', 'tu', 'delete_source'), what)
             t = _delta_tu(out, op.get('tu'), what)
@@ -2074,6 +2096,38 @@ def delta_scope(scope, info):
                 dropped=[(m, d['obj']) for d in info.get('dropped', []) for m in d['modules']])
 
 
+COMPILED = ('.c', '.cpp', '.cxx', '.h', '.hpp', '.inl', '.rc', '.rh')
+BUILD_FILES = ('.dsp', '.dsw', '.mak', '.vcxproj', '.cmd', '.bat', '.rsp')
+
+
+@functools.lru_cache(maxsize=None)
+def _named_files(path, size, mtime_ns, build_file):
+    text = Path(path).read_bytes().decode('latin-1')
+    if build_file:
+        return frozenset(re.findall(r'[\w.+-]+', text.lower())), False
+    names = frozenset(re.split(r'[\\/]', name)[-1].lower() for _, name in syntax_gate.include_names(text))
+    return names, bool(re.search(r'(?m)^[ \t]*#[ \t]*include[ \t]+[A-Za-z_]', syntax_gate.without_comments(text)))
+
+
+def named_by(root, rel):
+    """Files that could still bring REL into a build, whether or not a manifest describes that build: an #include of its
+    file name on any branch of any source, a mention in a project or command file, or an #include whose name is a macro.
+    ROOT is the candidate tree; build tools that it does not hold are read from the main tree."""
+    root, name, out = Path(root), Path(rel).name.lower(), []
+    for top in ('src', 'tools', 'scripts'):
+        base = root if (root / top).is_dir() else Path(ROOT)
+        for p in sorted((base / top).rglob('*')):
+            suffix = p.suffix.lower()
+            here = p.relative_to(base).as_posix()
+            if suffix not in COMPILED + BUILD_FILES or here == rel or not p.is_file():
+                continue
+            st = p.stat()
+            names, computed = _named_files(str(p), st.st_size, st.st_mtime_ns, suffix in BUILD_FILES)
+            if name in names or computed:
+                out.append(here)
+    return out
+
+
 def delta_retire(root, info):
     """Delete the files a delta retires from the scratch tree ROOT, which already holds the candidate's edits. Refused
     while a manifest TU still includes one."""
@@ -2083,6 +2137,10 @@ def delta_retire(root, info):
         used = sorted(rel for rel in info['deleted'] if rel in graph)
         if used:
             raise ValueError('Manifest delta deletes sources that manifest TUs still include: %s' % used)
+        for rel in info['deleted']:
+            named = [p for p in named_by(root, rel) if p not in info['deleted']]
+            if named:
+                raise ValueError('Manifest delta deletes %s, which these files can still bring into a build: %s' % (rel, named[:6]))
         for rel in info['deleted']:
             (root / rel).unlink()
 

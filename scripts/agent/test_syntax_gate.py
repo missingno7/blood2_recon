@@ -259,6 +259,27 @@ class SyntaxControls(SyntaxFixture):
             with self.subTest(final=final), self.assertRaisesRegex(gate.Review, 'macro binding changed'):
                 compare(before, final)
 
+    def test_an_unconditional_empty_macro_may_go_with_its_retired_file(self):
+        header = b'inline void f(int e) { ASSERT(e); }\n'
+        def compare(before, final=b'', retired=lambda _: True):
+            return gate.compare({SOURCE: (before, final)}, macro_sources=gate.macro_definitions(b'#define ASSERT(e) __asm { int 3 }\n'),
+                                root=self.root, oracle_root=self.root, register=self.register, configurations=lambda _: {},
+                                related_sources=lambda _: [('defs.h', header)], retired=retired)
+        empty = b'#define ASSERT(e)\t\t// release build\n#include "defs.h"\nint g;\n'
+        compare(empty)
+        asked = []
+        for name, before, final, retired in (
+                ('still built or included', empty, b'', lambda _: False),
+                ('nobody can tell', empty, b'', None),
+                ('the file remains and loses the macro', empty, b'#include "defs.h"\nint g;\n', lambda p: asked.append(p) or True),
+                ('the file remains as a comment', empty, b'// gone\n', lambda p: asked.append(p) or True),
+                ('the macro has a body', empty.replace(b'(e)', b'(e) (void)(e)', 1), b'', lambda _: True),
+                ('the macro is conditional', b'#ifdef X\n' + empty + b'#endif\n', b'', lambda _: True),
+                ('one of two definitions has a body', empty + b'#undef ASSERT\n#define ASSERT(e) __asm { int 3 }\n', b'', lambda _: True)):
+            with self.subTest(name), self.assertRaisesRegex(gate.Review, 'macro binding changed'):
+                compare(before, final, retired)
+        self.assertEqual(asked, [])                     # the exemption is not even considered for a file that remains
+
     def test_existing_construct_in_a_new_config_requires_coverage(self):
         final = BODY.replace('{}', '{ ' + ASM + ' }')
         row = self.row(final, 'asm')

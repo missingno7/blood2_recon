@@ -206,6 +206,83 @@ class ApplyTests(unittest.TestCase):
                 A.delta_retire(d, {'deleted': [header]})
             self.assertTrue((Path(d) / header).exists())
 
+    def test_an_unused_source_file_is_deleted_by_name(self):
+        rel = A.SOURCE_TREES[0] + 'old.cpp'
+        run = lambda file, there=None: A.apply_delta(json.loads(json.dumps(MAN)), {'version': 1, 'ops': [{'op': 'delete_file', 'file': file}]},
+                                                     lambda r: r in (ONE, TWO, there or file))
+        self.assertEqual(run(rel)[1]['deleted'], [rel])
+        for name in ('docs/old.cpp', A.SOURCE_TREES[0] + 'old.txt', '../' + rel, None):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'one source file of the source tree'):
+                run(name)
+        with self.assertRaisesRegex(ValueError, 'cannot delete'):
+            run(rel, there=ONE)                                                     # no such file
+        with mock.patch.object(A, 'SOURCE_TREES', ('recon/renderer/',)), self.assertRaisesRegex(ValueError, 'cannot delete'):
+            run(ONE)                                                                # a TU is still built from it
+
+
+class RetiredFileTests(unittest.TestCase):
+    """core_source_syntax and delta_retire on small trees: which deletions of a file with an empty ASSERT pass."""
+    OLD, USER, HEAD = 'src/engine/old.cpp', 'src/engine/user.cpp', 'src/engine/defs.h'
+    EMPTY = '#define ASSERT(e)\n#include "defs.h"\nint old;\n'
+
+    def setUp(self):
+        self.dirs = [Path(tempfile.mkdtemp(prefix='retired-')) for _ in range(2)]
+        self.addCleanup(lambda: [shutil.rmtree(d, ignore_errors=True) for d in self.dirs])
+
+    def check(self, old_units, new_units, edits=None, extra=None, text=EMPTY, retire=True):
+        before, after = self.dirs
+        for d in self.dirs:
+            shutil.rmtree(d, ignore_errors=True)
+        files = {self.OLD: text, self.USER: '#include "defs.h"\nint user;\n', self.HEAD: 'inline void f(int e) { ASSERT(e); }\n',
+                 'src/engine/debug.h': '#define ASSERT(e) __asm { int 3 }\n', **(extra or {})}
+        final = {**files, **(edits or {})}
+        final.pop(self.OLD)
+        for d, content in ((before, files), (after, final)):
+            for rel, body in content.items():
+                (d / rel).parent.mkdir(parents=True, exist_ok=True)
+                (d / rel).write_text(body)
+        if retire:
+            (after / self.OLD).write_text(files[self.OLD])
+        unit = lambda rel: {'source': rel, 'modules': []}
+        units = lambda root: new_units if Path(root) == after else old_units
+        man = lambda suite, root=None: {'modules': {}, 'translation_units': [unit(r) for r in units(root)] if suite == 'engine' else []}
+        changes = {rel: (files[rel].encode(), final.get(rel, '').encode()) for rel in files if files[rel] != final.get(rel)}
+        with mock.patch.object(A, 'ROOT', before), mock.patch.object(A, 'SOURCE_TREES', ('src/',)), \
+             mock.patch.object(A.suites, 'manifest', man), mock.patch.object(A, 'tu_include_dirs', lambda *_: []), \
+             mock.patch.object(A, 'external_include_dirs', lambda _: []), mock.patch.object(A, 'syntax_include_dirs', lambda _: []):
+            if retire:
+                A.delta_retire(after, {'deleted': [self.OLD]})
+                self.assertFalse((after / self.OLD).exists())
+            A.core_source_syntax(changes, after, reconfigured=True)
+
+    def test_permitted(self):
+        self.check([self.OLD, self.USER], [self.USER])                              # its own unit leaves the build with it
+        self.check([self.USER], [self.USER])                                        # it was unused before
+
+    def test_still_reachable(self):
+        for name, new, edits in (('its unit is still built', [self.OLD, self.USER], None),
+                                 ('a unit includes it', [self.USER], {self.USER: '#include "old.cpp"\n'}),
+                                 ('a unit includes it through a header', [self.USER], {self.HEAD: '#include "old.cpp"\n'})):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, 'still include'):
+                self.check([self.OLD, self.USER], new, edits)
+
+    def test_named_by_another_build(self):
+        for rel, text in (('src/engine/unused.cpp', '#if 0\n#include "old.cpp"\n#endif\n'), ('src/game/x.h', '#include "..\\\\engine\\\\OLD.cpp"\n'),
+                          ('src/game/game.dsp', 'SOURCE=..\\engine\\old.cpp\n'), ('tools/make.cmd', 'cl /c old.cpp\n'),
+                          ('src/engine/any.cpp', '#define F "old.cpp"\n#include F\n')):
+            with self.subTest(rel), self.assertRaisesRegex(ValueError, 'can still bring into a build'):
+                self.check([self.OLD, self.USER], [self.USER], extra={rel: text})
+
+    def test_macro_rule_still_refuses(self):
+        both = [self.OLD, self.USER]
+        for name, kw in (('conditional', dict(text='#ifdef X\n#define ASSERT(e)\n#endif\n#include "defs.h"\n')),
+                         ('not empty', dict(text='#define ASSERT(e) (void)(e)\n#include "defs.h"\n'))):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, 'macro binding changed'):
+                self.check(both, [self.USER], **kw)
+        # Another unit contained the file: its other lines lose the macro, although the include is gone as well.
+        with self.assertRaisesRegex(ValueError, 'macro binding changed|include context changed'):
+            self.check(both, [self.USER], extra={self.USER: '#include "old.cpp"\n#include "defs.h"\n'}, edits={self.USER: '#include "defs.h"\n'})
+
 
 class DeclareNotLinkedTests(unittest.TestCase):
     DETAIL = {'reason': 'the emitted copy has no native out-of-line body',

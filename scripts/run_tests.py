@@ -1,15 +1,15 @@
-"""Run every test of the repository: each test class in its own process, four at a time.
+"""Run every test of the repository: each test class in its own process, eight at a time.
 
   python scripts/run_tests.py [NAME...]        all tracked test files, or only the classes whose module.class contains a NAME
 
-unittest itself lists the classes, so one that inherits from a shared fixture is not missed. The publication tests build
-whole trees; each runs in a process of its own."""
+unittest itself lists the classes, so one that inherits from a shared fixture is not missed. The publication and
+clean build tests build whole trees; each runs in a process of its own."""
 import json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ONE_BY_ONE = ('PromotionPublishTests',)
+ONE_BY_ONE = ('PromotionPublishTests', 'CleanBuildTests')
 SLOW = 60                                       # seconds; a class above this is listed with its time
 LIST = """import json, sys, unittest
 out = {}
@@ -40,8 +40,9 @@ def main(wanted):
     start = time.time()
     listed = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
     files = [f for f in listed if re.search(r'(^|/)test_[^/]*\.py$', f)]
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) // 3))) as pool:
         jobs = [j for js in pool.map(jobs_of, files) for j in js if not wanted or any(w in j[0] for w in wanted)]
+        jobs.sort(key=lambda j: not any(c in j[0] for c in ONE_BY_ONE))         # the long ones first
 
         def run(job):
             t = time.time()
