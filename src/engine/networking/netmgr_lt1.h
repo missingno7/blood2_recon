@@ -188,19 +188,16 @@ public:
 #endif
     void        RemoveDriver(CBaseDriver *pDriver);                 // 0x18e50  (S)
     void        Disconnect(CBaseConn *id, int reason);              // 0x18ea6  (S)
-#ifdef __NETMGR_DRIVER_CALLS__  // OURS: TU-context guard -- declared only for the driver TUs that call them
-// Keep these declarations local to preserve historical compiler context.
+#if defined(__NETMGR_DRIVER_CALLS__) || defined(__TCP_DRIVER_DECLS__)
+    void        ResendConnQueues(CBaseConn *pConn);                 // 0x190b0 (S) (TCPDriver)
     BOOL        NewConnectionNotify(CBaseConn *id);                 // 0x1921e (S) (CLocalDriver::Update test eax)
     void        DisconnectNotify(CBaseConn *id);                    // 0x192de (S)
 #endif
 #if defined(__NETMGR_DRIVER_CALLS__) || defined(__SERVERMGR_IMPL__) || defined(__CLIENTSHELL_METHODS__)
-                                // OURS: TU-context guard (as above; ServerMgr.cpp's CServerMgr::Update and
-                                // ClientShell.cpp call it)
     void        Update(char *pPrefix, float curTime, BOOL bAllowTimeout);   // 0x18941 (S) (CServerMgr::Update)
 #endif
 #ifdef __NETMGR_DRIVER_CALLS__
     void        BuildAckPacket(CBaseConn *pConn, CPacket *pPacket); // 0x18c8a (S)
-    void        ResendConnQueues(CBaseConn *pConn);                 // 0x190b0 (S) (TCPDriver)
     BOOL        LagOrSend(CPacket *pPacket, CBaseConn *idSendTo, DBYTE oldPacketID);   // 0x190f5 (S,A)
     BOOL        ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo);   // 0x1933f (S,A)
     BOOL        HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bMaybeDrop);  // 0x196c6 (S,A)
@@ -210,14 +207,7 @@ public:
     void        AddToGroup(CPacket *pGroup, CPacket *pPacket);      // 0x19fb0 (S)
     void        AddToGroup2(CPacket *pGroup, void *pData, int dataLen);    // 0x19fc8 (S)
 #endif
-#if defined(__TCP_DRIVER_DECLS__) && !defined(__NETMGR_DRIVER_CALLS__)
-    // Genuine shared CNetMgr API used by TCPDriver; expose this method without
-    // selecting unrelated NetMgr implementation-only types and declarations.
-    void        ResendConnQueues(CBaseConn *pConn); // Native shared API; Server RVA 0x190b0.
-    BOOL        NewConnectionNotify(CBaseConn *id);
-    void        DisconnectNotify(CBaseConn *id);
-#endif
-#if defined(__CLIENTDE_IMPL_CPP__) || (defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE))
+#if defined(__CLIENTDE_IMPL_CPP__) || (defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE))
     DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
     DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
 #endif
@@ -235,7 +225,7 @@ public:
     CQueuedPacket* FindFrameInList(CGLinkedList<CQueuedPacket*> &list, DDWORD frame);  // 0x19e7c (S)
     void        DeletePacketList(CGLinkedList<CQueuedPacket*> &list);  // 0x19f1d (S)
     void        SetAppGuid(DGUID *pAppGuid);                        // 0x19fe8  (S)
-#if defined(__CLIENTDE_IMPL_CPP__) || defined(__CLIENTSHELL_METHODS__) || (defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE))
+#if defined(__CLIENTDE_IMPL_CPP__) || defined(__CLIENTSHELL_METHODS__) || (defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE))
     CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]
 #endif
 #ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)

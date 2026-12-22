@@ -1,97 +1,93 @@
 // Shared native engine console descriptors and defaults. Reconstructed ordinary source.
 // AVP2 src/shared/engine_vars.cpp ancestry; exact LT1 filename uncertain.
-// Native Client/Server tables both have70rows, 20B each, same order/defaults.
+// Native Client/Server tables both have 70 rows of 20 bytes with the same order and defaults.
 // Global names use existing consuming declarations or sibling names; unknown names are hypotheses.
 // long pointer casts follow the released console descriptor interface; existing int globals retain ABI spelling.
 #include "bdefs.h"
 #include "engine_vars.h"
 #include "concommand.h"
 
-char* g_CV_BindIP = 0;
-char* g_CV_IP = 0;
+// The order is the original one: the addresses in the console table of both images (Client.exe 0x87828, Server.dll 0x47cf0),
+// interleaved as in the data of Shogo's Linux server.dll, which keeps the names.
 int g_CV_CacheFiles = 1;
+int g_CV_STracePackets = 0;
+int g_CV_DelimitPackets = 1;
+float g_CV_AckTimeout = 1.5f;
 int g_CV_MeasurePackets = 0;
 int g_CV_ShowCompressionRatio = 0;
 int g_CV_SCompressPackets = 1;
-int g_CV_STracePackets = 0;
-int g_CV_DelimitPackets = 1;
+char* g_CV_BindIP = 0;
+char* g_CV_IP = 0;
 int g_CV_SendBandwidth = 0;
 int g_CV_ForceConsole = 0;
 int g_CV_IPDevice = 0;
 long g_CV_IPDebug = 0;
+float g_CV_IPQueryTimeout = 30.0f;
+float g_CV_MaxFPS = 0.0f;
 long g_CV_InputDebug = 0;
-int g_CV_UpdateRate = 10;
-long g_CV_InputRate = 0;
-int g_bForceRemote = 0;
-int g_DebugLevel = 0;
-int g_bShowRunningTime = 0;
-int g_bNullRender = 0;
-int g_bLocalDebug = 0;
-int g_TransportDebug = 0;
-int g_ClientSleepMS = 0;
-int g_ShowTickCounts = 0;
-int g_bShowMemStats = 0;
-int g_bPrediction = 0;
-long g_bDebugStrings = 0;
-int g_bDebugPackets = 0;
-int g_bDoExtraObjectStuff = 0;
-int g_bDebugNumSounds = 0;
-int g_bDebugSound = 0;
-int g_bErrorLog = 0;
-int g_bAlwaysFlushLog = 0;
-int g_bShowFPSCount = 0;
-int g_nConsoleLines = 6;
-int g_ScreenWidth = 640;
-int g_ScreenHeight = 480;
-int g_bSoftware = 0;
-int g_BitDepth = 16;
-int g_bMusicEnable = 1;
-int g_bSoundEnable = 1;
-int g_CV_AllowTimeout = 1;
-int g_CV_ShowSphereFindTicks = 0;
-int g_CV_ShowClassTicks = 0;
-int g_CV_ShowGameTime = 0;
-int g_bAutoDeactivate = 0;
 long g_CV_JoystickDisable = 0;
+int g_CV_UpdateRate = 10;
 int g_CV_ConnTroubleCount = 50;
 int g_CV_ConnTroubleCount2 = 70;
 int g_CV_ConnTroubleCount3 = 50;
 int g_CV_TraceConsole = 0;
 long g_CV_ShowFileAccess = 0;
+int g_CV_ShowConnStats = 0;
+int g_CV_AllowTimeout = 1;
 int g_CV_FullLightScale = 0;
 int g_CV_ForceClear = 0;
-int g_CV_ModelTransitionMS = 200;
-int g_CV_HighPriority = 0;
-int g_CV_ShowConnStats = 0;
-int g_CV_ShowPing = 0;
-int g_CV_ShowThruput = 0;
 int g_CV_MasterPaletteMode = 2;
-DECommandVar* g_pNameVar = 0;
-float g_CV_MaxFPS = 0.0f;
+int g_CV_ModelTransitionMS = 200;
 float g_CV_LightTableRes = 350.0f;
 float g_CV_LatencySim = 0.0f;
 float g_CV_DropRate = 0.0f;
+long g_CV_InputRate = 0;
+int g_bForceRemote = 0;
+int g_bShowRunningTime = 0;
+int g_bNullRender = 0;
+int g_CV_HighPriority = 0;
+int g_CV_UnlockUpdateRate = 0;  // name and place from Shogo; Client.exe 0x902a4, Server.dll 0x4ee7c: nothing reads it
+int g_CV_ShowPing = 0;
+int g_CV_ShowThruput = 0;
+int g_bLocalDebug = 0;
+int g_bPrediction = 0;
+int g_TransportDebug = 0;
+int g_ClientSleepMS = 0;
+int g_ShowTickCounts = 0;
+int g_bShowMemStats = 0;
+long g_bDebugStrings = 0;
+int g_bDebugPackets = 0;
+DECommandVar* g_pNameVar = 0;
+int g_bUpdateServer = 1;
 float g_FarZ = 10000.0f;
+int g_bDebugNumSounds = 0;
+int g_bDebugSound = 0;
+int g_bErrorLog = 0;
+int g_bAlwaysFlushLog = 0;
+int g_BitDepth = 16;
+int g_bSoftware = 0;
+int g_ScreenWidth = 640;
+int g_ScreenHeight = 480;
+int g_bShowFPSCount = 0;
+int g_nConsoleLines = 6;
+char g_SSFile[100] = "Screenshot";
+int g_bDoExtraObjectStuff = 0;
+int g_bMusicEnable = 1;
+int g_bSoundEnable = 1;
 float g_fLodScale = 1.0f;
-float g_DebugMaxDims = 3000.0f;
-float g_DebugMaxPos = 0.0f;
-float g_ServerTimeScale = 1.0f;
-float g_CV_AckTimeout = 1.5f;
-// Globals of this unit with no console descriptor (Server.dll .data: g_CV_IPQueryTimeout 0x47c30 and g_ServerFPS
-// 0x47ce0 inside this block; g_ReturnErrString 0x470d0 beside g_DebugLevel, as in the
-// unstripped Shogo Linux server.dll data layout). Values are the image's initial data.
-float g_CV_IPQueryTimeout = 30.0f;
 float g_ServerFPS = 30.0f;
-char *g_ReturnErrString = "DE ERROR: %s returned %s (%s)";
-char g_EmptyString[] = "";
-// Console-command globals (AVP2 engine_vars.cpp defines all four). Images: g_bUpdateServer = 1 between
-// g_CV_LightTableRes and g_FarZ (Client 0x8778c, Server 0x47c54); g_SSFile "Screenshot" padded to 100 bytes
-// (Client 0x877a8, Server 0x47c70). The vectors are constructed (0,0,0) by two dynamic initializers, ModelAdd
-// first (Client 0x23180 -> .bss 0x490238, 0x231b0 -> 0x490228; Server 0xae9e -> 0x4ee10, 0xaebc -> 0x4ee00).
+float g_ServerTimeScale = 1.0f;
+int g_bAutoDeactivate = 0;
+float g_DebugMaxPos = 0.0f;
+float g_DebugMaxDims = 3000.0f;
+int g_CV_ShowGameTime = 0;
+int g_CV_ShowClassTicks = 0;
+int g_CV_ShowSphereFindTicks = 0;
+
+// Constructed by two dynamic initialisers, g_ConsoleModelAdd first (Client.exe 0x23180 -> 0x90238, 0x231b0 -> 0x90228;
+// Server.dll 0xae9e -> 0x4ee10, 0xaebc -> 0x4ee00).
 DVector g_ConsoleModelAdd(0.0f, 0.0f, 0.0f);
 DVector g_ConsoleModelDirAdd(0.0f, 0.0f, 0.0f);
-int g_bUpdateServer = 1;
-char g_SSFile[100] = "Screenshot";
 
 // Shogo ELF GetEngineVars returns g_DEEngineVars.
 DEEngineVar g_DEEngineVars[] = {

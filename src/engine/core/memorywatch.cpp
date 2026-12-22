@@ -15,8 +15,8 @@ extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/l
 
 extern DDWORD g_nTotalAllocations, g_nTotalFrees;
 extern DDWORD g_ObjectMemory;      // canonical name, native491710
-extern DDWORD g_ModelGeometryMemory;// OURS name, native490e60
-extern DDWORD g_ModelAnimationMemory;// OURS name, native490e64
+extern DDWORD g_ModelGeometryMemory;// Shogo Linux name, Client.exe 0x490e60
+extern DDWORD g_ModelAnimationMemory;// Shogo Linux name, Client.exe 0x490e64
 
 DDWORD cis_GetSurfaceMemory();     // OURS query spelling; native df20 sums surface dimensions/backup
 DDWORD r_GetInternalTextureMemory();// OURS query spelling; native44e30 returns counter490f9c

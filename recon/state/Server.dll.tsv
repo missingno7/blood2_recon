@@ -1038,7 +1038,7 @@ model_construct.obj	?model_SeekToSection@@YAHPAVDStream@@PAD@Z	0x14543	98	EXACT_
 model_construct.obj	?model_SetDefaultTCoords@@YAXPAUModel_t@@@Z	0x13800	191	EXACT_MATCH	src/engine/models/model_construct.cpp
 model_ops.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0xe353	84	EXACT_MATCH	src/engine/models/model_ops.cpp
 model_ops.obj	?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z	0x1516e	98	EXACT_MATCH	src/engine/models/model_ops.cpp
-model_ops.obj	?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z	0x14b68	71	EXACT_MATCH	src/engine/models/model_ops.cpp
+model_ops.obj	?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAUModelAnim_t@@1KKMPAU1@@Z	0x14b68	71	EXACT_MATCH	src/engine/models/model_ops.cpp
 model_ops.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	EXACT_MATCH	src/engine/models/model_ops.cpp
 model_ops.obj	?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z	0x14f57	535	EXACT_MATCH	src/engine/models/model_ops.cpp
 model_ops.obj	?model_ParseCommandString@@YAXPAUModel_t@@@Z	0x15261	274	EXACT_MATCH	src/engine/models/model_ops.cpp

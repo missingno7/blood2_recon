@@ -5332,7 +5332,7 @@
    "notes": "Starts at MakeTransforms (Client 37870 Server 14b68). Client pooled 7fb0c distinct from loader 7faec. Shared layouts in model_views_lt1.h.",
    "functions": {
     "Server.dll": {
-     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x14b68",
+     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAUModelAnim_t@@1KKMPAU1@@Z": "0x14b68",
      "?model_RecurseAndCreateTransforms@@YAPAUDMatrix@@PAUAnimNode_t@@0PAU1@1@Z": "0x14baf",
      "?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z": "0x14e40",
      "_$E3": "0x14f55",
@@ -5344,7 +5344,7 @@
      "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261"
     },
     "Client.exe": {
-     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x37870",
+     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAUModelAnim_t@@1KKMPAU1@@Z": "0x37870",
      "?model_RecurseAndCreateTransforms@@YAPAUDMatrix@@PAUAnimNode_t@@0PAU1@1@Z": "0x37940",
      "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x382f0",
      "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
@@ -6217,6 +6217,14 @@
     }
    },
    "notes": "region-lead-7 complete timer source78native algorithmB, including genuine TimeInit static initialization to timeGetTime base; uint32 wrapping milliseconds scaled0.001f. Constructor/thunk support source not additional absent-algorithm credit. Native startup initializer thunk/body registration: Client67b80 JMP67b90; Server2b84d JMP2b852, exact12B timeGetTime/store-base body. Names _$E2/_$E1 are compiler-generated observed symbols. Explicit native identities prevent blind short-thunk aliasing with empty engine callbacks. Each remains independently verified; no forced strict/ignored claim."
+  },
+  {
+   "source": "src/engine/core/bdefs.cpp",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "notes": "g_DebugLevel and g_ReturnErrString, between animtracker and bindmgr in both images; Jupiter bdefs.cpp."
   },
   {
    "source": "src/engine/core/engine_vars.cpp",

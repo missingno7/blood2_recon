@@ -21,7 +21,6 @@
 // Ours: the edits, layouts marked OURS, the message ID names marked OURS and all comments.
 #include <string.h>
 // OURS: expose the LT1 packet accessors used below. The exact set of typed call sites is inferred.
-#define __PACKET_ACCESSORS__
 #define __LMESSAGE_PACKET_ACCESSORS__
 #define __S_CLIENT_CPP__            // OURS: TU-context guard (servermgr_lt1.h)
 #include "servermgr_lt1.h"
@@ -1406,8 +1405,8 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	UpdateInfo updateInfo;
     Counter cnt;
     VisitPVSRequest request;
-    static PacketMeasure s_GMeasure("Net_G.tbl");
-    static PacketMeasure s_UGMeasure("Net_UG.tbl");
+    static PacketMeasure measureGuaranteed("Net_G.tbl");
+    static PacketMeasure measureUnguaranteed("Net_UG.tbl");
 	ForceUpdate forceUpdate;
 	HOBJECT aObjects[MAX_FORCEUPDATE_OBJECTS];
     Leaf_t *pViewNode;
@@ -1440,8 +1439,8 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
     updateInfo.m_cGroups[1] = updateInfo.m_cPacket = packet_Get();
     updateInfo.m_cGroups[0] = updateInfo.m_cUnguaranteed = packet_Get();
 	updateInfo.m_nPacketsSent = 0;
-    updateInfo.m_pMeasures[0] = &s_GMeasure;
-    updateInfo.m_pMeasures[1] = &s_UGMeasure;
+    updateInfo.m_pMeasures[0] = &measureGuaranteed;
+    updateInfo.m_pMeasures[1] = &measureUnguaranteed;
 
     if(!pServerMgr->m_pWorld)
         return;

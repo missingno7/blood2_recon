@@ -155,46 +155,14 @@ typedef struct CameraInstance_t
 	DVector		m_LightAdd;			// +0x144 (A)
 } CameraInstance;
 
-// What cm_Render hands the renderer (RenderStruct::RenderScene; OURS: LT1 layout from cm_Render, names
-// after AVP2 / Jupiter SceneDesc).
-typedef struct SceneDesc_t
-{
-	int			m_DrawMode;						// 0x00 DRAWMODE_
-	DDWORD		*m_pTicks_Render_Objects;		// 0x04
-	DDWORD		*m_pTicks_Render_Models;		// 0x08
-	DDWORD		*m_pTicks_Render_Sprites;		// 0x0c
-	DDWORD		*m_pTicks_Render_WorldModels;	// 0x10
-	DDWORD		*m_pTicks_Render_ParticleSystems;	// 0x14
-	DDWORD		*m_pTicks_Render_PolyGrids;		// 0x18
-	DVector		m_GlobalModelLightAdd;			// 0x1c console "ModelAdd"
-	DVector		m_GlobalModelDirAdd;			// 0x28
-	void		*m_hRenderContext;				// 0x34 the world's render context (MainWorld +0xc8)
-	DVector		m_GlobalLightColor;					// 0x38 CClientMgr::m_GlobalLightColor
-	DVector		m_GlobalLightDir;					// 0x44 CClientMgr::m_GlobalLightDir
-	DVector		m_GlobalLightScale;				// 0x50
-	DVector		m_GlobalLightAdd;				// 0x5c the camera's light add
-	float		m_FrameTime;					// 0x68
-	D_WORD		m_FrameCode;					// 0x6c
-	SkyDef		m_SkyDef;						// 0x70
-	DObject		**m_SkyObjects;					// 0xa0
-	int			m_nSkyObjects;					// 0xa4
-	DRect		m_Rect;							// 0xa8
-	float		m_xFov, m_yFov;					// 0xb8
-	float		m_FarZ;							// 0xc0
-	DVector		m_Pos;							// 0xc4
-	DRotation	m_Rotation;						// 0xd0
-	DObject		**m_pObjectList;				// 0xe0
-	int			m_ObjectListSize;				// 0xe4
-	void		*m_ModelHookFn;					// 0xe8
-	void		*m_ModelHookUser;				// 0xec
-} SceneDesc;
+#include "scene_desc_lt1.h"
 
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t; Nexus is the released basetypes_de.h struct).
 #include "leech_lt1.h"
 
 // The client manager instance (Jupiter clientmgr.cpp defines g_pClientMgr). Client .bss 0x8f918, after this
 // unit's g_DLinkBank (0x8f8f8) and before ClientShell's g_pClientShell (0x8f920).
-CClientMgr *g_pClientMgr;
+CClientMgr *g_pClientMgr = NULL;
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
 #include "object_type_fns.h"
@@ -1422,7 +1390,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 
 	// Get stuff from the camera object.
 	if(pClientMgr->m_pCurShell && pClientMgr->m_pCurShell->m_pWorld)
-		pDesc->m_hRenderContext = pClientMgr->m_pCurShell->m_pWorld->m_hRenderContext;
+		pDesc->m_hRenderContext = (RenderContext_t *)pClientMgr->m_pCurShell->m_pWorld->m_hRenderContext;
 	else
 		pDesc->m_hRenderContext = 0;
 
@@ -1460,7 +1428,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 	pDesc->m_pTicks_Render_Sprites = &g_Ticks_Render_Sprites;
 	pDesc->m_pTicks_Render_WorldModels = &g_Ticks_Render_WorldModels;
 	pDesc->m_pTicks_Render_ParticleSystems = &g_Ticks_Render_ParticleSystems;
-	pDesc->m_pTicks_Render_PolyGrids = &g_Ticks_Lighting;
+	pDesc->m_pTicks_Lighting = &g_Ticks_Lighting;
 	pDesc->m_FrameTime = pClientMgr->m_FrameTime;
 
 	pDesc->m_pObjectList = pObjects;

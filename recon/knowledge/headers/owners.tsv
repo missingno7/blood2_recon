@@ -108,7 +108,6 @@ engine	g_bShowMemStats	extern	src/engine/console/engine_vars.h	2	1
 engine	g_ClientConsoleState	extern	src/engine/console/consolecommands.h	6	3
 engine	g_ConsoleModelAdd	extern	src/engine/console/engine_vars.h	2	1
 engine	g_ConsoleModelDirAdd	extern	src/engine/console/engine_vars.h	2	1
-engine	g_EmptyString	extern	src/engine/core/bdefs.h	6	3
 engine	g_IntersectLength	extern	src/engine/world/full_intersect_line.h	2	2
 engine	g_IntersectTicks	extern	src/engine/world/full_intersect_line.h	2	2
 engine	g_ObjectInfos	extern	src/engine/objects/objectmgr.h	3	2

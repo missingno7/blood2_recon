@@ -15,7 +15,7 @@
 //   quat_ConvertToMatrixTransposed (not reconstructed here; the overloads' bodies compile to the same bytes, so
 //   which overload a Blood II copy instantiates is not decidable from the bytes alone).
 // Unknown: the LT1 header name and location (the debug build names C:\proj\DE\Common\Matrix.h, an ASSERT
-//   '&s != &d' at line 330 -- possibly this header); g_QNext's storage (one copy in Server.dll .data 0x487b0).
+//   '&s != &d' at line 330 -- possibly this header); Qnxt's storage (one copy in Server.dll .data 0x487b0).
 // LT2/NOLF moved these routines into ltquatbase.cpp.
 
 #ifndef __QUAT_LT1_H__
@@ -28,7 +28,7 @@
 #define QZ  2
 #define QW  3
 
-static int g_QNext[3] = { QY, QZ, QX };
+static int Qnxt[3] = { QY, QZ, QX };
 
 
 
@@ -91,8 +91,8 @@ __inline void quat_ConvertFromMatrix(float *pQuat, float mat[4][4])
 		if( mat[QZ][QZ] > mat[i][i] )
 			i = QZ;
 		
-		j = g_QNext[i];
-		k = g_QNext[j];
+		j = Qnxt[i];
+		k = Qnxt[j];
 
 		s = ( float )sqrt( mat[i][i] - ( mat[j][j] + mat[k][k] ) + 1.0f );
 

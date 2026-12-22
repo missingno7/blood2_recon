@@ -401,7 +401,9 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             # 4. reproducibility from the stored form, independent clean tree
             overrides = dict(plain)
             with S.tree(man=cand_man, overrides=overrides, label='accept-repro') as rroot:
-                if unit: A.delta_tree(rroot, unit)
+                if unit:
+                    A.delta_retire(rroot, unit)
+                    A.delta_tree(rroot, unit)
                 for rel, new in plain.items():
                     if (rroot / rel).read_bytes() != new:
                         raise RuntimeError('Stored form of %s differs from the verified text' % rel)

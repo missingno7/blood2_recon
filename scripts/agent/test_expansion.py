@@ -160,6 +160,22 @@ class GateTests(unittest.TestCase):
             run(lambda *_: 'line 1 expands to __asm')
         self.assertTrue(run(lambda *_: ''))
 
+    def test_a_macro_bound_in_an_existing_file_needs_evidence_unless_its_uses_were_measured(self):
+        header = b'#define REMOVE(n) ASSERT(n)\n'
+        final = b'#define ASSERT(e)\nint g;\n'
+        macros = [*G.macro_definitions(b'#define ASSERT(e) __asm { int 3 }\n')]
+        run = lambda measure: G.compare({'src/a.cpp': (b'int g;\n', final)}, root=A.ROOT, oracle_root=A.ROOT, macro_sources=macros,
+                                        register=A.ROOT / G.REGISTER, configurations=lambda _: {}, rebound_code=measure,
+                                        related_sources=lambda _: [('src/defs.h', header), ('src/a.cpp', final)])
+        with self.assertRaisesRegex(G.Review, 'no candidate tree to measure'):
+            run(None)
+        with self.assertRaisesRegex(G.Review, 'line 1 expands to __asm'):
+            run(lambda *_: 'line 1 expands to __asm')
+        calls = []
+        run(lambda *args: calls.append(args) or '')
+        self.assertTrue(calls)
+        self.assertEqual({(origin, path) for origin, path, _, _ in calls}, {('src/a.cpp', 'src/defs.h')})
+
 
 if __name__ == '__main__':
     unittest.main()

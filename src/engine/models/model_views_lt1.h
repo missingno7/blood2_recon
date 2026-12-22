@@ -376,7 +376,7 @@ struct ModelCommandView {
 };
 
 // From model_ops.cpp and model_construct.cpp.
-DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices);
 

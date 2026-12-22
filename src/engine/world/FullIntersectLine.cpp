@@ -70,10 +70,6 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest);
 extern ObjectBank<DLink> g_DLinkBank;
 
 
-DDWORD g_IntersectTicks, g_nIntersectCalls;
-float g_IntersectLength;
-
-
 static void (*g_FindIntersectionsFn)(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr,
     DVector *pIntersectionPosPtr, float *pDistSqrPtr, HPOLY *hWorldPoly,
     DVector *pPoint1, DVector *pPoint2, int bWorldModel);

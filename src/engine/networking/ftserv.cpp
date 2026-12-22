@@ -1,5 +1,4 @@
 // OURS: expose existing LT1 typed packet members; call forms evidenced by Shogo Mac fts_WriteFileDesc / fts_ProcessPacket.
-#define __PACKET_ACCESSORS__
 #define __LMESSAGE_PACKET_ACCESSORS__
 // ftserv.cpp -- LT1 server-side file transfer (Blood II Server.dll 0xaee4.., Client.exe 0x23730..).
 //

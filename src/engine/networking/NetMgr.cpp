@@ -11,15 +11,14 @@
 // Session local names and conditional placement are reconstruction choices.
 #include <stdlib.h>
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols); the Shogo 2.2 debug NetMgr calls its typed wrappers
-#define __NETMGR_SESSION_API__    // OURS: existing Client session and driver declarations.
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
 #include "bdefs.h"
 #include "de_memory.h"
 #include "netmgr.h"
+#include "debug_output.h"
 
 extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
 extern int  g_CV_ShowThruput;               // Server.dll 0x4ee84 (A) name
-void DebugOut(char *pMsg, ...);             // serverde_impl.cpp (Server.dll 0x890b)
 extern int  g_CV_ConnTroubleCount2;         // Server.dll 0x47c3c (A) name (initialized 70)
 extern float g_CV_LatencySim;               // Server.dll 0x4ee60 (A) name
 extern int  g_CV_AllowTimeout;              // Server.dll 0x47c44 (A) name (initialized 1)
@@ -153,7 +152,7 @@ BOOL CNetMgr::Init(char *pPlayerName)
 
 	m_LatentPacketBank.SetCacheSize(256);
 	m_nDroppedPackets = 0;
-	m_pCurPrefix = g_EmptyString;
+	m_pCurPrefix = "";
 
 	strncpy(m_PlayerName, pPlayerName, sizeof(m_PlayerName));
 	m_fLastTime = time_GetTime();
@@ -565,7 +564,7 @@ BOOL CNetMgr::SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD packetFla
 	packetFlags &= (MESSAGE_GUARANTEED|MESSAGE_NOTHROTTLE);
 
 	// Drop unguaranteed packets if the connection is backed up.
-	if(!((DBYTE)packetFlags & MESSAGE_GUARANTEED) && !(idSendTo->m_ConnFlags & CONNFLAG_LOCAL))
+	if(!(packetFlags & MESSAGE_GUARANTEED) && !(idSendTo->m_ConnFlags & CONNFLAG_LOCAL))
 	{
 		if(idSendTo->m_Incoming.GetSize() > (DDWORD)g_CV_ConnTroubleCount2 ||
 			idSendTo->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount2)
@@ -579,7 +578,7 @@ BOOL CNetMgr::SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD packetFla
 	idSendTo->m_SendWait = 0.0f;
 
 	oldID = pPacket->GetFullPacketID();
-	pPacket->SetPacketID(pPacket->GetPacketID() | (DBYTE)packetFlags);
+	pPacket->SetPacketID(pPacket->GetPacketID() | packetFlags);
 	return LagOrSend(pPacket, idSendTo, oldID);
 }
 
@@ -634,7 +633,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 			pQueued = pConn->m_ReadyQueue.GetNext(pos);
 
 			memcpy(pPacket->GetData(), pQueued->m_pData, pQueued->m_PacketSize);
-			pPacket->m_Len = (D_WORD)pQueued->m_PacketSize;
+			pPacket->m_Len = pQueued->m_PacketSize;
 			pPacket->ResetRead();
 			pPacket->m_pSender = pConn;
 
@@ -658,7 +657,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 					stripLen += 2;
 
 				ASSERT(pQueued->m_PacketSize >= stripLen);
-				pPacket->m_Len = (D_WORD)(pQueued->m_PacketSize - stripLen);
+				pPacket->m_Len = pQueued->m_PacketSize - stripLen;
 				memcpy(pPacket->GetData(), pQueued->m_pData, pPacket->m_Len);
 
 				pConn->m_Incoming.RemoveAt(pQueued);
@@ -1116,26 +1115,25 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 {
 	// cPacket is never used; the Shogo 2.2 debug build constructs all three.
 	CPacketRef cPong, cResend, cPacket;
-	CPacket &packet = *pPacket;
 	DBYTE subType;
 	D_WORD pingID, groupLen;
 	DDWORD ackFrame, nRequested, i, frame;
 	DDWORD requested[MAX_NAKS*2];
 	CQueuedPacket *pQueued;
 
-	if(packet.GetPacketID() != NETMGR_PACKETID)
+	if(pPacket->GetPacketID() != NETMGR_PACKETID)
 		return FALSE;
 
-	subType = packet.ReadByte();
+	subType = pPacket->ReadByte();
 	if(subType == NMPACKET_ACK)
 	{
 		// Ack.
 		id->m_AckWait = 0.0f;
 
 		// Ping request?
-		if(packet.ReadByte())
+		if(pPacket->ReadByte())
 		{
-			pingID = packet.ReadWord();
+			pingID = pPacket->ReadWord();
 
 			cPong = packet_Get();
 			cPong->ResetWrite();
@@ -1145,14 +1143,14 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 			SendPacket(cPong, id, 0);
 		}
 
-		ackFrame = packet.ReadDWord();
-		id->m_HighestFrame = packet.ReadDWord();
+		ackFrame = pPacket->ReadDWord();
+		id->m_HighestFrame = pPacket->ReadDWord();
 
 		// The frames the other side is missing (the array has room for twice the limit).
 		nRequested = 0;
-		while(packet.NumBytesToRead() >= sizeof(DDWORD))
+		while(pPacket->NumBytesToRead() >= sizeof(DDWORD))
 		{
-			requested[nRequested++] = packet.ReadDWord();
+			requested[nRequested++] = pPacket->ReadDWord();
 			if(nRequested >= MAX_NAKS)
 				break;
 		}
@@ -1189,8 +1187,8 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 
 					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_PacketSize + 2))
 					{
-						cResend->WriteWord((D_WORD)pQueued->m_PacketSize);
-						cResend->WriteRaw(pQueued->m_pData, (D_WORD)pQueued->m_PacketSize);
+						cResend->WriteWord(pQueued->m_PacketSize);
+						cResend->WriteRaw(pQueued->m_pData, pQueued->m_PacketSize);
 					}
 					else
 					{
@@ -1219,7 +1217,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 		// Ping reply.
 		static float mult = 0.75f;
 
-		if(packet.ReadWord() == id->m_PingID)
+		if(pPacket->ReadWord() == id->m_PingID)
 		{
 			id->m_Ping = id->m_PingCounter.EndMS() / 1000.0f;
 			id->m_Ping -= m_FrameTime * mult;
@@ -1230,13 +1228,13 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	else if(subType == NMPACKET_GROUP)
 	{
 		// Packet group: unpack the subpackets into the ready queue.
-		while(packet.NumBytesToRead() >= sizeof(D_WORD))
+		while(pPacket->NumBytesToRead() >= sizeof(D_WORD))
 		{
-			groupLen = packet.ReadWord();
-			if((int)groupLen <= packet.NumBytesToRead())
+			groupLen = pPacket->ReadWord();
+			if(groupLen <= pPacket->NumBytesToRead())
 			{
 				pQueued = GetFreeQueuedPacket(groupLen);
-				packet.ReadRaw(pQueued->m_pData, groupLen);
+				pPacket->ReadRaw(pQueued->m_pData, groupLen);
 				pQueued->m_PacketSize = groupLen;
 				id->m_ReadyQueue.AddTail(pQueued);
 			}

@@ -184,7 +184,7 @@ static DMatrix *model_RecurseAndCreateTransforms(
 }
 
 // Poses the whole model between two key frames; pModel is not used. Client.exe 0x37870.
-DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices)
 {

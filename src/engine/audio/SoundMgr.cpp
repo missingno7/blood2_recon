@@ -16,7 +16,6 @@
 //   GetVolume returns 0 when sound is not initialised; return codes are LT1 DE_* values.
 // Ours: comments, the thread routine's name, member names marked OURS in soundmgr.h.
 
-#define __PACKET_ACCESSORS__
 #define __LMESSAGE_PACKET_ACCESSORS__
 #include "bdefs.h"
 #include "dsys.h"

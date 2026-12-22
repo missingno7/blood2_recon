@@ -73,6 +73,7 @@ src/engine/console/console.cpp	project	GPL-2.0-or-later		0	3	1
 src/engine/console/consolecommands.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/consolecommands.cpp	1	32	58
 src/engine/console/consolecommands.h	project	GPL-2.0-or-later		0	0	0
 src/engine/console/engine_vars.h	project	GPL-2.0-or-later		0	11	11
+src/engine/core/bdefs.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/bdefs.cpp	0	100	0
 src/engine/core/CSBase.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/csbase.cpp	3	6	41
 src/engine/core/bdefs.h	jupiter	GPL-2.0-or-later	runtime/shared/src/bdefs.h	0	59	33
 src/engine/core/client_time_data.h	project	GPL-2.0-or-later		0	0	0
@@ -229,6 +230,7 @@ src/engine/rendering/render.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/s
 src/engine/rendering/render.h	jupiter	GPL-2.0-or-later	Jupiter/Engine/runtime/kernel/src/sys/win/render.h	0	0	0
 src/engine/rendering/render_hooks.h	adapted	GPL-2.0-or-later		0	29	43
 src/engine/rendering/render_host_lt1.h	project	GPL-2.0-or-later		2	9	14
+src/engine/rendering/scene_desc_lt1.h	project	GPL-2.0-or-later		0	0	0
 src/engine/rendering/shared_texture.h	project	GPL-2.0-or-later		14	29	29
 src/engine/rendering/surface_color_data.h	project	GPL-2.0-or-later		0	0	0
 src/engine/rendering/text_mgr.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/text_mgr.cpp	0	55	60

@@ -150,7 +150,7 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
     static DVector iPoint;
     float dot1;
     float dot2;
-    static float intersectionT;
+    static float t;
     int side;
 
     while (1)
@@ -179,8 +179,8 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
 
             if (side == 1 && pRoot->m_pPoly)
             {
-                intersectionT = -dot1 / (dot2 - dot1);
-                VEC_LERP(iPoint, *pRequest->m_pPoints[0], *pRequest->m_pPoints[1], intersectionT);
+                t = -dot1 / (dot2 - dot1);
+                VEC_LERP(iPoint, *pRequest->m_pPoints[0], *pRequest->m_pPoints[1], t);
 
                 if (InsideConvex(pRoot->m_pPoly, &iPoint))
                 {

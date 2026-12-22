@@ -13,8 +13,7 @@
 // Names: class and methods, MaybeResetRead, OLD_ReadString: Shogo Linux symbols and released lmessage.h;
 // ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names.
 // Method order follows both retail images and Shogo Linux.
-#define __PACKET_ACCESSORS__     // OURS: measured LT1 typed-reader context
-#define __LMESSAGE_PACKET_ACCESSORS__ // OURS: typed packet writes in compound methods
+#define __LMESSAGE_PACKET_ACCESSORS__
 #define __LMESSAGE_IMPL__        // OURS: packet.h message and packet state accessors
 #include <string.h>
 #include <stdarg.h>
@@ -117,7 +116,7 @@ DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)
 	{
 		if(len == 0)
 		{
-			hString = str_CreateString((DBYTE*)g_EmptyString);
+			hString = str_CreateString((DBYTE*)"");
 		}
 		else
 		{
@@ -305,12 +304,12 @@ DRESULT LMessageImpl::WriteMessage(LMessage &msg)
 	// A null message (&msg == NULL) is written as 0xFFFF; both retail bodies keep this test.
 	if(!&msg)
 	{
-		m_pPacket->WriteWord((D_WORD)0xFFFF);
+		m_pPacket->WriteWord(0xFFFF);
 		return LT_OK;
 	}
 
 	pPacket = ((LMessageImpl*)&msg)->m_pPacket;
-	m_pPacket->WriteWord((D_WORD)(pPacket->m_Len - 1));
+	m_pPacket->WriteWord(pPacket->m_Len - 1);
 	for(i=0; i < pPacket->m_Len - 1; i++)
 	{
 		m_pPacket->WriteByte(pPacket->GetData()[i+1]);
@@ -329,10 +328,10 @@ DRESULT LMessageImpl::GetStatus(DDWORD &flags)
 {
 	flags = 0;
 
-	if(m_pPacket->m_Flags & PACKETERR_READOVERFLOW)
+	if(m_pPacket->GetFlags() & PACKETERR_READOVERFLOW)
 		flags = LMSTAT_READOVERFLOW;
 
-	if(m_pPacket->m_Flags & PACKETERR_WRITEOVERFLOW)
+	if(m_pPacket->GetFlags() & PACKETERR_WRITEOVERFLOW)
 		flags |= LMSTAT_WRITEOVERFLOW;
 
 	return LT_OK;
@@ -351,7 +350,7 @@ DRESULT LMessageImpl::WriteHString(HSTRING hString)
 	}
 	else
 	{
-		m_pPacket->WriteWord((D_WORD)0xFFFF);
+		m_pPacket->WriteWord(0xFFFF);
 	}
 
 	return LT_OK;

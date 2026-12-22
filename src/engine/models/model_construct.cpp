@@ -23,7 +23,7 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
         (ModelLoadAnimationView *)pGeometry->m_Anims + animationIndex;
     ModelKeyBoundsView *key =
         (ModelKeyBoundsView *)pAnim->m_KeyFrames + iKeyFrame;
-    model_CreateTransforms(pModel, pAnim, pAnim,
+    model_CreateTransforms(pModel, (ModelAnim_t *)pAnim, (ModelAnim_t *)pAnim,
                          iKeyFrame, iKeyFrame, 0.0f, (DMatrix *)pGeometry->m_pTransforms);
 
     float *coords = (float *)pGeometry->m_pSkinCoords;

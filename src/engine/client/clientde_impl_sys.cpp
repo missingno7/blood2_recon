@@ -50,7 +50,7 @@ static CGLinkedList<CisSurface*> g_Surfaces;	// file-local (static) as in AVP2/J
 typedef DDWORD (*DrawFn)(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// (A) name ours
 typedef DRESULT (*WarpDrawFn)(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);		// cis_DrawWarp (Client.exe 0x30770); signature not needed here
 
-RenderStruct	*g_pCisRenderStruct;		// Client.exe 0x8f8f0 (A) name
+RenderStruct	*g_pCisRenderStruct = 0;		// Client.exe 0x8f8f0 (A) name
 
 CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080 (A) name
 static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190 (A,S)
@@ -170,9 +170,9 @@ public:
     void *m_pClientShell;                          // +0x12c ClientShellDE *
     char m_ErrorString[300+1];                     // +0x130
     BYTE m_Unk_25D[3];                             // +0x25d
-    float m_GlobalLightDir[3];                            // +0x260
-    float m_GlobalLightColor[3];                            // +0x26c
-    float m_GlobalLightScale[3];                   // +0x278
+    DVector m_GlobalLightDir;                      // +0x260
+    DVector m_GlobalLightColor;                    // +0x26c
+    DVector m_GlobalLightScale;                    // +0x278
     BYTE m_SoundMgr[0x644];                        // +0x284 CSoundMgr
     BYTE m_MusicMgr[0x6c];                         // +0x8c8 CMusicMgr
     char m_MusicDLLName[256];                      // +0x934

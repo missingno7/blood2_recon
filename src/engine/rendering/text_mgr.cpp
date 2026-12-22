@@ -42,14 +42,14 @@ struct DeFont : public CGLLNode
 // All the fonts.
 static CGLinkedList<DeFont*> g_Fonts;			// Client.exe 0x91b78
 
-static HDC g_hTextDC;							// 0x91b80
-static HBITMAP g_hTextBitmap;					// 0x91b84
-static HBITMAP g_hOldTextBitmap;				// 0x91b88
-static HBRUSH g_hOldBrush;						// 0x91b8c
-static DDWORD g_TextBitmapWidth;				// 0x91b90
-static DDWORD g_TextBitmapHeight;				// 0x91b94
-static DDWORD g_TextBitmapPitch;				// 0x91b98
-static DBYTE *g_pTextBitmapBits;				// 0x91b9c
+static HDC g_hTextDC = NULL;							// 0x91b80
+static HBITMAP g_hTextBitmap = NULL;					// 0x91b84
+static HBITMAP g_hOldTextBitmap = NULL;				// 0x91b88
+static HBRUSH g_hOldBrush = NULL;						// 0x91b8c
+static DDWORD g_TextBitmapWidth = 0;				// 0x91b90
+static DDWORD g_TextBitmapHeight = 0;				// 0x91b94
+static DDWORD g_TextBitmapPitch = 0;				// 0x91b98
+static DBYTE *g_pTextBitmapBits = NULL;				// 0x91b9c
 
 
 static HDEFONT tmgr_CreateFont(char *pFontName, int width, int height, DBOOL bItalic,

@@ -43,9 +43,6 @@ LT1_CHECKOFFSET(ConsoleInputView,ShowInputDevices,0x5c)
 
 #define INPUTMGR (g_pClientMgr2->m_InputMgr)
 
-// The console commands' client manager (AVP2 g_pCommandClientMgr; set by ClientMgr.cpp). Client .bss 0x90044,
-// directly after this unit's g_ClientConsoleState (0x8fff8 + 0x4c) and before de_file's data.
-CClientMgr *g_pClientMgr2;
 extern int g_ScreenWidth;
 extern int g_ScreenHeight;
 extern void con_Printf(uint32 color, int bLine, char *pMsg, ...);
@@ -53,6 +50,9 @@ extern DRESULT cm_StartRenderFromGlobals(CClientMgr *);
 extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 ConsoleState g_ClientConsoleState;
+// The console commands' client manager (AVP2 g_pCommandClientMgr; set by ClientMgr.cpp). Client .bss 0x90044,
+// directly after this unit's g_ClientConsoleState (0x8fff8 + 0x4c) and before de_file's data.
+CClientMgr *g_pClientMgr2 = NULL;
 
 // The command table (30 entries, with RCom an alias of RenderCommand) is defined elsewhere.
 extern LTSaveFn g_SaveFns[2];
@@ -567,6 +567,8 @@ void c_CommandHandler(char *pCommand)
 	cc_HandleCommand(&g_ClientConsoleState, pCommand);
 }
 
+LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
+
 // Native 30-entry registration table; aliases retained, separate-owner handlers remain dependencies.
 DECommandStruct g_LTCommandStructs[30] = {
     {"BlastServer",con_BlastServer,0},
@@ -600,4 +602,3 @@ DECommandStruct g_LTCommandStructs[30] = {
     {"ShowDeviceObjects",con_ShowDeviceObjects,0},
     {"ShowInputDevices",con_ShowInputDevices,0},
 };
-LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};

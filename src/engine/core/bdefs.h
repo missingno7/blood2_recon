@@ -24,8 +24,9 @@
 #define DIRECTENGINE_COMPILE
 
 #include "basedefs_de.h"        // released Blood II AppHeaders (DRESULT, DE_* codes via de_codes.h)
-// OURS: sized integer names follow Jupiter; the original LT1 spellings remain uncertain.
-// mangled names, which the image does not record).
+// The sized integer types of LithTech, as in ltbasetypes.h / ltinteger.h of NOLF, Katana and Jupiter; that LT1 had this
+// block is inferred (the names leave no trace in the images).
+typedef unsigned int    uint;
 typedef unsigned char   uint8;
 typedef unsigned short  uint16;
 typedef unsigned long   uint32;
@@ -86,8 +87,5 @@ extern char *g_ReturnErrString;
     }\
 }
 
-// OURS: the original has only the pooled literal "" here (Client.exe 0x8ed98, Server.dll 0x4e924). Four files still
-// read this name (recon/knowledge/semantics/findings.tsv); do not use it in others.
-extern char g_EmptyString[];
 
 #endif  // __BDEFS_H__

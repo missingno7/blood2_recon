@@ -91,7 +91,7 @@ public:
     virtual DRESULT     ResetPos();
     virtual DRESULT     GetStatus(DDWORD &flags);
 
-#ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)
+#ifdef __LMESSAGE_IMPL__
     char*               OLD_ReadString();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString)
 #endif
 
@@ -157,7 +157,7 @@ public:
     DBYTE   GetFullPacketID()       { return m_Data[0]; }
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__) || defined(__LMESSAGE_IMPL__)
-    // OURS context guard. Shogo Mac TCPDriver::UpdateQuery calls ResetRead at 0x3be84.
+    // Shogo Mac TCPDriver::UpdateQuery calls ResetRead at 0x3be84.
     void    ResetRead()             { m_ReadWritePos = 1; }
 #endif
 #ifdef __LT1_PACKET_MEMBERS__
@@ -165,22 +165,24 @@ public:
     void    ResetLen()              { m_Len = 1; }
     void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
 #endif
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__PACKET_ACCESSORS__)
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__PACKET_ACCESSORS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     void    WriteByte(DBYTE val)    {WriteType(val);}
 #endif
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__)
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     // OURS: Shogo Mac sm_SetPortalFlags calls WriteWord (0x258b4) and WriteByte (0x258c8).
     void    WriteWord(D_WORD val)   {WriteType(val);}
 #endif
-#ifdef __LT1_PACKET_MEMBERS__
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     void    WriteDWord(DDWORD val)  {WriteType(val);}
     void    WriteFloat(float val)   {WriteType(val);}
+#endif
+#ifdef __LT1_PACKET_MEMBERS__
     void    WritePointer(void *ptr) {WriteType((DDWORD)ptr);}
     void    IncWritePos(D_WORD n)   { m_ReadWritePos += n; m_Len += n; }
     void    IncReadPos(D_WORD n)    { m_ReadWritePos += n; }
-    // OURS: Mac GetReadPos at 0x3fd3c calls byte-array operator[] with m_ReadWritePos.
+    // Shogo Linux GetReadPos and GetWritePos both index m_Data (+0x50) by m_ReadWritePos (+0x38).
     DBYTE*  GetReadPos()            { return &m_Data[m_ReadWritePos]; }
-    D_WORD  GetWritePos()           { return m_Len; }
+    DBYTE*  GetWritePos()           { return &m_Data[m_ReadWritePos]; }
 #endif
     // LT1 message and packet-state accessors, used by sm_SaveObjectData,
     // sm_RestoreNextObject and the message handlers (Shogo Linux symbols).
@@ -252,18 +254,11 @@ public:
 		return 0;
 	}
 
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__PACKET_ACCESSORS__)
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__PACKET_ACCESSORS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
     D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
     DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
     float   ReadFloat()             {return ReadType((float)0);}
-#endif
-
-#ifdef __LMESSAGE_PACKET_ACCESSORS__
-    // Shogo Linux CPacket typed writers, used by LMessageImpl and file transfer.
-    void    WriteWord(D_WORD val)    {WriteType(val);}
-    void    WriteDWord(DDWORD val)   {WriteType(val);}
-    void    WriteFloat(float val)    {WriteType(val);}
 #endif
 
 public:

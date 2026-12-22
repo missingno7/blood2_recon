@@ -34,6 +34,7 @@
 #include "cpp_client_de.h"
 #include "concommand.h"
 #include "stringmgr.h"
+#include "file_ref.h"
 #include "physics_lt.h"
 #include "impl_common.h"
 #include "moveobject.h"
@@ -270,18 +271,18 @@ DBOOL ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pIn
 
 
 // The client tick counters (Jupiter client_ticks.cpp names; OURS: g_Ticks_Lighting).
-DDWORD	g_Ticks_Total;
-DDWORD	g_Ticks_ServerUpdate;
-DDWORD	g_Ticks_ClientShell;
-DDWORD	g_Ticks_NetUpdate;
-DDWORD	g_Ticks_Render;
-DDWORD	g_Ticks_Render_Objects;
-DDWORD	g_Ticks_Render_ParticleSystems;
-DDWORD	g_Ticks_Render_Sprites;
-DDWORD	g_Ticks_Render_WorldModels;
-DDWORD	g_Ticks_Render_Models;
-DDWORD	g_Ticks_Lighting;
-DDWORD	g_Ticks_Sound;
+DDWORD	g_Ticks_NetUpdate = 0;
+DDWORD	g_Ticks_Render_WorldModels = 0;
+DDWORD	g_Ticks_Render_Models = 0;
+DDWORD	g_Ticks_Total = 0;
+DDWORD	g_Ticks_Sound = 0;
+DDWORD	g_Ticks_Lighting = 0;
+DDWORD	g_Ticks_ServerUpdate = 0;
+DDWORD	g_Ticks_Render_ParticleSystems = 0;
+DDWORD	g_Ticks_Render_Sprites = 0;
+DDWORD	g_Ticks_Render = 0;
+DDWORD	g_Ticks_ClientShell = 0;
+DDWORD	g_Ticks_Render_Objects = 0;
 
 extern int		g_ShowTickCounts;		// Client.exe 0x902c0 (J) name (console variable)
 extern DDWORD	g_MoveObjectTicks;		// MoveObject.cpp (A)
@@ -345,7 +346,7 @@ void ctik_ShowTickStatus()
 			g_IntersectTicks, g_nIntersectCalls, g_IntersectLength / (float)g_nIntersectCalls);
 	}
 
-		con_WhitePrintf(g_EmptyString);
+		con_WhitePrintf("");
 	}
 
 
@@ -375,9 +376,8 @@ struct DRGBColor
 	DBYTE		b, g, r, a;
 };
 
-// de_world_lt1.h has the complete 0x48 LightTable_t. A narrow shared
-// include changes world-loader and light-lookup code.
-typedef struct LightTable_t
+// Light grid at MainWorld_t +0x2c, as in de_world_lt1.h.
+struct LightTable_t
 {
 	DRGBColor	*m_pData;			// +0x00
 	DDWORD		m_nData;
@@ -387,7 +387,7 @@ typedef struct LightTable_t
 	DVector		m_BlockSize;		// +0x24
 	DVector		m_InvBlockSize;		// +0x30
 	DVector		m_LookupStart;		// +0x3c
-} LightTable;
+};
 
 struct Surface						// (A) name: the internal surface behind SurfaceData
 {
@@ -494,7 +494,7 @@ struct CIMainWorld
 	void		*m_pSurfaceEffects;
 	CIWorldBsp	*m_pWorldBsp;		// +0x04
 	DBYTE		m_FogTable[0x24];	// FogTable_t
-	LightTable	m_LightTable;		// +0x2c
+	LightTable_t	m_LightTable;		// +0x2c
 	DVector		m_ExtentsMin, m_ExtentsMax, m_ExtentsDiffInv;
 	BOOL		m_bLoaded;
 	DStream		*m_pWorldStream;
@@ -517,17 +517,10 @@ struct LMessageInfo
 };
 #define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 
-typedef struct FileRef_t			// (S) name
-{
-	int			m_FileType;			// +0x00
-	char		*m_pFilename;		// +0x04
-	D_WORD		m_FileID;			// +0x08 (A; sizeof 12 [LTClientDE::OpenFile frame])
-} FileRef;
-
 int			ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);		// Client.exe 0x28980 (S)
 BOOL		CalcMotion(MotionInfo *pInfo);								// 0x38c20 (S)
 void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
-DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef *pRef);			// 0x48b0 (S)
+DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pRef);			// 0x48b0 (S)
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
 
@@ -877,7 +870,7 @@ DRESULT ClientCommonLT::GetPointStatus(DVector *pPoint)
 // Light grid lookup (Shogo Linux name and parameter types, Client.exe 0x5650).
 // OURS: local names and declaration order inferred. The Linux sibling loads both
 // layers before interpolating each along Y and X, then combining them along Z.
-inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
+inline void w_DoLightLookup(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DRGBColor *pBase;
     DVector fSamplePt, inv, result;
@@ -988,7 +981,7 @@ DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
 
 DRESULT LTClientDE::OpenFile(char *pFilename, DStream **pStream)
 {
-	FileRef ref;
+	FileRef_t ref;
 
 	if(!pFilename || !pStream)
 	{
@@ -1393,7 +1386,7 @@ DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 
 DRESULT ci_SetModelHook(ModelHookFn fn, void *pUser)
 {
-	g_pClientMgr->m_ModelHookFn = (void*)fn;
+	g_pClientMgr->m_ModelHookFn = fn;
 	g_pClientMgr->m_ModelHookUser = pUser;
 	return LT_OK;
 }
@@ -1755,7 +1748,7 @@ void ci_ShutdownWithMessage(char *pMsg, ...)
 
 void ci_Shutdown()
 {
-	ci_ShutdownWithMessage(g_EmptyString);
+	ci_ShutdownWithMessage("");
 }
 
 
@@ -1900,7 +1893,7 @@ FileEntry* ci_GetFileList(char *pDirName)
 
 DRESULT ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen)
 {
-	FileRef ref;
+	FileRef_t ref;
 	DStream *pStream;
 	DRESULT dResult;
 
@@ -2242,7 +2235,7 @@ DRESULT ci_GetReverbProperties(ReverbProperties *pReverbProperties)
 
 DRESULT ci_PlaySound(PlaySoundInfo *pPlaySoundInfo)
 {
-	FileRef playSoundFileRef;
+	FileRef_t playSoundFileRef;
 
 	if(!g_pClientMgr)
 		return LT_ERROR;
@@ -2472,7 +2465,7 @@ char* ci_GetStringData(HSTRING hString)
 	if(hString)
 		return str_GetStringData(hString);
 	else
-		return g_EmptyString;
+		return "";
 	}
 
 
@@ -2645,11 +2638,11 @@ char* ci_GetVarValueString(HCONSOLEVAR hVar)
 
 // The global pan textures (sky shadow, fog): RenderStruct members g_Render.m_GlobalPans (GlobalPanInfo and
 // NUM_GLOBALPAN_TYPES: render_host_lt1.h), read by the renderer there.
-SharedTexture*	cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);	// Client.exe 0x1f90 (A,S) name
+SharedTexture*	cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef_t *pRef);	// Client.exe 0x1f90 (A,S) name
 
 DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)
 {
-	FileRef ref;
+	FileRef_t ref;
 	GlobalPanInfo *pInfo;
 
 	if(index >= NUM_GLOBALPAN_TYPES)
@@ -2893,7 +2886,6 @@ void ci_OffsetGlobalLightScale(DVector *pOffset)
 // What cm_AddObjectToClientWorld creates an object from (A InternalObjectSetup; LT1: one skin; 0x1c bytes
 // [ci_CreateObject frame]).
 // setupobject.h holds the shared 0x1c InternalObjectSetup_t.
-// Replacing the local FileRef declaration and including the setup header exposes a second FileRef_t definition.
 typedef struct InternalObjectSetup_t
 {
 	FileRef_t		m_Filename;			// +0x00
@@ -3270,7 +3262,7 @@ void		ps_AddParticles(ParticleSystem *pSystem, DDWORD nParticles,
 				DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);	// 0x43280 (S)
 void		ps_OptimizeParticles(ParticleSystem *pSystem);			// 0x43a40 (S)
 BOOL		pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles);	// 0x43b80 (S)
-DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef *pFilename, struct Sprite_t **ppSprite);	// 0x58970 (A,S)
+DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef_t *pFilename, struct Sprite_t **ppSprite);	// 0x58970 (A,S)
 void		spr_InitTracker(struct SpriteTracker_t *pTracker, struct Sprite_t *pSprite);	// 0x63c60 (S)
 
 DRESULT ci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius)
@@ -3402,7 +3394,7 @@ DBOOL ci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfT
 DRESULT ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename)
 {
 	PolyGrid *pGrid = (PolyGrid*)hObj;
-	FileRef ref;
+	FileRef_t ref;
 	DRESULT dResult;
 
 	if(!pGrid || pGrid->m_ObjectType != OT_POLYGRID)
@@ -3423,7 +3415,7 @@ DRESULT ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename)
 DRESULT ci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename)
 {
 	PolyGrid *pGrid = (PolyGrid*)hObj;
-	FileRef ref;
+	FileRef_t ref;
 
 	if(!pGrid || pGrid->m_ObjectType != OT_POLYGRID)
 		RETURN_ERROR(0, SetPolyGridEnvMap, DE_INVALIDPARAMS);

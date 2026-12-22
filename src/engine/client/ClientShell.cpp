@@ -107,7 +107,7 @@ typedef struct RenderContextInit_t
 // no sibling defines it and its address (between ClientMgr.obj's g_pClientMgr and this unit's g_pClientShell) fits
 // ClientMgr.cpp equally well.
 MainWorld *g_pServerWorld;
-extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (OURS: name)
+extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (Shogo Linux name)
 
 // Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
 extern DDWORD g_Ticks_ServerUpdate;				// Client.exe 0x48f6e0

@@ -10,6 +10,8 @@
 #include "object_type_fns.h"
 #include "world_node.h"
 
+D_WORD g_OMCurFrameCode = 1;
+
 // Sentinel for the list of object managers.
 DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
@@ -306,7 +308,6 @@ ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
  {ContainerInit,BaseTerm,ContainerGetCenter,WorldModelGetRadius}
 };
 
-D_WORD g_OMCurFrameCode = 1;
 
 typedef void (*OMTypeInitFn)(ObjectMgr *, ObjectCreateStruct *, DObject *);
 typedef void (*OMTypeTermFn)(ObjectMgr *, DObject *);

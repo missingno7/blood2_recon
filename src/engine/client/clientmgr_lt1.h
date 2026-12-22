@@ -258,7 +258,7 @@ public:
     BOOL            m_bTrackingInputDevices;    // +0x1014 [clientde_impl ci_StartDeviceTrack] (A)
     SharedTexture   *m_pMasterPalette;          // +0x1018 [ClientMgr.cpp cm_SetMasterPalette] (ours: name)
     DDWORD          m_SoftSkyTextures[6];       // +0x101c [ClientMgr.cpp cm_Init: zeroed]
-    void            *m_ModelHookFn;             // +0x1034 [ClientMgr.cpp TermClientShellDE, cm_Render] ModelHookFn (A)
+    ModelHookFn      m_ModelHookFn;             // +0x1034 [ClientMgr.cpp TermClientShellDE, cm_Render]
     void            *m_ModelHookUser;           // +0x1038 (A)
     BOOL            m_bRendering;               // +0x103c [ClientMgr.cpp cm_Render] (A)
     BOOL            m_bNotifyRemoves;           // +0x1040 [ClientMgr.cpp cm_Init, ~CClientMgr] (A)

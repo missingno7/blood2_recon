@@ -382,8 +382,8 @@ FileEntry*  sf_GetFileList(ServerFileMgr *pMgr, char *pDirName);        // 0x206
 void        BPrint(char *pMsg, ...);                                     // 0x27f6e (S)
 
 // Sphere search counters reported by ServerMgr.cpp.
-DDWORD      g_SphereFindTicks;              // Server.dll 0x4f58c (ours: name)
-DDWORD      g_SphereFindCount;              // 0x4f590 (A name)
+extern DDWORD      g_SphereFindTicks;
+extern DDWORD      g_SphereFindCount;
 
 void si_SetupServerDE(ServerDE *pServerDE);
 
@@ -2576,7 +2576,7 @@ static char* si_GetObjectName(HOBJECT hObject)
     if(hObject && hObject->sd->m_hName)
         return (char*)hs_GetElementKey(hObject->sd->m_hName, NULL);
 
-    return g_EmptyString;
+    return "";
 }
 
 static void si_SetNextUpdate(HOBJECT hObj, DFLOAT nextUpdate)
@@ -2830,20 +2830,18 @@ static void si_SetLightColor(HOBJECT hObj, float r, float g, float b)
 
 static float si_GetLightRadius(HOBJECT hObj)
 {
-    DObject *pObj = hObj;
-    if(pObj->m_ObjectType == OT_LIGHT)
-		return ((DynamicLight*)pObj)->m_LightRadius;
+    if(hObj->m_ObjectType == OT_LIGHT)
+		return ((DynamicLight*)hObj)->m_LightRadius;
 
 		return 1.0f;
 }
 
 static void si_SetLightRadius(HOBJECT hObj, float radius)
 {
-    DObject *pObj = hObj;
-    if(pObj->m_ObjectType == OT_LIGHT)
+    if(hObj->m_ObjectType == OT_LIGHT)
 	{
-		((DynamicLight*)pObj)->m_LightRadius = radius;
-		SetObjectChangeFlags(g_pServerMgr, pObj, CF_RENDERINFO);
+		((DynamicLight*)hObj)->m_LightRadius = radius;
+		SetObjectChangeFlags(g_pServerMgr, hObj, CF_RENDERINFO);
 	}
 }
 
@@ -3016,7 +3014,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     theStruct.m_Scale.Init(1.0f, 1.0f, 1.0f);
     theStruct.m_Rotation.m_Spin = 1.0f;
     strncpy(theStruct.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
-    strncpy(theStruct.m_SkinName, pSkinName ? pSkinName : g_EmptyString, MAX_CS_FILENAME_LEN);
+    strncpy(theStruct.m_SkinName, pSkinName ? pSkinName : "", MAX_CS_FILENAME_LEN);
 
     BackupExtraData(hObj, &backup);
     sm_TermExtraData(g_pServerMgr, hObj);

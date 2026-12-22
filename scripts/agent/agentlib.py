@@ -822,12 +822,14 @@ def fragment(path):
 
 
 def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
-                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
+                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None,
+                      rebound_code=None):
     return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
                                register=ROOT / syntax_gate.REGISTER, configurations=configurations,
                                macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
                                related_sources=related_sources, new_configurations=new_configurations,
-                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code)
+                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code,
+                               rebound_code=rebound_code)
 
 
 def syntax_include_dirs(specs):
@@ -897,6 +899,14 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
         return measured(path, final, frozenset(names))
 
     @functools.lru_cache(maxsize=None)
+    def rebound(units, path, data, names):
+        import expansion
+        return expansion.ordinary(path, data, names, syntax_gate.SPECIAL, root, units)
+
+    def rebound_code(origin, path, data, names):
+        return rebound(frozenset(graph(True).get(origin, ())) & frozenset(graph(True).get(path, ())), path, data, frozenset(names))
+
+    @functools.lru_cache(maxsize=None)
     def unreached(path, data, word, images):
         import expansion
         return expansion.absent(path, data, word, root, graph(True).get(path, ()), images)
@@ -913,7 +923,8 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
                              related_sources=related_sources, new_configurations=new_configurations,
                              reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None,
                              ordinary_code=ordinary_code if root != Path(ROOT) else None,
-                             absent_code=absent_code if root != Path(ROOT) else None)
+                             absent_code=absent_code if root != Path(ROOT) else None,
+                             rebound_code=rebound_code if root != Path(ROOT) else None)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -1162,7 +1173,7 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'delete_header', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
              'declare_not_linked', 'declare_alias')
 CLASS_PATTERN = r're:^\?\?_G'                            # ICL's scalar deleting destructor of a named class
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
@@ -1390,6 +1401,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
+         delete_header {file}: retires a header that no TU of any suite includes any more (delta_tree refuses it otherwise);
          add_modules {tu, modules: [image], cflags: {image: flags} (optional)}: the TU is also built for those images of the
              suite (the inverse of drop_modules). It owns no fact there yet; locate_functions adds the locators;
          drop_modules {tu, modules: [image]}: the TU stops building for those images once it owns no fact (locator,
@@ -1732,6 +1744,12 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
             report['dropped'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'modules': list(mods),
                                       'remaining': list(t['modules']), 'settings': settings})
             touch(t)
+        elif kind == 'delete_header':
+            _delta_fields(op, ('op', 'file'), what)
+            header = op.get('file')
+            if not (isinstance(header, str) and header.lower().endswith('.h') and header.startswith(SOURCE_TREES)):
+                raise ValueError('Manifest delta %s: file names one header of the source tree' % what)
+            report['deleted'].append(header)
         else:
             _delta_fields(op, ('op', 'tu', 'delete_source'), what)
             t = _delta_tu(out, op.get('tu'), what)
@@ -2067,9 +2085,9 @@ def delta_scope(scope, info):
                 dropped=[(m, d['obj']) for d in info.get('dropped', []) for m in d['modules']])
 
 
-def delta_tree(root, info):
-    """Finish a scratch tree populated with a delta's manifest and new sources (scratch.tree(man=, overrides=)): delete
-    the sources it retires, refused while a manifest TU still includes them, and require every TU's source."""
+def delta_retire(root, info):
+    """Delete the files a delta retires from the scratch tree ROOT, which already holds the candidate's edits. Refused
+    while a manifest TU still includes one."""
     root = Path(root)
     if info['deleted']:
         graph = dependency_graph(root)
@@ -2078,6 +2096,12 @@ def delta_tree(root, info):
             raise ValueError('Manifest delta deletes sources that manifest TUs still include: %s' % used)
         for rel in info['deleted']:
             (root / rel).unlink()
+
+
+def delta_tree(root, info):
+    """Require every TU's source in a scratch tree populated with a delta's manifest and new sources (scratch.tree(man=,
+    overrides=))."""
+    root = Path(root)
     missing = [tu_key(t) for s in suites.SUITES for t in suites.manifest(s, root)['translation_units']
                if not (root / tu_text_path(t)).is_file()]
     if missing:

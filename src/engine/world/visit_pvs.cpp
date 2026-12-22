@@ -12,8 +12,10 @@
 #include "de_world_lt1.h"
 #include "visit_pvs_request.h"
 
-VisitPVSRequest *g_pVisitPVSRequest;
-DObject **g_pMaxStackPos;
+VisitPVSRequest *g_pVisitPVSRequest = NULL;
+static DDWORD g_TraverseBit = 0;
+static BYTE *g_TraverseData = NULL;
+DObject **g_pMaxStackPos = NULL;
 
 void DummyIterateObject(DObject *pObject, void *pUser)
 {
@@ -38,9 +40,6 @@ struct VisitFastNodeView
     Node *m_pNode;
     VisitFastNodeView *m_Sides[2];
 };
-
-static DDWORD g_TraverseBit;
-static BYTE *g_TraverseData;
 
 static inline BYTE ReadTraverseBit()
 {

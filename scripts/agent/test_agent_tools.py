@@ -14,7 +14,7 @@ import progress as G
 import knowledge as K
 
 PIN = None
-FUNC = '?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z'     # seeded engine_avp2 bindmgr.cpp, EXACT in both modules
+FUNC = '?bm_BindModule@@YAHPBDPAPAV__HBINDMODULE@@@Z'     # seeded engine_avp2 bindmgr.cpp, EXACT in both modules
 FAST = '--fast' in sys.argv
 
 

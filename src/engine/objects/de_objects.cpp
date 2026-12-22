@@ -98,12 +98,12 @@ static Node_t _g_OutNode(NF_OUT);
 Node_t *NODE_IN = &_g_InNode;
 Node_t *NODE_OUT = &_g_OutNode;
 
-static int          g_FilterSide;
-static int          g_FilterPoint;
-static LeafLink     *g_pFilterLink;
-static StructBank   g_LeafLinkBank;
-static int          g_ObjInitCount;
 
+static LeafLink     *g_pFilterLink = NULL;
+static int          g_FilterSide = 0;
+static int          g_FilterPoint = 0;
+static DECLARE_STRUCTBANK(g_LeafLinkBank)
+static int          g_ObjInitCount = 0;
 void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat);
 
 void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,

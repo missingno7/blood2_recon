@@ -188,6 +188,24 @@ class ApplyTests(unittest.TestCase):
             apply([{'op': 'move_functions', 'from': TWO, 'to': ONE, 'functions': ['h']},
                    {'op': 'remove_tu', 'tu': TWO, 'delete_source': True}], others={TWO})
 
+    def test_a_retired_header_is_deleted_only_when_no_unit_includes_it(self):
+        header = A.SOURCE_TREES[0] + 'old.h'
+        man = json.loads(json.dumps(MAN))
+        run = lambda ops, there=(ONE, TWO, header): A.apply_delta(man, {'version': 1, 'ops': ops}, lambda rel: rel in there)
+        _, report = run([{'op': 'delete_header', 'file': header}])
+        self.assertEqual(report['deleted'], [header])
+        with self.assertRaisesRegex(ValueError, 'cannot delete'):
+            run([{'op': 'delete_header', 'file': header}], (ONE, TWO))
+        for name in (ONE, 'docs/old.h', None):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'one header of the source tree'):
+                run([{'op': 'delete_header', 'file': name}])
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / header).parent.mkdir(parents=True)
+            (Path(d) / header).write_text('int x;')
+            with mock.patch.object(A, 'dependency_graph', return_value={header: {('a', ONE)}}), self.assertRaisesRegex(ValueError, 'still include'):
+                A.delta_retire(d, {'deleted': [header]})
+            self.assertTrue((Path(d) / header).exists())
+
 
 class DeclareNotLinkedTests(unittest.TestCase):
     DETAIL = {'reason': 'the emitted copy has no native out-of-line body',
@@ -1700,10 +1718,11 @@ class ScopeTreeTests(unittest.TestCase):
             (root / ONE).write_text('#include "two.cpp"\n')
             (root / TWO).write_text('int h;\n')
             info = dict(report, manifest=merged)
+            A.delta_tree(root, info)                                    # the candidate's edits are still to come
             with self.assertRaisesRegex(ValueError, 'still include'):
-                A.delta_tree(root, info)
+                A.delta_retire(root, info)
             (root / ONE).write_text('int f;\n')
-            A.delta_tree(root, info)
+            A.delta_retire(root, info)
             self.assertFalse((root / TWO).exists())
             (root / ONE).unlink()
             with self.assertRaisesRegex(ValueError, 'without source'):

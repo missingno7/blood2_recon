@@ -3,6 +3,7 @@
 # Shared or folded addresses need a native owner. See the manifest locators.
 # Objects without a code anchor use the default order. See the linked programs audit.
 animtracker.obj # 0x1000
+bdefs.obj # .data 0x850d0 g_ReturnErrString
 bindmgr.obj # 0x14d0
 c_util.obj # 0x1600
 cobject_wave.obj # 0x1bf0

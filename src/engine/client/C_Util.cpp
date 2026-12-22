@@ -44,8 +44,8 @@ inline BOOL IsConnectionFucked(CBaseConn *pConn)
 {
     if(!pConn)
         return FALSE;
-    if(pConn->m_Incoming.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
-       pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3)
+    if(pConn->m_Incoming.GetSize() > g_CV_ConnTroubleCount3 ||
+       pConn->m_SendQueue.GetSize() > g_CV_ConnTroubleCount3)
         return TRUE;
     if(g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > (float)g_CV_SendBandwidth)
         return TRUE;
@@ -179,7 +179,6 @@ BOOL ps_EndUpdatingPositions(ParticleSystem_t *);
 #include "client_filemgr.h"
 #include "file_codes.h"
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
-void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);
 void obj_SetupWorldModelTransform(WorldModelInstance_t *);

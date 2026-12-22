@@ -103,6 +103,19 @@ void vm_FunctionCall()
 #undef isalnum
 extern "C" int isalnum(int);
 
+static void vm_String();
+void vm_Number();
+static void vm_Variable();
+static void vm_ConsoleVariable();
+
+static void (*g_Ops[LASM_NUM_OPS])() = {
+    vm_FunctionCall,
+    vm_String,
+    vm_Number,
+    vm_Variable,
+    vm_ConsoleVariable
+};
+
 static inline int IsValidNameChar(char c)
 {
     if (isalnum(c))
@@ -557,13 +570,6 @@ unsigned long lasm_RunFunction(LFunction_t *function)
     g_FnState.code = function->compiled;
     g_FnState.code_end = function->compiled + function->compiled_size;
 
-    static void (*g_Ops[LASM_NUM_OPS])() = {
-        vm_FunctionCall,
-        vm_String,
-        vm_Number,
-        vm_Variable,
-        vm_ConsoleVariable
-    };
     while (g_FnState.code < g_FnState.code_end)
     {
         unsigned char opcode = *(unsigned char *)g_FnState.code;

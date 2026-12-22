@@ -27,19 +27,10 @@ struct ActionDef {
     ActionDef() { m_pPrev = m_pNext = this; }
 };
 ActionDef g_ActionDefHead;
-static LPDIRECTINPUT g_pDirectInput;
 struct DeviceDef;
-static DeviceDef *g_pDeviceHead;
-static ConsoleState		*g_pInputConsoleState;
-static HWND g_InputHWND;
 // OURS: AVP2/LT1 callback state view; names and global identity remain hypotheses.
-static BOOL g_bLookingForSpecial;
-static unsigned long g_SpecialType;
 static unsigned long g_nSpecialOffset;
 static GUID g_SpecialGuid;
-static BOOL g_bSpecialGuid;
-static BOOL g_bFoundObject;
-static DIDEVICEOBJECTINSTANCE g_DeviceEnumFindings;
 
 
 // OURS: measured 0x0c-byte console-variable node; the native class spelling is unknown.
@@ -63,7 +54,6 @@ public:
     void SetFloat(float);
     float GetFloat();
 };
-static CTriggerActionConsoleVar *g_lstTriggerActionConsoleVariables;
 
 // OURS: measured Blood II input-device view for the debug/device-list tail.
 // DeviceDef: the recovered region supports the 0x300-byte LT1 layout below.
@@ -197,9 +187,19 @@ extern int g_DebugLevel;
 // CV names follow seed ancestry; InputRate DWORD identity at 0x90290 remains provisional.
 extern long g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
 struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; CJoystickEffect *m_pNext; };
-static CJoystickEffect *g_pJoystickEffects;
-static DeviceDef *g_pCurrentEnumDevice;
 static TriggerObject g_TriggerHead;
+static unsigned long g_SpecialType = 0;
+static BOOL g_bFoundObject = FALSE;
+static BOOL g_bLookingForSpecial = FALSE;
+static BOOL g_bSpecialGuid = FALSE;
+static DIDEVICEOBJECTINSTANCE g_DeviceEnumFindings = {0};
+static ConsoleState		*g_pInputConsoleState = 0;
+static CTriggerActionConsoleVar *g_lstTriggerActionConsoleVariables = NULL;
+static HWND g_InputHWND = NULL;
+static LPDIRECTINPUT g_pDirectInput = NULL;
+static DeviceDef *g_pDeviceHead = NULL;
+static CJoystickEffect *g_pJoystickEffects = NULL;
+static DeviceDef *g_pCurrentEnumDevice = NULL;
 int input_EnableDevice(InputMgr_t*,char*);
 static int input_ClearInput();
 void input_Term(InputMgr_t*);

@@ -1257,22 +1257,6 @@ engine	__NETMGR_PACKET_ACCESSORS__	src/engine/server/ServerMgr.cpp	changes code	
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/server/s_client.cpp	changes code	7	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Client.exe CPacket::NumBytesToWrite 0x46210 (+0x2 33->66) | Client.exe WriteEndUpdateInfo 0x47d60 (+0x124 08->01)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/server/serverde_impl.cpp	changes code	5	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x23 02->01) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/server/slmessagehelper.cpp	changes code	2	Client.exe SLMessageHelper::WriteHStringArgList 0x5d220 (+0x171 10->02) | Client.exe EVDefaultCache::?$CMoArray::Insert 0x102c0 (+0x40 01->08)
-engine	__NETMGR_SESSION_API__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
-engine	__NETMGR_SESSION_API__	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
-engine	__NETMGR_SESSION_API__	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x0 8b->83)
-engine	__NETMGR_SESSION_API__	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	__NETMGR_SESSION_API__	src/engine/effects/effects.cpp	changes code	2	Client.exe Pan_Update 0x22c50 (+0x93 59->01) | Client.exe Rotate_Init 0x22d40 (+0x3c 14->1c)
-engine	__NETMGR_SESSION_API__	src/engine/networking/NetMgr.cpp	changes code	1	Server.dll CNetMgr::CheckUnguaranteedInternal 0x1995a (+0xd0 34->38)
-engine	__NETMGR_SESSION_API__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
-engine	__NETMGR_SESSION_API__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
-engine	__NETMGR_SESSION_API__	src/engine/objects/de_objects.cpp	changes code	2	Server.dll obj_FindMinimumNode 0x82fc (+0x14 04->08) | Client.exe obj_FindMinimumNode 0x1cd50 (+0x20 04->08)
-engine	__NETMGR_SESSION_API__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
-engine	__NETMGR_SESSION_API__	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
-engine	__NETMGR_SESSION_API__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
-engine	__NETMGR_SESSION_API__	src/engine/server/SMoveAbstract.cpp	changes code	1	Server.dll SMoveAbstract::MoveAttachments 0x28ca7 (+0x3e 8d->8b)
-engine	__NETMGR_SESSION_API__	src/engine/server/S_Net.cpp	changes code	3	Server.dll OnSoundUpdatePacket 0x1e98d (+0x15 34->38) | Server.dll OnClientUpdatePacket 0x1ea01 (+0x114 34->38) | Client.exe sm_AddOrQueueClientMessage 0x4aa10 (+0x15 86->84)
-engine	__NETMGR_SESSION_API__	src/engine/server/s_client.cpp	changes code	3	Client.exe sm_TellClientToPreloadStuff 0x45df0 (+0x287 c0->c9) | Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	__NETMGR_SESSION_API__	src/engine/server/serverde_impl.cpp	changes code	5	Server.dll w_DoLightLookup 0x2121d (+0x220 f4->e8) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_GetAttachedModelNodeTransform 0x249e6 (+0xd0 d0->e8)
 engine	__PACKET_ACCESSORS__	src/engine/audio/SoundInstance.cpp	changes code	3	Client.exe CSoundInstance::UpdateTimer 0x5f0a0 (+0x4d 7e->6e) | Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d) | Client.exe C3DSoundInstance::UpdateOutput 0x60200 (+0x1fb 45->47)
 engine	__PACKET_ACCESSORS__	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
 engine	__PACKET_ACCESSORS__	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
@@ -1571,7 +1555,6 @@ engine	g_DLinkBank	src/engine/server/servermgr_lt1.h	not tested	0
 engine	g_DLinkBank	src/engine/world/FullIntersectLine.cpp	not tested	0	
 engine	g_DebugLevel	src/engine/core/bdefs.h	not tested	0	
 engine	g_DebugLevel	src/engine/input/input.cpp	not tested	0	
-engine	g_EmptyString	src/engine/core/bdefs.h	declared once	0	
 engine	g_IntersectLength	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_IntersectTicks	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_ModelAnimationMemory	src/engine/core/memorywatch.cpp	not tested	0	

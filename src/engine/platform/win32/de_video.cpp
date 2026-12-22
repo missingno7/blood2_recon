@@ -21,18 +21,19 @@ typedef void (__stdcall *SmackNextFrameFn)(Smack *);
 #include "dsys_interface.h"
 #include "mss.h"
 
-static Smack *g_pSmack;
-static IDirectDrawSurface4 *g_pVideoSurface, *g_pBackBuffer;
-static HMODULE g_hSmackDLL;
-static SmackSoundUseMSSFn g_SmackSoundUseMSS;
-static SmackOpenFn g_SmackOpen;
-static SmackCloseFn g_SmackClose;
-static SmackWaitFn g_SmackWait;
-static SmackToBufferFn g_SmackToBuffer;
-static SmackDoFrameFn g_SmackDoFrame;
-static SmackNextFrameFn g_SmackNextFrame;
-static RECT g_VideoRect;
-static DWORD g_VideoFlags;
+static SmackWaitFn g_SmackWait = NULL;
+static HMODULE g_hSmackDLL = NULL;
+static SmackOpenFn g_SmackOpen = NULL;
+static SmackSoundUseMSSFn g_SmackSoundUseMSS = NULL;
+static IDirectDrawSurface4 *g_pBackBuffer = NULL;
+static SmackNextFrameFn g_SmackNextFrame = NULL;
+static RECT g_VideoRect = {0};
+static SmackDoFrameFn g_SmackDoFrame = NULL;
+static DWORD g_VideoFlags = 0;
+static SmackToBufferFn g_SmackToBuffer = NULL;
+static IDirectDrawSurface4 *g_pVideoSurface = NULL;
+static SmackCloseFn g_SmackClose = NULL;
+static Smack *g_pSmack = NULL;
 extern RenderStruct_t g_Render;        // Client 0x91158; GetHook is renderer slot +0x98
 class CSoundMgr;
 CSoundMgr *GetSoundMgr();

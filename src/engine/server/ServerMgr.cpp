@@ -29,12 +29,13 @@
 // Server object bank element size (sb_Init in CServerMgr).
 LT1_CHECKSIZE(SObjData, 0x4c)
 
-// Globals defined by this unit (Shogo Linux server.dll: static initializer keyed to g_pServerMgr follows
-// CServerMgr::SetupPacket; Blood II Server.dll .bss 0x4f5c0/0x4f5c4 after g_DLinkBank). g_ObjectMemory
-// (0x4f588) placement in this unit is OURS (Linux neighbours g_DLinkBank; owner not proven).
-CServerMgr *g_pServerMgr;
-CClassMgr *g_pClassMgr;
-DDWORD g_ObjectMemory;
+// Server.dll 0x4f588, next to the timing counters and DLink bank in this unit.
+DDWORD g_ObjectMemory = 0;
+DDWORD g_SphereFindTicks = 0;
+DDWORD g_SphereFindCount = 0;
+DDWORD g_IntersectTicks = 0;
+DDWORD g_nIntersectCalls = 0;
+float g_IntersectLength = 0.0f;
 
 
 // ----------------------------------------------------------------------- //
@@ -50,6 +51,9 @@ DDWORD g_ObjectMemory;
 #ifdef DE_SERVER_COMPILE
 ObjectBank<DLink> g_DLinkBank;
 #endif
+
+CServerMgr *g_pServerMgr = NULL;
+CClassMgr *g_pClassMgr = NULL;
 
 
 // ----------------------------------------------------------------------- //
@@ -167,8 +171,8 @@ void sm_FreeID(CServerMgr *pServerMgr, DLink *pIDLink)
 // Init/term.
 // ----------------------------------------------------------------------- //
 
-// Compression tables loaded at startup (Server.dll 0x49ef8; names ours).
-char *g_CompressionTableNames[NUM_COMPRESSION_TABLES] =
+// Compression tables loaded at startup (Server.dll 0x49ef8; g_CFilenames in the Shogo Linux server).
+char *g_CFilenames[NUM_COMPRESSION_TABLES] =
 {
     "Net_G.tbl",
     "Net_UG.tbl"
@@ -288,7 +292,7 @@ BOOL CServerMgr::Init()
         m_pCompressStreams[i] = NULL;
         m_pCompressors[i] = NULL;
 
-        m_pCompressStreams[i] = streamsim_MemStreamFromFile(g_CompressionTableNames[i]);
+        m_pCompressStreams[i] = streamsim_MemStreamFromFile(g_CFilenames[i]);
         if(m_pCompressStreams[i])
         {
             m_pCompressors[i] = new Huffman;
@@ -304,7 +308,7 @@ BOOL CServerMgr::Init()
         }
         else
         {
-            dsi_PrintToConsole("Unable to find %s, packets won't be compressed.", g_CompressionTableNames[i]);
+            dsi_PrintToConsole("Unable to find %s, packets won't be compressed.", g_CFilenames[i]);
         }
     }
 
@@ -933,8 +937,6 @@ void CServerMgr::RemoveSounds()
 
 extern DDWORD   g_MoveObjectTicks;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
-extern DDWORD   g_SphereFindTicks;          // serverde_impl.cpp 0x4f58c
-extern DDWORD   g_SphereFindCount;          // serverde_impl.cpp 0x4f590
 DRESULT     ProcessIncomingPackets(CServerMgr *pServerMgr);         // S_Net.cpp 0x1e854
 DRESULT     sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime);  // s_record.cpp 0x1fdd2
 DRESULT     sm_DemoRecordFrame(CServerMgr *pServerMgr, DDWORD frameTime);      // s_record.cpp 0x1fb52

@@ -256,6 +256,7 @@ def prepare_candidate(root, man, scope, path, patch, unit=None):
         A.delta_defined(root, unit)
         changes.update({rel: (b'', (root / rel).read_bytes()) for rel in unit['files']})
         changes.update({rel: ((A.ROOT / rel).read_bytes(), b'') for rel in unit['deleted']})
+        A.delta_retire(root, unit)
     reconfigured = bool(unit and any(op['op'] in ('add_tu', 'remove_tu', 'add_modules', 'drop_modules', 'set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs')
                                      for op in unit['value']['ops']))
     A.core_source_syntax(changes, root, bodies=[data.decode('latin-1')] if kind == 'body' else (),

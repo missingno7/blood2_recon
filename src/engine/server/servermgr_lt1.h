@@ -1147,7 +1147,7 @@ void        sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 void sm_TermConsoleCommands(ConsoleState *pState);
 void        str_ShowAllStringsAllocated(void (*fn)(char *pString, void *pUser), void *pUser);  // stringmgr.cpp
 void        _ServerStringWhine(char *pString, void *pUser);             // ServerMgr.cpp 0x2662c (S)
-extern char *g_CompressionTableNames[NUM_COMPRESSION_TABLES];          // Server.dll 0x49ef8 (ours: name)
+extern char *g_CFilenames[NUM_COMPRESSION_TABLES];          // Server.dll 0x49ef8 (Shogo Linux name)
 
 // S_Net.cpp neighbours (engine strand).
 typedef DRESULT (*ServerPacketHandlerFn)(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);
