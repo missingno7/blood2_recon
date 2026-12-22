@@ -27,15 +27,9 @@
 	{
 	public:
 
-						CPlayList()
-						{
-							m_Link.m_pData = this;
-							m_dwCurSong = (DWORD)-1;
-							m_bLooping = FALSE;
-							m_dwReserved = 0;
-						}
+						CPlayList();
 
-						~CPlayList() { Term(); }
+						~CPlayList();
 
 		BOOL			Init(char *pszName)
 		{
@@ -197,6 +191,20 @@
 		DLink			m_Head;				// +0x00
 		CPlayList		*m_pCurPlayList;	// +0x0c
 	};
+
+
+	inline CPlayList::CPlayList()
+	{
+		m_Link.m_pData = this;
+		m_dwCurSong = (DWORD)-1;
+		m_bLooping = FALSE;
+		m_dwReserved = 0;
+	}
+
+	inline CPlayList::~CPlayList()
+	{
+		Term();
+	}
 
 
 #endif  // __JUKEBOX_H__

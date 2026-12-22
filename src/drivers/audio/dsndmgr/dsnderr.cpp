@@ -6,8 +6,8 @@
 //   recovered     : both functions, the error table (case order = the debug build's case bodies),
 //                   all strings, buffer sizes, the assert at line 225 (debug build); proven by the
 //                   release softsnd.dll (scripts/build_drivers.py).
-//   ours          : names, comments; the size of the title buffer (<= 12 bytes by the layout of
-//                   both builds' .bss; never written by any linked code, so it is always "").
+//   ours          : names and comments. The empty prefix at 0x1974c (debug 0x41dac) is never
+//                   written. At most four bytes precede the following CRT storage.
 //   class         : DEBUG_BUILD_GUIDED
 //   semantics     : all four switches are off by default and DSoundMgrSetErrorOutput is not linked
 //                   into softsnd.dll, so in the shipping driver every DirectSound error is silent.
@@ -18,11 +18,11 @@
 #include "dsndmgr.h"
 
 
-static BOOL	g_bErrDebugOutput;
-static BOOL	g_bErrMessageBox;
-static BOOL	g_bErrBeep;
-static BOOL	g_bErrBreak;
-static char	g_szErrTitle[12];
+static BOOL	g_bErrDebugOutput = FALSE;
+static BOOL	g_bErrMessageBox = FALSE;
+static BOOL	g_bErrBeep = FALSE;
+static BOOL	g_bErrBreak = FALSE;
+static char	g_szErrTitle[] = "";
 
 
 // NOT LINKED in softsnd.dll.

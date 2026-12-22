@@ -47,9 +47,9 @@ Section.obj	?Stop@CSection@@QAEHK@Z	0x2c50	96	EXACT_MATCH	src/drivers/music/imam
 Section.obj	?Term@CSection@@QAEXXZ	0x2bb0	48	EXACT_MATCH	src/drivers/music/imamgr/Section.cpp
 crt_delete.obj	??3@YAXPAX@Z	0x2da0	16	EXACT_MATCH	ORIGINAL_BINARY_LIBRARY
 crt_new.obj	??2@YAPAXI@Z	0x2db0	16	EXACT_MATCH	ORIGINAL_BINARY_LIBRARY
-ima.obj	.text$x#15	0xa1a0	29	EXACT_MATCH	src/drivers/music/ima/ima.cpp
-ima.obj	.text$x#27	0xa1e0	24	EXACT_MATCH	src/drivers/music/ima/ima.cpp
-ima.obj	.text$x#56	0xa1c0	21	EXACT_MATCH	src/drivers/music/ima/ima.cpp
+ima.obj	.text$x#79	0xa1a0	29	EXACT_MATCH	src/drivers/music/ima/ima.cpp
+ima.obj	.text$x#87	0xa1c0	21	EXACT_MATCH	src/drivers/music/ima/ima.cpp
+ima.obj	.text$x#93	0xa1e0	24	EXACT_MATCH	src/drivers/music/ima/ima.cpp
 ima.obj	??0CImaMgr@@QAE@XZ	0x1a50	64	EXACT_MATCH	src/drivers/music/ima/ima.cpp
 ima.obj	??1?$CGLinkedList@PAVCMotif@@@@QAE@XZ	0x1ae0	16	EXACT_MATCH	src/drivers/music/ima/ima.cpp
 ima.obj	??1?$CGLinkedList@PAVCSection@@@@QAE@XZ	0x1ae0	16	EXACT_MATCH	src/drivers/music/ima/ima.cpp

@@ -61,15 +61,9 @@
 	{
 	public:
 
-						CSection()
-						{
-							m_szName[0] = 0;
-							m_bLooping = FALSE;
-							m_dwReserved = 0;
-							m_pSection = NULL;
-						}
+						CSection();
 
-		virtual			~CSection() { Term(); }
+		virtual			~CSection();
 
 		BOOL			Load(char *pszFileName);
 		void			Term();
@@ -198,19 +192,9 @@
 	{
 	public:
 
-						CImaMgr()
-						{
-							m_pCurSection = NULL;
-							m_hWnd = NULL;
-							m_pDLSCollection = NULL;
-							m_pNotifySink = NULL;
-							m_pfnSectionEnded = NULL;
-							m_pfnMotifEnded = NULL;
-							for(int i=0; i < IMA_MAX_BANDS; i++)
-								m_pBands[i] = NULL;
-						}
+						CImaMgr();
 
-						~CImaMgr() { Term(); }
+						~CImaMgr();
 
 		BOOL			Init(void *hWnd, BOOL bInitSynth, ImaNotifyFn pfnSectionEnded, ImaNotifyFn pfnMotifEnded);
 		void			Term();
@@ -266,6 +250,24 @@
 		ImaNotifyFn		m_pfnSectionEnded;		// +0x144
 		ImaNotifyFn		m_pfnMotifEnded;		// +0x148
 	};
+
+
+	inline CImaMgr::CImaMgr()
+	{
+		m_pCurSection = NULL;
+		m_hWnd = NULL;
+		m_pDLSCollection = NULL;
+		m_pNotifySink = NULL;
+		m_pfnSectionEnded = NULL;
+		m_pfnMotifEnded = NULL;
+		for(int i=0; i < IMA_MAX_BANDS; i++)
+			m_pBands[i] = NULL;
+	}
+
+	inline CImaMgr::~CImaMgr()
+	{
+		Term();
+	}
 
 
 #endif  // __IMAMGR_H__

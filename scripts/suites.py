@@ -123,6 +123,15 @@ def manifest(suite, root=ROOT):
         for k in ('include_dirs', 'translation_units'): out[k] += m.get(k, [])
     return out
 
+def fresh_pch(flags, obj):
+    # VC5 reusing a previous automatic PCH can change inline emission order.
+    # Give each compilation its own cache beside its object, as in build_all.
+    if '/YX' in flags:
+        pch = Path(obj).resolve().with_suffix('.pch')
+        pch.unlink(missing_ok=True)
+        return ['/Fp' + str(pch)]
+    return []
+
 def object_name(tu):
     return tu.get('obj') or (tu.get('object') or Path(tu['source']).stem) + '.obj'
 

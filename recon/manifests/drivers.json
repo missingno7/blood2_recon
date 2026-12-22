@@ -376,6 +376,24 @@
    ]
   },
   {
+   "source": "src/drivers/audio/softsound/diagnostics.cpp",
+   "modules": [
+    "softsnd.dll"
+   ],
+   "not_linked": {
+    "softsnd.dll": [
+     "?cnt_NumTicksPerSecond@@YAKXZ",
+     "?cnt_StartCounter@@YAXPAX@Z",
+     "?cnt_EndCounter@@YAKPAX@Z",
+     "?DebugOut@@YAXPADZZ"
+    ]
+   },
+   "cflags": {
+    "softsnd.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   },
+   "_doc": "Inferred diagnostics unit. Debug SoftSnd 1530..15e1 before the first initializer. Discarded in release."
+  },
+  {
    "source": "src/drivers/audio/softsound/softsound.cpp",
    "original": "D:\\proj\\DE\\Build\\SoftSound\\softsound.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
    "lib": "softsound",
@@ -427,7 +445,10 @@
    },
    "include_dirs": [
     "src/libraries/rezmgr"
-   ]
+   ],
+   "cflags": {
+    "softsnd.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/audio/softsound/sound.cpp",
@@ -459,7 +480,10 @@
    },
    "include_dirs": [
     "src/libraries/rezmgr"
-   ]
+   ],
+   "cflags": {
+    "softsnd.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/audio/softsound/soundbuffer.cpp",
@@ -477,7 +501,10 @@
    },
    "include_dirs": [
     "src/libraries/rezmgr"
-   ]
+   ],
+   "cflags": {
+    "softsnd.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/audio/softsound/voicemgr.cpp",
@@ -511,7 +538,10 @@
    },
    "include_dirs": [
     "src/libraries/rezmgr"
-   ]
+   ],
+   "cflags": {
+    "softsnd.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/music/ima/ima.cpp",
@@ -565,7 +595,10 @@
      "??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ": "0x1d20"
     }
    },
-   "include_dirs": []
+   "include_dirs": [],
+   "cflags": {
+    "ima.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/music/imamgr/ImaMgr.cpp",
@@ -603,14 +636,20 @@
      "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
     ]
    },
-   "include_dirs": []
+   "include_dirs": [],
+   "cflags": {
+    "ima.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/music/imamgr/ImaGuids.cpp",
    "modules": [
     "ima.dll"
    ],
-   "_doc": "Interface identifier block, ima.dll 0xb110, between the two vtables. File name inferred."
+   "_doc": "Interface identifier block, ima.dll 0xb110, between the two vtables. File name inferred.",
+   "cflags": {
+    "ima.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   },
   {
    "source": "src/drivers/music/imamgr/ImaNotifySink.cpp",
@@ -642,6 +681,9 @@
      "?Notify08@CImaNotifySink@@UAGJK@Z": "0x2b30",
      "?Notify17@CImaNotifySink@@UAGJK@Z": "0x2b30"
     }
+   },
+   "cflags": {
+    "ima.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
    }
   },
   {
@@ -658,7 +700,10 @@
      "?Stop@CSection@@QAEHK@Z": "0x2c50"
     }
    },
-   "include_dirs": []
+   "include_dirs": [],
+   "cflags": {
+    "ima.dll": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /YX"
+   }
   }
  ]
 }

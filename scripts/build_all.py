@@ -24,14 +24,16 @@ SYSTEM = {
     'Server.dll': 'winmm dplayx kernel32 user32 ole32 wsock32 dxguid uuid',
     'd3d.ren': 'ddraw winmm kernel32 user32 dxguid uuid',
     'soft.ren': 'ddraw kernel32 user32 dxguid uuid',
-    'softsnd.dll': 'kernel32 winmm user32 dsound dxguid uuid',
+    'softsnd.dll': 'kernel32 user32 dxguid uuid',
     'ima.dll': 'IMUSIC25 MSYNTH25 kernel32 uuid',
 }
 # Relative order after the import libraries. The placement of LIBCMT changes
 # which undefineds are seen in the first archive search (see link_layout.md).
 ARCHIVES = {
     'ima.dll': 'ImaMgr libcmt',                       # manager 1d50, CRT onexit 2cb0
-    'softsnd.dll': 'libcmt StdLith dsndmgr lith',      # 3bd0, ea10, eb40, 122d0
+    # WINMM timeGetTime at 14378 follows the first KERNEL32 group. The next pass places
+    # RtlUnwind 10c30, log 10c40, baselist 122d0 and DirectSoundCreate 12790.
+    'softsnd.dll': 'libcmt lith dsound StdLith dsndmgr winmm',
     'soft.ren': 'StdLith libmmt libcmt',              # 284c0, floor 28630, fpinit 28830
     'd3d.ren': 'StdLith libmmt libcmt',               # 41080, sqrt 411b0, chkstk 41450
     'Server.dll': 'StdLith libcmt rezmgr',            # 2bc70, sqrt 2c2b4, CRezItm 3d3b0
@@ -79,10 +81,8 @@ def command(suite, man, cfg, mod, tu, obj):
         defines = cfg.get('defines', []) + defines
     if suite == 'drivers':
         dirs = list(reversed(lib.get('include_dirs', []))) + cfg.get('include_dirs', []) + dirs
-    # Automatic PCH gives the 1000/1040 XCU pair and requests delete/new
-    # before the EH helpers. Sink callbacks follow OnMotifEnded (2ad0).
-    if mod == 'ima.dll' and tu['source'].endswith(('/ima.cpp', '/ImaNotifySink.cpp')):
-        flags += ['/YX', '/Fp' + str(Path(obj).with_suffix('.pch'))]
+    if '/YX' in flags:
+        flags.append('/Fp' + str(Path(obj).with_suffix('.pch')))
     intel = compiler.lower() == 'icl.exe'
     for d in dirs:
         if suites.local_include(d) and not (ROOT / d).is_dir():
@@ -190,7 +190,10 @@ def link_program(mod, man, objects, out, image):
         if name in IMPORT_TOOLS:
             import_library(name, out, log)
     libraries = ARCHIVES[mod].split()
-    if set(groups) - {'main'} != set(libraries) - {'libmmt', 'libcmt'}:
+    external = {'libmmt', 'libcmt'}
+    if mod == 'softsnd.dll':
+        external.update(('dsound', 'winmm'))
+    if set(groups) - {'main'} != set(libraries) - external:
         raise ValueError('Check archive membership for ' + mod)
     for g in groups:
         if g == 'main':

@@ -11,6 +11,7 @@ src/drivers/audio/dsndmgr/DSMStrmThread.cpp	project	GPL-2.0-or-later		8	2	5
 src/drivers/audio/dsndmgr/DSNDMGR.CPP	project	GPL-2.0-or-later		3	2	1
 src/drivers/audio/dsndmgr/dsnderr.cpp	project	GPL-2.0-or-later		0	3	0
 src/drivers/audio/dsndmgr/dsndmgr.h	project	GPL-2.0-or-later		2	2	1
+src/drivers/audio/softsound/diagnostics.cpp	project	GPL-2.0-or-later		0	0	0
 src/drivers/audio/softsound/softsound.cpp	project	GPL-2.0-or-later		1	5	4
 src/drivers/audio/softsound/softsound.h	project	GPL-2.0-or-later		29	19	10
 src/drivers/audio/softsound/sound.cpp	project	GPL-2.0-or-later		1	4	1

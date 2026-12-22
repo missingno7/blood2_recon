@@ -1537,9 +1537,11 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                                   all(isinstance(s, str) and s for s in syms)):
                 raise ValueError('Manifest delta %s: needs distinct from/to TUs and distinct function symbols' % what)
             only = _delta_modules(op, out, (src, dst), what)            # None: the facts and rows of every image move
-            if listed & set(syms):
-                raise ValueError('Manifest delta %s: moves %s a second time; state one move' % (what, sorted(listed & set(syms))))
-            listed.update(syms)
+            # Two units may each give up their own copy of a symbol. The same copy moves only once.
+            twice = sorted(s for s in syms if (tu_key(src), s) in listed)
+            if twice:
+                raise ValueError('Manifest delta %s: moves %s a second time; state one move' % (what, twice))
+            listed.update((tu_key(u), s) for u in (src, dst) for s in syms)
             away = [s for s in syms if _placed_in(placed, tu_key(src), s, only)]
             if away:
                 raise ValueError('Manifest delta %s: moves %s, which this delta locates in %s; locate it in the receiving TU '
@@ -1897,7 +1899,10 @@ def delta_moves(info, ledger):
         unknown = [s for s in rn['renames'] if (rn['op'], s) not in matched]
         # A symbol that only a not_linked / ignore fact names (now under its new name) has no accepted row: delta_kept
         # must find its protected baseline row instead. A plain name does not identify that row.
-        kept = [s for s in unknown if s.startswith('?') and {rn['renames'][s], undecorate(rn['renames'][s], True)} & absent]
+        # An exception handler has no name but its section number, which is exact, and no manifest fact.
+        handler = re.compile(r'\.text\$x#\d+').fullmatch
+        kept = [s for s in unknown if handler(s) and handler(rn['renames'][s]) or
+                s.startswith('?') and {rn['renames'][s], undecorate(rn['renames'][s], True)} & absent]
         info['kept_only'] += [(rn['op'], rn['obj'], s) for s in kept]
         unknown = [s for s in unknown if s not in kept]
         if unknown:

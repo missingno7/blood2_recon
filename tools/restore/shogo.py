@@ -2,6 +2,7 @@
 
   python tools/restore/shogo.py glx|soft|server NAME[,NAME...] [MAXLEN]   calls, data symbols, constants and compares of a function
   python tools/restore/shogo.py glx|soft|server --find REGEX              every symbol (function or data) that matches
+  python tools/restore/shogo.py glx|soft|server --data NAME [COUNT]       the variables around NAME in address order, which is the source order
 
 A second witness for names, call order and constants; other compiler and other game, so never a proof. The Mac build:
 python scripts/vc5phase.py maccalls NAME. The unoptimised debug server of Shogo 2.2 beta: python scripts/debug_sibling.py NAME."""
@@ -65,6 +66,13 @@ for x in syms:
 if sys.argv[2]=='--find':
     for x in sorted({(dm(x[0]),'function' if x[3]==2 else 'data',x[2]) for x in syms if x[3] in (1,2) and not x[0].startswith('_GLOBAL_.')}):
         if re.search(sys.argv[3],x[0]): print(x[1],x[2],x[0])
+    sys.exit()
+if sys.argv[2]=='--data':
+    data=sorted((x[1],x[2],x[0],sec[x[4]][1]==8) for x in syms if x[3] in (0,1) and x[0] and 0<x[4]<0xff00 and not sec[x[4]][2]&4)
+    count=int(sys.argv[4]) if len(sys.argv)>4 else 20
+    for i,x in enumerate(data):
+        if x[2]==sys.argv[3]:
+            for y in data[max(0,i-count//4):i+count]: print('%#x %5d %s%s'%(y[0],y[1],dm(y[2]),' (.bss)' if y[3] else ''))
     sys.exit()
 for w in sys.argv[2].split(','):
     for x in syms:

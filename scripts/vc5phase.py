@@ -288,7 +288,8 @@ def _compile_tu(man, tu, mod, root, obj, text=None, flags='', extra=()):
         if os.path.exists(made):
             os.remove(made)
     with compile_slot():                # icl.exe gets the fixed memory layout, as in build_renderer.py
-        r = compile_process(cmd + list(extra) + ['/c', '/Fo' + (obj if made == obj else suites.relative_object(made, os.path.dirname(src))), os.path.basename(src)], env=env, cwd=os.path.dirname(src),
+        cmd += suites.fresh_pch(cmd, obj) + list(extra)
+        r = compile_process(cmd + ['/c', '/Fo' + (obj if made == obj else suites.relative_object(made, os.path.dirname(src))), os.path.basename(src)], env=env, cwd=os.path.dirname(src),
                             capture_output=True, text=True, errors='replace')
     if r.returncode or not os.path.exists(made):
         return None, ((r.stdout or '') + (r.stderr or ''))[-1200:]

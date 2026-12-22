@@ -12,10 +12,10 @@
 
 
 // Globals (names ours). g_pAAEngine / g_pAASynth were globals in the debug build too.
-HINSTANCE	g_hIMRTDLL;						// 0x100106f4
-IAAEngine	*g_pAAEngine;					// 0x100106f8
-IAASynth	*g_pAASynth;					// 0x100106fc
-HINSTANCE	g_hIMRTDLLCached;				// 0x10010700
+HINSTANCE	g_hIMRTDLL = NULL;						// 0x100106f4
+IAAEngine	*g_pAAEngine = NULL;					// 0x100106f8
+IAASynth	*g_pAASynth = NULL;					// 0x100106fc
+HINSTANCE	g_hIMRTDLLCached = NULL;				// 0x10010700
 
 
 
@@ -622,4 +622,18 @@ BOOL CImaMgr::IsMotifPlaying(char *pszName)
 		return FALSE;
 
 	return pMotif->IsPlaying();
+}
+
+
+inline CSection::CSection()
+{
+	m_szName[0] = 0;
+	m_bLooping = FALSE;
+	m_dwReserved = 0;
+	m_pSection = NULL;
+}
+
+inline CSection::~CSection()
+{
+	Term();
 }

@@ -84,7 +84,7 @@ long DBToPercent(long nDBParam)
 #pragma optimize("", on)
 
 
-static void InitVolumeTable()
+void InitVolumeTable()
 {
 	long i;
 

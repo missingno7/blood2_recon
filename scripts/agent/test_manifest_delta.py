@@ -566,6 +566,32 @@ class RenameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'names no accepted row'):
             A.delta_moves(dict(report, manifest=man), self.LEDGER)
 
+    def test_rename_of_an_absent_handler_needs_its_protected_row(self):
+        # An exception handler is named by its section number and has no manifest fact.
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'.text$x#39': '.text$x#41'}}])
+        info = dict(report, manifest=man)
+        self.assertEqual(A.delta_moves(info, self.LEDGER), {})
+        row = dict(obj='one.obj', func='.text$x#39', status='NOT_LINKED', size=21)
+        self.assertEqual(A.delta_kept(info, {'b.ren': {'results': [row]}}),
+                         {('b.ren', 'one.obj', '.text$x#39'): (('b.ren', 'one.obj', '.text$x#41'), 'NOT_LINKED', None, 21)})
+        for bad in ([], [dict(row, status='UNPROVEN')], [dict(row, func='.text$x#40')]):
+            with self.assertRaisesRegex(ValueError, 'neither an accepted nor a protected'):
+                A.delta_kept(info, {'b.ren': {'results': bad}})
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'.text$x#39': '?kk@@YAXXZ'}}])
+        with self.assertRaisesRegex(ValueError, 'names no accepted row'):
+            A.delta_moves(dict(report, manifest=man), self.LEDGER)
+
+    def test_two_units_give_up_their_own_copy_of_one_symbol(self):
+        move = lambda src, dst: {'op': 'move_functions', 'from': src, 'to': dst, 'functions': ['g']}
+        man, report = apply(SPLIT[:2] + [move(TWO, NEW)], {NEW: 'n.cpp'})
+        ledger = {'images': {'a.ren': [['one.obj', '?g@@YAXXZ', '0x20', 16], ['two.obj', '?g@@YAXXZ', '0x20', 16]]}}
+        moves = A.delta_moves(dict(report, manifest=man), ledger)
+        self.assertEqual({k[1]: v[0] for k, v in moves.items()},
+                         {o: ('a.ren', 'new.obj', '?g@@YAXXZ') for o in ('one.obj', 'two.obj')})
+        for again in (move(ONE, TWO), move(NEW, TWO)):              # the same copy again, or a chain
+            with self.assertRaisesRegex(ValueError, 'a second time'):
+                apply(SPLIT[:2] + [again], {NEW: 'n.cpp'})
+
     def test_signature_only_rename_keeps_the_plain_key(self):
         # A plain-keyed locator (renderer manifests) whose decorated symbol only changes its signature keeps its key;
         # the rename is still recorded, so the accepted row moves to the new decorated identity.

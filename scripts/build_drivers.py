@@ -62,7 +62,7 @@ def main(argv):
             tu_incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
             src = os.path.join(ROOT, tu['source'])
             lib = man.get('libraries', {}).get(tu.get('lib'), {})
-            cflags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags']))
+            flags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags'])).split()
             for d in lib.get('include_dirs', []):
                 tu_incs = ['/I', os.path.join(ROOT, d)] + tu_incs
             defs = []
@@ -70,7 +70,8 @@ def main(argv):
                 defs += ['/D', d]
             obj = os.path.join(out, tu.get('obj', os.path.splitext(os.path.basename(src))[0] + '.obj'))
             # compiled from the source's directory by base name (object .file record = file name only)
-            cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
+            cmd = [tool(env, 'cl')] + flags + suites.fresh_pch(flags, obj) + defs + tu_incs
+            cmd += ['/c', '/Fo' + obj, os.path.basename(src)]
             with compile_slot():
                 r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
             if r.returncode:

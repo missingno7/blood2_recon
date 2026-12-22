@@ -45,14 +45,14 @@ SSoundMgr						*g_pSoundMgr;
 
 
 // StdLith (struct_bank.h) allocation hooks.
-void* dalloc(unsigned long size)
-{
-	return malloc(size);
-}
-
 void dfree(void *ptr)
 {
 	free(ptr);
+}
+
+void* dalloc(unsigned long size)
+{
+	return malloc(size);
 }
 
 

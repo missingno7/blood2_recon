@@ -13,12 +13,12 @@
 // Provenance: DEBUG_BUILD_GUIDED for every function; release-only deltas marked "Release delta".
 // Third-party: the IMA engine itself (IMUSIC25/MSYNTH25/IMRT25) stays external (ImaMgr wraps it).
 //------------------------------------------------------------------------------------------------
+#include "client_de.h"
+#include "musicmgr.h"
 #include "ImaMgr.h"
 // OURS: JukeBox.h uses the driver-local Dynarray.h reconstruction for the
 // inline constructor scheduling difference noted there (see Dynarray.h for evidence).
 #include "JukeBox.h"
-#include "musicmgr.h"
-#include "client_de.h"
 
 
 static void		ima_Term();
@@ -30,8 +30,8 @@ static void		ima_OnMotifEnded(void *pMotif);
 
 CImaMgr			g_ImaMgr;
 static CJukeBox	g_JukeBox;
-SMusicMgr		*g_pMusicMgr;
-DBOOL			g_bMusicPaused;
+SMusicMgr		*g_pMusicMgr = NULL;
+DBOOL			g_bMusicPaused = FALSE;
 
 
 static void ima_Term()
