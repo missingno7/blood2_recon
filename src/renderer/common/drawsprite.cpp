@@ -1,5 +1,6 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: drawsprite.cpp (sibling/descendant evidence); Jupiter TLVertex header seed, licence unclear.
+// Original file family: drawsprite.cpp. The Shogo Mac software build groups
+// r_DrawSprite, r_GetSpriteColor and the two sprite passes in soft_tagnodes.cpp.
 // Sprite drawing adapts the AVP2/Jupiter renderer. Vertex projection uses released AppHeaders MatVMul_InPlace_H.
 // r_ProjectSpriteVerts, d3d.ren 2.1 0x2e7b0
 // One unit in every renderer. d3d.ren 2.1: 0x2e460..0x32c5a, .data1 0x58f48..; soft.ren 2.1: 0x1dc50..0x21a1f, .data1
@@ -11,6 +12,9 @@
 #include "r_lighting.h"
 #include "r_object_queues.h"
 #include "r_world.h"
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
+#include "r_bsp_node.h"
 #include "r_scene.h"
 #include "../software/soft_raster.h"
 #include "d3d_clip_state.h"
@@ -28,16 +32,9 @@
 
 #include "matrix_ops.h"
 
-// OURS (binary-guided; AVP2 and Jupiter descendants): LT1 sprite layouts and
-// function boundaries remain provisional. Source ancestry covers the callback,
-// state scope, camera-facing and rotatable draw paths, and the per-edge HPOLY
-// clip. B2.1 reads support SpriteInstance_t offsets 0x28, 0x38, 0x44, 0x54,
-// 0x12c, 0x130, and 0x13c. The 300-vertex workspace is observed at d3d.ren
-// 0x2e7f0. Texture cache ownership, light lookup, and fog-alpha semantics remain
-// uncertain; the bodies below keep those paths explicit and ordinary C++.
-// Object colour bytes +0x30..+0x33 are R, G, B, A (engine DObject m_ColorR..m_ColorA, strict in
-// servermgr_lt1.h); both renderers scale +0x30 by GlobalLightScale.x into the vertex red channel.
-struct SpriteObjectColor { uint8 r, g, b, a; };
+
+#include "r_object.h"
+#include "../../engine/effects/sprite_lt1.h"
 // OURS: plane expressions/layout adapted from d3d_clip.cpp; this ordinary-source
 // expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
 // in the camera-facing callback's source body, as the B2 call graph suggests.
@@ -103,45 +100,12 @@ static inline int r_ClipSpriteFrustum(TLVertex *&pVerts, uint32 &nVerts)
 #endif
 }
 
-#ifdef D3D_SDK242
-// OURS: SDK 24.2a's engine render-data slot points at the SDK RTextureNode:
-// dimensions at +0x0c/+0x0e and the embedded renderer texture at +0x18.
-struct SpriteTextureData
-{
-    uint8 m_Unknown00[0x0c];
-    WORD m_Width, m_Height;
-    uint8 m_Unknown10[8];
-    float m_UScale, m_VScale;
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-};
-#else
-// OURS: B2.1 RTexture_t dimensions are at +0x28/+0x2a; COM texture at +8.
-struct SpriteTextureData
-{
-    uint8 m_Unknown00[8];
-    LPDIRECT3DTEXTURE2 m_pD3DTexture;
-    uint8 m_Unknown0c[0x1c];
-    WORD m_Width, m_Height;
-};
-#endif
-struct SpriteTexture { uint8 m_Unknown00[8]; SpriteTextureData *m_pRenderData; };
-struct SpriteFrame { SpriteTexture *m_pTexture; };
-struct SpriteAnimation { uint8 m_Unknown00[0x3c]; };
+// Renderer view of the sprite object through its clip polygon (objectmgr.cpp).
 struct SpriteInstance_t
 {
-    uint8 m_Unknown00[0x28];
-    uint32 m_Flags;
-    uint32 m_Flags2;
-    SpriteObjectColor m_Color;
-    uint32 m_Unknown34;
-    DVector m_Position;
-    float m_Rotation[4];
-    DVector m_Scale;
-    uint8 m_Unknown60[0xcc];
-    SpriteAnimation *m_pAnimation;
-    SpriteFrame *m_pFrame;
-    uint8 m_Unknown134[8];
-    int m_ClipperPoly;
+    DObject m_Object;
+    SpriteTracker_t m_SpriteTracker;
+    HPOLY m_ClipperPoly;
 };
 // Names/values follow the released Jupiter ltbasdefs.h assignments. The LT1 B2
 // private build headers omit these SDK flag definitions.
@@ -157,29 +121,10 @@ struct SpriteInstance_t
 #include "r_object_transform.h"
 
 
-// Provisional renderer-side views of released LT1 world poly records. Offsets
-// are corroborated by de_world_lt1.h and d3d_clippoly.cpp; world-model lookup
-// is handled best-effort below; handle encoding and exact original BSP selection remain uncertain.
-struct SpritePolySurface { uint8 m_Unknown00[0x4c]; DPlane *m_pPlane; };
-struct SpritePolyVertex { DVector *m_pPoint; float m_U, m_V, m_LMU, m_LMV; uint8 m_Color[4]; };
-struct SpriteWorldPoly
-{
-    uint8 m_Unknown00[0x10]; SpritePolySurface *m_pSurface;
-    uint8 m_Unknown14[0x2c]; WORD m_nVertices, m_nExtraVertices;
-    SpritePolyVertex m_Vertices[1];
-};
-// OURS, binary-guided overlay of LT1 WorldBsp_t::m_Nodes and Node_t::m_pPoly.
-struct SpriteWorldNode { uint32 m_Unknown00; SpriteWorldPoly *m_pPoly; uint8 m_Unknown08[0x2c]; };
-struct SpriteWorldBsp { uint8 m_Unknown00[0x10]; SpriteWorldNode *m_pNodes; uint32 m_nNodes; };
-struct SpriteWorldData { SpriteWorldBsp *m_pWorldBsp, *m_pOriginalBsp; };
-struct SpriteMainWorld
-{
-    uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
-    uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
-};
+// The sprite clip polygon is looked up by handle; the handle encoding and exact original BSP selection remain uncertain.
 struct WorldBsp_t;
 struct MainWorld;
-struct LMSceneDesc;
+struct SceneDesc_t;
 class DObject;
 
 #ifdef D3D_SDK242
@@ -425,6 +370,8 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 
 #ifdef RENDERER_SOFT
 #include "r_sprite_mip.h"
+float g_SpriteDists[3] = {800.0f, 1300.0f, 1800.0f};
+DLink g_SolidSprites, g_TranslucentSprites;
 #include "r_console_vars.h"
 #include "soft_spans.h"
 #include "r_clip_transform.h"
@@ -523,11 +470,11 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 // order: the bind, the colour (with the light-grid sample) and the clip expansion fit the budget, after which the
 // bias/projection helpers are called out of line.
 #ifdef RENDERER_SOFT
-static inline void r_DrawSpriteObjectParams(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static inline void r_DrawSpriteObjectParams(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
     ViewParams_t *pParams = &g_ViewParams;
 #else
-static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
 #endif
     TLVertex verts[4];
@@ -556,7 +503,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
         return;
 
 #ifdef RENDERER_SOFT
-    if(!d3d_SetTexture((SharedTexture *)pTexture, 3, r_GetSpriteMipmap(VEC_MAG(vCameraPos))))
+    if(!d3d_SetTexture(pTexture, 3, r_GetSpriteMipmap(VEC_MAG(vCameraPos))))
         return;
 
     width = (float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Width;
@@ -568,12 +515,12 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
     halfY = height * fScaleY;
 #else
 #ifdef D3D_SDK242
-    if(!r_BindSpriteTexture((SharedTexture *)pTexture))
+    if(!r_BindSpriteTexture(pTexture))
         return;
 
     pRTexture = (RTextureNode *)g_CurTex[g_NormalTextureStage]->m_pData;
 #else
-    if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
+    if(!d3d_BindWorldTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTexture_t *)g_CurTex[g_NormalTextureStage]->m_pData;
@@ -595,7 +542,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
     halfY = height * fScaleY * pParams->m_fFovYScale;
 
 #endif
-    if(pInstance->m_Flags & FLAG_GLOWSPRITE)
+    if(pInstance->m_Object.m_Flags & FLAG_GLOWSPRITE)
     {
         factor = (vCameraPos.z - 10.0f) * 0.0020408162f;
         factor = DCLAMP(factor, 0.0f, 1.0f);
@@ -629,7 +576,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
     nVerts = 4;
     if(d3d_ClipPolygon(g_ClipMask, &pVerts, &nVerts))
     {
-        if(pInstance->m_Flags & FLAG_SPRITEBIAS)
+        if(pInstance->m_Object.m_Flags & FLAG_SPRITEBIAS)
         {
             bias = -20.0f;
             if(vCameraPos.z + bias < 7.0f)
@@ -652,9 +599,9 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
 
 #ifdef RENDERER_SOFT
         if(g_CV_DrawFlat || !g_pCurrentTexture)
-            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Color.a, 1, r_DrawFRW);
+            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Object.m_ColorA, 1, r_DrawFRW);
         else
-            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Color.a, 1, r_DrawTRWC);
+            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Object.m_ColorA, 1, r_DrawTRWC);
 #else
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
@@ -793,9 +740,9 @@ static int g_ForwardIndices[4] = {0, 1, 2, 3};
 
 inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVertex *pOut)
 {
-    SpriteWorldBsp *pBsp;
-    SpriteWorldPoly *pPoly;
-    SpritePolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
+    WorldBsp_t *pBsp;
+    WorldPoly_t *pPoly;
+    SPolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
     DVector vecTo;
     DPlane edgePlane;
     float d1, d2;
@@ -808,16 +755,16 @@ inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVe
     iPoly = hPoly & 0xffff;
     iWorld = hPoly >> 16;
     if(iWorld == 0xffff)
-        pBsp = ((SpriteMainWorld *)g_pMainWorld)->m_pWorldBsp;
+        pBsp = g_pMainWorld->m_pWorldBsp;
     else
     {
-        if(iWorld >= ((SpriteMainWorld *)g_pMainWorld)->m_nWorldModels)
+        if(iWorld >= g_pMainWorld->m_nWorldModels)
             return 0;
-        pBsp = ((SpriteMainWorld *)g_pMainWorld)->m_WorldModels[iWorld]->m_pWorldBsp;
+        pBsp = g_pMainWorld->m_WorldModels[iWorld]->m_pWorldBsp;
     }
     if(iPoly >= pBsp->m_nNodes)
         return 0;
-    pPoly = pBsp->m_pNodes[iPoly].m_pPoly;
+    pPoly = pBsp->m_Nodes[iPoly].m_pPoly;
     if(!pPoly)
         return 0;
 
@@ -859,10 +806,10 @@ inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVe
 // transformed by the object's rotation and scale, clipped to its world polygon if it has one, then transformed,
 // frustum-clipped and projected like a world polygon. The scale arguments are not read.
 #ifdef RENDERER_SOFT
-static void r_DrawRotateableSprite(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static void r_DrawRotateableSprite(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
 #else
-static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
 #endif
     TLVertex verts[4];
@@ -875,8 +822,8 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     int *pOrder;
     uint32 color;
 #ifdef RENDERER_SOFT
-    if(d3d_SetTexture((SharedTexture *)pTexture, 3,
-        r_GetSpriteMipmap(VEC_DIST(g_ViewParams.m_Pos, pInstance->m_Position))))
+    if(d3d_SetTexture(pTexture, 3,
+        r_GetSpriteMipmap(VEC_DIST(g_ViewParams.m_Pos, pInstance->m_Object.m_Pos))))
     {
         width = (float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Width;
         height = (float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Height;
@@ -897,12 +844,12 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #endif
 
 #ifdef D3D_SDK242
-    if(!r_BindSpriteTexture((SharedTexture *)pTexture))
+    if(!r_BindSpriteTexture(pTexture))
         return;
 
     pRTexture = (RTextureNode *)g_CurTex[g_NormalTextureStage]->m_pData;
 #else
-    if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
+    if(!d3d_BindWorldTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTexture_t *)g_CurTex[g_NormalTextureStage]->m_pData;
@@ -910,7 +857,7 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     width = (float)pRTexture->m_Width;
     height = (float)pRTexture->m_Height;
 
-    r_GetSpecularFromPoint((const float *)&pInstance->m_Position, (uint8 *)&fogColor);
+    r_GetSpecularFromPoint((const float *)&pInstance->m_Object.m_Pos, (uint8 *)&fogColor);
 
 #ifdef D3D_SDK242
     uMin = 2.0f * g_NormalTextureUScale;
@@ -925,20 +872,20 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #endif
 
 #endif
-    d3d_SetupTransformation(&pInstance->m_Position, pInstance->m_Rotation, &pInstance->m_Scale, &mat);
+    d3d_SetupTransformation(&pInstance->m_Object.m_Pos, &pInstance->m_Object.m_Rotation.m_Vec.x, &pInstance->m_Object.m_Scale, &mat);
     VEC_SET(forward, 0.0f, 0.0f, -1.0f);
     MatVMul_InPlace_3x3(&mat, &forward);
 #ifdef RENDERER_SOFT
-    VEC_SUB(toCamera, g_ViewParams.m_Pos, pInstance->m_Position);
+    VEC_SUB(toCamera, g_ViewParams.m_Pos, pInstance->m_Object.m_Pos);
 #else
     VEC_SUB(toCamera, pParams->m_Pos, *pPos);
 #endif
     pOrder = VEC_DOT(toCamera, forward) < 0.0f ? g_BackwardIndices : g_ForwardIndices;
 
 #ifdef RENDERER_SOFT
-    MatVMul(&vCameraPos, &g_ViewParams.m_mView, &pInstance->m_Position);
+    MatVMul(&vCameraPos, &g_ViewParams.m_mView, &pInstance->m_Object.m_Pos);
 #else
-    MatVMul(&vCameraPos, &pParams->m_mView, &pInstance->m_Position);
+    MatVMul(&vCameraPos, &pParams->m_mView, &pInstance->m_Object.m_Pos);
 #endif
     r_GetSpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
 
@@ -1008,9 +955,9 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     {
 #ifdef RENDERER_SOFT
         if(g_CV_DrawFlat || !g_pCurrentTexture)
-            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Color.a, 1, r_DrawFRW);
+            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Object.m_ColorA, 1, r_DrawFRW);
         else
-            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Color.a, 1, r_DrawTRWC);
+            r_RasterizePoly(pVerts, nVerts, r_PointerColor(pInstance), pInstance->m_Object.m_ColorA, 1, r_DrawTRWC);
 #else
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
@@ -1058,31 +1005,31 @@ static void r_DrawSprite(SpriteInstance_t *pInstance)
 void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance)
 {
 #endif
-    SpriteFrame *pFrame;
-    SpriteAnimation *pAnim;
+    SpriteEntry_t *pFrame;
+    SpriteAnim_t *pAnim;
     float radius;
 
-    pFrame = pInstance->m_pFrame;
-    pAnim = pInstance->m_pAnimation;
-    if(pAnim && pFrame && pFrame->m_pTexture)
+    pFrame = pInstance->m_SpriteTracker.m_pCurFrame;
+    pAnim = pInstance->m_SpriteTracker.m_pCurAnim;
+    if(pAnim && pFrame && pFrame->m_pTex)
     {
-        radius = DMAX(pInstance->m_Scale.x, pInstance->m_Scale.y) * 362.038666f;
-        if(r_GetSphereClipMask(&pInstance->m_Position, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))
+        radius = DMAX(pInstance->m_Object.m_Scale.x, pInstance->m_Object.m_Scale.y) * 362.038666f;
+        if(r_GetSphereClipMask(&pInstance->m_Object.m_Pos, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))
         {
 #ifdef RENDERER_SOFT
-            if(pInstance->m_Flags & FLAG_ROTATEABLESPRITE)
-                r_DrawRotateableSprite(pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
-                    pInstance->m_Scale.y, pFrame->m_pTexture);
+            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
+                r_DrawRotateableSprite(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
             else
-                r_DrawSpriteObjectParams(pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
-                    pInstance->m_Scale.y, pFrame->m_pTexture);
+                r_DrawSpriteObjectParams(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
 #else
-            if(pInstance->m_Flags & FLAG_ROTATEABLESPRITE)
-                r_DrawRotateableSprite(pParams, pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
-                    pInstance->m_Scale.y, pFrame->m_pTexture);
+            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
+                r_DrawRotateableSprite(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
             else
-                r_DrawSpriteObjectParams(pParams, pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
-                    pInstance->m_Scale.y, pFrame->m_pTexture);
+                r_DrawSpriteObjectParams(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
 #endif
         }
     }

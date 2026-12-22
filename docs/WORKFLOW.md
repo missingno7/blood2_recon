@@ -230,7 +230,8 @@ run; running it immediately before publication repeats the same three builds. `-
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
 available. A changed `#include` near asm, pragmas or macros that may expand to them is measured, not guessed: the unit's own compiler
 preprocesses it before and after in every configuration, and each unchanged line must give the same tokens
-(`scripts/agent/expansion.py`). What cannot be measured, or a changed line that uses such a macro, still needs review.
+(`scripts/agent/expansion.py`). What cannot be measured, or a changed line that uses such a macro, still needs review. The same measurement covers a released header that another
+program starts to include: a `__declspec` in it needs evidence there, unless the preprocessed units show that it never reaches the compiler.
 Reviewed TU structure changes (split, merge, one TU's cflags or include path, new locators, audited absent functions) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/set_defines/set_include_dirs/set_default_include_dirs/add_tu/move_functions/remove_tu/
 rename_functions/locate_functions/add_modules/drop_modules/declare_not_linked/declare_alias, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and

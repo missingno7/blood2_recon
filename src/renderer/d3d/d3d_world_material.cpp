@@ -28,7 +28,7 @@ typedef char MaterialPlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 #include "r_clip_transform.h"
 #include "r_projection.h"
 #define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
-extern void d3d_ApplyWorldPolyLights(WorldPoly_t *, LMVertex *);
+extern void r_LightVerts(WorldPoly_t *, LMVertex *);
 
 enum WorldClipPlane
 {
@@ -276,7 +276,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     vertices=localVertices;
     g_pStruct->CPrint("X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f",
         g_SkyPanOffsets[0],g_SkyPanOffsets[1],g_SkyPanScale[0],g_SkyPanScale[1]);
-    d3d_ApplyWorldPolyLights(pPoly,vertices);
+    r_LightVerts(pPoly,vertices);
 
     if(g_ClipMask)
     {

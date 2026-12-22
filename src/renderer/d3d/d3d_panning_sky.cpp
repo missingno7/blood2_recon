@@ -76,7 +76,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
     // The list head is tested before the lookup (native: an empty list goes straight to the load path).
-    RTexture_t *pTexture, *pHead=(RTexture_t *)pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_CurTex[stage]==pTexture)
@@ -84,7 +84,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     }
     else
     {
-        pTexture=(RTexture_t *)pShared->m_pRenderData;
+        pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
             RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
@@ -118,7 +118,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 // check, LRU list update, SetTexture and the two scale stores.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
-    RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
+    RTextureNode *pNode = pShared->m_pRenderData;
     RTexture_t *pTexture = &pNode->m_Tex;
     g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
@@ -140,7 +140,7 @@ inline int r_BindSDKCloud(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_CurTex[g_NormalTextureStage])
+        if(&pShared->m_pRenderData->m_Tex == g_CurTex[g_NormalTextureStage])
             return 1;
     }
     else if(!r_InternalSetTexture(pShared))
@@ -174,7 +174,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 #include "d3d_gouraud_light_api.h"
 #include "r_clip_transform.h"
 #endif
-extern int r_SizeVertexQ(int);
+#include "d3d_vertex_buffer.h"
 
 // The world-poly transform/clip/project and queue helpers of the dual-pass unit (d3d_world_lightmap_dualpass.cpp),
 // fully inlined here (no out-of-line copies of TransformClipProject / r_QueueTexturePoly in this unit). The

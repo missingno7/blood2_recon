@@ -1,6 +1,5 @@
-// 2.1 soft.ren 19a80..1a400. OURS local names. The Mac batch at 11e48
-// shares the two halves of the diamond but blends instead of stippling.
-// Linux r_DrawParticleBatch, also see the matching projection in d3d_particle_driver.cpp.
+// Shogo Mac soft_drawparticles.cpp contains r_DrawParticleBatch.
+// Blood II soft.ren 0x19a80..0x1a400. Both versions draw particles as diamonds.
 #include "soft_raster.h"
 #include "soft_stipple.h"
 #include "lt1_particle.h"
@@ -23,11 +22,11 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
     vColor.x = (float)g_nParticleSystemR * g_ParticleColorScale.x;
     vColor.y = (float)g_nParticleSystemG * g_ParticleColorScale.y;
     vColor.z = (float)g_nParticleSystemB * g_ParticleColorScale.z;
-    uint8 alpha = object->colorRGBA[3];
+    uint8 alpha = object->m_ColorA;
     float scale = fRadius * g_ViewParams.m_fFovXScale *
         (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
     if(g_pCurrentTexture)
-        alpha = (uint8)(object->colorRGBA[3] * (g_pCurrentTexture->m_pTexture->m_AlphaRef / 15.0f));
+        alpha = (uint8)(object->m_ColorA * (g_pCurrentTexture->m_pTexture->m_AlphaRef / 15.0f));
     int stipple = 0;
     if(alpha < 255)
     {
@@ -35,18 +34,18 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
         g_stipple.SetAlpha(alpha);
     }
 
-    for(int i = 0; i<nCount; i++, pParticle = pParticle->next)
+    for(int i = 0; i<nCount; i++, pParticle = (PSParticle_t *)pParticle->m_pNext)
     {
-        MatVMul_H(&vert.m_Vec, pMat, &pParticle->position);
+        MatVMul_H(&vert.m_Vec, pMat, &pParticle->m_Pos);
         if(vert.m_Vec.z > g_ViewParams.m_NearZ && vert.m_Vec.z < g_ViewParams.m_FarZ &&
             -vert.m_Vec.z < vert.m_Vec.x && vert.m_Vec.x < vert.m_Vec.z &&
             vert.m_Vec.y < vert.m_Vec.z && vert.m_Vec.y > -vert.m_Vec.z)
         {
             vert.rhw = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &vert.m_Vec);
             float size = scale * vert.rhw;
-            WORD r = (WORD)(pParticle->color.x * vColor.x);
-            WORD g = (WORD)(pParticle->color.y * vColor.y);
-            WORD b = (WORD)(pParticle->color.z * vColor.z);
+            WORD r = (WORD)(pParticle->m_Color.x * vColor.x);
+            WORD g = (WORD)(pParticle->m_Color.y * vColor.y);
+            WORD b = (WORD)(pParticle->m_Color.z * vColor.z);
             WORD color;
             if(!g_BufferFormat)
                 color = ((r<<8)&0xf800) | ((g<<3)&0x7e0) | (b>>3);
@@ -73,7 +72,7 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
                 int x2 = w>>1, x1 = x2-1;
                 if(stipple)
                 {
-                    // 1a180, 1a249, 1a384: the stipple column keeps advancing
+                    // The stipple column keeps advancing
                     // across scanlines and through both halves of the particle.
                     int x = left, y = top;
                     while(upper--)

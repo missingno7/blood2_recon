@@ -19,8 +19,8 @@ struct TextureMipData
 
 struct TextureData_t
 {
-	uint32			m_Unknown00;
-	uint32			m_ResType, m_Version;			// +0x04 the DTX header (engine: DtxHeader)
+	uint32			m_ResType;                   // +0x00 resource type of the loaded texture
+	uint32			m_HeaderResType, m_Version;			// +0x04 the DTX header (engine: DtxHeader)
 	WORD			m_BaseWidth, m_BaseHeight;		// +0x0c
 	WORD			m_nMipmaps;						// +0x10
 	uint32			m_DtxFlags;						// +0x14 DTX_*
@@ -36,7 +36,7 @@ struct TextureData_t
 	DEPalette_t		*m_pPalette;					// +0x38
 	struct DtxSection	*m_pSections;			// +0x3c
 	SharedTexture	*m_pSharedTexture;				// +0x40
-	uint32			m_Flags;						// +0x44
+	uint32			m_CacheFlags;				// +0x44 engine cache state
 	TextureMipData	m_Mips[NUM_DTX_MIPMAPS];						// +0x48
 };
 

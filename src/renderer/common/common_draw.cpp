@@ -2,8 +2,7 @@
 // Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.
 // OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
 // r_InitFrustrum2 follows the Jupiter d3d_InitFrustum2 form.
-// Blood II reconstruction -- LT1 renderers, common draw unit (best-effort closure): the portal visibility test, the projection cache
-// of a ViewParams_t, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams_t. d3d.ren 2.1
+// Shared renderer frustum, portal visibility, per-frame lighting and world setup. d3d.ren 2.1
 // 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
 // SDK 24.2a d3d.ren 0x14770-0x14afb (ICL 2.4). One source for both renderers (the Shogo Linux soft.ren and glx.ren keep
 // the same functions in one object: r_CalcLightAdd ... r_DrawCommonTerm; names from those symbols).
@@ -34,12 +33,12 @@ int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 
 
 // OURS: fields established from the LT1 renderer reads.
-LMSceneDesc *g_pSceneDesc;
+SceneDesc_t *g_pSceneDesc;
 WorldBsp_t *g_pWorldBsp;
 
 static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
-    double angle = 0.7853981633974483f;
+    double angle = MATH_HALFPI * 0.5f;
     float cotangent = (float)(cos(angle) / sin(angle));
     MAT_SET(*pMatrix,
         cotangent, 0, 0, 0,
@@ -51,21 +50,21 @@ static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 void r_SetupSkyStuff()
 {
     DVector fractions, skyRange;
-    if (g_pSceneDesc->m_DrawMode == 1)
+    if (g_pSceneDesc->m_DrawMode == DRAWMODE_NORMAL)
 	{
-        fractions.x = (g_ViewParams.m_Pos.x - g_pWorldBsp->m_ExtentsMin.x) / (g_pWorldBsp->m_ExtentsMax.x - g_pWorldBsp->m_ExtentsMin.x);
-        fractions.y = (g_ViewParams.m_Pos.y - g_pWorldBsp->m_ExtentsMin.y) / (g_pWorldBsp->m_ExtentsMax.y - g_pWorldBsp->m_ExtentsMin.y);
-        fractions.z = (g_ViewParams.m_Pos.z - g_pWorldBsp->m_ExtentsMin.z) / (g_pWorldBsp->m_ExtentsMax.z - g_pWorldBsp->m_ExtentsMin.z);
+        fractions.x = (g_ViewParams.m_Pos.x - g_pWorldBsp->m_MinBox.x) / (g_pWorldBsp->m_MaxBox.x - g_pWorldBsp->m_MinBox.x);
+        fractions.y = (g_ViewParams.m_Pos.y - g_pWorldBsp->m_MinBox.y) / (g_pWorldBsp->m_MaxBox.y - g_pWorldBsp->m_MinBox.y);
+        fractions.z = (g_ViewParams.m_Pos.z - g_pWorldBsp->m_MinBox.z) / (g_pWorldBsp->m_MaxBox.z - g_pWorldBsp->m_MinBox.z);
     }
     else
 		{
         VEC_SET(fractions, 0.5f, 0.5f, 0.5f);
 		}
-    VEC_SUB(skyRange, g_pSceneDesc->m_ViewMax, g_pSceneDesc->m_ViewMin);
+    VEC_SUB(skyRange, g_pSceneDesc->m_SkyDef.m_ViewMax, g_pSceneDesc->m_SkyDef.m_ViewMin);
     skyRange.x *= fractions.x;
     skyRange.y *= fractions.y;
     skyRange.z *= fractions.z;
-    g_ViewParams.m_SkyViewPos.Init(g_pSceneDesc->m_ViewMin.x + skyRange.x, g_pSceneDesc->m_ViewMin.y + skyRange.y, g_pSceneDesc->m_ViewMin.z + skyRange.z);
+    g_ViewParams.m_SkyViewPos.Init(g_pSceneDesc->m_SkyDef.m_ViewMin.x + skyRange.x, g_pSceneDesc->m_SkyDef.m_ViewMin.y + skyRange.y, g_pSceneDesc->m_SkyDef.m_ViewMin.z + skyRange.z);
 	}
 
 
@@ -427,87 +426,19 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 }
 #pragma optimize("", on)
 
-// Frame setup follows the native layout, with AVP2 common_draw as sibling evidence. Private field names are inferred.
-struct FrameSceneDesc
-{
-    int m_DrawMode;                         // +0x00
-    uint8 m_Unknown04[0x30];
-    void *m_pRenderContext;                 // +0x34
-    DVector m_GlobalLightColor;             // +0x38
-    DVector m_GlobalLightDirection;         // +0x44
-    DVector m_GlobalLightScale;             // +0x50
-    DVector m_GlobalVertexTint;             // +0x5c
-    float m_FrameTime;                      // +0x68
-    WORD m_FrameTicks;                      // +0x6c (A.5a: the engine writes 16 bits)
-    WORD m_Unknown6e;
-    uint8 m_Unknown70[0x18];
-    DVector m_ViewMin;                      // +0x88
-    DVector m_ViewMax;                      // +0x94
-    void **m_pSkyObjects;                   // +0xa0
-    int m_nSkyObjects;                      // +0xa4
-    int m_Rect[4];                          // +0xa8
-    float m_xFov, m_yFov, m_FarZ;            // +0xb8
-    DVector m_Pos;                          // +0xc4
-    DRotation m_Rotation;                   // +0xd0
-};
-
 struct FrameRenderContext
 {
-    uint8 m_Unknown00[0x0c];
+    #ifdef RENDERER_D3D
+    LMPage_t *m_pLightmapPages;             // +0x00
+    uint32 m_nLightmapPages;                // +0x04
+#else
+    uint32 m_Unknown00[2];                 // +0x00
+#endif
+    MainWorld *m_pMainWorld;               // +0x08
     WORD m_CurFrameCode;                    // +0x0c
 #ifdef D3D_SDK242
     int m_PositionPending;                  // OURS. SDK +0x10, cleared after the camera-position call.
 #endif
-};
-struct FrameDLink
-{
-    FrameDLink *m_pPrev;
-    FrameDLink *m_pNext;
-    void *m_pData;
-};
-struct MainWorld;
-struct FrameFogTable // LT1 FogTable_t (Shogo symbols; layout de_world_lt1.h)
-{
-    uint8 *m_pData;                         // +0x00
-    uint32 m_DataSize;                      // +0x04
-    int m_Dims[3];                          // +0x08
-    int m_XSizeTimesYSize;                  // +0x14
-    DVector m_Min;                          // +0x18
-};
-struct FrameMainWorld
-{
-    uint32 m_Unknown00;
-    WorldBsp_t *m_pWorldBsp;                  // +0x04, verified by world_visibility.cpp
-    FrameFogTable m_FogTable;               // +0x08
-    uint8 m_Unknown2c[0x74];
-    void ***m_ppWorldModels;                // +0xa0
-    uint32 m_nWorldModels;                  // +0xa4
-};
-struct FrameWorldBsp
-{
-    uint8 m_Unknown00[0x18];
-    void **m_pObjectLists;                  // +0x18
-    uint32 m_nObjectLists;                  // +0x1c
-    uint8 m_Unknown20[0x10];
-    uint8 *m_pWorldPolies;                  // +0x30
-    uint32 m_nWorldPolies;                  // +0x34
-    uint8 m_Unknown38[0x0c];
-    void *m_pRootNode;                      // +0x44
-    uint32 m_Unknown48;
-    void **m_ppWorldElements;               // +0x4c
-    uint32 m_nWorldElements;                // +0x50
-    uint8 *m_pPoints;                       // +0x54, contiguous 0x10-byte records
-    uint32 m_nPoints;                       // +0x58
-};
-struct FrameBspLeaf
-{
-    uint32 m_Flags;
-    uint32 m_Unknown04;
-    DPlane *m_pPlane;                       // +0x08 (node points to its plane)
-    uint32 m_Unknown0c;
-    void *m_pWorldBounds;                   // +0x10 (tree payload observed)
-    uint8 m_Unknown14[0x18];
-    FrameBspLeaf *m_Sides[2];               // +0x2c
 };
 
 // ORIGINAL_JUPITER_SOURCE: copied verbatim from
@@ -570,35 +501,35 @@ class TLVertex; TLVertex *g_pClipVerts;
 int r_InitFrustrum(ViewParams_t *, float, float, float, float, float, float, float,
     float, float, float, float, DVector *, DRotation *);
 
-static void r_ResetWorldFrameCode(FrameWorldBsp *pWorld)
+static void r_ResetWorldFrameCode(WorldBsp_t *pWorld)
 {
     uint32 i;
-    for (i = 0; i < pWorld->m_nWorldPolies; ++i)
-        *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
+    for (i = 0; i < pWorld->m_nLeafs; ++i)
+        pWorld->m_Leafs[i].m_FrameCode = 0;
 
-    for (i = 0; i < pWorld->m_nObjectLists; ++i)
+    for (i = 0; i < pWorld->m_nFastNodes; ++i)
     {
-        FrameDLink *pSentinel = (FrameDLink *)((uint8 *)pWorld->m_pObjectLists + i * 0x18);
-        FrameDLink *pLink = pSentinel->m_pNext;
+        DLink *pSentinel = &pWorld->m_FastNodes[i].m_Objects;
+        DLink *pLink = pSentinel->m_pNext;
         while (pLink != pSentinel)
         {
-            *(WORD *)((uint8 *)pLink->m_pData + 0x6c) = 0;
+            ((DObject *)pLink->m_pData)->m_WTFrameCode = 0;
             pLink = pLink->m_pNext;
         }
     }
 
     for (i = 0; i < pWorld->m_nPoints; ++i)
-        *(WORD *)(pWorld->m_pPoints + i * 0x10 + 0x0c) = 0;
-    for (i = 0; i < pWorld->m_nWorldElements; ++i)
-        *(WORD *)((uint8 *)pWorld->m_ppWorldElements[i] + 0x3a) = 0;
+        pWorld->m_Points[i].m_FrameCode = 0;
+    for (i = 0; i < pWorld->m_nPolies; ++i)
+        pWorld->m_Polies[i]->m_FrameCode = 0;
     // Native: the leaf loop is repeated after the poly loop (both inlined copies, d3d 0x13756 / 0x1386e).
-    for (i = 0; i < pWorld->m_nWorldPolies; ++i)
-        *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
+    for (i = 0; i < pWorld->m_nLeafs; ++i)
+        pWorld->m_Leafs[i].m_FrameCode = 0;
 }
 
-// OURS name and signature inferred from the Mac w_DoFogLookup call in r_InitFrame.
-// Sampler adapted from 3d_ops.cpp. ICL inlines it with separate interpolation arrays.
-static inline uint8 w_DoFogLookup(FrameFogTable *pTable, DVector *position)
+// Sample the eight corners of the camera's fog cell and interpolate X/Y/Z.
+// Shogo Mac common_draw.cpp names this routine w_DoFogLookup.
+static inline uint8 w_DoFogLookup(FogTable_t *pTable, DVector *position)
 {
     DVector fSamplePt;
     DVector vInv;
@@ -611,9 +542,9 @@ static inline uint8 w_DoFogLookup(FrameFogTable *pTable, DVector *position)
     fSamplePt.x = position->x - pTable->m_Min.x;
     fSamplePt.y = position->y - pTable->m_Min.y;
     fSamplePt.z = position->z - pTable->m_Min.z;
-    fSamplePt.x *= 0.0025f;
-    fSamplePt.y *= 0.0025f;
-    fSamplePt.z *= 0.0025f;
+    fSamplePt.x *= (1.0f / FOG_CELL_SIZE);
+    fSamplePt.y *= (1.0f / FOG_CELL_SIZE);
+    fSamplePt.z *= (1.0f / FOG_CELL_SIZE);
 
     gridCoords[0] = (int)fSamplePt.x;
     gridCoords[1] = (int)fSamplePt.y;
@@ -660,7 +591,7 @@ extern int ours_FramePosition(DVector *position);
 int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 {
 #ifndef RENDERER_D3D
-    FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
+    SceneDesc_t *pDesc = pSceneDesc;
 #endif
     FrameRenderContext *pContext;
     uint32 i;
@@ -668,35 +599,35 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     d3d_SetFPState();
     r_ReadConsoleVariables();
 
-    ++g_nFramesDrawn; // frame sequence counter at the observed +1 store.
+    ++g_nFramesDrawn;
     g_pClipVerts = pClipScratch;
 #ifdef RENDERER_D3D
     // OURS. Deferring this view until first use preserves the ICL CoolFog stack layout.
-    FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
+    SceneDesc_t *pDesc = pSceneDesc;
 #endif
-    g_pSceneDesc = (LMSceneDesc *)pDesc;
-    g_pPanningSkyInfo = (PanningSkyInfo *)((uint8 *)g_pStruct + 0xe0); // RenderStruct::m_GlobalPans, offset verified in r_common.h.
+    g_pSceneDesc = pDesc;
+    g_pPanningSkyInfo = g_pStruct->m_GlobalPans;
 
     pContext = (FrameRenderContext *)pDesc->m_pRenderContext;
-    if (pDesc->m_DrawMode == 1)
+    if (pDesc->m_DrawMode == DRAWMODE_NORMAL)
     {
         if (!pContext)
             return 0;
 
-        g_pMainWorld = *(MainWorld **)((uint8 *)pContext + 8);
-        g_pWorldBsp = ((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp;
+        g_pMainWorld = pContext->m_pMainWorld;
+        g_pWorldBsp = g_pMainWorld->m_pWorldBsp;
         g_pContext = pContext;
         // Native 0x13642: an unsigned compare of the root node with zero (never taken).
-        if ((uint32)((FrameWorldBsp *)g_pWorldBsp)->m_pRootNode < 0)
+        if ((uint32)g_pWorldBsp->m_RootNode < 0)
             return 0;
 
         g_CurFrameCode = pContext->m_CurFrameCode;
         if (pContext->m_CurFrameCode == 0xffff)
         {
             pContext->m_CurFrameCode = 1;
-            r_ResetWorldFrameCode((FrameWorldBsp *)((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp);
-            for (i = 0; i < ((FrameMainWorld *)g_pMainWorld)->m_nWorldModels; i++)
-                r_ResetWorldFrameCode((FrameWorldBsp *)*((FrameMainWorld *)g_pMainWorld)->m_ppWorldModels[i]);
+            r_ResetWorldFrameCode(g_pMainWorld->m_pWorldBsp);
+            for (i = 0; i < g_pMainWorld->m_nWorldModels; i++)
+                r_ResetWorldFrameCode(g_pMainWorld->m_WorldModels[i]->m_pWorldBsp);
         }
         ++pContext->m_CurFrameCode;
 #ifdef D3D_SDK242
@@ -714,23 +645,19 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
         g_pWorldBsp = 0;
     }
 
-#ifdef RENDERER_D3D
-    g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
-#else
-    g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
-#endif
+    g_CurObjectFrameCode = pDesc->m_FrameCode;
 
-    // CoolFog: fog-table byte at the camera, 1/400 world-unit grid (constant 0.0025f at d3d 0x572bc).
+    // Increase the fog adjustment as the camera moves into lower-valued cells.
     if (g_CV_CoolFog)
     {
         g_CoolFogExtra = (uint8)((255 - w_DoFogLookup(
-            &((FrameMainWorld *)g_pMainWorld)->m_FogTable, &pDesc->m_Pos)) / 4);
+            &g_pMainWorld->m_FogTable, &pDesc->m_Pos)) / 4);
     }
 
     g_ClipMask = 0x3f;
 
     VEC_COPY(g_GlobalLightColor, pDesc->m_GlobalLightColor);
-    VEC_COPY(g_GlobalLightDir, pDesc->m_GlobalLightDirection);
+    VEC_COPY(g_GlobalLightDir, pDesc->m_GlobalLightDir);
     VEC_COPY(g_GlobalLightScale, pDesc->m_GlobalLightScale);
     VEC_MULSCALAR(g_GlobalLightScale255, g_GlobalLightScale, 255.0f);
     VEC_MULSCALAR(g_GlobalLightScaleOver255, g_GlobalLightScale, (1.0f / 255.0f));
@@ -764,18 +691,18 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     {
     if (!g_CV_LockPVS)
     {
-        FrameBspLeaf *pNode = (FrameBspLeaf *)((FrameWorldBsp *)g_pWorldBsp)->m_pRootNode;
-        void *pBounds = 0;
+        Node_t *pNode = g_pWorldBsp->m_RootNode;
+        Leaf_t *pLeaf = 0;
 
         for (;;)
         {
             if (pNode->m_Flags & 3)
                 break;
-            if (pNode->m_pWorldBounds)
-                pBounds = pNode->m_pWorldBounds;
+            if (pNode->m_pLeaf)
+                pLeaf = pNode->m_pLeaf;
             pNode = pNode->m_Sides[pNode->m_pPlane->m_Normal.Dot(pDesc->m_Pos) - pNode->m_pPlane->m_Dist >= -0.0001f];
         }
-        g_pViewerLeaf = pBounds;
+        g_pViewerLeaf = pLeaf;
     }
     }
     else
@@ -786,8 +713,8 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     return r_InitFrustrum(&g_ViewParams,
         1.0f, 1.0f, 1.0f,
         pDesc->m_xFov, pDesc->m_yFov, 7.0f, pDesc->m_FarZ,
-        (float)pDesc->m_Rect[0], (float)pDesc->m_Rect[1],
-        (float)pDesc->m_Rect[2] - 0.1f, (float)pDesc->m_Rect[3] - 0.1f,
+        (float)pDesc->m_Rect.left, (float)pDesc->m_Rect.top,
+        (float)pDesc->m_Rect.right - 0.1f, (float)pDesc->m_Rect.bottom - 0.1f,
         &pDesc->m_Pos, &pDesc->m_Rotation);
 }
 

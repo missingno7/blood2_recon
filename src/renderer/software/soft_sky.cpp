@@ -1,3 +1,2 @@
-// Both renderers use the same portal queue, extents and sky view.
-// Keep the original software object identity.
+// Shogo Mac drawsky.cpp contains the portal queue, extents and sky view.
 #include "../d3d/d3d_sky.cpp"

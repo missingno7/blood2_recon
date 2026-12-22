@@ -5,17 +5,8 @@
 #include "3d_ops.h"
 // B2 0x12e60 / SDK 24.2a 0x14330: the CoolFog table sample, the next function after r_CalcLightAdd in both images;
 // its callers (model body 0x11966, sprite bodies 0x2e8d9 / 0x30923) all use plain stack calls (another unit).
-struct MainWorld;
+#include "r_world_bsp.h"
 
-// OURS view of the MainWorld fog table (+0x08): byte grid, 400-unit cells (B2 0x12e60 reads these fields).
-struct FogTable_t
-{
-    uint8 *m_pData;
-    uint32 m_Unknown04;
-    int m_Dims[3];
-    int m_XSizeTimesYSize;
-    DVector m_Min;
-};
 
 // OURS factoring of the Shogo w_DoFogLookup ancestry: weighted scalar lerps
 // and a direct final conversion; the exact original statement spelling is unknown.
@@ -32,9 +23,9 @@ inline uint8 OURS_SampleFogTable(FogTable_t *pTable, const float *position)
     fSamplePt.x = position[0] - pTable->m_Min.x;
     fSamplePt.y = position[1] - pTable->m_Min.y;
     fSamplePt.z = position[2] - pTable->m_Min.z;
-    fSamplePt.x *= 0.0025f;
-    fSamplePt.y *= 0.0025f;
-    fSamplePt.z *= 0.0025f;
+    fSamplePt.x *= (1.0f / FOG_CELL_SIZE);
+    fSamplePt.y *= (1.0f / FOG_CELL_SIZE);
+    fSamplePt.z *= (1.0f / FOG_CELL_SIZE);
 
     gridCoords[0] = (int)fSamplePt.x;
     gridCoords[1] = (int)fSamplePt.y;
@@ -72,7 +63,7 @@ void r_GetSpecularFromPoint(const float *position, uint8 *output)
     // OURS anchored-ABI adapter: the sibling prototype takes RGBColor*, and
     // the existing shared type places alpha at the measured byte offset +3.
     if (g_CV_CoolFog)
-        ((RGBColor *)output)->rgb.a = OURS_SampleFogTable((FogTable_t *)((uint8 *)g_pMainWorld + 0x08), position);
+        ((RGBColor *)output)->rgb.a = OURS_SampleFogTable(&g_pMainWorld->m_FogTable, position);
     else
         ((RGBColor *)output)->rgb.a = 0xff;
 }

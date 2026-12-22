@@ -15,13 +15,6 @@
 #include "3d_ops.h"
 
 struct Model;
-struct OursShadowFace
-{
-    WORD vertex[3];
-    uint8 unknown06[3];
-    uint8 visibilityIndex09;
-};
-typedef char OursAssert_ShadowFace10[(sizeof(OursShadowFace) == 10) ? 1 : -1];
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 #ifdef D3D_SDK242
@@ -202,7 +195,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
 {
     TLVertex batch[1500];
     TLVertex *pBatch, *pBatchEnd, *pVerts;
-    OursShadowFace *pFace, *pFaceEnd;
+    ModelTri *pFace, *pFaceEnd;
     TLVertex **vertexMap;
     TLVertex *v[3];
     uint32 nFaces, clipPlanes;
@@ -214,9 +207,9 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
     DVector pt0, pt1, pt2;
 
     vertexMap = (TLVertex **)g_PseudoIndices;
-    pFace = (OursShadowFace *)(*(void **)((uint8 *)g_pModel + 0xa4)) + g_LodNum * 2;
-    pFaceEnd = (OursShadowFace *)(*(void **)((uint8 *)g_pModel + 0xa4)) +
-        *(uint32 *)((uint8 *)g_pModel + 0xa0);
+    pFace = g_pModel->m_pTris + g_LodNum * 2;
+    pFaceEnd = g_pModel->m_pTris +
+        g_pModel->m_nTris;
     nFaces = pFaceEnd - pFace;
     bias = 0.0f - g_CV_ShadowZRange;
     pBatchEnd = &batch[1500];
@@ -225,11 +218,11 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
 
     for (; nFaces--; ++pFace)
     {
-        if((signed char)g_VisibleNodes[pFace->visibilityIndex09])
+        if((signed char)g_VisibleNodes[pFace->m_iNode])
         {
-            v[0] = vertexMap[pFace->vertex[2]];
-            v[1] = vertexMap[pFace->vertex[1]];
-            v[2] = vertexMap[pFace->vertex[0]];
+            v[0] = vertexMap[pFace->m_Indices[2]];
+            v[1] = vertexMap[pFace->m_Indices[1]];
+            v[2] = vertexMap[pFace->m_Indices[0]];
             OursShadowClassification classification = r_GetTriClipStatus(g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
             if (!classification)
             {

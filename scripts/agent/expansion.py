@@ -7,6 +7,9 @@ unchanged source line must produce the same tokens. Lines that changed may not m
 
 ordinary() answers the question for a new or changed macro call itself: does it expand to ordinary code everywhere?
 An ASSERT of a release build expands to nothing.
+
+absent() answers it for a header that another program starts to include: a declspec that only stands in a macro nobody
+calls there never reaches that program's compiler.
 """
 import difflib, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -109,6 +112,39 @@ def ordinary(rel, after, words, special, root, consumers):
                 if found:
                     return '%s: line %d expands to %s' % (module, n, ', '.join(sorted(found)))
         return ''
+    try:
+        with ThreadPoolExecutor(8) as pool:
+            return next((r for r in pool.map(one, jobs) if r), '')
+    except (OSError, ValueError) as error:
+        return str(error)
+
+
+def absent(rel, data, word, root, consumers, modules):
+    """'' when WORD does not occur in anything the source tree contributes to the preprocessed units that contain REL in the
+    builds MODULES; otherwise the reason. Anything that cannot be measured is a reason."""
+    root = Path(root)
+    if (root / rel).read_bytes() != data:
+        return 'the tree does not hold the submitted text'
+    import agentlib
+    jobs = [(man, t, module) for s, man in ((s, suites.manifest(s, root)) for s in suites.SUITES) for t in man['translation_units']
+            if (s, agentlib.tu_key(t)) in consumers for module in t['modules'] if module in modules]
+    if {module for _, _, module in jobs} != set(modules):
+        return 'not every build that gains the file has a unit to measure'
+    ours = os.path.normcase(os.path.realpath(root / 'src')) + os.sep
+
+    def one(job):
+        man, tu, module = job
+        cwd, inside, mapped = (root / tu['source']).parent, True, False
+        for raw in preprocess(root, man, tu, module).split('\n'):
+            marker = MARKER.match(raw.strip())
+            if marker:
+                if marker[2] is not None:
+                    name = os.path.normcase(os.path.realpath(os.path.join(cwd, marker[2].replace('\\\\', '\\'))))
+                    inside = name.startswith(ours)
+                    mapped |= name == os.path.normcase(os.path.realpath(root / tu['source']))
+            elif inside and word in WORD.findall(raw):
+                return '%s: %s contains %s' % (module, tu['source'], word)
+        return '' if mapped else '%s: the lines of %s are not recognized' % (module, tu['source'])        # the markers must be understood
     try:
         with ThreadPoolExecutor(8) as pool:
             return next((r for r in pool.map(one, jobs) if r), '')

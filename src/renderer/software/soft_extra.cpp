@@ -1,4 +1,5 @@
-// Soft 2.1 0x141d0 and 0x14210. Names from Shogo soft.ren.
+// Shogo Mac soft_draw.cpp contains r_TermExtra.
+// Blood II soft.ren 0x141d0 and 0x14210.
 #include <stdlib.h>
 #include "r_slots.h"
 #include "d3d_texture.h"
@@ -7,11 +8,11 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-extern uint32 *g_ZBuffer;
+uint32 *g_ZBuffer;
 extern int g_ZBPitch; // soft_draw.cpp, +0x40044
-extern StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
+StructBank g_SLPolygonStructBank, g_SLEdgeStructBank;
 void d3d_FreePaletteTables();
-void d3d_TermObjectModules();
+void r_TermObjectModules();
 void r_DrawCommonTerm();
 void r_TermTagNodes();
 
@@ -28,7 +29,7 @@ void r_InternalTermExtra()
 
 void r_TermExtra()
 {
-    d3d_TermObjectModules();
+    r_TermObjectModules();
     r_DrawCommonTerm();
     r_TermTagNodes();
     if(g_pEdgeTable)
@@ -81,7 +82,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
     sb_Init(&g_DLinkBank, sizeof(DLink), 500);
     sb_Init(&g_SLEdgeStructBank, sizeof(_SLEdgeLink), 500);
-    sb_Init(&g_SLPolygonStructBank, 0x48, 300);
+    sb_Init(&g_SLPolygonStructBank, sizeof(_SLPolygon), 300);
 
     g_pDirectDraw = 0;
     if(DirectDrawCreate(pDevice->m_pGuid, &pDD, 0) != DD_OK)

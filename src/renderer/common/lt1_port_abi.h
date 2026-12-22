@@ -148,9 +148,12 @@ struct LT1ModelHookData
 struct LT1SceneDesc
 {
     int             m_DrawMode;             // +0x00
-    lt1_u32         *m_pTicks[6];           // +0x04 Objects, Models, Sprites, WorldModels, Particles, Lighting
-                                            // (NATIVE Client 0xfd4d..0xfd75 + the "ctik" labels; +0x18 is
-                                            // Lighting, not PolyGrids as ClientMgr.cpp:146 names it)
+    lt1_u32         *m_pTicks_RenderObjects;         // +0x04
+    lt1_u32         *m_pTicks_RenderModels;          // +0x08
+    lt1_u32         *m_pTicks_RenderSprites;         // +0x0c
+    lt1_u32         *m_pTicks_RenderWorldModels;     // +0x10
+    lt1_u32         *m_pTicks_Render_ParticleSystems;// +0x14
+    lt1_u32         *m_pTicks_Lighting;              // +0x18 Client 0xfd4d..0xfd75 and ctik labels
     LT1Vector       m_GlobalModelLightAdd;  // +0x1c console "ModelAdd"
     LT1Vector       m_GlobalModelDirAdd;    // +0x28 console "ModelDirAdd"
     void            *m_pRenderContext;      // +0x34 MainWorld +0xc8
@@ -194,6 +197,31 @@ struct LT1Surface;
 struct LT1WorldPoly;
 struct LT1Leaf;
 struct LT1WorldBsp;
+struct LT1FastNode;
+struct LT1WorldPortal;
+
+struct LT1WorldPoint
+{
+    LT1Vector m_Vec;
+    union { float m_W; lt1_u16 m_FrameCode; };
+};
+LT1P_SIZE(LT1WorldPoint, 0x10)
+
+struct LT1PBlock
+{
+    lt1_u8 *m_pNodes;
+    lt1_u16 m_nNodes, m_iRoot;
+};
+LT1P_SIZE(LT1PBlock, 8)
+
+struct LT1PBlockTable
+{
+    LT1Vector m_BlockSize, m_Origin;
+    int m_Size[3];
+    int m_XSizeTimesYSize, m_nBlocks;
+    LT1PBlock *m_Blocks;
+};
+LT1P_SIZE(LT1PBlockTable, 0x30)
 
 struct LT1SPolyVertex
 {
@@ -233,7 +261,7 @@ struct LT1WorldPoly
     lt1_u8          m_LMX, m_LMY, m_LMWidth, m_LMHeight;   // +0x30 renderer
     lt1_u8          *m_pLightmap;           // +0x34 w, h, then w*h RGB565 words
     lt1_u16         m_iNextPoly;            // +0x38
-    lt1_u16         m_Unknown3A;
+    lt1_u16         m_FrameCode;            // +0x3a visibility stamp
     lt1_u32         m_LightmapPaged;        // +0x3c renderer
     lt1_u16         m_nVertices;            // +0x40
     lt1_u16         m_nExtraVertices;       // +0x42
@@ -256,7 +284,7 @@ struct LT1Node
     LT1WorldBsp     *m_pWorldBsp;           // +0x14
     LT1Vector       m_Center;               // +0x18
     float           m_Radius;               // +0x24
-    void            *m_pFastNode;           // +0x28
+    LT1FastNode     *m_pFastNode;           // +0x28
     LT1Node         *m_Sides[2];            // +0x2c [0] back, [1] front
 };
 LT1P_SIZE(LT1Node, 0x34)
@@ -270,8 +298,8 @@ struct LT1Leaf
     LT1LeafList     *m_LeafLists;           // +0x10
     LT1Link         m_LeafLinks;            // +0x14 objects in the leaf
     LT1WorldPoly    **m_Polies;             // +0x20
-    lt1_u16         m_nPolies, m_Unknown26; // +0x24
-    lt1_u32         m_Unknown28;
+    lt1_u16         m_nPolies, m_FrameCode; // +0x24, +0x26
+    float           m_MaxVisDist;          // +0x28, zero selects the default PVS distance
     lt1_u16         m_nLeafLists, m_Unknown2E;  // +0x2c
 };
 LT1P_SIZE(LT1Leaf, 0x30)
@@ -284,7 +312,7 @@ struct LT1WorldBsp
     lt1_u32         m_nPlanes;
     LT1Node         *m_Nodes;               // +0x010
     lt1_u32         m_nNodes;
-    void            *m_FastNodes;           // +0x018
+    LT1FastNode     *m_FastNodes;           // +0x018
     lt1_u32         m_nFastNodes;
     LT1Surface      *m_Surfaces;            // +0x020
     lt1_u32         m_nSurfaces;
@@ -296,12 +324,12 @@ struct LT1WorldBsp
     lt1_u32         m_nLeafPolies;
     lt1_u32         m_LeafListDataSize;     // +0x040
     LT1Node         *m_RootNode;            // +0x044
-    void            *m_FastRoot;            // +0x048
+    LT1FastNode     *m_FastRoot;            // +0x048
     LT1WorldPoly    **m_Polies;             // +0x04c
     lt1_u32         m_nPolies;              // +0x050
-    float           *m_Points;              // +0x054 4 floats each
+    LT1WorldPoint   *m_Points;              // +0x054
     lt1_u32         m_nPoints;
-    void            *m_UserPortals;             // +0x05c 0x24 each
+    LT1WorldPortal  *m_UserPortals;         // +0x05c
     lt1_u32         m_nUserPortals;
     char            *m_TextureNameData;     // +0x064
     char            **m_TextureNames;       // +0x068
@@ -319,7 +347,7 @@ struct LT1WorldBsp
     lt1_u16         m_Index, m_Unknown12E;  // +0x12c 0xffff = main world
     lt1_u8          *m_PolyData;            // +0x130
     lt1_u8          *m_LeafListData;        // +0x134
-    lt1_u8          m_PBlockTable[0x30];    // +0x138
+    LT1PBlockTable   m_PBlockTable;         // +0x138
 };
 LT1P_CHECK(LT1WorldBsp, m_RootNode, 0x44)
 LT1P_CHECK(LT1WorldBsp, m_Polies, 0x4c)
@@ -389,18 +417,18 @@ struct LT1MainWorld
     LT1FogTable     m_FogTable;             // +0x08
     LT1LightTable   m_LightTable;           // +0x2c
     LT1Vector       m_ExtentsMin, m_ExtentsMax, m_ExtentsDiffInv;  // +0x74
-    lt1_u32         m_Unknown98;
-    void            *m_pLightmapStream;     // +0x9c DStream* kept open for the deferred client lightmap read
+    int             m_bLoaded;             // +0x98
+    void            *m_pWorldStream;     // +0x9c DStream* kept open for the deferred client lightmap read
                                             // (STRICT BindWorlds 0x115c4 w_ReadLightmapData before CreateContext)
     LT1WorldData    **m_WorldModels;        // +0xa0
     lt1_u32         m_nWorldModels;         // +0xa4
     LT1List         m_WorldModelList;       // +0xa8
     char            *m_pInfoString;         // +0xb8
-    lt1_u32         m_Unknown0BC[3];
+    LT1Link         m_ShellLink;             // +0xbc, in CClientShell::m_Worlds
     void            *m_pRenderContext;      // +0xc8 CreateContext's result (STRICT BindWorlds 0x115ea)
 };
 LT1P_CHECK(LT1MainWorld, m_LightTable, 0x2c)
-LT1P_CHECK(LT1MainWorld, m_pLightmapStream, 0x9c)
+LT1P_CHECK(LT1MainWorld, m_pWorldStream, 0x9c)
 LT1P_CHECK(LT1MainWorld, m_WorldModels, 0xa0)
 LT1P_CHECK(LT1MainWorld, m_pRenderContext, 0xc8)
 LT1P_SIZE(LT1MainWorld, 0xcc)
@@ -410,18 +438,17 @@ LT1P_SIZE(LT1MainWorld, 0xcc)
 // +0x08, +0x18 and +0x1c only. Engine-owned fields must never be written by a renderer.
 struct LT1SharedTexture
 {
-    lt1_u32         m_TagFlags;             // +0x00 engine: bit 0 = "used this world" tag; untagged textures are
+    lt1_u32         m_Flags;                // +0x00 engine: bit 0 = "used this world" tag; untagged textures are
                                             // freed (NATIVE Client 0x235d `test byte ptr [tex],1` -> free)
     struct LT1TextureData *m_pEngineData;   // +0x04 engine (r_LoadSystemTexture); zeroed around Bind/Unbind
     void            *m_pRenderData;         // +0x08 renderer-owned (0 = not bound); engine zeroes it before Bind
     LT1Link         m_Link;                 // +0x0c engine DLink in CClientMgr +0xa54, data = self
-    void            *m_pRendererQueue;      // +0x18 renderer-owned (d3d.ren world / panning-sky queue)
-    void            *m_pRendererQueue2;     // +0x1c renderer-owned (d3d.ren gouraud queue, STRICT 0x22a20)
-    void            *m_pFile;               // +0x20 engine FileIdentifier* (+0x00 points back here, +0x1c name)
+    struct LT1TextureQueue *m_pQueues[2];   // +0x18 world/panning sky, +0x1c Gouraud
+    struct LT1FileIdentifier *m_pFile;      // +0x20 engine file identifier
 };
 LT1P_CHECK(LT1SharedTexture, m_pRenderData, 0x08)
 LT1P_CHECK(LT1SharedTexture, m_Link, 0x0c)
-LT1P_CHECK(LT1SharedTexture, m_pRendererQueue2, 0x1c)
+LT1P_CHECK(LT1SharedTexture, m_pQueues, 0x18)
 LT1P_CHECK(LT1SharedTexture, m_pFile, 0x20)
 LT1P_SIZE(LT1SharedTexture, 0x24)
 
@@ -435,8 +462,8 @@ LT1P_SIZE(LT1TextureMip, 0x14)
 
 struct LT1TextureData
 {
-    lt1_u32         m_Unknown00;
-    lt1_u32         m_ResType, m_Version;   // +0x04
+    lt1_u32         m_ResType;              // +0x00 texture resource type
+    lt1_u32         m_HeaderResType, m_Version;   // +0x04
     lt1_u16         m_BaseWidth, m_BaseHeight;  // +0x0c
     lt1_u16         m_nMipmaps;             // +0x10
     lt1_u16         m_nSections;            // +0x12 DtxHeader
@@ -453,7 +480,7 @@ struct LT1TextureData
     LT1DEPalette    *m_pPalette;            // +0x38
     void            *m_pSections;           // +0x3c DtxSection*
     LT1SharedTexture *m_pSharedTexture;     // +0x40
-    lt1_u32         m_Flags;                // +0x44 cache flags (2 = registered)
+    lt1_u32         m_CacheFlags;           // +0x44 cache flags (2 = registered)
     LT1TextureMip   m_Mips[1];              // +0x48 flexible: m_nMipmaps entries (allocation 0x48 + n*0x14 + pixels)
 };
 LT1P_CHECK(LT1TextureData, m_DtxFlags, 0x14)
@@ -734,17 +761,46 @@ struct LT1PSParticle
 };
 LT1P_SIZE(LT1PSParticle, 0x30)
 
+// Sprite data: sprite_lt1.h (WRITTEN; consumers STRICT LoadSprite 0x58970, SpriteInit 0x41a45).
+struct LT1SpriteAnim
+{
+    char            m_Name[32];             // +0x00
+    LT1SharedTexture **m_Frames;            // +0x20
+    lt1_u32         m_nFrames;              // +0x24
+    lt1_u32         m_AnimLength;           // +0x28 ms
+    lt1_u32         m_FrameRate;          // +0x2c
+    lt1_u8          m_bKeyed, m_Pad31[3];   // +0x30
+    lt1_u32         m_ColourKey;            // +0x34
+    lt1_u8          m_bTranslucent, m_Pad39[3];    // +0x38
+};
+LT1P_SIZE(LT1SpriteAnim, 0x3c)
+
+struct LT1Sprite { LT1Link m_Link; LT1SpriteAnim *m_Anims; lt1_u32 m_nAnims; };
+LT1P_SIZE(LT1Sprite, 0x14)
+
+struct LT1SpriteTracker
+{
+    LT1Sprite       *m_pSprite;             // +0x00
+    LT1SpriteAnim   *m_pCurAnim;            // +0x04
+    LT1SharedTexture **m_pCurFrame;         // +0x08 current frame entry (entry +0 = SharedTexture*)
+    lt1_u32         m_MsCurTime;            // +0x0c
+    lt1_u32         m_Flags;                // +0x10
+};
+LT1P_SIZE(LT1SpriteTracker, 0x14)
+
 struct LT1ParticleSystem
 {
     LT1DObject      m_Object;               // +0x000
     LT1PSParticle   m_ParticleHead;         // +0x128 (first = m_ParticleHead.m_pNext at +0x140)
     void            *m_pParticleBank;       // +0x158
-    LT1SharedTexture *m_pTexture;           // +0x15c
+    LT1SharedTexture *m_pCurTexture;        // +0x15c
     lt1_u8          m_SoftwareR, m_SoftwareG, m_SoftwareB, m_Pad163;   // +0x160
-    lt1_u8          m_Unknown164[0x17c - 0x164];
+    LT1Sprite       *m_pSprite;             // +0x164
+    LT1SpriteTracker m_SpriteTracker;     // +0x168
     LT1Vector       m_SystemCenter;         // +0x17c world space
     float           m_SystemRadius;         // +0x188
-    lt1_u8          m_Unknown18C[0x19c - 0x18c];
+    LT1Vector       m_OldCenter;            // +0x18c
+    float           m_OldRadius;            // +0x198
     lt1_u32         m_nParticles;           // +0x19c
     lt1_u32         m_nChangedParticles;    // +0x1a0
     LT1Vector       m_MinPos, m_MaxPos;     // +0x1a4
@@ -752,7 +808,7 @@ struct LT1ParticleSystem
     float           m_ParticleRadius;       // +0x1c0
     lt1_u32         m_PSFlags;              // +0x1c4
 };
-LT1P_CHECK(LT1ParticleSystem, m_pTexture, 0x15c)
+LT1P_CHECK(LT1ParticleSystem, m_pCurTexture, 0x15c)
 LT1P_CHECK(LT1ParticleSystem, m_SystemCenter, 0x17c)
 LT1P_CHECK(LT1ParticleSystem, m_nParticles, 0x19c)
 LT1P_CHECK(LT1ParticleSystem, m_PSFlags, 0x1c4)
@@ -805,33 +861,6 @@ struct LT1LineSystem
 LT1P_CHECK(LT1LineSystem, m_LineHead, 0x130)
 LT1P_CHECK(LT1LineSystem, m_SystemRadius, 0x198)
 LT1P_SIZE(LT1LineSystem, 0x19c)
-
-// Sprite data: sprite_lt1.h (WRITTEN; consumers STRICT LoadSprite 0x58970, SpriteInit 0x41a45).
-struct LT1SpriteAnim
-{
-    char            m_Name[32];             // +0x00
-    LT1SharedTexture **m_Frames;            // +0x20
-    lt1_u32         m_nFrames;              // +0x24
-    lt1_u32         m_AnimLength;           // +0x28 ms
-    lt1_u32         m_MSFrameRate;          // +0x2c
-    lt1_u8          m_bKeyed, m_Pad31[3];   // +0x30
-    lt1_u32         m_ColourKey;            // +0x34
-    lt1_u8          m_bTranslucent, m_Pad39[3];    // +0x38
-};
-LT1P_SIZE(LT1SpriteAnim, 0x3c)
-
-struct LT1Sprite { LT1Link m_Link; LT1SpriteAnim *m_Anims; lt1_u32 m_nAnims; };
-LT1P_SIZE(LT1Sprite, 0x14)
-
-struct LT1SpriteTracker
-{
-    LT1Sprite       *m_pSprite;             // +0x00
-    LT1SpriteAnim   *m_pCurAnim;            // +0x04
-    LT1SharedTexture **m_pCurFrame;         // +0x08 current frame entry (entry +0 = SharedTexture*)
-    lt1_u32         m_MSCurTime;            // +0x0c
-    lt1_u32         m_Flags;                // +0x10
-};
-LT1P_SIZE(LT1SpriteTracker, 0x14)
 
 struct LT1SpriteInstance
 {

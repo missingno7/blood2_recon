@@ -14,6 +14,7 @@
 #include "r_tl_vertex.h"
 #include "d3d_vertex_buffer.h"
 #include "r_object_queues.h"
+#include "d3d_polygon_queue.h"
 #include "d3d_texture.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free
@@ -84,14 +85,6 @@ int r_SizeVertexQ(int nVertices)
 	return 1;
 }
 
-// One object queued for a later draw pass (the queue helper 0x169e0 allocates them from g_PolyQBank; names ours).
-struct PolyQ_t
-{
-	void			*m_pObject;			// +0x00
-	uint32			m_Unknown04[3];
-	uint32			m_ClipFlags;		// +0x10
-	PolyQ_t	*m_pNext;			// +0x14
-};
 
 
 // d3d.ren 2.1 0x190d0: give a queue's entries back to the bank.

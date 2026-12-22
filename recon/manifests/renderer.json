@@ -415,7 +415,7 @@
    "functions": {
     "d3d.ren": {
      "r_ProjectSpriteVerts": "0x2e7b0",
-     "r_DrawRotateableSprite": "0x2e7f0",
+     "?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z": "0x2e7f0",
      "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0",
      "r_GetSpriteColor": "0x2e4c0",
      "d3d_DrawSprites": "0x30630",
@@ -424,20 +424,20 @@
     },
     "soft.ren": {
      "r_DrawSprite": "0x1f540",
-     "r_DrawRotateableSprite": "0x1de80",
+     "?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z": "0x1de80",
      "r_DrawSolidSprites": "0x21900",
      "r_DrawTranslucentSprites": "0x21990",
      "r_GetSpriteColor": "0x1dc90",
      "r_GetSpriteMipmap": "0x1dc50"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawRotateableSprite": "0x2a9d0",
+     "?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z": "0x2a9d0",
      "r_DrawSprite": "0x2c590",
      "d3d_DrawSprites": "0x2c420"
     },
     "soft.ren@sdk24.2a": {
      "r_DrawSprite": "0x1d7b0",
-     "r_DrawRotateableSprite": "0x1c1a0",
+     "?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z": "0x1c1a0",
      "r_DrawSolidSprites": "0x1ed50",
      "r_DrawTranslucentSprites": "0x1ede0"
     }
@@ -466,28 +466,28 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_TermObjectModules": "0x29d40",
-     "d3d_FlushObjectQueues": "0x29d80",
-     "d3d_InitObjectQueues": "0x29e10",
-     "d3d_InitObjectModules": "0x29e30"
+     "r_TermObjectModules": "0x29d40",
+     "r_FlushObjectQueues": "0x29d80",
+     "r_InitObjectQueues": "0x29e10",
+     "r_InitObjectModules": "0x29e30"
     },
     "soft.ren": {
-     "d3d_TermObjectModules": "0x199b0",
-     "d3d_FlushObjectQueues": "0x199f0",
-     "d3d_InitObjectQueues": "0x19a20",
-     "d3d_InitObjectModules": "0x19a40"
+     "r_TermObjectModules": "0x199b0",
+     "r_FlushObjectQueues": "0x199f0",
+     "r_InitObjectQueues": "0x19a20",
+     "r_InitObjectModules": "0x19a40"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_TermObjectModules": "0x27d30",
-     "d3d_FlushObjectQueues": "0x27d70",
-     "d3d_InitObjectQueues": "0x27e10",
-     "d3d_InitObjectModules": "0x27e30"
+     "r_TermObjectModules": "0x27d30",
+     "r_FlushObjectQueues": "0x27d70",
+     "r_InitObjectQueues": "0x27e10",
+     "r_InitObjectModules": "0x27e30"
     },
     "soft.ren@sdk24.2a": {
-     "d3d_TermObjectModules": "0x18890",
-     "d3d_FlushObjectQueues": "0x188d0",
-     "d3d_InitObjectQueues": "0x18900",
-     "d3d_InitObjectModules": "0x18920"
+     "r_TermObjectModules": "0x18890",
+     "r_FlushObjectQueues": "0x188d0",
+     "r_InitObjectQueues": "0x18900",
+     "r_InitObjectModules": "0x18920"
     }
    }
   },
@@ -541,7 +541,8 @@
      "XFORM_PART=1"
     ],
     "soft.ren@sdk24.2a": [
-     "XFORM_PART=1"
+     "XFORM_PART=1",
+     "SOFT_SDK242"
     ]
    },
    "functions": {
@@ -569,7 +570,8 @@
      "XFORM_PART=2"
     ],
     "soft.ren@sdk24.2a": [
-     "XFORM_PART=2"
+     "XFORM_PART=2",
+     "SOFT_SDK242"
     ]
    },
    "functions": {
@@ -1242,6 +1244,20 @@
    }
   },
   {
+   "source": "src/renderer/software/soft_state.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "_doc": "Storage measured at soft renderer relocation targets and in Shogo's software symbols."
+  },
+  {
+   "source": "src/renderer/software/soft_handlers.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "_doc": "Software handler table, soft.ren 0x379e0."
+  },
+  {
    "source": "src/renderer/software/soft_stubs.cpp",
    "modules": [
     "soft.ren",
@@ -1253,14 +1269,20 @@
      "d3d_DestroyTiles": "0x27c00",
      "r_ReadExtraConsoleVariables": "0x27c00",
      "d3d_OptimizeSurface": "0x142a0",
-     "d3d_UnoptimizeSurface": "0x27c00"
+     "d3d_UnoptimizeSurface": "0x27c00",
+     "d3d_NullPreFrameCallback": "0x27c00",
+     "r_TermModelDrawExtra": "0x27c00",
+     "r_TermTagNodes": "0x27c00"
     },
     "soft.ren@sdk24.2a": {
      "d3d_RenderCommand": "0x24120",
      "d3d_DestroyTiles": "0x24120",
      "r_ReadExtraConsoleVariables": "0x24120",
      "d3d_OptimizeSurface": "0x14870",
-     "d3d_UnoptimizeSurface": "0x24120"
+     "d3d_UnoptimizeSurface": "0x24120",
+     "d3d_NullPreFrameCallback": "0x24120",
+     "r_TermModelDrawExtra": "0x24120",
+     "r_TermTagNodes": "0x24120"
     }
    }
   },
@@ -2056,9 +2078,9 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_BuildWorldLightmapVertex": "0x37760",
+     "r_SetupLitLMVertices": "0x37760",
      "d3d_UpdateWorldLightmapUVs": "0x37830",
-     "d3d_ApplyWorldPolyLights": "0x378d0",
+     "r_LightVerts": "0x378d0",
      "r_DrawLMPoly": "0x37b60",
      "r_DrawSPMTFullbrite": "0x3b0a0",
      "r_DrawSPMTPanningSkyPoly": "0x3c3f0"
@@ -2687,8 +2709,7 @@
    "source": "src/renderer/d3d/d3d_model_shadow_no_clip.cpp",
    "modules": [
     "d3d.ren",
-    "d3d.ren@sdk24.2a",
-    "soft.ren"
+    "d3d.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {
@@ -2699,28 +2720,20 @@
     },
     "d3d.ren@sdk24.2a": {
      "r_TermModelDrawExtra": "0xade0"
-    },
-    "soft.ren": {
-     "r_GetTriClipStatus": "0x17db0"
     }
    },
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   },
-   "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
    "source": "src/renderer/common/w_get_light_val.cpp",
    "modules": [
-    "soft.ren",
     "soft.ren@sdk24.2a"
    ],
    "functions": {
-    "soft.ren": {},
     "soft.ren@sdk24.2a": {
      "w_GetLightVal": "0xe510"
     }
@@ -3037,10 +3050,12 @@
    ],
    "functions": {
     "soft.ren": {
-     "IntersectLine": "0x8090"
+     "IntersectLine": "0x8090",
+     "??0OursModelPlaneHit@@QAE@XZ": "0x8080"
     },
     "soft.ren@sdk24.2a": {
-     "IntersectLine": "0x81c0"
+     "IntersectLine": "0x81c0",
+     "??0OursModelPlaneHit@@QAE@XZ": "0x81b0"
     }
    },
    "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven.",
@@ -3263,7 +3278,8 @@
     "soft.ren": {
      "r_DrawModelTrisUnclipped": "0x19830",
      "r_DrawModelTrisBiased": "0x15f70",
-     "r_DrawModelTrisClipped": "0x18130"
+     "r_DrawModelTrisClipped": "0x18130",
+     "r_GetTriClipStatus": "0x17db0"
     },
     "soft.ren@sdk24.2a": {
      "r_DrawModelTrisBiased": "0x16440",

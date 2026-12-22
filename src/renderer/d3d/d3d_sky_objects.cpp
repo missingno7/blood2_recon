@@ -5,6 +5,9 @@
 #include "d3d_texture_types.h"
 #include "r_scene.h"
 #include "r_world_geometry.h"
+#include "r_bsp_node.h"
+#include "r_world_bsp.h"
+#include "r_world_model.h"
 #include "d3d_clip_state.h"
 #include "d3d_device.h"
 #include "r_console_vars.h"
@@ -105,7 +108,7 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
     RTexture_t *pTexture;
     if(pShared->m_pRenderData)
     {
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
         if(g_CurTex[g_NormalTextureStage]==pTexture)
             return 1;
@@ -114,7 +117,7 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
     {
         if(!r_InternalSetTexture(pShared))
             return 0;
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
     }
     int stage=g_NormalTextureStage;
@@ -245,9 +248,9 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 
     // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20).
 #ifdef D3D_SDK242
-    if(!d3d_ClipPolygon(0x3f,&vertices,&count))
+    if(!d3d_ClipPolygon(ALL_CLIP_FLAGS,&vertices,&count))
 #else
-    if(!r_ClipSkyPolygon(0x3f,&vertices,&count))
+    if(!r_ClipSkyPolygon(ALL_CLIP_FLAGS,&vertices,&count))
 #endif
         return;
 
@@ -289,72 +292,36 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 #endif
 struct SpriteInstance_t;
 struct PolyGrid_t;
-struct OursSkyNode
-{
-    uint32 flags;
-    WorldPoly_t *poly;
-    DPlane *plane;
-    uint8 unknown0c[0x20];
-    OursSkyNode *sides[2];
-};
-struct OursSkyBsp
-{
-    uint8 unknown00[0x44];
-    OursSkyNode *root;
-    uint32 unknown48;
-    WorldPoly_t **polies;
-    uint32 count;
-};
-struct OursSkyWorldData { OursSkyBsp *current, *original; };
-struct OursSkyObject
-{
-    uint8 unknown00[0x28];
-    uint32 flags;
-    uint32 unknown2c;
-    uint8 color[4];
-    uint8 unknown34[0x3a];
-    signed char type;
-    uint8 unknown6f[0xb9];
-    OursSkyWorldData *world;
-    DMatrix transform;
-};
-typedef char OursAssert_SkySides[(offsetof(OursSkyNode,sides)==0x2c)?1:-1];
-typedef char OursAssert_SkyType[(offsetof(OursSkyObject,type)==0x6e)?1:-1];
-typedef char OursAssert_SkyWorld[(offsetof(OursSkyObject,world)==0x128)?1:-1];
 // Runtime console names and float links measured from the RConVar table.
 extern float g_CV_SkyFogNearZ; // B2 +52bd0
 extern float g_CV_SkyFogFarZ;  // B2 +52bcc
-
-// Surface flags (the spelling of clientde_impl.cpp / d3d_objectqueues.cpp): invisible, and the flag that makes a world
-// model translucent. Object types and FLAG_VISIBLE are basetypes_de.h's.
-#define SURF_TRANSLUCENT	(1<<3)
 
 // OURS name: back-to-front walk of a sky world model's BSP (an explicit node stack of 500 entries; leaves carry flag
 // bits 3), drawing the front-facing visible polygons through the instance transform. Expanded inline in
 // r_DrawSkyObjects; the poly call sits in this clone, which is why r_DrawSkyPoly compiles before its caller
 // (measured ICL rule: a callee called from a loop of the caller itself compiles after it).
-inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
+inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 {
-    OursSkyBsp *pBsp;
-    OursSkyNode *stack[500], **pStack;
-    OursSkyNode *pNode;
+    WorldBsp_t *pBsp;
+    Node_t *stack[500], **pStack;
+    Node_t *pNode;
     int side;
 
 #ifdef RENDERER_SOFT
-    pBsp = pObject->world->current;
+    pBsp = pObject->m_pWorldData->m_pWorldBsp;
 #else
-    pBsp = pObject->world->original;
+    pBsp = pObject->m_pWorldData->m_pOriginalBsp;
 #endif
-    if(pBsp->count > 0)
+    if(pBsp->m_nPolies > 0)
     {
         pStack = stack;
-        pNode = pBsp->root;
+        pNode = pBsp->m_RootNode;
         for(;;)
         {
 #ifdef RENDERER_SOFT
-            if(pNode->flags & 3)
+            if(pNode->m_Flags & (NF_IN|NF_OUT))
 #else
-            while(pNode->flags & 3)
+            while(pNode->m_Flags & (NF_IN|NF_OUT))
 #endif
             {
                 if(pStack == stack)
@@ -365,12 +332,12 @@ inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
 #endif
             }
 
-            if(pNode->plane->m_Normal.Dot(g_SkyParams.m_Pos) - pNode->plane->m_Dist > 0.0f)
+            if(pNode->m_pPlane->m_Normal.Dot(g_SkyParams.m_Pos) - pNode->m_pPlane->m_Dist > 0.0f)
             {
                 side = 1;
 #ifndef RENDERER_SOFT
-                if(!(pNode->poly->m_pSurface->m_Flags & SURF_INVISIBLE))
-                    r_DrawSkyPoly(pNode->poly, &pObject->transform);
+                if(!(pNode->m_pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
+                    r_DrawSkyPoly(pNode->m_pPoly, &pObject->m_Transform);
 #endif
             }
             else
@@ -380,11 +347,11 @@ inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
 
 #ifdef RENDERER_SOFT
             // The software walk visits the other side first and emits no polygons.
-            *pStack++ = pNode->sides[!side];
-            pNode = pNode->sides[side];
+            *pStack++ = pNode->m_Sides[!side];
+            pNode = pNode->m_Sides[side];
 #else
-            *pStack++ = pNode->sides[side];
-            pNode = pNode->sides[!side];
+            *pStack++ = pNode->m_Sides[side];
+            pNode = pNode->m_Sides[!side];
 #endif
         }
     }
@@ -406,7 +373,7 @@ struct SkyContext
 #endif
     WorldPoly_t *faces[6];
     Surface surfaces[6];
-    LightmapPlane planes[6];
+    DPlane planes[6];
 };
 
 // The axis pairs at soft.ren 37ab0 are Shogo's g_Other.
@@ -443,7 +410,7 @@ void r_DrawSoftSkyBox()
         int axis=i>>1;
         if(!g_pSoftSkyTextures[i] || !d3d_SetTexture(g_pSoftSkyTextures[i],0,0)) continue;
         context->surfaces[i].m_pTexture=g_pSoftSkyTextures[i];
-        context->planes[i].m_Distance=center.x-ours_Size*sign;
+        context->planes[i].m_Dist=center.x-ours_Size*sign;
         SPolyVertex *v=context->faces[i]->m_Vertices;
         float dist=-ours_Size*sign;
         if(forward[i])
@@ -501,18 +468,19 @@ void r_DrawSkyObjects()
     {
         for(int i=g_pSceneDesc->m_nSkyObjects-1; i>=0; --i)
         {
-            OursSkyObject *object=(OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
-            if((object->flags & FLAG_VISIBLE) && object->type==OT_WORLDMODEL)
-                r_DrawSkyWorldModel(object);
+            DObject *object=g_pSceneDesc->m_pSkyObjects[i];
+            if((object->m_Flags & FLAG_VISIBLE) && object->m_ObjectType==OT_WORLDMODEL)
+                r_DrawSkyWorldModel((WorldModelInstance_t *)object);
         }
     }
 }
 #else
-// OURS name: a sky world model is drawn translucent when its first polygon's surface is.
-inline int r_IsSkyWorldModelTranslucent(OursSkyBsp *pBsp)
+// A sky world model is drawn translucent when its first polygon's surface is (Shogo glx.ren r_ShouldDrawTranslucent).
+inline int r_ShouldDrawTranslucent(WorldModelInstance_t *pWorldModel)
 {
-    if(pBsp->count > 0)
-        return (pBsp->polies[0]->m_pSurface->m_Flags & SURF_TRANSLUCENT) != 0;
+    WorldBsp_t *pBsp = pWorldModel->m_pWorldData->m_pWorldBsp;
+    if(pBsp->m_nPolies > 0)
+        return (pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSPARENT) != 0;
     return 0;
 }
 
@@ -526,7 +494,7 @@ void r_DrawSkyObjects()
     int i;
     uint8 translucent = 0; // OURS: SDK 24.2a stores this local as a byte.
 #endif
-    OursSkyObject *pObject;
+    DObject *pObject;
 
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
@@ -539,13 +507,13 @@ void r_DrawSkyObjects()
 
     for(i=0; i < g_pSceneDesc->m_nSkyObjects; i++)
     {
-        pObject = (OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
-        if(!(pObject->flags & FLAG_VISIBLE))
+        pObject = g_pSceneDesc->m_pSkyObjects[i];
+        if(!(pObject->m_Flags & FLAG_VISIBLE))
             continue;
 
-        if(pObject->type == OT_WORLDMODEL)
+        if(pObject->m_ObjectType == OT_WORLDMODEL)
         {
-            if(r_IsSkyWorldModelTranslucent(pObject->world->current))
+            if(r_ShouldDrawTranslucent((WorldModelInstance_t *)pObject))
             {
                 if(!translucent)
                 {
@@ -564,11 +532,11 @@ void r_DrawSkyObjects()
                 }
             }
 
-            r_DrawSkyWorldModel(pObject);
+            r_DrawSkyWorldModel((WorldModelInstance_t *)pObject);
         }
-        else if(pObject->type == OT_POLYGRID)
+        else if(pObject->m_ObjectType == OT_POLYGRID)
         {
-            if(pObject->color[3] != 255)
+            if(pObject->m_ColorA != 255)
             {
                 if(!translucent)
                 {
@@ -586,7 +554,7 @@ void r_DrawSkyObjects()
             }
             r_DrawPolyGrid((PolyGrid_t *)pObject, &g_SkyParams, 1);
         }
-        else if(pObject->type == OT_SPRITE)
+        else if(pObject->m_ObjectType == OT_SPRITE)
         {
             if(!translucent)
             {

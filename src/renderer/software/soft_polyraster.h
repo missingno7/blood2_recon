@@ -8,7 +8,6 @@
 #include <math.h>
 typedef unsigned short uint16;
 #include "soft_stipple.h"
-// OURS: LT1 TLVertex form of renderer_jupiter/3d_ops.h (colour bytes b,g,r,a at +0x10).
 // Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
 struct UVPair_t { float u,v; };
 extern uint32 g_dwTChunkLookupY[15][256]; // OURS: same lookup identity as soft_texture.
@@ -57,7 +56,7 @@ public:
  unsigned short *destLine; // OURS: current destination row
  unsigned short *lightPalette; // OURS: 256-entry 16-bit palette of the current light level
  uint32 unknown28;
- void *palette;
+ PaletteTable_t *palette;
  uint32 unknown30;
  uint8 *texture;
  int stippled;

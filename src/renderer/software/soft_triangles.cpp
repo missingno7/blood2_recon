@@ -1,7 +1,5 @@
-// DrawTriangle calls DrawTriangleAffine through registers (a632). In the original this is one file with the constructor
-// and setters of soft_polyraster.cpp: Shogo Linux symbols 147..155, retail code a0f0..e29f and one .data1 block
-// 63d40..63dff, which ends with the 65535.0 of an unused DrawTrianglePoints copy. Kept apart here because the compiler
-// gives the first address of that block two names.
+// Shogo Mac setupmodel.cpp contains the affine triangle and scanline loops.
+// The perspective dispatch and the affine register entry require separate units here.
 #include "soft_polyraster.h"
 
 inline void CPolyRasterize::DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs) {
@@ -16,11 +14,11 @@ inline void CPolyRasterize::DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs
    if(z<*pZ) {
     unsigned short *pDest=dest+offset;
     int light=r_CalcShade(&pVert->rgb)>>3;
-    unsigned short *ours_lightPalette=(unsigned short*)palette+(light<<8);
+    unsigned short *ramp=(unsigned short*)palette+(light<<8);
     int u=(int)(pUVs[i].u*fw),v=(int)(pUVs[i].v*fh);
     uint8 texel=texture[g_dwTChunkLookupX[u]+lookupY[v]];
     *pZ=z;
-    *pDest=ours_lightPalette[texel];
+    *pDest=ramp[texel];
    }
   }
  }
@@ -39,22 +37,22 @@ void CPolyRasterize::DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs) {
 
 // The a650 exception table follows the DrawTriangle literals at 63da0.
 // First stippled loop calls c140, the other three expand inline.
-inline long FloatToFixed16_16(float ours_f) { return (long)(ours_f*65536.0f); }
+inline long FloatToFixed16_16(float value) { return (long)(value*65536.0f); }
 
 inline void CPolyEdgePerspective::Step()
 {
  X+=XStep; Y++; Height--;
- ours_UOverZ+=ours_UOverZStep;
- ours_VOverZ+=ours_VOverZStep;
- ours_OneOverZ+=ours_OneOverZStep;
+ UOverZ+=UOverZStep;
+ VOverZ+=VOverZStep;
+ OneOverZ+=OneOverZStep;
  Z+=ZStep;
  ErrorTerm+=Numerator;
  if(ErrorTerm>=Denominator) {
   X++;
   ErrorTerm-=Denominator;
-  ours_OneOverZ+=ours_OneOverZStepExtra;
-  ours_UOverZ+=ours_UOverZStepExtra;
-  ours_VOverZ+=ours_VOverZStepExtra;
+  OneOverZ+=OneOverZStepExtra;
+  UOverZ+=UOverZStepExtra;
+  VOverZ+=VOverZStepExtra;
  }
 }
 
@@ -69,11 +67,11 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
  float dOneOverZ=Gradients.dOneOverZdX*16;
  float dUOverZ=Gradients.dUOverZdX*16;
  float dVOverZ=Gradients.dVOverZdX*16;
- float OneOverZ=Left->ours_OneOverZ+dOneOverZ;
- float UOverZ=Left->ours_UOverZ+dUOverZ;
- float VOverZ=Left->ours_VOverZ+dVOverZ;
- float Z=1.0f/Left->ours_OneOverZ;
- float ULeft=Left->ours_UOverZ*Z, VLeft=Left->ours_VOverZ*Z;
+ float OneOverZ=Left->OneOverZ+dOneOverZ;
+ float UOverZ=Left->UOverZ+dUOverZ;
+ float VOverZ=Left->VOverZ+dVOverZ;
+ float Z=1.0f/Left->OneOverZ;
+ float ULeft=Left->UOverZ*Z, VLeft=Left->VOverZ*Z;
  long ZBuffer=Left->Z, dZdX=Gradients.dZdX;
  int Subdivisions=Width>>4;
  int WidthMod=Width%16;
@@ -107,9 +105,9 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
 
  // The right edge is exclusive. The last sample is one pixel before it.
  if(WidthMod) {
-  Z=1.0f/(Right->ours_OneOverZ-Gradients.dOneOverZdX);
-  float URight=(Right->ours_UOverZ-Gradients.dUOverZdX)*Z;
-  float VRight=(Right->ours_VOverZ-Gradients.dVOverZdX)*Z;
+  Z=1.0f/(Right->OneOverZ-Gradients.dOneOverZdX);
+  float URight=(Right->UOverZ-Gradients.dUOverZdX)*Z;
+  float VRight=(Right->VOverZ-Gradients.dVOverZdX)*Z;
   long U=FloatToFixed16_16(ULeft)+Gradients.dUdXModifier;
   long V=FloatToFixed16_16(VLeft)+Gradients.dVdXModifier;
   if(--WidthMod) {
@@ -118,10 +116,10 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
   }
   for(int i=0;i<=WidthMod;++i) {
    // Native tail compares and writes just the high half (af64..afb5).
-   uint16 ours_z=(uint16)(ZBuffer>>16);
-   if(ours_z<*pZ) {
+   uint16 depth=(uint16)(ZBuffer>>16);
+   if(depth<*pZ) {
     *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
-    *pZ=ours_z;
+    *pZ=depth;
    }
    ZBuffer+=dZdX; pDest++; pZ++;
    U+=DeltaU; V+=DeltaV;
@@ -140,11 +138,11 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
  float dOneOverZ=Gradients.dOneOverZdX*16;
  float dUOverZ=Gradients.dUOverZdX*16;
  float dVOverZ=Gradients.dVOverZdX*16;
- float OneOverZ=Left->ours_OneOverZ+dOneOverZ;
- float UOverZ=Left->ours_UOverZ+dUOverZ;
- float VOverZ=Left->ours_VOverZ+dVOverZ;
- float Z=1.0f/Left->ours_OneOverZ;
- float ULeft=Left->ours_UOverZ*Z, VLeft=Left->ours_VOverZ*Z;
+ float OneOverZ=Left->OneOverZ+dOneOverZ;
+ float UOverZ=Left->UOverZ+dUOverZ;
+ float VOverZ=Left->VOverZ+dVOverZ;
+ float Z=1.0f/Left->OneOverZ;
+ float ULeft=Left->UOverZ*Z, VLeft=Left->VOverZ*Z;
  long ZBuffer=Left->Z, dZdX=Gradients.dZdX;
  stipple.SetScanLine(Left->Y);
  int x=XStart;
@@ -180,9 +178,9 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
 
  // The right edge is exclusive. The last sample is one pixel before it.
  if(WidthMod) {
-  Z=1.0f/(Right->ours_OneOverZ-Gradients.dOneOverZdX);
-  float URight=(Right->ours_UOverZ-Gradients.dUOverZdX)*Z;
-  float VRight=(Right->ours_VOverZ-Gradients.dVOverZdX)*Z;
+  Z=1.0f/(Right->OneOverZ-Gradients.dOneOverZdX);
+  float URight=(Right->UOverZ-Gradients.dUOverZdX)*Z;
+  float VRight=(Right->VOverZ-Gradients.dVOverZdX)*Z;
   long U=FloatToFixed16_16(ULeft)+Gradients.dUdXModifier;
   long V=FloatToFixed16_16(VLeft)+Gradients.dVdXModifier;
   if(--WidthMod) {
@@ -191,10 +189,10 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
   }
   for(int i=0;i<=WidthMod;++i) {
    // Native tail compares and writes just the high half (c569..c60c).
-   uint16 ours_z=(uint16)(ZBuffer>>16);
-   if(ours_z<*pZ && stipple.IsPointOn(x)) {
+   uint16 depth=(uint16)(ZBuffer>>16);
+   if(depth<*pZ && stipple.IsPointOn(x)) {
     *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
-    *pZ=ours_z;
+    *pZ=depth;
    }
    pDest++; pZ++; x++;
    U+=DeltaU; V+=DeltaV; ZBuffer+=dZdX;
@@ -243,13 +241,13 @@ void CPolyRasterize::DrawTrianglePerspective(_SWPOINT *pVerts)
  MiddleToBottom.Init(Gradients,pVerts,nMiddle,nBottom);
 
  CPolyEdgePerspective *Left,*Right;
- int ours_middleIsLeft;
+ int middleIsLeft;
  if(nBottomForCompare>nMiddleForCompare) {
-  ours_middleIsLeft=0;
+  middleIsLeft=0;
   Left=&TopToBottom;
   Right=&TopToMiddle;
  } else {
-  ours_middleIsLeft=1;
+  middleIsLeft=1;
   Left=&TopToMiddle;
   Right=&TopToBottom;
  }
@@ -270,7 +268,7 @@ void CPolyRasterize::DrawTrianglePerspective(_SWPOINT *pVerts)
  }
 
  Height=MiddleToBottom.Height;
- if(ours_middleIsLeft) {
+ if(middleIsLeft) {
   Left=&MiddleToBottom;
   Right=&TopToBottom;
  } else {
@@ -324,8 +322,8 @@ inline void CPolyRasterize::DrawScanLineAffineStipple(CGradientsAffine const &Gr
   Width--;
   while(Width) {
    if(stipple.IsPointOn(x) && Z<*pZ) {
-    int ours_u=U>>16, ours_v=V>>16;
-    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
+    int texX=U>>16, texY=V>>16;
+    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[texX]+lookupY[texY]]];
     *pZ=Z;
     *pDest=c;
    }
@@ -333,8 +331,8 @@ inline void CPolyRasterize::DrawScanLineAffineStipple(CGradientsAffine const &Gr
    U+=dUdX; V+=dVdX;
   }
   if(stipple.IsPointOn(x) && Z<*pZ) {
-   int ours_u=(U>>16)&m_dwTexXMask, ours_v=(V>>16)&m_dwTexYMask;
-   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
+   int texX=(U>>16)&m_dwTexXMask, texY=(V>>16)&m_dwTexYMask;
+   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[texX]+lookupY[texY]]];
    *pZ=Z;
    *pDest=c;
   }
@@ -355,13 +353,13 @@ inline void CPolyRasterize::DrawScanLineAffine(CGradientsAffine const &Gradients
   uint32 *pZ=zLine+XStart;
   long U=Left.U,V=Left.V;
   long dUdX=Gradients.dUdX,dVdX=Gradients.dVdX;
-  uint32 *ours_end=pZ+Width-1;
+  uint32 *pLastDepth=pZ+Width-1;
   uint32 Z=Left.Z,dZdX=Gradients.dZdX;
   unsigned short *pDest=destLine+XStart;
-  while(pZ<ours_end) {
+  while(pZ<pLastDepth) {
    if(Z<*pZ) {
-    int ours_u=U>>16, ours_v=V>>16;
-    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
+    int texX=U>>16, texY=V>>16;
+    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[texX]+lookupY[texY]]];
     *pZ=Z;
     *pDest=c;
    }
@@ -369,8 +367,8 @@ inline void CPolyRasterize::DrawScanLineAffine(CGradientsAffine const &Gradients
    Z+=dZdX; U+=dUdX; V+=dVdX;
   }
   if(Z<*pZ) {
-   int ours_u=(U>>16)&m_dwTexXMask, ours_v=(V>>16)&m_dwTexYMask;
-   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
+   int texX=(U>>16)&m_dwTexXMask, texY=(V>>16)&m_dwTexYMask;
+   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[texX]+lookupY[texY]]];
    *pZ=Z;
    *pDest=c;
   }
@@ -427,10 +425,10 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
  Gradients.Init(pVerts);
  static CPolyEdgeAffine TopToBottom, TopToMiddle, MiddleToBottom;
  lightPalette=(unsigned short*)palette+(pVerts[nTop].light<<8);
- int Height, ours_middleIsLeft;
+ int Height, middleIsLeft;
  if(stippled) {
   if(nBottomForCompare>nMiddleForCompare) {
-   ours_middleIsLeft=0;
+   middleIsLeft=0;
    TopToBottom.Init(Gradients,pVerts,nTop,nBottom);
    TopToMiddle.InitEdgeOnly(Gradients,pVerts,nTop,nMiddle);
    destLine=dest+pitch*TopToBottom.Y;
@@ -444,7 +442,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
    }
   }
   else {
-   ours_middleIsLeft=1;
+   middleIsLeft=1;
    TopToMiddle.Init(Gradients,pVerts,nTop,nMiddle);
    TopToBottom.InitEdgeOnly(Gradients,pVerts,nTop,nBottom);
    destLine=dest+pitch*TopToMiddle.Y;
@@ -457,7 +455,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
     TopToBottom.StepEdgeOnly();
    }
   }
-  if(ours_middleIsLeft) {
+  if(middleIsLeft) {
    MiddleToBottom.Init(Gradients,pVerts,nMiddle,nBottom);
    Height=MiddleToBottom.Height;
    while(Height) {
@@ -480,7 +478,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
  }
  else {
   if(nBottomForCompare>nMiddleForCompare) {
-   ours_middleIsLeft=0;
+   middleIsLeft=0;
    TopToBottom.Init(Gradients,pVerts,nTop,nBottom);
    TopToMiddle.InitEdgeOnly(Gradients,pVerts,nTop,nMiddle);
    destLine=dest+pitch*TopToBottom.Y;
@@ -494,7 +492,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
    }
   }
   else {
-   ours_middleIsLeft=1;
+   middleIsLeft=1;
    TopToMiddle.Init(Gradients,pVerts,nTop,nMiddle);
    TopToBottom.InitEdgeOnly(Gradients,pVerts,nTop,nBottom);
    destLine=dest+pitch*TopToMiddle.Y;
@@ -507,7 +505,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
     TopToBottom.StepEdgeOnly();
    }
   }
-  if(ours_middleIsLeft) {
+  if(middleIsLeft) {
    MiddleToBottom.Init(Gradients,pVerts,nMiddle,nBottom);
    Height=MiddleToBottom.Height;
    while(Height) {

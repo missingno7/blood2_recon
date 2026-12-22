@@ -1,5 +1,4 @@
-// Shogo soft.ren _g_InNode and _g_OutNode at the start of the light unit.
-// Constructor and flags from the LT1 Node_t in engine/objects/de_objects.cpp.
+// Sentinel nodes that terminate a BSP walk on either side of the solid boundary.
 #include "r_bsp_node.h"
 #define NF_IN 1
 #define NF_OUT 2

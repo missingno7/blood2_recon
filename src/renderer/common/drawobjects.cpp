@@ -31,7 +31,7 @@ void d3d_DrawTranslucentWorldModels();	// d3d.ren 0x10035fa0
 void d3d_DrawSprites();					// d3d.ren 0x10030630
 #endif
 
-void d3d_TermObjectModules()
+void r_TermObjectModules()
 {
 	uint32 i;
 
@@ -46,7 +46,7 @@ void d3d_TermObjectModules()
 	}
 }
 
-void d3d_FlushObjectQueues()
+void r_FlushObjectQueues()
 {
 #ifdef RENDERER_SOFT
 	r_DrawSolidSprites();
@@ -80,7 +80,7 @@ void d3d_FlushObjectQueues()
 #endif
 }
 
-void d3d_InitObjectQueues()
+void r_InitObjectQueues()
 {
 	int i;
 
@@ -93,7 +93,7 @@ void d3d_InitObjectQueues()
 	}
 }
 
-void d3d_InitObjectModules()
+void r_InitObjectModules()
 {
 	uint32 i;
 

@@ -30,3 +30,9 @@ int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 void d3d_UnoptimizeSurface(RSurface_t *pSurface)
 {
 }
+
+// Both software images fold these returns (retail 0x27c00, SDK 0x24120).
+// Shogo's r_TermTagNodes is also an empty function.
+void d3d_NullPreFrameCallback() {}
+void r_TermModelDrawExtra() {}
+void r_TermTagNodes() {}

@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+extern unsigned long g_CV_TextureModels;
+
 extern int g_CV_Bilinear;
 extern int g_CV_CoolFog; // d3d.ren 2.1 RVA 0x52bec, native console-variable table.
 extern int g_CV_FogEnable; // d3d.ren 2.1 RVA 0x52bd8.

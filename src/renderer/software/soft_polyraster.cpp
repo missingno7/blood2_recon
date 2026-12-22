@@ -1,10 +1,4 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original software polygon rasterizer TU: Windows filename unknown.
-// Seed: none; OURS binary-derived source and partial fields.
-// Names: CPolyRasterize/CSWStipple, CPolyEdgeAffine, CGradientsAffine, _SWPOINT, UVPair_t, TLVertex, g_ViewParams,
-// g_pZbuffer, methods DrawTriangle/DrawTrianglePoints/DrawTriangleAffine/DrawScanLineAffineStipple/GetArea2/ConvertVertex/Step
-// and the DrawTriangle static "verts" from Shogo Linux soft.ren symbols (GCC 2.95 port); member/field names OURS.
-// Enable exception handling for rasterizer cleanup and use the FPU rounding mode for integer conversions.
+// Shogo Mac setupmodel.cpp contains the software triangle rasterizer.
 #include "soft_polyraster.h"
 uint32 CPolyRasterize::m_dwTexXMask;
 uint32 CPolyRasterize::m_dwTexYMask;
@@ -26,6 +20,5 @@ void CPolyRasterize::SetTexture(TexInfo_t *info) {
 }
 void CPolyRasterize::SetAlpha(uint8 alpha) {
  stipple.m_pattern=CSWStipple::m_pStippleMap[(alpha*100)/256];
- if(alpha<255) stippled=1;
- else stippled=0;
+ stippled=alpha<255;
 }

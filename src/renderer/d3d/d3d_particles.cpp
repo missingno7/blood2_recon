@@ -9,32 +9,20 @@
 #include "r_slots.h"
 #include "r_object_types.h"
 #include "r_object_queues.h"
+#include "d3d_clip_state.h"
+#include "lt1_particle.h"
 #include "ours_lt1_view_params.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate, sb_Free
 #include "Dynarray.h"		// released StdLith header (Misc): CMoArray
 
-#define ALL_CLIP_FLAGS			0x3F
 #define PARTICLE_INDEX_COUNT	0x300		// (ours) 128 quads, two triangles each
 #define PARTICLE_QUADS			(PARTICLE_INDEX_COUNT / 6)
-#define FLAG_QUEUED				0x20000000	// (ours) object flag set when the system is queued this frame
 
 #define LTMAX(a, b)		((a) > (b) ? (a) : (b))
 
 class DObject;
 
-
-// The particle-system object fields used here (layout from the binary; names ours).
-struct LTParticleSystem
-{
-	uint32		m_Unknown00[10];
-	uint32		m_Flags;				// +0x28 FLAG_*
-	uint32		m_Unknown2c[10];
-	DVector		m_Scale;				// +0x54
-	uint32		m_Unknown60[71];
-	DVector		m_SystemCenter;			// +0x17c (world space)
-	float		m_SystemRadius;			// +0x188
-};
 
 // The view state the draw code fills each frame (d3d.ren 0x1005255c; layout from the binary; names ours).
 
@@ -104,7 +92,7 @@ inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DD
 
 void r_ProcessParticles(DObject *pObject)
 {
-	LTParticleSystem *pSystem;
+	ParticleSystem_t *pSystem;
 	float radius;
 	DDWORD clipFlags;
 	ObjectLink *pLink;
@@ -116,11 +104,11 @@ void r_ProcessParticles(DObject *pObject)
 	  )
 		return;
 
-	pSystem = (LTParticleSystem*)pObject;
+	pSystem = (ParticleSystem_t*)pObject;
 	radius = LTMAX(pSystem->m_Scale.x, LTMAX(pSystem->m_Scale.y, pSystem->m_Scale.z)) * pSystem->m_SystemRadius;
 	if(r_GetSphereClipMask(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
 	{
-		pSystem->m_Flags |= FLAG_QUEUED;
+		pSystem->m_Flags |= FLAG_INTERNAL1;
 
 		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;

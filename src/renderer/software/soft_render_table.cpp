@@ -1,5 +1,5 @@
-// Shogo soft.ren CSLRenderer. Native 13680..13785 creates a local
-// active-edge table and advances both destinations once per scanline.
+// Shogo Mac soft_draw.cpp contains the scanline renderer.
+// Blood II soft.ren 0x13620..0x141ff.
 #include "soft_scanline.h"
 #include "soft_raster.h"
 #include "3d_ops.h"
@@ -9,7 +9,6 @@
 
 extern uint32 g_dwScreenWidthFixed;
 
-// The class is its own unit: 13620..141ff, after the edge tables (10ff0..1361f), whose methods it calls out of line.
 CSLRenderer::CSLRenderer() { initted=0; }
 CSLRenderer::~CSLRenderer() { Term(); }
 void CSLRenderer::Term() { if(initted) initted=0; }
@@ -30,8 +29,7 @@ void CSLRenderer::RenderTable(CSLEdgeTable *table)
     }
 }
 
-// Mac ClearZBuffer calls DWordClear. Native 13829, 139b6, 13a69 and
-// 13afc contain its inline repne stosd.
+// Untouched depth starts at the largest unsigned value.
 inline void CSLRenderer::ClearZBuffer(int start,int count)
 {
     DWordClear(depthLine+start,0xffffffff,count);
@@ -122,24 +120,24 @@ void CSLRenderer::ProcessScanline(CSLActiveEdgeTable *active,int y)
 extern uint32 g_dwTChunkLookupY[15][256], g_dwTChunkLookupX[256];
 
 // ELF 29be4, Mac e880. Four depths per iteration, then up to three more.
-inline void CSLRenderer::WriteZBuffer(int start,int count,int ours_step,uint32 ours_z)
+inline void CSLRenderer::WriteZBuffer(int start,int count,int depthStep,uint32 depth)
 {
     uint32 *pZ=depthLine+start;
-    int ours_groups=count>>2;
-    count-=ours_groups<<2;
-    while(ours_groups)
+    int groups=count>>2;
+    count-=groups<<2;
+    while(groups)
     {
-        --ours_groups;
-        *pZ++=ours_z; ours_z+=ours_step;
-        *pZ++=ours_z; ours_z+=ours_step;
-        *pZ++=ours_z; ours_z+=ours_step;
-        *pZ++=ours_z; ours_z+=ours_step;
+        --groups;
+        *pZ++=depth; depth+=depthStep;
+        *pZ++=depth; depth+=depthStep;
+        *pZ++=depth; depth+=depthStep;
+        *pZ++=depth; depth+=depthStep;
     }
     while(count)
     {
         --count;
-        *pZ++=ours_z;
-        ours_z+=ours_step;
+        *pZ++=depth;
+        depth+=depthStep;
     }
 }
 
@@ -148,109 +146,109 @@ inline void CSLRenderer::WriteZBuffer(int start,int count,int ours_step,uint32 o
 void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
 {
     if(((end-start)>>16)<=0) return;
-    static TexInfo_t *pTexInfo;
+    static _SLPolygon::TextureRef *pTexInfo;
     static uint32 dwMipmap;
     static SoftMip *pMipData;
-    pTexInfo=&poly->ours_texture;
+    pTexInfo=&poly->texInfo;
     dwMipmap=pTexInfo->m_MipLevel;
     pMipData=&pTexInfo->m_pTexture->m_Mips[dwMipmap];
-    uint8 *ours_texels=pMipData->m_pData;
-    uint32 ours_xmask=pMipData->m_Width-1;
-    uint32 ours_ymask=pMipData->m_Height-1;
-    uint32 *ours_rows=g_dwTChunkLookupY[g_nShiftTable[pMipData->m_Width * 4]];
+    uint8 *texels=pMipData->m_pData;
+    uint32 uMask=pMipData->m_Width-1;
+    uint32 vMask=pMipData->m_Height-1;
+    uint32 *tileRows=g_dwTChunkLookupY[g_nShiftTable[pMipData->m_Width * 4]];
     int x=start>>16;
     WORD *pDest=screenLine+x;
-    uint32 *ours_pair=(uint32 *)pDest;
-    WORD *ours_palette=(WORD *)pTexInfo->m_pTexture->m_pPalette;
+    uint32 *pixelPair=(uint32 *)pDest;
+    WORD *ramps=pTexInfo->m_pTexture->m_pPalette->m_Ramps[0];
     _SLEdgeLink *Left=poly->edges[0], *Right=poly->edges[1];
-    int ours_offset=(start-Left->x)>>16;
-    float ours_prestep=(float)ours_offset;
+    int xOffset=(start-Left->x)>>16;
+    float xPrestep=(float)xOffset;
     int count=(end>>16)-x+1;
-    float ours_inv=1.0f/(((Right->x>>16)-(Left->x>>16))+1.0f);
-    if(ours_inv>1.0f) return;
+    float invSpanWidth=1.0f/(((Right->x>>16)-(Left->x>>16))+1.0f);
+    if(invSpanWidth>1.0f) return;
 
-    int ours_w,ours_dw;
-    float ours_u,ours_v,ours_du8,ours_dv8;
+    int oneOverZ,oneOverZStep;
+    float uOverZ,vOverZ,uOverZStep8,vOverZStep8;
     if(poly->textured)
     {
         // ELF 0x29171 loads the per-pixel slopes before the group steps.
-        float ours_du=poly->ours_dUdx;
-        float ours_dv=poly->ours_dVdx;
-        ours_du8=poly->ours_dUdx8;
-        ours_dv8=poly->ours_dVdx8;
-        ours_dw=poly->ours_fixedDWdx;
-        ours_w=Left->light+x*ours_dw;
-        ours_u=Left->u+x*ours_du;
-        ours_v=Left->v+x*ours_dv;
+        float uOverZStep=poly->dUOverZdx;
+        float vOverZStep=poly->dVOverZdx;
+        uOverZStep8=poly->dUOverZdx8;
+        vOverZStep8=poly->dVOverZdx8;
+        oneOverZStep=poly->fixedDOneOverZdx;
+        oneOverZ=Left->oneOverZ+x*oneOverZStep;
+        uOverZ=Left->u+x*uOverZStep;
+        vOverZ=Left->v+x*vOverZStep;
     }
     else
     {
-        float ours_du=ours_inv*(Right->u-Left->u);
-        float ours_dv=ours_inv*(Right->v-Left->v);
-        ours_du8=8.0f*ours_du;
-        ours_dv8=8.0f*ours_dv;
-        ours_dw=(int)(ours_inv*(Right->light-Left->light));
-        ours_w=Left->light+ours_offset*ours_dw;
-        ours_u=Left->u+ours_prestep*ours_du;
-        ours_v=Left->v+ours_prestep*ours_dv;
+        float uOverZStep=invSpanWidth*(Right->u-Left->u);
+        float vOverZStep=invSpanWidth*(Right->v-Left->v);
+        uOverZStep8=8.0f*uOverZStep;
+        vOverZStep8=8.0f*vOverZStep;
+        oneOverZStep=(int)(invSpanWidth*(Right->oneOverZ-Left->oneOverZ));
+        oneOverZ=Left->oneOverZ+xOffset*oneOverZStep;
+        uOverZ=Left->u+xPrestep*uOverZStep;
+        vOverZ=Left->v+xPrestep*vOverZStep;
     }
 
-    int ours_dshade=(int)(ours_inv*(Right->fixedU-Left->fixedU));
-    int ours_shade=Left->fixedU+ours_offset*ours_dshade;
-    float ours_recip=268435456.0f/ours_w;
-    int ours_dw8=ours_dw<<3;
-    int U=(int)(ours_u*ours_recip*65535.0f);
-    int V=(int)(ours_v*ours_recip*65535.0f);
-    ours_u+=ours_du8;
-    ours_v+=ours_dv8;
-    ours_w+=ours_dw8;
-    int ours_dz=(int)(ours_inv*(Right->fixedV-Left->fixedV));
-    uint32 ours_z=Left->fixedV+ours_offset*ours_dz;
-    ours_recip=268435456.0f/ours_w;
+    int shadeStep=(int)(invSpanWidth*(Right->shade-Left->shade));
+    int shade=Left->shade+xOffset*shadeStep;
+    float reciprocal=268435456.0f/oneOverZ;
+    int oneOverZStep8=oneOverZStep<<3;
+    int U=(int)(uOverZ*reciprocal*65535.0f);
+    int V=(int)(vOverZ*reciprocal*65535.0f);
+    uOverZ+=uOverZStep8;
+    vOverZ+=vOverZStep8;
+    oneOverZ+=oneOverZStep8;
+    int zStep=(int)(invSpanWidth*(Right->depth-Left->depth));
+    uint32 depth=Left->depth+xOffset*zStep;
+    reciprocal=268435456.0f/oneOverZ;
     if(poly->textured)
-        WriteZBuffer(x,count,ours_dz,ours_z);
+        WriteZBuffer(x,count,zStep,depth);
     else
         ClearZBuffer(x,count);
 
-    int ours_pairStep=ours_dshade<<1;
-    int ours_groups=count>>3;
-    int ours_tail=count&7;
-    ours_w+=ours_dw8;
-    int DeltaU=((int)(ours_u*ours_recip*65535.0f)-U)>>3;
-    int DeltaV=((int)(ours_v*ours_recip*65535.0f)-V)>>3;
+    int shadeStep2=shadeStep<<1;
+    int groups=count>>3;
+    int tailCount=count&7;
+    oneOverZ+=oneOverZStep8;
+    int DeltaU=((int)(uOverZ*reciprocal*65535.0f)-U)>>3;
+    int DeltaV=((int)(vOverZ*reciprocal*65535.0f)-V)>>3;
     // The pair cursor writes whole groups. pDest handles the tail.
-    pDest+=ours_groups<<3;
-    while(ours_groups)
+    pDest+=groups<<3;
+    while(groups)
     {
-        ours_recip=268435456.0f/ours_w;
-        WORD *ours_light=ours_palette+((ours_shade>>16)<<8);
-        --ours_groups;
+        reciprocal=268435456.0f/oneOverZ;
+        WORD *ramp=ramps+((shade>>16)<<8);
+        --groups;
         for(int i=0;i<4;++i)
         {
             // Mac 0xe638..0xe6fc. The low pixel uses the previous ramp.
-            ours_shade+=ours_pairStep;
-            uint32 ours_tx=(U>>16)&ours_xmask, ours_ty=(V>>16)&ours_ymask;
+            shade+=shadeStep2;
+            uint32 texX=(U>>16)&uMask, texY=(V>>16)&vMask;
             U+=DeltaU; V+=DeltaV;
-            int ours_ramp=ours_shade>>16;
-            uint32 ours_low=ours_light[ours_texels[g_dwTChunkLookupX[ours_tx]+ours_rows[ours_ty]]];
-            ours_light=ours_palette+(ours_ramp<<8);
-            ours_tx=(U>>16)&ours_xmask; ours_ty=(V>>16)&ours_ymask;
+            int rampIndex=shade>>16;
+            uint32 firstPixel=ramp[texels[g_dwTChunkLookupX[texX]+tileRows[texY]]];
+            ramp=ramps+(rampIndex<<8);
+            texX=(U>>16)&uMask; texY=(V>>16)&vMask;
             U+=DeltaU; V+=DeltaV;
-            uint32 ours_high=ours_light[ours_texels[g_dwTChunkLookupX[ours_tx]+ours_rows[ours_ty]]];
-            ours_pair[i]=ours_low|(ours_high<<16);
+            uint32 secondPixel=ramp[texels[g_dwTChunkLookupX[texX]+tileRows[texY]]];
+            pixelPair[i]=firstPixel|(secondPixel<<16);
         }
-        ours_pair+=4;
-        ours_u+=ours_du8;
-        ours_v+=ours_dv8;
-        ours_w+=ours_dw8;
-        DeltaU=((int)(ours_u*ours_recip*65535.0f)-U)>>3;
-        DeltaV=((int)(ours_v*ours_recip*65535.0f)-V)>>3;
+        pixelPair+=4;
+        uOverZ+=uOverZStep8;
+        vOverZ+=vOverZStep8;
+        oneOverZ+=oneOverZStep8;
+        DeltaU=((int)(uOverZ*reciprocal*65535.0f)-U)>>3;
+        DeltaV=((int)(vOverZ*reciprocal*65535.0f)-V)>>3;
     }
-    for(int i=0;i<ours_tail;++i)
+    for(int i=0;i<tailCount;++i)
     {
-        WORD *ours_light=ours_palette+((ours_shade>>16)<<8);
-        pDest[i]=ours_light[ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+        WORD *ramp=ramps+((shade>>16)<<8);
+        pDest[i]=ramp[texels[g_dwTChunkLookupX[(U>>16)&uMask]+tileRows[(V>>16)&vMask]]];
         U+=DeltaU; V+=DeltaV;
-        ours_shade+=ours_dshade;
+        shade+=shadeStep;
     }
 }

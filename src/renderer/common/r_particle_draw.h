@@ -14,14 +14,14 @@ static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode,
     int nBatches, nRest;
     int i;
 
-    nBatches = pSystem->particleCount / PARTICLES_PER_BATCH;
-    nRest = pSystem->particleCount - nBatches * PARTICLES_PER_BATCH;
+    nBatches = (int)pSystem->m_nParticles / PARTICLES_PER_BATCH;
+    nRest = (int)pSystem->m_nParticles - nBatches * PARTICLES_PER_BATCH;
 #ifdef RENDERER_SOFT
-    g_nParticleSystemR = pSystem->particleRGB[0];
-    g_nParticleSystemG = pSystem->particleRGB[1];
-    g_nParticleSystemB = pSystem->particleRGB[2];
+    g_nParticleSystemR = pSystem->m_SoftwareR;
+    g_nParticleSystemG = pSystem->m_SoftwareG;
+    g_nParticleSystemB = pSystem->m_SoftwareB;
 #endif
-    pParticle = pSystem->firstParticle;
+    pParticle = (PSParticle_t *)pSystem->m_ParticleHead.m_pNext;
     for (i = 0; i < nBatches; i++)
         pParticle = r_DrawParticleBatch(pSystem, pParticle, PARTICLES_PER_BATCH, pMat, nMode, fRadius);
     if (nRest)
@@ -38,7 +38,7 @@ static void r_DrawParticleSystem(ParticleSystem_t *pSystem)
     DMatrix mObject;
     DVector vPos;
     DMatrix mFull;
-    d3d_SetTexture(pSystem->texture, 2, 0);
+    d3d_SetTexture(pSystem->m_pCurTexture, 2, 0);
 #else
 void r_DrawParticleSystem(DObject *objectTag)
 {
@@ -55,7 +55,7 @@ void r_DrawParticleSystem(DObject *objectTag)
     DMatrix mTemp;
     DMatrix mFull;
 
-    pSharedTexture = pSystem->texture;
+    pSharedTexture = pSystem->m_pCurTexture;
 #ifdef D3D_SDK242
     if (pSharedTexture && r_BindSpriteTexture(pSharedTexture))
 #else
@@ -87,23 +87,23 @@ void r_DrawParticleSystem(DObject *objectTag)
     }
 
 #endif
-    d3d_SetupTransformation(&pSystem->position, pSystem->rotation, &pSystem->scale, &mObject);
+    d3d_SetupTransformation(&pSystem->m_Pos, &pSystem->m_Rotation.m_Vec.x, &pSystem->m_Scale, &mObject);
     MatMul(&mFull, &g_ViewParams.m_mView, &mObject);
 
-    vPos = pSystem->position;
+    vPos = pSystem->m_Pos;
     g_ParticleColorScale.x = g_GlobalLightScaleOver255.x;
     g_ParticleColorScale.y = g_GlobalLightScaleOver255.y;
     g_ParticleColorScale.z = g_GlobalLightScaleOver255.z;
 
-    r_DrawParticles(pSystem, &mFull, 1, pSystem->particleRadius);
+    r_DrawParticles(pSystem, &mFull, 1, pSystem->m_ParticleRadius);
 
 #ifndef RENDERER_SOFT
-    if (pSystem->particleFlags & 2)
+    if (pSystem->m_PSFlags & PS_SHADOWS)
     {
         vTo.x = vPos.x;
         vTo.y = vPos.y - 200.0f;
         vTo.z = vPos.z;
-        if (IntersectLine(g_pWorldBsp->m_pDrawRoot, &vPos, &vTo, &vHit,
+        if (IntersectLine(g_pWorldBsp->m_RootNode, &vPos, &vTo, &vHit,
                 (OursModelPlaneHit *)&plane, 0))
         {
             // Project along world Y onto n.p = d: (n.y * I) - (0,1,0,0) * (n.x, n.y, n.z, -d).

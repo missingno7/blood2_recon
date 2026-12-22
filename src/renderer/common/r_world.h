@@ -3,7 +3,7 @@
 
 struct MainWorld;
 struct WorldBsp_t;
-struct LMSceneDesc;
+struct SceneDesc_t;
 struct WorldPoly_t;
 struct Leaf_t;
 class DObject;
@@ -14,7 +14,7 @@ class TLVertex;
 
 extern MainWorld *g_pMainWorld; // d3d.ren 2.1 RVA 0x52a60.
 extern WorldBsp_t *g_pWorldBsp; // d3d.ren 2.1 RVA 0x52a64, root at WorldBsp_t +0x44.
-extern LMSceneDesc *g_pSceneDesc; // d3d.ren 2.1 RVA 0x52a68, set by r_InitFrame.
+extern SceneDesc_t *g_pSceneDesc; // d3d.ren 2.1 RVA 0x52a68, set by r_InitFrame.
 extern DObject **g_pMaxStackPos; // d3d.ren 2.1 RVA 0x54fe0.
 extern VisitPVSRequest *g_pVisitPVSRequest;
 extern PanningSkyInfo *g_pPanningSkyInfo; // d3d.ren 2.1 RVA 0x52a70.
@@ -27,7 +27,7 @@ extern float g_TriAreaDrawn; // d3d.ren 2.1 RVA 0x529e4.
 
 void DummyIterateLeaf(Leaf_t *pLeaf, void *pUser);
 void DummyIterateObject(DObject *pObject, void *pUser);
-void VisitPVS(VisitPVSRequest *pContext); // VisitPVS entry, d3d.ren 2.1 RVA 0x40860.
+void VisitPVS(VisitPVSRequest *pRequest); // VisitPVS entry, d3d.ren 2.1 RVA 0x40860.
 void r_QueueFlatPoly(WorldPoly_t *pPoly); // d3d.ren 2.1 RVA 0x169e0.
 void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly); // d3d.ren 2.1 RVA 0x17dc0.
 int r_SetLightmap(WorldPoly_t *pPoly);

@@ -7,8 +7,8 @@
 // r_IsPortalVisible(UserPortal_t *)); the member names follow the engine's copy of this unit
 // (engine/world/visit_pvs.cpp) and are ours.
 #include "r_bsp_node.h"
-#include "r_object.h"
 #include "r_world_bsp.h"
+#include "r_object.h"
 
 struct LeafList
 {
@@ -29,9 +29,9 @@ struct Leaf_t
 {
     DVector m_Center;
     float m_Radius;
-    LeafList *m_pLeafLists;
-    DLink m_ObjectList;                   // +0x14, LeafLinks
-    WorldPoly_t **m_ppPolies;             // +0x20
+    LeafList *m_LeafLists;
+    DLink m_LeafLinks;                   // +0x14, LeafLinks
+    WorldPoly_t **m_Polies;             // +0x20
     WORD m_nPolies;                       // +0x24
     WORD m_FrameCode;                     // +0x26
     // Name from surviving LT descendant de_world.h; original B2 spelling unproven.
@@ -43,16 +43,9 @@ struct Leaf_t
 // The engine's record that links one object into one leaf (engine/objects/de_objects.cpp).
 struct LeafLink
 {
-    DLink m_LeafLink;                     // Leaf_t::m_ObjectList
+    DLink m_LeafLink;                     // Leaf_t::m_LeafLinks
     DLink m_ObjLink;
     DObject *m_pObject;                   // +0x18
-};
-
-struct FastNode_t
-{
-    DLink m_Objects;                      // +0x00, m_pData = DObject
-    Node_t *m_pNode;                      // +0x0c
-    FastNode_t *m_Sides[2];               // +0x10 back, front
 };
 
 void DummyIterateObject(DObject *pObject, void *pUser);

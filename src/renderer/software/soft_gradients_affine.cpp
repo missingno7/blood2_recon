@@ -1,12 +1,9 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: CGradientsAffine unit; Windows filename unknown (OURS working name). B2 soft.ren 0x7780..0x7b69,
-// SDK 24.2a soft.ren 0x7980..0x7cff. Separate object from the perspective unit: native .data1 places this unit's
-// EH tables and float constants (0x63a80..0x63adf) before the perspective unit's; one object emits all EH tables first.
+// Shogo Mac setupmodel.cpp contains the affine triangle gradients.
+// Blood II soft.ren 0x7780..0x7b69. SDK 24.2a soft.ren 0x7980..0x7cff.
+// Keep separate from perspective gradients to preserve exception-table and literal order.
 #include "soft_gradients.h"
 
-// OURS names: PrepareDeltaInput outputs. Native keeps them in .bss 0x3cc70..0x3cc7c in the order dY02, dY12, dX02,
-// dX12. ICL 3.0 lays out these globals in reverse declaration order (function/file statics are laid out by use and
-// cannot produce that order), hence the declaration order below.
+// PrepareDeltaInput scratch deltas. Keep the declaration order for the layout at soft.ren 0x3cc70..0x3cc7c.
 float fXDelta2;
 float fXDelta1;
 float fYDelta2;

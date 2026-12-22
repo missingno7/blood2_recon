@@ -1,5 +1,5 @@
-// Soft 2.1, 0x15a80..0x15d2f. Shogo soft.ren entry points and globals.
-// The direct object-list mode draws the list of the scene description instead of the world.
+// Shogo Mac soft_drawmain.cpp contains r_SoftwareDraw and its dispatch helpers.
+// Blood II soft.ren 0x15a80..0x15d2f.
 #include "soft_polyraster.h"
 #include "soft_scanline.h"
 #include "r_object.h"
@@ -15,19 +15,19 @@ CSLRenderer g_slRenderer;
 CPolyRasterize g_polyRasterize;
 
 void r_UpdateBrightScale();
-void d3d_InitObjectQueues();
+void r_InitObjectQueues();
 void r_InitSkyClipperPolies();
 void r_InitLitPolyList();
 void r_InitWorldModelList();
 void r_TagVisibleLeaves();
 void r_RenderWorldModelList();
 void r_TermWorldModelList();
-void d3d_FlushObjectQueues();
+void r_FlushObjectQueues();
 void r_ClearLitPolyList();
 
 void r_RouteWorldPoly(WorldPoly_t *poly)
 {
-    if(!(poly->m_pSurface->m_Flags & 0x14))
+    if(!(poly->m_pSurface->m_Flags & (SURF_INVISIBLE | 0x10)))
         g_pEdgeTable->AddPolygon(poly, &g_ViewParams, 1);
 }
 
@@ -56,11 +56,11 @@ void r_SoftwareDraw()
     g_polyRasterize.SetDestBuffer((WORD *)g_pScreenBytes, g_dwScreenWidth,
         g_dwScreenHeight, g_ScreenPitchWords);
     r_UpdateBrightScale();
-    d3d_InitObjectQueues();
+    r_InitObjectQueues();
     r_InitSkyClipperPolies();
     r_InitLitPolyList();
     r_InitWorldModelList();
-    if(g_pSceneDesc->m_DrawMode == 2)
+    if(g_pSceneDesc->m_DrawMode == DRAWMODE_OBJECTLIST)
     {
         int *rect = g_ViewParams.m_Rect;
         int left = rect[0];
@@ -77,6 +77,6 @@ void r_SoftwareDraw()
     g_slRenderer.RenderTable(g_pEdgeTable);
     r_RenderWorldModelList();
     r_TermWorldModelList();
-    d3d_FlushObjectQueues();
+    r_FlushObjectQueues();
     r_ClearLitPolyList();
 }

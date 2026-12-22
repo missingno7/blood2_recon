@@ -1,6 +1,5 @@
-// Shogo Linux/Mac r_ProcessLight; soft.ren 2.1 RVA 0x59e0. The BSP traversal and the light-link writes follow
-// d3d_world_light_add.cpp. In Shogo Linux soft.ren it shares a source file with the two node objects of soft_nodes.cpp.
-// It is kept apart (OURS) like the Direct3D version. The file name is OURS too.
+// Shogo Mac places r_ProcessLight alongside the sky code in the drawsky.cpp group.
+// Blood II soft.ren 0x59e0.
 #include "r_bsp_node.h"
 #include "r_dynamic_light.h"
 #include "r_world_bsp.h"
@@ -14,6 +13,8 @@
 #include "r_lit_polys.h"
 #include "ours_light_poly_bounds.h"
 
+DynamicLight_t *g_VisibleLights[40];
+
 void r_ProcessLight(DObject *pObject)
 {
     CountAdder profile(g_pSceneDesc->m_pTicks_Lighting);
@@ -22,14 +23,14 @@ void r_ProcessLight(DObject *pObject)
     Node_t **pPending;
     Node_t *pNode;
 
-    if(!g_CV_DynamicLight || (pLight->m_Flags & 0x80))
+    if(!g_CV_DynamicLight || (pLight->m_Flags & FLAG_FOGLIGHT))
         return;
 
-    if(!(pLight->m_Flags & 0x20) && g_nVisibleLights < 0x28)
+    if(!(pLight->m_Flags & FLAG_ONLYLIGHTWORLD) && g_nVisibleLights < sizeof(g_VisibleLights) / sizeof(g_VisibleLights[0]))
         g_VisibleLights[g_nVisibleLights++] = pLight;
 
     pPending = pending;
-    pNode = g_pWorldBsp->m_pDrawRoot;
+    pNode = g_pWorldBsp->m_RootNode;
     for(;;)
     {
         while(pNode->m_Flags & 3)

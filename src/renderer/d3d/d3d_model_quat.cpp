@@ -1,4 +1,4 @@
-// Out-of-line model pose helpers. The transposed-quaternion conversion name follows Shogo Linux symbols.
+// Out-of-line model pose helpers. The transposed-m_Quaternion conversion name follows Shogo Linux symbols.
 // MatMul derives from the released matrix_ops.h.
 
 #include <math.h>
@@ -8,7 +8,8 @@ typedef struct { float m[4][4]; } DMatrix;
 
 
 // BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
-#if defined(RENDERER_D3D) && !defined(D3D_SDK242)
+// ICL 2.4 drops the accepted SDK transposed conversion if it is only inline.
+#ifndef D3D_SDK242
 #include "r_model_rotation.h"
 inline
 #endif

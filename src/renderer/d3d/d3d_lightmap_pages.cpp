@@ -73,7 +73,7 @@ tested:
 }
 
 static int r_FindFreeSlot(RenderContext_t *pContext, uint32 width, uint32 height,
-                                int *pX, int *pY, LMPage_t **ppPage)
+                                long *pX, long *pY, LMPage_t **ppPage)
 {
     const uint32 area=height*width;
     for(LMPage_t *pPage=pContext->m_pLightmapPages; pPage; pPage=pPage->m_pNext)
@@ -220,7 +220,7 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     uint32 width = pSource[0];
     uint32 height = pSource[1];
     LMPage_t *pPage;
-    int x, y;
+    long x, y;
     if (!r_FindFreeSlot(pContext, width, height, &x, &y, &pPage))
     {
         pPage = r_CreateNewPage(pContext);
@@ -324,32 +324,19 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
 
 static void r_ClearLMPageInfo(WorldBsp_t *pBsp)
 {
-    for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
-        pBsp->m_pLeaves[i].m_FrameCode = 0;
+    for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
+        pBsp->m_Leafs[i].m_FrameCode = 0;
     for (uint32 polyIndex = 0; polyIndex < pBsp->m_nPolies; ++polyIndex)
-        pBsp->m_ppPolies[polyIndex]->m_LightmapProcessed = 0;
+        pBsp->m_Polies[polyIndex]->m_LightmapProcessed = 0;
 }
 
 static void r_ClearLMRenderData(WorldBsp_t *pBsp)
 {
     for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
-        pBsp->m_ppPolies[i]->m_pLightmapPage = 0;
+        pBsp->m_Polies[i]->m_pLightmapPage = 0;
 }
 
-struct WorldData
-{
-    uint32 m_Unknown00;
-    WorldBsp_t *m_pOriginalBsp;           // +0x04
-};
 
-// The part of the engine's MainWorld that the lightmap pages use.
-struct MainWorld
-{
-    uint32 m_Unknown00;
-    WorldBsp_t *m_pWorldBsp;              // +0x04
-    uint8 m_Unknown08[0xa4];
-    DLink m_WorldModels;                  // +0xac, m_pData = WorldData
-};
 
 static void d3d_FreeLightmapPageObjects(RenderContext_t *pContext)
 {
@@ -376,7 +363,7 @@ void r_DestroyLMPages(RenderContext_t *pContext)
 {
     d3d_FreeLightmapPageObjects(pContext);
     r_ClearLMRenderData(pContext->m_pMainWorld->m_pWorldBsp);
-    DLink *pHead = &pContext->m_pMainWorld->m_WorldModels;
+    DLink *pHead = &pContext->m_pMainWorld->m_WorldModelList.m_Head;
     for (DLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
         r_ClearLMRenderData(((WorldData *)pLink->m_pData)->m_pOriginalBsp);
 }
@@ -386,7 +373,7 @@ void r_DestroyLMPages(RenderContext_t *pContext)
 void r_LeafCB(Leaf_t *pLeaf, void *pUser)
 {
     for (uint32 i = 0; i < pLeaf->m_nPolies; ++i)
-        if (!r_AddToLMPage(g_pLeafCBContext, g_pLeafCBPage, pLeaf->m_ppPolies[i]))
+        if (!r_AddToLMPage(g_pLeafCBContext, g_pLeafCBPage, pLeaf->m_Polies[i]))
             return;
 }
 
@@ -409,9 +396,9 @@ int r_CreateLMPages(RenderContext_t *pContext)
 
     if (pBsp->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
+        for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         {
-            Leaf_t *pLeaf = &pBsp->m_pLeaves[i];
+            Leaf_t *pLeaf = &pBsp->m_Leafs[i];
             LMPage_t **ppPage = &pCurPage;
             VisitPVSRequest draw;
             draw.m_pViewLeaf = pLeaf;
@@ -427,7 +414,7 @@ int r_CreateLMPages(RenderContext_t *pContext)
     {
         for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
         {
-            if (!r_AddToLMPage(pContext, &pCurPage, pBsp->m_ppPolies[i]))
+            if (!r_AddToLMPage(pContext, &pCurPage, pBsp->m_Polies[i]))
             {
                 r_DestroyLMPages(pContext);
                 return 0;
@@ -435,14 +422,14 @@ int r_CreateLMPages(RenderContext_t *pContext)
         }
     }
 
-    DLink *pHead = &pContext->m_pMainWorld->m_WorldModels;
+    DLink *pHead = &pContext->m_pMainWorld->m_WorldModelList.m_Head;
     for (DLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
     {
         WorldData *pModel = (WorldData *)pLink->m_pData;
         r_ClearLMPageInfo(pModel->m_pOriginalBsp);
         for (uint32 i = 0; i < pModel->m_pOriginalBsp->m_nPolies; ++i)
         {
-            if (!r_AddToLMPage(pContext, &pCurPage, pModel->m_pOriginalBsp->m_ppPolies[i]))
+            if (!r_AddToLMPage(pContext, &pCurPage, pModel->m_pOriginalBsp->m_Polies[i]))
             {
                 r_DestroyLMPages(pContext);
                 return 0;
@@ -458,20 +445,20 @@ int r_CreateLMPages(RenderContext_t *pContext)
     return 1;
 }
 
-// d3d_BuildWorldLightmapVertex (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
+// r_SetupLitLMVertices (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
 // single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
 // SDK 24.2a uses the two-argument lighting function for its panning pass.
 #ifdef D3D_SDK242
 
 // d3d.ren 2.1 0x378d0. Adds every linked dynamic light to the diffuse colour of the world-light vertices. A light's
 // contribution is c - (255 - c) per channel, so colours below 128 darken.
-void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, LMVertex *pVertices)
+void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     for (; pLink; pLink = pLink->m_pNext)
     {
         DynamicLight_t *pLight = (DynamicLight_t *)pLink->m_pLight;
-        LightmapPlane *pPlane;
+        DPlane *pPlane;
         DVector lightPos, delta;
         float red, green, blue;
         float invRadius, radiusSquared;
@@ -485,7 +472,7 @@ void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, LMVertex *pVertices)
         blue = (float)pLight->m_ColorB - (255.0f - (float)pLight->m_ColorB);
         ++g_nLightTests;
         pPlane = pPoly->m_pSurface->m_pPlane;
-        planeDistance = VEC_DOT(lightPos, pPlane->m_Normal) - pPlane->m_Distance;
+        planeDistance = VEC_DOT(lightPos, pPlane->m_Normal) - pPlane->m_Dist;
         planeDistance = planeDistance < 0.0f ? -planeDistance : planeDistance;
         if (planeDistance >= pLight->m_LightRadius)
             continue;

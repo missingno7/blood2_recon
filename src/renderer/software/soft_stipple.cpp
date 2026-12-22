@@ -1,8 +1,5 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: software stipple unit; precise original filename is unestablished.
-// Seed: none. OURS: binary-derived source, names supported by Shogo Linux symbols.
-// OURS: class/member representations; Shogo names do not establish every original declaration.
-// The 100-entry selector maps and 8x8 draw/skip tables follow the observed constructor and rasterizer accesses.
+// The selector maps opacity to an 8x8 repeating coverage pattern.
+// The skip variant stores the lengths of the draw and skip runs at each starting pixel.
 #include <string.h>
 typedef unsigned char uint8;
 #include "soft_stipple.h"
@@ -74,9 +71,9 @@ CSWStippleSkip::CSWStippleSkip()
  InitStipplePatterns();
 }
 
-void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int ours_start)
+void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int startX)
 {
- int x=ours_start;
+ int x=startX;
  int run=0;
  while(x < 8 && row[x] != ' ') { ++x; ++run; }
  *draw=(uint8)run;

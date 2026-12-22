@@ -22,8 +22,9 @@ extern DLink g_Particles; // d3d.ren 2.1 RVA 0x536ec, soft.ren 2.1 RVA 0x5bef8.
 extern int g_nParticlesDrawn;
 
 void r_FreePolyList(PolyQ_t *pObject);
-void d3d_InitObjectModules();
+void r_InitObjectModules();
 void r_DrawInit();
+void r_DrawCommonInit();
 void r_DrawModel(DObject *pObject);
 void r_DrawParticleSystem(DObject *pObject);
 void r_DrawTranslucentParticles();

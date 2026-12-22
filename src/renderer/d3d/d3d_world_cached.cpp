@@ -78,8 +78,8 @@ struct PolyQ_t;
 static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 {
 #ifdef D3D_SDK242
-    // SDK: the bound texture's +0x18 points back to its node; node +0x14 is the WORD fullbrite flag.
-    return *(WORD *)((uint8 *)bound->m_pData+0x14);
+    // SDK: the bound texture's m_pData points back to its node.
+    return ((RTextureNode *)bound->m_pData)->m_bFullbrite;
 #else
     return ((RTexture_t *)bound->m_pData)->m_bFullbrite;
 #endif
@@ -276,7 +276,7 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
     int stage;
     if(pShared->m_pRenderData)
     {
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
         if(pTexture==g_CurTex[stage])
@@ -286,7 +286,7 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
     {
         if(!r_InternalSetTexture(pShared))
             return 0;
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
     }

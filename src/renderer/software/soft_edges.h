@@ -4,33 +4,33 @@
 #include "soft_gradients.h"
 // Mac symbols and signatures. Round signed 28.4 coordinates upward,
 // then carry the nonnegative remainder across subsequent scanlines.
-inline float Fixed28_4ToFloat(long ours_value) { return ours_value * (1.0f / 16.0f); }
+inline float Fixed28_4ToFloat(long value) { return value * (1.0f / 16.0f); }
 
-inline long Ceil28_4(long ours_value)
+inline long Ceil28_4(long value)
 {
-    long ours_n = ours_value + 15;
-    if (ours_n >= 0)
-        return ours_n / 16;
+    long numerator = value + 15;
+    if (numerator >= 0)
+        return numerator / 16;
     // Mac 0x628c..0x62bc forms the negated quotient before the remainder test.
-    long ours_q = -((-ours_n) / 16);
-    return ours_q - ((-ours_n) % 16 ? 1 : 0);
+    long quotient = -((-numerator) / 16);
+    return quotient - ((-numerator) % 16 ? 1 : 0);
 }
 
-inline void FloorDivMod(long Numerator, long Denominator, long &ours_quotient, long &ours_remainder)
+inline void FloorDivMod(long Numerator, long Denominator, long &Quotient, long &Remainder)
 {
     if (Numerator >= 0)
     {
-        ours_quotient = Numerator / Denominator;
-        ours_remainder = Numerator % Denominator;
+        Quotient = Numerator / Denominator;
+        Remainder = Numerator % Denominator;
     }
     else
     {
-        ours_quotient = -((-Numerator) / Denominator);
-        ours_remainder = (-Numerator) % Denominator;
-        if (ours_remainder)
+        Quotient = -((-Numerator) / Denominator);
+        Remainder = (-Numerator) % Denominator;
+        if (Remainder)
         {
-            --ours_quotient;
-            ours_remainder = Denominator - ours_remainder;
+            --Quotient;
+            Remainder = Denominator - Remainder;
         }
     }
 }
@@ -62,9 +62,9 @@ public:
  ~CPolyEdgePerspective();
  long X,XStep,Numerator,Denominator,ErrorTerm;
  int Y,Height;
- float ours_OneOverZ, ours_OneOverZStep, ours_OneOverZStepExtra;
- float ours_UOverZ, ours_UOverZStep, ours_UOverZStepExtra;
- float ours_VOverZ, ours_VOverZStep, ours_VOverZStepExtra;
+ float OneOverZ, OneOverZStep, OneOverZStepExtra;
+ float UOverZ, UOverZStep, UOverZStepExtra;
+ float VOverZ, VOverZStep, VOverZStepExtra;
  uint32 Z,ZStep;
  void Step();
  void Init(CGradientsPerspective const &, const _SWPOINT *, int, int);

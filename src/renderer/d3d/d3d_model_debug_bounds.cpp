@@ -26,25 +26,6 @@ class DObject;
 typedef char OursViewParams_ViewOffset[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
 typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXScale) == 0x21c) ? 1 : -1];
 
-struct OursModelBoundsRecord
-{
-    uint8 m_Unknown00[8];
-    float m_HalfX;
-    float m_HalfY;
-    float m_HalfZ;
-};
-
-struct OursModelDebugObjectView
-{
-    uint8 m_Unknown00[0x38];
-    DVector m_Position;
-    uint8 m_Unknown44[0x118];
-    OursModelBoundsRecord *m_pBounds;
-};
-typedef char OursModelDebugObject_PositionOffset[
-    (offsetof(OursModelDebugObjectView, m_Position) == 0x38) ? 1 : -1];
-typedef char OursModelDebugObject_BoundsOffset[
-    (offsetof(OursModelDebugObjectView, m_pBounds) == 0x15c) ? 1 : -1];
 
 #ifdef D3D_SDK242
 // SDK 0x2497c and r_DrawPolyGrid at 0x2849d call this same inline copy
@@ -139,8 +120,8 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
 // SDK retains its previously reconstructed source shape.
 void r_DrawModelBox()
 {
-    OursModelDebugObjectView *object;
-    OursModelBoundsRecord *bounds;
+    ModelInstance_t *object;
+    ModelAnim *bounds;
     DVector corners[8];
     int i;
 
@@ -149,35 +130,35 @@ void r_DrawModelBox()
 #else
     d3d_DisableTexture();
 #endif
-    object = (OursModelDebugObjectView *)g_pInstance;
-    if(object->m_pBounds)
+    object = (ModelInstance_t *)g_pInstance;
+    if(object->m_AnimTracker.m_pCurAnim)
     {
-    bounds = object->m_pBounds;
+    bounds = object->m_AnimTracker.m_pCurAnim;
 
-    corners[0].x = object->m_Position.x - bounds->m_HalfX;
-    corners[0].y = object->m_Position.y + bounds->m_HalfY;
-    corners[0].z = object->m_Position.z - bounds->m_HalfZ;
-    corners[1].x = object->m_Position.x + bounds->m_HalfX;
-    corners[1].y = object->m_Position.y + bounds->m_HalfY;
-    corners[1].z = object->m_Position.z - bounds->m_HalfZ;
-    corners[2].x = object->m_Position.x + bounds->m_HalfX;
-    corners[2].y = object->m_Position.y + bounds->m_HalfY;
-    corners[2].z = object->m_Position.z + bounds->m_HalfZ;
-    corners[3].x = object->m_Position.x - bounds->m_HalfX;
-    corners[3].y = object->m_Position.y + bounds->m_HalfY;
-    corners[3].z = object->m_Position.z + bounds->m_HalfZ;
-    corners[4].x = object->m_Position.x - bounds->m_HalfX;
-    corners[4].y = object->m_Position.y - bounds->m_HalfY;
-    corners[4].z = object->m_Position.z - bounds->m_HalfZ;
-    corners[5].x = object->m_Position.x + bounds->m_HalfX;
-    corners[5].y = object->m_Position.y - bounds->m_HalfY;
-    corners[5].z = object->m_Position.z - bounds->m_HalfZ;
-    corners[6].x = object->m_Position.x + bounds->m_HalfX;
-    corners[6].y = object->m_Position.y - bounds->m_HalfY;
-    corners[6].z = object->m_Position.z + bounds->m_HalfZ;
-    corners[7].x = object->m_Position.x - bounds->m_HalfX;
-    corners[7].y = object->m_Position.y - bounds->m_HalfY;
-    corners[7].z = object->m_Position.z + bounds->m_HalfZ;
+    corners[0].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
+    corners[0].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
+    corners[0].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
+    corners[1].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
+    corners[1].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
+    corners[1].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
+    corners[2].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
+    corners[2].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
+    corners[2].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
+    corners[3].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
+    corners[3].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
+    corners[3].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
+    corners[4].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
+    corners[4].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
+    corners[4].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
+    corners[5].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
+    corners[5].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
+    corners[5].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
+    corners[6].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
+    corners[6].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
+    corners[6].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
+    corners[7].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
+    corners[7].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
+    corners[7].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
 
     // Native uses the fixed state transitions (not a saved-state restore).
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0);

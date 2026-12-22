@@ -10,8 +10,7 @@
 #include "r_common.h"
 
 // OURS: 0x1c-byte software vertex shared by the rasterizer (soft_polyraster.cpp) and the gradient units; x/y are 28.4
-// fixed point (the gradient code divides their products by 16). +0x14 is the depth (TLVertex z * 65535): the strict
-// DrawScanLineAffineStipple z-buffer-tests the gradient interpolated from it. +0x18 is the light-table index.
+// fixed point. The depth is scaled from TLVertex z and the light index selects a palette ramp.
 struct _SWPOINT
 {
     long x, y;          // +0x00, +0x04

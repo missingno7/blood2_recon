@@ -1,9 +1,8 @@
 #ifndef OURS_LIGHT_POLY_BOUNDS_H
 #define OURS_LIGHT_POLY_BOUNDS_H
 
-// Shogo glx.ren/Mac genuine helper name and signature; LT1 sphere-versus-poly bounds test.
-// The two float vectors, cached countdown, separate VEC_SET component stores and six early returns follow
-// those sibling bodies. Exact B2 text remains unknown; no source-specific placement is imposed.
+// Sphere-versus-polygon bounds test. Shogo Mac drawlight.cpp names this helper
+// r_DoesLightTouchPoly. Directional rejection follows the bounds test.
 static int r_DoesLightTouchPoly(DynamicLight_t *pLight, WorldPoly_t *pPoly, float planeDistance)
 {
     DVector vMin, vMax;

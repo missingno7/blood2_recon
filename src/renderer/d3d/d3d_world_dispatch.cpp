@@ -176,12 +176,12 @@ inline int r_BindCachedTexture(SharedTexture *shared, int stage)
     r_SetCurrentTexture(tex);
     return 1;
 }
-// OURS: native compares the panning list's address with -1 after the 0x8000 surface flag test, so the
+// OURS: native compares the panning list's address with -1 after the SURF_PANNINGSKY test, so the
 // destination list is selected first (-1 meaning "draw now"). Each loop takes the list address in its
 // initialiser, ahead of the loop's entry test.
 inline PolyQ_t **r_SelectDeferList(PolyQ_t *p, PolyQ_t **ppPanning)
 {
-    if (p->m_pPoly->m_pSurface->m_Flags & 0x8000) return ppPanning;
+    if (p->m_pPoly->m_pSurface->m_Flags & SURF_PANNINGSKY) return ppPanning;
     return (PolyQ_t **)-1;
 }
 

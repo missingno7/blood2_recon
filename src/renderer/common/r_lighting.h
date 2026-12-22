@@ -20,7 +20,7 @@ void r_GetSpecularFromPoint(const float *position, uint8 *rgba);
 struct LightLink
 {
 	LightLink	*m_pNext;					// +0x00
-	void		*m_pLight;					// +0x04
+	DynamicLight_t	*m_pLight;					// +0x04
 };
 
 #endif

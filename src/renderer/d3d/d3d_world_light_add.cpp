@@ -37,17 +37,17 @@ void r_ProcessLight(DObject *pObject)
     Node_t **pPending;
     Node_t *pNode;
 
-    if(!g_CV_DynamicLight || (pLight->m_Flags & 0x80))
+    if(!g_CV_DynamicLight || (pLight->m_Flags & FLAG_FOGLIGHT))
         return;
 
-    if(!(pLight->m_Flags & 0x20) && g_nVisibleLights < 0x28)
+    if(!(pLight->m_Flags & FLAG_ONLYLIGHTWORLD) && g_nVisibleLights < 0x28)
         g_VisibleLights[g_nVisibleLights++] = pLight;
 
     pPending = pending;
-    pNode = g_pWorldBsp->m_pDrawRoot;
+    pNode = g_pWorldBsp->m_RootNode;
     for(;;)
     {
-        while(pNode->m_Flags & 3)
+        while(pNode->m_Flags & (NF_IN|NF_OUT))
         {
             if(pPending == pending)
                 return;

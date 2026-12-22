@@ -187,7 +187,7 @@ void r_DrawModelShadows(void *renderParams)
                 pointVectorsStorage[acceptedCount].y = 200.0f * pointVectorsStorage[i].y;
                 pointVectorsStorage[acceptedCount].z = -g_ModelShadowLights[i * 3 + 2];
                 pointVectorsStorage[acceptedCount].z = 200.0f * pointVectorsStorage[i].z;
-                VEC_ADD(pointVectorsStorage[acceptedCount], pointVectorsStorage[i], *(DVector *)((uint8 *)g_pInstance + 0x38));
+                VEC_ADD(pointVectorsStorage[acceptedCount], pointVectorsStorage[i], *&g_pInstance->m_Pos);
             }
             ++acceptedCount;
         }
@@ -199,7 +199,7 @@ void r_DrawModelShadows(void *renderParams)
     if (g_LodNum < 0)
         g_LodNum = 0;
     else
-        g_LodNum = (g_LodNum > *(int *)((uint8 *)g_pModel + 0xb0) ? *(int *)((uint8 *)g_pModel + 0xb0) : g_LodNum);
+        g_LodNum = (g_LodNum > (int)g_pModel->m_nLODs ? (int)g_pModel->m_nLODs : g_LodNum);
 
     savedClipMask = g_ClipMask;
     g_ClipMask = 0x3f;
@@ -256,7 +256,7 @@ void r_DrawModelShadows(void *renderParams)
                             tracker->m_pPrevAnim, tracker->m_iPrevFrame,
                             tracker->m_iCurFrame, tracker->m_Percent,
                             parent,
-                            *(DMatrix **)((uint8 *)g_pModel + 0xc8));
+                            (DMatrix *)g_pModel->m_pTransforms);
 
         // 0x28e68..0x28f0b computes the object-position center through the
         // helper-produced matrix with a homogeneous divide; 0x58e00 is 1.0f.
@@ -264,7 +264,7 @@ void r_DrawModelShadows(void *renderParams)
         // full homogeneous transform and all six bounding-plane tests.
         {
             DVector *center = &projectedCenter;
-            MatVMul_H(center, planeMatrix, (DVector *)((uint8 *)g_pInstance + 0x38));
+            MatVMul_H(center, planeMatrix, &g_pInstance->m_Pos);
             if (!r_GetSphereClipMask(center, g_ModelBoundingRadius,
                     g_ViewParams.m_ClipPlanes, &g_ClipMask))
                 continue;
@@ -308,13 +308,6 @@ struct SharedTexture;
 // SDK 24.2a uses a StructBank wrapper and embedded 0x1c texture view, not the B2 chain.
 #endif
 
-struct OursModelInstanceCacheView
-{
-    uint8 unknown00[0x128];
-    SharedTexture *textureCache;      // object +0x128; exact semantic role remains provisional
-};
-typedef char OursAssert_ModelCacheOffset[
-    (offsetof(OursModelInstanceCacheView, textureCache) == 0x128) ? 1 : -1];
 
 class DObject;
 extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
@@ -454,10 +447,10 @@ static uint32 r_IsAlphaBlendEnabled()
 // r_UnsetModelTextureInfo(); D3D bodies measured in the two native inline copies.
 static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass)
 {
-    SharedTexture *shared = ((OursModelInstanceCacheView *)g_pInstance)->textureCache;
+    SharedTexture *shared = ((ModelInstance_t *)g_pInstance)->m_pSkin;
     if (shared && g_CV_TextureModels && (g_ModelHookData.flags & 1))
     {
-        if (!r_SetTexture(((OursModelInstanceCacheView *)g_pInstance)->textureCache, g_NormalTextureStage)) r_DisableTexture();
+        if (!r_SetTexture(((ModelInstance_t *)g_pInstance)->m_pSkin, g_NormalTextureStage)) r_DisableTexture();
     }
     else
         r_DisableTexture();

@@ -10,6 +10,7 @@
 #include "r_console_vars.h"
 #include "r_object_queues.h"
 #include "r_world.h"
+#include "r_scene.h"
 #include "ours_lt1_view_params.h"
 #include <stddef.h>
 #include "matrix_ops.h"
@@ -30,16 +31,6 @@ typedef char OursSkyAssert_Poly[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char OursSkyAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1:-1];
 
-struct LMSceneDesc;
-struct SkySceneDescView
-{
-    uint8 m_Unknown00[0xa4];
-    int m_nSkyObjects;                        // +0xa4
-    uint8 m_Unknowna8[0x18];
-    float m_FarZ;                             // +0xc0
-    uint8 m_Unknownc4[0x0c];
-    DRotation m_Rotation;                     // +0xd0
-};
 ViewParams_t g_SkyParams;                   // B2 D3D RVA 0x53750; OURS label.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53740.
 
@@ -119,9 +110,9 @@ int r_CalcSkyExtents()
         pVerts = vertices;
         nVerts = pPoly->m_nVertices;
 #ifdef RENDERER_SOFT
-        if(r_ClipPoly(0x3f, &pVerts, &nVerts))
+        if(r_ClipPoly(ALL_CLIP_FLAGS, &pVerts, &nVerts))
 #else
-        if(d3d_ClipPolygon(0x3f, &pVerts, &nVerts))
+        if(d3d_ClipPolygon(ALL_CLIP_FLAGS, &pVerts, &nVerts))
 #endif
         {
             pEnd = pVerts + nVerts;
@@ -166,7 +157,7 @@ void r_DrawSky()
 
     if (!g_CV_DrawSky)
         return;
-    if (((SkySceneDescView *)g_pSceneDesc)->m_nSkyObjects <= 0)
+    if (g_pSceneDesc->m_nSkyObjects <= 0)
         return;
     if (!r_CalcSkyExtents())
         return;
@@ -193,11 +184,11 @@ void r_DrawSky()
     skyBox.m_WindowSize[1] = -(yMax - yMin) * 0.5f;
     skyBox.m_WindowSize[0] = (xMax - xMin) * 0.5f;
     skyBox.m_NearZ = 0.01f;
-    skyBox.m_FarZ = ((SkySceneDescView *)g_pSceneDesc)->m_FarZ;
+    skyBox.m_FarZ = g_pSceneDesc->m_FarZ;
 
     DVector scale(g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale);
     r_InitFrustrum2(&g_SkyParams, &skyBox,
                     g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY,
-                    &g_ViewParams.m_SkyViewPos, &((SkySceneDescView *)g_pSceneDesc)->m_Rotation, &scale);
+                    &g_ViewParams.m_SkyViewPos, &g_pSceneDesc->m_Rotation, &scale);
     r_DrawSkyObjects();
 }

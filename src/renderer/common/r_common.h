@@ -38,10 +38,19 @@ struct BlitRequest
 
 struct SharedTexture;
 struct DEPalette_t;
+struct DEPalMgr_t;
 struct RenderContext_t;
 struct RenderContextInit_t;
 struct SceneDesc_t;
 struct RenderStructInit_t;
+
+// OURS: the cloud texture and X/Z panning inputs read by the D3D sky pass.
+struct PanningSkyInfo
+{
+    SharedTexture *m_pCloudMap;
+    float m_OffsetX, m_OffsetZ;
+    float m_ScaleX, m_ScaleZ;
+};
 
 // The interface struct (verified layout, docs/seed_pass/renderer.md A04): 13 engine callbacks, data members, 34
 // renderer slots, engine data.
@@ -103,11 +112,11 @@ struct RenderStruct
 	void		(*MakeScreenShot)(const char *pFilename);						// +0xd0
 	void		(*ReadConsoleVariables)();										// +0xd4
 
-	uint32		m_Unknown_d8;												// +0xd8
+	uint32		m_UnknownD8;												// +0xd8
 	SharedTexture *m_pEnvMapTexture;										// +0xdc
-	uint32		m_GlobalPans[10];											// +0xe0 (2 x 20 bytes)
+	PanningSkyInfo m_GlobalPans[2];											// +0xe0 (2 x 20 bytes)
 	HINSTANCE	m_hRenderDLL;												// +0x108
-	void		*m_pPaletteList;											// +0x10c
+	DEPalMgr_t	*m_PaletteList;											// +0x10c
 };
 
 extern RenderStruct *g_pStruct;		// d3d.ren 0x10052cc4, soft.ren 0x1003bb64 (set by RenderDLLSetup)

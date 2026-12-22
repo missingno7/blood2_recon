@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"?d3d_ApplyWorldPolyLights@@YAXPAUWorldPoly_t@@PAULMVertex@@H@Z":"?r_LightVerts@@YAXPAUWorldPoly_t@@PAULMVertex@@H@Z","?d3d_BuildWorldLightmapVertex@@YAXPAUWorldPoly_t@@PAULMVertex@@PAUSPolyVertex@@J@Z":"?r_SetupLitLMVertices@@YAXPAUWorldPoly_t@@PAULMVertex@@PAUSPolyVertex@@J@Z"}}

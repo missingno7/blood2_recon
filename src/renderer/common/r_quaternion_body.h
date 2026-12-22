@@ -5,6 +5,10 @@
 #ifdef RENDERER_SOFT
 #ifndef XFORM_PART
 static inline
+// Retail needs compatible COMDATs. ICL 2.4 drops the SDK entry if it is inline.
+#elif !defined(SOFT_SDK242)
+#include "r_quaternion.h"
+inline
 #endif
 #endif
 void quat_ConvertToMatrix(float *pQuat, float mat[4][4])

@@ -1,9 +1,4 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: software draw/device unit; precise original filename unestablished.
-// Seed: none. OURS: binary-derived implementation; no copied seed source.
-// The software renderer implements BlitToScreen3D as a plain blit and Clear as a colour-fill blit.
-// OURS: written from the binary. Names: the RenderStruct slot (Clear), the surface unit's declaration
-// (d3d_BlitToScreen3D), the D3D renderer's counterpart (r_PostInitializeDevice, d3d_init.cpp); helpers ours.
+// Software DirectDraw entry points. BlitToScreen3D is a plain blit, and Clear fills the requested rectangle.
 #include "r_slots.h"
 #include "r_tl_vertex.h"
 #include "r_frame.h"
@@ -25,7 +20,7 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 	if(!g_pOffscreen)
 		return;
 
-	if(flags & 1)
+	if(flags & CLEARSCREEN_SCREEN)
 	{
 		memset(&fx, 0, sizeof(fx));
 		fx.dwSize = sizeof(fx);
@@ -39,14 +34,14 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 
 int r_PostInitializeDevice()
 {
-	d3d_InitObjectModules();
-	r_DrawInit();
+	r_InitObjectModules();
+	r_DrawCommonInit();
 	d3d_NullPreFrameCallback();
 	return 0;
 }
 
-// OURS: software frame buffer setup observed at soft.ren 0x23ec0; framework/global names from Shogo Linux.
-// The slot keeps the reconstruction's d3d_ prefix; its Shogo symbol is r_RenderScene.
+// Blood II soft.ren 0x23ec0. Shogo calls this slot r_RenderScene.
+// The framebuffer lock supplies the colour pitch. The depth buffer has its own pitch.
 void r_SoftwareDraw();
 extern uint32 g_dwScreenWidthFixed;
 extern uint32 *g_ZBuffer;

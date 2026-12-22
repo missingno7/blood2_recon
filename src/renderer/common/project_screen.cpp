@@ -8,9 +8,8 @@
 #include "3d_ops.h"
 
 
-// The body is shared with the callers that expand it inline (lt1_project_vertex.h); this file emits the ordinary
-// function.
-#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
+// ICL 2.4 drops this unreferenced inline, including the accepted SDK D3D copy.
+#ifdef D3D_SDK242
 #define PROJECTVERTEX_OUT_OF_LINE
 #endif
 #include "lt1_project_vertex.h"

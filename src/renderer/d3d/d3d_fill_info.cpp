@@ -66,7 +66,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
         for(i = 0; i < nVertices-2; ++i)
             doubledArea += r_CalcDoubleArea(pVertices, &pVertices[i+1], &pVertices[i+2]);
         // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
-        if(!(pPoly->m_pSurface->m_Flags & 0x80))
+        if(!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
             goto Halve;
         doubledArea += doubledArea;
 Halve:
@@ -130,7 +130,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
         double doubledArea = 0.0;
         for(i=0; i<nVertices-2; ++i)
             doubledArea += r_CalcDoubleArea(pVertices,pVertices+i+1,pVertices+i+2);
-        if(pPoly->m_pSurface->m_Flags & 0x80)
+        if(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP)
             doubledArea += doubledArea;
         g_TriAreaDrawn = (float)((double)g_TriAreaDrawn + doubledArea * (double)0.5f);
     }

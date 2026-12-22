@@ -30,6 +30,7 @@ struct Node_t;
 struct SharedTexture;
 struct RTexture_t;
 #include "lt1_particle.h"
+#include "client_de.h"      // PS_SHADOWS
 #include "lt1_segment_query.h"
 
 // Measured subset of common_draw.cpp's ViewParams_t (the view matrices named as there).
@@ -47,9 +48,9 @@ typedef char OursParticleNearOffset[(offsetof(ViewParams_t,m_NearZ)==0x88)?1:-1]
 typedef char OursParticleViewOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:-1];
 typedef char OursParticleDeviceMatrixOffset[(offsetof(ViewParams_t,m_DeviceTimesProjection)==0x15c)?1:-1];
 typedef char OursParticleVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
-typedef char OursParticleSceneTicksOffset[(offsetof(LMSceneDesc,m_pTicks_Render_ParticleSystems)==0x14)?1:-1];
+typedef char OursParticleSceneTicksOffset[(offsetof(SceneDesc_t,m_pTicks_Render_ParticleSystems)==0x14)?1:-1];
 typedef char OursParticleTextureNodeOffset[(offsetof(RTexture_t,m_pData)==0x18)?1:-1];
-typedef char OursParticleRootOffset[(offsetof(WorldBsp_t,m_pDrawRoot)==0x44)?1:-1];
+typedef char OursParticleRootOffset[(offsetof(WorldBsp_t,m_RootNode)==0x44)?1:-1];
 
 extern DVector g_GlobalLightScaleOver255;
 extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
@@ -115,10 +116,10 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
     uint32 dwAlpha;
 
     pOut = aVerts;
-    vColor.x = (float)object->colorRGBA[0] * g_ParticleColorScale.x;
-    vColor.y = (float)object->colorRGBA[1] * g_ParticleColorScale.y;
-    vColor.z = (float)object->colorRGBA[2] * g_ParticleColorScale.z;
-    dwAlpha = (uint32)object->colorRGBA[3] << 24;
+    vColor.x = (float)object->m_ColorR * g_ParticleColorScale.x;
+    vColor.y = (float)object->m_ColorG * g_ParticleColorScale.y;
+    vColor.z = (float)object->m_ColorB * g_ParticleColorScale.z;
+    dwAlpha = (uint32)object->m_ColorA << 24;
     uMin = g_ParticleLeft;
     vMin = g_ParticleTop;
     uMax = g_ParticleRight;
@@ -129,7 +130,7 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
     {
         for (; nCount; --nCount)
         {
-            vert.rhw = MatVMul_H(&vert.m_Vec, pMat, &pParticle->position);
+            vert.rhw = MatVMul_H(&vert.m_Vec, pMat, &pParticle->m_Pos);
 
             if (vert.m_Vec.z > g_ViewParams.m_NearZ && vert.m_Vec.z < g_ViewParams.m_FarZ &&
                 -vert.m_Vec.z < vert.m_Vec.x && vert.m_Vec.x < vert.m_Vec.z && vert.m_Vec.y < vert.m_Vec.z && vert.m_Vec.y > -vert.m_Vec.z)
@@ -139,9 +140,9 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
 
                 vert.rhw = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &vert.m_Vec);
                 fHalfSize = vert.rhw * fSizeScale;
-                dwColor = (RoundFloatToInt(vColor.x * pParticle->color.x) << 16) |
-                    (RoundFloatToInt(vColor.y * pParticle->color.y) << 8) |
-                    RoundFloatToInt(vColor.z * pParticle->color.z) | dwAlpha;
+                dwColor = (RoundFloatToInt(vColor.x * pParticle->m_Color.x) << 16) |
+                    (RoundFloatToInt(vColor.y * pParticle->m_Color.y) << 8) |
+                    RoundFloatToInt(vColor.z * pParticle->m_Color.z) | dwAlpha;
 
                 u0 = uMin;
                 v0 = vMin;
@@ -179,7 +180,7 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
                 pOut[3].m_Vec.x = x0; pOut[3].m_Vec.y = y1; pOut[3].m_Vec.z = vert.m_Vec.z; pOut[3].rhw = vert.rhw; pOut[3].color = dwColor; pOut[3].tu = u0; pOut[3].tv = v1;
                 pOut += 4;
             }
-            pParticle = pParticle->next;
+            pParticle = (PSParticle_t *)pParticle->m_pNext;
         }
 
         if (pOut != aVerts)
@@ -188,8 +189,9 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
             int nQuads = nVerts >> 2;
 
             g_nParticlesDrawn += nQuads;
-            g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, aVerts, nVerts,
-                g_ParticleIndices.GetArray(), nQuads * 6, 0x1c);
+            g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, aVerts, nVerts,
+                g_ParticleIndices.GetArray(), nQuads * 6,
+                D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
     }
     return pParticle;

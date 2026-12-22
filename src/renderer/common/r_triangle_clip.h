@@ -1,0 +1,86 @@
+#ifndef R_TRIANGLE_CLIP_H
+#define R_TRIANGLE_CLIP_H
+
+#include "ours_lt1_view_params.h"
+#include "r_slots.h"
+
+// BINARY_DECOMPILED ordinary source for B2.1
+// d3d.ren RVA 0x08610 (896 bytes, cdecl). Plane tests run in native order:
+// near(1), left(4), top(8), right(16), bottom(32), far(2). Each block counts
+// inside vertices; 0 inside rejects, 3 inside continues, otherwise the result
+// is mixed and *clipPlanes receives the planes still active from that block.
+// Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
+
+// Software emits this inline at 0x17db0. D3D loses its 0x8610 body if it is inline.
+#ifdef RENDERER_SOFT
+inline
+#endif
+int r_GetTriClipStatus(
+                                     uint32 active, uint32 *clipPlanes,
+                                      TLVertex *v0, TLVertex *v1, TLVertex *v2)
+{
+    unsigned int inside;
+    if (active & 1)
+    {
+        inside = !(v0->m_Vec.z < g_ViewParams.m_NearZ) + !(v1->m_Vec.z < g_ViewParams.m_NearZ) + !(v2->m_Vec.z < g_ViewParams.m_NearZ);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3f;
+            return 2;
+        }
+    }
+    if (active & 4)
+    {
+        inside = !(-v0->m_Vec.z >= v0->m_Vec.x) + !(-v1->m_Vec.z >= v1->m_Vec.x) + !(-v2->m_Vec.z >= v2->m_Vec.x);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3e;
+            return 2;
+        }
+    }
+    if (active & 8)
+    {
+        inside = !(v0->m_Vec.y >= v0->m_Vec.z) + !(v1->m_Vec.y >= v1->m_Vec.z) + !(v2->m_Vec.y >= v2->m_Vec.z);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3a;
+            return 2;
+        }
+    }
+    if (active & 0x10)
+    {
+        inside = !(v0->m_Vec.x >= v0->m_Vec.z) + !(v1->m_Vec.x >= v1->m_Vec.z) + !(v2->m_Vec.x >= v2->m_Vec.z);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x32;
+            return 2;
+        }
+    }
+    if (active & 0x20)
+    {
+        inside = !(-v0->m_Vec.z >= v0->m_Vec.y) + !(-v1->m_Vec.z >= v1->m_Vec.y) + !(-v2->m_Vec.z >= v2->m_Vec.y);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x22;
+            return 2;
+        }
+    }
+    if (active & 2)
+    {
+        inside = !(v0->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v1->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v2->m_Vec.z > g_ViewParams.m_ClipFarZ);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 2;
+            return 2;
+        }
+    }
+    return 0;
+}
+
+#endif

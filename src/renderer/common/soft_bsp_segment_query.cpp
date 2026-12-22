@@ -1,8 +1,11 @@
-// Reconstructed software LT1 BSP segment walk; original Windows TU filename remains unknown.
-// Existing logical query/type names are OURS; native six-formal walker evidence is shared.
+// Software BSP segment query. Shogo Mac visit_pvs.cpp names the six-argument IntersectLine.
+// A split defers the far segment until the near side has been searched.
 #include "r_slots.h"
 #include "lt1_segment_query.h"
 #include <stddef.h>
+
+// Both software images use this empty constructor (retail 0x8080, SDK 0x81b0).
+OursModelPlaneHit::OursModelPlaneHit() {}
 
 // OURS state names; native stack record is 32 bytes, 400 entries.
 struct OursSegmentWalkFrame
@@ -31,7 +34,7 @@ Node_t *IntersectLine(Node_t *rootNode,
 
     for (;;)
     {
-        if (node->m_Flags & 1)
+        if (node->m_Flags & NF_IN)
         {
             if (frame == deferred)
                 return 0;
@@ -43,7 +46,7 @@ Node_t *IntersectLine(Node_t *rootNode,
             continue;
         }
 
-        if (node->m_Flags & 2)
+        if (node->m_Flags & NF_OUT)
         {
             if (lastCrossing)
             {

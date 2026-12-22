@@ -1,20 +1,16 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: software scanline renderer; Windows TU filename unknown.
-// Seed: none; OURS binary-derived body and partial layouts.
-// Names: CSLEdgeTable, CSLRenderer and methods supported by Shogo Linux symbols.
+// Shogo Mac soft_draw.cpp contains the scanline edge tables.
+// Blood II soft.ren 0x10ff0..0x1361f.
 #include "soft_scanline.h"
-struct StructBank_t;
-extern StructBank_t g_SLPolygonStructBank;
-void sb_FreeAll(StructBank_t*);
+
 int CSLEdgeTable::Init(int h) {
  height=h;
  edges=new _SLEdgeLink[height];
- polygonCount=0;
+ edgeCount=0;
  for(int y=0;y<height;++y) {
   edges[y].next=&edges[y];
   edges[y].prev=&edges[y];
  }
- minimumZ=0x0fffffff;
+ nextPolyOrder=0x0fffffff;
  initted=1;
  return 1;
 }
@@ -25,18 +21,18 @@ void SLPolygonInit(_SLPolygon *p, int n) {
 }
 
 // Mac 0xb300 and 0xb3c8. Insert through the new link's two neighbours.
-inline void slEdgeInsert(_SLEdgeLink *ours_after, _SLEdgeLink *ours_link)
+inline void slEdgeInsert(_SLEdgeLink *pAfter, _SLEdgeLink *pLink)
 {
- ours_link->prev=ours_after;
- ours_link->next=ours_after->next;
- ours_link->next->prev=ours_link;
- ours_link->prev->next=ours_link;
+ pLink->prev=pAfter;
+ pLink->next=pAfter->next;
+ pLink->next->prev=pLink;
+ pLink->prev->next=pLink;
 }
 
-inline void slEdgeRemove(_SLEdgeLink *ours_link)
+inline void slEdgeRemove(_SLEdgeLink *pLink)
 {
- ours_link->prev->next=ours_link->next;
- ours_link->next->prev=ours_link->prev;
+ pLink->prev->next=pLink->next;
+ pLink->next->prev=pLink->prev;
 }
 
 CSLActiveEdgeTable::~CSLActiveEdgeTable() { if(initted) Term(); }
@@ -109,10 +105,10 @@ inline void CSLActiveEdgeTable::Interpolate()
   p->u+=p->stepU;
   if(p->x<0) p->x=0;
   if(p->x>maxX) p->x=maxX;
-  p->light+=p->stepLight;
+  p->oneOverZ+=p->stepOneOverZ;
   p->v+=p->stepV;
-  p->fixedV+=p->fixedStepV;
-  p->fixedU+=p->fixedStepU;
+  p->depth+=p->stepDepth;
+  p->shade+=p->stepShade;
   UpdateSortOrder(p);
  }
 }

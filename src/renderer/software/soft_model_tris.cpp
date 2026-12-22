@@ -1,6 +1,5 @@
-// Soft 2.1, 15f70 / 18130 / 19830. Shogo ELF names. OURS locals and layout.
-// Shogo Mac SW-Renderer 10584 and 11260 show the same projected triangle,
-// mixed-plane clipping, and fan submission through CPolyRasterize::DrawTriangle.
+// Shogo Mac soft_drawparticles.cpp contains the software model triangle paths.
+// Blood II soft.ren 0x15f70, 0x18130, and 0x19830.
 // The first two triangles per LOD are skipped along with six UV pairs.
 #include "soft_model.h"
 #include "soft_polyraster.h"
@@ -15,10 +14,10 @@ float g_TextureUMul, g_TextureVMul;
 #include "lt1_project_vertex.h"
 #include "matrix_ops.h"
 
-// The common classification routine also has a separately verified copy.
-// The inline definition emits the 17db0 copy between the two draw routines.
-inline int r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
-#include "../d3d/d3d_model_shadow_no_clip.cpp"
+#include "r_triangle_clip.h"
+
+// OURS names for the r_GetTriClipStatus results used by the software paths.
+enum { TRI_INSIDE = 0, TRI_CLIPPED = 2 };
 
 // Shared facing calculation and SDK bias projection from d3d_model_draw.cpp.
 // The two area tests reuse the same three reciprocals and vectors.
@@ -113,7 +112,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
             v[1] = map[tri->m_Indices[1]];
             v[2] = map[tri->m_Indices[2]];
             int status = r_GetTriClipStatus(g_ClipMask, &clipMask, v[0], v[1], v[2]);
-            if(status == 0)
+            if(status == TRI_INSIDE)
             {
                 CALC_TRI_FACING(v[0], v[1], v[2])
                 if(TRI_FACING() > 0.0f)
@@ -130,7 +129,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
                     g_polyRasterize.DrawTriangle(out, uv);
                 }
             }
-            else if(status == 2)
+            else if(status == TRI_CLIPPED)
             {
                 projected[0].m_Vec = v[0]->m_Vec;
                 projected[0].color = v[0]->color;
@@ -242,7 +241,7 @@ void r_DrawModelTrisClipped(int mode, int flags)
             v[1] = map[tri->m_Indices[1]];
             v[2] = map[tri->m_Indices[2]];
             int status = r_GetTriClipStatus(g_ClipMask, &clipMask, v[0], v[1], v[2]);
-            if(status == 0)
+            if(status == TRI_INSIDE)
             {
                 CALC_TRI_FACING(v[0], v[1], v[2])
                 if(TRI_FACING() > 0.0f)
@@ -259,7 +258,7 @@ void r_DrawModelTrisClipped(int mode, int flags)
                     g_polyRasterize.DrawTriangle(out, uv);
                 }
             }
-            else if(status == 2)
+            else if(status == TRI_CLIPPED)
             {
                 projected[0].m_Vec = v[0]->m_Vec;
                 projected[0].color = v[0]->color;

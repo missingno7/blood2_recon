@@ -4,6 +4,7 @@
 #include "r_common.h"
 
 struct TextureQ_t;
+struct FileIdentifier_t;
 struct TextureData_t;
 struct RTexture_t;
 #ifdef D3D_SDK242
@@ -15,7 +16,7 @@ struct SoftTexture_t;
 // See lt1_port_abi.h for the per-field client and renderer witnesses.
 struct SharedTexture
 {
-    uint32 m_TagFlags;              // +0x00
+    uint32 m_Flags;              // +0x00
     TextureData_t *m_pEngineData;      // +0x04
 #ifdef RENDERER_SOFT
     SoftTexture_t *m_pRenderData;      // +0x08
@@ -26,7 +27,7 @@ struct SharedTexture
 #endif
     DLink m_Link;                   // +0x0c
     TextureQ_t *m_pQueues[2];          // +0x18, one head per queue slot
-    void *m_pFile;                   // +0x20, engine file identifier
+    FileIdentifier_t *m_pFile;                   // +0x20, engine file identifier
 };
 
 #endif

@@ -40,7 +40,7 @@ Node_t *IntersectLine(Node_t *rootNode,
 
     for (;;)
     {
-        while (node->m_Flags & 1)
+        while (node->m_Flags & NF_IN)
         {
             if (frame == deferred)
                 return 0;
@@ -51,7 +51,7 @@ Node_t *IntersectLine(Node_t *rootNode,
             node = frame->deferredSide;
         }
 
-        if (node->m_Flags & 2)
+        if (node->m_Flags & NF_OUT)
         {
             if (lastCrossing)
             {

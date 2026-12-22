@@ -8,13 +8,6 @@
 
 #ifndef RENDERER_SOFT
 struct Model;
-struct OursShadowFace
-{
-    WORD vertex[3];
-    uint8 unknown06[3];
-    uint8 visibilityIndex09;
-};
-typedef char OursAssert_ShadowFace10[(sizeof(OursShadowFace) == 10) ? 1 : -1];
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 #ifdef D3D_SDK242
@@ -66,81 +59,7 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 
 #endif
 
-// BINARY_DECOMPILED ordinary source for B2.1
-// d3d.ren RVA 0x08610 (896 bytes, cdecl). Plane tests run in native order:
-// near(1), left(4), top(8), right(16), bottom(32), far(2). Each block counts
-// inside vertices; 0 inside rejects, 3 inside continues, otherwise the result
-// is mixed and *clipPlanes receives the planes still active from that block.
-// Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
-
-// Soft 2.1 0x17db0. LT 3d_ops.h calls this test r_GetTriClipStatus.
-int r_GetTriClipStatus(
-                                     uint32 active, uint32 *clipPlanes,
-                                      TLVertex *v0, TLVertex *v1, TLVertex *v2)
-{
-    unsigned int inside;
-    if (active & 1)
-    {
-        inside = !(v0->m_Vec.z < g_ViewParams.m_NearZ) + !(v1->m_Vec.z < g_ViewParams.m_NearZ) + !(v2->m_Vec.z < g_ViewParams.m_NearZ);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 0x3f;
-            return 2;
-        }
-    }
-    if (active & 4)
-    {
-        inside = !(-v0->m_Vec.z >= v0->m_Vec.x) + !(-v1->m_Vec.z >= v1->m_Vec.x) + !(-v2->m_Vec.z >= v2->m_Vec.x);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 0x3e;
-            return 2;
-        }
-    }
-    if (active & 8)
-    {
-        inside = !(v0->m_Vec.y >= v0->m_Vec.z) + !(v1->m_Vec.y >= v1->m_Vec.z) + !(v2->m_Vec.y >= v2->m_Vec.z);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 0x3a;
-            return 2;
-        }
-    }
-    if (active & 0x10)
-    {
-        inside = !(v0->m_Vec.x >= v0->m_Vec.z) + !(v1->m_Vec.x >= v1->m_Vec.z) + !(v2->m_Vec.x >= v2->m_Vec.z);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 0x32;
-            return 2;
-        }
-    }
-    if (active & 0x20)
-    {
-        inside = !(-v0->m_Vec.z >= v0->m_Vec.y) + !(-v1->m_Vec.z >= v1->m_Vec.y) + !(-v2->m_Vec.z >= v2->m_Vec.y);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 0x22;
-            return 2;
-        }
-    }
-    if (active & 2)
-    {
-        inside = !(v0->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v1->m_Vec.z > g_ViewParams.m_ClipFarZ) + !(v2->m_Vec.z > g_ViewParams.m_ClipFarZ);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & 2;
-            return 2;
-        }
-    }
-    return 0;
-}
+#include "r_triangle_clip.h"
 
 #ifndef RENDERER_SOFT
 // OURS: the native 0x8990 body expands this projection three times (0x8aae, 0x8b97, 0x8c87): the 0x8520
@@ -184,9 +103,8 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
     TLVertex **vertexMap = (TLVertex **)g_PseudoIndices;
     TLVertex *pEnd = &batch[1500];
     TLVertex *pVert = batch;
-    uint8 *model = (uint8 *)g_pModel;
-    OursShadowFace *pFace = (OursShadowFace *)(*(void **)(model + 0xa4)) + g_LodNum * 2;
-    OursShadowFace *pFaceEnd = (OursShadowFace *)(*(void **)(model + 0xa4)) + *(uint32 *)(model + 0xa0);
+    ModelTri *pFace = g_pModel->m_pTris + g_LodNum * 2;
+    ModelTri *pFaceEnd = g_pModel->m_pTris + g_pModel->m_nTris;
     uint32 nFaces = pFaceEnd - pFace;
     float bias = -g_CV_ShadowZRange;
     float biasStep = g_CV_ShadowZRange / ((nFaces * 3) >> 2);
@@ -195,11 +113,11 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
     // SIBLING_SOURCE_GUIDED: both ports use a postdecrement face-count condition.
     while (nFaces--)
     {
-        if ((signed char)g_VisibleNodes[pFace->visibilityIndex09])
+        if ((signed char)g_VisibleNodes[pFace->m_iNode])
         {
-            pts[0] = vertexMap[pFace->vertex[0]];
-            pts[1] = vertexMap[pFace->vertex[1]];
-            pts[2] = vertexMap[pFace->vertex[2]];
+            pts[0] = vertexMap[pFace->m_Indices[0]];
+            pts[1] = vertexMap[pFace->m_Indices[1]];
+            pts[2] = vertexMap[pFace->m_Indices[2]];
             if ((pts[1]->m_Vec.x - pts[0]->m_Vec.x) * (pts[2]->m_Vec.y - pts[0]->m_Vec.y) -
                 (pts[1]->m_Vec.y - pts[0]->m_Vec.y) * (pts[2]->m_Vec.x - pts[0]->m_Vec.x) > 0.699999988079071f)
             {

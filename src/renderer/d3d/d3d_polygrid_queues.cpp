@@ -8,7 +8,9 @@
 #include "r_common.h"
 #include "d3d_texture_types.h"
 #include "r_lighting.h"
+#include "r_object.h"
 #include "r_object_queues.h"
+#include "d3d_clip_state.h"
 #ifndef RENDERER_SOFT
 #include "d3d_texture.h"
 #endif
@@ -30,62 +32,44 @@
 // r_InitPolyGridDraw. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
 // .bss 0x10053700/0x1005370c just below this unit's statics).
 
-struct PolyGrid_t;
-
-
-struct PolyGridColorView
-{
-    float r, g, b, a;
-};
-
 struct SharedTexture;
-struct PolyGridSpriteFrame
+// The current frame of the grid's texture sprite (engine: SpriteTracker_t, engine/effects/sprite_lt1.h).
+struct SpriteEntry_t
 {
-    SharedTexture *m_pTex;                // +0 of the current frame record
+    SharedTexture *m_pTex;
 };
-struct PolyGridSpriteTracker
+struct SpriteTracker_t
 {
-    uint8 m_Unknown00[8];
-    PolyGridSpriteFrame *m_pCurFrame;     // +8 (grid +0x13c)
-    uint8 m_Unknown0c[8];
+    struct Sprite_t *m_pSprite;
+    struct SpriteAnim_t *m_pCurAnim;
+    SpriteEntry_t *m_pCurFrame;           // grid +0x13c
+    uint32 m_MsCurTime;
+    uint32 m_Flags;
 };
 
-// Private partial view of the released PolyGrid_t (recon/engine/include/clientde_impl/de_objects_lt1.h).
-struct PolyGrid_t
+// The renderer's declaration of the engine's PolyGrid_t (engine/objects/de_objects_lt1.h, same member names).
+struct PolyGrid_t : public DObject
 {
-    uint8 m_Unknown00[0x28];
-    uint32 m_Flags;                       // +0x28
-    uint32 m_Unknown2c;
-    uint8 m_ColorR, m_ColorG, m_ColorB, m_ColorA;   // +0x30
-    void *m_pAttachments;                 // +0x34
-    DVector m_Pos;                        // +0x38
-    float m_Rotation[4];                  // +0x44
-    DVector m_Scale;                      // +0x54
-    uint8 m_Unknown60[0x128 - 0x60];
-    char *m_pData;                        // +0x128
-    WORD *m_pIndices;                     // +0x12c
-    void *m_pSprite;                      // +0x130
-    PolyGridSpriteTracker m_SpriteTracker;// +0x134
+    char *m_Data;                         // +0x128
+    WORD *m_Indices;                      // +0x12c
+    struct Sprite_t *m_pSprite;           // +0x130
+    SpriteTracker_t m_SpriteTracker;      // +0x134
     SharedTexture *m_pEnvMap;             // +0x148
     float m_xPan;                         // +0x14c
     float m_yPan;                         // +0x150
     float m_xScale;                       // +0x154
     float m_yScale;                       // +0x158
-    uint32 m_nTriangles;                  // +0x15c, label provisional
+    uint32 m_nTris;                       // +0x15c
     uint32 m_nIndices;                    // +0x160
-    uint32 m_Unknown164[3];
+    DLink m_LeafLinks;                    // +0x164
     uint32 m_Width;                       // +0x170
     uint32 m_Height;                      // +0x174
-    PolyGridColorView m_ColorTable[256];  // +0x178
+    PGColor m_ColorTable[256];            // +0x178, x y z a = red green blue alpha, 0-255
 };
-typedef char PGIndexOffset[(offsetof(PolyGrid_t, m_pIndices) == 0x12c) ? 1 : -1];
+typedef char PGIndexOffset[(offsetof(PolyGrid_t, m_Indices) == 0x12c) ? 1 : -1];
 typedef char PGIndexCountOffset[(offsetof(PolyGrid_t, m_nIndices) == 0x160) ? 1 : -1];
 typedef char PGColorTableOffset[(offsetof(PolyGrid_t, m_ColorTable) == 0x178) ? 1 : -1];
 typedef char PGVertexSize[(sizeof(TLVertex) == 0x20) ? 1 : -1];
-
-#define FLAG_UNSIGNED           (1<<1)    // released basetypes_de.h: polygrid data bytes are unsigned
-#define FLAG_ENVIRONMENTMAPONLY (1<<5)    // released: polygrids draw only the environment map
-#define FLAG_INTERNAL1          (1<<29)   // released: did the renderer see the object
 
 // SDK 0x10049708..0x1004972b. Shogo Linux glx.ren has local g_TriVertList, g_TriVertListSize,
 // g_TriIndexList, g_TriIndexListSize, g_xPan, g_yPan, g_xScale, g_yScale and g_PolyGridAlpha.
@@ -103,7 +87,6 @@ static float g_PolyGridAlpha;                    // 0x10053728
 
 // The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
 // only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
-#define ALL_CLIP_FLAGS 0x3f
 #ifdef RENDERER_SOFT
 // Soft calls the kept common/setupmodel and transform copies at 0x1b332 / 0x1b4a9.
 #include "r_object_transform.h"
@@ -430,11 +413,9 @@ static inline void OURS_GridGlobalStage(TLVertex *pVert, uint32 i)
     }
 }
 #endif
-void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams_t *pParams, int bForceClip)
+void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
 {
-    // OURS: construct the clip array before defining the grid view; use the array directly below.
     TLVertex clipVerts[3];
-    PolyGrid_t *pGrid = (PolyGrid_t *)pGridTag;
     DVector vHalf, vScale;
     DDWORD clipFlags, triFlags;
     DMatrix mObject, mCenter, mTemp, mGrid, mTemp2, mFinal;
@@ -451,7 +432,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams_t *pParams, int bForceClip)
     WORD *pRow, *pTri, *pOutIndex;
     uint32 nRowTris, nRowIndices;
 
-    if(!pGrid->m_pData)
+    if(!pGrid->m_Data)
         return;
 
     // Keep the X/Y/Z half-extent initialization order.
@@ -514,7 +495,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams_t *pParams, int bForceClip)
     vScale.x = pGrid->m_Scale.x * (float)(pGrid->m_Width + 1) / (float)pGrid->m_Width;
     vScale.y = pGrid->m_Scale.y;
     vScale.z = pGrid->m_Scale.z * (float)(pGrid->m_Height + 1) / (float)pGrid->m_Height;
-    d3d_SetupTransformation(&pGrid->m_Pos, pGrid->m_Rotation, &vScale, &mObject);
+    d3d_SetupTransformation(&pGrid->m_Pos, (float *)&pGrid->m_Rotation, &vScale, &mObject);
     Mat_Identity(&mCenter);
     mCenter.m[0][3] = -((float)(pGrid->m_Width - 1) * 0.5f);
     mCenter.m[2][3] = -((float)(pGrid->m_Height - 1) * 0.5f);
@@ -561,7 +542,7 @@ DrawPass:
             uint32 x;
             float fU;
 
-            pDataRow = (uint8 *)pGrid->m_pData;
+            pDataRow = (uint8 *)pGrid->m_Data;
             while(y--)
             {
                 pData = pDataRow;
@@ -584,7 +565,7 @@ DrawPass:
             uint32 x;
             float fU;
 
-            pDataRow = pGrid->m_pData;
+            pDataRow = pGrid->m_Data;
             while(y--)
             {
                 pData = pDataRow;
@@ -629,7 +610,7 @@ DrawPass:
             // register for the whole pass loop, as native.
             nRowIndices = (pGrid->m_Width*3-3)*2;
             nRowTris = (pGrid->m_Width-1)*2;
-            pRow = pGrid->m_pIndices;
+            pRow = pGrid->m_Indices;
             pOutIndex = g_TriIndexList;
 #ifdef D3D_SDK242
             for(y=pGrid->m_Height-1; y--;)
@@ -744,10 +725,10 @@ DrawPass:
             if(pGrid->m_nIndices)
             {
 #ifdef RENDERER_SOFT
-                r_DrawIndexedTris(pVerts, pGrid->m_pIndices, pGrid->m_nIndices);
+                r_DrawIndexedTris(pVerts, pGrid->m_Indices, pGrid->m_nIndices);
 #else
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
-                    pGrid->m_pIndices, pGrid->m_nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+                    pGrid->m_Indices, pGrid->m_nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 #endif
             }
         }
@@ -781,13 +762,13 @@ static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float
     pVert->m_Vec.y = (float)value;
     pVert->m_Vec.z = z;
 #ifdef RENDERER_SOFT
-    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value].r;
-    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value].g;
-    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value].b;
+    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value].x;
+    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value].y;
+    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value].z;
 #else
-    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value].r];
-    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value].g];
-    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value].b];
+    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value].x];
+    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value].y];
+    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value].z];
 #endif
     pVert->rgb.a = (uint8)(g_PolyGridAlpha * pGrid->m_ColorTable[value].a);
     pVert->tu = (x + g_xPan) * g_xScale;
@@ -800,13 +781,13 @@ static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float 
     pVert->m_Vec.y = (float)value;
     pVert->m_Vec.z = z;
 #ifdef RENDERER_SOFT
-    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value+128].r;
-    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value+128].g;
-    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value+128].b;
+    pVert->rgb.r = (uint8)pGrid->m_ColorTable[value+128].x;
+    pVert->rgb.g = (uint8)pGrid->m_ColorTable[value+128].y;
+    pVert->rgb.b = (uint8)pGrid->m_ColorTable[value+128].z;
 #else
-    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value+128].r];
-    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value+128].g];
-    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value+128].b];
+    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value+128].x];
+    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value+128].y];
+    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value+128].z];
 #endif
     pVert->rgb.a = (uint8)(g_PolyGridAlpha * pGrid->m_ColorTable[value+128].a);
     pVert->tu = (x + g_xPan) * g_xScale;
@@ -825,7 +806,7 @@ static void r_SetPGEnvMapCoords(PolyGrid_t *pGrid)
     float a, b, inv;
 
     pVertRow = g_TriVertList + pGrid->m_Width + 1;
-    pDataRow = pGrid->m_pData + pGrid->m_Width + 1;
+    pDataRow = pGrid->m_Data + pGrid->m_Width + 1;
     y = pGrid->m_Height - 2;
     while(y--)
     {
@@ -873,19 +854,18 @@ float r_CalcDoubleArea(DVector *a, DVector *b, DVector *c)
 #include "r_slots.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
-struct PolyGrid_t;
-struct OursPolyGridLink { DLink link; PolyGrid_t *object; };
+#include "r_object_types.h"
 
 static void ours_DrawPolyGridList(DLink *head)
 {
     DLink *link, *next;
-    OursPolyGridLink *entry;
+    ObjectLink *entry;
 
     for(link=head->m_pNext; link!=head; link=next)
     {
-        entry=(OursPolyGridLink *)link->m_pData;
+        entry=(ObjectLink *)link->m_pData;
         next=link->m_pNext;
-        r_DrawPolyGrid(entry->object,&g_ViewParams,0);
+        r_DrawPolyGrid((PolyGrid_t *)entry->m_pObject,&g_ViewParams,0);
         sb_Free(&g_ObjectDrawBank,entry);
     }
     dl_TieOff(head);

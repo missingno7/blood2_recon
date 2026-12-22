@@ -1,5 +1,6 @@
 // Test the model sphere against the six view planes to produce clip flags. soft.ren 2.1 0x1ac70.
-// The AVP2 setupmodel.cpp descendant uses the same algorithm. The plane pointer advances in clip-flag order.
+// Shogo Mac setupmodel.cpp contains the same sphere test (r_GetSphereClipMask).
+// The plane pointer advances in clip-flag order.
 #include "r_slots.h"
 
 #define ALL_CLIP_FLAGS	0x3F

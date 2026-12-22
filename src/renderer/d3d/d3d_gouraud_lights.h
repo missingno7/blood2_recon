@@ -13,12 +13,13 @@
 //    (0x10058d40). Those are the discarded copies their call sites refused, compiled at the definition.
 // Packaging (OURS): consumer units include this header as is; D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp) emits it as
 // an ordinary function. The includer provides WorldPoly_t (m_nVertices +0x40), the 0x20-byte TLVertex (m_Vec, color at
-// +0x10) and DVector; the polygon's light links (+0x18) and surface (+0x10) are read by offset, as each unit has its
-// own WorldPoly_t view.
+// +0x10) and DVector.
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
 #include "r_lighting.h"
+#include "r_dynamic_light.h"
+#include "r_world_geometry.h"
 
 #include <math.h>
 
@@ -30,77 +31,51 @@
 	#endif
 #endif
 
-struct SharedTexture;
-struct GouraudLightLink { GouraudLightLink *m_pNext; void *m_pLight; };
-struct GouraudPlane { DVector m_Normal; float m_Distance; };
-struct GouraudSurfaceView
-{
-    uint8 m_Unknown00[0x48];
-    SharedTexture *m_pTexture;
-    GouraudPlane *m_pPlane;
-};
-struct GouraudLight
-{
-    uint8 m_Unknown00[0x30];
-    uint8 m_Red, m_Green, m_Blue;
-    uint8 m_Unknown33[5];
-    DVector m_Position;
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;
-};
-
-
 // B2 RVA 0x9000 (binary-guided). Native forms each light's contribution as c - (255 - c) in floating point (fsubr
 // 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the strict r_CalcLightAdd: colours below 128
 // darken. The supplied third argument is not read; the loop count comes from WorldPoly_t +0x40. Source form as
-// d3d_ApplyWorldPolyLights (d3d_worldpoly_singlepass.cpp, native code identical but for the vertex stride): AVP2
+// r_LightVerts (d3d_worldpoly_singlepass.cpp, native code identical but for the vertex stride): AVP2
 // sibling statement order, explicit vertex pointer and unsigned countdown, ternary abs, if/else-if clamps stored after
 // all three.
 D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
 {
-    GouraudLightLink *pLink = *(GouraudLightLink **)((uint8 *)pPoly + 0x18);
-    GouraudPlane *pPlane;
+    LightLink *pLink = pPoly->m_pLightLinks;
+    DPlane *pPlane;
     (void)unusedCount;
     for(; pLink; pLink=pLink->m_pNext)
     {
-        GouraudLight *pLight=(GouraudLight *)pLink->m_pLight;
+        DynamicLight_t *pLight=(DynamicLight_t *)pLink->m_pLight;
         DVector lightPos, delta;
         float red, green, blue;
         float planeDistance, invRadius, radiusSquared;
         TLVertex *pVertex;
         uint32 nVertices;
 
-        lightPos.x=pLight->m_Position.x;
-        lightPos.y=pLight->m_Position.y;
-        lightPos.z=pLight->m_Position.z;
-        red=(float)pLight->m_Red - (255.0f - (float)pLight->m_Red);
-        green=(float)pLight->m_Green - (255.0f - (float)pLight->m_Green);
-        blue=(float)pLight->m_Blue - (255.0f - (float)pLight->m_Blue);
+        VEC_COPY(lightPos, pLight->m_Pos);
+        red=(float)pLight->m_ColorR - (255.0f - (float)pLight->m_ColorR);
+        green=(float)pLight->m_ColorG - (255.0f - (float)pLight->m_ColorG);
+        blue=(float)pLight->m_ColorB - (255.0f - (float)pLight->m_ColorB);
         ++g_nLightTests;
-        pPlane=(*(GouraudSurfaceView **)((uint8 *)pPoly + 0x10))->m_pPlane;
-        planeDistance=lightPos.x*pPlane->m_Normal.x + lightPos.y*pPlane->m_Normal.y +
-            lightPos.z*pPlane->m_Normal.z - pPlane->m_Distance;
+        pPlane=pPoly->m_pSurface->m_pPlane;
+        planeDistance=VEC_DOT(lightPos, pPlane->m_Normal) - pPlane->m_Dist;
         planeDistance=planeDistance<0.0f ? -planeDistance : planeDistance;
-        if(planeDistance>=pLight->m_Radius)
+        if(planeDistance>=pLight->m_LightRadius)
             continue;
         // Squared radius assigned first: the translucent world-model tree (0x337a0), where this body is inlined into a
         // loop, keeps both values on the x87 stack and pushes them in that order (the out-of-line copy is unaffected).
-        radiusSquared=pLight->m_Radius*pLight->m_Radius;
-        invRadius=1.0f/pLight->m_Radius;
+        radiusSquared=pLight->m_LightRadius*pLight->m_LightRadius;
+        invRadius=1.0f/pLight->m_LightRadius;
         pVertex=pVertices;
         for(nVertices=pPoly->m_nVertices; nVertices>0; --nVertices)
         {
-            delta.x=pVertex->m_Vec.x-lightPos.x;
-            delta.y=pVertex->m_Vec.y-lightPos.y;
-            delta.z=pVertex->m_Vec.z-lightPos.z;
-            float distanceSquared=delta.x*delta.x+delta.y*delta.y+delta.z*delta.z;
+            VEC_SUB(delta, pVertex->m_Vec, lightPos);
+            float distanceSquared=VEC_MAGSQR(delta);
             if(distanceSquared<radiusSquared)
             {
                 float attenuation=1.0f-(float)sqrt(distanceSquared)*invRadius;
-                uint8 *color=(uint8 *)&pVertex->color;
-                int red8=color[2]+(int)(attenuation*red);
-                int green8=color[1]+(int)(attenuation*green);
-                int blue8=color[0]+(int)(attenuation*blue);
+                int red8=pVertex->rgb.r+(int)(attenuation*red);
+                int green8=pVertex->rgb.g+(int)(attenuation*green);
+                int blue8=pVertex->rgb.b+(int)(attenuation*blue);
                 if(red8>255)
                     red8=255;
                 else if(red8<0)
@@ -113,9 +88,9 @@ D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly_t *pPoly, TLVertex *p
                     blue8=255;
                 else if(blue8<0)
                     blue8=0;
-                color[2]=(uint8)red8;
-                color[1]=(uint8)green8;
-                color[0]=(uint8)blue8;
+                pVertex->rgb.r=(uint8)red8;
+                pVertex->rgb.g=(uint8)green8;
+                pVertex->rgb.b=(uint8)blue8;
             }
             ++pVertex;
         }

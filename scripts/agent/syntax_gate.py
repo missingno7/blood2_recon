@@ -931,7 +931,7 @@ def check_record(item, row, images, count, root, oracle_root):
 
 
 def compare(changes, *, root, oracle_root, register, configurations, macro_sources=(), bodies=(),
-            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None):
+            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
     """Check final file snapshots. Return accounted removals/introductions for callers that report them.
 
     CHANGES maps logical source paths to (before, final) byte pairs. CONFIGURATIONS
@@ -941,6 +941,8 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
     file's unchanged lines (expansion.py), else the reason; without it such a change needs review.
     ORDINARY_CODE(path, final, macro names) returns '' when the historical compiler expands every use of these macros in the
     file to ordinary code; then a new or changed call of a macro that is something special elsewhere needs no evidence.
+    ABSENT_CODE(path, text, word, images) returns '' when WORD never reaches the compiler in the units of IMAGES that contain
+    the file; then an unchanged declspec of a header that those images start to include needs no evidence for them.
     """
     for body in bodies:
         require_body(body)
@@ -1077,7 +1079,9 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
                 else:
                     unchanged = final = inspect(parse(rel, data), risky, stateful_includes)
                 for item in unchanged:
-                    evidence(rel, item, final[item], 'new configuration use', lambda: images)
+                    found = absent_code(rel, data, '__declspec', images) if item.kind == 'declspec' and absent_code else None
+                    if found != '':
+                        evidence(rel, item, final[item], 'new configuration use' + (found and f' ({found})' or ''), lambda: images)
             except Review as err:
                 raise Review(f'Syntax review required for {rel}: {err}') from err
     return report

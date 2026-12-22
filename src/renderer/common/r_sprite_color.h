@@ -14,23 +14,23 @@
 static inline void r_GetSpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, DVector *pUnused)
 {
     DVector add, c;
-    SpriteRGB lightRGB;
-    pColor->a=pInstance->m_Color.a;
-    if(pInstance->m_Flags & FLAG_NOLIGHT)
+    DRGBColor lightRGB;
+    pColor->a=pInstance->m_Object.m_ColorA;
+    if(pInstance->m_Object.m_Flags & FLAG_NOLIGHT)
     {
-        pColor->r=SPRITE_CHANNEL((float)pInstance->m_Color.r*g_GlobalLightScale.x);
-        pColor->g=SPRITE_CHANNEL((float)pInstance->m_Color.g*g_GlobalLightScale.y);
-        pColor->b=SPRITE_CHANNEL((float)pInstance->m_Color.b*g_GlobalLightScale.z);
+        pColor->r=SPRITE_CHANNEL((float)pInstance->m_Object.m_ColorR*g_GlobalLightScale.x);
+        pColor->g=SPRITE_CHANNEL((float)pInstance->m_Object.m_ColorG*g_GlobalLightScale.y);
+        pColor->b=SPRITE_CHANNEL((float)pInstance->m_Object.m_ColorB*g_GlobalLightScale.z);
     }
     else
     {
-        w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        r_CalcLightAdd((DObject *)pInstance,&add);
-        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
+        w_GetLightVal(&g_pMainWorld->m_LightTable,&pInstance->m_Object.m_Pos,&lightRGB);
+        r_CalcLightAdd(&pInstance->m_Object,&add);
+        c.x=(float)pInstance->m_Object.m_ColorR*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
-        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
+        c.y=(float)pInstance->m_Object.m_ColorG*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
         c.y=c.y<0.0f ? 0.0f : (c.y>255.0f ? 255.0f : c.y);
-        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
+        c.z=(float)pInstance->m_Object.m_ColorB*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
         c.z=c.z<0.0f ? 0.0f : (c.z>255.0f ? 255.0f : c.z);
         pColor->r=SPRITE_CHANNEL(c.x); pColor->g=SPRITE_CHANNEL(c.y); pColor->b=SPRITE_CHANNEL(c.z);
     }

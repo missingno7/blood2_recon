@@ -1,5 +1,4 @@
-// Shogo soft.ren: the software span unit owns both stipple selectors.
-// Native global construction at 0x14ef0 and exit callbacks at 0x14f30/40.
+// Shogo Mac soft_tagnodes.cpp contains the flat span callback r_DrawFRW.
 #include "soft_raster.h"
 #include "soft_stipple.h"
 #include "r_tl_vertex.h"
@@ -22,7 +21,7 @@ void r_DrawFRW(EdgeCoord_t *edges, int y, int end, WORD color, uint8 alpha,
         if(right > left)
         {
             uint32 z = (uint32)((left * info->dzdx + info->z0 + y * info->dzdy) * 4294901760.0f);
-            uint32 step = info->step;
+            uint32 step = info->depthStep;
             WORD *pixel = (WORD *)g_pScreenBytes + (y * g_ScreenPitchWords + left);
             uint32 *depth = g_pZbuffer + (y * g_ZBPitchDWords + left);
             int count = right - left;

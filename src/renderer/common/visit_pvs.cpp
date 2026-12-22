@@ -13,9 +13,18 @@ typedef char TagCheckLeafSize[sizeof(Leaf_t) == 0x30 ? 1 : -1];
 typedef char TagCheckNodeSize[sizeof(Node_t) == 0x34 ? 1 : -1];
 typedef char TagCheckFastNodeSize[sizeof(FastNode_t) == 0x18 ? 1 : -1];
 typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
-typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_ppPolies) == 0x20 ? 1 : -1];
+typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_Polies) == 0x20 ? 1 : -1];
 typedef char TagCheckObjectRadius[offsetof(DObject, m_Radius) == 0x60 ? 1 : -1];
 typedef char TagCheckContextFrame[offsetof(VisitPVSRequest, m_FrameCode) == 0x1c ? 1 : -1];
+#ifdef RENDERER_SOFT
+// VisitPVS initializes the traversal state used by its recursive walker.
+DObject **g_pMaxStackPos, **pNewList, **pTempObjects;
+VisitPVSRequest *g_pVisitPVSRequest;
+uint32 g_TraverseBit;
+uint8 *g_TraverseData;
+int nNewList;
+#endif
+
 extern uint32 g_TraverseBit; // D3D +0x54fe8.
 extern uint8 *g_TraverseData; // D3D +0x54fec.
 extern DObject **pTempObjects; // D3D +0x555b8; callbacks may update globals.
@@ -111,8 +120,8 @@ static inline void RecurseAndCallback(FastNode_t *pFastNode, DObject **ppObjects
             }
             count = 0;
         }
-        uint32 rightEligible = pFastNode->m_Sides[1]->m_pNode->m_Flags & 8;
-        if ((pFastNode->m_Sides[0]->m_pNode->m_Flags & 8) && ReadTraverseBit())
+        uint32 rightEligible = pFastNode->m_Sides[1]->m_pNode->m_Flags & NF_SPLITS;
+        if ((pFastNode->m_Sides[0]->m_pNode->m_Flags & NF_SPLITS) && ReadTraverseBit())
         {
             pNewList = GetBacksideObjects(pFastNode->m_pNode->m_pPlane,
                 ppObjects, count, &nNewList, rightEligible);
@@ -136,7 +145,7 @@ static inline void RecurseAndCallback(FastNode_t *pFastNode, DObject **ppObjects
     }
 }
 
-void VisitPVS(VisitPVSRequest *pContext)
+void VisitPVS(VisitPVSRequest *pRequest)
 {
     DObject *objectScratch[5000];
     DObject **ppObjects;
@@ -144,37 +153,37 @@ void VisitPVS(VisitPVSRequest *pContext)
 #ifndef D3D_SDK242
     g_pMaxStackPos = objectScratch + 5000;
 #endif
-    g_pVisitPVSRequest = pContext;
+    g_pVisitPVSRequest = pRequest;
     DObject **pObjectBuffer = objectScratch;
-    if (pContext->m_pViewLeaf && pContext->m_pViewLeaf->m_nLeafLists > 0)
+    if (pRequest->m_pViewLeaf && pRequest->m_pViewLeaf->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < pContext->m_pViewLeaf->m_nLeafLists; ++i)
+        for (uint32 i = 0; i < pRequest->m_pViewLeaf->m_nLeafLists; ++i)
         {
-            LeafList *pList = &pContext->m_pViewLeaf->m_pLeafLists[i];
+            LeafList *pLeafList = &pRequest->m_pViewLeaf->m_LeafLists[i];
             if (i != 0)
             {
-                UserPortal_t *pPortal = &pContext->m_pWorldBsp->m_pPortals[pList->m_iPortal];
-                if (!(pPortal->m_Flags & 1) || !pContext->m_PortalTest(pPortal))
+                UserPortal_t *pPortal = &pRequest->m_pWorldBsp->m_UserPortals[pLeafList->m_iPortal];
+                if (!(pPortal->m_Flags & PORTAL_OPEN) || !pRequest->m_PortalTest(pPortal))
                     continue;
             }
-            g_TraverseData = pList->m_pList;
+            g_TraverseData = pLeafList->m_pList;
             g_TraverseBit = 0;
-            RecurseAndCallback(pContext->m_pWorldBsp->m_pFastRoot, pObjectBuffer, 0);
+            RecurseAndCallback(pRequest->m_pWorldBsp->m_FastRoot, pObjectBuffer, 0);
         }
     }
     else
     {
-        for (uint32 i = 0; i < pContext->m_pWorldBsp->m_nFastNodes; ++i)
+        for (uint32 i = 0; i < pRequest->m_pWorldBsp->m_nFastNodes; ++i)
         {
             ppObjects = pObjectBuffer;
             count = 0;
-            pContext->m_AddObjects(&pContext->m_pWorldBsp->m_pFastNodes[i], ppObjects, count);
+            pRequest->m_AddObjects(&pRequest->m_pWorldBsp->m_FastNodes[i], ppObjects, count);
             for (int j = 0; j < (int)count; ++j)
 #ifdef RENDERER_SOFT
                 // Native software fallback ignores the collector-updated array pointer.
-                pContext->m_ObjectCB(objectScratch[j], pContext->m_pUserData);
+                pRequest->m_ObjectCB(objectScratch[j], pRequest->m_pUserData);
 #else
-                pContext->m_ObjectCB(ppObjects[j], pContext->m_pUserData);
+                pRequest->m_ObjectCB(ppObjects[j], pRequest->m_pUserData);
 #endif
         }
     }

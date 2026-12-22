@@ -51,39 +51,6 @@ union TLColor
     uint32 packed;
 };
 
-// The engine's scene description (240 bytes; docs/seed_pass/renderer.md A05; names ours).
-
-struct SceneDesc_t
-{
-	int			m_DrawMode;					// +0x00 DRAWMODE_*
-	uint32		*m_pTicks_RenderObjects;	// +0x04 profiling counters of the engine
-	uint32		*m_pTicks_Unknown[5];		// +0x08
-	float		m_Unknown1c[6];				// +0x1c
-	RenderContext_t	*m_pRenderContext;		// +0x34
-	DVector		m_GlobalLightColor;			// +0x38
-	DVector		m_GlobalLightDir;			// +0x44
-	DVector		m_GlobalLightScale;			// +0x50
-	DVector		m_GlobalLightAdd;			// +0x5c the screen flash colour
-	float		m_FrameTime;				// +0x68
-	uint32		m_FrameTicks;				// +0x6c
-	float		m_Unknown70[12];			// +0x70
-	DObject	**m_pSkyObjects;			// +0xa0
-	int			m_nSkyObjects;				// +0xa4
-	LTRect		m_Rect;						// +0xa8
-	float		m_xFov, m_yFov;				// +0xb8
-	float		m_FarZ;						// +0xc0
-	DVector		m_Pos;						// +0xc4
-	DRotation	m_Rotation;					// +0xd0
-	DObject	**m_pObjectList;			// +0xe0
-	int			m_ObjectListSize;			// +0xe4
-	void		*m_ModelHookFn;				// +0xe8
-	void		*m_ModelHookUser;			// +0xec
-};
-
-#define DRAWMODE_NORMAL		1
-#define DRAWMODE_OBJECTLIST	2
-
-
 struct WorldPoly_t;
 
 struct TextureData_t;
@@ -131,7 +98,7 @@ int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
 int			g_bGouraudFullbrites;			// 0x10052cec
 uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
 PolyQ_t		*g_FlatQHead;					// 0x10052ff0
-PolyQ_t		*g_GouraudQHead;				// 0x10052ff4
+TextureQ_t	*g_GouraudQHead;				// 0x10052ff4
 TextureQ_t		*g_LMQHead;						// 0x10052ff8
 StructBank	g_TextureQBank;					// 0x10052ffc
 StructBank	g_SkyClipperBank;				// 0x10053034
@@ -314,8 +281,8 @@ void	r_ClearLitPolyList();						// 0x100134c0
 void	r_InitSkyClipperPolies();					// 0x1002e450
 void	r_TermSkyClipperPolies();					// 0x1002cdd0
 void	r_TagVisibleLeaves();						// 0x10040720
-void	d3d_InitObjectQueues();						// 0x10029e10 (drawobjects.cpp)
-void	d3d_FlushObjectQueues();					// 0x10029d80 (drawobjects.cpp)
+void	r_InitObjectQueues();						// 0x10029e10 (drawobjects.cpp)
+void	r_FlushObjectQueues();					// 0x10029d80 (drawobjects.cpp)
 void	d3d_ClearTextureUploadStats();				// 0x10021e60 (d3d_texture)
 void	d3d_ShowTextureUploadStats();				// 0x10021e80 (d3d_texture)
 void	r_DrawCommonInit();							// 0x10013560
@@ -352,7 +319,7 @@ static void r_SetPolyFunctions(int mode)
 	{
 		g_FlatFn = g_GouraudFn = g_LightmapFn = g_PanningSkyFn = r_QueueFlatPoly;
 	}
-	else if(!g_CV_LightMap || !g_bLightmapCapable || !g_pWorldBsp->m_pLightmapData)
+	else if(!g_CV_LightMap || !g_bLightmapCapable || !g_pWorldBsp->m_bLightmapped)
 	{
 		g_PanningSkyFn = g_LightmapFn = r_QueueGouraudPoly;
 }
@@ -726,7 +693,7 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 
 		SETRS(D3DRENDERSTATE_FILLMODE, g_CV_Wireframe ? D3DFILL_WIREFRAME : D3DFILL_SOLID);
 		d3d_SetD3DTransformStates();
-		d3d_InitObjectQueues();
+		r_InitObjectQueues();
 		r_InitLitPolyList();
 		r_InitSkyClipperPolies();
 		d3d_ClearTextureUploadStats();
@@ -760,7 +727,7 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 			}
 
 			cnt_StartCounter(&cnt);
-			d3d_FlushObjectQueues();
+			r_FlushObjectQueues();
 			*g_pSceneDesc->m_pTicks_RenderObjects += cnt_EndCounter(&cnt);
 
 			r_DrawLightAddPoly(&pDesc->m_GlobalLightAdd);

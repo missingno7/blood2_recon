@@ -1,5 +1,5 @@
 // Blood II reconstruction -- LT1 Direct3D renderer: the draw passes over the object queues of the models and particle
-// systems (d3d.ren 2.1 0x29c10, 0x29cd0, 0x2a0b0; called from d3d_FlushObjectQueues, drawobjects.cpp): each entry's
+// systems (d3d.ren 2.1 0x29c10, 0x29cd0, 0x2a0b0; called from r_FlushObjectQueues, drawobjects.cpp): each entry's
 // object is drawn and the ObjectLink goes back to g_ObjectDrawBank. Part of the unit 0x29b50-0x2a23f (the model /
 // particle queue functions, the drawobjects driver and the sphere test); the per-object draw functions are in other
 // units. OURS: written from the binary; released AppHeaders dlink.h / StdLith struct_bank.h inlines; names: the

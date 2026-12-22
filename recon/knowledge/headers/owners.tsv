@@ -180,15 +180,14 @@ renderer	DynamicLight_t	record	src/renderer/common/r_dynamic_light.h	4	1
 renderer	FARTEST	macro	src/renderer/d3d/d3d_clip_planes.h	4	1
 renderer	FramePackedColor	record	src/renderer/common/r_frame.h	9	4
 renderer	LEFTTEST	macro	src/renderer/d3d/d3d_clip_planes.h	4	1
-renderer	LMSceneDesc	record	src/renderer/common/r_scene.h	6	4
+renderer	SceneDesc_t	record	src/renderer/common/r_scene.h	6	4
 renderer	DObject	record	src/renderer/common/r_dynamic_light.h	8	6
 renderer	LightLink	record	src/renderer/common/r_lighting.h	6	3
-renderer	LightmapPlane	record	src/renderer/common/r_world_geometry.h	2	1
 renderer	NEARTEST	macro	src/renderer/d3d/d3d_clip_planes.h	4	1
-renderer	Node_t	record	src/renderer/common/r_bsp_node.h	5	3
+renderer	Node_t	record	src/engine/world/world_node.h	5	3
 renderer	ObjectHandler	record	src/renderer/common/r_object_types.h	4	2
 renderer	ObjectLink	record	src/renderer/common/r_object_types.h	6	1
-renderer	PanningSkyInfo	record	src/renderer/d3d/d3d_panning_sky.h	4	3
+renderer	PanningSkyInfo	record	src/renderer/common/r_common.h	4	3
 renderer	PolyFn	record	src/renderer/common/r_world.h	3	2
 renderer	PolyQ_t	record	src/renderer/d3d/d3d_polygon_queue.h	8	3
 renderer	ProjectVertexToScreen	prototype	src/renderer/common/r_projection.h	10	2
@@ -228,7 +227,7 @@ renderer	r_DrawTranslucentPolyGrids	prototype	src/renderer/common/r_object_queue
 renderer	d3d_FreeAllTextures	prototype	src/renderer/d3d/d3d_texture.h	3	2
 renderer	r_FreePolyList	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	d3d_GetPolyVertices	prototype	src/renderer/d3d/d3d_poly_vertices.h	6	4
-renderer	d3d_InitObjectModules	prototype	src/renderer/common/r_object_queues.h	2	1
+renderer	r_InitObjectModules	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	r_DrawInit	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	r_InternalSetTexture	prototype	src/renderer/d3d/d3d_texture.h	20	4
 renderer	d3d_NullPreFrameCallback	prototype	src/renderer/common/r_object_queues.h	2	1

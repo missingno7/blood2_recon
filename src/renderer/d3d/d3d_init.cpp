@@ -37,7 +37,7 @@ void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
 void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
 void	r_DrawTerm();			// 0x1001a350
-void	d3d_TermObjectModules();			// 0x10029d40
+void	r_TermObjectModules();			// 0x10029d40
 int		r_CreateLMPages(RenderContext_t *pContext);	// 0x10036c30
 void	r_DestroyLMPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
@@ -287,7 +287,7 @@ void r_TermExtra()
 {
 	r_DrawTerm();
 	d3d_NullPreFrameCallback();
-	d3d_TermObjectModules();
+	r_TermObjectModules();
 }
 
 void d3d_RenderCommand(int nArgs, char **ppArgs)
@@ -349,7 +349,7 @@ int r_PostInitializeDevice()
 {
 	r_DrawInit();
 	d3d_NullPreFrameCallback();
-	d3d_InitObjectModules();
+	r_InitObjectModules();
 	return 1;
 }
 

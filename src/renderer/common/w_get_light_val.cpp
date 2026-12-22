@@ -11,10 +11,9 @@
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
 
-typedef char OursLightTableSize[(sizeof(SpriteLightTable) == 0x48) ? 1 : -1];
-typedef char OursSpriteRGBSize[(sizeof(SpriteRGB) == 4) ? 1 : -1];
+typedef char OursLightTableSize[(sizeof(LightTable_t) == 0x48) ? 1 : -1];
+typedef char OursSpriteRGBSize[(sizeof(DRGBColor) == 4) ? 1 : -1];
 
-// The body is shared with the callers that expand it inline (lt1_light_grid_sample.h); this file emits the ordinary
-// function.
+// ICL 2.4 needs a definition here for the SDK copy at 0xe510.
 #define W_GETLIGHTVAL_OUT_OF_LINE
 #include "lt1_light_grid_sample.h"

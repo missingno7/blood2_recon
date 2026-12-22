@@ -15,15 +15,10 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
 #include "r_dynamic_light.h"
-
-// The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
-
-// What ProcessWorldModel looks at: the first polygon's surface flags (layout: soft_device.cpp, renderer.md A07).
-struct QSurface		{ uint32 m_Unknown00[20]; uint32 m_Flags; };				// +0x50
-struct QWorldPoly	{ uint32 m_Unknown00[4]; QSurface *m_pSurface; };			// +0x10
-struct QWorldBsp	{ uint32 m_Unknown00[19]; QWorldPoly **m_Polies; uint32 m_nPolies; };	// +0x4c, +0x50
-
-#define SURF_TRANSLUCENT	(1<<3)		// (ours: the surface flag that sends a world model to the translucent list)
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
+#include "r_world_model.h"
+#include "r_model.h"
 
 extern int			g_CV_DrawLineSystems;	// 0x1004e184 "DrawLineSystems"
 extern DLink		g_LineSystems;		// 0x100536c0
@@ -58,17 +53,17 @@ void d3d_WorldModelPreFrame()
 
 void d3d_ProcessWorldModel(DObject *pObject)
 {
-	QWorldBsp *pBsp;
+	WorldBsp_t *pBsp;
 	ObjectLink *pLink;
 
-	pBsp = *(QWorldBsp**)*(void **)((uint8 *)pObject + 0x128);
+	pBsp = ((WorldModelInstance_t *)pObject)->m_pWorldData->m_pWorldBsp;
 	if(!pBsp->m_nPolies)
 		return;
 
 	pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 	pLink->m_pObject = pObject;
 	pLink->m_Link.m_pData = pLink;
-	if(pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSLUCENT)
+	if(pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSPARENT)
 		dl_Insert(&g_TranslucentWorldModels, &pLink->m_Link);
 	else
 		dl_Insert(&g_SolidWorldModels, &pLink->m_Link);
@@ -119,7 +114,7 @@ void d3d_ProcessModel(DObject *pObject)
 	DLink *pList;
 	ObjectLink *pLink;
 
-	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
+	if(g_CV_DrawModels && ((ModelInstance_t *)pObject)->m_AnimTracker.m_pModel)
 	{
 		pList = (pObject->m_ColorA == 255) ? &g_SolidModels : &g_TranslucentModels;
 

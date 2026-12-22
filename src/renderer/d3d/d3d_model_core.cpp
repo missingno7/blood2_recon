@@ -19,7 +19,9 @@
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
 #include "r_model.h"
+#include "r_world_bsp.h"
 #include "r_world.h"
+#include "r_scene.h"
 #include "r_lighting.h"
 #include "d3d_panning_sky.h"
 #include "r_console_vars.h"
@@ -31,7 +33,7 @@
 // BINARY_GUIDED, target API inferred from its two cdecl call sites and the
 // matching AVP2 symbol. It samples eight packed light-grid entries and writes
 // only B/G/R; the caller owns the alpha byte.
-inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pRGB)
+inline void w_GetLightVal(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DVector fSamplePt;
     DVector samples[8];
@@ -40,7 +42,7 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
     DVector vInv;
     DVector finalColor;
     int gridCoords[3];
-    SpriteRGB *pBase;
+    DRGBColor *pBase;
 
     fSamplePt.x = pPos->x - pTable->m_LookupStart.x;
     fSamplePt.y = pPos->y - pTable->m_LookupStart.y;
@@ -142,7 +144,7 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
 #define MODEL_UNIT_INLINE inline
 #define MODEL_UNIT_STATIC static
 #else
-// Keep the light-grid and quaternion inline definitions ahead of the model-lighting helpers.
+// Keep the light-grid and m_Quaternion inline definitions ahead of the model-lighting helpers.
 #include "lt1_light_grid_sample.h"
 #include "quat_lt1.h"
 #include "lt1_object_transform.h"
@@ -151,7 +153,7 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
 #define OURS_MODEL_UNIT_MEMBER      // the included tail files below compile as parts of this object
 #endif
 class DObject;
-struct LMSceneDesc;
+struct SceneDesc_t;
 struct MainWorld;
 struct WorldBsp_t;
 struct Node_t;
@@ -234,12 +236,12 @@ void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 // ModelHookFn(ModelHookData *, void *).
 MODEL_UNIT_INLINE void r_CallModelHook()
 {
-    uint8 *object = (uint8 *)g_pInstance;
+    DObject *object = g_pInstance;
     uint8 *scene = (uint8 *)g_pSceneDesc;
     OursModelHookFn hook;
 
     // Native (0x10630) loads the object flags before storing the hook data; unit built -O1.
-    g_ModelHookData.objectFlags = *(uint32 *)(object + 0x28);
+    g_ModelHookData.objectFlags = object->m_Flags;
     g_ModelHookData.object = object;
     g_ModelHookData.flags = 1;
     hook = *(OursModelHookFn *)(scene + 0xe8);
@@ -254,7 +256,7 @@ MODEL_UNIT_INLINE void r_ScaleFromClouds()
 {
     OursModelPlaneHit hitPlane;
     DVector query, hit;
-    uint8 *object;
+    DObject *object;
     Node_t *node;
     float cloudU, cloudV, light;
     int x, y;
@@ -262,20 +264,20 @@ MODEL_UNIT_INLINE void r_ScaleFromClouds()
     if (!g_CV_CloudMapLight || !g_pCloudMapIntensity || !g_pWorldBsp)
         return;
 
-    object = (uint8 *)g_pInstance;
-    VEC_COPY(query, *(DVector *)(object + 0x38));
+    object = g_pInstance;
+    VEC_COPY(query, object->m_Pos);
     query.y -= 200.0f;
-    node = IntersectLine(*(Node_t **)((uint8 *)g_pWorldBsp + 0x44), (DVector *)(object + 0x38),
+    node = IntersectLine(g_pWorldBsp->m_RootNode, &object->m_Pos,
                                       &query, &hit, &hitPlane, (OursNodeVisitCallback)0);
     if(node && node->m_pPoly && *(uint8 **)((uint8 *)node->m_pPoly + 0x10) &&
        (*(uint32 *)(*(uint8 **)((uint8 *)node->m_pPoly + 0x10) + 0x50) & 0x8000))
     {
-    cloudU = (((float *)g_pPanningSkyInfo)[1] + *(float *)(object + 0x38)) / ((float *)g_pPanningSkyInfo)[3];
-    cloudV = (((float *)g_pPanningSkyInfo)[2] + *(float *)(object + 0x40)) / ((float *)g_pPanningSkyInfo)[4];
+    cloudU = (((float *)g_pPanningSkyInfo)[1] + object->m_Pos.x) / ((float *)g_pPanningSkyInfo)[3];
+    cloudV = (((float *)g_pPanningSkyInfo)[2] + object->m_Pos.z) / ((float *)g_pPanningSkyInfo)[4];
     x = (int)cloudU & (int)g_CloudMapMask[0];
     y = (int)cloudV & (int)g_CloudMapMask[1];
 
-    light = (*(float *)(object + 0x3c) - hit.y) * 0.0025f;
+    light = (object->m_Pos.y - hit.y) * 0.0025f;
     light += (float)g_pCloudMapIntensity[(uint32)x + (uint32)y * g_CloudMapSize[0]] * (1.0f / 255.0f);
     light = DCLAMP(light, 0.2f, 1.0f);
 
@@ -290,25 +292,25 @@ MODEL_UNIT_INLINE void r_SetupModelLight()
 {
     DVector dynamicAdd;
     DVector maxLight;
-    SpriteRGB sample;
+    DRGBColor sample;
 
-    g_ModelAlpha = ((uint8 *)g_pInstance)[0x33];
+    g_ModelAlpha = g_pInstance->m_ColorA;
     if (g_bTintModel)
     {
         VEC_INIT(g_ModelLightAdd);
     }
     else
     {
-        g_ModelLightAdd.x = (float)((uint8 *)g_pInstance)[0x30];
-        g_ModelLightAdd.y = (float)((uint8 *)g_pInstance)[0x31];
-        g_ModelLightAdd.z = (float)((uint8 *)g_pInstance)[0x32];
+        g_ModelLightAdd.x = (float)g_pInstance->m_ColorR;
+        g_ModelLightAdd.y = (float)g_pInstance->m_ColorG;
+        g_ModelLightAdd.z = (float)g_pInstance->m_ColorB;
     }
 
     g_ModelLightAdd.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.x;
     g_ModelLightAdd.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.y;
     g_ModelLightAdd.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.z;
 
-    if (*(uint32 *)((uint8 *)g_pInstance + 0x28) & FLAG_NOLIGHT)
+    if (g_pInstance->m_Flags & FLAG_NOLIGHT)
     {
         g_ModelLightAdd.x *= g_GlobalLightScale.x;
         g_ModelLightAdd.y *= g_GlobalLightScale.y;
@@ -334,8 +336,8 @@ MODEL_UNIT_INLINE void r_SetupModelLight()
 
     if (g_pMainWorld)
     {
-        w_GetLightVal((SpriteLightTable *)((uint8 *)g_pMainWorld + 0x2c),
-                      (DVector *)((uint8 *)g_pInstance + 0x38), &sample);
+        w_GetLightVal(&g_pMainWorld->m_LightTable,
+                      &g_pInstance->m_Pos, &sample);
         g_ModelLightScale.x = (float)sample.r;
         g_ModelLightScale.y = (float)sample.g;
         g_ModelLightScale.z = (float)sample.b;
@@ -391,81 +393,6 @@ void __fastcall TransformWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 
 #endif
 
-struct Model;
-struct ModelAnim;
-class DObject;
-
-// Exact offset view for the model's animation tracker, embedded at object+0x12c.
-struct AnimTracker
-{
-    uint8 unknown00[0x14];
-    Model *model;                // +0x14 (object+0x140)
-#ifndef D3D_SDK242
-    // SIBLING_SOURCE_GUIDED: LTAnimTracker::GetModel returns m_TimeRef.m_pModel in the released Jupiter
-    // ltanimtracker.h. The B2 tracker record is still the measured flattened view above (model at +0x14).
-    // Shogo Mac r_DrawModelObject reads this pointer through the just-published tracker.
-    // OURS retail expression obtains that same tracker from the object for both accesses.
-    Model *GetModel() { return model; }
-#endif
-    uint8 unknown18[8];
-    ModelAnim *m_pPrevAnim;             // +0x20
-    uint8 unknown24[8];
-    uint32 m_iPrevFrame;                // +0x2c
-    ModelAnim *m_pCurAnim;              // +0x30
-    uint8 unknown34[8];
-    uint32 m_iCurFrame;                 // +0x3c
-    float blend;                         // +0x40
-};
-
-// Direct object layout view; members are present only where the binary access is
-// measured. In particular, the object model pointer is tracker.model at +0x140.
-class DObject
-{
-public:
-    uint8 unknown00[0x28];
-    uint32 flags;                       // +0x28
-    uint8 unknown2c[4];
-    uint8 m_ColorR, m_ColorG, m_ColorB, m_ColorA; // +0x30, as in soft_model.h
-    uint8 unknown34[4];
-    DVector position;                   // +0x38
-    DRotation rotation;                 // +0x44
-    DVector scale;                      // +0x54
-    uint8 unknown60[0xcc];
-    AnimTracker tracker;             // +0x12c
-    uint8 unknown170[0x0c];
-    uint8 *hiddenNodes;                  // +0x17c
-};
-
-// B2 model-data fields read by 0x11230. The counts/pointers are direct reads,
-// while most member identities remain OURS/unknown.
-struct ModelVert_t;
-struct Model
-{
-    uint8 unknown00[0x90];
-    uint32 m_nNodeDWords;                      // +0x90; controls byte map allocation/init
-    uint32 m_nVerts;                      // +0x94; controls 32-byte and 4-byte buffers
-    ModelVert_t *m_pVerts;           // OURS +0x98, 28-byte records
-    uint32 m_nBaseVerts;                  // +0x9c
-    uint32 m_nTris;                      // +0xa0; compared to selected frame * 2
-    uint8 unknownA4[0x0c];
-    uint32 m_nLODs;                      // +0xb0; clamps selected frame
-    float m_LODStartDistance;                       // +0xb4
-    float m_LODIncrement;                       // +0xb8
-    float m_LODMaxDistance;                       // +0xbc
-    uint32 unknownC0;
-    WORD *m_pLODVertStarts;                        // OURS +0xc4, per-frame first vertex
-    void *m_pTransforms;                       // +0xc8; 0x40-byte records
-    uint32 m_nTransforms;                      // +0xcc
-    uint8 unknownD0[8];
-    float m_DrawIndexedDistance;                       // +0xd8; distance threshold for indexed drawing
-};
-
-struct OursAnimBoundView
-{
-    uint8 unknown00[0x30];
-    float m_Radius;                        // +0x30, used by 0x12580
-};
-
 
 struct OursModelVector3
 {
@@ -473,29 +400,9 @@ struct OursModelVector3
 };
 
 
-// Existing scene global's +8 counter pointer, measured at B2 +0x52a68.
-struct LMSceneDesc
-{
-    uint32 drawMode;
-    uint32 *renderTicks;
-    uint32 *modelTicks;                 // +0x08 counter touched by 0x12670
-};
 
-typedef char OursAssert_ModelCount90[(offsetof(Model, m_nNodeDWords) == 0x90) ? 1 : -1];
-typedef char OursAssert_ModelCount94[(offsetof(Model, m_nVerts) == 0x94) ? 1 : -1];
-typedef char OursAssert_ModelLimitA0[(offsetof(Model, m_nTris) == 0xa0) ? 1 : -1];
-typedef char OursAssert_ModelLimitB0[(offsetof(Model, m_nLODs) == 0xb0) ? 1 : -1];
-typedef char OursAssert_ModelArrayC8[(offsetof(Model, m_pTransforms) == 0xc8) ? 1 : -1];
-typedef char OursAssert_ModelTransformCount[(offsetof(Model, m_nTransforms) == 0xcc) ? 1 : -1];
 typedef char OursAssert_TrackerSize[(sizeof(AnimTracker) == 0x44) ? 1 : -1];
-typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, m_Radius) == 0x30) ? 1 : -1];
 typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
-typedef char OursAssert_ObjectPosition[(offsetof(DObject, position) == 0x38) ? 1 : -1];
-typedef char OursAssert_ObjectRotation[(offsetof(DObject, rotation) == 0x44) ? 1 : -1];
-typedef char OursAssert_ObjectScale[(offsetof(DObject, scale) == 0x54) ? 1 : -1];
-typedef char OursAssert_ObjectTracker[(offsetof(DObject, tracker) == 0x12c) ? 1 : -1];
-typedef char OursAssert_ObjectModel[(offsetof(DObject, tracker) + offsetof(AnimTracker, model) == 0x140) ? 1 : -1];
-typedef char OursAssert_ObjectHiddenNodes[(offsetof(DObject, hiddenNodes) == 0x17c) ? 1 : -1];
 typedef char OursAssert_ViewInvView[(offsetof(ViewParams_t, m_mInvView) == 0x9c) ? 1 : -1];
 typedef char OursAssert_ViewMatrix[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
 typedef char OursAssert_ViewFull[(offsetof(ViewParams_t, m_FullTransform) == 0x1dc) ? 1 : -1];
@@ -600,15 +507,6 @@ struct MainWorld;
 struct Model;
 struct ModelAnim;
 struct AnimTracker;
-struct ModelVert_t
-{
-    float m_Pos[3];                 // +0x00
-    float m_U, m_V;                 // +0x0c
-    signed char normalX, normalY, normalZ; // +0x14
-    uint8 m_iNode;                   // +0x17
-    WORD m_iReplaced0, m_iReplaced1;                 // +0x18, +0x1a; role unresolved
-};
-typedef char OursAssert_ModelVertexSize[(sizeof(ModelVert_t) == 0x1c) ? 1 : -1];
 
 // CVar names/links/defaults measured in both tables; C++ owners are OURS.
 
@@ -687,14 +585,13 @@ static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLV
 // The 32-entry local palette extent is inferred from native frame offsets; only 16 entries are filled.
 void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
 {
-    uint8 *tracker = (uint8 *)g_pTracker;
     OursModelBeginCallback begin = (OursModelBeginCallback)beginValue;
     OursModelTransformCallback transform = (OursModelTransformCallback)transformValue;
     OursModelVertexCallback vertexCallback = (OursModelVertexCallback)uvValue;
     model_InterpolateDVertices(g_pModel,
-        *(ModelAnim **)(tracker + 0x20), *(ModelAnim **)(tracker + 0x30),
-        *(uint32 *)(tracker + 0x2c), *(uint32 *)(tracker + 0x3c),
-        *(float *)(tracker + 0x40));
+        g_pTracker->m_pPrevAnim, g_pTracker->m_pCurAnim,
+        g_pTracker->m_iPrevFrame, g_pTracker->m_iCurFrame,
+        g_pTracker->m_Percent);
 
     uint32 start = g_pModel->m_pLODVertStarts[g_LodNum];
     uint32 i;
@@ -821,7 +718,7 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
 {
     AnimTracker *tracker = g_pTracker;
     model_InterpolateDVertices(g_pModel, tracker->m_pPrevAnim, tracker->m_pCurAnim,
-        tracker->m_iPrevFrame, tracker->m_iCurFrame, tracker->blend);
+        tracker->m_iPrevFrame, tracker->m_iCurFrame, tracker->m_Percent);
 
     uint32 start = g_pModel->m_pLODVertStarts[g_LodNum];
     uint32 i;
@@ -902,12 +799,12 @@ void r_SetupShadowVertexLists()
 
 static AnimTracker *ours_TrackerFromObject(DObject *object)
 {
-    return &object->tracker;
+    return &((ModelInstance_t *)object)->m_AnimTracker;
 }
 
 static Model *ours_ModelFromObject(DObject *object)
 {
-    return object->tracker.model;
+    return ((ModelInstance_t *)object)->m_AnimTracker.m_pModel;
 }
 
 
@@ -1074,9 +971,9 @@ inline void r_SetupVisibleNodes()
 {
     uint8 *pHidden;
     DWordClear(g_VisibleNodes, 0x01010101, g_pModel->m_nNodeDWords);
-    if(g_pInstance->hiddenNodes)
+    if(((ModelInstance_t *)g_pInstance)->m_HiddenNodes)
     {
-        pHidden = g_pInstance->hiddenNodes;
+        pHidden = ((ModelInstance_t *)g_pInstance)->m_HiddenNodes;
         while(*pHidden != 0xff)
         {
             g_VisibleNodes[*pHidden] = 0;
@@ -1127,7 +1024,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 // the pose, transforms the model light direction into every node and hands off to the mesh pass 0x29190.
 // SIBLING_GUIDED (Shogo Linux glx.ren r_DrawModelObject, same algorithm): publish order tracker/model/instance,
 // the r_SizeAllLists helper, the object transform through the inline d3d_SetupTransformation (its clone holds the
-// quaternion expansion, so the -Qip pass-1 budget keeps the view and full-transform MatMul expansions while the
+// m_Quaternion expansion, so the -Qip pass-1 budget keeps the view and full-transform MatMul expansions while the
 // inverse-view product stays a call, as native), g_pDirTransforms published before the clip-path MatMul, and the
 // warble/env-map callback selection. Native's g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
 // g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit.
@@ -1151,11 +1048,11 @@ static void r_DrawModelObject(DObject *object)
 
 #ifdef RENDERER_SOFT
     // Soft f770. Mac a0ac..a0bc fetches the model through the published tracker.
-    g_pTracker = &object->tracker;
-    g_pModel = g_pTracker->model;
+    g_pTracker = &((ModelInstance_t *)object)->m_AnimTracker;
+    g_pModel = g_pTracker->m_pModel;
 #elif defined(D3D_SDK242)
     g_pTracker = ours_TrackerFromObject(object);
-    g_pModel = object->tracker.model;
+    g_pModel = ((ModelInstance_t *)object)->m_AnimTracker.m_pModel;
 #else
     g_pTracker = ours_TrackerFromObject(object);
     g_pModel = ours_TrackerFromObject(object)->GetModel();
@@ -1165,27 +1062,27 @@ static void r_DrawModelObject(DObject *object)
     // 0xf7a7 clears this even when the object requests environment mapping.
     g_bEnvMap = 0;
 #else
-    if((g_CV_EnvMapAll || (object->flags & FLAG_ENVIRONMENTMAP)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
+    if((g_CV_EnvMapAll || (object->m_Flags & FLAG_ENVIRONMENTMAP)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
         g_bEnvMap = 1;
     else
         g_bEnvMap = 0;
 #endif
 
 #ifndef D3D_SDK242
-    if(!g_CV_DrawGuns && (object->flags & FLAG_REALLYCLOSE))
+    if(!g_CV_DrawGuns && (object->m_Flags & FLAG_REALLYCLOSE))
         return;
 
 #endif
     pPrevAnim = g_pTracker->m_pPrevAnim;
     pCurAnim = g_pTracker->m_pCurAnim;
-    VEC_SUB(delta, g_pInstance->position, g_ViewParams.m_Pos);
+    VEC_SUB(delta, g_pInstance->m_Pos, g_ViewParams.m_Pos);
     g_DistToModel = (float)sqrt(VEC_MAGSQR(delta));
 
     nearTier = g_pModel->m_LODStartDistance * g_CV_LodScale;
     farTier = g_pModel->m_LODMaxDistance * g_CV_LodScale;
     step = g_pModel->m_LODIncrement * g_CV_LodScale;
 
-    if(g_CV_TintModels && (object->flags & 4) && object->m_ColorA == 0xff)
+    if(g_CV_TintModels && (object->m_Flags & 4) && object->m_ColorA == 0xff)
         g_bTintModel = 1;
     else
         g_bTintModel = 0;
@@ -1228,8 +1125,8 @@ static void r_DrawModelObject(DObject *object)
 #if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
     DVector *pLightDir = (DVector *)&lightDir;  // OURS vector view
 #endif
-    d3d_SetupTransformation(&g_pInstance->position, (float *)&g_pInstance->rotation,
-        &g_pInstance->scale, &transform);
+    d3d_SetupTransformation(&g_pInstance->m_Pos, (float *)&g_pInstance->m_Rotation,
+        &g_pInstance->m_Scale, &transform);
     transform.m[0][2] = -transform.m[0][2];
     transform.m[1][2] = -transform.m[1][2];
     transform.m[2][2] = -transform.m[2][2];
@@ -1237,12 +1134,12 @@ static void r_DrawModelObject(DObject *object)
 
     if(g_bEnvMap)
         model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
-            g_pTracker->m_iCurFrame, g_pTracker->blend, &transform,
+            g_pTracker->m_iCurFrame, g_pTracker->m_Percent, &transform,
             (DMatrix *)g_NormalTransforms);
 
     if(g_CV_CoolFog)
     {
-        r_GetSpecularFromPoint((const float *)&g_pInstance->position, g_ModelSpecular);
+        r_GetSpecularFromPoint((const float *)&g_pInstance->m_Pos, g_ModelSpecular);
         uint8 alpha = g_ModelSpecular[3], bias = g_CoolFogExtra;
         if(alpha > bias)
             g_ModelSpecular[3] = alpha - bias;
@@ -1259,13 +1156,13 @@ static void r_DrawModelObject(DObject *object)
     {
         MatMul(&invViewTransform, &g_ViewParams.m_mInvView, &transform);
         model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
-            g_pTracker->m_iCurFrame, g_pTracker->blend, &invViewTransform,
+            g_pTracker->m_iCurFrame, g_pTracker->m_Percent, &invViewTransform,
             (DMatrix *)g_DirTransforms);
         g_pDirTransforms = g_DirTransforms;
         MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &transform);
     }
     model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
-        g_pTracker->m_iCurFrame, g_pTracker->blend, &finalTransform,
+        g_pTracker->m_iCurFrame, g_pTracker->m_Percent, &finalTransform,
         (DMatrix *)g_pModel->m_pTransforms);
 
 #if defined(D3D_SDK242) || defined(RENDERER_SOFT)
@@ -1278,9 +1175,9 @@ static void r_DrawModelObject(DObject *object)
     r_TransformLightDirs(pLightDir);
 
     DWordClear(g_VisibleNodes, 0x01010101, g_pModel->m_nNodeDWords);
-    if(g_pInstance->hiddenNodes)
+    if(((ModelInstance_t *)g_pInstance)->m_HiddenNodes)
     {
-        pHidden = g_pInstance->hiddenNodes;
+        pHidden = ((ModelInstance_t *)g_pInstance)->m_HiddenNodes;
         while(*pHidden != 0xff)
         {
             g_VisibleNodes[*pHidden] = 0;
@@ -1364,14 +1261,13 @@ inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes
 // has a pure -Qip register entry (object in EAX) with the clip-mask argument folded to &g_ClipMask, kept out of line.
 static int r_GetModelClipMask(DObject *object, uint32 *clipMask)
 {
-    uint8 *instance = (uint8 *)object;
-    OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
-    OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
+    ModelAnim *previous = ((ModelInstance_t *)object)->m_AnimTracker.m_pPrevAnim;
+    ModelAnim *current = ((ModelInstance_t *)object)->m_AnimTracker.m_pCurAnim;
 
     g_ModelBoundingRadius = LTMAX(previous->m_Radius, current->m_Radius) *
-        LTMAX(*(float *)(instance + 0x54), LTMAX(*(float *)(instance + 0x58), *(float *)(instance + 0x5c)));
-    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), g_ModelBoundingRadius,
-        (*(uint32 *)(instance + 0x28) & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,
+        LTMAX(object->m_Scale.x, LTMAX(object->m_Scale.y, object->m_Scale.z));
+    if (!ours_GetSphereClipFlags(&object->m_Pos, g_ModelBoundingRadius,
+        (object->m_Flags & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,
         clipMask))
         return 0;
     return 1;
@@ -1389,7 +1285,7 @@ void r_DrawModel(DObject *object)
         cnt_StartCounter(&counter);
         r_DrawModelObject(object);
         elapsed = cnt_EndCounter(&counter);
-        *g_pSceneDesc->modelTicks += elapsed;
+        *g_pSceneDesc->m_pTicks_RenderModels += elapsed;
     }
 }
 
@@ -1414,7 +1310,7 @@ int r_SetupShadowPlane(void *objectPosition, void *planeRecord,
     end.x=position->x;
     end.y=position->y-3000.0f;
     end.z=position->z;
-    root=*(Node_t **)((uint8 *)g_pWorldBsp+0x44);
+    root=g_pWorldBsp->m_RootNode;
     return IntersectLine(root,position,&end,&hit,
         (OursModelPlaneHit *)planeRecord,(OursNodeVisitCallback)0)!=0;
 }

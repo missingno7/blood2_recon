@@ -1,34 +1,10 @@
-// The software renderer implements 3D and optimized 2D modes as flags.
-// Its world context is a plain allocation and its sky is six texture pointers.
+// Shogo Mac soft_draw.cpp contains the world-context and software state entry points.
+// The context owns six sky faces. The engine supplies the textures separately.
 #include "r_slots.h"
 #include "r_world_bsp.h"
 #include "r_world_geometry.h"
 
 struct SharedTexture;
-
-// The world as the renderer sees it (docs/seed_pass/renderer.md A07; only the members CreateContext uses are typed,
-// names ours).
-
-
-struct WorldVertex					// 16 bytes (the position and one more dword, not used here)
-{
-	DVector		m_Vec;
-	uint32		m_Unknown0c;
-};
-
-struct WorldData
-{
-	WorldBsp_t	*m_pWorldBsp;		// +0x00
-};
-
-struct MainWorld
-{
-	uint32		m_Unknown00;
-	WorldBsp_t	*m_pWorldBsp;		// +0x04
-	uint32		m_Unknown08[38];
-	WorldData	**m_WorldModels;	// +0xa0
-	uint32		m_nWorldModels;		// +0xa4
-};
 
 struct RenderContextInit_t
 {
@@ -47,11 +23,12 @@ struct RenderContext_t
 #endif
 	WorldPoly_t	*m_SkyPolies[6];	// +0x10
 	Surface		m_SkySurfaces[6];	// +0x28
-	LightmapPlane		m_SkyPlanes[6];		// +0x250
-	WorldVertex	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
+	DPlane		m_SkyPlanes[6];		// +0x250
+	WorldPoint_t	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
 };
 
-extern SharedTexture	*g_pSoftSkyTextures[6];		// soft.ren 0x10040020 (ours)
+SharedTexture *g_pSoftSkyTextures[6];
+int g_bIn3D, g_bInOptimized2D;
 
 void d3d_DeleteContext(RenderContext_t *pContext)
 {
@@ -120,7 +97,7 @@ static void r_ConvertBSPLight(WorldBsp_t *pBsp)
 
 	for(i=0; i < pBsp->m_nPolies; i++)
 	{
-		pPoly = pBsp->m_ppPolies[i];
+		pPoly = pBsp->m_Polies[i];
 		for(j=0; j < pPoly->m_nVertices; j++)
 		{
 			pVert = &pPoly->m_Vertices[j];
@@ -136,7 +113,7 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 {
 	RenderContext_t *pContext;
 	SPolyVertex *pVert;
-	WorldVertex *pSkyVert;
+	WorldPoint_t *pSkyVert;
 	uint32 i, j;
 
 	pContext = (RenderContext_t*)dalloc_z(sizeof(RenderContext_t));

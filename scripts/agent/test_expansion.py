@@ -93,7 +93,53 @@ class OrdinaryCodeTests(unittest.TestCase):
         self.assertTrue(self.verdict(SAFE, consumers=False))
 
 
+@unittest.skipUnless(sys.platform == 'win32', 'historical compilers run on Windows')
+class AbsentCodeTests(unittest.TestCase):
+    """A header that a program starts to include brings no declspec along when nothing there calls the macro that holds it."""
+    HEADER = '#define SETUP() extern "C" __declspec(dllexport) int Version();\nstruct S { int a; };\n'
+
+    def verdict(self, header=HEADER, body='int g;\n', modules=('Client.exe',), consumers=True, data=None):
+        man = suites.manifest('engine')
+        cfg = {'modules': {'Client.exe': man['modules']['Client.exe']}, 'include_dirs': ['src/engine/core'], 'libraries': {},
+               'translation_units': [{'source': UNIT, 'modules': ['Client.exe'], 'functions': {}}]}
+        rel = 'src/engine/core/extra.h'
+        with tempfile.TemporaryDirectory() as d, patch.object(suites, 'SUITES', ('engine',)), \
+                patch.object(suites, 'manifest', lambda suite, root=None: cfg):
+            (Path(d) / UNIT).parent.mkdir(parents=True)
+            (Path(d) / UNIT).write_bytes(('#include "extra.h"\n' + body).encode())
+            (Path(d) / rel).write_bytes(header.encode())
+            return E.absent(rel, header.encode() if data is None else data, '__declspec', d,
+                            {('engine', A.tu_key(cfg['translation_units'][0]))} if consumers else set(), modules)
+
+    def test_uncalled_macro_is_absent(self):
+        self.assertEqual(self.verdict(), '')
+
+    def test_a_condition_that_hides_the_header_is_absent(self):
+        self.assertEqual(self.verdict(header='#ifdef NEVER\n__declspec(dllexport) int g_x;\n#endif\n'), '')
+
+    def test_a_call_or_a_plain_declaration_is_found(self):
+        self.assertIn('contains __declspec', self.verdict(body='SETUP()\n'))
+        self.assertIn('contains __declspec', self.verdict(header='__declspec(dllexport) int g_x;\n'))
+        self.assertIn('contains __declspec', self.verdict(body='#define E __declspec(dllexport)\nE int g_y;\n'))
+
+    def test_what_cannot_be_measured_is_refused(self):
+        self.assertTrue(self.verdict(header='#error stop\n'))
+        self.assertTrue(self.verdict(consumers=False))
+        self.assertTrue(self.verdict(modules=('Client.exe', 'Server.dll')))
+        self.assertTrue(self.verdict(data=b'other text'))
+
+
 class GateTests(unittest.TestCase):
+    def test_declspec_of_a_newly_included_header_needs_evidence_unless_it_is_absent(self):
+        text = b'#define SETUP() __declspec(dllexport) int Version();\n'
+        run = lambda measure: G.compare({}, root=A.ROOT, oracle_root=A.ROOT, register=A.ROOT / G.REGISTER, configurations=lambda _: {},
+                                        reconfigured=True, new_configurations=lambda: [('src/h.h', text, {'new': None})], absent_code=measure)
+        with self.assertRaisesRegex(G.Review, 'new configuration use of declspec'):
+            run(None)
+        with self.assertRaisesRegex(G.Review, 'new: a.cpp contains __declspec'):
+            run(lambda *_: 'new: a.cpp contains __declspec')
+        run(lambda *_: '')
+
     def test_without_a_measurement_the_change_needs_review(self):
         text = b'#define CHECK(x) __asm { nop }\nvoid f() { CHECK(1); }\n'
         run = lambda proof: G.compare({'src/a.cpp': (text, b'#include "x.h"\n' + text)}, root=A.ROOT, oracle_root=A.ROOT,

@@ -552,7 +552,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 
 	pFormat = g_TextureFormats[iFormat];
 	pPalData = 0;
-	if(pData->m_Flags & 2)
+	if(pData->m_CacheFlags & 2)
 	{
 		if(g_pMasterPaletteData && g_bUseMasterPalette)
 		{
@@ -630,7 +630,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 					memcpy(pDestLine, pSrc, mipWidth);
 			}
 		}
-		else if(pData->m_Flags & 2)
+		else if(pData->m_CacheFlags & 2)
 		{
 			WORD *pDest, *pDestEnd16, *pDestRow;
 			uint8 *pAlphaRow, *pAlpha;
@@ -1318,7 +1318,7 @@ RTexture_t *r_InternalSetTexture(SharedTexture *pShared, uint32 stage, uint32 fl
 }
 #endif
 
-extern LMSceneDesc	*g_pSceneDesc;			// 0x10052a68 (r_InitFrame)
+extern SceneDesc_t	*g_pSceneDesc;			// 0x10052a68 (r_InitFrame)
 
 // Builds the polygon's lightmap with its dynamic lights into the upload surface (0x100361f0).
 int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch, uint32 width, uint32 height, void *pData2, long pitch2);

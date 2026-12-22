@@ -4,17 +4,15 @@
 #include "r_common.h"
 
 #define SURF_INVISIBLE		(1<<2)
+#define SURF_TRANSPARENT	(1<<3)		// translucent (Jupiter de_world.h)
+#define SURF_SKY			(1<<4)
 #define SURF_LIGHTMAP		(1<<7)
 #define SURF_GOURAUDSHADE	(1<<12)
+#define SURF_PANNINGSKY		(1<<15)		// panning sky overlaid on the surface (Jupiter de_world.h)
 
 struct LightLink;
 struct LMPage_t;
 
-struct LightmapPlane
-{
-    DVector m_Normal;
-    float m_Distance;
-};
 
 struct Surface
 {
@@ -22,7 +20,7 @@ struct Surface
     DVector m_LightmapP, m_LightmapQ;   // +0x24, +0x30, lightmap axes.
     DVector m_Unknown3c;                // Third serialized lightmap vector.
     SharedTexture *m_pTexture;          // +0x48
-    LightmapPlane *m_pPlane;            // +0x4c
+    DPlane *m_pPlane;              // +0x4c
     uint32 m_Flags;                     // +0x50
     WORD m_TextureFlags;                // +0x54
     WORD m_iTexture;                    // +0x56

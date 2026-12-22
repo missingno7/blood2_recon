@@ -8,9 +8,9 @@ struct _SLPolygon;
 struct _SLEdgeLink {
  _SLEdgeLink *prev,*next;
  int endY,stepX,x,side;
- int light,stepLight; // Legacy names. +18 is reciprocal depth in 4.28.
+ int oneOverZ,stepOneOverZ; // 4.28 fixed-point reciprocal depth.
  float u,v,stepU,stepV;
- int fixedU,fixedStepU,fixedV,fixedStepV; // +30 is shade, +38 is depth.
+ int shade,stepShade,depth,stepDepth;
  _SLPolygon *polygon; // OURS field names, observed offsets and 0x44-byte stride.
 };
 class CSLEdgeTable {
@@ -26,11 +26,11 @@ public:
  void Term();
  int initted,height;
  _SLEdgeLink *edges;
- uint32 minimumZ;
+ uint32 nextPolyOrder;
  // 114e2 copies TLVertices here. 12bec indexes 0x44-byte edges at +0x3d4.
  TLVertex polygonStorage[30];
- _SLEdgeLink ours_links[3000];
- int polygonCount; // Counts edge links. AddPolygon leaves room for ten more.
+ _SLEdgeLink edgePool[3000];
+ int edgeCount; // AddPolygon leaves room for ten more links.
  float mipScale[9];
 };
 // Shogo CSLActiveEdgeTable. The Windows Update walk starts at +0xc
@@ -51,19 +51,25 @@ public:
  int initted;
  _SLEdgeLink root, end;
 };
-// Partial _SLPolygon view from 11272, 13600, and 13839..1396a.
+// Scanline polygon state (OURS member names). The two edge slots are indexed by winding side.
 struct _SLPolygon {
  int order;
  _SLEdgeLink *edges[2];
  WorldPoly_t *world;
  DLink *link;
- float ours_dWdx, ours_dWdy;
- int ours_fixedDWdx;
- float ours_dUdy, ours_dUdx, ours_dUdx8;
- float ours_dVdy, ours_dVdx, ours_dVdx8;
+ // Screen-space gradients of 1/Z, U/Z and V/Z. Eight-pixel steps delimit perspective corrections.
+ float dOneOverZdx, dOneOverZdy;
+ int fixedDOneOverZdx;
+ float dUOverZdy, dUOverZdx, dUOverZdx8;
+ float dVOverZdy, dVOverZdx, dVOverZdx8;
  int active;
  int textured;
- TexInfo_t ours_texture;
+ // The polygon bank stores the texture and mip level. The scales live in g_CurrentTexture.
+ struct TextureRef // OURS
+ {
+  SoftTexture_t *m_pTexture;
+  int m_MipLevel;
+ } texInfo;
 };
 class CSLRenderer {
 public:

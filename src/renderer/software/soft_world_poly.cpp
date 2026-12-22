@@ -1,6 +1,5 @@
-// Soft 2.1, 227b0..23e9a. Mac and Linux Shogo names. Field names
-// are from the existing partial views. The Mac r_FullSetupPoly2 is
-// the same transform, clip and project pass as D3D's r_CalcFillInfo.
+// Shogo Mac soft_tagnodes.cpp contains the software world-polygon paths.
+// Blood II soft.ren 0x227b0..0x23e9a.
 #include "soft_raster.h"
 #include "r_world_geometry.h"
 #include "r_dynamic_light.h"
@@ -41,13 +40,13 @@ void r_SoftLightVerts(WorldPoly_t *poly, TLVertex *verts, int count)
     DVector pos, delta;
     for(LightLink *link=poly->m_pLightLinks; link; link=link->m_pNext)
     {
-        DynamicLight_t *light = (DynamicLight_t *)link->m_pLight;
+        DynamicLight_t *light = link->m_pLight;
         VEC_COPY(pos,light->m_Pos);
         uint8 c = r_ScaleRGB(light->m_ColorR,light->m_ColorG,light->m_ColorB);
         float intensity = (float)c - (255.0f - (float)c);
         ++g_nLightTests;
-        LightmapPlane *plane = poly->m_pSurface->m_pPlane;
-        float dist = VEC_DOT(plane->m_Normal,pos) - plane->m_Distance;
+        DPlane *plane = poly->m_pSurface->m_pPlane;
+        float dist = VEC_DOT(plane->m_Normal,pos) - plane->m_Dist;
         dist = dist < 0.0f ? -dist : dist;
         if(dist < light->m_LightRadius)
         {

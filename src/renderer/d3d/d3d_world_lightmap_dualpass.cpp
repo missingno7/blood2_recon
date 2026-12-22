@@ -69,7 +69,7 @@ inline void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, in
 #else
 #include "d3d_poly_vertices.h"
 #endif
-extern int r_SizeVertexQ(int);
+#include "d3d_vertex_buffer.h"
 #ifdef D3D_SDK242
 // SDK cached bind from d3d_bsp_segment_query.cpp. The two paths each use it
 // for both fallback cases. SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
@@ -159,7 +159,7 @@ HaveQueue:
 
 #ifdef D3D_SDK242
 // c740: the lightmap pass vertices (position, frame light colour, lightmap UVs). RHW and specular are not written.
-static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void r_SetupLMVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     while(nVertices > 0)
     {
@@ -184,8 +184,8 @@ static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pO
         pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
         pOut->SetTCoordsRaw(
-            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*0.05f + 0.5f) * g_LightmapUVScale[1],
-            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*0.05f + 0.5f) * g_LightmapUVScale[0]);
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[1],
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[0]);
         ++pSource;
         ++pOut;
     }
@@ -195,7 +195,7 @@ static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pO
 // no clip planes are set. OURS: every caller passes 0 as the fourth argument and the copy does not read it.
 #else
 // c740: the lightmap pass vertices (position, frame light colour, lightmap UVs). RHW and specular are not written.
-static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void r_SetupLMVertices(TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     while(nVertices > 0)
     {
@@ -235,8 +235,8 @@ static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pO
         dz = pPoint->z - pPoly->m_LightmapOrigin.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
-        pOut->tu = (u*0.05f + 0.5f) * uScale;
-        pOut->tv = (v*0.05f + 0.5f) * vScale;
+        pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
+        pOut->tv = (v*(1.0f/LM_TEXEL_SIZE) + 0.5f) * vScale;
         ++pSource;
         ++pOut;
     }
@@ -354,8 +354,8 @@ inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex 
         --nVertices;
         VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
         pOut->SetTCoordsRaw(
-            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*0.05f + 0.5f) * g_LightmapUVScale[1],
-            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*0.05f + 0.5f) * g_LightmapUVScale[0]);
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[1],
+            (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[0]);
         TC::HandleTCoords(pOut);
         ++pSource;
         ++pOut;
@@ -381,8 +381,8 @@ static inline void SetDynamicLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut, SPo
         dz = pPoint->z - pPoly->m_LightmapOrigin.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
-        pOut->tu = (u*0.05f + 0.5f) * uScale;
-        pOut->tv = (v*0.05f + 0.5f) * vScale;
+        pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
+        pOut->tv = (v*(1.0f/LM_TEXEL_SIZE) + 0.5f) * vScale;
         ++pSource;
         ++pOut;
     }
@@ -406,8 +406,8 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut
         dz = pPoint->z - pPoly->m_LightmapOrigin.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
-        pOut->tu = (u*0.05f + 0.5f) * uScale;
-        pOut->tv = (v*0.05f + 0.5f) * vScale;
+        pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
+        pOut->tv = (v*(1.0f/LM_TEXEL_SIZE) + 0.5f) * vScale;
         ++pSource;
         ++pOut;
     }
@@ -447,9 +447,9 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
         // Mac 0x15b168 and 0x15b1e8 reload the current pointer for both copies.
         pVertices = localVertices;
 #ifdef D3D_SDK242
-        CopyLightmapVertices(pVertices, pSource, nVertices);
+        r_SetupLMVertices(pVertices, pSource, nVertices);
 #else
-        CopyLightmapVertices(localVertices, pSource, nVertices);
+        r_SetupLMVertices(localVertices, pSource, nVertices);
 #endif
         if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
         {
@@ -523,7 +523,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
         }
 
         pVertices = &g_VertexQ[g_VertexQCount];
-        CopyLightmapVertices(pVertices, pSource, nVertices);
+        r_SetupLMVertices(pVertices, pSource, nVertices);
 
         if(pPoly->m_pLightLinks)
         {

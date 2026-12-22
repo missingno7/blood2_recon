@@ -1,12 +1,8 @@
-// Blood II reconstruction -- LT1 software renderer: the per-frame object queues of the object-type modules (the
-// PreFrame / ProcessObject entries of the handler table g_ObjectHandlers, soft.ren 2.1 0x100379e0, drawobjects.cpp):
-// sprites 0x21850 / 0x21880, poly grids 0x1b120 / 0x1b150, particle systems (PreFrame) 0x1a410, models
-// (ProcessObject) 0x15e90, world models (ProcessObject) 0x21a20. The software renderer's counterpart of
-// d3d_objectqueues.cpp: one model list (no alpha split), sprites split by FLAG_SPRITECHROMAKEY, and the world models
-// queued as bare DLinks from their own bank. Each type's unit (with its draw functions) is not reconstructed; these
-// entry points do not call into their units, so they are compiled here.
-// OURS: written from the binary; released AppHeaders dlink.h / StdLith struct_bank.h inlines; names: the Jupiter
-// handler function names, the PreFrame names and the lists ours.
+// The software object queues feed g_ObjectHandlers (soft.ren 2.1 0x100379e0).
+// Shogo Mac soft_drawparticles.cpp contains r_DrawSolidModels and r_ParticlePreFrame.
+// Its soft_tagnodes.cpp contains the world-model queue and draw pass.
+// Sprites split by chroma key, poly grids by opacity. World models use bare links.
+// Blood II soft.ren 0x15e90, 0x15f10, 0x1a410, 0x1b120, 0x21850, 0x21a20, 0x21a80.
 #include "r_slots.h"
 #include "r_object_types.h"
 #include "r_console_vars.h"
@@ -14,16 +10,18 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
 #include "r_dynamic_light.h"
-#include "lt1_port_abi.h"
 #include "r_world_bsp.h"
+#include "r_world_model.h"
+#include "r_model.h"
 #include "r_world_geometry.h"
 #include "d3d_clip_state.h"
 #include "matrix_ops.h"
 
 // The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
 
-extern DLink		g_SolidModels;			// 0x1003cfd0
-extern DLink		g_worldModelRootNode;		// 0x1005c1f0
+DLink g_worldModelRootNode;
+DLink g_SolidPolyGrids, g_TranslucentPolyGrids;
+uint32 g_ClipMask;
 
 
 void d3d_SpritePreFrame()
@@ -79,7 +77,7 @@ void d3d_ProcessModel(DObject *pObject)
 {
 	ObjectLink *pLink;
 
-	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
+	if(g_CV_DrawModels && ((ModelInstance_t *)pObject)->m_AnimTracker.m_pModel)
 	{
 		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
@@ -100,9 +98,8 @@ void d3d_ProcessWorldModel(DObject *pObject)
 	dl_Insert(&g_worldModelRootNode, pLink);
 }
 
-// The draw pass of the model queue (d3d_FlushObjectQueues, drawobjects.cpp; soft.ren 2.1 0x15f10): the software
+// The draw pass of the model queue (r_FlushObjectQueues, drawobjects.cpp; soft.ren 2.1 0x15f10): the software
 // renderer draws every queued model and gives the links back to the bank.
-void r_DrawModel(DObject *);
 void r_DrawSolidModels()
 {
 	DLink *pCur, *pNext;
@@ -153,7 +150,7 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform,
 
 void r_RenderWorldModelList()
 {
-    const uint32 ours_SurfaceTranslucent = 1 << 3;
+    const uint32 SURF_TRANSLUCENT = 1 << 3; // OURS, as in d3d_objectqueues.cpp.
     DMatrix savedView, savedFull;
     DVector viewPos;
     DMatrix *pView = &g_ViewParams.m_mView;
@@ -162,8 +159,8 @@ void r_RenderWorldModelList()
     g_ClipMask = 0x3f;
     for(DLink *pLink = g_worldModelRootNode.m_pNext; pLink != &g_worldModelRootNode; pLink = pLink->m_pNext)
     {
-        LT1WorldModelInstance *pModel = (LT1WorldModelInstance *)pLink->m_pData;
-        WorldBsp_t *pBsp = (WorldBsp_t *)pModel->m_pWorldData->m_pOriginalBsp;
+        WorldModelInstance_t *pModel = (WorldModelInstance_t *)pLink->m_pData;
+        WorldBsp_t *pBsp = pModel->m_pWorldData->m_pOriginalBsp;
 
         savedView = *pView;
         savedFull = *pFullTransform;
@@ -171,30 +168,30 @@ void r_RenderWorldModelList()
         // Mac 0x167bc..0x167e8 uses one ViewParams_t base for both MatMul
         // calls and MatVMul_H. The second product consumes the new view.
         ViewParams_t *pParams = &g_ViewParams;
-        MatMul(&pParams->m_mView, &savedView, (DMatrix *)&pModel->m_Transform);
+        MatMul(&pParams->m_mView, &savedView, &pModel->m_Transform);
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
-        MatVMul_H(&viewPos, (DMatrix *)&pModel->m_BackTransform, &pParams->m_Pos);
+        MatVMul_H(&viewPos, &pModel->m_BackTransform, &pParams->m_Pos);
 
         int translucent = 0;
-        if(pBsp->m_nPolies > 0 && (pBsp->m_ppPolies[0]->m_pSurface->m_Flags & ours_SurfaceTranslucent))
+        if(pBsp->m_nPolies > 0 && (pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSLUCENT))
             translucent = 1;
 
         for(uint32 i=0; i < pBsp->m_nPolies; ++i)
         {
-            WorldPoly_t *pPoly = pBsp->m_ppPolies[i];
+            WorldPoly_t *pPoly = pBsp->m_Polies[i];
             if(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE)
                 continue;
 
             if(translucent)
             {
                 if(VEC_DOT(pPoly->m_pSurface->m_pPlane->m_Normal, viewPos)
-                   - pPoly->m_pSurface->m_pPlane->m_Distance > 0.001f)
+                   - pPoly->m_pSurface->m_pPlane->m_Dist > 0.001f)
                     r_DrawWorldPoly(pPoly, translucent, 0);
                 else
                     r_DrawWorldPoly(pPoly, translucent, 1);
             }
             else if(VEC_DOT(pPoly->m_pSurface->m_pPlane->m_Normal, viewPos)
-                   - pPoly->m_pSurface->m_pPlane->m_Distance > 0.0001f)
+                   - pPoly->m_pSurface->m_pPlane->m_Dist > 0.0001f)
                 r_DrawWorldPoly(pPoly, translucent, 0);
         }
 

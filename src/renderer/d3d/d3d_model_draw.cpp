@@ -135,38 +135,16 @@ void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource)
 struct Model;
 class DObject;
 
-// OURS: model triangle view (10 bytes; vertex indices +0/+2/+4, visibility-node index +9).
-struct OursModelTri
-{
-    WORD m_Indices[3];
-    uint8 unknown06[3];
-    uint8 m_iNode;
-};
-
 // OURS: per-triangle UV triple (3 UVPair_t, 0x18 bytes).
 struct OursModelTriUVs
 {
     UVPair_t m_UVs[3];
 };
 
-typedef char OursAssert_ModelTriSize[(sizeof(OursModelTri) == 10) ? 1 : -1];
 typedef char OursAssert_ModelTLVertexSize[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 typedef char OursAssert_ModelViewMatrix[(offsetof(ViewParams_t, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
 
-// OURS: ModelData fields of the indexed submission. Other members are deliberately opaque.
-struct OursMeshModelData
-{
-    uint8 unknown00[0x9c];
-    uint32 m_nBaseVerts;                  // +0x9c, draw-range computation input
-    uint32 m_nTris;              // +0xa0
-    OursModelTri *m_pTris;           // +0xa4
-    OursModelTriUVs *m_pTriUVs;          // +0xa8
-    uint8 unknownAC[0x18];
-    WORD *m_pLODVertStarts;               // +0xc4, per-frame WORD offsets
-};
-typedef char OursAssert_MeshTriCount[(offsetof(OursMeshModelData, m_nTris) == 0xa0) ? 1 : -1];
-typedef char OursAssert_MeshWordTableC4[(offsetof(OursMeshModelData, m_pLODVertStarts) == 0xc4) ? 1 : -1];
 
 extern uint32 g_bDrawModelIndexed;                      // B2 +0x52400 (glx: g_bDrawModelIndexed)
 uint32 g_DrawIndexedIndicesSize;                    // B2 +0x52398 (glx: g_DrawIndexedIndicesSize)
@@ -471,7 +449,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	V vertBuffer[MODEL_MAX_VERTS]; \
 	V *verts, *pVert, *pEndVert; \
 	V *pVerts[3], *pClipVerts; \
-	OursModelTri *pTri; \
+	ModelTri *pTri; \
 	UVPair_t *pUVs; \
 	V **pPseudoIndices; \
 	uint32 nTris, newClipMask; \
@@ -480,14 +458,14 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	DVector pt, vec1, vec2; \
 	int nClipVerts, i; \
 	V *pSrc; \
-	OursMeshModelData *pModel; \
+	Model *pModel; \
 	verts = vertBuffer; \
 	pVert = verts; \
 	pEndVert = &verts[MODEL_MAX_VERTS]; \
-	pModel = (OursMeshModelData*)g_pModel; \
+	pModel = g_pModel; \
 	pPseudoIndices = (V**)g_PseudoIndices; \
 	pTri = &pModel->m_pTris[g_LodNum * 2]; \
-	pUVs = &((UVPair_t*)pModel->m_pTriUVs)[g_LodNum * 6]; \
+	pUVs = &pModel->m_pTriUVs[g_LodNum * 6]; \
 	nTris = pModel->m_nTris - g_LodNum * 2; \
 	while(nTris--) \
 	{ \
@@ -576,7 +554,7 @@ void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UV
 	D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices (B2 constructs no TLVertex array here)
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
-	OursModelTri *pTri;
+	ModelTri *pTri;
 	UVPair_t *pUVs;
 	V **pPseudoIndices;
 	uint32 nTris, newClipMask, status;
@@ -584,15 +562,15 @@ void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UV
 	DVector pt, vec1, vec2;
 	int nClipVerts, i;
 	V *pSrc;
-	OursMeshModelData *pModel;
+	Model *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
-	pModel = (OursMeshModelData*)g_pModel;
+	pModel = g_pModel;
 	pPseudoIndices = (V**)g_PseudoIndices;
 	pTri = &pModel->m_pTris[g_LodNum * 2];
-	pUVs = &((UVPair_t*)pModel->m_pTriUVs)[g_LodNum * 6];
+	pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 	nTris = pModel->m_nTris - g_LodNum * 2;
 
 	while(nTris--)
@@ -673,7 +651,7 @@ void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, U
 	D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices (B2 constructs no TLVertex array here)
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
-	OursModelTri *pTri;
+	ModelTri *pTri;
 	UVPair_t *pUVs;
 	V **pPseudoIndices;
 	uint32 nTris, newClipMask, status;
@@ -681,15 +659,15 @@ void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, U
 	DVector pt, vec1, vec2;
 	int nClipVerts, i;
 	V *pSrc;
-	OursMeshModelData *pModel;
+	Model *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
-	pModel = (OursMeshModelData*)g_pModel;
+	pModel = g_pModel;
 	pPseudoIndices = (V**)g_PseudoIndices;
 	pTri = &pModel->m_pTris[g_LodNum * 2];
-	pUVs = &((UVPair_t*)pModel->m_pTriUVs)[g_LodNum * 6];
+	pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 	nTris = pModel->m_nTris - g_LodNum * 2;
 
 	while(nTris--)
@@ -760,10 +738,9 @@ void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, U
 // OURS (name): the model data of the indexed route is read through the global at every use, as glx.ren reads g_pModel
 // (B2 reloads it after the index-buffer allocation calls and for each vertex count; a cached local is kept in a
 // callee-saved register instead).
-#define MESH_MODEL() ((OursMeshModelData*)g_pModel)
 
 // OURS: vertex count of the indexed route (re-evaluated at each use, as B2 re-reads the model fields).
-#define MODEL_INDEXED_NVERTS() (g_LodNum + (MESH_MODEL()->m_nBaseVerts - MESH_MODEL()->m_pLODVertStarts[g_LodNum]))
+#define MODEL_INDEXED_NVERTS() (g_LodNum + (g_pModel->m_nBaseVerts - g_pModel->m_pLODVertStarts[g_LodNum]))
 
 // Indexed route (glx.ren r_DrawModelTrisUnclippedIndexed<TLVertex>, returns int; inlined into B2 0x5250).
 // The decal pass restores MODULATEALPHA. Keep the vertex-base assignment last to preserve the spill order.
@@ -775,9 +752,9 @@ template<class V>
 inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 #endif
 {
-	uint32 nIndices = 3 * MESH_MODEL()->m_nTris;
+	uint32 nIndices = 3 * g_pModel->m_nTris;
 	uint32 newSize;
-	OursModelTri *pTri;
+	ModelTri *pTri;
 	uint32 nTris;
 	WORD *pIndex;
 	V *pBase;					// OURS name: g_TransformedVerts (glx.ren)
@@ -812,8 +789,8 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	pVisible = g_VisibleNodes;
 #endif
 	pIndex = g_DrawIndexedIndices;
-	pTri = MESH_MODEL()->m_pTris + g_LodNum * 2;
-	nTris = MESH_MODEL()->m_nTris - g_LodNum * 2;
+	pTri = g_pModel->m_pTris + g_LodNum * 2;
+	nTris = g_pModel->m_nTris - g_LodNum * 2;
 #ifdef D3D_SDK242
 	pBase = (V*)g_TransformedVerts;
 #else
@@ -899,28 +876,28 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 		V *verts, *pVert, *pEndVert;
 		V *pVerts[3];
 		V **pPseudoIndices;
-		OursModelTri *pTri;
+		ModelTri *pTri;
 		UVPair_t *pUVs;
 		uint32 nTris;
-		OursMeshModelData *pModel;
+		Model *pModel;
 
 #ifdef D3D_SDK242
 		// glx.ren r_DrawModelTrisUnclipped +0x5a..+0xa3 reads both tables before the batch.
-		pModel = (OursMeshModelData*)g_pModel;
+		pModel = g_pModel;
 		pPseudoIndices = (V**)g_PseudoIndices;
 		verts = (V*)vertBuffer;
 		pVert = verts;
 		pEndVert = &verts[MODEL_MAX_VERTS];
 		pTri = &pModel->m_pTris[g_LodNum * 2];
-		pUVs = &((UVPair_t*)pModel->m_pTriUVs)[g_LodNum * 6];
+		pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 		nTris = pModel->m_nTris - g_LodNum * 2;
 #else
 		verts = (V*)vertBuffer;
 		pVert = verts;
 		pEndVert = &verts[MODEL_MAX_VERTS];
-		pModel = (OursMeshModelData*)g_pModel;
+		pModel = g_pModel;
 		pTri = &pModel->m_pTris[g_LodNum * 2];
-		pUVs = &((UVPair_t*)pModel->m_pTriUVs)[g_LodNum * 6];
+		pUVs = &pModel->m_pTriUVs[g_LodNum * 6];
 		nTris = pModel->m_nTris - g_LodNum * 2;
 		pPseudoIndices = (V**)g_PseudoIndices;
 #endif

@@ -1,5 +1,5 @@
-// 2.1 114a0..12a2f. Mac SW-Renderer CSLEdgeTable::AddPolygon and
-// r_FullSetupPoly2. Partial _SLPolygon fields and names are OURS.
+// Shogo Mac soft_draw.cpp contains the edge-table setup and polygon submission.
+// Blood II soft.ren 0x114a0..0x12a2f.
 #include "soft_scanline.h"
 #include <math.h>
 #include "r_world_geometry.h"
@@ -11,7 +11,6 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct _SLPolygon;
 int d3d_SetTexturePolygon(_SLPolygon *, SharedTexture *, int, int);
 extern StructBank g_SLPolygonStructBank;
 void SLPolygonInit(_SLPolygon *,int);
@@ -45,14 +44,14 @@ void CSLEdgeTable::Clear() {
   edges[y].prev=&edges[y];
  }
  sb_FreeAll(&g_SLPolygonStructBank);
- minimumZ=0x0fffffff;
- polygonCount=0;
+ nextPolyOrder=0x0fffffff;
+ edgeCount=0;
 }
 
 int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams_t *params, int textured)
 {
     if(poly->m_nVertices < 3) return 0;
-    if(polygonCount > 2990) return 0;
+    if(edgeCount > 2990) return 0;
 
     TLVertex *out = polygonStorage;
     SPolyVertex *src = poly->m_Vertices;
@@ -74,11 +73,11 @@ int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams_t *params, int textur
     _SLPolygon *p = (_SLPolygon *)sb_Allocate(&g_SLPolygonStructBank);
     SLPolygonInit(p,count);
     p->textured=textured;
-    p->order=minimumZ;
-    --minimumZ;
+    p->order=nextPolyOrder;
+    --nextPolyOrder;
     p->world=poly;
     int mip=r_SelectMipmap(verts,count);
-    if(!d3d_SetTexturePolygon((_SLPolygon *)p,poly->m_pSurface->m_pTexture,0,mip)) return 0;
+    if(!d3d_SetTexturePolygon(p,poly->m_pSurface->m_pTexture,0,mip)) return 0;
     float scale=mipScale[mip];
     for(i=0; i<count; ++i)
     {
@@ -87,134 +86,132 @@ int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams_t *params, int textur
     }
     // The untextured branch at 128d9 skips all three output writes.
     // AddEdge only consumes these arguments in the textured case.
-    float ours_w,ours_u,ours_v;
+    float oneOverZ0,uOverZ0,vOverZ0;
     if(textured)
-        SetupTextureIncrements(p,verts,count,params,scale,&ours_w,&ours_u,&ours_v);
+        SetupTextureIncrements(p,verts,count,params,scale,&oneOverZ0,&uOverZ0,&vOverZ0);
     for(i=0; i<count-1; ++i)
-        AddEdge(&verts[i],&verts[i+1],p,ours_w,ours_u,ours_v);
-    AddEdge(&verts[count-1],&verts[0],p,ours_w,ours_u,ours_v);
+        AddEdge(&verts[i],&verts[i+1],p,oneOverZ0,uOverZ0,vOverZ0);
+    AddEdge(&verts[count-1],&verts[0],p,oneOverZ0,uOverZ0,vOverZ0);
     return 1;
 }
 
-// Linux 191 and Mac cda8. The projected normal at 12fcc..1301a
-// precedes the separate camera-space plane used for texture mapping.
-// Linux 27f95..27fe1 stores the two screen edges consecutively.
-// The derivative sums start with the negated dot product (284af..284c6).
+// Transform the surface plane and texture axes into view space. The gradients
+// describe 1/Z, U/Z and V/Z over screen coordinates.
 void CSLEdgeTable::SetupTextureIncrements(_SLPolygon *p, TLVertex *verts, int count,
-    ViewParams_t *params, float scale, float *ours_w, float *ours_u, float *ours_v)
+    ViewParams_t *params, float scale, float *oneOverZ0, float *uOverZ0, float *vOverZ0)
 {
     WorldPoly_t *poly = p->world;
-    DVector ours_point;
-    DPlane ours_plane;
-    DVector ours_edges[2], ours_normal;
-    DVector ours_O, ours_P, ours_Q;
+    DVector point;
+    DPlane viewPlane;
+    DVector screenEdges[2], screenNormal;
+    DVector viewO, viewP, viewQ;
 
-    VEC_SUB(ours_edges[0], verts[1].m_Vec, verts[0].m_Vec);
-    VEC_SUB(ours_edges[1], verts[2].m_Vec, verts[0].m_Vec);
-    VEC_CROSS(ours_normal, ours_edges[0], ours_edges[1]);
-    VEC_NORM(ours_normal);
+    VEC_SUB(screenEdges[0], verts[1].m_Vec, verts[0].m_Vec);
+    VEC_SUB(screenEdges[1], verts[2].m_Vec, verts[0].m_Vec);
+    VEC_CROSS(screenNormal, screenEdges[0], screenEdges[1]);
+    VEC_NORM(screenNormal);
 
-    MatVMul_3x3(&ours_plane.m_Normal, &params->m_mInvView, &poly->m_pSurface->m_pPlane->m_Normal);
-    MatVMul_H(&ours_point, &params->m_mInvView, poly->m_Vertices[0].m_pPoint);
-    ours_plane.m_Dist = VEC_DOT(ours_plane.m_Normal, ours_point);
-    float ours_inv = 1.0f / ours_plane.m_Dist;
-    p->ours_dWdx = ours_plane.m_Normal.x * ours_inv * params->m_fInvProjectionScaleX;
-    p->ours_dWdy = -ours_plane.m_Normal.y * ours_inv * params->m_fInvProjectionScaleY;
-    p->ours_fixedDWdx = RoundFloatToInt(p->ours_dWdx * 268435456.0f);
-    *ours_w = ours_plane.m_Normal.z * ours_inv - params->m_fScreenCenterX * p->ours_dWdx
-              - params->m_fScreenCenterY * p->ours_dWdy;
+    MatVMul_3x3(&viewPlane.m_Normal, &params->m_mInvView, &poly->m_pSurface->m_pPlane->m_Normal);
+    MatVMul_H(&point, &params->m_mInvView, poly->m_Vertices[0].m_pPoint);
+    viewPlane.m_Dist = VEC_DOT(viewPlane.m_Normal, point);
+    float reciprocal = 1.0f / viewPlane.m_Dist;
+    p->dOneOverZdx = viewPlane.m_Normal.x * reciprocal * params->m_fInvProjectionScaleX;
+    p->dOneOverZdy = -viewPlane.m_Normal.y * reciprocal * params->m_fInvProjectionScaleY;
+    p->fixedDOneOverZdx = RoundFloatToInt(p->dOneOverZdx * 268435456.0f);
+    *oneOverZ0 = viewPlane.m_Normal.z * reciprocal - params->m_fScreenCenterX * p->dOneOverZdx
+              - params->m_fScreenCenterY * p->dOneOverZdy;
 
-    MatVMul_H(&ours_O, &params->m_mInvView, &poly->m_pSurface->O);
-    MatVMul_3x3(&ours_P, &params->m_mInvView, &poly->m_pSurface->P);
-    MatVMul_3x3(&ours_Q, &params->m_mInvView, &poly->m_pSurface->Q);
-    float ours_u0 = VEC_DOT(ours_P, ours_O);
-    float ours_v0 = VEC_DOT(ours_Q, ours_O);
-    float ours_sz = params->m_fProjectionScaleProduct * ours_plane.m_Dist;
-    float ours_sx = params->m_fProjectionScaleX * ours_plane.m_Dist;
-    float ours_sy = params->m_fProjectionScaleY * ours_plane.m_Dist;
-    float ours_factor = (1.0f / ours_sz) * scale;
+    MatVMul_H(&viewO, &params->m_mInvView, &poly->m_pSurface->O);
+    MatVMul_3x3(&viewP, &params->m_mInvView, &poly->m_pSurface->P);
+    MatVMul_3x3(&viewQ, &params->m_mInvView, &poly->m_pSurface->Q);
+    float projectedUOrigin = VEC_DOT(viewP, viewO);
+    float projectedVOrigin = VEC_DOT(viewQ, viewO);
+    float projectionDenominator = params->m_fProjectionScaleProduct * viewPlane.m_Dist;
+    float projectionX = params->m_fProjectionScaleX * viewPlane.m_Dist;
+    float projectionY = params->m_fProjectionScaleY * viewPlane.m_Dist;
+    float mipProjectionScale = (1.0f / projectionDenominator) * scale;
 
-    p->ours_dUdx = (-ours_u0 * ours_plane.m_Normal.x * params->m_fProjectionScaleY + ours_P.x * ours_sy) * ours_factor;
-    p->ours_dUdy = -(-ours_u0 * ours_plane.m_Normal.y * params->m_fProjectionScaleX + ours_P.y * ours_sx) * ours_factor;
-    *ours_u = (ours_P.z * ours_sz - ours_u0 * ours_plane.m_Normal.z * params->m_fProjectionScaleProduct) * ours_factor
-             - p->ours_dUdx * params->m_fScreenCenterX - p->ours_dUdy * params->m_fScreenCenterY;
-    p->ours_dVdx = (-ours_v0 * ours_plane.m_Normal.x * params->m_fProjectionScaleY + ours_Q.x * ours_sy) * ours_factor;
-    p->ours_dVdy = -(-ours_v0 * ours_plane.m_Normal.y * params->m_fProjectionScaleX + ours_Q.y * ours_sx) * ours_factor;
-    *ours_v = (ours_Q.z * ours_sz - ours_v0 * ours_plane.m_Normal.z * params->m_fProjectionScaleProduct) * ours_factor
-             - p->ours_dVdx * params->m_fScreenCenterX - p->ours_dVdy * params->m_fScreenCenterY;
-    p->ours_dUdx8 = p->ours_dUdx * 8;
-    p->ours_dVdx8 = p->ours_dVdx * 8;
+    p->dUOverZdx = (-projectedUOrigin * viewPlane.m_Normal.x * params->m_fProjectionScaleY + viewP.x * projectionY) * mipProjectionScale;
+    p->dUOverZdy = -(-projectedUOrigin * viewPlane.m_Normal.y * params->m_fProjectionScaleX + viewP.y * projectionX) * mipProjectionScale;
+    *uOverZ0 = (viewP.z * projectionDenominator - projectedUOrigin * viewPlane.m_Normal.z * params->m_fProjectionScaleProduct) * mipProjectionScale
+             - p->dUOverZdx * params->m_fScreenCenterX - p->dUOverZdy * params->m_fScreenCenterY;
+    p->dVOverZdx = (-projectedVOrigin * viewPlane.m_Normal.x * params->m_fProjectionScaleY + viewQ.x * projectionY) * mipProjectionScale;
+    p->dVOverZdy = -(-projectedVOrigin * viewPlane.m_Normal.y * params->m_fProjectionScaleX + viewQ.y * projectionX) * mipProjectionScale;
+    *vOverZ0 = (viewQ.z * projectionDenominator - projectedVOrigin * viewPlane.m_Normal.z * params->m_fProjectionScaleProduct) * mipProjectionScale
+             - p->dVOverZdx * params->m_fScreenCenterX - p->dVOverZdy * params->m_fScreenCenterY;
+    p->dUOverZdx8 = p->dUOverZdx * 8;
+    p->dVOverZdx8 = p->dVOverZdx * 8;
 }
 
 // 12b30. Edges cover a half-open range of integer scanlines.
-int CSLEdgeTable::AddEdge(TLVertex *ours_a, TLVertex *ours_b, _SLPolygon *p,
-                          float ours_w, float ours_u, float ours_v)
+int CSLEdgeTable::AddEdge(TLVertex *pFirst, TLVertex *pSecond, _SLPolygon *p,
+                          float oneOverZ0, float uOverZ0, float vOverZ0)
 {
     TLVertex *Top, *Bottom;
     int side;
-    if(ours_a->m_Vec.y < ours_b->m_Vec.y)
+    if(pFirst->m_Vec.y < pSecond->m_Vec.y)
     {
-        Top = ours_a;
-        Bottom = ours_b;
+        Top = pFirst;
+        Bottom = pSecond;
         side = 1;
     }
     else
     {
-        Top = ours_b;
-        Bottom = ours_a;
+        Top = pSecond;
+        Bottom = pFirst;
         side = 0;
     }
-    float ours_y1 = Top->m_Vec.y, ours_y2 = Bottom->m_Vec.y;
-    int Y = (int)ceil(ours_y1);
-    int endY = (int)ceil(ours_y2);
+    float topY = Top->m_Vec.y, bottomY = Bottom->m_Vec.y;
+    int Y = (int)ceil(topY);
+    int endY = (int)ceil(bottomY);
     if(Y == endY) return 0;
 
-    _SLEdgeLink *edge = &ours_links[polygonCount++];
+    _SLEdgeLink *edge = &edgePool[edgeCount++];
     if(Top->m_Vec.x == Bottom->m_Vec.x)
         edge->stepX = 0;
     else
         edge->stepX = (int)(65535.0f / ((Top->m_Vec.y - Bottom->m_Vec.y) / (Top->m_Vec.x - Bottom->m_Vec.x)));
     edge->side = side;
     edge->endY = endY;
-    float ours_inv = 1.0f / (Bottom->m_Vec.y - Top->m_Vec.y);
-    float ours_dx = (Bottom->m_Vec.x - Top->m_Vec.x) * ours_inv;
+    float reciprocal = 1.0f / (Bottom->m_Vec.y - Top->m_Vec.y);
+    float xStep = (Bottom->m_Vec.x - Top->m_Vec.x) * reciprocal;
     float YPrestep = (float)ceil(Top->m_Vec.y) - Top->m_Vec.y;
-    edge->x = (int)((Top->m_Vec.x + YPrestep * ours_dx) * 65535.0f);
+    edge->x = (int)((Top->m_Vec.x + YPrestep * xStep) * 65535.0f);
     if(p->textured)
     {
-        edge->stepLight = RoundFloatToInt(p->ours_dWdy * 268435456.0f);
-        edge->light = RoundFloatToInt((ours_w + Y * p->ours_dWdy) * 268435456.0f);
-        edge->u = ours_u + Y * p->ours_dUdy;
-        edge->v = ours_v + Y * p->ours_dVdy;
-        edge->stepU = p->ours_dUdy;
-        edge->stepV = p->ours_dVdy;
+        edge->stepOneOverZ = RoundFloatToInt(p->dOneOverZdy * 268435456.0f);
+        edge->oneOverZ = RoundFloatToInt((oneOverZ0 + Y * p->dOneOverZdy) * 268435456.0f);
+        edge->u = uOverZ0 + Y * p->dUOverZdy;
+        edge->v = vOverZ0 + Y * p->dVOverZdy;
+        edge->stepU = p->dUOverZdy;
+        edge->stepV = p->dVOverZdy;
     }
     else
     {
-        float ours_Toptu = Top->tu;
-        float ours_Toptv = Top->tv;
-        float ours_Bottomtu = Bottom->tu;
-        float ours_Bottomtv = Bottom->tv;
-        float ours_topU = Top->rhw * ours_Toptu;
-        float ours_topV = ours_Toptv * Top->rhw;
-        float ours_dw = (Bottom->rhw - Top->rhw) * ours_inv;
-        float du = (Bottom->rhw * ours_Bottomtu - ours_topU) * ours_inv;
-        float dv = (ours_Bottomtv * Bottom->rhw - ours_topV) * ours_inv;
-        edge->stepLight = RoundFloatToInt(ours_dw * 268435456.0f);
-        edge->light = RoundFloatToInt((Top->rhw + YPrestep * ours_dw) * 268435456.0f);
-        edge->u = ours_topU + du * YPrestep;
-        edge->v = ours_topV + dv * YPrestep;
+        float topU = Top->tu;
+        float topV = Top->tv;
+        float bottomU = Bottom->tu;
+        float bottomV = Bottom->tv;
+        float topUOverZ = Top->rhw * topU;
+        float topVOverZ = topV * Top->rhw;
+        float oneOverZStep = (Bottom->rhw - Top->rhw) * reciprocal;
+        float du = (Bottom->rhw * bottomU - topUOverZ) * reciprocal;
+        float dv = (bottomV * Bottom->rhw - topVOverZ) * reciprocal;
+        edge->stepOneOverZ = RoundFloatToInt(oneOverZStep * 268435456.0f);
+        edge->oneOverZ = RoundFloatToInt((Top->rhw + YPrestep * oneOverZStep) * 268435456.0f);
+        edge->u = topUOverZ + du * YPrestep;
+        edge->v = topVOverZ + dv * YPrestep;
         edge->stepU = du;
         edge->stepV = dv;
     }
-    float ours_z = Top->m_Vec.z * 65535.0f;
-    float ours_dz = (Bottom->m_Vec.z * 65535.0f - ours_z) * ours_inv;
-    edge->fixedStepV = (int)(ours_dz * 65535.0f);
-    edge->fixedV = (uint32)((ours_z + YPrestep * ours_dz) * 65535.0f);
-    float ours_shade = (float)(Top->rgb.r >> 3);
-    float ours_dshade = ((Bottom->rgb.r >> 3) - ours_shade) * ours_inv;
-    edge->fixedStepU = (int)(ours_dshade * 65535.0f);
-    edge->fixedU = (int)(ours_shade * 65535.0f);
+    float depth = Top->m_Vec.z * 65535.0f;
+    float depthStep = (Bottom->m_Vec.z * 65535.0f - depth) * reciprocal;
+    edge->stepDepth = (int)(depthStep * 65535.0f);
+    edge->depth = (uint32)((depth + YPrestep * depthStep) * 65535.0f);
+    float shade = (float)(Top->rgb.r >> 3);
+    float shadeStep = ((Bottom->rgb.r >> 3) - shade) * reciprocal;
+    edge->stepShade = (int)(shadeStep * 65535.0f);
+    edge->shade = (int)(shade * 65535.0f);
     edge->polygon = p;
     dl_Insert((DLink *)&edges[Y], (DLink *)edge);
     return 1;

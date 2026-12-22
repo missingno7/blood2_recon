@@ -21,7 +21,7 @@
 // BINARY_GUIDED, target API inferred from its two cdecl call sites and the
 // matching AVP2 symbol. It samples eight packed light-grid entries and writes
 // only B/G/R; the caller owns the alpha byte.
-W_GETLIGHTVAL_FN void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pRGB)
+W_GETLIGHTVAL_FN void w_GetLightVal(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DVector fSamplePt;
     DVector samples[8];
@@ -30,14 +30,10 @@ W_GETLIGHTVAL_FN void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, Spr
     DVector vInv;
     DVector finalColor;
     int gridCoords[3];
-    SpriteRGB *pBase;
+    DRGBColor *pBase;
 
-    fSamplePt.x = pPos->x - pTable->m_LookupStart.x;
-    fSamplePt.y = pPos->y - pTable->m_LookupStart.y;
-    fSamplePt.z = pPos->z - pTable->m_LookupStart.z;
-    fSamplePt.x *= pTable->m_InvBlockSize.x;
-    fSamplePt.y *= pTable->m_InvBlockSize.y;
-    fSamplePt.z *= pTable->m_InvBlockSize.z;
+    VEC_SUB(fSamplePt, *pPos, pTable->m_LookupStart);
+    VEC_MUL(fSamplePt, fSamplePt, pTable->m_InvBlockSize);
 
     gridCoords[0] = (int)fSamplePt.x;
     gridCoords[1] = (int)fSamplePt.y;

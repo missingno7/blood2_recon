@@ -6,7 +6,7 @@
 // record views, `ours_` routine names and field names below are OURS. The node routine's statement form follows the
 // Shogo 2.2 debug server body of the same routine (as the engine copy, recon/engine/DE/Shared/model_construct.cpp):
 // quat_Slerp (quat_lt1.h), quat_ConvertToMatrixTransposed, MatMul, MAT_SET / MAT_COPY, the saved output pointer.
-// Inline the node routine into model_CreateTransforms2. The out-of-line quaternion conversion is supplied by d3d_model_quat.cpp.
+// Inline the node routine into model_CreateTransforms2. The out-of-line m_Quaternion conversion is supplied by d3d_model_quat.cpp.
 
 // Soft 2.1 84e0, 8920, 9410. Shogo ELF identities. The software
 // build scalarizes the packed point array across iterations (-Qmem).
@@ -16,31 +16,7 @@
 #include "r_common.h"
 #include "matrix_ops.h"
 #include "quat_lt1.h"
-
-// OURS: a seven-float model-animation frame. The D3D bodies index these with a
-// 0x1c-byte stride, read position at +0..+8, and quaternion at +0x0c..+0x18.
-struct OursModelAnimFrame
-{
-    float m_Translation[3];
-    float m_Quaternion[4];
-};
-
-struct OursModelNode;
-
-// OURS: measured node-animation record view (0x34-byte stride in the tree).
-// The two DVectors are used only when the associated ModelNode has flag bit 4: the interpolated scale (diagonal) and
-// translation of an additional matrix (the engine copy's view has the same DVector pair at +0x10 / +0x1c). Member
-// access, not a float array, is what the native -Qip scheduling regions of model_CreateTransforms2 require.
-struct AnimNode_t
-{
-    OursModelNode *m_pNode;            // +0x00
-    uint8 unknown04[0x0c];               // +0x04
-    DVector m_Scale;                   // +0x10
-    DVector m_Translation;             // +0x1c
-    OursModelAnimFrame *m_pKeyFrames;          // +0x28
-    uint32 m_pParent;                    // +0x2c
-    AnimNode_t *m_pChildren;         // +0x30; children are 0x34 bytes apart
-};
+#include "r_model.h"
 
 // OURS: the target reads only these fields from the associated model-node object (SDK 24.2a: child count +0x04,
 // flags +0x36).
@@ -57,15 +33,6 @@ struct OursModelNode
     uint8 unknown2f[5];
     uint32 m_nChildren;                   // +0x34
 #endif
-};
-
-// OURS: the 0x74-byte ModelAnim view evidenced by the inline root record.
-// The root record starts at +0x40; its frame and child pointers are consequently
-// at +0x68 and +0x70.
-struct ModelAnim
-{
-    uint8 unknown00[0x40];
-    AnimNode_t m_RootNode;
 };
 
 // OURS: compile-time layout checks for the measured B2 frame/node records.
@@ -293,19 +260,6 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 // literals sit at 0x59344/0x59348 inside this unit's pool, right after the model_GetNodeTransform packet, and its loop
 // head carries the -O2 alignment pad (mov esi,esi at 0x3f2ae). Called through a plain stack entry from the model draw
 // unit.
-struct Model;
-struct ModelVert_t
-{
-    float m_Pos[3];                 // +0x00
-    float m_U, m_V;                 // +0x0c
-    signed char normalX, normalY, normalZ; // +0x14
-    uint8 m_iNode;                   // +0x17
-    WORD m_iReplaced0, m_iReplaced1;                 // +0x18, +0x1a; role unresolved
-};
-// OURS view of the model record's vertex array (+0x98): the typed member access gives native's base+index store
-// addressing; the byte-offset cast form did not.
-struct OursModelVertexTable { uint8 m_Unknown00[0x98]; ModelVert_t *m_pVertices; };
-typedef char OursAssert_ModelVertexSize[(sizeof(ModelVert_t) == 0x1c) ? 1 : -1];
 
 // BINARY_GUIDED B2 +0x3f200 (364 bytes). The animation frame records and their
 // packed point buffers are represented by measured offsets, not guessed source
@@ -345,7 +299,7 @@ void model_InterpolateDVertices(Model *model, ModelAnim *animA,
             packed[0] = xFixed;
             packed[2] = zFixed;
             packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
-            dst = &((OursModelVertexTable *)model)->m_pVertices[*vertexMap];
+            dst = &model->m_pVerts[*vertexMap];
             dst->m_Pos[0] = (float)packed[0] * (1.0f / 16384.0f);
             dst->m_Pos[1] = (float)packed[1] * (1.0f / 16384.0f);
             dst->m_Pos[2] = (float)packed[2] * (1.0f / 16384.0f);

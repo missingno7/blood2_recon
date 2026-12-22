@@ -1,4 +1,4 @@
-// Shogo soft.ren symbols. Only the perspective pair has native EH frames.
+// Shogo Mac setupmodel.cpp contains the affine edge setup.
 #include "soft_edges.h"
 
 CPolyEdge::CPolyEdge() {}

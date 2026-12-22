@@ -3,10 +3,13 @@
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_bsp_node.h"
+#include "r_world_bsp.h"
+#include "r_world_model.h"
 #include "r_world_geometry.h"
 #include "r_console_vars.h"
 #include "r_lighting.h"
 #include "r_object_queues.h"
+#include "r_object_types.h"
 #include "r_world.h"
 #include "d3d_clip_state.h"
 #include "d3d_texture.h"
@@ -19,46 +22,12 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct Node_t;
-struct WorldBsp_t { uint8 unknown00[0x44]; Node_t *root; };
-struct OursQueueWorldData { WorldBsp_t *current, *original; };
-struct WorldModelInstance_t
-{
-    uint8 unknown00[0x33];
-    uint8 alpha;
-    uint8 unknown34[0xf4];
-    OursQueueWorldData *world;
-    DMatrix transform;
-    DMatrix backTransform;
-};
-struct OursWorldModelLink { DLink link; WorldModelInstance_t *object; };
-typedef char OursAssert_World[(offsetof(WorldModelInstance_t,world)==0x128)?1:-1];
-typedef char OursAssert_Transform[(offsetof(WorldModelInstance_t,transform)==0x12c)?1:-1];
 typedef char OursAssert_Full[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
-typedef char OursAssert_BackTransform[(offsetof(WorldModelInstance_t,backTransform)==0x16c)?1:-1];
 struct SharedTexture;
 struct Surface;
 struct WorldPoly_t;
 struct LightLink;
-
-struct PlaneView
-{
-    DVector m_Normal;
-    float m_Distance;
-};
-
-
-struct DynamicLightView
-{
-    uint8 m_Unknown00[0x30];
-    uint8 m_Red, m_Green, m_Blue;   // +0x30..+0x32
-    uint8 m_Unknown33[5];
-    DVector m_Position;             // +0x38
-    uint8 m_Unknown44[0xe4];
-    float m_Radius;                 // +0x128
-};
-
 
 // SDK texture data is embedded in the node below, as in the panning-sky unit.
 
@@ -234,7 +203,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 // and all three fit, as in the image. The vertex storage is this function's (native frame: it lies below the walk's
 // node stack, the clippers' arrays above); plain D3DTLVERTEX storage viewed as TLVertex, as the image has no
 // array-constructor call. The copy and UV-scale loops use the forms of the other world passes (u/v locals).
-inline void r_DrawTranslucentWorldPoly(WorldPoly_t *pPoly)
+inline void r_DrawWMPoly(WorldPoly_t *pPoly)
 {
 #ifdef D3D_SDK242
     // Shogo Mac r_DrawWMPoly constructs 40 TLVertex instances at 0x157f6c.
@@ -272,7 +241,7 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly_t *pPoly)
 
     pVertices = localVertices;
     d3d_ApplyGouraudPolyLights(pPoly, pVertices, nVertices);
-    g_ClipMask = 0x3f;
+    g_ClipMask = ALL_CLIP_FLAGS;
 #ifdef D3D_SDK242
     if(ours_SetupClippedWorldModelPoly(&pVertices, &nVertices, &g_ViewParams))
 #else
@@ -330,11 +299,11 @@ static void r_RecurseAndDrawWM(Node_t *pNode, int clipMask)
 #else
     (void)clipMask;
     pStack = nodeStack;
-    g_ClipMask = 0x3f;
+    g_ClipMask = ALL_CLIP_FLAGS;
 #endif
     for(;;)
     {
-        while(pNode->m_Flags & 3)
+        while(pNode->m_Flags & (NF_IN|NF_OUT))
         {
             if(pStack == nodeStack)
                 return;
@@ -342,15 +311,15 @@ static void r_RecurseAndDrawWM(Node_t *pNode, int clipMask)
         }
 
 #ifdef D3D_SDK242
-        if(pNode->m_pPoly && !(pNode->m_pPoly->m_pSurface->m_Flags & 4))
-            r_DrawTranslucentWorldPoly(pNode->m_pPoly);
+        if(pNode->m_pPoly && !(pNode->m_pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
+            r_DrawWMPoly(pNode->m_pPoly);
 #else
         WorldPoly_t *pPoly = pNode->m_pPoly;
-        if(pPoly && !(pPoly->m_pSurface->m_Flags & 4))
-            r_DrawTranslucentWorldPoly(pPoly);
+        if(pPoly && !(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
+            r_DrawWMPoly(pPoly);
 #endif
 
-        if(!(pNode->m_Sides[0]->m_Flags & 3))
+        if(!(pNode->m_Sides[0]->m_Flags & (NF_IN|NF_OUT)))
             *pStack++ = pNode->m_Sides[0];
         pNode = pNode->m_Sides[1];
     }
@@ -370,15 +339,15 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
 static inline void ours_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 {
     ViewParams_t *pParams = &g_ViewParams;
-    g_GlobalAlpha = object->alpha;
+    g_GlobalAlpha = object->m_Object.m_ColorA;
     DMatrix savedView = pParams->m_mView;
     DMatrix savedFull = pParams->m_FullTransform;
     // MatMul's destination must not alias its inputs. Saved view is required
     // independently for restoring the camera after each instance.
-    MatMul(&pParams->m_mView, &savedView, &object->transform);
+    MatMul(&pParams->m_mView, &savedView, &object->m_Transform);
     MatMul(&pParams->m_FullTransform,
            &pParams->m_DeviceTimesProjection, &pParams->m_mView);
-    r_RecurseAndDrawWM(object->world->original->root, 0x3f);
+    r_RecurseAndDrawWM(object->m_pWorldData->m_pOriginalBsp->m_RootNode, ALL_CLIP_FLAGS);
     pParams->m_mView = savedView;
     pParams->m_FullTransform = savedFull;
 }
@@ -388,7 +357,7 @@ static inline void ours_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 // Shogo Mac r_DrawWorldModelList__FP5DLink13WorldDrawMode (0x158c64). The existing OURS symbol and int mode ABI
 // are retained here; the original B2 function/type spelling is not independently recovered. Native wrapper 0x35fa0
 // passes the list head (eax) and 1 (edx); -Qip propagates both into this single-caller body. The mode is unread.
-// Mac corroborates next-link caching, alpha, view/full saves, both products, r_RecurseAndDrawWM(root,0x3f),
+// Mac corroborates next-link caching, alpha, view/full saves, both products, r_RecurseAndDrawWM(root,ALL_CLIP_FLAGS),
 // view/full restores, bank free and final dl_TieOff. Retail's second product is spelled directly in the released
 // MatMul equation order below: this reproduces its CSE split and complete native code; the original call/macro
 // boundary remains uncertain.
@@ -398,21 +367,21 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
     (void)unused;
     ViewParams_t *pParams = &g_ViewParams;
     DLink *link, *next;
-    OursWorldModelLink *entry;
+    ObjectLink *entry;
     WorldModelInstance_t *object;
     DMatrix savedView, savedFull;
     link = pList->m_pNext;
     while(link != pList)
     {
         next = link->m_pNext;
-        entry = (OursWorldModelLink *)link->m_pData;
-        object = entry->object;
-        g_GlobalAlpha = object->alpha;
+        entry = (ObjectLink *)link->m_pData;
+        object = (WorldModelInstance_t *)entry->m_pObject;
+        g_GlobalAlpha = object->m_Object.m_ColorA;
         savedView = pParams->m_mView;
         savedFull = pParams->m_FullTransform;
         // MatMul's destination must not alias its inputs. Saved view is required
         // independently for restoring the camera after each instance.
-        MatMul(&pParams->m_mView, &savedView, &object->transform);
+        MatMul(&pParams->m_mView, &savedView, &object->m_Transform);
         // OURS: direct spelling of the released MatMul equations; original call/macro spelling unproven.
         (pParams->m_FullTransform).m[0][0] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][0];
         (pParams->m_FullTransform).m[1][0] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][0];
@@ -433,7 +402,7 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
         (pParams->m_FullTransform).m[1][3] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][3];
         (pParams->m_FullTransform).m[2][3] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][3];
         (pParams->m_FullTransform).m[3][3] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][3];
-        r_RecurseAndDrawWM(object->world->original->root, 0x3f);
+        r_RecurseAndDrawWM(object->m_pWorldData->m_pOriginalBsp->m_RootNode, ALL_CLIP_FLAGS);
         ours_RestoreViewTransforms(&savedView, &savedFull);
         sb_Free(&g_ObjectDrawBank, entry);
         link = next;
@@ -445,8 +414,8 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
     while(link != pList)
     {
         DLink *next = link->m_pNext;
-        OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
-        WorldModelInstance_t *object = entry->object;
+        ObjectLink *entry = (ObjectLink *)link->m_pData;
+        WorldModelInstance_t *object = (WorldModelInstance_t *)entry->m_pObject;
         ours_DrawTranslucentWorldModel(object);
         sb_Free(&g_ObjectDrawBank, entry);
         link = next;
@@ -482,15 +451,15 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
     WorldBsp_t *pBsp;
     DVector vViewPos, *pViewPos = &vViewPos;
 
-    MatVMul_H(&vViewPos, &pWorldModel->backTransform, &g_ViewParams.m_Pos);
-    pBsp = pWorldModel->world->original;
-    g_ClipMask = 0x3f;
+    MatVMul_H(&vViewPos, &pWorldModel->m_BackTransform, &g_ViewParams.m_Pos);
+    pBsp = pWorldModel->m_pWorldData->m_pOriginalBsp;
+    g_ClipMask = ALL_CLIP_FLAGS;
 #endif
-    pNode = pBsp->root;
+    pNode = pBsp->m_RootNode;
     pStack = nodeStack;
     for(;;)
     {
-        while(pNode->m_Flags & 3)
+        while(pNode->m_Flags & (NF_IN|NF_OUT))
         {
             if(pStack == nodeStack)
                 return;
@@ -509,9 +478,9 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
             {
                 if(pPoly->m_pSurface->m_pTexture)
                 {
-                    if(flags & 0x80)
+                    if(flags & SURF_LIGHTMAP)
                         g_LightmapFn(pPoly);
-                    else if(flags & 0x8000)
+                    else if(flags & SURF_PANNINGSKY)
                         g_PanningSkyFn(pPoly);
                     else
                         g_GouraudFn(pPoly);
@@ -521,7 +490,7 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
             }
         }
 
-        if(!(pNode->m_Sides[0]->m_Flags & 3))
+        if(!(pNode->m_Sides[0]->m_Flags & (NF_IN|NF_OUT)))
             *pStack++ = pNode->m_Sides[0];
         pNode = pNode->m_Sides[1];
     }
@@ -538,12 +507,12 @@ static inline void d3d_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
     DVector vViewPos;
     mSavedView = pParams->m_mView;
     mSavedFullTransform = pParams->m_FullTransform;
-    MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->transform);
+    MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->m_Transform);
     MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
 
     r_StartDrawWorld(0);
-    MatVMul_H(&vViewPos, &pWorldModel->backTransform, &pParams->m_Pos);
-    r_RecurseAndRouteWorldPolies(pWorldModel->world->original, &vViewPos, 0x3f);
+    MatVMul_H(&vViewPos, &pWorldModel->m_BackTransform, &pParams->m_Pos);
+    r_RecurseAndRouteWorldPolies(pWorldModel->m_pWorldData->m_pOriginalBsp, &vViewPos, ALL_CLIP_FLAGS);
     r_EndDrawWorld(0);
 
     pParams->m_mView = mSavedView;
@@ -554,7 +523,7 @@ static inline void d3d_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 void d3d_DrawSolidWorldModels()
 {
     DLink *pLink, *pNext;
-    OursWorldModelLink *pEntry;
+    ObjectLink *pEntry;
     WorldModelInstance_t *pWorldModel;
 #ifndef D3D_SDK242
     ViewParams_t *pParams = &g_ViewParams;
@@ -564,16 +533,16 @@ void d3d_DrawSolidWorldModels()
     pLink = g_SolidWorldModels.m_pNext;
     while(pLink != &g_SolidWorldModels)
     {
-        pEntry = (OursWorldModelLink *)pLink->m_pData;
+        pEntry = (ObjectLink *)pLink->m_pData;
         pNext = pLink->m_pNext;
-        pWorldModel = pEntry->object;
+        pWorldModel = (WorldModelInstance_t *)pEntry->m_pObject;
 
 #ifdef D3D_SDK242
         d3d_DrawSolidWorldModel(pWorldModel);
 #else
         mSavedView = pParams->m_mView;
         mSavedFullTransform = pParams->m_FullTransform;
-        MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->transform);
+        MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->m_Transform);
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
 
         r_StartDrawWorld(0);

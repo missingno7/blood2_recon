@@ -1,18 +1,10 @@
-// Blood II reconstruction -- LT1 software renderer: texture unit, the release side (slots UnbindTexture and
-// QueryDeletePalette, the texture-data free helper) and the current-texture setters, the palette-table release.
-// Soft.ren 2.1 texture setup and lifecycle, with counterparts in SDK 24.2a (see the manifest).
-// The Shogo Mac software renderer calls this unit
-// soft_texture.cpp (its traceback names r_SetTexture, r_SetTexturePolygon, r_DisableTexture,
-// r_FreePaletteTables, dl_InitList/dl_RemoveAt in this unit: SIBLING_SYMBOL, docs/sibling_symbols.md); our names keep
-// the d3d_ prefix of the slot functions.
-// OURS: written from the binary. UnbindTexture and the helper are the compiler-pin shapes (recon/renderer_pin/
-// soft_slots.c: -Qip gives the helper its register entry 0x255c4); the converted texture is a dalloc'ed block linked
-// into g_Textures through a DLink at its start, palettes keep their texture lists the same way (DLink at +0x4000 of the
-// converted palette). Layouts and names ours.
+// Shogo Mac soft_texture.cpp contains the software texture manager.
+// Converted textures are stored in 4x4 tiles. Each palette has 32 brightness ramps.
 #include "r_slots.h"
 #include "r_shared_texture.h"
 #include "r_texture_data.h"
 #include "soft_raster.h"
+#include "soft_scanline.h"
 #include <math.h>
 #include <string.h>
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter
@@ -26,7 +18,10 @@ struct RPaletteColor
 // The sentinels are already self-linked in the retail image's data section.
 DECLARE_DLIST(g_PaletteTables)
 DECLARE_DLINK(g_Textures)
-extern void				*g_MipData[4];			// 0x10037af0 (ours)
+// Shogo's g_MipmapMuls and the four IEEE words at soft.ren 0x37af0.
+float g_MipmapMuls[4] = {1.0f, 0.5f, 0.25f, 0.125f};
+TexInfo_t g_CurrentTexture;
+TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;
 extern int				g_CV_BrightRamps;		// 0x1003bae4 "BrightRamps"
 extern float			g_CV_SoftBrightScale;	// 0x1003bb30 "SoftBrightScale"
 float					g_LastBrightScale = 1.0f;		// 0x10037b1c (ours)
@@ -84,15 +79,6 @@ int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 	return 1;
 }
 
-// The polygon of the span drawers (ours: only the texture fields).
-struct _SLPolygon
-{
-	uint32			m_Unknown00[16];
-	SoftTexture_t		*m_pTexture;			// +0x40
-	int				m_MipLevel;				// +0x44
-};
-
-#define TEXMIN(a, b)	((a) < (b) ? (a) : (b))
 
 int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
 {
@@ -109,7 +95,7 @@ int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
 
 	g_CurrentTexture.m_MipLevel = iMipmap;
 	g_pCurrentTexture = &g_CurrentTexture;
-	g_CurrentTexture.m_pData = g_CurrentTexture.m_pData2 = g_MipData[iMipmap];
+	g_CurrentTexture.m_MipVScale = g_CurrentTexture.m_MipUScale = g_MipmapMuls[iMipmap];
 	return 1;
 }
 
@@ -120,13 +106,13 @@ int d3d_SetTexturePolygon(_SLPolygon *pPoly, SharedTexture *pTexture, int nUnuse
 	if(!pPoly || !pTexture)
 		return 0;
 
-	pPoly->m_pTexture = pTexture->m_pRenderData;
-	iLevel = TEXMIN(iMipmap, pPoly->m_pTexture->m_nMipmaps - 1);
-	if(!pPoly->m_pTexture)
+	pPoly->texInfo.m_pTexture = pTexture->m_pRenderData;
+	iLevel = DMIN(iMipmap, pPoly->texInfo.m_pTexture->m_nMipmaps - 1);
+	if(!pPoly->texInfo.m_pTexture)
 		return 0;
 
-	g_CurrentTexture.m_pData = g_CurrentTexture.m_pData2 = g_MipData[iLevel];
-	pPoly->m_MipLevel = iLevel;
+	g_CurrentTexture.m_MipVScale = g_CurrentTexture.m_MipUScale = g_MipmapMuls[iLevel];
+	pPoly->texInfo.m_MipLevel = iLevel;
 	return 1;
 }
 
@@ -138,14 +124,14 @@ void d3d_DisableTexture()
 void d3d_FreePaletteTables()
 {
 	DLink *pCur, *pNext;
-	char *pTable;
+	PaletteTable_t *pTable;
 
 	pCur = g_PaletteTables.m_Head.m_pNext;
 	while(pCur != &g_PaletteTables.m_Head)
 	{
 		pNext = pCur->m_pNext;
-		pTable = (char*)pCur->m_pData;
-		g_pStruct->SetPaletteUnknown(*(DEPalette_t**)(pTable + 0x400c), 0);
+		pTable = (PaletteTable_t*)pCur->m_pData;
+		g_pStruct->SetPaletteUnknown(pTable->m_pPalette, 0);
 		dfree(pTable);
 		pCur = pNext;
 	}
@@ -154,7 +140,7 @@ void d3d_FreePaletteTables()
 }
 
 // Builds the 32 brightness ramps of a palette (Shogo Linux / Mac name r_CalcRamps). With BrightRamps every ramp is the
-// full colour (the green channel is taken from the blue byte there, as in the binary).
+// full colour. This path also takes its green component from the blue byte.
 // SDK 22258 and 22279 mask the components to WORD before shifting.
 // The two RGB arrays follow the 12-byte strides in both the Mac and PE loops.
 static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
@@ -277,16 +263,13 @@ static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 	return pTable;
 }
 
-// Retail 251df and 25433 add the row to the source before indexing x.
-// The destination is a 4x4 tile, then a pixel inside the tile. The same
-// terms occur in g_dwTChunkLookupX and g_dwTChunkLookupY below.
+// OURS: locate the 4x4 tile, then the pixel inside it. The scanline lookup tables
+// below precompute the same X and Y offsets.
 #define ours_TileAddress(dest, x, y, shift) \
 	((dest) + (((x) >> 2) << 4) + ((x) & 3) + ((y) & 3) * 4 + (((y) >> 2) << (shift)))
 
-// Create and convert are separate in Shogo Linux/Mac and inlined into the
-// retail Windows BindTexture slot.
-// Windows preserves the alpha cutoff before the palette lookup and the mip
-// count across conversion (24ff8, 2556f). The helper parameters are inferred.
+// With a packed alpha mask, two pixels share each byte. Pixels below the cutoff
+// become texel zero, which the chroma-key span leaves transparent.
 static inline void r_ConvertTextureData(SoftTexture_t *pTex, TextureData_t *pData, int alphaRef, uint32 nMips)
 {
 	uint8 *pDest, *pSrc, *pAlpha, *pCopyDest;
@@ -443,8 +426,8 @@ void r_UpdateBrightScale()
 
 // Shogo's software texture manager initializes its 4-by-4 tile tables
 // and ties off the two lists (Blood II soft.ren 0x25e50).
-extern uint32 g_dwTChunkLookupX[256];
-extern uint32 g_dwTChunkLookupY[15][256];
+// Native soft.ren tables at 0x5c654 and 0x60254.
+uint32 g_dwTChunkLookupX[256], g_dwTChunkLookupY[15][256];
 
 int r_InitSoftTMan()
 {

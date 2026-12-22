@@ -99,7 +99,7 @@ inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
     RTexture_t *pTexture;
     if(pShared->m_pRenderData)
     {
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
         if(g_CurTex[g_NormalTextureStage]==pTexture)
             return 1;
@@ -108,7 +108,7 @@ inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
     {
         if(!r_InternalSetTexture(pShared))
             return 0;
-        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pNode=pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
     }
     int stage=g_NormalTextureStage;
@@ -275,7 +275,7 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
 
     if(TransformClipProject(&vertices,&count,&g_ViewParams,0))
     {
-        surface=*(Surface **)((uint8 *)pPoly+0x10);
+        surface=pPoly->m_pSurface;
         if(!r_BindGouraudTexture(surface->m_pTexture,g_NormalTextureStage))
         {
             r_ReallyDrawFlatPoly(pPoly);
@@ -346,21 +346,14 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
     }
 }
 
-// B2 RVA 0x24160 is a queue-flush wrapper in this existing TU; definition is
-// absent there. The queue record labels and this role name are OURS.
-struct GouraudQueueGroup
-{
-    SharedTexture *m_pTexture;
-    PolyQ_t *m_pPolies;
-    GouraudQueueGroup *m_pNext;
-};
-extern PolyQ_t *g_GouraudQHead; // The runtime value is a texture-group list; preserve the existing declaration type.
+// The queued Gouraud polygons, grouped by texture (queue slot 1 of the SharedTexture).
+extern TextureQ_t *g_GouraudQHead;
 void r_DrawGouraudPolies()
 {
-    GouraudQueueGroup *pGroup=(GouraudQueueGroup *)g_GouraudQHead;
+    TextureQ_t *pGroup=g_GouraudQHead;
     while(pGroup)
     {
-        GouraudQueueGroup *pNextGroup=pGroup->m_pNext;
+        TextureQ_t *pNextGroup=pGroup->m_pNext;
         PolyQ_t *pItem=pGroup->m_pPolies;
         while(pItem)
         {
@@ -370,31 +363,27 @@ void r_DrawGouraudPolies()
             sb_Free(&g_PolyQBank,pItem);
             pItem=pNext;
         }
-        *(void **)((uint8 *)pGroup->m_pTexture+0x1c)=0;
+        pGroup->m_pTexture->m_pQueues[1]=0;
         sb_Free(&g_TextureQBank,pGroup);
         pGroup=pNextGroup;
     }
     g_GouraudQHead=0;
 }
 
-// OURS: recovered queue producer B2 +0x22a20/192, SDK +0x213b0/192.
-// Both images use the second SharedTexture queue slot (+0x1c), distinct
-// from the lightmap/base-texture queue at +0x18. The native release path
-// does not guard either bank-allocation failure before writing the entry.
+// B2 +0x22a20, SDK +0x213b0. Gouraud polygons use the second SharedTexture queue slot, apart from the
+// lightmap/base-texture queue of slot 0. Neither bank allocation is checked.
 void r_QueueGouraudPoly(WorldPoly_t *poly)
 {
-    Surface *surface = *(Surface **)((uint8 *)poly + 0x10);
-    SharedTexture *texture = surface->m_pTexture;
-    GouraudQueueGroup **cache = (GouraudQueueGroup **)((uint8 *)texture + 0x1c);
-    GouraudQueueGroup *group = *cache;
+    SharedTexture *texture = poly->m_pSurface->m_pTexture;
+    TextureQ_t *group = texture->m_pQueues[1];
     if (!group)
     {
-        group = (GouraudQueueGroup *)sb_Allocate(&g_TextureQBank);
+        group = (TextureQ_t *)sb_Allocate(&g_TextureQBank);
         group->m_pTexture = texture;
-        *cache = group;
+        texture->m_pQueues[1] = group;
         group->m_pPolies = 0;
-        group->m_pNext = (GouraudQueueGroup *)g_GouraudQHead;
-        g_GouraudQHead = (PolyQ_t *)group;
+        group->m_pNext = g_GouraudQHead;
+        g_GouraudQHead = group;
     }
     PolyQ_t *entry = (PolyQ_t *)sb_Allocate(&g_PolyQBank);
     entry->m_pNext = group->m_pPolies;
