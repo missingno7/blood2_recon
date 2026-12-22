@@ -358,7 +358,6 @@ src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_draw.cpp	2	14	20
 src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	2	19	22
 src/renderer/common/common_stuff.cpp	adapted	GPL-2.0-or-later		7	30	38
-src/renderer/common/drawmodel.cpp	jupiter	GPL-2.0-or-later		0	0	0
 src/renderer/common/drawobjects.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/drawobjects.cpp	0	32	30
 src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		1	5	5
 src/renderer/common/lt1_light_grid.h	project	GPL-2.0-or-later		0	0	8
