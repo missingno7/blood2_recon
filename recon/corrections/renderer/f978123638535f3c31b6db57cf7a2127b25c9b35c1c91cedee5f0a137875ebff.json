@@ -1,0 +1,1850 @@
+{
+ "scope": "native inventory",
+ "kind": "inventory-only",
+ "tus": [],
+ "row_changes": [],
+ "strict_rows": {
+  "Client.exe": 2434,
+  "d3d.ren": 391,
+  "d3d.ren@sdk24.2a": 347,
+  "ima.dll": 93,
+  "Server.dll": 1711,
+  "soft.ren": 273,
+  "soft.ren@sdk24.2a": 165,
+  "softsnd.dll": 182
+ },
+ "correction": {
+  "record": "recon/corrections/renderer/f978123638535f3c31b6db57cf7a2127b25c9b35c1c91cedee5f0a137875ebff.json",
+  "sha256": "f978123638535f3c31b6db57cf7a2127b25c9b35c1c91cedee5f0a137875ebff",
+  "content": {
+   "version": 1,
+   "suite": "renderer",
+   "base": {
+    "recon/manifests/renderer.json": "795fea151114b0b3d6649fc34ef7f66a6e616600bc7400efad9ec238d20d78d0"
+   },
+   "description": "Intel and Microsoft library functions of soft.ren 2.1",
+   "ops": [
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: floor.omu section 8.",
+     "classification": {
+      "rva": "0x28630",
+      "size": 153,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "floor.omu",
+      "section": 8,
+      "section_rva": "0x28630",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: floor.omu section 8.",
+     "classification": {
+      "rva": "0x286c9",
+      "size": 7,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "floor.omu",
+      "section": 8,
+      "section_rva": "0x28630",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: floor.omu section 9.",
+     "classification": {
+      "rva": "0x286d0",
+      "size": 31,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "floor.omu",
+      "section": 9,
+      "section_rva": "0x286d0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: f_sin.omu section 1.",
+     "classification": {
+      "rva": "0x286f0",
+      "size": 38,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "f_sin.omu",
+      "section": 1,
+      "section_rva": "0x286f0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: f_cos.omu section 1.",
+     "classification": {
+      "rva": "0x28720",
+      "size": 38,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "f_cos.omu",
+      "section": 1,
+      "section_rva": "0x28720",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: modf.omu section 8.",
+     "classification": {
+      "rva": "0x28750",
+      "size": 191,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "libmmt.lib",
+      "member": "modf.omu",
+      "section": 8,
+      "section_rva": "0x28750",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: new.obj section 1. It calls __nh_malloc.",
+     "classification": {
+      "rva": "0x28810",
+      "size": 16,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\new.obj",
+      "section": 1,
+      "section_rva": "0x28810",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: delete.obj section 1. It calls _free.",
+     "classification": {
+      "rva": "0x28820",
+      "size": 14,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\delete.obj",
+      "section": 1,
+      "section_rva": "0x28820",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: fpinit.obj section 5.",
+     "classification": {
+      "rva": "0x28850",
+      "size": 1,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\fpinit.obj",
+      "section": 5,
+      "section_rva": "0x28850",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: atox.obj section 3. It calls _atol.",
+     "classification": {
+      "rva": "0x28b80",
+      "size": 14,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\atox.obj",
+      "section": 3,
+      "section_rva": "0x28b80",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: trnsctrl.obj section 2. It lies between the other sections of the same member. The three _CallMemberFunction bodies are identical.",
+     "classification": {
+      "rva": "0x292f0",
+      "size": 7,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\trnsctrl.obj",
+      "section": 2,
+      "section_rva": "0x292f0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: mlock.obj section 10.",
+     "classification": {
+      "rva": "0x2a5c0",
+      "size": 40,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 10,
+      "section_rva": "0x2a5c0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: mlock.obj section 11.",
+     "classification": {
+      "rva": "0x2a5f0",
+      "size": 54,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 11,
+      "section_rva": "0x2a5f0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: mlock.obj section 12.",
+     "classification": {
+      "rva": "0x2a630",
+      "size": 40,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\mlock.obj",
+      "section": 12,
+      "section_rva": "0x2a630",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: initcoll.obj section 1. The locale table at 0x39fd0 points to it. __init_dummy and __init_collate have the same bytes.",
+     "classification": {
+      "rva": "0x2bae0",
+      "size": 3,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\initcoll.obj",
+      "section": 1,
+      "section_rva": "0x2bae0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: crt0dat.obj section 14.",
+     "classification": {
+      "rva": "0x2d4b0",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0dat.obj",
+      "section": 14,
+      "section_rva": "0x2d4b0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: crt0dat.obj section 16.",
+     "classification": {
+      "rva": "0x2d4c0",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0dat.obj",
+      "section": 16,
+      "section_rva": "0x2d4c0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: dllmain.obj section 1.",
+     "classification": {
+      "rva": "0x2e390",
+      "size": 8,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\dllmain.obj",
+      "section": 1,
+      "section_rva": "0x2e390",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: intrncvt.obj section 18.",
+     "classification": {
+      "rva": "0x2ed40",
+      "size": 24,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 18,
+      "section_rva": "0x2ed40",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: intrncvt.obj section 20.",
+     "classification": {
+      "rva": "0x2ed60",
+      "size": 24,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 20,
+      "section_rva": "0x2ed60",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: intrncvt.obj section 28. It calls __ld12tof, so it is __atoflt.",
+     "classification": {
+      "rva": "0x2edc0",
+      "size": 56,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+      "section": 28,
+      "section_rva": "0x2edc0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: crt0fp.obj section 1.",
+     "classification": {
+      "rva": "0x2eff0",
+      "size": 11,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\crt0fp.obj",
+      "section": 1,
+      "section_rva": "0x2eff0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: lseek.obj section 1.",
+     "classification": {
+      "rva": "0x2f3b0",
+      "size": 114,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\lseek.obj",
+      "section": 1,
+      "section_rva": "0x2f3b0",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: validate.obj section 1.",
+     "classification": {
+      "rva": "0x31020",
+      "size": 32,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\validate.obj",
+      "section": 1,
+      "section_rva": "0x31020",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: validate.obj section 3.",
+     "classification": {
+      "rva": "0x31040",
+      "size": 32,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\validate.obj",
+      "section": 3,
+      "section_rva": "0x31040",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    },
+    {
+     "op": "classify",
+     "module": "soft.ren",
+     "reason": "Compiler library code: strchr.obj section 1.",
+     "classification": {
+      "rva": "0x32f30",
+      "size": 5,
+      "old": "UNKNOWN",
+      "new": "THIRD_PARTY_EXTERNAL"
+     },
+     "evidence": {
+      "archive": "LIBCMT.LIB",
+      "member": "build\\intel\\mt_obj\\strchr.obj",
+      "section": 1,
+      "section_rva": "0x32f30",
+      "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e"
+     }
+    }
+   ]
+  },
+  "proofs": [
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28630",
+     "size": 153,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "floor.omu",
+    "member_sha256": "fa09732869375db961c059132df97a0dedceb6a24be14373bdcb076ea3c18bfc",
+    "section": 8,
+    "section_rva": "0x28630",
+    "section_size": 160,
+    "section_sha256": "b68af57c6433aa004c723eda1399a0be4dd49bb31e83e15e84a87cd4db77aab2",
+    "fixups": 8,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28630",
+     "size": 153,
+     "sha256": "d68e005cf1d0d3b1bd5c47fb1070e3a5e36a02cd1aa8a1bc1beb8c7144ec5dba",
+     "prefix": "8d54240483ec24dd442428dd05984606",
+     "suffix": "dd1c2489542408e88b000000ddd8ebe4",
+     "highlow": [
+      "0x2863d",
+      "0x28645",
+      "0x28656",
+      "0x2866a",
+      "0x28697",
+      "0x286a1"
+     ],
+     "references": {
+      "0x28630": [
+       [
+        "E8",
+        "0x11d4"
+       ],
+       [
+        "E8",
+        "0x11f7"
+       ],
+       [
+        "E8",
+        "0x121a"
+       ],
+       [
+        "E8",
+        "0x1eb6"
+       ],
+       [
+        "E8",
+        "0x1ecf"
+       ],
+       [
+        "E8",
+        "0x1ee8"
+       ],
+       [
+        "E8",
+        "0xe402"
+       ],
+       [
+        "E8",
+        "0xe42f"
+       ],
+       [
+        "E8",
+        "0xe45c"
+       ],
+       [
+        "E8",
+        "0x1f934"
+       ],
+       [
+        "E8",
+        "0x1f95c"
+       ],
+       [
+        "E8",
+        "0x1f981"
+       ],
+       [
+        "E8",
+        "0x286e0"
+       ]
+      ],
+      "0x286c9": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x286c9",
+     "size": 7,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "floor.omu",
+    "member_sha256": "fa09732869375db961c059132df97a0dedceb6a24be14373bdcb076ea3c18bfc",
+    "section": 8,
+    "section_rva": "0x28630",
+    "section_size": 160,
+    "section_sha256": "b68af57c6433aa004c723eda1399a0be4dd49bb31e83e15e84a87cd4db77aab2",
+    "fixups": 8,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x286c9",
+     "size": 7,
+     "sha256": "7ed36823551543a1c005db886c0d0adf0c73e183762f300d02b261a3f6ef3130",
+     "prefix": "8db42600000000",
+     "suffix": "8db42600000000",
+     "highlow": [],
+     "references": {
+      "0x286c9": [],
+      "0x286d0": [
+       [
+        "E8",
+        "0xa375"
+       ],
+       [
+        "E8",
+        "0xa47d"
+       ],
+       [
+        "E8",
+        "0xa51b"
+       ],
+       [
+        "E8",
+        "0xa5ba"
+       ],
+       [
+        "E8",
+        "0x12b87"
+       ],
+       [
+        "E8",
+        "0x12ba3"
+       ],
+       [
+        "E8",
+        "0x12c77"
+       ],
+       [
+        "E8",
+        "0x14c07"
+       ],
+       [
+        "E8",
+        "0x14c1c"
+       ],
+       [
+        "E8",
+        "0x14d1a"
+       ],
+       [
+        "E8",
+        "0x19ead"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x286d0",
+     "size": 31,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "floor.omu",
+    "member_sha256": "fa09732869375db961c059132df97a0dedceb6a24be14373bdcb076ea3c18bfc",
+    "section": 9,
+    "section_rva": "0x286d0",
+    "section_size": 32,
+    "section_sha256": "dcf044606fef91af8065c2aaf4dc2197a44bb05e08aca6b5587413ec2a941652",
+    "fixups": 3,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x286d0",
+     "size": 31,
+     "sha256": "9746cf15804a2207785c562bb1e55a8c015ddf85ab96ec9443832257666bfb95",
+     "prefix": "83ec0cdd05b0460610dc642410dd1c24",
+     "suffix": "24e84bffffffdc2db046061083c40cc3",
+     "highlow": [
+      "0x286d5",
+      "0x286e7"
+     ],
+     "references": {
+      "0x286d0": [
+       [
+        "E8",
+        "0xa375"
+       ],
+       [
+        "E8",
+        "0xa47d"
+       ],
+       [
+        "E8",
+        "0xa51b"
+       ],
+       [
+        "E8",
+        "0xa5ba"
+       ],
+       [
+        "E8",
+        "0x12b87"
+       ],
+       [
+        "E8",
+        "0x12ba3"
+       ],
+       [
+        "E8",
+        "0x12c77"
+       ],
+       [
+        "E8",
+        "0x14c07"
+       ],
+       [
+        "E8",
+        "0x14c1c"
+       ],
+       [
+        "E8",
+        "0x14d1a"
+       ],
+       [
+        "E8",
+        "0x19ead"
+       ]
+      ],
+      "0x286ef": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x286f0",
+     "size": 38,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "f_sin.omu",
+    "member_sha256": "c08abfbaabdbbeacb470f5b101e1641605415df519fef5c58d75f15ce2db16fa",
+    "section": 1,
+    "section_rva": "0x286f0",
+    "section_size": 38,
+    "section_sha256": "1be750af94d54c4b30913af32e5e44a9d2aea4851fcc6fa5d40978675b956aff",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x286f0",
+     "size": 38,
+     "sha256": "1be750af94d54c4b30913af32e5e44a9d2aea4851fcc6fa5d40978675b956aff",
+     "prefix": "dd442404d9fe9bdfe09e0f8a01000000",
+     "suffix": "10d9c9d9f59bdfe09e7af8ddd9d9fec3",
+     "highlow": [
+      "0x28703"
+     ],
+     "references": {
+      "0x286f0": [],
+      "0x28716": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28720",
+     "size": 38,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "f_cos.omu",
+    "member_sha256": "79c6101e1c59e5ae837b8b19094fc00df92e626e6fff7f9836c47f32619c37bb",
+    "section": 1,
+    "section_rva": "0x28720",
+    "section_size": 38,
+    "section_sha256": "942718048fcfcc4e448907bf1c179a7e370bc02a31ee0d482025c3be23bb6958",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28720",
+     "size": 38,
+     "sha256": "942718048fcfcc4e448907bf1c179a7e370bc02a31ee0d482025c3be23bb6958",
+     "prefix": "dd442404d9ff9bdfe09e0f8a01000000",
+     "suffix": "10d9c9d9f59bdfe09e7af8ddd9d9ffc3",
+     "highlow": [
+      "0x28733"
+     ],
+     "references": {
+      "0x28720": [],
+      "0x28746": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28750",
+     "size": 191,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "libmmt.lib",
+    "archive_sha256": "0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723",
+    "member": "modf.omu",
+    "member_sha256": "242d29ef8eaf5f96f8cca18dc06ac498a69620f9a60adc53c6bfa63d16a973dd",
+    "section": 8,
+    "section_rva": "0x28750",
+    "section_size": 192,
+    "section_sha256": "0bcd735451ac9bb954b7a4ead62808d6a15f235dd399172fc97ecb5ac9116a73",
+    "fixups": 5,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28750",
+     "size": 191,
+     "sha256": "edefe3ef9701c461ac6f9499b635e81fd151f24749e6a6e658e206641a4612a7",
+     "prefix": "5383ec0833c08b542414dd44241081fa",
+     "suffix": "10dd1a7406dc2dc046061083c4085bc3",
+     "highlow": [
+      "0x28768",
+      "0x2879a",
+      "0x287e4",
+      "0x287fc",
+      "0x28806"
+     ],
+     "references": {
+      "0x28750": [
+       [
+        "E8",
+        "0x28679"
+       ],
+       [
+        "E8",
+        "0x286c0"
+       ]
+      ],
+      "0x2880f": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28810",
+     "size": 16,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\new.obj",
+    "member_sha256": "b0e2504fc9450261bd9d8fdb10d6014a4344242bbba0ea17b74a7f219703b25c",
+    "section": 1,
+    "section_rva": "0x28810",
+    "section_size": 16,
+    "section_sha256": "f0db26fd80de2fbdbe2866b5d6fea5f53477694359e6add278b00790d3695573",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28810",
+     "size": 16,
+     "sha256": "f0db26fd80de2fbdbe2866b5d6fea5f53477694359e6add278b00790d3695573",
+     "prefix": "8b4424046a0150e8a400000083c408c3",
+     "suffix": "8b4424046a0150e8a400000083c408c3",
+     "highlow": [],
+     "references": {
+      "0x28810": [
+       [
+        "E8",
+        "0x135a3"
+       ],
+       [
+        "E8",
+        "0x15afd"
+       ]
+      ],
+      "0x28820": [
+       [
+        "E8",
+        "0x774b"
+       ],
+       [
+        "E8",
+        "0x77a2"
+       ],
+       [
+        "E8",
+        "0x7b92"
+       ],
+       [
+        "E8",
+        "0x96bb"
+       ],
+       [
+        "E8",
+        "0x970b"
+       ],
+       [
+        "E8",
+        "0x9c82"
+       ],
+       [
+        "E8",
+        "0x1101f"
+       ],
+       [
+        "E8",
+        "0x1133f"
+       ],
+       [
+        "E8",
+        "0x11429"
+       ],
+       [
+        "E8",
+        "0x13642"
+       ],
+       [
+        "E8",
+        "0x15cb6"
+       ],
+       [
+        "E8",
+        "0x2683b"
+       ],
+       [
+        "E8",
+        "0x26b8b"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28820",
+     "size": 14,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\delete.obj",
+    "member_sha256": "ef6befde9b098dd557abe36d17ff13134a528a16877e12c73795e9cc0b5ef2d4",
+    "section": 1,
+    "section_rva": "0x28820",
+    "section_size": 16,
+    "section_sha256": "405dec59902aa33be99162870bf5c3901ee8a9bd76dcdfc6f409314161569686",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28820",
+     "size": 14,
+     "sha256": "9b76ae63d064d2179cb17a9502f35a49a8cf3b96d56cad39037c0d90f70f93d5",
+     "prefix": "8b44240450e84602000083c404c3",
+     "suffix": "8b44240450e84602000083c404c3",
+     "highlow": [],
+     "references": {
+      "0x28820": [
+       [
+        "E8",
+        "0x774b"
+       ],
+       [
+        "E8",
+        "0x77a2"
+       ],
+       [
+        "E8",
+        "0x7b92"
+       ],
+       [
+        "E8",
+        "0x96bb"
+       ],
+       [
+        "E8",
+        "0x970b"
+       ],
+       [
+        "E8",
+        "0x9c82"
+       ],
+       [
+        "E8",
+        "0x1101f"
+       ],
+       [
+        "E8",
+        "0x1133f"
+       ],
+       [
+        "E8",
+        "0x11429"
+       ],
+       [
+        "E8",
+        "0x13642"
+       ],
+       [
+        "E8",
+        "0x15cb6"
+       ],
+       [
+        "E8",
+        "0x2683b"
+       ],
+       [
+        "E8",
+        "0x26b8b"
+       ]
+      ],
+      "0x2882e": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28850",
+     "size": 1,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\fpinit.obj",
+    "member_sha256": "fd9d2303c932cfce2ae53fd34887118c1b56a864241667e224924510793471f7",
+    "section": 5,
+    "section_rva": "0x28850",
+    "section_size": 16,
+    "section_sha256": "499f1f307c1cb989f968a6b7fcaec591e1828877223d0b0e7e8e8b76cde8c9ca",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28850",
+     "size": 1,
+     "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+     "prefix": "c3",
+     "suffix": "c3",
+     "highlow": [],
+     "references": {
+      "0x28850": [
+       [
+        "HIGHLOW",
+        "0x37c6c"
+       ],
+       [
+        "HIGHLOW",
+        "0x37c70"
+       ]
+      ],
+      "0x28851": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x28b80",
+     "size": 14,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\atox.obj",
+    "member_sha256": "e0e3fbaeab60b992bc0e727bcebdf4d7d34f9dcf2ee53b090b002564914bb83f",
+    "section": 3,
+    "section_rva": "0x28b80",
+    "section_size": 16,
+    "section_sha256": "50bb0ab4004093fa57f884346a1b18b8271e68e2394ace5534894f07830696b5",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x28b80",
+     "size": 14,
+     "sha256": "5eb0d3cfbe2f5ab45ec31827ecdaddf76df05ca2148729d7b1ce95ea9e9d0ba2",
+     "prefix": "8b44240450e856ffffff83c404c3",
+     "suffix": "8b44240450e856ffffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x28b80": [
+       [
+        "E8",
+        "0x45c1"
+       ]
+      ],
+      "0x28b8e": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x292f0",
+     "size": 7,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\trnsctrl.obj",
+    "member_sha256": "5819b5330bb4b10e4484fbb654c268808150e16e20ba44537fe0967b3546b27f",
+    "section": 2,
+    "section_rva": "0x292f0",
+    "section_size": 7,
+    "section_sha256": "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x292f0",
+     "size": 7,
+     "sha256": "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65",
+     "prefix": "5859870424ffe0",
+     "suffix": "5859870424ffe0",
+     "highlow": [],
+     "references": {
+      "0x292f0": [
+       [
+        "E8",
+        "0x2ce50"
+       ],
+       [
+        "E8",
+        "0x2ce6d"
+       ],
+       [
+        "E8",
+        "0x2cef3"
+       ]
+      ],
+      "0x292f7": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2a5c0",
+     "size": 40,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 10,
+    "section_rva": "0x2a5c0",
+    "section_size": 48,
+    "section_sha256": "75361b7da8f62256640c9e34b848ab179f10467f7756d6b9e5496f057968f4df",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2a5c0",
+     "size": 40,
+     "sha256": "64bed27f416c61e948cd46a93bf0b527185bb9a80ab5a2cbf4f544504a087cf6",
+     "prefix": "558bec8b450883f8147d0e83c01c50e8",
+     "suffix": "c38b450c83c02050ff15584003105dc3",
+     "highlow": [
+      "0x2a5e2"
+     ],
+     "references": {
+      "0x2a5c0": [
+       [
+        "E8",
+        "0x2bf56"
+       ],
+       [
+        "E8",
+        "0x2c389"
+       ]
+      ],
+      "0x2a5e8": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2a5f0",
+     "size": 54,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 11,
+    "section_rva": "0x2a5f0",
+    "section_size": 64,
+    "section_sha256": "8bc5cec98dbb6b3d27affbce83d3a3ad5bf10a17983ee27d881452f3d27e6105",
+    "fixups": 5,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2a5f0",
+     "size": 54,
+     "sha256": "3b21e7758a97b89f382dfc7f32c75b25835e01889081448943d787bbb9e9163a",
+     "prefix": "558bec8b45083d08a30310721d3d68a5",
+     "suffix": "c4045dc383c02050ff155c4003105dc3",
+     "highlow": [
+      "0x2a5f7",
+      "0x2a5fe",
+      "0x2a605",
+      "0x2a620"
+     ],
+     "references": {
+      "0x2a5f0": [
+       [
+        "E8",
+        "0x28f1a"
+       ],
+       [
+        "E8",
+        "0x28f7a"
+       ],
+       [
+        "E8",
+        "0x29110"
+       ]
+      ],
+      "0x2a626": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2a630",
+     "size": 40,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\mlock.obj",
+    "member_sha256": "0efcc07adb74cb4df195702cd2b556426ac2618d1f3ea7b5e9926cd07a46c9b7",
+    "section": 12,
+    "section_rva": "0x2a630",
+    "section_size": 48,
+    "section_sha256": "f7f7ca279c22871707bc82fa94a2b9a73f30aa5a9f857cacf0994c278ddb56f7",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2a630",
+     "size": 40,
+     "sha256": "0be2a64904af5171a6f9658d0cfa0e318f60735e8ae61d7c7a49cd0372ace449",
+     "prefix": "558bec8b450883f8147d0e83c01c50e8",
+     "suffix": "c38b450c83c02050ff155c4003105dc3",
+     "highlow": [
+      "0x2a652"
+     ],
+     "references": {
+      "0x2a630": [
+       [
+        "E8",
+        "0x2bf6e"
+       ],
+       [
+        "E8",
+        "0x2c3de"
+       ]
+      ],
+      "0x2a658": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2bae0",
+     "size": 3,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\initcoll.obj",
+    "member_sha256": "41d5a1448a7a1a6ddf7493e1a8c74fa196af487cf1ffe60bdced7f7a4798e287",
+    "section": 1,
+    "section_rva": "0x2bae0",
+    "section_size": 16,
+    "section_sha256": "33cb7c6b5695e070548b4e7f33d43173b10670c306067b684edf21470a662ef2",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2bae0",
+     "size": 3,
+     "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+     "prefix": "33c0c3",
+     "suffix": "33c0c3",
+     "highlow": [],
+     "references": {
+      "0x2bae0": [
+       [
+        "HIGHLOW",
+        "0x39fd0"
+       ],
+       [
+        "HIGHLOW",
+        "0x39fdc"
+       ]
+      ],
+      "0x2bae3": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2d4b0",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0dat.obj",
+    "member_sha256": "2375772969272236aef6a0220f89b88f60d2d9b6905a09e00d16182d60328037",
+    "section": 14,
+    "section_rva": "0x2d4b0",
+    "section_size": 16,
+    "section_sha256": "7d4b9ac1c0f0c1f8dfc531ed88d9fa1f1cbceb82ef848f1938f60cc565c3d75c",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2d4b0",
+     "size": 11,
+     "sha256": "9f85343658df94c68353ab622a016fcd12932b3522ad16ff665ecf646f84b906",
+     "prefix": "6a0de829d0ffff83c404c3",
+     "suffix": "6a0de829d0ffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x2d4b0": [
+       [
+        "E8",
+        "0x29a91"
+       ],
+       [
+        "E8",
+        "0x2d3f3"
+       ]
+      ],
+      "0x2d4bb": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2d4c0",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0dat.obj",
+    "member_sha256": "2375772969272236aef6a0220f89b88f60d2d9b6905a09e00d16182d60328037",
+    "section": 16,
+    "section_rva": "0x2d4c0",
+    "section_size": 16,
+    "section_sha256": "2daca87a08f017b5b50df8854a5db9e6eae7b72955533a78c36ec00610988201",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2d4c0",
+     "size": 11,
+     "sha256": "d6afd8c39a1bfb23087c6a2ea21718a2ec6a80bbc99110997e28b2c815ccf8ac",
+     "prefix": "6a0de899d0ffff83c404c3",
+     "suffix": "6a0de899d0ffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x2d4c0": [
+       [
+        "E8",
+        "0x29adb"
+       ],
+       [
+        "E8",
+        "0x29b16"
+       ],
+       [
+        "E8",
+        "0x2d484"
+       ]
+      ],
+      "0x2d4cb": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2e390",
+     "size": 8,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\dllmain.obj",
+    "member_sha256": "a10e599eb55e4d7f5e3dda3764709a304db45529a9ea7c1b1535a21449c69b26",
+    "section": 1,
+    "section_rva": "0x2e390",
+    "section_size": 16,
+    "section_sha256": "012a62176a179f6ee4a81e26a7b8c3a906dfb1297350635653b62d2a69ff6fc3",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2e390",
+     "size": 8,
+     "sha256": "a6bd7b63e4c12708d7f7a7e7d4ba72c1eb5381f5e270fdd13f4a86ae356bac84",
+     "prefix": "b801000000c20c00",
+     "suffix": "b801000000c20c00",
+     "highlow": [],
+     "references": {
+      "0x2e390": [
+       [
+        "E8",
+        "0x29d01"
+       ]
+      ],
+      "0x2e398": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2ed40",
+     "size": 24,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 18,
+    "section_rva": "0x2ed40",
+    "section_size": 32,
+    "section_sha256": "61a235c1c876c12bebcddcec2fec470e6662a97615740adf9fbbc6c1912986e6",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2ed40",
+     "size": 24,
+     "sha256": "82a93d6acccdf338946e5c866c6109a843e2f6313bee2f103b8cd431024e400a",
+     "prefix": "8b4424088b4c240468d8a203105051e8",
+     "suffix": "68d8a203105051e81cfeffff83c40cc3",
+     "highlow": [
+      "0x2ed49"
+     ],
+     "references": {
+      "0x2ed40": [
+       [
+        "E8",
+        "0x2edac"
+       ]
+      ],
+      "0x2ed58": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2ed60",
+     "size": 24,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 20,
+    "section_rva": "0x2ed60",
+    "section_size": 32,
+    "section_sha256": "f3a455d8c991990c584a0a51356f472523ad02c973d1b11cacdfb96585db0782",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2ed60",
+     "size": 24,
+     "sha256": "74a44e7d578ef797288933d925bd67d42bacd6512bf0310ff65fef943dfbaec1",
+     "prefix": "8b4424088b4c240468f0a203105051e8",
+     "suffix": "68f0a203105051e8fcfdffff83c40cc3",
+     "highlow": [
+      "0x2ed69"
+     ],
+     "references": {
+      "0x2ed60": [
+       [
+        "E8",
+        "0x2edec"
+       ]
+      ],
+      "0x2ed78": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2edc0",
+     "size": 56,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "..\\build\\intel\\mt_obj\\intrncvt.obj",
+    "member_sha256": "ad524d93de6bb03647de00f55026086784c439314ee5dfd50c1bc72d98fec2ca",
+    "section": 28,
+    "section_rva": "0x2edc0",
+    "section_size": 64,
+    "section_sha256": "f8eb1853f9169407ce1d462d0d409cdc207030ab7e59acb35e6cba73eacec631",
+    "fixups": 2,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2edc0",
+     "size": 56,
+     "sha256": "53f33e18da1a647651baf57e4683e8bbe9b3cbf3e6782ccbdba8f719acf3fe49",
+     "prefix": "8b44240883ec0c8d4c24148d5424006a",
+     "suffix": "24005051e86fffffff83c40883c40cc3",
+     "highlow": [],
+     "references": {
+      "0x2edc0": [
+       [
+        "E8",
+        "0x29f5c"
+       ]
+      ],
+      "0x2edf8": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2eff0",
+     "size": 11,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\crt0fp.obj",
+    "member_sha256": "bfa739c3036e50ef630f6e52d7b30d13753cd385b736377eee738464c8ef5040",
+    "section": 1,
+    "section_rva": "0x2eff0",
+    "section_size": 16,
+    "section_sha256": "5507599601a7f8e345be80f86b11f3772955fb9d859bbc5ba9e25dbb22e455c3",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2eff0",
+     "size": 11,
+     "sha256": "1007f6a590d45bd4d23481a46e895de0cfebf06ae65c87363d041c33a134ef9d",
+     "prefix": "6a02e859adffff83c404c3",
+     "suffix": "6a02e859adffff83c404c3",
+     "highlow": [],
+     "references": {
+      "0x2eff0": [
+       [
+        "HIGHLOW",
+        "0x37c98"
+       ],
+       [
+        "HIGHLOW",
+        "0x37c9c"
+       ],
+       [
+        "HIGHLOW",
+        "0x37ca0"
+       ],
+       [
+        "HIGHLOW",
+        "0x37ca4"
+       ],
+       [
+        "HIGHLOW",
+        "0x37ca8"
+       ],
+       [
+        "HIGHLOW",
+        "0x37cac"
+       ]
+      ],
+      "0x2effb": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x2f3b0",
+     "size": 114,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\lseek.obj",
+    "member_sha256": "b82c3000cecef31df3d0681bf97f8ec57c36f8f3d4c17467e3852bb19db347e0",
+    "section": 1,
+    "section_rva": "0x2f3b0",
+    "section_size": 128,
+    "section_sha256": "e9aa866a2b0cbcf7e314a15b00ae583e33bf9e6d2d44b06736ecaf493709bdda",
+    "fixups": 7,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x2f3b0",
+     "size": 114,
+     "sha256": "5690f26f429f46198da25033c1032bc2c0e752c0fedf29bbdfad79f14da36aaf",
+     "prefix": "a1a0260610568b742408573bf073478b",
+     "suffix": "1a170000c700000000005f83c8ff5ec3",
+     "highlow": [
+      "0x2f3b1",
+      "0x2f3cf"
+     ],
+     "references": {
+      "0x2f3b0": [
+       [
+        "E8",
+        "0x2afc8"
+       ]
+      ],
+      "0x2f422": []
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x31020",
+     "size": 32,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\validate.obj",
+    "member_sha256": "7377322bdd6bd2d3f0c765e3b96f42ab03be50537278f16337aa884e2a3c59ef",
+    "section": 1,
+    "section_rva": "0x31020",
+    "section_size": 32,
+    "section_sha256": "d0b20fb504b2ade5e286d58e1562c042f2fb9cd2a9e1ef2d2b311068748bdd44",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x31020",
+     "size": 32,
+     "sha256": "d0b20fb504b2ade5e286d58e1562c042f2fb9cd2a9e1ef2d2b311068748bdd44",
+     "prefix": "8b4424088b4c2404565051be01000000",
+     "suffix": "ff15f840031085c0740233f68bc65ec3",
+     "highlow": [
+      "0x31032"
+     ],
+     "references": {
+      "0x31020": [
+       [
+        "E8",
+        "0x2c69b"
+       ],
+       [
+        "E8",
+        "0x2cd06"
+       ],
+       [
+        "E8",
+        "0x2cd56"
+       ],
+       [
+        "E8",
+        "0x2cdc2"
+       ],
+       [
+        "E8",
+        "0x2ce08"
+       ]
+      ],
+      "0x31040": [
+       [
+        "E8",
+        "0x2cd19"
+       ],
+       [
+        "E8",
+        "0x2cd69"
+       ],
+       [
+        "E8",
+        "0x2cdd5"
+       ],
+       [
+        "E8",
+        "0x2ce17"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x31040",
+     "size": 32,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\validate.obj",
+    "member_sha256": "7377322bdd6bd2d3f0c765e3b96f42ab03be50537278f16337aa884e2a3c59ef",
+    "section": 3,
+    "section_rva": "0x31040",
+    "section_size": 32,
+    "section_sha256": "78806bdc651d1ca9fa95c6cb8aac44527bc6ea50e24bdee39a8019d4cb523007",
+    "fixups": 1,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x31040",
+     "size": 32,
+     "sha256": "78806bdc651d1ca9fa95c6cb8aac44527bc6ea50e24bdee39a8019d4cb523007",
+     "prefix": "8b4424088b4c2404565051be01000000",
+     "suffix": "ff15fc40031085c0740233f68bc65ec3",
+     "highlow": [
+      "0x31052"
+     ],
+     "references": {
+      "0x31040": [
+       [
+        "E8",
+        "0x2cd19"
+       ],
+       [
+        "E8",
+        "0x2cd69"
+       ],
+       [
+        "E8",
+        "0x2cdd5"
+       ],
+       [
+        "E8",
+        "0x2ce17"
+       ]
+      ],
+      "0x31060": [
+       [
+        "E8",
+        "0x2ce27"
+       ],
+       [
+        "E8",
+        "0x30fc6"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "module": "soft.ren",
+    "classification": {
+     "rva": "0x32f30",
+     "size": 5,
+     "old": "UNKNOWN",
+     "new": "THIRD_PARTY_EXTERNAL"
+    },
+    "archive": "LIBCMT.LIB",
+    "archive_sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+    "member": "build\\intel\\mt_obj\\strchr.obj",
+    "member_sha256": "fbb86c47a3c9bea3966110eee3b89ecce76517065130474721135ad3624423d6",
+    "section": 1,
+    "section_rva": "0x32f30",
+    "section_size": 204,
+    "section_sha256": "3fa452f00bece3426750ce0afd3e80eaab96fffc4d170e628c257866e181a8d3",
+    "fixups": 0,
+    "section_alignment": 16,
+    "native": {
+     "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+     "rva": "0x32f30",
+     "size": 5,
+     "sha256": "129f1135daa1b60c707996d1ed0561b8f4731388ee1f4732c0a27db4c5e3a907",
+     "prefix": "8d42ff5bc3",
+     "suffix": "8d42ff5bc3",
+     "highlow": [],
+     "references": {
+      "0x32f30": [],
+      "0x32f35": []
+     }
+    }
+   }
+  ],
+  "inputs_sha256": "d0b5f57f3e6a39d2d8e60f23560f60648a464c59da1a82c8cae84bb52ced296d",
+  "outputs": {
+   "recon/manifests/renderer.json": "f8cd4081dfa4281e38f0f24f5fbdab0d3f62d2400e5bb7943e5a8a96b8a2e883"
+  }
+ },
+ "publish": [
+  "recon/manifests/renderer.json",
+  "recon/corrections/renderer/f978123638535f3c31b6db57cf7a2127b25c9b35c1c91cedee5f0a137875ebff.json"
+ ]
+}

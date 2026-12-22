@@ -740,8 +740,9 @@ Lines 40–41
 - The compiler gives each function its own block of the `.data1` constant section, in definition order. The addresses of these blocks therefore show which functions shared a source file and in which order they stood there.
 - Sprites are one unit in every renderer. `r_TransformPoints` belongs to the polygrid unit: soft.ren 0x1ae20 reads its 1.0 from 0x6418c, between `d3d_SetupTransformation` and the clippers. d3d.ren 2.1 keeps it out of line there (0x2cbd0).
 - `soft_triangles.cpp` and `soft_polyraster.cpp` were one original file (code 0xa0f0..0xe29f, constants 0x63d40..0x63dff). `CPolyEdgePerspective::Init` belongs with its constructor. Both stay split here because the first address of a constant block gets two names in one object.
-- Not matched yet: `d3d_Init` 0x4580, `r_ProcessLight` 0x59e0 (identical bytes, waits for an alias proof), sky extents 0x5ed0, `CGradientsPerspective::Init` 0x7d30, `RasterScanline` 0x13b20, `r_DrawTRW` 0x15050, sky box 0x1d770 and the world-model list 0x21a80.
-- 0x28630 `floor`, 0x28750 `modf` (Intel math library) and 0x2f3b0 `_lseek` (MSVC 5 `libcmt.lib`) are compiler library members.
+- Not matched yet: `d3d_Init` 0x4580, sky extents 0x5ed0, `CGradientsPerspective::Init` 0x7d30, `RasterScanline` 0x13b20, `r_DrawTRW` 0x15050, sky box 0x1d770 and the world-model list 0x21a80.
+- 26 small functions from 0x28630 on are compiler library code: `floor`, `modf`, `sin` and `cos` come from the Intel C++ 3.0 math library (`libmmt.lib`), the others from the VC5 runtime (`LIBCMT.LIB`). The correction record names the library member of each.
+- `r_ProcessLight` (0x59e0) and the two node objects were one file in Shogo. The lit polygon declarations of both renderers are in `r_lit_polys.h`.
 
 ## Function identity proposals
 

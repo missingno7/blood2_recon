@@ -1138,7 +1138,7 @@ def overlay_body(root, man, tu, sym, body):
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
 DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
-             'declare_not_linked')
+             'declare_not_linked', 'declare_alias')
 CLASS_PATTERN = r're:^\?\?_G'                            # ICL's scalar deleting destructor of a named class
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
@@ -1392,6 +1392,9 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
               fact, a generated-name pattern, or empty evidence. Accepted strict rows cannot be declared absent; after each
               candidate build every declaration must be an emitted row reported NOT_LINKED (NOT_LINKED_UNCONFIRMED means
               the masked pattern occurs somewhere and refuses the candidate).
+          declare_alias {tu, module, alias}: the local initialized-data alias of a TU that this delta creates (renderer only;
+              fields as in docs/CORRECTIONS.md). A row of a published TU needs a correction instead. The verifier proves the
+              alias in every build, and delta_inert requires that proof with both names bound and free of conflicts.
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
         raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
@@ -1405,7 +1408,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
     located_facts, placed, gone, solo = collections.Counter(), {}, [], {}   # located: declared like add_tu's facts, not key-checked across TUs
     report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': [], 'folded': [],
-              'added': [], 'dropped': [], 'not_linked_declared': []}
+              'added': [], 'dropped': [], 'not_linked_declared': [], 'aliases': []}
     not_linked_seen = collections.defaultdict(list)
 
     def touch(t):
@@ -1644,6 +1647,15 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
             report['not_linked_declared'].append({'op': n, 'tu': me, 'obj': tu_obj(t), 'module': mod,
                                                   'functions': functions})
             touch(t)
+        elif kind == 'declare_alias':
+            _delta_fields(op, ('op', 'tu', 'module', 'alias'), what)
+            t, mod = _delta_tu(out, op.get('tu'), what), op.get('module')
+            if SUITE != 'renderer' or mod not in t['modules'] or tu_key(t) not in report['created']:
+                raise ValueError('Manifest delta %s: only a renderer TU that this delta creates can declare an alias, for an '
+                                 'image it is built into; use a correction for a published row' % what)
+            import correction as corrections
+            corrections.add_alias(out['modules'][mod], tu_obj(t), json.loads(json.dumps(op.get('alias'))))
+            report['aliases'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': mod, 'alias': op['alias']})
         elif kind == 'add_modules':
             _delta_fields(op, ('op', 'tu', 'modules', 'cflags'), what)
             t = _delta_tu(out, op.get('tu'), what)
@@ -1943,6 +1955,17 @@ def delta_inert(info, *statuses):
         raise ValueError('Manifest delta locates functions that are not rows of their object in the candidate build; such a '
                          'locator would do nothing (write the symbol as the status row names it): %s%s'
                          % ('; '.join(bad[:6]), '; ... (%d in all)' % len(bad) if len(bad) > 6 else ''))
+    for step in info.get('aliases', []):
+        spec, found = step['alias'], [s[step['module']] for s in statuses if step['module'] in s]
+        names = [step['obj'] + '!' + n for n in spec['names']]
+        for detail in found:
+            bound = detail.get('bindings', {})
+            proof = bound.get('_coff_aliases', {}).get(spec['rva'])
+            if not (proof and proof.get('contribution') == spec and any(r[6] for r in proof.get('readers', [])) and
+                    all(bound.get(n) == spec['rva'] and n not in detail.get('conflicts', {}) for n in names)):
+                raise ValueError('Manifest delta alias of %s %s is not proven by the candidate build' % (step['module'], step['obj']))
+        if not found:
+            raise ValueError('Manifest delta alias of %s %s: that image was not built' % (step['module'], step['obj']))
     missing, unconfirmed, wrong = [], [], []
     for step in info.get('not_linked_declared', []):
         at = step['module'], step['obj']
@@ -2033,6 +2056,6 @@ def delta_record(info, moves, kept=None):
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
             'moved': info.get('moved', []), 'renamed': info.get('renamed', []), 'dropped': info.get('dropped', []),
             'located': info.get('located', []), 'folded': info.get('folded', []),
-            'not_linked_declared': info.get('not_linked_declared', []),
+            'not_linked_declared': info.get('not_linked_declared', []), 'aliases': info.get('aliases', []),
             'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
             'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}

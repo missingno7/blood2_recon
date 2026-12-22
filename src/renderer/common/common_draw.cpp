@@ -17,6 +17,7 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free, sb_Init2, sb_Term
 #include "r_lighting.h"
+#include "r_lit_polys.h"
 #include "r_scene.h"
 #include "r_world_bsp.h"
 #include "r_frame.h"
@@ -32,18 +33,6 @@ struct UserPortal_t
 	uint32		m_Unknown00[3];
 	DVector		m_Center;					// +0x0c
 	DVector		m_Dims;						// +0x18 half extents
-};
-
-struct LitWorldPoly
-{
-	uint32		m_Unknown00[6];
-	LightLink	*m_pLightLinks;				// +0x18 the lights touching the poly this frame
-};
-
-struct LitPoly
-{
-	LitWorldPoly	*m_pPoly;				// +0x00
-	LitPoly			*m_pNext;				// +0x04
 };
 
 StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)

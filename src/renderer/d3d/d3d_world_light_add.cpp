@@ -14,18 +14,8 @@
 #include <stddef.h>
 #define ASSERT(exp)
 #include "struct_bank.h"
-
-struct LitWorldPoly
-{
-    uint32 m_Unknown00[6];
-    LightLink *m_pLightLinks;        // +0x18
-};
-struct LitPoly
-{
-    LitWorldPoly *m_pPoly;
-    LitPoly *m_pNext;
-};
-struct LMSceneDesc;
+#include "r_scene.h"
+#include "r_lit_polys.h"
 
 typedef char DynamicLightObjectSize[(sizeof(LTObject)==0x44)?1:-1];
 typedef char DynamicLightSize[(sizeof(DynamicLight)==0x12c)?1:-1];
@@ -35,17 +25,13 @@ typedef char LightAddNodeSize[(sizeof(Node_t)==0x34)?1:-1];
 typedef char LightAddLinkSize[(sizeof(LightLink)==8)?1:-1];
 typedef char LightAddLitPolySize[(sizeof(LitPoly)==8)?1:-1];
 
-extern int g_CV_DynamicLight; // Common convar provider owns native linked storage.
-extern StructBank g_LitPolyBank, g_LightLinkBank;
-extern LitPoly *g_LitPolyHead;
-
 #include "ours_light_poly_bounds.h"
 
 // Genuine sibling identity: r_ProcessLight(DObject *); existing OURS B2 ABI/locator retained.
 // Shogo Linux's pending range [ebp-0xfa0,ebp) is 1000 node pointers, independent of bounds storage.
 void r_ProcessLight(LTObject *pObject)
 {
-    CountAdder profile(*(uint32 **)((uint8 *)g_pSceneDesc + 0x18));
+    CountAdder profile(g_pSceneDesc->m_pTicks_Lighting);
     DynamicLight *pLight = (DynamicLight *)pObject;
     Node_t *pending[1000];
     Node_t **pPending;
@@ -97,7 +83,7 @@ void r_ProcessLight(LTObject *pObject)
                 LitPoly *pLit;
                 if((pLit = (LitPoly *)sb_Allocate(&g_LitPolyBank)) != 0)
                 {
-                    pLit->m_pPoly = (LitWorldPoly *)pPoly;
+                    pLit->m_pPoly = pPoly;
                     pLit->m_pNext = g_LitPolyHead;
                     g_LitPolyHead = pLit;
                 }

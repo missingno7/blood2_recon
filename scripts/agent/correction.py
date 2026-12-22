@@ -91,6 +91,22 @@ def _facts(t, m, symbol):
     return result[0] if result else None
 
 
+def add_alias(cfg, obj, spec):
+    """Add one proposed coff_aliases entry of OBJ to a module's settings. The verifier proves it in every build."""
+    require(isinstance(spec, dict) and set(spec) == {'object', 'section', 'offset', 'names', 'rva', 'size', 'sha256'}
+            and spec['object'] == obj and type(spec['section']) is int and spec['section'] > 0
+            and type(spec['offset']) is int and spec['offset'] == 0 and type(spec['size']) is int
+            and 0 < spec['size'] < 2**32-addr(spec['rva']) and isinstance(spec['names'], list)
+            and len(spec['names']) == 2 and all(isinstance(n, str) and n and '!' not in n for n in spec['names'])
+            and spec['names'] == sorted(set(spec['names'])) and re.fullmatch('[a-f0-9]{64}', spec['sha256']),
+            'invalid alias identity')
+    entries = cfg.setdefault('coff_aliases', [])
+    require(not any(x['object'] == obj and x['section'] == spec['section'] or
+                    addr(spec['rva']) < addr(x['rva'])+x['size'] and addr(x['rva']) < addr(spec['rva'])+spec['size']
+                    for x in entries), 'duplicate or overlapping alias')
+    entries.append(spec)
+
+
 def apply_op(man, op, report, number):
     """Compare-and-swap a single fact on the manifest copy inside apply_delta."""
     fields = {'op', 'module', 'old', 'new', 'accepted', 'reason', 'evidence'}
@@ -163,18 +179,7 @@ def apply_op(man, op, report, number):
                 new == dict(old, row=['EXACT_MATCH', *old['row'][1:]]) and
                 op['evidence'].get('idiom') == 'coff-section' and op['evidence'].get('caller') is None,
                 'alias must resolve a binding alone')
-        require(isinstance(spec, dict) and set(spec) == {'object', 'section', 'offset', 'names', 'rva', 'size', 'sha256'}
-                and spec['object'] == a[1] and type(spec['section']) is int and spec['section'] > 0
-                and type(spec['offset']) is int and spec['offset'] == 0 and type(spec['size']) is int
-                and 0 < spec['size'] < 2**32-addr(spec['rva']) and isinstance(spec['names'], list)
-                and len(spec['names']) == 2 and all(isinstance(n, str) and n and '!' not in n for n in spec['names'])
-                and spec['names'] == sorted(set(spec['names'])) and re.fullmatch('[a-f0-9]{64}', spec['sha256']),
-                'invalid alias identity')
-        entries = man['modules'][m].setdefault('coff_aliases', [])
-        require(not any(x['object'] == a[1] and x['section'] == spec['section'] or
-                        addr(spec['rva']) < addr(x['rva'])+x['size'] and addr(x['rva']) < addr(spec['rva'])+spec['size']
-                        for x in entries), 'duplicate or overlapping alias')
-        entries.append(spec)
+        add_alias(man['modules'][m], a[1], spec)
     changes.append(op)
     return src, dst
 
@@ -182,6 +187,8 @@ def apply_op(man, op, report, number):
 LIBRARY_STATES = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
 # VC5 SP3, also pinned by pecompare._fixed_coff_literals.
 VC5_LIBCMT_SHA = '200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3'
+# Intel C++ 3.0 math library of the renderers (/MT).
+ICL3_LIBMMT_SHA = '0202864c943246370cae0a79d43133e4a8eaa17168cc481424a9840b9e840723'
 DX5_DINPUT_SHA = '4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211'
 STDLITH_SHA = '573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee'
 INVENTORY_FILL = b'\xcc'
@@ -503,6 +510,9 @@ def inventory_archive(name, state):
     if name == 'LIBCMT.LIB' and state == 'THIRD_PARTY_EXTERNAL':
         path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'msvc5_sp3/VC/LIB/LIBCMT.LIB'
         expected = VC5_LIBCMT_SHA
+    elif name == 'libmmt.lib' and state == 'THIRD_PARTY_EXTERNAL':
+        path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'intel_cc_3.0_p98309/lib/libmmt.lib'
+        expected = ICL3_LIBMMT_SHA
     elif name == 'DINPUT.LIB' and state == 'THIRD_PARTY_EXTERNAL':
         path = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'dx5sdk/LIB/dinput.lib'
         expected = DX5_DINPUT_SHA

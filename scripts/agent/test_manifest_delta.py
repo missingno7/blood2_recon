@@ -452,6 +452,50 @@ class DefinesTests(unittest.TestCase):
         self.assertNotIn('defines', man['translation_units'][0])
 
 
+class DeclareAliasTests(unittest.TestCase):
+    """declare_alias: only for a TU the same delta creates, and only with the verifier's proof in the candidate build."""
+    SPEC = {'object': 'new.obj', 'section': 6, 'offset': 0, 'names': ['.data1', 'cppeh1.0.5'], 'rva': '0x900', 'size': 64,
+            'sha256': '0' * 64}
+    ADD = {'op': 'add_tu', 'after': ONE, 'tu': {'source': NEW, 'modules': ['a.ren'], 'functions': {'a.ren': {'n': '0x40'}}}}
+
+    def setUp(self):
+        self.addCleanup(A.configure, A.SUITE)
+        A.configure('renderer')
+
+    def op(self, tu=NEW, module='a.ren', **change):
+        return {'op': 'declare_alias', 'tu': tu, 'module': module, 'alias': dict(self.SPEC, **change)}
+
+    def test_new_unit_takes_the_entry(self):
+        man, report = apply([self.ADD, self.op()], {NEW: 'n.cpp'})
+        self.assertEqual(man['modules']['a.ren']['coff_aliases'], [self.SPEC])
+        self.assertEqual([s['obj'] for s in report['aliases']], ['new.obj'])
+        self.assertNotIn('coff_aliases', MAN['modules']['a.ren'])
+
+    def test_refusals(self):
+        for what, ops, files in (('that this delta creates', [self.op(tu=ONE, object='one.obj')], None),
+                                 ('that this delta creates', [self.ADD, self.op(module='b.ren')], {NEW: 'n.cpp'}),
+                                 ('invalid alias identity', [self.ADD, self.op(object='one.obj')], {NEW: 'n.cpp'}),
+                                 ('invalid alias identity', [self.ADD, self.op(offset=4)], {NEW: 'n.cpp'}),
+                                 ('duplicate or overlapping', [self.ADD, self.op(), self.op(section=7, rva='0x920')], {NEW: 'n.cpp'})):
+            with self.subTest(what=what, ops=ops), self.assertRaisesRegex(ValueError, what):
+                apply(ops, files)
+
+    def test_build_must_prove_it(self):
+        info = {'aliases': [{'op': 2, 'tu': NEW, 'obj': 'new.obj', 'module': 'a.ren', 'alias': self.SPEC}]}
+        reader = ['?n@@YAXXZ', 0, 0, 0, 0, 0, True]
+        def status(proof=self.SPEC, readers=(reader,), conflicts=(), bound='0x900'):
+            return {'a.ren': {'results': [], 'conflicts': {n: ['0x900'] for n in conflicts}, 'bindings': {
+                'new.obj!.data1': '0x900', 'new.obj!cppeh1.0.5': bound,
+                '_coff_aliases': {'0x900': {'contribution': proof, 'readers': list(readers)}} if proof else {}}}}
+        A.delta_inert(info, status())
+        for bad in (status(proof=None), status(proof=dict(self.SPEC, size=32)), status(readers=()), status(bound='0x910'),
+                    status(readers=[reader[:6] + [False]]), status(conflicts=['new.obj!.data1'])):
+            with self.assertRaisesRegex(ValueError, 'not proven'):
+                A.delta_inert(info, bad)
+        with self.assertRaisesRegex(ValueError, 'was not built'):
+            A.delta_inert(info, {})
+
+
 class RenameTests(unittest.TestCase):
     RENAME = {'op': 'rename_functions', 'tu': ONE, 'renames': {'?g@@YAXXZ': '?gg@@YAXXZ', '?dup@@YAXXZ': '?dup2@@YAXXZ'}}
     LEDGER = {'images': {'a.ren': [['one.obj', '?g@@YAXXZ', '0x20', 16, 'EXACT_MATCH', ONE],

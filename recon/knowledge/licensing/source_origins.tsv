@@ -381,6 +381,7 @@ src/renderer/common/r_dynamic_light.h	project	GPL-2.0-or-later		20	10	10
 src/renderer/common/r_fog_sample.h	project	GPL-2.0-or-later		0	4	17
 src/renderer/common/r_frame.h	project	GPL-2.0-or-later		0	12	0
 src/renderer/common/r_lighting.h	project	GPL-2.0-or-later		0	7	7
+src/renderer/common/r_lit_polys.h	project	GPL-2.0-or-later		0	0	8
 src/renderer/common/r_model.h	project	GPL-2.0-or-later		0	4	0
 src/renderer/common/r_model_rotation.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_object.h	project	GPL-2.0-or-later		8	15	15
@@ -490,6 +491,7 @@ src/renderer/software/soft_gradients.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients_affine.cpp	project	GPL-2.0-or-later		0	6	6
 src/renderer/software/soft_gradients_perspective.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_light.cpp	project	GPL-2.0-or-later		0	6	14
 src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_model.h	project	GPL-2.0-or-later		0	6	0
 src/renderer/software/soft_model_tris.cpp	project	GPL-2.0-or-later		0	4	4

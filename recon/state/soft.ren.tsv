@@ -168,6 +168,7 @@ soft_gradients_perspective.obj	??0CGradientsPerspective@@QAE@XZ	0x7ba0	128	EXACT
 soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7c20	144	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z	0x7cb0	128	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7b70	48	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
+soft_light.obj	?r_ProcessLight@@YAXPAULTObject@@@Z	0x59e0	1136	EXACT_MATCH	src/renderer/software/soft_light.cpp
 soft_model.obj	?r_DoModelDrawing@@YAXPAUDMatrix@@@Z	0x15de0	176	EXACT_MATCH	src/renderer/software/soft_model.cpp
 soft_model.obj	?r_SetModelTextureInfo@@YAXMPAH@Z	0x15d30	176	EXACT_MATCH	src/renderer/software/soft_model.cpp
 soft_model_tris.obj	??_HTLVertex@@QAEPAV0@H@Z	0x5e50	16	EXACT_MATCH	src/renderer/software/soft_model_tris.cpp

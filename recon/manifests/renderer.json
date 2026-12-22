@@ -47,8 +47,126 @@
      "rva": "0x63ae0",
      "size": 112,
      "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
+    },
+    {
+     "object": "soft_light.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.5"
+     ],
+     "rva": "0x63900",
+     "size": 64,
+     "sha256": "0d69b68dfe46edad95baa07a44862c9f0d49fe087e5bf450c2541c9992f04693"
     }
-   ]
+   ],
+   "classifications": {
+    "0x28630": {
+     "size": 153,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x286c9": {
+     "size": 7,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x286d0": {
+     "size": 31,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x286f0": {
+     "size": 38,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28720": {
+     "size": 38,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28750": {
+     "size": 191,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28810": {
+     "size": 16,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28820": {
+     "size": 14,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28850": {
+     "size": 1,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x28b80": {
+     "size": 14,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x292f0": {
+     "size": 7,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2a5c0": {
+     "size": 40,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2a5f0": {
+     "size": 54,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2a630": {
+     "size": 40,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2bae0": {
+     "size": 3,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2d4b0": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2d4c0": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2e390": {
+     "size": 8,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2ed40": {
+     "size": 24,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2ed60": {
+     "size": 24,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2edc0": {
+     "size": 56,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2eff0": {
+     "size": 11,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x2f3b0": {
+     "size": 114,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x31020": {
+     "size": 32,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x31040": {
+     "size": 32,
+     "state": "THIRD_PARTY_EXTERNAL"
+    },
+    "0x32f30": {
+     "size": 5,
+     "state": "THIRD_PARTY_EXTERNAL"
+    }
+   }
   },
   "d3d.ren@sdk24.2a": {
    "image": "build/engine_evidence/ltsdk242/data/core/d3d.ren",
@@ -3057,6 +3175,21 @@
    "functions": {
     "soft.ren": {
      "___sti__soft_nodes_cpp_a50f668c": "0x5940"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_light.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "r_ProcessLight": "0x59e0"
     }
    },
    "cflags": {
