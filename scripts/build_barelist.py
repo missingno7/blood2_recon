@@ -106,11 +106,11 @@ def build(root, out):
     obj = out/'Release/BareList.obj'
     args = [historical.tool(env,'cl'),*FLAGS,'/I'+Path(header).parent.as_posix(),'/Fo'+str(obj),'/c',rel]
     p = subprocess.run(args,cwd=root,env=env,capture_output=True,text=True,errors='replace')
-    (out/'compile.log').write_text(p.stdout+p.stderr)
+    (out/'compile.log').write_text(subprocess.list2cmdline(args) + '\n' + p.stdout + p.stderr)
     if p.returncode: raise RuntimeError('BareList source compilation failed: '+p.stdout+p.stderr)
-    p = subprocess.run([historical.tool(env,'lib'),'/nologo','/out:BareList.lib',r'.\Release\BareList.obj'],
-                       cwd=out,env=env,capture_output=True,text=True,errors='replace')
-    (out/'archive.log').write_text(p.stdout+p.stderr)
+    args = [historical.tool(env,'lib'),'/nologo','/out:BareList.lib',r'.\Release\BareList.obj']
+    p = subprocess.run(args,cwd=out,env=env,capture_output=True,text=True,errors='replace')
+    (out/'archive.log').write_text(subprocess.list2cmdline(args) + '\n' + p.stdout + p.stderr)
     if p.returncode: raise RuntimeError('BareList source archive failed: '+p.stdout+p.stderr)
     return {'object':str(obj),'library':str(out/'BareList.lib'),'flags':FLAGS}
 

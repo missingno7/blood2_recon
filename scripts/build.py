@@ -154,14 +154,16 @@ def build_gamespy(out, log):
         args = [tool(env, 'cl'), '/nologo', '/O2', '/MT', '/c', *flags,
                 '/Fo' + str(release / (name + '.obj')), str(source / (name + '.cpp'))]
         result = run_compiler(args, cwd=out, env=env, capture_output=True, text=True, errors='replace')
-        log.write(f'== GameSpy {name} rc={result.returncode}\n{result.stdout}{result.stderr}')
+        log.write(f'== GameSpy {name} rc={result.returncode}\n'
+                  f'{subprocess.list2cmdline(args)}\n{result.stdout}{result.stderr}')
         if result.returncode:
             return result.returncode
     # LIB 5.10 stores these two members in reverse argument order.
     args = [tool(env, 'lib'), '/nologo', '/out:GameSpyMgr.lib',
             r'.\Release\GameSpyMgr.obj', r'.\Release\gsutils.obj']
     result = subprocess.run(args, cwd=out, env=env, capture_output=True, text=True, errors='replace')
-    log.write(f'== GameSpy LIB rc={result.returncode}\n{result.stdout}{result.stderr}')
+    log.write(f'== GameSpy LIB rc={result.returncode}\n'
+              f'{subprocess.list2cmdline(args)}\n{result.stdout}{result.stderr}')
     return result.returncode
 
 
@@ -183,7 +185,7 @@ def compile_tu(src, flags, objdir, cwd, env, pchfile, keep_yx=False):
     args += ['/Fo' + obj, os.path.relpath(src, cwd)]
     t = time.time()
     p = subprocess.run(args, cwd=cwd, env=env, capture_output=True, text=True, errors='replace')
-    return src, obj, p.returncode, p.stdout + p.stderr, time.time() - t
+    return src, obj, p.returncode, p.stdout + p.stderr, time.time() - t, args
 
 
 def main(argv):
@@ -228,6 +230,7 @@ def main(argv):
     if a.only:
         cpps = [(p, f) for p, f in cpps if os.path.basename(p).lower() in [x.lower() for x in a.only]]
     log = open(os.path.join(out, 'build.log'), 'w')
+    commands = []
     fails = []
     # PCH creators first (serially), then everything else in parallel
     first = [c for c in cpps if any(x.startswith('/Yc') for x in c[1])]
@@ -239,10 +242,12 @@ def main(argv):
         first, rest = first + rest, []
     for p, f in first:
         r = compile_tu(p, f, objdir, d.dir, env, pchfile, keep_yx=a.pch == 'ide')
+        commands.append(r[5])
         log.write('== %s rc=%d %.1fs\n%s\n' % (r[0], r[2], r[4], r[3]))
         if r[2]: fails.append(r[0])
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         for r in ex.map(lambda c: compile_tu(c[0], c[1], objdir, d.dir, env, pchfile), rest):
+            commands.append(r[5])
             log.write('== %s rc=%d %.1fs\n%s\n' % (r[0], r[2], r[4], r[3]))
             if r[2]: fails.append(r[0])
     objs = []
@@ -254,12 +259,16 @@ def main(argv):
             res = os.path.join(objdir, base + '.res')
             args = [tool(env, 'rc')] + [x.replace('"', '') for x in f] + ['/fo' + res, os.path.relpath(p, d.dir)]
             args[0] = tool(lenv, 'rc')
+            commands.append(args)
             r = subprocess.run(args, cwd=d.dir, env=lenv, capture_output=True, text=True, errors='replace')
             log.write('== %s rc=%d\n%s%s\n' % (p, r.returncode, r.stdout, r.stderr))
             if r.returncode: fails.append(p)
             objs.append(res)
         elif k == 'lib':
             objs.append(p)
+    import json
+    with open(os.path.join(out, 'compile_commands.json'), 'w', encoding='utf-8') as stream:
+        json.dump(commands, stream)
     print('%s %s [%s]: compiled %d TUs, %d failures' % (a.project, a.config, a.tc, len(cpps), len(fails)))
     for f in fails:
         print('  FAIL', os.path.relpath(f, a.src))

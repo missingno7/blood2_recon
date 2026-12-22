@@ -66,7 +66,7 @@ def library_inputs(root, released=None):
             yield 'Misc/' + name, source
 
 
-def make(dst=None, root=ROOT, released=None):
+def make(dst=None, root=ROOT, released=None, *, include_released=True):
     """Assemble the tree from the sources under root. released: the released package that holds the libraries."""
     dst = str(dst or os.path.join(ROOT, 'build', 'src', 'game'))
     if os.path.exists(dst):
@@ -79,8 +79,9 @@ def make(dst=None, root=ROOT, released=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(root) / source, target)
     (Path(dst) / 'Misc').mkdir(exist_ok=True)
-    for rel, source in library_inputs(root, released):
-        shutil.copyfile(source, Path(dst) / rel)
+    if include_released:
+        for rel, source in library_inputs(root, released):
+            shutil.copyfile(source, Path(dst) / rel)
     return dst
 
 

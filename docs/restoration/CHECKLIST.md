@@ -63,4 +63,4 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 | 16 | Every open finding of findings.tsv tried again with the present types and names | H | open | source | | |
 | 17 | Remaining historical evidence used (source_inventory.tsv, column "open") | H | open | evidence | | |
 | 18 | Second source quality pass over all files | H | running | source | client, server, core, audio, d3d model and d3d world done | the rest |
-| 19 | One documented historical build of all programs with revisions, hashes and maps, including soft.ren, resources and DE_Msg.dll | H | open | build | | |
+| 19 | One documented historical build of all programs with revisions, hashes and maps, including soft.ren, resources and DE_Msg.dll | H | done | build | docs/historical_build.md; `build_all.py` writes BUILD.json, `historical_build.py` compares. 15 programs; 7 files equal the originals except time stamps (4 of them also the build number of the linker, 7287 is not available); both dedicated servers differ only in two members of NAFXCW.LIB | the engine, renderer and driver files (row 13) |

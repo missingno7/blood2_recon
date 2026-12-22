@@ -32,7 +32,8 @@ HDR_FIELDS = ['Machine', 'Characteristics', 'MajorLinkerVersion', 'MinorLinkerVe
 class Image:
     def __init__(self, path):
         self.path = path
-        self.data = open(path, 'rb').read()
+        with open(path, 'rb') as stream:
+            self.data = stream.read()
         self.pe = pefile.PE(data=self.data)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
         self.relocs = frozenset(e.rva for b in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', [])

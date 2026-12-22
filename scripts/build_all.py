@@ -1,21 +1,20 @@
 """Compile and link the whole game from this repository. No original game file is read.
 
-  python scripts/build_all.py              every program, into build/game
+  python scripts/build_all.py              default programs, into build/game
   python scripts/build_all.py d3d.ren      only the named programs
 
-Programs: Client.exe Server.dll d3d.ren soft.ren softsnd.dll ima.dll, and the game modules CShell.dll Object.lto CRes.dll
+Programs: Client.exe Server.dll d3d.ren soft.ren softsnd.dll ima.dll DE_Msg.dll, and the game modules CShell.dll Object.lto CRes.dll
 Blood2Sv.exe with their Nightmare Levels versions (cshell_nm object_nm cres_nm b2nmsrv_nm).
-The compilers and SDKs must be installed (docs/toolchain.md). This command does not compare anything:
-build_engine.py, build_renderer.py, build_drivers.py and measure.py do, and they need the original files.
+See docs/historical_build.md for tool setup and the separate original-file comparison.
 
 The icon, cursor and bitmaps of Client.exe are artwork of the original game and not part of this repository. Take them from your
 own copy with python scripts/link/pictures.py; without them the program is linked without resources.
 """
-import argparse, collections, concurrent.futures as cf, os, re, shutil, subprocess, sys, types
+import argparse, collections, concurrent.futures as cf, os, re, shutil, subprocess, sys, time, types
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, compiler_process, measure, mktree, suites
+import build, compiler_process, historical_build, measure, mktree, suites
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'build' / 'game'
@@ -34,6 +33,7 @@ RENDERER_EXPORTS = {
     'soft.ren': 'LIBRARY Soft.ren\nEXPORTS\n FreeModeList @1\n GetSupportedModes @2\n RenderDLLSetup @3\n',
 }
 PICTURES = ROOT / 'scripts/link/client'
+MESSAGE = 'DE_Msg.dll'
 RESOURCES = {
     'Client.exe': ('scripts/link/client.rc', 'scripts/link/client_cursors.rc'),
     'Server.dll': ('src/engine/resources/server/server.rc',),
@@ -183,7 +183,8 @@ def link_program(mod, man, objects, out, image):
         flags += ['/base:0x10000000', '/stack:1048576,4096', '/heap:1048576,4096']
     wanted = RESOURCES.get(mod, ())
     if mod == 'Client.exe' and not all((PICTURES / name).is_file() for name in re.findall(r'"client/(.+?)"', ''.join((ROOT / p).read_text() for p in wanted))):
-        print('   Client.exe: no pictures in scripts/link/client, linked without resources (see scripts/link/pictures.py)')
+        print('   Client.exe: artwork incomplete. Linking without resources (icon, cursors, bitmaps and splash). '
+              'Run scripts/link/pictures.py with your own Client.exe.')
         wanted = ()
     for path in wanted:
         resource = ROOT / path
@@ -207,32 +208,88 @@ def link_program(mod, man, objects, out, image):
         return 'link failed (%s)\n   %s' % (log, '\n   '.join(shown))
 
 
+def message_program(out, image):
+    out.mkdir(parents=True, exist_ok=True)
+    log = out / 'build.log'
+    log.write_text('')
+    env = build.toolchain_env('msvc5_sp3', None)
+    source = ROOT / 'src/engine/resources/de_msg'
+    obj, res = out / 'Init.obj', out / 'ltmsg.res'
+    commands = [
+        (source, [build.tool(env, 'cl'), '/nologo', '/MT', '/W3', '/O2', '/DWIN32',
+                  '/DNDEBUG', '/D_WINDOWS', '/D_MBCS', '/c', '/Fo' + str(obj), 'Init.cpp']),
+        (source / 'Lang/EN', [build.tool(env, 'rc'), '/l', '0x409', '/d', 'NDEBUG',
+                              '/i', source, '/fo', res, 'ltmsg.rc']),
+    ]
+    for cwd, cmd in commands:
+        if run(cmd, log, cwd=cwd, env=env).returncode:
+            return 'compile failed (%s)' % log
+    flags = ['/nologo', '/dll', '/subsystem:windows', '/machine:I386', '/incremental:no',
+             '/opt:ref', '/opt:icf', '/out:"%s"' % image, '/map:DE_Msg.map',
+             obj.name, res.name, 'kernel32.lib']
+    (out / 'link.rsp').write_text('\n'.join(flags) + '\n')
+    with build.game_link_executable(env, 'vc5-sp3') as linker:
+        if run([linker, '@link.rsp'], log, cwd=out, env=env).returncode or not image.is_file():
+            return 'link failed (%s)' % log
+
+
+def clear_work(path):
+    if path.exists():
+        if not path.resolve().is_relative_to(ROOT / 'build' / 'game' / 'work'):
+            raise RuntimeError('Work directory is outside build/game/work: %s' % path)
+        shutil.rmtree(path)
+
+
 def main(argv):
+    started = time.monotonic()
+    os.environ['BLOOD2_COMPILE_SLOTS'] = str(min(6, int(os.environ.get('BLOOD2_COMPILE_SLOTS') or 6)))
     game = {t[0]: t for t in measure.TARGETS}
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('programs', nargs='*', metavar='PROGRAM')
     a = ap.parse_args(argv)
-    names = {n.lower(): n for n in list(SUITE) + list(game)}
+    names = {n.lower(): n for n in [*SUITE, MESSAGE, *game]}
     names.update({t[3].lower(): n for n, t in reversed(list(game.items()))})
     unknown = [p for p in a.programs if p.lower() not in names]
     if unknown:
         ap.error('unknown program: ' + ', '.join(unknown))
-    chosen = [names[p.lower()] for p in a.programs] or list(SUITE) + list(game)
+    chosen = list(dict.fromkeys(names[p.lower()] for p in a.programs)) or [*SUITE, MESSAGE, *game]
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'BUILD.json').unlink(missing_ok=True)
+    record = historical_build.BuildRecord(OUT)
     failures = 0
 
-    def report(name, problem, path):
+    def report(name, problem, path, work, **settings):
         print('%-14s %s' % (name, 'FAILED: ' + problem if problem else 'ok  ' + os.path.relpath(path, ROOT)), flush=True)
+        record.add(name, problem, path, work, **settings)
         return bool(problem)
     for name in chosen:
-        if name in SUITE:
-            failures += report(name, engine_program(name), OUT / name)
+        work = OUT / 'work' / name
+        if name == MESSAGE:
+            clear_work(work)
+            image = OUT / MESSAGE
+            image.unlink(missing_ok=True)
+            failures += report(name, message_program(work, image), image, work,
+                               dx=None, host='vc5-sp3')
+        elif name in SUITE:
+            problem = engine_program(name)
+            compile_commands = []
+            if not problem:
+                suite = SUITE[name]
+                man = suites.manifest(suite)
+                compile_commands = [
+                    command(suite, man, man['modules'][name], name, tu,
+                            work / 'obj' / suites.object_name(tu))[0]
+                    for tu in man['translation_units'] if name in tu['modules']
+                ]
+            failures += report(name, problem, OUT / name, work, dx='dx61sdk',
+                               compile_commands=compile_commands)
     modules = [n for n in chosen if n in game]
     if modules:
         options = types.SimpleNamespace(tc='msvc5_sp3', link_tc=None, dx='dx6sdk', rebuild_libraries=False,
                                         released_ltguimgr=False, shared_pch=False, ltguimgr_tc='msvc5_sp3')
         work = OUT / 'work' / 'modules'
-        builds = measure.BuildRound(mktree.make(work / 'src'), work, options)
+        clear_work(work)
+        builds = measure.BuildRound(mktree.make(work / 'src', include_released=False), work, options)
         for name in modules:
             _, _, _, file, _ = game[name]
             r = builds.build(game[name], work / name)
@@ -241,9 +298,11 @@ def main(argv):
             built = work / name / file
             if r.returncode == 0 and built.exists():
                 shutil.copyfile(built, folder / file)
-                failures += report(name, None, folder / file)
+                failures += report(name, None, folder / file, work / name, dx=options.dx,
+                                   shared=work, host=build.GAME_LINK_HOSTS[game[name][1]])
             else:
-                failures += report(name, (r.stdout + r.stderr)[-1500:], None)
+                failures += report(name, (r.stdout + r.stderr)[-1500:], None, work / name)
+    record.write(time.monotonic() - started)
     print('%d of %d programs built' % (len(chosen) - failures, len(chosen)))
     return 1 if failures else 0
 

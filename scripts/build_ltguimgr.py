@@ -61,6 +61,7 @@ def build(tree, tag, tc, flags, rev, only=None, quiet=False, shared_pch=False):
     if shared_pch and os.path.isfile(os.path.join(rel, shared_cache)):
         os.remove(os.path.join(rel, shared_cache))
     failed = []
+    commands = []
     for n in names:
         cache = shared_cache if shared_pch else n + '.pch'
         if not shared_pch and os.path.isfile(os.path.join(rel, cache)):
@@ -68,6 +69,7 @@ def build(tree, tag, tc, flags, rev, only=None, quiet=False, shared_pch=False):
         pch = ' /YX /Fp"Release/%s"' % cache
         cmd = 'cl %s%s%s %s /Fo"Release/" /Fd"Release/" /c "%s"' % (
             flags, defs, pch, inc, os.path.join(SRC, n + '.cpp'))
+        commands.append(cmd)
         rc, log = run(tc, cmd, out)
         lines = [l for l in log.splitlines() if l.strip() and l.strip() != n + '.cpp']
         if rc:
@@ -82,10 +84,14 @@ def build(tree, tag, tc, flags, rev, only=None, quiet=False, shared_pch=False):
         lib = os.path.join(out, 'LTGUIMgr.lib')
         if os.path.exists(lib):
             os.remove(lib)
-        rc, log = run(tc, 'lib /nologo /out:LTGUIMgr.lib %s' % objs, out)
+        cmd = 'lib /nologo /out:LTGUIMgr.lib %s' % objs
+        commands.append(cmd)
+        rc, log = run(tc, cmd, out)
         if rc:
             print(log)
             return 1
+    with open(os.path.join(out, 'commands.log'), 'w', encoding='utf-8') as stream:
+        stream.write('\n'.join(commands) + '\n')
     print('built %d object(s) [%s, rev=%s, pch=%s] into %s' %
           (len(names), tc, rev, 'shared' if shared_pch else 'per-tu', rel))
     return 0
