@@ -586,6 +586,22 @@ class RenameTests(unittest.TestCase):
                           'b.ren': {'?d@@YAXH@Z': '0x110', '?d@@YAXM@Z': '0x120'}})
         self.assertEqual(report['renamed'][0]['renames'], {'?f@@YAXXZ': '?d@@YAXH@Z', '?g@@YAXXZ': '?d@@YAXM@Z'})
 
+    def test_rename_to_an_overload_of_another_unit(self):
+        # TWO locates the plain name h in a.ren. The new key stays decorated there, and TWO's accepted row must prove that
+        # its h is another overload; without such a row, or with the same symbol, the rename is refused.
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?g@@YAXXZ': '?h@@YAXH@Z'}}])
+        self.assertEqual(man['translation_units'][0]['functions'],
+                         {'a.ren': {'f': '0x10', '?h@@YAXH@Z': '0x20'}, 'b.ren': {'f': '0x110', 'h': '0x120'}})
+        self.assertEqual(man['translation_units'][1]['functions'], {'a.ren': {'h': '0x30'}})
+        info = dict(report, manifest=man)
+        ledger = lambda *rows: {'images': dict(self.LEDGER['images'], **{'a.ren': self.LEDGER['images']['a.ren'] + list(rows)})}
+        row = lambda s: ['two.obj', s, '0x30', 16, 'EXACT_MATCH', TWO]
+        moves = A.delta_moves(info, ledger(row('?h@@YAXM@Z')))
+        self.assertEqual(moves[('a.ren', 'one.obj', '?g@@YAXXZ')], (('a.ren', 'one.obj', '?h@@YAXH@Z'), '0x20', 16))
+        for rows in ((), (row('?h@@YAXH@Z'),), (row('?h@@YAXM@Z'), row('?h@@YAXH@Z'))):
+            with self.assertRaisesRegex(ValueError, 'duplicates the name'):
+                A.delta_moves(info, ledger(*rows))
+
     def test_rename_refusals(self):
         r = lambda renames, tu=ONE: {'op': 'rename_functions', 'tu': tu, 'renames': renames}
         for message, ops in (('no chains', [r({'?g@@YAXXZ': '?x@@YAXXZ', '?x@@YAXXZ': '?y@@YAXXZ'})]),
@@ -593,7 +609,6 @@ class RenameTests(unittest.TestCase):
                              ('no re:', [r({'re:^___sti__one_cpp_': '?x@@YAXXZ'})]),
                              ('distinct', [r({})]),
                              ('already in', [r({'?g@@YAXXZ': '?f@@YAXXZ'})]),
-                             ('duplicates', [r({'?g@@YAXXZ': '?h@@YAXXZ'})]),          # TWO locates h in a.ren
                              ('second time', [r({'?g@@YAXXZ': '?x@@YAXXZ'}), r({'?g@@YAXXZ': '?y@@YAXXZ'})]),
                              ('matches 0', [r({'?g@@YAXXZ': '?x@@YAXXZ'}, 'recon/renderer/x/none.cpp')]),
                              ('unknown fields', [dict(r({'?g@@YAXXZ': '?x@@YAXXZ'}), functions=['g'])])):

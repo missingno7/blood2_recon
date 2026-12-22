@@ -1605,7 +1605,12 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                         for k in [k for k in v if k == old or not k.startswith('?') and k == plain(old)]:
                             shared = plain(new) in overloads or any(x.startswith('?') and x != new and plain(x) == plain(new)
                                                                     for x in v)
-                            nk = new if k == old or shared else plain(new)
+                            # Another TU of the image locates that plain name: the new key stays decorated, and delta_moves
+                            # demands an accepted row there that proves the two are overloads.
+                            twins = [u for u in out['translation_units'] if u is not t and new.startswith('?') and
+                                     fact == 'functions' and plain(new) in u.get(fact, {}).get(mod, {})]
+                            nk = new if k == old or shared or twins else plain(new)
+                            report.setdefault('overloaded', []).extend((mod, new, tu_obj(u)) for u in twins)
                             if nk == k:
                                 continue        # signature-only rename of a plain-keyed fact: the key names both
                             if nk in v:
@@ -1898,6 +1903,12 @@ def delta_moves(info, ledger):
         if unknown:
             raise ValueError('Manifest delta: renamed %s names no accepted row of %s%s'
                              % (unknown, rn['obj'], ' in %s' % rn['modules'] if 'modules' in rn else ''))
+    after = [moved.get(k, k) for k in rows]
+    for image, new, obj in info.get('overloaded', []):
+        there = {s for i, o, s in after if (i, o) == (image, obj) and undecorate(s, True) == undecorate(new, True)}
+        if not there or new in there:
+            raise ValueError('Manifest delta: renaming to %s duplicates the name that %s locates in %s, and its accepted rows do '
+                             'not show another overload (%s)' % (new, obj, image, ', '.join(sorted(there)) or 'none'))
     _delta_dropped(info, rows, moved, 'accepted')
     return {k: (v, rows[k][2], rows[k][3]) for k, v in moved.items()}
 

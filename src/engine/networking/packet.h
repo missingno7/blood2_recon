@@ -92,7 +92,7 @@ public:
     virtual DRESULT     GetStatus(DDWORD &flags);
 
 #ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)
-    char*               OLD_ReadString();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name
+    char*               OLD_ReadString();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString)
 #endif
 
 public:

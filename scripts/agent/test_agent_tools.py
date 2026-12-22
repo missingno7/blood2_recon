@@ -970,6 +970,14 @@ class LedgerTests(Base):
             self.assertTrue(P.protect(base,conflicts,scope))
             vbase = json.loads(json.dumps(base));vbase['m']['vtables']=[dict(vtable='v',rva='0x40',slots=[[0,'f','0x10',True]])]
             self.assertTrue(P.protect(vbase,good,scope))
+            # A renamed class keeps its vtable's address and targets; anything less is a loss.
+            named = lambda *tables: dict(good, m=dict(good['m'], vtables=[dict(vtable=n,rva=r,slots=s) for n,r,s in tables]))
+            slot = [[0,'g','0x10',True]]
+            self.assertEqual(P.protect(vbase,named(('w','0x40',slot)),scope),[])
+            for tables in ([('w','0x44',slot)],[('w','0x40',[[0,'g','0x14',True]])],[('w','0x40',[[0,'g','0x10',False]])],
+                           [('w','0x40',slot+[[1,'h','0x20',True]])],[('w','0x40',slot),('x','0x40',slot)],
+                           [('v','0x40',[[0,'f','0x10',False]]),('w','0x40',slot)]):
+                self.assertTrue(P.protect(vbase,named(*tables),scope),tables)
             for protected in ('NOT_LINKED','IGNORED'):
                 pbase=status('old',status=protected)
                 self.assertTrue(P.protect(pbase,good,scope))

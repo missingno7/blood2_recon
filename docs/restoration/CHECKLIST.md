@@ -16,20 +16,25 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
   mathematical regression suites and framebuffer comparison wait until the port begins. Write down useful test ideas and keep cheap fixtures.
 - No matching rule is relaxed. The policy for copies that the linker discards stays as it is.
 
+- Runtime testing stops here (owner, 2026-12-22, later the same day). The results are in rows 3b and 8a to 8d; one small smoke test
+  follows at the very end. The effort goes into static proof of the complete linked programs and into the source.
+- The proof and the source work belong together (owner, 2026-12-22): every repair rests on existing evidence, first of all original symbols
+  and related source, and leaves the code better and cleaner. A repair that removes something invented is preferred.
+
 ## Items
 
 | # | Item | Belongs to | Status | Work area | Evidence and result | Left to do |
 |---|---|---|---|---|---|---|
-| 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | Every unit measured with its own compiler: 632 types, 71 with more than one definition in one program (22 differ in size, 22 in layout, 27 only in names): `python scripts/type_layouts.py odr` | unify or explain each |
+| 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | Every unit measured with its own compiler: 71 types had more than one definition in one program. All differences in size, layout and member names are resolved since edb19ce4e (`type_layouts.py odr`) | the hidden cases of row 14 |
 | 1b | LatentPacket changes with `__NETMGR_DRIVER_CALLS__` | H | open | types | | |
 | 1c | Canonical layout description for types that must stay split | H+P | open | types | | |
-| 2a | Which linked function copies are proven, not only which native functions | H | running | link integrity | scripts/linkcheck.py compares every linked copy. Finding was right: the gate checks only the listed discarded copies. WriteType(unsigned long) in Client.exe and d3d_ClipPolygon in d3d.ren are linked from an object whose copy is not exact, although an exact copy exists | link order of the original |
-| 2b | Global data, initialised data, vtables, function tables compared in the linked programs | H | running | link integrity | Two wrong values found that function matching cannot see: the console variable DynamicLight was renamed by mistake in commit e9e842c46, and the angle constant of softsnd.dll is 180.0f / 3.14159f, not 57.29578f | fix both; classify the open data units |
+| 2a | Which linked function copies are proven, not only which native functions | H | running | link integrity | scripts/linkcheck.py compares every linked copy. Finding was right: the gate checks only the listed discarded copies. The linker files `scripts/link/*.order` now choose the original order of the units | proof levels of row 12 |
+| 2b | Global data, initialised data, vtables, function tables compared in the linked programs | H | running | link integrity | Values and pointers compared; two wrong values found and fixed (console variable DynamicLight, angle constant of softsnd.dll 180.0f / 3.14159f). Two further checks on 2026-12-22, for what function matching cannot see: one original address must be one variable of ours, and no variable may cover another. 1,752 variables: one real overlap (soft.ren `g_CurrentTexture`, 8 bytes in Shogo, had two invented members on top of `g_uMul` and `g_vMul`) and one invented variable (`g_EmptyString` is the shared literal `""`) | publish both repairs; make the checks permanent (row 12) |
 | 2c | Static constructors, destructors and their order | H | running | link integrity | Order equal in Client.exe, Server.dll, softsnd.dll and ima.dll; three constructors of d3d.ren in another order | object order of d3d.ren |
 | 2d | Imports, exports, cross-module interfaces | H | running | link integrity | Import sets, export names and ordinals equal in all five programs | vtable and table signatures between modules |
 | 2e | Missing or unexpected first-party code and data in the linked programs | H | running | link integrity | Resources (icon, version, dialogs) missing in Client.exe, Server.dll, d3d.ren | resource sources; unidentified units |
-| 3a | Link soft.ren from source and compare it with the original | H | running | soft.ren link | All 58 objects compile. The link stops at 5 duplicate and 71 missing symbols: declarations with another type or without the owning unit | right owners |
-| 3b | Run soft.ren with the reconstructed engine | H | open | runtime | | |
+| 3a | Link soft.ren from source and compare it with the original | H | running | soft.ren link | Links from source in the workspace of the renderer region; the declarations have their right types and owners there | publish |
+| 3b | Run soft.ren with the reconstructed engine | H | done | runtime | 2026-12-22: our soft.ren starts with our engine, shows the menu and the first level. Posters appeared in one flat colour: the overlap of row 2b. The original and ours crash alike, at the same place, with the console settings of the test installation, so it runs with defaults.cfg | look at the posters once after the repair |
 | 3c | soft.ren in the normal build and in the checks | H | open | soft.ren link | | |
 | 4a | measure.py `--only` mixes old results with new hashes and times | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: each target records its sources, toolchain and time; mixed, stale or old rows are not totalled |  |
 | 4b | BUILD_FAILED does not give a failing exit status | H | done | measurement | Confirmed and fixed, `docs/restoration/audits/measurement.md`: exit status 1 |  |
@@ -42,12 +47,20 @@ Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
 | 6b | Same field known in one file and unknown in another, everywhere | H | running | types | `python scripts/type_layouts.py gaps` lists them | the region workers use the list |
 | 7 | Inventory of historical C++ and floating point assumptions (aliasing, alignment, pointer size, shifts, evaluation order, x87, serialised layouts) | P | done | port notes | docs/portability.md (155 places by class: pointer size, serialised formats, uninitialised reads, buffer limits, x87, ABI, Win32) and the same rows in recon/knowledge/semantics/portability.tsv; three strong claims checked against the source by the supervisor |  |
 | 8a | One reproducible, verified historical build kept as reference | H | open | runtime | | |
-| 8b | Start, play, save and load in the reconstructed game; saves of the original load and the reverse | H | open | runtime | | |
-| 8c | The same for Nightmare Levels | H | open | runtime | | |
-| 8d | Both renderers | H | open | runtime | | |
+| 8b | Start, play, save and load in the reconstructed game; saves of the original load and the reverse | H | done | runtime | 2026-12-22, d3d.ren: a new game with our Client.exe, Server.dll and d3d.ren is equal to the control run of the original; a save made by ours loads in the original and the reverse (82 of 82 objects, same life cycle) | |
+| 8c | The same for Nightmare Levels | H | done | runtime | 2026-12-22: Nightmare Levels starts and plays the same (32 of 32 objects). The dedicated server on BB_BLOODARENA has the same state with either Server.dll | |
+| 8d | Both renderers | H | done | runtime | d3d.ren as in 8b; soft.ren as in 3b | |
 | 8e | List of later test ideas, cheap fixtures kept | P | open | runtime | | |
 | 9a | README, STATUS, cleanup_status, GOALS, architecture, build text agree with the present state | H | open | documents | | |
 | 9b | Metrics kept apart: matching, source, prebuilt code, linked programs, runtime, base game, expansion, resources, launcher and setup | H | open | documents | | |
 | 9c | README game total counts only the base game | H | done | measurement | Confirmed. README shows both editions apart: 1,327,843 and 1,367,358 bytes, all exact |  |
 | 10 | Independent final review of this list | H | open | supervisor | | |
 | 11 | `LocalDriver.cpp` cannot be edited: its `#pragma optimize("", off)` spans several functions and the gate accepts an evidence record only for one function | H | done | owner | Owner approved reviewed whole-file optimization settings (2026-12-22). The gate has the record kind optimize-unit with tests for legitimate and refused overrides; first cases LocalDriver.cpp and FullIntersectLine.cpp, evidence in docs/unit_optimization.md; the new names are published |  |
+| 12 | Whole-image verification: every byte of both images has an owner and a class, both directions, one level per module (FUNCTION_STRICT to IMAGE_BIT_EXACT), with mutation tests | H | running | whole image | prototypes for split, merged and overlapping variables, row 2b | scripts/imageproof.py, docs/restoration/audits/whole_image.md |
+| 13 | Original link layout, smallest programs first (ima.dll, softsnd.dll), with the original linker | H | running | link layout | earlier work: docs/experiments/2026-10-18-crossproject/xp-link | |
+| 14 | Type checks: equal text that hides another size, skipped members, silent failures, the same type in different programs, canonical layouts | H | running | types | | |
+| 15 | Declarations repeated in single files instead of coming from their header | H | running | headers | 158 removed in the workspace, none lost | the rest with a measured reason |
+| 16 | Every open finding of findings.tsv tried again with the present types and names | H | open | source | | |
+| 17 | Remaining historical evidence used (source_inventory.tsv, column "open") | H | open | evidence | | |
+| 18 | Second source quality pass over all files | H | running | source | client, server, core, audio, d3d model and d3d world done | the rest |
+| 19 | One documented historical build of all programs with revisions, hashes and maps, including soft.ren, resources and DE_Msg.dll | H | open | build | | |

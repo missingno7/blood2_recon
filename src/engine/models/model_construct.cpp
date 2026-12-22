@@ -19,25 +19,25 @@ struct ModelAnim_t;
 #include "model_views_lt1.h"
 
 static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex,
-                            unsigned long frameIndex)
+                            unsigned long iKeyFrame)
 {
-    ModelLoadAnimationView *animation =
+    ModelLoadAnimationView *pAnim =
         (ModelLoadAnimationView *)((ModelGeometryTablesView *)pModel)->m_Anims + animationIndex;
     ModelKeyBoundsView *key =
-        (ModelKeyBoundsView *)animation->m_KeyFrames + frameIndex;
-    model_CreateTransforms(pModel, animation, animation,
-                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms);
+        (ModelKeyBoundsView *)pAnim->m_KeyFrames + iKeyFrame;
+    model_CreateTransforms(pModel, pAnim, pAnim,
+                         iKeyFrame, iKeyFrame, 0.0f, (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms);
 
     float *coords = (float *)((ModelGeometryTablesView *)pModel)->m_pSkinCoords;
-    ModelTri *face = (ModelTri *)((ModelGeometryTablesView *)pModel)->m_pTris;
-    ModelTri *endFace = face + ((ModelGeometryTablesView *)pModel)->m_nTris;
+    ModelTri *pCurTri = (ModelTri *)((ModelGeometryTablesView *)pModel)->m_pTris;
+    ModelTri *pEndTri = pCurTri + ((ModelGeometryTablesView *)pModel)->m_nTris;
     DVector points[3];
     unsigned long corner;
     DVector cross, edge1, edge2;
-    for (; face < endFace; ++face) {
+    for (; pCurTri < pEndTri; ++pCurTri) {
         for (corner = 0; corner < 3; ++corner) {
             ModelVert_t *vertex =
-                (ModelVert_t *)((ModelGeometryTablesView *)pModel)->m_pVerts + face->m_Indices[corner];
+                (ModelVert_t *)((ModelGeometryTablesView *)pModel)->m_pVerts + pCurTri->m_Indices[corner];
             // The vertex follows the transform of its node.
             MatVMul(&points[corner],
                 (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms + vertex->m_iNode,
@@ -72,48 +72,48 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
     ModelVert_t *pVertex;
     float *coords;
 
-    pStream->Read(&pView->m_nLODs, 4);
+    *pStream >> pView->m_nLODs;
     bytes = pView->m_nLODs * 2 + 2;
     pView->m_pLODVertStarts = (WORD *)dalloc(bytes);
     pView->m_GeometryMemory += bytes;
     pStream->Read(pView->m_pLODVertStarts, bytes);
 
-    pStream->Read(&pView->m_nTris, 4);
-    pView->m_pTris = (ModelTri *)dalloc(pView->m_nTris * 10);
-    pView->m_GeometryMemory += pView->m_nTris * 10;
+    *pStream >> pView->m_nTris;
+    pView->m_pTris = (ModelTri *)dalloc(pView->m_nTris * sizeof(ModelTri));
+    pView->m_GeometryMemory += pView->m_nTris * sizeof(ModelTri);
     pView->m_pTriUVs = (float *)dalloc(pView->m_nTris * 24);
     pFace = pView->m_pTris;
     coords = pView->m_pTriUVs;
     for (i = 0; i < pView->m_nTris; ++i) {
         for (j = 0; j < 3; ++j) {
-            pStream->Read(&coords[0], 4);
-            pStream->Read(&coords[1], 4);
+            *pStream >> coords[0];
+            *pStream >> coords[1];
             coords[0] = DCLAMP(coords[0], 0.0001f, 0.9999f);
             coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
             coords += 2;
         }
-        pStream->Read(&pFace->m_Indices[0], 2);
-        pStream->Read(&pFace->m_Indices[1], 2);
-        pStream->Read(&pFace->m_Indices[2], 2);
-        pStream->Read(&pFace->m_Unknown06[0], 1);
-        pStream->Read(&pFace->m_Unknown06[1], 1);
-        pStream->Read(&pFace->m_Unknown06[2], 1);
+        *pStream >> pFace->m_Indices[0];
+        *pStream >> pFace->m_Indices[1];
+        *pStream >> pFace->m_Indices[2];
+        *pStream >> pFace->m_Unknown06[0];
+        *pStream >> pFace->m_Unknown06[1];
+        *pStream >> pFace->m_Unknown06[2];
         ++pFace;
     }
 
-    pStream->Read(&pView->m_nVerts, 4);
-    pStream->Read(&pView->m_nBaseVerts, 4);
+    *pStream >> pView->m_nVerts;
+    *pStream >> pView->m_nBaseVerts;
     pView->m_pVerts = (ModelVert_t *)dalloc(pView->m_nVerts * 0x1c);
     pView->m_GeometryMemory += pView->m_nVerts * 0x1c;
     pVertex = pView->m_pVerts;
     for (i = 0; i < pView->m_nVerts; ++i) {
         pStream->Read(pVertex->m_Pos, 12);
-        pStream->Read(&pVertex->m_Normal[0], 1);
-        pStream->Read(&pVertex->m_Normal[1], 1);
-        pStream->Read(&pVertex->m_Normal[2], 1);
-        pStream->Read(&pVertex->m_iNode, 1);
-        pStream->Read(&pVertex->m_iReplaced0, 2);
-        pStream->Read(&pVertex->m_iReplaced1, 2);
+        *pStream >> pVertex->m_Normal[0];
+        *pStream >> pVertex->m_Normal[1];
+        *pStream >> pVertex->m_Normal[2];
+        *pStream >> pVertex->m_iNode;
+        *pStream >> pVertex->m_iReplaced0;
+        *pStream >> pVertex->m_iReplaced1;
         ++pVertex;
     }
 
@@ -135,16 +135,16 @@ static void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
     ModelNodeOwnerView *pOwner = (ModelNodeOwnerView *)pModel;
     unsigned long i;
 
-    pStream->Read(&pNode->m_MinBounds, 0x0c);
-    pStream->Read(&pNode->m_MaxBounds, 0x0c);
+    *pStream >> pNode->m_MinBounds;
+    *pStream >> pNode->m_MaxBounds;
     pStream->ReadString(name, sizeof(name));
     pNode->m_pName = model_AddToStringList(pModel, name);
-    pStream->Read(&pNode->m_NodeIndex, 2);
-    pStream->Read(&pNode->m_Flags, 1);
-    pStream->Read(&pNode->m_nDeformVerts, 4);
+    *pStream >> pNode->m_NodeIndex;
+    *pStream >> pNode->m_Flags;
+    *pStream >> pNode->m_nDeformVerts;
     pNode->m_pDeformVerts = (WORD *)dalloc(pNode->m_nDeformVerts * 2);
     pStream->Read(pNode->m_pDeformVerts, pNode->m_nDeformVerts * 2);
-    pStream->Read(&pNode->m_nChildren, 4);
+    *pStream >> pNode->m_nChildren;
 
     childBytes = pNode->m_nChildren * 0x38;
     pNode->m_pChildren = (ModelNode *)dalloc(childBytes);
@@ -189,7 +189,7 @@ static void model_LoadAnimNode(Model *pModel,
             model_LoadAnimNode(pModel, pAnimation,
                 (AnimNodeAnimationView *)((char *)pNode->m_pChildren + i * sizeof(AnimNodeAnimationView)),
                 pNode,
-                (ModelNodeAnimationView *)((char *)pModelNode->m_pChildren + i * 0x38),
+                &pModelNode->m_pChildren[i],
                 pStream);
         }
     }
@@ -387,42 +387,19 @@ Model *model_Load(DStream *pStream)
 
 #include "nexus.h"
 
-// OURS: storage view used to express observed offsets, not a recovered class declaration.
-// A Model, as model_Create sets its defaults.
-struct ModelInit {
-    char pad0[8];
-    ModelInit *m_pLinkData;
-    char *m_pFilename;
-    unsigned long m_GeometryMemory;
-    unsigned long m_AnimationMemory;
-    float bounds[6];
-    char pad30[4];
-    Nexus m_Nexus; // +0x34: released basetypes_de.h Nexus (leech head + user data "set in nexus_Init").
-    char pad40[0x74];
-    float m_LODStartDistance;
-    float m_LODIncrement;
-    unsigned long m_LODMaxDistance;   // really a float: 200000.0f
-    float m_MipmapDistanceAdd;
-    char padc4[0x0c];
-    char *m_pCommandString;
-    char padD4[4];
-    float m_DrawIndexedDistance;
-    char padDC[0x20];
-};
-
 void *model_Create()
 {
-    ModelInit *p = (ModelInit *)dalloc(0xfc);
-    memset(p, 0, 0xfc);
-    p->m_GeometryMemory += 0xfc;
+    ModelLoadView *p = (ModelLoadView *)dalloc(sizeof(ModelLoadView));
+    memset(p, 0, sizeof(ModelLoadView));
+    p->m_GeometryMemory += sizeof(ModelLoadView);
     p->m_pFilename = g_EmptyString;
     p->m_pCommandString = g_EmptyString;
     p->m_pLinkData = p;
-    p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
-    p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
+    VEC_SET(p->m_MinBounds, 200.0f, 200.0f, 200.0f);
+    VEC_SET(p->m_MaxBounds, -200.0f, -200.0f, -200.0f);
     p->m_LODStartDistance = 200.0f;
     p->m_LODIncrement = 7.0f;
-    p->m_LODMaxDistance = 0x48435000;
+    p->m_LODMaxDistance = 200000.0f;
     p->m_MipmapDistanceAdd = 0.0f;
     p->m_DrawIndexedDistance = 500.0f;
     nexus_Init(&p->m_Nexus, p);
@@ -470,10 +447,14 @@ void model_Destroy(Model *pModel)
 
 // A ModelNode as model_DestroyNode sees it.
 struct ModelCleanupView {
-    char pad00[0x20];
+    char *m_pName;
+    DVector m_MinBounds, m_MaxBounds;
+    BYTE ours_unknown1c[4];
     void *m_pDeformVerts;
     unsigned long m_nDeformVerts;
-    char pad28[8];
+    BYTE ours_unknown28[4];
+    WORD m_NodeIndex;
+    BYTE m_Flags, m_Unknown2f;
     ModelCleanupView *m_pChildren;
     unsigned long m_nChildren;
 };
@@ -528,13 +509,9 @@ static unsigned long model_CalcNumNodes(ModelFlaggedNodeView *node, unsigned lon
     count = 1;
     if (flagsOnly && !(node->m_Flags & MNODE_DEFORM))
         count = 0;
-    i = 0;
-    if (i < node->m_nChildren) {
-        do {
+    for (i = 0; i < node->m_nChildren; ++i) {
             count += model_CalcNumNodes(
                 (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), flagsOnly);
-            ++i;
-        } while (i < node->m_nChildren);
     }
     return count;
 }

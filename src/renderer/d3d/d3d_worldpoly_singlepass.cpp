@@ -1,34 +1,15 @@
-// Recovered ordinary source for the d3d.ren 2.1 single-pass world polygon unit (B2 code 0x37760..0x3da2f): the static
-// lightmap-vertex helpers r_SetupLitLMVertices 0x37760 and d3d_UpdateWorldLightmapUVs 0x37830, the out-of-line
-// copy of the inline r_LightVerts 0x378d0, r_DrawLMPoly 0x37b60, the r_TransformFlatClipVertex
-// copy 0x3b010, r_DrawSPMTFullbrite 0x3b0a0 and r_DrawSPMTPanningSkyPoly 0x3c3f0. Names, views and packaging are
-// OURS. The SDK 24.2a queue dispatcher (0x32e00, called from 0x1909f) contains the polygon pass inline.
-// The six LMVertex plane clippers immediately precede it at 0x31a40..0x32dff. The SDK pool at
-// 0x4f130..0x4f16f holds the transform copy, one lightmap UV helper, the six planes and the dispatcher.
-// The SDK helper names and boundaries are inferred. Its queue and stage setup follow in d3d_world_dispatch.cpp.
-//
-// Unit evidence (B2): the bodies are contiguous in code, and the unit's FP constants are one .data1 block in compile
-// order, 0x591c0..0x5925f: the two helpers (0.05, 0.5 each); the lone 1.0f of the out-of-line TransformClipProjectLM
-// copy; the TLVertex clipper copies' and the LMVertex clipper copies' packets; r_LightVerts; the
-// single-pass body; the fullbrite body; the lone 1.0f of the ProjectVertexToScreen copy; the panning body (and its
-// CPrint format). The lightmap page functions before 0x37760 are a separate object (their floats and strings end at
-// 0x591bf). ICL compiles a copy refused at a routine's own call site at the copy's definition, and one refused inside
-// an inlined clone right after the routine that owns the clone (also the COMDAT section order: the image keeps the
-// r_TransformFlatClipVertex copy at 0x3b010, right after the single-pass body); static inline helpers compile at their
-// definition. That fixes the order below: the two helpers, then TransformClipProjectLM, the plain TransformClipProject
-// and the shared clipper header, then the lightmapped clippers, r_LightVerts, the bodies.
-//
-// The world passes share one shape (d3d_world_lightmap_dualpass.cpp): build the vertices, transform + clip + project
-// through the inline TransformClipProject (or the unclipped homogeneous transform), bind, draw. The lightmapped passes
-// use the same helper on the 0x24-byte FVF 0x244 vertex with its own clippers and dispatcher (OURS: TransformClipProjectLM
-// with the projection written out, d3d_ClipLMPolygon). The single-pass body expands it twice: ICL refuses a second direct
-// call once the helper's entry cost includes its clip expansion, so the first pass is reached through another inline
-// function (OURS: ours_TransformClipProjectWorldLM), whose own out-of-line analysis in turn refuses the helper; that is
-// what compiles the TransformClipProjectLM copy behind the lone 1.0f at 0x591d0 (measured, mcpcom -mIPOPT_trace=3/8).
-// The heavier lightmapped clip expansion this needs is the colour conversion of LMVertex::ClipExtra (see
-// ours_TruncFloatToInt). d3d_ClipLMPolygon has no copy in the image (both expansions and the panning pass inline it);
-// its out-of-line copy is discarded. The similar dispatcher at 0x9290 loads g_pClipVerts (0x52558)
-// and calls the TLVertex planes. The lightmap path instead uses g_pLMClipVerts (0x54f10).
+// Single-pass (multitexture) world polygons, d3d.ren 2.1 0x37760..0x3da2f: r_SetupLitLMVertices 0x37760,
+// r_SetupLitLMTCoords 0x37830, r_LightVerts 0x378d0, r_DrawLMPoly 0x37b60, r_TransformPoint 0x3b010,
+// r_DrawSPMTFullbrite 0x3b0a0, r_DrawSPMTPanningSkyPoly 0x3c3f0. A lightmapped polygon is built as 36-byte LMVertex
+// (FVF 0x244), transformed, clipped and projected by r_FullSetupPoly; dynamic lighting then recomputes its lightmap
+// coordinates, or rebuilds and clips it again if clipping had moved the vertices. The SDK 24.2a has the pass inside its
+// queue dispatcher (0x32e00), with the LMVertex clippers at 0x31a40..0x32dff.
+// Unit layout (B2): code and constants (.data1 0x591c0..0x5925f) are contiguous and in compile order, so the source
+// order of the helpers, d3d_clipper.h, the LMVertex clippers and the bodies must stay. The inline forms are also fixed
+// by ICL's per-caller inline budget: r_FullSetupPoly reaches r_FullSetupPoly3 through one more inline function so that
+// its out-of-line copy is compiled, and TruncFloatToInt keeps the lightmapped clip expansion heavy enough
+// (measured with mcpcom -mIPOPT_trace=3/8).
+// d3d_ClipLMPolygon has no copy in the image. Shogo Mac build: lm_singlepass.cpp (by code order).
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_polygon_queue.h"
@@ -54,15 +35,9 @@ struct SharedTexture;
 
 
 #ifndef D3D_SDK242
-// OURS name and form: the truncating float-to-int conversion of the lightmapped vertex's colour channels (the C cast,
-// whose x87 chop sequence the clip expansions show), the counterpart of RoundFloatToInt in TLVertex::ClipExtra.
-// Evidence for an inline call here rather than a bare cast is ICL's inline budget, not the code (both compile to the
-// same instructions): native's lightmapped clip expansion is heavier than the bare-cast form. With this form, inside
-// the TransformClipProjectLM expansions r_TransformFlatClipVertex is refused and called (0x3b010, its copy compiled
-// right after the single-pass body, where the image keeps it) while the projection is still inlined, and the
-// out-of-line TransformClipProjectLM copy is compiled (its lone 1.0f is the .data1 packet at 0x591d0). The bare cast
-// gives neither; costlier forms also refuse the projection (measured, mcpcom -mIPOPT_trace=3/8).
-inline int ours_TruncFloatToInt(float f)
+// OURS name and form: truncating float-to-int for the lightmapped colour channels. It compiles to the same instructions
+// as a bare cast; only ICL's inline budget differs, and the image needs the heavier form (see the file header).
+inline int TruncFloatToInt(float f)
 {
     return (int)f;
 }
@@ -78,10 +53,10 @@ inline void LMVertex::ClipExtra(LMVertex *pPrev, LMVertex *pCur, LMVertex *pOut,
     pOut->m_LMU = pPrev->m_LMU + t * (pCur->m_LMU - pPrev->m_LMU);
     pOut->m_LMV = pPrev->m_LMV + t * (pCur->m_LMV - pPrev->m_LMV);
 #ifndef D3D_SDK242
-    pOut->rgb.r = (uint8)ours_TruncFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
-    pOut->rgb.g = (uint8)ours_TruncFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
-    pOut->rgb.b = (uint8)ours_TruncFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
-    pOut->rgb.a = (uint8)ours_TruncFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
+    pOut->rgb.r = (uint8)TruncFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
+    pOut->rgb.g = (uint8)TruncFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
+    pOut->rgb.b = (uint8)TruncFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
+    pOut->rgb.a = (uint8)TruncFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
 #else
     // SDK 24.2a uses bare casts in the six out-of-line clippers.
     pOut->rgb.r = (uint8)(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
@@ -114,7 +89,7 @@ typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
 // The camera transform and the screen projection of a clipped vertex (d3d_world_lightmap_dualpass.cpp); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -162,7 +137,7 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPol
 }
 
 // B2 0x37830: the lightmap UVs only (positions, colour and texture UVs are already in place).
-static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex *pSource, long count)
+static inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex *pSource, long count)
 {
     for (; count > 0; --count)
     {
@@ -181,7 +156,7 @@ static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, LMVertex *pOut
 
 inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts);
 // The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp) on the lightmapped vertex. OURS name.
-inline int TransformClipProjectLM(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     LMVertex *pVert;
     int i;
@@ -200,7 +175,7 @@ inline int TransformClipProjectLM(LMVertex **ppVertices, int *pnVertices, ViewPa
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        r_TransformFlatClipVertex((TLVertex *)pVert, pParams);
+        r_TransformPoint((TLVertex *)pVert, pParams);
         ++pVert;
     }
 
@@ -250,7 +225,7 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
 // The world-poly transform/clip/project helper of the plain TLVertex passes (d3d_world_lightmap_dualpass.cpp),
 // inlined into the fullbrite base body.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -269,7 +244,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        r_TransformFlatClipVertex(pVert, pParams);
+        r_TransformPoint(pVert, pParams);
         ++pVert;
     }
 
@@ -413,12 +388,9 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 #endif
 
 #ifndef D3D_SDK242
-// B2 0x378d0. Applies every linked dynamic light to the diffuse RGB bytes of the lightmapped vertices. Native forms
-// each light's contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at 0x37967..0x37987), the LT1
-// light-colour convention of the strict r_CalcLightAdd; colours below 128 darken. The contribution conversion
-// truncates. Interface: the one caller (the panning body, 0x3c4ff..0x3c508) pushes the polygon, its vertices and
-// their count; the body counts the polygon's own m_nVertices and never reads the third argument.
-// The order of the light-field reads follows the AVP2 sibling FUN_10019923.
+// d3d.ren 2.1 0x378d0: add every linked dynamic light to the diffuse colour of the lightmapped vertices. A light adds
+// c - (255 - c) per channel, so colours below 128 darken. The count argument is never read: the loop uses the polygon's
+// own m_nVertices.
 inline void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
@@ -481,9 +453,9 @@ inline void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
 
 #ifndef D3D_SDK242
 // OURS: the first pass's inline step (see the header); the rebuild pass calls the helper directly.
-inline int ours_TransformClipProjectWorldLM(LMVertex **ppVertices, int *pnVertices)
+inline int r_FullSetupPoly(LMVertex **ppVertices, int *pnVertices)
 {
-    return TransformClipProjectLM(ppVertices, pnVertices, &g_ViewParams, 0);
+    return r_FullSetupPoly3(ppVertices, pnVertices, &g_ViewParams, 0);
 }
 
 int r_DrawLMPoly(WorldPoly_t *pPoly)
@@ -516,7 +488,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
     }
     vertices=localVertices;
     count=pPoly->m_nVertices;
-    if(!ours_TransformClipProjectWorldLM(&vertices,&count))
+    if(!r_FullSetupPoly(&vertices,&count))
         return 0;
 
     if(pPoly->m_pLightLinks)
@@ -525,7 +497,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
         {
             if(vertices==localVertices)
             {
-                d3d_UpdateWorldLightmapUVs(pPoly,vertices,pPoly->m_Vertices,count);
+                r_SetupLitLMTCoords(pPoly,vertices,pPoly->m_Vertices,count);
             }
             else
             {
@@ -533,7 +505,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
                 vertices=localVertices;
                 count=pPoly->m_nVertices;
                 r_SetupLitLMVertices(pPoly,localVertices,pPoly->m_Vertices,count);
-                if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+                if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
                     return 0;
             }
         }
@@ -658,7 +630,7 @@ static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
     }
     vertices=localVertices;
     count=pPoly->m_nVertices;
-    if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+    if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
         return 0;
 
     if(pPoly->m_pLightLinks)
@@ -675,7 +647,7 @@ static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
                 vertices=localVertices;
                 count=pPoly->m_nVertices;
                 r_SetupLitLMVertices(pPoly,localVertices,pPoly->m_Vertices,count,1);
-                if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+                if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
                     return 0;
             }
         }
@@ -738,7 +710,7 @@ void r_DrawLMPolies()
 #define MAT_USCALE g_TMul[0][0]
 #define MAT_VSCALE g_TMul[0][1]
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan, through the plain world-poly
-// TransformClipProject (its clip expansion inlines the shared d3d_clipper.h dispatcher and six clippers).
+// r_FullSetupPoly3 (its clip expansion inlines the shared d3d_clipper.h dispatcher and six clippers).
 int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
@@ -768,19 +740,16 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
     }
     vertices=localVertices;
     count=pPoly->m_nVertices;
-    if(!TransformClipProject(&vertices,&count,&g_ViewParams,0))
+    if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
         return 0;
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
 }
 
-// OURS role label for 0x3c3f0: the single-pass panning pass (FVF 0x244 fan). The vertices take their colour through
-// the light scale maps and the panning texture's UVs from the world position (x, z), offset and scaled; the body
-// prints the four panning values, applies the dynamic lights (r_LightVerts, which ICL keeps out of line
-// here once the clip expansion has spent the budget: its copy is 0x378d0), and then has the single-pass body's
-// shape: the lightmapped TransformClipProject, the texture bind, the stage-0 UV scale and the fan (no polygon count).
-// Its UV-scale loop counts the clipped count down directly (the single-pass body copies it first).
+// d3d.ren 2.1 0x3c3f0: the panning sky in one pass. Lightmap coordinates come from the world x/z position (offset and
+// scaled), the panning values are printed on every polygon (CPrint left in the release build), the dynamic lights are
+// applied, then as r_DrawLMPoly without the polygon count.
 int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
 {
     LMVertex localVertices[64];
@@ -817,7 +786,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     vertices=localVertices;
     count=pPoly->m_nVertices;
     r_LightVerts(pPoly,vertices,count);
-    if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+    if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
         return 0;
 
     r_BindPolyTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);

@@ -10,22 +10,14 @@
 //   WriteToLoadSaveMessageObject is a copy of WriteToMessageObject (folded; see there).
 // ReadFromMessageString: its RETURN_ERROR prints "CSBase::ReadFromMessageWord" (original copy-paste,
 //   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly
-//   (Server.dll 0x12a5b: forwards to the packet). That class and method name are OURS
-//   (LMessageImpl::OLD_ReadString) until lmessage.cpp is reconstructed.
+//   (LMessageImpl::OLD_ReadString of packet.h, a Shogo Linux symbol; Server.dll 0x12a5b: forwards to the packet).
 // Ours: comments, local names.
 
+#define __LMESSAGE_IMPL__        // packet.h: OLD_ReadString
 #include "bdefs.h"
 #include <stdarg.h>
-#include "lmessage.h"
+#include "packet.h"
 #include "CSBase.h"
-
-
-// OURS (see header comment).
-class LMessageImpl : public LMessage
-{
-public:
-    char*   OLD_ReadString();
-};
 
 
 #define CHECK_PARAMS(condition, fnName) \
@@ -217,7 +209,7 @@ void CSBase::ReadFromMessageVector(HMESSAGEREAD hMessage, DVector *pVal)
 		hMessage->ReadVectorFL(*pVal);
     else
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageVector);
-	}
+}
 
 void CSBase::ReadFromMessageCompVector(HMESSAGEREAD hMessage, DVector *pVal)
 {
@@ -233,7 +225,7 @@ void CSBase::ReadFromMessageCompPosition(HMESSAGEREAD hMessage, DVector *pVal)
 		hMessage->ReadCompPosFL(*pVal);
     else
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageCompPosition);
-	}
+}
 
 void CSBase::ReadFromMessageRotation(HMESSAGEREAD hMessage, DRotation *pVal)
 {

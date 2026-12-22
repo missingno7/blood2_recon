@@ -35,11 +35,8 @@ These limits apply to the matching build only. A port with a modern compiler can
 
 ## Open
 
-- 956 local engine declarations have not been tried with the shared header. Of those that were tried, nearly all change the code.
-- Two engine functions of the server are written but not identical: [open_functions.md](../recon/knowledge/compiler/open_functions.md).
-- Most of the software renderer is not reconstructed. The port does not need it.
+- Local declarations that repeat a shared header: [local_declarations.tsv](../recon/knowledge/headers/local_declarations.tsv) lists each one.
+- Names, types and structure that are not yet explained by evidence. This work and its open questions are recorded in
+  [CAMPAIGN.md](restoration/CAMPAIGN.md) and [CHECKLIST.md](restoration/CHECKLIST.md).
 
-## Next
-
-The port to SDL3 has not started. Where it lives and how it begins is still to be decided. [portability.md](portability.md) proposes an
-order of work, and [renderer_modern_interface.md](renderer_modern_interface.md) describes the renderer boundary.
+No first-party function of the engine, renderers and drivers is open since 2026-12-22.

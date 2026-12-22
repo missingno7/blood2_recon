@@ -1,12 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: header name, packaging macros and this commentary. The six TLVertex frustum clippers (Jupiter polyclip.h body,
-// LT1 form; binary-measured plane tests/intersections, formerly in d3d_clip.cpp) and the flag dispatcher d3d_ClipPolygon
-// (formerly in d3d_clippoly.cpp) shared by the LT1 D3D renderer units.
-// Retail callers inline the frustum clippers. The SDK usually calls the plain copies and can instantiate the sky templates.
-// Packaging (OURS): consumer units include this header as is; a unit with its own TLVertex view (d3d_draw.cpp) defines
-// D3D_CLIPPER_UNIT_TLVERTEX first so 3d_ops.h is not pulled in. D3D_CLIPPER_OUT_OF_LINE (d3d_clip.cpp) emits the six
-// clippers as ordinary functions for the SDK images; D3D_CLIPPOLYGON_OUT_OF_LINE (d3d_clippoly.cpp) emits d3d_ClipPolygon
-// and declares the clippers.
+// The six TLVertex frustum clippers (Jupiter polyclip.h body, LT1 plane tests) and the flag dispatcher d3d_ClipPolygon.
+// Retail inlines them into the draw code; the SDK builds call the plain or template forms. A unit with its own TLVertex
+// defines D3D_CLIPPER_UNIT_TLVERTEX; D3D_CLIPPER_OUT_OF_LINE and D3D_CLIPPOLYGON_OUT_OF_LINE emit the ordinary
+// functions (d3d_clip.cpp, d3d_clippoly.cpp). The header name and macros are OURS.
 #ifndef __D3D_CLIPPER_H__
 #define __D3D_CLIPPER_H__
 

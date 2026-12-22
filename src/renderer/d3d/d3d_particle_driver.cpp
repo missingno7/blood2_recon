@@ -1,13 +1,7 @@
-// The LT1 particle-system unit: B2 d3d.ren 0x0aef0..0x0c376 (r_DrawParticleSystem 0xaef0, its batch helper
-// 0xbd00); SDK 24.2a 0xc6c0..0xddcb (driver 0xc6f0, batch 0xd720). B2.0 is raw-byte identical to B2.1.
-// BINARY_GUIDED, with the Talon batch shape (AVP2-Reconstructed FUN_10008ce0 / FUN_10009370) and the Jupiter
-// d3d_DrawParticles batching as SIBLING_SOURCE_GUIDED evidence. Type, global and helper names are OURS unless cited.
-// Unit evidence: both images call the batch with a -Qip register entry (system/list/count in EAX/EDX/ECX, radius in
-// ST0), so it is a static function of this unit; the batch loops are an inlined static helper (the radius is kept in
-// a register temporary spilled as a double, and the mode-2 radius is propagated as a constant).
-// Inline budget (ICL 3.0, absolute per caller): B2 inlines every candidate of the driver (CountAdder, the DVector and
-// DPlane constructors, three MatMuls, both helper calls), which the MAT_SET fill and typed views fit; the SDK image
-// (inline texture bind) is over budget and keeps an out-of-line CountAdder constructor (0xc6c0).
+// Particle systems: r_DrawParticleSystem (d3d.ren 2.1 0xaef0; SDK 24.2a 0xc6f0) sets texture, matrices, colour scale
+// and clip state and calls r_DrawParticleBatch (0xbd00 / 0xd720) for up to 128 quads at a time. 2.0 is byte-identical.
+// Shape guided by AVP2-Reconstructed (0x10008ce0 / 0x10009370) and Jupiter d3d_DrawParticles; names ours unless cited.
+// The batch function is static (register arguments, radius in ST0). The inline budget decides what stays out of line.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -98,14 +92,12 @@ float g_ParticleLeft, g_ParticleTop;
 float g_ParticleRight, g_ParticleBottom;
 DVector g_ParticleColorScale;
 
-// The batch helper (B2 0xbd00): mode 1 transforms, culls and clips up to count screen-aligned quads and draws them;
-// any other mode only walks the list. Talon batch shape; LT1 transforms through the AppHeaders MatVMul_H /
-// MatVMul_InPlace_H inlines, sizes every quad from the system radius and has no per-particle size or alpha.
-// Returns the particle after the last one walked. The clips interpolate as t * range + base (the operand order
-// that reproduces the native x87 stack order in both images).
+// Mode 1 transforms, culls and clips up to nCount screen-aligned quads and draws them; other modes only walk the list.
+// All quads have the system radius; no per-particle size or alpha. Returns the particle after the last one walked.
+// The clips are written t * range + base to keep the x87 order.
 static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
-    PSParticle_t *pParticle, uint32 nCount, DMatrix *pMat,
-    int nMode, float fRadius)
+    PSParticle_t *pParticle, int nCount, DMatrix *pMat,
+    uint32 nMode, float fRadius)
 {
     TLVertex aVerts[128*4];
     TLVertex *pOut;

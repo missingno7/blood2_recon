@@ -1,9 +1,7 @@
-// Blood II reconstruction -- d3d.ren polygrid drawing and its queue drivers. File name OURS.
-// BINARY_DECOMPILED from B2 2.1 and SDK 24.2a. Both renderers use the same height field, colour table,
-// transforms and fill passes. The SDK (0x28330) expands all three setup helpers. Its outer pass loop,
-// per-triangle classification, projection templates and stage binding differ from retail.
-// OURS names and private type views unless identified below. Original source spelling unknown.
-// AVP2-Reconstructed drawpolygrid.cpp was consulted only for algorithm ideas; no AVP2 source text is retained.
+// Poly grids (water, cloth): r_DrawPolyGrid builds a vertex per height sample from the grid's colour table, draws it
+// with the sprite texture and, if there is an environment map, a second time with coordinates from the height slopes.
+// Grids that cross a clip plane are clipped per triangle. Also compiled for soft.ren (no second pass, software
+// rasteriser). From the 2.1 and SDK 24.2a binaries; AVP2-Reconstructed was consulted for ideas only, no text kept.
 
 #include "r_common.h"
 #include "d3d_texture_types.h"
@@ -22,15 +20,9 @@
 #include <stddef.h>
 #include <string.h>
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Blood II 2.1 d3d.ren (B2): the native polygrid unit, 0x2a180..0x2cd5f. BINARY_DECOMPILED against the shipping
-// instructions; all names below are OURS unless they are existing renderer interfaces. Native unit order (code and
-// .data1 0x10058e50..): the discarded copies of the header inlines (Mat_Identity 0x2a180 kept, the sphere test 0x2a1c0
-// kept, d3d_SetupTransformation, the six clippers, ProjectVertexToScreen), d3d_PolyGridPreFrame, d3d_ProcessPolyGrid,
-// r_DrawSolidPolyGrids, r_DrawPolyGrid (stack entry 0x2a360, register body 0x2a36c), its three static helpers
-// 0x2c850/0x2c990/0x2cad0, r_TransformPoints 0x2cbd0, r_DrawTranslucentPolyGrids, r_TermPolyGridDraw,
-// r_InitPolyGridDraw. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
-// .bss 0x10053700/0x1005370c just below this unit's statics).
+// d3d.ren 2.1 unit 0x2a180..0x2cd5f, in code and .data1 (0x10058e50..) order: header inline copies, PreFrame and
+// ProcessPolyGrid (here in d3d_objectqueues.cpp), the queue drawers, r_DrawPolyGrid (0x2a360 / 0x2a36c), its helpers
+// 0x2c850, 0x2c990, 0x2cad0, r_TransformPoints 0x2cbd0, Term and Init.
 
 struct SharedTexture;
 // The current frame of the grid's texture sprite (engine: SpriteTracker_t, engine/effects/sprite_lt1.h).
@@ -71,11 +63,8 @@ typedef char PGIndexCountOffset[(offsetof(PolyGrid_t, m_nIndices) == 0x160) ? 1 
 typedef char PGColorTableOffset[(offsetof(PolyGrid_t, m_ColorTable) == 0x178) ? 1 : -1];
 typedef char PGVertexSize[(sizeof(TLVertex) == 0x20) ? 1 : -1];
 
-// SDK 0x10049708..0x1004972b. Shogo Linux glx.ren has local g_TriVertList, g_TriVertListSize,
-// g_TriIndexList, g_TriIndexListSize, g_xPan, g_yPan, g_xScale, g_yScale and g_PolyGridAlpha.
-// The B2 unit's file statics (.bss 0x10053718..0x1005373b; names OURS). Static: the UV terms are not aliased by the grid
-// pointer, so the (float)width shared by the UV scale and the object scale is converted once (0x2a4ba). ICL lays them
-// out in first-reference order of r_DrawPolyGrid.
+// SDK 0x10049708..0x1004972b, B2 .bss 0x10053718..0x1005373b. The names are Shogo's locals. They must stay static:
+// the compiler then knows the grid pointer cannot alias them, and lays them out in first-use order.
 static TLVertex *g_TriVertList;        // 0x10053730
 static uint32 g_TriVertListSize;      // 0x1005372c
 static WORD *g_TriIndexList;             // 0x10053738
@@ -300,10 +289,8 @@ inline uint8 r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *p
 	return 0;
 }
 
-// Shogo Mac SW-Renderer r_DrawPolyGrid (0x12dec) calls r_TransformPoints at +0x4b8,
-// r_ProjectPoints on crossing triangles at +0x668 and r_ProjectPointsNoAssert on
-// the indexed batch at +0xa88. The latter uses the global matrix at view +0x15c.
-// TCoord_NoTranslate leaves the grid texture coordinates alone.
+// Projection helpers named by the Shogo Mac r_DrawPolyGrid (0x12dec): r_ProjectPoints for crossing triangles,
+// r_ProjectPointsNoAssert (matrix at view +0x15c) for the indexed batch.
 class TCoord_NoTranslate
 {
 public:
@@ -354,31 +341,18 @@ inline void r_ProjectPoints(V *pVerts, int nVerts)
 }
 
 #endif
-#ifdef RENDERER_SOFT
-// Mac SW-Renderer r_SetupVertexPosU / r_SetupVertexPos take unsigned
-// and signed byte samples respectively.
-typedef uint8 GridUnsignedSample;
-typedef char GridSignedSample;
-#else
-typedef uint32 GridUnsignedSample;
-typedef int GridSignedSample;
-#endif
-static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, GridUnsignedSample value);
-static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, GridSignedSample value);
+// Shogo Mac r_SetupVertexPosU takes the height sample as unsigned char, r_SetupVertexPos as char.
+static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, uint8 value);
+static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, char value);
 static void r_SetPGEnvMapCoords(PolyGrid_t *pGrid);
 
-// B2 0x2a360 (stack entry) / 0x2a36c (register body, 9,444 bytes). Bounding-sphere test, base texture bind, the UV and
-// object-scale terms, the grid transform (object x centre; view x that for the clipped path), the shared vertex
-// buffer, then one pass with the base texture and, when the grid has an environment map, a second pass with the env
-// map bound and its UVs regenerated from the height field. Each pass fills the vertices through the static helpers,
-// then either transforms them all with the full transform (no clip plane touched) or classifies every grid triangle
-// against the touched planes: inside triangles go to an index list drawn at the end, crossing ones are copied, clipped
-// (inline d3d_ClipPolygon), projected and drawn as fans. The native code expands MatMul once (no-clip path),
-// MatVMul_InPlace_H twice, the clipper chain, ProjectVertexToScreen and the env-map bind; the inline budget order
-// reproduces which calls stay out of line. The third argument forces the clipped path.
+// d3d.ren 2.1 0x2a360. Sphere test against the view planes, texture bind, texture and object scales, grid transform,
+// then one pass per texture: fill the vertices, then either transform all with the full matrix or classify each
+// triangle against the touched planes (inside: index list drawn at the end; crossing: clip, project, draw as a fan).
+// bForceClip forces the clipped path. The index list grows without freeing the old one (a leak in the original).
 #ifndef D3D_SDK242
 // OURS: existing homogeneous temporary supplied explicitly; no additional storage.
-static inline float OURS_ProjectGridWithTemp(DMatrix *pMat, DVector *pSrc, DVector &temp)
+static inline float r_ProjectGridPoint(DMatrix *pMat, DVector *pSrc, DVector &temp)
 	{
 		float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
 
@@ -389,9 +363,10 @@ static inline float OURS_ProjectGridWithTemp(DMatrix *pMat, DVector *pSrc, DVect
 		VEC_COPY(*pSrc, temp);
 		return one_over_w;
 	}
-static inline int OURS_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
+// OURS helper name.
+static inline int r_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
 // OURS: actual global indexed-grid projection stage.
-static inline void OURS_GridGlobalStage(TLVertex *pVert, uint32 i)
+static inline void r_ProjectGridPoints(TLVertex *pVert, uint32 i)
 {
     // As in the SDK projection template, count down before projecting.
     while(i)
@@ -463,7 +438,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
     g_yScale = (g_vMul / pGrid->m_yScale) * pGrid->m_Scale.z;
     g_PolyGridAlpha = (float)pGrid->m_ColorA * (1.0f / 255.0f);
     pGrid->m_Flags |= FLAG_INTERNAL1;
-    bClip = OURS_GridNeedsClip(clipFlags);
+    bClip = r_GridNeedsClip(clipFlags);
 #else
     bEnvMap = 0;
 #ifdef D3D_SDK242
@@ -488,7 +463,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
     g_yScale = (pUVScale[1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
     g_PolyGridAlpha = (float)pGrid->m_ColorA * (1.0f / 255.0f);
     pGrid->m_Flags |= FLAG_INTERNAL1;
-    bClip = OURS_GridNeedsClip(clipFlags);
+    bClip = r_GridNeedsClip(clipFlags);
 #endif
 
 #endif
@@ -694,7 +669,7 @@ DrawPass:
 #ifdef D3D_SDK242
                 r_ProjectPointsNoAssert(pVerts, nVerts);
 #else
-                OURS_GridGlobalStage(pVerts,nVerts);
+                r_ProjectGridPoints(pVerts,nVerts);
 #endif
 #ifdef RENDERER_SOFT
                 r_DrawIndexedTris(pVerts, g_TriIndexList, nIndices);
@@ -720,7 +695,7 @@ DrawPass:
             DVector finalTemp; DVector *tempPtr=&finalTemp;
             MatMul(tempMatrix, &pParams->m_FullTransform, &mObject);
             MatMul(&mFinal, tempMatrix, &mCenter);
-            pVert=pVerts; for(i=nVerts;i;--i) {pVert->rhw = OURS_ProjectGridWithTemp(&mFinal, &pVert->m_Vec,*tempPtr); ++pVert;}
+            pVert=pVerts; for(i=nVerts;i;--i) {pVert->rhw = r_ProjectGridPoint(&mFinal, &pVert->m_Vec,*tempPtr); ++pVert;}
 #endif
             if(pGrid->m_nIndices)
             {
@@ -756,7 +731,7 @@ DrawPass:
 // B2 0x2c850 (unsigned data) / 0x2c990 (signed: colour index biased by 128): one grid vertex from its column x, row z
 // and height sample. -Qip static helpers: grid, vertex and sample in eax/edx/ecx, the column in st0 (the first float
 // argument), the row on the stack; that argument order is fixed by those slots. The specular word is not written.
-static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, GridUnsignedSample value)
+static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, uint8 value)
 {
     pVert->m_Vec.x = x;
     pVert->m_Vec.y = (float)value;
@@ -775,7 +750,7 @@ static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float
     pVert->tv = (z + g_yPan) * g_yScale;
 }
 
-static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, GridSignedSample value)
+static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, char value)
 {
     pVert->m_Vec.x = x;
     pVert->m_Vec.y = (float)value;
@@ -856,7 +831,8 @@ float r_CalcDoubleArea(DVector *a, DVector *b, DVector *c)
 #include "struct_bank.h"
 #include "r_object_types.h"
 
-static void ours_DrawPolyGridList(DLink *head)
+// OURS helper name.
+static void r_DrawPolyGridList(DLink *head)
 {
     DLink *link, *next;
     ObjectLink *entry;
@@ -874,14 +850,14 @@ void r_DrawSolidPolyGrids()
 {
     if(g_SolidPolyGrids.m_pNext==&g_SolidPolyGrids)
         return;
-    ours_DrawPolyGridList(&g_SolidPolyGrids);
+    r_DrawPolyGridList(&g_SolidPolyGrids);
 }
 
 void r_DrawTranslucentPolyGrids()
 {
     if(g_TranslucentPolyGrids.m_pNext==&g_TranslucentPolyGrids)
         return;
-    ours_DrawPolyGridList(&g_TranslucentPolyGrids);
+    r_DrawPolyGridList(&g_TranslucentPolyGrids);
 }
 
 // OURS names for ObjectHandler row7; B2 init2cd40/23,term2cd00/53.

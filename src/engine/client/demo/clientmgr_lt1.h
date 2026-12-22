@@ -64,7 +64,8 @@ public:
     float           m_GameFrameTime;                    // +0x2c [clientde_impl ci_GetGameFrameTime] (A)
     float           m_ServerPeriodTrack;                // +0x30 [ClientShell.cpp DoLoadWorld] (A)
     float           m_ServerPeriod;                     // +0x34 [shellnet ReadEndPacket] (J)
-    BYTE            m_Unk_038[0x40 - 0x38];
+    float           m_ClientGameTime;                   // +0x38 interpolation clock
+    float           m_ClientGameTimerSync;              // +0x3c client time of the last interpolation update
     CBaseDriver     *m_pDriver;                         // +0x40 [ClientShell.cpp StartupLocal] (A)
     CBaseConn       *m_HostID;                          // +0x44 [shellnet NewConnectionNotify] (A,J)
     WORD            m_ClientID;                         // +0x48 [clientde_impl ci_GetLocalClientID] (A)
@@ -92,6 +93,10 @@ public:
 
 class CSoundMgr;                    // (S) name; embedded at CClientMgr+0x284
 class CMusicMgr;                    // (ours); embedded at CClientMgr+0x8c8 (AVP2 m_MusicMgr)
+#define DEMO_NONE      0
+#define DEMO_RECORDING 1
+#define DEMO_PLAYING   2
+
 class DemoMgr                       // (S) name; embedded at CClientMgr+0x109c
 {
 public:
@@ -171,8 +176,8 @@ public:
     ClientShellDE   *m_pClientShell;            // +0x12c (cm_ProcessError, ForwardCommandChanges) (A)
     char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 (cm_SetupError) (A)
     BYTE            m_Unk_25D[0x260 - 0x25d];
-    DVector         m_vUnk260;                  // +0x260 [ClientMgr.cpp cm_Init = 0; cm_Render: SceneDesc +0x44] (A m_vUnknown754)
-    DVector         m_vUnk26C;                  // +0x26c [ClientMgr.cpp cm_Init = 0; cm_Render: SceneDesc +0x38] (A m_vUnknown760)
+    DVector         m_GlobalLightDir;                 // +0x260 copied to the render scene
+    DVector         m_GlobalLightColor;               // +0x26c copied to the render scene
     DVector         m_GlobalLightScale;         // +0x278 [clientde_impl ci_GetGlobalLightScale] (A)
 #ifdef __CLIENTMGR_IMPL__           // OURS: TU-context guard (ClientMgr.cpp): the members with constructors
     CSoundMgr       m_SoundMgr;                 // +0x284 [ClientMgr.cpp cm_Init: CSoundMgr ctor 0x60760]
@@ -209,7 +214,7 @@ public:
     BYTE            m_Commands[2][255];         // +0xda0 (ForwardCommandChanges) (A)
     BYTE            m_Unk_F9E[2];
     DDWORD          m_iCurInputSlot;            // +0xfa0 (ForwardCommandChanges) (A)
-    BYTE            m_Unk_FA4[0xfe4 - 0xfa4];
+    BYTE            m_LastCommands[0xfe4 - 0xfa4];
     DDWORD          m_nLastCommands;            // +0xfe4 [ClientMgr.cpp cm_OnEnterServer = 0] (A)
     float           m_TimeSinceUpdate;          // +0xfe8 [ClientMgr.cpp cm_Init = 0] (A)
     DBYTE           m_LastUpdateRate;           // +0xfec [ClientMgr.cpp Init = 10] (A)

@@ -14,6 +14,7 @@
 
 // Minimal FileRef / FileIdentifier views used here. Do not pull in the full file-manager header:
 // its StructBank_t would collide with the server-manager layout included by clientmgr_lt1.h.
+#include "file_codes.h"
 #include "file_ref.h"
 #include "file_identifier.h"
 
@@ -60,10 +61,10 @@ typedef DRESULT (*SetupObjectExtraInitFn)(CClientMgr *, DObject *,
 struct SharedTexture;
 // OURS consumed views: native model skin +128/tracker +12c, sprite tracker +128.
 // The tracker and base object definitions are the established engine ABI.
-struct SetupModelInstanceView { DObject m_Object; SharedTexture *m_pSkin; AnimTracker m_Tracker; };
-struct SetupSpriteInstanceView { DObject m_Object; SpriteTracker_t m_Tracker; };
-typedef char SetupModelTrackerOffset[(offsetof(SetupModelInstanceView,m_Tracker)==0x12c)?1:-1];
-typedef char SetupSpriteTrackerOffset[(offsetof(SetupSpriteInstanceView,m_Tracker)==0x128)?1:-1];
+struct SetupModelInstanceView { DObject m_Object; SharedTexture *m_pSkin; AnimTracker m_AnimTracker; };
+struct SetupSpriteInstanceView { DObject m_Object; SpriteTracker_t m_SpriteTracker; };
+typedef char SetupModelTrackerOffset[(offsetof(SetupModelInstanceView,m_AnimTracker)==0x12c)?1:-1];
+typedef char SetupSpriteTrackerOffset[(offsetof(SetupSpriteInstanceView,m_SpriteTracker)==0x128)?1:-1];
 static DRESULT ModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT WorldModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT SpriteExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
@@ -108,7 +109,7 @@ DRESULT LoadSprite(CClientMgr *pClientMgr, FileRef_t *pRef, Sprite_t **ppSprite)
 
     *ppSprite = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
-    pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 2); // native push 2: TYPECODE_SPRITE
+    pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, TYPECODE_SPRITE);
     // OURS source reconstruction: native positive identifier branch preserves
     // the distinct stream-error exit and tail identifier-error exit.
     if (pIdent)
@@ -162,7 +163,7 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
 
     *ppModel = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
-    pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 1); // native push 1: TYPECODE_MODEL
+    pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, TYPECODE_MODEL);
     // OURS source reconstruction: native positive identifier branch preserves
     // the distinct stream-error exit and tail identifier-error exit.
     if (pIdent)
@@ -235,7 +236,7 @@ static DRESULT ModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
 
         // Native Client.exe 0x1000 is trk_Init(AnimTracker*, Model*, DDWORD),
         // confirmed by manifest mangling, animtracker.cpp, and its measured body.
-        trk_Init(&((SetupModelInstanceView *)pObject)->m_Tracker, pModel, 0);
+        trk_Init(&((SetupModelInstanceView *)pObject)->m_AnimTracker, pModel, 0);
     }
 
     // Native 0x1f90 is cm_AddSharedTexture(CClientMgr*, FileRef_t*); store even a null result.
@@ -290,7 +291,7 @@ static DRESULT SpriteExtraInit(CClientMgr *pClientMgr, DObject *pObject,
     if (dResult != DE_OK)
         return dResult;
 
-    spr_InitTracker(&((SetupSpriteInstanceView *)pObject)->m_Tracker, pSprite);
+    spr_InitTracker(&((SetupSpriteInstanceView *)pObject)->m_SpriteTracker, pSprite);
     return DE_OK;
 }
 

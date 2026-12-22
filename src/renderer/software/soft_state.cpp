@@ -9,7 +9,7 @@
 LPDIRECTDRAWSURFACE4 g_pOffscreen, g_pBackBuffer, g_pPrimary;
 LPDIRECTDRAW4 g_pDirectDraw;
 int g_bSoftwareRGB, g_bSoftwareMMX, g_SysMem;
-int g_TexturePageSize, g_TextureMemory;
+int g_BitDepth, g_SurfaceMemoryCaps;
 int g_bBilinearInitted, g_bDitherInitted, g_bMipmapBiasInitted;
 int g_bFogInitted, g_bGammaInitted, g_bWarbleScaleInitted;
 int g_bScreenLocked;

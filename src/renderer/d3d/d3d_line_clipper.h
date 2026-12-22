@@ -16,15 +16,9 @@
 
 
 
-// Clip a line segment (two vertices, in place) against the frustum planes selected by a flag mask, in the dispatcher's
-// plane order with the same tests and intersections: per plane, an end point outside is moved onto the plane toward the
-// other one (ClipExtra for the rest of the vertex); both outside rejects the line. The inside case of the first point is
-// tested first (native jumps to it; the outside case falls through); with the first point outside, the second point's
-// inside case is the then-part (the line-system body's last plane falls through to the shared rejection, 0x25dd1,
-// and jumps to the clip). OURS name and macro; evidence: the B2
-// d3d.ren line-system body 0x24930 expands it with a constant full mask (ClipExtra 0x246a0, that unit's copy, is called
-// at five of its twelve sites once the inline budget is spent) and model debug 0x26120 is its out-of-line copy (all
-// twelve ClipExtra calls refused there, as in any inline function's copy).
+// Clip a two-vertex line in place against the planes in flags: an end outside a plane is moved onto it (ClipExtra for
+// the other attributes); both outside rejects the line. The order of the branches matches the image (2.1 0x24930 inline,
+// 0x26120 out of line). Name and macro are OURS.
 #define CLIPLINESEGMENT(bit, TEST, DOCLIP) \
 	if(flags & (bit)) \
 	{ \

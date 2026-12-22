@@ -167,11 +167,9 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
 }
 
 
-// OURS: Binary-guided reconstruction of Client.exe 0x27920; the body is absent from Server.dll.
-// OURS: Local names describe the observed bit walk; no original source text is available.
+// Decodes the packet bitstream (Client.exe 0x27920).
 #if defined(DE_CLIENT_COMPILE)
-// OURS Round 2 hypothesis: preserve the native split bit-limit update and a
-// separate extracted-bit value before advancing the cursor.
+// The first three bits give the number of padding bits at the end.
 BOOL Huffman::Decode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen)
 {
     unsigned char *pIn, *pOut;

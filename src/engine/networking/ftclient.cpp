@@ -15,6 +15,11 @@
 #include "de_memory.h"
 
 #include "ftclient.h"
+
+#define STC_FILEDESC  50
+#define CTS_FILESTATUS 54
+#define MAX_FILEDESCS 5000   // Spelling from AVP2-Reconstructed
+
 struct FTClient_t
 {
     void *m_pCurFile;
@@ -40,7 +45,8 @@ FTClient_t* ftc_Init(FTCInitStruct_t *pStruct)
 
 void ftc_Term(FTClient_t *pClient)
 {
-    if(!pClient) return;
+    if(!pClient)
+        return;
     if(pClient->m_pCurFile)
         ((FTCFileFn)pClient->m_Init.m_Fn10)(pClient, pClient->m_pCurFile, pClient->m_CurFileID);
     dfree(pClient);
@@ -49,13 +55,15 @@ void ftc_Term(FTClient_t *pClient)
 
 void* ftc_GetUserData1(FTClient_t *pClient)
 {
-    if(!pClient) return NULL;
+    if(!pClient)
+        return NULL;
     return pClient->m_pUserData1;
 }
 
 void ftc_SetUserData1(FTClient_t *pClient, void *pUser)
 {
-    if(pClient) pClient->m_pUserData1 = pUser;
+    if(pClient)
+        pClient->m_pUserData1 = pUser;
 }
 
 void ftc_ProcessPacket(FTClient_t *pClient, CPacket *pPacket)
@@ -64,22 +72,24 @@ void ftc_ProcessPacket(FTClient_t *pClient, CPacket *pPacket)
     DDWORD i, fileID, fileSize;
     char *pFilename;
     int spaceLeft;
-    if(!pClient) return;
-    if(pPacket->GetPacketID() == 50)
+    if(!pClient)
+        return;
+    if(pPacket->GetPacketID() == STC_FILEDESC)
     {
         pResponse = packet_Get();
-        for(i=0; i<5000; ++i)
+        for(i=0; i < MAX_FILEDESCS; ++i)
         {
-            if(!pPacket->NumBytesToRead()) break;
+            if(!pPacket->NumBytesToRead())
+                break;
             fileID = pPacket->ReadWord();
             fileSize = pPacket->ReadDWord();
             pFilename = pPacket->ReadString();
-            if(pClient->m_Init.m_NewFile(pClient, pFilename, fileSize, fileID) == 0)
+            if(pClient->m_Init.m_NewFile(pClient, pFilename, fileSize, fileID) == NF_HAVEFILE)
                 fileID |= 0x8000;
             spaceLeft = pResponse->NumBytesToWrite();
             if((DDWORD)spaceLeft < sizeof(DDWORD))
             {
-                pResponse->SetPacketID(54);
+                pResponse->SetPacketID(CTS_FILESTATUS);
                 pClient->m_Init.m_pNetMgr->SendPacket(pResponse, pClient->m_Init.m_ConnID, MESSAGE_GUARANTEED);
                 pResponse->ResetWrite();
             }
@@ -87,7 +97,7 @@ void ftc_ProcessPacket(FTClient_t *pClient, CPacket *pPacket)
         }
         if(pResponse->NumBytesWritten() > 0)
         {
-            pResponse->SetPacketID(54);
+            pResponse->SetPacketID(CTS_FILESTATUS);
             pClient->m_Init.m_pNetMgr->SendPacket(pResponse, pClient->m_Init.m_ConnID, MESSAGE_GUARANTEED);
         }
     }

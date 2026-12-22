@@ -1,14 +1,14 @@
-// Out-of-line model pose helpers. The transposed-m_Quaternion conversion name follows Shogo Linux symbols.
-// MatMul derives from the released matrix_ops.h.
+// Out-of-line helper of the model posing (d3d_model_pose.cpp); the name is that of Shogo.
 
 #include <math.h>
 #include <stddef.h>
-// ORIGINAL_RELEASED_SOURCE: DMatrix layout and MatMul body from recon/libs/appheaders/matrix_ops.h.
+#ifdef D3D_SDK242
+// The DMatrix of matrix_ops.h, for the SDK MatMul below.
 typedef struct { float m[4][4]; } DMatrix;
+#endif
 
 
-// BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
-// ICL 2.4 drops the accepted SDK transposed conversion if it is only inline.
+// 0x3e1d0, the LT1 body (as the engine copy). ICL 2.4 keeps the SDK copy only if it is not inline.
 #ifndef D3D_SDK242
 #include "r_model_rotation.h"
 inline
@@ -56,7 +56,7 @@ void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 }
 
 #ifdef D3D_SDK242
-// ORIGINAL_RELEASED_SOURCE: MatMul from matrix_ops.h, ordinary out-of-line copy.
+// MatMul of matrix_ops.h as an out-of-line copy.
 #define M1 pMat1->m
 #define M2 pMat2->m
 void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)

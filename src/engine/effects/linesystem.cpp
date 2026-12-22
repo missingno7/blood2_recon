@@ -1,6 +1,6 @@
-// Private reconstruction of the unmapped Client.exe line-system unit (RVA 0x33210..0x33919).
+// The Client.exe line-system unit (RVA 0x33210..0x33919).
 // This is reconstructed ordinary C++ from the AVP2/Jupiter source family and the target's
-// static instructions; it is not original Monolith source. Do not promote without parent review.
+// static instructions; it is not original Monolith source.
 // Original owner is probably the client line-system translation unit (AVP2/Jupiter:
 // src/client/linesystem.cpp and client/src/linesystem.cpp). Shogo Mac names the five public
 // routines and nearby helpers, but attributes them to `DemoMgr.cpp | setupobject.cpp` with low
@@ -32,8 +32,7 @@ typedef char ls_system_center_offset[(offsetof(LineSystem_t, m_SystemCenter) == 
 typedef char ls_system_radius_offset[(offsetof(LineSystem_t, m_SystemRadius) == 0x198) ? 1 : -1];
 typedef char ls_system_size_check[(sizeof(LineSystem_t) == 0x19c) ? 1 : -1];
 
-// AVP2 helper algorithms, back-evolved to native LT1 views.
-// Same native-evidenced copy form as linesystem_CopyLSLineToDELine below (VEC_COPY for m_Pos).
+// AVP2 helpers, on the LT1 layout. The points are copied member by member (VEC_COPY), not as structures.
 inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 {
 	int i;
@@ -49,9 +48,6 @@ inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 }
 
 
-// Source form: the seed's per-point member copy; m_Pos is copied with VEC_COPY (x,y,z) instead of
-// a DVector assignment, because native GetLineInfo 0x33250 copies each point as one inline dword
-// sequence. A whole DELinePt struct copy compiles to rep movsd, which native does not use.
 inline void linesystem_CopyLSLineToDELine(LSLine *pIn, DELine *pFillIn)
 {
 	int i;
@@ -75,9 +71,7 @@ inline void linesystem_ExtendBounds(LineSystem_t *pSystem, DVector *pPt)
 }
 
 
-// Seed declares this inline; native SetLineInfo and AddLine inline it, and a standalone copy is
-// also present at 0x33820. The DVector operator forms (-, +, Mag()) compile with extra stack
-// temporaries that native lacks; VEC_SUB/VEC_MULSCALAR/VEC_ADD/VEC_MAG match native's order.
+// Recomputes the bounding sphere. Inline in SetLineInfo and AddLine, with a standalone copy at 0x33820.
 inline void linesystem_CalcExtents(LineSystem_t *pSystem)
 {
 	DVector half;
@@ -112,7 +106,6 @@ void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 }
 
 // Target ClientDE callback, RVA 0x332b0, public identity from AppHeaders slot +0x2f4.
-// Seed member form: pLine->m_pSystem is read at each call after the copy (native reloads it there).
 void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
     LSLine *pLine;
@@ -138,7 +131,6 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
     pLine = (LSLine *)sb_Allocate(pSystem->m_pLineBank);
     pLine->m_pNext = &pSystem->m_LineHead;
     pLine->m_pPrev = pSystem->m_LineHead.m_pPrev;
-    // Seed chained link form; native stores pNext->m_pPrev before pPrev->m_pNext.
     pLine->m_pPrev->m_pNext = pLine->m_pNext->m_pPrev = pLine;
     pLine->m_pSystem = pSystem;
 
@@ -149,9 +141,6 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
     pSystem->m_bChanged = 1;
     return (HDELINE)pLine;
 }
-
-// Target RVA 0x33820, semantically proven as the extents helper by its callers/body.
-// Public source name `linesystem_CalcExtents` is a likely AVP2/Jupiter-family identity only.
 
 // Target ClientDE callback, RVA 0x338e0, public identity from AppHeaders slot +0x2fc.
 void linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)

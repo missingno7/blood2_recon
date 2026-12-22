@@ -102,6 +102,18 @@ def retain_refusal(reason, inputs=None, **roots):
         return 'diagnostic capture failed: %s' % error
 
 
+def vtable_full(v):
+    """Located at one address, and every slot points at the verified address of its function."""
+    return bool(v and isinstance(v['rva'], str) and v['slots'] and all(x[3] for x in v['slots']))
+
+
+def vtable_renamed(name, v, old, new):
+    """The class of a verified vtable got another name: NAME is gone from the candidate's vtables NEW, and exactly one name the
+    baseline (OLD) does not know is fully verified at the same address with the same number of slots and the same targets."""
+    places = lambda x: (x['rva'], [(s[0], s[2]) for s in x['slots']])
+    return name not in new and sum(n not in old and vtable_full(w) and places(w) == places(v) for n, w in new.items()) == 1
+
+
 def protect(base, cand, fn):
     """Refusal reasons for strict/NOT_LINKED/IGNORED regressions, vtables and binding conflicts."""
     bad = []
@@ -125,9 +137,7 @@ def protect(base, cand, fn):
         vb = {v['vtable']: v for v in base[mod].get('vtables', [])}
         vc = {v['vtable']: v for v in cand.get(mod, {}).get('vtables', [])}
         for name, v in vb.items():
-            full = isinstance(v['rva'], str) and v['slots'] and all(x[3] for x in v['slots'])
-            w = vc.get(name)
-            if full and not (w and isinstance(w['rva'], str) and w['slots'] and all(x[3] for x in w['slots'])):
+            if vtable_full(v) and not vtable_full(vc.get(name)) and not vtable_renamed(name, v, vb, vc):
                 bad.append('%s vtable %s no longer fully verified' % (mod, name))
         new_conf = set(cand.get(mod, {}).get('conflicts', {})) - set(base[mod].get('conflicts', {}))
         if new_conf:

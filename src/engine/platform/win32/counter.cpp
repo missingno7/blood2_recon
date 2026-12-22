@@ -79,7 +79,7 @@ unsigned long Counter::EndMicro()
 	pInCount = (LARGE_INTEGER*)m_Data;
 	QueryPerformanceCounter(&curCount);
 
-    return (unsigned long)(curCount.QuadPart - pInCount->QuadPart);
+	return (unsigned long)(curCount.QuadPart - pInCount->QuadPart);
 }
 
 unsigned long Counter::CountMicro()

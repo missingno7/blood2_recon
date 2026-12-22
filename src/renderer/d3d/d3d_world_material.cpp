@@ -49,7 +49,6 @@ static int r_WorldClipInside(const DVector &v, WorldClipPlane plane)
     }
 }
 
-static DVector &r_WorldPosition(TLVertex &v) { return v.m_Vec; }
 static DVector &r_WorldPosition(LMVertex &v) { return v.m_Vec; }
 
 static float r_WorldClipParameter(const DVector &a, const DVector &b, WorldClipPlane plane)
@@ -82,20 +81,6 @@ static void r_SetWorldClipPosition(DVector &out, const DVector &a, const DVector
     }
 }
 
-// The fullbrite record's specular DWORD at +0x14 is not written by the target.
-static void r_InterpolateFullbrite(TLVertex &out, const TLVertex &a,
-    const TLVertex &b, float t)
-{
-    int i;
-    uint8 *dst=(uint8 *)&out;
-    const uint8 *pa=(const uint8 *)&a, *pb=(const uint8 *)&b;
-    for(i=0; i<4; ++i)
-        dst[0x10+i]=(uint8)RoundFloatToInt((float)pa[0x10+i] +
-            t*((int)pb[0x10+i]-(int)pa[0x10+i]));
-    out.tu=a.tu+t*(b.tu-a.tu);
-    out.tv=a.tv+t*(b.tv-a.tv);
-}
-
 // The target temporarily selects truncate mode for each packed-channel edge value.
 static void r_InterpolatePanning(LMVertex &out, const LMVertex &a,
     const LMVertex &b, float t)
@@ -111,14 +96,6 @@ static void r_InterpolatePanning(LMVertex &out, const LMVertex &a,
     out.m_LMV=a.m_LMV+t*(b.m_LMV-a.m_LMV);
 }
 
-static void r_IntersectFullbrite(TLVertex &out, const TLVertex &a,
-    const TLVertex &b, WorldClipPlane plane)
-{
-    float t=r_WorldClipParameter(a.m_Vec,b.m_Vec,plane);
-    r_SetWorldClipPosition(out.m_Vec,a.m_Vec,b.m_Vec,plane,t);
-    r_InterpolateFullbrite(out,a,b,t);
-    // Projection fills RHW; specular at +0x14 stays untouched.
-}
 static void r_IntersectPanning(LMVertex &out, const LMVertex &a,
     const LMVertex &b, WorldClipPlane plane)
 {
@@ -161,16 +138,6 @@ static int r_ClipWorldList(V *&vertices, int &count, V *&output,
     return 1;
 }
 
-static int r_ClipFullbrite(TLVertex *&v, int &n, TLVertex *&out)
-{
-    if((g_ClipMask&0x01) && !r_ClipWorldList(v,n,out,WORLD_CLIP_NEAR,r_IntersectFullbrite)) return 0;
-    if((g_ClipMask&0x04) && !r_ClipWorldList(v,n,out,WORLD_CLIP_LEFT,r_IntersectFullbrite)) return 0;
-    if((g_ClipMask&0x08) && !r_ClipWorldList(v,n,out,WORLD_CLIP_TOP,r_IntersectFullbrite)) return 0;
-    if((g_ClipMask&0x10) && !r_ClipWorldList(v,n,out,WORLD_CLIP_RIGHT,r_IntersectFullbrite)) return 0;
-    if((g_ClipMask&0x20) && !r_ClipWorldList(v,n,out,WORLD_CLIP_BOTTOM,r_IntersectFullbrite)) return 0;
-    if((g_ClipMask&0x02) && !r_ClipWorldList(v,n,out,WORLD_CLIP_FAR,r_IntersectFullbrite)) return 0;
-    return 1;
-}
 static int r_ClipPanning(LMVertex *&v, int &n, LMVertex *&out)
 {
     if((g_ClipMask&0x01) && !r_ClipWorldList(v,n,out,WORLD_CLIP_NEAR,r_IntersectPanning)) return 0;
@@ -182,8 +149,6 @@ static int r_ClipPanning(LMVertex *&v, int &n, LMVertex *&out)
     return 1;
 }
 
-#define MAT_USCALE uScale
-#define MAT_VSCALE vScale
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
 // inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
 int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
@@ -207,8 +172,8 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
         pCur->color=*(uint32 *)&g_GlobalLightScaleColor;
-        u=source->m_U*MAT_USCALE;
-        v=MAT_VSCALE*source->m_V;
+        u=source->m_U*uScale;
+        v=vScale*source->m_V;
         pCur->tu=u;
         pCur->tv=v;
         // RHW is filled by projection; the +0x14 specular field stays untouched.
@@ -231,7 +196,7 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
         pCur=vertices;
         for(i=count; i; --i)
         {
-            r_TransformFlatClipVertex(pCur,&g_ViewParams);
+            r_TransformPoint(pCur,&g_ViewParams);
             ++pCur;
         }
         if(!d3d_ClipPolygon(g_ClipMask,&vertices,&count))
@@ -263,11 +228,10 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
         vertices->m_Vec=*position;
         // Input and output colors are m_Color. The three tables are R,G,B indexed,
         // while output byte order is B,G,R,A (instruction sequence 0x3c448-0x3c475).
-        uint8 *diffuse=(uint8 *)&vertices->color;
-        diffuse[0]=g_LightScaleMaps[2][source->m_Color[0]];
-        diffuse[1]=g_LightScaleMaps[1][source->m_Color[1]];
-        diffuse[2]=g_LightScaleMaps[0][source->m_Color[2]];
-        diffuse[3]=g_GlobalAlpha;
+        vertices->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
+        vertices->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
+        vertices->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
+        vertices->rgb.a=g_GlobalAlpha;
         vertices->m_U=source->m_U;
         vertices->m_V=source->m_V;
         vertices->m_LMU=(position->x+g_SkyPanOffsets[0])*g_SkyPanScale[0];
@@ -281,7 +245,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     if(g_ClipMask)
     {
         for(i=0; i<count; ++i)
-            r_TransformFlatClipVertex((TLVertex *)&vertices[i],&g_ViewParams);
+            r_TransformPoint((TLVertex *)&vertices[i],&g_ViewParams);
         LMVertex *clipOutput=g_pLMClipVerts;
         if(!r_ClipPanning(vertices,count,clipOutput)) return 0;
         for(i=0; i<count; ++i)
@@ -293,7 +257,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
             vertices[i].rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&vertices[i].m_Vec);
     }
 
-    Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
+    Surface *surface=pPoly->m_pSurface;
     r_BindPanningTexture(surface->m_pTexture,g_NormalTextureStage);
     float uScale=g_CurTex[g_NormalTextureStage]->m_UScale;
     float vScale=g_CurTex[g_NormalTextureStage]->m_VScale;

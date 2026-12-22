@@ -4,6 +4,6 @@
 struct WorldPoly_t;
 class TLVertex;
 
-extern void d3d_ApplyGouraudPolyLights(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount);
+extern void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount);
 
 #endif

@@ -56,7 +56,11 @@ public:
 
 struct BaseService                  // (A) name; HNETSERVICE points at it
 {
+#ifdef __NETMGR_POLYMORPHIC_SERVICE__
+    virtual ~BaseService() {}
+#else
     DDWORD              m_Unk_00;      // vtable slot (Shogo Linux __vt_11BaseService)
+#endif
     CBaseDriver         *m_pDriver;     // +0x04 (SelectService) (A)
 };
 

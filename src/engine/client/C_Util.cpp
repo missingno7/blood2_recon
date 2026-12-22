@@ -88,7 +88,7 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
     if(bRateChanged || nCommands > MAX_UPDATE_COMMANDS ||
        m_nLastCommands != nToSave ||
        m_SoundMgr.m_SoundUpdatePacket.NumBytesWritten() > 0 ||
-       memcmp(m_Unk_FA4, pCommands, nToSave) != 0)
+       memcmp(m_LastCommands, pCommands, nToSave) != 0)
         bSend = TRUE;
     else if(m_TimeSinceUpdate > 0.2f && !IsConnectionFucked(idSendTo))
         bSend = TRUE;
@@ -99,47 +99,18 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 
         if(!cPacket->Append(m_SoundMgr.m_SoundUpdatePacket))
         {
-       m_SoundMgr.m_SoundUpdatePacket.SetPacketID(CMSG_SOUNDUPDATE);
+            m_SoundMgr.m_SoundUpdatePacket.SetPacketID(CMSG_SOUNDUPDATE);
             pNetMgr->SendPacket(&m_SoundMgr.m_SoundUpdatePacket, idSendTo, 0);
         }
 
         pNetMgr->SendPacket(cPacket, idSendTo, 0);
 
-        // Native copies nToSave raw bytes from the int array, matching the AVP2 seed.
-        memcpy(m_Unk_FA4, pCommands, nToSave);
+        // The send test compares the same byte prefix of the command array on the next update.
+        memcpy(m_LastCommands, pCommands, nToSave);
         m_nLastCommands = nToSave;
         m_TimeSinceUpdate = 0.0f;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// 0x1f60..0x2340: UpdateFrameRate, shared textures, texture tagging -- not reconstructed yet.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Native C_Util remainder; ordinary LT1 source reconstructed from AVP2/Jupiter
@@ -152,11 +123,6 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 #include <string.h>
 #include <stddef.h>
 
-struct CUtilSpriteAnimView_OURS {
-    BYTE m_Unk00[0x20]; SpriteEntry_t *m_pFrames; DDWORD m_nFrames;
-    BYTE m_Unk28[0x3c-0x28];
-};
-struct CUtilSpriteView_OURS { BYTE m_Unk00[0xc]; CUtilSpriteAnimView_OURS *m_pAnims; DDWORD m_nAnims; };
 // The layout of effects/particle_system.h; including that header changes cm_MoveObject.
 // The list head (a PSParticle, 0x30) is bytes: this unit does not declare that type.
 struct ParticleSystem_t : public DObject
@@ -183,33 +149,22 @@ struct ParticleSystem_t : public DObject
     DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
 };
 struct CUtilPolyGridView_OURS : public DObject {
-    BYTE m_Unk128[0x130-0x128]; Sprite_t *m_pSprite; SpriteTracker_t m_SpriteTracker;
+    char *m_Data;
+    unsigned short *m_Indices;
+    Sprite_t *m_pSprite;
+    SpriteTracker_t m_SpriteTracker;
 };
-struct CUtilLineView_OURS : public DObject { void *m_pBank; BOOL m_bChanged; };
-struct CUtilSpriteInstanceView_OURS : public DObject { SpriteTracker_t m_Tracker; };
-struct CUtilModelView_OURS : public DObject {
-    SharedTexture *m_pTexture; BYTE m_Unk12C[0x140-0x12c]; Model_t *m_pModel;
-    BYTE m_Unk144[0x15c-0x144]; struct CUtilAnimInfoView_OURS *m_pCurAnim;
-};
-struct CUtilAnimInfoView_OURS { BYTE m_Unk00[8]; DVector m_vDims; };
-struct CUtilModelNameView_OURS { BYTE m_Unk00[0xc]; char *m_pFilename; };
-struct CUtilWorldView_OURS {
-    BYTE m_Unk00[4]; WorldBsp_t *m_pMainBsp; BYTE m_Unk08[0xa0-8];
-    WorldData **m_pWorldModels; DDWORD m_nWorldModels;
-};
-struct CUtilSurfaceView_OURS { BYTE m_Unk00[0x48]; SharedTexture *m_pTexture; BYTE m_Unk4C[0x5c-0x4c]; };
+struct CUtilLineView_OURS : public DObject { StructBank *m_pLineBank; BOOL m_bChanged; };
+struct CUtilSpriteInstanceView_OURS : public DObject { SpriteTracker_t m_SpriteTracker; };
+typedef SharedTexture SharedTexture_t;
+#include "world_surface.h"
 extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback table identity.
-struct CUtilRenderView_OURS {
-    BYTE m_Unk00[0x3c]; BOOL m_bInitted; BYTE m_Unk40[0xdc-0x40];
-    SharedTexture *m_pEnvMap; struct Pan { SharedTexture *m_pTexture; BYTE m_Unk04[0x10]; } m_Pans[2];
-};
+#include "render_host_lt1.h"
 typedef char CUtil_SharedTexture_size[(sizeof(SharedTexture)==0x24)?1:-1];
 typedef char CUtil_PS_changed[(offsetof(ParticleSystem_t,m_nChangedParticles)==0x1a0)?1:-1];
 typedef char CUtil_PG_sprite[(offsetof(CUtilPolyGridView_OURS,m_pSprite)==0x130)?1:-1];
 typedef char CUtil_LS_changed[(offsetof(CUtilLineView_OURS,m_bChanged)==0x12c)?1:-1];
-typedef char CUtil_Model_current_anim[(offsetof(CUtilModelView_OURS,m_pCurAnim)==0x15c)?1:-1];
 typedef char CUtil_Object_callback_size[(sizeof(ObjectTypeFns)==0x10)?1:-1];
-typedef char CUtil_Render_env[(offsetof(CUtilRenderView_OURS,m_pEnvMap)==0xdc)?1:-1];
 ModelInstance *g_pCUtilCurrentModelInstance; // native current callback instance, VA0x48ed94.
 void UpdateAnimations(CClientMgr *);
 void cm_UpdateAnimations(CClientMgr *);
@@ -221,7 +176,8 @@ void trk_Update(AnimTracker *,DDWORD);
 void ps_StartUpdatingPositions(ParticleSystem_t *);
 void ps_UpdateParticles(ParticleSystem_t *,float);
 BOOL ps_EndUpdatingPositions(ParticleSystem_t *);
-FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *,FileRef_t *,DBYTE);
+#include "client_filemgr.h"
+#include "file_codes.h"
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
@@ -231,20 +187,23 @@ void RetransformWorldModel(WorldModelInstance_t *);
 
 void CClientMgr::UpdateObjects()
 {
-    UpdateAnimations(this); cm_UpdateAnimations(this); cm_UpdateParticleSystems(this);
-    cm_UpdatePolyGrids(this); cm_UpdateLineSystems(this);
+    UpdateAnimations(this);
+    cm_UpdateAnimations(this);
+    cm_UpdateParticleSystems(this);
+    cm_UpdatePolyGrids(this);
+    cm_UpdateLineSystems(this);
 }
 void cm_UpdateParticleSystems(CClientMgr *pMgr)
 {
-    // OURS: frame-time local; native loads m_FrameTime onto the FPU before the ms scale [Client.exe cm_UpdateParticleSystems].
+
     float ft=pMgr->m_FrameTime;
     int ms=(int)(ft*g_ClientMillisecondsPerSecond_OURS);
     if(ms>0) for(DLink *p=pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head.m_pNext;
         p!=&pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head;p=p->m_pNext) {
         ParticleSystem_t *s=(ParticleSystem_t *)p->m_pData; DDWORD flags=s->m_Flags;
-        s->m_Flags&=~(0x20000000UL|0x10UL);
-        if(!(flags&8) && !(flags&0x20000000UL) && !s->m_nChangedParticles) continue;
-        s->m_Flags|=0x10;
+        s->m_Flags&=~(FLAG_INTERNAL1 | FLAG_WASDRAWN);
+        if(!(flags & FLAG_UPDATEUNSEEN) && !(flags & FLAG_INTERNAL1) && !s->m_nChangedParticles) continue;
+        s->m_Flags |= FLAG_WASDRAWN;
         if(s->m_pSprite) {
             spr_UpdateTracker(&s->m_SpriteTracker,ms);
             // Keep the conditional texture store in this form for historical compiler output.
@@ -258,7 +217,7 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_nChangedParticles=0;
     }
 }
-// OURS: Client.exe 0x1ac0 native keeps &m->m_AnimTracker in one register: the callback store and trk_Update share a pointer local.
+// Client.exe 0x1ac0.
 void cm_UpdateAnimations(CClientMgr *pMgr)
 {
     int ms=(int)(pMgr->m_FrameTime*g_ClientMillisecondsPerSecond_OURS);
@@ -272,19 +231,25 @@ void cm_UpdateAnimations(CClientMgr *pMgr)
         }
         head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;
         for(p=head->m_pNext;p!=head;p=p->m_pNext)
-            spr_UpdateTracker(&((CUtilSpriteInstanceView_OURS *)p->m_pData)->m_Tracker,ms);
+            spr_UpdateTracker(&((CUtilSpriteInstanceView_OURS *)p->m_pData)->m_SpriteTracker,ms);
     }
 }
 void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *pFrame)
 {
-    ArgList args; ConParse parse;
+    ArgList argList;
+    ConParse parse;
     if(!(g_pCUtilCurrentModelInstance->m_Object.m_ClientFlags&CF_NOTIFYMODELKEYS)) return;
     CClientMgr *pMgr=g_pClientMgr;
     if(!pMgr->m_pClientShell) return;
-    parse.Init(pFrame->m_pString); args.argv=parse.m_Args;
-    while(parse.Parse()) if(parse.m_nArgs>0) {
-        args.argc=parse.m_nArgs;
-        pMgr->m_pClientShell->OnModelKey(pMgr->m_pClientShell,(HLOCALOBJ)g_pCUtilCurrentModelInstance,&args);
+    parse.Init(pFrame->m_pString);
+    argList.argv = parse.m_Args;
+    while(parse.Parse())
+    {
+        if(parse.m_nArgs > 0)
+        {
+            argList.argc = parse.m_nArgs;
+            pMgr->m_pClientShell->OnModelKey(pMgr->m_pClientShell, (HLOCALOBJ)g_pCUtilCurrentModelInstance, &argList);
+        }
     }
 }
 void cm_UpdatePolyGrids(CClientMgr *pMgr)
@@ -294,9 +259,9 @@ void cm_UpdatePolyGrids(CClientMgr *pMgr)
         DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_POLYGRID].m_Head;
         for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
             CUtilPolyGridView_OURS *g=(CUtilPolyGridView_OURS *)p->m_pData; DDWORD flags=g->m_Flags;
-            g->m_Flags&=~(0x20000000UL|0x10UL);
-            if(!(flags&8) && !(flags&0x20000000UL)) continue;
-            g->m_Flags|=0x10;
+            g->m_Flags&=~(FLAG_INTERNAL1 | FLAG_WASDRAWN);
+            if(!(flags & FLAG_UPDATEUNSEEN) && !(flags & FLAG_INTERNAL1)) continue;
+            g->m_Flags |= FLAG_WASDRAWN;
             if(g->m_pSprite) spr_UpdateTracker(&g->m_SpriteTracker,ms);
         }
     }
@@ -412,21 +377,31 @@ void CClientMgr::ForwardCommandChanges(int *pChanges, int nChanges)
 }
 
 void CClientMgr::UpdateFrameRate() { m_FPSTracker.Add(1.0f); m_FPSTracker.Update(m_FrameTime); }
-// Form: AVP2 src/client/cutil.cpp cm_AddSharedTexture (dl_AddHead onto m_SharedTextures; null test as an enclosing if).
+
 SharedTexture *cm_AddSharedTexture(CClientMgr *pMgr,FileRef_t *pRef)
 {
-    FileIdentifier_t *id=cf_GetFileIdentifier(pMgr->m_hFileMgr,pRef,3);
-    if(id) {
-    SharedTexture *t=(SharedTexture *)id->m_pData;
-    if(t) {
-        if(!t->m_pRenderData) { r_BindTexture(t); cm_OnTextureBound(pMgr); }
+    FileIdentifier_t *id=cf_GetFileIdentifier(pMgr->m_hFileMgr,pRef,TYPECODE_TEXTURE);
+    if(id)
+    {
+        SharedTexture *t = (SharedTexture *)id->m_pData;
+        if(t)
+        {
+            if(!t->m_pRenderData)
+            {
+                r_BindTexture(t);
+                cm_OnTextureBound(pMgr);
+            }
+            return t;
+        }
+
+        t = pMgr->m_SharedTextureBank.Allocate();
+        memset(t, 0, sizeof(SharedTexture));
+        dl_AddHead(&pMgr->m_SharedTextures, &t->m_Link, t);
+        t->m_pFile = id;
+        id->m_pData = t;
+        r_BindTexture(t);
+        cm_OnTextureBound(pMgr);
         return t;
-    }
-    t=pMgr->m_SharedTextureBank.Allocate();
-    // Native allocation path has no null guard before memset.
-    memset(t,0,sizeof(SharedTexture));
-    dl_AddHead(&pMgr->m_SharedTextures,&t->m_Link,t);
-    t->m_pFile=id; id->m_pData=t; r_BindTexture(t); cm_OnTextureBound(pMgr); return t;
     }
     return NULL;
 }
@@ -439,19 +414,23 @@ void cm_FreeSharedTexture(CClientMgr *pMgr,SharedTexture *t)
 void cm_FreeSharedTextures(CClientMgr *pMgr)
 {
     DLink *head=&pMgr->m_SharedTextures.m_Head,*next;
-    for(DLink *p=head->m_pNext;p!=head;p=next) { next=p->m_pNext; cm_FreeSharedTexture(pMgr,(SharedTexture *)p->m_pData); }
+    for(DLink *p = head->m_pNext; p != head; p = next)
+    {
+        next = p->m_pNext;
+        cm_FreeSharedTexture(pMgr, (SharedTexture *)p->m_pData);
+    }
 }
-void TagTexture(SharedTexture *t) { if(t) t->m_Flags|=1; }
+void TagTexture(SharedTexture *t) { if(t) t->m_Flags |= ST_TAGGED; }
 void _TagSpriteTextures(Sprite_t *pSprite)
 {
-    CUtilSpriteView_OURS *s=(CUtilSpriteView_OURS *)pSprite;
-    for(DDWORD i=0;i<s->m_nAnims;++i) for(DDWORD j=0;j<s->m_pAnims[i].m_nFrames;++j)
-        TagTexture(s->m_pAnims[i].m_pFrames[j].m_pTex);
+    for(DDWORD i = 0; i < pSprite->m_nAnims; ++i)
+        for(DDWORD j = 0; j < pSprite->m_Anims[i].m_nFrames; ++j)
+            TagTexture(pSprite->m_Anims[i].m_Frames[j].m_pTex);
 }
 void cm_UntagAllTextures(CClientMgr *pMgr)
 {
     DLink *head=&pMgr->m_SharedTextures.m_Head;
-    for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) ((SharedTexture *)p->m_pData)->m_Flags&=~1UL;
+    for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) ((SharedTexture *)p->m_pData)->m_Flags &= ~ST_TAGGED;
 }
 void cm_TagUsedTextures(CClientMgr *pMgr)
 {
@@ -460,30 +439,29 @@ void cm_TagUsedTextures(CClientMgr *pMgr)
         MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
         if(w) {
             _TagWorldBspTextures(w->m_pWorldBsp);
-            // OURS: the shared MainWorld_t still has an opaque range at +0xa0.
-            CUtilWorldView_OURS *models=(CUtilWorldView_OURS *)w;
-            for(i=0;i<models->m_nWorldModels;++i) _TagWorldBspTextures(*(WorldBsp_t **)models->m_pWorldModels[i]);
+            for(i = 0; i < w->m_nWorldModels; ++i)
+                _TagWorldBspTextures(w->m_WorldModels[i]->m_pWorldBsp);
         }
     }
     head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
-    for(p=head->m_pNext;p!=head;p=p->m_pNext) TagTexture(((CUtilModelView_OURS *)p->m_pData)->m_pTexture);
+    for(p=head->m_pNext;p!=head;p=p->m_pNext) TagTexture((SharedTexture *)((ModelInstance *)p->m_pData)->m_pSkin);
     head=&pMgr->m_Sprites.m_Head;
     for(p=head->m_pNext;p!=head;p=p->m_pNext) _TagSpriteTextures((Sprite_t *)p->m_pData);
     head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head;
     for(p=head->m_pNext;p!=head;p=p->m_pNext) TagTexture(((ParticleSystem_t *)p->m_pData)->m_pCurTexture);
     TagTexture(pMgr->m_pMasterPalette);
     for(i=0;i<6;++i) TagTexture((SharedTexture *)pMgr->m_SoftSkyTextures[i]);
-    CUtilRenderView_OURS *render=(CUtilRenderView_OURS *)&g_Render;
-    if(render->m_bInitted) {
-        TagTexture(render->m_pEnvMap);
-        for(i=0;i<2;++i) TagTexture(render->m_Pans[i].m_pTexture);
+    if(g_Render.m_bInitted) {
+        TagTexture(g_Render.m_pEnvMapTexture);
+        for(i = 0; i < NUM_GLOBALPAN_TYPES; ++i)
+            TagTexture(g_Render.m_GlobalPans[i].m_pTexture);
     }
 }
 void _TagWorldBspTextures(WorldBsp_t *pBsp)
 {
-    for(DDWORD i=0;i<pBsp->m_nSurfaces;++i) TagTexture(((CUtilSurfaceView_OURS *)pBsp->m_Surfaces)[i].m_pTexture);
+    for(DDWORD i=0;i<pBsp->m_nSurfaces;++i) TagTexture(pBsp->m_Surfaces[i].m_pTexture);
 }
-// Form: AVP2 src/client/cutil.cpp cm_BindUnboundTextures (list walk from m_SharedTextures.m_Head).
+
 void cm_BindUnboundTextures(CClientMgr *pMgr)
 {
     for(DLink *p=pMgr->m_SharedTextures.m_Head.m_pNext;p!=&pMgr->m_SharedTextures.m_Head;p=p->m_pNext) {
@@ -496,7 +474,7 @@ void cm_FreeUnusedSharedTextures(CClientMgr *pMgr)
     DLink *head=&pMgr->m_SharedTextures.m_Head,*next;
     for(DLink *p=head->m_pNext;p!=head;p=next) {
         next=p->m_pNext; SharedTexture *t=(SharedTexture *)p->m_pData;
-        if(!(t->m_Flags&1)) cm_FreeSharedTexture(pMgr,t);
+        if(!(t->m_Flags & ST_TAGGED)) cm_FreeSharedTexture(pMgr,t);
     }
 }
 
@@ -559,8 +537,8 @@ void cm_ScaleObject(CClientMgr *pMgr,DObject *o,DVector *scale)
 void ShowBadRadius(DObject *o,float radius)
 {
     if(g_DebugLevel>=1) {
-        if(o->m_ObjectType==OT_MODEL && ((CUtilModelView_OURS *)o)->m_pModel)
-            dsi_PrintToConsole("Model %s has suspiciously large internal dims (%f).",((CUtilModelNameView_OURS *)((CUtilModelView_OURS *)o)->m_pModel)->m_pFilename,radius);
+        if(o->m_ObjectType==OT_MODEL && ((ModelInstance *)o)->m_AnimTracker.m_pModel)
+            dsi_PrintToConsole("Model %s has suspiciously large internal dims (%f).",((ModelInstance *)o)->m_AnimTracker.m_pModel->m_pFilename,radius);
         else dsi_PrintToConsole("An object (type %d) has suspiciously large internal dims (%f).",o->m_ObjectType,radius);
     }
 }
@@ -569,7 +547,7 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
 {
     MoveState state; DObject *o=(DObject *)pInstance;
     if(o->m_ClientFlags&CF_DONTSETDIMS) return;
-    CUtilAnimInfoView_OURS *anim=((CUtilModelView_OURS *)o)->m_pCurAnim;
+    ModelAnim_t *anim=((ModelInstance *)o)->m_AnimTracker.m_pCurAnim;
     if(!anim || !pMgr->m_pCurShell) return;
     MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
     if(!w) return;
@@ -578,8 +556,7 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
     dims.x*=o->m_Scale.x; dims.y*=o->m_Scale.y; dims.z*=o->m_Scale.z;
     ChangeObjectDimensions(&state,dims,FALSE,TRUE);
 }
-// OURS: Shogo Mac cm_MoveObject constructs diff before testing force,
-// then uses by-value vector operators for the two bounds.
+
 void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
 {
     DVector diff;
@@ -593,7 +570,7 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         if(o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) {
-            WorldModelInstance_t *instance=(WorldModelInstance_t *)o; // OURS name
+            WorldModelInstance_t *instance = (WorldModelInstance_t *)o;
             if(instance->m_pWorldData) RetransformWorldModel(instance);
         }
         o->m_Radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
@@ -602,19 +579,18 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }
 }
-// Form: Client.exe 2.1 cm_RotateObject; m_Rotation copied member-wise (VEC_COPY + spin), and the
-//   DObject::HasWorldModel predicate written inline (same compares, branch form of the native body).
+
 void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
 {
-    VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
+    ROT_COPY(o->m_Rotation, *rotation);
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance_t *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance_t *)o);
 }
-// Form: Client.exe 2.1 cm_MoveAndRotateObject; pos and rotation copied member-wise (VEC_COPY + spin) and the
-//   DObject::HasWorldModel predicate written inline (same compares as cm_RotateObject).
+
 void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *rotation)
 {
-    VEC_COPY(o->m_Pos,*pos); VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
+    VEC_COPY(o->m_Pos, *pos);
+    ROT_COPY(o->m_Rotation, *rotation);
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance_t *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance_t *)o);

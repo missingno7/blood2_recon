@@ -1,6 +1,6 @@
 // RECONSTRUCTED PARTIAL SOURCE -- NOT original Monolith source.
 // AVP2 effects.cpp ancestry and Shogo Mac InitPan name; native TU and linkage scope unknown.
-// InitPan is an ordinary externally declared partial-TU entry, pending recovery of its registration/callers.
+// InitPan has external linkage, unlike the other callbacks.
 // se_CreateData: Client.exe 0x22af0.
 // OURS/native SEData view: vector offsets0/c/18/24, speed30, offset38, size40.
 #include <stdlib.h>
@@ -24,7 +24,7 @@ struct SEData
     float m_Speed[2];  // +0x30
     float m_Offset[2]; // +0x38
 };
-// Existing engine helper signatures; parent owns their canonical ABI declarations.
+// Engine functions defined in other units.
 extern DBOOL ci_GetSurfaceBounds(SurfaceData *, DVector *, DVector *);
 extern DRESULT cm_AddSurfaceEffect(CClientMgr*,SurfaceEffectDesc*);
 
@@ -78,7 +78,7 @@ void* InitPan(SurfaceData *pSurfaceData, int argc, char **argv)
 typedef char SEData_size_check[(sizeof(SEData)==0x40)?1:-1];
 typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
 
-// Complete native callback/registration remainder; AVP2 effects.cpp ancestry.
+// The callbacks and their table follow AVP2 effects.cpp.
 // Pan_Update, Client.exe 0x22c50. Translate the surface along its P and Q axes.
 static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
@@ -116,8 +116,7 @@ static void *Rotate_Init(SurfaceData *pSurfaceData, int argc, char **argv)
 
     pData = se_CreateData(pSurfaceData, 1, argc, argv);
     if (pData) {
-        // Native stores the parsed speed unscaled (no degree-to-radian factor, unlike the AVP2 seed) and
-        // builds the normal with the member-wise VEC_CROSS (no Cross() temporary) [Client.exe 0x22d40].
+        // The speed is used as given (AVP2 scales it from degrees to radians).
         if (argc >= 2)
             pData->m_Speed[0] = (float)atof(argv[1]);
         VEC_CROSS(pData->m_Normal, pSurfaceData->P, pSurfaceData->Q);
@@ -125,9 +124,7 @@ static void *Rotate_Init(SurfaceData *pSurfaceData, int argc, char **argv)
     return pData;
 }
 
-// Rotate_Update, native Client.exe RVA 0x22dc0. Its hand-inlined matrix arithmetic
-// matches the Rotate_Update ancestry in AVP2 effects.cpp; B2.1's descriptor ABI supplies
-// the int return omitted by that sibling source declaration.
+// Rotate_Update, native Client.exe RVA 0x22dc0. Turns the surface axes about its normal.
 static int Rotate_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
     SEData *pData = (SEData *)pVoidData;
@@ -190,7 +187,7 @@ static void Warble_Term(void *pData)
 }
 
 // The native table at VA 0x487710 contains exactly these three 16-byte records.
-// The AVP2 effects registration loop uses the same Pan, Rotate and Warble table.
+// AVP2 registers the same three.
 static SurfaceEffectDesc g_SurfaceEffects[] = {
     {"Pan",    InitPan,     Pan_Update,    Pan_Term},
     {"Rotate", Rotate_Init, Rotate_Update, Rotate_Term},

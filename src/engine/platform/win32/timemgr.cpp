@@ -25,5 +25,6 @@ static TimeInit _g_TimeInit;
 
 float time_GetTime()
 {
+    // The difference is in milliseconds since startup. Unsigned subtraction handles timer rollover.
     return (float)(timeGetTime() - g_TimeBase) * (1.0f / 1000.0f);
 }

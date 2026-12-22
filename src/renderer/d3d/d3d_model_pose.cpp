@@ -1,15 +1,8 @@
-// BINARY_DECOMPILED written-unproven reconstruction of the B2.1 d3d.ren model transform unit: 0x3e2d0 (1078 bytes,
-// model_RecurseAndCreateTransforms), 0x3e710 (2787 bytes, model_CreateTransforms2) and 0x3f200 (364 bytes,
-// model_InterpolateDVertices); SDK 24.2a 0x33dd0 / 0x34220 / 0x34d30. Function order follows the LT1 model file
-// (Shogo Linux server.dll: CreateTransforms, CreateTransforms2, GetNodeTransform, InterpolateDVertices).
-// This is not original Monolith source. Genuine names come from the unstripped Shogo Linux images (LT1 model code);
-// record views, `ours_` routine names and field names below are OURS. The node routine's statement form follows the
-// Shogo 2.2 debug server body of the same routine (as the engine copy, recon/engine/DE/Shared/model_construct.cpp):
-// quat_Slerp (quat_lt1.h), quat_ConvertToMatrixTransposed, MatMul, MAT_SET / MAT_COPY, the saved output pointer.
-// Inline the node routine into model_CreateTransforms2. The out-of-line m_Quaternion conversion is supplied by d3d_model_quat.cpp.
-
-// Soft 2.1 84e0, 8920, 9410. Shogo ELF identities. The software
-// build scalarizes the packed point array across iterations (-Qmem).
+// Model posing (d3d.ren 0x3e2d0..0x3f36c, SDK 0x33dd0..0x34d30; soft.ren 0x84e0, 0x8920, 0x9410): the node matrices
+// between two key frames and the deforming vertices. Function names and order are those of the Shogo model code; the
+// node routine's statement form follows the Shogo 2.2 debug server (as the engine copy, models/model_construct.cpp).
+// quat_ConvertToMatrixTransposed is out of line in d3d_model_quat.cpp. The soft.ren build scalarises the packed point
+// array of model_InterpolateDVertices (-Qmem). Record layouts are in common/r_model.h.
 
 #include <math.h>
 #include <stddef.h>
@@ -18,24 +11,7 @@
 #include "quat_lt1.h"
 #include "r_model.h"
 
-// OURS: the target reads only these fields from the associated model-node object (SDK 24.2a: child count +0x04,
-// flags +0x36).
-struct OursModelNode
-{
-#ifdef D3D_SDK242
-    uint8 unknown00[4];
-    uint32 m_nChildren;                   // +0x04
-    uint8 unknown08[0x2e];
-    uint8 m_Flags;                         // +0x36
-#else
-    uint8 unknown00[0x2e];
-    uint8 m_Flags;                         // +0x2e
-    uint8 unknown2f[5];
-    uint32 m_nChildren;                   // +0x34
-#endif
-};
-
-// OURS: compile-time layout checks for the measured B2 frame/node records.
+// Layout checks.
 typedef char OursAssert_FrameSize[(sizeof(OursModelAnimFrame) == 0x1c) ? 1 : -1];
 typedef char OursAssert_NodeSize[(sizeof(AnimNode_t) == 0x34) ? 1 : -1];
 typedef char OursAssert_RootOffset[(offsetof(ModelAnim, m_RootNode) == 0x40) ? 1 : -1];
@@ -45,16 +21,12 @@ typedef char OursAssert_RootFramesOffset[
 typedef char OursAssert_RootChildrenOffset[
     (offsetof(ModelAnim, m_RootNode) + offsetof(AnimNode_t, m_pChildren) == 0x70) ? 1 : -1];
 
-typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
-
-// Genuine names (Shogo Linux soft.ren/glx.ren symbols of the LT1 model transform code): the current key pair and the
-// blend percent are the file statics g_iCreateTransformKeys / g_CreateTransformPercent (B2 0x54f20..0x54f28).
+// Shogo names: the key frame pair and blend of the transform in progress (B2 0x54f20..0x54f28).
 static uint32 g_iCreateTransformKeys[2];
 static float g_CreateTransformPercent;
 
-// Genuine LT1 quat_ConvertToMatrixTransposed (Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f):
-// an inline definition with an extern prototype. The node routine's expansion inside model_CreateTransforms2 inlines
-// it, while the out-of-line node routine calls it (kept copy: d3d_model_quat.cpp, 0x3e1d0 / SDK 0x33cd0).
+// An inline definition with an extern prototype: model_CreateTransforms2 expands it, while the out-of-line node
+// routine calls the copy in d3d_model_quat.cpp (0x3e1d0 / SDK 0x33cd0).
 #include "r_model_rotation.h"
 
 inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
@@ -99,31 +71,27 @@ inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
-// BINARY_DECOMPILED, RVA 0x3e2d0 (Shogo name model_RecurseAndCreateTransforms(AnimNode_t*, AnimNode_t*, DMatrix*,
-// DMatrix*), a static recursive routine; model_RecurseAndCreateTransforms is OURS). Its function-local statics follow the Shogo
-// symbols mTemp, pKey1, pKey2, quat, scale, shift (B2 0x54f30..0x54f9f); the two DVector statics carry the guard bits
-// 1 and 2 of 0x54f2c that native tests at entry (ICL -Qvc5 guard byte). B2's quat is a plain float[4] (no guard
-// bit). Statement order as the Shogo debug body: keys, slerp, conversion, interpolated translation, parent * local
-// into the saved output slot, children, then the post-order scale/shift composition. Returns the first unused
-// matrix slot after this node and every descendant (each matrix occupies 0x40 bytes).
-static inline OursMatrix4 *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_t *b,
-                                             OursMatrix4 *parent, OursMatrix4 *dest)
+// 0x3e2d0 (static recursive, OURS name). Writes parent * local matrix of this node and, after it, those of its
+// descendants; returns the next free matrix. Nodes flagged MNODE_DEFORM then get their interpolated scale and
+// translation applied. The function-local statics are those of Shogo; quat has no guard bit, unlike the DVectors.
+static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_t *b,
+                                             DMatrix *parent, DMatrix *dest)
 {
-    static OursMatrix4 mTemp;
+    static DMatrix mTemp;
     static OursModelAnimFrame *pKey1, *pKey2;
     static float quat[4];
     static DVector scale, shift;
-    OursMatrix4 local;
-    OursMatrix4 *current;
+    DMatrix local;
+    DMatrix *current;
     uint32 i;
 
     pKey1 = a->m_pKeyFrames + g_iCreateTransformKeys[0];
     pKey2 = b->m_pKeyFrames + g_iCreateTransformKeys[1];
     quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
     quat_ConvertToMatrixTransposed(quat, local.m);
-    local.m[0][3] = pKey1->m_Translation[0] + (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
-    local.m[1][3] = pKey1->m_Translation[1] + (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
-    local.m[2][3] = pKey1->m_Translation[2] + (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
+    local.m[0][3] = pKey1->m_Translation.x + (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_CreateTransformPercent;
+    local.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_CreateTransformPercent;
+    local.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_CreateTransformPercent;
 
     current = dest;
     MatMul(dest, parent, &local);
@@ -134,7 +102,7 @@ static inline OursMatrix4 *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimN
         dest = model_RecurseAndCreateTransforms(&a->m_pChildren[i], &b->m_pChildren[i], current, dest);
     }
 
-    if (a->m_pNode->m_Flags & 4)
+    if (a->m_pNode->m_Flags & MNODE_DEFORM)
     {
         VEC_LERP(scale, a->m_Scale, b->m_Scale, g_CreateTransformPercent);
         VEC_LERP(shift, a->m_Translation, b->m_Translation, g_CreateTransformPercent);
@@ -152,14 +120,12 @@ static inline OursMatrix4 *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimN
     return dest;
 }
 
-// LT1 model_CreateTransforms (Shogo Linux ELF model_CreateTransforms__FP5ModelP9ModelAnimT1UlUlfP7DMatrix; the engine
-// copy is Client.exe 0x37870): the identity-parent variant. Unreferenced in the renderer, so the original link dropped
-// it (no code in B2.1 d3d.ren), but it is compiled here: its .data1 packet is the pool bytes at 0x592b0..0x592d3
-// (SDK 0x4f190), and it fixes the SDK 24.2a .bss order of the unit statics (percent, pKey2, keys, pKey1, ...).
-void model_CreateTransforms(void *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
-                            uint32 iKey1, uint32 iKey2, float percent, OursMatrix4 *pTransforms)
+// The variant with an identity parent. Nothing calls it and the linker dropped it, but its constants are in the
+// image (0x592b0, SDK 0x4f190) and it sets the order of the statics in SDK .bss.
+void model_CreateTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+                            uint32 iKey1, uint32 iKey2, float percent, DMatrix *pTransforms)
 {
-    OursMatrix4 mIdentity;
+    DMatrix mIdentity;
 
     Mat_Identity(&mIdentity);
     g_iCreateTransformKeys[0] = iKey1;
@@ -168,52 +134,41 @@ void model_CreateTransforms(void *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
     model_RecurseAndCreateTransforms(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &mIdentity, pTransforms);
 }
 
-// BINARY_DECOMPILED, RVA 0x3e710 (Shogo name model_CreateTransforms2(Model*, ModelAnim*, ModelAnim*, unsigned long,
-// unsigned long, float, DMatrix*, DMatrix*); model_CreateTransforms2 and the const parent are the existing OURS link
-// identity of its callers). The first argument is not read. It publishes the key pair and percent, then forms the
-// root and its subtree through the node routine (native expands that routine here).
-void model_CreateTransforms2(void *unreadFirstSlot, ModelAnim *animA, ModelAnim *animB,
+// 0x3e710. Poses the whole model between two key frames; pModel is not read.
+void model_CreateTransforms2(Model *pModel, ModelAnim *animA, ModelAnim *animB,
                          uint32 frameA, uint32 frameB, float blend,
-                         const OursMatrix4 *parent, OursMatrix4 *outputMatrices)
+                         const DMatrix *parent, DMatrix *outputMatrices)
 {
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = blend;
-    model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, (OursMatrix4 *)parent, outputMatrices);
+    model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, (DMatrix *)parent, outputMatrices);
 }
 
-// LT1 model_GetNodeTransform (Shogo Linux ELF model_GetNodeTransform__FP5ModelP9ModelAnimT1UlUlfUlP7DMatrixT7; engine
-// copy strict at Server.dll 0x14f57, model_construct.cpp, whose Shogo-debug statement form this follows). Unreferenced
-// in the renderer (dropped by the original link); compiled here, its .data1 packet is the pool bytes at 0x59320
-// (SDK 0x4f200). The node-table view (+0x3c) and the parent link (+0x2c) are OURS, as in the engine copy.
-struct OursNodeAnimTable
-{
-    uint8 unknown00[0x3c];
-    AnimNode_t **nodes;           // +0x3c
-};
-
-void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
+// The matrix of one node only, walking up to the root. Nothing calls it in the renderer (the linker dropped it, its
+// constants are at 0x59320, SDK 0x4f200); the engine's copy is Server.dll 0x14f57.
+void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             uint32 frameA, uint32 frameB, float fraction,
-                            uint32 nodeIndex, OursMatrix4 *pInstanceMatrix,
-                            OursMatrix4 *pOutputMatrix)
+                            uint32 nodeIndex, DMatrix *pInstanceMatrix,
+                            DMatrix *pOutputMatrix)
 {
     static OursModelAnimFrame *pKey1;
     static OursModelAnimFrame *pKey2;
     static float quat[4];
-    OursMatrix4 local;
+    DMatrix local;
     AnimNode_t *nodeA;
     AnimNode_t *nodeB;
-    OursMatrix4 accumulated;
-    OursMatrix4 composed;
+    DMatrix accumulated;
+    DMatrix composed;
 
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = fraction;
 
-    nodeA = ((OursNodeAnimTable *)pAnimA)->nodes[nodeIndex];
-    nodeB = ((OursNodeAnimTable *)pAnimB)->nodes[nodeIndex];
+    nodeA = pAnimA->m_pNodes[nodeIndex];
+    nodeB = pAnimB->m_pNodes[nodeIndex];
 
-    if (nodeA->m_pNode->m_Flags & 4)
+    if (nodeA->m_pNode->m_Flags & MNODE_DEFORM)
     {
         MAT_SET(accumulated,
             nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->m_Translation.x,
@@ -228,7 +183,7 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
     while (nodeA && nodeB)
     {
-        if ((nodeA->m_pNode->m_Flags & 4) && nodeA != nodeB)
+        if ((nodeA->m_pNode->m_Flags & MNODE_DEFORM) && nodeA != nodeB)
         {
             pKey2 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey1 = pKey2;
@@ -241,68 +196,57 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
         quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
         quat_ConvertToMatrixTransposed(quat, local.m);
-        local.m[0][3] = pKey1->m_Translation[0] + (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
-        local.m[1][3] = pKey1->m_Translation[1] + (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
-        local.m[2][3] = pKey1->m_Translation[2] + (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
+        local.m[0][3] = pKey1->m_Translation.x + (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_CreateTransformPercent;
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
 
-        nodeA = (AnimNode_t *)nodeA->m_pParent;
-        nodeB = (AnimNode_t *)nodeB->m_pParent;
+        nodeA = nodeA->m_pParent;
+        nodeB = nodeB->m_pParent;
     }
 
     MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
 }
 
-// model_InterpolateDVertices (Shogo Linux ELF model_InterpolateDVertices__FP5ModelP9ModelAnimT1UlUlf; the body and
-// labels below moved unchanged from the OURS unit d3d_model_blend_frame.cpp). It belongs to this -O2 -Qip unit: its
-// literals sit at 0x59344/0x59348 inside this unit's pool, right after the model_GetNodeTransform packet, and its loop
-// head carries the -O2 alignment pad (mov esi,esi at 0x3f2ae). Called through a plain stack entry from the model draw
-// unit.
 
-// BINARY_GUIDED B2 +0x3f200 (364 bytes). The animation frame records and their
-// packed point buffers are represented by measured offsets, not guessed source
-// types. Each record supplies a three-byte-per-node frame stride and a word map
-// selecting the model vertex whose position is updated.
+// 0x3f200. Moves the deforming vertices of each deforming node to the point between their positions in the two key
+// frames. A key frame holds three bytes per vertex; the node's vertex list names the model vertex of each.
+// It must stay in this unit: its constants (0x59344) are in this unit's pool.
 void model_InterpolateDVertices(Model *model, ModelAnim *animA,
                                     ModelAnim *animB, uint32 frameA,
                                     uint32 frameB, float blend)
 {
-#ifdef D3D_SDK242
-    const unsigned mapOffset=0x28, countOffset=0x2c;
-#else
-    const unsigned mapOffset=0x20, countOffset=0x24;
-#endif
-    uint8 *modelBytes = (uint8 *)model;
     uint32 node, nPoints;
     int q14;
     int packed[3];
-    uint8 *frameInfoA, *frameInfoB, *packedA, *packedB;
+    AnimNode_t *pNodeA, *pNodeB;
+    uint8 *packedA, *packedB;
     WORD *vertexMap;
     ModelVert_t *dst;
 
-    for (node = 0; node < *(uint32 *)(modelBytes + 0x8c); node++)
+    for (node = 0; node < model->m_nDNodes; node++)
     {
         q14 = (int)(blend * 16384.0f);
-        frameInfoA = *(uint8 **)(*(uint8 **)((uint8 *)animA + 0x14) + node * 4);
-        frameInfoB = *(uint8 **)(*(uint8 **)((uint8 *)animB + 0x14) + node * 4);
-        packedA = *(uint8 **)(frameInfoA + 8) + frameA * *(uint32 *)(*(uint8 **)frameInfoA + countOffset) * 3;
-        nPoints = *(uint32 *)(*(uint8 **)frameInfoA + countOffset);
-        vertexMap = *(WORD **)(*(uint8 **)frameInfoA + mapOffset);
-        packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
+        pNodeA = animA->m_pDNodes[node];
+        pNodeB = animB->m_pDNodes[node];
+        packedA = pNodeA->m_pDeformVerts + frameA * pNodeA->m_pNode->m_nDeformVerts * 3;
+        nPoints = pNodeA->m_pNode->m_nDeformVerts;
+        vertexMap = pNodeA->m_pNode->m_pDeformVerts;
+        packedB = pNodeB->m_pDeformVerts + frameB * pNodeB->m_pNode->m_nDeformVerts * 3;
         while (nPoints--)
         {
-            // OURS names. Compute X and Z before the first array write so ICL can convert both before the stores.
+            // Computing x and z before the first store is needed for the match.
             int xFixed = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
             int zFixed = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
             packed[0] = xFixed;
             packed[2] = zFixed;
             packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
             dst = &model->m_pVerts[*vertexMap];
-            dst->m_Pos[0] = (float)packed[0] * (1.0f / 16384.0f);
-            dst->m_Pos[1] = (float)packed[1] * (1.0f / 16384.0f);
-            dst->m_Pos[2] = (float)packed[2] * (1.0f / 16384.0f);
+            dst->m_Pos.x = (float)packed[0] * (1.0f / 16384.0f);
+            dst->m_Pos.y = (float)packed[1] * (1.0f / 16384.0f);
+            dst->m_Pos.z = (float)packed[2] * (1.0f / 16384.0f);
             packedA += 3;
             packedB += 3;
             vertexMap++;

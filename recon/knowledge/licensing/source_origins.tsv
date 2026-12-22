@@ -485,6 +485,7 @@ src/renderer/d3d/d3d_texture_types.h	project	GPL-2.0-or-later		0	21	21
 src/renderer/d3d/d3d_vertex_buffer.h	project	GPL-2.0-or-later		0	20	0
 src/renderer/d3d/d3d_world_cached.cpp	project	GPL-2.0-or-later		0	2	6
 src/renderer/d3d/d3d_world_dispatch.cpp	project	GPL-2.0-or-later		0	1	11
+src/renderer/d3d/d3d_world_draw_mode.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_world_gouraud.cpp	project	GPL-2.0-or-later		0	3	7
 src/renderer/d3d/d3d_world_light_add.cpp	project	GPL-2.0-or-later		0	3	7
 src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	project	GPL-2.0-or-later		0	4	7

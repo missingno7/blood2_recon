@@ -1,6 +1,6 @@
 {
   "version": 11,
-  "principle": "Codex workers only. Owner instruction 2026-12-21: GPT-6.3 Astra for the hardest tasks, GPT-6.2 Sol for hard and medium tasks (GPT-6.1 Sol as fallback), GPT-6 Luna at high or higher for mechanical work. Work goes to the cheapest model/effort that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; it launches no Claude subagents. The binary oracle decides correctness.",
+  "principle": "Codex workers only. Owner instruction 2026-12-21: GPT-6.3 Astra for the hardest tasks, GPT-6.2 Sol for hard and medium tasks (GPT-6.1 Sol as fallback), GPT-6 Luna at high or higher for mechanical work. Work goes to the cheapest model/effort that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; of the Claude models it launches only Sonnet 5.6 subagents, for regions of the source restoration campaign (owner 2026-12-22). The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",

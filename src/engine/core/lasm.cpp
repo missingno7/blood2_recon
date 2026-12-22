@@ -1,7 +1,7 @@
-// Evidence: Shogo Linux/Mac symbols and read-only B2.1 bodies. Seed: none; licence n/a.
+// lasm.cpp -- LASM, the engine's small stack machine for console scripts.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: DE/Shared/lasm.cpp (source reconstructed from the binary).
-// Seed licence: n/a; no source seed used. Evidence: Shogo Linux/Mac symbol and call-graph evidence; no seed source text copied.
+// Seed: none; licence n/a. Evidence: Shogo Linux/Mac symbols and call graph, and read-only B2.1 bodies.
 // Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
 // OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
 
@@ -11,6 +11,31 @@
 #include "de_codes.h"
 #include "concommand.h"
 #include "lasm.h"
+
+// LVar_t::m_Type. OURS: names.
+#define LVAR_CONSOLE_VAR    0
+#define LVAR_FLOAT          1
+#define LVAR_STRING         2
+#define LVAR_REFERENCE      3   // l-value: a local variable slot
+#define LVAR_FUNCTION       4
+
+// LFunction_t::type. OURS: names. Operators are built in and cannot be redefined.
+#define LFUNCTION_OPERATOR  1
+#define LFUNCTION_SCRIPT    2
+
+// Bytecode opcodes, the indices of the dispatch table in lasm_RunFunction. OURS: names.
+#define LASM_OP_CALL            0
+#define LASM_OP_STRING          1
+#define LASM_OP_NUMBER          2
+#define LASM_OP_LOCAL           3
+#define LASM_OP_CONSOLE_VAR     4
+#define LASM_NUM_OPS            5
+
+#define LASM_MAX_LABELS     20
+#define LASM_STACK_SLOTS    250
+
+// LAsmMgr_t::state. OURS: name.
+#define LASM_STATE_DEFINING 1   // between a function declaration and 'end'
 
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
 // Keep library declarations before VM state to preserve historical compiler output.
@@ -45,7 +70,7 @@ unsigned long lasm_AddUserFunction2(LAsmMgr_t *mgr, char *name, LAsmUserFunction
     LFunction_t *function = lasm_FindFunction(mgr, name);
     if (function)
     {
-        if (function->type == 1)
+        if (function->type == LFUNCTION_OPERATOR)
             return 1;
         hs_RemoveElement(mgr->m_pFunctionTable, function->element);
         function->element = 0;
@@ -134,11 +159,11 @@ inline void lasm_PushGeneric(int type, unsigned long value)
 
 void lasm_PushFloat(float value)
 {
-    lasm_PushGeneric(1, *(unsigned long *)&value);
+    lasm_PushGeneric(LVAR_FLOAT, *(unsigned long *)&value);
 }
 
 
-extern float lasm_ReadLVarFloat(LVar_t *value);
+extern float lasm_ReadLVarFloat(LVar_t *pVar);
 float lasm_PopFloat()
 {
     --g_pStackPos;
@@ -148,17 +173,18 @@ float lasm_PopFloat()
 extern unsigned long lasm_RunFunction(LFunction_t *function);
 extern "C" double atof(const char *text);
 extern "C" int atoi(const char *text);
-float lasm_ReadLVarFloat(LVar_t *value)
+float lasm_ReadLVarFloat(LVar_t *pVar)
 {
-    if (value->m_Type == 0)
-        return value->value.command_var->floatVal;
-    if (value->m_Type == 1)
-        return value->value.float_value;
-    if (value->m_Type == 2)
-        return (float)atof(value->value.string_value);
-    if (value->m_Type == 3)
-        return lasm_ReadLVarFloat(value->value.lvalue_target);
-    lasm_RunFunction(value->value.function);
+    if (pVar->m_Type == LVAR_CONSOLE_VAR)
+        return pVar->value.command_var->floatVal;
+    if (pVar->m_Type == LVAR_FLOAT)
+        return pVar->value.float_value;
+    if (pVar->m_Type == LVAR_STRING)
+        return (float)atof(pVar->value.string_value);
+    if (pVar->m_Type == LVAR_REFERENCE)
+        return lasm_ReadLVarFloat(pVar->value.lvalue_target);
+    // Debug builds of the engine assert pVar->m_Type == LVAR_FUNCTION here.
+    lasm_RunFunction(pVar->value.function);
     return lasm_PopFloat();
 }
 
@@ -188,7 +214,7 @@ void internal_Pow(LAsmMgr_t *mgr)
 void internal_Return(LAsmMgr_t *mgr)
 {
     LVar_t *value = g_pStackPos - 1;
-    if (value->m_Type == 3)
+    if (value->m_Type == LVAR_REFERENCE)
         *g_FnState.return_value = *value->value.lvalue_target;
     else
         *g_FnState.return_value = *value;
@@ -241,7 +267,7 @@ void internal_jz(LAsmMgr_t *mgr)
     if (value == 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -261,7 +287,7 @@ void internal_jnz(LAsmMgr_t *mgr)
     if (value != 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -281,7 +307,7 @@ void internal_jle(LAsmMgr_t *mgr)
     if (value <= 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -301,7 +327,7 @@ void internal_jl(LAsmMgr_t *mgr)
     if (value < 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -321,7 +347,7 @@ void internal_jge(LAsmMgr_t *mgr)
     if (value >= 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -341,7 +367,7 @@ void internal_jg(LAsmMgr_t *mgr)
     if (value > 0.0f)
     {
         long offset;
-        if (label < 20)
+        if (label < LASM_MAX_LABELS)
         {
             offset = g_FnState.m_pFunction->labels[label];
             if (offset != -1)
@@ -358,7 +384,7 @@ void internal_jg(LAsmMgr_t *mgr)
 // Shogo internal_Equals calls lasm_GetRVal(LVar_t *, LVar_t *) for this copy.
 void lasm_GetRVal(LVar_t *source, LVar_t *destination)
 {
-    if (source->m_Type == 3)
+    if (source->m_Type == LVAR_REFERENCE)
         *destination = *source->value.lvalue_target;
     else
         *destination = *source;
@@ -490,7 +516,7 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
     }
 
     LFunction_t *function = lasm_FindFunction(mgr, token);
-    if (function && function->type == 1)
+    if (function && function->type == LFUNCTION_OPERATOR)
         *type = LASM_CALL;
     else
         *type = LASM_LOCAL;
@@ -515,7 +541,7 @@ unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 static void vm_String()
 {
     char *text = g_FnState.code;
-    lasm_PushGeneric(2, (unsigned long)text);
+    lasm_PushGeneric(LVAR_STRING, (unsigned long)text);
     while (*g_FnState.code)
         g_FnState.code += 1;
     g_FnState.code += 1;
@@ -527,13 +553,13 @@ static void vm_Variable()
     unsigned short index = *(unsigned short *)g_FnState.code;
     g_FnState.code += 2;
     LVar_t *variable = g_FnState.return_value + index;
-    lasm_PushGeneric(3, (unsigned long)variable);
+    lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)variable);
 }
 // Shogo vm_ConsoleVariable handles opcode 4. The cursor advances after the push.
 static void vm_ConsoleVariable()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_FnState.code;
-    lasm_PushGeneric(0, (unsigned long)variable);
+    lasm_PushGeneric(LVAR_CONSOLE_VAR, (unsigned long)variable);
     g_FnState.code += 4;
 }
 
@@ -578,15 +604,15 @@ void internal_Equals(LAsmMgr_t *mgr)
     LVar_t *right;
     right = lasm_Pop();
     left = lasm_Pop();
-    if (left->m_Type == 3)
+    if (left->m_Type == LVAR_REFERENCE)
     {
         lasm_GetRVal(right, left->value.lvalue_target);
         lasm_PushGeneric(left->m_Type, left->value.generic_value);
     }
-    else if (left->m_Type == 0)
+    else if (left->m_Type == LVAR_CONSOLE_VAR)
     {
         char command[256];
-        if (right->m_Type == 2)
+        if (right->m_Type == LVAR_STRING)
             sprintf(command, "#%s %s", left->value.command_var->pVarName, right->value.string_value);
         else
             sprintf(command, "#%s %f", left->value.command_var->pVarName, (double)lasm_ReadLVarFloat(right));
@@ -596,7 +622,7 @@ void internal_Equals(LAsmMgr_t *mgr)
     else
     {
         lasm_Error(g_pLAsmMgr, "Error: = operator needs l-value");
-        lasm_PushGeneric(1, 0);
+        lasm_PushGeneric(LVAR_FLOAT, 0);
         return;
     }
 }
@@ -615,7 +641,7 @@ void internal_Printf(LAsmMgr_t *mgr)
     float val;
 
     pVar = g_pStackPos - 1;
-    if (pVar->m_Type == 2)
+    if (pVar->m_Type == LVAR_STRING)
     {
         nArgs = 0;
         for (pStr = pVar->value.string_value; *pStr; pStr++)
@@ -652,7 +678,7 @@ void internal_Printf(LAsmMgr_t *mgr)
                 else if (pStr[1] == 's')
                 {
                     pVar = &g_pStackPos[iArg];
-                    if (pVar->m_Type == 2)
+                    if (pVar->m_Type == LVAR_STRING)
                     {
                         sprintf(pOut, "%s", pVar->value.string_value);
                         pOut += strlen(pOut);
@@ -726,7 +752,7 @@ unsigned long lasm_RunFunction(LFunction_t *function)
     g_FnState.code = function->compiled;
     g_FnState.code_end = function->compiled + function->compiled_size;
 
-    static void (*g_Ops[5])() = {
+    static void (*g_Ops[LASM_NUM_OPS])() = {
         vm_FunctionCall,
         vm_String,
         vm_Number,
@@ -737,7 +763,7 @@ unsigned long lasm_RunFunction(LFunction_t *function)
     {
         unsigned char opcode = *(unsigned char *)g_FnState.code;
         g_FnState.code += 1;
-        if (opcode >= 5)
+        if (opcode >= LASM_NUM_OPS)
             return 1;
         g_Ops[opcode]();
     }
@@ -758,7 +784,7 @@ unsigned long lasm_Create(LAsmMgr_t **out)
         lasm_Destroy(mgr);
         return 1;
     }
-    mgr->max_stack_slots = 0xfa;
+    mgr->max_stack_slots = LASM_STACK_SLOTS;
     mgr->stack_buffer = (LVar_t *)dalloc_z(mgr->max_stack_slots * sizeof(LVar_t));
     if (!mgr->stack_buffer)
     {
@@ -769,22 +795,22 @@ unsigned long lasm_Create(LAsmMgr_t **out)
     mgr->m_AddUserFunction = lasm_AddUserFunction;
     mgr->m_Update = lasm_Update;
     mgr->state = 0;
-    lasm_AddUserFunction2(mgr, "+", internal_Add, 1);
-    lasm_AddUserFunction2(mgr, "-", internal_Sub, 1);
-    lasm_AddUserFunction2(mgr, "*", internal_Mul, 1);
-    lasm_AddUserFunction2(mgr, "/", internal_Div, 1);
-    lasm_AddUserFunction2(mgr, "=", internal_Equals, 1);
-    lasm_AddUserFunction2(mgr, "^", internal_Pow, 1);
-    lasm_AddUserFunction2(mgr, "printf", internal_Printf, 1);
-    lasm_AddUserFunction2(mgr, "return", internal_Return, 1);
-    lasm_AddUserFunction2(mgr, "cmp", internal_Sub, 1);
-    lasm_AddUserFunction2(mgr, "jnz", internal_jnz, 1);
-    lasm_AddUserFunction2(mgr, "jz", internal_jz, 1);
-    lasm_AddUserFunction2(mgr, "jg", internal_jg, 1);
-    lasm_AddUserFunction2(mgr, "jge", internal_jge, 1);
-    lasm_AddUserFunction2(mgr, "jl", internal_jl, 1);
-    lasm_AddUserFunction2(mgr, "jle", internal_jle, 1);
-    lasm_AddUserFunction2(mgr, "je", internal_jz, 1);
+    lasm_AddUserFunction2(mgr, "+", internal_Add, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "-", internal_Sub, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "*", internal_Mul, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "/", internal_Div, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "=", internal_Equals, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "^", internal_Pow, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "printf", internal_Printf, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "return", internal_Return, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "cmp", internal_Sub, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jnz", internal_jnz, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jz", internal_jz, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jg", internal_jg, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jge", internal_jge, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jl", internal_jl, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "jle", internal_jle, LFUNCTION_OPERATOR);
+    lasm_AddUserFunction2(mgr, "je", internal_jz, LFUNCTION_OPERATOR);
     *out = mgr;
     return 0;
 }
@@ -803,15 +829,15 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
         {
         case LASM_LABEL:
         {
-            if (mgr->state != 1)
+            if (mgr->state != LASM_STATE_DEFINING)
             {
                 lasm_Error(mgr, "Error: Labels only valid inside functions");
                 return 1;
             }
             unsigned short label = (unsigned short)atoi(token);
-            if (label >= 20)
+            if (label >= LASM_MAX_LABELS)
             {
-                lasm_Error(mgr, "Error: Can't have more than %d labels", 20);
+                lasm_Error(mgr, "Error: Can't have more than %d labels", LASM_MAX_LABELS);
                 return 1;
             }
             if (mgr->current_function.labels[label] != -1)
@@ -829,15 +855,15 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 lasm_Error(mgr, "Error: Function %s does not exist", token);
                 return 1;
             }
-            lasm_AddOp(mgr, 0, &function, 4);
+            lasm_AddOp(mgr, LASM_OP_CALL, &function, 4);
             break;
         case LASM_STRING:
-            lasm_AddOp(mgr, 1, token, strlen(token) + 1);
+            lasm_AddOp(mgr, LASM_OP_STRING, token, strlen(token) + 1);
             break;
         case LASM_NUMBER:
         {
             float value = (float)atof(token);
-            lasm_AddOp(mgr, 2, &value, 4);
+            lasm_AddOp(mgr, LASM_OP_NUMBER, &value, 4);
             break;
         }
         case LASM_LOCAL:
@@ -849,7 +875,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 index = (unsigned short)function->m_nVars;
                 lasm_AddFunctionVar(mgr, function, token);
             }
-            lasm_AddOp(mgr, 3, &index, 2);
+            lasm_AddOp(mgr, LASM_OP_LOCAL, &index, 2);
             break;
         }
         case LASM_CONSOLE_VAR:
@@ -867,11 +893,11 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                     return 1;
                 }
             }
-            lasm_AddOp(mgr, 4, &variable, 4);
+            lasm_AddOp(mgr, LASM_OP_CONSOLE_VAR, &variable, 4);
             break;
         }
         case LASM_DECLARE_FUNCTION:
-            if (mgr->state == 1)
+            if (mgr->state == LASM_STATE_DEFINING)
             {
                 lasm_Error(mgr, "Error: Already defining a function");
                 return 1;
@@ -884,11 +910,11 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 lasm_AddFunctionVar(mgr, function, token);
                 function->parameter_count = function->m_nVars;
             }
-            mgr->state = 1;
+            mgr->state = LASM_STATE_DEFINING;
             break;
         case LASM_END_FUNCTION:
         {
-            if (mgr->state == 1)
+            if (mgr->state == LASM_STATE_DEFINING)
             {
                 function = lasm_FindFunction(mgr, mgr->function_name);
                 if (function)
@@ -900,7 +926,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 unsigned long name_size = strlen(mgr->function_name) + 1;
                 function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
                 hs_SetElementUserData(function->element, function);
-                function->type = 2;
+                function->type = LFUNCTION_SCRIPT;
                 mgr->state = 0;
                 return 0;
             }
@@ -910,7 +936,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
         }
     }
 
-    if (mgr->state != 1)
+    if (mgr->state != LASM_STATE_DEFINING)
     {
         if (!lasm_StartVMachine(mgr))
             lasm_RunFunction(&mgr->current_function);

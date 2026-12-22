@@ -21,7 +21,7 @@
 
 
 #include "dsys.h"
-// OURS TU-private consumed views, measured in native callbacks. No shared-header context changes.
+// OURS: partial view of InputMgr_t, only what these commands call.
 #include "file_ref.h"
 #include "client_filemgr.h"
 #include "file_codes.h"
@@ -56,8 +56,7 @@ extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 ConsoleState g_ClientConsoleState;
 
-// Parent owns the exact command-registration table and its declarations. The target table contains 30 entries,
-// including RenderCommand/RCom aliasing and Scale/RebindTextures defined by their separate owners.
+// The command table (30 entries, with RCom an alias of RenderCommand) is defined elsewhere.
 extern LTSaveFn g_SaveFns[2];
 extern DECommandStruct g_LTCommandStructs[30];
 #define NUM_SAVEFNS 2
@@ -592,10 +591,9 @@ DECommandStruct g_LTCommandStructs[30] = {
 };
 LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
 
-// OUR reconstructed body for the existing Scale callback registration.
+// Body is ours.
 // AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
-// Blood II Client.exe command-table/atlas entry: RVA 0x17490, 104 bytes.
-// Uses the current TU's consumed INPUTEX::ScaleTrigger view; no API or layout change is proposed.
+// Client.exe 0x17490 (command table entry "Scale").
 void con_Scale(int argc, char *argv[])
 {
     if(argc >= 3)

@@ -357,7 +357,11 @@ typedef struct ModelInstance_t
     DObject     m_Object;           // +0x000 (S) name; sizeof(DObject) = 0x128
     void        *m_pSkin;           // +0x128
     AnimTracker m_AnimTracker;      // +0x12c (UpdateServerObjectStuff: trk_Update(&+0x12c)) (ours: name)
+#ifdef __OBJECTMGR_IMPL__
+    DVector     m_LightDirection_OURS; // +0x170 (ModelInit); meaning inferred
+#else
     BYTE        m_Unk_170[0x17c - 0x170];
+#endif
     DBYTE       *m_HiddenNodes;     // +0x17c (FillPacketFromInfo) om_GetNumHiddenNodes entries (ours)
 } ModelInstance;
 #define AT_LOOPING          (1<<1)  // (FillPacketFromInfo) (A)
@@ -445,11 +449,25 @@ typedef struct ContainerInstance_t
     BYTE        m_Unk_12C[0x1ac - 0x12c];
     D_WORD      m_ContainerCode;    // +0x1ac (FillPacketFromInfo) (A)
 } ContainerInstance;
+#ifdef __OBJECTMGR_IMPL__
+#include "sprite_lt1.h"
+#endif
 typedef struct SpriteInstance_t
 {
     DObject     m_Object;
+#ifdef __OBJECTMGR_IMPL__
+    SpriteTracker_t m_SpriteTracker; // +0x128
+#else
     BYTE        m_Unk_128[0x13c - 0x128];
-    DDWORD      m_ClipperPoly;      // +0x13c (FillPacketFromInfo) (A HPOLY)
+#endif
+    HPOLY       m_ClipperPoly;       // +0x13c (FillPacketFromInfo) (A)
+#ifdef __OBJECTMGR_IMPL__
+    struct SpriteControlImpl
+    {
+        void             *m_VTable_OURS;
+        SpriteInstance_t *m_pSprite;
+    } m_SCImpl;                     // +0x140
+#endif
 } SpriteInstance;
 typedef struct DynamicLight_t
 {

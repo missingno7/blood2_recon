@@ -17,7 +17,6 @@
 //   members and their prototypes are the released Blood II AppHeaders (server_de.h, physics_lt.h,
 //   common_de.h); RETURN_ERROR function names are the strings in the image. Everything else (struct views,
 //   local names, comments) is OURS.
-// OURS: TU-local structure views preserve the shared header declaration context.
 #define __SOUNDTRACK_ISDONE__   // OURS: CSoundTrack::IsDone inline for si_IsSoundDone (servermgr_lt1.h guard)
 #include <string.h>
 #include <stdio.h>
@@ -66,7 +65,7 @@ typedef struct LightTable_t
     DVector     m_LookupStart;      // +0x3c
 } LightTable;
 
-// OURS: same staged sampling and inferred locals as clientde_impl.cpp.
+// Trilinearly interpolates the light grid at the given world position.
 inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DRGBColor *pBase;
@@ -232,6 +231,7 @@ struct SIWorldData
 {
     SIWorldBsp  *m_pWorldBsp;       // +0x00 (world space)
     SIWorldBsp  *m_pOriginalBsp;    // +0x04 (untransformed)
+    DLink       m_Link;            // +0x08 in MainWorld_t::m_WorldModelList
 };
 
 // OURS: use the shared loader views for key frames, nodes and model commands.
@@ -257,7 +257,7 @@ struct SIContainer                  // ContainerInstance_t
 {
     DObject     m_Object;
     SIWorldData *m_pWorldData;      // +0x128
-    BYTE        m_Unk_12C[0x16c - 0x12c];
+    DMatrix     m_Transform;        // +0x12c container -> world space
     DMatrix     m_BackTransform;    // +0x16c world -> container space
     D_WORD      m_ContainerCode;    // +0x1ac
 };
@@ -935,7 +935,7 @@ DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
             VEC_ADD(*pMin, pFrame->m_MinBounds, pObj->m_Pos);
             VEC_ADD(*pMax, pFrame->m_MaxBounds, pObj->m_Pos);
             return LT_OK;
-}
+        }
 
         RETURN_ERROR(1, si_GetModelFrameBox, DE_ERROR);
     }
@@ -1434,12 +1434,12 @@ static PropEntry* _FindProp(char *pName);
 
 static DRESULT si_GetPropString(char *pPropName, char *pRet, int maxLen)
 {
-    PropEntry *pEntry;
+    PropEntry *pProp;
 
-    pEntry = _FindProp(pPropName);
-    if(pEntry && pEntry->m_Type == PT_STRING)
+    pProp = _FindProp(pPropName);
+    if(pProp && pProp->m_Type == PT_STRING)
     {
-        strncpy(pRet, pEntry->m_String, maxLen-1);
+        strncpy(pRet, pProp->m_String, maxLen-1);
 		return LT_OK;
 	}
 
@@ -1649,12 +1649,12 @@ static void _SetNumProp(GenericProp *pProp, float val)
 
 static DRESULT si_DoesPropExist(char *pPropName, int *pPropType)
 {
-    PropEntry *pEntry;
+    PropEntry *pProp;
 
-    pEntry = _FindProp(pPropName);
-    if(pEntry)
+    pProp = _FindProp(pPropName);
+    if(pProp)
     {
-        *pPropType = pEntry->m_Type;
+        *pPropType = pProp->m_Type;
 			return LT_OK;
 		}
 
@@ -2025,32 +2025,31 @@ static HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef)
     return (HCLIENTREF)pLink->m_pData;
 	}
 
-// Seed form (serverde_impl.cpp si_GetClientRefInfoFlags): CFLAG_LOCAL test selects CIF_LOCAL.
-// Native evidence: Server.dll 0x242be and Client.exe 0x51f10 both EXACT with DDWORD m_ClientFlags.
-static DDWORD si_GetClientRefInfoFlags(HCLIENTREF hClient)
+// Maps the internal local-client flag to CIF_LOCAL (Server.dll 0x242be, Client.exe 0x51f10).
+static DDWORD si_GetClientRefInfoFlags(HCLIENTREF hRef)
 {
-    if(!hClient)
+    if(!hRef)
         return 0;
 
-    ClientRef *pRef = (ClientRef*)hClient;
+    ClientRef *pRef = (ClientRef*)hRef;
     if(pRef->m_ClientFlags & CFLAG_LOCAL)
         return CIF_LOCAL;
     else
         return 0;
 }
 
-static DBOOL si_GetClientRefName(HCLIENTREF hClient, char *pName, int maxLen)
+static DBOOL si_GetClientRefName(HCLIENTREF hRef, char *pName, int maxLen)
 {
-    if(!hClient)
+    if(!hRef)
     {
         pName[0] = 0;
         return FALSE;
-}
+    }
 
-    ClientRef *pRef = (ClientRef*)hClient;
+    ClientRef *pRef = (ClientRef*)hRef;
     strncpy(pName, pRef->m_ClientName, maxLen-1);
     return TRUE;
-	}
+}
 
 static HOBJECT si_GetClientRefObject(HCLIENTREF hClient)
 {
@@ -3166,7 +3165,7 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
                 {
                     distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);
                     radius = pContainer->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
-                    // OURS: float conversion inferred from both Client x87 schedules.
+                    // Compare against the squared radius rounded to float.
                     if(distSqr < (float)(radius*radius))
                     {
                         MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);

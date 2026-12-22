@@ -242,6 +242,8 @@ plain-looking `?DoClip@@...` or VC5's `??$DoClip@...`, is defined by a template 
 `??$` one by a definition under a `template<...>` header, any other base name or count by nothing), let a listed function's
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
+A rename to a name that another TU of the image already locates needs that TU's accepted row to show another overload.
+The vtable of a renamed class stays verified only at the same address, with the same slots and targets, under one new name.
 Defines and generated-name (re:) facts still need hand integration, except that move_functions takes a class pattern
 (`re:^\?\?_G<Class>`), which does not name its TU.
 `move_functions` and `rename_functions` take an optional `modules` list of images, each built into both TUs of a move (into the

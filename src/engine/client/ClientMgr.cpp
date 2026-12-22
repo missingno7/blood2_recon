@@ -125,7 +125,6 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 #define LOADWORLD_LOADWORLDOBJECTS		(1<<0)	// (A) names
 #define LOADWORLD_RUNWORLD				(1<<1)
 
-#define DEMO_NONE			0		// (A) name
 
 #define MAX_CLIENT_COMMANDS	255
 
@@ -176,8 +175,8 @@ typedef struct SceneDesc_t
 	DVector		m_GlobalModelLightAdd;			// 0x1c console "ModelAdd"
 	DVector		m_GlobalModelDirAdd;			// 0x28
 	void		*m_hRenderContext;				// 0x34 the world's render context (MainWorld +0xc8)
-	DVector		m_Unknown38;					// 0x38 CClientMgr::m_vUnk26C
-	DVector		m_Unknown44;					// 0x44 CClientMgr::m_vUnk260
+	DVector		m_GlobalLightColor;					// 0x38 CClientMgr::m_GlobalLightColor
+	DVector		m_GlobalLightDir;					// 0x44 CClientMgr::m_GlobalLightDir
 	DVector		m_GlobalLightScale;				// 0x50
 	DVector		m_GlobalLightAdd;				// 0x5c the camera's light add
 	float		m_FrameTime;					// 0x68
@@ -1178,8 +1177,8 @@ CClientMgr* cm_Init()
 	pClientMgr->m_SurfaceSprites = DNULL;
 
 	VEC_SET(pClientMgr->m_GlobalLightScale, 1.0f, 1.0f, 1.0f);
-	VEC_SET(pClientMgr->m_vUnk260, 0.0f, 0.0f, 0.0f);
-	VEC_SET(pClientMgr->m_vUnk26C, 0.0f, 0.0f, 0.0f);
+	VEC_SET(pClientMgr->m_GlobalLightDir, 0.0f, 0.0f, 0.0f);
+	VEC_SET(pClientMgr->m_GlobalLightColor, 0.0f, 0.0f, 0.0f);
 
 	// Initialize the client file mgr.
 	pClientMgr->m_hFileMgr = cf_Init(pClientMgr);
@@ -1465,8 +1464,8 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 
 	pDesc->m_FarZ = g_FarZ;
 
-	VEC_COPY(pDesc->m_Unknown38, pClientMgr->m_vUnk26C);
-	VEC_COPY(pDesc->m_Unknown44, pClientMgr->m_vUnk260);
+	VEC_COPY(pDesc->m_GlobalLightColor, pClientMgr->m_GlobalLightColor);
+	VEC_COPY(pDesc->m_GlobalLightDir, pClientMgr->m_GlobalLightDir);
 	VEC_COPY(pDesc->m_GlobalLightScale, pClientMgr->m_GlobalLightScale);
 	VEC_COPY(pDesc->m_GlobalLightAdd, pCamera->m_LightAdd);
 
@@ -1710,7 +1709,7 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName)
 
 	if(pPaletteName)
 	{
-		ref.m_FileType = 0;
+		ref.m_FileType = FILE_ANYFILE;
 		ref.m_pFilename = pPaletteName;
 		pTexture = cm_AddSharedTexture(pClientMgr, &ref);
 		if(pTexture)

@@ -1,8 +1,7 @@
-// Recovered ordinary source for the LT1 Direct3D sky visibility pass.
-// Names are OURS. Evidence: Blood II 2.1 D3D 0x2ce30..0x2e272 and 0x2e280..0x2e447
-// (byte-identical in B2.0), with SDK 24.2a D3D 0x2a260 / 0x2a770 call-linked
-// corroboration. The SDK body calls shared clip helpers; B2 inlines their behavior.
-// Extra TLVertex attributes do not contribute to the extents result. Their initial stack values are undefined.
+// Sky visibility and drawing (d3d.ren 2.1 0x2ce30, 0x2e280; identical in 2.0; SDK 24.2a 0x2a260, 0x2a770). Polygons
+// with a sky portal are queued during the world walk; r_CalcSkyExtents clips and projects them to the screen rectangle
+// they cover, and r_DrawSky sets up a sky view limited to that rectangle and draws the sky objects. Vertex attributes
+// other than position are left uninitialised in the extent pass and are not used.
 
 #include "r_slots.h"
 #include "r_world_geometry.h"
@@ -18,14 +17,6 @@
 #define ASSERT(exp) ((void)0)
 #include "struct_bank.h"
 
-struct SkyPolyLink
-{
-    SkyPolyLink *m_pNext;                     // +0x00
-    SkyPolyLink *m_pPrev;                     // +0x04
-    WorldPoly_t *m_pPoly;                       // +0x08
-};
-
-typedef char OursSkyAssert_Link[(sizeof(SkyPolyLink)==12)?1:-1];
 typedef char OursSkyAssert_Vertex[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char OursSkyAssert_Poly[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char OursSkyAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
@@ -34,10 +25,8 @@ typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1
 ViewParams_t g_SkyParams;                   // B2 D3D RVA 0x53750; OURS label.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53740.
 
-// B2: the shared clippers and their dispatcher (d3d_clipper.h), expanded inline in r_CalcSkyExtents. Their copies
-// compile first in this unit (their packets head its .data1 at 0x58ed0, as in the other clip units).
-// SDK 24.2a: 0x2a260 expands the dispatcher but calls the six plane routines. Their discarded
-// template copies leave ten float literals between the extents and draw packets (0x4ee50..0x4ee77).
+// d3d_clipper.h must come here: its discarded copies put their constants at the head of this unit's .data1 (0x58ed0;
+// SDK 0x4ee50..0x4ee77).
 #ifdef D3D_SDK242
 #define D3D_CLIPPER_SDK_TEMPLATES
 #elif defined(RENDERER_SOFT)
@@ -47,12 +36,11 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53
 extern int r_InitFrustrum2(ViewParams_t *, ViewBoxDef_t *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 
-static SkyPolyLink g_SkyClipperPolies;
+static DLink g_SkyClipperPolies;	// m_pData is the sky-portal WorldPoly_t
 
 void r_InitSkyClipperPolies()
 {
-    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
-    g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
+    dl_TieOff(&g_SkyClipperPolies);
 }
 
 // Shogo soft.ren and glx.ren name. The software copy at 0x5e60 inserts a bare DLink in the same list
@@ -63,47 +51,43 @@ void r_QueueSkyClipperPoly(WorldPoly_t *pPoly)
     if ((pLink = (DLink *)sb_Allocate(&g_DLinkBank)) != 0)
     {
         pLink->m_pData = pPoly;
-        dl_Insert((DLink *)&g_SkyClipperPolies, pLink);
+        dl_Insert(&g_SkyClipperPolies, pLink);
     }
 }
 
 #ifndef RENDERER_SOFT
 void r_TermSkyClipperPolies()
 {
-    SkyPolyLink *pLink = g_SkyClipperPolies.m_pPrev;
+    DLink *pLink = g_SkyClipperPolies.m_pNext;
     while (pLink != &g_SkyClipperPolies)
     {
-        SkyPolyLink *pPrev = pLink->m_pPrev;
+        DLink *pNext = pLink->m_pNext;
         sb_Free(&g_DLinkBank, pLink);
-        pLink = pPrev;
+        pLink = pNext;
     }
-    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
-    g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
+    dl_TieOff(&g_SkyClipperPolies);
 }
 
 #endif
 
-// B2 0x2ce30: the screen extents of the queued sky-portal polygons. Each polygon goes through the view matrix
-// (MatVMul_H) into a 50-vertex local, is clipped by the shared dispatcher against all six planes (inlined with its
-// clippers), and its clipped vertices widen the extents through the device projection; the queue links go back to
-// the bank. The chained initialisations give B2's store order (MinX, MinY, MaxY, MaxX).
-// Software SDK 0x5ee0 calls all six DoClip specializations. Retail
-// 0x5ed0 inlines them. The four side clippers read back out.z (see d3d_clipper.h).
+// d3d.ren 2.1 0x2ce30: the screen rectangle of the queued sky-portal polygons (view transform, clip against all six
+// planes, device projection, widen the extents, free the link). Polygons are assumed to have at most 50 vertices.
+// Returns false for a rectangle under 0.9 pixels either way.
 int r_CalcSkyExtents()
 {
     TLVertex vertices[50];
     TLVertex *pVerts, *pVert, *pEnd;
     int nVerts, i;
-    SkyPolyLink *pLink, *pPrev;
+    DLink *pLink, *pNext;
     WorldPoly_t *pPoly;
     DVector vScreen;
 
     g_SkyMinX = g_SkyMinY = 10000.0f;
     g_SkyMaxX = g_SkyMaxY = -10000.0f;
 
-    for(pLink = g_SkyClipperPolies.m_pPrev; pLink != &g_SkyClipperPolies; pLink = pPrev)
+    for(pLink = g_SkyClipperPolies.m_pNext; pLink != &g_SkyClipperPolies; pLink = pNext)
     {
-        pPoly = pLink->m_pPoly;
+        pPoly = (WorldPoly_t *)pLink->m_pData;
         for(i=0; i < pPoly->m_nVertices; i++)
             MatVMul_H(&vertices[i].m_Vec, &g_ViewParams.m_mView, pPoly->m_Vertices[i].m_pPoint);
 
@@ -127,12 +111,12 @@ int r_CalcSkyExtents()
             ++g_nSkyPortals;
         }
 
-        pPrev = pLink->m_pPrev;
+        pNext = pLink->m_pNext;
         sb_Free(&g_DLinkBank, pLink);
     }
 
-    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
     g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
+    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
     return (g_SkyMaxX - g_SkyMinX > 0.9f) && (g_SkyMaxY - g_SkyMinY > 0.9f);
 }
 
@@ -141,13 +125,8 @@ static float r_LerpSkyWindow(float start, float end, float amount)
     return start + (end - start) * amount;
 }
 
-// Both compilers share the width and height reciprocals across the divisions. Explicit
-// reciprocal locals change the SDK x87 order at 0x2a837. The division form is also seen
-// in the later Johnson Engine common_draw.cpp d3d_InitViewBox2 (its COP math differs).
-// B2 0x2e280 (strict shape): the window lerps run from COP-WindowSize to COP+WindowSize on both axes (no
-// COP.y negation; y is negated after the lerp); left/top are converted before the extents' integer
-// width/height (the binary reads them straight from memory); COP.z is written before the halved sizes
-// (the .data1 constant order 0.0, 1.0, 1.0, 0.5, 0.01 at 0x58f0c follows it). Scene reads are unchecked.
+// d3d.ren 2.1 0x2e280: interpolate the view window to the sky rectangle and build the sky view. The divisions are
+// written as divisions (reciprocal locals change the x87 order). Scene values are not checked.
 void r_DrawSky()
 {
     float width, height;

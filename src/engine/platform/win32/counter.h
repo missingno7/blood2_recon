@@ -30,7 +30,7 @@ public:
     unsigned long   EndMicro();
     unsigned long   CountMicro();
 
-    unsigned long   m_Data[2];
+    unsigned long   m_Data[2];  // Win32 performance counter value (LARGE_INTEGER).
 };
 
 // Start a counter.

@@ -8,9 +8,9 @@
 // Seed: none (no later generation keeps a server-side demo; AVP2 has a client CDemoMgr). Provenance:
 //   BINARY_DECOMPILED from Server.dll (verified in Server.dll and Client.exe); every function name
 //   except sm_PlayDemo's console use is OURS, as are the record type names.
-// Demo file: a DWORD world name length (<= 250), the world name, then records {DBYTE type, D_WORD len,
-//   len bytes (<= 8)}. The recorders pass their word through a one-element array (a plain D_WORD local is
-//   stored as a dword by VC5; the image stores a word into the slot's upper half -- form ours). Types: client enter/exit (recorded client ID), frame (a word), packet, end.
+// Demo files start with a DWORD world-name length (<= 250) and the name. Each record
+// contains a byte type, a word length, and its payload (<= 8 bytes). Client IDs and
+// frame values are words. The native recorder passes them as two-byte stack slots.
 // 2.1 as shipped: nothing opens CServerMgr::m_pDemoFile (the recorders are no-ops), the packet record
 //   writes m_Len - 0x3f8 bytes from the shared record object, and playback of a packet record uses an empty
 //   CPacketRef -- kept as in the binary.
@@ -54,8 +54,8 @@ DRESULT sm_WriteDemoRecord(CServerMgr *pServerMgr, DBYTE type, void *pData, D_WO
 {
 	if(pServerMgr->m_pDemoFile)
 	{
-		fwrite(&type, 1, 1, pServerMgr->m_pDemoFile);
-		fwrite(&len, 2, 1, pServerMgr->m_pDemoFile);
+		fwrite(&type, sizeof(type), 1, pServerMgr->m_pDemoFile);
+		fwrite(&len, sizeof(len), 1, pServerMgr->m_pDemoFile);
 		fwrite(pData, len, 1, pServerMgr->m_pDemoFile);
 	}
 

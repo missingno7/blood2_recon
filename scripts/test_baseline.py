@@ -41,6 +41,12 @@ class Compare(unittest.TestCase):
         rows['y.obj!f'] = ['EXACT_MATCH', '0x140', 32]              # a review never covers another address
         self.assertGreater(B.compare(OLD, new, lambda t: None, {('a.dll', 'x.obj!f'): 'y.obj!f'}), 0)
 
+    def test_renamed_vtable(self):
+        rename = lambda rva, addr: lambda d: d.update(vtables={'w': [rva, [[0, addr, True]]]})
+        self.assertEqual(self.check(rename('0x900', '0x100'))[0], 0)
+        self.assertGreater(self.check(rename('0x904', '0x100'))[0], 0)
+        self.assertGreater(self.check(rename('0x900', '0x104'))[0], 0)
+
     def test_vtable_conflict_and_image(self):
         self.assertGreater(self.check(lambda d: d['vtables'].clear())[0], 0)
         self.assertGreater(self.check(lambda d: d['conflicts'].update({'s': ['0x1', '0x2']}))[0], 0)

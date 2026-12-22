@@ -2,6 +2,7 @@
 // Original file: objectmgr.cpp. Seed: AVP2-Reconstructed/Jupiter object manager, used for structural comparison only.
 // Seed licence status: unclear; this file is our independently written LT1 hypothesis.
 // Names/signatures: Shogo sibling symbols and Blood II return-error names. Layouts: recon/engine/LOG.md and servermgr_lt1.h.
+#define __OBJECTMGR_IMPL__ // OURS: exposes the prediction and model fields used by the object factory.
 #include "servermgr_lt1.h"
 #include "objectmgr.h"
 #include "animtracker.h"
@@ -9,21 +10,21 @@
 #include "object_type_fns.h"
 #include "world_node.h"
 
-// OURS: retail data has two self-linked pointers and a null data field; the target initializes a DLink sentinel.
+// Sentinel for the list of object managers.
 DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
 DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 {
-    sb_Init2(&pMgr->m_ObjectBanks[0], 0x128, 0x20, 0x20);    // DObject
-    sb_Init2(&pMgr->m_ObjectBanks[1], 0x180, 0x20, 0x100);    // ModelInstance
-    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);    // WorldModelInstance_t
-    sb_Init2(&pMgr->m_ObjectBanks[3], 0x148, 0x20, 0x80);    // SpriteInstance
-    sb_Init2(&pMgr->m_ObjectBanks[4], 0x12c, 0x20, 0x20);    // DynamicLight
-    sb_Init2(&pMgr->m_ObjectBanks[5], 0x150, 0x20, 0x20);    // CameraInstance
-    sb_Init2(&pMgr->m_ObjectBanks[6], 0x1c8, 0x20, 0x20);    // ParticleSystem
-    sb_Init2(&pMgr->m_ObjectBanks[7], 0x1178, 0x20, 0x20);    // PolyGrid
-    sb_Init2(&pMgr->m_ObjectBanks[8], 0x19c, 0x20, 0x20);    // LineSystem
-    sb_Init2(&pMgr->m_ObjectBanks[9], 0x1b0, 0x20, 0x20);    // ContainerInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_NORMAL], sizeof(DObject), 0x20, 0x20);    // DObject
+    sb_Init2(&pMgr->m_ObjectBanks[OT_MODEL], sizeof(ModelInstance), 0x20, 0x100);    // ModelInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_WORLDMODEL], sizeof(WorldModelInstance_t), 0x20, 0x20);    // WorldModelInstance_t
+    sb_Init2(&pMgr->m_ObjectBanks[OT_SPRITE], sizeof(SpriteInstance), 0x20, 0x80);    // SpriteInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_LIGHT], sizeof(DynamicLight), 0x20, 0x20);    // DynamicLight
+    sb_Init2(&pMgr->m_ObjectBanks[OT_CAMERA], 0x150, 0x20, 0x20);    // CameraInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_PARTICLESYSTEM], 0x1c8, 0x20, 0x20);    // ParticleSystem
+    sb_Init2(&pMgr->m_ObjectBanks[OT_POLYGRID], 0x1178, 0x20, 0x20);    // PolyGrid
+    sb_Init2(&pMgr->m_ObjectBanks[OT_LINESYSTEM], 0x19c, 0x20, 0x20);    // LineSystem
+    sb_Init2(&pMgr->m_ObjectBanks[OT_CONTAINER], sizeof(ContainerInstance), 0x20, 0x20);    // ContainerInstance
 
     if (bClient) {
         sb_Init2(&pMgr->m_ParticleBank, 0x30, 0x400, 0x400);
@@ -31,12 +32,12 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
     } else {
         sb_Init(&pMgr->m_ParticleBank, 0x30, 0x40);
         sb_Init(&pMgr->m_LineBank, 0x44, 0x40);
-}
+    }
     sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);
 
     for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
-		dl_InitList(&pMgr->m_ObjectLists[i]);
-	}
+        dl_InitList(&pMgr->m_ObjectLists[i]);
+    }
 
     DLink *pNode = &pMgr->m_InternalLink;
     pNode->m_pData = pMgr;
@@ -67,22 +68,20 @@ DRESULT om_Term(ObjectMgr *pMgr)
 }
 
 DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,
-                            DVector *offset, DRotation *rotation, Attachment * *outAttachment)
+                            DVector *offset, DRotation *rotation, Attachment **outAttachment)
 {
     Attachment *pAttachment = (Attachment *)sb_Allocate(&pMgr->m_AttachmentBank);
     if (pAttachment == 0) {
         return DE_ERROR;
-	}
-	pAttachment->m_pNext = pParent->m_Attachments;
-	pParent->m_Attachments = pAttachment;
-	pAttachment->m_nParentID = pParent->m_ObjectID;
+    }
+    pAttachment->m_pNext = pParent->m_Attachments;
+    pParent->m_Attachments = pAttachment;
+    pAttachment->m_nParentID = pParent->m_ObjectID;
     pAttachment->m_nChildID = childID;
     pAttachment->m_iSocket = socket;
     if (offset) {
-        pAttachment->m_OffsetPos.x = offset->x;
-        pAttachment->m_OffsetPos.y = offset->y;
-        pAttachment->m_OffsetPos.z = offset->z;
-	}
+        VEC_COPY(pAttachment->m_OffsetPos, *offset);
+    }
     if (rotation) {
         pAttachment->m_OffsetRot.m_Vec.x = rotation->m_Vec.x;
         pAttachment->m_OffsetRot.m_Vec.y = rotation->m_Vec.y;
@@ -100,41 +99,16 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
     return DE_OK;
 	}
 
-// Native callback/factory source closure. Layout names without symbol evidence are ours.
 #include "servermgr_lt1.h"
 #include <math.h>
 
 void BaseTerm(ObjectMgr *,DObject *);
 struct Model_t;
 
-// OURS local concrete object views. C-style containment, offsets and initializer
-// operations are corroborated by B2.1 and Shogo ELF; member names follow the
-// AVP2 descendant where applicable. They do not refine any shared header.
+// The camera and grid layouts used by the object callbacks.
 #include "sprite_lt1.h"
 #include "de_memory.h"
 struct SharedTexture;
-// ModelInit uses the client texture and lighting fields in the shared instance's gaps.
-struct ObjectModelInitView_OURS
-{
-    DObject m_Object;
-    SharedTexture *m_pSkin;
-    AnimTracker m_AnimTracker;
-    DVector m_LightDirection_OURS; // +0x170; direction meaning/name remains uncertain.
-    DBYTE *m_HiddenNodes;
-};
-struct ObjectSpriteInitView_OURS;
-struct SpriteControlImpl
-{
-    void *m_VTable_OURS; // +0x140 is not initialized by this native callback.
-    ObjectSpriteInitView_OURS *m_pSprite;
-};
-struct ObjectSpriteInitView_OURS
-{
-    DObject m_Object;
-    SpriteTracker_t m_SpriteTracker;
-    HPOLY m_ClipperPoly;
-    SpriteControlImpl m_SCImpl;
-};
 // Original CameraInstance_t name: Shogo and the existing ClientMgr source view.
 typedef struct CameraInstance_t
 {
@@ -167,48 +141,6 @@ typedef struct PolyGrid_t : public DObject
 #include "line_system_lt1.h"
 
 
-// OURS full consumed DObject view. Known fields follow servermgr_lt1.h; the
-// interpolation subobject is the existing predict.cpp ClientPredictionData layout.
-// The +0x0c BSP membership link name remains ours.
-struct ObjectPredictionFields_OURS
-{
-    float m_fMoveAccumulatedTime;
-    DVector m_LastUpdatePosServer;
-    DLink m_MovingLink;
-    float m_fRotAccumulatedTime;
-    DRotation m_rLastUpdateRotServer;
-    DLink m_RotatingLink;
-};
-struct ObjectLifecycleView_OURS
-{
-    DLink m_WTLink;
-    DLink m_NodeLink;
-    void *m_pBspLinks;
-    DLink m_Link;
-    DDWORD m_Flags, m_UserFlags;
-    DBYTE m_ColorR, m_ColorG, m_ColorB, m_ColorA;
-    Attachment *m_Attachments;
-    DVector m_Pos;
-    DRotation m_Rotation;
-    DVector m_Scale;
-    float m_Radius, m_TestRadiusSqr;
-    WORD m_ObjectID, m_SerializeID, m_WTFrameCode;
-    char m_ObjectType;
-    DBYTE m_BPriority;
-    void *m_pUserData;
-    DVector m_Velocity, m_Acceleration;
-    float m_FrictionCoefficient, m_Mass, m_ForceIgnoreLimitSqr;
-    DObject *m_pStandingOn;
-    Node_t *m_pNodeStandingOn;
-    DVector m_MinBox, m_MaxBox, m_Dims;
-    DLink m_ObjectsStandingOn, m_StandingOnLink;
-    DDWORD m_InternalFlags;
-    ObjectPredictionFields_OURS cd;
-    WORD m_ClientFlags;
-    BYTE m_Unk11E_OURS[6];
-    SObjData *sd;
-};
-
 // Original helper name/API: Shogo ELF om_RemoveAttachments(ObjectMgr_t*, DObject*).
 // Released sb_Free and the native Attachment/StructBank fields recover the same loop.
 // Server native helper is RVA 0x1a367; Client inlines it into BaseTerm at 0x418a0.
@@ -233,7 +165,7 @@ float BaseGetRadius(DObject *) { return 1.0f; }
 // RVA 0x418f0, 76 bytes. OCS and manager are unused by the native body.
 void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ObjectModelInitView_OURS *pInstance = (ObjectModelInitView_OURS *)pObject;
+    ModelInstance *pInstance = (ModelInstance *)pObject;
     pInstance->m_LightDirection_OURS.x = 0.0f;
     pInstance->m_LightDirection_OURS.y = -0.707000017f;
     pInstance->m_LightDirection_OURS.z = 0.707000017f;
@@ -275,10 +207,10 @@ float WorldModelGetRadius(DObject *pObject)
 // RVA 0x41a20, 54 bytes.
 void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ObjectSpriteInitView_OURS *pInstance = (ObjectSpriteInitView_OURS *)pObject;
+    SpriteInstance *pInstance = (SpriteInstance *)pObject;
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
     memset(&pInstance->m_SpriteTracker, 0, sizeof(pInstance->m_SpriteTracker));
-    pInstance->m_ClipperPoly = 0xffffffff;
+    pInstance->m_ClipperPoly = INVALID_HPOLY;
     pInstance->m_SCImpl.m_pSprite = pInstance;
 }
 
@@ -476,14 +408,12 @@ static OMTypeInitFn om_TypeInitAt(int type)
 // set node-link data (+0x14)=self and tie off the WT link; original factory uses it.
 inline void obj_InitializeObjectNode(DObject *pObject)
 {
-    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
-    pView->m_pBspLinks = 0;
-    pView->m_NodeLink.m_pData = pObject;
-    dl_TieOff(&pView->m_WTLink);
+    pObject->m_pBspLinks = 0;
+    pObject->m_NodeLink.m_pData = pObject;
+    dl_TieOff(&pObject->m_WTLink);
 }
 
-// NATIVE GUIDED: Client.exe RVA 0x420e0 / 583 bytes; Server.dll RVA 0x1aaab / 551 bytes.
-// Both images pass ObjectMgr on the stack; native Client ECX carries the object type.
+// Allocates and initializes an object of the requested type (Client.exe 0x420e0, Server.dll 0x1aaab).
 DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **ppObject)
 {
     *ppObject = 0;
@@ -491,68 +421,63 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     if (objectType >= NUM_OBJECTTYPES)
         RETURN_ERROR_PARAM(1, om_CreateObject, DE_ERROR, pStruct->m_Filename);
     DObject *pObject = (DObject *)sb_Allocate(&pMgr->m_ObjectBanks[objectType]);
-    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
-    dl_TieOff(&pView->m_WTLink);
-    dl_TieOff(&pView->m_NodeLink);
+    dl_TieOff(&pObject->m_WTLink);
+    dl_TieOff(&pObject->m_NodeLink);
     obj_InitializeObjectNode(pObject);
-    pView->m_Flags = pStruct->m_Flags;
-    pView->m_UserFlags = 0;
-    pView->m_ColorR = pView->m_ColorG = pView->m_ColorB = 0;
-    pView->m_ColorA = 0xff;
-    pView->m_Attachments = 0;
-    VEC_COPY(pView->m_Pos, pStruct->m_Pos);
-    VEC_COPY(pView->m_Rotation.m_Vec, pStruct->m_Rotation.m_Vec);
-    pView->m_Rotation.m_Spin = pStruct->m_Rotation.m_Spin;
-    VEC_COPY(pView->m_Scale, pStruct->m_Scale);
-    pView->m_Radius = 0.0f;
-    pView->m_ObjectID = 0xffff;
-    pView->m_WTFrameCode = g_OMCurFrameCode - 1;
-    pView->m_ObjectType = (char)objectType;
-    pView->m_pUserData = 0;
-    VEC_INIT(pView->m_Velocity);
-    VEC_INIT(pView->m_Acceleration);
-    pView->m_FrictionCoefficient = 5.0f;
-    pView->m_Mass = 30.0f;
-    pView->m_pStandingOn = 0;
-    pView->m_pNodeStandingOn = 0;
-    VEC_INIT(pView->m_MinBox);
-    VEC_INIT(pView->m_MaxBox);
-    VEC_SET(pView->m_Dims, 1.0f, 1.0f, 1.0f);
-    dl_TieOff(&pView->m_ObjectsStandingOn);
-    pView->m_StandingOnLink.m_pData = pObject;
-    pView->sd = 0;
-    pView->m_BPriority = 0;
-    pView->m_ForceIgnoreLimitSqr = 1000.0f * 1000.0f;
-    pView->m_InternalFlags = 0;
-    pView->m_ClientFlags = 0;
-    pView->cd.m_fMoveAccumulatedTime = 0.0f;
-    pView->cd.m_MovingLink.m_pData = pObject;
-    dl_TieOff(&pView->cd.m_MovingLink);
-    pView->cd.m_fRotAccumulatedTime = 0.0f;
-    pView->cd.m_RotatingLink.m_pData = pObject;
-    dl_TieOff(&pView->cd.m_RotatingLink);
-    dl_AddHead(&pMgr->m_ObjectLists[objectType], &pView->m_Link, pObject);
+    pObject->m_Flags = pStruct->m_Flags;
+    pObject->m_UserFlags = 0;
+    pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0;
+    pObject->m_ColorA = 0xff;
+    pObject->m_Attachments = 0;
+    VEC_COPY(pObject->m_Pos, pStruct->m_Pos);
+    VEC_COPY(pObject->m_Rotation.m_Vec, pStruct->m_Rotation.m_Vec);
+    pObject->m_Rotation.m_Spin = pStruct->m_Rotation.m_Spin;
+    VEC_COPY(pObject->m_Scale, pStruct->m_Scale);
+    pObject->m_Radius = 0.0f;
+    pObject->m_ObjectID = INVALID_OBJECTID;
+    pObject->m_WTFrameCode = g_OMCurFrameCode - 1;
+    pObject->m_ObjectType = (char)objectType;
+    pObject->m_pUserData = 0;
+    VEC_INIT(pObject->m_Velocity);
+    VEC_INIT(pObject->m_Acceleration);
+    pObject->m_FrictionCoefficient = 5.0f;
+    pObject->m_Mass = 30.0f;
+    pObject->m_pStandingOn = 0;
+    pObject->m_pNodeStandingOn = 0;
+    VEC_INIT(pObject->m_MinBox);
+    VEC_INIT(pObject->m_MaxBox);
+    VEC_SET(pObject->m_Dims, 1.0f, 1.0f, 1.0f);
+    dl_TieOff(&pObject->m_ObjectsStandingOn);
+    pObject->m_StandingOnLink.m_pData = pObject;
+    pObject->sd = 0;
+    pObject->m_BPriority = 0;
+    pObject->m_ForceIgnoreLimitSqr = 1000.0f * 1000.0f;
+    pObject->m_InternalFlags = 0;
+    pObject->m_ClientFlags = 0;
+    pObject->cd.m_fMoveAccumulatedTime = 0.0f;
+    pObject->cd.m_MovingLink.m_pData = pObject;
+    dl_TieOff(&pObject->cd.m_MovingLink);
+    pObject->cd.m_fRotAccumulatedTime = 0.0f;
+    pObject->cd.m_RotatingLink.m_pData = pObject;
+    dl_TieOff(&pObject->cd.m_RotatingLink);
+    dl_AddHead(&pMgr->m_ObjectLists[objectType], &pObject->m_Link, pObject);
     g_ObjectInfos[objectType].m_InitFn(pMgr, pStruct, pObject);
     *ppObject = pObject;
     return DE_OK;
 }
 
-// Original typed callback table, dl_RemoveAt and sb_Free interface: Shogo ELF.
-// Prediction subobject fields follow existing predict.cpp and native gates/links.
-// Object type is reloaded after callbacks, as in the original source.
-// Native Client.exe0x42330/204 and Server.dll0x1acd2/188.
+// Unlinks the object before calling its type-specific destructor (Client.exe 0x42330, Server.dll 0x1acd2).
 DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 {
-    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
-    if (pView->cd.m_fMoveAccumulatedTime != 0.0f)
-        dl_Remove(&pView->cd.m_MovingLink);
-    if (pView->cd.m_fRotAccumulatedTime != 0.0f)
-        dl_Remove(&pView->cd.m_RotatingLink);
+    if (pObject->cd.m_fMoveAccumulatedTime != 0.0f)
+        dl_Remove(&pObject->cd.m_MovingLink);
+    if (pObject->cd.m_fRotAccumulatedTime != 0.0f)
+        dl_Remove(&pObject->cd.m_RotatingLink);
     obj_RemoveNodeObjFromBsp(pObject);
-    dl_RemoveAt(&pMgr->m_ObjectLists[pView->m_ObjectType], &pView->m_Link);
-    if (pView->m_ObjectType < NUM_OBJECTTYPES)
-        g_ObjectInfos[pView->m_ObjectType].m_TermFn(pMgr, pObject);
-    sb_Free(&pMgr->m_ObjectBanks[pView->m_ObjectType], pObject);
+    dl_RemoveAt(&pMgr->m_ObjectLists[pObject->m_ObjectType], &pObject->m_Link);
+    if (pObject->m_ObjectType < NUM_OBJECTTYPES)
+        g_ObjectInfos[pObject->m_ObjectType].m_TermFn(pMgr, pObject);
+    sb_Free(&pMgr->m_ObjectBanks[pObject->m_ObjectType], pObject);
     return DE_OK;
 }
 
@@ -563,7 +488,6 @@ DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 // Shogo ELF om_IncFrameCode names the global g_OMCurFrameCode.
 
 // Client.exe RVA 0x42400 / 36 bytes; Server.dll RVA 0x1ad8e / 30 bytes.
-// Exact released/native name: om_GetNumHiddenNodes (not om_GetNumModelHiddenNodes).
 DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance)
 {
     if (!pInstance->m_HiddenNodes)

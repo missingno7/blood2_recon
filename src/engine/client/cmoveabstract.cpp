@@ -43,6 +43,7 @@ void CMoveAbstract::DoTouchNotify(DObject *pMain, DObject *pTouching, DVector &s
 	}
 }
 
+// Container membership is maintained by server movement.
 void CMoveAbstract::PutObjectInContainer(DObject *pObj, DObject *pContainer)
 {
 }

@@ -20,7 +20,8 @@ struct InputMgr_t                     // (J,A) name: LT1 input driver interface 
     BOOL            (*ClearBindings)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName);        // 0x28 (A)
     BOOL            (*AddBinding)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName,
                         char *pActionName, float rangeLow, float rangeHigh);                        // 0x2c (A)
-    BOOL            (*ScaleTrigger)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName, float scale);  // 0x30 (A; LT1 args unknown)
+    BOOL            (*ScaleTrigger)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName, float scale);
+                                    // 0x30. input_ScaleTrigger takes three more floats. Written here, they change cm_MoveObject.
     DeviceBinding*  (*GetDeviceBindings)(DDWORD nDevice);                                           // 0x34 [clientde_impl]
     void            (*FreeDeviceBindings)(DeviceBinding *pBindings);                                // 0x38 [clientde_impl]
     BOOL            (*StartDeviceTrack)(InputMgr_t *pMgr, DDWORD nDevices, DDWORD nBufferSize);       // 0x3c [clientde_impl]

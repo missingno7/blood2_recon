@@ -14,62 +14,63 @@
 #include "sprite_lt1.h"
 #include "file_ref.h"
 #include "clientmgr_utils.h"
+#include "SpriteControl.h"
 
 
 void spr_Destroy(Sprite_t *pSprite)
 {
-    unsigned long i;
-    if(pSprite->m_Anims)
-    {
-        for(i = 0; i < pSprite->m_nAnims; ++i)
+	unsigned long i;
+	if(pSprite->m_Anims)
+	{
+		for(i = 0; i < pSprite->m_nAnims; ++i)
 		{
 			if(pSprite->m_Anims[i].m_Frames)
 				dfree(pSprite->m_Anims[i].m_Frames);
-			}
-        dfree(pSprite->m_Anims);
-    }
-    dfree(pSprite);
+		}
+		dfree(pSprite->m_Anims);
+	}
+	dfree(pSprite);
 }
 
 void spr_InitTracker(SpriteTracker_t *pTracker, Sprite_t *pSprite)
 {
 	pTracker->m_pSprite = pSprite;
-    pTracker->m_pCurAnim = pSprite->m_Anims;
+	pTracker->m_pCurAnim = pSprite->m_Anims;
 	if(pTracker->m_pCurAnim->m_nFrames > 0)
-    {
-        pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_Frames;
-	pTracker->m_MsCurTime = 0;
-        pTracker->m_Flags = 3;
-    }
-    else
-    {
-        pTracker->m_pCurFrame = 0;
-	pTracker->m_MsCurTime = 0;
-        pTracker->m_Flags = 3;
-    }
+	{
+		pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_Frames;
+		pTracker->m_MsCurTime = 0;
+		pTracker->m_Flags = SC_PLAY | SC_LOOP;
+	}
+	else
+	{
+		pTracker->m_pCurFrame = 0;
+		pTracker->m_MsCurTime = 0;
+		pTracker->m_Flags = SC_PLAY | SC_LOOP;
+	}
 }
 
 void spr_UpdateTracker(SpriteTracker_t *pTracker, unsigned long msFrameTime)
 {
-    SpriteAnim_t *pAnim = pTracker->m_pCurAnim;
-    unsigned long nTicksPerFrame;
-    if(pAnim)
-    {
-        if(pAnim->m_AnimLength)
-        {
-    if(pTracker->m_Flags & 1)
-        pTracker->m_MsCurTime += msFrameTime;
-    if(pTracker->m_MsCurTime >= pAnim->m_AnimLength && !(pTracker->m_Flags & 2))
-        pTracker->m_MsCurTime = pAnim->m_AnimLength - 1;
-    else
-        pTracker->m_MsCurTime %= pAnim->m_AnimLength;
-    nTicksPerFrame = 1000 / pAnim->m_FrameRate;
-    pTracker->m_pCurFrame = pAnim->m_Frames +
-        ((pTracker->m_MsCurTime / nTicksPerFrame) % pAnim->m_nFrames);
-        }
-        else
-            pTracker->m_pCurFrame = 0;
-    }
+	SpriteAnim_t *pAnim = pTracker->m_pCurAnim;
+	unsigned long nTicksPerFrame;
+	if(pAnim)
+	{
+		if(pAnim->m_AnimLength)
+		{
+			if(pTracker->m_Flags & SC_PLAY)
+				pTracker->m_MsCurTime += msFrameTime;
+			if(pTracker->m_MsCurTime >= pAnim->m_AnimLength && !(pTracker->m_Flags & SC_LOOP))
+				pTracker->m_MsCurTime = pAnim->m_AnimLength - 1;
+			else
+				pTracker->m_MsCurTime %= pAnim->m_AnimLength;
+			nTicksPerFrame = 1000 / pAnim->m_FrameRate;
+			pTracker->m_pCurFrame = pAnim->m_Frames +
+				((pTracker->m_MsCurTime / nTicksPerFrame) % pAnim->m_nFrames);
+		}
+		else
+			pTracker->m_pCurFrame = 0;
+	}
 }
 
 // OURS: LT1 loader declarations; FileRef_t is the sibling native type, measured 12-byte layout.

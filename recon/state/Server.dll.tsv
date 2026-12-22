@@ -55,9 +55,9 @@ DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@PAVCDPlayDriver2@@@Z	0x987c	60
 DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@XZ	0x8efe	48	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??1CDPlayDriver2@@UAE@XZ	0x8fb1	66	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??1OursBufferedDPlaySession@@UAE@XZ	0x8f72	35	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GBaseService@@UAEPAXI@Z	0x960f	29	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCBaseDriver@@UAEPAXI@Z	0x8ee1	29	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x8f95	28	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
-DPlayDriver2.obj	??_GOursBaseService@@UAEPAXI@Z	0x960f	29	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x8f56	28	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x95ee	33	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlaySession@@UAEPAXI@Z	0x2a5cf	29	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp

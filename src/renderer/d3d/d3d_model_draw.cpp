@@ -1,14 +1,8 @@
-// Reconstructed model triangle drawing unit.
-// B2 d3d.ren 0x1000..0x6d0f is one ICL 3.0 -O2 -Qip unit (one .data1 pool 0x57000..0x5704f in code order): the LT1
-// model-triangle templates r_DrawModelTrisBiased<TLVertex> (0x1000) and r_DrawModelTrisClipped<TLVertex> (0x26d0),
-// the DoClip<C,TLVertex> instances (0x40a0..0x4e30), ICL's TLVertex vector-constructor iterator (0x50e0), the
-// r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> copy (0x50f0), the UV/specular callbacks (0x51d0, 0x51f0, 0x5200), GetColorShift
-// (0x5210, -Qip stub + register entry 0x5214) and r_DrawTheModelTris (0x5250). Genuine names: Shogo Linux glx.ren
-// symbol table (GCC 2.95): r_DrawTheModelTris(int,int,int) calls r_DrawModelTrisBiased / r_DrawModelTrisClipped
-// <TLVertex>(int, GetTCoords, GetTCoordsRaw, GetSpecular, TLVertex&) twice each with (Env_GetTCoords, ...,
-// Null_GetSpecular) or (Normal_GetTCoords, ...) and r_DrawModelTrisUnclipped once; B2 passes the same UV callback in
-// both slots. This unit holds the templates, the callbacks, the colour shift and the triangle submission. The retail
-// Retail builds use the clipper and projection templates here. SDK builds use the plain copies in d3d_clip.cpp.
+// Model triangle drawing (B2 d3d.ren 0x1000..0x6d0f, one ICL -O2 -Qip unit): the triangle templates
+// r_DrawModelTrisBiased and r_DrawModelTrisClipped, the six DoClip instances, r_ProjectWithBias2, the UV and specular
+// callbacks, GetColorShift and r_DrawTheModelTris. Names are those of Shogo glx.ren; Blood II passes the same UV
+// callback in both slots. The retail builds use the clipper and projection templates here, the SDK builds the plain
+// copies of d3d_clip.cpp.
 #ifdef RENDERER_D3D
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
@@ -24,10 +18,8 @@
 #include "3d_ops.h"
 #endif
 
-// B2 0x5210 (glx.ren: GetColorShift(unsigned char), global). OURS label kept (identity rename pending); maps one
-// 0..255 object colour channel (ModelInstance +0x30..+0x32) to a right shift for the model-tint paths; callers keep the
-// low byte.
-uint8 GetColorShift(int value)
+// B2 0x5210. Maps one 0..255 colour channel of a tinted model to the right shift that approximates it.
+uint8 GetColorShift(uint8 value)
 {
     if(value >= 0xfd)
         return 0;
@@ -42,19 +34,15 @@ uint8 GetColorShift(int value)
 
 #ifdef RENDERER_D3D
 
-// Genuine type name (glx.ren mangling UVPair_t); layout from the B2 reads (two floats, 8 bytes).
+// Shogo name.
 struct UVPair_t
 {
     float u, v;
 };
 
 #ifdef D3D_SDK242
-// OURS policy names. SDK 0x1040 passes three references after bDecal.
-// The first reference switches between two distinct stack objects, the next is shared,
-// and the last is a TLVertex. The paired bodies copy UVs from the transformed
-// vertex or the face. Neither writes specular. No callback address is passed.
-// Shogo Mac 0x14d36c/0x14d3f0 and 0x14d488/0x14d528 distinguish the two
-// setters. The environment paths read TV and TU. SDK policy names are OURS.
+// OURS policy names: the SDK build passes the UV source (transformed vertex or face) and the specular step as
+// template objects instead of callbacks (SDK 0x1040; Shogo Mac 0x14d36c.. has the two UV setters).
 struct OursModelEnv
 {
 	void GetTCoords(TLVertex *out, TLVertex *in, UVPair_t *)
@@ -82,12 +70,11 @@ struct OursModelNoSpecular
 	void GetSpecular(TLVertex *, TLVertex *) {}
 };
 #else
-// The UV and specular callbacks (genuine names from the glx.ren static functions of the same unit). B2 calls them with
-// the destination in ECX, the source in EDX and the UV pair on the stack (0x51d0 / 0x51f0 ret 4, 0x5200 ret).
+// The UV and specular callbacks (Shogo names): destination vertex, source vertex, UV pair of the face.
 typedef void (__fastcall *GetTCoordsFn)(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV);
 typedef void (__fastcall *GetSpecularFn)(TLVertex *pOut, TLVertex *pIn);
 
-// B2 0x51d0: UVs from the face's pair.
+// B2 0x51d0: UVs from the face.
 void __fastcall Normal_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pUV->u;
@@ -96,7 +83,7 @@ void __fastcall Normal_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
  pOut->tv=v;
 }
 
-// B2 0x51f0: UVs from the source vertex (environment-mapped models; the pair is unread).
+// B2 0x51f0: UVs from the source vertex (environment mapping).
 void __fastcall Env_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pIn->tu;
@@ -105,8 +92,7 @@ void __fastcall Env_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
  pOut->tv=v;
 }
 
-// glx.ren Normal_GetTCoordsRaw / Env_GetTCoordsRaw (genuine names, Shogo Linux symbol table: the camera-space variants
-// passed in the second callback slot). Keep the two callbacks distinct so each call supplies both addresses.
+// The variants for the second callback slot (clipped, camera-space vertices). Each call passes both.
 void __fastcall Normal_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pUV->u;
@@ -125,10 +111,8 @@ void __fastcall Env_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 
 #endif
 
-// B2 0x5200 (glx.ren: Null_GetSpecular). OURS label kept: d3d_model_core.cpp / d3d_model_shadow_helpers.cpp take its
-// address under this name. The oracle body is empty. Keep the definition in the SDK
-// too, as the reconstructed SDK model core still takes its address.
-void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource)
+// B2 0x5200. Models have no specular colour. Kept in the SDK build too, where the model core takes its address.
+void __fastcall Null_GetSpecular(TLVertex *pDest, TLVertex *pSource)
 {
 }
 
@@ -150,14 +134,13 @@ extern uint32 g_bDrawModelIndexed;                      // B2 +0x52400 (glx: g_b
 uint32 g_DrawIndexedIndicesSize;                    // B2 +0x52398 (glx: g_DrawIndexedIndicesSize)
 WORD *g_DrawIndexedIndices;                       // B2 +0x5239c (glx: g_DrawIndexedIndices)
 #ifdef D3D_SDK242
-// SDK +0x48340, the per-model total used by shadow geometry.
+// SDK +0x48340: a per-model triangle count, used by the shadow geometry.
 #define MODEL_TRIANGLE_TOTAL ours_ModelTriangleAccumulator
 #else
 #define MODEL_TRIANGLE_TOTAL g_nModelTrisDrawn
 #endif
 
-// LT1 plane tests (d3d_clipper.h forms). OURS packaging: the tests are restated because the header offers them only
-// together with the clipper bodies.
+// LT1 plane tests; restated because d3d_clipper.h offers them only together with the clipper bodies.
 #include "d3d_clip_planes.h"
 
 
@@ -165,13 +148,8 @@ WORD *g_DrawIndexedIndices;                       // B2 +0x5239c (glx: g_DrawInd
 // SDK image (ICL 2.4). Six external clippers beginning at 0x97b0.
 #include "d3d_clip_api.h"
 
-// SDK 0x1150 and 0x2bb0 inline the projection. Like glx.ren r_DrawModelTrisBiased
-// +0x4aa..+0x5e9, project X and Y before biasing Z. Copy the complete vector from
-// the temporary after storing the adjusted rhw. The three repeated global row loads
-// also occur in the SDK shadow projection. Shogo Mac SW-Renderer 0x10d24 uses
-// the same temporary and copy sequence at 0x10e30..0x10e4c. Local names are OURS.
-// Same SDK projection template as drawsprite.cpp. Shogo Mac 0x151fdc calls
-// the second template, which copies XYZ then calls HandleTCoords at 0x15216c.
+// SDK 0x1150 and 0x2bb0 inline the projection: x and y are projected before z is biased, and the whole vector is
+// copied from a temporary (the template of drawsprite.cpp, as Shogo Mac 0x10d24).
 class TCoord_NoTranslate
 {
 public:
@@ -249,22 +227,17 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 }
 
 #else
-// Retail clipper templates follow Sudden Attack 3d_ops.h. The projection template and wrapper names follow Shogo Mac symbols.
+// The retail clipper templates; the projection template and its wrapper have Shogo Mac names.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
-// Shogo Mac SW-Renderer: TCoord_NoTranslate is the texture-coordinate policy of r_ProjectWithBias2 (its
-// HandleTCoords<TLVertex> is an empty 4-byte method there). B2 passes no translator (the fourth dword is 0) and 0x50f0
-// never reads it, so the type is only named here (measured: defining the empty method changes nothing).
+// Shogo Mac: the texture coordinate policy of r_ProjectWithBias2. Never used here, so only declared.
 class TCoord_NoTranslate;
 
 template<class T, class TC>
 void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords);
 
-// Shogo Mac r_ProjectWithBias<TLVertex>: the thin wrapper the model templates call. It keeps the projection out of line:
-// ICL -Qip inlines a callee that is not declared inline only at call sites inside a loop, or when the callee itself has
-// a loop or at most 15 statements and expressions (mcpcom -mIPOPT_trace=3; ICL-INL-01/02), and the call inside this
-// wrapper is analysed in the wrapper, not in the template's loops. Calling the template instance from the loops
-// directly inlines it into the biased template (measured: 0x1000 grows from 5,840 to 7,008 bytes).
+// Shogo Mac r_ProjectWithBias: the wrapper the model templates call. It keeps the projection out of line, because
+// ICL inlines into loops and this way sees only the wrapper there.
 template<class V>
 inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
 {
@@ -277,7 +250,7 @@ inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
 // Genuine LT 3d_ops.h triangle classification (TEST_TRICLIP / r_GetTriClipStatus), with the LT1 plane tests above.
 // 0 = fully inside, 1 = fully outside, 2 = clipped (outClipMask = remaining planes).
 
-// OURS type name. SDK 0x2bb0+0xe02 and 0x5df0+0xc02 compare AL.
+// OURS type name: the SDK code compares a byte.
 #ifdef D3D_SDK242
 typedef uint8 OursModelClassification;
 #else
@@ -308,9 +281,8 @@ inline OursModelClassification r_GetTriClipStatus(uint32 clipMask, uint32 *outCl
 	return 0;
 }
 
-// OURS: camera-space facing test of a triangle (projected x/z, y/z winding). The native frame holds one float[3]
-// and three DVectors per routine, shared by both sites, so the statements use routine-level locals; the caller
-// compares the winding with zero directly.
+// OURS: facing test of a camera-space triangle (x/z, y/z winding). The locals belong to the function and both sites
+// share them.
 #define CALC_TRI_FACING(pV0, pV1, pV2) \
 	rhw[0] = 1.0f / (pV0)->m_Vec.z; \
 	rhw[1] = 1.0f / (pV1)->m_Vec.z; \
@@ -324,15 +296,15 @@ inline OursModelClassification r_GetTriClipStatus(uint32 clipMask, uint32 *outCl
 
 #define TRI_FACING() (vec1.y * vec2.x - vec1.x * vec2.y)
 
-// Compute one shift per colour channel and apply the shifts to each vertex. Shogo Linux names this r_MaskVertColors.
+// Shogo r_MaskVertColors: darkens the colour channels of the vertices by the tint of the model.
 template<class V>
 inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 {
 	uint32 rShift, gShift, bShift;
 
-	rShift = GetColorShift(((uint8*)g_pInstance)[0x30]);
-	gShift = GetColorShift(((uint8*)g_pInstance)[0x31]);
-	bShift = GetColorShift(((uint8*)g_pInstance)[0x32]);
+	rShift = GetColorShift(g_pInstance->m_ColorR);
+	gShift = GetColorShift(g_pInstance->m_ColorG);
+	bShift = GetColorShift(g_pInstance->m_ColorB);
 	while(nVerts)
 	{
 		pVerts->rgb.r >>= rShift;
@@ -343,11 +315,8 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	}
 }
 
-// OURS (name and macro packaging): the batch flush, written out at each site. B2 re-evaluates the vertex count
-// expression at each use (DrawPrimitive, mask run, second pass), so `count` is an expression, not a local; the
-// texture blend is restored to MODULATEALPHA (4) after the decal pass at every B2 site.
-// SDK fan capacity checks add 500 even on a partial batch. The API still gets the actual count.
-// See SDK 0x5df0+0x10d7, 0x4650+0x107c, 0x2bb0+0x1374 and 0x1150+0x133f.
+// OURS macro: draws the batch, then the decal or tint pass. `count` is an expression evaluated at each use, as the
+// code does. The SDK build counts 1,500 vertices for a partly full batch that would overflow with the next fan.
 #define FLUSH_MODEL_VERTS(count) FLUSH_MODEL_BATCH(count, count)
 #define FLUSH_MODEL_BATCH(count, statCount) \
 	{ \
@@ -388,8 +357,8 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 #define MODEL_SPECULAR fnSpecular
 #endif
 
-// OURS: per-vertex setup, written out for each triangle corner as B2 does (no loop). The fully-inside corners keep the
-// source vertex in a scalar across the callbacks (B2 spills and reloads it; the clipped corners re-read pVerts[i]).
+// OURS macros: the setup of one triangle corner. The inside corners keep the source vertex in pSrc, the clipped
+// ones re-read pVerts[i].
 #define SETUP_PROJECTED_VERT(i) \
 	pSrc = pVerts[i]; \
 	pVert->rhw = MatVMul_H(&pVert->m_Vec, &g_ViewParams.m_DeviceTimesProjection, &pSrc->m_Vec); \
@@ -406,7 +375,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	MODEL_SPECULAR(pVert, pSrc); \
 	++pVert;
 
-// OURS: one corner of the unclipped route (already projected: position, rhw and colour copied).
+// A corner of the unclipped route: position, rhw and colour are copied from the transformed vertex.
 #define SETUP_UNCLIPPED_VERT(i) \
 	pVert[i].m_Vec = pVerts[i]->m_Vec; \
 	pVert[i].rhw = pVerts[i]->rhw; \
@@ -421,12 +390,8 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	MODEL_SPECULAR(&pVert[i], pVerts[i]);
 
 #ifdef D3D_SDK242
-// OURS packaging of the SDK policy instances. The environment and face versions
-// share the loop, varying only the UV source. Keep the existing fallback names
-// for the face-UV entries at 0x2bb0 and 0x5df0. Their environment peers are
-// at 0x1150 and 0x4650. Both advance the UV cursor before the triangle cursor.
-// Shogo Mac 0x1517ec/0x1517f4 projects the saved point then translates UVs.
-// TLVertex::TranslateTCoords is empty for D3D.
+// The SDK policy instances: the environment and face versions differ only in the UV source (0x1150/0x4650 and
+// 0x2bb0/0x5df0).
 #define MODEL_PROJECT_BIASED_FAN() \
 	V *pProj, *pProjEnd; \
 	DVector vTemp; \
@@ -545,8 +510,7 @@ void r_DrawModelTrisClipped(int bDecal, OursModelNormal &coords, S &specular, V 
 	MODEL_DRAW_CLIPPED(SETUP_PROJECTED_VERT, MODEL_PROJECT_FAN)
 }
 #else
-// Draw model triangles with the 7.0 depth bias (hook flag 0x40). Shogo glx.ren calls this r_DrawModelTrisBiased.
-// Keep typed model-field accesses to preserve the scratch-array layout.
+// Shogo r_DrawModelTrisBiased: draws the triangles with a 7.0 depth bias (FLAG_REALLYCLOSE).
 template<class V>
 void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
@@ -642,8 +606,7 @@ void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UV
 		FLUSH_MODEL_VERTS(pVert - verts)
 }
 
-// Clip model triangles that cross a frustum plane. Shogo glx.ren calls this r_DrawModelTrisClipped.
-// Test fan capacity against the end pointer and keep typed model-field accesses.
+// Shogo r_DrawModelTrisClipped: clips the triangles that cross a frustum plane.
 template<class V>
 void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
@@ -735,15 +698,12 @@ void r_DrawModelTrisClipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, U
 }
 #endif
 
-// OURS (name): the model data of the indexed route is read through the global at every use, as glx.ren reads g_pModel
-// (B2 reloads it after the index-buffer allocation calls and for each vertex count; a cached local is kept in a
-// callee-saved register instead).
 
-// OURS: vertex count of the indexed route (re-evaluated at each use, as B2 re-reads the model fields).
+// OURS: the vertex count of the indexed route. The model is read through g_pModel at each use.
 #define MODEL_INDEXED_NVERTS() (g_LodNum + (g_pModel->m_nBaseVerts - g_pModel->m_pLODVertStarts[g_LodNum]))
 
-// Indexed route (glx.ren r_DrawModelTrisUnclippedIndexed<TLVertex>, returns int; inlined into B2 0x5250).
-// The decal pass restores MODULATEALPHA. Keep the vertex-base assignment last to preserve the spill order.
+// Shogo r_DrawModelTrisUnclippedIndexed. Returns 0 when the index buffer cannot be allocated.
+// The order of the pointer setup is needed for the match.
 #ifdef D3D_SDK242
 template<class TC, class S, class V>
 int r_DrawModelTrisUnclippedIndexed(int bDecal, TC &coords, S &specular, V &dummy)
@@ -761,8 +721,7 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	uint8 *pVisible;			// OURS name: g_VisibleNodes (glx.ren)
 	V **pPseudoIndices;
 #ifdef D3D_SDK242
-// SDK indexed paths at 0xae10 and 0xb2a0 recompute this difference at all three draws.
-// Neither updates the triangle accumulator.
+// The SDK code recomputes the count at each draw and does not count triangles.
 #define MODEL_INDEX_COUNT (pIndex - g_DrawIndexedIndices)
 #else
 	int nDrawIndices;
@@ -849,11 +808,8 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	return 1;
 }
 
-// Unclipped submission (glx.ren r_DrawModelTrisUnclipped<TLVertex>, inlined twice into B2 0x5250): the indexed route
-// when indexed drawing is on and its index buffer is available, else the streamed route below. Retail: an ordinary
-// (not inline) template, so the unit also emits an out-of-line instance that nothing calls (the linker dropped it; its
-// 0.7 is the pool entry at 0x5701c of the native unit). The template has a loop, which is what lets ICL inline it at
-// the two sites of r_DrawTheModelTris. SDK 0x75f0 / 0x7db0 forward all four arguments to their indexed instances.
+// Shogo r_DrawModelTrisUnclipped: the indexed route when indexed drawing is on and possible, else a streamed batch.
+// It must stay a non-inline template: its out-of-line instance (dropped by the linker) puts the 0.7 into the pool.
 #ifdef D3D_SDK242
 template<class TC, class S, class V>
 void r_DrawModelTrisUnclipped(int bDecal, TC &coords, S &specular, V &dummy)
@@ -940,11 +896,8 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 }
 
 #ifndef D3D_SDK242
-// B2 0x50f0: r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> (genuine name: Shogo Mac symbol). OURS: the body is the one
-// written in d3d_clip.cpp as a plain function (d3d.ren 2.1 instructions); ICL 3.0 decorates a function-template instance
-// like a plain function, so both have the same symbol. Defined here so that the instance belongs to the unit: it is
-// requested when the biased template is instantiated at the end of the unit, after the DoClip instances (the position
-// of this definition before r_DrawTheModelTris was measured).
+// B2 0x50f0 (Shogo Mac name). The same body as the plain function in d3d_clip.cpp. Its place before
+// r_DrawTheModelTris gives the instance order of the image.
 template<class T, class TC>
 void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords)
 {
@@ -963,10 +916,10 @@ void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords)
 }
 #endif
 
-// B2 0x5250 (glx.ren r_DrawTheModelTris(int, int, int)). OURS label kept: d3d_model_backend.cpp calls it under this
-// name (identity rename pending with that caller). Formal 0: decal second pass; formal 1: environment-mapped UVs;
-// formal 2 is not read by this body.
-void r_DrawTheModelTris(uint32 bDecal, uint32 bEnvMap, uint32 unusedThird)
+// B2 0x5250. Draws the triangles of the current model with the near-bias, clipped or unclipped route.
+// bDecal: add a decal pass (fullbright textures). bEnvMap: take the UVs from the environment mapping.
+// The third argument is not read.
+void r_DrawTheModelTris(int bDecal, int bEnvMap, int unusedThird)
 {
 #ifdef D3D_SDK242
 	TLVertex dummy;
@@ -974,7 +927,7 @@ void r_DrawTheModelTris(uint32 bDecal, uint32 bEnvMap, uint32 unusedThird)
 	OursModelEnv env;
 	OursModelNormal normal;
 
-	if(g_ModelHookData.objectFlags & 0x40)
+	if(g_ModelHookData.m_ObjectFlags & 0x40)
 	{
 		if(bEnvMap)
 			ours_DrawBiasedEnvTris(bDecal, env, specular, dummy);
@@ -998,26 +951,26 @@ void r_DrawTheModelTris(uint32 bDecal, uint32 bEnvMap, uint32 unusedThird)
 #else
 	TLVertex dummy;
 
-	if(g_ModelHookData.objectFlags & 0x40)
+	if(g_ModelHookData.m_ObjectFlags & 0x40)
 	{
 		if(bEnvMap)
-			r_DrawModelTrisBiased(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisBiased(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, Null_GetSpecular, dummy);
 		else
-			r_DrawModelTrisBiased(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisBiased(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, Null_GetSpecular, dummy);
 	}
 	else if(g_ClipMask & 0x3f)
 	{
 		if(bEnvMap)
-			r_DrawModelTrisClipped(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisClipped(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, Null_GetSpecular, dummy);
 		else
-			r_DrawModelTrisClipped(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisClipped(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, Null_GetSpecular, dummy);
 	}
 	else
 	{
 		if(bEnvMap)
-			r_DrawModelTrisUnclipped(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisUnclipped(bDecal, Env_GetTCoords, Env_GetTCoordsRaw, Null_GetSpecular, dummy);
 		else
-			r_DrawModelTrisUnclipped(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
+			r_DrawModelTrisUnclipped(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, Null_GetSpecular, dummy);
 	}
 #endif
 }
@@ -1025,10 +978,8 @@ void r_DrawTheModelTris(uint32 bDecal, uint32 bEnvMap, uint32 unusedThird)
 #ifndef D3D_SDK242
 
 
-// The six plane classes (Sudden Attack 3d_ops.h names and shape: static Test and Clip). B2's clippers take the empty class
-// object by reference and never read it (the unread first argument of the earlier ClipNear form). The tests are the LT1
-// forms above; each Clip is the d3d_clipper.h intersection of its plane, written from the binary (the later engine
-// revision guards the divisor with CLIP_EPSILON and reads the near plane from the view params; B2 does neither).
+// The six plane classes: Test and Clip of one frustum plane. The clippers receive the empty object and ignore it.
+// Each Clip is the intersection of d3d_clipper.h; Blood II does not guard the divisor.
 class NearZClip
 {
 public:
@@ -1121,10 +1072,9 @@ public:
 	}
 };
 
-// Sudden Attack 3d_ops.h DoClip<C,V> (an ordinary, not inline, template), LT1 form without the buffer-size ASSERT: classify
-// the vertices with the plane test, then rebuild the polygon from the inside vertices and the plane intersections
-// (V::ClipExtra interpolates the remaining vertex fields). Returns 0 when the polygon is completely outside. The six
-// instances are B2 0x40a0, 0x4350, 0x4610, 0x48c0, 0x4b70 and 0x4e30.
+// Clips a polygon against one plane: classify the vertices, then rebuild it from the inside vertices and the
+// intersections (V::ClipExtra interpolates the other vertex members). Returns 0 when nothing is left.
+// B2 0x40a0, 0x4350, 0x4610, 0x48c0, 0x4b70, 0x4e30.
 template<class C, class V>
 int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut)
 {
@@ -1173,10 +1123,8 @@ int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut)
 	return 1;
 }
 
-// The d3d_clipper.h d3d_ClipPolygon sequence (genuine r_ClipPoly shape). OURS packaging (measured): a plain inline
-// function declared before the templates and defined here, after r_DrawTheModelTris. Its definition is what requests the
-// six DoClip instances, so they follow the model templates in the object and precede the projection instance, which is
-// the image's order; defined as a template, the projection instance came before them.
+// Clips against the planes of flags. It must stay a plain inline function defined here: that puts the six DoClip
+// instances behind the templates, as in the image.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;

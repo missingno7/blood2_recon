@@ -1,8 +1,8 @@
-// BINARY_DECOMPILED: LT1 dual-texture world queues and pass dispatcher.
-// Bodies 3da30,3dfe0,3e0a0,3e190; B2.0 corroborates B2.1 control flow.
-// SDK queue/states are corroborated at 33aa0/33b60/33c90. The SDK dispatcher
-// at 0x32e00 expands the polygon pass and is built in d3d_worldpoly_singlepass.cpp.
-// File boundary, partial views and descriptive helper names are OURS.
+// Single-pass world queue: r_QueueLMSinglePass groups polygons by texture, r_DrawLMPolies draws them (lit, fullbright
+// and panning-sky ones deferred to their own passes) and r_Set/UnsetSinglePassLMStates set the two texture stages.
+// d3d.ren 2.1 0x3da30, 0x3dfe0, 0x3e0a0, 0x3e190 (2.0 alike); SDK 24.2a 0x33aa0, 0x33b60, 0x33c90, its dispatcher
+// (0x32e00) is in d3d_worldpoly_singlepass.cpp. Also r_InitSkyPanInfo (0xabc0). Helper names are OURS.
+// Shogo Mac build: lm_singlepass.cpp (by code order).
 #include "r_common.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_panning_sky.h"
@@ -223,7 +223,7 @@ void r_DrawLMPolies()
                     q=next;
                     continue;
                 }
-                r_FreePolyList((PolyQ_t *)q->m_pPolies);
+                r_FreePolyList(q->m_pPolies);
             } else {
                 for (p=q->m_pPolies, ppPanning=&panning; p; p=pn) {
                     pn=p->m_pNext;

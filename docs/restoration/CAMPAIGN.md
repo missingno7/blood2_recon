@@ -4,6 +4,10 @@ Goal: source that is as close as the evidence allows to what Monolith wrote: rig
 Every byte proof stays. It started on 2026-12-22 from commit e9e842c46, when every first-party function matched. The port to SDL3 has not
 started. [CHECKLIST.md](CHECKLIST.md) holds the audit items that must be answered before the end.
 
+Since the evening of 2026-12-22 the campaign covers the complete linked programs. Matching functions prove each function by itself; two of
+them can still use different variables for the same original memory. So every difference between a finished program and its original is a
+question to the source, and the answer comes from the evidence: original symbols first, then related source.
+
 ## How the work runs
 
 1. A worker gets one region and a private workspace (`python tools/restore/restore.py new DIR`) and follows [WORKER.md](WORKER.md).

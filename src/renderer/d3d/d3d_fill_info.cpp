@@ -1,7 +1,6 @@
-// OURS: binary-guided source proposal for d3d.ren 2.1 r_CalcFillInfo (RVA 0x16a40).
-// The identity of the original private helper names is unknown. The target measures
-// projected fan area, accumulates it for the fill-info overlay, then queues the poly.
-// The flat polygon queue assumes allocation succeeds.
+// r_QueueFlatPoly (0x169e0) and r_CalcFillInfo (d3d.ren 2.1 0x16a40): the ShowFillInfo mode sums the screen area of
+// each polygon's fan (twice for lightmapped ones) into g_TriAreaDrawn, then queues it flat. Queue allocation is not
+// checked.
 #include "r_common.h"
 #include "d3d_polygon_queue.h"
 #include "r_world_geometry.h"
@@ -60,7 +59,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
         ++pOut;
     }
 
-    if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
+    if(r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0))
     {
         doubledArea = 0.0f;
         for(i = 0; i < nVertices-2; ++i)
@@ -106,7 +105,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
 #ifdef D3D_SDK242
             MatVMul_InPlace(&g_ViewParams.m_mView, &pVertices[i].m_Vec);
 #else
-            r_TransformFlatClipVertex(&pVertices[i], &g_ViewParams);
+            r_TransformPoint(&pVertices[i], &g_ViewParams);
 #endif
         }
 

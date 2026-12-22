@@ -41,6 +41,10 @@
 	#define AAF_QUEUE					5
 
 
+	// Bands of a style that InitInstruments loads. OURS: name.
+	#define IMA_MAX_BANDS				8
+
+
 	class CImaMgr;
 	class CSection;
 	class CMotif;
@@ -226,7 +230,7 @@
 							m_pNotifySink = NULL;
 							m_pfnSectionEnded = NULL;
 							m_pfnMotifEnded = NULL;
-							for(int i=0; i < 8; i++)
+							for(int i=0; i < IMA_MAX_BANDS; i++)
 								m_pBands[i] = NULL;
 						}
 
@@ -282,7 +286,7 @@
 		void			*m_pDLSCollection;		// +0x1c
 		CImaNotifySink	*m_pNotifySink;			// +0x20
 		char			m_szDataDir[256];		// +0x24
-		IAABand			*m_pBands[8];			// +0x124
+		IAABand			*m_pBands[IMA_MAX_BANDS];			// +0x124
 		ImaNotifyFn		m_pfnSectionEnded;		// +0x144
 		ImaNotifyFn		m_pfnMotifEnded;		// +0x148
 	};

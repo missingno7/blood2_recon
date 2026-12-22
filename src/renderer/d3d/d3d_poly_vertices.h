@@ -4,6 +4,6 @@
 struct WorldPoly_t;
 struct SPolyVertex;
 
-extern void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices);
+extern void r_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices);
 
 #endif

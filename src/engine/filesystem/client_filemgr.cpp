@@ -30,8 +30,8 @@ static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fil
     pCur = pHead->m_pNext;
     while (pCur != pHead) {
         pFile = (ServerFile_t *)pCur->m_pData;
-		if (pFile->m_FileID == fileID)
-			return pFile;
+        if (pFile->m_FileID == fileID)
+            return pFile;
         pCur = pCur->m_pNext;
     }
     return 0;
@@ -46,24 +46,24 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
 
     if (!pMgr)
         return;
-	if (pMgr->m_hCacheTree) {
-		df_CloseTree(pMgr->m_hCacheTree);
+    if (pMgr->m_hCacheTree) {
+        df_CloseTree(pMgr->m_hCacheTree);
         pMgr->m_hCacheTree = 0;
     }
-	for (i = 0; i < NUM_CFM_SERVER_FILES; i++) {
-		pCur = pMgr->m_ServerFiles[i].m_pNext;
-		while (pCur != &pMgr->m_ServerFiles[i]) {
-			pNext = pCur->m_pNext;
+    for (i = 0; i < NUM_CFM_SERVER_FILES; i++) {
+        pCur = pMgr->m_ServerFiles[i].m_pNext;
+        while (pCur != &pMgr->m_ServerFiles[i]) {
+            pNext = pCur->m_pNext;
             pFile = (ServerFile_t *)pCur->m_pData;
             if (pFile->m_pIdentifier)
-				pMgr->m_FileIdentifierBank.Free(pFile->m_pIdentifier);
-			dl_Remove(pCur);
-			pMgr->m_ServerFileBank.Free(pFile);
+                pMgr->m_FileIdentifierBank.Free(pFile->m_pIdentifier);
+            dl_Remove(pCur);
+            pMgr->m_ServerFileBank.Free(pFile);
             pCur = pNext;
         }
     }
-	if (pMgr->m_hFTClient) {
-		ftc_Term(pMgr->m_hFTClient);
+    if (pMgr->m_hFTClient) {
+        ftc_Term(pMgr->m_hFTClient);
         pMgr->m_hFTClient = 0;
     }
 }
@@ -71,14 +71,14 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
 
 void FormatFilename(const char *pFilename, char *pOut, int outLen)
 {
-	strncpy(pOut, pFilename, outLen);
+    strncpy(pOut, pFilename, outLen);
     pOut[outLen - 1] = 0;
-	_strupr(pOut);
+    _strupr(pOut);
     while (*pOut != 0) {
         if (*pOut == '/')
-			*pOut = '\\';
-		++pOut;
-	}
+            *pOut = '\\';
+        ++pOut;
+    }
 }
 
 ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *pMgr, char *pFilename)
@@ -89,77 +89,77 @@ ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *pMgr, char *pFilename)
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         pTree = (ClientFileTree_t *)pCur->m_pData;
         if (df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))
-			return pTree;
-		}
-	return 0;
+            return pTree;
+    }
+    return 0;
 }
 
 void cf_AddResourceTrees(ClientFileMgr_t *pMgr, char **pTreeNames, int nTrees,
-	TreeType *pTypes, int *pnTreesLoaded)
+    TreeType *pTypes, int *pnTreesLoaded)
 {
     ClientFileTree_t *pTree;
     HDEFILETREE hTree;
     int i;
     int nTreesLoaded;
 
-	if (!pMgr)
-		return;
+    if (!pMgr)
+        return;
 
-	nTreesLoaded = 0;
+    nTreesLoaded = 0;
     for (i = 0; i < nTrees; i++) {
         df_OpenTree(pTreeNames[i], &hTree);
-		if (hTree) {
+        if (hTree) {
             pTree = (ClientFileTree_t *)dalloc(sizeof(ClientFileTree_t));
-			pTree->m_hFileTree = hTree;
-			pTree->m_Link.m_pData = pTree;
-			dl_Insert(&pMgr->m_FileTrees, &pTree->m_Link);
+            pTree->m_hFileTree = hTree;
+            pTree->m_Link.m_pData = pTree;
+            dl_Insert(&pMgr->m_FileTrees, &pTree->m_Link);
             if (pTypes)
-				pTypes[nTreesLoaded] = df_GetTreeType(hTree);
-			++nTreesLoaded;
-		}
-	}
-	if (pnTreesLoaded)
-		*pnTreesLoaded = nTreesLoaded;
+                pTypes[nTreesLoaded] = df_GetTreeType(hTree);
+            ++nTreesLoaded;
+        }
+    }
+    if (pnTreesLoaded)
+        *pnTreesLoaded = nTreesLoaded;
 }
 
 const char *cf_GetFilename(ClientFileMgr_t *pMgr, FileRef_t *pFileRef)
 {
     ServerFile_t *pServerFile;
-	if (!pMgr)
-		return g_EmptyString;
+    if (!pMgr)
+        return g_EmptyString;
     if (pFileRef->m_FileType == FILE_SERVERFILE) {
-		pServerFile = cf_FindServerFile(pMgr, pFileRef->m_FileID);
-		if (pServerFile)
-			return pServerFile->m_ClientFilename;
-		else
-			return g_EmptyString;
-	}
-		return pFileRef->m_pFilename;
-	}
+        pServerFile = cf_FindServerFile(pMgr, pFileRef->m_FileID);
+        if (pServerFile)
+            return pServerFile->m_ClientFilename;
+        else
+            return g_EmptyString;
+    }
+    return pFileRef->m_pFilename;
+}
 
 FileEntry *cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName)
 {
     HDEFILETREE trees[MAX_FILETREES_TO_SEARCH];
-	int nTrees;
+    int nTrees;
     DLink *pCur;
 
-	if (!pMgr)
+    if (!pMgr)
         return 0;
 
-	nTrees = 0;
+    nTrees = 0;
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         trees[nTrees++] = ((ClientFileTree_t *)pCur->m_pData)->m_hFileTree;
-		if (nTrees >= MAX_FILETREES_TO_SEARCH)
-			break;
-	}
+        if (nTrees >= MAX_FILETREES_TO_SEARCH)
+            break;
+    }
     return ic_GetFileList((void **)trees, nTrees, pDirName);
 }
 
 DStream *cf_OpenFileIdentifier(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
 {
-	if (!pMgr)
+    if (!pMgr)
         return 0;
-	return df_Open(pFile->m_hFileTree, pFile->m_Filename, DFOPEN_READ);
+    return df_Open(pFile->m_hFileTree, pFile->m_Filename, DFOPEN_READ);
 }
 
 DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
@@ -169,46 +169,47 @@ DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
     DLink *pCur;
     DStream *pStream;
 
-	if (!pMgr)
+    if (!pMgr)
         return 0;
-	if (pDesc->m_FileType == FILE_SERVERFILE) {
-		pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
+    if (pDesc->m_FileType == FILE_SERVERFILE) {
+        pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
         if (pFile)
-			return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, DFOPEN_READ);
+            return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, DFOPEN_READ);
         else
             return 0;
-		}
+    }
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         pTree = (ClientFileTree_t *)pCur->m_pData;
-			pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, DFOPEN_READ);
+        pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, DFOPEN_READ);
         if (pStream)
-				return pStream;
-			}
+            return pStream;
+    }
     if (pDesc->m_FileType == FILE_ANYFILE) {
-			pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, DFOPEN_READ);
+        pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, DFOPEN_READ);
         if (pStream)
-				return pStream;
-			}
+            return pStream;
+    }
     return 0;
-		}
+}
+
 unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)
 {
     DLink *pCur;
     ClientFileTree_t *pTree;
     DStream *pStream;
-	int status;
+    int status;
 
-	if (!pMgr)
-		return LT_ERROR;
+    if (!pMgr)
+        return LT_ERROR;
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         pTree = (ClientFileTree_t *)pCur->m_pData;
-		pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
-		if (pStream) {
-			status = df_Save(pStream, pDest);
-			pStream->Release();
-			return status ? LT_OK : LT_ERROR;
-		}
-	}
+        pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
+        if (pStream) {
+            status = df_Save(pStream, pDest);
+            pStream->Release();
+            return status ? LT_OK : LT_ERROR;
+        }
+    }
     return DE_NOTFOUND;
 }
 
@@ -254,7 +255,7 @@ ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
     for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
         dl_TieOff(&pMgr->m_ServerFiles[i]);
 
-    // OURS: store order measured from native cf_Init (0x4060): m_FileTrees tie-off as prev, m_pClientMgr, next.
+    // m_FileTrees is tied off by hand: Client.exe stores prev, then m_pClientMgr, then next.
     pMgr->m_FileTrees.m_pPrev = &pMgr->m_FileTrees;
     pMgr->m_pClientMgr = pClientMgr;
     pMgr->m_FileTrees.m_pNext = &pMgr->m_FileTrees;

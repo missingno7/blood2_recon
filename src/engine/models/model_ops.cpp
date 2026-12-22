@@ -219,7 +219,8 @@ struct NodeTransformFrame
 struct NodeTransformAnimNode
 {
     void *m_pNode;
-    unsigned char m_Unknown04[0x0c];     // +0x04: m_pAnim, m_pDeformVerts, unknown
+    void *m_pAnim, *m_pDeformVerts;
+    unsigned long m_Unknown0c;
     DVector m_Scale, m_Translation;                  // OURS: as in AnimNode_t.
     NodeTransformFrame *m_pKeyFrames;
     NodeTransformAnimNode *m_pParent;
@@ -324,7 +325,7 @@ char *model_AddToStringList(Model *pModel, char *pString)
             return pCur->m_String;
     }
 
-    nameLen = strlen(pString) + 1; // keep separate from the next line
+    nameLen = strlen(pString) + 1;
     size = sizeof(ModelString_t) - 1 + nameLen;
     pNew = (ModelString_t *)dalloc(size);
     pOwner->m_AnimationMemory += size;

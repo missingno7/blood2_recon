@@ -1,11 +1,8 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: the particle-system queue unit (d3d.ren 2.1 0x29e70-0x2a23f):
-// the per-frame index table set-up, the visibility test that queues a particle system, the draw pass over the queue,
-// the static constructor / destructor of the index table and the bounding-sphere test against the view planes (its
-// out-of-line copy 0x2a1c0 is called by the poly-grid and sprite units; here it is inlined).
-// OURS: written from the binary (BINARY_DECOMPILED). The index table is a released StdLith CMoArray<WORD>
-// (Misc/Dynarray.h: SetSize / GetSize inlines, new / delete [] of the WORD array); queue entries are 16-byte
-// ObjectLinks from g_ObjectDrawBank (released AppHeaders dlink.h, StdLith struct_bank.h inlines). The radius is the
-// largest scale component through a two-argument max macro (the binary evaluates the inner max twice). Names ours.
+// Particle system queue (d3d.ren 2.1 0x29e70..0x2a23f): PreFrame builds the quad index table (a StdLith
+// CMoArray<WORD>, 128 quads), r_ProcessParticles culls a system by its bounding sphere and queues an ObjectLink from
+// g_ObjectDrawBank, r_DrawTranslucentParticles draws and frees them. The radius is the largest scale component times
+// the system radius. The out-of-line copy of the sphere test (0x2a1c0) belongs to the poly-grid unit. Also compiled
+// for soft.ren. Index table and macro names are ours.
 #include "r_slots.h"
 #include "r_object_types.h"
 #include "r_object_queues.h"

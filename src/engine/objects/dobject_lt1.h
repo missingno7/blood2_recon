@@ -52,7 +52,19 @@ public:
     DLink       m_ObjectsStandingOn; // +0xc4 (MoveObject.cpp DetachObjectsStandingOn) (A)
     DLink       m_StandingOnLink;   // +0xd0 (MoveObject.cpp SetObjectStanding) (A)
     DDWORD      m_InternalFlags;    // +0xdc (sm_ClearAutoDeactivate, sm_ActivateObject) IFLAG_ (A)
+#ifdef __OBJECTMGR_IMPL__
+    struct ClientPredictionData
+    {
+        float     m_fMoveAccumulatedTime;
+        DVector   m_LastUpdatePosServer;
+        DLink     m_MovingLink;
+        float     m_fRotAccumulatedTime;
+        DRotation m_rLastUpdateRotServer;
+        DLink     m_RotatingLink;
+    } cd;                         // +0xe0 client prediction state
+#else
     BYTE        m_Unk_0E0[0x11c - 0xe0];
+#endif
     WORD        m_ClientFlags;      // +0x11c [clientde_impl ci_Get/SetObjectClientFlags] (A)
     BYTE        m_Unk_11E[0x124 - 0x11e];
     SObjData_t    *sd;                // +0x124 (A) (AVP2: +0x124 too)

@@ -1,13 +1,7 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: the per-frame object queues of the object-type modules: the
-// PreFrame functions (empty the type's lists) and the ProcessObject functions (queue a visible object into one of the
-// type's lists), the entries of the handler table g_ObjectHandlers (d3d.ren 2.1 0x1004e9a0, drawobjects.cpp):
-// sprites 0x30580 / 0x305b0, world models 0x32c60 / 0x32c90, poly grids 0x2a240 / 0x2a270, line systems 0x247b0 /
-// 0x247c0, models (ProcessObject only) 0x29b80. Each type lives in its own unit of d3d.ren together with its draw
-// functions (not reconstructed yet); these entry points do not call into their units, so they are compiled here.
-// OURS: written from the binary. The queue entries are 16-byte ObjectLinks from g_ObjectDrawBank (common_init:
-// sb_Init2(&g_ObjectDrawBank, 16, 32, 128)) linked at the head of a DLink list (released AppHeaders dlink.h, StdLith
-// struct_bank.h inlines). Names: the Jupiter handler function names (d3d_ProcessSprite, d3d_ProcessWorldModel,
-// d3d_ProcessPolyGrid, d3d_ProcessLineSystem, d3d_ProcessModel); the PreFrame names and the lists ours.
+// Per-frame queues of the object types (entries of g_ObjectHandlers, d3d.ren 2.1 0x1004e9a0): PreFrame empties the
+// lists, Process queues a visible object (ObjectLink from g_ObjectDrawBank) into the solid, translucent or no-Z list.
+// Sprites 0x30580/0x305b0, world models 0x32c60/0x32c90, poly grids 0x2a240/0x2a270, line systems 0x247b0/0x247c0,
+// models 0x29b80. Handler names are Jupiter's; PreFrame and list names are ours.
 #include "r_slots.h"
 #include "r_object_types.h"
 #include "r_console_vars.h"

@@ -7,12 +7,6 @@
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
 
-struct ShellPredictionTimes
-{
-    BYTE m_Unk_00[0x38];
-    float m_ClientGameTime;       // native +38
-    float m_ClientGameTimerSync;  // native +3c
-};
 struct ClientPredictionData
 {
     float m_fMoveAccumulatedTime; // DObject+e0
@@ -38,20 +32,18 @@ struct PredictionObjectView
 
 extern int g_bPrediction; // native 4902b4; AVP2 source name, actual defining TU remains unrecovered.
 static float g_fServerPeriodMultiplier = 1.1f; // native 4891e4
-void cm_MoveObject(CClientMgr*, DObject*, DVector*, BOOL);
-void cm_RotateObject(CClientMgr*, DObject*, DRotation*);
+#include "clientmgr_utils.h"
 
 void pd_InitialServerUpdate(CClientShell *pShell, float gameTime)
 {
-    ShellPredictionTimes *pTimes = (ShellPredictionTimes *)pShell;
-    pTimes->m_ClientGameTime = gameTime;
-    pTimes->m_ClientGameTimerSync = pShell->m_pClientMgr->m_CurTime;
+    pShell->m_ClientGameTime = gameTime;
+    pShell->m_ClientGameTimerSync = pShell->m_pClientMgr->m_CurTime;
 
     dl_TieOff(&pShell->m_MovingObjects);
     dl_TieOff(&pShell->m_RotatingObjects);
 }
 
-// OURS: VEC_COPY for the server-position stores (measured native 43d50 stores pData+e4/e8/ec member by member).
+// Position changes interpolate over slightly more than one server update period.
 void pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos,
                      int bNew, int bTeleport)
 {
@@ -90,8 +82,7 @@ void pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos,
     }
 }
 
-// OURS: ROT_COPY for the server-rotation stores (measured native 43ed0 stores pData+100..10c member by member).
-// The no-prediction path has no server-rotation store (measured native 44001..44039 ends at cm_RotateObject).
+
 void pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRot,
                        int bNew, int bSnap)
 {
@@ -130,9 +121,7 @@ void pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRo
 }
 
 
-// OURS: VEC_COPY/ROT_COPY for the reset-to-object stores (measured native 44040 stores member by member).
-// DMIN(a,b) for the clamp: a<b?a:b tree with the measured compare order (a first, then timeDelta);
-// the seed rotation loop clamps with LTMIN(a, timeDelta) in the same place.
+// Consume only as much of each interpolation interval as remains.
 void pd_Update(CClientShell *pShell)
 {
     float timeDelta, curTime, fTimeLeft, fParam;
@@ -141,15 +130,14 @@ void pd_Update(CClientShell *pShell)
     DVector newPos;
     DRotation rRot;
     ClientShellDE *pClientShell = pShell->m_pClientMgr->m_pClientShell;
-    ShellPredictionTimes *pTimes = (ShellPredictionTimes*)pShell;
     if(g_bPrediction)
     {
         curTime = pShell->m_pClientMgr->m_CurTime;
-        timeDelta = curTime - pTimes->m_ClientGameTimerSync;
+        timeDelta = curTime - pShell->m_ClientGameTimerSync;
         if(timeDelta < 0.0f)
             timeDelta = 0.0f;
-        pTimes->m_ClientGameTime += timeDelta;
-        pTimes->m_ClientGameTimerSync = curTime;
+        pShell->m_ClientGameTime += timeDelta;
+        pShell->m_ClientGameTimerSync = curTime;
 
         pCur = pShell->m_MovingObjects.m_pNext;
         while(pCur != &pShell->m_MovingObjects)

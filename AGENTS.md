@@ -41,12 +41,13 @@ push, reset, stash or rewrite history. Never delete a journal: use `promote.py -
 Do not touch assets, other workers' scratch, or constitution rules without an explicit brief.
 Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
 
-Models (recon/routing.json v11): Codex workers only (`cx`, codex-workers skill; owner 2026-12-21):
+Models (recon/routing.json v11): Codex workers (`cx`, codex-workers skill; owner 2026-12-21):
 gpt-6-luna high (xhigh/max when needed, never lower) does mechanical work; gpt-6.2-sol medium
 (low..high by difficulty) leads medium work; gpt-6.2-sol high (xhigh for long mechanism work, max
 exceptionally) takes hard and structural work and hands repetitive application back to Luna;
 gpt-6.3-astra high takes the hardest work (parked families, shared context blockers). gpt-6.1-sol is
-the fallback at the same levels as 6.2. No Claude subagents and no Terra; Fable is not used (cost). Split independent tasks between workers, never the same
+the fallback at the same levels as 6.2. Claude Sonnet 5.6 subagents may take regions of the source
+restoration campaign (owner 2026-12-22); no other Claude subagents, no Terra; Fable is not used (cost). Split independent tasks between workers, never the same
 question twice. The main Claude session coordinates, briefs, reviews against the oracle, integrates
 and publishes. Workers write only private scratch or their own worktree
 (-C). The oracle reviews results; never ask a stronger model to re-review an exact match.

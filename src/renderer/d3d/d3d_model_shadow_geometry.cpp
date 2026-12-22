@@ -1,11 +1,5 @@
-// OURS: temporary version-specific visibility at the existing TU seam. The SDK needs the measured helper
-// bodies inline; the retail path retains its proven out-of-line owners. The attempted native TU merge is
-// rejected for non-bijective literal-pool bindings, not hidden by ignores or verifier changes.
-// BINARY_DECOMPILED reconstruction of B2.1 d3d.ren 0x6d10..0x851f and SDK 0x8590..0x97af.
-// Native 6,160-byte aligned extent; this proposal completes the clipping, projection and batching body.
-// OURS: names and source packaging. Shared clippers retain their released/Jupiter ancestry via d3d_clipper.h.
-// Corrections here follow the retail native walk: reversed triangle pointer array, signed visibility,
-// mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
+// Model shadows, the clipped route (d3d.ren 0x6d10..0x851f, SDK 0x8590..0x97af): projection with a depth bias, the
+// plane classifier and r_DrawModelTrisSolidClipped. The SDK build inlines the helpers that the retail build calls.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -17,17 +11,10 @@
 struct Model;
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
-#ifdef D3D_SDK242
-// OURS. SDK collects the model total at 0x48340, as in d3d_model_shadow_no_clip.cpp.
-#else
-#endif
-
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
-// Ordinary-source restatement of native 0x8520. Its measured
-// argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
-// Native computes x/y with the unadjusted reciprocal W, then adds source.z and
-// bias and uses that value in both the adjusted W and row-2 Z numerator.
+// B2 0x8520. x and y use the reciprocal w of the point; then the bias is added to z and both w and z are computed
+// again from the biased point.
 #ifdef D3D_SDK242
 inline void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 {
@@ -47,15 +34,11 @@ inline void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float
 extern void ours_ModelShadowProject_08520(DVector *, TLVertex *, float);
 #endif
 
-// BINARY_DECOMPILED ordinary source for B2.1
-// d3d.ren RVA 0x08610 (896 bytes, cdecl). Plane tests run in native order:
-// near(1), left(4), top(8), right(16), bottom(32), far(2). Each block counts
-// inside vertices; 0 inside rejects, 3 inside continues, otherwise the result
-// is mixed and *clipPlanes receives the planes still active from that block.
-// Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
+// B2 0x8610: tests a triangle against the planes of `active` in the order near, left, top, right, bottom, far.
+// Returns 1 when it is outside one plane, 2 when it crosses one (*clipPlanes: the planes still to clip), else 0.
 
 #ifdef D3D_SDK242
-// OURS. The SDK inlined exits carry 1 and 2 in AL. Retail uses the external int helper.
+// The SDK returns a byte; the retail code calls the int function.
 typedef uint8 OursShadowClassification;
 static inline OursShadowClassification r_GetTriClipStatus(uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
@@ -134,8 +117,7 @@ typedef int OursShadowClassification;
 
 static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, uint32 alphaDiffuse)
 {
-    // OURS. Direct global matrix access lets ICL schedule the two projected rows
-    // independently of the temporary stores. Retail emits X first and SDK emits Y first.
+    // The matrix is read directly from the global at each use; retail projects x first, SDK y first.
     DVector projected;
     float w;
     w = 1.0f / (
@@ -171,10 +153,8 @@ static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, u
     dest->color = alphaDiffuse;
 }
 
-// OURS name: the screen-space winding test of a shadow triangle (vertices v2, v1, v0 in native order), written out at
-// both of its sites (it is not an inlined call: the clip expansion leaves no inline budget for one). Native keeps the
-// three reciprocal depths and the three projected points (the first, then the other two relative to it) in the
-// caller's arrays rz and pt (one set for both sites).
+// OURS macro: winding test of a shadow triangle (vertices in the order 2, 1, 0). It is written out at both sites;
+// an inline function is not expanded there.
 #define SHADOW_FACING(a, b, c, bFacing) \
 { \
     rz[0] = 1.0f / (a)->m_Vec.z; \
@@ -200,8 +180,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
     TLVertex *v[3];
     uint32 nFaces, clipPlanes;
     int nVerts, i, bFacing;
-    // BINARY_GUIDED: F32 main/helper bias removes the non-native narrowing schedule node.
-    // UNCERTAIN: step precision is not unique in retail; F32 also reduces the SDK residue.
+    // Float steps match; the original precision is not certain.
     float bias, biasStep;
     float rz[3];
     DVector pt0, pt1, pt2;

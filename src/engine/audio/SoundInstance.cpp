@@ -17,22 +17,41 @@ extern DDWORD g_dwSoundMemory;
 
 // The two half-buffers of a streaming sound and the read position in its file. Name and methods: Shogo Mac
 // CStreamingData (Init, Term, ReadFile, ReadData; 24 bytes here, from a bank of 8). OURS: member names.
-class CStreamingData {
+class CStreamingData
+{
 public:
- CStreamingData(); ~CStreamingData() { Term(); }
- DRESULT Init(CSoundBuffer*, CSoundInstance*); void Term();
- DDWORD ReadFile(void*, DDWORD); DDWORD ReadData(BYTE);
- BYTE *m_Buffers[2]; DDWORD m_BufferSize, m_Position;
- CSoundBuffer *m_pSoundBuffer; CSoundInstance *m_pSoundInstance;
+    CStreamingData();
+    ~CStreamingData() { Term(); }
+
+    DRESULT Init(CSoundBuffer*, CSoundInstance*);
+    void Term();
+    DDWORD ReadFile(void*, DDWORD);
+    DDWORD ReadData(BYTE);
+
+    BYTE *m_Buffers[2];
+    DDWORD m_BufferSize, m_Position;
+    CSoundBuffer *m_pSoundBuffer;
+    CSoundInstance *m_pSoundInstance;
 };
 static ObjectBank<CStreamingData> g_StreamingDataBank(8,8);
-static void AILCALL SoundInstanceEndOfSample(HSAMPLE hSample) {
- CSoundInstance *pInstance=GetSoundMgr()->GetLinkSampleSoundInstance(hSample);
- if(pInstance) pInstance->m_dwSoundInstanceFlags |= 0x40;
+
+// The object map record of a server-named sound. OURS: name (as shellnet.cpp).
+#define RECORDTYPE_SOUND	2
+
+static void AILCALL SoundInstanceEndOfSample(HSAMPLE hSample)
+{
+    CSoundInstance *pInstance = GetSoundMgr()->GetLinkSampleSoundInstance(hSample);
+    if (pInstance)
+        pInstance->m_dwSoundInstanceFlags |= SOUNDINSTANCEFLAG_ENDLOOP;
 }
-CStreamingData::CStreamingData() {
- m_Buffers[0]=m_Buffers[1]=0; m_Position=0; m_pSoundBuffer=0;
+
+CStreamingData::CStreamingData()
+{
+    m_Buffers[0] = m_Buffers[1] = 0;
+    m_Position = 0;
+    m_pSoundBuffer = 0;
 }
+
 // Sizes and allocates the two buffers. Shogo Mac gets the size from CSoundMgr::GetStreamingBufferSize,
 // which is written out here [Client.exe 0x5ea70].
 DRESULT CStreamingData::Init(CSoundBuffer *pBuffer, CSoundInstance *pInstance)
@@ -69,10 +88,20 @@ DRESULT CStreamingData::Init(CSoundBuffer *pBuffer, CSoundInstance *pInstance)
 	m_Position = ((CStreamingSoundBuffer*)pBuffer)->m_dwDataStart;
 	return LT_OK;
 }
-void CStreamingData::Term() {
- if(m_Buffers[0]) {g_dwSoundMemory-=m_BufferSize*2; delete [] m_Buffers[0]; m_Buffers[0]=0;}
- m_Buffers[1]=0; m_Position=0; m_pSoundBuffer=0;
+
+void CStreamingData::Term()
+{
+    if (m_Buffers[0])
+    {
+        g_dwSoundMemory -= m_BufferSize * 2;
+        delete [] m_Buffers[0];
+        m_Buffers[0] = 0;
+    }
+    m_Buffers[1] = 0;
+    m_Position = 0;
+    m_pSoundBuffer = 0;
 }
+
 // Reads at the current position, stopping at the end of the wave data.
 DDWORD CStreamingData::ReadFile(void *pData, DDWORD length)
 {
@@ -198,7 +227,7 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
     {
         m_hSound = playSoundInfo.m_hSound;
         cm_AddToObjectMap(g_pClientMgr, (WORD)playSoundInfo.m_hSound);
-        g_pClientMgr->m_ObjectMap[(WORD)playSoundInfo.m_hSound].m_nRecordType = 2;
+        g_pClientMgr->m_ObjectMap[(WORD)playSoundInfo.m_hSound].m_nRecordType = RECORDTYPE_SOUND;
         g_pClientMgr->m_ObjectMap[(WORD)playSoundInfo.m_hSound].m_pRecordData = this;
     }
 

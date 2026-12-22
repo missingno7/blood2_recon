@@ -126,7 +126,7 @@ void* dalloc(unsigned long size)
         return NULL;
 
 	// Try to allocate the memory.
-		ptr = (char*)malloc(size);
+	ptr = (char*)malloc(size);
 	if(!ptr)
 	{
 		// Let everyone free what they can and try again.
@@ -178,8 +178,8 @@ void dfree(void *ptr)
 	--g_nAllocations;
 	++g_nTotalFrees;
 
-		free(ptr);
-	}
+	free(ptr);
+}
 
 
 #ifdef DE_CLIENT_COMPILE

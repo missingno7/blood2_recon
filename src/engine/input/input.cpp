@@ -815,7 +815,7 @@ int input_Init(InputMgr_t *pMgr, ConsoleState *pState)
 	HRESULT hResult;
 	g_InputHWND = (HWND)dsi_GetMainWindow();
 	g_pInputConsoleState = pState;
-    hResult = DirectInputCreate((HINSTANCE)dsi_GetInstanceHandle(), 0x500, &g_pDirectInput, 0);
+    hResult = DirectInputCreate((HINSTANCE)dsi_GetInstanceHandle(), DIRECTINPUT_VERSION, &g_pDirectInput, 0);
     if (hResult != DI_OK) {
         hResult = DirectInputCreate((HINSTANCE)dsi_GetInstanceHandle(), 0x300, &g_pDirectInput, 0);
         if (hResult != DI_OK)
@@ -1556,10 +1556,10 @@ static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
         }
         memset(pBinding, 0, sizeof(DeviceBinding));
 
-        strncpy(pBinding->strDeviceName, pDevice->m_InstanceName, 0x63);
-        pBinding->strDeviceName[0x63] = 0;
-        strncpy(pBinding->strTriggerName, pTrigger->m_TriggerName, 0x63);
-        pBinding->strTriggerName[0x63] = 0;
+        strncpy(pBinding->strDeviceName, pDevice->m_InstanceName, sizeof(pBinding->strDeviceName) - 1);
+        pBinding->strDeviceName[sizeof(pBinding->strDeviceName) - 1] = 0;
+        strncpy(pBinding->strTriggerName, pTrigger->m_TriggerName, sizeof(pBinding->strTriggerName) - 1);
+        pBinding->strTriggerName[sizeof(pBinding->strTriggerName) - 1] = 0;
 
         pBinding->nScale = pTrigger->m_Scale;
         pBinding->nRangeScaleMin = pTrigger->m_fRangeScaleMin;
@@ -1578,8 +1578,8 @@ static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
                 memset(pNewAction, 0, sizeof(GameAction));
                 pNewAction->nActionCode = pTriggerAction->m_pAction->m_ActionCode;
                 strncpy(pNewAction->strActionName,
-                        pTriggerAction->m_pAction->m_ActionName, 0x1d);
-                pNewAction->strActionName[0x1d] = 0;
+                        pTriggerAction->m_pAction->m_ActionName, sizeof(pNewAction->strActionName) - 1);
+                pNewAction->strActionName[sizeof(pNewAction->strActionName) - 1] = 0;
                 pNewAction->nRangeLow = pTriggerAction->m_RangeLow;
                 pNewAction->nRangeHigh = pTriggerAction->m_RangeHigh;
                 pNewAction->pNext = pActionHead;

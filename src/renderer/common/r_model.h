@@ -3,6 +3,7 @@
 
 #include "r_common.h"
 #include "r_object.h"
+#include "matrix_ops.h"
 
 struct UVPair_t;
 struct SharedTexture;
@@ -12,25 +13,50 @@ struct Model;
 // 0x1c-byte stride, read position at +0..+8, and m_Quaternion at +0x0c..+0x18.
 struct OursModelAnimFrame
 {
-    float m_Translation[3];
+    DVector m_Translation;
     float m_Quaternion[4];
 };
 
-struct OursModelNode;
+struct ModelAnim;
 
-// OURS: measured node-animation record view (0x34-byte stride in the tree).
-// The two DVectors are used only when the associated ModelNode has flag bit 4: the interpolated scale (diagonal) and
-// translation of an additional matrix (the engine copy's view has the same DVector pair at +0x10 / +0x1c). Member
-// access, not a float array, is what the native -Qip scheduling regions of model_CreateTransforms2 require.
+#define MNODE_DEFORM 4 // OURS name: the node has deforming vertices and its own scale/translation
+
+// A node of the skeleton (engine/models/model_views_lt1.h, 0x38 bytes). Only the members the renderers read are
+// given here; SDK 24.2a has a different record.
+struct ModelNode
+{
+#ifdef D3D_SDK242
+    uint8 m_Unknown00[4];
+    uint32 m_nChildren;                 // +0x04
+    uint8 m_Unknown08[0x28 - 0x08];
+    WORD *m_pDeformVerts;               // +0x28
+    uint32 m_nDeformVerts;              // +0x2c
+    uint8 m_Unknown30[0x36 - 0x30];
+    uint8 m_Flags;                      // +0x36, MNODE_
+#else
+    uint8 m_Unknown00[0x20];
+    WORD *m_pDeformVerts;               // +0x20, the model vertex of each deforming vertex
+    uint32 m_nDeformVerts;              // +0x24
+    uint8 m_Unknown28[0x2e - 0x28];
+    uint8 m_Flags;                      // +0x2e, MNODE_
+    uint8 m_Unknown2f;
+    ModelNode *m_pChildren;             // +0x30
+    uint32 m_nChildren;                 // +0x34
+#endif
+};
+
+// The animation data of one node, mirroring the ModelNode tree (0x34 bytes).
 struct AnimNode_t
 {
-    OursModelNode *m_pNode;            // +0x00
-    uint8 unknown04[0x0c];               // +0x04
-    DVector m_Scale;                   // +0x10
-    DVector m_Translation;             // +0x1c
-    OursModelAnimFrame *m_pKeyFrames;    // +0x28
-    uint32 m_pParent;                    // +0x2c
-    AnimNode_t *m_pChildren;             // +0x30; children are 0x34 bytes apart
+    ModelNode *m_pNode;                 // +0x00
+    ModelAnim *m_pAnim;                 // +0x04
+    uint8 *m_pDeformVerts;              // +0x08, three bytes per deforming vertex per key frame
+    uint32 m_Unknown0c;
+    DVector m_Scale;                    // +0x10, with m_Translation an extra matrix of MNODE_DEFORM nodes
+    DVector m_Translation;              // +0x1c
+    OursModelAnimFrame *m_pKeyFrames;   // +0x28
+    AnimNode_t *m_pParent;              // +0x2c
+    AnimNode_t *m_pChildren;            // +0x30
 };
 
 // A model animation (engine: ModelAnim_t, 0x74 bytes).
@@ -39,76 +65,75 @@ struct ModelAnim
     char *m_pName;                       // +0x00
     uint32 m_AnimLength;                 // +0x04
     DVector m_vDims;                     // +0x08
-    uint8 m_Unknown14[0x30 - 0x14];
+    AnimNode_t **m_pDNodes;              // +0x14, the deforming nodes
+    DVector m_MinBounds, m_MaxBounds;    // +0x18, +0x24
     float m_Radius;                      // +0x30
-    uint8 m_Unknown34[0x40 - 0x34];
+    void *m_KeyFrames;                   // +0x34
+    uint32 m_nKeyFrames;                 // +0x38
+    AnimNode_t **m_pNodes;               // +0x3c, all nodes by index
     AnimNode_t m_RootNode;               // +0x40
 };
 
 // A model vertex (0x1c bytes).
 struct ModelVert_t
 {
-    float m_Pos[3];                    // +0x00
+    DVector m_Pos;                     // +0x00
     float m_U, m_V;                // +0x0c
-    union
-    {
-        signed char m_Normal[3];      // +0x14, signed normal components
-        struct { signed char normalX, normalY, normalZ; };
-    };
+    signed char m_Normal[3];           // +0x14
     uint8 m_iNode;                  // +0x17
-    WORD m_iReplaced0, m_iReplaced1;   // +0x18, +0x1a, vertices replaced by an LOD vertex
+    WORD m_iReplaced0, m_iReplaced1;   // +0x18, +0x1a, the vertices an added level-of-detail vertex replaces
 };
 
 // A model triangle (10 bytes).
 struct ModelTri
 {
     WORD m_Indices[3];
-    uint8 m_Unknown06[3], m_iNode;     // +0x09 visibility node
+    uint8 m_Unknown06[3], m_iNode;     // +0x09, the node of the first vertex; hidden nodes hide the triangle
 };
 
-// The model data (engine: Model_t, 0xfc bytes). See engine/models/model_views_lt1.h for the loader view.
+// The model data (engine: Model_t, 0xfc bytes), with the names of engine/models/model_views_lt1.h.
 struct Model
 {
-    DLink m_Link;                      // +0x00
-    char *m_pFilename;                 // +0x0c
-    uint32 m_GeometryMemory;           // +0x10
-    uint32 m_AnimationMemory;          // +0x14
-    DVector m_MinBounds, m_MaxBounds;  // +0x18, +0x24
-    float m_Radius;                    // +0x30
-    Nexus m_Nexus;                     // +0x34
-    uint32 m_FileID, m_Flags;          // +0x40, +0x44
-    uint8 m_RootNode[0x38];            // +0x48, embedded ModelNode
-    OursModelNode **m_FlatNodeList;    // +0x80
-    uint32 m_nNodes;                   // +0x84
-    OursModelNode **m_DNodeList;       // +0x88
-    uint32 m_nDNodes;                  // +0x8c
-    uint32 m_nNodeDWords;              // +0x90, the visible-node flags
-    uint32 m_nVerts;              // +0x94
-    ModelVert_t *m_pVerts;          // +0x98
-    uint32 m_nBaseVerts;          // +0x9c
-    uint32 m_nTris;            // +0xa0
-    ModelTri *m_pTris;            // +0xa4
-    UVPair_t *m_pTriUVs;              // +0xa8, three per triangle
-    float *m_pSkinCoords;              // +0xac, six floats per triangle
-    uint32 m_nLODs;                 // +0xb0
-    float m_LODStartDistance;          // +0xb4
-    float m_LODIncrement;              // +0xb8
-    float m_LODMaxDistance;            // +0xbc
-    float m_MipmapDistanceAdd;         // +0xc0
+    DLink m_Link;                       // +0x00
+    char *m_pFilename;                  // +0x0c
+    uint32 m_GeometryMemory;            // +0x10
+    uint32 m_AnimationMemory;           // +0x14
+    DVector m_MinBounds, m_MaxBounds;   // +0x18, +0x24
+    float m_Radius;                     // +0x30
+    Nexus m_Nexus;                      // +0x34
+    uint32 m_FileID, m_Flags;           // +0x40, +0x44
+    ModelNode m_RootNode;               // +0x48
+    ModelNode **m_FlatNodeList;         // +0x80
+    uint32 m_nNodes;                    // +0x84
+    ModelNode **m_DNodeList;            // +0x88, the deforming nodes
+    uint32 m_nDNodes;                   // +0x8c, deforming nodes
+    uint32 m_nNodeDWords;               // +0x90, one byte per node: the size of the visible-node flags
+    uint32 m_nVerts;                    // +0x94
+    ModelVert_t *m_pVerts;              // +0x98
+    uint32 m_nBaseVerts;                // +0x9c
+    uint32 m_nTris;                     // +0xa0
+    ModelTri *m_pTris;                  // +0xa4
+    UVPair_t *m_pTriUVs;                // +0xa8, three per triangle
+    float *m_pSkinCoords;               // +0xac, six per triangle
+    uint32 m_nLODs;                     // +0xb0
+    float m_LODStartDistance;           // +0xb4
+    float m_LODIncrement;               // +0xb8
+    float m_LODMaxDistance;             // +0xbc
+    float m_MipmapDistanceAdd;          // +0xc0
     WORD *m_pLODVertStarts;             // +0xc4, per level of detail
-    DMatrix *m_pTransforms;                 // +0xc8, 0x40-byte records
-    uint32 m_nTransforms;              // +0xcc
-    char *m_pCommandString;            // +0xd0
-    struct ModelString_t *m_StringList; // +0xd4
-    float m_DrawIndexedDistance;       // +0xd8
-    uint32 *m_pStripLengths;           // +0xdc
+    DMatrix *m_pTransforms;             // +0xc8, one per node
+    uint32 m_nTransforms;               // +0xcc
+    char *m_pCommandString;             // +0xd0
+    void *m_StringList;                 // +0xd4
+    float m_DrawIndexedDistance;        // +0xd8
+    uint32 *m_pStripLengths;            // +0xdc
     uint32 m_nStrips;                   // +0xe0
-    WORD *m_pStripIndices;             // +0xe4
+    WORD *m_pStripIndices;              // +0xe4
     uint32 m_nStripIndices;             // +0xe8
     ModelTri **m_pStripTris;            // +0xec
     uint32 m_nStripTris;                // +0xf0
-    ModelAnim *m_Anims;          // +0xf4
-    uint32 m_nAnims;           // +0xf8
+    ModelAnim *m_Anims;                 // +0xf4
+    uint32 m_nAnims;                    // +0xf8
 };
 
 // The animation tracker of a model instance (engine: AnimTracker_t, 0x44 bytes).

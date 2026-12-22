@@ -10,8 +10,8 @@
 //   recovered     : every function, statement order, locals and asserts from the unoptimised
 //                   debug SoftSnd.dll of 1998-10-16 (Shogo SMPR alpha patch; assert expressions are
 //                   original text, assert line numbers original, kept with #line).
-//                   The four globals and their constructor arguments come from
-//                   (static initialisers 0x1000..0x1150). dalloc/dfree are the StdLith allocation
+//                   The four globals and their constructor arguments come from the
+//                   static initialisers (0x1000..0x1150). dalloc/dfree are the StdLith allocation
 //                   hooks (struct_bank.h) this module has to supply.
 //   ours          : function/variable names except those in assert expressions, comments,
 //                   the source layout between the recovered line numbers.

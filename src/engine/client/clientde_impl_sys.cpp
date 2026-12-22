@@ -171,8 +171,8 @@ public:
     void *m_pClientShell;                          // +0x12c ClientShellDE *
     char m_ErrorString[300+1];                     // +0x130
     BYTE m_Unk_25D[3];                             // +0x25d
-    float m_vUnk260[3];                            // +0x260
-    float m_vUnk26C[3];                            // +0x26c
+    float m_GlobalLightDir[3];                            // +0x260
+    float m_GlobalLightColor[3];                            // +0x26c
     float m_GlobalLightScale[3];                   // +0x278
     BYTE m_SoundMgr[0x644];                        // +0x284 CSoundMgr
     BYTE m_MusicMgr[0x6c];                         // +0x8c8 CMusicMgr
@@ -201,7 +201,7 @@ public:
     BYTE m_Commands[2][255];                       // +0xda0
     BYTE m_Unk_F9E[2];                             // +0xf9e
     unsigned long m_iCurInputSlot;                 // +0xfa0
-    BYTE m_Unk_FA4[0x40];                          // +0xfa4
+    BYTE m_LastCommands[0x40];                          // +0xfa4
     unsigned long m_nLastCommands;                 // +0xfe4
     float m_TimeSinceUpdate;                       // +0xfe8
     BYTE m_LastUpdateRate;                         // +0xfec
@@ -1287,7 +1287,9 @@ static HSURFACE cis_GetScreenSurface()
 }
 
 static LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
- FileRef_t ref; ref.m_FileType=1; ref.m_pFilename=pBitmapName;
+ FileRef_t ref;
+ ref.m_FileType = 1; // FILE_CLIENTFILE
+ ref.m_pFilename = pBitmapName;
  extern CClientMgr *g_pClientMgr;
  DStream *pStream=cf_OpenFile(g_pClientMgr->m_hFileMgr,&ref);
  if(!pStream) return DNULL;

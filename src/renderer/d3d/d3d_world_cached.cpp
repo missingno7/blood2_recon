@@ -1,6 +1,9 @@
-// Recovered ordinary-source proposal for Blood II 2.1 d3d.ren RVA 0xe680, mapped extent 5309 bytes.
-// Provenance: OURS, BINARY_DECOMPILED. B2.0 is byte-identical at this RVA/extent.
-// Queue/vertex names below are OURS; the field offsets, branches, and rendering operations are binary measured.
+// Base-texture ("overlay") pass of dual-pass lightmapping. r_DrawLMDualPass has drawn each polygon's lightmap and
+// queued it by texture (g_LMQHead). r_DrawOverlayPolies multiplies the textures over it: fullbright textures are put
+// aside and drawn last with a source-alpha blend. r_DrawOverlayPolyList (0xe680) draws one texture's polygons, from the
+// cached vertex queue, or rebuilt from the polygon and clipped again when clipping had changed the vertices.
+// d3d.ren 2.1 0xe2b0, 0xe680, 0xfb40; 2.0 is byte-identical. Shogo Mac build: lm_dualpass.cpp (by code order).
+// Queue and vertex member names are ours.
 #include "r_slots.h"
 #include "d3d_polygon_queue.h"
 #include "d3d_texture_types.h"
@@ -39,7 +42,7 @@ extern uint32 g_CV_Saturate;       // state selector read at 0xe2e0.
 // SDK 0xf5e0 inlines vertex selection, view transform and projection.
 // Same helper bodies as d3d_world_gouraud.cpp. Names are OURS.
 #include "d3d_worldpoly_verts.h"
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -88,7 +91,7 @@ static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 // The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
 // success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -107,7 +110,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            r_TransformFlatClipVertex(pVert, pParams);
+            r_TransformPoint(pVert, pParams);
             ++pVert;
         }
 
@@ -151,7 +154,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
 #endif
         TLVertex *pVertices, *pTLVertices, *pCur;
 
-        d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
+        r_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
         if(pItem->m_bRebuildFromPoly)
         {
             // Counted with i-- (native copies the count edx -> eax -> ecx; for(;i;--i) loads it straight into the counter).
@@ -174,7 +177,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
             }
             pVertices=local;
             g_ClipMask=pItem->m_ClipMask;
-            if(TransformClipProject(&pVertices,&nSourceVertices,&g_ViewParams,0))
+            if(r_FullSetupPoly3(&pVertices,&nSourceVertices,&g_ViewParams,0))
                 g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
                     pVertices,(DWORD)nSourceVertices,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
@@ -327,12 +330,12 @@ void r_DrawOverlayPolies()
     {
         TextureQ_t *pNextBatch=pBatch->m_pNext;
         if(g_CV_LightmapsOnly)
-            r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
+            r_FreePolyList(pBatch->m_pPolies);
         else if(pBatch->m_pPolies)
         {
             int textureBound=r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
             if(!textureBound)
-                r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
+                r_FreePolyList(pBatch->m_pPolies);
             else if(r_CachedFullbrite(pBatch->m_pTexture,
                 g_CurTex[g_NormalTextureStage]))
             {
@@ -356,7 +359,7 @@ void r_DrawOverlayPolies()
     {
         TextureQ_t *pNextBatch=pBatch->m_pNext;
         if(!r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
-            r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
+            r_FreePolyList(pBatch->m_pPolies);
         else
             r_DrawOverlayPolyList(pBatch);
         pBatch->m_pTexture->m_pQueues[0]=0;

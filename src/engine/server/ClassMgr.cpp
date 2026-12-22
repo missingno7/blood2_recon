@@ -23,9 +23,9 @@
 
 #include "dsys_interface.h"
 
-static DRESULT InitExtraClassData(CClassMgr *pInfo);
-static void SetupClassFunctions(CClassMgr *pInfo);
-static DRESULT CreateStaticObjects(CClassMgr *pInfo);
+static DRESULT InitExtraClassData(CClassMgr *pClassMgr);
+static void SetupClassFunctions(CClassMgr *pClassMgr);
+static DRESULT CreateStaticObjects(CClassMgr *pClassMgr);
 
 #define FUNCTION_POINTER(theClass, theOffset) (*(void**)(((char*)theClass + theOffset)))
 
@@ -149,15 +149,15 @@ DRESULT LoadServerBinaries(CClassMgr *pInfo)
 // Static functions.
 // ----------------------------------------------------------------------- //
 
-static DRESULT InitExtraClassData(CClassMgr *pInfo)
+static DRESULT InitExtraClassData(CClassMgr *pClassMgr)
 {
 	ClassDef *pClass, **pClasses;
 	int i, nClasses;
 	CClassData *pClassData;
     HHASHELEMENT hElement;
 
-    pClasses = cb_GetClassDefs(pInfo->m_ClassModule);
-    nClasses = cb_GetNumClassDefs(pInfo->m_ClassModule);
+    pClasses = cb_GetClassDefs(pClassMgr->m_ClassModule);
+    nClasses = cb_GetNumClassDefs(pClassMgr->m_ClassModule);
 
     if(nClasses > 0)
 	{
@@ -169,33 +169,33 @@ static DRESULT InitExtraClassData(CClassMgr *pInfo)
 			}
 			else
 			{
-                pInfo->m_ClassIndex = 1;
+                pClassMgr->m_ClassIndex = 1;
 			}
 		}
 		else
 		{
-            pInfo->m_ClassIndex = 0;
+            pClassMgr->m_ClassIndex = 0;
 		}
 
-        pInfo->m_hClassNameHash = hs_CreateHashTable(50, HASH_RAW);
+        pClassMgr->m_hClassNameHash = hs_CreateHashTable(50, HASH_RAW);
 
-        pInfo->m_ClassDatas = new CClassData[nClasses];
-        pInfo->m_nClassDatas = nClasses;
+        pClassMgr->m_ClassDatas = new CClassData[nClasses];
+        pClassMgr->m_nClassDatas = nClasses;
 
-        memset(pInfo->m_ClassDatas, 0, sizeof(CClassData)*nClasses);
+        memset(pClassMgr->m_ClassDatas, 0, sizeof(CClassData)*nClasses);
 
         for(i=0; i < nClasses; i++)
 		{
 			pClass = pClasses[i];
 
-            pClassData = &pInfo->m_ClassDatas[i];
+            pClassData = &pClassMgr->m_ClassDatas[i];
 
 			sb_Init2(&pClassData->m_ObjectBank, pClass->m_ClassObjectSize, 32, 8);
             pClassData->m_ClassID = (D_WORD)i;     // order fixed by Client.exe (/O2); /O1 is indifferent
 			pClassData->m_pClass = pClass;
-            pClass->m_pInternal[pInfo->m_ClassIndex] = pClassData;
+            pClass->m_pInternal[pClassMgr->m_ClassIndex] = pClassData;
 
-            hElement = hs_AddElement(pInfo->m_hClassNameHash, pClass->m_ClassName, strlen(pClass->m_ClassName));
+            hElement = hs_AddElement(pClassMgr->m_hClassNameHash, pClass->m_ClassName, strlen(pClass->m_ClassName));
             if(!hElement)
                 RETURN_ERROR(1, InitExtraClassData, DE_ERROR);
 
@@ -220,13 +220,13 @@ static void SetupClassNullFunctions(ClassDef *pClass, DDWORD offset)
 }
 
 
-static void SetupClassFunctions(CClassMgr *pInfo)
+static void SetupClassFunctions(CClassMgr *pClassMgr)
 {
 	ClassDef *pClass, **pClasses;
 	int i, nClasses;
 
-    pClasses = cb_GetClassDefs(pInfo->m_ClassModule);
-    nClasses = cb_GetNumClassDefs(pInfo->m_ClassModule);
+    pClasses = cb_GetClassDefs(pClassMgr->m_ClassModule);
+    nClasses = cb_GetNumClassDefs(pClassMgr->m_ClassModule);
 
     // Make any NULL functions go to their parent class.
     for(i=0; i < nClasses; i++)
@@ -241,7 +241,7 @@ static void SetupClassFunctions(CClassMgr *pInfo)
 }
 
 
-static DRESULT CreateStaticObjects(CClassMgr *pInfo)
+static DRESULT CreateStaticObjects(CClassMgr *pClassMgr)
 {
 	int i;
 	ObjectCreateStruct theStruct;
@@ -249,18 +249,18 @@ static DRESULT CreateStaticObjects(CClassMgr *pInfo)
 	ClassDef *pClass;
     DRESULT dResult;
 
-    for(i=0; i < pInfo->m_nClassDatas; i++)
+    for(i=0; i < pClassMgr->m_nClassDatas; i++)
 	{
         INIT_OBJECTCREATESTRUCT(theStruct);
 
-        pClass = pInfo->m_ClassDatas[i].m_pClass;
+        pClass = pClassMgr->m_ClassDatas[i].m_pClass;
 
         if(pClass->m_ClassFlags & CF_STATIC)
 		{
-            pObject = sm_AllocateObjectOfClass(pInfo->m_pServerMgr, pClass);
-            dResult = sm_AddObjectToWorld(pInfo->m_pServerMgr, pObject,
+            pObject = sm_AllocateObjectOfClass(pClassMgr->m_pServerMgr, pClass);
+            dResult = sm_AddObjectToWorld(pClassMgr->m_pServerMgr, pObject,
                 pClass, &theStruct, INVALID_OBJECTID, PRECREATE_NORMAL,
-                &pInfo->m_ClassDatas[i].m_pStaticObject);
+                &pClassMgr->m_ClassDatas[i].m_pStaticObject);
 		}
 	}
 

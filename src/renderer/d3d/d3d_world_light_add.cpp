@@ -1,8 +1,6 @@
-// Reconstructed B2.1 d3d.ren body [0x241d0,0x24692), padded extent through 0x2469f.
-// OURS file/ABI/type labels are retained; genuine sibling identity is r_ProcessLight(DObject *).
-// BINARY_DECOMPILED, with Shogo Linux/Mac statement and helper ancestry. The body
-// assigns a dynamic light to BSP polygons whose plane and vertex bounds meet
-// the native sphere tests, then records per-frame LightLink/LitPoly_t ownership.
+// r_ProcessLight (d3d.ren 2.1 0x241d0..0x24692): walk the world BSP with an explicit stack of 1000 nodes and link a
+// dynamic light (LightLink) to every polygon whose plane and bounds it reaches; a polygon that gets its first light is
+// also put on the frame's lit list (LitPoly_t). The name is Shogo's.
 #include "r_slots.h"
 #include "r_dynamic_light.h"
 #include "r_world_bsp.h"

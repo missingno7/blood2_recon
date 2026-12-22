@@ -94,7 +94,7 @@ DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)
         bFoundOne = FALSE;
 
 		pListHead = &pServerMgr->m_FreeIDs;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			*ppIDLink = pCur;
 
@@ -141,7 +141,7 @@ DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)
 
 	// Clear its object info flags.
 	pListHead = &pServerMgr->m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pInfo = &((Client*)pCur->m_pData)->m_ObjInfos[GetLinkID(*ppIDLink)];
 		pInfo->m_ChangeFlags = 0;
@@ -622,7 +622,7 @@ BOOL CServerMgr::GetPlayerInfo(int index, ClientInfo *pCi)
         pStruct = (Client*)pCur->m_pData;
 
         this->InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);
-        (*pCi).m_ClientID = (*pStruct).m_ClientID;
+        pCi->m_ClientID = pStruct->m_ClientID;
 
         pCi->m_Ping = -1.0f;
         if(pStruct->m_ConnectionID)
@@ -642,13 +642,13 @@ BOOL CServerMgr::BootPlayer(DDWORD dwClientID)
     DLink *pCur;
     Client *pClient;
 
-    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=(*pCur).m_pNext)
+    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 
-        if((*pClient).m_ClientID == dwClientID)
+        if(pClient->m_ClientID == dwClientID)
         {
-            m_NetMgr.Disconnect((*pClient).m_ConnectionID, DISCONNECTREASON_KICKED);
+            m_NetMgr.Disconnect(pClient->m_ConnectionID, DISCONNECTREASON_KICKED);
             return TRUE;
         }
     }
@@ -757,7 +757,7 @@ void CServerMgr::PreUpdateObjects()
 	if(g_CV_ShowClassTicks)
 	{
 		nTotalObjects = 0;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			pObj = (DObject*)pCur->m_pData;
 			pClassData = (CClassData*)pObj->sd->m_pClass->m_pInternal[m_ClassMgr.m_ClassIndex];
@@ -794,9 +794,9 @@ void sm_FinishUpdateFrame(CServerMgr *pServerMgr)
 
 	// Merge the change lists into the client lists.
 	sm_MergeClientChangeLists(pServerMgr);
-// Preserve this statement and declaration order for historical compiler output.
-    ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;
-    while(*ppNext != &pServerMgr->m_RemovedObjectHead)
+	// Keep draining the removal queue while callbacks can add objects.
+	ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;
+	while(*ppNext != &pServerMgr->m_RemovedObjectHead)
 		sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);
 
 	sm_UpdateClientsInWorld(pServerMgr);
@@ -810,7 +810,7 @@ void sm_UpdateClientStates(CServerMgr *pServerMgr)
     DLink *pCur, *pListHead;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		sm_UpdateClientState(pServerMgr, (Client*)pCur->m_pData);
 	}
@@ -823,7 +823,7 @@ void sm_UpdateClientsInWorld(CServerMgr *pServerMgr)
     DLink *pCur, *pListHead;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		sm_UpdateClientInWorld(pServerMgr, (Client*)pCur->m_pData);
 	}
@@ -838,7 +838,7 @@ void sm_MergeClientChangeLists(CServerMgr *pServerMgr)
 	CSoundTrack *pSoundTrack;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 
@@ -1161,7 +1161,7 @@ void CServerMgr::ResizeUpdateInfos(DWORD nAllocatedIDs)
     ObjInfo_t *pNew;
 
 	pListHead = &m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 
@@ -1171,7 +1171,7 @@ void CServerMgr::ResizeUpdateInfos(DWORD nAllocatedIDs)
         memset(&pNew[m_nObjInfos], 0, UPDATEINFO_CACHESIZE*sizeof(ObjInfo_t)); // Clear all the new object infos.
 
 		dfree(pClient->m_ObjInfos);
-        (*pClient).m_ObjInfos = pNew;
+        pClient->m_ObjInfos = pNew;
 	}
 
 	m_nObjInfos = nAllocatedIDs + UPDATEINFO_CACHESIZE;
@@ -1470,7 +1470,7 @@ DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)
 
     // Mark the models the objects use.
 	pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			pInstance = (ModelInstance*)pCur->m_pData;
         ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)
@@ -1514,7 +1514,7 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 
 	// Cache models.
 	pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
         pObject = (DObject*)pCur->m_pData;
 
@@ -1527,7 +1527,7 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 
 	// Cache sprites.
 	pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
         pObject = (DObject*)pCur->m_pData;
 
@@ -1738,7 +1738,7 @@ void s_DisassociateClientsFromObjects(CServerMgr *pServerMgr)
     Client *pClient;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 
@@ -1883,7 +1883,7 @@ CSoundData* CServerMgr::FindSoundData(UsedFile *pFile)
     DLink *pCur;
 	CSoundData *pSoundData;
 
-    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=(*pCur).m_pNext)
+    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=pCur->m_pNext)
 	{
 		pSoundData = (CSoundData*)pCur->m_pData;
         if(pSoundData->m_pFile == pFile)
@@ -1998,7 +1998,7 @@ DRESULT sm_CheckObjectIntegrity(CServerMgr *pServerMgr)
     DObject *pObj;
 
 	pListHead = &pServerMgr->m_Objects.m_Head;
-			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
         pObj = (DObject*)pCur->m_pData;
 
@@ -2330,7 +2330,7 @@ void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObje
 	DLink *pCur;
 	DObject *pObj;
 
-	for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=(*pCur).m_pNext)
+	for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
 	{
 		pObj = (DObject*)pCur->m_pData;
 		if(!pObj->sd)

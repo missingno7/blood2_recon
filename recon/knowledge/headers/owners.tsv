@@ -212,7 +212,7 @@ renderer	TextureMipData	record	src/renderer/common/r_texture_data.h	3	2
 renderer	WorldBsp_t	record	src/renderer/common/r_world_bsp.h	8	3
 renderer	LMVertex	record	src/renderer/d3d/d3d_lightmap_vertex.h	4	1
 renderer	WorldPoly_t	record	src/renderer/common/r_world_geometry.h	18	5
-renderer	d3d_ApplyGouraudPolyLights	prototype	src/renderer/d3d/d3d_gouraud_light_api.h	3	2
+renderer	r_LightVerts	prototype	src/renderer/d3d/d3d_gouraud_light_api.h	3	2
 renderer	r_SetupLitLightmap	prototype	src/renderer/d3d/d3d_texture.h	2	2
 renderer	d3d_BindTexture	prototype	src/renderer/common/r_slots.h	2	1
 renderer	d3d_BindWorldTexture	prototype	src/renderer/d3d/d3d_texture.h	6	2
@@ -226,7 +226,7 @@ renderer	r_DrawSolidPolyGrids	prototype	src/renderer/common/r_object_queues.h	2	
 renderer	r_DrawTranslucentPolyGrids	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	d3d_FreeAllTextures	prototype	src/renderer/d3d/d3d_texture.h	3	2
 renderer	r_FreePolyList	prototype	src/renderer/common/r_object_queues.h	2	1
-renderer	d3d_GetPolyVertices	prototype	src/renderer/d3d/d3d_poly_vertices.h	6	4
+renderer	r_GetPolyVertices	prototype	src/renderer/d3d/d3d_poly_vertices.h	6	4
 renderer	r_InitObjectModules	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	r_DrawInit	prototype	src/renderer/common/r_object_queues.h	2	1
 renderer	r_InternalSetTexture	prototype	src/renderer/d3d/d3d_texture.h	20	4
@@ -379,4 +379,4 @@ renderer	r_InitFrame	prototype	src/renderer/common/r_frame.h	2	1
 renderer	r_QueueFlatPoly	prototype	src/renderer/common/r_world.h	3	2
 renderer	r_ReallyDrawFlatPoly	prototype	src/renderer/common/r_world.h	5	3
 renderer	VisitPVS	prototype	src/renderer/common/r_world.h	2	2
-renderer	r_TransformFlatClipVertex	prototype	src/renderer/common/r_clip_transform.h	10	3
+renderer	r_TransformPoint	prototype	src/renderer/common/r_clip_transform.h	10	3

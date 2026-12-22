@@ -4,6 +4,7 @@
 #ifndef REGION4_DPLAY_LAYOUT
 #define REGION4_DPLAY_LAYOUT
 #define __NETMGR_DRIVER_CALLS__
+#define __NETMGR_POLYMORPHIC_SERVICE__ // OURS: driver service objects have a virtual destructor.
 #include "netmgr.h"
 #include <dplay.h>
 #include <dplobby.h>
@@ -15,18 +16,8 @@ public:
     DPID m_PlayerID;
 };
 // Direct native record +8 name[128], +88 GUID on the 8-byte polymorphic BaseService view.
-// OURS: TU-local polymorphic view of the genuine BaseService (Jupiter runtime / AVP2 netmgr.h:
-// virtual ~BaseService() {}, m_pDriver). Native has ONE such vtable (Server 0x10042420) used by the
-// TCP service member and by the DirectPlay service destructor phase, so tcpdriver.cpp and
-// DPlayDriver2.cpp declare the same class. The shared netmgr_lt1.h view stays non-polymorphic:
-// Keep this view local: sharing it changes compiler declaration context.
-class OursBaseService
-{
-public:
-    virtual ~OursBaseService() {}
-    CBaseDriver *m_pDriver;
-};
-class OursDPlayService : public OursBaseService {
+// Shared service vtable: Server.dll 0x10042420.
+class OursDPlayService : public BaseService {
 public:
     OursDPlayService() { m_Name[0]=0; }
     // Native 0x1f700/0x95ee inline this destructor: clear the name, enter the BaseService vtable phase.
@@ -250,7 +241,6 @@ inline CBaseDriver::CBaseDriver()
 inline CBaseDriver::~CBaseDriver()
 {
 }
-// Preserve this statement and declaration order for historical compiler output.
 inline OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
     : NetSession()
 {
@@ -281,7 +271,7 @@ inline OursBufferedDPlaySession::~OursBufferedDPlaySession()
 // CMoArray method owns freeing/resetting the embedded byte buffer.
 inline void OursBufferedDPlaySession::Reset()
 {
-    memset(&m_Description, 0, 0x50);
+    memset(&m_Description, 0, sizeof(m_Description));
     ours_buffer10f0.SetSize(0);
 }
 
@@ -292,13 +282,12 @@ BOOL OursDPlaySession::SetDesc(DPSESSIONDESC2 *pSource)
     if (!pSource)
         return FALSE;
 
-    memcpy(&m_Description, pSource, 0x50);
-    m_Description.dwSize = 0x50;
+    memcpy(&m_Description, pSource, sizeof(m_Description));
+    m_Description.dwSize = sizeof(m_Description);
     m_Description.lpszSessionNameA = 0;
     m_Description.lpszPasswordA = 0;
 
-    // OURS: debug 0x16587 tests strlen(...) > 0 (unsigned compare) and allocates strlen+8
-    // directly in new-expression form, with no bytes local (Shogo /Od statement form).
+    // Copy nonempty strings with eight bytes of allocation overhead (Shogo debug 0x16587).
     if (pSource->lpszSessionNameA && strlen(pSource->lpszSessionNameA) > 0) {
         m_Description.lpszSessionNameA = new char[strlen(pSource->lpszSessionNameA) + 8];
         strcpy(m_Description.lpszSessionNameA, pSource->lpszSessionNameA);
@@ -312,12 +301,8 @@ BOOL OursDPlaySession::SetDesc(DPSESSIONDESC2 *pSource)
     return TRUE;
 }
 
-// Client 0x1ef30 / Server 0x9130. Required declaration in the local class declaration:
-// BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource);
-// This updates only the owned name/password strings; ReleaseNames also clears
-// dwSize, matching the native helper's intentionally partial refresh.
-// OURS: each source string pointer is loaded once into a local, as the native code
-// keeps it in a register across strlen/new/strcpy (Server 0x9130, Client 0x1ef30).
+// Copies the owned name and password strings after ReleaseNames clears dwSize
+// (Client 0x1ef30, Server 0x9130).
 BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource)
 {
     ReleaseNames();
@@ -392,8 +377,8 @@ BOOL OursDPlaySession::GetPublic(NetSession *pOutput)
         pOutput->m_sName[0xfff] = 0;
     }
     if (m_Description.lpszPasswordA) {
-        strncpy(pOutput->m_sPassword, m_Description.lpszPasswordA, 0x3f);
-        pOutput->m_sPassword[0x3f] = 0;
+        strncpy(pOutput->m_sPassword, m_Description.lpszPasswordA, sizeof(pOutput->m_sPassword) - 1);
+        pOutput->m_sPassword[sizeof(pOutput->m_sPassword) - 1] = 0;
     }
 
     return TRUE;
@@ -651,7 +636,7 @@ DRESULT CDPlayDriver2::GetServiceList(NetService *&head)
 }
 
 // Native 0x1f7c0 tests exact pointer identity in the current provider array.
-// OURS: each element is tested non-null before identity (Server 0x969d, Client 0x1f7c0).
+// Checks for a registered provider (Server 0x969d, Client 0x1f7c0).
 // OURS member spelling for the native __thiscall pointer-identity helper at 0x1f7c0.
 BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
 {
@@ -667,11 +652,8 @@ BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
 }
 
 
-// Native 0x1f810 validates registration/owner, creates DirectPlay, QIs v3A,
-// then retains only the selected provider object.
-// OURS: Server debug 0x16fe7 keeps the GUID pointer test, the owner check, and an inline
-// ClearServicesExcept loop with a GetSize() re-read per iteration, ending in Term(); the native
-// shared return-1 block is placed last (if-block with success return, then return 1).
+// Opens DirectPlay for a registered provider and discards the other providers
+// (Client 0x1f810, Shogo debug 0x16fe7).
 DRESULT CDPlayDriver2::SelectService(BaseService *pBaseService)
 {
     if (pBaseService == 0)
@@ -681,8 +663,8 @@ DRESULT CDPlayDriver2::SelectService(BaseService *pBaseService)
         return DE_ERROR;
     if (service->m_pDriver != this)
         return DE_ERROR;
-    // OURS: debug 0x16fe7 obtains the GUID through an accessor (thunk 0x1ffa -> 0x1a320, returns this+0x88) and tests
-    // the result before DirectPlayCreate; release inlines it to the address test kept here.
+    // Shogo's accessor returns the embedded GUID at +0x88 (thunk 0x1ffa -> 0x1a320).
+    // Keep the address test before DirectPlayCreate.
     GUID *guid = &service->m_ProviderGuid;
     if (guid == 0)
         return DE_ERROR;
@@ -954,7 +936,6 @@ void CDPlayDriver2::ClearConnections()
     m_aConns.Term();
 }
 
-// OURS: the match path returns m_aConns[i] reloaded, as the native image does.
 // Client.exe 0x202f0, Server.dll 0x9dad. Native code compares
 // the appended DPID at connection +0xa0 and writes the index only when the optional
 // output pointer is non-null. The array entries are dereferenced without a null test.
@@ -978,7 +959,6 @@ OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pInde
 // Client.exe 0x20350, Server.dll 0x9df3, vtable slot 23.
 // The literal native log string is "CDPlayDriver2::Disconnect\n". The reason argument
 // is not read by either implementation.
-// OURS: keep the per-iteration element local for historical compiler output.
 void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
 {
     unsigned long i;
@@ -1031,10 +1011,7 @@ DRESULT CDPlayDriver2::SendPacket(void *pData,
 // until an application packet has a known sender or DirectPlay reports no message.
 BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
 {
-    // OURS: statement form of the Shogo 2.2 debug body (0x17d28): dataSize set once before the loop,
-    // the packet buffer re-read through CPacket::GetData() at each use, one connection local, the
-    // system-message branch first, a session-lost branch whose local the release build discards, and
-    // the failure return as the else of the result test (no return after the loop, as in the debug body).
+    // Read system messages before handing the next application packet to the host (Shogo debug 0x17d28).
     DWORD dataSize = MAX_PACKET_LEN;
     OursDPlayConn *pConnection;
     while (1)
@@ -1108,9 +1085,7 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
 // exact destroy literal, including system messages of other types.
 BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
 {
-    // OURS: statement form of the Shogo 2.2 debug body (0x17f72): dataSize set once before the loop,
-    // the packet buffer re-read through CPacket::GetData() at each use, one connection local, the
-    // system-message branch first, and the failure return as the else of the result test.
+    // Handle DirectPlay system messages while waiting for the server packet (Shogo debug 0x17f72).
     DWORD dataSize = MAX_PACKET_LEN;
     OursDPlayConn *pConnection;
     while (1)
@@ -1312,9 +1287,7 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
 
 DRESULT CDPlayDriver2::ConnectTCP(char *address)
 {
-    // OURS: statement form of the Shogo 2.2 debug body (0x18997): the provider count and both DirectPlay
-    // results in named locals, the buffer size set after the lobby exists, and separate error guards
-    // for the address and connection steps before the success return.
+    // Builds a TCP/IP address blob with the selected provider (Shogo debug 0x18997).
     if (!address) return DE_INVALIDPARAMS;
     long providers = (long)EnumerateProviders();
     if (providers <= 0)
@@ -1340,10 +1313,7 @@ DRESULT CDPlayDriver2::ConnectTCP(char *address)
 // Native result is JoinSession's DRESULT unchanged; ConnectTCP tests it as BOOL.
 DRESULT CDPlayDriver2::InitializeAddress(void *address, DWORD size)
 {
-    // OURS: statement form of the Shogo 2.2 debug body (0x18b7e): one HRESULT local for the three
-    // DirectPlay calls, the create guard merged and the QueryInterface guard split, and named locals
-    // for the session count and the first session. Native Client81ae0 is the all-zero GUID, not
-    // DPSPGUID_TCPIP87240; memcpy: Server /O1 calls it (push 0x10 + call), Client /O2 expands it inline.
+    // DirectPlayCreate starts from GUID_NULL at Client 0x81ae0 (Shogo debug 0x18b7e).
     if (!address) return 0;
     GUID provider;
     memcpy(&provider, &GUID_NULL, sizeof(GUID));

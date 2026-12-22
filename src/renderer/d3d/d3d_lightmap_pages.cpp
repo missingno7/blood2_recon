@@ -1,6 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// The lightmap pages of a render context: the world's polygon lightmaps packed into 64x64 texture surfaces.
-// Function names are Shogo's (glx.ren symbols); names of members and local helpers are ours.
+// The lightmap pages of a render context: every world polygon's lightmap is packed into 64x64 texture surfaces, found
+// by one occupancy bit per 4x4 texels, and the polygon's vertices get page coordinates (r_AddToLMPage). r_CreateLMPages
+// visits the polygons by leaf when the world has leaf lists. Function names are Shogo's; member and local helper names
+// are ours. d3d.ren 2.1 0x36a60..0x3775f. Shogo Mac build: lightmap_page.cpp (by code order).
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "r_dynamic_light.h"
@@ -157,20 +158,6 @@ static void d3d_FreePageOccupancy(LMPage_t *pPage)
     }
 }
 
-static void d3d_MarkLightmapRect(LMPage_t *pPage, uint32 x, uint32 y,
-                                 uint32 width, uint32 height)
-{
-    for (uint32 row = 0; row < height; ++row)
-    {
-        for (uint32 col = 0; col < width; ++col)
-        {
-            uint32 cell = ((row + y) / LM_CELL_SIZE) * LM_CELLS_PER_ROW + ((col + x) / LM_CELL_SIZE);
-            pPage->m_pOccupancy[cell >> 3] |= (uint8)(1u << (cell & 7));
-            ++pPage->m_nUsedTexels;
-        }
-    }
-}
-
 static WORD d3d_ConvertLightmapColor(WORD source, const TextureFormat *pFormat)
 {
     WORD red=(WORD)(((source >> pFormat->m_Shifts[8]) << pFormat->m_Shifts[9]) & pFormat->m_RMask);
@@ -284,11 +271,11 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     }
     pPage->m_pSurface->Unlock(0);
 
-    // d3d_MarkLightmapRect written out: calling it here changes the code.
+    // Mark the rectangle's cells as taken.
     for(uint32 row=0; row < pSource[1]; ++row)
         for(uint32 col=0; col < pSource[0]; ++col)
         {
-            uint32 cell=((row+y)>>2)*LM_CELLS_PER_ROW+((col+x)>>2);
+            uint32 cell=((row+y)/LM_CELL_SIZE)*LM_CELLS_PER_ROW+((col+x)/LM_CELL_SIZE);
             pPage->m_pOccupancy[cell>>3] |= 1u << (cell&7);
             ++pPage->m_nUsedTexels;
         }
@@ -445,7 +432,7 @@ int r_CreateLMPages(RenderContext_t *pContext)
     return 1;
 }
 
-// r_SetupLitLMVertices (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
+// r_SetupLitLMVertices (0x37760) and r_SetupLitLMTCoords (0x37830) are static helpers of the
 // single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
 // SDK 24.2a uses the two-argument lighting function for its panning pass.
 #ifdef D3D_SDK242

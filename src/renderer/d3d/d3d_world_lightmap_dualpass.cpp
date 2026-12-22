@@ -1,17 +1,11 @@
-// OURS: binary-guided reconstruction of the LT1 dual-pass lightmap unit (Blood II 2.1 d3d.ren 0xc650..0xe2a9; the
-// raw body is identical in Blood II 2.0; SDK 24.2a 0xe110..0xf2b2). It draws a world polygon's lightmap pass
-// immediately and queues the same 32-byte TLVertex records for the later base-texture pass. Names are ours.
-//
-// Unit shape (binary-measured; ICL 3.0 -O1 -Qip):
-//  - r_QueueTexturePoly (c650) and TransformClipProject (c840) are external-linkage inline functions: the body
-//    expands them at their last call site and calls their out-of-line copies (stack entries) at the others. An
-//    inline function's out-of-line copy only inlines calls in loops or tiny callees, so c650 calls sb_Allocate
-//    (0x8ec0) and c840 calls the d3d_ClipPolygon copy (0x9290) while inlining the per-vertex transform/projection.
-//  - the vertex helpers are static inline functions refused by the spent inline budget of the body: out-of-line
-//    copies with -Qip register entries (c740, c780, ca40, cae0), compiled at their definitions.
-//  - the clipper header follows TransformClipProject: the discarded clipper copies leave the ten unreferenced .data1
-//    packets 0x1005713c..0x10057160 between c840's and ca40's (1 | 1,0 | 1,0 | 1,0 | 1,0 | 1, header order), and
-//    the discarded ProjectVertexToScreen copy leaves 0x1005717c after the body's packets.
+// Dual-pass lightmapping, first pass (d3d.ren 2.1 0xc650..0xe2a9; identical in 2.0; SDK 24.2a 0xe110..0xf2b2).
+// r_DrawLMDualPass draws a polygon's lightmap (the page, or the dynamically lit texture; lit polygons that were clipped
+// are rebuilt and clipped again), copies the 32-byte vertices to the vertex queue and queues the polygon by texture for
+// the overlay pass (d3d_world_cached.cpp). Shogo Mac names these steps; its function is r_ReallyDrawLMDualPass.
+// Unit layout (ICL 3.0 -O1 -Qip): r_SortIntoTextureLists (c650) and r_FullSetupPoly3 (c840) are inline functions with
+// out-of-line copies; the vertex helpers c740, c780, ca40 and cae0 are static inline with register entries. The source
+// order of helpers and d3d_clipper.h must stay: the order of constants in the image depends on it.
+// Shogo Mac build: lm_dualpass.cpp (by code order).
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include "ours_d3d_texture_queue.h"
@@ -53,7 +47,7 @@ typedef char ViewParamsProjAt21c[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1
 #include "r_console_vars.h"
 
 // The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
-inline void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices)
+inline void r_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices)
 {
 	if(g_CV_FixTJunc)
 	{
@@ -96,7 +90,7 @@ inline int r_SetLightmap(WorldPoly_t *pPoly)
 
 // The camera transform and the screen projection of a clipped vertex. Inline here (c840 expands both); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0 (project_screen.cpp), which these bodies reproduce.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -133,7 +127,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
 // c650: put the poly on its texture's queue for the given queue slot (a new TextureQ_t goes on *ppHead). The native
 // layout keeps the TextureQ_t allocation in line, as an early skip produces (a plain if-block is laid out of line).
-inline PolyQ_t *r_QueueTexturePoly(WorldPoly_t *pPoly, TextureQ_t **ppHead, int iQueue)
+inline PolyQ_t *r_SortIntoTextureLists(WorldPoly_t *pPoly, TextureQ_t **ppHead, int iQueue)
 {
     SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;
     TextureQ_t *pTextureQ = pTexture->m_pQueues[iQueue];
@@ -174,7 +168,7 @@ static inline void r_SetupLMVertices(TLVertex *pOut, SPolyVertex *pSource, int n
 
 // c780: position and frame light colour with the dynamic lightmap UVs (the surface's lightmap axes from the poly's
 // lightmap origin, 1/20 texel scale and half-texel offset, the stage-0 UV scale).
-static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     DVector delta;
     while(nVertices > 0)
@@ -215,7 +209,7 @@ static inline void r_SetupLMVertices(TLVertex *pOut, SPolyVertex *pSource, int n
 
 // c780: position and frame light colour with the dynamic lightmap UVs (the surface's lightmap axes from the poly's
 // lightmap origin, 1/20 texel scale and half-texel offset, the stage-0 UV scale).
-static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     while(nVertices > 0)
     {
@@ -257,7 +251,7 @@ struct TCoord_NoTranslate
 {
     template<class V> static void HandleTCoords(V *) {}
 };
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -277,7 +271,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            r_TransformFlatClipVertex(pVert, pParams);
+            r_TransformPoint(pVert, pParams);
             ++pVert;
         }
 
@@ -296,7 +290,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 }
 
 #else
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -315,7 +309,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        r_TransformFlatClipVertex(pVert, pParams);
+        r_TransformPoint(pVert, pParams);
         ++pVert;
     }
 
@@ -414,12 +408,10 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut
 }
 
 #endif
-// Copies count dwords. OURS name; a strongly supported reconstruction of an inline-asm helper, not proven source:
-// the vertex-queue copies of this unit (d3d.ren 0xe22d) and of the panning sky (0xaac0) are the only `repne movsd`
-// (f2 a5) in d3d.ren (ICL's own block copies are `rep movsd`, f3 a5, 97 sites), with the operands staged in stack
-// temporaries as for an __asm block; SDK 24.2a has the same pair. The model unit's `repne stosd` fill is the same
-// kind of helper (d3d_model_core.cpp).
-inline void ours_CopyDwords(void *pDest, void *pSrc, uint32 count)
+// Copies count dwords (Shogo Mac DWordCopy). Written as asm because the image has `repne movsd` (f2 a5) here and in the
+// panning sky (0xaac0), with the operands staged as for an __asm block, while ICL's own block copies are `rep movsd`.
+// Strongly supported, not proven source.
+inline void DWordCopy(void *pDest, void *pSrc, uint32 count)
 {
     __asm
     {
@@ -439,7 +431,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
     TLVertex *pVertices;
     PolyQ_t *pQueue;
 
-    d3d_GetPolyVertices(pPoly, &pSource, &nSource);
+    r_GetPolyVertices(pPoly, &pSource, &nSource);
     nVertices = nSource;
 
     if(g_ClipMask)
@@ -451,7 +443,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
 #else
         r_SetupLMVertices(localVertices, pSource, nVertices);
 #endif
-        if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
+        if(r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0))
         {
             if(pPoly->m_pLightLinks)
             {
@@ -471,11 +463,11 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
                         nVertices = nSource;
                         pVertices = localVertices;
 #ifdef D3D_SDK242
-                        BuildDynamicLightmapVertices(pPoly, pVertices, pSource, nVertices);
+                        r_SetupLitLMVertices(pPoly, pVertices, pSource, nVertices);
 #else
-                        BuildDynamicLightmapVertices(pPoly, localVertices, pSource, nVertices);
+                        r_SetupLitLMVertices(pPoly, localVertices, pSource, nVertices);
 #endif
-                        if(!TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
+                        if(!r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0))
                             return;
                     }
                 }
@@ -493,7 +485,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
 
             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
-            pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
+            pQueue = r_SortIntoTextureLists(pPoly, &g_LMQHead, 0);
             pQueue->m_FirstTLVertex = g_VertexQCount;
             pQueue->m_nTLVertices = nVertices;
             if(pVertices != localVertices)
@@ -509,7 +501,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
                     return;
             }
 
-            ours_CopyDwords(&g_VertexQ[g_VertexQCount], pVertices, nVertices * (sizeof(TLVertex)/4));
+            DWordCopy(&g_VertexQ[g_VertexQCount], pVertices, nVertices * (sizeof(TLVertex)/4));
             g_VertexQCount += nVertices;
             g_nWorldPoliesDrawn += 1;
         }
@@ -549,10 +541,10 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
 
         // The vertices are in the vertex queue already; a failed clip leaves them as they are (the result is not
         // tested here).
-        TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0);
+        r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0);
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
-        pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
+        pQueue = r_SortIntoTextureLists(pPoly, &g_LMQHead, 0);
         pQueue->m_FirstTLVertex = g_VertexQCount;
         pQueue->m_nTLVertices = nVertices;
         pQueue->m_bRebuildFromPoly = 0;

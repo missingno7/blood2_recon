@@ -4,6 +4,6 @@
 class TLVertex;
 struct ViewParams_t;
 
-extern void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams);
+extern void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams);
 
 #endif

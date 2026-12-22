@@ -541,7 +541,7 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, DFindInfo *pInfo)
 	{
 		if(!pInfo->m_pInternal)
 		{
-				sprintf(filter, "%s\\%s\\*.*", pTree->m_BaseName, pDirName);
+			sprintf(filter, "%s\\%s\\*.*", pTree->m_BaseName, pDirName);
 
 			pFindData = (FindData*)dalloc(sizeof(FindData));
 			pFindData->m_pTree = pTree;
@@ -572,11 +572,11 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, DFindInfo *pInfo)
 
 			if(pFindData->m_Data.name[0] == '.')
 			{
-			curRet = _findnext(pFindData->m_Handle, &pFindData->m_Data);
+				curRet = _findnext(pFindData->m_Handle, &pFindData->m_Data);
 				continue;
 			}
 
-				break;
+			break;
 		}
 
 		// Ok, found a valid one.

@@ -8,6 +8,7 @@
 // Node_t::m_Flags of the two leaf markers NODE_IN / NODE_OUT.
 #define NF_IN           1
 #define NF_OUT          2
+#define NF_SPLITS       8           // OURS: set on every node by the loader, not on the two markers
 
 struct Node_t
 {

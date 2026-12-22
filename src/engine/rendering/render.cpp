@@ -56,14 +56,14 @@ extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
 extern float r_GetParameterValueFloat(HCONSOLEVAR_t *);
 extern char *ci_GetVarValueString(HCONSOLEVAR_t *);
 extern void con_BlastServer(int argc, char *argv[]);    // consolecommands.cpp; empty in release (0x4480)
-// BINARY_DECOMPILED LT1 initializer: Client 0x44e50/160; its 13 callback slots, clear lengths, and g_Render address are verified by renderer ABI checks and target disassembly.
+// Client.exe 0x44e50. The partial clear keeps the renderer's settings from m_UnknownD8 on.
 // Callback-role aliases follow docs/seed_pass/renderer.md; r_ProcessAttachment and ci_* use canonical Client binding names, while remaining helper names are OURS/source-guided hypotheses.
 void r_InitRenderStruct(int bFullClear)
 {
     if (bFullClear)
-        memset(&g_Render, 0, 0x108);
+        memset(&g_Render, 0, 0x108);     // up to m_hRenderDLL
     else
-        memset(&g_Render, 0, 0xd8);
+        memset(&g_Render, 0, 0xd8);      // up to m_UnknownD8
     g_Render.GetAttachmentObject = (void *)r_ProcessAttachment;
     g_Render.GetTexture = (void *)r_GetTexture;
     g_Render.FreeTexture = (void *)r_FreeTexture;
@@ -154,26 +154,33 @@ int r_MakeRoomForTexture(CClientMgr *,SysCache_t *pCache,unsigned long required)
     int evicted=0;
     pHead=&pCache->m_List.m_Head;
     while(required+pCache->m_CurMem>pCache->m_MaxMem) {
-        if(pHead->m_pNext==pHead) return -1;
+        if(pHead->m_pNext==pHead)
+            return -1;
         r_UnloadSystemTexture((TextureData *)pHead->m_pPrev->m_pData);
         ++evicted;
     }
     return evicted;
 }
 
-// OURS: system-cache load path (Client 0x44f70/272); insertion re-read matches native, the rest is the existing form.
+// Loads a texture from its file into the system cache (Client.exe 0x44f70).
 TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
 {
     TextureData *pData=0;
     CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
-    if(!pShared->m_pFile) return 0;
+    if(!pShared->m_pFile)
+        return 0;
     DStream *pStream=cf_OpenFileIdentifier(pMgr->m_hFileMgr,pShared->m_pFile);
-    if(!pStream) return 0;
+    if(!pStream)
+        return 0;
     DRESULT result=dtx_Create(pStream,g_Render.m_PaletteList,(TextureData_t **)&pData,0);
     pStream->Release();
-    if(result!=DE_OK) return 0;
+    if(result!=DE_OK)
+        return 0;
     *pEvicted=r_MakeRoomForTexture(pMgr,&g_SysCache,pData->m_AllocSize);
-    if(*pEvicted==-1) { dtx_Destroy((TextureData_t *)pData); return 0; }
+    if(*pEvicted==-1) {
+        dtx_Destroy((TextureData_t *)pData);
+        return 0;
+    }
     pData->m_CacheFlags=2;
     DLink *pLink=&pData->m_Link;
     pLink->m_pData=pData;
@@ -207,10 +214,13 @@ TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
     int evicted;
     return r_LoadSystemTexture(pShared,pOut?(int *)pOut:&evicted);
 }
+
 void r_FreeTexture(SharedTexture *pTexture)
 {
-    if(pTexture->m_pEngineData) r_UnloadSystemTexture(pTexture->m_pEngineData);
+    if(pTexture->m_pEngineData)
+        r_UnloadSystemTexture(pTexture->m_pEngineData);
 }
+
 DEPalette_t *r_DLinkToPalette(DLink *pLink) { return (DEPalette_t *)pLink->m_pData; }
 Colour *r_GetPaletteColors(DEPalette_t *pPalette) { return pPalette?pPalette->m_Colors:0; }
 void *r_GetPaletteUserData(DEPalette_t *pPalette) { return pPalette?pPalette->m_pRenderData:0; }
@@ -243,27 +253,27 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
     char str[200];
     HWND hWnd;
     if(!g_ClientGlob.m_bInitializingRenderer) {
-    g_ClientGlob.m_bInitializingRenderer=TRUE;
-    r_TermRender(pClientMgr,0);
-    hWnd=(HWND)dsi_GetMainWindow();
-    ShowWindow(hWnd,SW_RESTORE);
-    sc_Init(&g_SysCache,10000000);
-    memset(&init,0,sizeof(init));
-    init.m_hWnd=hWnd;
-    memcpy(&init.m_Mode,pMode,sizeof(RMode));
-    g_Render.m_hRenderDLL=LoadLibrary(pMode->m_RenderDLL);
-    if(!g_Render.m_hRenderDLL) {
-        cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
-        RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
-    }
-    setup=(RenderDLLSetupFn)GetProcAddress(g_Render.m_hRenderDLL,"RenderDLLSetup");
-    if(!setup) {
-        FreeLibrary(g_Render.m_hRenderDLL);
-        g_Render.m_hRenderDLL=0;
-        cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
-        RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
-    }
-    setup(&g_Render);
+        g_ClientGlob.m_bInitializingRenderer=TRUE;
+        r_TermRender(pClientMgr,0);
+        hWnd=(HWND)dsi_GetMainWindow();
+        ShowWindow(hWnd,SW_RESTORE);
+        sc_Init(&g_SysCache,10000000);
+        memset(&init,0,sizeof(init));
+        init.m_hWnd=hWnd;
+        memcpy(&init.m_Mode,pMode,sizeof(RMode));
+        g_Render.m_hRenderDLL=LoadLibrary(pMode->m_RenderDLL);
+        if(!g_Render.m_hRenderDLL) {
+            cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+            RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+        }
+        setup=(RenderDLLSetupFn)GetProcAddress(g_Render.m_hRenderDLL,"RenderDLLSetup");
+        if(!setup) {
+            FreeLibrary(g_Render.m_hRenderDLL);
+            g_Render.m_hRenderDLL=0;
+            cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+            RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+        }
+        setup(&g_Render);
         g_Render.m_Width=pMode->m_Width;
         g_Render.m_Height=pMode->m_Height;
         initResult=g_Render.Init(&init);
@@ -296,10 +306,14 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
             pClientMgr->BindSharedTextures();
             g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_SoftSkyTextures);
             memcpy(&g_RMode,&init.m_Mode,sizeof(RMode));
-            sprintf(str,"carddesc %s",init.m_Mode.m_InternalName); c_CommandHandler(str);
-            sprintf(str,"renderdll %s",init.m_Mode.m_RenderDLL); c_CommandHandler(str);
-            sprintf(str,"screenwidth %d",init.m_Mode.m_Width); c_CommandHandler(str);
-            sprintf(str,"screenheight %d",init.m_Mode.m_Height); c_CommandHandler(str);
+            sprintf(str,"carddesc %s",init.m_Mode.m_InternalName);
+            c_CommandHandler(str);
+            sprintf(str,"renderdll %s",init.m_Mode.m_RenderDLL);
+            c_CommandHandler(str);
+            sprintf(str,"screenwidth %d",init.m_Mode.m_Width);
+            c_CommandHandler(str);
+            sprintf(str,"screenheight %d",init.m_Mode.m_Height);
+            c_CommandHandler(str);
             con_LoadBackground();
             if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERINIT,0);
             g_ClientGlob.m_bInitializingRenderer=FALSE;
@@ -311,8 +325,10 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
 
 DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)
 {
-    if(!g_Render.m_bInitted) return DE_OK;
-    if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERTERM,0);
+    if(!g_Render.m_bInitted)
+        return DE_OK;
+    if(pClientMgr->m_pClientShell)
+        pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,LTEVENT_RENDERTERM,0);
     vid_StopVideo();
     if(!cis_RendererGoingAway() && surfaceHandling==1) {
         cm_SetupError(pClientMgr,DE_UNABLETORESTOREVIDEO);
@@ -331,36 +347,47 @@ DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)
         next=link->m_pNext;
         r_UnloadSystemTexture((TextureData *)link->m_pData);
     }
-    if(g_Render.m_PaletteList) { pal_DestroyPalMgr(g_Render.m_PaletteList); g_Render.m_PaletteList=0; }
-    if(!g_bNullRender) ClipCursor(0);
+    if(g_Render.m_PaletteList) {
+        pal_DestroyPalMgr(g_Render.m_PaletteList);
+        g_Render.m_PaletteList=0;
+    }
+    if(!g_bNullRender)
+        ClipCursor(0);
     g_Render.m_bInitted=FALSE;
     r_InitRenderStruct(FALSE);
     return DE_OK;
 }
+
 void r_BindTexture(SharedTexture *pTexture)
 {
     pTexture->m_pRenderData=0;
     pTexture->m_pEngineData=0;
-    if(g_Render.m_bInitted) g_Render.BindTexture(pTexture);
+    if(g_Render.m_bInitted)
+        g_Render.BindTexture(pTexture);
 }
+
 void r_UnbindTexture(SharedTexture *pTexture)
 {
-    if(g_Render.m_bInitted) g_Render.UnbindTexture(pTexture);
+    if(g_Render.m_bInitted)
+        g_Render.UnbindTexture(pTexture);
     if(pTexture->m_pEngineData) {
         r_UnloadSystemTexture(pTexture->m_pEngineData);
         pTexture->m_pEngineData=0;
     }
 }
+
 // OURS names for the measured palette eviction and callback adapter.
 void r_DeletePalette(DEPalette_t *pPalette)
 {
-    if(!g_Render.m_bInitted || !g_Render.QueryDeletePalette(pPalette)) return;
+    if(!g_Render.m_bInitted || !g_Render.QueryDeletePalette(pPalette))
+        return;
     pal_DeletePalette(g_Render.m_PaletteList,pPalette);
     DLink *next;
     for(DLink *link=g_SysCache.m_List.m_Head.m_pNext;link!=&g_SysCache.m_List.m_Head;link=next) {
         next=link->m_pNext;
         TextureData *pTexture=(TextureData *)link->m_pData;
-        if(pTexture->m_pPalette==pPalette) r_UnloadSystemTexture(pTexture);
+        if(pTexture->m_pPalette==pPalette)
+            r_UnloadSystemTexture(pTexture);
     }
 }
 void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette_t *,void *),void *);

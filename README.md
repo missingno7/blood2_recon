@@ -73,9 +73,13 @@ the closest version that the surviving evidence supports. The method and its dat
 - The game code matches the original 2.1 programs and the expansion completely.
 - The engine, both renderers and the sound drivers are complete as source, and all of their own functions are proven identical.
 - Work on names, types and readability continues. Every such change has to keep all matches.
-- `Client.exe` and `Server.dll` link from this source and run in the original game: a new game starts, the first level loads, and a
-  dedicated server runs a map.
-- The software renderer has not been linked or run yet; its functions are only compared one by one.
+- All programs link from this source. The linked `Client.exe`, `Server.dll` and Direct3D renderer run in the original game.
+
+**What "identical" covers.** The comparison is made function by function: every instruction, and what every address in it points to. The game
+modules are linked first, so there the finished program is what gets compared. The files of the engine, renderers and drivers are not
+identical as a whole, because nobody knows the exact list and order of files that Monolith gave to the linker, so the same functions end up
+at other addresses. What a comparison of functions cannot see is checked separately in the linked programs: global data, tables, imports,
+resources and start-up order ([linked_programs.md](docs/restoration/audits/linked_programs.md)).
 
 <!-- progress:begin -->
 
@@ -141,8 +145,8 @@ python scripts/build_all.py
 ```
 
 This compiles and links the game into `build/game`. It reads no original game file. `python scripts/build_all.py Client.exe` builds one
-program. The software renderer is not linked yet. The engine programs have no icons, version information or
-dialogs, because the repository does not have those resources yet.
+program. The icon, cursor and bitmaps of `Client.exe` are artwork of the original game and not part of this repository.
+`python scripts/link/pictures.py` takes them from your own copy; without them the program is linked without resources.
 
 ## Compare with the original
 

@@ -17,9 +17,19 @@ void gr_SetupTransformation(DVector *pPos, float *pQuat, DVector *pScale, DMatri
     if(pQuat) { quat_ConvertToMatrix(pQuat,pMat->m); }
     else { Mat_Identity(pMat); }
     if(pScale) {
-        pMat->m[0][0] *= pScale->x; pMat->m[1][0] *= pScale->x; pMat->m[2][0] *= pScale->x;
-        pMat->m[0][1] *= pScale->y; pMat->m[1][1] *= pScale->y; pMat->m[2][1] *= pScale->y;
-        pMat->m[0][2] *= pScale->z; pMat->m[1][2] *= pScale->z; pMat->m[2][2] *= pScale->z;
+        pMat->m[0][0] *= pScale->x;
+        pMat->m[1][0] *= pScale->x;
+        pMat->m[2][0] *= pScale->x;
+        pMat->m[0][1] *= pScale->y;
+        pMat->m[1][1] *= pScale->y;
+        pMat->m[2][1] *= pScale->y;
+        pMat->m[0][2] *= pScale->z;
+        pMat->m[1][2] *= pScale->z;
+        pMat->m[2][2] *= pScale->z;
     }
-    if(pPos) { pMat->m[0][3]=pPos->x; pMat->m[1][3]=pPos->y; pMat->m[2][3]=pPos->z; }
+    if(pPos) {
+        pMat->m[0][3]=pPos->x;
+        pMat->m[1][3]=pPos->y;
+        pMat->m[2][3]=pPos->z;
+    }
 }

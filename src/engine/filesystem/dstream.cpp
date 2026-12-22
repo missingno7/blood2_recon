@@ -56,7 +56,7 @@ DRESULT DStream::ReadString(char *pStr, unsigned long maxBytes)
     else
     {
         dResult = Read(pStr, len);
-        pStr[len] = 0;      // encoded [len + pStr] only with enough preceding TU context (see top)
+        pStr[len] = 0;
     }
 
     return dResult;

@@ -244,6 +244,9 @@ public:
 #define DSMEFFECT_VOLUMEFADE	1
 #define DSMEFFECT_ALL			0xFFFF
 
+// dwOptions of the create / reload functions. OURS: name.
+#define DSMOPTION_CONVERT16TO8	1
+
 
 class CDirectSoundMgrVolumeFade : public CDirectSoundMgrEffect
 {

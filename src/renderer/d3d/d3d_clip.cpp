@@ -1,20 +1,6 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: clipping/model draw unit (name uncertain); Jupiter seed headers, licence unclear.
-// 0x50f0: genuine name r_ProjectWithBias2 (Shogo Mac SW-Renderer symbol r_ProjectWithBias2<TLVertex,TCoord_NoTranslate>
-// (TLVertex*, _CVector<float>*, float, TCoord_NoTranslate*); ICL 3.0 decorates a function-template instance like a
-// plain function, so the B2 symbol is the same). OURS: written as a plain function; the body is from the d3d.ren 2.1
-// instructions. B2 callers pass the fourth formal as 0 and TCoord_NoTranslate does nothing, so the body never reads it.
-// The SDK builds compile these plain clippers. Retail uses the templates in d3d_model_draw.cpp.
-// Blood II reconstruction -- LT1 renderer (d3d.ren) polygon clippers for TLVertex polygons, one per view-frustum plane.
-// OURS (this file); the clipping body (now d3d_clipper.h) is the seeded polyclip.h (Jupiter runtime/render_a polyclip.h, LT1 form) and the
-// vertex type the seeded 3d_ops.h (Jupiter tools/shared/engine 3d_ops.h, LT1 form). d3d.ren 2.1 0x40a0-0x50d9 (ICL 3.0
-// -O2 -Qip), LithTech SDK 24.2a d3d.ren 0x97b0-0xa861 (ICL 2.4). Each clipper is called with the polygon by reference
-// (pointer, count, output cursor: the polyclip.h body uses them as variables, the binary reads and writes them through
-// the pointers) and returns 0 when the polygon is completely outside. Callers: the model/world draw code at 0x1000 and
-// 0x26d0 (inline per-flag sequences) and the flag dispatcher 0x9290 (bit 1 near, 2 far, 4 left, 8 top, 0x10 right,
-// 0x20 bottom -- the Jupiter CPLANE_*_INDEX order). The first argument is never read (the callers pass the address of a
-// distinct local each time). Plane tests and intersections are written from the binary (Talon/AVP2 has the same planes
-// with an epsilon guard and specular alpha that LT1 does not have). Names are ours.
+// r_ProjectWithBias2 (d3d.ren 2.1 0x50f0; the name is Shogo's template instance): project a point, taking depth and rhw
+// from a copy pushed along z by fBias. The fourth argument (TCoord_NoTranslate*) is not read. For the SDK images the
+// file also emits the six plain TLVertex clippers of d3d_clipper.h (SDK 0x97b0..0xa861; 2.1 0x40a0..0x50d9).
 #include "r_common.h"
 #include "ours_lt1_view_params.h"
 #include "basetypes_de.h"

@@ -1,9 +1,5 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: the draw passes over the object queues of the models and particle
-// systems (d3d.ren 2.1 0x29c10, 0x29cd0, 0x2a0b0; called from r_FlushObjectQueues, drawobjects.cpp): each entry's
-// object is drawn and the ObjectLink goes back to g_ObjectDrawBank. Part of the unit 0x29b50-0x2a23f (the model /
-// particle queue functions, the drawobjects driver and the sphere test); the per-object draw functions are in other
-// units. OURS: written from the binary; released AppHeaders dlink.h / StdLith struct_bank.h inlines; names: the
-// Jupiter pass names (d3d_DrawSolidModels ...), the per-object draw functions ours.
+// Draw passes over the model queues (d3d.ren 2.1 0x29c10, 0x29cd0), called by r_FlushObjectQueues: draw each object
+// with r_DrawModel and give the ObjectLink back to g_ObjectDrawBank. Pass names are Jupiter's.
 #include "r_slots.h"
 #include "r_object_types.h"
 #include "r_object_queues.h"

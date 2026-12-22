@@ -189,7 +189,7 @@ inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DD
 	}
 	return 1;
 }
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -635,7 +635,7 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
 
 // OURS: inferred active-view helper, analogous to the bias projection wrapper in d3d_model_draw.cpp.
 // B2 0x2e7b0 calls the shared projection at 0xaaf0. ICL expands this helper in the vertex loop,
-// but sees the projection call outside a loop here. The TransformClipProject expansion below also
+// but sees the projection call outside a loop here. The r_FullSetupPoly3 expansion below also
 // calls the shared projection. Its discarded copy leaves the reciprocal at 0x10058f98.
 inline void r_ProjectSpriteVertex(TLVertex *pVert)
 {
@@ -672,7 +672,7 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 // in-place homogeneous transform).
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
 // success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -691,7 +691,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            r_TransformFlatClipVertex(pVert, pParams);
+            r_TransformPoint(pVert, pParams);
             ++pVert;
         }
 
@@ -951,7 +951,7 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #endif
     }
 
-    if(TransformClipProject(&pVerts, &nVerts, &g_ViewParams, 0))
+    if(r_FullSetupPoly3(&pVerts, &nVerts, &g_ViewParams, 0))
     {
 #ifdef RENDERER_SOFT
         if(g_CV_DrawFlat || !g_pCurrentTexture)

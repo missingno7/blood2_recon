@@ -1,19 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: header name, packaging macro, light-type labels and this commentary. d3d_ApplyGouraudPolyLights, the dynamic
-// lights of a Gouraud-lit world polygon on its TLVertex colours, shared by the LT1 D3D world units as an external
-// inline function (formerly a plain function of d3d_clippoly.cpp).
-//
-// Evidence (d3d.ren 2.1, ICL 3.0 -O1 -Qip):
-//  - The image's one out-of-line copy, 0x9000, has a plain stack entry and lies among the panning-sky unit's kept
-//    inline copies (dl_Insert 0x8f00, d3d_GetPolyVertices 0x8f20, r_SetCurrentTexture 0x8f60, d3d_ClipPolygon 0x9290)
-//    ahead of that unit's bodies (0x9430, 0x95a0). An external non-inline function with an in-unit caller would have a
-//    -Qip register entry and stub instead (traced on 0x37050).
-//  - Its constant packet 1.0, 0.0, 255.0, 0.0, 1.0 (0x10057070..0x10057080) is repeated at the head of the units that
-//    call it but do not keep it: the sky unit (.data1 0x10057de0, ahead of its clipper packets) and the Gouraud unit
-//    (0x10058d40). Those are the discarded copies their call sites refused, compiled at the definition.
-// Packaging (OURS): consumer units include this header as is; D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp) emits it as
-// an ordinary function. The includer provides WorldPoly_t (m_nVertices +0x40), the 0x20-byte TLVertex (m_Vec, color at
-// +0x10) and DVector.
+// r_LightVerts for TLVertex polygons: add the linked dynamic lights to the vertex colours. Shared as an inline
+// function by the world units; the one kept copy is d3d.ren 2.1 0x9000, in the panning-sky unit. Its constants are
+// repeated in units that call it without keeping it (sky .data1 0x10057de0, Gouraud 0x10058d40).
+// D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp) emits it as an ordinary function. The includer provides WorldPoly_t,
+// TLVertex and DVector. Header name and macros are OURS.
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
@@ -31,13 +20,9 @@
 	#endif
 #endif
 
-// B2 RVA 0x9000 (binary-guided). Native forms each light's contribution as c - (255 - c) in floating point (fsubr
-// 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the strict r_CalcLightAdd: colours below 128
-// darken. The supplied third argument is not read; the loop count comes from WorldPoly_t +0x40. Source form as
-// r_LightVerts (d3d_worldpoly_singlepass.cpp, native code identical but for the vertex stride): AVP2
-// sibling statement order, explicit vertex pointer and unsigned countdown, ternary abs, if/else-if clamps stored after
-// all three.
-D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
+// A light adds c - (255 - c) per channel, attenuated by distance, so colours below 128 darken. unusedCount is not read:
+// the loop uses the polygon's m_nVertices. Same form as the LMVertex r_LightVerts (d3d_worldpoly_singlepass.cpp).
+D3D_WORLDPOLY_FN void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     DPlane *pPlane;

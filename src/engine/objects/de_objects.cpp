@@ -66,7 +66,7 @@ struct Node_t
 		VEC_INIT(m_Center)
 		m_Radius = 0.0f;
 		m_pFastNode = 0;
-		m_Sides[0] = m_Sides[1] = 0; // OURS recovered chained initialization: native stores side1 before side0.
+		m_Sides[0] = m_Sides[1] = 0;
 	}
 };
 
@@ -310,15 +310,8 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 }
 
 
-// de_objects.cpp -- world-model forward and inverse transforms.
-// Ownership evidence: AVP2-Reconstructed src/world/de_objects.cpp contains
-// obj_SetupWorldModelTransform (LITHTECH 0x004306c0); AVP2 and the later Jupiter source keep this
-// routine in de_objects.cpp, while MoveObject.cpp only declares/calls it. Blood II's Server.dll
-// places the routine at 0x838a immediately after the de_nodes object-link group and emits its first
-// used matrix helpers afterward. The body is the Jupiter gr_SetupWMTransform algorithm
-// (runtime/shared/src/geomroutines.cpp: MAT_SET translation matrices, rotation, forward*rotate*back),
-// written inline here with LT1 matrix helpers, as the native code (Server 0x838a, Client 0x1ce10)
-// shows. Local view field names/layout beyond existing DObject and DMatrix evidence are OURS.
+// World-model transforms rotate around the original BSP translation (Server 0x838a, Client 0x1ce10).
+// Compare Jupiter's gr_SetupWMTransform in runtime/shared/src/geomroutines.cpp.
 
 struct OriginalWorldBspTransformView
 {
@@ -328,8 +321,9 @@ struct OriginalWorldBspTransformView
 
 struct WorldDataTransformView
 {
-	void        *m_pWorldBsp;           // +0x00
+	WorldBsp    *m_pWorldBsp;           // +0x00 transformed BSP
 	OriginalWorldBspTransformView *m_pOriginalBsp; // +0x04 (target loads WorldData+4)
+	DLink       m_Link;                // +0x08 in MainWorld_t::m_WorldModelList
 };
 
 struct WorldModelTransformView

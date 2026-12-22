@@ -20,39 +20,71 @@
 DDWORD g_dwSoundMemory=0;
 static BOOL soundbuffer_GetWaveInfo(DStream*,void*,DDWORD*,DDWORD*);
 
-CSoundBuffer::CSoundBuffer() {
- m_pFileIdent=0; m_dwFlags=0; m_pFileData=0; m_dwFileSize=0; m_nSampleType=0;
- dl_InitList(&m_InstanceList); m_dwDataSize=0;
+CSoundBuffer::CSoundBuffer()
+{
+    m_pFileIdent = 0;
+    m_dwFlags = 0;
+    m_pFileData = 0;
+    m_dwFileSize = 0;
+    m_nSampleType = 0;
+    dl_InitList(&m_InstanceList);
+    m_dwDataSize = 0;
 }
-CSoundBuffer::~CSoundBuffer() { CSoundBuffer::Term(); }
-void CSoundBuffer::Term() {
- if(m_pFileIdent) m_pFileIdent->m_pData=0;
- m_pFileIdent=0;
- DLink *pCur=m_InstanceList.m_Head.m_pNext;
- while(pCur!=&m_InstanceList.m_Head) {
-  DLink *pNext=pCur->m_pNext;
-  ((CSoundInstance*)pCur->m_pData)->Term();
-  dl_RemoveAt(&m_InstanceList,pCur); dl_TieOff(pCur); pCur=pNext;
- }
- dl_InitList(&m_InstanceList); m_dwFlags=0;
- if(m_pFileData) {
-  g_dwSoundMemory-=m_dwDataSize; delete [] m_pFileData;
-  m_pFileData=0; m_dwFileSize=0;
- }
+
+CSoundBuffer::~CSoundBuffer()
+{
+    CSoundBuffer::Term();
 }
-DRESULT CSoundBuffer::Unload() {
- DLink *pCur=m_InstanceList.m_Head.m_pNext;
- while(pCur!=&m_InstanceList.m_Head) {
-  DLink *pNext=pCur->m_pNext;
-  dl_RemoveAt(&m_InstanceList,pCur); dl_TieOff(pCur); pCur=pNext;
- }
- dl_InitList(&m_InstanceList);
- if(m_pFileData) {
-  g_dwSoundMemory-=m_dwDataSize; delete [] m_pFileData;
-  m_pFileData=0; m_dwFileSize=0;
- }
- return LT_OK;
+
+void CSoundBuffer::Term()
+{
+    if (m_pFileIdent)
+        m_pFileIdent->m_pData = 0;
+    m_pFileIdent = 0;
+
+    DLink *pCur = m_InstanceList.m_Head.m_pNext;
+    while (pCur != &m_InstanceList.m_Head)
+    {
+        DLink *pNext = pCur->m_pNext;
+        ((CSoundInstance *)pCur->m_pData)->Term();
+        dl_RemoveAt(&m_InstanceList, pCur);
+        dl_TieOff(pCur);
+        pCur = pNext;
+    }
+    dl_InitList(&m_InstanceList);
+    m_dwFlags = 0;
+
+    if (m_pFileData)
+    {
+        g_dwSoundMemory -= m_dwDataSize;
+        delete [] m_pFileData;
+        m_pFileData = 0;
+        m_dwFileSize = 0;
+    }
 }
+
+DRESULT CSoundBuffer::Unload()
+{
+    DLink *pCur = m_InstanceList.m_Head.m_pNext;
+    while (pCur != &m_InstanceList.m_Head)
+    {
+        DLink *pNext = pCur->m_pNext;
+        dl_RemoveAt(&m_InstanceList, pCur);
+        dl_TieOff(pCur);
+        pCur = pNext;
+    }
+    dl_InitList(&m_InstanceList);
+
+    if (m_pFileData)
+    {
+        g_dwSoundMemory -= m_dwDataSize;
+        delete [] m_pFileData;
+        m_pFileData = 0;
+        m_dwFileSize = 0;
+    }
+    return LT_OK;
+}
+
 DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
 {
     DStream *pFileStream;

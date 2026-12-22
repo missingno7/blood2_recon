@@ -392,35 +392,46 @@ typedef struct LightTable_t
 
 struct Surface						// (A) name: the internal surface behind SurfaceData
 {
-	BYTE		m_Unk_00[0x50];
+	DVector		O, P, Q;
+	DVector		m_LMVecs[3];
+	SharedTexture	*m_pTexture;
+	DPlane		*m_pPlane;
 	DDWORD		m_Flags;			// +0x50 SURF_ [ci_SetPolyHideStatus]
 	D_WORD		m_TextureFlags;		// +0x54 [GetPolyTextureFlags]
-	D_WORD		m_Unk_56;
+	D_WORD		m_iTexture;
 	D_WORD		m_iFirstPoly;		// +0x58 [ci_GetSurfaceBounds]
+	DBYTE		m_bNoFastNodes;
+	DBYTE		m_Unknown5B;
 };
 #define SURF_INVISIBLE		(1<<2)
 
 struct SPolyVertex					// (A) name, 0x18 bytes
 {
-	DVector		*m_Vec;				// +0x00
-	BYTE		m_Unk_04[0x18 - 4];
+	DVector		*m_pPoint;
+	float		m_U, m_V, m_LMU, m_LMV;
+	DBYTE		m_Color[3];
+	DBYTE		m_FogVal;
 };
 
 struct WorldPoly					// (A) name
 {
-	BYTE		m_Unk_00[0x10];
+	DVector		m_Center;
+	float		m_Radius;
 	Surface		*m_pSurface;		// +0x10
-	BYTE		m_Unk_14[0x38 - 0x14];
-	D_WORD		m_iNextSurfacePoly;	// +0x38
-	BYTE		m_Unk_3A[0x40 - 0x3a];
+	DBYTE		m_Unknown14[0x20 - 0x14];
+	DVector		m_LMVec;
+	DBYTE		m_Unknown2C[0x34 - 0x2c];
+	DBYTE		*m_pLightmap;
+	D_WORD		m_iNextPoly;	// +0x38
+	DBYTE		m_Unknown3A[0x40 - 0x3a];
 	D_WORD		m_nVertices;		// +0x40
-	BYTE		m_Unk_42[2];
-	SPolyVertex	m_Vertices[1];		// +0x44
+	D_WORD		m_nExtraVertices;
+	SPolyVertex	m_Vertices[3];		// +0x44
 };
 
-struct WorldPolyRef					// OURS: the BSP's 0x34-byte poly records (HPOLY index)
+struct WorldPolyRef					// OURS: BSP node view used to resolve an HPOLY
 {
-	DDWORD		m_Unk_00;
+	DDWORD		m_Flags;
 	WorldPoly	*m_pPoly;			// +0x04
 	BYTE		m_Unk_08[0x34 - 8];
 };
@@ -449,10 +460,23 @@ struct FastNode_t
 
 struct CIWorldBsp
 {
-	BYTE		m_Unk_00[0x10];
-	WorldPolyRef *m_PolyRefs;		// +0x10
-	DDWORD		m_nPolyRefs;		// +0x14
-	BYTE		m_Unk_18[0x44 - 0x18];
+	DDWORD		m_MemoryUse;
+	DDWORD		m_ClientDataPos;
+	DPlane		*m_Planes;
+	DDWORD		m_nPlanes;
+	WorldPolyRef *m_Nodes;		// +0x10
+	DDWORD		m_nNodes;		// +0x14
+	FastNode_t	*m_FastNodes;
+	DDWORD		m_nFastNodes;
+	Surface		*m_Surfaces;
+	DDWORD		m_nSurfaces;
+	void		*m_LeafLists;
+	DDWORD		m_nLeafLists;
+	void		*m_Leafs;
+	DDWORD		m_nLeafs;
+	WorldPoly	**m_LeafPolies;
+	DDWORD		m_nLeafPolies;
+	DDWORD		m_LeafListDataSize;
 	Node_t		*m_RootNode;		// +0x44
 	FastNode_t	*m_FastRoot;		// +0x48
 	WorldPoly	**m_Polies;			// +0x4c
@@ -463,15 +487,18 @@ struct CIWorldData
 {
 	CIWorldBsp	*m_pWorldBsp;		// +0x00 (world space)
 	CIWorldBsp	*m_pOriginalBsp;	// +0x04 (untransformed)
+	DLink		m_Link;
 };
 
 struct CIMainWorld
 {
-	DDWORD		m_Unk_00;
+	void		*m_pSurfaceEffects;
 	CIWorldBsp	*m_pWorldBsp;		// +0x04
-	BYTE		m_Unk_08[0x2c - 8];
+	DBYTE		m_FogTable[0x24];	// FogTable_t
 	LightTable	m_LightTable;		// +0x2c
-	BYTE		m_Unk_74[0xa0 - 0x74];
+	DVector		m_ExtentsMin, m_ExtentsMax, m_ExtentsDiffInv;
+	BOOL		m_bLoaded;
+	DStream		*m_pWorldStream;
 	CIWorldData	**m_WorldModels;	// +0xa0
 	DDWORD		m_nWorldModels;		// +0xa4
 };
@@ -487,7 +514,7 @@ struct LMessageInfo
     HOBJECT     m_hSender;          // +0x14
     HOBJECT     m_hObject;          // +0x18
     DDWORD      m_MsgID;            // +0x1c
-    DVector     m_Pos;      // +0x20
+    DVector     m_Pos;            // +0x20 position for MSGTYPE_INSTANTSFX
 };
 #define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 
@@ -789,16 +816,16 @@ DRESULT Eng_CPhysicsLT::RotatePushObjects(HOBJECT hToMove, DRotation &newRot,
 // ClientCommonLT.
 // ------------------------------------------------------------------------ //
 
-// The poly an HPOLY names (world model index in the high word, 0xFFFF = the main BSP).
+// The high word identifies the world model (0xFFFF for the main BSP). The low word indexes its node list.
 inline WorldPoly* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
 {
 	CIMainWorld *pWorld;
 	CIWorldBsp *pBsp;
-	DDWORD iWorld, iPoly;
+	DDWORD iWorld, iNode;
 
 	pWorld = CIWORLD(pClientMgr->m_pCurShell->m_pWorld);
 	iWorld = hPoly >> 16;
-	iPoly = hPoly & 0xFFFF;
+	iNode = hPoly & 0xFFFF;
 	if(iWorld == 0xFFFF)
 	{
 		pBsp = pWorld->m_pWorldBsp;
@@ -811,10 +838,10 @@ inline WorldPoly* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
 		pBsp = pWorld->m_WorldModels[iWorld]->m_pWorldBsp;
 }
 
-	if(iPoly >= pBsp->m_nPolyRefs)
+	if(iNode >= pBsp->m_nNodes)
 		return DNULL;
 
-	return pBsp->m_PolyRefs[iPoly].m_pPoly;
+	return pBsp->m_Nodes[iNode].m_pPoly;
 	}
 
 DRESULT ClientCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
@@ -1280,12 +1307,12 @@ DBOOL ci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax)
 		pPoly = pBsp->m_Polies[iPoly];
 		for(i=0; i < pPoly->m_nVertices; i++)
 		{
-			pVec = pPoly->m_Vertices[i].m_Vec;
+			pVec = pPoly->m_Vertices[i].m_pPoint;
 			VEC_MIN(*pMin, *pVec, *pMin);
 			VEC_MAX(*pMax, *pVec, *pMax);
 		}
 
-		iPoly = pPoly->m_iNextSurfacePoly;
+		iPoly = pPoly->m_iNextPoly;
 	}
 
 	return DTRUE;

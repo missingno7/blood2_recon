@@ -1,6 +1,6 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source. LT1 D3D sky-object unit: the sky objects pass and its world
-// polygon callee. File, helper and private field names OURS.
-// Sky world polygons, d3d.ren 2.1 0x1a440. Sky objects, d3d.ren 2.1 0x1b9c0.
+// Sky objects: r_DrawSkyObjects (d3d.ren 2.1 0x1b9c0) draws the scene's sky world models, poly grids and sprites with
+// the sky fog range and no Z; r_DrawSkyPoly (0x1a440) draws one world polygon through the object's transform and the
+// sky view. For soft.ren the same file draws the six-face sky box. File and private field names are OURS.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_scene.h"
@@ -40,10 +40,7 @@ extern int g_CV_ShowSkySplits;
 #include "d3d_worldpoly_verts.h"
 
 #ifndef D3D_SDK242
-// The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
-// core 0x8f60: two r_InternalSetTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
-// array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
-// d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
+// Texture bind, written out inline by the 2.1 world passes (as d3d_BindWorldTexture 0xae40 / 0x8f60). Names are OURS.
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
     RTexture_t *pCur;
@@ -141,9 +138,9 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
 
 #include "d3d_clipper.h"
 
-// The camera transform of a clipped vertex (r_TransformFlatClipVertex, d3d_world_lightmap_dualpass.cpp; its kept copy is
+// The camera transform of a clipped vertex (r_TransformPoint, d3d_world_lightmap_dualpass.cpp; its kept copy is
 // 0x3b010), expanded inline here with the sky view.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -159,7 +156,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 
 // The texture unbind of the world passes (d3d_DisableTexture, d3d_drawstate.cpp; B2 keeps unit-local copies, see
 // d3d_draw.cpp), expanded inline at both of its sites here.
-inline void r_DisableSkyTexture()
+inline void r_DisableTexture()
 {
     if(g_CurTex[g_NormalTextureStage])
     {
@@ -169,10 +166,8 @@ inline void r_DisableSkyTexture()
 }
 
 #ifndef D3D_SDK242
-// OURS: sky-unit spelling of the shared d3d_clipper.h dispatcher. The original helper name and exact source
-// packaging are not recovered. Its plane order, tests and live state are the shared binary-guided implementation;
-// the live pointer aliases at the result copies reproduce this unit's native pOut/pVerts/nVerts packet order.
-// Applying this spelling globally changes protected copies in other units, so the shared header stays unchanged.
+// This unit's own spelling of the d3d_clipper.h dispatcher: the two pointer aliases at the end give the image's order
+// of the result copies, which the shared form does not. Original name and packaging unknown.
 inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
@@ -205,10 +200,9 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 
 #endif
 
-// B2 0x1a440 (stub) / 0x1a448 (register body): one world polygon of a sky world model. Build the vertices through the
-// instance transform with the light-scale-map colours, apply the polygon's dynamic lights, move them into sky view
-// space, clip against all six planes, bind (or unbind) the texture, project with the stage-0 UV scale and draw a fan.
-// Keep the post-decrement transform loop and guarded projection loop to preserve the native call sequence.
+// d3d.ren 2.1 0x1a440 / 0x1a448: one world polygon of a sky world model: transform by the instance, light, move into
+// sky view space, clip, bind the texture (or none), project with the texture scale, draw. The loop forms are needed
+// for the match.
 void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
@@ -219,7 +213,7 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
     unsigned int n;
 
     pVert=localVertices;
-    d3d_GetPolyVertices(pPoly,&source,&count);
+    r_GetPolyVertices(pPoly,&source,&count);
     for(n=count; n>0; --n)
     {
         MatVMul_H(&pVert->m_Vec,pInstanceTransform,source->m_pPoint);
@@ -236,13 +230,13 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
         ++source;
     }
     vertices=localVertices;
-    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
+    r_LightVerts(pPoly,vertices,count);
 
     pVert=vertices;
     i=count;
     while(i--)
     {
-        r_TransformFlatClipVertex(pVert,&g_SkyParams);
+        r_TransformPoint(pVert,&g_SkyParams);
         ++pVert;
     }
 
@@ -255,9 +249,9 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
         return;
 
     if(g_CV_ShowSkySplits || !pPoly->m_pSurface->m_pTexture)
-        r_DisableSkyTexture();
+        r_DisableTexture();
     else if(!r_BindSkyTexture(pPoly->m_pSurface->m_pTexture))
-        r_DisableSkyTexture();
+        r_DisableTexture();
 
     pVert=vertices;
     n=count;
@@ -296,10 +290,8 @@ struct PolyGrid_t;
 extern float g_CV_SkyFogNearZ; // B2 +52bd0
 extern float g_CV_SkyFogFarZ;  // B2 +52bcc
 
-// OURS name: back-to-front walk of a sky world model's BSP (an explicit node stack of 500 entries; leaves carry flag
-// bits 3), drawing the front-facing visible polygons through the instance transform. Expanded inline in
-// r_DrawSkyObjects; the poly call sits in this clone, which is why r_DrawSkyPoly compiles before its caller
-// (measured ICL rule: a callee called from a loop of the caller itself compiles after it).
+// Back-to-front walk of a sky world model's BSP with a 500-entry node stack, drawing the visible front-facing polygons.
+// It must stay an inline function: r_DrawSkyPoly is then compiled before its caller, as in the image.
 inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 {
     WorldBsp_t *pBsp;
@@ -401,7 +393,7 @@ void r_DrawSoftSkyBox()
     forward[3]=1;
     forward[4]=0;
     forward[5]=1;
-    const float ours_Size=50.0f;
+    const float SKYBOX_HALF_SIZE=50.0f;	// OURS name
     SkyContext *context=(SkyContext *)g_pContext;
     VEC_COPY(center, g_SkyParams.m_Pos);
     for(int i=0; i<6; i++)
@@ -410,22 +402,22 @@ void r_DrawSoftSkyBox()
         int axis=i>>1;
         if(!g_pSoftSkyTextures[i] || !d3d_SetTexture(g_pSoftSkyTextures[i],0,0)) continue;
         context->surfaces[i].m_pTexture=g_pSoftSkyTextures[i];
-        context->planes[i].m_Dist=center.x-ours_Size*sign;
+        context->planes[i].m_Dist=center.x-SKYBOX_HALF_SIZE*sign;
         SPolyVertex *v=context->faces[i]->m_Vertices;
-        float dist=-ours_Size*sign;
+        float dist=-SKYBOX_HALF_SIZE*sign;
         if(forward[i])
         {
-            r_SetVec(v[0].m_pPoint,axis,&center,dist, ours_Size, ours_Size);
-            r_SetVec(v[1].m_pPoint,axis,&center,dist,-ours_Size, ours_Size);
-            r_SetVec(v[2].m_pPoint,axis,&center,dist,-ours_Size,-ours_Size);
-            r_SetVec(v[3].m_pPoint,axis,&center,dist, ours_Size,-ours_Size);
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, SKYBOX_HALF_SIZE, SKYBOX_HALF_SIZE);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-SKYBOX_HALF_SIZE, SKYBOX_HALF_SIZE);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-SKYBOX_HALF_SIZE,-SKYBOX_HALF_SIZE);
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, SKYBOX_HALF_SIZE,-SKYBOX_HALF_SIZE);
         }
         else
         {
-            r_SetVec(v[3].m_pPoint,axis,&center,dist, ours_Size, ours_Size);
-            r_SetVec(v[2].m_pPoint,axis,&center,dist,-ours_Size, ours_Size);
-            r_SetVec(v[1].m_pPoint,axis,&center,dist,-ours_Size,-ours_Size);
-            r_SetVec(v[0].m_pPoint,axis,&center,dist, ours_Size,-ours_Size);
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, SKYBOX_HALF_SIZE, SKYBOX_HALF_SIZE);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-SKYBOX_HALF_SIZE, SKYBOX_HALF_SIZE);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-SKYBOX_HALF_SIZE,-SKYBOX_HALF_SIZE);
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, SKYBOX_HALF_SIZE,-SKYBOX_HALF_SIZE);
         }
         float w=(float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Width;
         float h=(float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Height;

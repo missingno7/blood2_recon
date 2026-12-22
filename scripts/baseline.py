@@ -141,6 +141,11 @@ def compare(old, new, log=print, moves=None, dropped=None):
         for name, (rva, slots) in a['vtables'].items():
             now = b['vtables'].get(name)
             good = lambda s: bool(s) and all(x[2] for x in s)
+            as_now = [n for n, v in b['vtables'].items() if n not in a['vtables'] and good(v[1]) and v[0] == rva and
+                      [s[:2] for s in v[1]] == [s[:2] for s in slots]]
+            if good(slots) and now is None and len(as_now) == 1:        # same address, same targets: the class was renamed
+                log('note %s: vtable %s is now %s' % (image, name, as_now[0]))
+                continue
             if good(slots) and (now is None or now[0] != rva or not good(now[1])): fail('%s: verified vtable %s changed: %s' % (image, name, now))
         for name in set(b['conflicts']) - set(a['conflicts']): fail('%s: new binding conflict %s' % (image, name))
         same = sum(b['objects'].get(k) == v for k, v in a['objects'].items())

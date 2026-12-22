@@ -15,7 +15,7 @@ void r_DrawModelTrisUnclipped(int, int);
 void r_SetModelTextureInfo(float distance, int *mode)
 {
     SharedTexture *texture = ((ModelInstance_t *)g_pInstance)->m_pSkin;
-    if(texture && g_CV_TextureModels && (g_ModelHookData.flags & MHF_USETEXTURE))
+    if(texture && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
     {
         distance += g_pModel->m_MipmapDistanceAdd;
         int level;
@@ -32,12 +32,12 @@ void r_DoModelDrawing(DMatrix *transform)
     int mode = 0;
     r_SetModelTextureInfo(g_DistToModel, &mode);
     g_nStippleShift = !g_nStippleShift;
-    if(g_ModelHookData.objectFlags & FLAG_REALLYCLOSE)
+    if(g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE)
         r_DrawModelTrisBiased(mode, 0);
     else if(g_ClipMask & 0x3f)
         r_DrawModelTrisClipped(mode, 0);
     else
         r_DrawModelTrisUnclipped(mode, 0);
-    if(g_ModelHookData.objectFlags & FLAG_REALLYCLOSE)
+    if(g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE)
         g_ViewParams.m_NearZ = 7.0f;
 }

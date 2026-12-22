@@ -55,7 +55,7 @@ static inline BYTE ReadTraverseBit()
 static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
 {
     DObject **pOut;
-    float distance; // OURS local name; staged plane distance is guided by named Shogo helpers.
+    float distance; // OURS
     pOut = pObjects;
     if(bAppend)
         pOut += nObjects;
@@ -81,7 +81,7 @@ static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, i
 static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut)
 {
     DObject **pOut;
-    float distance; // OURS local name; staged plane distance is guided by named Shogo helpers.
+    float distance; // OURS
     pOut = pObjects;
     *pnOut = 0;
     if(pObjects + nObjects >= g_pMaxStackPos)
@@ -128,9 +128,9 @@ static inline void RecurseAndCallback(VisitFastNodeView *pNode, DObject **pObjec
             }
             nObjects = 0;
         }
-        // Flag 8 is set on every loaded node, not on the NODE_IN / NODE_OUT markers of an empty side.
-        bBackVis = pNode->m_Sides[1]->m_pNode->m_Flags & 8;
-        if((pNode->m_Sides[0]->m_pNode->m_Flags & 8) && ReadTraverseBit())
+        // A side that is one of the NODE_IN / NODE_OUT markers is empty.
+        bBackVis = pNode->m_Sides[1]->m_pNode->m_Flags & NF_SPLITS;
+        if((pNode->m_Sides[0]->m_pNode->m_Flags & NF_SPLITS) && ReadTraverseBit())
         {
             pNewList = GetBacksideObjects(pNode->m_pNode->m_pPlane, pObjects, nObjects, &nNewList, bBackVis);
             if(bBackVis)
@@ -200,7 +200,7 @@ void AddServerObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 void VisitPVS(VisitPVSRequest *pRequest)
 {
     DObject *objectBuffer[5000];
-    LeafList *pList;
+    LeafList *pLeafList;
     WorldPortal_t *pPortal;
     DObject **pObjects;
     int nObjects;
@@ -213,16 +213,16 @@ void VisitPVS(VisitPVSRequest *pRequest)
     {
         for(iList = 0; iList < pRequest->m_pViewLeaf->m_nLeafLists; ++iList)
         {
-            pList = &pRequest->m_pViewLeaf->m_LeafLists[iList];
+            pLeafList = &pRequest->m_pViewLeaf->m_LeafLists[iList];
             if(iList != 0)
             {
-                pPortal = &pRequest->m_pWorldBsp->m_UserPortals[pList->m_iPortal];
+                pPortal = &pRequest->m_pWorldBsp->m_UserPortals[pLeafList->m_iPortal];
                 if(!(pPortal->m_Flags & PORTAL_OPEN))
                     continue;
                 if(!pRequest->m_PortalTest((UserPortal_t *)pPortal))
                     continue;
             }
-            g_TraverseData = pList->m_pList;
+            g_TraverseData = pLeafList->m_pList;
             g_TraverseBit = 0;
             RecurseAndCallback((VisitFastNodeView *)pRequest->m_pWorldBsp->m_FastRoot, objectBuffer, 0);
         }

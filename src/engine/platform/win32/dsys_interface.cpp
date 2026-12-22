@@ -59,44 +59,44 @@ BOOL g_bComInitialized = FALSE;
 HINSTANCE g_hResourceModule = NULL;
 
 
-	struct LTSysResultString
-	{
-		unsigned long dResult;
-		unsigned long string_id;
-	};
-	
-	LTSysResultString g_StringMap[] =
-	{
-    DE_SERVERERROR,             IDS_SERVERERROR,
-    DE_ERRORLOADINGRENDERDLL,   IDS_ERRORLOADINGRENDERDLL,
-    DE_MISSINGWORLDMODEL,       IDS_MISSINGWORLDMODEL,
-    DE_CANTLOADGAMERESOURCES,   IDS_CANTLOADGAMERESOURCES,
-    DE_CANTINITIALIZEINPUT,     IDS_CANTINITIALIZEINPUT,
-    DE_MISSINGSHELLDLL,         IDS_MISSINGSHELLDLL,
-    DE_INVALIDSHELLDLL,         IDS_INVALIDSHELLDLL,
-    DE_INVALIDSHELLDLLVERSION,  IDS_INVALIDSHELLDLLVERSION,
-    DE_CANTCREATECLIENTSHELL,   IDS_CANTCREATECLIENTSHELL,
-    DE_UNABLETOINITSOUND,       IDS_UNABLETOINITSOUND,
-    DE_MISSINGWORLDFILE,        IDS_MISSINGWORLDFILE,
-    DE_INVALIDWORLDFILE,        IDS_INVALIDWORLDFILE,
-    DE_INVALIDSERVERPACKET,     IDS_INVALIDSERVERPACKET,
-    DE_MISSINGSPRITEFILE,       IDS_MISSINGSPRITEFILE,
-    DE_INVALIDSPRITEFILE,       IDS_INVALIDSPRITEFILE,
-    DE_MISSINGMODELFILE,        IDS_MISSINGMODELFILE,
-    DE_INVALIDMODELFILE,        IDS_INVALIDMODELFILE,
-    DE_UNABLETORESTOREVIDEO,    IDS_UNABLETORESTOREVIDEO,
-    DE_MISSINGCLASS,            IDS_MISSINGCLASS,
-    DE_CANTCREATESERVERSHELL,   IDS_CANTCREATESERVERSHELL,
-    DE_INVALIDOBJECTDLLVERSION, IDS_INVALIDOBJECTDLLVERSION,
-    DE_ERRORINITTINGNETDRIVER,  IDS_ERRORINITTINGNETDRIVER,
-    DE_USERCANCELED,            IDS_USERCANCELED,
-    DE_CANTRESTOREOBJECT,       IDS_CANTRESTOREOBJECT,
-    LT_NOGAMERESOURCES,         IDS_NOGAMERESOURCES,
-    LT_ERRORCOPYINGFILE,        IDS_ERRORCOPYINGFILE,
-    LT_INVALIDNETVERSION,       IDS_INVALIDNETVERSION
-	};
+struct LTSysResultString
+{
+	unsigned long dResult;
+	unsigned long string_id;
+};
 
-	#define STRINGMAP_SIZE (sizeof(g_StringMap) / sizeof(g_StringMap[0]))
+LTSysResultString g_StringMap[] =
+{
+	DE_SERVERERROR,             IDS_SERVERERROR,
+	DE_ERRORLOADINGRENDERDLL,   IDS_ERRORLOADINGRENDERDLL,
+	DE_MISSINGWORLDMODEL,       IDS_MISSINGWORLDMODEL,
+	DE_CANTLOADGAMERESOURCES,   IDS_CANTLOADGAMERESOURCES,
+	DE_CANTINITIALIZEINPUT,     IDS_CANTINITIALIZEINPUT,
+	DE_MISSINGSHELLDLL,         IDS_MISSINGSHELLDLL,
+	DE_INVALIDSHELLDLL,         IDS_INVALIDSHELLDLL,
+	DE_INVALIDSHELLDLLVERSION,  IDS_INVALIDSHELLDLLVERSION,
+	DE_CANTCREATECLIENTSHELL,   IDS_CANTCREATECLIENTSHELL,
+	DE_UNABLETOINITSOUND,       IDS_UNABLETOINITSOUND,
+	DE_MISSINGWORLDFILE,        IDS_MISSINGWORLDFILE,
+	DE_INVALIDWORLDFILE,        IDS_INVALIDWORLDFILE,
+	DE_INVALIDSERVERPACKET,     IDS_INVALIDSERVERPACKET,
+	DE_MISSINGSPRITEFILE,       IDS_MISSINGSPRITEFILE,
+	DE_INVALIDSPRITEFILE,       IDS_INVALIDSPRITEFILE,
+	DE_MISSINGMODELFILE,        IDS_MISSINGMODELFILE,
+	DE_INVALIDMODELFILE,        IDS_INVALIDMODELFILE,
+	DE_UNABLETORESTOREVIDEO,    IDS_UNABLETORESTOREVIDEO,
+	DE_MISSINGCLASS,            IDS_MISSINGCLASS,
+	DE_CANTCREATESERVERSHELL,   IDS_CANTCREATESERVERSHELL,
+	DE_INVALIDOBJECTDLLVERSION, IDS_INVALIDOBJECTDLLVERSION,
+	DE_ERRORINITTINGNETDRIVER,  IDS_ERRORINITTINGNETDRIVER,
+	DE_USERCANCELED,            IDS_USERCANCELED,
+	DE_CANTRESTOREOBJECT,       IDS_CANTRESTOREOBJECT,
+	LT_NOGAMERESOURCES,         IDS_NOGAMERESOURCES,
+	LT_ERRORCOPYINGFILE,        IDS_ERRORCOPYINGFILE,
+	LT_INVALIDNETVERSION,       IDS_INVALIDNETVERSION
+};
+
+#define STRINGMAP_SIZE (sizeof(g_StringMap) / sizeof(g_StringMap[0]))
 
 
 void dsi_OnReturnError(int err)
@@ -110,290 +110,290 @@ void dsi_OnReturnError(int err)
 }
 
 
-	// --------------------------------------------------------------- //
-	// Internal functions.
-	// --------------------------------------------------------------- //
+// --------------------------------------------------------------- //
+// Internal functions.
+// --------------------------------------------------------------- //
 
 static BOOL dsi_LoadResourceModule()
-	{
-    g_hResourceModule = LoadLibrary("de_msg.dll");
-		return !!g_hResourceModule;
-	}
+{
+	g_hResourceModule = LoadLibrary("de_msg.dll");
+	return !!g_hResourceModule;
+}
 
-	static void dsi_UnloadResourceModule()
+static void dsi_UnloadResourceModule()
+{
+	if(g_hResourceModule)
 	{
-		if(g_hResourceModule)
-		{
-			FreeLibrary(g_hResourceModule);
-        g_hResourceModule = NULL;
-		}
+		FreeLibrary(g_hResourceModule);
+		g_hResourceModule = NULL;
 	}
+}
 
 
 DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker)
+{
+	int i;
+	unsigned long resultCode, stringID;
+	BOOL bFound;
+	DDWORD args[4], nBytes;
+	char tempBuffer[500];
+
+	pMsg[0] = 0;
+
+	if(!g_hResourceModule)
 	{
-		int i;
-		unsigned long resultCode, stringID;
-    BOOL bFound;
-    DDWORD args[4], nBytes;
-		char tempBuffer[500];
+		sprintf(pMsg, "<missing resource DLL>");
+		return LT_ERROR;
+	}
 
-		pMsg[0] = 0;
-
-		if(!g_hResourceModule)
+	// Try to find the error code.
+	bFound = FALSE;
+	resultCode = ERROR_CODE(dResult);
+	for(i=0; i < STRINGMAP_SIZE; i++)
+	{
+		if(g_StringMap[i].dResult == resultCode)
 		{
-			sprintf(pMsg, "<missing resource DLL>");
-			return LT_ERROR;
+			bFound = TRUE;
+			stringID = g_StringMap[i].string_id;
+			break;
 		}
+	}
 
-		// Try to find the error code.
-    bFound = FALSE;
-		resultCode = ERROR_CODE(dResult);
-		for(i=0; i < STRINGMAP_SIZE; i++)
-		{
-			if(g_StringMap[i].dResult == resultCode)
-			{
-            bFound = TRUE;
-				stringID = g_StringMap[i].string_id;
-				break;
-			}
-		}
-
-		if(bFound)
-		{
-			nBytes = LoadString(g_hResourceModule, stringID, tempBuffer, sizeof(tempBuffer)-1);
-			if(nBytes > 0)
-			{
-				// Format it.
-				nBytes = FormatMessage(FORMAT_MESSAGE_FROM_STRING,
-					tempBuffer,
-					0,
-					0,
-					pMsg,
-					maxMsgLen,
-					&marker
-					);
-
-				if(nBytes > 0)
-					return LT_OK;
-			}
-		}
-
-		// Ok, format the default message.
-		args[0] = resultCode;
-		nBytes = FormatMessage(FORMAT_MESSAGE_FROM_HMODULE|FORMAT_MESSAGE_ARGUMENT_ARRAY,
-			g_hResourceModule,
-			IDS_GENERIC_ERROR,
-			MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-			pMsg,
-			maxMsgLen,
-			(va_list*)args
-			);
-
+	if(bFound)
+	{
+		nBytes = LoadString(g_hResourceModule, stringID, tempBuffer, sizeof(tempBuffer)-1);
 		if(nBytes > 0)
 		{
-			return LT_OK;
-		}
-		else
-		{
-			sprintf(pMsg, "<invalid resource DLL>");
-			return LT_ERROR;
+			// Format it.
+			nBytes = FormatMessage(FORMAT_MESSAGE_FROM_STRING,
+				tempBuffer,
+				0,
+				0,
+				pMsg,
+				maxMsgLen,
+				&marker
+				);
+
+			if(nBytes > 0)
+				return LT_OK;
 		}
 	}
 
+	// Ok, format the default message.
+	args[0] = resultCode;
+	nBytes = FormatMessage(FORMAT_MESSAGE_FROM_HMODULE|FORMAT_MESSAGE_ARGUMENT_ARRAY,
+		g_hResourceModule,
+		IDS_GENERIC_ERROR,
+		MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+		pMsg,
+		maxMsgLen,
+		(va_list*)args
+		);
 
-	// --------------------------------------------------------------- //
-	// External functions.
-	// --------------------------------------------------------------- //
-
-	int dsi_Init()
+	if(nBytes > 0)
 	{
-		HRESULT hResult;
-
-    hResult = CoInitialize(NULL);
-		if(SUCCEEDED(hResult))
-		{
-        g_bComInitialized = TRUE;
-		}
-		else
-		{
-			return 1;
-		}
-
-		dm_Init();	// Memory manager.
-    ld_InitLeechBank();
-		str_Init();	// String manager.
-		df_Init();	// File manager.
-		obj_Init();	// Object manager.
-		packet_Init();
-
-		if(dsi_LoadResourceModule())
-		{
-			return 0;
-		}
-		else
-		{
-			dsi_Term();
-			return 1;
-		}
+		return LT_OK;
 	}
-
-
-	void dsi_Term()
+	else
 	{
-		packet_Term();
-		obj_Term();
-		df_Term();
-		str_Term();
-    ld_TermLeechBank();
-		dm_Term();
-
-		dsi_UnloadResourceModule();
-		
-		if(g_bComInitialized)
-		{
-			CoUninitialize();
-        g_bComInitialized = FALSE;
-		}
+		sprintf(pMsg, "<invalid resource DLL>");
+		return LT_ERROR;
 	}
+}
+
+
+// --------------------------------------------------------------- //
+// External functions.
+// --------------------------------------------------------------- //
+
+int dsi_Init()
+{
+	HRESULT hResult;
+
+	hResult = CoInitialize(NULL);
+	if(SUCCEEDED(hResult))
+	{
+		g_bComInitialized = TRUE;
+	}
+	else
+	{
+		return 1;
+	}
+
+	dm_Init();	// Memory manager.
+	ld_InitLeechBank();
+	str_Init();	// String manager.
+	df_Init();	// File manager.
+	obj_Init();	// Object manager.
+	packet_Init();
+
+	if(dsi_LoadResourceModule())
+	{
+		return 0;
+	}
+	else
+	{
+		dsi_Term();
+		return 1;
+	}
+}
+
+
+void dsi_Term()
+{
+	packet_Term();
+	obj_Term();
+	df_Term();
+	str_Term();
+	ld_TermLeechBank();
+	dm_Term();
+
+	dsi_UnloadResourceModule();
+
+	if(g_bComInitialized)
+	{
+		CoUninitialize();
+		g_bComInitialized = FALSE;
+	}
+}
 
 
 DRESULT _GetOrCopyFile(CServerMgr *pMgr, char *pTempPath, char *pFilename, char *pOutName, int outNameLen)
+{
+	ServerFileTree *pTree;
+	int status;
+	DRESULT dResult;
+	char tempFilename[MAX_PATH];
+
+	if(sf_DoesFileExist(&pMgr->m_FileMgr, pFilename, &pTree, NULL) && (df_GetTreeType(pTree->m_hFileTree) == DosTree))
 	{
-		ServerFileTree *pTree;
-		int status;
-    DRESULT dResult;
-		char tempFilename[MAX_PATH];
-		
-    if(sf_DoesFileExist(&pMgr->m_FileMgr, pFilename, &pTree, NULL) && (df_GetTreeType(pTree->m_hFileTree) == DosTree))
+		status = df_GetFullFilename(pTree->m_hFileTree, pFilename, pOutName, outNameLen);
+		ASSERT(status != 0);
+		return LT_OK;
+	}
+	else
+	{
+		sprintf(pOutName, "%s%s", pTempPath, pFilename);
+		dResult = sf_CopyFile(&pMgr->m_FileMgr, pFilename, pOutName);
+		if(dResult == LT_OK)
 		{
-			status = df_GetFullFilename(pTree->m_hFileTree, pFilename, pOutName, outNameLen);
-			ASSERT(status != 0);
 			return LT_OK;
 		}
 		else
-		{		
-			sprintf(pOutName, "%s%s", pTempPath, pFilename);
-			dResult = sf_CopyFile(&pMgr->m_FileMgr, pFilename, pOutName);
-			if(dResult == LT_OK)
+		{
+			// Try a temp file.
+			if(GetTempFileName(pTempPath, pFilename, 0, tempFilename))
 			{
-				return LT_OK;
-			}
-			else
-			{
-				// Try a temp file.
-				if(GetTempFileName(pTempPath, pFilename, 0, tempFilename))
+				dResult = sf_CopyFile(&pMgr->m_FileMgr, pFilename, tempFilename);
+				if(dResult == LT_OK)
 				{
-					dResult = sf_CopyFile(&pMgr->m_FileMgr, pFilename, tempFilename);
-					if(dResult == LT_OK)
-					{
-						strncpy(pOutName, tempFilename, outNameLen-1);
-						return LT_OK;
-					}
-					else
-					{
-						return dResult;
-					}
+					strncpy(pOutName, tempFilename, outNameLen-1);
+					return LT_OK;
 				}
 				else
 				{
 					return dResult;
 				}
 			}
+			else
+			{
+				return dResult;
+			}
 		}
 	}
+}
 
 
 DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
+{
+	char fileName[256], path[200];
+	int status, version;
+	CServerMgr *pMgr;
+	char *pDLLName;
+
+
+	pMgr = pInfo->m_pServerMgr;
+
+	// Get the temp path.
+	if(!GetTempPath(sizeof(path), path))
 	{
-		char fileName[256], path[200];
-		int status, version;
-		CServerMgr *pMgr;
-		char *pDLLName;
+		strcpy(path, ".\\");
+	}
 
-
-		pMgr = pInfo->m_pServerMgr;
-
-		// Get the temp path.
-		if(!GetTempPath(sizeof(path), path))
+	// Load the object module.
+	pDLLName = "object.lto";
+	if(_GetOrCopyFile(pMgr, path, pDLLName, fileName, sizeof(fileName)) == LT_OK)
+	{
+		status = cb_LoadModule(fileName, pMgr->m_pServerInterface, &pInfo->m_ClassModule, &version);
+		if(status == CB_NOERROR)
 		{
-			strcpy(path, ".\\");
-		}
-
-    // Load the object module.
-		pDLLName = "object.lto";
-		if(_GetOrCopyFile(pMgr, path, pDLLName, fileName, sizeof(fileName)) == LT_OK)
-		{
-        status = cb_LoadModule(fileName, pMgr->m_pServerInterface, &pInfo->m_ClassModule, &version);
-        if(status == CB_NOERROR)
-        {
-            // Load the server shell (it's in the same module).
-            status = sb_LoadModule(fileName, "ServerShell", &pInfo->m_hShellModule, SERVERSHELL_VERSION, &version);
+			// Load the server shell (it's in the same module).
+			status = sb_LoadModule(fileName, "ServerShell", &pInfo->m_hShellModule, SERVERSHELL_VERSION, &version);
 			if(status == SB_CANTFINDMODULE)
 			{
-                sm_SetupError(pMgr, DE_MISSINGSHELLDLL, fileName);
-                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_MISSINGSHELLDLL, pDLLName);
+				sm_SetupError(pMgr, DE_MISSINGSHELLDLL, fileName);
+				RETURN_ERROR_PARAM(1, LoadServerObjects, DE_MISSINGSHELLDLL, pDLLName);
 			}
 			else if(status == SB_NOTSHELLMODULE)
 			{
-                sm_SetupError(pMgr, DE_INVALIDSHELLDLL, fileName);
-                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLL, pDLLName);
+				sm_SetupError(pMgr, DE_INVALIDSHELLDLL, fileName);
+				RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLL, pDLLName);
 			}
 			else if(status == SB_VERSIONMISMATCH)
 			{
-                sm_SetupError(pMgr, DE_INVALIDSHELLDLLVERSION, fileName, version, SERVERSHELL_VERSION);
-                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLLVERSION, pDLLName);
-            }
+				sm_SetupError(pMgr, DE_INVALIDSHELLDLLVERSION, fileName, version, SERVERSHELL_VERSION);
+				RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLLVERSION, pDLLName);
+			}
 
-            sb_GetShellFunctions(pInfo->m_hShellModule, &pInfo->m_CreateServerShellFn, &pInfo->m_DeleteServerShellFn);
+			sb_GetShellFunctions(pInfo->m_hShellModule, &pInfo->m_CreateServerShellFn, &pInfo->m_DeleteServerShellFn);
 
-            // Load the server resource module.
-            if(_GetOrCopyFile(pMgr, path, "sres.dll", fileName, sizeof(fileName)) == LT_OK)
-            {
-                if(bm_BindModule(fileName, &pInfo->m_hServerResourceModule) == BIND_NOERROR)
-                    return LT_OK;
-            }
+			// Load the server resource module.
+			if(_GetOrCopyFile(pMgr, path, "sres.dll", fileName, sizeof(fileName)) == LT_OK)
+			{
+				if(bm_BindModule(fileName, &pInfo->m_hServerResourceModule) == BIND_NOERROR)
+					return LT_OK;
+			}
 
-            sb_UnloadModule(pInfo->m_hShellModule);
-            pInfo->m_hShellModule = NULL;
+			sb_UnloadModule(pInfo->m_hShellModule);
+			pInfo->m_hShellModule = NULL;
 
-					sm_SetupError(pMgr, LT_ERRORCOPYINGFILE, "sres.dll");
-					RETURN_ERROR_PARAM(1, LoadServerObjects, LT_ERRORCOPYINGFILE, "sres.dll");
-				}
+			sm_SetupError(pMgr, LT_ERRORCOPYINGFILE, "sres.dll");
+			RETURN_ERROR_PARAM(1, LoadServerObjects, LT_ERRORCOPYINGFILE, "sres.dll");
+		}
 		else if(status == CB_CANTFINDMODULE)
 		{
-            sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);
-            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);
+			sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);
+			RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);
 		}
 		else if(status == CB_NOTCLASSMODULE)
 		{
-            sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);
-            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);
-        }
-        else
-        {
-            sm_SetupError(pMgr, DE_INVALIDOBJECTDLLVERSION, pDLLName, version, SERVEROBJ_VERSION);
-            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLLVERSION, pDLLName);
-        }
+			sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);
+			RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);
 		}
 		else
 		{
-			sm_SetupError(pMgr, LT_ERRORCOPYINGFILE, pDLLName);
-			RETURN_ERROR_PARAM(1, LoadServerObjects, LT_ERRORCOPYINGFILE, pDLLName);
+			sm_SetupError(pMgr, DE_INVALIDOBJECTDLLVERSION, pDLLName, version, SERVEROBJ_VERSION);
+			RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLLVERSION, pDLLName);
 		}
 	}
+	else
+	{
+		sm_SetupError(pMgr, LT_ERRORCOPYINGFILE, pDLLName);
+		RETURN_ERROR_PARAM(1, LoadServerObjects, LT_ERRORCOPYINGFILE, pDLLName);
+	}
+}
 
 
 #ifdef DE_CLIENT_COMPILE
-		#include <io.h>
-		#include "de_memory.h"
-		#include "servermgr_lt1.h"
-		#include "clientmgr_lt1.h"
-		#include "render_host_lt1.h"
+#include <io.h>
+#include "de_memory.h"
+#include "servermgr_lt1.h"
+#include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 
-		// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
-		#define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
-		void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         // 0x16bb0
+// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
+#define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
+void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         // 0x16bb0
 #include "render_hooks.h"
 #include "effects.h"
 
@@ -401,455 +401,456 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 #include "file_ref.h"
 #include "file_codes.h"
 #include "client_filemgr.h"
-		DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
+DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
 
-		struct ShellBindModule;
-		#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
-		// shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
-		// sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
+struct ShellBindModule;
+#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
+// shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
+// sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
 
-		typedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)
-		typedef void (*FreeModeListFn)(RMode *pModes);
+typedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)
+typedef void (*FreeModeListFn)(RMode *pModes);
 
 
-		static void dsi_GetDLLModes(char *pDLLName, RMode **pMyList)
+static void dsi_GetDLLModes(char *pDLLName, RMode **pMyList)
+{
+	HINSTANCE hDLL;
+	GetSupportedModesFn getModes;
+	FreeModeListFn freeModes;
+	RMode *pMyMode;
+	RMode *pListHead, *pCur;
+
+	hDLL = LoadLibrary(pDLLName);
+	if(hDLL)
+	{
+		getModes = (GetSupportedModesFn)GetProcAddress(hDLL, "GetSupportedModes");
+		freeModes = (FreeModeListFn)GetProcAddress(hDLL, "FreeModeList");
+
+		if(getModes && freeModes)
 		{
-			HINSTANCE hDLL;
-			GetSupportedModesFn getModes;
-			FreeModeListFn freeModes;
-			RMode *pMyMode;
-			RMode *pListHead, *pCur;
+			pListHead = getModes();
 
-			hDLL = LoadLibrary(pDLLName);
-			if(hDLL)
-			{
-				getModes = (GetSupportedModesFn)GetProcAddress(hDLL, "GetSupportedModes");
-				freeModes = (FreeModeListFn)GetProcAddress(hDLL, "FreeModeList");
-				
-				if(getModes && freeModes)
-				{
-					pListHead = getModes();
-					
-					// Copy the mode list.
-					pCur = pListHead;
-					while(pCur)
-					{
-						pMyMode = (RMode*)dalloc(sizeof(RMode));
-						memcpy(pMyMode, pCur, sizeof(RMode));
-						strncpy(pMyMode->m_RenderDLL, pDLLName, sizeof(pMyMode->m_RenderDLL)-1);
-
-						pMyMode->m_pNext = *pMyList;
-						*pMyList = pMyMode;
-						
-						pCur = pCur->m_pNext;
-					}						
-				
-					freeModes(pListHead);
-				}
-
-				FreeLibrary(hDLL);
-			}
-		}
-
-
-		RMode* dsi_GetRenderModes()
-		{
-			RMode *pList;
-			_finddata_t data;
-			long handle, status;
-
-
-			pList = NULL;
-
-			handle = status = _findfirst("*.ren", &data);
-			while(status != -1)
-			{
-				if(!(data.attrib & _A_SUBDIR))
-				{
-					dsi_GetDLLModes(data.name, &pList);
-				}
-
-				status = _findnext(handle, &data);
-			}
-
-			return pList;
-		}
-
-
-		void dsi_RelinquishRenderModes(RMode *pMode)
-		{
-			RMode *pCur, *pNext;
-
-			pCur = pMode;
+			// Copy the mode list.
+			pCur = pListHead;
 			while(pCur)
 			{
-				pNext = pCur->m_pNext;
-				dfree(pCur);
-				pCur = pNext;
+				pMyMode = (RMode*)dalloc(sizeof(RMode));
+				memcpy(pMyMode, pCur, sizeof(RMode));
+				strncpy(pMyMode->m_RenderDLL, pDLLName, sizeof(pMyMode->m_RenderDLL)-1);
+
+				pMyMode->m_pNext = *pMyList;
+				*pMyList = pMyMode;
+
+				pCur = pCur->m_pNext;
 			}
+
+			freeModes(pListHead);
 		}
 
+		FreeLibrary(hDLL);
+	}
+}
 
-		DRESULT dsi_GetRenderMode(RMode *pMode)
+
+RMode* dsi_GetRenderModes()
+{
+	RMode *pList;
+	_finddata_t data;
+	long handle, status;
+
+
+	pList = NULL;
+
+	handle = status = _findfirst("*.ren", &data);
+	while(status != -1)
+	{
+		if(!(data.attrib & _A_SUBDIR))
 		{
-			memcpy(pMode, &g_RMode, sizeof(RMode));
+			dsi_GetDLLModes(data.name, &pList);
+		}
+
+		status = _findnext(handle, &data);
+	}
+
+	return pList;
+}
+
+
+void dsi_RelinquishRenderModes(RMode *pMode)
+{
+	RMode *pCur, *pNext;
+
+	pCur = pMode;
+	while(pCur)
+	{
+		pNext = pCur->m_pNext;
+		dfree(pCur);
+		pCur = pNext;
+	}
+}
+
+
+DRESULT dsi_GetRenderMode(RMode *pMode)
+{
+	memcpy(pMode, &g_RMode, sizeof(RMode));
+	return LT_OK;
+}
+
+
+DRESULT dsi_SetRenderMode(RMode *pMode)
+{
+	RMode currentMode;
+	char message[256];
+
+	if(r_TermRender(g_pClientMgr, 1) != LT_OK)
+	{
+		dsi_SetupMessage(message, sizeof(message)-1, DE_UNABLETORESTOREVIDEO, NULL);
+		dsi_OnClientShutdown( message );
+		RETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);
+	}
+
+	memcpy(&currentMode, &g_RMode, sizeof(RMode));
+
+	// Try to set the new mode.
+	if(r_InitRender(g_pClientMgr, pMode) != LT_OK)
+	{
+		// Ok, try to restore the old mode.
+		if(r_InitRender(g_pClientMgr, &currentMode) != LT_OK)
+		{
+			RETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);
+		}
+
+		RETURN_ERROR(1, SetRenderMode, LT_KEPTSAMEMODE);
+	}
+
+	g_ClientGlob.m_bRendererShutdown = FALSE;
+	return LT_OK;
+}
+
+
+DRESULT dsi_ShutdownRender(DDWORD flags)
+{
+	r_TermRender(g_pClientMgr, 1);
+
+	if(flags & RSHUTDOWN_MINIMIZEWINDOW)
+	{
+		ShowWindow(g_ClientGlob.m_hMainWnd, SW_MINIMIZE);
+	}
+
+	if(flags & RSHUTDOWN_HIDEWINDOW)
+	{
+		ShowWindow(g_ClientGlob.m_hMainWnd, SW_HIDE);
+	}
+
+	g_ClientGlob.m_bRendererShutdown = TRUE;
+	return LT_OK;
+}
+
+
+DRESULT _GetOrCopyClientFile(CClientMgr *pMgr, char *pTempPath, char *pFilename, char *pOutName, int outNameLen)
+{
+	FileIdentifier_t *pIdent;
+	FileRef_t ref;
+	int status;
+	DRESULT dResult;
+	char tempFilename[MAX_PATH];
+
+
+	ref.m_FileType = FILE_ANYFILE;
+	ref.m_pFilename = pFilename;
+	pIdent = cf_GetFileIdentifier(pMgr->m_hFileMgr, &ref, TYPECODE_DLL);
+	if(pIdent && ((df_GetTreeType(pIdent->m_hFileTree) == DosTree)))
+	{
+		status = df_GetFullFilename(pIdent->m_hFileTree, pFilename, pOutName, outNameLen);
+		ASSERT(status != 0);
+		return LT_OK;
+	}
+	else
+	{
+		sprintf(pOutName, "%s%s", pTempPath, pFilename);
+		dResult = cf_CopyFile(pMgr->m_hFileMgr, pFilename, pOutName);
+		if(dResult == LT_OK)
+		{
 			return LT_OK;
 		}
-
-
-		DRESULT dsi_SetRenderMode(RMode *pMode)
+		else
 		{
-			RMode currentMode;
-			char message[256];
-			
-			if(r_TermRender(g_pClientMgr, 1) != LT_OK)
+			// Try a temp file.
+			if(GetTempFileName(pTempPath, pFilename, 0, tempFilename))
 			{
-				dsi_SetupMessage(message, sizeof(message)-1, DE_UNABLETORESTOREVIDEO, NULL);
-				dsi_OnClientShutdown( message );
-				RETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);
-			}
-
-			memcpy(&currentMode, &g_RMode, sizeof(RMode));
-
-			// Try to set the new mode.
-			if(r_InitRender(g_pClientMgr, pMode) != LT_OK)
-			{
-				// Ok, try to restore the old mode.
-				if(r_InitRender(g_pClientMgr, &currentMode) != LT_OK)
-				{
-					RETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);
-				}
-
-				RETURN_ERROR(1, SetRenderMode, LT_KEPTSAMEMODE);
-			}
-
-			g_ClientGlob.m_bRendererShutdown = FALSE;
-			return LT_OK;
-		}
-
-		
-		DRESULT dsi_ShutdownRender(DDWORD flags)
-		{
-			r_TermRender(g_pClientMgr, 1);
-
-			if(flags & RSHUTDOWN_MINIMIZEWINDOW)
-			{
-				ShowWindow(g_ClientGlob.m_hMainWnd, SW_MINIMIZE);
-			}
-
-	   		if(flags & RSHUTDOWN_HIDEWINDOW)
-			{
-				ShowWindow(g_ClientGlob.m_hMainWnd, SW_HIDE);
-			}
-
-			g_ClientGlob.m_bRendererShutdown = TRUE;
-			return LT_OK;
-		}
-
-	
-		DRESULT _GetOrCopyClientFile(CClientMgr *pMgr, char *pTempPath, char *pFilename, char *pOutName, int outNameLen)
-		{
-			FileIdentifier_t *pIdent;
-			FileRef_t ref;
-			int status;
-			DRESULT dResult;
-			char tempFilename[MAX_PATH];
-
-						
-			ref.m_FileType = FILE_ANYFILE;
-			ref.m_pFilename = pFilename;
-			pIdent = cf_GetFileIdentifier(pMgr->m_hFileMgr, &ref, TYPECODE_DLL);
-			if(pIdent && ((df_GetTreeType(pIdent->m_hFileTree) == DosTree)))
-			{
-				status = df_GetFullFilename(pIdent->m_hFileTree, pFilename, pOutName, outNameLen);
-				ASSERT(status != 0);
-				return LT_OK;
-			}
-			else
-			{
-				sprintf(pOutName, "%s%s", pTempPath, pFilename);
-				dResult = cf_CopyFile(pMgr->m_hFileMgr, pFilename, pOutName);
+				dResult = cf_CopyFile(pMgr->m_hFileMgr, pFilename, tempFilename);
 				if(dResult == LT_OK)
 				{
+					strncpy(pOutName, tempFilename, outNameLen-1);
 					return LT_OK;
 				}
 				else
 				{
-					// Try a temp file.
-					if(GetTempFileName(pTempPath, pFilename, 0, tempFilename))
-					{
-						dResult = cf_CopyFile(pMgr->m_hFileMgr, pFilename, tempFilename);
-						if(dResult == LT_OK)
-						{
-							strncpy(pOutName, tempFilename, outNameLen-1);
-							return LT_OK;
-						}
-						else
-						{
-							return dResult;
-						}
-					}
-					else
-					{
-						return dResult;
-					}
+					return dResult;
 				}
-			}
-		}
-
-
-		DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
-		{
-			char fileName[256], path[200];
-			int status, version;
-			DRESULT dResult;
-			CreateClientShellFn createFn;
-			DeleteClientShellFn deleteFn;
-
-
-			pClientMgr->m_hClientResourceModule = NULL;
-			pClientMgr->m_hShellModule = NULL;
-
-			// Get the temp path.
-			if(!GetTempPath(sizeof(path), path))
-			{
-				strcpy(path, ".\\");
-			}
-
-			// Setup the cshell.dll.
-			dResult = _GetOrCopyClientFile(pClientMgr, path, "cshell.dll", fileName, sizeof(fileName));
-			if(dResult != LT_OK)
-			{
-				cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cshell.dll");
-				RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cshell.dll");
-			}
-
-			status = sb_LoadModule(fileName, "ClientShell", &pClientMgr->m_hShellModule, CLIENTSHELL_VERSION, &version);
-
-			// Get clientres.dll out of this directory..
-			if(status == SB_NOERROR)
-			{
-				// Try to setup cres.dll.
-				dResult = _GetOrCopyClientFile(pClientMgr, path, "cres.dll", fileName, sizeof(fileName));
-				if((dResult == LT_OK) &&
-					(bm_BindModule(fileName, &pClientMgr->m_hClientResourceModule) == BIND_NOERROR))
-				{
-				}
-				else
-				{
-					sb_UnloadModule(pClientMgr->m_hShellModule);
-					pClientMgr->m_hShellModule = NULL;
-					cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cres.dll");
-					RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cres.dll");
-				}
-
-				// Try to create a client shell.
-				sb_GetShellFunctions(pClientMgr->m_hShellModule, (CreateServerShellFn*)&createFn, (DeleteServerShellFn*)&deleteFn);
-
-				pClientMgr->m_pClientShell = createFn((ClientDE*)pClientMgr->m_pClientDE);
-				if(!pClientMgr->m_pClientShell)
-				{
-					RETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);
-				}
-
-				ee_InitSurfaceEffects(pClientMgr);
-				return LT_OK;
-			}
-			else if(status == SB_CANTFINDMODULE)
-			{
-				cm_SetupError(pClientMgr, DE_MISSINGSHELLDLL, "cshell.dll");
-				RETURN_ERROR(1, InitClientShellDE, DE_MISSINGSHELLDLL);
-			}
-			else if(status == SB_NOTSHELLMODULE)
-			{
-				cm_SetupError(pClientMgr, DE_INVALIDSHELLDLL, "cshell.dll");
-				RETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLL);
-			}
-			else// if(status == SB_VERSIONMISMATCH)
-			{
-				cm_SetupError(pClientMgr, DE_INVALIDSHELLDLLVERSION, "cshell.dll", version, CLIENTSHELL_VERSION);
-				RETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLLVERSION);
-			}
-		}
-
-
-		void dsi_OnMemoryFailure()
-		{
-			longjmp(g_ClientGlob.m_MemoryJmp, 1);
-		}
-
-
-		// Client-only functions.
-		void dsi_ClientSleep(DDWORD ms)
-			{
-				Sleep(ms);
-			}
-
-		BOOL dsi_IsInputEnabled()
-		{
-			return g_ClientGlob.m_bInputEnabled;
-		}
-
-		WORD dsi_NumKeyDowns()
-		{
-			return g_ClientGlob.m_nKeyDowns;
-		}
-
-		WORD dsi_NumKeyUps()
-		{
-			return g_ClientGlob.m_nKeyUps;
-		}
-
-		DDWORD dsi_GetKeyDown(DDWORD i)
-		{
-			ASSERT(i < MAX_KEYBUFFER);
-			return g_ClientGlob.m_KeyDowns[i];
-		}
-
-		DDWORD dsi_GetKeyDownRep(DDWORD i)
-		{
-			ASSERT(i < MAX_KEYBUFFER);
-			return g_ClientGlob.m_KeyDownReps[i];
-		}
-
-		DDWORD dsi_GetKeyUp(DDWORD i)
-		{
-			ASSERT(i < MAX_KEYBUFFER);
-			return g_ClientGlob.m_KeyUps[i];
-		}
-
-		void dsi_ClearKeyDowns()
-		{
-			g_ClientGlob.m_nKeyDowns=0;
-		}
-
-		void dsi_ClearKeyUps()
-		{
-			g_ClientGlob.m_nKeyUps=0;
-		}
-
-		void dsi_ClearKeyMessages()
-		{
-			MSG msg;
-			int i;
-
-			for (i = 0; i < 500; i++)
-			{
-				if (!PeekMessage(&msg, g_ClientGlob.m_hMainWnd, WM_KEYDOWN, WM_KEYDOWN, PM_REMOVE))
-				{
-					break;
-				}
-			}
-
-			for (i = 0; i < 500; i++)
-			{
-				if (!PeekMessage(&msg, g_ClientGlob.m_hMainWnd, WM_KEYUP, WM_KEYUP, PM_REMOVE))
-				{
-					break;
-				}
-			}
-		}
-
-		BOOL dsi_IsConsoleUp()
-		{
-			return g_ClientGlob.m_bIsConsoleUp;
-		}
-
-		void dsi_SetConsoleUp(BOOL bUp)
-		{
-			g_ClientGlob.m_bIsConsoleUp = bUp;
-		}
-
-		BOOL dsi_IsClientActive()
-		{
-			return g_ClientGlob.m_bClientActive;
-		}
-
-		void dsi_OnClientShutdown( char *pMsg )
-		{
-			if( pMsg && pMsg[0] )
-			{
-				strncpy( g_ClientGlob.m_ExitMessage, pMsg, sizeof( g_ClientGlob.m_ExitMessage ) - 1 );
-				g_ClientGlob.m_ExitMessage[ sizeof( g_ClientGlob.m_ExitMessage ) - 1 ] = '\0';
 			}
 			else
 			{
-				g_ClientGlob.m_ExitMessage[0] = '\0';
-			}
-
-			if(	g_ClientGlob.m_bProcessWindowMessages )
-			{
-				PostQuitMessage(0);
+				return dResult;
 			}
 		}
+	}
+}
 
 
+DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
+{
+	char fileName[256], path[200];
+	int status, version;
+	DRESULT dResult;
+	CreateClientShellFn createFn;
+	DeleteClientShellFn deleteFn;
 
-		void dsi_PrintToConsole(char *pMsg, ...)
+
+	pClientMgr->m_hClientResourceModule = NULL;
+	pClientMgr->m_hShellModule = NULL;
+
+	// Get the temp path.
+	if(!GetTempPath(sizeof(path), path))
+	{
+		strcpy(path, ".\\");
+	}
+
+	// Setup the cshell.dll.
+	dResult = _GetOrCopyClientFile(pClientMgr, path, "cshell.dll", fileName, sizeof(fileName));
+	if(dResult != LT_OK)
+	{
+		cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cshell.dll");
+		RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cshell.dll");
+	}
+
+	status = sb_LoadModule(fileName, "ClientShell", &pClientMgr->m_hShellModule, CLIENTSHELL_VERSION, &version);
+
+	// Get clientres.dll out of this directory..
+	if(status == SB_NOERROR)
+	{
+		// Try to setup cres.dll.
+		dResult = _GetOrCopyClientFile(pClientMgr, path, "cres.dll", fileName, sizeof(fileName));
+		if((dResult == LT_OK) &&
+			(bm_BindModule(fileName, &pClientMgr->m_hClientResourceModule) == BIND_NOERROR))
 		{
-			char msg[500];
-			va_list marker;
+		}
+		else
+		{
+			sb_UnloadModule(pClientMgr->m_hShellModule);
+			pClientMgr->m_hShellModule = NULL;
+			cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cres.dll");
+			RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cres.dll");
+		}
 
-			va_start(marker, pMsg);
+		// Try to create a client shell.
+		sb_GetShellFunctions(pClientMgr->m_hShellModule, (CreateServerShellFn*)&createFn, (DeleteServerShellFn*)&deleteFn);
+
+		pClientMgr->m_pClientShell = createFn((ClientDE*)pClientMgr->m_pClientDE);
+		if(!pClientMgr->m_pClientShell)
+		{
+			RETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);
+		}
+
+		ee_InitSurfaceEffects(pClientMgr);
+		return LT_OK;
+	}
+	else if(status == SB_CANTFINDMODULE)
+	{
+		cm_SetupError(pClientMgr, DE_MISSINGSHELLDLL, "cshell.dll");
+		RETURN_ERROR(1, InitClientShellDE, DE_MISSINGSHELLDLL);
+	}
+	else if(status == SB_NOTSHELLMODULE)
+	{
+		cm_SetupError(pClientMgr, DE_INVALIDSHELLDLL, "cshell.dll");
+		RETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLL);
+	}
+	else// if(status == SB_VERSIONMISMATCH)
+	{
+		cm_SetupError(pClientMgr, DE_INVALIDSHELLDLLVERSION, "cshell.dll", version, CLIENTSHELL_VERSION);
+		RETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLLVERSION);
+	}
+}
+
+
+void dsi_OnMemoryFailure()
+{
+	longjmp(g_ClientGlob.m_MemoryJmp, 1);
+}
+
+
+// Client-only functions.
+void dsi_ClientSleep(DDWORD ms)
+{
+	Sleep(ms);
+}
+
+BOOL dsi_IsInputEnabled()
+{
+	return g_ClientGlob.m_bInputEnabled;
+}
+
+WORD dsi_NumKeyDowns()
+{
+	return g_ClientGlob.m_nKeyDowns;
+}
+
+WORD dsi_NumKeyUps()
+{
+	return g_ClientGlob.m_nKeyUps;
+}
+
+DDWORD dsi_GetKeyDown(DDWORD i)
+{
+	ASSERT(i < MAX_KEYBUFFER);
+	return g_ClientGlob.m_KeyDowns[i];
+}
+
+DDWORD dsi_GetKeyDownRep(DDWORD i)
+{
+	ASSERT(i < MAX_KEYBUFFER);
+	return g_ClientGlob.m_KeyDownReps[i];
+}
+
+DDWORD dsi_GetKeyUp(DDWORD i)
+{
+	ASSERT(i < MAX_KEYBUFFER);
+	return g_ClientGlob.m_KeyUps[i];
+}
+
+void dsi_ClearKeyDowns()
+{
+	g_ClientGlob.m_nKeyDowns=0;
+}
+
+void dsi_ClearKeyUps()
+{
+	g_ClientGlob.m_nKeyUps=0;
+}
+
+void dsi_ClearKeyMessages()
+{
+	MSG msg;
+	int i;
+
+	for (i = 0; i < 500; i++)
+	{
+		if (!PeekMessage(&msg, g_ClientGlob.m_hMainWnd, WM_KEYDOWN, WM_KEYDOWN, PM_REMOVE))
+		{
+			break;
+		}
+	}
+
+	for (i = 0; i < 500; i++)
+	{
+		if (!PeekMessage(&msg, g_ClientGlob.m_hMainWnd, WM_KEYUP, WM_KEYUP, PM_REMOVE))
+		{
+			break;
+		}
+	}
+}
+
+BOOL dsi_IsConsoleUp()
+{
+	return g_ClientGlob.m_bIsConsoleUp;
+}
+
+void dsi_SetConsoleUp(BOOL bUp)
+{
+	g_ClientGlob.m_bIsConsoleUp = bUp;
+}
+
+BOOL dsi_IsClientActive()
+{
+	return g_ClientGlob.m_bClientActive;
+}
+
+// Save the exit message before the window thread handles the quit request.
+void dsi_OnClientShutdown( char *pMsg )
+{
+	if( pMsg && pMsg[0] )
+	{
+		strncpy( g_ClientGlob.m_ExitMessage, pMsg, sizeof( g_ClientGlob.m_ExitMessage ) - 1 );
+		g_ClientGlob.m_ExitMessage[ sizeof( g_ClientGlob.m_ExitMessage ) - 1 ] = '\0';
+	}
+	else
+	{
+		g_ClientGlob.m_ExitMessage[0] = '\0';
+	}
+
+	if(	g_ClientGlob.m_bProcessWindowMessages )
+	{
+		PostQuitMessage(0);
+	}
+}
+
+
+
+void dsi_PrintToConsole(char *pMsg, ...)
+{
+	char msg[500];
+	va_list marker;
+
+	va_start(marker, pMsg);
 	vsprintf(msg, pMsg, marker);
-			va_end(marker);
+	va_end(marker);
 
-			con_PrintString(CONRGB(255,255,0), 0, msg);
-		}
+	con_PrintString(CONRGB(255,255,0), 0, msg);
+}
 
-		void* dsi_GetInstanceHandle()
-		{
-			return (void*)g_ClientGlob.m_hInstance;
-		}
+void* dsi_GetInstanceHandle()
+{
+	return (void*)g_ClientGlob.m_hInstance;
+}
 
-		void* dsi_GetMainWindow()
-		{
-			return (void*)g_ClientGlob.m_hMainWnd;
-		}
+void* dsi_GetMainWindow()
+{
+	return (void*)g_ClientGlob.m_hMainWnd;
+}
 
-		DRESULT dsi_DoErrorMessage(char *pMessage)
-		{
-			con_PrintString(CONRGB(255,255,255), 0, pMessage);
-			
-			if(!g_Render.m_bInitted)
-			{
-				MessageBox(g_ClientGlob.m_hMainWnd, pMessage, g_ClientGlob.m_WndCaption, MB_OK);
-			}
+DRESULT dsi_DoErrorMessage(char *pMessage)
+{
+	con_PrintString(CONRGB(255,255,255), 0, pMessage);
 
-			return LT_OK;
-		}
+	if(!g_Render.m_bInitted)
+	{
+		MessageBox(g_ClientGlob.m_hMainWnd, pMessage, g_ClientGlob.m_WndCaption, MB_OK);
+	}
 
-		void dsi_MessageBox(const char *pMessage, const char *pTitle)
-		{
-			int i;
-			i = MessageBox(g_ClientGlob.m_hMainWnd, pMessage, pTitle, MB_OK);
-		}
+	return LT_OK;
+}
 
-	#else
-		void dsi_PrintToConsole(char *pMsg, ...)
-		{
-			va_list marker;
-			char msg[1000];
+void dsi_MessageBox(const char *pMessage, const char *pTitle)
+{
+	int i;
+	i = MessageBox(g_ClientGlob.m_hMainWnd, pMessage, pTitle, MB_OK);
+}
 
-			if(g_pServerMgr && g_pServerMgr->m_pServerAppHandler)
-			{
-				va_start(marker, pMsg);
-	vsprintf(msg, pMsg, marker);
-				va_end(marker);
+#else
+void dsi_PrintToConsole(char *pMsg, ...)
+{
+	va_list marker;
+	char msg[1000];
 
-				g_pServerMgr->m_pServerAppHandler->ConsoleOutputFn(msg);
-			}
-		}
+	if(g_pServerMgr && g_pServerMgr->m_pServerAppHandler)
+	{
+		va_start(marker, pMsg);
+		vsprintf(msg, pMsg, marker);
+		va_end(marker);
+
+		g_pServerMgr->m_pServerAppHandler->ConsoleOutputFn(msg);
+	}
+}
 
 
-		void dsi_OnMemoryFailure()
-		{
-			if(g_pServerMgr && g_pServerMgr->m_pServerAppHandler)
-			{
-				g_pServerMgr->m_pServerAppHandler->OutOfMemory();
-			}
+void dsi_OnMemoryFailure()
+{
+	if(g_pServerMgr && g_pServerMgr->m_pServerAppHandler)
+	{
+		g_pServerMgr->m_pServerAppHandler->OutOfMemory();
+	}
 
-			MessageBox(GetDesktopWindow(), "Out of memory", "LithTech", MB_OK);
-			exit(2222);
-		}
-	#endif
+	MessageBox(GetDesktopWindow(), "Out of memory", "LithTech", MB_OK);
+	exit(2222);
+}
+#endif

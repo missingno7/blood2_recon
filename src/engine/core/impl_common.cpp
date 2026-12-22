@@ -493,9 +493,9 @@ void ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)
 	VEC_COPY(*pPerp, *pRef);
 
 	// Are pRef and pVec the same?  If not, we can exit.
-		dot = VEC_DOT(*pVec, *pPerp);
-		if(dot > 0.99f || dot < -0.99f)
-		{
+	dot = VEC_DOT(*pVec, *pPerp);
+	if(dot > 0.99f || dot < -0.99f)
+	{
 		// Try to modify it as little as possible.
 		pPerp->x += 5.0f;
 		pPerp->y += 5.0f;
@@ -564,11 +564,11 @@ int ci_GetSphereBSPStatus(Node_t *pRoot, DVector *pCenter, float radius)
 		dist = VEC_DOT(pRoot->m_pPlane->m_Normal, *pCenter) - pRoot->m_pPlane->m_Dist;
 		if(dist > radius)
 		{
-		pRoot = pRoot->m_Sides[1];
-	}
+			pRoot = pRoot->m_Sides[1];
+		}
 		else if(dist < -radius)
 		{
-			pRoot = *(pRoot->m_Sides);
+			pRoot = pRoot->m_Sides[0];
 		}
 		else
 		{
@@ -577,9 +577,9 @@ int ci_GetSphereBSPStatus(Node_t *pRoot, DVector *pCenter, float radius)
 
 			*pStackPos = pRoot->m_Sides[0];
 			pStackPos++;
-		pRoot = pRoot->m_Sides[1];
+			pRoot = pRoot->m_Sides[1];
+		}
 	}
-}
 }
 
 int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint)
@@ -777,8 +777,12 @@ inline void _CMatrix<T>::SetupRot(_CVector<T> vec, T amount)
 	c = Math::Cos(amount);
 	t = 1.0f - c;
 
-	tx = t * vec.x;	ty = t * vec.y;	tz = t * vec.z;
-	sx = s * vec.x;	sy = s * vec.y;	sz = s * vec.z;
+	tx = t * vec.x;
+	ty = t * vec.y;
+	tz = t * vec.z;
+	sx = s * vec.x;
+	sy = s * vec.y;
+	sz = s * vec.z;
 
 	El(0, 0) = tx*vec.x + c;
 	El(1, 0) = tx*vec.y + sz;
@@ -792,9 +796,13 @@ inline void _CMatrix<T>::SetupRot(_CVector<T> vec, T amount)
 	El(1, 2) = ty*vec.z - sx;
 	El(2, 2) = tz*vec.z + c;
 
-    El(3, 0) = 0.0f;     El(3, 1) = 0.0f;     El(3, 2) = 0.0f;
-    El(0, 3) = 0.0f;     El(1, 3) = 0.0f;     El(2, 3) = 0.0f;
-    El(3, 3) = 1.0f;
+	El(3, 0) = 0.0f;
+	El(3, 1) = 0.0f;
+	El(3, 2) = 0.0f;
+	El(0, 3) = 0.0f;
+	El(1, 3) = 0.0f;
+	El(2, 3) = 0.0f;
+	El(3, 3) = 1.0f;
 }
 
 template<class T>
@@ -905,7 +913,9 @@ void ic_WriteCompressVector(CPacket *pPacket, DVector *pVal)
 
 	// Pick X as the coord with largest mag...
 	fAbsVec = ( float )fabs( pVal->x );
-	fA = pVal->x;	fB = pVal->y;	fC = pVal->z;
+	fA = pVal->x;
+	fB = pVal->y;
+	fC = pVal->z;
 	fAbsA = fAbsVec;
 	order = 0;
 
@@ -1498,9 +1508,12 @@ void _COrientationA<T>::GetRotation(_CMatrix<T> &mat)
 {
 	T yc, ys, pc, ps, rc, rs;
 
-	yc = Math::Cos(m_Yaw);		ys = Math::Sin(m_Yaw);
-	pc = Math::Cos(m_Pitch);	ps = Math::Sin(m_Pitch);
-	rc = Math::Cos(m_Roll);	rs = Math::Sin(m_Roll);
+	yc = Math::Cos(m_Yaw);
+	ys = Math::Sin(m_Yaw);
+	pc = Math::Cos(m_Pitch);
+	ps = Math::Sin(m_Pitch);
+	rc = Math::Cos(m_Roll);
+	rs = Math::Sin(m_Roll);
 
 	mat[0] = rc*yc + rs*ps*ys;
 	mat[1] = -rs*yc + rc*ps*ys;

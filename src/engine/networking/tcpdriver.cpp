@@ -10,6 +10,7 @@
 #include <winsock2.h>
 #include <mmsystem.h>
 #define __PACKET_ACCESSORS__       // OURS: packet.h TU-context guard (Shogo debug: ReadByte/WriteByte wrappers)
+#define __NETMGR_POLYMORPHIC_SERVICE__ // OURS: driver service objects have a virtual destructor.
 #include "netmgr.h"
 #include "libraries/stdlith/renderer/Dynarray.h"
 #include "debug_output.h"
@@ -63,17 +64,7 @@ public:
     SOCKET m_socket;    // BC
     BOOL connected;     // C0
 };
-// OURS: TU-local polymorphic view of the genuine BaseService (Jupiter runtime / AVP2 netmgr.h:
-// virtual ~BaseService() {}, m_pDriver). Native has ONE such vtable (Server 0x10042420) used by the
-// TCP service member and by the DirectPlay service destructor phase, so tcpdriver.cpp and
-// DPlayDriver2.cpp declare the same class. The shared netmgr_lt1.h view stays non-polymorphic:
-// Keep this view local: sharing it changes compiler declaration context.
-class OursBaseService
-{
-public:
-    virtual ~OursBaseService() {}
-    CBaseDriver *m_pDriver;
-};
+// Shared service vtable: Server.dll 0x10042420.
 #define DEFAULT_PORT 27888
 #define TCPSUB_DISCONNECT 0
 #define TCPSUB_QUERY 1
@@ -88,7 +79,7 @@ inline CBaseDriver::CBaseDriver() { m_RecvTimeout=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
 
 // OURS: Client TCPDriver construction and destruction install the CBaseDriver
-// and OursBaseService tables at RVAs 0x7f8d0 and 0x7f93c. Their deleting
+// and BaseService tables at RVAs 0x7f8d0 and 0x7f93c. Their deleting
 // destructors share the DPlayDriver2 addresses 0x1ecb0 and 0x1f730.
 // TCPNetSession teardown installs the NetSession table at 0x7f8c8, whose
 // first slot also points to the TCPNetSession deleting destructor at 0x1ecd0.
@@ -136,8 +127,8 @@ public:
     DDWORD m_maxConnections; // 8C
     char *m_pSessionName;          // +0x90 observed
     CMultiLinkList<TCPConn*> m_Connections; // 94
-    BOOL m_wsaStarted; // 9C
-    OursBaseService m_Service; // A0
+    BOOL m_bWSAInitted; // 9C
+    BaseService m_Service; // A0
 };
 
 
@@ -254,8 +245,7 @@ static TCPErrorText g_TCPErrorStrings[] =
 
 
 
-// OURS signature is grounded by matching Shogo Linux/Mac symbols.  pDriver is
-// unused in both retail implementations; the operation is a zero-timeout poll.
+// Polls with a zero timeout. The driver argument is unused.
 extern int32 g_CV_IPDebug;
 
 
@@ -438,22 +428,32 @@ int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
 
 TCPDriver::TCPDriver()
 {
-    m_hosting=FALSE; m_wsaStarted=FALSE; m_socket=0;
-    m_pSessionName=0; m_maxConnections=0; m_querySocket=0;
-    strncpy(m_Name, "internet", 0x3f); m_Name[0x3f]=0; m_DriverFlags=1;
+    m_hosting = FALSE;
+    m_bWSAInitted = FALSE;
+    m_socket = 0;
+    m_pSessionName = 0;
+    m_maxConnections = 0;
+    m_querySocket = 0;
+    strncpy(m_Name, "internet", sizeof(m_Name) - 1);
+    m_Name[sizeof(m_Name) - 1] = 0;
+    m_DriverFlags = NETDRIVER_TCPIP;
 }
 
-TCPDriver::~TCPDriver() { Term(); }
+TCPDriver::~TCPDriver()
+{
+    Term();
+}
 
 DRESULT TCPDriver::Init()
 {
 	int status;
 	WSADATA wsaData;
 
-	status = WSAStartup(MAKEWORD(1,1), &wsaData);
+	ASSERT(!m_bWSAInitted);
+	status = WSAStartup(MAKEWORD(1, 1), &wsaData);
 	if(status == 0)
 	{
-		m_wsaStarted = TRUE;
+		m_bWSAInitted = TRUE;
 
 		if(g_CV_IPDebug)
 		{
@@ -490,10 +490,10 @@ void TCPDriver::Term2(int bCleanup)
 		m_pSessionName = 0;
 	}
 
-	if(bCleanup && m_wsaStarted)
+	if(bCleanup && m_bWSAInitted)
 	{
 		WSACleanup();
-		m_wsaStarted = FALSE;
+		m_bWSAInitted = FALSE;
 	}
 }
 
@@ -560,7 +560,8 @@ DRESULT TCPDriver::GetServiceList(NetService* &pListHead)
 	pRet->m_handle = (HNETSERVICE)&m_Service;
 	pRet->m_dwFlags = NETSERVICE_TCPIP;
 	memset(&pRet->m_guidService, 0, sizeof(pRet->m_guidService));
-	strncpy(pRet->m_sName, "Internet TCP/IP", 0x7f); pRet->m_sName[0x7f]=0;
+	strncpy(pRet->m_sName, "Internet TCP/IP", sizeof(pRet->m_sName) - 1);
+	pRet->m_sName[sizeof(pRet->m_sName) - 1] = 0;
 
 	pRet->m_pNext = pListHead;
 	pListHead = pRet;
@@ -1172,9 +1173,7 @@ DRESULT TCPDriver::SendPacket(void *pData, DDWORD dataLen, DDWORD spaceAfter, CB
 	return SendTo(m_socket, pData, dataLen, &pConn->address);
 }
 
-// Local names and the curPart form follow the original Jupiter CUDPDriver::GetLocalIpAddress
-// (runtime/kernel/net/src/sys/win/udpdriver.cpp); they decide the native base/index order of the
-// address-byte load (Server 0x2ae91, Client 0x662b0 loop).
+// Formats the local address (Server 0x2ae91, Client 0x662b0).
 DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD &hostPort)
 {
 	hostent *pHostName;

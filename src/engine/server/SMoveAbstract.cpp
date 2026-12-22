@@ -74,11 +74,11 @@ void SMoveAbstract::MoveAttachments(MoveState *pState)
 		if(pAttachedObj)
 		{
 			newPos = pState->m_pObj->m_Pos + pAttachment->m_OffsetPos;
-			moveState.Setup(pState->m_pWorldBsp, pState->m_pAbstract, pAttachedObj, pAttachedObj->m_BPriority);
+			moveState.SetupBP(pState->m_pWorldBsp, pState->m_pAbstract, pAttachedObj);
 			MoveObject(&moveState, newPos, MO_DETACHSTANDING|MO_MOVESTANDINGONS|MO_TELEPORT);
-				}
-			}
 		}
+	}
+}
 
 
 BOOL SMoveAbstract::ShouldPushObject(MoveState *pState, DObject *pPusher, DObject *pPushee)
@@ -89,7 +89,7 @@ BOOL SMoveAbstract::ShouldPushObject(MoveState *pState, DObject *pPusher, DObjec
 void SMoveAbstract::CheckMaxPos(MoveState *pState, DVector *pPos)
 {
 	if(g_DebugMaxPos > 0.0f && pPos->MagSqr() > g_DebugMaxPos * g_DebugMaxPos)
-{
+	{
 		dsi_PrintToConsole("Server: position larger than 'DebugMaxPos'");
 		dsi_PrintToConsole("Object class: %s, position (%.2f, %.2f, %.2f)", pState->m_pObj->sd->m_pClass->m_ClassName,
 			pPos->x, pPos->y, pPos->z);
@@ -118,6 +118,6 @@ void FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pP1, DDWORD 
 	if(pServerMgr->m_pWorld)
 	{
 		moveState.SetupBP(pServerMgr->m_pWorld->m_pWorldBsp, pServerMgr->m_pMoveAbstract, pObj);
-	MoveObject(&moveState, *pP1, flags);
-}
+		MoveObject(&moveState, *pP1, flags);
 	}
+}

@@ -197,10 +197,14 @@ typedef char AnimKeyFrame_must_be_2c[(sizeof(ModelAnimKeyFrameView) == 0x2c) ? 1
 
 // ModelNode, as the animation loader sees it.
 struct ModelNodeAnimationView {
-    char ours_pad00[0x20];
+    char *m_pName;
+    DVector m_MinBounds, m_MaxBounds;
+    BYTE ours_unknown1c[4];
     void *m_pDeformVerts;
     unsigned long m_nDeformVerts;
-    char ours_pad28[8];
+    BYTE ours_unknown28[4];
+    WORD m_NodeIndex;
+    BYTE m_Flags, m_Unknown2f;
     ModelNodeAnimationView *m_pChildren;
     unsigned long m_nChildren;
 };
@@ -227,9 +231,14 @@ typedef struct ModelStringNodeCleanupView {
 
 // ModelNode and Model, as the node list builders see them.
 struct ModelFlaggedNodeView {
-    char ours_pad00[0x2e];
-    unsigned char m_Flags;
-    char ours_pad2f;
+    char *m_pName;
+    DVector m_MinBounds, m_MaxBounds;
+    BYTE ours_unknown1c[4];
+    void *m_pDeformVerts;
+    unsigned long m_nDeformVerts;
+    BYTE ours_unknown28[4];
+    WORD m_NodeIndex;
+    unsigned char m_Flags, m_Unknown2f;
     ModelFlaggedNodeView *m_pChildren;
     unsigned long m_nChildren;
 };
@@ -258,11 +267,13 @@ struct ModelAnimArrayStorageView {
 // AnimNode (first) and its ModelNode (second), as model_DestroyAnimNode sees them.
 struct ModelNodeStorageView {
     ModelNodeStorageView *m_pNode;
-    char ours_pad04[4];
+    void *m_pAnim;
     void *m_pDeformVerts;
-    char ours_pad0c[0x1c];
+    unsigned long m_Unknown0c;
+    float m_Scale[3];
+    float m_Translation[3];
     void *m_pKeyFrames;
-    char ours_pad2c[4];
+    ModelNodeStorageView *m_pParent;
     ModelNodeStorageView *m_pChildren;
 };
 struct ModelNodeStorageOwnerView {
@@ -272,7 +283,14 @@ struct ModelNodeStorageOwnerView {
 
 // ModelAnim and Model, as model_BuildAnimNodeList sees them.
 struct ModelNodeArrayOwnerView {
-    char ours_pad00[0x3c];
+    char *m_pName;
+    unsigned long m_AnimLength;
+    DVector m_vDims;
+    void *m_pDNodes;
+    DVector m_MinBounds, m_MaxBounds;
+    float m_Radius;
+    void *m_KeyFrames;
+    unsigned long m_nKeyFrames;
     ModelNodeStorageView **m_pNodes;
     ModelNodeStorageView m_RootNode;
 };
@@ -286,12 +304,18 @@ struct ModelNodeArrayCountView {
 // AnimNode, ModelAnim, Model and ModelNode, as model_BuildAnimDNodeList sees them.
 struct ModelAnimNodeView {
     void *m_pNode;
-    char ours_pad04[0x2c];
+    void *m_pAnim, *m_pDeformVerts;
+    unsigned long m_Unknown0c;
+    float m_Scale[3];
+    float m_Translation[3];
+    void *m_pKeyFrames;
+    ModelAnimNodeView *m_pParent;
     ModelAnimNodeView *m_pChildren;
-    unsigned long m_nChildren;
 };
 struct ModelAnimNodeTableView {
-    char ours_pad00[0x14];
+    char *m_pName;
+    unsigned long m_AnimLength;
+    DVector m_vDims;
     ModelAnimNodeView **m_pDNodes;
 };
 struct ModelAnimNodeOwnerView {
@@ -322,11 +346,13 @@ struct ModelStringOwnerView {
 // ModelAnim and Model, as model_TermAnimationRecord and model_FindAnim see them.
 struct ModelAnimRecordView {
     char *m_pName;
-    char ours_pad04[0x10];
+    unsigned long m_AnimLength;
+    DVector m_vDims;
     void *m_pDNodes;
-    char ours_pad18[0x1c];
+    DVector m_MinBounds, m_MaxBounds;
+    float m_Radius;
     void *m_KeyFrames;
-    char ours_pad38[4];
+    unsigned long m_nKeyFrames;
     void *m_pNodes;
     char m_RootNode[0x34];
 };

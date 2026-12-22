@@ -7,6 +7,8 @@
 class CNetMgr;
 class CBaseConn;
 
+#define NF_HAVEFILE 0
+
 struct FTClient_t;
 typedef int (*FTCNewFileFn)(FTClient_t*, char*, DDWORD, DDWORD);
 typedef int (*FTCIntFn)(FTClient_t*);

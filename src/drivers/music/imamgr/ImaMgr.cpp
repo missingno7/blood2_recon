@@ -115,7 +115,7 @@ BOOL CImaMgr::Init(void *hWnd, BOOL bInitSynth, ImaNotifyFn pfnSectionEnded, Ima
 	if(bInitSynth)
 		SynthesizerSimpleInit(g_pAAEngine, &g_pAASynth, hWnd);
 
-	for(i=0; i < 8; i++)
+	for(i=0; i < IMA_MAX_BANDS; i++)
 		m_pBands[i] = NULL;
 
 	m_pNotifySink = new CImaNotifySink(this);
@@ -177,7 +177,7 @@ void CImaMgr::Term()
 		DestroyAllMotifs();
 	}
 
-	for(i=0; i < 8 && m_pBands[i]; i++)
+	for(i=0; i < IMA_MAX_BANDS && m_pBands[i]; i++)
 	{
 		m_pBands[i]->Unload();
 		m_pBands[i]->Release();
@@ -375,7 +375,7 @@ BOOL CImaMgr::InitInstruments(char *pszDLSFile, char *pszStyleFile)
 	if(!g_pAASynth)
 		return FALSE;
 
-	for(i=0; i < 8 && m_pBands[i]; i++)
+	for(i=0; i < IMA_MAX_BANDS && m_pBands[i]; i++)
 	{
 		m_pBands[i]->Unload();
 		m_pBands[i]->Release();
@@ -411,7 +411,7 @@ BOOL CImaMgr::InitInstruments(char *pszDLSFile, char *pszStyleFile)
 
 	bOK = TRUE;
 	i = 0;
-	while(m_pBands[i] && bOK && i < 8)
+	while(m_pBands[i] && bOK && i < IMA_MAX_BANDS)
 	{
 		if(FAILED(m_pBands[i]->Play(0)))
 			bOK = FALSE;

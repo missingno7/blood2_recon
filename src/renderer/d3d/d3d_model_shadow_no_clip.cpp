@@ -1,4 +1,4 @@
-// d3d.ren 2.1 0x08990
+// Model shadows, the unclipped route (d3d.ren 0x8520..0x8e90).
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -11,19 +11,14 @@ struct Model;
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 #ifdef D3D_SDK242
-// BINARY_GUIDED: SDK has a separate per-model triangle accumulator at +0x48340.
-// Its draw body resets it at +0x1145d and adds it to the frame total (+0x489f4)
-// at +0x126f3..+0x126fb. OURS name; original name and source-file owner unknown.
-// This is independent storage, not another view of g_nModelTrisDrawn.
+// OURS name: the SDK's per-model triangle count (+0x48340), reset at +0x1145d and added to the frame total.
 int ours_ModelTriangleAccumulator;
 #else
 #endif
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
-// d3d.ren 2.1 0x08520
-// Native computes x/y with the unadjusted reciprocal W, then adds source.z and
-// bias and uses that value in both the adjusted W and row-2 Z numerator.
+// The projection below with double intermediates. Nothing calls it.
 void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest,
                                       double bias)
 {
@@ -43,6 +38,7 @@ void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest,
     }
 }
 
+// B2 0x8520. x and y use the reciprocal w of the point; z gets the bias and is projected with its own w.
 void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 {
     DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
@@ -62,8 +58,7 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 #include "r_triangle_clip.h"
 
 #ifndef RENDERER_SOFT
-// OURS: the native 0x8990 body expands this projection three times (0x8aae, 0x8b97, 0x8c87): the 0x8520
-// statement order. Shogo Linux/Mac siblings support a float running bias and float helper formal.
+// OURS: the same projection from a transformed vertex; the body below expands it three times.
 static inline void ours_ShadowNoClipProject(TLVertex *source, TLVertex *dest, float bias)
 {
     DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
@@ -78,8 +73,7 @@ static inline void ours_ShadowNoClipProject(TLVertex *source, TLVertex *dest, fl
     dest->m_Vec.z = (source->m_Vec.x*m->m[2][0] + source->m_Vec.y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
-// OURS: the batch submission both flushes of the native body expand (0x8d9f, 0x8e2a): the vertex count is
-// formed from the cursor difference inside the expansion, after the call's argument area is reserved.
+// OURS: submits the batch.
 static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
 {
     int count = pCur - pStart;
@@ -91,15 +85,12 @@ static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pStart, count, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 }
 
-// Native 0x8990 accepts the packed fade alpha as a stack DWORD by value. It walks the current model's ten-byte
-// face records (count = record-pointer difference, idiv 10) without clip tests, projects accepted triples
-// through a vertex cursor into a fixed 1,500-vertex stack batch and flushes when the cursor reaches the end
-// (count = cursor difference >> 5, triangles = count / 3). Names remain OURS.
+// B2 0x8990. Draws the shadow of the current model without clipping: front faces of visible nodes, projected into a
+// 1,500-vertex batch with alphaDiffuse as their colour.
 void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
 {
     TLVertex batch[1500];
-    // SIBLING_SOURCE_GUIDED: Linux/Mac capture the vertex map before cursor/end setup,
-    // then form the current face before its end/count. ICL readiness order reproduces B2.1.
+    // The order of these declarations follows Shogo and is needed for the match.
     TLVertex **vertexMap = (TLVertex **)g_PseudoIndices;
     TLVertex *pEnd = &batch[1500];
     TLVertex *pVert = batch;
@@ -110,7 +101,6 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
     float biasStep = g_CV_ShadowZRange / ((nFaces * 3) >> 2);
     TLVertex *pts[3];
 
-    // SIBLING_SOURCE_GUIDED: both ports use a postdecrement face-count condition.
     while (nFaces--)
     {
         if ((signed char)g_VisibleNodes[pFace->m_iNode])
@@ -143,10 +133,10 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
         ours_FlushShadowBatch(batch, pVert);
 }
 
-// Native 0x8e90 follows r_DrawModelTrisSolidUnclipped ([0x8990,0x8e8f)) in this unit; r_TermModelDraw calls it.
+// B2 0x8e90, called by r_TermModelDraw.
 extern IUnknown *ours_ModelReleaseObject_522d4;
 extern uint32 ours_ModelTermState_522d0;
-// OURS: a COM Release through vtable slot +8, then the adjacent renderer state word is cleared.
+// OURS: releases one object of the renderer and clears the state word next to it; what they are is not known.
 void r_TermModelDrawExtra()
 {
     if (ours_ModelReleaseObject_522d4)

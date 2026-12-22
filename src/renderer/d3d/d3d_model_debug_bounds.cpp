@@ -1,11 +1,5 @@
-// SDK 0x24950 calls 0x26390 twice, with the vertical edges expanded.
-// The separate 0x23fb0 copy calls TLVertex::ClipExtra twelve times.
-// Private ordinary-source proposal for B2.1 d3d.ren model debug-bounds
-// (RVA 0x269b0, 6,592 mapped bytes), line clipper (0x26120, 2,191 B: the out-of-line copy of the shared inline
-// ours_ClipLineSegment, d3d_clipper.h), and line helper (0x28370, 206 B). One -O2 unit: the vector-transform copy
-// 0x26080, the clipper copy, the bounds body and the helper copy, in that order. Names and field labels are OURS. The main
-// function's vertical path expands the established projection arithmetic. The helper packaging and
-// exact original spelling are OURS; code and bindings require strict verification.
+// The debug bounding box of a model (d3d.ren 0x26080..0x28440): the box of its animation drawn as twelve lines, clipped
+// with the shared line clipper (d3d_clipper.h). The vertical edges are expanded inline, the others call the helper.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include "r_model.h"
@@ -13,8 +7,7 @@
 #include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
-// OURS compatibility with the SDK's existing 0x23fb0 locator name.
-// Both revisions use the shared six-plane line clipper.
+// The SDK locator name of the same clipper.
 #ifdef D3D_SDK242
 #define ours_ClipLineSegment ours_ModelDebugClipSegment
 #endif
@@ -28,8 +21,7 @@ typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXSca
 
 
 #ifdef D3D_SDK242
-// SDK 0x2497c and r_DrawPolyGrid at 0x2849d call this same inline copy
-// at 0x248a0. The r_EndDrawWorld call at 0x190dd goes to 0x18b10.
+// The SDK build shares this inline copy with r_DrawPolyGrid (0x248a0).
 struct RTexture_t;
 inline void r_DisableTexture()
 {
@@ -42,14 +34,12 @@ inline void r_DisableTexture()
 #else
 #endif
 #include "r_projection.h"
-// OURS: the native unit sees the common projector body and emits its ordinary copy.
+// The unit keeps its own copy of the projector.
 #include "lt1_project_vertex.h"
 
 
-// OURS: source-level recovery of 0x28370. B2: a static inline helper whose out-of-line copy (compiled with the default
-// heuristic only) calls the vector transform, the line clipper and the projection out of line; the native copy takes
-// its arguments in registers. It transforms a TLVertex pair by ViewParams_t+0x11c, clips it with the full mask, projects
-// it and submits one line.
+// OURS: B2 0x28370. Transforms two points to camera space, clips and projects them and draws one line. The
+// compiler also keeps it out of line.
 static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVector &b, uint32 color)
 {
     TLVertex vertices[2];
@@ -74,7 +64,7 @@ static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVec
 }
 
 
-// OURS: vertical edge source expansion of the established projection arithmetic.
+// OURS: the same with the projection written out.
 static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVector &b, uint32 color)
 {
     TLVertex vertices[2];
@@ -114,14 +104,11 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
     }
 }
 
-// OURS: source-level proposal for 0x269b0. It recovers the eight AABB corners,
-// the eight perimeter edges, the four vertical edges, and state transitions.
-// Retail keeps the perimeter helper calls and expands the vertical edge.
-// SDK retains its previously reconstructed source shape.
+// B2 0x269b0: draws the box of the current model's animation dimensions, with the Z buffer off.
 void r_DrawModelBox()
 {
     ModelInstance_t *object;
-    ModelAnim *bounds;
+    ModelAnim *pAnim;
     DVector corners[8];
     int i;
 
@@ -133,34 +120,33 @@ void r_DrawModelBox()
     object = (ModelInstance_t *)g_pInstance;
     if(object->m_AnimTracker.m_pCurAnim)
     {
-    bounds = object->m_AnimTracker.m_pCurAnim;
+    pAnim = object->m_AnimTracker.m_pCurAnim;
 
-    corners[0].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
-    corners[0].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
-    corners[0].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
-    corners[1].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
-    corners[1].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
-    corners[1].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
-    corners[2].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
-    corners[2].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
-    corners[2].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
-    corners[3].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
-    corners[3].y = object->m_Object.m_Pos.y + bounds->m_vDims.y;
-    corners[3].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
-    corners[4].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
-    corners[4].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
-    corners[4].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
-    corners[5].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
-    corners[5].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
-    corners[5].z = object->m_Object.m_Pos.z - bounds->m_vDims.z;
-    corners[6].x = object->m_Object.m_Pos.x + bounds->m_vDims.x;
-    corners[6].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
-    corners[6].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
-    corners[7].x = object->m_Object.m_Pos.x - bounds->m_vDims.x;
-    corners[7].y = object->m_Object.m_Pos.y - bounds->m_vDims.y;
-    corners[7].z = object->m_Object.m_Pos.z + bounds->m_vDims.z;
+    corners[0].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+    corners[0].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+    corners[0].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+    corners[1].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+    corners[1].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+    corners[1].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+    corners[2].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+    corners[2].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+    corners[2].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+    corners[3].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+    corners[3].y = object->m_Object.m_Pos.y + pAnim->m_vDims.y;
+    corners[3].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+    corners[4].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+    corners[4].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+    corners[4].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+    corners[5].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+    corners[5].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+    corners[5].z = object->m_Object.m_Pos.z - pAnim->m_vDims.z;
+    corners[6].x = object->m_Object.m_Pos.x + pAnim->m_vDims.x;
+    corners[6].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+    corners[6].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
+    corners[7].x = object->m_Object.m_Pos.x - pAnim->m_vDims.x;
+    corners[7].y = object->m_Object.m_Pos.y - pAnim->m_vDims.y;
+    corners[7].z = object->m_Object.m_Pos.z + pAnim->m_vDims.z;
 
-    // Native uses the fixed state transitions (not a saved-state restore).
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, 0);
     for(i = 0; i < 4; i++)

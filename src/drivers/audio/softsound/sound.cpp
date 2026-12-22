@@ -749,10 +749,10 @@ void si_Update3D(SoundInstance *pSound, SListener *pListener, DWORD nFrameTime)
 		{
 			fTemp = g_fSpeedOfSound * g_pSoundMgr->m_fDopplerFactor / g_pSoundMgr->m_fDistanceFactor;
 			nFreq = (long)((fTemp + fListenerVel) / (fTemp - fSourceVel) * pInstance->GetOrigFrequency());
-			if(nFreq <= 100)
-				nFreq = 101;
-			if(nFreq >= 100000)
-				nFreq = 99999;
+			if(nFreq <= DSBFREQUENCY_MIN)
+				nFreq = DSBFREQUENCY_MIN + 1;
+			if(nFreq >= DSBFREQUENCY_MAX)
+				nFreq = DSBFREQUENCY_MAX - 1;
 
 			fTemp = (float)pInstance->GetFrequency();
 			fRatio = (nFreq - fTemp) / fTemp;

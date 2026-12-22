@@ -1,6 +1,7 @@
-// Recovered ordinary source proposal for Blood II 2.1 d3d.ren RVA 0x22ae4 (5,617 bytes).
-// Function and field labels are OURS. The SDK stack entry is 0x21470 and the register entry is 0x21474.
-// Caller evidence: r_DrawGouraudPolies dequeues a WorldPoly_t and installs that item's clip mask.
+// Vertex-lit (Gouraud) world polygons. r_QueueGouraudPoly groups them by texture (queue slot 1 of the SharedTexture);
+// r_DrawGouraudPolies drains the groups; r_ReallyDrawGouraudPoly builds vertices with the light scale maps, adds the
+// dynamic lights, clips, projects and draws, twice for fullbright textures. A polygon whose texture cannot be bound is
+// drawn flat. d3d.ren 2.1 0x22a20, 0x22ae0; SDK 24.2a 0x213b0, 0x21470. Shogo Mac build: drawgouraudpoly.cpp.
 #include "r_slots.h"
 #include "d3d_polygon_queue.h"
 #include "d3d_texture_types.h"
@@ -31,10 +32,8 @@ typedef char GouraudTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 
 extern int g_bGouraudFullbrites;
 #ifndef D3D_SDK242
-// The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
-// core 0x8f60: two r_InternalSetTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
-// array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
-// d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
+// Texture bind, written out inline by the 2.1 world passes (the same steps as d3d_BindWorldTexture 0xae40 and its core
+// 0x8f60). Helper names are OURS.
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
     RTexture_t *pCur;
@@ -132,7 +131,7 @@ inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
 // Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -163,11 +162,11 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 #endif
 // The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
 #ifdef D3D_SDK242
-static inline int ours_ClipGouraudPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+static inline int r_ClipGouraudPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -186,12 +185,12 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        r_TransformFlatClipVertex(pVert, pParams);
+        r_TransformPoint(pVert, pParams);
         ++pVert;
     }
 
 #ifdef D3D_SDK242
-    if(!ours_ClipGouraudPolygon(g_ClipMask, ppVertices, pnVertices))
+    if(!r_ClipGouraudPoly(g_ClipMask, ppVertices, pnVertices))
 #else
     if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
 #endif
@@ -210,7 +209,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 #ifdef D3D_SDK242
 // OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in d3d_panning_sky.cpp.
 // Keep both results before updating the caller. The count is read first in this spelling.
-static inline int ours_ClipGouraudPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+static inline int r_ClipGouraudPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
 	int nVerts;
@@ -252,7 +251,7 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
     Surface *surface;
 
     out=localVertices;
-    d3d_GetPolyVertices(pPoly,&source,&count);
+    r_GetPolyVertices(pPoly,&source,&count);
     for(remaining=count;remaining>0;--remaining)
     {
         DVector *position=source->m_pPoint;
@@ -271,9 +270,9 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
         ++source;
     }
     vertices=localVertices;
-    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
+    r_LightVerts(pPoly,vertices,count);
 
-    if(TransformClipProject(&vertices,&count,&g_ViewParams,0))
+    if(r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
     {
         surface=pPoly->m_pSurface;
         if(!r_BindGouraudTexture(surface->m_pTexture,g_NormalTextureStage))

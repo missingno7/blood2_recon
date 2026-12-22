@@ -17,7 +17,7 @@ DemoMgr::DemoMgr()
 {
     m_pClientMgr = NULL;
     m_pStream = NULL;
-    m_State = 0;
+    m_State = DEMO_NONE;
     m_TimeOffset = 0.0f;
     m_pSaveStream = NULL;
 }
@@ -29,7 +29,7 @@ DemoMgr::~DemoMgr()
 
 BOOL DemoMgr::IsConsoleUp()
 {
-    if(m_State == 1 || m_State == 2)
+    if(m_State == DEMO_RECORDING || m_State == DEMO_PLAYING)
         return FALSE;
 
     return dsi_IsConsoleUp();
@@ -69,7 +69,7 @@ DRESULT DemoMgr::StartRecord(char *pWorldName, char *pFilename)
         m_pClientMgr->m_FrameTime = 0.0f;
         m_pClientMgr->m_TimeSinceUpdate = 0.0f;
 
-        m_State = 1;
+        m_State = DEMO_RECORDING;
         DemoSerialize(m_pStream, FALSE);
         SRand();
         return LT_OK;
@@ -111,7 +111,7 @@ DRESULT DemoMgr::StartPlayback(char *pFilename, char *pWorldName, DDWORD maxWorl
     m_pClientMgr->m_iCurInputSlot = 0;
     memset(m_pClientMgr->m_Commands[0], 0, sizeof(m_pClientMgr->m_Commands[0]));
 
-    m_State = 2;
+    m_State = DEMO_PLAYING;
     m_StartTime = -1.0f;
     m_nFramesDrawn = 0;
     m_pClientMgr->m_TimeSinceUpdate = 0.0f;
@@ -133,11 +133,11 @@ void DemoMgr::StopDemo()
 {
     if(m_pStream)
     {
-        if(m_State == 1)
+        if(m_State == DEMO_RECORDING)
         {
             (*m_pStream) << (DBYTE)2;
         }
-        else if(m_State == 2 && m_pSaveStream)
+        else if(m_State == DEMO_PLAYING && m_pSaveStream)
         {
             m_pSaveStream->SeekTo(0);
             DemoSerialize(m_pSaveStream, TRUE);
@@ -153,7 +153,7 @@ void DemoMgr::StopDemo()
         m_pSaveStream = NULL;
     }
 
-    m_State = 0;
+    m_State = DEMO_NONE;
 }
 
 DRESULT DemoMgr::GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, BOOL bClear)
@@ -166,7 +166,7 @@ DRESULT DemoMgr::GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, B
     nChanges = 0;
     nOn = 0;
 
-    if(m_State == 2)
+    if(m_State == DEMO_PLAYING)
     {
         dResult = HandleDone(1);
         if(dResult != 2)
@@ -243,7 +243,7 @@ DRESULT DemoMgr::GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, B
 
     m_pClientMgr->m_iCurInputSlot = !m_pClientMgr->m_iCurInputSlot;
 
-    if(m_State == 1)
+    if(m_State == DEMO_RECORDING)
     {
         (*m_pStream) << (DBYTE)1;
         for(i=0; i < 3; i++)
@@ -259,7 +259,7 @@ DRESULT DemoMgr::GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, B
 
 DRESULT DemoMgr::UpdateFrameTime()
 {
-    if(m_State == 2)
+    if(m_State == DEMO_PLAYING)
     {
         if(m_StartTime == -1.0f && m_pClientMgr->m_pCurShell && m_pClientMgr->m_pCurShell->m_pWorld)
             m_StartTime = time_GetTime();
@@ -273,7 +273,7 @@ DRESULT DemoMgr::UpdateFrameTime()
     else
     {
         m_pClientMgr->m_CurTime = time_GetTime() + m_TimeOffset;
-        if(m_State == 1)
+        if(m_State == DEMO_RECORDING)
         {
             (*m_pStream) << (DBYTE)0;
             m_pStream->Write(&m_pClientMgr->m_CurTime, 4);
@@ -291,7 +291,7 @@ DRESULT DemoMgr::HandleDone(DDWORD expected)
     DBYTE syncByte;
     float timeTaken;
 
-    if(m_pStream && m_State == 2)
+    if(m_pStream && m_State == DEMO_PLAYING)
     {
         m_pStream->Read(&syncByte, 1);
         if(syncByte == 2)

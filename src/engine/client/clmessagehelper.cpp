@@ -32,7 +32,7 @@ DRESULT CLMessageHelper::ReadObjectFL(LMessageImpl *pMsg, DObject* &hObj)
 
     hObj = NULL;
     id = pMsg->m_pPacket->ReadType((D_WORD)0);
-    if(id != 0xFFFF)
+    if(id != INVALID_OBJECTID)
         hObj = cm_FindObject(m_pClientMgr, id);
 
     return LT_OK;
@@ -44,7 +44,7 @@ DRESULT CLMessageHelper::WriteObject(LMessageImpl *pMsg, DObject *hObj)
     if(hObj)
         pMsg->m_pPacket->WriteType(hObj->m_ObjectID);
     else
-        pMsg->m_pPacket->WriteType((D_WORD)0xFFFF);
+        pMsg->m_pPacket->WriteType(INVALID_OBJECTID);
 
     return LT_OK;
 }

@@ -600,7 +600,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 	{
 		pNode = &pBsp->m_Nodes[i];
 		pNode->m_pWorldBsp = pBsp;
-		pNode->m_Flags = 8;
+		pNode->m_Flags = NF_SPLITS;
 
 		STREAM_READ(planeIndex);
 		pNode->m_pPlane = &pBsp->m_Planes[planeIndex];

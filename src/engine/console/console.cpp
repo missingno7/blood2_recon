@@ -4,7 +4,7 @@
 // Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).
 // Names/signatures: Shogo Mac/Linux sibling symbols and Blood II caller/disassembly evidence.
 // Layout names/fields for ConsoleState and TextLine are OURS, inferred from disassembly offsets.
-// con_PrintString: list order follows native store order (tail insertion) and preserves tail insertion.
+// con_PrintString inserts at the tail of the circular line list.
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -72,11 +72,13 @@ struct ConsoleTextList {
     uint32 GetSize() const { return lineCount; }
     TextLine *FindIndex(uint32 index) const
     {
-        if(index>=lineCount) return 0;
+        if(index>=lineCount)
+            return 0;
         TextLine *line=lineHead;
         do
         {
-            if(!index) return line;
+            if(!index)
+                return line;
             line=line->next;
             --index;
         } while(line!=lineHead);
@@ -85,8 +87,10 @@ struct ConsoleTextList {
     TextLine *GetNext(TextLine *&pos) const
     {
         TextLine *current=pos;
-        if(pos->next==lineHead) pos=0;
-        else pos=pos->next;
+        if(pos->next==lineHead)
+            pos=0;
+        else
+            pos=pos->next;
         return current;
     }
 };
@@ -251,13 +255,13 @@ static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRec
 		return;
 	}
 
-	// Both native pitches are byte counts; the source and destination are WORDs.
-	unsigned int screenPitchWords = ((unsigned int)screenPitch) >> 1; // Native SHR.
+	// Both pitches are byte counts; the source and destination are WORDs.
+	unsigned int screenPitchWords = ((unsigned int)screenPitch) >> 1;
 
 	int x = 0;
 	for (int i = 0; i < textLength; ++i)
 	{
-		// Native signed-byte test discards every text byte with bit 7 set.
+		// Characters with bit 7 set are not drawn.
 		signed char ch = (signed char)text[i];
 		if (ch < 0)
 			continue;
@@ -446,28 +450,43 @@ CConCommandBox::CConCommandBox()
     console=0;
     flashTime=500;
 }
-void CConCommandBox::Term() { console=0; }
-// OURS: cursorRect.left is re-read from the local copy after con_CalcStringOffset (native stack reload).
+
+void CConCommandBox::Term()
+{
+    console=0;
+}
+
 void CConCommandBox::Draw()
 {
-    if(!console || !console->render) return;
+    if(!console || !console->render)
+        return;
     DRect cursorRect=rect;
     con_DrawTextLine(console->render,text,&cursorRect,color,console->fontPixels,
         console->fontPitch,console->metrics,console->metrics+FONT_WIDTHS,console->metrics[FONT_BITMAP_HEIGHT]);
     cursorRect.left=cursorRect.left+con_CalcStringOffset(text,console->metrics+FONT_WIDTHS)+2;
     uint32 phase=timeGetTime()%(flashTime*2);
-    if(phase>flashTime) phase=flashTime*2-phase;
+    if(phase>flashTime)
+        phase=flashTime*2-phase;
     uint32 cursorColor=0x646400|(((phase*255)/flashTime)&255);
     con_DrawTextLine(console->render,"_",&cursorRect,cursorColor,console->fontPixels,
         console->fontPitch,console->metrics,console->metrics+FONT_WIDTHS,console->metrics[FONT_BITMAP_HEIGHT]);
 }
+
 void CConCommandBox::OnKeyPress(char key)
 {
     int length=(int)strlen(text);
-    if (key==8) { if(length>0) text[length-1]=0; }
-    else if(length<255) { text[length]=key; text[length+1]=0; }
+    if (key==VK_BACK)
+    {
+        if(length>0)
+            text[length-1]=0;
+    }
+    else if(length<255)
+    {
+        text[length]=key;
+        text[length+1]=0;
+    }
 }
-// OURS: native branchless line=(line==lineHead)?0:line in the removal loop.
+
 void con_Term(int removeText)
 {
     if(removeText)
@@ -489,7 +508,13 @@ void con_Term(int removeText)
     g_Console.commandHandler=0;
     g_Console.render=0;
 }
-BOOL con_InitBare() { con_AllocateTextLines(&g_Console); return TRUE; }
+
+BOOL con_InitBare()
+{
+    con_AllocateTextLines(&g_Console);
+    return TRUE;
+}
+
 int con_LoadBackground()
 {
     con_FreeBackground(&g_Console);
@@ -508,8 +533,8 @@ int con_LoadBackground()
     }
     return result;
 }
-// Native callers ignore the result, but the native body returns success/failure.
-// OURS: local visibleLines and native store order (console, visibleLines, top, bottom, left, right).
+
+// No caller uses the result.
 BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
 {
     HWND window=dsi_GetMainWindow();
@@ -518,7 +543,11 @@ BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
     g_Console.rect=*rect;
     g_Console.commandHandler=handler;
     g_Console.render=render;
-    if(!con_InitFont(&g_Console)) { con_Term(TRUE); return FALSE; }
+    if(!con_InitFont(&g_Console))
+    {
+        con_Term(TRUE);
+        return FALSE;
+    }
     con_AllocateTextLines(&g_Console);
     int height=g_Console.metrics[FONT_LINE_HEIGHT];
     int visibleLines=(g_Console.rect.bottom-g_Console.rect.top)/height-2;
@@ -528,13 +557,16 @@ BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
     g_Console.commandBox.rect.bottom=g_Console.rect.top+(visibleLines+1)*height+1;
     g_Console.commandBox.rect.left=g_Console.rect.left+8;
     g_Console.commandBox.rect.right=g_Console.rect.right-1;
-    if(!g_Console.history) con_InitCommandList(&g_Console);
+    if(!g_Console.history)
+        con_InitCommandList(&g_Console);
     return TRUE;
 }
+
 void con_SetErrorLog(ErrorLogFn fn)
 {
     g_Console.errorLog = fn;
 }
+
 void con_CycleCommandsBack()
 {
     int index = --g_Console.historyPosition;
@@ -554,18 +586,22 @@ void con_CycleCommandsForward()
 void con_Draw()
 {
     ClientDE *client=(ClientDE *)g_ClientGlob.m_pClientMgr->m_pClientDE;
-    if(!g_Console.fontPixels || !g_Console.render) return;
+    if(!g_Console.fontPixels || !g_Console.render)
+        return;
     if(g_Console.background)
         client->ScaleSurfaceToSurface(client->GetScreenSurface(),g_Console.background,&g_Console.rect,NULL);
-    else con_BorderedRectangle(g_Console.render,g_Console.backgroundColor,g_Console.borderColor,g_Console.rect);
+    else
+        con_BorderedRectangle(g_Console.render,g_Console.backgroundColor,g_Console.borderColor,g_Console.rect);
     con_DrawTextLines(&g_Console,g_Console.visibleLines);
     g_Console.commandBox.Draw();
 }
+
 void con_DrawSmall(int count)
 {
-    if(g_Console.fontPixels) con_DrawTextLines(&g_Console,count);
+    if(g_Console.fontPixels)
+        con_DrawTextLines(&g_Console,count);
 }
-// OURS: tail insertion before lineHead (native store order), unsigned lineCount test (native jbe), windows.h OutputDebugStringA import declaration (native IAT hoist).
+
 void con_PrintString(uint32 color, int filterLevel, char *text)
 {
     if (filterLevel > g_Console.filterLevel)
@@ -603,6 +639,7 @@ void con_PrintString(uint32 color, int filterLevel, char *text)
         }
     }
 }
+
 void con_Printf(uint32 color, int filterLevel, char *format, ...)
 {
     if (filterLevel > g_Console.filterLevel)
@@ -614,6 +651,7 @@ void con_Printf(uint32 color, int filterLevel, char *format, ...)
     va_end(args);
     con_PrintString(color, filterLevel, buffer);
 }
+
 void con_WhitePrintf(char *format, ...)
 {
     char buffer[500];
@@ -623,17 +661,20 @@ void con_WhitePrintf(char *format, ...)
     va_end(args);
     con_PrintString(0x00ffffff, 0, buffer);
 }
+
 void con_OnKeyPress(char key)
 {
-    if(key==13)
+    if(key==VK_RETURN)
     {
         if(g_Console.commandBox.text[0])
         {
             con_PrintString(g_Console.commandBox.color,0,g_Console.commandBox.text);
             con_AddCommandToList(&g_Console,g_Console.commandBox.text);
-            if(g_Console.commandHandler) g_Console.commandHandler(g_Console.commandBox.text);
+            if(g_Console.commandHandler)
+                g_Console.commandHandler(g_Console.commandBox.text);
             g_Console.commandBox.text[0]=0;
         }
     }
-    else g_Console.commandBox.OnKeyPress(key);
+    else
+        g_Console.commandBox.OnKeyPress(key);
 }

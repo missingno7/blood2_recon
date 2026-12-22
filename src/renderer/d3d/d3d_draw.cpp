@@ -1,19 +1,10 @@
-// Flat polygon drawing uses Jupiter polyclip.h and released matrix_ops.h.
-// SDK builds call the six clippers directly. Retail inlines those tests and calls the camera transform.
-// The draw leaves unused vertex fields untouched.
-// Blood II reconstruction -- LT1 Direct3D renderer, draw unit (partial): the world-poly routing set-up of a draw pass,
-// the flat-poly queue flush, the light-add (screen flash) poly, the Clear slot, the start / end of a world draw pass,
-// the transform-state set-up of a scene (identity world, view and projection matrices converted to D3DMATRIX), the
-// RenderScene slot and the poly-queue pools. d3d.ren 2.1 0x19110-0x1a432 (ICL 3.0 -O2 -Qip; -Qip register entries
-// 0x196e4, 0x19764, 0x197d8); LithTech SDK 24.2a 0x18f70, 0x190f0, 0x191c0 (ICL 2.4: Clear, ConvertMatrix,
-// SetD3DTransformStates).
-// OURS from the binary (BINARY_DECOMPILED), except the matrix conversion, which uses the AVP2-Reconstructed d3d_draw.cpp
-// form (a by-value inline helper: the binaries read the whole source matrix before writing the transpose) -- hence this
-// seeded unit (renderer_avp2). Names: the Shogo Linux glx.ren symbols of the same functions (r_SetPolyFunctions,
-// r_DrawLightAddPoly, r_StartDrawWorld, r_EndDrawWorld, r_UpdateCloudMapIntensity; the data names g_GouraudFn ...
-// g_SideAccept, g_LightScaleMaps, g_PrevLightScale; SIBLING_SYMBOL: the GL port of this unit has the same strings,
-// call sequence and globals) where they exist, otherwise ours; symbols other units already bind keep those units' names.
-// Jupiter's d3d_SetD3DTransformStates is the same scene set-up (from ViewParams_t there).
+// The draw unit: the world-poly routing set-up of a draw pass (g_LightmapFn and the others), flat polygons, the
+// light-add (screen flash) polygon, Clear, start/end of a world draw, the transform states, d3d_RenderScene (light
+// scale tables, cloud map, object processing, world, statistics) and the queue pools.
+// d3d.ren 2.1 0x19110..0x1a432; SDK 24.2a 0x18f70, 0x190f0, 0x191c0. Function and global names are those of Shogo's GL
+// port of the unit where it has them, otherwise ours. The matrix conversion takes a by-value inline helper as
+// AVP2-Reconstructed does, because the image reads the whole source before writing. Flat polygons leave unused vertex
+// fields unwritten.
 #include "r_slots.h"
 #include "d3d_panning_sky.h"
 #include "d3d_polygon_queue.h"
@@ -42,6 +33,8 @@
 
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
 #include "d3d_render_states.h"
+#include "d3d_world_draw_mode.h"
+#include "de_codes.h"		// CLEARSCREEN_
 
 // A D3D colour as the draw code builds it (bit fields; ours).
 // OURS: packed-word view of the existing 4-byte bit-field color (RGBColor-style union).
@@ -60,8 +53,6 @@ struct DEPalette_t
 	uint8		m_Colors[256][4];		// +0x18 (unused, r, g, b)
 };
 
-#define WORLDDRAW_NORMAL	0
-#define WORLDDRAW_BACKSIDE	1			// (ours: the mode in which both poly sides are accepted)
 
 
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
@@ -125,7 +116,7 @@ void	r_CalcFillInfo(WorldPoly_t *pPoly);			// 0x10016a40
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
 // Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -162,7 +153,7 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 #ifdef D3D_SDK242
 // OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in d3d_panning_sky.cpp.
 // Keep both results before updating the caller. The count is read first in this spelling.
-static inline int ours_ClipFlatPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+static inline int r_ClipFlatPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
 	int nVerts;
@@ -192,7 +183,7 @@ static inline int ours_ClipFlatPolygon(uint32 flags, TLVertex **ppVerts, int *pn
 	return 1;
 }
 #endif
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -211,12 +202,12 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        r_TransformFlatClipVertex(pVert, pParams);
+        r_TransformPoint(pVert, pParams);
         ++pVert;
     }
 
 #ifdef D3D_SDK242
-    if(!ours_ClipFlatPolygon(g_ClipMask, ppVertices, pnVertices))
+    if(!r_ClipFlatPoly(g_ClipMask, ppVertices, pnVertices))
 #else
     if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
 #endif
@@ -231,11 +222,11 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     return 1;
 }
 
-// OURS: transform/clip/project and draw a flat vertex fan (inlined; its address-taken parameters are the frame
+// Transform/clip/project and draw a flat vertex fan (inlined; its address-taken parameters are the frame
 // homes the clip writes back to).
-inline void r_DrawFlatVertices(TLVertex *pVerts, int nVerts)
+inline void r_FinalDrawPoly(TLVertex *pVerts, int nVerts)
 {
-    if(TransformClipProject(&pVerts, &nVerts, &g_ViewParams, 0))
+    if(r_FullSetupPoly3(&pVerts, &nVerts, &g_ViewParams, 0))
     {
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nVerts,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));
         ++g_nWorldPoliesDrawn;
@@ -251,7 +242,7 @@ void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
 #ifndef D3D_SDK242
     d3d_DisableTexture();
 #endif
-    d3d_GetPolyVertices(pPoly, &pSource, &nSource);
+    r_GetPolyVertices(pPoly, &pSource, &nSource);
     pCur=vertices;
     nRemaining=nSource;
     while(nRemaining>0)
@@ -263,7 +254,7 @@ void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
         --nRemaining;
     }
     g_nHardwareTriangles += nSource-2;
-    r_DrawFlatVertices(vertices, nSource);
+    r_FinalDrawPoly(vertices, nSource);
 }
 void	r_DrawPanningSkyPolies();					// 0x10009430
 void	r_DrawDualLMPolies();							// 0x1000fb40
@@ -443,9 +434,9 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 	rect.y2 = pRect->bottom;
 
 	d3dFlags = 0;
-	if(flags & 2)
+	if(flags & CLEARSCREEN_RENDER)
 		d3dFlags = D3DCLEAR_ZBUFFER;
-	if(flags & 1)
+	if(flags & CLEARSCREEN_SCREEN)
 		d3dFlags |= D3DCLEAR_TARGET;
 
 	g_pD3DViewport->Clear(1, &rect, d3dFlags);
@@ -809,7 +800,7 @@ void r_DrawInit()
 // OURS name and provisional TU with the scene caller. SDK r_InitFrame passes the camera
 // position and ignores the result. The target at 0x364f0 returns 1 unconditionally.
 // Other callbacks share its bytes. The original source identity is uncertain.
-int ours_FramePosition(DVector *position)
+int r_FramePosition(DVector *position)
 {
     return 1;
 }

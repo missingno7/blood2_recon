@@ -1500,7 +1500,7 @@ CDirectSoundMgrInstBuffer *CDirectSoundMgr::CreateBufferFromWav(void *pWavData, 
 		return 0;
 
 	bConvert16To8 = FALSE;
-	if(m_bForce8Bit || (dwOptions & 1) == 1)
+	if(m_bForce8Bit || (dwOptions & DSMOPTION_CONVERT16TO8) == DSMOPTION_CONVERT16TO8)
 		bConvert16To8 = TRUE;
 
 	if(pFmt->wBitsPerSample != 16 || pFmt->wFormatTag != WAVE_FORMAT_PCM)
@@ -1639,7 +1639,7 @@ BOOL CDirectSoundMgr::ReloadBufferFromWav(CDirectSoundMgrInstBuffer *pBuf, void 
 		return FALSE;
 
 	bConvert16To8 = FALSE;
-	if(m_bForce8Bit || (dwOptions & 1) == 1)
+	if(m_bForce8Bit || (dwOptions & DSMOPTION_CONVERT16TO8) == DSMOPTION_CONVERT16TO8)
 		bConvert16To8 = TRUE;
 
 	if(pFmt->wBitsPerSample != 16 || pFmt->wFormatTag != WAVE_FORMAT_PCM)

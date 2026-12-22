@@ -157,12 +157,12 @@ void	*dalloc_z(unsigned long size);
 void	dfree(void *ptr);
 void	AddDebugMessage(int level, const char *pMsg, ...);
 
-struct OursModelHookData
+struct OursModelHookData   // the SDK's ModelHookData (basedefs_de.h), declared again for the renderers
 {
-    void *object;          // Released ModelHookData +0x00
-    uint32 flags;          // +0x04
-    uint32 objectFlags;    // +0x08
-    DVector *lightAdd;     // +0x0c
+    HLOCALOBJ m_hObject;   // +0x00
+    uint32 m_Flags;        // +0x04, MHF_
+    uint32 m_ObjectFlags;  // +0x08, FLAG_
+    DVector *m_LightAdd;   // +0x0c, RGB 0..255
 };
 extern OursModelHookData g_ModelHookData;
 

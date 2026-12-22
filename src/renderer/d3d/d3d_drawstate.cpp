@@ -1,15 +1,7 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: draw-state helpers of the draw unit (d3d.ren 2.1 0x16700-0x169d2
-// and 0x190d0; LithTech SDK 24.2a 0x17cf0-0x17f8f, 0x18a00, 0x18b10): the texture unbind, the 2D texture-blend states,
-// the translucent object blend states, the TLVertex scratch buffer size and the object-queue release.
-// OURS: written from the binary. Unit: 2.1 calls cross between 0x16700-0x17dc3 and 0x19110-0x1a447 through -Qip
-// register entries (0x19260 -> 0x17dc4, 0x19764 -> 0x169e4 region), so this is most likely the d3d_draw.cpp unit
-// whose Clear / ConvertMatrix / SetD3DTransformStates are in the seeded d3d_draw.cpp; it is kept in its own file until
-// the functions between (0x169e0, 0x16a40, 0x17dc4, 0x19110, 0x19260, RenderScene 0x19970 ...) are reconstructed. In
-// 2.1 the texture unbind exists twice (0x16700, called from other units, and an identical copy 0x19210 called only
-// inside the draw unit); the SDK build has one copy (0x18b10), bound here. Names: d3d_SetTranslucentObjectStates /
-// d3d_UnsetTranslucentObjectStates are the Jupiter d3d_draw.cpp functions of the same body (Jupiter adds an additive
-// mode and the texture stage set-up), d3d_DisableTexture the Talon/Jupiter name of the texture unbind (LT1 takes no
-// stage: it uses the normal stage); d3d_SetTextureStates2D is the name d3d_init.cpp already uses; the rest are ours.
+// Draw-state helpers (d3d.ren 2.1 0x16700..0x169d2 and 0x190d0; SDK 24.2a 0x17cf0..0x17f8f, 0x18a00, 0x18b10): texture
+// unbind, 2D texture blend states, translucent object states, the TLVertex queue growth and the poly-list release.
+// Most likely part of the d3d_draw.cpp unit, kept apart. 2.1 has a second copy of the unbind at 0x19210, local to the
+// draw unit. State-function names follow Jupiter and our d3d_init.cpp; the others are ours.
 #include "r_slots.h"
 #include "r_tl_vertex.h"
 #include "d3d_vertex_buffer.h"

@@ -171,10 +171,10 @@ ClientShell.obj	?clienthack_UnloadWorld@@YAXXZ	0x116a0	48	EXACT_MATCH	src/engine
 ClientShell.obj	?cs_MaybeSetMasterPalette@@YAXPAVCClientShell@@PAUMainWorld_t@@@Z	0x10d50	96	EXACT_MATCH	src/engine/client/ClientShell.cpp
 ClientShell.obj	?cs_UnloadWorld@@YAXPAVCClientShell@@@Z	0x11430	32	EXACT_MATCH	src/engine/client/ClientShell.cpp
 ClientShell.obj	?cs_UpdateSurfaceEffects@@YAXPAVCClientShell@@@Z	0x10c10	128	EXACT_MATCH	src/engine/client/ClientShell.cpp
+DPlayDriver2.obj	??_GBaseService@@UAEPAXI@Z	0x1f730	32	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCBaseDriver@@UAEPAXI@Z	0x1ecb0	32	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x1ed50	176	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GNetSession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
-DPlayDriver2.obj	??_GOursBaseService@@UAEPAXI@Z	0x1f730	32	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x1ecf0	96	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x1f700	48	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlaySession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	src/engine/networking/DPlayDriver2.cpp
@@ -2359,9 +2359,9 @@ tcpdriver.obj	??0TCPQuery@@QAE@XZ	0x65010	64	EXACT_MATCH	src/engine/networking/t
 tcpdriver.obj	??1TCPDriver@@UAE@XZ	0x64980	80	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??1TCPQuery@@QAE@XZ	0x65850	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_ETCPQuery@@QAEPAXI@Z	0x67000	144	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
+tcpdriver.obj	??_GBaseService@@UAEPAXI@Z	0x1f730	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_GCBaseDriver@@UAEPAXI@Z	0x1ecb0	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_GNetSession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
-tcpdriver.obj	??_GOursBaseService@@UAEPAXI@Z	0x1f730	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_GTCPDriver@@UAEPAXI@Z	0x64960	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_GTCPNetSession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	src/engine/networking/tcpdriver.cpp
 tcpdriver.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	src/engine/networking/tcpdriver.cpp

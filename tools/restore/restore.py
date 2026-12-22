@@ -153,6 +153,13 @@ def signatures():
     return dict(l.split('\t')[:2] for l in p.read_text(encoding='utf-8').splitlines() if l.strip()) if p.exists() else {}
 
 
+def moves():
+    """moves.tsv of the workspace: 'source<TAB>to<TAB>symbol<TAB>modules' of accepted functions that another unit now provides."""
+    p = W / 'moves.tsv'
+    rows = [l.split('\t') for l in p.read_text(encoding='utf-8').splitlines() if l.strip()] if p.exists() else []
+    return [dict(zip(('source', 'to', 'symbol', 'modules'), r)) for r in rows]
+
+
 def renamer(names):
     exact = signatures()
     if exact:
@@ -373,7 +380,10 @@ def run(jobs, root, names, acc, stop=False):
                     continue
                 diff, b, was = d
                 ob = suites.object_name(job[2])
-                RENAMED[job[2]['source']].update({old: (k, is_accepted(acc, job[3], ob, old)) for k, old in was.items() if k != old and k in b})
+                seen = RENAMED[job[2]['source']]      # one unit is built for several images: accepted in any of them counts
+                for k, old in was.items():
+                    if k != old and k in b:
+                        seen[old] = (k, is_accepted(acc, job[3], ob, old) or seen.get(old, (k, False))[1])
                 for k in diff:
                     ok = k in b and res.get(k, {}).get('status') in STRICT
                     before = is_accepted(acc, job[3], ob, was.get(k, k))
@@ -635,6 +645,8 @@ def patch(args):
     main = Path(json.loads(CONF.read_text())['main'])
     names = current_names()
     lost, _, _, failed = run(affected(changed_files()), W, names, accepted())      # the objects tell which accepted functions got a new name
+    moved = moves()
+    lost = [k for k in lost if not any(m['source'] in str(k) and m['symbol'].split('@')[0].lstrip('?') in str(k) for m in moved)]
     if lost or failed:
         sys.exit('The edit is not neutral; run check.')
     split = lambda b: [(l.rstrip(b'\r\n'), l[len(l.rstrip(b'\r\n')):]) for l in b.splitlines(True)]
@@ -669,12 +681,15 @@ def patch(args):
             pairs = {s: new for s, (new, is_acc) in RENAMED[tu['source']].items() if is_acc or s in old}
             if pairs:
                 ops.append({'op': 'rename_functions', 'tu': tu['source'], 'renames': pairs})
+        for m in moved:
+            if suite_of(m['source']) == suite:
+                ops.append({'op': 'move_functions', 'from': m['source'], 'to': m['to'], 'functions': [m['symbol']], 'modules': m['modules'].split(',')})
         base = {p.relative_to(now).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in suites.manifest_paths(suite, now)}
         (d / 'delta.json').unlink(missing_ok=True)
         if ops:
             (d / 'delta.json').write_text(json.dumps({'version': 1, 'suite': suite, 'base': base, 'ops': ops}, indent=1))
         (d / 'tus.txt').write_text(','.join(dict.fromkeys(t['source'] for t in tus)))
-        print(suite, len(ed), 'files', len(tus), 'units', sum(len(o['renames']) for o in ops), 'function names')
+        print(suite, len(ed), 'files', len(tus), 'units', sum(len(o.get('renames', ())) for o in ops), 'function names')
 
 
 if __name__ == '__main__':

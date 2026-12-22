@@ -579,7 +579,7 @@ static inline uint8 w_DoFogLookup(FogTable_t *pTable, DVector *position)
 
 #ifdef D3D_SDK242
 // OURS. SDK 0x14df6 passes the scene position to the constant-return routine at 0x364f0.
-extern int ours_FramePosition(DVector *position);
+extern int r_FramePosition(DVector *position);
 #endif
 
 // BINARY_GUIDED, B2 d3d 0x135c0 / soft 0x1a40. Statement order follows the native stores. The
@@ -633,7 +633,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 #ifdef D3D_SDK242
         if (pContext->m_PositionPending)
         {
-            ours_FramePosition(&pDesc->m_Pos);
+            r_FramePosition(&pDesc->m_Pos);
             pContext->m_PositionPending = 0;
         }
 #endif

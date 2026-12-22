@@ -14,7 +14,7 @@ OursModelPlaneHit::OursModelPlaneHit()
 {
 }
 // OURS state names; native stack record is 32 bytes, 400 entries.
-struct OursSegmentWalkFrame
+struct SegmentWalkFrame
 {
     Node_t *deferredSide;
     Node_t *splitNode;
@@ -22,21 +22,21 @@ struct OursSegmentWalkFrame
     DVector oldEnd;
 };
 
-Node_t *IntersectLine(Node_t *rootNode,
-                               DVector *objectPos,
-                               DVector *queryPos,
-                               DVector *hitPoint,
-                               OursModelPlaneHit *hitPlane,
+Node_t *IntersectLine(Node_t *pRoot,
+                               DVector *pPoint1,
+                               DVector *pPoint2,
+                               DVector *pIPos,
+                               OursModelPlaneHit *pIPlane,
                                void (*visitNode)(Node_t *))
 {
-    OursSegmentWalkFrame deferred[400];
-    OursSegmentWalkFrame *frame = deferred;
+    SegmentWalkFrame deferred[400];
+    SegmentWalkFrame *frame = deferred;
     Node_t *lastCrossing = 0;
-    Node_t *node = rootNode;
+    Node_t *node = pRoot;
     DVector start;
     DVector end;
-    VEC_COPY(start, *objectPos);
-    VEC_COPY(end, *queryPos);
+    VEC_COPY(start, *pPoint1);
+    VEC_COPY(end, *pPoint2);
 
     for (;;)
     {
@@ -55,21 +55,21 @@ Node_t *IntersectLine(Node_t *rootNode,
         {
             if (lastCrossing)
             {
-                VEC_COPY(*hitPoint, start);
-                if (VEC_DOT(*objectPos, lastCrossing->m_pPlane->m_Normal)
+                VEC_COPY(*pIPos, start);
+                if (VEC_DOT(*pPoint1, lastCrossing->m_pPlane->m_Normal)
                     - lastCrossing->m_pPlane->m_Dist > 0.0f)
                 {
-                    hitPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
-                    hitPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
-                    hitPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
-                    hitPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
+                    pIPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
+                    pIPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
+                    pIPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
+                    pIPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
                 }
                 else
                 {
-                    hitPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
-                    hitPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
-                    hitPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
-                    hitPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
+                    pIPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
+                    pIPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
+                    pIPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
+                    pIPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
                 }
             }
             return lastCrossing;

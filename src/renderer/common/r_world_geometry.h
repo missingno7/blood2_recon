@@ -7,6 +7,7 @@
 #define SURF_TRANSPARENT	(1<<3)		// translucent (Jupiter de_world.h)
 #define SURF_SKY			(1<<4)
 #define SURF_LIGHTMAP		(1<<7)
+#define SURF_PANNINGSKY		(1<<15)		// OURS name: shows the panning cloud layer
 #define SURF_GOURAUDSHADE	(1<<12)
 #define SURF_PANNINGSKY		(1<<15)		// panning sky overlaid on the surface (Jupiter de_world.h)
 

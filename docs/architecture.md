@@ -10,7 +10,7 @@ builds into, and how the parts talk to each other. Progress numbers are generate
 | `Client.exe` | Game client: window, input, console, sound, prediction, and a built-in server for single player | `src/engine`, `src/libraries` | Visual C++ 5 SP3, `/O2`, `DE_CLIENT_COMPILE` |
 | `Server.dll` | Dedicated server, loaded by `Blood2sv.exe` | `src/engine`, `src/libraries` | Visual C++ 5 SP3, `/O1` |
 | `d3d.ren` | Direct3D 6 renderer | `src/renderer/{common,d3d}` | Intel C++ 3.0 |
-| `soft.ren` | Software renderer (reference only, mostly not reconstructed) | `src/renderer/{common,software}` | Intel C++ 3.0 |
+| `soft.ren` | Software renderer | `src/renderer/{common,software}` | Intel C++ 3.0 |
 | `softsnd.dll` | Software sound mixer over DirectSound | `src/drivers/audio` | Visual C++ 5 SP3 |
 | `ima.dll` | Interactive music; plays sections through the external IMRT25 runtime | `src/drivers/music` | Visual C++ 5 SP3 |
 | `CShell.dll`, `Object.lto`, `Blood2sv.exe`, `ClientRes` | Game code and server launcher | `src/game`: Monolith's released source with five documented corrections ([game_source.md](game_source.md)) | Visual C++ 5 |

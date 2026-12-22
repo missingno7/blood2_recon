@@ -38,8 +38,8 @@ struct SceneDesc_t
     DRotation m_Rotation;                  // +0xd0
     DObject **m_pObjectList;               // +0xe0
     int m_ObjectListSize;                   // +0xe4
-    void (*m_ModelHookFn)(ModelHookData_t *, void *); // +0xe8
-    void *m_ModelHookUser;                 // +0xec
+    void (*m_ModelHookFn)(OursModelHookData *pData, void *pUser); // +0xe8, IClientDE::SetModelHook
+    void *m_ModelHookUser;                  // +0xec
 };
 
 #endif

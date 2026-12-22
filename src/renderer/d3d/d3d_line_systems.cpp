@@ -1,8 +1,6 @@
-// SDK 0x22760 also expands the six-plane clipper, with five calls to the same TLVertex::ClipExtra at 0x224d0 as
-// the debug bounds.
-// B2.1 line-system drawing:
-// r_DrawLineSystems (0x24830) and per-system body (0x24930, 5,955 bytes).
-// The line system and its lines are the engine's LineSystem_t and LSLine.
+// Line systems (LineSystem_t, LSLine): r_DrawLineSystems (d3d.ren 2.1 0x24830) draws the queued systems with no texture
+// and no fog; r_DrawLineSystem (0x24930; SDK 0x22760) transforms each line's ends, clips it (ours_ClipLineSegment),
+// projects and draws it.
 #include "r_slots.h"
 #include "r_console_vars.h"
 #include "r_object_queues.h"
@@ -23,10 +21,8 @@ typedef char OursLineViewMatrixOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:
 typedef char OursLineViewProjectionOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
 DLink g_LineSystems;           // B2 RVA 0x536c0
-// B2: the transform setup and the screen projection are visible inline (lt1_object_transform.h, lt1_project_vertex.h).
-// The body calls d3d_SetupTransformation out of line (the kept copy 0xad10) and expands both projections; the unit's
-// .data1 0x10058da0.. holds the discarded copies' packets in definition order: quat_ConvertToMatrix (quat_lt1.h,
-// refused in the SetupTransformation copy), d3d_SetupTransformation, ProjectVertexToScreen, then the body's.
+// d3d_SetupTransformation and ProjectVertexToScreen come from headers; their order fixes the constants at .data1
+// 0x10058da0.
 #include "lt1_object_transform.h"
 #include "lt1_project_vertex.h"
 
@@ -34,10 +30,8 @@ DLink g_LineSystems;           // B2 RVA 0x536c0
 // The segment clip is the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h) with the full plane
 // mask: native expands it here (ClipExtra 0x246a0 is this unit's copy, called where the inline budget is spent).
 
-// B2 0x24930 (5,955 bytes): the object transform, then per line both end points transformed to camera space and
-// coloured (alpha scaled by the object's alpha), clipped by the inline line clipper with the full plane mask, projected
-// and drawn as a two-vertex line list. A rejected line takes its own copy of the advance (0x25dd1, shared by every
-// plane's rejection); the vertex pair is addressed through a pointer local.
+// d3d.ren 2.1 0x24930: object transform, then per line: both ends to camera space, colour (alpha scaled by the object's
+// alpha), clip against all planes, project, draw. The vertex pair is used through a pointer local for the match.
 static void r_DrawLineSystem(LineSystem_t *pObject)
 {
     TLVertex verts[2], *pVerts;

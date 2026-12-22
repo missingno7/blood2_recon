@@ -50,10 +50,10 @@ void r_InitSaturateTable(float intensity)
     }
 }
 
-// SIBLING_GUIDED: Shogo Linux glx.ren r_LightData(WorldPoly_t*, WORD*, long, long, long, WORD*, long) is this
-// routine (same algorithm; Shogo takes the texel size from the world, B2 uses 20 units). The lit channel delta is the
-// 16.16 saturation times the light's signed channel weight, keeping the high dword of the 64-bit product.
-// OURS: helper and parameter names; original asm evidence: sonnet-asmev, 2026-11-01.
+// r_LightData writes a polygon's lightmap with the dynamic lights added to the static texels (16-bit 565). The squared
+// distance to the light is stepped with first and second differences; FastLight writes the light's colour inside the
+// radius instead. The name and signature are Shogo's (Shogo takes the texel size from the world, Blood II uses 20
+// units). The channel delta is the high dword of saturation times the signed channel weight (asm: the image has it).
 inline int d3d_LightmapFixedMul(int a, int b)
 {
     int nResult;

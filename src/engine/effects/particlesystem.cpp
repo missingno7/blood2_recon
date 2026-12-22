@@ -160,7 +160,6 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 {
 	ClientIntersectQuery iQuery;
 	ClientIntersectInfo iInfo;
-	// Member-wise VEC_COPY (DVector.h) matches the native copy of m_Pos; struct initialization emits a base lea first.
 	DVector basePos;
 	VEC_COPY(basePos, pSystem->m_Pos);
 	DDWORD flags = pSystem->m_PSFlags;
@@ -244,8 +243,7 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 }
 
 
-// Native frame is one 12-byte halfBox (sub esp,0xc): Max-Min goes straight into halfBox, then the 0.5f scale.
-// AVP2 seed location (not Blood II native): 0x00469ea0. OURS: VEC_* macros (no operator temporaries, no vSize local).
+// AVP2 seed location (not Blood II native): 0x00469ea0
 void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 {
 	DVector halfBox;
@@ -262,7 +260,6 @@ void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 // AVP2 seed location (not Blood II native): 0x00469fc0
 void ps_StartUpdatingPositions(ParticleSystem *pSystem)
 {
-	// Member-wise VEC_COPY (DVector.h) matches the native eax-relative copy; plain struct assignment adds lea/push.
 	VEC_COPY(pSystem->m_OldCenter, pSystem->m_SystemCenter);
 	pSystem->m_OldRadius = pSystem->m_SystemRadius;
 }
@@ -290,8 +287,6 @@ void ps_OptimizeParticles(ParticleSystem *pSystem)
 {
 	PSParticle *pCur;
 
-	// Native: the empty-list test and the else-branch share one head.next load, and the
-	// Init stores use VEC_INIT (z,y,x order); -MinPos folds to the literal -100000.0f.
 	if(pSystem->m_ParticleHead.m_pNext == &pSystem->m_ParticleHead)
 	{
 		VEC_INIT(pSystem->m_MinPos);
