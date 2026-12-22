@@ -1,0 +1,26 @@
+# Source restoration campaign
+
+Goal: source that is as close as the evidence allows to what Monolith wrote: right names, right types, understood fields, natural code.
+Every byte proof stays. It started on 2026-12-22 from commit e9e842c46, when every first-party function matched. The port to SDL3 has not
+started. [CHECKLIST.md](CHECKLIST.md) holds the audit items that must be answered before the end.
+
+## How the work runs
+
+1. A worker gets one region and a private workspace (`python tools/restore/restore.py new DIR`) and follows [WORKER.md](WORKER.md).
+2. The supervisor reads the findings, checks the doubtful ones against the evidence, combines the workspaces and publishes through
+   `scripts/agent/promote.py`. Findings go to `recon/knowledge/semantics/findings.tsv`, also those that could not be applied.
+3. A reviewer who did not write the change challenges names and mappings.
+
+## Data
+
+| File | Content | Made by |
+|---|---|---|
+| `recon/knowledge/semantics/functions.tsv` | counterpart of each function in Shogo (Linux, Mac, debug), Jupiter and AVP2-Reconstructed, with evidence and conflicts | `scripts/correspondence.py build` |
+| `recon/knowledge/semantics/types.tsv` | offset, size and declaration of every member in every view, measured with the original compilers | `scripts/type_layouts.py build` |
+| `recon/knowledge/semantics/views.tsv` | which view describes which native type | reviewed by hand |
+| `recon/knowledge/semantics/findings.tsv` | what was learned, its evidence, and whether the source has it | workers, reviewed |
+| `recon/baselines/2026-12-22-before-restoration.json.gz` | everything the verifier accepted before the campaign | `scripts/baseline.py` |
+
+## Progress
+
+See the end of this file for each published step.

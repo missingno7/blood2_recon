@@ -1,0 +1,52 @@
+# Closure and integrity checklist
+
+What has to be answered before the historical reconstruction is called complete. The findings come from an independent review of the
+repository (2026-12-22) and are claims to verify, not facts. Update the row when something changes; never delete one. The campaign itself
+is described in [CAMPAIGN.md](CAMPAIGN.md).
+
+Status: `open`, `running`, `done`, `deferred` (with the reason), `rejected` (the finding was wrong, with the evidence).
+Belongs to: `H` historical reconstruction, `P` future port, `H+P` both.
+
+## Decisions of the owner
+
+- The SDL3 port does not start during this campaign.
+- Runtime testing stays small in this phase (owner, 2026-12-22): linked-program integrity, global data, vtables and initialisation, running
+  the complete historical build, representative play, save and load against the original, base game and Nightmare Levels, both renderers
+  where feasible. Keep one reproducible verified historical build as the reference for later. Deterministic replay, per-tick comparison,
+  mathematical regression suites and framebuffer comparison wait until the port begins. Write down useful test ideas and keep cheap fixtures.
+- No matching rule is relaxed. The policy for copies that the linker discards stays as it is.
+
+## Items
+
+| # | Item | Belongs to | Status | Work area | Evidence and result | Left to do |
+|---|---|---|---|---|---|---|
+| 1a | Same type name, different definitions: list every case (AnimKeyFrame_t 0x2c and 0x20 bytes; Model_t, ModelAnim_t, AnimTracker_t) | H | running | types | `scripts/type_layouts.py` measures every type with its own compiler | list, classify, unify or explain |
+| 1b | LatentPacket changes with `__NETMGR_DRIVER_CALLS__` | H | open | types | | |
+| 1c | Canonical layout description for types that must stay split | H+P | open | types | | |
+| 2a | Which linked function copies are proven, not only which native functions | H | open | link integrity | | review discarded.py `verify`/`inexact` and the gate |
+| 2b | Global data, initialised data, vtables, function tables compared in the linked programs | H | open | link integrity | | |
+| 2c | Static constructors, destructors and their order | H | open | link integrity | | |
+| 2d | Imports, exports, cross-module interfaces | H | open | link integrity | | |
+| 2e | Missing or unexpected first-party code and data in the linked programs | H | open | link integrity | | |
+| 3a | Link soft.ren from source and compare it with the original | H | open | soft.ren link | | |
+| 3b | Run soft.ren with the reconstructed engine | H | open | runtime | | |
+| 3c | soft.ren in the normal build and in the checks | H | open | soft.ren link | | |
+| 4a | measure.py `--only` mixes old results with new hashes and times | H | open | measurement | | |
+| 4b | BUILD_FAILED does not give a failing exit status | H | open | measurement | | |
+| 4c | Completion decided from a rounded percentage | H | open | measurement | | |
+| 4d | Regression tests for 4a to 4c | H | open | measurement | | |
+| 5a | Does StdLith.lib contribute anything to the 2.x game modules | H | open | libraries | | |
+| 5b | GameSpyMgr.lib and any other prebuilt first-party library: functions and bytes | H | open | libraries | | |
+| 5c | Build the remaining first-party libraries from source | H | open | libraries | | |
+| 6a | `ours_unknown04` in model_construct.cpp is `m_AnimLength` | H | running | models | servermgr_lt1.h, S_Net.cpp and shellnet.cpp know it | |
+| 6b | Same field known in one file and unknown in another, everywhere | H | running | types | `scripts/type_layouts.py gaps` | |
+| 7 | Inventory of historical C++ and floating point assumptions (aliasing, alignment, pointer size, shifts, evaluation order, x87, serialised layouts) | P | open | port notes | | extend docs/portability.md; no source change |
+| 8a | One reproducible, verified historical build kept as reference | H | open | runtime | | |
+| 8b | Start, play, save and load in the reconstructed game; saves of the original load and the reverse | H | open | runtime | | |
+| 8c | The same for Nightmare Levels | H | open | runtime | | |
+| 8d | Both renderers | H | open | runtime | | |
+| 8e | List of later test ideas, cheap fixtures kept | P | open | runtime | | |
+| 9a | README, STATUS, cleanup_status, GOALS, architecture, build text agree with the present state | H | open | documents | | |
+| 9b | Metrics kept apart: matching, source, prebuilt code, linked programs, runtime, base game, expansion, resources, launcher and setup | H | open | documents | | |
+| 9c | README game total counts only the base game | H | open | measurement | | |
+| 10 | Independent final review of this list | H | open | supervisor | | |
