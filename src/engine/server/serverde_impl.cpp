@@ -188,10 +188,13 @@ struct FastNode_t
 
 struct WorldPortal_t
 {
-    DDWORD      m_Unk_00;
-    D_WORD      m_Unk_04;
+    char        *m_pName;
+    D_WORD      m_Unknown04;
     D_WORD      m_Flags;            // +0x06
-    BYTE        m_Unk_08[0x24 - 8];
+    D_WORD      m_Index;
+    D_WORD      m_Unknown0A;
+    DVector     m_Center;
+    DVector     m_Dims;
 };
 
 struct SIWorldBsp
@@ -217,17 +220,18 @@ struct SIMainWorld
 #define SIWORLD(pWorld) ((SIMainWorld*)(pWorld))
 #define SIBSP(pBsp)     ((SIWorldBsp*)(pBsp))
 
-// WorldData (WorldModel data): the original and the transformed BSP.
+// WorldData (WorldModel data): the world-space and the original BSP.
 struct SIWorldData
 {
-    SIWorldBsp  *m_pOriginalBsp;    // +0x00
-    SIWorldBsp  *m_pWorldBsp;       // +0x04
+    SIWorldBsp  *m_pWorldBsp;       // +0x00 (world space)
+    SIWorldBsp  *m_pOriginalBsp;    // +0x04 (untransformed)
 };
 
 // OURS: use the shared loader views for key frames, nodes and model commands.
 #include "model_views_lt1.h"
 
-// A model instance as this TU reads it (ModelInstance_t, with the tracker's word flags and key frame).
+// A model instance as this TU reads it (ModelInstance_t, with the tracker's word flags and previous key
+// frame, whose bounds GetModelFrameBox returns).
 struct SIModelInstance
 {
     DObject     m_Object;
@@ -237,7 +241,7 @@ struct SIModelInstance
     BYTE        m_TrkUnk_18[4];
     D_WORD      m_TrkFlags;         // +0x148 AT_
     BYTE        m_TrkUnk_1E[6];
-    ModelAnimKeyFrameView  *m_pCurKeyFrame;    // +0x150
+    ModelAnimKeyFrameView  *m_pPrevFrame;    // +0x150
     BYTE        m_TrkUnk_28[8];
     ModelAnim   *m_pCurAnim;        // +0x15c
 };
@@ -257,7 +261,7 @@ struct SIClient                     // Client_t: the user data the game stores
     void        *m_pUserData;       // +0x2a8
 };
 
-// What the server keeps for an LMessage (LMessageImpl::m_Unknown0C, packet.h).
+// What the server keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h).
 struct LMessageInfo
 {
     DDWORD      m_MsgType;          // +0x0c MSGTYPE_
@@ -267,7 +271,7 @@ struct LMessageInfo
     DDWORD      m_MsgID;            // +0x1c
     DVector     m_Pos;              // +0x20
 };
-#define MSGINFO(pMsg)   ((LMessageInfo*)((LMessageImpl*)(pMsg))->m_Unknown0C)
+#define MSGINFO(pMsg)   ((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 #define MSGPACKET(pMsg) (((LMessageImpl*)(pMsg))->m_pPacket)
 
 #define MSGTYPE_TOOBJECT        0
@@ -811,7 +815,7 @@ inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
         if(iWorld >= pWorld->m_nWorldModels)
             return NULL;
 
-        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pOriginalBsp);
+        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp);
     }
 
     if(iPoly >= pBsp->m_nNodes)
@@ -916,7 +920,7 @@ DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
     if(pObj && pObj->m_ObjectType == OT_MODEL)
 	{
         pInstance = ToModel(pObj);
-        pFrame = ((SIModelInstance*)pInstance)->m_pCurKeyFrame;
+        pFrame = ((SIModelInstance*)pInstance)->m_pPrevFrame;
         if(pFrame)
         {
             VEC_ADD(*pMin, pFrame->m_MinBounds, pObj->m_Pos);
@@ -1702,7 +1706,7 @@ static LPBASECLASS si_CreateObjectProps(HCLASS hClass, ObjectCreateStruct *pStru
             if(parse.m_nArgs <= 0)
 				continue;
 
-            pEntry = (PropEntry*)sb_Allocate(&g_pServerMgr->m_Bank3C0);
+            pEntry = (PropEntry*)sb_Allocate(&g_pServerMgr->m_PropBank);
             pEntry->m_Type = PT_STRING;
             pEntry->m_Name[0] = 0;
             pEntry->m_String[0] = 0;
@@ -1734,7 +1738,7 @@ static LPBASECLASS si_CreateObjectProps(HCLASS hClass, ObjectCreateStruct *pStru
     while(pEntry)
 	{
         pNext = pEntry->m_pNext;
-        sb_Free(&g_pServerMgr->m_Bank3C0, pEntry);
+        sb_Free(&g_pServerMgr->m_PropBank, pEntry);
         pEntry = pNext;
 	}
     g_pServerMgr->m_pCurProps = NULL;
@@ -1815,7 +1819,7 @@ static DRESULT si_GetNextPoly(HPOLY *hPoly)
 }
     else
 {
-        if(iPoly >= SIBSP(pWorld->m_WorldModels[iWorld]->m_pOriginalBsp)->m_nNodes)
+        if(iPoly >= SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp)->m_nNodes)
 	{
 		iWorld++;
 		iPoly = 0;
@@ -3035,7 +3039,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
         pNewModel = (ModelLoadView*)ToModel(hObj)->m_AnimTracker.m_pModel;
         for(pCur=hObj->m_Attachments; pCur; pCur=pCur->m_pNext)
         {
-            if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->ours_nodeCount84)
+            if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)
             {
                 if(ic_FindModelNode((Model*)pNewModel,
                     ((ModelNode**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
@@ -3152,12 +3156,12 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
                 if(pContainer->m_pWorldData)
                 {
                     distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);
-                    radius = pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
+                    radius = pContainer->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
                     // OURS: float conversion inferred from both Client x87 schedules.
                     if(distSqr < (float)(radius*radius))
                     {
                         MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);
-                        if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))
+                        if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode, &localPt))
                         {
                             pList[nFound] = pObj;
                             nFound++;

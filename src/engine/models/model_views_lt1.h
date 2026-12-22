@@ -12,66 +12,65 @@ extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
                      char **argPointers, int *nArgs);
 
 #include "matrix_ops.h"
-// Recovered v6 loader context. Model meanings/names not supplied by symbols are OURS.
-// ModelNode38 and AnimNode34 are separate native records, never one hybrid type.
 #include <math.h>
 
 struct ModelAnimKeyFrameView;
 struct ModelLoadAnimationView {
     char *m_pName;
-    unsigned long ours_unknown04;
-    DVector m_Dimensions;
-    void *ours_flaggedNodes14;
+    unsigned long m_AnimLength;
+    DVector m_vDims;
+    void *m_pDNodes;
     DVector m_MinBounds, m_MaxBounds;
     float m_Radius;
-    ModelAnimKeyFrameView *m_pKeyFrames;
-    unsigned long m_KeyCount;
-    void *ours_nodes3c;
-    char ours_root40[0x34];
+    ModelAnimKeyFrameView *m_KeyFrames;
+    unsigned long m_nKeyFrames;
+    void *m_pNodes;
+    char m_RootNode[0x34];
 };
 struct ModelLoadView {
-    char ours_unknown00[8];
-    void *ours_self08;
+    void *m_pLinkNext, *m_pLinkPrev;    // DLink m_Link
+    void *m_pLinkData;
     char *m_pFilename;
     unsigned long m_GeometryMemory, m_AnimationMemory;
     DVector m_MinBounds, m_MaxBounds;
     float m_Radius;
     Nexus m_Nexus; // +0x34: released basetypes_de.h Nexus (leech head + user data)
-    char ours_unknown40[8];
+    unsigned long m_FileID, m_Flags;
     char m_RootNode[0x38];
     void *m_FlatNodeList;
-    unsigned long ours_nodeCount84;
-    void *ours_flaggedNodes88;
-    unsigned long ours_flaggedNodeCount8c, ours_nodeGroups90;
-    unsigned long m_VertexCount;
-    char *m_pVertices;
-    unsigned long ours_baseVertexCount9c, m_TriangleCount;
-    unsigned short *ours_trianglesa4;
-    void *ours_uvsa8, *ours_workac;
-    unsigned long ours_lodCountb0;
+    unsigned long m_nNodes;
+    void *m_DNodeList;
+    unsigned long m_nDNodes, m_nNodeDWords;
+    unsigned long m_nVerts;
+    char *m_pVerts;
+    unsigned long m_nBaseVerts, m_nTris;
+    unsigned short *m_pTris;
+    void *m_pTriUVs, *m_pSkinCoords;
+    unsigned long m_nLODs;
     float m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
-    void *ours_lodsc4, *m_pMatrices;
-    unsigned long ours_matrixCountcc;
+    void *m_pLODVertStarts, *m_pTransforms;
+    unsigned long m_nTransforms;
     char *m_pCommandString;
     void *m_StringList;
-    float ours_drawIndexedd8;
-    unsigned long *ours_stripLengthsdc;
-    unsigned long ours_stripCounte0;
-    unsigned short *ours_stripse4;
-    unsigned long ours_stripIndexCounte8;
-    void **ours_stripTrianglesec;
-    unsigned long ours_stripTriangleCountf0;
-    ModelLoadAnimationView *m_pAnimations;
-    unsigned long m_AnimationCount;
+    float m_DrawIndexedDistance;
+    unsigned long *m_pStripLengths;
+    unsigned long m_nStrips;
+    unsigned short *m_pStripIndices;
+    unsigned long m_nStripIndices;
+    void **m_pStripTris;
+    unsigned long m_nStripTris;
+    ModelLoadAnimationView *m_Anims;
+    unsigned long m_nAnims;
 };
 
 // Reconstructed model memory accounting globals; native defining TU remains uncertain.
 extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
 
-// Static B2.1 model-loader fragment for Client.exe 0x36960 and 0x36c30.
-// All helper/type/field labels marked OURS are descriptive reconstruction names.
-// Native original names and the exact source-file split remain unknown.
-// Evidence: Client.exe and dual Server.dll read-only disassembly; see layout_notes.md.
+// The LT1 model records as the model loader and its users read them. Each view declares only the fields its
+// functions touch; one field has one name in every view. Names are from Shogo symbols, Jupiter and AVP2
+// where those agree with the code, else ours. One merged declaration of each record changes the compiled
+// code (VC5 counts declarations), so the views stay.
+// Sizes: Model 0xfc, ModelAnim 0x74, AnimNode 0x34, ModelNode 0x38, AnimKeyFrame 0x2c, ModelVert 0x1c.
 #include <string.h>
 #include "bdefs.h"
 #include "dstream.h"
@@ -79,114 +78,96 @@ extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
 struct Model_t;
 typedef struct Model_t Model;
 
-extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbol, medium confidence.
+extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbol.
 
-// OURS: fixed-width vertex bytes used by model geometry helper 0x36960.
-// The first 12 bytes are read as a block; +0x0c..+0x13 are left untouched here.
+#define MNODE_DEFORM 4 // OURS name: the node has deforming vertices and its own scale/translation
+
+// A model vertex. The last two words are the vertices an added LOD vertex replaces.
 struct ModelVert_t
 {
-    float ours_positionOrVector00[3]; // +0x00..+0x0b; geometric role inferred, not named natively.
-    float ours_u0c;                  // OURS: assigned by the native default-coordinate pass.
-    float ours_v10;                  // OURS: assigned by the native default-coordinate pass.
-    BYTE ours_payload14[4];           // +0x14..+0x17; +0x17 selects a node matrix in renderer code.
-    WORD ours_payload18;              // +0x18..+0x19; directly read as a word.
-    WORD ours_payload1a;              // +0x1a..+0x1b; directly read as a word.
+    float m_Pos[3]; // +0x00
+    float m_U;                  // +0x0c
+    float m_V;                  // +0x10
+    signed char m_Normal[3];        // +0x14..+0x16
+    BYTE m_iNode;                   // +0x17; selects the node matrix.
+    WORD m_iReplaced0;              // +0x18
+    WORD m_iReplaced1;              // +0x1a
 };
 
-// OURS: 10-byte geometry/face record. Client D3D mesh code reads indices +0..+5
-// and selector +9; meanings of bytes +6..+8 remain unresolved.
+// A triangle: three vertex indices; m_iNode is copied from the first vertex.
 struct ModelTri
 {
-    WORD m_VertexIndices[3];
-    BYTE ours_unknown06[3];
-    BYTE ours_nodeSelector09;
+    WORD m_Indices[3];
+    BYTE m_Unknown06[3];
+    BYTE m_iNode;
 };
 
-// OURS: offset view for the fields touched by 0x36960. This deliberately does
-// not claim to be the complete native Model declaration.
-struct OursModelGeometryView
+// Model, as model_LoadGeometry and model_SetDefaultTCoords see it.
+struct ModelGeometryView
 {
     BYTE ours_pad00[0x10];
-    unsigned long m_AllocatedBytes;      // +0x10; native helper adds selected allocations.
+    unsigned long m_GeometryMemory;      // +0x10; native helper adds selected allocations.
     BYTE ours_pad14[0x7c];
-    unsigned long ours_groupCount90;     // +0x90; outside 0x36960's later logic.
-    unsigned long m_VertexCount;         // +0x94; drives ModelVertex allocation and reads.
-    ModelVert_t *m_pVertices;      // +0x98; 0x1c-byte records.
-    unsigned long ours_relatedCount9c;   // +0x9c; read here, not otherwise consumed by 0x36960.
-    unsigned long m_TriangleCount;       // +0xa0; count read before face/UV arrays.
-    ModelTri *m_pFaces;           // +0xa4; 10 bytes per count entry.
-    float *m_pFaceUVs;                   // +0xa8; 6 floats (24 bytes) per count entry.
+    unsigned long m_nNodeDWords;     // +0x90; outside 0x36960's later logic.
+    unsigned long m_nVerts;         // +0x94; drives ModelVertex allocation and reads.
+    ModelVert_t *m_pVerts;      // +0x98; 0x1c-byte records.
+    unsigned long m_nBaseVerts;   // +0x9c; read here, not otherwise consumed by 0x36960.
+    unsigned long m_nTris;       // +0xa0; count read before face/UV arrays.
+    ModelTri *m_pTris;           // +0xa4; 10 bytes per count entry.
+    float *m_pTriUVs;                   // +0xa8; 6 floats (24 bytes) per count entry.
     BYTE ours_padac[0x04];
-    unsigned long ours_offsetCountb0;    // +0xb0; count for +0xc4 WORD table.
+    unsigned long m_nLODs;    // +0xb0; count for +0xc4 WORD table.
     BYTE ours_padb4[0x10];
-    WORD *ours_frameOffsetsc4;           // +0xc4; allocation size is count*2 + 2.
+    WORD *m_pLODVertStarts;           // +0xc4; allocation size is count*2 + 2.
 };
 
-// OURS: 0x38-byte recursive node record read by 0x36c30. The 12-byte blocks,
-// count arrays, and word/flag fields are kept opaque until stronger layout evidence.
+// ModelNode: a node of the skeleton, with its deforming vertices and children.
 struct ModelNode
 {
     char *m_pName;                       // +0x00; interned by model_AddToStringList.
-    BYTE ours_data04[0x0c];              // +0x04..+0x0f; one 12-byte stream read.
-    BYTE ours_data10[0x0c];              // +0x10..+0x1b; one 12-byte stream read.
+    DVector m_MinBounds, m_MaxBounds;    // +0x04, +0x10
     BYTE ours_unknown1c[4];              // +0x1c..+0x1f; untouched by 0x36c30.
-    WORD *ours_wordArray20;              // +0x20; count*2 bytes, stream-loaded.
-    unsigned long ours_wordCount24;      // +0x24; read as a 32-bit count.
+    WORD *m_pDeformVerts;              // +0x20; count*2 bytes, stream-loaded.
+    unsigned long m_nDeformVerts;      // +0x24; read as a 32-bit count.
     BYTE ours_unknown28[4];              // +0x28..+0x2b; untouched by 0x36c30.
     WORD m_NodeIndex;                    // +0x2c; Jupiter FillNodeList stores this traversal index.
     BYTE m_Flags;                        // +0x2e; flag byte used by node helpers.
-    BYTE ours_unread2f;                  // +0x2f; untouched by 0x36c30.
+    BYTE m_Unknown2f;                  // +0x2f; untouched by 0x36c30.
     ModelNode *m_pChildren;        // +0x30; array stride 0x38.
-    unsigned long m_ChildCount;          // +0x34; read as a 32-bit count.
+    unsigned long m_nChildren;          // +0x34; read as a 32-bit count.
 };
 
-// OURS: node-loader owner view only; offset +0x10 is also used by Geometry.
-struct OursModelNodeOwnerView
+// Model, as model_LoadNode sees it.
+struct ModelNodeOwnerView
 {
     BYTE ours_pad00[0x10];
-    unsigned long m_AllocatedBytes;
+    unsigned long m_GeometryMemory;
 };
 
-// OURS: private offset views for the Client.exe 0x36730 / 0x36070 geometry
-// routines. The comments describe only directly observed byte fields; these
-// are not recovered original declarations.
-struct ModelGeometryTablesViewOURS {
+// Model, as model_GetSkinCoordinates sees it.
+struct ModelGeometryTablesView {
     char ours_pad00[0x98];
-    unsigned char *ours_vertexRecords98;
-    unsigned long ours_count9c;
-    unsigned long m_TriangleCount;
-    unsigned short *ours_triangleIndicesa4;
-    unsigned char *ours_sourcePairsa8;
-    unsigned char *ours_triangleWorkac;
+    unsigned char *m_pVerts;
+    unsigned long m_nBaseVerts;
+    unsigned long m_nTris;
+    unsigned short *m_pTris;
+    unsigned char *m_pTriUVs;
+    unsigned char *m_pSkinCoords;
     char ours_padb0[0x18];
-    float *m_pMatrices;
+    float *m_pTransforms;
     char ours_padcc[0x28];
-    unsigned char *m_pAnimations;
+    unsigned char *m_Anims;
 };
 
-// OURS: per-triangle vertex/coordinate table builder for Client.exe 0x36730.
-// The source/keyframe names and meanings remain uncertain. Native evidence
-// establishes 0x74-byte animation records, +0x34 keyframe data, 0x2c-byte
-// selected records, 0x1c-byte vertex records, 0x40-byte matrices, three
-// 16-bit indices per 10-byte triangle row, and six 32-bit outputs per row.
-// BINARY_GUIDED function-local key bounds view. All field names are OURS.
-struct OursGeometryKeyBounds2c {
+// AnimKeyFrame, as model_GetSkinCoordinates sees it.
+struct ModelKeyBoundsView {
     unsigned long m_Time;
     DVector m_MinBounds, m_MaxBounds;
-    char ours_other1c[0x10];
+    char m_Unknown1c[0x10];
 };
-typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1:-1];
+typedef char ModelKeyBoundsViewSize[(sizeof(ModelKeyBoundsView)==0x2c)?1:-1];
 
-// BINARY_GUIDED ordinary-source fragment for Client.exe model animation helpers.
-// Native source ownership remains unresolved. The function-local views below
-// are OURS and describe measured Blood II offsets, not recovered declarations.
-// Seed ancestry: AVP2-Reconstructed src/model/model_load.cpp at pinned commit
-// 589e337b99e89de37529e1d7cc41999ea90f3528 (AnimNode::Load shape only).
-// AVP2 v9-v12 CMoArray layouts and its 0x30 AnimNode / 0x14 AnimKeyFrame
-// records do not apply to this Blood II v6 loader. Blood II tracker evidence
-// independently establishes the 0x2c AnimKeyFrame payload layout.
-// Reconstructed Server cross-image mappings from inventory are low confidence:
-// Client 0x36d60 -> Server 0x1424d; 0x36f60 -> 0x14417; 0x37220 -> 0x1462f.
+// Animation loading and cleanup.
 #include <math.h>
 #include <string.h>
 #include "bdefs.h"
@@ -195,49 +176,45 @@ typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1
 struct AnimTracker_t;
 struct ModelAnimKeyFrameView;
 
-extern void model_TermAnimationRecord(ModelAnim_t *); // Client 0x38a70; OURS helper identity.
+extern void model_TermAnimationRecord(ModelAnim_t *);
 struct ModelCleanupView;
-extern void model_DestroyNode(ModelCleanupView *); // Existing helper for Client 0x373a0.
-extern unsigned long g_ModelGeometryMemory;           // OURS label for Client data 0x490e60.
-extern unsigned long g_ModelAnimationMemory;          // OURS label for Client data 0x490e64.
+extern void model_DestroyNode(ModelCleanupView *);
+extern unsigned long g_ModelGeometryMemory;
+extern unsigned long g_ModelAnimationMemory;
 
-// KeyFrame2c view: field offsets agree with AnimKeyFrame in animtracker.cpp.
-// Raw +4..+1b payload meaning is not established by this loader.
-typedef void (*ModelAnimKeyCallbackView)(AnimTracker_t *, ModelAnimKeyFrameView *);
+// AnimKeyFrame, as the loader sees it.
+typedef void (*AnimKeyCallbackFn)(AnimTracker_t *, ModelAnimKeyFrameView *);
 struct ModelAnimKeyFrameView {
     unsigned long m_Time;
-    DVector m_MinBounds, m_MaxBounds; // OURS bound names; authentic twelve-byte vector API.
+    DVector m_MinBounds, m_MaxBounds;
     char *m_pString;
-    unsigned char ours_type20;
-    unsigned char ours_padding21[3];
-    ModelAnimKeyCallbackView ours_callback24;
-    void *ours_user28;
+    unsigned char m_Type;
+    unsigned char m_Unknown21[3];
+    AnimKeyCallbackFn m_Callback;
+    void *m_pUser;
 };
-typedef char ModelAnimKeyFrameView_must_be_2c[(sizeof(ModelAnimKeyFrameView) == 0x2c) ? 1 : -1];
+typedef char AnimKeyFrame_must_be_2c[(sizeof(ModelAnimKeyFrameView) == 0x2c) ? 1 : -1];
 
-// Measured ModelNode38 fields used by these helpers. Names/types beyond the
-// pointer/count/stride accesses are descriptive OURS.
+// ModelNode, as the animation loader sees it.
 struct ModelNodeAnimationView {
     char ours_pad00[0x20];
-    void *ours_storage20;
-    unsigned long ours_word24;
+    void *m_pDeformVerts;
+    unsigned long m_nDeformVerts;
     char ours_pad28[8];
     ModelNodeAnimationView *m_pChildren;
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 typedef char ModelNodeAnimationView_must_be_38[(sizeof(ModelNodeAnimationView) == 0x38) ? 1 : -1];
 
-// Measured AnimNode34 fields. +0 links to the source ModelNode, +4 to its
-// owning ModelAnim; +8 and +28 are separately allocated stream data; +2c is
-// the parent animation node; +30 is the child AnimNode array.
+// AnimNode: the animation data of one node, mirroring the ModelNode tree.
 struct AnimNodeAnimationView {
-    ModelNodeAnimationView *m_pModelNode;
-    struct ModelLoadAnimationView *m_pAnimation;
-    void *ours_vertexData08;
-    unsigned long ours_unknown0c;
-    float ours_vector10[3];
-    float ours_vector1c[3];
-    void *ours_keyData28;
+    ModelNodeAnimationView *m_pNode;
+    struct ModelLoadAnimationView *m_pAnim;
+    void *m_pDeformVerts;
+    unsigned long m_Unknown0c;
+    float m_Scale[3];
+    float m_Translation[3];
+    void *m_pKeyFrames;
     AnimNodeAnimationView *m_pParent;
     AnimNodeAnimationView *m_pChildren;
 };
@@ -248,133 +225,118 @@ typedef struct ModelStringNodeCleanupView {
     char m_String[1];
 } ModelStringNodeCleanupView;
 
-// OURS: partial model-node layout inferred from Blood II accesses.
-// Node view: flags +0x2e, children +0x30, count +0x34, child stride +0x38.
-// Owner view: root +0x48, allocation counter +0x10, all-node table +0x80/count +0x84,
-// flagged-node table +0x88/count +0x8c. These are function-local observations, not a global class.
+// ModelNode and Model, as the node list builders see them.
 struct ModelFlaggedNodeView {
     char ours_pad00[0x2e];
     unsigned char m_Flags;
     char ours_pad2f;
     ModelFlaggedNodeView *m_pChildren;
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 struct ModelFlaggedNodeOwnerView {
     char ours_pad00[0x10];
-    unsigned long ours_allocation10;
+    unsigned long m_GeometryMemory;
     char ours_pad14[0x34];
     ModelFlaggedNodeView m_RootNode;
     void *m_FlatNodeList;
-    unsigned long m_AllNodeCount;
-    void *m_pFlaggedNodes;
-    unsigned long m_FlaggedNodeCount;
+    unsigned long m_nNodes;
+    void *m_DNodeList;
+    unsigned long m_nDNodes;
 };
 
-// OURS: offset view of the storage resize helper at Server
-// 0x14b26 / Client 0x37820; field meanings remain unknown.
+// Model, as model_BuildTransformList sees it.
 struct ModelAnimArrayStorageView {
     char ours_pad00[0x14];
-    unsigned long ours_allocation14;
+    unsigned long m_AnimationMemory;
     char ours_pad18[0x6c];
-    unsigned long ours_count84;
+    unsigned long m_nNodes;
     char ours_pad88[0x40];
-    void *ours_arrayc8;
-    unsigned long ours_countcc;
+    void *m_pTransforms;
+    unsigned long m_nTransforms;
 };
 
-// OURS: view of the recursive model-node storage cleanup at
-// Server 0x147c4 / Client 0x37400. Field names describe observed offsets only.
+// AnimNode (first) and its ModelNode (second), as model_DestroyAnimNode sees them.
 struct ModelNodeStorageView {
-    ModelNodeStorageView *ours_owner00;
+    ModelNodeStorageView *m_pNode;
     char ours_pad04[4];
-    void *ours_storage08;
+    void *m_pDeformVerts;
     char ours_pad0c[0x1c];
-    void *ours_storage28;
+    void *m_pKeyFrames;
     char ours_pad2c[4];
     ModelNodeStorageView *m_pChildren;
 };
 struct ModelNodeStorageOwnerView {
     char ours_pad00[0x34];
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 
-// OURS: measured model-node pointer table views for the binary-guided helpers below.
+// ModelAnim and Model, as model_BuildAnimNodeList sees them.
 struct ModelNodeArrayOwnerView {
     char ours_pad00[0x3c];
     ModelNodeStorageView **m_pNodes;
-    ModelNodeStorageView ours_root_node40;
+    ModelNodeStorageView m_RootNode;
 };
 struct ModelNodeArrayCountView {
     char ours_pad00[0x14];
-    unsigned long ours_allocation14;
+    unsigned long m_AnimationMemory;
     char ours_pad18[0x6c];
-    unsigned long ours_node_count84;
+    unsigned long m_nNodes;
 };
 
-// OURS: binary-guided animation-node table hypotheses (Blood II target bytes take precedence).
-// Seed algorithm: AVP2-Reconstructed src/model/model.cpp, commit 589e337b99e89de37529e1d7cc41999ea90f3528.
-// Target observations: Anim node child array +0x30/count +0x34, child stride 0x34;
-// associated node pointer +0, measured flag word +0x2e; animation table +0x14;
-// Model node count +0x8c and allocation counter +0x14. These are function-local offset views,
-// not a unified Model layout; the constructor's +0xb4 observation remains separate.
+// AnimNode, ModelAnim, Model and ModelNode, as model_BuildAnimDNodeList sees them.
 struct ModelAnimNodeView {
-    void *ours_model_node00;
+    void *m_pNode;
     char ours_pad04[0x2c];
     ModelAnimNodeView *m_pChildren;
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 struct ModelAnimNodeTableView {
     char ours_pad00[0x14];
-    ModelAnimNodeView **ours_table14;
+    ModelAnimNodeView **m_pDNodes;
 };
 struct ModelAnimNodeOwnerView {
     char ours_pad00[0x14];
-    unsigned long ours_allocation14;
+    unsigned long m_AnimationMemory;
     char ours_pad18[0x74];
-    unsigned long ours_model_node_count8c;
+    unsigned long m_nDNodes;
 };
 struct ModelAnimModelNodeFlagsView {
     char ours_pad00[0x2e];
     unsigned char m_Flags;
     char ours_pad2f[5];
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 
-// Observed Model string-list layout: accounting at +0x14, head at +0xd4.
-// The node has next at +0 and the interned string at +4; allocation is
-// strlen(string)+8. Names and types are descriptive OURS.
-struct ModelStringNodeView {
-    ModelStringNodeView *m_pNext;
+// Model and its strings, as model_AddToStringList sees them.
+struct ModelString_t {
+    ModelString_t *m_pNext;
     char m_String[1];
 };
 struct ModelStringOwnerView {
     char ours_pad00[0x14];
-    unsigned long ours_allocation14;
+    unsigned long m_AnimationMemory;
     char ours_pad18[0xbc];
-    ModelStringNodeView *m_StringList;
+    ModelString_t *m_StringList;
 };
 
-// Target ModelAnim records are contiguous, 0x74 bytes each (Model+0xf4,
-// count +0xf8). Only fields used in this cluster are named; +0x34, +0x14,
-// +0x3c are independently freed, and node-tree storage starts at +0x40.
+// ModelAnim and Model, as model_TermAnimationRecord and model_FindAnim see them.
 struct ModelAnimRecordView {
     char *m_pName;
     char ours_pad04[0x10];
-    void *ours_allocation14;
+    void *m_pDNodes;
     char ours_pad18[0x1c];
-    void *ours_allocation34;
+    void *m_KeyFrames;
     char ours_pad38[4];
-    void *ours_allocation3c;
-    char ours_nodeTree40[0x34];
+    void *m_pNodes;
+    char m_RootNode[0x34];
 };
 struct ModelAnimArrayView {
     char ours_pad00[0xf4];
-    ModelAnimRecordView *m_pAnimations;
-    unsigned long m_AnimationCount;
+    ModelAnimRecordView *m_Anims;
+    unsigned long m_nAnims;
 };
 
-// Parser view: command string +0xd0, float fields +0xb4/+0xb8/+0xbc/+0xc0
-// and +0xd8. This view deliberately does not define a unified Model class.
+// Model, as model_ParseCommandString sees it.
 struct ModelCommandView {
     char ours_pad00[0xb4];
     float m_LODStartDistance;
@@ -387,7 +349,7 @@ struct ModelCommandView {
     float m_DrawIndexedDistance;
 };
 
-// OURS: shared operations declaration used by the loader.
+// From model_ops.cpp and model_construct.cpp.
 DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices);

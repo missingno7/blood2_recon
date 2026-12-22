@@ -42,7 +42,7 @@ extern CDirectSoundMgr	g_DSoundMgr;
 // multiplying by a folded reciprocal, and emits the three ahead of all literal constants).
 const float g_fSpeedOfSound = 343.0f;		// m/s
 const float g_fFreqRange = 99900.0f;		// DSBFREQUENCY_MAX - DSBFREQUENCY_MIN
-const float g_fRadToDeg = 57.29578f;
+const float g_fRadToDeg = 180.0f / 3.14159f;
 
 
 BOOL si_Init(SoundInstance *pSound, SSoundInfo *pSoundStruct, DWORD nType)

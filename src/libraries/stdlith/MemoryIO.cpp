@@ -23,6 +23,7 @@ CMemoryIO::CMemoryIO()
 {
     m_bRanOutOfMemory = FALSE;
     m_Pos = 0;
+    // Cache extra capacity for writes that extend the stream.
     SetCacheSize(200);
 }
 

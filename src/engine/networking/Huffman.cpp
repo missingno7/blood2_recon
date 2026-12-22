@@ -72,24 +72,24 @@ BOOL HNode::Load(Huffman *pHuffman, DStream *pStream, DWORD &curNode)
 }
 
 
-void HNode::BuildHRep(Huffman *pHuffman, HRep rep)
+void HNode::BuildHRep(Huffman *pMain, HRep cur)
 {
     HRep newRep;
 
     if(m_Children[0] && m_Children[1])
     {
-        newRep = rep;
+        newRep = cur;
         newRep.m_nBits++;
-        m_Children[0]->BuildHRep(pHuffman, newRep);
+        m_Children[0]->BuildHRep(pMain, newRep);
 
-        newRep = rep;
-        newRep.m_Bits[rep.m_nBits >> 3] |= (1 << (rep.m_nBits & 7));
+        newRep = cur;
+        newRep.m_Bits[cur.m_nBits >> 3] |= (1 << (cur.m_nBits & 7));
         newRep.m_nBits++;
-        m_Children[1]->BuildHRep(pHuffman, newRep);
+        m_Children[1]->BuildHRep(pMain, newRep);
     }
     else
     {
-        pHuffman->m_Reps[m_Value] = rep;
+        pMain->m_Reps[m_Value] = cur;
     }
 }
 
@@ -214,7 +214,7 @@ HBNode::HBNode()
 {
     m_Count = 0;
     m_Value = 0;
-    m_Children[0] = m_Children[1] = NULL;
+    m_Sides[0] = m_Sides[1] = NULL;
 }
 
 
@@ -222,21 +222,23 @@ HBNode::HBNode(DWORD count, unsigned char value)
 {
     m_Count = count;
     m_Value = value;
-    m_Children[0] = m_Children[1] = NULL;
+    m_Sides[0] = m_Sides[1] = NULL;
 }
 
 
 void HBNode::Write(DStream *pStream)
 {
     pStream->Write(&m_Value, 1);
-    if(m_Children[0] && m_Children[1])
+    if(m_Sides[0] && m_Sides[1])
     {
         *pStream << (unsigned char)1;
-        m_Children[0]->Write(pStream);
-        m_Children[1]->Write(pStream);
+        m_Sides[0]->Write(pStream);
+        m_Sides[1]->Write(pStream);
     }
     else
     {
+        // From a slightly later debug build (Shogo 2.2).
+        ASSERT(!m_Sides[0] && !m_Sides[1]);
         *pStream << (unsigned char)0;
     }
 }
@@ -247,11 +249,11 @@ DWORD HBNode::Count()
     DWORD count;
 
     count = 1;
-    if(m_Children[0])
-        count += m_Children[0]->Count();
+    if(m_Sides[0])
+        count += m_Sides[0]->Count();
 
-    if(m_Children[1])
-        count += m_Children[1]->Count();
+    if(m_Sides[1])
+        count += m_Sides[1]->Count();
 
     return count;
 }
@@ -325,8 +327,8 @@ BOOL HuffmanBuilder::Save(DStream *pStream)
 
         pNode = new HBNode;
         pNode->m_Count = pSmallest1->m_Count + pSmallest2->m_Count;
-        pNode->m_Children[0] = pSmallest1;
-        pNode->m_Children[1] = pSmallest2;
+        pNode->m_Sides[0] = pSmallest1;
+        pNode->m_Sides[1] = pSmallest2;
         nodes.Append(pNode);
     }
 

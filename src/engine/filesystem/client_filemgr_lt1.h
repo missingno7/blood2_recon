@@ -30,6 +30,7 @@ struct ServerFile_t {
 };
 // OURS: offsets inferred from sibling field layout and the Blood II caller accesses.
 class CClientMgr;
+struct FTClient_t;
 struct ClientFileMgr_t {
     DLink m_FileTrees;
     CStringHolder m_Strings;
@@ -38,8 +39,8 @@ struct ClientFileMgr_t {
     HDEFILETREE m_hCacheTree;
     DLink m_ServerFiles[100];
     DLink m_FileIdentifiers[200];
-    void *m_hFTClient;
-    CClientMgr *m_pClientMgr; // +0xe74; native cf_Init allocates0xe78 bytes
+    FTClient_t *m_hFTClient;
+    CClientMgr *m_pClientMgr;
 };
 #endif
 

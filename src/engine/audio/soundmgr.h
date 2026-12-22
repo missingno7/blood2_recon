@@ -26,6 +26,7 @@
 
 // SoundMgr defines
 #define SOUNDMGR_MAXSOUNDINSTANCES		128
+#define SOUNDMGR_MINSTREAMBUFFERSIZE	10240	// (J)
 
 // Sample types
 #define SAMPLETYPE_SW		0
@@ -35,6 +36,7 @@
 #define SAMPLE_INSTANCE			0
 #define SAMPLE_TYPE				1
 #define SAMPLE_LISTITEM			2
+#define SAMPLE_BUFFER			3		// which buffer a 3d sample was set up with
 
 // Time between committing positions
 #define COMMITTIME				100
@@ -149,6 +151,12 @@ public:
 	// UpdateOutput readers sign-extend the DBOOL through this int return [Client.exe 0x5f8d0].
 	BOOL		CommitChanges() const
 	{ return m_bCommitChanges; }
+
+#ifdef __SOUNDBUFFER_IMPL__	// as in soundbuffer.h
+	// Accessor of the Shogo Mac build (also Jupiter soundmgr.h).
+	BOOL		GetConvert16to8() const
+	{ return m_bConvert16to8; }
+#endif
 
 	DRESULT		Get3DProviderLists(CProvider *&p3DProviderList, BOOL bVerifyOpens);
 	void		ReleaseProviderList(CProvider *pProviderList);

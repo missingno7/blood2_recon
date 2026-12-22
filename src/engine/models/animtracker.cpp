@@ -1,8 +1,6 @@
-// animtracker.cpp -- complete LT1 animation tracker. Recovered ordinary source, not original Monolith.
-// Ancestry: Shogo trk_* signatures, contiguous first native TU in Client and Server, and AVP2
-// src/model/animtracker.cpp. LT1 uses animation/frame pointers and a global transition duration.
-// AVP2 time scaling, weight sets, invalid-animation allowance and per-animation transition are later.
-// OURS: private complete offset views and field names below; shared partial headers stay unchanged.
+// animtracker.cpp -- LT1 animation tracker (names: Shogo trk_*; layout ancestry: AVP2 animtracker).
+// Reconstructed source, not original Monolith. A tracker blends from the previous key frame to the
+// current one; switching animations blends over g_CV_ModelTransitionMS.
 #include <string.h>
 #include "animtracker.h"
 #include "bdefs.h"
@@ -13,7 +11,7 @@ typedef void (*StringKeyCallbackFn)(AnimTracker_t*,AnimKeyFrame_t*);
 typedef struct AnimKeyFrame_t
 {
     DDWORD m_Time;
-    BYTE m_Unknown04[0x18];
+    DVector m_MinBounds, m_MaxBounds;
     char *m_pString;
     DBYTE m_Type;
     BYTE m_Unknown21[3];
@@ -22,7 +20,12 @@ typedef struct AnimKeyFrame_t
 } AnimKeyFrame;
 typedef struct ModelAnim_t
 {
-    BYTE m_Unknown00[0x34];
+    char *m_pName;
+    DDWORD m_AnimLength;
+    DVector m_vDims;
+    void *m_pDNodes;
+    DVector m_MinBounds, m_MaxBounds;
+    float m_Radius;
     AnimKeyFrame *m_KeyFrames;
     DDWORD m_nKeyFrames;
     BYTE m_Unknown3c[0x38];
@@ -55,6 +58,8 @@ typedef struct AnimTracker_t
 typedef char AnimTracker_size_44[(sizeof(AnimTracker)==0x44)?1:-1];
 typedef char ModelAnim_size_74[(sizeof(ModelAnim)==0x74)?1:-1];
 typedef char AnimKeyFrame_size_2c[(sizeof(AnimKeyFrame)==0x2c)?1:-1];
+#define KEYTYPE_POSITION 0
+#define KEYTYPE_CALLBACK 1
 #define AT_PLAYING 1
 #define AT_LOOPING 2
 #define AT_DOCALLBACKS 4
@@ -128,8 +133,8 @@ DBOOL trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
     if (iAnim >= pTracker->m_pModel->m_nAnims)
         return FALSE;
 
-    // OURS: native copies the complete 16-byte previous/current frame reference.
-    // AVP2 descendant expresses this as m_TimeRef.m_Prev = m_TimeRef.m_Cur.
+    // Copies the current frame reference (animation, frame, time, frame index; 16 bytes)
+    // over the previous one (AVP2: m_TimeRef.m_Prev = m_TimeRef.m_Cur).
     memcpy(&pTracker->m_pPrevAnim, &pTracker->m_pCurAnim, 0x10);
     pTracker->m_Percent = 0.0f;
 
@@ -168,10 +173,7 @@ void trk_Reset(AnimTracker *pTracker)
     }
 }
 
-// Descendant helper name; original LT1 symbol spelling remains unproven.
-// Pointer equality and unsigned time expression: original Shogo22beta 0x5942;
-// Blood II Server.dll 0x136c and Client.exe scanner 0x11e0+0x127.
-// OURS reconstruction from original debug/native evidence and surviving ancestry.
+// Sets m_Percent between the previous and current position key frames.
 inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
 {
     if (pTracker->m_pPrevFrame == pTracker->m_pCurFrame)
@@ -208,7 +210,6 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
         }
     }
 
-    // OURS: both native images acquire the current animation after transition handling.
     pCurAnim = pTracker->m_pCurAnim;
     if (pCurAnim->m_nKeyFrames <= 1)
     {
@@ -259,14 +260,14 @@ static void trk_ProcessKey(AnimTracker *pTracker, AnimKeyFrame *pKey, DDWORD iFr
 {
     DDWORD iNextFrame;
     AnimKeyFrame *pNext;
-    if(pKey->m_Type == 1)
+    if(pKey->m_Type == KEYTYPE_CALLBACK)
     {
         if((pTracker->m_Flags & AT_DOCALLBACKS) && pKey->m_Callback)
             pKey->m_Callback(pTracker,pKey);
     }
-    else if(pKey->m_Type == 0)
+    else if(pKey->m_Type == KEYTYPE_POSITION)
     {
-        // Native string callbacks are independent of AT_DOCALLBACKS; retain the LT1 behavior.
+        // String keys call back even without AT_DOCALLBACKS.
         if(pKey->m_pString[0] && pTracker->m_StringKeyCallback)
             pTracker->m_StringKeyCallback(pTracker,pKey);
         pNext = trk_NextPositionFrame(pTracker,iFrame+1,iNextFrame);
@@ -294,7 +295,7 @@ static AnimKeyFrame *trk_NextPositionFrame(AnimTracker *pTracker, DDWORD iStart,
     ModelAnim *pAnim = pTracker->m_pCurAnim;
     for(DDWORD i=iStart;i<pAnim->m_nKeyFrames;++i)
     {
-        if(pAnim->m_KeyFrames[i].m_Type == 0)
+        if(pAnim->m_KeyFrames[i].m_Type == KEYTYPE_POSITION)
         {
             iNextFrame = i;
             return &pAnim->m_KeyFrames[i];

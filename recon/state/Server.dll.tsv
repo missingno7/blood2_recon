@@ -190,6 +190,7 @@ LocalDriver.obj	??1CLocalDriver@@UAE@XZ	0x131ca	57	EXACT_MATCH	src/engine/networ
 LocalDriver.obj	??1CPacketHolder@@QAE@XZ	0x13097	44	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	??_GCLocalDriver@@UAEPAXI@Z	0x131a1	41	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?ConnectToMe@CLocalDriver@@UAEXPAV1@@Z	0x1352e	25	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
+LocalDriver.obj	?CreateLocalDriver@@YAPAVCBaseDriver@@XZ	0x13048	47	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?Disconnect@CLocalDriver@@UAEXPAVCBaseConn@@H@Z	0x13414	47	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?DisconnectFromMe@CLocalDriver@@UAEXXZ	0x13547	37	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?DoConnection@CLocalDriver@@UAEXPAV1@@Z	0x1356c	99	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
@@ -197,11 +198,10 @@ LocalDriver.obj	?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ	0x1375f	3	EXACT_
 LocalDriver.obj	?GetPacket@CLocalDriver@@UAEHPAVCPacket@@@Z	0x13475	185	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?Init@CLocalDriver@@UAEKXZ	0x13203	31	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?LocalConnect@CLocalDriver@@UAEXPAVCBaseDriver@@@Z	0x133e6	46	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
-LocalDriver.obj	?RecvPacket@CLocalDriver@@UAEXPAXH@Z	0x135cf	400	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
+LocalDriver.obj	?RecvPacket@CLocalDriver@@UAEXPAXK@Z	0x135cf	400	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?SendPacket@CLocalDriver@@UAEKPAXKKPAVCBaseConn@@@Z	0x13443	50	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?Term@CLocalDriver@@UAEXXZ	0x13222	306	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 LocalDriver.obj	?Update@CLocalDriver@@UAEXXZ	0x13354	146	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
-LocalDriver.obj	?ld_CreateDriver@@YAPAVCBaseDriver@@XZ	0x13048	47	EXACT_MATCH	src/engine/networking/LocalDriver.cpp
 MemoryIO.obj	.text$x#3	0x41850	18	EXACT_MATCH	src/libraries/stdlith/MemoryIO.cpp
 MemoryIO.obj	??0CMemoryIO@@QAE@XZ	0x2bf90	144	EXACT_MATCH	src/libraries/stdlith/MemoryIO.cpp
 MemoryIO.obj	?Close@CMemoryIO@@UAEXXZ	0x3e2d0	16	EXACT_MATCH	src/libraries/stdlith/MemoryIO.cpp

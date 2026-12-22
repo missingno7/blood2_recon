@@ -12,8 +12,6 @@
 //   bm_SetInstanceHandle 0x13f6 (name also recovered from its own error string),
 //   bm_GetFunctionPointer 0x144c. Identical bodies back to Blood II 1.0 / SDK 24.2a.
 //   Client.exe also links bm_GetInstanceHandle (0x1590, proposed by the Jupiter legacy seed pass).
-// Ours: comments, local variable names, whether the original spelled malloc/free directly or through
-//   an allocation macro (codegen is identical either way).
 
 #include "bdefs.h"
 #include "bindmgr.h"

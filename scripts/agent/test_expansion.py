@@ -62,6 +62,37 @@ class CompilerTests(unittest.TestCase):
         self.assertIn('failed', self.compare('#error stop\n'))
 
 
+@unittest.skipUnless(sys.platform == 'win32', 'historical compilers run on Windows')
+class OrdinaryCodeTests(unittest.TestCase):
+    """A macro that is special in some other header needs no evidence where it expands to ordinary code."""
+    def verdict(self, header, body=BODY, consumers=True):
+        man = suites.manifest('engine')
+        cfg = {'modules': {'Client.exe': man['modules']['Client.exe']}, 'include_dirs': ['src/engine/core'], 'libraries': {},
+               'translation_units': [{'source': UNIT, 'modules': ['Client.exe'], 'functions': {}}]}
+        text = ('#include "extra.h"\n' + body).encode()
+        with tempfile.TemporaryDirectory() as d, patch.object(suites, 'SUITES', ('engine',)), \
+                patch.object(suites, 'manifest', lambda suite, root=None: cfg):
+            (Path(d) / UNIT).parent.mkdir(parents=True)
+            (Path(d) / UNIT).write_bytes(text)
+            (Path(d) / 'src/engine/core/extra.h').write_bytes(header.encode())
+            return E.ordinary(UNIT, text, {'CHECK'}, G.SPECIAL, d, {('engine', A.tu_key(cfg['translation_units'][0]))} if consumers else set())
+
+    def test_release_assertion_is_ordinary(self):
+        self.assertEqual(self.verdict(SAFE), '')
+        self.assertEqual(self.verdict('#define CHECK(x) if(!(x)) f(0)\n'), '')
+
+    def test_special_expansion_is_refused(self):
+        for header in ('#define CHECK(x) __asm { nop }\n', '#define CHECK(x) volatile int y\n', '#define RAW __asm\n#define CHECK(x) RAW { nop }\n'):
+            self.assertIn('expands to', self.verdict(header))
+
+    def test_a_call_over_several_lines_is_read_to_its_end(self):
+        self.assertIn('expands to', self.verdict('#define CHECK(x) x\n', body='void f()\n{\n\tCHECK(\n\t__asm { nop }\n\t);\n}\n'))
+
+    def test_what_cannot_be_measured_is_refused(self):
+        self.assertTrue(self.verdict('#error stop\n'))
+        self.assertTrue(self.verdict(SAFE, consumers=False))
+
+
 class GateTests(unittest.TestCase):
     def test_without_a_measurement_the_change_needs_review(self):
         text = b'#define CHECK(x) __asm { nop }\nvoid f() { CHECK(1); }\n'
@@ -71,6 +102,17 @@ class GateTests(unittest.TestCase):
             run(None)
         with self.assertRaisesRegex(G.Review, 'line 9 differs'):
             run(lambda *_: 'line 9 differs')
+
+    def test_new_macro_call_needs_evidence_unless_it_was_measured(self):
+        text = b'void f() { CHECK(1); }\n'
+        macros = [*G.macro_definitions(b'#define CHECK(x) __asm { nop }\n')]
+        run = lambda measure: G.compare({'src/a.cpp': (b'void f() {}\n', text)}, root=A.ROOT, oracle_root=A.ROOT, macro_sources=macros,
+                                        register=A.ROOT / G.REGISTER, configurations=lambda _: {}, ordinary_code=measure)
+        with self.assertRaisesRegex(G.Review, 'unresolved macro expansion'):
+            run(None)
+        with self.assertRaisesRegex(G.Review, 'line 1 expands to __asm'):
+            run(lambda *_: 'line 1 expands to __asm')
+        self.assertTrue(run(lambda *_: ''))
 
 
 if __name__ == '__main__':

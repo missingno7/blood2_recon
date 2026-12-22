@@ -56,12 +56,12 @@ extern void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse);
 struct OursShadowTrackerView
 {
     uint8 unknown00[0x20];
-    ModelAnim *anim20;
+    ModelAnim *m_pPrevAnim;
     uint8 unknown24[8];
-    uint32 frame2c;
+    uint32 m_iPrevFrame;
     uint8 unknown30[0x0c];
-    uint32 frame3c;
-    float blend40;
+    uint32 m_iCurFrame;
+    float m_Percent;
 };
 typedef char OursAssert_AuxTrackerSize[(sizeof(OursShadowTrackerView) == 0x44) ? 1 : -1];
 
@@ -252,9 +252,9 @@ void r_DrawModelShadows(void *renderParams)
 #endif
         OursShadowTrackerView *tracker =
             (OursShadowTrackerView *)g_pTracker;
-        model_CreateTransforms2(g_pModel, tracker->anim20,
-                            tracker->anim20, tracker->frame2c,
-                            tracker->frame3c, tracker->blend40,
+        model_CreateTransforms2(g_pModel, tracker->m_pPrevAnim,
+                            tracker->m_pPrevAnim, tracker->m_iPrevFrame,
+                            tracker->m_iCurFrame, tracker->m_Percent,
                             parent,
                             *(DMatrix **)((uint8 *)g_pModel + 0xc8));
 

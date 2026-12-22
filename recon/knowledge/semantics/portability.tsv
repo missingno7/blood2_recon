@@ -1,0 +1,156 @@
+class	file	function	assumption	breaks_on	treatment
+pointer-size	engine/audio/SoundInstance.cpp	CSoundInstance::Init, Term	HSOUNDDE (pointer type) holds either a 16-bit sound id (indexes the object map, cast to WORD), 0xffff, or `this`	x64: truncation; id/pointer confusion	separate id and pointer; keep 16-bit ids on the wire
+pointer-size	engine/client/shellnet.cpp	sound update handler	object id stored as HSOUNDDE	x64	typed id field
+pointer-size	engine/audio/SoundMgr.cpp	CSoundMgr (sample list handling)	pointers and ids pass through AIL user data (S32) and casts	x64: truncated pointers	audio backend with void* user data
+pointer-size	engine/audio/SoundInstance.cpp	CSoundInstance 3D sample setup	CSoundBuffer* stored as S32 in AIL 3D user data and compared	x64	same
+pointer-size	engine/networking/packet.h	CPacket::ReadPointer/WritePointer	a pointer travels as DDWORD (used in-process, not real network data)	x64	replace by handle table or uintptr_t; keep the wire form 32 bit
+pointer-size	engine/networking/lmessage.cpp	LMessageImpl::GetHelper (m_pHelper)	LMessageHelper* kept in a DDWORD; set in ClientMgr.cpp and ServerMgr.cpp, used by every message	x64: crash on first message	real pointer type
+pointer-size	engine/server/servermgr_lt1.h	GetLinkID, SetLinkID	a DWORD id lives in DLink::m_pData; allocated ids are kept as pointers (ServerMgr.cpp)	x64: casts need care	uintptr_t wrapper; never dereference
+pointer-size	engine/server/ServerMgr.cpp	sm_IterateVisList	world BSP pointer stored in VisitPVSRequest DDWORD; the struct is declared three times (ServerMgr.cpp, s_client.cpp, world/visit_pvs.cpp)	x64: truncated; layout/ODR drift	one shared struct with a pointer member
+pointer-size	engine/server/s_concommand.cpp	server console command state	CServerMgr* stored in a DDWORD field	x64	pointer field
+pointer-size	engine/world/de_mainworld.cpp	world BSP loader (leaf polygon lists)	32-bit disk polygon index is stored in a pointer slot, then replaced by the pointer	x64: disk record is 4 bytes, slot 8	read into uint32, then assign
+pointer-size	engine/networking/tcpdriver.cpp	TCPDriver::GetQueryResults	query pointer stored in DGUID field a	x64	side table
+pointer-size	engine/effects/sprite.cpp	spr_Create	sprite pointer written at byte offset 8 of a DLink (assumes 12-byte DLink)	x64: DLink is 24 bytes, corrupts memory	use the named m_pData member
+pointer-size	engine/effects/sprite.cpp	sprite frame table load	SharedTexture* stored as unsigned long (SpriteEntry m_Value); cast back in client/C_Util.cpp and cobject_wave.cpp	x64: truncated on LLP64	typed pointer member
+pointer-size	engine/console/consolecommands.cpp	sky texture console command	SharedTexture* stored in m_SoftSkyTextures DDWORD	x64	pointer array
+pointer-size	engine/effects/particlesystem.cpp	particle system texture setup	integer to pointer conversion of a 32-bit field	x64	typed field
+pointer-size	engine/core/lasm.cpp	lasm VM (push/call)	pointers live in 32-bit VM stack slots	x64: VM model is 32 bit	widen slots or replace the VM
+pointer-size	renderer/common/visit_pvs.cpp	GetBacksideObjects, GetFrontsideObjects	stack overflow test compares pointers cast to int	x64: wrong result	compare pointers
+pointer-size	renderer/d3d/d3d_model_core.cpp, d3d_model_backend.cpp, d3d_model_pose.cpp	model draw and pose	engine structures read through raw byte offsets (e.g. +0x38, +0x8c, +0xb0, +0xc8) with 4-byte pointer strides	x64: every offset after a pointer moves	replace by the real engine structs (shared headers)
+pointer-size	renderer/d3d/d3d_world_gouraud.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp	world/object queues	raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0)	x64	named fields
+pointer-size	engine/objects/objectmgr.cpp	om_Init (sb_Init2 per object type)	hard-coded object sizes (0x128..0x1178) for struct banks	x64: objects larger than slots, heap overrun	sizeof of the real type
+pointer-size	engine/models/model_construct.cpp	model loader	pointer tables sized count*4 (also <<2, <<6); ModelInit dalloc(0xfc) and memory accounting; strip triangle pointer array count*4	x64: overrun	sizeof(*p); separate file count from memory size
+pointer-size	engine/client/ClientMgr.cpp, core/lasm.cpp, effects/effects.cpp	init code	fixed allocation sizes for pointer-bearing records (FileIDInfo bank, SharedTexture 0x24, dalloc_z 0x40/0x70/0x108, packet new 0x5c)	x64	sizeof
+pointer-size	libraries/stdlith/struct_bank.cpp	sb_Init	element size rounded to 4, not to pointer alignment	x64/ARM: misaligned pointers	round to alignof(void*)
+pointer-size	engine/public/serverobj_de.h, server_de.h	ClassDef_t, EngineMessageFn, ObjectMessageFn	long size fields, DDWORD returns and void* plus DDWORD message parameters in the game/engine ABI	x64: game module ABI changes; LP64: long is 8	fixed-width ABI header; audit every DDWORD that carries a handle
+alignment-packing	libraries/rezmgr/rezmgr.cpp	FileMainHeaderStruct and directory records	#pragma pack(1) header; directory DWORDs read through unaligned pointers	CPU: ARM strict alignment; CC: pragma support	byte-wise readers
+alignment-packing	libraries/barelist/BareList.h	list node layout	packing pragma changes layout for includers	CC, x64	keep the pragma scoped or remove with a new layout
+alignment-packing	engine/networking/packet.h	CPacket::ReadType/WriteType	unaligned *(T*)&m_Data[pos] access	CPU: fault or slow on strict-alignment targets; UB under sanitizers	memcpy
+alignment-packing	engine/core/lasm.cpp	vm_Number	float read from an unaligned code byte stream	CPU	memcpy
+alignment-packing	engine/rendering/dtxmgr.cpp	dtx_Create (SectionHeader)	struct with char[15]+char[10]+DDWORD read with sizeof (3 padding bytes, size 32)	CC with different padding; LP64 size 40	explicit field reads
+alignment-packing	renderer/common/lt1_port_abi.h and about 250 size/offset asserts in engine and renderer	compile-time layout checks	32-bit offsets of engine/renderer shared structs are asserted (clientmgr_lt1.h, servermgr_lt1.h, netmgr_lt1.h, de_mainworld.cpp, ...)	x64: these stop the build (useful map of assumptions)	keep as a 32-bit-only check; port replaces raw views
+aliasing	renderer/d3d/d3d_worldpoly_singlepass.cpp, d3d_world_lightmap_dualpass.cpp, d3d_world_material.cpp	lightmap setup	colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor)	CC: strict aliasing; CPU: byte order	memcpy or explicit packing
+aliasing	renderer/d3d/d3d_extra_consolevars.cpp, d3d_sky_objects.cpp	fog state setup	float cvar bits passed to SetRenderState through *(DWORD*)&	CC: aliasing	bit_cast/memcpy
+aliasing	renderer/d3d/d3d_extra_consolevars.cpp, d3d_init.cpp, d3d_renderer_tables.cpp	g_CV_MipmapBias	integer cvar holds float bits, read as *(float*)&	CC, x64 (long)	float cvar type
+aliasing	engine/core/lasm.cpp	lasm_PushFloat	float/unsigned long punning and union	CC, LP64	memcpy, uint32
+aliasing	engine/public (DVector.h) and users of DRotation	VEC_INDEX, quat functions	vector/rotation struct used as float array ((float*)&v)[i]; quaternion = DVector + spin	CC: aliasing, padding	array union or accessors
+aliasing	engine/core/impl_common.cpp	DMatrix indexing	m[i>>2][i&3] over the matrix	CC: optimiser may assume in-row index (already in range)	fine; keep index below 16
+aliasing	engine/world/de_mainworld.cpp	light grid load	DRGBColor read as *(DDWORD*)	CC, CPU byte order; LP64 reads 8 bytes	uint32 and memcpy
+aliasing	libraries/rezmgr/rezmgr.cpp	CRezDir directory read	char buffer read as *(DWORD*)	CC, CPU, LP64	memcpy uint32
+aliasing	engine/core/dhashtable.cpp	hs_GetCode_2ByteNumber	key bytes read as *(unsigned short*)	CPU alignment/byte order	memcpy
+aliasing	engine/server/serverde_impl.cpp, server/servermgr_lt1.h	property accessors PROP_VEC/FLOAT/BOOL	char m_String[] viewed as DVector, float, DBOOL, DRotation	CC aliasing	union or memcpy
+aliasing	renderer/common/world_visibility.cpp	view clip planes	(float*)&m_ClipPlanes[0] walks planes as floats	CC, layout	index the struct
+shift	renderer/software/soft_extra.cpp, soft_polyraster.cpp	g_nShiftTable	log2 table of 1<<14 entries indexed by textureWidth*4: widths must be powers of two below 4096	any: out of range for larger textures	bounds check or bit scan
+shift	renderer/software/soft_gradients_perspective.cpp, soft_gradients_affine.cpp	FloatToFixed16_16	16.16 fixed point returned as long	LP64: 64-bit value in 32-bit arithmetic	int32_t
+signed-overflow	engine/core/impl_common.cpp, impl_common.h	ic_UncompressRotation, CompRot	plain char bytes tested with <0 to decode sign	CPU: ARM/PPC char is unsigned, rotations decode wrong (network)	signed char / int8_t
+signed-overflow	engine/core/impl_common.cpp	ic_ReadYRotation	(float)(char)ReadByte expects signed char	CPU: unsigned char	int8_t
+signed-overflow	engine/core/dhashtable.cpp	hs_GetCode_StringNoCase, Raw	(DDWORD)char * i sign-extends high bytes; wraps	CPU: different bucket order (iteration order)	use unsigned char only if order does not matter
+signed-overflow	engine/filesystem/client_filemgr.cpp	file name hash	same char-signedness hash, modulo table size	CPU, non-ASCII names	fixed signedness
+signed-overflow	engine/client, objects/objectmgr.cpp, server/server_extradata.cpp	ctype calls	char passed to toupper-style tables (negative index)	any non-MSVC CRT: UB for bytes >= 0x80	cast to unsigned char
+signed-overflow	renderer/software/soft_spans.cpp, soft_rasterize_poly.cpp	r_DrawFRW, step setup	float*4294901760.0f and float*65536*65535 converted to uint32, may be negative or out of range	CPU: ARM saturates, x86 wraps; UB	convert through int64
+signed-overflow	engine/core/timemgr.cpp, platform/win32/counter.cpp	time_GetTime, cnt_*	float seconds from a ms tick lose precision with uptime; only low 32 bits of the QPC frequency returned	any: long uptime, GHz timers	double / uint64
+evaluation-order	engine/server/serverde_impl.cpp and random users	IntRandom, rand()/RAND_MAX	no order dependence found; depends on the MSVC rand sequence, RAND_MAX 32767, and max-min+1 non-zero	CC/CRT: different sequences; large RAND_MAX changes float scaling rounding	own LCG if demos must replay; check divisor
+uninitialised	engine/networking/packet.h	CPacket::ReadType	returns an unset value when the read passes the end	any: random data from short packets	return 0 and set the error
+uninitialised	engine/filesystem/client_filemgr.cpp	server file lookup by FileRef	file name pointer unassigned on cache miss or type mismatch of FILE_SERVERFILE (original bug)	any optimiser: crash	return NULL
+uninitialised	engine/objects/game_serialize.cpp	sm_CreateNextObject	writes curTime to the stream instead of reading it; variable stays unset (original)	any; also shifts the load stream semantics	fix as a read, keep the byte position
+uninitialised	engine/server/SoundTrack.cpp	CSoundTrack::Init	pObj read uninitialised when the sound is not attached	any	initialise to NULL
+uninitialised	drivers/music/imamgr/ImaMgr.cpp	CImaMgr::LoadMotif	pMotif unset when list empty and style lacks the motif	any	initialise
+uninitialised	engine/audio/SoundMgr.cpp	3D provider enumeration	hDigDriver closed although open may not have run	any	initialise and test
+uninitialised	renderer/d3d/d3d_model_backend.cpp	model shadow light loop	scales pointVectorsStorage[i] while writing [acceptedCount]; after a skipped light it reads stale stack entries (original)	CC: values differ, maybe NaN	use one index
+uninitialised	renderer/software/soft_triangles.cpp	edge delta setup	DeltaU/DeltaV stale when WidthMod reaches 0; value only added after the last pixel	CC: sanitizer report only	initialise
+uninitialised	engine/client/client.cpp	WinMain launch.dll path	nArgs depends on the launch DLL setting it	any	initialise to 0
+uninitialised	game/ClientShellDLL/SurfaceFragmentFX.cpp	fragment sprite selection	spriteFile unset for surface case 2	any	default sprite or skip
+uninitialised	game/ObjectDLL/Door.cpp	door wave speed	fNewSpeed unset for an unknown wave type	any: only bad data	default to fSpeed
+uninitialised	libraries/ltguimgr	LTGUIOnOffCtrl constructor	m_pbValue not initialised by the constructor	any	initialise
+uninitialised	engine/objects/objectmgr.cpp, rendering/dtxmgr.cpp	object and texture creation	some fields (+0x140 vtable slot, unknown DTX field) are never set; SceneDesc has a stale field	any: only if read later	zero initialise
+lifetime	engine/audio/SoundBuffer.cpp	streaming buffer init failure paths	stream released but pointer kept; Term may release again (original)	any: heap corruption	null after release
+lifetime	drivers/audio/dsndmgr/DSMStrmThread.cpp	CDirectSoundMgrStreamThread::Init	failure path leaves a critical section never entered (original bug)	CC/OS: non-Windows mutex aborts	RAII lock
+lifetime	engine client and server message helpers, sound streams, CRezMgr	delete sites	polymorphic classes with non-virtual destructors are deleted (CImaNotifySink, CMoveAbstract, CL/SLMessageHelper, CSoundStream...)	CC: UB only if subclassed	virtual destructors
+lifetime	game/ClientShellDLL/NewStatusBar.cpp	stat drawing	new char[] freed with scalar delete (original)	CC: allocator mismatch	delete[]
+lifetime	engine/audio/SoundInstance.cpp	SoundInstanceEndOfSample	audio-thread callback keeps a pointer and sets flags on an object the main thread may release	any backend with real threads	queue events, lock
+buffer-limit	engine/physics/MoveObject.cpp	move with standing objects (two sites)	startPosInfo[32] filled while index < 32 before increment: 33rd rider writes index 32	any: stack overrun	test index < 31
+buffer-limit	game/ObjectDLL/Script.cpp	Script constructor, destructor	loops to MAX_MOVEOBJS+1 over arrays of MAX_MOVEOBJS (original)	any: overwrites neighbours	loop to MAX_MOVEOBJS
+buffer-limit	engine/client/clientde_impl_sys.cpp	InternalWarpSurfaceToSurface	two 1000-row warp tables on the stack; destination taller than 1000 overruns	high resolutions	size by destination height
+buffer-limit	renderer/d3d/d3d_worldmodel_queues.cpp, d3d_world_light_add.cpp, software/soft_light.cpp	BSP traversal	1000-entry node stacks, unchecked	large custom maps	dynamic stack
+buffer-limit	renderer/d3d/d3d_sky_objects.cpp	sky BSP walk	500-entry stack	large sky worlds	same
+buffer-limit	renderer/d3d (vertex arrays)	world/particle drawing	fixed local vertex arrays (30, 80, 128*4)	data with larger polygons	check counts
+buffer-limit	engine/console/console.cpp, concommand.cpp, core/lasm.cpp, client/clientde_impl.cpp, server/serverde_impl.cpp	print functions	vsprintf into char[256] or char[500]	any: long messages from game code or network	vsnprintf
+buffer-limit	engine/console/consolecommands.cpp	con_ServerCommand, world name	sprintf/strcat into 300 and 500 byte buffers	any: long console input	bounded formatting
+buffer-limit	engine/input/input.cpp	binding save	strcat into fixed string, then fprintf(fp, str) with data as format	any: % in names, long lists	fputs, bounded append
+buffer-limit	engine/client/client.cpp	WinMain argument copy	argv copied into argBuffer for all __argc with no count check	long command line	clamp argc
+buffer-limit	engine/networking/packet.h	MAX_PACKET_LEN 1024	all messages fit one packet buffer	larger game messages are cut or fail	keep for protocol compatibility
+buffer-limit	engine strings: str_FormatString, rezmgr sExt[5], server_extradata, tcpdriver	string handling	fixed buffers with strcpy/strcat (5000 byte format buffer, 4 char extensions)	long names, long extensions	bounded strings
+floating-point	engine/client/client.cpp	StartClient	sets x87 to single precision for the process (client only; a dedicated server keeps the CRT default)	x64/SSE: no control word; double intermediates change results; client and dedicated server differ already	use float math, /fp:precise; do not expect bit equality
+floating-point	renderer/common/common_draw.cpp	d3d_SetFPState	sets single precision every frame	SSE: drop	remove with x87
+floating-point	renderer/common/r_common.h	RoundFloatToInt	fld/fistp: rounds to nearest-even, not truncate	CC without MSVC asm; (int) cast is not equivalent	lrintf
+floating-point	renderer/d3d/d3d_worldpoly_singlepass.cpp, lt1_light_grid_sample.h, d3d_model_core.cpp	float to colour/int	truncating casts, including (uint8)(int) narrowing; negative or large values wrap	CPU: ARM conversion saturates	clamp explicitly
+floating-point	engine/physics/MoveObject.cpp, value cvars	collision and option tests	exact float equality (== 0.0f, == 1.0f) computed under x87 rules	SSE: branches may differ by one ulp	epsilon where a behaviour difference appears
+floating-point	engine simulation (physics, prediction)	summation order	float results depend on operand order and x87 register spills of the old compiler	CC /fp:fast or vectorising: drift between client prediction and server	/fp:precise, no reassociation
+calling-convention	engine/audio/mss.h, platform/win32/de_video.cpp	AIL_* and Smacker imports	__stdcall imports and decorated names (_SmackOpen@12) resolved by GetProcAddress	x64, other OS	replace middleware
+calling-convention	engine/rendering/render.cpp, modules (bindmgr, classbind, shellbind), drivers loaders	module entry points	DLL exports looked up by name and cast	other OS: dlsym, symbol names; x64 ABI	one typed loader, static linking where possible
+calling-convention	engine/rendering/render.cpp	pal_ForEachPalette with r_DeletePalette	callback cast to a different signature	CC with CFI, WASM; x64 tolerates	matching adapter
+calling-convention	engine/objects/objectmgr.cpp, networking/ftclient.cpp, client/clientde_impl_sys.cpp	function tables	untyped function pointers (m_Fn0.., m_Fn10, DrawFn tables) cast at call site	CC CFI; x64 argument widths	typed tables
+calling-convention	engine/core/CSBase.cpp, lmessage.cpp, stringmgr	WriteHStringArgList, str_FormatString	va_list passed by pointer and to FormatMessage	x64/SysV: va_list is an array type, reuse needs va_copy	va_copy; own formatter
+vtable-abi	engine/public (client_de.h, server_de.h)	ClientDE/ServerDE	function-pointer tables filled by the engine and called by game modules; order and signatures are the ABI	CC: keep all modules on one header and compiler; x64 new ABI	rebuild game with engine; no 1998 binaries
+vtable-abi	engine/public (common_de.h, physics_lt.h, lmessage.h, dstream.h)	virtual interfaces	virtual method order (MSVC groups overloads) shared across modules	CC: Itanium ABI differs (destructor slots, overloads)	same compiler for all modules
+vtable-abi	engine/public/engineobjects, cpp_engineobjects	ClassDef tables	C and C++ views of the same class records; engine constructs game objects by size	x64, CC	one description
+vtable-abi	renderer/common/lt1_port_abi.h, engine/rendering/render.cpp	RenderStruct	engine/renderer contract of fields and 34 callbacks at fixed offsets	x64	shared real struct (see docs/renderer_modern_interface.md)
+old-compiler	renderer/software/soft_addpoly.cpp, engine/client/C_Util.cpp	r_AddPoly, cm_UpdateAnimations area	variable declared in for-init used after the loop	CC: ISO scope rules, clang/gcc error	declare before the loop (or /Zc:forScope-)
+old-compiler	game/ClientShellDLL/NetInfo.cpp, SpecialFXList.cpp	player list, slot search	same for-scope extension	CC	same
+old-compiler	libraries/stdlith/AbstractIO.cpp, renderer/common, console.cpp, DSndMgr	various	accepted only by old headers/compilers: throw with exceptions off, void* to typed pointer, iobuf _file, ambiguous abs	CC	small source fixes
+old-compiler	game/ObjectDLL, ClientShellDLL, Shared	vector temporaries, includes	temporaries bound to non-const references, string literal to char*, includes of ../Misc paths that need scripts/mktree.py	CC	/permissive or fix; use mktree layout
+old-compiler	whole tree	headers	include names differ in case from the files (DSMStrm.h, Helpers.h, packet.h, DVector.h...)	case-sensitive file systems	rename includes
+asm-pragma-volatile	renderer/d3d/d3d_texture.cpp	d3d_ConvertTo16Bit	__asm pixel conversion loop	x64, CC: no inline asm	C loop
+asm-pragma-volatile	renderer/d3d/d3d_dynamic_lightmap.cpp	d3d_LightmapFixedMul	__asm imul, takes high dword	x64	int64 multiply
+asm-pragma-volatile	renderer/d3d/d3d_panning_sky.cpp, d3d_world_lightmap_dualpass.cpp, common/r_common.h, engine/console/console.cpp	copy/fill helpers	__asm rep movsd/stosd/stosw	x64	memcpy/memset/fill_n
+asm-pragma-volatile	engine/client/client.cpp, renderer/common/common_draw.cpp	FPU control word	__asm fstcw/fldcw	x64	remove
+asm-pragma-volatile	engine/networking/LocalDriver.cpp, core/FullIntersectLine.cpp, renderer/common/common_draw.cpp	functions under #pragma optimize	optimisation switched off for matching; no volatile is used anywhere in engine code	none functionally; CC warnings	drop in the port
+threads	engine/audio/SoundMgr.cpp	StreamingThreadProc, m_bStopThread	plain flag and one critical section; thread priority highest, 10 KB stack	other OS; optimiser may cache the flag if the lock is removed	atomic + condition variable
+threads	drivers/audio/dsndmgr/DSMStrmThread.cpp, engine/filesystem/de_file.cpp	stream thread, file trees	static and per-tree CRITICAL_SECTION	other OS	std::mutex
+literal-write	game/ClientShellDLL/MessageMgr.cpp	CCheatMgr::Decrypt (ENCRYPT_CHEATS)	decrypts cheat codes in place inside string literals	CC: literals are read-only (MSVC /Zc:strictStrings, GCC), access violation	char arrays
+literal-write	whole engine (tcpdriver, engine_vars, consolecommands, lasm, NetMgr, input...)	char* from literals	several hundred literal to char* conversions; no write found in the engine	CC: ill-formed in C++11	const char*
+win32-api	engine/client/client.cpp	WinMain, MainWndProc	window, message loop, MessageBox, launch.dll, SetCurrentDirectory	other OS	SDL3 app
+win32-api	engine/platform/win32	dsys_interface, de_video, counter	COM init, LoadLibrary de_msg.dll, LoadString/FormatMessage, DirectDraw video, Smacker, QPC	other OS	platform layer
+win32-api	engine/input/input.cpp	DirectInput devices	custom data format with offsets index<<2; scan codes in saved bindings	other OS	SDL3 input with a key code map
+win32-api	engine/audio, drivers/audio, drivers/music	Miles, DirectSound, DirectMusic/IMA	Miles 3D/reverb providers, EAX, COM music	other OS, x64 (no 1998 libraries)	new audio and music backends
+win32-api	engine/networking/DPlayDriver2.cpp, tcpdriver.cpp	DirectPlay, Winsock (UDP despite the name)	DirectPlay sessions and Winsock types	x64/other OS: DirectPlay gone	keep UDP protocol, drop DirectPlay
+win32-api	renderer/d3d, renderer/software, renderer/common, engine/rendering	DirectDraw, Direct3D 6, DIB	display modes, surfaces, palettes, execute state	other OS; x64	new renderer per docs/renderer_modern_interface.md
+win32-api	engine/client/text_mgr, libraries	GDI bitmaps and fonts, serial port code in rezmgr dprintf	GDI BITMAPINFO; outp port writes	other OS	drop or replace
+win32-api	engine/filesystem/client_filemgr.cpp, others	paths	backslashes, a hard-coded drive-letter cache directory, _findfirst, _strupr, case-insensitive names	other OS	path layer, case folding
+win32-api	game/ClientShellDLL, Blood2Serv	settings and server tool	Get/WritePrivateProfileString, MFC server application, _mbs* functions	other OS	own ini reader; console server
+serialised-layout	engine/public/dstream.h	DStream	Stream primitives: sizeof(variable) bytes, little endian; string = u16 length + bytes, no NUL	widths follow the variable type; DDWORD/DWORD is unsigned long (8 on LP64)	fixed-width types
+serialised-layout	engine/world/de_mainworld.cpp	world loader	World .dat (version 56): version, object-data pos, BSP pos, info string, extents; BSP: 8 unused dwords, flags, name, counts, boxes, translation, texture names, polys, planes (3 float + dist), surfaces, points (3 float), PBlock table (6-byte entries), nodes, leaves, portals; lightmaps; objects: count, u16 size, name, properties (type, flags, len, data)	index stored in pointer slots; DRGBColor as DDWORD; property data cast to float/vector/BOOL	explicit little-endian readers
+serialised-layout	engine/models/model_construct.cpp	model loader	Model .abc: field by field 1/2/4/12/0x1c bytes, strings, raw count*4 strip lengths	memory sizes computed from 32-bit sizes; 0x1c vertex/key records read whole	separate disk and memory records
+serialised-layout	engine/effects/sprite.cpp	spr_Create	Sprite .spr: u32 frames, frame rate, transparent, translucent, colour key (unsigned long), per frame u16 len + texture name	colour key 8 bytes on LP64; frame rate 0 divides by zero; counts over 1000 rejected	uint32; validate rate
+serialised-layout	engine/rendering/dtxmgr.cpp	dtx_Create	Texture .dtx: header read with sizeof: type, version, u16 w,h,mips,sections, flags, 3 extra; palette keys + 256 ARGB; sections char[15]+char[10]+u32 len; mips, alpha mask	long = 8 on LP64; struct padding; TextureData m_Mips[1] trailing array (stride 0x14)	explicit reads
+serialised-layout	libraries/rezmgr/rezmgr.cpp	CRezDir::ReadDirBlock	REZ archive: pack(1): CR LF, FileType[60], titles, EOF byte, 10 DWORDs, sorted flag; directory entries of DWORDs + NUL strings; resource type = reversed 4 characters in a DWORD	DWORD is unsigned long; unaligned; byte order; write side uses sizeof	uint32, memcpy, keep char order
+serialised-layout	engine/objects/game_serialize.cpp	sm_SaveObjects	Save game: version 1113, counts, times, portal flags, console vars, then per object: next/data offsets, class name, type, flags, position, scale, rotation (16), user flags, names, physics, model state, client name, packet + u16 CRC; -1 ends	widths of DDWORD/long; raw struct writes; curTime read bug; game message bytes depend on the game build	fixed-width, versioned; test with original saves
+serialised-layout	engine/networking/packet.h	CPacket	Network packets: byte 0 = id (low 6 bits); little-endian raw scalars; lengths u16; floats raw; rotation 4 floats or 3/6 signed bytes; positions scaled by world extents; max 1024	char signedness; alignment; DDWORD width; byte order	int8/uint16/uint32, memcpy
+serialised-layout	engine/networking/tcpdriver.cpp	TCPDriver	UDP handshake and file transfer: raw DGUID in query/connect (port 27888), compared with memcmp; file transfer: u16 file id, u32 size, name	DGUID.a is unsigned long: 24 bytes on LP64, incompatible with old peers	uint32 GUID
+serialised-layout	engine/client/demo/DemoMgr.cpp	DemoMgr::StartRecord, StartPlayback	Demo file: version DDWORD, 16 zero dwords, world name, two floats, 4-byte axis offsets, packets with sync byte	same width issues; replay needs same float behaviour	fixed-width
+serialised-layout	engine/networking/Huffman.cpp	Huffman encode/decode	Huffman data: u16 node count; bits LSB first; 3-bit tail count in byte 0	DWORD width	uint32
+serialised-layout	engine/audio/SoundData.cpp	CSoundData::GetWaveInfo	WAV sound: mmio RIFF chunks, WAVEFORMATEX, 32-bit sizes read as DDWORD	Win32 mmio and struct; LP64 width	own RIFF reader
+serialised-layout	game/Shared/SharedDefs.h	B2C	Character file (.b2c): raw fread/fwrite of the struct	LP64 doubles the size	uint32
+serialised-layout	game/ClientShellDLL/Menu.cpp	Menu save/load	Game option files: u16 version, shorts, char[64], single bytes	byte order only	keep
+serialised-layout	libraries/ltguimgr	CoolFont load	GUI font data: native shorts from resource data	byte order	LE16 reads
+original-bug	drivers/audio/dsndmgr/DSMStrmThread.cpp	CDirectSoundMgrStreamThread::Init	leaves a critical section it never entered	behaviour (all targets)	fix
+original-bug	drivers/audio/softsound/voicemgr.cpp	voice slot search	a better victim goes into pLowSlot instead of pTypeSlot	behaviour (all targets)	keep (audible priority) or fix; low risk
+original-bug	drivers/music/ima/JukeBox.h	CPlayList::GetSong	song pointer passed by value, caller gets nothing	behaviour (all targets)	fix
+original-bug	drivers/music/imamgr/ImaMgr.cpp	LoadMotif	uninitialised motif returned	behaviour (all targets)	fix
+original-bug	engine/audio/SoundBuffer.cpp	stream buffer init	released stream stays set	behaviour (all targets)	fix
+original-bug	engine/objects/game_serialize.cpp	sm_CreateNextObject	writes curTime during restore	behaviour (all targets)	fix, keep stream position
+original-bug	engine/server/ClassMgr.cpp	InitExtraClassData	returns DE_ERROR on success; caller ignores it	behaviour (all targets)	fix or keep
+original-bug	engine/world/de_mainworld.cpp	world lightmap load	world-model lightmaps read into the original BSP	behaviour (all targets)	verify visually before changing
+original-bug	engine/server/SoundTrack.cpp	CSoundTrack::Init	uninitialised object pointer	behaviour (all targets)	fix
+original-bug	engine/filesystem/client_filemgr.cpp	server file lookup	unassigned file name on cache miss	behaviour (all targets)	fix
+original-bug	engine/core/CSBase.cpp	ReadFromMessageString	reports errors as ReadFromMessageWord	behaviour (all targets)	fix (text only)
+original-bug	engine/client/clientde_impl.cpp	error reports	copy-pasted function names in errors (SetObjectDims, OpenFile in GetPointShade)	behaviour (all targets)	fix (text only)
+original-bug	engine/modules/bindmgr.cpp	bm_GetInstanceHandle	error reported under the Set function name	behaviour (all targets)	fix (text only)
+original-bug	engine/physics/MoveObject.cpp	standing-object lists	one-past-end with more than 32 riders	behaviour (all targets)	fix
+original-bug	renderer/d3d/d3d_model_backend.cpp	shadow lights	stale stack entries used after a skipped light	behaviour (all targets)	fix; compare screenshots
+original-bug	libraries/ltguimgr	LTGUIFadeItemCtrl::Create	never stores bOwnSurfaces (surface leak)	behaviour (all targets)	fix
+original-bug	game/ObjectDLL/FlagObjects.cpp	flag team checks	m_nTeamID = 2 assigns inside a condition	behaviour (all targets)	decide by gameplay test
+original-bug	game/ObjectDLL/Script.cpp	constructor/destructor	loop one past MAX_MOVEOBJS	behaviour (all targets)	fix
+original-bug	game/ClientShellDLL/NewStatusBar.cpp	stat drawing	scalar delete of an array	behaviour (all targets)	fix
+original-bug	game/ClientShellDLL/ConfigMgr.cpp	config writing	%d used for unsigned long values	behaviour (all targets)	fix
+original-bug	game/ObjectDLL/ClientWarpGateSFX.cpp	particle setup	statements like wPS1.vOffset; are no-ops: the vectors are never set	behaviour (all targets)	fix after checking defaults

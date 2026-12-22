@@ -134,7 +134,7 @@ static void con_ServerWorld(int argc, char *argv[])
 	}
 }
 
-// LT1: demo playback commands (not in the seed).
+// Both commands load recordings with the .rec suffix.
 static void con_PlayDemo(int argc, char *argv[])
 {
 	char fileName[256];
@@ -318,7 +318,7 @@ void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)
 {
 	CPacketRef pPacket;
 
-	if (!pState->m_Unknown38)
+	if (!pState->m_pServerMgr)
 		return;
 
 	pPacket = packet_Get();
@@ -331,7 +331,7 @@ void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)
 	pPacket->ResetWrite();
 	pPacket->WriteString(pVar->pVarName);
 	pPacket->WriteString(pVar->pStringVal);
-	SendServerMessage((CServerMgr*)pState->m_Unknown38, SMSG_CONSOLEVAR, pPacket, MESSAGE_GUARANTEED);
+	SendServerMessage(pState->m_pServerMgr, SMSG_CONSOLEVAR, pPacket, MESSAGE_GUARANTEED);
 }
 
 void sm_VarChange(ConsoleState *pState, LTCommandVar *pVar)
@@ -364,7 +364,7 @@ void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 
 	pState->NewVar = sm_NewVar;
 	pState->VarChange = sm_VarChange;
-	pState->m_Unknown38 = (DDWORD)pServerMgr;
+	pState->m_pServerMgr = pServerMgr;
 
 	cc_InitState(pState);
 }

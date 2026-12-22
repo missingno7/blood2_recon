@@ -165,6 +165,12 @@ remain inadmissible. An optimization island needs evidence for the changed mode,
 and the surrounding optimized peers. The migrated r_InitFrustrum2 pair covers exactly that
 function in four renderer configurations. Refer policy exceptions to the owner.
 
+A setting that covers every function of a source file is an `optimize-unit` (owner decision 2026-12-22). Its record names the file, exactly the
+programs it is built for and their compiler flags, and lists the address of every covered function in each program. The gate reads
+the shipped programs itself: every listed function must have the frame pointer that the setting causes, and three functions of other files must
+not. A changed list of functions, program or flag needs a new record. `python scripts/agent/optimize_evidence.py SOURCE` measures the record; a file
+that is optimized in the original cannot get one. Evidence and cases: `docs/unit_optimization.md`.
+
 Use `witness.kind` and `witness.detail` to describe the basis for the record. Pin corresponding
 headers, external declarations and assembly/optimization artifacts under `witness.artifact`.
 Store the pack restoration control in `witness.restoration` and a `comment(lib, ...)` archive pin

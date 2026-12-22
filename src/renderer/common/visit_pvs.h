@@ -12,7 +12,7 @@
 
 struct LeafList
 {
-    WORD m_PortalID, m_ListSize;
+    WORD m_iPortal, m_ListSize;
     uint8 *m_pList;
 };
 
@@ -64,22 +64,22 @@ struct VisitPVSRequest
 {
     VisitPVSRequest()
     {
-        m_pViewNode = 0;
+        m_pViewLeaf = 0;
         m_pWorldBsp = 0;
-        m_ObjectCallback = DummyIterateObject;
-        m_LeafCallback = DummyIterateLeaf;
+        m_ObjectCB = DummyIterateObject;
+        m_LeafCB = DummyIterateLeaf;
         m_AddObjects = AddClientObjects;
         m_PortalTest = DummyPortalTest;
         m_pUserData = 0;
     }
-    Leaf_t *m_pViewNode;                  // +0x00
+    Leaf_t *m_pViewLeaf;                  // +0x00
     WorldBsp_t *m_pWorldBsp;              // +0x04
-    void (*m_ObjectCallback)(DObject *, void *);
-    void (*m_LeafCallback)(Leaf_t *, void *);
+    void (*m_ObjectCB)(DObject *, void *);
+    void (*m_LeafCB)(Leaf_t *, void *);
     void (*m_AddObjects)(FastNode_t *, DObject **&, int &);
     int (*m_PortalTest)(UserPortal_t *);
     void *m_pUserData;                    // +0x18
-    WORD m_VisitCode;                     // +0x1c
+    WORD m_FrameCode;                     // +0x1c
 };
 
 extern VisitPVSRequest *g_pVisitPVSRequest;

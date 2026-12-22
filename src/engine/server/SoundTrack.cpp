@@ -118,7 +118,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	m_fStartTime = fStartTime;
 
 	// Get an id...
-	if (sm_AllocateID(g_pServerMgr, &m_pIDLink, 0xFFFF) != LT_OK)
+	if (sm_AllocateID(g_pServerMgr, &m_pIDLink, INVALID_OBJECTID) != DE_OK)
 	{
 		return LTFALSE;
 	}

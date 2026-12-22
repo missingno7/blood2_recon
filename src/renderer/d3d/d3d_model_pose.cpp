@@ -21,8 +21,8 @@
 // 0x1c-byte stride, read position at +0..+8, and quaternion at +0x0c..+0x18.
 struct OursModelAnimFrame
 {
-    float position[3];
-    float quaternion[4];
+    float m_Translation[3];
+    float m_Quaternion[4];
 };
 
 struct OursModelNode;
@@ -33,13 +33,13 @@ struct OursModelNode;
 // access, not a float array, is what the native -Qip scheduling regions of model_CreateTransforms2 require.
 struct AnimNode_t
 {
-    OursModelNode *modelNode;            // +0x00
+    OursModelNode *m_pNode;            // +0x00
     uint8 unknown04[0x0c];               // +0x04
-    DVector nodeScale;                   // +0x10
-    DVector nodeTranslation;             // +0x1c
-    OursModelAnimFrame *frames;          // +0x28
-    uint32 unknown2c;                    // +0x2c
-    AnimNode_t *children;         // +0x30; children are 0x34 bytes apart
+    DVector m_Scale;                   // +0x10
+    DVector m_Translation;             // +0x1c
+    OursModelAnimFrame *m_pKeyFrames;          // +0x28
+    uint32 m_pParent;                    // +0x2c
+    AnimNode_t *m_pChildren;         // +0x30; children are 0x34 bytes apart
 };
 
 // OURS: the target reads only these fields from the associated model-node object (SDK 24.2a: child count +0x04,
@@ -48,14 +48,14 @@ struct OursModelNode
 {
 #ifdef D3D_SDK242
     uint8 unknown00[4];
-    uint32 childCount;                   // +0x04
+    uint32 m_nChildren;                   // +0x04
     uint8 unknown08[0x2e];
-    uint8 flags;                         // +0x36
+    uint8 m_Flags;                         // +0x36
 #else
     uint8 unknown00[0x2e];
-    uint8 flags;                         // +0x2e
+    uint8 m_Flags;                         // +0x2e
     uint8 unknown2f[5];
-    uint32 childCount;                   // +0x34
+    uint32 m_nChildren;                   // +0x34
 #endif
 };
 
@@ -65,18 +65,18 @@ struct OursModelNode
 struct ModelAnim
 {
     uint8 unknown00[0x40];
-    AnimNode_t root;
+    AnimNode_t m_RootNode;
 };
 
 // OURS: compile-time layout checks for the measured B2 frame/node records.
 typedef char OursAssert_FrameSize[(sizeof(OursModelAnimFrame) == 0x1c) ? 1 : -1];
 typedef char OursAssert_NodeSize[(sizeof(AnimNode_t) == 0x34) ? 1 : -1];
-typedef char OursAssert_RootOffset[(offsetof(ModelAnim, root) == 0x40) ? 1 : -1];
+typedef char OursAssert_RootOffset[(offsetof(ModelAnim, m_RootNode) == 0x40) ? 1 : -1];
 typedef char OursAssert_AnimSize[(sizeof(ModelAnim) == 0x74) ? 1 : -1];
 typedef char OursAssert_RootFramesOffset[
-    (offsetof(ModelAnim, root) + offsetof(AnimNode_t, frames) == 0x68) ? 1 : -1];
+    (offsetof(ModelAnim, m_RootNode) + offsetof(AnimNode_t, m_pKeyFrames) == 0x68) ? 1 : -1];
 typedef char OursAssert_RootChildrenOffset[
-    (offsetof(ModelAnim, root) + offsetof(AnimNode_t, children) == 0x70) ? 1 : -1];
+    (offsetof(ModelAnim, m_RootNode) + offsetof(AnimNode_t, m_pChildren) == 0x70) ? 1 : -1];
 
 typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
 
@@ -150,27 +150,27 @@ static inline OursMatrix4 *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimN
     OursMatrix4 *current;
     uint32 i;
 
-    pKey1 = a->frames + g_iCreateTransformKeys[0];
-    pKey2 = b->frames + g_iCreateTransformKeys[1];
-    quat_Slerp(quat, pKey1->quaternion, pKey2->quaternion, g_CreateTransformPercent);
+    pKey1 = a->m_pKeyFrames + g_iCreateTransformKeys[0];
+    pKey2 = b->m_pKeyFrames + g_iCreateTransformKeys[1];
+    quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
     quat_ConvertToMatrixTransposed(quat, local.m);
-    local.m[0][3] = pKey1->position[0] + (pKey2->position[0] - pKey1->position[0]) * g_CreateTransformPercent;
-    local.m[1][3] = pKey1->position[1] + (pKey2->position[1] - pKey1->position[1]) * g_CreateTransformPercent;
-    local.m[2][3] = pKey1->position[2] + (pKey2->position[2] - pKey1->position[2]) * g_CreateTransformPercent;
+    local.m[0][3] = pKey1->m_Translation[0] + (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
+    local.m[1][3] = pKey1->m_Translation[1] + (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
+    local.m[2][3] = pKey1->m_Translation[2] + (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
 
     current = dest;
     MatMul(dest, parent, &local);
     dest++;
 
-    for (i = 0; i < a->modelNode->childCount; i++)
+    for (i = 0; i < a->m_pNode->m_nChildren; i++)
     {
-        dest = model_RecurseAndCreateTransforms(&a->children[i], &b->children[i], current, dest);
+        dest = model_RecurseAndCreateTransforms(&a->m_pChildren[i], &b->m_pChildren[i], current, dest);
     }
 
-    if (a->modelNode->flags & 4)
+    if (a->m_pNode->m_Flags & 4)
     {
-        VEC_LERP(scale, a->nodeScale, b->nodeScale, g_CreateTransformPercent);
-        VEC_LERP(shift, a->nodeTranslation, b->nodeTranslation, g_CreateTransformPercent);
+        VEC_LERP(scale, a->m_Scale, b->m_Scale, g_CreateTransformPercent);
+        VEC_LERP(shift, a->m_Translation, b->m_Translation, g_CreateTransformPercent);
 
         MAT_SET(local,
             scale.x, 0.0f, 0.0f, shift.x,
@@ -198,7 +198,7 @@ void model_CreateTransforms(void *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
     g_iCreateTransformKeys[0] = iKey1;
     g_iCreateTransformKeys[1] = iKey2;
     g_CreateTransformPercent = percent;
-    model_RecurseAndCreateTransforms(&pAnim1->root, &pAnim2->root, &mIdentity, pTransforms);
+    model_RecurseAndCreateTransforms(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &mIdentity, pTransforms);
 }
 
 // BINARY_DECOMPILED, RVA 0x3e710 (Shogo name model_CreateTransforms2(Model*, ModelAnim*, ModelAnim*, unsigned long,
@@ -212,7 +212,7 @@ void model_CreateTransforms2(void *unreadFirstSlot, ModelAnim *animA, ModelAnim 
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = blend;
-    model_RecurseAndCreateTransforms(&animA->root, &animB->root, (OursMatrix4 *)parent, outputMatrices);
+    model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, (OursMatrix4 *)parent, outputMatrices);
 }
 
 // LT1 model_GetNodeTransform (Shogo Linux ELF model_GetNodeTransform__FP5ModelP9ModelAnimT1UlUlfUlP7DMatrixT7; engine
@@ -246,12 +246,12 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
     nodeA = ((OursNodeAnimTable *)pAnimA)->nodes[nodeIndex];
     nodeB = ((OursNodeAnimTable *)pAnimB)->nodes[nodeIndex];
 
-    if (nodeA->modelNode->flags & 4)
+    if (nodeA->m_pNode->m_Flags & 4)
     {
         MAT_SET(accumulated,
-            nodeB->nodeScale.x, 0.0f, 0.0f, nodeB->nodeTranslation.x,
-            0.0f, nodeB->nodeScale.y, 0.0f, nodeB->nodeTranslation.y,
-            0.0f, 0.0f, nodeB->nodeScale.z, nodeB->nodeTranslation.z,
+            nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->m_Translation.x,
+            0.0f, nodeB->m_Scale.y, 0.0f, nodeB->m_Translation.y,
+            0.0f, 0.0f, nodeB->m_Scale.z, nodeB->m_Translation.z,
             0.0f, 0.0f, 0.0f, 1.0f);
     }
     else
@@ -261,28 +261,28 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
     while (nodeA && nodeB)
     {
-        if ((nodeA->modelNode->flags & 4) && nodeA != nodeB)
+        if ((nodeA->m_pNode->m_Flags & 4) && nodeA != nodeB)
         {
-            pKey2 = nodeA->frames + g_iCreateTransformKeys[0];
+            pKey2 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey1 = pKey2;
         }
         else
         {
-            pKey1 = nodeA->frames + g_iCreateTransformKeys[0];
-            pKey2 = nodeB->frames + g_iCreateTransformKeys[1];
+            pKey1 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
+            pKey2 = nodeB->m_pKeyFrames + g_iCreateTransformKeys[1];
         }
 
-        quat_Slerp(quat, pKey1->quaternion, pKey2->quaternion, g_CreateTransformPercent);
+        quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
         quat_ConvertToMatrixTransposed(quat, local.m);
-        local.m[0][3] = pKey1->position[0] + (pKey2->position[0] - pKey1->position[0]) * g_CreateTransformPercent;
-        local.m[1][3] = pKey1->position[1] + (pKey2->position[1] - pKey1->position[1]) * g_CreateTransformPercent;
-        local.m[2][3] = pKey1->position[2] + (pKey2->position[2] - pKey1->position[2]) * g_CreateTransformPercent;
+        local.m[0][3] = pKey1->m_Translation[0] + (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->m_Translation[1] + (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->m_Translation[2] + (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
 
-        nodeA = (AnimNode_t *)nodeA->unknown2c;
-        nodeB = (AnimNode_t *)nodeB->unknown2c;
+        nodeA = (AnimNode_t *)nodeA->m_pParent;
+        nodeB = (AnimNode_t *)nodeB->m_pParent;
     }
 
     MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
@@ -296,11 +296,11 @@ void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 struct Model;
 struct ModelVert_t
 {
-    float position[3];                 // +0x00
-    float baseU, baseV;                 // +0x0c
+    float m_Pos[3];                 // +0x00
+    float m_U, m_V;                 // +0x0c
     signed char normalX, normalY, normalZ; // +0x14
-    uint8 vertexType;                   // +0x17
-    WORD remapA, remapB;                 // +0x18, +0x1a; role unresolved
+    uint8 m_iNode;                   // +0x17
+    WORD m_iReplaced0, m_iReplaced1;                 // +0x18, +0x1a; role unresolved
 };
 // OURS view of the model record's vertex array (+0x98): the typed member access gives native's base+index store
 // addressing; the byte-offset cast form did not.
@@ -346,9 +346,9 @@ void model_InterpolateDVertices(Model *model, ModelAnim *animA,
             packed[2] = zFixed;
             packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
             dst = &((OursModelVertexTable *)model)->m_pVertices[*vertexMap];
-            dst->position[0] = (float)packed[0] * (1.0f / 16384.0f);
-            dst->position[1] = (float)packed[1] * (1.0f / 16384.0f);
-            dst->position[2] = (float)packed[2] * (1.0f / 16384.0f);
+            dst->m_Pos[0] = (float)packed[0] * (1.0f / 16384.0f);
+            dst->m_Pos[1] = (float)packed[1] * (1.0f / 16384.0f);
+            dst->m_Pos[2] = (float)packed[2] * (1.0f / 16384.0f);
             packedA += 3;
             packedB += 3;
             vertexMap++;

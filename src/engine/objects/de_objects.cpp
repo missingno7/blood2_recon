@@ -1,10 +1,7 @@
 // de_objects.cpp -- LT1 object BSP membership and PolyGrid leaf links.
 // LT1 ownership is a hypothesis supported by the contiguous Shogo object symbol family and the
 // later AVP2-Reconstructed src/world/de_nodes.cpp and src/world/de_objects.cpp descendants.
-// The later split is not treated as an LT1 TU boundary. This is ordinary recovered source,
-// back-evolved from the released seed to the Blood II layouts and algorithms. The unit-local
-// views below are OURS: their offsets are read from Client.exe / Server.dll code and do not promote
-// any additional shared-header claims.
+// The unit-local views below are OURS; their offsets are read from the Client.exe / Server.dll code.
 
 #include <string.h>
 #include <stdio.h>
@@ -79,8 +76,8 @@ struct Leaf_t
 	DLink       m_LeafLinks;           // +0x14
 	WorldPoly_t **m_Polies;            // +0x20
 	D_WORD      m_nPolies;             // +0x24
-	D_WORD      m_Unknown26;
-	DDWORD      m_Unknown28;
+	D_WORD      m_FrameCode;           // +0x26
+	float       m_MaxVisDist;          // +0x28
 	D_WORD      m_nLeafLists;          // +0x2c
 	D_WORD      m_Unknown2e;
 };
@@ -168,8 +165,7 @@ static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float r
 	}
 }
 
-// Statement form recovered from the native code (Server 0x7fc3, Client 0x1c840): the plane is re-read
-// through the node for every point (no plane local) and both side tests are if/else assignments.
+// Links the object into every leaf the points touch (Server 0x7fc3, Client 0x1c840).
 void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
 	DObject *pObject, DLink *pObjectLeafList)
 {
@@ -223,12 +219,8 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 }
 
 
-// Seed: AVP2-Reconstructed src/world/de_nodes.cpp w_AddPolyGridToLeaves (pGrid->SetupTransform there;
-// gr_SetupTransformation with the grid's position/rotation/scale here, as the native call shows).
-// Server 0x811b: EXACT with the extents form below. OURS, from the Shogo debug body (0x1482b): the
-// half extents are one DVector local (ext [ebp-0x4c], between pts and mat) with ext.y = 127.0f,
-// and the eight corners copy its components; the AVP2 seed's halfX/halfZ float intermediates change historical compiler output.
-// AVP2 de_nodes.cpp initializes each corner as a triple. Use the LT1 VEC_SET form.
+// Puts the grid into the leaves its transformed bounding box touches (AVP2 de_nodes.cpp
+// w_AddPolyGridToLeaves; the half height 127 is in the native code; Server 0x811b).
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 {
 	DVector pts[8];
@@ -279,10 +271,9 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 }
 
 
-// The native code returns the node in EAX on both exits (Server 0x82f6 / Client 0x1cdc3; the Shogo debug
-// body ends mov eax,[ebp-4]; AVP2 w_AddObjectToLeaf returns pNode). OURS: the return type is void *; Shogo's GCC
-// symbol does not encode it, and a FastNode_t return in the shared servermgr_lt1.h declares a new tag there, which
-// shifts the VC5 count context of strict functions in S_Net.cpp/shellnet.cpp. Owner approved 2026-10-13.
+// Returns the FastNode_t the object was put in, or 0 (Server 0x82f6, Client 0x1cdc3). The return type is
+// void * because naming FastNode_t in the shared servermgr_lt1.h changes the code of other units
+// (owner approved 2026-10-13); Shogo's symbols do not record the return type.
 void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
 {
 	FastNode_t *pNode;
@@ -406,13 +397,8 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 }
 
 // Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.
-// OUR reconstruction of Blood II's DebugOut boundary, back-evolved from
-// AVP2-Reconstructed src/world/de_objects.cpp and checked against Client.exe
-// 0x1dba0 and Server.dll 0x890b.
-// The AVP2 seed uses _vsnprintf(msg, 9999, ...). Both Blood II images instead
-// pass exactly (destination, format, va_list) to a three-argument formatter,
-// consistent with vsprintf. Source ownership in Blood II remains uncertain;
-// see evidence.md before placing this definition in a canonical TU.
+// DebugOut (Client.exe 0x1dba0, Server.dll 0x890b), after AVP2-Reconstructed de_objects.cpp; both images
+// format with vsprintf, not _vsnprintf. Which unit of Blood II owns it is uncertain.
 
 void DebugOut(char *pMsg, ...)
 {

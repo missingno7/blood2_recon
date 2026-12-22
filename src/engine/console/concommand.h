@@ -6,7 +6,7 @@
 // Seeds: AVP2-Reconstructed include/concommand.h (Talon layout, Jupiter names).
 // LT1 layout verified by Blood II 2.1 Server.dll concommand code (0x3e13..0x4607):
 //   ConsoleState is 0x4C bytes (cc_TermState memsets 0x4C); +0x00..+0x40 as in the seed
-//   (+0x38 unreferenced here: OURS m_Unknown38); +0x44 the LASM manager (created on demand by
+//   (+0x38 the server manager used to send console variable updates); +0x44 the LASM manager (created on demand by
 //   cc_HandleCommand3), +0x48 the LASM-mode flag ('$' toggles it) -- both names OURS.
 //   DECommandVar 0x24, DEEngineVar 0x14, DECommandStruct 0xC, DEExtraCommandStruct 0x18: as the seed.
 // The engine's DLink (AppHeaders dlink.h) stands where the seed has LTLink.
@@ -23,6 +23,7 @@
 
 struct ConsoleState_t;
 struct LAsmMgr_t;
+class CServerMgr;
 typedef struct ConsoleState_t ConsoleState;
 typedef struct LAsmMgr_t LAsmMgr;
 
@@ -90,7 +91,7 @@ struct ConsoleState_t
     void            (*Free)(void *ptr);
     void            (*NewVar)(ConsoleState *pState, DECommandVar *pVar);
     void            (*VarChange)(ConsoleState *pState, DECommandVar *pVar);
-    DDWORD          m_Unknown38;            // OURS (unreferenced here)
+    CServerMgr      *m_pServerMgr;          // OURS: context for the server variable callback
     HHASHTABLE      m_VarHash;
     HHASHTABLE      m_StringHash;
     LAsmMgr         *m_pLAsmMgr;            // OURS (name)

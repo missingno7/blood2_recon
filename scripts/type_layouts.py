@@ -7,7 +7,7 @@
 
 A probe that reads offsets and sizes is appended to a private copy of each unit, so inheritance, packing and vtables are the compiler's.
 Views of one object are found from casts between their pointers and from recon/knowledge/semantics/views.tsv (view, native)."""
-import bisect, collections, csv, json, os, re, shutil, struct, subprocess, sys, tempfile
+import bisect, collections, csv, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +18,8 @@ import restore
 ROOT = suites.ROOT
 OUT = ROOT / 'recon' / 'knowledge' / 'semantics'
 UNITS = ROOT / 'build' / 'correspondence' / 'layouts.json'
+CACHE = Path(suites.oracle_root()) / 'build' / 'layout_cache'          # shared by the workspaces of this checkout
+MEASURES = b'1'          # raise it when the probe itself changes
 COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
 HEAD = re.compile(r'\b(struct|class|union)\s+(\w+)\s*(?::[^{;]*)?\{')
 UNKNOWN = re.compile(r'(?i)^(m_)?(unk|unknown|ours_|ours|pad|reserved|field|fill|opaque|dummy|gap|raw|bytes)')
@@ -131,6 +133,17 @@ def definitions(job, tree):
 
 
 def build():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    texts, reached = {}, {}
+
+    def key(job):
+        """The unit's settings and the text of everything it includes: an unchanged unit needs no new measurement."""
+        h = hashlib.sha256(MEASURES + json.dumps([job[2], job[1]['modules'][job[3]]], sort_keys=True).encode())
+        for f in sorted(restore.includes(job, tree, reached)):
+            if f not in texts:
+                texts[f] = hashlib.sha256((tree / f).read_bytes()).digest()
+            h.update(f.encode() + b'\0' + texts[f])
+        return h.hexdigest()[:32]
     top = Path(tempfile.mkdtemp(prefix='layout_', dir=ROOT / 'build'))
     tree = top / 'tree'
     shutil.copytree(ROOT / 'src', tree / 'src')
@@ -139,10 +152,19 @@ def build():
 
     def one(x):
         n, job = x
+        saved = CACHE / (key(job) + '.json')
+        if saved.exists():
+            defs, res = json.loads(saved.read_text(encoding='utf-8'))
+            return job, defs, res
         d = top / ('%03d' % n)
         d.mkdir()
         defs = definitions(job, tree)
-        return job, defs, probe(job, {t: ms for t, (ms, _) in defs.items()}, d, tree)
+        res = probe(job, {t: ms for t, (ms, _) in defs.items()}, d, tree)
+        if res or not defs:
+            part = d / 'result.json'
+            part.write_text(json.dumps([defs, res]), encoding='utf-8')
+            os.replace(part, saved)
+        return job, defs, res
     rows, units, failed = collections.defaultdict(lambda: [set(), set()]), {}, []
     try:
         with ThreadPoolExecutor(20) as ex:

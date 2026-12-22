@@ -13,6 +13,8 @@
 #ifndef __REFOBJ_H__
 #define __REFOBJ_H__
 
+// The ASSERTs come from a slightly later debug build (Shogo 2.2).
+
 class RefObj
 {
 public:
@@ -20,7 +22,7 @@ public:
     virtual         ~RefObj()           {}
 
 	virtual void	AddRef() { ++m_RefCount; }
-    virtual void    Release()           { if(--m_RefCount == 0) ShutdownRefObj(); }
+    virtual void    Release()           { ASSERT(m_RefCount>0); if(--m_RefCount == 0) ShutdownRefObj(); }
     virtual void    ShutdownRefObj()    { delete this; }
 
 public:
@@ -70,7 +72,7 @@ public:
     // OURS: inferred LT1 forwarding form for the client packet writers.
     T*          operator->()            {return *this;}
 #else
-    T*          operator->()            {return m_pObject;}
+    T*          operator->()            { ASSERT(m_pObject); return m_pObject; }
 #endif
                 operator T*()           {return m_pObject;}
 

@@ -15,6 +15,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
+// OURS: invalidate the cached position so the next read seeks explicitly.
+static const DWORD INVALID_REZ_SEEK_POS = 0xFFFFFFFF;
+
 // -----------------------------------------------------------------------------------------
 // CBaseRezFileList
 
@@ -59,7 +62,7 @@ CRezFile::CRezFile(CRezMgr* pRezMgr) : CBaseRezFile(pRezMgr) {
   ASSERT(pRezMgr != NULL);
   m_pFile = NULL;
   m_sFileName = NULL;
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
 };
 
 
@@ -84,7 +87,7 @@ DWORD CRezFile::Read(DWORD nItemPos, DWORD nItemOffset, DWORD nSize, void* pData
   {
 		while (fseek(m_pFile, nSeekPos, SEEK_SET) != 0) {
 			if (!m_pRezMgr->DiskError()) {
-				m_nLastSeekPos = 0xFFFFFFFF;
+				m_nLastSeekPos = INVALID_REZ_SEEK_POS;
 				ASSERT(FALSE); // Seek Failed!
 				return 0;
 			}
@@ -94,7 +97,7 @@ DWORD CRezFile::Read(DWORD nItemPos, DWORD nItemOffset, DWORD nSize, void* pData
   DWORD nRetVal;
   while ((nRetVal = fread(pData, 1, nSize, m_pFile)) != nSize) {
 		if (!m_pRezMgr->DiskError()) {
-			m_nLastSeekPos = 0xFFFFFFFF;
+			m_nLastSeekPos = INVALID_REZ_SEEK_POS;
 			ASSERT(FALSE); // Read Failed!
 			return 0;
 		};
@@ -113,7 +116,7 @@ DWORD CRezFile::Write(DWORD nItemPos, DWORD nItemOffset, DWORD nSize, void* pDat
   ASSERT(m_bReadOnly != TRUE);
   ASSERT(m_pRezMgr != NULL);
 
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
 
   // if size is zero just return
   if (nSize <= 0) return 0;
@@ -160,7 +163,7 @@ BOOL CRezFile::Open(const char* sFileName, BOOL bReadOnly, BOOL bCreateNew) {
   m_sFileName = new char[strlen(sFileName)+1];
   if (m_sFileName != NULL) strcpy(m_sFileName,sFileName);
 
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
   return TRUE;
 };
 
@@ -187,7 +190,7 @@ BOOL CRezFile::Close() {
   m_pFile = NULL;
   if (m_sFileName != NULL) delete [] m_sFileName;
   m_sFileName = NULL;
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
   return bRetVal;
 };
 
@@ -196,7 +199,7 @@ BOOL CRezFile::Close() {
 BOOL CRezFile::Flush() {
   ASSERT(m_pFile != NULL);
   ASSERT(m_pRezMgr != NULL);
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
   if (m_pFile != NULL) {
     BOOL bRetVal;
     int nCheck;
@@ -219,7 +222,7 @@ BOOL CRezFile::Flush() {
 
 // -----------------------------------------------------------------------------------------
 BOOL CRezFile::VerifyFileOpen() {
-  m_nLastSeekPos = 0xFFFFFFFF;
+  m_nLastSeekPos = INVALID_REZ_SEEK_POS;
 
   // check if the files is even supposed to be open
   if (m_pFile == NULL) return FALSE;

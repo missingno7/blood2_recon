@@ -150,6 +150,10 @@ static void fts_MaybeSendDataBlock(FTServ_t *pServ)
 	DBYTE tempData[MAX_PACKET_LEN];
 	BOOL bDone;
 
+	// From a slightly later debug build (Shogo 2.2).
+	ASSERT(pServ->m_State == FTSTATE_TRANSFERRING);
+	ASSERT(pServ->m_pCurFileStream);
+
 	sendSize = MAX_PACKET_LEN - 40;
 
 	// Wait for an ack packet before sending more.

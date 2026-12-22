@@ -23,10 +23,10 @@ public:
 struct Model
 {
     uint8 m_Unknown00[0xa0];
-    int m_nFaces;               // +0xa0
-    ModelTri *m_Faces;          // +0xa4
-    UVPair_t *m_FaceUVs;        // +0xa8, three per face
+    int m_nTris;               // +0xa0
+    ModelTri *m_pTris;          // +0xa4
+    UVPair_t *m_pTriUVs;        // +0xa8, three per face
     uint8 m_Unknownac[0x14];
-    float m_MipmapDistAdd;      // +0xc0
+    float m_MipmapDistanceAdd;      // +0xc0
 };
 #endif

@@ -15,7 +15,7 @@ BODY = 'void f() {}\n'
 SOURCE = 'recon/engine/test.cpp'
 
 
-class SyntaxControls(unittest.TestCase):
+class SyntaxFixture(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -48,6 +48,8 @@ class SyntaxControls(unittest.TestCase):
                             configurations=lambda _: {'test|Release': None} if images is None else images,
                             macro_sources=macros, bodies=bodies)
 
+
+class SyntaxControls(SyntaxFixture):
     def test_r1_hash_literal_in_body(self):
         body = '{ const char *s = "#"; }'
         self.assertEqual(self.compare(BODY, 'void f() ' + body, bodies=[body]), {})
@@ -178,8 +180,11 @@ class SyntaxControls(unittest.TestCase):
         self.assertTrue(self.compare(BODY, final)[SOURCE]['introduced'])
         with self.assertRaisesRegex(gate.Review, 'does not cover affected image'):
             self.compare(BODY, final, images={'other|Release': None})
-        with self.assertRaisesRegex(gate.Review, 'unresolved optimization island scope'):
+        # A second function makes it a setting of the whole file, which has its own rule and needs its own record.
+        with self.assertRaisesRegex(gate.Review, 'optimize-unit at <file> requires scoped evidence'):
             self.compare(final, final.replace('void f() {}', 'void f() {} void g() {}'))
+        with self.assertRaisesRegex(gate.Review, 'unresolved optimization island scope'):
+            self.compare(final, 'void other() {}\n' + final.replace('void f() {}', 'void f() {} void g() {}'))
 
     def test_witness_receipts_are_hash_checked_and_duplicates_are_refused(self):
         final = 'void f() { ' + ASM + ' }'
@@ -224,6 +229,21 @@ class SyntaxControls(unittest.TestCase):
             gate.compare({'defs.h': (before, final)}, root=self.root, oracle_root=self.root,
                          register=self.register, configurations=lambda _: {},
                          related_sources=lambda _: [(SOURCE, consumer)])
+
+    def test_plain_alias_may_be_removed_when_nothing_else_defines_the_name(self):
+        header = b'extern "C" __declspec(dllimport) void f(int);\n'
+        rest = b'#include "defs.h"\n'
+        def compare(before, final=rest, other=b''):
+            return gate.compare({SOURCE: (before, final)}, macro_sources=gate.macro_definitions(other), root=self.root,
+                                oracle_root=self.root, register=self.register, configurations=lambda _: {},
+                                related_sources=lambda _: [('defs.h', header), (SOURCE, final)])
+        compare(b'#define f f_other_version\n' + rest + b'#undef f\n')
+        for before, final, other in ((b'#define f f_other\n' + rest, b'#define f f_third\n' + rest, b''),     # still an alias
+                                     (b'#define f f_other\n' + rest, rest, b'#define f __asm\n'),             # defined elsewhere
+                                     (b'#define f volatile\n' + rest, rest, b''),                             # hid a construct
+                                     (b'#define dllimport\n#define __declspec(x)\n' + rest, rest, b'')):     # hid the attribute
+            with self.subTest(before=before), self.assertRaises(gate.Review):
+                compare(before, final, other)
 
     def test_a_new_file_may_define_an_unconditional_empty_macro(self):
         header = b'inline void f(int e) { ASSERT(e); }\n'
@@ -295,13 +315,132 @@ class SyntaxControls(unittest.TestCase):
 
     def test_migrated_records_bind_one_optimize_island_and_seven_asm_blocks(self):
         records = gate.load_register(A.ROOT / gate.REGISTER)
-        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 7 + ['optimize-island'])
+        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 7 + ['declspec', 'optimize-island'] + ['optimize-unit'] * 2)
         for (_, item), row in records.items():
             with self.subTest(owner=item.owner, path=row['path']):
                 before = (A.ROOT / row['path']).read_bytes().decode('latin-1')
                 items = gate.inspect(gate.preprocess(before), set())
                 self.assertEqual(items[item], 1)
-                gate.check_record(item, row, dict.fromkeys(row['images']), items[item], A.ROOT, A.suites.oracle_root())
+                images = dict.fromkeys(row['images'])
+                if item.kind == 'optimize-unit':
+                    images = shipped_images(row['path'])
+                elif item.kind == 'declspec':
+                    images = {m: A.suites.input_path(A.suites.manifest('engine')['modules'][m]['image']) for m in row['images']}
+                gate.check_record(item, row, images, items[item], A.ROOT, A.suites.oracle_root())
+
+
+def shipped_images(source):
+    man = A.suites.manifest('engine')
+    [tu] = [t for t in man['translation_units'] if t['source'] == source]
+    out = {}
+    for m in tu['modules']:
+        out[m] = gate.NativeImage(A.suites.input_path(man['modules'][m]['image']))
+        out[m].cflags = tu.get('cflags', {}).get(m, man['modules'][m]['cflags'])
+    return out
+
+
+class UnitOptimization(SyntaxFixture):
+    """A setting for a whole source file needs evidence that the shipped programs confirm."""
+    LOCAL = 'src/engine/networking/LocalDriver.cpp'
+    OFF, ON = '#pragma optimize("", off)\n', '#pragma optimize("", on)\n'
+
+    def setUp(self):
+        super().setUp()
+        self.text = (A.ROOT / self.LOCAL).read_bytes().decode('latin-1')
+        self.images = shipped_images(self.LOCAL)
+        rows = json.loads((A.ROOT / gate.REGISTER).read_text(encoding='utf-8'))['records']
+        [self.record] = [r for r in rows if r['path'] == self.LOCAL]
+
+    def check(self, before, final, record=None, source=None, images=None):
+        self.write_rows([record or self.record])
+        source = source or self.LOCAL
+        return gate.compare({source: (before.encode('latin-1'), final.encode('latin-1'))}, root=A.ROOT,
+                            oracle_root=A.suites.oracle_root(), register=self.register,
+                            configurations=lambda _: self.images if images is None else images)
+
+    def altered(self, change):
+        record = json.loads(json.dumps(self.record))
+        change(record, record['witness']['native']['Client.exe'])
+        return record
+
+    def refuse(self, reason, change, final=None, images=None):
+        with self.assertRaisesRegex(gate.Review, reason):
+            self.check(self.text.replace(self.OFF, '').replace(self.ON, ''), final or self.text, self.altered(change), images=images)
+
+    def test_proven_unit_is_accepted_and_its_functions_stay_editable(self):
+        plain = self.text.replace(self.OFF, '').replace(self.ON, '')
+        self.assertTrue(self.check(plain, self.text)[self.LOCAL]['introduced'])
+        self.assertEqual(self.check(self.text, self.text.replace('m_DriverFlags = 0;', 'm_DriverFlags = 1;')), {})
+
+    def test_unit_without_record_or_in_another_file_is_refused(self):
+        plain = self.text.replace(self.OFF, '').replace(self.ON, '')
+        with self.assertRaisesRegex(gate.Review, 'optimize-unit at <file> requires scoped evidence'):
+            self.check(plain, self.text, source='src/engine/networking/NetMgr.cpp')
+        code = 'void a() {}\nvoid b() {}\nvoid c() {}\n'
+        with self.assertRaisesRegex(gate.Review, 'requires scoped evidence'):
+            self.check(code, self.OFF + code + self.ON)
+
+    def test_setting_added_only_to_match_is_refused_by_the_shipped_code(self):
+        # The addresses belong to functions of NetMgr.cpp, which the original compiler optimized.
+        rows = [l.split('\t') for l in (A.ROOT / 'recon/state/Client.exe.tsv').read_text(encoding='utf-8').splitlines()]
+        rvas = list(dict.fromkeys(r[2] for r in rows if r[-1].endswith('/NetMgr.cpp') and r[2].startswith('0x')))
+        def forge(record, native):
+            native['functions'] = dict(zip(native['functions'], rvas))
+        self.refuse('was compiled with optimization', forge)
+
+    def test_one_optimized_function_refuses_the_unit(self):
+        def forge(record, native):
+            native['functions']['CLocalDriver::Init'] = next(iter(native['control'].values()))
+        self.refuse('CLocalDriver::Init at .* was compiled with optimization', forge)
+
+    def test_evidence_must_name_every_function(self):
+        self.refuse('covers other functions than the setting', lambda r, n: n['functions'].pop('CLocalDriver::Init'))
+        self.refuse('without its own code needs a reason', lambda r, n: n['expanded'].update({'CBaseDriver::CBaseDriver': ''}))
+        more = self.text.replace(self.ON, 'void added() {}\n' + self.ON)
+        with self.assertRaisesRegex(gate.Review, 'optimize-unit at <file> requires scoped evidence'):
+            self.check(self.text, more)
+
+    def test_controls_must_be_optimized_code(self):
+        self.refuse('is no control', lambda r, n: n['control'].update(x='0x35570'))
+        self.refuse('three of other files', lambda r, n: n.update(control={}))
+
+    def test_programs_and_compiler_flags_are_part_of_the_approval(self):
+        self.refuse('for other compiler flags', lambda r, n: n.update(cflags='/nologo /Od'))
+        self.refuse('differs from the one in the evidence', lambda r, n: n.update(image_sha256='0' * 64))
+        self.refuse('exactly the programs', lambda r, n: None, images={'Client.exe': self.images['Client.exe']})
+        self.refuse('does not cover affected image', lambda r, n: None, images={**self.images, 'other.exe': None})
+
+    def test_setting_that_covers_only_a_part_stays_unresolved(self):
+        moved = self.text.replace(self.ON, '').replace('DRESULT CLocalDriver::Init()', self.ON + 'DRESULT CLocalDriver::Init()')
+        with self.assertRaisesRegex(gate.Review, 'unresolved optimization island scope'):
+            self.check(self.text, moved)
+
+    def test_other_flags_and_nested_settings_need_their_own_record(self):
+        for final in (self.text.replace(self.OFF, self.OFF + '#pragma optimize("asy", on)\n'),
+                      self.text.replace(self.OFF, self.OFF + '#pragma optimize("g", on)\n')):
+            with self.assertRaisesRegex(gate.Review, 'requires scoped evidence'):
+                self.check(self.text, final)
+        with self.assertRaises(gate.Review):
+            self.check(self.text, self.text.replace('DRESULT CLocalDriver::Init()', self.ON + self.OFF + 'DRESULT CLocalDriver::Init()'))
+
+    def test_frame_pointers_cannot_prove_a_setting_that_omits_them(self):
+        final = self.text.replace(self.OFF, self.OFF + '#pragma optimize("asy", on)\n')
+        [item] = [i for i in gate.inspect(gate.preprocess(final), set()) if i.kind == 'optimize-unit']
+        def bind(record, native):
+            record.update(construct=json.loads(item.construct), range_sha256=item.range_sha256)
+        self.refuse('cannot prove', bind, final)
+
+    def test_ancestry_needs_the_setting_in_the_related_source(self):
+        other = 'src/engine/networking/NetMgr.cpp'
+
+        def forge(record, native):
+            record['witness'].update(kind='ancestry', artifact={'root': 'repo', 'path': other, 'sha256': gate.sha((A.ROOT / other).read_bytes())})
+        self.refuse('related source does not have', forge)
+
+    def test_header_cannot_carry_a_setting_for_its_users(self):
+        with self.assertRaisesRegex(gate.Review, 'not to a header'):
+            record = self.altered(lambda r, n: r.update(path='src/engine/networking/local.h'))
+            self.check('', self.text, record, source='src/engine/networking/local.h')
 
 
 class PackageImportTests(unittest.TestCase):

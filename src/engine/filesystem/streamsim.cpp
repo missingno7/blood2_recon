@@ -23,29 +23,18 @@
 #include "Dynarray.h"
 #include "streamsim.h"
 
-// LT1 spellings of the seed's Talon types (ours).
-#define LTRESULT        DRESULT
-#define LTBOOL          BOOL
-#define LTTRUE          TRUE
-#define LTFALSE         FALSE
-#define LTNULL          NULL
-#define ILTStream       DStream
-#define CGenLTStream    DStream
-#define uint8           BYTE
-
-
 // ----------------------------------------------------------------------------- //
 // Structures.
 // ----------------------------------------------------------------------------- //
 
-class SSFile : public CGenLTStream
+class SSFile : public DStream
 {
 public:
 
 			SSFile()
 			{
-				m_bError = LTFALSE;
-				m_pFile = LTNULL;
+				m_bError = FALSE;
+				m_pFile = NULL;
 			}
 
 			~SSFile()
@@ -59,7 +48,7 @@ public:
 		delete this;
 	}
 
-	LTRESULT	Read(void *pData, unsigned long size)
+	DRESULT	Read(void *pData, unsigned long size)
 	{
 		size_t ret;
 
@@ -86,7 +75,7 @@ public:
 		}
 	}
 
-	LTRESULT Write(void *pData, unsigned long size)
+	DRESULT Write(void *pData, unsigned long size)
 	{
 		size_t ret;
 
@@ -112,12 +101,12 @@ public:
 		}
 	}
 
-	LTRESULT	ErrorStatus()
+	DRESULT	ErrorStatus()
 	{
 		return m_bError ? LT_ERROR : LT_OK;
 	}
 
-	LTRESULT	SeekTo(unsigned long offset)
+	DRESULT	SeekTo(unsigned long offset)
 	{
 		if(!m_pFile)
 			return LT_ERROR;
@@ -132,7 +121,7 @@ public:
 		}
 	}
 
-	LTRESULT	GetPos(unsigned long *offset)
+	DRESULT	GetPos(unsigned long *offset)
 	{
 		long theOffset;
 
@@ -147,7 +136,7 @@ public:
 		return (theOffset == -1) ? LT_ERROR : LT_OK;
 	}
 
-	LTRESULT	GetLen(unsigned long *len)
+	DRESULT	GetLen(unsigned long *len)
 	{
 		long curPos;
 
@@ -165,11 +154,11 @@ public:
 	}
 
 	FILE	*m_pFile;		// 0x04
-	LTBOOL	m_bError;		// 0x08
+	BOOL	m_bError;		// 0x08
 };
 
 
-class SSMemStream : public CGenLTStream
+class SSMemStream : public DStream
 {
 // Overrides.
 public:
@@ -178,10 +167,10 @@ public:
 				{
 					m_Buffer.SetCacheSize(256);
 					m_Pos = 0;
-					m_bError = LTFALSE;
+					m_bError = FALSE;
 				}
 
-	LTRESULT	Read(void *pData, unsigned long dataLen)
+	DRESULT	Read(void *pData, unsigned long dataLen)
 	{
 		if((m_Pos+dataLen) > m_Buffer.GetSize())
 		{
@@ -196,9 +185,9 @@ public:
 		return LT_OK;
 	}
 
-	LTRESULT	Write(void *pData, unsigned long dataLen)
+	DRESULT	Write(void *pData, unsigned long dataLen)
 	{
-		LTRESULT dResult;
+		DRESULT dResult;
 
 		dResult = Size(m_Pos+dataLen);
 		if(dResult != LT_OK)
@@ -209,12 +198,12 @@ public:
 		return LT_OK;
 	}
 
-	LTRESULT	ErrorStatus()
+	DRESULT	ErrorStatus()
 	{
 		return m_bError ? LT_ERROR : LT_OK;
 	}
 
-	LTRESULT	SeekTo(unsigned long offset)
+	DRESULT	SeekTo(unsigned long offset)
 	{
 		if(offset > m_Buffer.GetSize())
 			return LT_ERROR;
@@ -223,13 +212,13 @@ public:
 		return LT_OK;
 	}
 
-	LTRESULT	GetPos(unsigned long *offset)
+	DRESULT	GetPos(unsigned long *offset)
 	{
 		*offset = m_Pos;
 		return LT_OK;
 	}
 
-	LTRESULT	GetLen(unsigned long *len)
+	DRESULT	GetLen(unsigned long *len)
 	{
 		*len = m_Buffer.GetSize();
 		return LT_OK;
@@ -243,7 +232,7 @@ public:
 // Helpers.
 public:
 
-	LTRESULT			Size(unsigned long size)
+	DRESULT			Size(unsigned long size)
 	{
 		while(m_Buffer.GetSize() < size)
 		{
@@ -254,9 +243,9 @@ public:
 		return LT_OK;
 	}
 
-	CMoArray<uint8>	m_Buffer;	// 0x04
+	CMoArray<BYTE>	m_Buffer;	// 0x04
 	unsigned long			m_Pos;		// 0x10
-	LTBOOL			m_bError;	// 0x14
+	BOOL			m_bError;	// 0x14
 };
 
 
@@ -264,7 +253,7 @@ public:
 // Main interface functions.
 // ----------------------------------------------------------------------------- //
 
-ILTStream* streamsim_Open(const char *pFilename, const char *pAccess)
+DStream* streamsim_Open(const char *pFilename, const char *pAccess)
 {
 	FILE *fp;
 	SSFile *pFile;
@@ -281,19 +270,19 @@ ILTStream* streamsim_Open(const char *pFilename, const char *pAccess)
 }
 
 
-ILTStream* streamsim_OpenMemStream()
+DStream* streamsim_OpenMemStream()
 {
 	return new SSMemStream;
 }
 
 
-ILTStream* streamsim_MemStreamFromFile(char *pFilename)
+DStream* streamsim_MemStreamFromFile(char *pFilename)
 {
 	FILE *fp;
 	SSMemStream *pRet;
 	long len, amtRead;
 
-	pRet = LTNULL;
+	pRet = NULL;
 	fp = fopen(pFilename, "rb");
 	if(fp)
 	{
@@ -308,13 +297,13 @@ ILTStream* streamsim_MemStreamFromFile(char *pFilename)
 			if(amtRead != len)
 			{
 				delete pRet;
-				pRet = LTNULL;
+				pRet = NULL;
 			}
 		}
 		else
 		{
 			delete pRet;
-			pRet = LTNULL;
+			pRet = NULL;
 		}
 
 		fclose(fp);

@@ -21,8 +21,6 @@
 
 
 
-struct ShellBindModule;
-
 #include "dsys_interface.h"
 
 static DRESULT InitExtraClassData(CClassMgr *pInfo);
@@ -235,10 +233,10 @@ static void SetupClassFunctions(CClassMgr *pInfo)
 	{
 		pClass = pClasses[i];
 
-		SetupClassNullFunctions(pClass, (char*)&pClass->m_ConstructFn - (char*)pClass);
-		SetupClassNullFunctions(pClass, (char*)&pClass->m_DestructFn - (char*)pClass);
-        SetupClassNullFunctions(pClass, (char*)&pClass->m_EngineMessageFn - (char*)pClass);
-        SetupClassNullFunctions(pClass, (char*)&pClass->m_ObjectMessageFn - (char*)pClass);
+		SetupClassNullFunctions(pClass, offsetof(ClassDef, m_ConstructFn));
+		SetupClassNullFunctions(pClass, offsetof(ClassDef, m_DestructFn));
+        SetupClassNullFunctions(pClass, offsetof(ClassDef, m_EngineMessageFn));
+        SetupClassNullFunctions(pClass, offsetof(ClassDef, m_ObjectMessageFn));
     }
 }
 

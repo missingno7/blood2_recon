@@ -24,19 +24,7 @@
 #include "concommand.h"
 
 
-// The LASM manager as far as this file uses it (member names OURS).
-typedef void (*LAsmCommandFn)(LAsmMgr *pMgr, char *pCommand);
-struct LAsmMgr_t
-{
-    LAsmCommandFn   m_HandleCommand;                    // +0x00
-    DDWORD          m_Unknown4[2];
-    void            (*m_PrintFn)(char *pMsg, ...);      // +0x0C
-    void            (*m_DebugPrintFn)(DBYTE r, DBYTE g, DBYTE b, char *pMsg, ...);   // +0x10
-    void            *m_pUser;                           // +0x14
-};
-
-unsigned long lasm_Create(LAsmMgr **ppMgr);    // name: SIBLING_SYMBOL; Server.dll 0x12005, nonzero = failure
-
+#include "lasm.h"
 
 // ------------------------------------------------------------------ //
 // Helpers..
@@ -68,9 +56,8 @@ inline int cc_UpperStrcmp(char *pStr1, char *pStr2)
 
 #ifdef DE_CLIENT_COMPILE
     // The client's console (Client.exe 0x16bb0 is called with (CONRGB(r,g,b), 0, msg)).
-    typedef DDWORD CONCOLOR;
+    #include "client_console.h"
     #define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))
-    void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg);
 #endif
 
 // The LASM manager's colored print callback. Only the client build prints (the server build formats
@@ -150,7 +137,7 @@ void cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWOR
 
             pState->m_pLAsmMgr->m_PrintFn = pState->ConsolePrint;
             pState->m_pLAsmMgr->m_DebugPrintFn = cc_PrintStringColor;
-            pState->m_pLAsmMgr->m_pUser = pState;
+            pState->m_pLAsmMgr->m_pConsoleState = pState;
         }
 
         pState->m_pLAsmMgr->m_HandleCommand(pState->m_pLAsmMgr, pCommand);

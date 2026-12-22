@@ -46,7 +46,7 @@ struct HashTable_t
 	int				m_HashType;
 	DDWORD	m_nCollisions;
 	DDWORD	m_MapSize;
-	MapEntry_t		m_Map[1];
+	MapEntry_t		m_Map[1]; // The remaining buckets follow this first entry in the same allocation.
 };
 
 
@@ -223,14 +223,14 @@ static DLink* hs_SeekToNext(MapEntry_t *pMapEntry, DLink *pCur)
 			return pCur;
 
 		// All thru?
-			if(pMapEntry->m_Index == (pMapEntry->m_pHashTable->m_MapSize-1))
-				return 0;
+		if(pMapEntry->m_Index == (pMapEntry->m_pHashTable->m_MapSize-1))
+			return 0;
 
 		// Seek to the next map entry.
-				++pMapEntry;
-				pCur = &pMapEntry->m_Elements;
-			}
-		}
+		++pMapEntry;
+		pCur = &pMapEntry->m_Elements;
+	}
+}
 
 
 static inline int hs_CompareKeys(HashTable_t *pTable, char *pKey1, char *pKey2, DDWORD len)

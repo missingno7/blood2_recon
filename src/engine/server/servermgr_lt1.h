@@ -3,9 +3,8 @@
 // RECONSTRUCTED HEADER -- NOT original Monolith source.
 // Provenance per field:
 //   (fn)        corresponding function using the annotated offset or size
-//   [TRACK]      offset seen through a CServerMgr-typed register in not-yet-matched code
-//                (scripts/seed_mgr_fields.py --propagate 0x4f5c0); size from the access only
-//   [INIT]       written by CServerMgr::Init (Server.dll 0x25ee3) / Term (0x2631a), not yet matched
+//   [TRACK]      layout observed through a CServerMgr pointer
+//   [INIT]       accessed by CServerMgr::Init (Server.dll 0x25ee3) or Term (0x2631a)
 //   (A) name     AVP2-Reconstructed include/*.h (LT2.2, byte-matched, VC6) -- same member order as LT1
 //                wherever both are known; hypothesis for LT1
 //   (J) name     Jupiter runtime/server/src/*.h -- hypothesis
@@ -227,7 +226,7 @@ public:
 
 // CPacket / SmartPointer<CPacket>: the packet strand's Packet.h / refobj.h (seeded unit "packet",
 // verified EXACT there). Engine strand integration: the former stub class here (vtable slots, +0x34
-// m_DataLen, +0x38 m_Pos) is the real CPacket (m_Pos = m_ReadWritePos); CPacketRef (AVP2 name) is LT1's
+// m_Len, +0x38 m_Pos) is the real CPacket (m_Pos = m_ReadWritePos); CPacketRef (AVP2 name) is LT1's
 // SmartPointer<CPacket> (Shogo Linux symbols), whose operator=(CPacket*) is Server.dll 0xe1c2 .
 #include "packet.h"
 typedef SmartPointer<CPacket> CPacketRef;
@@ -263,7 +262,8 @@ typedef struct Model_t
 {
     DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
     char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
-    BYTE        m_Unk_10[0x30 - 0x10];
+    DDWORD      m_GeometryMemory, m_AnimationMemory;
+    DVector     m_MinBounds, m_MaxBounds;
     float       m_Radius;           // +0x30 (ModelGetRadius)
     Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
     DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
@@ -274,20 +274,25 @@ typedef struct Model_t
 } Model;
 #define MODELFLAG_CACHED        (1<<0)                  //  (A)
 
-// Model animation (model.h): 0x74 bytes (FillPacketFromInfo indexes Model_t::m_Anims by pointer
-// difference); only the length is used here. Names ours (AVP2 ModelAnim::GetAnimTime()).
+// Model animation record (0x74 bytes). The server uses the animation length to
+// send the tracker time as a fraction of the full animation.
 typedef struct ModelAnim_t
 {
-    DDWORD      m_Unk_00;
+    char        *m_pName;
     DDWORD      m_AnimLength;       // +0x04 (FillPacketFromInfo) ms
-    BYTE        m_Unk_08[0x74 - 8];
+    DVector     m_vDims;            // +0x08
+    BYTE        m_Unk_14[0x34 - 0x14];
+    struct AnimKeyFrame_t *m_KeyFrames; // +0x34
+    DDWORD      m_nKeyFrames;       // +0x38
+    BYTE        m_Unk_3C[0x74 - 0x3c];
 } ModelAnim;
 
 // Animation tracker (LT1 animtracker; name: Shogo Linux AnimTracker / trk_*; one per model instance,
 // embedded at ModelInstance+0x12c). Only the fields the server code touches; names ours unless (A).
 typedef struct AnimKeyFrame_t
 {
-    BYTE        m_Unk_00[0x1c];
+    DDWORD      m_Time;
+    DVector     m_MinBounds, m_MaxBounds;
     char        *m_pString;         // +0x1c (ServerStringKeyCallback) (A)
 } AnimKeyFrame;
 typedef void (*StringKeyCallbackFn)(struct AnimTracker_t *pTracker, AnimKeyFrame *pFrame);
@@ -297,14 +302,18 @@ typedef struct AnimTracker_t
     StringKeyCallbackFn m_StringKeyCallback;    // +0x0c (UpdateServerObjectStuff) (A)
     void        *m_pUserData;       // +0x10 (ServerStringKeyCallback) the instance
     Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)
-    BYTE        m_Unk_18[4];
+    DDWORD      m_CurKey;           // +0x18 (trk_ScanToKeyFrame)
     D_WORD      m_Flags;            // +0x1c (FillPacketFromInfo, se_InitModel: or byte; game_serialize.cpp: 2 bytes; shellnet SwitchModelAnim: and word) AT_ (A)
-    BYTE        m_Unk_1E[2];
-    BYTE        m_Unk_20[0x30 - 0x20];
+    D_WORD      m_InterpolationMS;  // +0x1e; 0xffff when not transitioning
+    ModelAnim   *m_pPrevAnim;       // +0x20
+    AnimKeyFrame *m_pPrevFrame;     // +0x24
+    DDWORD      m_PrevTime;         // +0x28
+    DDWORD      m_iPrevFrame;       // +0x2c
     ModelAnim   *m_pCurAnim;        // +0x30 (FillPacketFromInfo)
-    BYTE        m_Unk_34[4];
+    AnimKeyFrame *m_pCurFrame;      // +0x34
     DDWORD      m_CurTime;          // +0x38 (FillPacketFromInfo) ms into the animation
-    BYTE        m_Unk_3C[0x44 - 0x3c];  // sizeof 0x44 (BackupExtraData: 0x11 dwords)
+    DDWORD      m_iCurFrame;        // +0x3c
+    float       m_Percent;          // +0x40; sizeof 0x44
 } AnimTracker;
 #define AT_DOCALLBACKS      (1<<2)  // (se_InitModel) (A)
 
@@ -313,7 +322,7 @@ typedef struct AnimTracker_t
 typedef struct ModelInstance_t
 {
     DObject     m_Object;           // +0x000 (S) name; sizeof(DObject) = 0x128
-    BYTE        m_Unk_128[4];
+    void        *m_pSkin;           // +0x128
     AnimTracker m_AnimTracker;      // +0x12c (UpdateServerObjectStuff: trk_Update(&+0x12c)) (ours: name)
     BYTE        m_Unk_170[0x17c - 0x170];
     DBYTE       *m_HiddenNodes;     // +0x17c (FillPacketFromInfo) om_GetNumHiddenNodes entries (ours)
@@ -328,7 +337,12 @@ typedef struct WorldBsp_t
     BYTE        m_Unk_00[0x20];
     struct Surface_t *m_Surfaces;   // +0x20 [ClientShell.cpp SetWorldBspTexturePointers] (A)
     DDWORD      m_nSurfaces;        // +0x24 (A)
-    BYTE        m_Unk_28[0x40 - 0x28];
+    struct LeafList_t *m_LeafLists;
+    DDWORD      m_nLeafLists;
+    struct Leaf_t *m_Leafs;
+    DDWORD      m_nLeafs;
+    struct WorldPoly_t **m_LeafPolies;
+    DDWORD      m_nLeafPolies;
 #else
     BYTE        m_Unk_00[0x40];
 #endif
@@ -343,26 +357,29 @@ typedef struct WorldBsp_t
 #else
     BYTE        m_Unk_4C[8];
 #endif
-    BYTE        m_Unk_54[0x5c - 0x54];
-    struct WorldPortal_t *m_Portals; // +0x5c (sm_UpdatePuttingInWorld) (A; type in s_client.cpp)
-    DDWORD      m_nPortals;         // +0x60 (sm_UpdatePuttingInWorld) (A)
-    DDWORD      m_Unk_64;
+    BYTE        m_Unk_54[4];
+    DDWORD      m_nPoints;          // +0x58
+    struct WorldPortal_t *m_UserPortals; // +0x5c (sm_UpdatePuttingInWorld) (A; type in s_client.cpp)
+    DDWORD      m_nUserPortals;         // +0x60 (sm_UpdatePuttingInWorld) (A)
+    char        *m_TextureNameData; // +0x64 (de_mainworld.cpp)
     char        **m_TextureNames;   // +0x68 (CServerMgr::LoadWorld) (name ours)
     DDWORD      m_nTextures;        // +0x6c (CServerMgr::LoadWorld) (name ours)
     char        m_WorldName[0x64];  // +0x70 (A WorldBsp::m_WorldName)
-    DDWORD      m_Unk_D4;
+    DDWORD      m_Unknown0D4;
     DObject     *m_WorldObjects[2]; // +0xd8 the world object of the client [0] / server [1] (MoveObject.cpp, collision.cpp: [bServer])
     DVector     m_MinBox;           // +0xe0 (se_InitWorldModel) (A)
     DVector     m_MaxBox;           // +0xec (se_InitWorldModel) (A)
     DVector     m_PosMin;           // +0xf8 (UpdateObject: remove-if-outside extents) (ours)
     DVector     m_PosMax;           // +0x104 (UpdateObject) (ours)
-    BYTE        m_Unk_110[0x11c - 0x110];
+    DDWORD      m_WorldInfoFlags;   // +0x110 (de_mainworld.cpp)
+    DDWORD      m_Unk_114;
+    DDWORD      m_bLightmapped;     // +0x118
     DVector     m_WorldTranslation; // +0x11c (se_InitWorldModel) (A)
 } WorldBsp;
 typedef struct WorldData_t          // (A WorldData; LT1 layout ours)
 {
-    WorldBsp    *m_pOriginalBsp;    // +0x00 (FillPacketFromInfo) (A; AVP2 +0x04)
-    WorldBsp    *m_pBsp04;          // +0x04 [ClientShell.cpp SetPolyTexturePointers] (de_world_lt1.h: m_pOriginalBsp)
+    WorldBsp    *m_pWorldBsp;       // +0x00 world-space copy (FillPacketFromInfo)
+    WorldBsp    *m_pOriginalBsp;    // +0x04 untransformed (ClientShell.cpp SetPolyTexturePointers)
 } WorldData;
 typedef struct WorldModelInstance_t
 {
@@ -491,7 +508,7 @@ typedef struct Client_t
     BYTE        m_Unk_29E[2];
     DDWORD      m_iCurCommands;     // +0x2a0 (HandleCommandChanges) (A)
     DObject    *m_pObject;         // +0x2a4 (s_DisassociateClientsFromObjects) (J)
-    BYTE        m_Unk_2A8[4];
+    void        *m_pUserData;       // Game-owned data for this client
     WORD        m_ClientID;         // +0x2ac (BootPlayer, GetPlayerInfo) (J)
     WORD        m_VirtualID;        // +0x2ae (s_record.cpp) demo playback client's recorded ID (ours)
     DDWORD      m_State;            // +0x2b0 (sm_MergeClientChangeLists) CLIENT_ (A)
@@ -669,8 +686,8 @@ public:
     // Server app interface (server_interface.cpp wraps these; (R) ServerInterface method names
     // GetNumClients/GetClientName/GetClientInfo/BootClient/GetErrorCode/GetErrorString; the
     // CServerMgr member names are (J)).
-                CServerMgr();       // inline in the original (COMDAT at 0x20f30); not reconstructed (engine strand)
-    virtual     ~CServerMgr();      // inline in the original (COMDAT at 0x2106e); not reconstructed
+                CServerMgr();       // defined in servermgr_inl.h (Server.dll 0x20f30)
+    virtual     ~CServerMgr();      // defined in servermgr_inl.h (Server.dll 0x2106e)
 
     virtual BOOL    NewConnectionNotify(CBaseConn *id, BOOL bIsLocal);     // 0x1dbd5 (S_Net.cpp)
     virtual void    DisconnectNotify(CBaseConn *id);                       // 0x1dbf5
@@ -757,7 +774,7 @@ public:
     DLink       m_RemovedObjectHead;// +0x37c (sm_FinishUpdateFrame) (A)
     StructBank  m_InterLinkBank;    // +0x388 [INIT sb_Init2(.., 0x14, 32, 32)] (A)
     StructBank  m_ClientStructNodeBank; // +0x3a4 [INIT (.., 0x18, 32, 16)] (A)
-    StructBank  m_Bank3C0;          // +0x3c0 [INIT (.., 0xc0, 16, 16)] (ours: name; element type unknown)
+    StructBank  m_PropBank;         // +0x3c0 temporary properties for CreateObjectProps
     StructBank  m_FileIDInfoBank;   // +0x3dc [INIT (.., 0xa, 32, 32); sm_GetClientFileIDInfo: 0xa-byte FileIDInfo] (A m_BankCAC)
     DWORD       m_nObjInfos;        // +0x3f8 (ResizeUpdateInfos) (J,A)
     DWORD       m_nAllocatedIDs;    // +0x3fc (sm_CreateNewID) (J,A)
@@ -790,7 +807,7 @@ public:
     ConsoleState m_ConsoleState;    // +0x7b4 [INIT sm_InitConsoleCommands(this, &m_ConsoleState)] (A)
                                     //   (engine strand: the real ConsoleState_t, 0x4c bytes)
     BYTE        m_Unk_800[8];
-    void        *m_pDemoFile;       // +0x808 (Init = 0; s_record.cpp) FILE* of the demo recording (ours)
+    FILE        *m_pDemoFile;       // +0x808 demo recording
     DBYTE       *m_pDemoBuffer;     // +0x80c (Init = 0; sm_PlayDemo) the demo file being played (ours)
     DBYTE       *m_pDemoPos;        // +0x810 (Init = 0; sm_ReadDemoData) (ours)
     DBYTE       *m_pDemoEnd;        // +0x814 (Init = 0; sm_ReadDemoData) (ours)
@@ -890,8 +907,9 @@ typedef struct MainWorld_t
 #endif
     BOOL        m_bLoaded;          // +0x98 (DoStartWorld: =TRUE) (ours: name)
     DStream     *m_pWorldStream;    // +0x9c (DoStartWorld, DoEndWorld: Release) (A m_World.m_pWorldStream)
-    BYTE        m_Unk_A0[0xac - 0xa0];
-    DLink       m_WorldModels;      // +0xac (se_InitWorldModel: w_FindWorldModel(&+0xac)) (ours)
+    WorldData   **m_WorldModels;    // +0xa0
+    DDWORD      m_nWorldModels;     // +0xa4
+    DList       m_WorldModelList;   // +0xa8 list of the WorldData (w_FindWorldModel)
     char        *m_pInfoString;     // +0xb8 (de_mainworld.cpp)
     DLink       m_ShellLink;        // +0xbc [ClientShell.cpp DoLoadWorld: CClientShell::m_Worlds] (ours)
     void        *m_hRenderContext;  // +0xc8 [ClientShell.cpp BindWorlds/UnbindWorlds] (ours; AVP2 m_Unknown1C8)

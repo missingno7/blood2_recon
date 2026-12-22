@@ -90,6 +90,14 @@ struct ConsoleTextList {
         return current;
     }
 };
+// OURS: indices into the packed console font metrics.
+enum
+{
+    NUM_FONT_GLYPHS = 127,
+    FONT_WIDTHS = NUM_FONT_GLYPHS,
+    FONT_LINE_HEIGHT = 2 * NUM_FONT_GLYPHS,
+    FONT_BITMAP_HEIGHT = FONT_LINE_HEIGHT + 1
+};
 struct CConsole {
     CConsole()
     {
@@ -101,7 +109,7 @@ struct CConsole {
         filterLevel=1;
         backgroundColor=0;
         borderColor=0xffffff;
-        metrics[254]=1;
+        metrics[FONT_LINE_HEIGHT]=1;
         historyCount=0;
         historyPosition=0;
         history=0;
@@ -337,13 +345,13 @@ static BOOL con_InitFont(CConsole *p)
             {
                 uint32 width=bitmap->m_Width/16, height=bitmap->m_Height/16;
                 p->fontPitch=width*512;
-                p->metrics[254]=p->metrics[255]=(WORD)height;
+                p->metrics[FONT_LINE_HEIGHT]=p->metrics[FONT_BITMAP_HEIGHT]=(WORD)height;
                 WORD position=0;
-                for(i=0;i<127;++i)
+                for(i=0;i<NUM_FONT_GLYPHS;++i)
                 {
-                    p->metrics[127+i]=(WORD)width;
+                    p->metrics[FONT_WIDTHS+i]=(WORD)width;
                     p->metrics[i]=(WORD)position;
-                    position+=p->metrics[127+i];
+                    position+=p->metrics[FONT_WIDTHS+i];
                 }
                 // OURS local names for the strip and cell pointers.
                 WORD *pixels=p->fontPixels;
@@ -398,8 +406,8 @@ static void con_FreeBackground(CConsole *p)
 }
 static inline int con_GetTextLineBox(CConsole *p,uint32 index,DRect *rect)
 {
-    rect->top=p->rect.top+index*p->metrics[254]+5;
-    rect->bottom=p->rect.top+(index+1)*p->metrics[254]+1;
+    rect->top=p->rect.top+index*p->metrics[FONT_LINE_HEIGHT]+5;
+    rect->bottom=p->rect.top+(index+1)*p->metrics[FONT_LINE_HEIGHT]+1;
     rect->left=p->rect.left+8;
     rect->right=p->rect.right-1;
     return rect->bottom-rect->top>0 && rect->right-rect->left>0;
@@ -417,7 +425,7 @@ static void con_DrawTextLines(CConsole *p,int count)
         DRect rect;
         if(con_GetTextLineBox(p,index,&rect))
             con_DrawTextLine(p->render,current->text,&rect,current->color,p->fontPixels,
-                p->fontPitch,p->metrics,p->metrics+127,p->metrics[255]);
+                p->fontPitch,p->metrics,p->metrics+FONT_WIDTHS,p->metrics[FONT_BITMAP_HEIGHT]);
         ++index;
     }
 }
@@ -445,13 +453,13 @@ void CConCommandBox::Draw()
     if(!console || !console->render) return;
     DRect cursorRect=rect;
     con_DrawTextLine(console->render,text,&cursorRect,color,console->fontPixels,
-        console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
-    cursorRect.left=cursorRect.left+con_CalcStringOffset(text,console->metrics+127)+2;
+        console->fontPitch,console->metrics,console->metrics+FONT_WIDTHS,console->metrics[FONT_BITMAP_HEIGHT]);
+    cursorRect.left=cursorRect.left+con_CalcStringOffset(text,console->metrics+FONT_WIDTHS)+2;
     uint32 phase=timeGetTime()%(flashTime*2);
     if(phase>flashTime) phase=flashTime*2-phase;
     uint32 cursorColor=0x646400|(((phase*255)/flashTime)&255);
     con_DrawTextLine(console->render,"_",&cursorRect,cursorColor,console->fontPixels,
-        console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
+        console->fontPitch,console->metrics,console->metrics+FONT_WIDTHS,console->metrics[FONT_BITMAP_HEIGHT]);
 }
 void CConCommandBox::OnKeyPress(char key)
 {
@@ -512,7 +520,7 @@ BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
     g_Console.render=render;
     if(!con_InitFont(&g_Console)) { con_Term(TRUE); return FALSE; }
     con_AllocateTextLines(&g_Console);
-    int height=g_Console.metrics[254];
+    int height=g_Console.metrics[FONT_LINE_HEIGHT];
     int visibleLines=(g_Console.rect.bottom-g_Console.rect.top)/height-2;
     g_Console.commandBox.console=&g_Console;
     g_Console.visibleLines=visibleLines;

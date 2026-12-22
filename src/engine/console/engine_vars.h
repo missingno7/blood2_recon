@@ -7,7 +7,7 @@
 #include "concommand.h"
 
 int GetNumEngineVars();
-extern int g_CV_ForceRemote;  // 0x4ee6c "ForceRemote"
+extern int g_bForceRemote;  // 0x4ee6c "ForceRemote"
 extern int g_nConsoleLines;  // Client.exe 0x4877a0 "NumConsoleLines"
 extern int g_bShowMemStats;  // Client.exe 0x4902c4 "ShowMemStats"
 

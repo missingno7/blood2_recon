@@ -104,7 +104,7 @@ public:
     OursBufferedDPlaySession m_CurrentSession;
     DWORD ours_state1158;
     CMoArray<OursDPlayService *> m_Services;
-    CMoArray<OursDPlayConn *> m_Connections;
+    CMoArray<OursDPlayConn *> m_aConns;
     LPDIRECTPLAY m_pDirectPlay;
     LPDIRECTPLAY2 m_pDirectPlay2;
     LPDIRECTPLAY3A m_pDirectPlay3;
@@ -243,7 +243,7 @@ DRESULT CBaseDriver::SendTcpIp(const void *pData, DDWORD len, const char *sAddr,
 // CBaseDriver constructor/destructor body; retained here for this private TU).
 inline CBaseDriver::CBaseDriver()
 {
-    m_Bandwidth = 120.0f;
+    m_RecvTimeout = 120.0f;
     m_DriverFlags = 0;
 }
 
@@ -423,7 +423,7 @@ inline CDPlayDriver2::CDPlayDriver2()
       m_Sessions(),
       m_CurrentSession(),
       m_Services(),
-      m_Connections()
+      m_aConns()
 {
     InitializeFields();
 }
@@ -672,11 +672,11 @@ BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
 // OURS: Server debug 0x16fe7 keeps the GUID pointer test, the owner check, and an inline
 // ClearServicesExcept loop with a GetSize() re-read per iteration, ending in Term(); the native
 // shared return-1 block is placed last (if-block with success return, then return 1).
-DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
+DRESULT CDPlayDriver2::SelectService(BaseService *pBaseService)
 {
-    if (baseService == 0)
+    if (pBaseService == 0)
         return DE_ERROR;
-    OursDPlayService *service = (OursDPlayService *)baseService;
+    OursDPlayService *service = (OursDPlayService *)pBaseService;
     if (!HasProvider(service))
         return DE_ERROR;
     if (service->m_pDriver != this)
@@ -856,18 +856,18 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
 
 // Native 0x1ffc0 joins the selected session, adds the server connection, then
 // creates this peer's local DirectPlay player.
-DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
+DRESULT CDPlayDriver2::JoinSession(NetSession *pSession)
 {
     HRESULT result;
 
-    if (publicSession == 0)
+    if (pSession == 0)
         return DE_ERROR;
     if (m_pDirectPlay3 == 0)
         return DE_ERROR;
     if (m_pNetMgr == 0)
         return DE_ERROR;
 
-    OursDPlaySession *session = (OursDPlaySession *)publicSession;
+    OursDPlaySession *session = (OursDPlaySession *)pSession;
     result = m_pDirectPlay3->Open(&session->m_Description, DPOPEN_JOIN);
     if (result != DP_OK)
         return DE_ERROR;
@@ -944,17 +944,17 @@ void CDPlayDriver2::ClearConnections()
 {
     unsigned long i;
 
-    for(i = 0; i < m_Connections.GetSize(); ++i)
+    for(i = 0; i < m_aConns.GetSize(); ++i)
     {
-        OursDPlayConn *pConnection = m_Connections[i];
+        OursDPlayConn *pConnection = m_aConns[i];
         if(pConnection)
             delete pConnection;
     }
 
-    m_Connections.Term();
+    m_aConns.Term();
 }
 
-// OURS: the match path returns m_Connections[i] reloaded, as the native image does.
+// OURS: the match path returns m_aConns[i] reloaded, as the native image does.
 // Client.exe 0x202f0, Server.dll 0x9dad. Native code compares
 // the appended DPID at connection +0xa0 and writes the index only when the optional
 // output pointer is non-null. The array entries are dereferenced without a null test.
@@ -962,13 +962,13 @@ OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pInde
 {
     unsigned long i;
 
-    for(i = 0; i < m_Connections.GetSize(); ++i)
+    for(i = 0; i < m_aConns.GetSize(); ++i)
     {
-        if(m_Connections[i]->m_PlayerID == playerID)
+        if(m_aConns[i]->m_PlayerID == playerID)
         {
             if(pIndex)
                 *pIndex = i;
-            return m_Connections[i];
+            return m_aConns[i];
         }
     }
 
@@ -992,14 +992,14 @@ void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
     DebugOut("CDPlayDriver2::Disconnect\n");
     m_pNetMgr->DisconnectNotify(pConn);
 
-    for(i = 0; i < m_Connections.GetSize(); ++i)
+    for(i = 0; i < m_aConns.GetSize(); ++i)
     {
-        OursDPlayConn *pConnection = m_Connections[i];
+        OursDPlayConn *pConnection = m_aConns[i];
         if(pConnection == pConn)
         {
             if(pConnection)
                 delete pConnection;
-            m_Connections.Remove(i);
+            m_aConns.Remove(i);
         }
     }
 }
@@ -1060,7 +1060,7 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
                         // Native (Server notify call 0x9f24, Add call 0x9f3a with no result test): notify first;
                         // on success append and ignore Add's result, otherwise delete the connection.
                         if (m_pNetMgr->NewConnectionNotify(pConnection))
-                            m_Connections.Add(pConnection);
+                            m_aConns.Add(pConnection);
                         else
                             delete pConnection;
                     }
@@ -1077,7 +1077,7 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
                         {
                             m_pNetMgr->DisconnectNotify(pConnection);
                             delete pConnection;
-                            m_Connections.Remove(connectionIndex);
+                            m_aConns.Remove(connectionIndex);
                         }
                     }
                 }
@@ -1092,7 +1092,7 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
                 if (pConnection)
                 {
                     pPacket->m_pSender = pConnection;
-                    pPacket->m_DataLen = (D_WORD)dataSize;
+                    pPacket->m_Len = (D_WORD)dataSize;
                     return TRUE;
                 }
             }
@@ -1137,7 +1137,7 @@ BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
                         {
                             m_pNetMgr->DisconnectNotify(pConnection);
                             delete pConnection;
-                            m_Connections.Remove(connectionIndex);
+                            m_aConns.Remove(connectionIndex);
                         }
                     }
                 }
@@ -1147,7 +1147,7 @@ BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
                 pConnection = FindConnection(fromPlayer, NULL);
                 if (pConnection)
                 {
-                    pPacket->m_DataLen = (D_WORD)dataSize;
+                    pPacket->m_Len = (D_WORD)dataSize;
                     pPacket->m_pSender = pConnection;
                     return TRUE;
                 }
@@ -1177,7 +1177,7 @@ BOOL CDPlayDriver2::AddServerPlayerConnection()
 
     if(m_pNetMgr->NewConnectionNotify(pConnection))
     {
-        m_Connections.Add(pConnection);
+        m_aConns.Add(pConnection);
         return TRUE;
     }
 

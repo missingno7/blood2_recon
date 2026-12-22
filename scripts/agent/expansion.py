@@ -4,6 +4,9 @@ The syntax gate finds macros that could expand to asm, pragmas or other protecte
 change, such a macro might bind to another definition. This module answers that by measurement: the unit's own
 historical compiler preprocesses it before and after, in every build configuration that contains the file, and every
 unchanged source line must produce the same tokens. Lines that changed may not mention any of those macros at all.
+
+ordinary() answers the question for a new or changed macro call itself: does it expand to ordinary code everywhere?
+An ASSERT of a release build expands to nothing.
 """
 import difflib, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -66,6 +69,51 @@ def difference(before, after, old, new, risky):
             if old.get(i + 1) != new.get(j + 1):
                 return 'line %d now expands to %r, before %r' % (j + 1, new.get(j + 1), old.get(i + 1))
     return ''
+
+
+def call_lines(text, words):
+    """Lines (from 1) that mention one of WORDS, with the lines up to the closing bracket of the macro call."""
+    out, lines = set(), text.splitlines()
+    for n, line in enumerate(lines):
+        if words & set(WORD.findall(line)):
+            depth = 0
+            for k in range(n, len(lines)):
+                out.add(k + 1)
+                depth += lines[k].count('(') - lines[k].count(')')
+                if depth <= 0:
+                    break
+    return out
+
+
+def ordinary(rel, after, words, special, root, consumers):
+    """'' when the lines of REL that use the macros WORDS expand to ordinary code, without any of the SPECIAL words and
+    without a pragma, in every build configuration; otherwise the reason. Anything that cannot be measured is a reason."""
+    root = Path(root)
+    if (root / rel).read_bytes() != after:
+        return 'the tree does not hold the submitted text'
+    import agentlib
+    wanted = call_lines(after.decode('latin-1'), set(words))
+    jobs = [(man, t, module) for s, man in ((s, suites.manifest(s, root)) for s in suites.SUITES) for t in man['translation_units']
+            if (s, agentlib.tu_key(t)) in consumers for module in t['modules']]
+    if not jobs or not wanted:
+        return 'no build configuration contains the macro call'
+
+    def one(job):
+        man, tu, module = job
+        seen = lines_of(preprocess(root, man, tu, module), root / rel, (root / tu['source']).parent)
+        if not seen:
+            return '%s emits no line of the file' % module
+        for n in sorted(wanted):
+            for text in seen.get(n, ()):
+                found = set(WORD.findall(text)) & set(special) or '#pragma' in text and {'#pragma'}
+                if found:
+                    return '%s: line %d expands to %s' % (module, n, ', '.join(sorted(found)))
+        return ''
+    try:
+        with ThreadPoolExecutor(8) as pool:
+            return next((r for r in pool.map(one, jobs) if r), '')
+    except (OSError, ValueError) as error:
+        return str(error)
 
 
 def proof(rel, before, after, risky, base, root, consumers):

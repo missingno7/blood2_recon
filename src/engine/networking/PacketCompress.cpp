@@ -27,8 +27,8 @@ PacketMeasure::PacketMeasure(char *pFilename)
 
 void PacketMeasure::UpdatePacket(CPacket *pPacket)
 {
-    if(pPacket->m_DataLen > 1)
-        Update(&pPacket->m_Data.GetArray()[1], pPacket->m_DataLen - 1);
+    if(pPacket->m_Len > 1)
+        Update(&pPacket->m_Data.GetArray()[1], pPacket->m_Len - 1);
 }
 
 
@@ -88,20 +88,25 @@ void PacketMeasure::Save()
 
 BOOL pc_CompressPacket(Huffman *pHuffman, CPacket *pPacket)
 {
-    DBYTE buffer[COMPRESS_BUFFER_SIZE];
+    DBYTE cData[COMPRESS_BUFFER_SIZE];
     DBYTE *pData;
-    DDWORD dataLen, outLen;
+    DDWORD dataLen, cDataLen;
 
-    if(pPacket->m_DataLen > 1)
+    if(pPacket->m_Len > 1)
     {
         pData = &pPacket->m_Data.GetArray()[1];
-        dataLen = pPacket->m_DataLen - 1;
-        outLen = sizeof(buffer);
+        dataLen = pPacket->m_Len - 1;
+        cDataLen = sizeof(cData);
 
-        if(pHuffman->Encode(pData, dataLen, buffer, outLen) && outLen < dataLen)
+        if(!pHuffman->Encode(pData, dataLen, cData, cDataLen))
+            return FALSE;
+
+        // From a slightly later debug build (Shogo 2.2).
+        ASSERT(cDataLen < sizeof(cData));
+        if(cDataLen < dataLen)
         {
-            memcpy(pData, buffer, outLen);
-            pPacket->m_ReadWritePos = pPacket->m_DataLen = (D_WORD)(outLen + 1);
+            memcpy(pData, cData, cDataLen);
+            pPacket->m_ReadWritePos = pPacket->m_Len = (D_WORD)(cDataLen + 1);
             return TRUE;
         }
     }
@@ -111,29 +116,29 @@ BOOL pc_CompressPacket(Huffman *pHuffman, CPacket *pPacket)
 
 #ifdef DE_CLIENT_COMPILE
 // Native Client packet decompression and genuine shared Huffman API.
-#define UNCOMPRESS_BUFFER_SIZE 0x2000 // OURS: local name for Client.exe's 0x2000 stack buffer.
+#define UNCOMPRESS_BUFFER_SIZE 0x2000 // OURS: local name for Client.exe's 0x2000 stack cData.
 
 // Original TU attribution: C:\\proj\\DE\\Shared\\PacketCompress.cpp (name/path from
 // PacketCompress.h and Shogo Linux symbol). Native body: Client.exe 0x42da0, 146 bytes.
 BOOL pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket)
 {
-    DBYTE buffer[UNCOMPRESS_BUFFER_SIZE];
+    DBYTE cData[UNCOMPRESS_BUFFER_SIZE];
     DBYTE *pData;
-    DDWORD dataLen, outLen;
+    DDWORD dataLen, cDataLen;
 
-    if(pPacket->m_DataLen > 1)
+    if(pPacket->m_Len > 1)
     {
         pData = &pPacket->m_Data.GetArray()[1];
-        dataLen = pPacket->m_DataLen - 1;
-        outLen = sizeof(buffer);
+        dataLen = pPacket->m_Len - 1;
+        cDataLen = sizeof(cData);
 
-        pHuffman->Decode(pData, dataLen, buffer, outLen);
+        pHuffman->Decode(pData, dataLen, cData, cDataLen);
 
-        if(outLen + 1 <= pPacket->m_Data.GetSize())
+        if(cDataLen + 1 <= pPacket->m_Data.GetSize())
         {
-            memcpy(pData, buffer, outLen);
+            memcpy(pData, cData, cDataLen);
             pPacket->m_ReadWritePos = 1;
-            pPacket->m_DataLen = (D_WORD)(outLen + 1);
+            pPacket->m_Len = (D_WORD)(cDataLen + 1);
             return TRUE;
         }
     }

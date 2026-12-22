@@ -61,8 +61,6 @@ extern float g_CV_LightTableRes;            // console variable LightTableRes
 #define PT_REAL		3
 #define PT_BOOL		5
 
-#define SURF_LIGHTMAP	(1<<7)	// OURS: name (d_ren LT1 renderer notes: LightMap = 0x80)
-
 DRESULT     w_LoadWorld(LoadWorldRequest *pRequest);
 void        w_DestroyWorld(MainWorld *pWorld);
 void        w_TermSurfaceEffects(MainWorld *pWorld);
@@ -216,14 +214,14 @@ static void w_DestroyWorldBsp(WorldBsp *pBsp)
 		dfree(pBsp->m_PBlockTable.m_Blocks[i].m_pNodes);
 	dfree(pBsp->m_PBlockTable.m_Blocks);
 
-	for (i=0; i < pBsp->m_nPortals; i++)
+	for (i=0; i < pBsp->m_nUserPortals; i++)
 	{
-		if (pBsp->m_Portals[i].m_pName)
-			dfree(pBsp->m_Portals[i].m_pName);
+		if (pBsp->m_UserPortals[i].m_pName)
+			dfree(pBsp->m_UserPortals[i].m_pName);
 	}
 
-	if (pBsp->m_Portals)
-		dfree(pBsp->m_Portals);
+	if (pBsp->m_UserPortals)
+		dfree(pBsp->m_UserPortals);
 
 	if (pBsp->m_LeafLists)
 		dfree(pBsp->m_LeafLists);
@@ -337,7 +335,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	STREAM_READ(nPoints);
 	STREAM_READ(nPlanes);
 	STREAM_READ(nSurfaces);
-	STREAM_READ(pBsp->m_nPortals);
+	STREAM_READ(pBsp->m_nUserPortals);
 	STREAM_READ(nPolies);
 	STREAM_READ(nLeafs);
 	STREAM_READ(dummy2);
@@ -403,7 +401,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	pBsp->m_LeafListData = (DBYTE*)dalloc_z(leafListDataSize);
 	pBsp->m_LeafPolies = (WorldPoly**)dalloc_z(pBsp->m_nLeafPolies * sizeof(WorldPoly*));
 	pBsp->m_LeafLists = (LeafList*)dalloc_z(pBsp->m_nLeafLists * sizeof(LeafList));
-	pBsp->m_Portals = (WorldPortal*)dalloc_z(pBsp->m_nPortals * sizeof(WorldPortal));
+	pBsp->m_UserPortals = (WorldPortal*)dalloc_z(pBsp->m_nUserPortals * sizeof(WorldPortal));
 
 	pBsp->m_MemoryUse = polyDataSize + nPoints*sizeof(WorldPoint) + pBsp->m_nNodes*sizeof(Node) +
 		nPolies*sizeof(WorldPoly*) + nLeafs*sizeof(Leaf) + nPlanes*sizeof(DPlane) + leafListDataSize +
@@ -446,7 +444,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	for (i=0; i < nLeafs; i++)
 	{
 		pLeaf = &pBsp->m_Leafs[i];
-		dl_TieOff(&pLeaf->m_Link);
+		dl_TieOff(&pLeaf->m_LeafLinks);
 		pLeaf->m_LeafLists = pCurList;
 
 		STREAM_READ(tempWord);
@@ -463,7 +461,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 			for (k=0; k < pLeaf->m_nLeafLists; k++)
 			{
 				STREAM_READ(tempWord);
-				pCurList->m_PortalID = tempWord;
+				pCurList->m_iPortal = tempWord;
 				STREAM_READ(tempWord);
 				pCurList->m_ListSize = tempWord;
 				pCurList->m_pList = &pBsp->m_LeafListData[iCurListData];
@@ -488,7 +486,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 			pLeaf->m_Polies[k] = (WorldPoly*)polyIndex;
 		}
 
-		STREAM_READ(pLeaf->m_Unknown28);
+		STREAM_READ(pLeaf->m_MaxVisDist);
 		iCurLeafPoly += nLeafPolies;
 	}
 
@@ -670,9 +668,9 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest *pRequest, MainWorld *pWorld, BOO
 	}
 
 	// Portals.
-	for (i=0; i < pBsp->m_nPortals; i++)
+	for (i=0; i < pBsp->m_nUserPortals; i++)
 	{
-		pPortal = &pBsp->m_Portals[i];
+		pPortal = &pBsp->m_UserPortals[i];
 		pPortal->m_Index = i;
 
 		pStream->ReadString(portalName, sizeof(portalName)-1);
@@ -830,7 +828,6 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 	DRGBColor color;
 	DDWORD *pData;
 
-	// OURS: group the radius bounds before the grid conversion, as in Shogo Mac 0x50c90..0x50d68.
 	ranges[0][0] = (int)(((pPos->x - radius) - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
 	ranges[0][1] = (int)(((pPos->x + radius) - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
 	ranges[1][0] = (int)(((pPos->y - radius) - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y);
@@ -862,11 +859,9 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 				distSqr = VEC_DISTSQR(pt, *pPos);
 				if (distSqr < radiusSqr)
 				{
-					// OURS: normalized distance precedes the subtraction (Shogo Mac 0x50fa8..0x50fb0).
 					scale = 1.0f - ((float)sqrt(distSqr) / radius);
 
-					// OURS: VC5 view of the four-byte sample. Shogo debug 0x13e46 and
-					// 0x13e06 copy the whole word, preserving the fourth byte.
+					// The sample is read and written as one dword, which keeps its fourth byte.
 					pData = (DDWORD*)&pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
 					*(DDWORD*)&color = *pData;
 
@@ -1060,7 +1055,7 @@ DRESULT w_LoadWorld(LoadWorldRequest *pRequest)
 		pRequest->m_PingFn = w_DefaultPingFn;
 
 	STREAM_READ(version);
-	if (version != 0x38)
+	if (version != WORLD_FILE_VERSION)
 		return DE_ERROR;
 
 	precalcTicks = loadTicks = 0;
@@ -1211,7 +1206,7 @@ DRESULT w_GetInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWO
 	DDWORD version, objectDataPos, bspDataPos, len;
 
 	STREAM_READ(version);
-	if (version != 0x38)
+	if (version != WORLD_FILE_VERSION)
 		return DE_INVALIDWORLDFILE;
 
 	STREAM_READ(objectDataPos);
@@ -1321,6 +1316,7 @@ void w_FreeLightmapData(MainWorld *pWorld)
 {
 	DDWORD i;
 
+	// sic: a world model's lightmaps are read into m_pOriginalBsp (w_ReadLightmapData), not into m_pWorldBsp.
 	w_FreeWorldLightmapData(pWorld->m_pWorldBsp);
 	for (i=0; i < pWorld->m_nWorldModels; i++)
 	{
@@ -1445,10 +1441,10 @@ WorldPortal* w_FindPortal(WorldBsp *pBsp, char *pName)
 {
 	DDWORD i;
 
-	for (i=0; i < pBsp->m_nPortals; i++)
+	for (i=0; i < pBsp->m_nUserPortals; i++)
 {
-		if (strcmp(pBsp->m_Portals[i].m_pName, pName) == 0)
-			return &pBsp->m_Portals[i];
+		if (strcmp(pBsp->m_UserPortals[i].m_pName, pName) == 0)
+			return &pBsp->m_UserPortals[i];
 		}
 
 		return NULL;

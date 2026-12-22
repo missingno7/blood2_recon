@@ -15,14 +15,14 @@ struct UserPortal_t;
 
 struct VisitPVSRequest
 {
-    Leaf_t *m_pViewNode;
-    DDWORD m_pWorldBsp;
-    void (*m_ObjectCallback)(DObject *, void *);
-    void (*m_LeafCallback)(Leaf_t *, void *);
+    Leaf_t *m_pViewLeaf;
+    WorldBsp *m_pWorldBsp;
+    void (*m_ObjectCB)(DObject *, void *);
+    void (*m_LeafCB)(Leaf_t *, void *);
     void (*m_AddObjects)(FastNode_t *, DObject **&, int &);
     BOOL (*m_PortalTest)(UserPortal_t *);
     void *m_pUserData;
-    D_WORD m_VisitCode;
+    D_WORD m_FrameCode;
 };
 
 VisitPVSRequest *g_pVisitPVSRequest;
@@ -77,7 +77,7 @@ static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, i
         return pOut;
     while(nObjects--)
     {
-        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
         {
             distance = DIST_TO_PLANE((*pObjects)->m_Pos, *pPlane);
             if(distance < (*pObjects)->m_Radius)
@@ -101,7 +101,7 @@ static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, 
         return pOut;
     while(nObjects--)
     {
-        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
         {
             distance = DIST_TO_PLANE((*pObjects)->m_Pos, *pPlane);
             if(distance > -(*pObjects)->m_Radius)
@@ -127,20 +127,21 @@ static inline void RecurseAndCallback(VisitFastNodeView *pNode, DObject **pObjec
         g_pVisitPVSRequest->m_AddObjects((FastNode_t *)pNode, pObjects, nObjects);
         if(pNode->m_pNode->m_pLeaf && ReadTraverseBit())
         {
-            g_pVisitPVSRequest->m_LeafCallback(pNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
+            g_pVisitPVSRequest->m_LeafCB(pNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
             pTempObjects = pObjects;
             while(nObjects--)
             {
                 pObject = *pTempObjects;
-                if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+                if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
                 {
-                    pObject->m_WTFrameCode = g_pVisitPVSRequest->m_VisitCode;
-                    g_pVisitPVSRequest->m_ObjectCallback(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
+                    pObject->m_WTFrameCode = g_pVisitPVSRequest->m_FrameCode;
+                    g_pVisitPVSRequest->m_ObjectCB(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
                 }
                 ++pTempObjects;
             }
             nObjects = 0;
         }
+        // Flag 8 is set on every loaded node, not on the NODE_IN / NODE_OUT markers of an empty side.
         bBackVis = pNode->m_Sides[1]->m_pNode->m_Flags & 8;
         if((pNode->m_Sides[0]->m_pNode->m_Flags & 8) && ReadTraverseBit())
         {
@@ -180,7 +181,7 @@ void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
         if(pObject->sd)
             break;
         if(ppObjects < g_pMaxStackPos &&
-           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
         {
             ppObjects[nObjects] = pObject;
             nObjects++;
@@ -201,7 +202,7 @@ void AddServerObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
         pObject = (DObject *)pCur->m_pData;
         if(!pObject->sd || ppObjects >= g_pMaxStackPos)
             break;
-        if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+        if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
         {
             ppObjects[nObjects] = pObject;
             nObjects++;
@@ -221,33 +222,33 @@ void VisitPVS(VisitPVSRequest *pRequest)
     int i;
     g_pMaxStackPos = &objectBuffer[5000];
     g_pVisitPVSRequest = pRequest;
-    if(pRequest->m_pViewNode && pRequest->m_pViewNode->m_nLeafLists > 0)
+    if(pRequest->m_pViewLeaf && pRequest->m_pViewLeaf->m_nLeafLists > 0)
     {
-        for(iList = 0; iList < pRequest->m_pViewNode->m_nLeafLists; ++iList)
+        for(iList = 0; iList < pRequest->m_pViewLeaf->m_nLeafLists; ++iList)
         {
-            pList = &pRequest->m_pViewNode->m_LeafLists[iList];
+            pList = &pRequest->m_pViewLeaf->m_LeafLists[iList];
             if(iList != 0)
             {
-                pPortal = &((WorldBsp *)pRequest->m_pWorldBsp)->m_Portals[pList->m_PortalID];
-                if(!(pPortal->m_Flags & 1))
+                pPortal = &pRequest->m_pWorldBsp->m_UserPortals[pList->m_iPortal];
+                if(!(pPortal->m_Flags & PORTAL_OPEN))
                     continue;
                 if(!pRequest->m_PortalTest((UserPortal_t *)pPortal))
                     continue;
             }
             g_TraverseData = pList->m_pList;
             g_TraverseBit = 0;
-            RecurseAndCallback((VisitFastNodeView *)((WorldBsp *)pRequest->m_pWorldBsp)->m_FastRoot, objectBuffer, 0);
+            RecurseAndCallback((VisitFastNodeView *)pRequest->m_pWorldBsp->m_FastRoot, objectBuffer, 0);
         }
     }
     else
     {
-        for(iNode = 0; iNode < ((WorldBsp *)pRequest->m_pWorldBsp)->m_nFastNodes; ++iNode)
+        for(iNode = 0; iNode < pRequest->m_pWorldBsp->m_nFastNodes; ++iNode)
         {
             pObjects = objectBuffer;
             nObjects = 0;
-            pRequest->m_AddObjects(&((WorldBsp *)pRequest->m_pWorldBsp)->m_FastNodes[iNode], pObjects, nObjects);
+            pRequest->m_AddObjects(&pRequest->m_pWorldBsp->m_FastNodes[iNode], pObjects, nObjects);
             for(i = 0; i < nObjects; ++i)
-                pRequest->m_ObjectCallback(pObjects[i], pRequest->m_pUserData);
+                pRequest->m_ObjectCB(pObjects[i], pRequest->m_pUserData);
         }
     }
 }

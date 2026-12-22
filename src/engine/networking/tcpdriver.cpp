@@ -84,7 +84,7 @@ public:
 #define TCPSUB_NOTSAMEGUID 7
 extern char *g_CV_IP;
 extern int32 g_CV_IPDebug;
-inline CBaseDriver::CBaseDriver() { m_Bandwidth=120.0f; m_DriverFlags=0; }
+inline CBaseDriver::CBaseDriver() { m_RecvTimeout=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
 
 // OURS: Client TCPDriver construction and destruction install the CBaseDriver
@@ -725,7 +725,7 @@ DRESULT TCPDriver::UpdateQuery()
 
             cQueryPacket->WriteByte(queryIndex);
             SendTo(m_querySocket, cQueryPacket->GetData(),
-                   cQueryPacket->m_DataLen, &m_queries[i].address);
+                   cQueryPacket->m_Len, &m_queries[i].address);
         }
         m_lastQuerySendTime = time_GetTime();
     }
@@ -735,16 +735,16 @@ DRESULT TCPDriver::UpdateQuery()
                                         cPacket->GetData(),
                                         cPacket->m_Data.GetSize(), &addr)) != -1)
     {
-        cPacket->m_DataLen = (D_WORD)nBytes;
+        cPacket->m_Len = (D_WORD)nBytes;
         cPacket->ResetRead();
         subID = cPacket->ReadByte();
-        if ((cPacket->m_ErrorFlags & PACKETERR_READOVERFLOW) ||
+        if ((cPacket->m_Flags & PACKETERR_READOVERFLOW) ||
             subID != TCPSUB_QUERYRESPONSE)
             continue;
 
         pInfo = cPacket->ReadString();
         queryIndex = cPacket->ReadByte();
-        if (cPacket->m_ErrorFlags & PACKETERR_READOVERFLOW)
+        if (cPacket->m_Flags & PACKETERR_READOVERFLOW)
             continue;
 
         index = FindAddrInList(&addr, m_queries);
@@ -980,7 +980,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
     pPacket->m_ReadWritePos = 1;
     subPacketID = pPacket->ReadByte();
-    if (pPacket->m_ErrorFlags & PACKETERR_READOVERFLOW)
+    if (pPacket->m_Flags & PACKETERR_READOVERFLOW)
         return;
 
     if (m_hosting)
@@ -1012,7 +1012,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
             cReply->WriteByte(TCPSUB_QUERYRESPONSE);
             cReply->WriteString(m_pSessionName ? m_pSessionName : g_EmptyString);
             cReply->WriteByte(queryIndex);
-            SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
+            SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_Len, pSender);
         }
         else if (subPacketID == TCPSUB_CONNECTREQUEST)
         {
@@ -1028,7 +1028,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
             pPacket->ReadByte();
             pPacket->ReadRaw(&guid, sizeof(guid));
-            if (pPacket->m_ErrorFlags & PACKETERR_READOVERFLOW)
+            if (pPacket->m_Flags & PACKETERR_READOVERFLOW)
                 return;
 
             bWrongGUID = FALSE;
@@ -1054,7 +1054,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
                     cReply->SetPacketID(0);
                     cReply->WriteByte(TCPSUB_CONNECTACCEPTED);
                     for (i = 0; i < 5; i++)
-                        SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
+                        SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_Len, pSender);
 
                     pConn->connected = TRUE;
                     m_pNetMgr->ResendConnQueues(pConn);
@@ -1076,7 +1076,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
                     cReply->WriteByte(TCPSUB_NOTSAMEGUID);
                 else
                     cReply->WriteByte(TCPSUB_CONNECTREJECTED);
-                SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
+                SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_Len, pSender);
             }
         }
     }
@@ -1131,7 +1131,7 @@ BOOL TCPDriver::GetPacket(CPacket *pPacket)
 		if(nBytes == -1 || nBytes == 0)
 			break;
 
-		pPacket->m_DataLen = (D_WORD)nBytes;
+		pPacket->m_Len = (D_WORD)nBytes;
 		if(pPacket->m_Data[0] == 0)
 		{
 			ReadInternalPacket(pPacket, &addr);
@@ -1325,7 +1325,7 @@ DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 					ntohs(addr.sin_port));
 			}
 
-			SendTo(theSocket, cRequest->m_Data.GetArray(), cRequest->m_DataLen, &addr);
+			SendTo(theSocket, cRequest->m_Data.GetArray(), cRequest->m_Len, &addr);
 			lastSendTime = curTime;
 		}
 
@@ -1336,13 +1336,13 @@ DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 		if(g_CV_IPDebug)
 			dsi_PrintToConsole("IP: Got PacketID %d (len %d) while connecting", cReply->m_Data[0], nBytes);
 
-		cReply->m_DataLen = (D_WORD)nBytes;
+		cReply->m_Len = (D_WORD)nBytes;
 		cReply->m_ReadWritePos = 1;
 		if(cReply->m_Data[0] != 0)
 			continue;
 
 		subID = cReply->ReadByte();
-		if(cReply->m_ErrorFlags & PACKETERR_READOVERFLOW)
+		if(cReply->m_Flags & PACKETERR_READOVERFLOW)
 			continue;
 
 		if(subID == TCPSUB_CONNECTACCEPTED)
@@ -1364,7 +1364,7 @@ DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 					ntohs(fromAddr.sin_port));
 			}
 
-			if(cReply->m_ErrorFlags & PACKETERR_READOVERFLOW)
+			if(cReply->m_Flags & PACKETERR_READOVERFLOW)
 				continue;
 
 			pConn = new TCPConn;

@@ -139,7 +139,7 @@ typedef struct WorldPoly_t		// (A) name
 	WorldVertex	m_Vertices[1];		// +0x44
 } WorldPoly;
 
-struct WorldPortal_t			// WorldBsp_t::m_Portals (0x24 bytes; OURS: name and layout, as s_client.cpp)
+struct WorldPortal_t			// WorldBsp_t::m_UserPortals (0x24 bytes; OURS: name and layout, as s_client.cpp)
 {
 	BYTE		m_Unk_00[6];
 	D_WORD		m_Flags;			// +0x06 (A m_Flags)
@@ -471,19 +471,19 @@ static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct,
 	if(bSFXMessage)
 	{
 		if(longSFXMark)
-			pSFXData->m_DataLen = pPacket->ReadWord();
+			pSFXData->m_Len = pPacket->ReadWord();
 		else
-			pSFXData->m_DataLen = pPacket->ReadByte();
+			pSFXData->m_Len = pPacket->ReadByte();
 	}
 	else
 	{
-		pSFXData->m_DataLen = 0;
+		pSFXData->m_Len = 0;
 	}
 
-	if(pSFXData->m_DataLen)
+	if(pSFXData->m_Len)
 	{
-		pPacket->ReadRaw(&pSFXData->m_Data[1], pSFXData->m_DataLen);
-		pSFXData->m_DataLen++;
+		pPacket->ReadRaw(&pSFXData->m_Data[1], pSFXData->m_Len);
+		pSFXData->m_Len++;
 	}
 
 	// Read filename and/or skin name.
@@ -789,7 +789,7 @@ static DRESULT OnPacketGroupPacket(CClientShell *pShell, CPacket *pPacket)
 		// Set up a sub-packet.
 		pSubPacket->Init(nLength, MAX_PACKET_LEN);
 		pPacket->ReadRaw(pSubPacket->m_Data.GetArray(), nLength);
-		pSubPacket->m_DataLen = nLength;
+		pSubPacket->m_Len = nLength;
 		pSubPacket->m_ReadWritePos = 1;
 
 		packetID = pSubPacket->GetPacketID();
@@ -949,7 +949,7 @@ inline DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WOR
 		// If it was a new object and had special effect info, notify the client shell.
 		if(flags & CF_NEWOBJECT)
 		{
-			if(cSFXData->m_DataLen > 0)
+			if(cSFXData->m_Len > 0)
 			{
 				pClientShell = pShell->m_pClientMgr->m_pClientShell;
 				if(pClientShell)
@@ -1235,9 +1235,9 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 	if(pShell->m_pWorld)
 	{
 		iPortal = pPacket->ReadWord();
-		if(iPortal < pShell->m_pWorld->m_pWorldBsp->m_nPortals)
+		if(iPortal < pShell->m_pWorld->m_pWorldBsp->m_nUserPortals)
 		{
-			pShell->m_pWorld->m_pWorldBsp->m_Portals[iPortal].m_Flags = pPacket->ReadByte();
+			pShell->m_pWorld->m_pWorldBsp->m_UserPortals[iPortal].m_Flags = pPacket->ReadByte();
 		}
 		else
 		{
@@ -1447,7 +1447,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 
 		case PRELOADTYPE_MODEL:
 		{
-			while((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) > 0)
+			while((int)(pPacket->m_Len - pPacket->m_ReadWritePos) > 0)
 			{
 				ref.m_FileID = pPacket->ReadWord();
 
@@ -1461,7 +1461,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 
 		case PRELOADTYPE_TEXTURE:
 		{
-			while((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) > 0)
+			while((int)(pPacket->m_Len - pPacket->m_ReadWritePos) > 0)
 			{
 				ref.m_FileID = pPacket->ReadWord();
 				pTexture = cm_AddSharedTexture(pShell->m_pClientMgr, &ref);
@@ -1475,7 +1475,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 
 		case PRELOADTYPE_SPRITE:
 		{
-			while((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) > 0)
+			while((int)(pPacket->m_Len - pPacket->m_ReadWritePos) > 0)
 			{
 				ref.m_FileID = pPacket->ReadWord();
 				LoadSprite(pShell->m_pClientMgr, &ref, &pSprite);
@@ -1485,7 +1485,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 
 		case PRELOADTYPE_SOUND:
 		{
-			while((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) > 0)
+			while((int)(pPacket->m_Len - pPacket->m_ReadWritePos) > 0)
 			{
 				ref.m_FileID = pPacket->ReadWord();
 				pFileIdent = cf_GetFileIdentifier(pShell->m_pClientMgr->m_hFileMgr, &ref, TYPECODE_SOUND);
@@ -1550,7 +1550,7 @@ static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket)
 			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_UPDATE");
 		}
 
-		nBytes = pPacket->m_DataLen - pPacket->m_ReadWritePos;
+		nBytes = pPacket->m_Len - pPacket->m_ReadWritePos;
 		pPacket->ReadRaw(buf, (D_WORD)nBytes);
 		pShell->m_pCTableStreams[index]->Write(buf, nBytes);
 	}

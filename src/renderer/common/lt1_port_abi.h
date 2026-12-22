@@ -261,7 +261,7 @@ struct LT1Node
 };
 LT1P_SIZE(LT1Node, 0x34)
 
-struct LT1LeafList { lt1_u16 m_PortalID, m_ListSize; lt1_u8 *m_pList; };
+struct LT1LeafList { lt1_u16 m_iPortal, m_ListSize; lt1_u8 *m_pList; };
 
 struct LT1Leaf
 {
@@ -301,8 +301,8 @@ struct LT1WorldBsp
     lt1_u32         m_nPolies;              // +0x050
     float           *m_Points;              // +0x054 4 floats each
     lt1_u32         m_nPoints;
-    void            *m_Portals;             // +0x05c 0x24 each
-    lt1_u32         m_nPortals;
+    void            *m_UserPortals;             // +0x05c 0x24 each
+    lt1_u32         m_nUserPortals;
     char            *m_TextureNameData;     // +0x064
     char            **m_TextureNames;       // +0x068
     lt1_u32         m_nTextures;            // +0x06c

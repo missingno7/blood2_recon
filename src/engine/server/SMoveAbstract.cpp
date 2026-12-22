@@ -39,7 +39,7 @@ void SMoveAbstract::DoTouchNotify(DObject *pMain, DObject *pTouching, DVector &s
 	if(m_pServerMgr->m_pCollisionInfo)
 	{
 		m_pServerMgr->m_pCollisionInfo->m_vStopVel = stopVel;
-		m_pServerMgr->m_pCollisionInfo->m_hObject = (HOBJECT)pTouching;
+		m_pServerMgr->m_pCollisionInfo->m_hObject = pTouching;
 
 		pMain->sd->m_pClass->m_EngineMessageFn(pMain->sd->m_pObject, MID_TOUCHNOTIFY, pTouching, forceMag);
 	}

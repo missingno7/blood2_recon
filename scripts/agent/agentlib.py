@@ -822,12 +822,12 @@ def fragment(path):
 
 
 def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
-                      new_configurations=None, reconfigured=False, binding_proof=None):
+                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None):
     return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
                                register=ROOT / syntax_gate.REGISTER, configurations=configurations,
                                macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
                                related_sources=related_sources, new_configurations=new_configurations,
-                               reconfigured=reconfigured, binding_proof=binding_proof)
+                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code)
 
 
 def syntax_include_dirs(specs):
@@ -853,7 +853,14 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
         return dependency_graph(tree, overrides) if overrides else dependency_graph(tree)
 
     def configurations(path):
-        return {m: suites.input_path(modules[m]['image']) for t in graph(True).get(path, ()) for m in by_tu[t]['modules']}
+        out = {}
+        for t in graph(True).get(path, ()):
+            for m in by_tu[t]['modules']:
+                flags = by_tu[t].get('cflags', {}).get(m, modules[m].get('cflags'))
+                image = syntax_gate.NativeImage(suites.input_path(modules[m]['image']))
+                image.cflags = flags if m not in out or out[m].cflags == flags else None      # two builds of one file: no single setting
+                out[m] = image
+        return out
 
     def related_sources(path):
         related = set()
@@ -881,6 +888,14 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
         import expansion
         return expansion.proof(path, *pair, risky, ROOT, root, graph(True).get(path, ()))
 
+    @functools.lru_cache(maxsize=None)
+    def measured(path, final, names):
+        import expansion
+        return expansion.ordinary(path, final, names, syntax_gate.SPECIAL, root, graph(True).get(path, ()))
+
+    def ordinary_code(path, final, names):
+        return measured(path, final, frozenset(names))
+
     dirs = {ROOT / tree for tree in SOURCE_TREES}
     dirs.update(Path(suites.input_path(d)) for man in manifests.values() for d in external_include_dirs(man))
     specs = {(cfg['toolchain'], cfg.get('dx')) for cfg in modules.values() if 'toolchain' in cfg}
@@ -888,7 +903,8 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
     dirs.update(syntax_include_dirs(specs))
     return acceptance_syntax(changes, configurations=configurations, macro_dirs=dirs, bodies=bodies,
                              related_sources=related_sources, new_configurations=new_configurations,
-                             reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None)
+                             reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None,
+                             ordinary_code=ordinary_code if root != Path(ROOT) else None)
 
 
 # ------------------------------------------------------------------------------------------------

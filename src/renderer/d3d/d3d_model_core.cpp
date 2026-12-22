@@ -408,12 +408,12 @@ struct AnimTracker
     Model *GetModel() { return model; }
 #endif
     uint8 unknown18[8];
-    ModelAnim *previous;             // +0x20
+    ModelAnim *m_pPrevAnim;             // +0x20
     uint8 unknown24[8];
-    uint32 previousFrame;                // +0x2c
-    ModelAnim *current;              // +0x30
+    uint32 m_iPrevFrame;                // +0x2c
+    ModelAnim *m_pCurAnim;              // +0x30
     uint8 unknown34[8];
-    uint32 currentFrame;                 // +0x3c
+    uint32 m_iCurFrame;                 // +0x3c
     float blend;                         // +0x40
 };
 
@@ -442,20 +442,20 @@ struct ModelVert_t;
 struct Model
 {
     uint8 unknown00[0x90];
-    uint32 count90;                      // +0x90; controls byte map allocation/init
-    uint32 count94;                      // +0x94; controls 32-byte and 4-byte buffers
-    ModelVert_t *vertices;           // OURS +0x98, 28-byte records
-    uint32 vertexCount;                  // +0x9c
-    uint32 limitA0;                      // +0xa0; compared to selected frame * 2
+    uint32 m_nNodeDWords;                      // +0x90; controls byte map allocation/init
+    uint32 m_nVerts;                      // +0x94; controls 32-byte and 4-byte buffers
+    ModelVert_t *m_pVerts;           // OURS +0x98, 28-byte records
+    uint32 m_nBaseVerts;                  // +0x9c
+    uint32 m_nTris;                      // +0xa0; compared to selected frame * 2
     uint8 unknownA4[0x0c];
-    uint32 limitB0;                      // +0xb0; clamps selected frame
+    uint32 m_nLODs;                      // +0xb0; clamps selected frame
     float m_LODStartDistance;                       // +0xb4
     float m_LODIncrement;                       // +0xb8
     float m_LODMaxDistance;                       // +0xbc
     uint32 unknownC0;
-    WORD *starts;                        // OURS +0xc4, per-frame first vertex
-    void *arrayC8;                       // +0xc8; 0x40-byte records
-    uint32 countCC;                      // +0xcc
+    WORD *m_pLODVertStarts;                        // OURS +0xc4, per-frame first vertex
+    void *m_pTransforms;                       // +0xc8; 0x40-byte records
+    uint32 m_nTransforms;                      // +0xcc
     uint8 unknownD0[8];
     float m_DrawIndexedDistance;                       // +0xd8; distance threshold for indexed drawing
 };
@@ -463,7 +463,7 @@ struct Model
 struct OursAnimBoundView
 {
     uint8 unknown00[0x30];
-    float radius;                        // +0x30, used by 0x12580
+    float m_Radius;                        // +0x30, used by 0x12580
 };
 
 
@@ -481,14 +481,14 @@ struct LMSceneDesc
     uint32 *modelTicks;                 // +0x08 counter touched by 0x12670
 };
 
-typedef char OursAssert_ModelCount90[(offsetof(Model, count90) == 0x90) ? 1 : -1];
-typedef char OursAssert_ModelCount94[(offsetof(Model, count94) == 0x94) ? 1 : -1];
-typedef char OursAssert_ModelLimitA0[(offsetof(Model, limitA0) == 0xa0) ? 1 : -1];
-typedef char OursAssert_ModelLimitB0[(offsetof(Model, limitB0) == 0xb0) ? 1 : -1];
-typedef char OursAssert_ModelArrayC8[(offsetof(Model, arrayC8) == 0xc8) ? 1 : -1];
-typedef char OursAssert_ModelCountCC[(offsetof(Model, countCC) == 0xcc) ? 1 : -1];
+typedef char OursAssert_ModelCount90[(offsetof(Model, m_nNodeDWords) == 0x90) ? 1 : -1];
+typedef char OursAssert_ModelCount94[(offsetof(Model, m_nVerts) == 0x94) ? 1 : -1];
+typedef char OursAssert_ModelLimitA0[(offsetof(Model, m_nTris) == 0xa0) ? 1 : -1];
+typedef char OursAssert_ModelLimitB0[(offsetof(Model, m_nLODs) == 0xb0) ? 1 : -1];
+typedef char OursAssert_ModelArrayC8[(offsetof(Model, m_pTransforms) == 0xc8) ? 1 : -1];
+typedef char OursAssert_ModelTransformCount[(offsetof(Model, m_nTransforms) == 0xcc) ? 1 : -1];
 typedef char OursAssert_TrackerSize[(sizeof(AnimTracker) == 0x44) ? 1 : -1];
-typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, radius) == 0x30) ? 1 : -1];
+typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, m_Radius) == 0x30) ? 1 : -1];
 typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
 typedef char OursAssert_ObjectPosition[(offsetof(DObject, position) == 0x38) ? 1 : -1];
 typedef char OursAssert_ObjectRotation[(offsetof(DObject, rotation) == 0x44) ? 1 : -1];
@@ -602,11 +602,11 @@ struct ModelAnim;
 struct AnimTracker;
 struct ModelVert_t
 {
-    float position[3];                 // +0x00
-    float baseU, baseV;                 // +0x0c
+    float m_Pos[3];                 // +0x00
+    float m_U, m_V;                 // +0x0c
     signed char normalX, normalY, normalZ; // +0x14
-    uint8 vertexType;                   // +0x17
-    WORD remapA, remapB;                 // +0x18, +0x1a; role unresolved
+    uint8 m_iNode;                   // +0x17
+    WORD m_iReplaced0, m_iReplaced1;                 // +0x18, +0x1a; role unresolved
 };
 typedef char OursAssert_ModelVertexSize[(sizeof(ModelVert_t) == 0x1c) ? 1 : -1];
 
@@ -646,7 +646,7 @@ void __fastcall TCalcNone(ModelVert_t *, TLVertex *)
 void __fastcall TCalcEnvMap(ModelVert_t *source, TLVertex *output)
 {
     DVector normal, transformed;
-    DMatrix *pMat = &((DMatrix *)g_NormalTransforms)[source->vertexType];
+    DMatrix *pMat = &((DMatrix *)g_NormalTransforms)[source->m_iNode];
     float u, v;
 
     normal.x = (float)source->normalX;
@@ -670,14 +670,14 @@ static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLV
                                       OursModelVertexCallback vertexCallback,
                                       uint32 *palette)
 {
-    DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
-    transform((DVector *)source->position, transformOutput, matrix);
-    OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->vertexType;
+    DMatrix *matrix = &((DMatrix *)g_pModel->m_pTransforms)[source->m_iNode];
+    transform((DVector *)source->m_Pos, transformOutput, matrix);
+    OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->m_iNode;
     int light = source->normalX * normal->x +
                   source->normalY * normal->y +
                   source->normalZ * normal->z;
     output->color = palette[(light + 0x20000) >> 14];
-    output->SetTCoordsRaw(source->baseU, source->baseV);
+    output->SetTCoordsRaw(source->m_U, source->m_V);
     vertexCallback(source, output);
 }
 
@@ -696,12 +696,12 @@ void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
         *(uint32 *)(tracker + 0x2c), *(uint32 *)(tracker + 0x3c),
         *(float *)(tracker + 0x40));
 
-    uint32 start = g_pModel->starts[g_LodNum];
+    uint32 start = g_pModel->m_pLODVertStarts[g_LodNum];
     uint32 i;
-    ModelVert_t *end = g_pModel->vertices + g_pModel->vertexCount;
-    ModelVert_t *first = g_pModel->vertices + start;
+    ModelVert_t *end = g_pModel->m_pVerts + g_pModel->m_nBaseVerts;
+    ModelVert_t *first = g_pModel->m_pVerts + start;
     uint32 *remap = (uint32 *)g_PseudoIndices;
-    uint32 *pEnd = remap + g_pModel->vertexCount;
+    uint32 *pEnd = remap + g_pModel->m_nBaseVerts;
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
@@ -726,13 +726,13 @@ void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
         ours_TransformModelRecord(source, out, out, transform, vertexCallback, palette);
         ++out;
     }
-    out = (TLVertex *)g_TransformedVerts + (g_pModel->vertexCount - start);
+    out = (TLVertex *)g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
     uint32 *mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
     // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
-    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->vertexCount - 1 - start);
+    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
     out = transformOutput;
     source = end + g_LodNum - 1;
 #ifdef RENDERER_SOFT
@@ -746,8 +746,8 @@ void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
     {
         if(*pRemap == (uint32)out)
             ours_TransformModelRecord(source, out, transformOutput, transform, vertexCallback, palette);
-        remap[source->remapA] = *pRemap;
-        remap[source->remapB] = *pRemap;
+        remap[source->m_iReplaced0] = *pRemap;
+        remap[source->m_iReplaced1] = *pRemap;
         --out;
         --transformOutput;
         --pRemap;
@@ -773,7 +773,7 @@ struct OursEnvUV
 {
     void Apply(ModelVert_t *source, TLVertex *output)
     {
-        DMatrix *m = &((DMatrix *)g_NormalTransforms)[source->vertexType];
+        DMatrix *m = &((DMatrix *)g_NormalTransforms)[source->m_iNode];
         float u = source->normalX * m->m[0][0] + source->normalY * m->m[0][1] + source->normalZ * m->m[0][2];
         float v = source->normalX * m->m[1][0] + source->normalY * m->m[1][1] + source->normalZ * m->m[1][2];
         output->SetTCoords(g_EnvUAdd + u * g_EnvVScale, g_EnvVAdd + v * g_EnvUScale);
@@ -784,7 +784,7 @@ struct OursModelLighting
 {
     void Apply(ModelVert_t *source, TLVertex *output, uint32 *palette)
     {
-        OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->vertexType;
+        OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->m_iNode;
         int light = source->normalX * normal->x +
                       source->normalY * normal->y +
                       source->normalZ * normal->z;
@@ -820,15 +820,15 @@ template<class UV, class Lighting, class Transform>
 void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
 {
     AnimTracker *tracker = g_pTracker;
-    model_InterpolateDVertices(g_pModel, tracker->previous, tracker->current,
-        tracker->previousFrame, tracker->currentFrame, tracker->blend);
+    model_InterpolateDVertices(g_pModel, tracker->m_pPrevAnim, tracker->m_pCurAnim,
+        tracker->m_iPrevFrame, tracker->m_iCurFrame, tracker->blend);
 
-    uint32 start = g_pModel->starts[g_LodNum];
+    uint32 start = g_pModel->m_pLODVertStarts[g_LodNum];
     uint32 i;
-    ModelVert_t *end = g_pModel->vertices + g_pModel->vertexCount;
-    ModelVert_t *first = g_pModel->vertices + start;
+    ModelVert_t *end = g_pModel->m_pVerts + g_pModel->m_nBaseVerts;
+    ModelVert_t *first = g_pModel->m_pVerts + start;
     uint32 *remap = (uint32 *)g_PseudoIndices;
-    uint32 *pEnd = remap + g_pModel->vertexCount;
+    uint32 *pEnd = remap + g_pModel->m_nBaseVerts;
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
@@ -850,20 +850,20 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
     for(source = first; source < end; ++source)
     {
         *pRemap++ = (uint32)out;
-        DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
-        transform->Apply((DVector *)source->position, out, matrix);
+        DMatrix *matrix = &((DMatrix *)g_pModel->m_pTransforms)[source->m_iNode];
+        transform->Apply((DVector *)source->m_Pos, out, matrix);
         lighting->Apply(source, out, palette);
-        out->SetTCoordsRaw(source->baseU, source->baseV);
+        out->SetTCoordsRaw(source->m_U, source->m_V);
         uv->Apply(source, out);
         ++out;
     }
-    out = (TLVertex *)g_TransformedVerts + (g_pModel->vertexCount - start);
+    out = (TLVertex *)g_TransformedVerts + (g_pModel->m_nBaseVerts - start);
     uint32 *mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
     // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
-    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->vertexCount - 1 - start);
+    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->m_nBaseVerts - 1 - start);
     out = transformOutput;
     source = end + g_LodNum - 1;
     pRemap = pEnd + g_LodNum - 1;
@@ -871,14 +871,14 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
     {
         if(*pRemap == (uint32)out)
         {
-            DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
-            transform->Apply((DVector *)source->position, transformOutput, matrix);
+            DMatrix *matrix = &((DMatrix *)g_pModel->m_pTransforms)[source->m_iNode];
+            transform->Apply((DVector *)source->m_Pos, transformOutput, matrix);
             lighting->Apply(source, out, palette);
-            out->SetTCoordsRaw(source->baseU, source->baseV);
+            out->SetTCoordsRaw(source->m_U, source->m_V);
             uv->Apply(source, out);
         }
-        remap[source->remapA] = *pRemap;
-        remap[source->remapB] = *pRemap;
+        remap[source->m_iReplaced0] = *pRemap;
+        remap[source->m_iReplaced1] = *pRemap;
         --out;
         --transformOutput;
         --pRemap;
@@ -917,66 +917,66 @@ static int r_SizeAllLists()
 {
     uint32 i;
 
-    if(g_pModel->count90 > g_VisibleNodesSize)
+    if(g_pModel->m_nNodeDWords > g_VisibleNodesSize)
     {
         dfree(g_VisibleNodes);
-        g_VisibleNodes = (uint8 *)dalloc(g_pModel->count90 * 4);
+        g_VisibleNodes = (uint8 *)dalloc(g_pModel->m_nNodeDWords * 4);
         if(!g_VisibleNodes)
         {
             g_VisibleNodesSize = 0;
             return 0;
         }
-        g_VisibleNodesSize = g_pModel->count90;
+        g_VisibleNodesSize = g_pModel->m_nNodeDWords;
     }
-    if(g_pModel->count94 > g_TransformedVertsSize)
+    if(g_pModel->m_nVerts > g_TransformedVertsSize)
     {
         dfree(g_TransformedVerts);
-        g_TransformedVerts = dalloc(g_pModel->count94 * 32);
+        g_TransformedVerts = dalloc(g_pModel->m_nVerts * 32);
         if(!g_TransformedVerts)
         {
             g_TransformedVertsSize = 0;
             return 0;
         }
-        g_TransformedVertsSize = g_pModel->count94;
+        g_TransformedVertsSize = g_pModel->m_nVerts;
     }
-    if(g_pModel->count94 > g_PseudoIndicesSize)
+    if(g_pModel->m_nVerts > g_PseudoIndicesSize)
     {
         dfree(g_PseudoIndices);
-        g_PseudoIndices = dalloc(g_pModel->count94 * 4);
+        g_PseudoIndices = dalloc(g_pModel->m_nVerts * 4);
         if(!g_PseudoIndices)
         {
             g_PseudoIndicesSize = 0;
             return 0;
         }
-        g_PseudoIndicesSize = g_pModel->count94;
+        g_PseudoIndicesSize = g_pModel->m_nVerts;
     }
-    if(g_pModel->countCC > g_NormalTransformsSize)
+    if(g_pModel->m_nTransforms > g_NormalTransformsSize)
     {
         dfree(g_NormalTransforms);
-        g_NormalTransforms = dalloc(g_pModel->countCC * 64);
+        g_NormalTransforms = dalloc(g_pModel->m_nTransforms * 64);
         if(!g_NormalTransforms)
         {
             g_NormalTransformsSize = 0;
             return 0;
         }
-        g_NormalTransformsSize = g_pModel->countCC;
+        g_NormalTransformsSize = g_pModel->m_nTransforms;
     }
-    if(g_pModel->countCC > g_DirTransformsSize)
+    if(g_pModel->m_nTransforms > g_DirTransformsSize)
     {
         dfree(g_FogTransforms);
         dfree(g_DirTransforms);
-        g_DirTransforms = dalloc(g_pModel->countCC * 64);
-        g_FogTransforms = dalloc(g_pModel->countCC * 64);
+        g_DirTransforms = dalloc(g_pModel->m_nTransforms * 64);
+        g_FogTransforms = dalloc(g_pModel->m_nTransforms * 64);
         if(!g_DirTransforms || !g_FogTransforms)
         {
             g_DirTransformsSize = 0;
             return 0;
         }
-        g_DirTransformsSize = g_pModel->countCC;
+        g_DirTransformsSize = g_pModel->m_nTransforms;
         for(i=0; i < 3; i++)
         {
             dfree(g_TransformedLightDirs[i]);
-            g_TransformedLightDirs[i] = dalloc(g_pModel->countCC * 12);
+            g_TransformedLightDirs[i] = dalloc(g_pModel->m_nTransforms * 12);
             if(!g_TransformedLightDirs[i])
                 return 0;
         }
@@ -1010,7 +1010,7 @@ static inline void r_TransformLightDirs()
         MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
         pScratch = (OursModelNormal *)g_TransformedLightDirs[n];
         pPose = (DMatrix *)g_pDirTransforms;
-        for(i=g_pModel->countCC; i; i--)
+        for(i=g_pModel->m_nTransforms; i; i--)
         {
             MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
             mag = (float)sqrt(VEC_MAGSQR(nodeDir));
@@ -1047,7 +1047,7 @@ inline void r_TransformLightDirs()
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
     pScratch = (int *)g_TransformedLightDirs[0];
     pPose = (DMatrix *)g_pDirTransforms;
-    for(i=g_pModel->countCC; i; i--)
+    for(i=g_pModel->m_nTransforms; i; i--)
     {
         MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
@@ -1073,7 +1073,7 @@ inline void r_TransformLightDirs()
 inline void r_SetupVisibleNodes()
 {
     uint8 *pHidden;
-    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->m_nNodeDWords);
     if(g_pInstance->hiddenNodes)
     {
         pHidden = g_pInstance->hiddenNodes;
@@ -1098,7 +1098,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, lightDir);
     pScratch = (int *)g_TransformedLightDirs[0];
     pPose = (DMatrix *)g_pDirTransforms;
-    for(i=g_pModel->countCC; i; i--)
+    for(i=g_pModel->m_nTransforms; i; i--)
     {
         MatVMul_Transposed3x3(pNodeDir, pPose, lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
@@ -1176,8 +1176,8 @@ static void r_DrawModelObject(DObject *object)
         return;
 
 #endif
-    pPrevAnim = g_pTracker->previous;
-    pCurAnim = g_pTracker->current;
+    pPrevAnim = g_pTracker->m_pPrevAnim;
+    pCurAnim = g_pTracker->m_pCurAnim;
     VEC_SUB(delta, g_pInstance->position, g_ViewParams.m_Pos);
     g_DistToModel = (float)sqrt(VEC_MAGSQR(delta));
 
@@ -1198,8 +1198,8 @@ static void r_DrawModelObject(DObject *object)
         g_LodNum = (int)((g_DistToModel - nearTier) / step);
 
     g_LodNum += g_CV_LodOffset;
-    if(g_LodNum >= (int)g_pModel->limitB0)
-        g_LodNum = g_pModel->limitB0 - 1;
+    if(g_LodNum >= (int)g_pModel->m_nLODs)
+        g_LodNum = g_pModel->m_nLODs - 1;
     if(g_LodNum < 0)
         g_LodNum = 0;
 
@@ -1212,7 +1212,7 @@ static void r_DrawModelObject(DObject *object)
 #ifdef D3D_SDK242
     ours_ModelTriangleAccumulator = 0;
 #endif
-    if((g_LodNum * 2) >= (int)g_pModel->limitA0)
+    if((g_LodNum * 2) >= (int)g_pModel->m_nTris)
         return;
 
     if(!r_SizeAllLists())
@@ -1236,8 +1236,8 @@ static void r_DrawModelObject(DObject *object)
     transform.m[3][2] = -transform.m[3][2];
 
     if(g_bEnvMap)
-        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
-            g_pTracker->currentFrame, g_pTracker->blend, &transform,
+        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
+            g_pTracker->m_iCurFrame, g_pTracker->blend, &transform,
             (DMatrix *)g_NormalTransforms);
 
     if(g_CV_CoolFog)
@@ -1252,21 +1252,21 @@ static void r_DrawModelObject(DObject *object)
 
     if(g_ClipMask & 0x3f)
     {
-        g_pDirTransforms = g_pModel->arrayC8;
+        g_pDirTransforms = g_pModel->m_pTransforms;
         MatMul(&finalTransform, &g_ViewParams.m_mView, &transform);
     }
     else
     {
         MatMul(&invViewTransform, &g_ViewParams.m_mInvView, &transform);
-        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
-            g_pTracker->currentFrame, g_pTracker->blend, &invViewTransform,
+        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
+            g_pTracker->m_iCurFrame, g_pTracker->blend, &invViewTransform,
             (DMatrix *)g_DirTransforms);
         g_pDirTransforms = g_DirTransforms;
         MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &transform);
     }
-    model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
-        g_pTracker->currentFrame, g_pTracker->blend, &finalTransform,
-        (DMatrix *)g_pModel->arrayC8);
+    model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->m_iPrevFrame,
+        g_pTracker->m_iCurFrame, g_pTracker->blend, &finalTransform,
+        (DMatrix *)g_pModel->m_pTransforms);
 
 #if defined(D3D_SDK242) || defined(RENDERER_SOFT)
     r_TransformLightDirs();
@@ -1277,7 +1277,7 @@ static void r_DrawModelObject(DObject *object)
     lightDir.v[2] = -g_ModelDirectionalLights.z;
     r_TransformLightDirs(pLightDir);
 
-    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->m_nNodeDWords);
     if(g_pInstance->hiddenNodes)
     {
         pHidden = g_pInstance->hiddenNodes;
@@ -1368,7 +1368,7 @@ static int r_GetModelClipMask(DObject *object, uint32 *clipMask)
     OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
     OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
 
-    g_ModelBoundingRadius = LTMAX(previous->radius, current->radius) *
+    g_ModelBoundingRadius = LTMAX(previous->m_Radius, current->m_Radius) *
         LTMAX(*(float *)(instance + 0x54), LTMAX(*(float *)(instance + 0x58), *(float *)(instance + 0x5c)));
     if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), g_ModelBoundingRadius,
         (*(uint32 *)(instance + 0x28) & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,

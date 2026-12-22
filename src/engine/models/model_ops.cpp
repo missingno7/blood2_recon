@@ -1,26 +1,14 @@
-// Evidence: read-only B2.1 model bodies, Shogo symbols and measured offsets.
-// Section-scan ancestry: AVP2-Reconstructed src/model/model_load.cpp (pinned in provenance.json).
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_CreateTransforms.
-// Server InternalLoad and Construct share constants 0x4257c and 0x42580.
-// Client GenerateGeometry compares against zero at RVA 0x7faec. Both transform
-// bodies compare against a distinct zero at 0x7fb0c. Header scope, file names and
-// includes remain uncertain. Reconstructed names and comments are OURS.
+// LT1 model operations: node transforms, the string list, animation cleanup and the command string.
+// Reconstructed source, not original Monolith. The placement of the model_construct.cpp / model_ops.cpp
+// boundary is ours. Parser and string-list ancestry: AVP2-Reconstructed src/model/model.cpp.
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
 #include "dstream.h"
 #include "server_de.h"
 #include "impl_common.h"
-// OURS: model declaration context inferred from Jupiter runtime model.h (dynarray.h).
+// Jupiter model.h includes dynarray.h.
 #include "Dynarray.h"
-// Complete LT1 model string/animation-record/command closure; recovered ordinary source.
-// Client.exe 2.1 model helper cluster: 0x38950 (172), 0x38a00 (101),
-// 0x38a70 (88), 0x38ad0 (331). The 0x38950 and 0x38ad0 names are supported
-// by Shogo symbols; the two animation-record helper names below are OURS.
-// AVP2-Reconstructed src/model/model.cpp is the parser/string-list ancestry.
-// Its C++ class layouts and extra parser commands are not copied: these are
-// LT1 function-local offset views taken from the Client.exe instructions.
 #include <stdlib.h>
 #include <string.h>
 #include "bdefs.h"
@@ -28,7 +16,6 @@
 struct Model_t;
 typedef struct Model_t Model;
 struct ModelAnim_t;
-// OURS: common declaration per impl_common.cpp.
 void model_GetNodeTransform(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
                             DDWORD frameA, DDWORD frameB, float fraction,
                             DDWORD nodeIndex, DMatrix *pInstanceMatrix,
@@ -36,32 +23,25 @@ void model_GetNodeTransform(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAn
 
 #include "model_views_lt1.h"
 
-// OURS complete shapes used by native transform accesses; other fields remain opaque.
-struct ours_ModelNode38 {
- char ours_unknown00[0x2e]; unsigned char m_Flags, ours_unknown2f;
- ours_ModelNode38 *m_pChildren; unsigned long m_ChildCount;
- // OURS: inferred inline flag test over the observed byte at +0x2e.
- unsigned char ours_HasFlag(unsigned char flag) const { return m_Flags & flag; }
+// ModelNode and AnimNode, as the pose functions see them.
+struct ModelNodeOpsView {
+ char m_Unknown00[0x2e]; unsigned char m_Flags, m_Unknown2f;
+ ModelNodeOpsView *m_pChildren; unsigned long m_nChildren;
+ unsigned char HasFlag(unsigned char flag) const { return m_Flags & flag; }
 };
-struct ours_AnimKeyFrame1c { float m_Translation[3]; float m_Quaternion[4]; };
+struct NodeKeyFrame_t { float m_Translation[3]; float m_Quaternion[4]; };
 struct AnimNode_t {
- ours_ModelNode38 *m_pModelNode; void *m_pAnimation, *ours_vertexData08;
- unsigned long ours_unknown0c; DVector m_Scale, m_Translation;
- ours_AnimKeyFrame1c *m_pKeyFrames; AnimNode_t *m_pParent, *m_pChildren;
+ ModelNodeOpsView *m_pNode; void *m_pAnim, *m_pDeformVerts;
+ unsigned long m_Unknown0c; DVector m_Scale, m_Translation;
+ NodeKeyFrame_t *m_pKeyFrames; AnimNode_t *m_pParent, *m_pChildren;
 };
 typedef char ModelLoadView_size_fc[(sizeof(ModelLoadView)==0xfc)?1:-1];
 typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x74)?1:-1];
-typedef char ours_AnimNode34_size_34[(sizeof(AnimNode_t)==0x34)?1:-1];
-typedef char ours_ModelNode38_size_38[(sizeof(ours_ModelNode38)==0x38)?1:-1];
+typedef char AnimNode_size_34[(sizeof(AnimNode_t)==0x34)?1:-1];
+typedef char ModelNodeOpsView_size_38[(sizeof(ModelNodeOpsView)==0x38)?1:-1];
 
-// OURS: group the sibling-attested inline helper before the quaternion header.
-// Exact original declaration placement is unknown; keep the current declaration order for historical compiler output.
-// Genuine Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f
-// (float *, float [4][4]) supplies this routine. Native Server 0x14e40 stores the
-// transposed matrix column by column (xy-wz -> m[1][0], xy+wz -> m[0][1]); its
-// model-code callers keep the quaternion in a non-class static (no init guard in
-// Server 0x14f57). Body: NOLF-derived algorithm with transposed stores. The
-// non-transposed float-array helper Server 0x8532 keeps its own binding.
+// Genuine name (Shogo Linux quat_ConvertToMatrixTransposed__FPfPA3_f). Body after NOLF's matrix conversion,
+// storing the transpose. Server.dll 0x14e40. Keep it above quat_lt1.h: the order affects the compiler.
 __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
@@ -106,9 +86,7 @@ __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 
 #include "quat_lt1.h"
 
-// OURS: inferred model API visible to the operations unit, from the externally
-// linked definitions of model_construct.cpp and this file. The original model
-// header boundary is unknown. Declarations already in model_views_lt1.h omitted.
+// Model functions of model_construct.cpp and this file.
 void model_SetDefaultTCoords(Model *pModel);
 void model_BuildFlatNodeList(Model *pModel);
 void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);
@@ -121,45 +99,23 @@ void model_DestroyNode(ModelCleanupView *p);
 ModelAnim_t *model_FindAnim(Model *pModel, char *pName);
 void model_TermAnimationRecord(ModelAnim_t *pRecord);
 
-// OURS: inferred placement after the model layouts. Jupiter model_ops.cpp
-// declares the transform state after its includes. Shogo Linux has both file
-// statics (b: g_iCreateTransformKeys 8 bytes, g_CreateTransformPercent 4 bytes).
-// Blood II binds the keys at Server 0x4efd8/0x4efdc (Client 0x490e90/0x490e94) and the percent at Server 0x4efe8 (Client 0x490ea0).
+// The key frame pair and blend fraction of the pose being built (Shogo Linux file statics).
+// Server 0x4efd8/0x4efe8; Client 0x490e90/0x490ea0.
 static int g_iCreateTransformKeys[2];
 static float g_CreateTransformPercent;
 
-// OURS: native recursive callee spelling uncertain.
-// Reconstructed implementation for Client.exe 0x37940 / Server.dll 0x14baf.
-// Provenance: BINARY_DECOMPILED, guided by the pinned AVP2 transformmaker sibling.
-// All `ours_` type, function, global, and member spellings below are invented labels.
-// This fragment expects DVector.h, matrix_ops.h, and quat_lt1.h from the existing tree.
-
-// The common model-layout header supplies these reconstructed views. Its
-// invented views must keep these measured offsets (unclassified slots stay pad):
-//   ours_AnimKeyFrame1c: translation +0x00 (3 floats), quaternion +0x0c (4 floats), stride 0x1c.
-//   AnimNode_t: ModelNode* +0, DVector scale +0x10, DVector translation +0x1c,
-//       keyframe pointer +0x28, parent pointer +0x2c, child-array pointer +0x30, stride 0x34.
-//   ours_ModelNode38: flags +0x2e, child pointer +0x30, child count +0x34, stride 0x38.
-// These `ours_` spellings and declarations are not asserted original class names.
-
-
+// Builds the matrix of each node in traversal order. Client.exe 0x37940 / Server.dll 0x14baf.
 static DMatrix *model_RecurseAndCreateTransforms(
     AnimNode_t *nodeA,
     AnimNode_t *nodeB,
     DMatrix *pParentMatrix,
     DMatrix *pOutputMatrices)
 {
-    // Statement form follows the Shogo 2.2 debug server body (debug 0x3114b):
-    // static key pointers, static rotation and matrix scratch, one local DMatrix,
-    // the saved output matrix pointer, and MAT_SET / MAT_COPY (released
-    // basetypes_de.h macros). quat is a plain float[4]: the debug body passes the array
-    // address to quat_Slerp, and native has exactly two init guards (scale, shift).
-    // Static-local names and order from the unstripped Shogo Linux server
-    // (model_RecurseAndCreateTransforms: mTemp, pKey1, pKey2, quat, scale, shift).
+    // Form and static names from the Shogo 2.2 debug server (debug 0x3114b) and Shogo Linux symbols.
     DMatrix localMatrix;
     static DMatrix mTemp;                               // Server 0x4f010
-    static ours_AnimKeyFrame1c *pKey1;                  // Server 0x4efe0
-    static ours_AnimKeyFrame1c *pKey2;                  // Server 0x4efc4
+    static NodeKeyFrame_t *pKey1;                  // Server 0x4efe0
+    static NodeKeyFrame_t *pKey2;                  // Server 0x4efc4
     static float quat[4];                               // Server 0x4f000
     static DVector scale;                               // Server 0x4efc8
     static DVector shift;                               // Server 0x4eff0
@@ -182,13 +138,13 @@ static DMatrix *model_RecurseAndCreateTransforms(
     localMatrix.m[2][3] = pKey1->m_Translation[2] +
         (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
 
-    // parent * local into this node's output slot, then advance past it.
+    // parent * interpolated local transform
     pCurrentMatrix = pOutputMatrices;
     MatMul(pOutputMatrices, pParentMatrix, &localMatrix);
     pOutputMatrices++;
 
     for (childIndex = 0;
-         childIndex < nodeA->m_pModelNode->m_ChildCount;
+         childIndex < nodeA->m_pNode->m_nChildren;
          childIndex++)
     {
         pOutputMatrices = model_RecurseAndCreateTransforms(
@@ -198,9 +154,8 @@ static DMatrix *model_RecurseAndCreateTransforms(
             pOutputMatrices);
     }
 
-    // Post-order: node flag value 4 composes the interpolated AnimNode +0x10
-    // scale and +0x1c translation onto this node's output matrix.
-    if (nodeA->m_pModelNode->ours_HasFlag(4))
+    // A deforming node's own scale and translation apply to its matrix only, not to its children's.
+    if (nodeA->m_pNode->HasFlag(MNODE_DEFORM))
     {
         scale.x = nodeA->m_Scale.x +
             (nodeB->m_Scale.x - nodeA->m_Scale.x) * g_CreateTransformPercent;
@@ -229,11 +184,7 @@ static DMatrix *model_RecurseAndCreateTransforms(
     return pOutputMatrices;
 }
 
-// OURS: ordinary-source rendering of the seven-argument wrapper at Client.exe
-// 0x37870. Its first Model pointer is not read by the observed body. The two
-// animation-record pointers, frame values, fraction and matrix destination are
-// passed through as observed; +0x40 is a function-local offset, not a class
-// declaration claim.
+// Poses the whole model between two key frames; pModel is not used. Client.exe 0x37870.
 DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices)
@@ -246,68 +197,64 @@ DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
     g_CreateTransformPercent = fraction;
 
     return model_RecurseAndCreateTransforms(
-        (AnimNode_t *)((ModelLoadAnimationView *)pAnimA)->ours_root40,
-        (AnimNode_t *)((ModelLoadAnimationView *)pAnimB)->ours_root40,
+        (AnimNode_t *)((ModelLoadAnimationView *)pAnimA)->m_RootNode,
+        (AnimNode_t *)((ModelLoadAnimationView *)pAnimB)->m_RootNode,
         &identity, pOutputMatrices);
 }
 
 typedef ModelAnim_t ModelAnim;
-// BINARY_GUIDED ordinary-source reconstruction of Client.exe 0x382f0 / Server.dll
-// 0x14f57. All record/field/helper names introduced here are OURS. The body is
-// reconstructed from the static disassemblies. The local view and accessor are inferred.
+// The transform of one node, built by walking up its parents. Client.exe 0x382f0 / Server.dll 0x14f57.
 #include <string.h>
 #include "bdefs.h"
 #include "server_de.h"
 #include "matrix_ops.h"
 #include "quat_lt1.h"
 
-struct OursNodeTransformFrame1c
+struct NodeTransformFrame
 {
-    float m_Position[3];
+    float m_Translation[3];
     float m_Quaternion[4];
 };
 
-struct OursNodeTransformAnimNode34
+struct NodeTransformAnimNode
 {
-    void *m_pModelNode;
-    unsigned char ours_unknown04[0x0c];
+    void *m_pNode;
+    unsigned char m_Unknown04[0x0c];     // +0x04: m_pAnim, m_pDeformVerts, unknown
     DVector m_Scale, m_Translation;                  // OURS: as in AnimNode_t.
-    OursNodeTransformFrame1c *m_pKeyFrames;
-    OursNodeTransformAnimNode34 *m_pParent;
-    unsigned char ours_unknown30[4];
+    NodeTransformFrame *m_pKeyFrames;
+    NodeTransformAnimNode *m_pParent;
+    unsigned char m_pChildren[4];
 };
 
-struct OursNodeTransformAnimTableView
+struct NodeTransformAnimTable
 {
-    unsigned char ours_unknown00[0x3c];
-    OursNodeTransformAnimNode34 **ours_nodes3c;
+    unsigned char m_Unknown00[0x3c];
+    NodeTransformAnimNode **m_pNodes;
     // Jupiter TransformMaker indexes the current and previous animations with GetAnimNode.
-    OursNodeTransformAnimNode34 *GetAnimNode(unsigned long i) const { return ours_nodes3c[i]; }
+    NodeTransformAnimNode *GetAnimNode(unsigned long i) const { return m_pNodes[i]; }
 };
 
-struct OursNodeTransformModelNodeView
+struct NodeTransformModelNode
 {
-    unsigned char ours_unknown00[0x2e];
+    unsigned char m_Unknown00[0x2e];
     unsigned char m_Flags;
 };
 
 
-// The original Shogo-supported declaration is void with these nine arguments.
-// pModel is not read in either B2.1 image body.
+// pModel is not used.
 void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             DDWORD frameA, DDWORD frameB, float fraction,
                             DDWORD nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-    // Statement form follows the Shogo 2.2 debug server body (debug 0x31556).
-    // Static-local names from the unstripped Shogo Linux server (pKey1, pKey2, quat).
-    static OursNodeTransformFrame1c *pKey1;
-    static OursNodeTransformFrame1c *pKey2;
+    // Form from the Shogo 2.2 debug server (debug 0x31556); static names from Shogo Linux.
+    static NodeTransformFrame *pKey1;
+    static NodeTransformFrame *pKey2;
     static float quat[4];
     DMatrix local;
-    OursNodeTransformModelNodeView *ours_modelNode;
-    OursNodeTransformAnimNode34 *nodeA;
-    OursNodeTransformAnimNode34 *nodeB;
+    NodeTransformModelNode *pModelNode;
+    NodeTransformAnimNode *nodeA;
+    NodeTransformAnimNode *nodeB;
     DMatrix accumulated;
     DMatrix composed;
 
@@ -315,11 +262,11 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = fraction;
 
-    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->GetAnimNode(nodeIndex);
-    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->GetAnimNode(nodeIndex);
+    nodeA = ((NodeTransformAnimTable *)pAnimA)->GetAnimNode(nodeIndex);
+    nodeB = ((NodeTransformAnimTable *)pAnimB)->GetAnimNode(nodeIndex);
 
-    ours_modelNode = (OursNodeTransformModelNodeView *)nodeA->m_pModelNode;
-    if (ours_modelNode->m_Flags & 4)
+    pModelNode = (NodeTransformModelNode *)nodeA->m_pNode;
+    if (pModelNode->m_Flags & MNODE_DEFORM)
     {
         MAT_SET(accumulated,
             nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->m_Translation.x,
@@ -334,7 +281,7 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
     while (nodeA && nodeB)
     {
-        if ((((OursNodeTransformModelNodeView *)nodeA->m_pModelNode)->m_Flags & 4) && nodeA != nodeB)
+        if ((((NodeTransformModelNode *)nodeA->m_pNode)->m_Flags & MNODE_DEFORM) && nodeA != nodeB)
         {
             pKey2 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey1 = pKey2;
@@ -347,12 +294,12 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
         quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
         quat_ConvertToMatrixTransposed(quat, local.m);
-        local.m[0][3] = pKey1->m_Position[0] +
-            (pKey2->m_Position[0] - pKey1->m_Position[0]) * g_CreateTransformPercent;
-        local.m[1][3] = pKey1->m_Position[1] +
-            (pKey2->m_Position[1] - pKey1->m_Position[1]) * g_CreateTransformPercent;
-        local.m[2][3] = pKey1->m_Position[2] +
-            (pKey2->m_Position[2] - pKey1->m_Position[2]) * g_CreateTransformPercent;
+        local.m[0][3] = pKey1->m_Translation[0] +
+            (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->m_Translation[1] +
+            (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->m_Translation[2] +
+            (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
@@ -368,64 +315,60 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 char *model_AddToStringList(Model *pModel, char *pString)
 {
     ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
-    ModelStringNodeView *pCur;
+    ModelString_t *pCur;
     unsigned long size, nameLen;
-    ModelStringNodeView *pNew;
+    ModelString_t *pNew;
 
     for (pCur = pOwner->m_StringList; pCur; pCur = pCur->m_pNext) {
         if (strcmp(pCur->m_String, pString) == 0)
             return pCur->m_String;
     }
 
-    nameLen = strlen(pString) + 1; // separate statement: native adds 1, then 7 (no constant folding)
-    size = sizeof(ModelStringNodeView) - 1 + nameLen;
-    pNew = (ModelStringNodeView *)dalloc(size);
-    pOwner->ours_allocation14 += size;
+    nameLen = strlen(pString) + 1; // keep separate from the next line
+    size = sizeof(ModelString_t) - 1 + nameLen;
+    pNew = (ModelString_t *)dalloc(size);
+    pOwner->m_AnimationMemory += size;
     pNew->m_pNext = pOwner->m_StringList;
     pOwner->m_StringList = pNew;
     strcpy(pNew->m_String, pString);
     return pNew->m_String;
 }
 
-// Shogo Linux name model_FindAnim (three arguments there, two in 2.1; impl_common.cpp calls it). It searches
-// the ModelAnim record array by its first string pointer, using the target's case-insensitive comparator.
+// Finds an animation by name, ignoring case (Shogo has a third argument here).
 ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
 {
     ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
     unsigned long i;
 
-    for (i = 0; i < pModelView->m_AnimationCount; ++i) {
-        if (stricmp(pModelView->m_pAnimations[i].m_pName, pName) == 0)
-            return (ModelAnim_t *)&pModelView->m_pAnimations[i];
+    for (i = 0; i < pModelView->m_nAnims; ++i) {
+        if (stricmp(pModelView->m_Anims[i].m_pName, pName) == 0)
+            return (ModelAnim_t *)&pModelView->m_Anims[i];
     }
     return 0;
 }
 
-// OURS: inferred helper name. Native order is free +0x34, +0x14, +0x3c,
-// then release nested node-tree storage at ModelAnim record+0x40.
+// Frees what an animation owns (Shogo: ModelAnim::Term; this name is ours).
 void model_TermAnimationRecord(ModelAnim_t *pRecord)
 {
     ModelAnimRecordView *pView = (ModelAnimRecordView *)pRecord;
-    if (pView->ours_allocation34) {
-        dfree(pView->ours_allocation34);
-        pView->ours_allocation34 = 0;
+    if (pView->m_KeyFrames) {
+        dfree(pView->m_KeyFrames);
+        pView->m_KeyFrames = 0;
     }
-    if (pView->ours_allocation14) {
-        dfree(pView->ours_allocation14);
-        pView->ours_allocation14 = 0;
+    if (pView->m_pDNodes) {
+        dfree(pView->m_pDNodes);
+        pView->m_pDNodes = 0;
     }
-    if (pView->ours_allocation3c) {
-        dfree(pView->ours_allocation3c);
-        pView->ours_allocation3c = 0;
+    if (pView->m_pNodes) {
+        dfree(pView->m_pNodes);
+        pView->m_pNodes = 0;
     }
-    model_DestroyAnimNode((ModelNodeStorageView *)pView->ours_nodeTree40);
+    model_DestroyAnimNode((ModelNodeStorageView *)pView->m_RootNode);
 }
 
-// Shogo name: model_ParseCommandString(Model *). The LT1 target recognizes
-// only these five two-argument float properties; AVP2-only command cases are
-// intentionally absent. cp_Parse returns true when a semicolon leaves more
-// command text, but the final parsed command is still processed on false.
-// Keep the parser locals in this declaration order for historical compiler output.
+// Reads the LOD and indexed-drawing settings from the model's command string. LT1 knows only these five
+// commands. The last command is processed even when cp_Parse returns false.
+// Keep the local declaration order: the code depends on it.
 void model_ParseCommandString(Model *pModel)
 {
     char *commandPos;

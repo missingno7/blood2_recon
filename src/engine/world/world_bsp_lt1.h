@@ -24,6 +24,9 @@ typedef struct WorldPoint_t
     float           m_W;                // +0x0c
 } WorldPoint;
 
+#define SURF_SOLID      (1<<0)  // (Jupiter de_world.h)
+#define SURF_LIGHTMAP   (1<<7)  // OURS: name (d_ren LT1 renderer notes: LightMap = 0x80)
+
 // Texture-space surface (0x5c bytes). Starts like the released SurfaceData (O, P, Q): surface effects
 // get the Surface itself.
 typedef struct Surface_t
@@ -63,7 +66,7 @@ typedef struct WorldPoly_t
 // A visibility list of a leaf (8 bytes).
 typedef struct LeafList_t
 {
-    D_WORD          m_PortalID;         // +0x00
+    D_WORD          m_iPortal;         // +0x00
     D_WORD          m_ListSize;         // +0x02
     DBYTE           *m_pList;           // +0x04 into WorldBsp_t::m_LeafListData
 } LeafList;
@@ -74,14 +77,18 @@ typedef struct Leaf_t
     DVector         m_Center;           // +0x00 bounding sphere (w_CalcBoundingSpheres)
     float           m_Radius;           // +0x0c
     LeafList        *m_LeafLists;       // +0x10
-    DLink           m_Link;             // +0x14
+    DLink           m_LeafLinks;        // +0x14 PolyGrids touching the leaf (de_objects.cpp)
     WorldPoly       **m_Polies;         // +0x20 into WorldBsp_t::m_LeafPolies
     D_WORD          m_nPolies;          // +0x24
-    D_WORD          m_Unknown26;
-    DDWORD          m_Unknown28;        // +0x28 (read from the file)
+    D_WORD          m_FrameCode;        // +0x26 visibility stamp (renderers)
+    float           m_MaxVisDist;       // +0x28 read from the file; software renderer: 0 = 65000
     D_WORD          m_nLeafLists;       // +0x2c
     D_WORD          m_Unknown2E;
 } Leaf;
+
+// Node_t::m_Flags of the two leaf markers NODE_IN / NODE_OUT.
+#define NF_IN           1
+#define NF_OUT          2
 
 // A BSP node (0x34 bytes).
 typedef struct Node_t
@@ -107,7 +114,7 @@ typedef struct FastNode_t
     struct FastNode_t *m_Sides[2];      // +0x10
 } FastNode;
 
-// Portal (0x24 bytes).
+// Portal (0x24 bytes). Shogo calls it UserPortal_t (VisitPVSRequest::m_PortalTest).
 typedef struct WorldPortal_t
 {
     char            *m_pName;           // +0x00
@@ -163,8 +170,8 @@ typedef struct WorldBsp_t
     DDWORD          m_nPolies;          // +0x050
     WorldPoint      *m_Points;          // +0x054
     DDWORD          m_nPoints;          // +0x058
-    WorldPortal     *m_Portals;         // +0x05c
-    DDWORD          m_nPortals;         // +0x060
+    WorldPortal     *m_UserPortals;         // +0x05c
+    DDWORD          m_nUserPortals;         // +0x060
     char            *m_TextureNameData; // +0x064
     char            **m_TextureNames;   // +0x068
     DDWORD          m_nTextures;        // +0x06c

@@ -453,8 +453,8 @@ struct CIWorldBsp
 
 struct CIWorldData
 {
-	CIWorldBsp	*m_pOriginalBsp;	// +0x00
-	CIWorldBsp	*m_pWorldBsp;		// +0x04 (transformed)
+	CIWorldBsp	*m_pWorldBsp;		// +0x00 (world space)
+	CIWorldBsp	*m_pOriginalBsp;	// +0x04 (untransformed)
 };
 
 struct CIMainWorld
@@ -469,14 +469,14 @@ struct CIMainWorld
 };
 #define CIWORLD(pWorld)	((CIMainWorld*)(pWorld))
 
-// What the client keeps for an LMessage (LMessageImpl::m_Unknown0C, packet.h; as serverde_impl.cpp).
+// What the client keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h; as serverde_impl.cpp).
 struct LMessageInfo
 {
 	DDWORD		m_MsgType;			// +0x0c
 	DDWORD		m_Unk_10[3];
 	DDWORD		m_MsgID;			// +0x1c
 };
-#define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_Unknown0C)
+#define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 
 typedef struct FileRef_t			// (S) name
 {
@@ -795,7 +795,7 @@ inline WorldPoly* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
 		if(iWorld >= pWorld->m_nWorldModels)
 			return DNULL;
 
-		pBsp = pWorld->m_WorldModels[iWorld]->m_pOriginalBsp;
+		pBsp = pWorld->m_WorldModels[iWorld]->m_pWorldBsp;
 }
 
 	if(iPoly >= pBsp->m_nPolyRefs)
@@ -3569,12 +3569,12 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 				if(pContainer->m_pWorldData)
 				{
 					distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Pos);
-					radius = pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
+					radius = pContainer->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 					// OURS: float conversion inferred from both Client x87 schedules.
 					if(distSqr < (float)(radius*radius))
 					{
 						MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);
-						if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))
+						if(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode, &localPt))
 						{
 							pList[nFound] = pObj;
 							nFound++;

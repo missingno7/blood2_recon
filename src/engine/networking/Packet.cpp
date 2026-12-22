@@ -119,7 +119,7 @@ void CPacket::ReadRaw(void *pData, D_WORD len)
 
 void CPacket::WriteString(char *pStr)
 {
-    char zero;      // Keep at function scope for the retail build.
+    char zero;      // declared at function scope for the match (its own stack slot)
 
 	if(pStr)
 	{
@@ -189,5 +189,5 @@ void CPacket::WriteRaw(void *pData, D_WORD len)
 
     memcpy(&m_Data[m_ReadWritePos], pData, nBytes);
     m_ReadWritePos += nBytes;
-	m_DataLen += nBytes;
+	m_Len += nBytes;
 }

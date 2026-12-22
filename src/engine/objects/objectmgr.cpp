@@ -14,16 +14,16 @@ DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
 DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 {
-    sb_Init2(&pMgr->m_ObjectBanks[0], 0x128, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[1], 0x180, 0x20, 0x100);
-    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[3], 0x148, 0x20, 0x80);
-    sb_Init2(&pMgr->m_ObjectBanks[4], 0x12c, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[5], 0x150, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[6], 0x1c8, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[7], 0x1178, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[8], 0x19c, 0x20, 0x20);
-    sb_Init2(&pMgr->m_ObjectBanks[9], 0x1b0, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[0], 0x128, 0x20, 0x20);    // DObject
+    sb_Init2(&pMgr->m_ObjectBanks[1], 0x180, 0x20, 0x100);    // ModelInstance
+    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);    // WorldModelInstance
+    sb_Init2(&pMgr->m_ObjectBanks[3], 0x148, 0x20, 0x80);    // SpriteInstance
+    sb_Init2(&pMgr->m_ObjectBanks[4], 0x12c, 0x20, 0x20);    // DynamicLight
+    sb_Init2(&pMgr->m_ObjectBanks[5], 0x150, 0x20, 0x20);    // CameraInstance
+    sb_Init2(&pMgr->m_ObjectBanks[6], 0x1c8, 0x20, 0x20);    // ParticleSystem
+    sb_Init2(&pMgr->m_ObjectBanks[7], 0x1178, 0x20, 0x20);    // PolyGrid
+    sb_Init2(&pMgr->m_ObjectBanks[8], 0x19c, 0x20, 0x20);    // LineSystem
+    sb_Init2(&pMgr->m_ObjectBanks[9], 0x1b0, 0x20, 0x20);    // ContainerInstance
 
     if (bClient) {
         sb_Init2(&pMgr->m_ParticleBank, 0x30, 0x400, 0x400);
@@ -196,7 +196,7 @@ struct ObjectPredictionFields_OURS
 struct ObjectLifecycleView_OURS
 {
     DLink m_WTLink;
-    DLink m_NodeLink_OURS;
+    DLink m_NodeLink;
     void *m_pBspLinks;
     DLink m_Link;
     DDWORD m_Flags, m_UserFlags;
@@ -205,7 +205,7 @@ struct ObjectLifecycleView_OURS
     DVector m_Pos;
     DRotation m_Rotation;
     DVector m_Scale;
-    float m_Radius, m_Unk64_OURS;
+    float m_Radius, m_TestRadiusSqr;
     WORD m_ObjectID, m_SerializeID, m_WTFrameCode;
     char m_ObjectType;
     DBYTE m_BPriority;
@@ -283,7 +283,7 @@ void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // RVA 0x41a00, 19 bytes. Table shares this body for WorldModel and Container radius.
 float WorldModelGetRadius(DObject *pObject)
 {
-    return ((WorldModelInstance *)pObject)->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
+    return ((WorldModelInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 }
 
 // RVA 0x41a20, 54 bytes.
@@ -455,7 +455,7 @@ void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 // RVA 0x419e0, 19 bytes. Native follows +0x128 -> first pointer -> +0x44 -> +0x18.
 DVector *ContainerGetCenter(DObject *pObject)
 {
-    return &((ContainerInstance *)pObject)->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Center;
+    return &((ContainerInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
 }
 
 void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
@@ -482,7 +482,7 @@ typedef void (*OMTypeInitFn)(ObjectMgr *, ObjectCreateStruct *, DObject *);
 typedef void (*OMTypeTermFn)(ObjectMgr *, DObject *);
 static OMTypeInitFn om_TypeInitAt(int type)
 {
-    return (OMTypeInitFn)g_ObjectInfos[type].m_Fn0;
+    return (OMTypeInitFn)g_ObjectInfos[type].m_InitFn;
 }
 
 
@@ -492,7 +492,7 @@ inline void obj_InitializeObjectNode(DObject *pObject)
 {
     ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
     pView->m_pBspLinks = 0;
-    pView->m_NodeLink_OURS.m_pData = pObject;
+    pView->m_NodeLink.m_pData = pObject;
     dl_TieOff(&pView->m_WTLink);
 }
 
@@ -507,7 +507,7 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     DObject *pObject = (DObject *)sb_Allocate(&pMgr->m_ObjectBanks[objectType]);
     ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
     dl_TieOff(&pView->m_WTLink);
-    dl_TieOff(&pView->m_NodeLink_OURS);
+    dl_TieOff(&pView->m_NodeLink);
     obj_InitializeObjectNode(pObject);
     pView->m_Flags = pStruct->m_Flags;
     pView->m_UserFlags = 0;
@@ -546,7 +546,7 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     pView->cd.m_RotatingLink.m_pData = pObject;
     dl_TieOff(&pView->cd.m_RotatingLink);
     dl_AddHead(&pMgr->m_ObjectLists[objectType], &pView->m_Link, pObject);
-    g_ObjectInfos[objectType].m_Fn0(pMgr, pStruct, pObject);
+    g_ObjectInfos[objectType].m_InitFn(pMgr, pStruct, pObject);
     *ppObject = pObject;
     return DE_OK;
 }
@@ -565,7 +565,7 @@ DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
     obj_RemoveNodeObjFromBsp(pObject);
     dl_RemoveAt(&pMgr->m_ObjectLists[pView->m_ObjectType], &pView->m_Link);
     if (pView->m_ObjectType < NUM_OBJECTTYPES)
-        g_ObjectInfos[pView->m_ObjectType].m_Fn1(pMgr, pObject);
+        g_ObjectInfos[pView->m_ObjectType].m_TermFn(pMgr, pObject);
     sb_Free(&pMgr->m_ObjectBanks[pView->m_ObjectType], pObject);
     return DE_OK;
 }

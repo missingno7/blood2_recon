@@ -5,36 +5,13 @@
 // Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
 // OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
 
+#include <windows.h>
 #include "de_memory.h"
-#include "dlink.h"
+#include "basetypes_de.h"
+#include "de_codes.h"
+#include "concommand.h"
+#include "lasm.h"
 
-struct __HHASHTABLE;
-struct __HHASHELEMENT;
-struct LAsmMgr_t;
-struct LVar_t;
-typedef void (*LAsmPrintCallback)(unsigned long, unsigned long, unsigned long, char *);
-typedef void (*LAsmPrintTextCallback)(char *, ...);
-typedef void (*LAsmUserFunction)(LAsmMgr_t *);
-typedef unsigned long (*LAsmProcessCallback)(LAsmMgr_t *, char *);
-typedef unsigned long (*LAsmAddUserCallback)(LAsmMgr_t *, char *, LAsmUserFunction);
-typedef unsigned long (*LAsmUpdateCallback)(LAsmMgr_t *);
-struct LFunction_t { unsigned long type; LAsmUserFunction callback; __HHASHELEMENT *element; long labels[20]; char **variables; unsigned long parameter_count; unsigned long m_nVars; char *compiled; unsigned long compiled_size; };
-// OURS measured manager view: fields through the inline function/name buffer are inferred from B2.1 accesses.
-struct LAsmMgr_t {
-    LAsmProcessCallback process_callback;          // +0x00
-    LAsmAddUserCallback add_user_callback;         // +0x04
-    LAsmUpdateCallback update_callback;            // +0x08
-    LAsmPrintTextCallback print_callback;           // +0x0c
-    LAsmPrintCallback error_callback;               // +0x10
-    void *m_pUser;                                  // +0x14
-    __HHASHTABLE *m_pFunctionTable;                 // +0x18
-    DLink update_list;                              // +0x1c
-    unsigned long state;                            // +0x28
-    LVar_t *stack_buffer;                              // +0x2c
-    unsigned long max_stack_slots;                  // +0x30
-    LFunction_t current_function;                   // +0x34 (0x70 bytes)
-    char function_name[100];                        // +0xa4
-};
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
 // Keep library declarations before VM state to preserve historical compiler output.
 extern "C" int strcmp(const char *, const char *);
@@ -46,15 +23,6 @@ extern "C" int sprintf(char *, const char *, ...);
 #include <stdarg.h>
 extern "C" int vsprintf(char *, const char *, va_list);
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" unsigned long strlen(const char *);
-extern __HHASHELEMENT *hs_FindElement(__HHASHTABLE *, void *, unsigned long);
-extern __HHASHELEMENT *hs_AddElement(__HHASHTABLE *, void *, unsigned long);
-extern void hs_RemoveElement(__HHASHTABLE *, __HHASHELEMENT *);
-extern void *hs_GetElementUserData(__HHASHELEMENT *);
-extern void hs_SetElementUserData(__HHASHELEMENT *, void *);
-struct __HHASHITERATOR;
-extern __HHASHITERATOR *hs_GetFirstElement(__HHASHTABLE *);
-extern __HHASHELEMENT *hs_GetNextElement(__HHASHITERATOR **);
 
 LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 {
@@ -67,7 +35,7 @@ LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 
 LFunction_t *lasm_AllocateFunction()
 {
-    LFunction_t *p = (LFunction_t *)dalloc_z(0x70);
+    LFunction_t *p = (LFunction_t *)dalloc_z(sizeof(LFunction_t));
     memset(p->labels, 0xff, sizeof(p->labels));
     return p;
 }
@@ -118,7 +86,7 @@ unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
         dfree(function->variables[i]);
     dfree(function->variables);
     dfree(function->compiled);
-    memset(function, 0, 0x70);
+    memset(function, 0, sizeof(*function));
     memset(function->labels, 0xff, sizeof(function->labels));
     return 0;
 }
@@ -131,7 +99,6 @@ unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
 }
 
 
-struct DECommandVar_t { char m_Buffer[16]; char *pVarName; char *pStringVal; float floatVal; char private_1c[8]; };
 struct LVar_t
 {
     unsigned long m_Type;
@@ -232,14 +199,14 @@ void internal_Return(LAsmMgr_t *mgr)
 // OURS reconstructed varargs error adapter; name/signature have medium-confidence Shogo evidence.
 unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
 {
-    if (mgr->error_callback)
+    if (mgr->m_DebugPrintFn)
     {
         char buffer[256];
         va_list args;
         va_start(args, format);
         vsprintf(buffer, format, args);
         va_end(args);
-        mgr->error_callback(0xff, 0, 0, buffer);
+        mgr->m_DebugPrintFn(0xff, 0, 0, buffer);
     }
     return 0;
 }
@@ -407,12 +374,25 @@ void vm_FunctionCall()
 extern "C" int isalnum(int);
 typedef unsigned long TypeOfToken;
 
+// OURS: token categories emitted by lasm_ParseToken.
+enum
+{
+    LASM_CALL = 0,
+    LASM_STRING = 2,
+    LASM_NUMBER = 3,
+    LASM_LOCAL = 4,
+    LASM_CONSOLE_VAR = 5,
+    LASM_DECLARE_FUNCTION = 6,
+    LASM_END_FUNCTION = 7,
+    LASM_LABEL = 8
+};
+
 static inline int IsValidNameChar(char c)
 {
     if (isalnum(c))
         return 1;
     static const char punctuation[] = "[]+-/*^=.";
-    for (unsigned long i = 0; i < 9; ++i)
+    for (unsigned long i = 0; i < sizeof(punctuation) - 1; ++i)
         if (punctuation[i] == c)
             return 1;
     return 0;
@@ -432,7 +412,7 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
     char *p = *text;
     char *out;
     if (lasm_SkipPast(&p, ' '))
-        return 61;
+        return DE_NOTFOUND;
 
     if (p[0] == '(' && p[1] == ')')
     {
@@ -441,13 +421,13 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         while (IsValidNameChar(*p) && out - token < 99)
             *out++ = *p++;
         *out = 0;
-        *type = 6;
+        *type = LASM_DECLARE_FUNCTION;
         *text = p;
-        return *token ? 0 : 61;
+        return *token ? 0 : DE_NOTFOUND;
     }
 
     if (lasm_SkipPast(&p, '(') || lasm_SkipPast(&p, ')') || lasm_SkipPast(&p, ' '))
-        return 61;
+        return DE_NOTFOUND;
 
     if (*p == '"')
     {
@@ -464,7 +444,7 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         }
         *text = p;
         *out = 0;
-        *type = 2;
+        *type = LASM_STRING;
         return 0;
     }
 
@@ -473,18 +453,18 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         *out++ = *p++;
     *out = 0;
     if (!*token)
-        return 61;
+        return DE_NOTFOUND;
     *text = p;
 
     if (p[0] == '(' && p[1] == ')')
     {
         *text = p + 2;
-        *type = 0;
+        *type = LASM_CALL;
         return 0;
     }
     if (strcmp(token, "end") == 0)
     {
-        *type = 7;
+        *type = LASM_END_FUNCTION;
         return 0;
     }
 
@@ -493,10 +473,10 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         if (*p == ':')
         {
             ++p;
-            *type = 8;
+            *type = LASM_LABEL;
             return 0;
         }
-        *type = 3;
+        *type = LASM_NUMBER;
         return 0;
     }
 
@@ -505,26 +485,19 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         if (token[strlen(token) - 1] == ']')
             token[strlen(token) - 1] = 0;
         memmove(token, token + 1, strlen(token));
-        *type = 5;
+        *type = LASM_CONSOLE_VAR;
         return 0;
     }
 
     LFunction_t *function = lasm_FindFunction(mgr, token);
     if (function && function->type == 1)
-        *type = 0;
+        *type = LASM_CALL;
     else
-        *type = 4;
+        *type = LASM_LOCAL;
     return 0;
 }
 
 
-// Bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
-// Names not backed by Shogo Linux/Mac symbols are descriptive OURS labels. No sibling source text
-// was copied. Manager/function offsets remain local to this translation unit.
-extern __HHASHTABLE *hs_CreateHashTable(unsigned long, int);
-struct ConsoleState_t;
-extern void cc_HandleCommand(ConsoleState_t *, char *);
-extern DECommandVar_t *cc_FindConsoleVar(ConsoleState_t *, char *);
 
 // OURS: measured VM views for globals referenced by B2.1 dispatch and RunFunction.
 static LVar_t *g_pStackTop;
@@ -538,8 +511,7 @@ unsigned long lasm_FindFunctionVar(LFunction_t *, char *, unsigned short *);
 unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 
 
-// Shogo vm_String pushes the current string. Native evidence (both images): the
-// string header is written before the frame advance, and the cursor global is walked and stored on each step.
+// Advance past the string terminator after pushing the literal's address.
 static void vm_String()
 {
     char *text = g_FnState.code;
@@ -549,8 +521,7 @@ static void vm_String()
     g_FnState.code += 1;
 }
 
-// Shogo vm_Variable handles opcode 3. Native evidence: the
-// return-frame element pointer is formed before the type word is stored, and the code cursor advances by 2 first.
+// Bytecode stores the local's index relative to the function frame.
 static void vm_Variable()
 {
     unsigned short index = *(unsigned short *)g_FnState.code;
@@ -619,7 +590,7 @@ void internal_Equals(LAsmMgr_t *mgr)
             sprintf(command, "#%s %s", left->value.command_var->pVarName, right->value.string_value);
         else
             sprintf(command, "#%s %f", left->value.command_var->pVarName, (double)lasm_ReadLVarFloat(right));
-        cc_HandleCommand((ConsoleState_t *)mgr->m_pUser, command);
+        cc_HandleCommand(mgr->m_pConsoleState, command);
         lasm_PushGeneric(left->m_Type, left->value.generic_value);
     }
     else
@@ -712,15 +683,15 @@ void internal_Printf(LAsmMgr_t *mgr)
         }
 
         *pOut = 0;
-        if (mgr->print_callback)
-            mgr->print_callback(str);
+        if (mgr->m_PrintFn)
+            mgr->m_PrintFn(str);
     }
     else
     {
         val = lasm_ReadLVarFloat(g_pStackPos - 1);
         g_pStackPos--;
-        if (mgr->print_callback)
-            mgr->print_callback("%.3f", val);
+        if (mgr->m_PrintFn)
+            mgr->m_PrintFn("%.3f", val);
     }
 }
 // OURS measured VM entry: the dispatch table is opcode 0..4 (call, string, float, local ref, console ref).
@@ -736,9 +707,8 @@ int lasm_StartVMachine(LAsmMgr_t *mgr)
     return 0;
 }
 
-// OURS decompilation of the B2.1 VM runner. Native evidence (both images): the frame block is copied to a local as one
-// 16-byte struct copy (four movsd) before the body, stores run in the order return base, active function, stack, code,
-// bytecode end, and only the normal end and the callback path restore the saved block (return 1 does not).
+// A nested call saves the bytecode frame and reserves space for its locals.
+// An invalid opcode exits before restoring the caller's frame.
 unsigned long lasm_RunFunction(LFunction_t *function)
 {
     if (function->callback)
@@ -779,10 +749,10 @@ unsigned long lasm_RunFunction(LFunction_t *function)
 // OURS: symbol labels follow Shogo Linux/Mac; creation details follow static B2.1 manager accesses.
 unsigned long lasm_Create(LAsmMgr_t **out)
 {
-    LAsmMgr_t *mgr = (LAsmMgr_t *)dalloc_z(0x108);
+    LAsmMgr_t *mgr = (LAsmMgr_t *)dalloc_z(sizeof(LAsmMgr_t));
     if (!mgr)
         return 1;
-    mgr->m_pFunctionTable = hs_CreateHashTable(500, 2);
+    mgr->m_pFunctionTable = hs_CreateHashTable(500, HASH_RAW);
     if (!mgr->m_pFunctionTable)
     {
         lasm_Destroy(mgr);
@@ -795,9 +765,9 @@ unsigned long lasm_Create(LAsmMgr_t **out)
         lasm_Destroy(mgr);
         return 1;
     }
-    mgr->process_callback = lasm_Process;
-    mgr->add_user_callback = lasm_AddUserFunction;
-    mgr->update_callback = lasm_Update;
+    mgr->m_HandleCommand = lasm_Process;
+    mgr->m_AddUserFunction = lasm_AddUserFunction;
+    mgr->m_Update = lasm_Update;
     mgr->state = 0;
     lasm_AddUserFunction2(mgr, "+", internal_Add, 1);
     lasm_AddUserFunction2(mgr, "-", internal_Sub, 1);
@@ -819,13 +789,8 @@ unsigned long lasm_Create(LAsmMgr_t **out)
     return 0;
 }
 
-// OURS symbol/logic reconstruction from B2.1; error strings are directly readable native data.
-// Source form: Shogo debug sibling 0x2c6a0 (medium confidence): statement order, the switch on type (case order 8,0,2,3,4,5,6,7),
-// `return 1` after each lasm_Error, and the state test before the VM start. Release evidence (both images): the 9-entry
-// jump table has no body for case 1, type 4 (bare name) is the function-variable push, type 5 (`[name]`) the console push.
-// OURS: command storage extent is inferred; the original buffer length remains uncertain.
-// Native evidence: the CRT calls are atoi (label), atof (float), strncpy (function name, n=99) and memcpy
-// (struct copy of 0x70 bytes; Client inlines it as rep movsd, Server calls the memcpy shared with AddOp).
+// Shogo debug lasm_Process: 0x2c6a0.
+// Function definitions accumulate bytecode until 'end'. Other commands run as soon as the line is parsed.
 unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
 {
     char *cursor = text;
@@ -836,7 +801,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
     {
         switch (type)
         {
-        case 8:
+        case LASM_LABEL:
         {
             if (mgr->state != 1)
             {
@@ -857,7 +822,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             mgr->current_function.labels[label] = (long)mgr->current_function.compiled_size;
             break;
         }
-        case 0:
+        case LASM_CALL:
             function = lasm_FindFunction(mgr, token);
             if (!function)
             {
@@ -866,16 +831,16 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             }
             lasm_AddOp(mgr, 0, &function, 4);
             break;
-        case 2:
+        case LASM_STRING:
             lasm_AddOp(mgr, 1, token, strlen(token) + 1);
             break;
-        case 3:
+        case LASM_NUMBER:
         {
             float value = (float)atof(token);
             lasm_AddOp(mgr, 2, &value, 4);
             break;
         }
-        case 4:
+        case LASM_LOCAL:
         {
             unsigned short index;
             function = &mgr->current_function;
@@ -887,15 +852,15 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             lasm_AddOp(mgr, 3, &index, 2);
             break;
         }
-        case 5:
+        case LASM_CONSOLE_VAR:
         {
-            DECommandVar_t *variable = cc_FindConsoleVar((ConsoleState_t *)mgr->m_pUser, token);
+            DECommandVar_t *variable = cc_FindConsoleVar(mgr->m_pConsoleState, token);
             if (!variable)
             {
                 char command[112];
                 sprintf(command, "#%s 0", token);
-                cc_HandleCommand((ConsoleState_t *)mgr->m_pUser, command);
-                variable = cc_FindConsoleVar((ConsoleState_t *)mgr->m_pUser, token);
+                cc_HandleCommand(mgr->m_pConsoleState, command);
+                variable = cc_FindConsoleVar(mgr->m_pConsoleState, token);
                 if (!variable)
                 {
                     lasm_Error(mgr, "Error: unable to setup console variable '%s'", token);
@@ -905,7 +870,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             lasm_AddOp(mgr, 4, &variable, 4);
             break;
         }
-        case 6:
+        case LASM_DECLARE_FUNCTION:
             if (mgr->state == 1)
             {
                 lasm_Error(mgr, "Error: Already defining a function");
@@ -921,7 +886,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             }
             mgr->state = 1;
             break;
-        case 7:
+        case LASM_END_FUNCTION:
         {
             if (mgr->state == 1)
             {
@@ -930,8 +895,8 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                     lasm_ClearFunction(mgr, function);
                 else
                     function = lasm_AllocateFunction();
-                memcpy(function, &mgr->current_function, 0x70);
-                memset(&mgr->current_function, 0, 0x70);
+                memcpy(function, &mgr->current_function, sizeof(mgr->current_function));
+                memset(&mgr->current_function, 0, sizeof(mgr->current_function));
                 unsigned long name_size = strlen(mgr->function_name) + 1;
                 function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
                 hs_SetElementUserData(function->element, function);
@@ -976,7 +941,7 @@ unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned s
             *index = (unsigned short)i;
             return 0;
         }
-    return 61;
+    return DE_NOTFOUND;
 }
 
 // OURS recovered append/copy/free body for the current inline function's bytecode.

@@ -12,12 +12,13 @@
 //   len bytes (<= 8)}. The recorders pass their word through a one-element array (a plain D_WORD local is
 //   stored as a dword by VC5; the image stores a word into the slot's upper half -- form ours). Types: client enter/exit (recorded client ID), frame (a word), packet, end.
 // 2.1 as shipped: nothing opens CServerMgr::m_pDemoFile (the recorders are no-ops), the packet record
-//   writes m_DataLen - 0x3f8 bytes from the shared record object, and playback of a packet record uses an empty
+//   writes m_Len - 0x3f8 bytes from the shared record object, and playback of a packet record uses an empty
 //   CPacketRef -- kept as in the binary.
 #include <stdio.h>
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "de_memory.h"
+#include "server_de.h"
 
 #define DEMOREC_CLIENTENTER     0
 #define DEMOREC_CLIENTEXIT      1
@@ -53,9 +54,9 @@ DRESULT sm_WriteDemoRecord(CServerMgr *pServerMgr, DBYTE type, void *pData, D_WO
 {
 	if(pServerMgr->m_pDemoFile)
 	{
-		fwrite(&type, 1, 1, (FILE*)pServerMgr->m_pDemoFile);
-		fwrite(&len, 2, 1, (FILE*)pServerMgr->m_pDemoFile);
-		fwrite(pData, len, 1, (FILE*)pServerMgr->m_pDemoFile);
+		fwrite(&type, 1, 1, pServerMgr->m_pDemoFile);
+		fwrite(&len, 2, 1, pServerMgr->m_pDemoFile);
+		fwrite(pData, len, 1, pServerMgr->m_pDemoFile);
 	}
 
 	return DE_OK;
@@ -67,7 +68,7 @@ DRESULT sm_StopDemoRecord(CServerMgr *pServerMgr)
 	if(pServerMgr->m_pDemoFile)
 	{
 		sm_WriteDemoRecord(pServerMgr, DEMOREC_END, NULL, 0);
-		fclose((FILE*)pServerMgr->m_pDemoFile);
+		fclose(pServerMgr->m_pDemoFile);
 		pServerMgr->m_pDemoFile = NULL;
 	}
 
@@ -122,9 +123,9 @@ DRESULT sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pP
 
 	rec.m_pPacket = packet_Get();
 	rec.m_Data = pClient->m_ClientID;
-	rec.m_pPacket->m_DataLen = pPacket->m_DataLen;
-	memcpy(rec.m_pPacket->m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_DataLen);
-	sm_WriteDemoRecord(pServerMgr, DEMOREC_PACKET, &rec, (D_WORD)(pPacket->m_DataLen - 0x3f8));
+	rec.m_pPacket->m_Len = pPacket->m_Len;
+	memcpy(rec.m_pPacket->m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_Len);
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_PACKET, &rec, (D_WORD)(pPacket->m_Len - 0x3f8));
 	return DE_OK;
 }
 
@@ -189,7 +190,7 @@ DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo)
 	if(bTimeDemo)
 		pServerMgr->m_InternalFlags |= SIFLAG_TIMEDEMO;
 
-	return pServerMgr->DoStartWorld(worldName, 3, time_GetTime());
+	return pServerMgr->DoStartWorld(worldName, LOADWORLD_LOADWORLDOBJECTS | LOADWORLD_RUNWORLD, time_GetTime());
 }
 
 
@@ -307,7 +308,7 @@ DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 			case DEMOREC_END:
 			{
 				sm_StopDemoPlayback(pServerMgr);
-				return 2;
+				return DE_FINISHED;
 			}
 		}
 	}

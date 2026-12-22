@@ -12,12 +12,9 @@
 #include "servermgr_lt1.h"
 #include "shellbind.h"
 
-// CPacket::m_ErrorFlags bit 0: the message is being saved / loaded (object references go by
+// CPacket::m_Flags bit 0: the message is being saved / loaded (object references go by
 // serialize ID instead of object ID). Name ours.
-#define PACKETFLAG_SAVING       1
 
-struct ShellBindModule;
-class __HBINDMODULE;
 #include "stringmgr.h"
 
 
@@ -37,9 +34,9 @@ DRESULT SLMessageHelper::ReadObjectFL(LMessageImpl *pMsg, DObject* &hObj)
     hObj = NULL;
     id = pMsg->m_pPacket->ReadType((D_WORD)0);
 
-    if(pMsg->m_pPacket->m_ErrorFlags & PACKETFLAG_SAVING)
+    if(pMsg->m_pPacket->m_Flags & PACKETFLAG_SAVING)
     {
-        if(id != 0xFFFF)
+        if(id != INVALID_OBJECTID)
         {
             for(i=0; i < NUM_OBJECTTYPES; i++)
             {
@@ -58,7 +55,7 @@ DRESULT SLMessageHelper::ReadObjectFL(LMessageImpl *pMsg, DObject* &hObj)
     }
     else
     {
-        if(id != 0xFFFF && id < m_pServerMgr->m_ObjectMap.GetSize() &&
+        if(id != INVALID_OBJECTID && id < m_pServerMgr->m_ObjectMap.GetSize() &&
             m_pServerMgr->m_ObjectMap[id].m_nRecordType == RECORDTYPE_LTOBJECT)
         {
             hObj = (DObject*)m_pServerMgr->m_ObjectMap[id].m_pRecordData;
@@ -71,19 +68,19 @@ DRESULT SLMessageHelper::ReadObjectFL(LMessageImpl *pMsg, DObject* &hObj)
 
 DRESULT SLMessageHelper::WriteObject(LMessageImpl *pMsg, DObject *hObj)
 {
-    if(pMsg->m_pPacket->m_ErrorFlags & PACKETFLAG_SAVING)
+    if(pMsg->m_pPacket->m_Flags & PACKETFLAG_SAVING)
     {
         if(hObj)
             pMsg->m_pPacket->WriteType(hObj->m_SerializeID);
         else
-            pMsg->m_pPacket->WriteType((D_WORD)0xFFFF);
+            pMsg->m_pPacket->WriteType(INVALID_OBJECTID);
     }
     else
     {
         if(hObj)
             pMsg->m_pPacket->WriteType(hObj->m_ObjectID);
         else
-            pMsg->m_pPacket->WriteType((D_WORD)0xFFFF);
+            pMsg->m_pPacket->WriteType(INVALID_OBJECTID);
     }
 
     return LT_OK;

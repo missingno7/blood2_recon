@@ -6,7 +6,6 @@
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
 // Seeded unit (recon/seeded/ratetracker): Jupiter runtime/shared/src/ratetracker.cpp, unchanged code (the
 //   AVP2-Reconstructed copy has the same bodies); RateTracker::Init(float) is not linked in Server.dll.
-// Layout (total, seconds, cycle time) as managers netmgr_lt1.h (IncSendCounter / IsClientInTrouble).
 // Ours: these comments.
 
 #include "bdefs.h"

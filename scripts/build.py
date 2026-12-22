@@ -141,6 +141,30 @@ def unq(s):
     return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '"' else s
 
 
+def build_gamespy(out, log):
+    source = Path(ROOT) / 'src/libraries/gamespy'
+    release = out / 'Release'
+    release.mkdir(parents=True, exist_ok=True)
+    pch = release / 'GameSpyMgr.pch'
+    pch.unlink(missing_ok=True)
+    env = toolchain_env('msvc5_sp3', None)
+    # VC5's automatic PCH creation emits the inline getters after the main methods.
+    manager_flags = ['/W3', '/GX', '/Gy', '/Gf', '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/YX', '/Fp' + str(pch)]
+    for name, flags in [('gsutils', []), ('GameSpyMgr', manager_flags)]:
+        args = [tool(env, 'cl'), '/nologo', '/O2', '/MT', '/c', *flags,
+                '/Fo' + str(release / (name + '.obj')), str(source / (name + '.cpp'))]
+        result = run_compiler(args, cwd=out, env=env, capture_output=True, text=True, errors='replace')
+        log.write(f'== GameSpy {name} rc={result.returncode}\n{result.stdout}{result.stderr}')
+        if result.returncode:
+            return result.returncode
+    # LIB 5.10 stores these two members in reverse argument order.
+    args = [tool(env, 'lib'), '/nologo', '/out:GameSpyMgr.lib',
+            r'.\Release\GameSpyMgr.obj', r'.\Release\gsutils.obj']
+    result = subprocess.run(args, cwd=out, env=env, capture_output=True, text=True, errors='replace')
+    log.write(f'== GameSpy LIB rc={result.returncode}\n{result.stdout}{result.stderr}')
+    return result.returncode
+
+
 def compile_tu(src, flags, objdir, cwd, env, pchfile, keep_yx=False):
     name = os.path.splitext(os.path.basename(src))[0]
     obj = os.path.join(objdir, name + '.obj')
@@ -243,6 +267,12 @@ def main(argv):
         return 1 if fails else 0
 
     lflags = ['/libpath:' + os.path.abspath(x) for x in a.lib_first]
+    if a.project == 'serv':
+        gamespy = Path(out) / 'gamespy'
+        if build_gamespy(gamespy, log):
+            print('GameSpyMgr source build failed, see', log.name, file=sys.stderr)
+            return 1
+        lflags.insert(0, '/libpath:' + str(gamespy))
     outname = None
     for x in cfg['link']:
         if x.startswith('/out:'):
@@ -253,6 +283,9 @@ def main(argv):
             continue
         lflags.append(x.replace('"', ''))
     lflags = [x for x in lflags if x not in cfg['link_sub']]
+    if a.project == 'cshell' and a.config in ('Release', 'Release AddOn'):
+        # The released header names this archive, but the release links use none of it.
+        lflags.append('/nodefaultlib:StdLith.lib')
     target = os.path.join(out, outname)
     if '/debug' not in lflags:
         lflags.append('/incremental:no')

@@ -96,7 +96,7 @@
 #define UPDATESUB_OBJECTREMOVES     3       // (A)
 #define ID_TIMESTAMP                0xFFFF  // (A)
 
-// CPacket::m_ErrorFlags bits set on the finished update packets (OURS: names; the packet code treats
+// CPacket::m_Flags bits set on the finished update packets (OURS: names; the packet code treats
 // the word as general packet flags).
 #define PACKETFLAG_UPDATE           (1<<3)
 #define PACKETFLAG_UNGUARANTEED     (1<<4)
@@ -132,6 +132,8 @@ void        fts_Update(struct FTServ_t *hServ, float timeDelta);                
 struct FastNode_t
 {
     DLink       m_Objects;          // +0x00 the objects in this node (OURS: name)
+    struct Node_t *m_pNode;
+    FastNode_t  *m_Sides[2];
 };
 struct Leaf_t;
 struct UserPortal_t;
@@ -148,23 +150,23 @@ struct VisitPVSRequest
 {
     VisitPVSRequest()
     {
-        m_pViewNode = NULL;
-        m_Unk_04 = 0;
-        m_ObjectCallback = DummyIterateObject;
-        m_LeafCallback = DummyIterateLeaf;
+        m_pViewLeaf = NULL;
+        m_pWorldBsp = 0;
+        m_ObjectCB = DummyIterateObject;
+        m_LeafCB = DummyIterateLeaf;
         m_AddObjects = AddClientObjects;
         m_PortalTest = DummyPortalTest;
         m_pUserData = NULL;
     }
 
-    Leaf_t          *m_pViewNode;   // +0x00
-    DDWORD          m_Unk_04;       // +0x04
-    VisitObjectFn   m_ObjectCallback;   // +0x08
-    VisitLeafFn     m_LeafCallback; // +0x0c
+    Leaf_t          *m_pViewLeaf;   // +0x00
+    WorldBsp        *m_pWorldBsp;   // +0x04
+    VisitObjectFn   m_ObjectCB;   // +0x08
+    VisitLeafFn     m_LeafCB; // +0x0c
     AddObjectsFn    m_AddObjects;   // +0x10
     PortalTestFn    m_PortalTest;   // +0x14
     void            *m_pUserData;   // +0x18
-    D_WORD          m_VisitCode;    // +0x1c (DObject::m_WTFrameCode of the objects added)
+    D_WORD          m_FrameCode;    // +0x1c (DObject::m_WTFrameCode of the objects added)
 };
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
@@ -173,11 +175,15 @@ extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs
 #define NF_IN       1
 #define NF_OUT      2
 
-struct WorldPortal_t                // WorldBsp_t::m_Portals (0x24 bytes; OURS: name and layout)
+struct WorldPortal_t                // WorldBsp_t::m_UserPortals (0x24 bytes; OURS: name and layout)
 {
-    BYTE            m_Unk_00[6];
+    char            *m_pName;
+    D_WORD          m_Unknown04;
     D_WORD          m_Flags;        // +0x06 (A m_Flags)
-    BYTE            m_Unk_08[0x24 - 8];
+    D_WORD          m_Index;
+    D_WORD          m_Unknown0A;
+    DVector         m_Center;
+    DVector         m_Dims;
 };
 
 // The engine's cache list entries (CServerMgr::m_CacheList; OURS: name; members (A)).
@@ -217,7 +223,7 @@ void        clienthack_UnloadWorld();                   // Client.exe 0x116a0 (n
 #endif
 
 // Console variables (console variable table at Server.dll 0x47d24..; C names OURS from the variable names).
-extern int  g_CV_ForceRemote;           // 0x4ee6c "ForceRemote"
+extern int  g_bForceRemote;           // 0x4ee6c "ForceRemote"
 extern int  g_CV_STracePackets;         // 0x4ee1c "STracePackets"
 extern int  g_CV_DelimitPackets;        // 0x47c24 "DelimitPackets"
 extern int  g_CV_SCompressPackets;      // 0x47c2c "SCompressPackets"
@@ -273,13 +279,13 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
         if(pServerMgr->m_pWorld)
 		{
             pBsp = pServerMgr->m_pWorld->m_pWorldBsp;
-            for(iPortal=0; iPortal < pBsp->m_nPortals; iPortal++)
+            for(iPortal=0; iPortal < pBsp->m_nUserPortals; iPortal++)
 			{
-                if(pBsp->m_Portals[iPortal].m_Flags)
+                if(pBsp->m_UserPortals[iPortal].m_Flags)
 				{
 					cPacket->ResetWrite();
                     cPacket->WriteWord((D_WORD)iPortal);
-                    cPacket->WriteByte((DBYTE)pBsp->m_Portals[iPortal].m_Flags);
+                    cPacket->WriteByte((DBYTE)pBsp->m_UserPortals[iPortal].m_Flags);
 					SendToClient(pServerMgr, pClient, SMSG_PORTALFLAGS, cPacket, FALSE, MESSAGE_GUARANTEED);
 				}
 			}
@@ -530,7 +536,7 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
     cPacket = packet_Get();
 
 	// Clear the local flag if remote is forced.
-    if(g_CV_ForceRemote)
+    if(g_bForceRemote)
 		bIsLocal = FALSE;
 
 	// Add the client to the internal structures.
@@ -1084,7 +1090,7 @@ void sm_TracePacket(CServerMgr *pServerMgr, CPacket *pPacket)
 			return;
 	}
 
-    for(i=0; i < pPacket->m_DataLen; i++)
+    for(i=0; i < pPacket->m_Len; i++)
 	{
         *pServerMgr->m_pTracePacketFile << pPacket->m_Data[i];
 	}
@@ -1173,7 +1179,7 @@ inline BOOL ShouldSendToClients(DObject *pObj)
         return FALSE;
 
     // Not if this visit already added it.
-    return pObj->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode;
+    return pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode;
 }
 
 
@@ -1258,7 +1264,7 @@ inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *
     // Make sure the update packet has room for it.
     size = 100;
     if((pObjInfo->m_ChangeFlags & CF_NEWOBJECT) && pObj->sd->m_SFXMsg)
-        size = (D_WORD)(pObj->sd->m_SFXMsg->m_DataLen + 100);
+        size = (D_WORD)(pObj->sd->m_SFXMsg->m_Len + 100);
 
     if(pObjInfo->m_ChangeFlags & CF_ATTACHMENTS)
     {
@@ -1426,7 +1432,7 @@ inline BOOL IsClientInTrouble(Client *pClient)
     pConn = pClient->m_ConnectionID;
     if(pConn)
 	{
-        if(pConn->m_RecvQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
+        if(pConn->m_Incoming.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
             pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
             (g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > g_CV_SendBandwidth) ||
             pConn->IsInTrouble())
@@ -1511,9 +1517,9 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
     // Send everything they can see.
     if(pViewNode)
     {
-        request.m_pViewNode = pViewNode;
+        request.m_pViewLeaf = pViewNode;
         request.m_AddObjects = AddVisibleObjects;
-        request.m_ObjectCallback = VisibleObjectCallback;
+        request.m_ObjectCB = VisibleObjectCallback;
 	request.m_pUserData = &updateInfo;
         sm_IterateVisList(pServerMgr, &request);
     }
@@ -1589,8 +1595,8 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	// Mark the end of the update info.
     WriteEndUpdateInfo(pServerMgr, pClient, updateInfo.m_cUnguaranteed);
 
-    updateInfo.m_cPacket->m_ErrorFlags |= PACKETFLAG_UPDATE;
-    updateInfo.m_cUnguaranteed->m_ErrorFlags |= PACKETFLAG_UNGUARANTEED;
+    updateInfo.m_cPacket->m_Flags |= PACKETFLAG_UPDATE;
+    updateInfo.m_cUnguaranteed->m_Flags |= PACKETFLAG_UNGUARANTEED;
 
 	// Send them..
     if(updateInfo.m_cPacket->NumBytesWritten() > 1)

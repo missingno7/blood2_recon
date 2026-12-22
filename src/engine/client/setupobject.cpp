@@ -262,7 +262,7 @@ static DRESULT WorldModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
             pSetup->m_pSetup->m_Filename);
     }
 
-    pWorldData = w_FindWorldModel(&pWorld->m_WorldModels, pSetup->m_pSetup->m_Filename);
+    pWorldData = w_FindWorldModel(&pWorld->m_WorldModelList.m_Head, pSetup->m_pSetup->m_Filename);
     if (!pWorldData)
     {
         cm_SetupError(pClientMgr, DE_MISSINGWORLDMODEL,

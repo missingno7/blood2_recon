@@ -87,6 +87,7 @@ src/engine/core/geomroutines_includes.cpp	avp2-reconstructed	GPL-2.0-or-later	sr
 src/engine/core/impl_common.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/mathlt_impl.cpp	2	20	21
 src/engine/core/impl_common.h	project	GPL-2.0-or-later		0	4	6
 src/engine/core/lasm.cpp	project	GPL-2.0-or-later		0	0	0
+src/engine/core/lasm.h	project	GPL-2.0-or-later		0	0	0
 src/engine/core/lttimer.cpp	jupiter	GPL-2.0-or-later	src/shared/lttimer.cpp	0	88	88
 src/engine/core/memorywatch.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/memorywatch.cpp	0	30	7
 src/engine/core/quat_lt1.h	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	1	77	84
@@ -272,8 +273,10 @@ src/engine/world/world_node.h	project	GPL-2.0-or-later		15	8	8
 src/engine/world/world_portal.h	project	GPL-2.0-or-later		12	0	0
 src/libraries/barelist/BareList.cpp	nolf-release	Monolith notices and src/game/EULA.txt	NOLF/Shared/BareList.cpp	0	55	52
 src/libraries/barelist/BareList.h	monolith-release	Monolith notices and src/game/EULA.txt		100	8	0
+src/libraries/gamespy/GameSpyMgr.cpp	project	GPL-2.0-or-later		0	0	0
 src/libraries/gamespy/GameSpyMgr.h	monolith-release	Monolith notices and src/game/EULA.txt		100	5	1
 src/libraries/gamespy/GameSpyMgr.lib	monolith-release	Monolith notices and src/game/EULA.txt		0	0	0
+src/libraries/gamespy/gsutils.cpp	project	GPL-2.0-or-later		0	0	0
 src/libraries/ltguimgr/CoolFont.cpp	project	GPL-2.0-or-later		1	0	0
 src/libraries/ltguimgr/LTGUIColumnTextCtrl.cpp	project	GPL-2.0-or-later		8	11	3
 src/libraries/ltguimgr/LTGUICommandHandler.cpp	project	GPL-2.0-or-later		0	100	0

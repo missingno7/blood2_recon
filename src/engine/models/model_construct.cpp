@@ -1,17 +1,7 @@
-// Evidence: read-only B2.1 model bodies, Shogo symbols and measured offsets.
-// Section-scan ancestry: AVP2-Reconstructed src/model/model_load.cpp (pinned in provenance.json).
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// BINARY_GUIDED from Blood II 2.1: Server.dll 0x145a5,
-// Client.exe 0x37190.
-// Original TU: model*.cpp; exact filename uncertain. Storage helpers have no source seed.
-// Shogo Linux sibling symbol calls the Server function Model::Model() (medium confidence).
-// OURS: function, struct, field names and field types below are descriptive guesses where noted;
-// only byte offsets, stored values, allocation size and calls are directly observed.
-// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_CreateTransforms.
-// Server InternalLoad and Construct share constants 0x4257c and 0x42580.
-// Client GenerateGeometry compares against zero at RVA 0x7faec. Both transform
-// bodies compare against a distinct zero at 0x7fb0c. Header scope, file names and
-// includes remain uncertain. Reconstructed names and comments are OURS.
+// LT1 model loading, setup and destruction (Client.exe and Server.dll). Reconstructed source, not original
+// Monolith; names from Shogo symbols where they exist. Section-scan ancestry: AVP2-Reconstructed
+// src/model/model_load.cpp. The "View" structures each declare only the fields their functions touch;
+// all views of one record use the same field names.
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
@@ -32,29 +22,26 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
                             unsigned long frameIndex)
 {
     ModelLoadAnimationView *animation =
-        (ModelLoadAnimationView *)((ModelGeometryTablesViewOURS *)pModel)->m_pAnimations + animationIndex;
-    OursGeometryKeyBounds2c *key =
-        (OursGeometryKeyBounds2c *)animation->m_pKeyFrames + frameIndex;
+        (ModelLoadAnimationView *)((ModelGeometryTablesView *)pModel)->m_Anims + animationIndex;
+    ModelKeyBoundsView *key =
+        (ModelKeyBoundsView *)animation->m_KeyFrames + frameIndex;
     model_CreateTransforms(pModel, animation, animation,
-                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->m_pMatrices);
+                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms);
 
-    float *coords = (float *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleWorkac;
-    ModelTri *face = (ModelTri *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
-    ModelTri *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->m_TriangleCount;
+    float *coords = (float *)((ModelGeometryTablesView *)pModel)->m_pSkinCoords;
+    ModelTri *face = (ModelTri *)((ModelGeometryTablesView *)pModel)->m_pTris;
+    ModelTri *endFace = face + ((ModelGeometryTablesView *)pModel)->m_nTris;
     DVector points[3];
     unsigned long corner;
-    // OURS: debug 0x2f12d keeps points/cross/edge temporaries as function-scope DVector locals and
-    // computes cross.z through VEC_CROSS; positiveArea is cross.z > 0 (native Server/Client area order).
     DVector cross, edge1, edge2;
     for (; face < endFace; ++face) {
         for (corner = 0; corner < 3; ++corner) {
             ModelVert_t *vertex =
-                (ModelVert_t *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->m_VertexIndices[corner];
-            // Native Server calls the released MatVMul at RVA0x7caf. Client
-            // expands the same API. The matrix selector is byte +0x17.
+                (ModelVert_t *)((ModelGeometryTablesView *)pModel)->m_pVerts + face->m_Indices[corner];
+            // The vertex follows the transform of its node.
             MatVMul(&points[corner],
-                (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->m_pMatrices + vertex->ours_payload14[3],
-                (DVector *)vertex->ours_positionOrVector00);
+                (DMatrix *)((ModelGeometryTablesView *)pModel)->m_pTransforms + vertex->m_iNode,
+                (DVector *)vertex->m_Pos);
         }
         VEC_SUB(edge1, points[2], points[0]);
         VEC_SUB(edge2, points[1], points[0]);
@@ -67,8 +54,8 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
                       (key->m_MaxBounds.y - key->m_MinBounds.y);
             u *= 0.5f;
             if (!positiveArea) u += 0.5f;
-            // Native FTOL result is consumed as one unsigned byte (movzx al),
-            // then converted back to float; it is not a manually masked DWORD.
+            // Planar projection into the key bounds: front faces use the left half of the skin,
+            // back faces the right half. The coordinates are truncated to whole bytes.
             coords[0] = (float)(BYTE)(u * 255.0f);
             coords[1] = (float)(BYTE)(v * 255.0f);
             coords += 2;
@@ -76,29 +63,28 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
     }
 }
 
-// Shogo Linux name. Client.exe 0x36960 / Server.dll 0x13ed2.
+// Reads the LOD table, triangles and vertices. Client.exe 0x36960 / Server.dll 0x13ed2.
 static void model_LoadGeometry(Model *pModel, DStream *pStream)
 {
-    OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
+    ModelGeometryView *pView = (ModelGeometryView *)pModel;
     unsigned long i, j, bytes;
     ModelTri *pFace;
     ModelVert_t *pVertex;
     float *coords;
 
-    pStream->Read(&pView->ours_offsetCountb0, 4);
-    bytes = pView->ours_offsetCountb0 * 2 + 2;
-    pView->ours_frameOffsetsc4 = (WORD *)dalloc(bytes);
-    pView->m_AllocatedBytes += bytes;
-    pStream->Read(pView->ours_frameOffsetsc4, bytes);
+    pStream->Read(&pView->m_nLODs, 4);
+    bytes = pView->m_nLODs * 2 + 2;
+    pView->m_pLODVertStarts = (WORD *)dalloc(bytes);
+    pView->m_GeometryMemory += bytes;
+    pStream->Read(pView->m_pLODVertStarts, bytes);
 
-    pStream->Read(&pView->m_TriangleCount, 4);
-    pView->m_pFaces = (ModelTri *)dalloc(pView->m_TriangleCount * 10);
-    pView->m_AllocatedBytes += pView->m_TriangleCount * 10;
-    pView->m_pFaceUVs = (float *)dalloc(pView->m_TriangleCount * 24);
-    pFace = pView->m_pFaces;
-    coords = pView->m_pFaceUVs;
-    for (i = 0; i < pView->m_TriangleCount; ++i) {
-        // Advance the face and UV cursors in stream order.
+    pStream->Read(&pView->m_nTris, 4);
+    pView->m_pTris = (ModelTri *)dalloc(pView->m_nTris * 10);
+    pView->m_GeometryMemory += pView->m_nTris * 10;
+    pView->m_pTriUVs = (float *)dalloc(pView->m_nTris * 24);
+    pFace = pView->m_pTris;
+    coords = pView->m_pTriUVs;
+    for (i = 0; i < pView->m_nTris; ++i) {
         for (j = 0; j < 3; ++j) {
             pStream->Read(&coords[0], 4);
             pStream->Read(&coords[1], 4);
@@ -106,66 +92,65 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
             coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
             coords += 2;
         }
-        pStream->Read(&pFace->m_VertexIndices[0], 2);
-        pStream->Read(&pFace->m_VertexIndices[1], 2);
-        pStream->Read(&pFace->m_VertexIndices[2], 2);
-        pStream->Read(&pFace->ours_unknown06[0], 1);
-        pStream->Read(&pFace->ours_unknown06[1], 1);
-        pStream->Read(&pFace->ours_unknown06[2], 1);
+        pStream->Read(&pFace->m_Indices[0], 2);
+        pStream->Read(&pFace->m_Indices[1], 2);
+        pStream->Read(&pFace->m_Indices[2], 2);
+        pStream->Read(&pFace->m_Unknown06[0], 1);
+        pStream->Read(&pFace->m_Unknown06[1], 1);
+        pStream->Read(&pFace->m_Unknown06[2], 1);
         ++pFace;
     }
 
-    pStream->Read(&pView->m_VertexCount, 4);
-    pStream->Read(&pView->ours_relatedCount9c, 4);
-    pView->m_pVertices = (ModelVert_t *)dalloc(pView->m_VertexCount * 0x1c);
-    pView->m_AllocatedBytes += pView->m_VertexCount * 0x1c;
-    pVertex = pView->m_pVertices;
-    for (i = 0; i < pView->m_VertexCount; ++i) {
-        pStream->Read(pVertex->ours_positionOrVector00, 12);
-        pStream->Read(&pVertex->ours_payload14[0], 1);
-        pStream->Read(&pVertex->ours_payload14[1], 1);
-        pStream->Read(&pVertex->ours_payload14[2], 1);
-        pStream->Read(&pVertex->ours_payload14[3], 1);
-        pStream->Read(&pVertex->ours_payload18, 2);
-        pStream->Read(&pVertex->ours_payload1a, 2);
+    pStream->Read(&pView->m_nVerts, 4);
+    pStream->Read(&pView->m_nBaseVerts, 4);
+    pView->m_pVerts = (ModelVert_t *)dalloc(pView->m_nVerts * 0x1c);
+    pView->m_GeometryMemory += pView->m_nVerts * 0x1c;
+    pVertex = pView->m_pVerts;
+    for (i = 0; i < pView->m_nVerts; ++i) {
+        pStream->Read(pVertex->m_Pos, 12);
+        pStream->Read(&pVertex->m_Normal[0], 1);
+        pStream->Read(&pVertex->m_Normal[1], 1);
+        pStream->Read(&pVertex->m_Normal[2], 1);
+        pStream->Read(&pVertex->m_iNode, 1);
+        pStream->Read(&pVertex->m_iReplaced0, 2);
+        pStream->Read(&pVertex->m_iReplaced1, 2);
         ++pVertex;
     }
 
-    unsigned long triangleCount = pView->m_TriangleCount;
-    pFace = pView->m_pFaces;
+    unsigned long triangleCount = pView->m_nTris;
+    pFace = pView->m_pTris;
     for (i = 0; i < triangleCount; ++i) {
-        pFace->ours_nodeSelector09 =
-            pView->m_pVertices[pFace->m_VertexIndices[0]].ours_payload14[3];
+        pFace->m_iNode =
+            pView->m_pVerts[pFace->m_Indices[0]].m_iNode;
         ++pFace;
     }
 }
 
-// Shogo Linux name. Recursive node reader at Client.exe 0x36c30 /
-// Server.dll 0x1415e. It makes no allocation/error checks; the outer Model
-// wrapper observes DStream errors only after the complete InternalLoad path.
+// Reads a node and its children. Client.exe 0x36c30 / Server.dll 0x1415e.
+// No error checks: model_Load looks at the stream status after the whole load.
 static void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
 {
     char name[0x1f4];
     unsigned long childBytes;
-    OursModelNodeOwnerView *pOwner = (OursModelNodeOwnerView *)pModel;
+    ModelNodeOwnerView *pOwner = (ModelNodeOwnerView *)pModel;
     unsigned long i;
 
-    pStream->Read(&pNode->ours_data04[0], 0x0c);
-    pStream->Read(&pNode->ours_data10[0], 0x0c);
+    pStream->Read(&pNode->m_MinBounds, 0x0c);
+    pStream->Read(&pNode->m_MaxBounds, 0x0c);
     pStream->ReadString(name, sizeof(name));
     pNode->m_pName = model_AddToStringList(pModel, name);
     pStream->Read(&pNode->m_NodeIndex, 2);
     pStream->Read(&pNode->m_Flags, 1);
-    pStream->Read(&pNode->ours_wordCount24, 4);
-    pNode->ours_wordArray20 = (WORD *)dalloc(pNode->ours_wordCount24 * 2);
-    pStream->Read(pNode->ours_wordArray20, pNode->ours_wordCount24 * 2);
-    pStream->Read(&pNode->m_ChildCount, 4);
+    pStream->Read(&pNode->m_nDeformVerts, 4);
+    pNode->m_pDeformVerts = (WORD *)dalloc(pNode->m_nDeformVerts * 2);
+    pStream->Read(pNode->m_pDeformVerts, pNode->m_nDeformVerts * 2);
+    pStream->Read(&pNode->m_nChildren, 4);
 
-    childBytes = pNode->m_ChildCount * 0x38;
+    childBytes = pNode->m_nChildren * 0x38;
     pNode->m_pChildren = (ModelNode *)dalloc(childBytes);
-    pOwner->m_AllocatedBytes += childBytes;
+    pOwner->m_GeometryMemory += childBytes;
     memset(pNode->m_pChildren, 0, childBytes);
-    for (i = 0; i < pNode->m_ChildCount; ++i)
+    for (i = 0; i < pNode->m_nChildren; ++i)
         model_LoadNode(pModel, &pNode->m_pChildren[i], pStream);
 }
 
@@ -179,31 +164,30 @@ static void model_LoadAnimNode(Model *pModel,
     unsigned long i, size;
     ModelLoadView *modelView = (ModelLoadView *)pModel;
 
-    pNode->m_pAnimation = pAnimation;
-    pNode->m_pModelNode = pModelNode;
+    pNode->m_pAnim = pAnimation;
+    pNode->m_pNode = pModelNode;
     pNode->m_pParent = pParent;
 
-    // Native order (both images): key records first, then the vertex block (3 bytes per vertex
-    // per key), then the two vectors. DStream results are ignored.
-    pNode->ours_keyData28 = dalloc(pAnimation->m_KeyCount * 0x1c);
-    for (i = 0; i < pAnimation->m_KeyCount; ++i)
-        pStream->Read((char *)pNode->ours_keyData28 + i * 0x1c, 0x1c);
+    // Key frames, then 3 bytes per deforming vertex per key frame, then scale and translation.
+    pNode->m_pKeyFrames = dalloc(pAnimation->m_nKeyFrames * 0x1c);
+    for (i = 0; i < pAnimation->m_nKeyFrames; ++i)
+        pStream->Read((char *)pNode->m_pKeyFrames + i * 0x1c, 0x1c);
 
-    size = pNode->m_pModelNode->ours_word24 * pNode->m_pAnimation->m_KeyCount * 3;
-    pNode->ours_vertexData08 = dalloc(size);
-    pStream->Read(pNode->ours_vertexData08, size);
-    pStream->Read(pNode->ours_vector10, 12);
-    pStream->Read(pNode->ours_vector1c, 12);
+    size = pNode->m_pNode->m_nDeformVerts * pNode->m_pAnim->m_nKeyFrames * 3;
+    pNode->m_pDeformVerts = dalloc(size);
+    pStream->Read(pNode->m_pDeformVerts, size);
+    pStream->Read(pNode->m_Scale, 12);
+    pStream->Read(pNode->m_Translation, 12);
 
-    modelView->m_AnimationMemory += 0x34;
-    modelView->m_AnimationMemory += pAnimation->m_KeyCount * 0x1c + size;
+    modelView->m_AnimationMemory += sizeof(AnimNodeAnimationView);
+    modelView->m_AnimationMemory += pAnimation->m_nKeyFrames * 0x1c + size;
 
-    if (pModelNode->m_ChildCount) {
-        pNode->m_pChildren = (AnimNodeAnimationView *)dalloc(pModelNode->m_ChildCount * 0x34);
-        memset(pNode->m_pChildren, 0, pModelNode->m_ChildCount * 0x34);
-        for (i = 0; i < pModelNode->m_ChildCount; ++i) {
+    if (pModelNode->m_nChildren) {
+        pNode->m_pChildren = (AnimNodeAnimationView *)dalloc(pModelNode->m_nChildren * sizeof(AnimNodeAnimationView));
+        memset(pNode->m_pChildren, 0, pModelNode->m_nChildren * sizeof(AnimNodeAnimationView));
+        for (i = 0; i < pModelNode->m_nChildren; ++i) {
             model_LoadAnimNode(pModel, pAnimation,
-                (AnimNodeAnimationView *)((char *)pNode->m_pChildren + i * 0x34),
+                (AnimNodeAnimationView *)((char *)pNode->m_pChildren + i * sizeof(AnimNodeAnimationView)),
                 pNode,
                 (ModelNodeAnimationView *)((char *)pModelNode->m_pChildren + i * 0x38),
                 pStream);
@@ -211,8 +195,7 @@ static void model_LoadAnimNode(Model *pModel,
     }
 }
 
-// Client.exe 0x36d60, called as (Model*, ModelAnim*, DStream*).
-// No return/failure branch exists here; the outer loader checks ErrorStatus.
+// Reads one animation: name, length, bounds, key frames and node tree. Client.exe 0x36d60.
 static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
 {
     char name[0x1f5];
@@ -223,52 +206,45 @@ static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
 
     pStream->ReadString(name, sizeof(name));
     animation->m_pName = model_AddToStringList(pModel, name);
-    pStream->Read(&animation->ours_unknown04, 4);
+    pStream->Read(&animation->m_AnimLength, 4);
     pStream->Read(&animation->m_MinBounds, 12);
     pStream->Read(&animation->m_MaxBounds, 12);
 
-    // Shogo22beta /Od loader independently exposes this branch-owned VEC_MAG
-    // source form: comparison, then separate magnitude and store on each path.
+    // The radius is the longer of the two bound vectors.
     if (VEC_MAGSQR(animation->m_MinBounds) > VEC_MAGSQR(animation->m_MaxBounds))
         animation->m_Radius = VEC_MAG(animation->m_MinBounds);
     else
         animation->m_Radius = VEC_MAG(animation->m_MaxBounds);
 
-    pStream->Read(&animation->m_KeyCount, 4);
-    keyBytes = animation->m_KeyCount * 0x2c;
-    animation->m_pKeyFrames = (ModelAnimKeyFrameView *)dalloc(keyBytes);
+    pStream->Read(&animation->m_nKeyFrames, 4);
+    keyBytes = animation->m_nKeyFrames * sizeof(ModelAnimKeyFrameView);
+    animation->m_KeyFrames = (ModelAnimKeyFrameView *)dalloc(keyBytes);
     modelView->m_AnimationMemory += keyBytes;
-    for (i = 0; i < animation->m_KeyCount; ++i) {
-        // OURS: key address read through the pRecord parameter (not the local animation);
-        // measured operand order for Server.dll 0x1424d and Client.exe 0x36d60.
-        keys = &((ModelLoadAnimationView *)pRecord)->m_pKeyFrames[i];
+    for (i = 0; i < animation->m_nKeyFrames; ++i) {
+        // Read through pRecord, not animation: the code depends on it.
+        keys = &((ModelLoadAnimationView *)pRecord)->m_KeyFrames[i];
         pStream->Read(&keys->m_Time, 4);
         pStream->Read(&keys->m_MinBounds, 12);
         pStream->Read(&keys->m_MaxBounds, 12);
         pStream->ReadString(name, sizeof(name));
         keys->m_pString = model_AddToStringList(pModel, name);
-        keys->ours_type20 = 0;
-        // Native code leaves +21..+2b as returned by dalloc.
+        keys->m_Type = 0;       // position key; the callback fields are left unset
     }
 
-    if (animation->m_KeyCount) {
-        // Native B2 selects the farther signed extent of the first key per
-        // component. Shogo names its three-vector API model_GetDimsFromBounding.
-        keys = animation->m_pKeyFrames;
-        animation->m_Dimensions.x = DMAX(-keys->m_MinBounds.x, keys->m_MaxBounds.x);
-        animation->m_Dimensions.y = DMAX(-keys->m_MinBounds.y, keys->m_MaxBounds.y);
-        animation->m_Dimensions.z = DMAX(-keys->m_MinBounds.z, keys->m_MaxBounds.z);
+    if (animation->m_nKeyFrames) {
+        // The dims are the farther extent of the first key frame on each axis.
+        keys = animation->m_KeyFrames;
+        animation->m_vDims.x = DMAX(-keys->m_MinBounds.x, keys->m_MaxBounds.x);
+        animation->m_vDims.y = DMAX(-keys->m_MinBounds.y, keys->m_MaxBounds.y);
+        animation->m_vDims.z = DMAX(-keys->m_MinBounds.z, keys->m_MaxBounds.z);
     }
 
-    // The native root call uses Model+0x48 and the embedded AnimNode at +0x40;
-    // null parent is stored at AnimNode+0x2c. The first helper parameter is
-    // the owning Model and is also passed unchanged by this source rendition.
     model_LoadAnimNode(pModel, animation,
-        (AnimNodeAnimationView *)((ModelLoadAnimationView *)pRecord)->ours_root40, 0,
+        (AnimNodeAnimationView *)((ModelLoadAnimationView *)pRecord)->m_RootNode, 0,
         (ModelNodeAnimationView *)((ModelLoadView *)pModel)->m_RootNode, pStream);
 }
 
-// Shogo Linux name (DStream *, char *). OURS: the scan shape is back-evolved from AVP2 FindSection and the released DStream API.
+// Seeks to a named section of the file; each section header holds the offset of the next.
 static int model_SeekToSection(DStream *stream, char *sectionName)
 {
     char name[256];
@@ -286,36 +262,30 @@ static int model_SeekToSection(DStream *stream, char *sectionName)
     return 0;
 }
 
-// Shogo Linux name. Postprocesses the model's 0x1c-byte vertex records for Client.exe
-// 0x36070. It copies three 8-byte source pairs per 10-byte triangle row into
-// vertex offsets +0x0c/+0x10, then resolves the remaining records through the
-// two 16-bit indices at each record's +0x18/+0x1a. Field meanings stay local.
+// Gives every vertex the skin coordinates of a triangle corner that uses it. The vertices added for LOD
+// (from m_nBaseVerts on) copy the coordinates of the vertex they replace. Client.exe 0x36070.
 void model_SetDefaultTCoords(Model *pModel)
 {
-    OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
+    ModelGeometryView *pView = (ModelGeometryView *)pModel;
     unsigned long i, j;
-    float *coords = pView->m_pFaceUVs;
+    float *coords = pView->m_pTriUVs;
 
-    // BINARY_GUIDED: each store indexes the owner again. Native Server+Client
-    // both reload the vertex base and face index between the two stores.
-    for (i = 0; i < pView->m_TriangleCount; ++i) {
-        // OURS: face index base read through the pModel parameter; measured for Server.dll
-        // 0x13800 and Client.exe 0x36070.
-        WORD *indices = ((OursModelGeometryView *)pModel)->m_pFaces[i].m_VertexIndices;
+    for (i = 0; i < pView->m_nTris; ++i) {
+        // Read through pModel, not pView: the code depends on it.
+        WORD *indices = ((ModelGeometryView *)pModel)->m_pTris[i].m_Indices;
         for (j = 0; j < 3; ++j) {
-            pView->m_pVertices[*indices].ours_u0c = coords[0];
-            pView->m_pVertices[*indices].ours_v10 = coords[1];
-            // OURS: coordinate advance is emitted before the index advance in native Client.exe 0x36070.
+            pView->m_pVerts[*indices].m_U = coords[0];
+            pView->m_pVerts[*indices].m_V = coords[1];
             coords += 2;
             ++indices;
         }
     }
 
-    for (i = pView->ours_relatedCount9c; i < pView->m_VertexCount; ++i) {
-        pView->m_pVertices[i].ours_u0c =
-            pView->m_pVertices[pView->m_pVertices[i].ours_payload18].ours_u0c;
-        pView->m_pVertices[i].ours_v10 =
-            pView->m_pVertices[pView->m_pVertices[i].ours_payload18].ours_v10;
+    for (i = pView->m_nBaseVerts; i < pView->m_nVerts; ++i) {
+        pView->m_pVerts[i].m_U =
+            pView->m_pVerts[pView->m_pVerts[i].m_iReplaced0].m_U;
+        pView->m_pVerts[i].m_V =
+            pView->m_pVerts[pView->m_pVerts[i].m_iReplaced0].m_V;
     }
 }
 
@@ -326,14 +296,13 @@ void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArra
 void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
 void model_BuildTransformList(ModelAnimArrayStorageView *p);
 
-// Shogo-supported native name/signature. Header magic/sections come from the
-// Blood II v6 stream; AVP2 v9-v12 provides ancestry only, not format substitution.
+// Loads a "MonolithExport Model File v6" file. AVP2 reads later versions (v9-v12) of the format.
 static int model_InternalLoad(Model *pModel, DStream *pStream)
 {
     char header[100], command[500];
     unsigned long i;
     unsigned short triangleIndex;
-    // Server.dll 0x13906; Client.exe 0x361e0. Keep field accesses through the model parameter.
+    // Server.dll 0x13906; Client.exe 0x361e0. Fields must be reached through pModel.
     if (!model_SeekToSection(pStream, "Header")) return 0;
     pStream->ReadString(header, sizeof(header));
     if (strcmp(header, "MonolithExport Model File v6")) return 0;
@@ -350,68 +319,61 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     model_BuildDNodeList((ModelFlaggedNodeOwnerView *)pModel);
     model_BuildTransformList((ModelAnimArrayStorageView *)pModel);
     if (!model_SeekToSection(pStream, "Animation")) return 0;
-    *pStream >> ((ModelLoadView *)pModel)->m_AnimationCount;
-    // Native owner reads occur again after each allocator or loader call.
-    // These calls can change the record pointer/count; no cached-size contract
-    // has been established for the original API.
-    ((ModelLoadView *)pModel)->m_pAnimations = (ModelLoadAnimationView *)dalloc(
-        ((ModelLoadView *)pModel)->m_AnimationCount * sizeof(ModelLoadAnimationView));
-    memset(((ModelLoadView *)pModel)->m_pAnimations, 0,
-        ((ModelLoadView *)pModel)->m_AnimationCount * sizeof(ModelLoadAnimationView));
+    *pStream >> ((ModelLoadView *)pModel)->m_nAnims;
+    ((ModelLoadView *)pModel)->m_Anims = (ModelLoadAnimationView *)dalloc(
+        ((ModelLoadView *)pModel)->m_nAnims * sizeof(ModelLoadAnimationView));
+    memset(((ModelLoadView *)pModel)->m_Anims, 0,
+        ((ModelLoadView *)pModel)->m_nAnims * sizeof(ModelLoadAnimationView));
     ((ModelLoadView *)pModel)->m_AnimationMemory +=
-        ((ModelLoadView *)pModel)->m_AnimationCount * sizeof(ModelLoadAnimationView);
-    for (i=0; i < ((ModelLoadView *)pModel)->m_AnimationCount; ++i) {
-        model_LoadAnim(pModel, &((ModelLoadView *)pModel)->m_pAnimations[i], pStream);
+        ((ModelLoadView *)pModel)->m_nAnims * sizeof(ModelLoadAnimationView);
+    for (i=0; i < ((ModelLoadView *)pModel)->m_nAnims; ++i) {
+        model_LoadAnim(pModel, &((ModelLoadView *)pModel)->m_Anims[i], pStream);
         model_BuildAnimNodeList((ModelNodeArrayCountView *)pModel,
-            (ModelNodeArrayOwnerView *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
+            (ModelNodeArrayOwnerView *)&((ModelLoadView *)pModel)->m_Anims[i]);
         model_BuildAnimDNodeList((ModelAnimNodeOwnerView *)pModel,
-            (ModelAnimNodeTableView *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
+            (ModelAnimNodeTableView *)&((ModelLoadView *)pModel)->m_Anims[i]);
     }
-    ((ModelLoadView *)pModel)->ours_workac = dalloc(((ModelLoadView *)pModel)->m_TriangleCount * 24);
-    ((ModelLoadView *)pModel)->m_GeometryMemory += ((ModelLoadView *)pModel)->m_TriangleCount * 24;
+    ((ModelLoadView *)pModel)->m_pSkinCoords = dalloc(((ModelLoadView *)pModel)->m_nTris * 24);
+    ((ModelLoadView *)pModel)->m_GeometryMemory += ((ModelLoadView *)pModel)->m_nTris * 24;
     model_GetSkinCoordinates(pModel, 0, 0);
-    // The original native loader stores x, y, then z. Use the released
-    // LT1 vector initialization API rather than a reconstructed assignment chain.
+    // The model bounds are the union of the animation bounds.
     VEC_SET(((ModelLoadView *)pModel)->m_MinBounds, 200.0f, 200.0f, 200.0f);
     VEC_NEGATE(((ModelLoadView *)pModel)->m_MaxBounds, ((ModelLoadView *)pModel)->m_MinBounds);
-    for (i=0; i < ((ModelLoadView *)pModel)->m_AnimationCount; ++i) {
-        // Original /Od loader accesses the owner array afresh for each bound
-        // component. The genuine released macros express that source API.
-        VEC_MIN(((ModelLoadView *)pModel)->m_MinBounds, ((ModelLoadView *)pModel)->m_MinBounds, ((ModelLoadView *)pModel)->m_pAnimations[i].m_MinBounds);
-        VEC_MAX(((ModelLoadView *)pModel)->m_MaxBounds, ((ModelLoadView *)pModel)->m_MaxBounds, ((ModelLoadView *)pModel)->m_pAnimations[i].m_MaxBounds);
+    for (i=0; i < ((ModelLoadView *)pModel)->m_nAnims; ++i) {
+        VEC_MIN(((ModelLoadView *)pModel)->m_MinBounds, ((ModelLoadView *)pModel)->m_MinBounds, ((ModelLoadView *)pModel)->m_Anims[i].m_MinBounds);
+        VEC_MAX(((ModelLoadView *)pModel)->m_MaxBounds, ((ModelLoadView *)pModel)->m_MaxBounds, ((ModelLoadView *)pModel)->m_Anims[i].m_MaxBounds);
     }
     if (VEC_MAGSQR(((ModelLoadView *)pModel)->m_MinBounds) > VEC_MAGSQR(((ModelLoadView *)pModel)->m_MaxBounds))
         ((ModelLoadView *)pModel)->m_Radius = VEC_MAG(((ModelLoadView *)pModel)->m_MinBounds);
     else
         ((ModelLoadView *)pModel)->m_Radius = VEC_MAG(((ModelLoadView *)pModel)->m_MaxBounds);
     if (model_SeekToSection(pStream, "AnimDims")) {
-        for (i=0; i < ((ModelLoadView *)pModel)->m_AnimationCount; ++i)
-            pStream->Read(&((ModelLoadView *)pModel)->m_pAnimations[i].m_Dimensions, 12);
+        for (i=0; i < ((ModelLoadView *)pModel)->m_nAnims; ++i)
+            pStream->Read(&((ModelLoadView *)pModel)->m_Anims[i].m_vDims, 12);
     }
     if (model_SeekToSection(pStream, "TriStrips")) {
-        *pStream >> ((ModelLoadView *)pModel)->ours_stripIndexCounte8;
-        ((ModelLoadView *)pModel)->ours_stripse4 = (unsigned short *)dalloc(((ModelLoadView *)pModel)->ours_stripIndexCounte8 * 2);
-        pStream->Read(((ModelLoadView *)pModel)->ours_stripse4, ((ModelLoadView *)pModel)->ours_stripIndexCounte8 * 2);
-        *pStream >> ((ModelLoadView *)pModel)->ours_stripCounte0;
-        ((ModelLoadView *)pModel)->ours_stripLengthsdc = (unsigned long *)dalloc(((ModelLoadView *)pModel)->ours_stripCounte0 * 4);
-        pStream->Read(((ModelLoadView *)pModel)->ours_stripLengthsdc, ((ModelLoadView *)pModel)->ours_stripCounte0 * 4);
-        *pStream >> ((ModelLoadView *)pModel)->ours_stripTriangleCountf0;
-        ((ModelLoadView *)pModel)->ours_stripTrianglesec = (void **)dalloc(((ModelLoadView *)pModel)->ours_stripTriangleCountf0 * 4);
-        for (i=0; i < ((ModelLoadView *)pModel)->ours_stripTriangleCountf0; ++i) {
+        *pStream >> ((ModelLoadView *)pModel)->m_nStripIndices;
+        ((ModelLoadView *)pModel)->m_pStripIndices = (unsigned short *)dalloc(((ModelLoadView *)pModel)->m_nStripIndices * 2);
+        pStream->Read(((ModelLoadView *)pModel)->m_pStripIndices, ((ModelLoadView *)pModel)->m_nStripIndices * 2);
+        *pStream >> ((ModelLoadView *)pModel)->m_nStrips;
+        ((ModelLoadView *)pModel)->m_pStripLengths = (unsigned long *)dalloc(((ModelLoadView *)pModel)->m_nStrips * 4);
+        pStream->Read(((ModelLoadView *)pModel)->m_pStripLengths, ((ModelLoadView *)pModel)->m_nStrips * 4);
+        *pStream >> ((ModelLoadView *)pModel)->m_nStripTris;
+        ((ModelLoadView *)pModel)->m_pStripTris = (void **)dalloc(((ModelLoadView *)pModel)->m_nStripTris * 4);
+        for (i=0; i < ((ModelLoadView *)pModel)->m_nStripTris; ++i) {
             *pStream >> triangleIndex;
-            ((ModelLoadView *)pModel)->ours_stripTrianglesec[i] = ((ModelLoadView *)pModel)->ours_trianglesa4 + triangleIndex * 5;
+            ((ModelLoadView *)pModel)->m_pStripTris[i] = ((ModelLoadView *)pModel)->m_pTris + triangleIndex * 5;
         }
-        for (i=0; i < ((ModelLoadView *)pModel)->ours_baseVertexCount9c; ++i) {
-            pStream->Read(((ModelLoadView *)pModel)->m_pVertices + i*28 + 12, 4);
-            pStream->Read(((ModelLoadView *)pModel)->m_pVertices + i*28 + 16, 4);
+        for (i=0; i < ((ModelLoadView *)pModel)->m_nBaseVerts; ++i) {
+            pStream->Read(&((ModelVert_t *)((ModelLoadView *)pModel)->m_pVerts)[i].m_U, 4);
+            pStream->Read(&((ModelVert_t *)((ModelLoadView *)pModel)->m_pVerts)[i].m_V, 4);
         }
     }
     model_SetDefaultTCoords(pModel);
     return 1;
 }
 
-// Shogo Linux name. Failure cleanup
-// intentionally keeps the original counter subtraction even before success.
+// Returns 0 on a bad file or a stream error.
 Model *model_Load(DStream *pStream)
 {
     Model *pModel = (Model *)model_Create();
@@ -426,49 +388,48 @@ Model *model_Load(DStream *pStream)
 #include "nexus.h"
 
 // OURS: storage view used to express observed offsets, not a recovered class declaration.
+// A Model, as model_Create sets its defaults.
 struct ModelInit {
-    char pad0[8]; // OURS: leading bytes, meaning unknown.
-    ModelInit *self; // OURS: pointer field at +0x08, type/meaning inferred from self value.
-    char *filename; // OURS: pointer field at +0x0c; receives g_EmptyString.
-    unsigned long allocation; // OURS: dalloc size accounting word at +0x10, observed += 0xfc.
-    unsigned long zero14; // OURS: zeroed field at +0x14, purpose unknown.
-    float bounds[6]; // OURS: six float fields at +0x18..+0x2c; bounds meaning inferred.
-    char pad30[4]; // OURS: padding/unknown bytes.
+    char pad0[8];
+    ModelInit *m_pLinkData;
+    char *m_pFilename;
+    unsigned long m_GeometryMemory;
+    unsigned long m_AnimationMemory;
+    float bounds[6];
+    char pad30[4];
     Nexus m_Nexus; // +0x34: released basetypes_de.h Nexus (leech head + user data "set in nexus_Init").
-    char pad40[0x74]; // OURS: unmodeled bytes.
-    float radius; // OURS: float at +0xb4; semantic name uncertain.
-    float count; // OURS: observed 7.0f at +0xb8; field meaning uncertain.
-    unsigned long tag; // OURS: observed 0x48435000 at +0xbc; stored type uncertain.
-    float padding0; // OURS: observed zero float at +0xc0; semantic name uncertain.
-    char padc4[0x0c]; // OURS: unmodeled bytes.
-    char *secondFilename; // OURS: pointer field at +0xd0; receives g_EmptyString.
-    char padD4[4]; // OURS: unmodeled bytes.
-    float radius2; // OURS: observed 500.0f at +0xd8; semantic name uncertain.
-    char padDC[0x20]; // OURS: remaining zeroed bytes through object size 0xfc.
+    char pad40[0x74];
+    float m_LODStartDistance;
+    float m_LODIncrement;
+    unsigned long m_LODMaxDistance;   // really a float: 200000.0f
+    float m_MipmapDistanceAdd;
+    char padc4[0x0c];
+    char *m_pCommandString;
+    char padD4[4];
+    float m_DrawIndexedDistance;
+    char padDC[0x20];
 };
 
 void *model_Create()
 {
     ModelInit *p = (ModelInit *)dalloc(0xfc);
     memset(p, 0, 0xfc);
-    p->allocation += 0xfc;
-    p->filename = g_EmptyString;
-    p->secondFilename = g_EmptyString;
-    p->self = p;
+    p->m_GeometryMemory += 0xfc;
+    p->m_pFilename = g_EmptyString;
+    p->m_pCommandString = g_EmptyString;
+    p->m_pLinkData = p;
     p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
     p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
-    p->radius = 200.0f;
-    p->count = 7.0f;
-    p->tag = 0x48435000;
-    p->padding0 = 0.0f;
-    p->radius2 = 500.0f;
+    p->m_LODStartDistance = 200.0f;
+    p->m_LODIncrement = 7.0f;
+    p->m_LODMaxDistance = 0x48435000;
+    p->m_MipmapDistanceAdd = 0.0f;
+    p->m_DrawIndexedDistance = 500.0f;
     nexus_Init(&p->m_Nexus, p);
     return p;
 }
 
-// Client.exe 0x37220. This preserves native cleanup order and
-// accounting, including counter subtraction when the wrapper is cleaning a
-// partially loaded model after an earlier failure.
+// Client.exe 0x37220.
 void model_Destroy(Model *pModel)
 {
     unsigned long i;
@@ -476,10 +437,9 @@ void model_Destroy(Model *pModel)
     ModelStringNodeCleanupView *stringNode, *nextStringNode;
 
     nexus_Term(&p->m_Nexus);
-    for (i = 0; i < p->m_AnimationCount; ++i)
-        // OURS: animation base read through the pModel parameter; measured operand order for
-        // Server.dll 0x1462f and Client.exe 0x37220.
-        model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
+    for (i = 0; i < p->m_nAnims; ++i)
+        // Read through pModel, not p: the code depends on it.
+        model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->m_Anims[i]);
     model_DestroyNode((ModelCleanupView *)((ModelLoadView *)pModel)->m_RootNode);
 
     stringNode = (ModelStringNodeCleanupView *)p->m_StringList;
@@ -489,47 +449,45 @@ void model_Destroy(Model *pModel)
         stringNode = nextStringNode;
     }
 
-    if (p->m_pAnimations) dfree(p->m_pAnimations);
-    if (p->ours_uvsa8) dfree(p->ours_uvsa8);
-    if (p->ours_workac) dfree(p->ours_workac);
-    if (p->m_pVertices) dfree(p->m_pVertices);
+    if (p->m_Anims) dfree(p->m_Anims);
+    if (p->m_pTriUVs) dfree(p->m_pTriUVs);
+    if (p->m_pSkinCoords) dfree(p->m_pSkinCoords);
+    if (p->m_pVerts) dfree(p->m_pVerts);
     if (p->m_FlatNodeList) dfree(p->m_FlatNodeList);
-    if (p->ours_flaggedNodes88) dfree(p->ours_flaggedNodes88);
-    if (p->ours_trianglesa4) dfree(p->ours_trianglesa4);
-    if (p->m_pMatrices) dfree(p->m_pMatrices);
-    if (p->ours_lodsc4) dfree(p->ours_lodsc4);
-    if (p->ours_stripse4) dfree(p->ours_stripse4);
-    if (p->ours_stripLengthsdc) dfree(p->ours_stripLengthsdc);
-    if (p->ours_stripTrianglesec) dfree(p->ours_stripTrianglesec);
+    if (p->m_DNodeList) dfree(p->m_DNodeList);
+    if (p->m_pTris) dfree(p->m_pTris);
+    if (p->m_pTransforms) dfree(p->m_pTransforms);
+    if (p->m_pLODVertStarts) dfree(p->m_pLODVertStarts);
+    if (p->m_pStripIndices) dfree(p->m_pStripIndices);
+    if (p->m_pStripLengths) dfree(p->m_pStripLengths);
+    if (p->m_pStripTris) dfree(p->m_pStripTris);
 
-    // Client globals 0x490e60/0x490e64 are decremented before freeing Model.
-    // On failed loads they may not have been incremented yet; this native
-    // underflow behavior is retained as observed.
+    // Note: after a failed load these totals were never added, so they drop too low.
     g_ModelGeometryMemory -= p->m_GeometryMemory;
     g_ModelAnimationMemory -= p->m_AnimationMemory;
     dfree(pModel);
 }
 
-// OURS: recursive cleanup helper; the observed fields are named by offset only.
+// A ModelNode as model_DestroyNode sees it.
 struct ModelCleanupView {
     char pad00[0x20];
-    void *ours_pointer20;
-    unsigned long ours_word24;
+    void *m_pDeformVerts;
+    unsigned long m_nDeformVerts;
     char pad28[8];
     ModelCleanupView *m_pChildren;
-    unsigned long m_ChildCount;
+    unsigned long m_nChildren;
 };
 
 void model_DestroyNode(ModelCleanupView *p)
 {
     unsigned long i;
-    if (p->ours_pointer20) {
-        dfree(p->ours_pointer20);
-        p->ours_pointer20 = 0;
+    if (p->m_pDeformVerts) {
+        dfree(p->m_pDeformVerts);
+        p->m_pDeformVerts = 0;
     }
-    p->ours_word24 = 0;
+    p->m_nDeformVerts = 0;
     if (p->m_pChildren) {
-        for (i = 0; i < p->m_ChildCount; ++i) {
+        for (i = 0; i < p->m_nChildren; ++i) {
             model_DestroyNode(&p->m_pChildren[i]);
         }
         dfree(p->m_pChildren);
@@ -539,28 +497,28 @@ void model_DestroyNode(ModelCleanupView *p)
 void model_DestroyAnimNode(ModelNodeStorageView *p)
 {
     unsigned long i;
-    if (p->ours_storage28) {
-        dfree(p->ours_storage28);
-        p->ours_storage28 = 0;
+    if (p->m_pKeyFrames) {
+        dfree(p->m_pKeyFrames);
+        p->m_pKeyFrames = 0;
     }
-    if (p->ours_storage08) {
-        dfree(p->ours_storage08);
-        p->ours_storage08 = 0;
+    if (p->m_pDeformVerts) {
+        dfree(p->m_pDeformVerts);
+        p->m_pDeformVerts = 0;
     }
     if (p->m_pChildren) {
         i = 0;
-        if (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->m_ChildCount) {
+        if (i < ((ModelNodeStorageOwnerView *)p->m_pNode)->m_nChildren) {
             do {
                 model_DestroyAnimNode(&p->m_pChildren[i]);
                 ++i;
-            } while (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->m_ChildCount);
+            } while (i < ((ModelNodeStorageOwnerView *)p->m_pNode)->m_nChildren);
         }
         dfree(p->m_pChildren);
         p->m_pChildren = 0;
     }
 }
 
-// OURS counter names; native defining TU uncertain, loader owns updates in both images.
+// Memory totals of all loaded models.
 unsigned long g_ModelGeometryMemory=0, g_ModelAnimationMemory=0;
 
 static unsigned long model_CalcNumNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
@@ -568,21 +526,20 @@ static unsigned long model_CalcNumNodes(ModelFlaggedNodeView *node, unsigned lon
     unsigned long count;
     unsigned long i;
     count = 1;
-    if (flagsOnly && !(node->m_Flags & 4))
+    if (flagsOnly && !(node->m_Flags & MNODE_DEFORM))
         count = 0;
     i = 0;
-    if (i < node->m_ChildCount) {
+    if (i < node->m_nChildren) {
         do {
             count += model_CalcNumNodes(
                 (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), flagsOnly);
             ++i;
-        } while (i < node->m_ChildCount);
+        } while (i < node->m_nChildren);
     }
     return count;
 }
 
-// OURS: all-node pointer-table fill for the 0x38-byte ModelNode view reached
-// from Model+0x48. This is distinct from the 0x34-byte helper views.
+// Fills the flat node list and numbers the nodes in traversal order.
 static void model_FillNodeList(ModelFlaggedNodeOwnerView *owner,
                         ModelFlaggedNodeView *node, unsigned long *index)
 {
@@ -592,67 +549,64 @@ static void model_FillNodeList(ModelFlaggedNodeOwnerView *owner,
     ++*index;
 
     i = 0;
-    if (i < node->m_ChildCount) {
+    if (i < node->m_nChildren) {
         do {
             ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
                 ((unsigned char *)node->m_pChildren + i * 0x38);
             model_FillNodeList(owner, child, index);
             ++i;
-        } while (i < node->m_ChildCount);
+        } while (i < node->m_nChildren);
     }
 }
 
 static void model_FillDNodeList(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    if (node->m_Flags & 4) {
-        ((void **)owner->m_pFlaggedNodes)[*index] = node;
+    if (node->m_Flags & MNODE_DEFORM) {
+        ((void **)owner->m_DNodeList)[*index] = node;
         ++*index;
     }
     i = 0;
-    if (i < node->m_ChildCount) {
+    if (i < node->m_nChildren) {
         do {
             model_FillDNodeList(owner,
                 (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), index);
             ++i;
-        } while (i < node->m_ChildCount);
+        } while (i < node->m_nChildren);
     }
 }
 
-// Recursive node-pointer fill (Shogo Linux name).
-// Server.dll 0x14a3e; Client.exe 0x37700.
+// Fills an animation's flat node list, in the order of the model's. Server.dll 0x14a3e; Client.exe 0x37700.
 static void model_FillAnimNodeList(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
 {
     unsigned long i = 0;
     owner->m_pNodes[*index] = node;
     ++*index;
-    if (((ModelNodeStorageOwnerView *)node->ours_owner00)->m_ChildCount <= 0) return;
+    if (((ModelNodeStorageOwnerView *)node->m_pNode)->m_nChildren <= 0) return;
     do {
-        model_FillAnimNodeList(owner, (ModelNodeStorageView *)((char *)node->m_pChildren + i * 0x34), index);
+        model_FillAnimNodeList(owner, (ModelNodeStorageView *)((char *)node->m_pChildren + i * sizeof(AnimNodeAnimationView)), index);
         ++i;
-    } while (i < ((ModelNodeStorageOwnerView *)node->ours_owner00)->m_ChildCount);
+    } while (i < ((ModelNodeStorageOwnerView *)node->m_pNode)->m_nChildren);
 }
 
 static void model_FillAnimDNodeList(void *animation, ModelAnimNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_Flags & 4) {
-        ((ModelAnimNodeTableView *)animation)->ours_table14[*index] = node;
+    if (((ModelAnimModelNodeFlagsView *)node->m_pNode)->m_Flags & MNODE_DEFORM) {
+        ((ModelAnimNodeTableView *)animation)->m_pDNodes[*index] = node;
         ++*index;
     }
     i = 0;
-    if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_ChildCount) {
+    if (i < ((ModelAnimModelNodeFlagsView *)node->m_pNode)->m_nChildren) {
         do {
             model_FillAnimDNodeList(animation,
-                (ModelAnimNodeView *)((char *)node->m_pChildren + i * 0x34), index);
+                (ModelAnimNodeView *)((char *)node->m_pChildren + i * sizeof(AnimNodeAnimationView)), index);
             ++i;
-        } while (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_ChildCount);
+        } while (i < ((ModelAnimModelNodeFlagsView *)node->m_pNode)->m_nChildren);
     }
 }
 
-// OURS: creates the 0x38-byte ModelNode pointer table at Model+0x80.
-// 0x37510 counts all nodes when its flagsOnly argument is zero; 0x37560 fills
-// this table and stores each traversal index at node+0x2c.
+// Builds the flat node list; m_nNodeDWords is the size in DWORDs of one byte per node.
 void model_BuildFlatNodeList(Model *pModel)
 {
     ModelFlaggedNodeOwnerView *owner = (ModelFlaggedNodeOwnerView *)pModel;
@@ -663,31 +617,31 @@ void model_BuildFlatNodeList(Model *pModel)
         dfree(owner->m_FlatNodeList);
         owner->m_FlatNodeList = 0;
     }
-    owner->m_AllNodeCount =
+    owner->m_nNodes =
         model_CalcNumNodes(&owner->m_RootNode, 0);
-    size = owner->m_AllNodeCount * 4;
+    size = owner->m_nNodes * 4;
     owner->m_FlatNodeList = dalloc(size);
-    owner->ours_allocation10 += size;
+    owner->m_GeometryMemory += size;
     index = 0;
     model_FillNodeList(owner, &owner->m_RootNode, &index);
-    ((ModelLoadView *)pModel)->ours_nodeGroups90 =
-        owner->m_AllNodeCount >> 2;
-    if (owner->m_AllNodeCount & 3)
-        ++((ModelLoadView *)pModel)->ours_nodeGroups90;
+    ((ModelLoadView *)pModel)->m_nNodeDWords =
+        owner->m_nNodes >> 2;
+    if (owner->m_nNodes & 3)
+        ++((ModelLoadView *)pModel)->m_nNodeDWords;
 }
 
 void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner)
 {
     unsigned long size;
     unsigned long index;
-    if (owner->m_pFlaggedNodes) {
-        dfree(owner->m_pFlaggedNodes);
-        owner->m_pFlaggedNodes = 0;
+    if (owner->m_DNodeList) {
+        dfree(owner->m_DNodeList);
+        owner->m_DNodeList = 0;
     }
-    owner->m_FlaggedNodeCount = model_CalcNumNodes(&owner->m_RootNode, 1);
-    size = owner->m_AllNodeCount << 2;
-    owner->m_pFlaggedNodes = dalloc(size);
-    owner->ours_allocation10 += size;
+    owner->m_nDNodes = model_CalcNumNodes(&owner->m_RootNode, 1);
+    size = owner->m_nNodes << 2;
+    owner->m_DNodeList = dalloc(size);
+    owner->m_GeometryMemory += size;
     index = 0;
     model_FillDNodeList(owner, &owner->m_RootNode, &index);
 }
@@ -700,38 +654,38 @@ void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArra
         dfree(pOwner->m_pNodes);
         pOwner->m_pNodes = 0;
     }
-    size = pCountOwner->ours_node_count84 << 2;
+    size = pCountOwner->m_nNodes << 2;
     pOwner->m_pNodes = (ModelNodeStorageView **)dalloc(size);
-    pCountOwner->ours_allocation14 += size;
+    pCountOwner->m_AnimationMemory += size;
     index = 0;
-    model_FillAnimNodeList(pOwner, &pOwner->ours_root_node40, &index);
+    model_FillAnimNodeList(pOwner, &pOwner->m_RootNode, &index);
 }
 
 void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
 {
     unsigned long size;
     unsigned long index;
-    if (animation->ours_table14) {
-        dfree(animation->ours_table14);
-        animation->ours_table14 = 0;
+    if (animation->m_pDNodes) {
+        dfree(animation->m_pDNodes);
+        animation->m_pDNodes = 0;
     }
-    size = model->ours_model_node_count8c << 2;
-    animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
-    model->ours_allocation14 += size;
+    size = model->m_nDNodes << 2;
+    animation->m_pDNodes = (ModelAnimNodeView **)dalloc(size);
+    model->m_AnimationMemory += size;
     index = 0;
-    model_FillAnimDNodeList(animation, (ModelAnimNodeView *)((ModelLoadAnimationView *)animation)->ours_root40, &index);
+    model_FillAnimDNodeList(animation, (ModelAnimNodeView *)((ModelLoadAnimationView *)animation)->m_RootNode, &index);
 }
 
 void model_BuildTransformList(ModelAnimArrayStorageView *p)
 {
     unsigned long size;
-    if (p->ours_arrayc8) {
-        dfree(p->ours_arrayc8);
-        p->ours_arrayc8 = 0;
+    if (p->m_pTransforms) {
+        dfree(p->m_pTransforms);
+        p->m_pTransforms = 0;
     }
-    p->ours_countcc = p->ours_count84;
-    size = p->ours_count84 << 6;
-    p->ours_arrayc8 = dalloc(size);
-    p->ours_allocation14 += size;
+    p->m_nTransforms = p->m_nNodes;
+    size = p->m_nNodes << 6;
+    p->m_pTransforms = dalloc(size);
+    p->m_AnimationMemory += size;
 }
 

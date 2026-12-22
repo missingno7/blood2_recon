@@ -246,7 +246,7 @@ void SetupWorldModelDims(WorldModelInstance *pInstance, DMatrix *pTransform)
 	pDims = &pInstance->m_Object.m_Dims;
 
 	// Set its intial dims to the unrotated WorldModel dims.
-	VEC_SUB(*pDims, pInstance->m_pWorldData->m_pOriginalBsp->m_MaxBox, pInstance->m_pWorldData->m_pOriginalBsp->m_MinBox);
+	VEC_SUB(*pDims, pInstance->m_pWorldData->m_pWorldBsp->m_MaxBox, pInstance->m_pWorldData->m_pWorldBsp->m_MinBox);
 	VEC_MULSCALAR(*pDims, *pDims, 0.5f);
 
 	VEC_SET(pts[0], pPos->x+pDims->x, pPos->y+pDims->y, pPos->z+pDims->z);
@@ -594,7 +594,7 @@ inline BOOL DoObjectsIntersect(DObject *pObj1, DObject *pObj2,
 	{
 		*bWorldModel = TRUE;
 
-		if(DoesBoxIntersectBSP(pWorldModel->m_pWorldData->m_pOriginalBsp->m_RootNode, pOtherMinBox, pOtherMaxBox))
+		if(DoesBoxIntersectBSP(pWorldModel->m_pWorldData->m_pWorldBsp->m_RootNode, pOtherMinBox, pOtherMaxBox))
 		{
 			return TRUE;
 		}
@@ -803,7 +803,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// See if the blocker collides with the mover at any point during the move...
 		if(CollideAgainstWorld(pState,
-		(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp, 
+		(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pWorldBsp, 
 		pTestObj,
 		pos1,
 		pos2, 
@@ -865,7 +865,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 
 		// Move the object into the worldobject to see how far it can get...
 		if(CollideAgainstWorld(pState, 
-		(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp, 
+		(ToWorldModel(pTestObj))->m_pWorldData->m_pWorldBsp, 
 		pState->m_pObj,
 		startPos, pos2, 
 		!(pState->m_pObj->m_Flags & FLAG_NOSLIDING),
@@ -1216,14 +1216,14 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 					if(pTestObj->HasWorldModel() && !(pTestObj->m_Flags & FLAG_BOXPHYSICS))
 					{
 						bStopped = CollideAgainstWorld(pState,
-							(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp,
+							(ToWorldModel(pTestObj))->m_pWorldData->m_pWorldBsp,
 							pState->m_pObj, *pState->m_pStartPos, vTempDestPos,
 							FALSE, FALSE);
 					}
 					else if(pState->m_pObj->HasWorldModel() && !(pState->m_pObj->m_Flags & FLAG_BOXPHYSICS))
 					{
 						bStopped = CollideAgainstWorld(pState,
-							(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp,
+							(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pWorldBsp,
 							pTestObj, *pState->m_pStartPos, vTempDestPos,
 							FALSE, FALSE);
 					}
@@ -1612,7 +1612,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 	pTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))
 	return;
 
-	if(!DoesBoxIntersectBSP(((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pOriginalBsp->m_RootNode,
+	if(!DoesBoxIntersectBSP(((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pWorldBsp->m_RootNode,
 	&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
 	return;
 
@@ -1639,7 +1639,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 			VEC_SUB(min, pos1, pTestObj->m_Dims);
 			VEC_ADD(max, pos1, pTestObj->m_Dims);
 
-			if(!DoesBoxIntersectBSP(pWorldData->m_pOriginalBsp->m_RootNode, &min, &max))
+			if(!DoesBoxIntersectBSP(pWorldData->m_pWorldBsp->m_RootNode, &min, &max))
 				break;
 			
 			VEC_ADD(pos1, pos1, dir);
@@ -1650,7 +1650,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 		VEC_COPY(vTemp, pTestObj->m_Velocity);
 		VEC_SUB(pTestObj->m_Velocity, pos2, pos1);
 		bRet = CollideAgainstWorld(pState, 
-			pWorldData->m_pOriginalBsp,
+			pWorldData->m_pWorldBsp,
 			pTestObj,
 			pos1, pos2, 
 			!(pTestObj->m_Flags & FLAG_NOSLIDING),
@@ -1665,7 +1665,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 
 			// If they're still intersecting, this means the world model pushed the object into the world
 			// so send the object a crush message.
-			if(DoesBoxIntersectBSP(pWorldData->m_pOriginalBsp->m_RootNode,
+			if(DoesBoxIntersectBSP(pWorldData->m_pWorldBsp->m_RootNode,
 			&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
 		{
 				pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);

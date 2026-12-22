@@ -15,7 +15,7 @@ typedef char TagCheckFastNodeSize[sizeof(FastNode_t) == 0x18 ? 1 : -1];
 typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
 typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_ppPolies) == 0x20 ? 1 : -1];
 typedef char TagCheckObjectRadius[offsetof(DObject, m_Radius) == 0x60 ? 1 : -1];
-typedef char TagCheckContextFrame[offsetof(VisitPVSRequest, m_VisitCode) == 0x1c ? 1 : -1];
+typedef char TagCheckContextFrame[offsetof(VisitPVSRequest, m_FrameCode) == 0x1c ? 1 : -1];
 extern uint32 g_TraverseBit; // D3D +0x54fe8.
 extern uint8 *g_TraverseData; // D3D +0x54fec.
 extern DObject **pTempObjects; // D3D +0x555b8; callbacks may update globals.
@@ -53,7 +53,7 @@ static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **ppObjects, 
 #endif
         {
             DObject *pObject = *ppObjects;
-            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode &&
+            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode &&
                 (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Dist) < pObject->m_Radius)
                 ppOut[(*pSelected)++] = *ppObjects;
         }
@@ -77,7 +77,7 @@ static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **ppObjects,
         for (int i = count; i--; ++ppObjects)
         {
             DObject *pObject = *ppObjects;
-            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode &&
+            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode &&
                 (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Dist) >
 #ifdef D3D_SDK242
                 -pObject->m_Radius
@@ -98,14 +98,14 @@ static inline void RecurseAndCallback(FastNode_t *pFastNode, DObject **ppObjects
         g_pVisitPVSRequest->m_AddObjects(pFastNode, ppObjects, count);
         if (pFastNode->m_pNode->m_pLeaf && ReadTraverseBit())
         {
-            g_pVisitPVSRequest->m_LeafCallback(pFastNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
+            g_pVisitPVSRequest->m_LeafCB(pFastNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
             pTempObjects = ppObjects;
             while (count--)
             {
-                if ((*pTempObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+                if ((*pTempObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
                 {
-                    (*pTempObjects)->m_WTFrameCode = g_pVisitPVSRequest->m_VisitCode;
-                    g_pVisitPVSRequest->m_ObjectCallback(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
+                    (*pTempObjects)->m_WTFrameCode = g_pVisitPVSRequest->m_FrameCode;
+                    g_pVisitPVSRequest->m_ObjectCB(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
                 }
                 ++pTempObjects;
             }
@@ -146,14 +146,14 @@ void VisitPVS(VisitPVSRequest *pContext)
 #endif
     g_pVisitPVSRequest = pContext;
     DObject **pObjectBuffer = objectScratch;
-    if (pContext->m_pViewNode && pContext->m_pViewNode->m_nLeafLists > 0)
+    if (pContext->m_pViewLeaf && pContext->m_pViewLeaf->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < pContext->m_pViewNode->m_nLeafLists; ++i)
+        for (uint32 i = 0; i < pContext->m_pViewLeaf->m_nLeafLists; ++i)
         {
-            LeafList *pList = &pContext->m_pViewNode->m_pLeafLists[i];
+            LeafList *pList = &pContext->m_pViewLeaf->m_pLeafLists[i];
             if (i != 0)
             {
-                UserPortal_t *pPortal = &pContext->m_pWorldBsp->m_pPortals[pList->m_PortalID];
+                UserPortal_t *pPortal = &pContext->m_pWorldBsp->m_pPortals[pList->m_iPortal];
                 if (!(pPortal->m_Flags & 1) || !pContext->m_PortalTest(pPortal))
                     continue;
             }
@@ -172,9 +172,9 @@ void VisitPVS(VisitPVSRequest *pContext)
             for (int j = 0; j < (int)count; ++j)
 #ifdef RENDERER_SOFT
                 // Native software fallback ignores the collector-updated array pointer.
-                pContext->m_ObjectCallback(objectScratch[j], pContext->m_pUserData);
+                pContext->m_ObjectCB(objectScratch[j], pContext->m_pUserData);
 #else
-                pContext->m_ObjectCallback(ppObjects[j], pContext->m_pUserData);
+                pContext->m_ObjectCB(ppObjects[j], pContext->m_pUserData);
 #endif
         }
     }

@@ -40,7 +40,7 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
     SPolyVertex *pCur;
     SPolyVertex *pEnd;
 
-    if (!(pPoly->m_pSurface->m_Flags & 1))
+    if (!(pPoly->m_pSurface->m_Flags & SURF_SOLID))
         return FALSE;
 
     pNormal = &pPoly->m_pSurface->m_pPlane->m_Normal;
@@ -81,7 +81,7 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
 
     while (1)
     {
-        while (pRoot->m_Flags & 1)
+        while (pRoot->m_Flags & NF_IN)
         {
             if (pState == states)
                 return NULL;
@@ -93,7 +93,7 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
             pRoot = pState->m_pOtherSide;
         }
 
-        if (pRoot->m_Flags & 2)
+        if (pRoot->m_Flags & NF_OUT)
         {
             if (pNodeAtLastSplit != NULL)
             {
@@ -155,7 +155,7 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
 
     while (1)
     {
-        if (pRoot->m_Flags & 3)
+        if (pRoot->m_Flags & (NF_IN|NF_OUT))
             return FALSE;
         if (pRequest->m_Callback)
             pRequest->m_Callback(pRoot);

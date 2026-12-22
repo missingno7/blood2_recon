@@ -4,7 +4,7 @@
 
 #include "basetypes_de.h"
 
-// Portal (0x24 bytes).
+// Portal (0x24 bytes). Shogo calls it UserPortal_t (VisitPVSRequest::m_PortalTest).
 typedef struct WorldPortal_t
 {
     char            *m_pName;           // +0x00

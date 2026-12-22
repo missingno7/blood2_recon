@@ -34,12 +34,11 @@
 #include "de_memory.h"
 
 
-// A world portal (WorldBsp::m_Portals, 0x24 bytes; as s_client.cpp / serverde_impl.cpp view it).
+// A world portal (WorldBsp::m_UserPortals, 0x24 bytes; as s_client.cpp / serverde_impl.cpp view it).
 #include "world_portal.h"
 
-// CPacket::m_ErrorFlags bit 0: the packet is a save-game message (object references by serialize ID;
+// CPacket::m_Flags bit 0: the packet is a save-game message (object references by serialize ID;
 // slmessagehelper.cpp) . Name ours.
-#define PACKETFLAG_SAVING       1
 
 // The size the object messages may grow to (ours: name; 0x2000).
 #define SERIALIZE_PACKET_LEN    0x2000
@@ -130,12 +129,12 @@ void sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList,
 	{
 		pBsp = pServerMgr->m_pWorld->m_pWorldBsp;
 
-			nPortals = pBsp->m_nPortals;
+			nPortals = pBsp->m_nUserPortals;
 			STREAM_WRITE(nPortals);
 
 			for (iPortal=0; iPortal < nPortals; iPortal++)
 			{
-				STREAM_WRITE(pBsp->m_Portals[iPortal].m_Flags);
+				STREAM_WRITE(pBsp->m_UserPortals[iPortal].m_Flags);
 			}
 		}
 	else
@@ -238,7 +237,7 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 
 	if (pObj->m_ObjectType == OT_WORLDMODEL)
 	{
-		pStream->WriteString(ToWorldModel(pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
+		pStream->WriteString(ToWorldModel(pObj)->m_pWorldData->m_pWorldBsp->m_WorldName);
 	}
 	else
 	{
@@ -269,8 +268,8 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 	STREAM_WRITE(bSpecialEffectMessage);
 	if (bSpecialEffectMessage)
 	{
-		STREAM_WRITE(pObj->sd->m_SFXMsg->m_DataLen);
-		pStream->Write(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_DataLen);
+		STREAM_WRITE(pObj->sd->m_SFXMsg->m_Len);
+		pStream->Write(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_Len);
 	}
 
 	STREAM_WRITE(pObj->m_ColorR);
@@ -329,10 +328,10 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 	// Let the object save its data and store it with its CRC.
 	pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_SAVEOBJECT, pPacket->GetLMessage(), (float)dwParam);
 
-	STREAM_WRITE(pPacket->m_DataLen);
-	pStream->Write(pPacket->GetData(), pPacket->m_DataLen);
+	STREAM_WRITE(pPacket->m_Len);
+	pStream->Write(pPacket->GetData(), pPacket->m_Len);
 
-	crc = GetWordCRC((char*)pPacket->GetData(), pPacket->m_DataLen);
+	crc = GetWordCRC((char*)pPacket->GetData(), pPacket->m_Len);
 	STREAM_WRITE(crc);
 
 	// Store the 'next object position' indicator.
@@ -479,7 +478,7 @@ DRESULT sm_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPar
 	STREAM_READ(nPortals);
 	if (nPortals != (DDWORD)-1)
 	{
-		if (!pServerMgr->m_pWorld || nPortals != pServerMgr->m_pWorld->m_pWorldBsp->m_nPortals)
+		if (!pServerMgr->m_pWorld || nPortals != pServerMgr->m_pWorld->m_pWorldBsp->m_nUserPortals)
 		{
 			RETURN_ERROR(1, sm_RestoreObjects, LT_NOTINITIALIZED);
 		}
@@ -487,7 +486,7 @@ DRESULT sm_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPar
 		pBsp = pServerMgr->m_pWorld->m_pWorldBsp;
 			for (iPortal=0; iPortal < nPortals; iPortal++)
 			{
-				STREAM_READ(pBsp->m_Portals[iPortal].m_Flags);
+				STREAM_READ(pBsp->m_UserPortals[iPortal].m_Flags);
 		}
 	}
 
@@ -674,9 +673,9 @@ DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, DObject **
 
 		pObj->sd->m_SFXMsg = packet_Get();
 		pObj->sd->m_SFXMsg->Init(messageLen, MAX_PACKET_LEN);
-		pObj->sd->m_SFXMsg->m_DataLen = messageLen;
+		pObj->sd->m_SFXMsg->m_Len = messageLen;
 
-		pStream->Read(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_DataLen);
+		pStream->Read(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_Len);
 	}
 
 	STREAM_READ(pObj->m_ColorR);
@@ -779,11 +778,11 @@ DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, DObject *
 	pStream->SeekTo(objDataPos);
 
 	// Read the object's message and check it.
-	STREAM_READ(pPacket->m_DataLen);
-	pStream->Read(pPacket->GetData(), pPacket->m_DataLen);
+	STREAM_READ(pPacket->m_Len);
+	pStream->Read(pPacket->GetData(), pPacket->m_Len);
 
 	STREAM_READ(crc);
-	if (crc != GetWordCRC((char*)pPacket->GetData(), pPacket->m_DataLen))
+	if (crc != GetWordCRC((char*)pPacket->GetData(), pPacket->m_Len))
 	{
 		RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
 	}

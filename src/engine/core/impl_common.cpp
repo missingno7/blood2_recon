@@ -65,8 +65,6 @@
 
 #include "de_bsp_lt1.h"
 #include "dobject_lt1.h"
-#define NF_IN		1
-#define NF_OUT		2
 
 typedef struct ModelNode_t
 {
@@ -75,7 +73,8 @@ typedef struct ModelNode_t
 
 typedef struct ModelAnim_t
 {
-	DDWORD		m_Unk_00[2];
+	char		*m_pName;
+	DDWORD		m_AnimLength;
 	DVector		m_vDims;			// +0x08
 	BYTE		m_Unk_14[0x74 - 0x14];
 } ModelAnim;
@@ -95,20 +94,24 @@ typedef struct AnimTracker_t
 {
 	BYTE		m_Unk_00[0x14];
 	Model		*m_pModel;			// +0x14
-	BYTE		m_Unk_18[0x20 - 0x18];
+	DDWORD		m_CurKey;
+	D_WORD		m_Flags;
+	D_WORD		m_InterpolationMS;
 	ModelAnim	*m_pPrevAnim;		// +0x20 (ours)
-	DDWORD		m_Unk_24[2];
-	DDWORD		m_PrevFrame;		// +0x2c (ours)
+	void		*m_pPrevFrame;		// +0x24
+	DDWORD		m_PrevTime;		// +0x28
+	DDWORD		m_iPrevFrame;		// +0x2c
 	ModelAnim	*m_pCurAnim;		// +0x30
-	DDWORD		m_Unk_34[2];
-	DDWORD		m_CurFrame;			// +0x3c (ours)
+	void		*m_pCurFrame;		// +0x34
+	DDWORD		m_CurTime;			// +0x38
+	DDWORD		m_iCurFrame;		// +0x3c
 	float		m_Percent;			// +0x40 (ours)
 } AnimTracker;
 
 typedef struct ModelInstance_t
 {
 	DObject		m_Object;
-	DDWORD		m_Unk_128;
+	void		*m_pSkin;
 	AnimTracker	m_AnimTracker;		// +0x12c
 	BYTE		m_Unk_170[0x17c - 0x170];
 	DBYTE		*m_HiddenNodes;		// +0x17c
@@ -591,7 +594,7 @@ void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector 
 	mInstance.m[3][2] = -mInstance.m[3][2];
 
 	model_GetNodeTransform(pModel, pTracker->m_pPrevAnim, pTracker->m_pCurAnim,
-		pTracker->m_PrevFrame, pTracker->m_CurFrame,
+		pTracker->m_iPrevFrame, pTracker->m_iCurFrame,
 		pTracker->m_Percent, iNode, &mInstance, &mNode);
 	mNode.m[0][2] = -mNode.m[0][2];
 	mNode.m[1][2] = -mNode.m[1][2];
@@ -657,7 +660,7 @@ void ic_SetupModelNodeTransform2(ModelInstance *pInstance, DVector *pPos, DRotat
 	mInstance.m[3][2] = -mInstance.m[3][2];
 
 	model_GetNodeTransform(pModel, pTracker->m_pPrevAnim, pTracker->m_pCurAnim,
-		pTracker->m_PrevFrame, pTracker->m_CurFrame,
+		pTracker->m_iPrevFrame, pTracker->m_iCurFrame,
 		pTracker->m_Percent, iNode, &mInstance, pMat);
 	pMat->m[0][2] = -pMat->m[0][2];
 	pMat->m[1][2] = -pMat->m[1][2];
@@ -1344,7 +1347,6 @@ void ic_FreeString(HSTRING hString)
 
 FileEntry* ic_GetFileList(void **trees, int nTrees, char *pDirName)
 {	
-	// OURS: group i with pList. The strlen order differs at Server 0x10961 and Client 0x2c182.
 	IC_FileEntry *pEntry, *pList;
 	int i;
 	DFindInfo findInfo;

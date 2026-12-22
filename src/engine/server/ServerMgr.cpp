@@ -1,14 +1,12 @@
 // ServerMgr.cpp -- the server manager (C:\proj\DE\MiniServ\ServerMgr.cpp), reconstruction.
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
 // Original file: C:\proj\DE\MiniServ\ServerMgr.cpp (Shogo 2.2 debug server.dll source path; Blood II
-//   2.1 attribution by link order). Functions appear in their Blood II 2.1 order; functions of the TU
-//   that are not reconstructed yet are listed as comments at their place (RVA, size, identification).
+//   2.1 attribution by link order).
 // Seeds (all later generations, names/structure are hypotheses unless noted):
 //   AVP2-Reconstructed src/server/servermgr.cpp (LT2.2 lithtech.exe, byte-matched under VC6) --
 //     primary: same explicit-CServerMgr* signatures, same member order, same function order;
 //   Jupiter runtime/server/src/servermgr.cpp (CREATED November 8 1996) -- the server-app functions
 //     (GetNumClients, GetPlayerName, GetPlayerInfo, BootPlayer, InternalGetPlayerName) that AVP2 lacks;
-//   Sudden Attack/Johnson servermgr.cpp -- identical to Jupiter for these functions (corroboration).
 // Back-evolution to LT1 (each step forced by the Blood II 2.1 code; see docs/seed_pass/managers.md):
 //   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo_t without send times;
 //   no SetupGlobals() in Jupiter places where 2.1 has none and an extra one where it has one;
@@ -236,7 +234,7 @@ BOOL CServerMgr::Init()
 	sb_Init2(&m_ClientStructNodeBank, 0x18, 32, 16);
 	sb_Init2(&m_SoundDataBank, sizeof(CSoundData), 16, 16);
 	sb_Init2(&m_SoundTrackBank, sizeof(CSoundTrack), 16, 16);
-	sb_Init2(&m_Bank3C0, 0xc0, 16, 16);
+	sb_Init2(&m_PropBank, 0xc0, 16, 16);
 	sb_Init2(&m_FileIDInfoBank, 0xa, 32, 32);
 
 	m_SObjBank.SetCacheSize(64);
@@ -393,7 +391,7 @@ void CServerMgr::Term()
 	sb_Term(&m_ClientStructNodeBank);
 	sb_Term(&m_SoundDataBank);
 	sb_Term(&m_SoundTrackBank);
-	sb_Term(&m_Bank3C0);
+	sb_Term(&m_PropBank);
 	sb_Term(&m_FileIDInfoBank);
 
 	m_SObjBank.Term();
@@ -1096,13 +1094,13 @@ void CServerMgr::GetErrorString(char *pStr, int maxLen)
 }
 
 
-// The world loader's request (de_mainworld.cpp interface; Shogo Linux name LoadWorldRequest_t; members OURS).
+// The world loader passes m_pPingUser to m_PingFn between loading world models.
 typedef struct LoadWorldRequest_t
 {
-    DStream             *m_pStream;     // +0x00
-    void                *m_pUnk_04;     // +0x04 (= NULL here)
-    void                (*m_ProgressFn)();  // +0x08 called while loading (OURS: name)
-    DDWORD              m_Unk_0C;
+    DStream             *m_pFile;       // +0x00
+    struct SurfaceEffectReg_t *m_pSurfaceEffects; // +0x04
+    void                (*m_PingFn)(); // +0x08 called while loading
+    void                *m_pPingUser;
     struct MainWorld_t  **m_ppWorld;    // +0x10
 } LoadWorldRequest;
 void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
@@ -1134,14 +1132,14 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 	pStream->SeekTo(0);
 
 	memset(&request, 0, sizeof(request));
-	request.m_pStream = pStream;
+	request.m_pFile = pStream;
 	request.m_ppWorld = &m_pWorld;
 #ifdef DE_SERVER_COMPILE
-	request.m_pUnk_04 = NULL;
+	request.m_pSurfaceEffects = NULL;
 #else
-	request.m_pUnk_04 = clienthack_GetEffects();    // the client build shares its world effects
+	request.m_pSurfaceEffects = (SurfaceEffectReg_t*)clienthack_GetEffects();    // the client build shares its world effects
 #endif
-	request.m_ProgressFn = _ServerLoadWorldPing;
+	request.m_PingFn = _ServerLoadWorldPing;
 	dResult = w_LoadWorld(&request);
 	if(dResult != DE_OK)
 	{
@@ -1693,7 +1691,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 			{
 				pPacket = pClient->m_PacketBufs[i][j].m_pPacket;
                 pPacket->m_ReadWritePos = 1;
-                pPacket->m_DataLen = 1;
+                pPacket->m_Len = 1;
 		}
 	}
 }
@@ -2174,23 +2172,23 @@ struct VisitPVSRequest
 {
     VisitPVSRequest()
     {
-        m_pViewNode = NULL;
-        m_WorldBsp = 0;
-        m_ObjectCallback = DummyIterateObject;
-        m_LeafCallback = DummyIterateLeaf;
+        m_pViewLeaf = NULL;
+        m_pWorldBsp = 0;
+        m_ObjectCB = DummyIterateObject;
+        m_LeafCB = DummyIterateLeaf;
         m_AddObjects = AddClientObjects;
         m_PortalTest = &DummyPortalTest;
         m_pUserData = NULL;
     }
 
-    Leaf_t          *m_pViewNode;   // +0x00
-    DDWORD          m_WorldBsp;     // +0x04 the world BSP (sm_IterateVisList)
-    VisitObjectFn   m_ObjectCallback;   // +0x08
-    VisitLeafFn     m_LeafCallback; // +0x0c
+    Leaf_t          *m_pViewLeaf;   // +0x00
+    WorldBsp        *m_pWorldBsp;     // +0x04 the world BSP (sm_IterateVisList)
+    VisitObjectFn   m_ObjectCB;   // +0x08
+    VisitLeafFn     m_LeafCB; // +0x0c
     AddObjectsFn    m_AddObjects;   // +0x10
     PortalTestFn    m_PortalTest;   // +0x14
     void            *m_pUserData;   // +0x18
-    D_WORD          m_VisitCode;    // +0x1c
+    D_WORD          m_FrameCode;    // +0x1c
 };
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
@@ -2215,7 +2213,7 @@ inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
             pRet = pRoot->m_pLeaf;
 
         dot = DIST_TO_PLANE(*pPoint, *pRoot->m_pPlane);
-        pRoot = *(pRoot->m_Sides + (dot >= -0.0001f));
+        pRoot = pRoot->m_Sides[dot >= -0.0001f];
 	}
 }
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);
@@ -2232,8 +2230,8 @@ void sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj)
 		pNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, &pObj->m_Pos);
 		if(pNode)
 		{
-			request.m_pViewNode = pNode;
-			request.m_ObjectCallback = sm_ActivateObject;
+			request.m_pViewLeaf = pNode;
+			request.m_ObjectCB = sm_ActivateObject;
 			request.m_AddObjects = AddServerObjects;
 			sm_IterateVisList(pServerMgr, &request);
 		}
@@ -2300,8 +2298,8 @@ DRESULT sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest)
 	if(!pServerMgr->m_pWorld)
 		RETURN_ERROR(1, ServerDE::sm_IterateVisList, DE_ERROR);
 
-	pRequest->m_VisitCode = om_IncFrameCode(&pServerMgr->m_ObjectMgr);
-	pRequest->m_WorldBsp = (DDWORD)pServerMgr->m_pWorld->m_pWorldBsp;
+	pRequest->m_FrameCode = om_IncFrameCode(&pServerMgr->m_ObjectMgr);
+	pRequest->m_pWorldBsp = pServerMgr->m_pWorld->m_pWorldBsp;
 	VisitPVS(pRequest);
 	return DE_OK;
 }
@@ -2351,9 +2349,9 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 		info.m_Flags = flags;
 
 		request.m_AddObjects = sm_AddObjectsWithClients;
-		request.m_ObjectCallback = sm_SendClientInfo;
+		request.m_ObjectCB = sm_SendClientInfo;
 		request.m_pUserData = &info;
-		request.m_pViewNode = pNode;
+		request.m_pViewLeaf = pNode;
 		sm_IterateVisList(pServerMgr, &request);
 	}
 
@@ -2372,7 +2370,7 @@ void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObje
 		if(!pObj->sd)
 			return;
 
-		if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+		if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
 {
 			pObjects[nObjects] = pObj;
 			nObjects++;

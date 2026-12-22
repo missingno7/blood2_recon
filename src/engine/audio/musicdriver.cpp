@@ -8,27 +8,27 @@
 #include <stdarg.h>
 #include "musicmgr.h"
 void con_PrintString(unsigned long, int, char *);
-// OURS: exploratory ordinary-C++ hypothesis for the Client.exe musicdriver
-// island at 0x3e7a0..0x3e8d9. AVP2 source is ancestry evidence; names/layout
-// still need parent review and native verification. Assumes the parent TU
-// supplies Windows, stdio/varargs, SMusicMgr/MusicDLLSetupFn, con_PrintString,
-// and declarations.
+// What music_InitDriver returns (Jupiter musicdriver_status).
+#define MUSICDRIVER_OK					0
+#define MUSICDRIVER_CANTLOADLIBRARY		1
+#define MUSICDRIVER_INVALIDDLL			2
+#define MUSICDRIVER_INVALIDOPTIONS		3
 
-static HINSTANCE g_hMusicDLL = NULL;       // OURS name from AVP2 seed; native data 0x490f58.
-static SMusicMgr *g_pMusicMgr = NULL;      // OURS name from AVP2 seed; native data 0x490f5c.
+#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 
-void music_TermDriver(); // OURS hypothesis name; the native callee is at 0x3e8a0.
+static HINSTANCE g_hMusicDLL = NULL;  	// Client.exe data 0x490f58
+static SMusicMgr *g_pMusicMgr = NULL;    	// Client.exe data 0x490f5c
+
+void music_TermDriver();	// Client.exe 0x3e8a0
 
 void music_ConsolePrint(char *pMsg, ...)
 {
 	char text[500];
 	va_list marker;
 	va_start(marker, pMsg);
-	// Native call at 0x3e7b8 has three cdecl arguments (buffer, format, va_list).
-	// This differs from AVP2's four-argument bounded _vsnprintf call.
 	vsprintf(text, pMsg, marker);
 	va_end(marker);
-	con_PrintString(0x64ff64, 0, text);
+	con_PrintString(CONRGB(100,255,100), 0, text);
 }
 
 int music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr)
@@ -36,15 +36,15 @@ int music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr)
 	MusicDLLSetupFn pSetupFn;
 
 	if (!pMusicMgr || !pDLLName)
-		return 3; // Native return value: INVALIDOPTIONS.
+		return MUSICDRIVER_INVALIDOPTIONS;
 
 	music_TermDriver();
 	pMusicMgr->m_bValid = 0;
 	g_hMusicDLL = LoadLibrary(pDLLName);
 	if (!g_hMusicDLL)
 	{
-		GetLastError(); // Native call is present; its value is discarded.
-		return 1; // Native return value: CANTLOADLIBRARY.
+		GetLastError();	// the value is not used
+		return MUSICDRIVER_CANTLOADLIBRARY;
 	}
 
 	pSetupFn = (MusicDLLSetupFn)GetProcAddress(g_hMusicDLL, "MusicDLLSetup");
@@ -52,7 +52,7 @@ int music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr)
 	{
 		FreeLibrary(g_hMusicDLL);
 		g_hMusicDLL = NULL;
-		return 2; // Native return value: INVALIDDLL.
+		return MUSICDRIVER_INVALIDDLL;
 	}
 
 	pSetupFn(pMusicMgr);
@@ -61,14 +61,13 @@ int music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr)
 	{
 		FreeLibrary(g_hMusicDLL);
 		g_hMusicDLL = NULL;
-		return 3; // Native return value: INVALIDOPTIONS.
+		return MUSICDRIVER_INVALIDOPTIONS;
 	}
 
 	g_pMusicMgr = pMusicMgr;
-	return 0; // Native return value: OK.
+	return MUSICDRIVER_OK;
 }
 
-// OURS reconstructed spelling, inferred from the paired AVP2 seed and native callers.
 void music_TermDriver()
 {
 	if (g_pMusicMgr)

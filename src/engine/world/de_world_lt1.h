@@ -26,6 +26,8 @@
 
 #include "de_bsp_lt1.h"
 
+#define WORLD_FILE_VERSION  0x38    // OURS: name; the first dword of a world file
+
 // Fog table (0x24 bytes at MainWorld_t +0x08).
 typedef struct FogTable_t
 {
@@ -85,13 +87,14 @@ typedef struct MainWorld_t
     DVector         m_ExtentsMin;       // +0x74 world box - 200
     DVector         m_ExtentsMax;       // +0x80 world box + 200
     DVector         m_ExtentsDiffInv;   // +0x8c 1 / (max - min)
-    DDWORD          m_Unknown98;
-    void            *m_pUnknown9C;      // +0x9c (ServerMgr.cpp)
+    BOOL            m_bLoaded;          // +0x98 (DoStartWorld)
+    DStream         *m_pWorldStream;    // +0x9c the open world file (DoStartWorld / DoEndWorld)
     WorldData       **m_WorldModels;    // +0xa0
     DDWORD          m_nWorldModels;     // +0xa4
     DList           m_WorldModelList;   // +0xa8
     char            *m_pInfoString;     // +0xb8
-    DDWORD          m_Unknown0BC[4];
+    DLink           m_ShellLink;        // +0xbc CClientShell::m_Worlds (ClientShell.cpp)
+    void            *m_hRenderContext;  // +0xc8 (ClientShell.cpp BindWorlds / UnbindWorlds)
 } MainWorld;
 
 // What the server / client hand to w_LoadWorld.

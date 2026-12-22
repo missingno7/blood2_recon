@@ -41,7 +41,7 @@ typedef char SurfacePlaneOffsetCheck[offsetof(Surface, m_pPlane) == 0x4c ? 1 : -
 typedef char SurfaceFlagsOffsetCheck[offsetof(Surface, m_Flags) == 0x50 ? 1 : -1];
 typedef char SPolyVertexSizeCheck[sizeof(SPolyVertex) == 0x18 ? 1 : -1];
 typedef char WorldLMVertexSizeCheck[sizeof(LMVertex) == 0x24 ? 1 : -1];
-typedef char TagDrawContextFrameOffsetCheck[offsetof(VisitPVSRequest, m_VisitCode) == 0x1c ? 1 : -1];
+typedef char TagDrawContextFrameOffsetCheck[offsetof(VisitPVSRequest, m_FrameCode) == 0x1c ? 1 : -1];
 
 static int d3d_IsLMCellOccupied(const LMPage_t *pPage, uint32 x, uint32 y)
 {
@@ -414,11 +414,11 @@ int r_CreateLMPages(RenderContext_t *pContext)
             Leaf_t *pLeaf = &pBsp->m_pLeaves[i];
             LMPage_t **ppPage = &pCurPage;
             VisitPVSRequest draw;
-            draw.m_pViewNode = pLeaf;
+            draw.m_pViewLeaf = pLeaf;
             g_pLeafCBContext = pContext;
             g_pLeafCBPage = ppPage;
             draw.m_pWorldBsp = pBsp;
-            draw.m_LeafCallback = r_LeafCB;
+            draw.m_LeafCB = r_LeafCB;
             draw.m_AddObjects = AddClientObjects;
             VisitPVS(&draw);
         }

@@ -13,6 +13,7 @@ donor project are read-only. Do not commit, push or promote anything outside the
 python -B tools/restore/restore.py check               every unit that reaches a changed file, a few seconds; --functions lists what differs
 python -B tools/restore/restore.py rename TABLE [PATH...]   whole-word renames, lines old|new|evidence; refuses a name that is taken
 python -B tools/restore/restore.py isolate             keeps the largest part of your edits that loses nothing, takes the rest out
+python -B tools/restore/combine.py add|single|solve    several justified edits that each lose something alone: which of them fit together
 python -B tools/restore/restore.py save TEXT           check, then record the step; do this after every verified piece
 ```
 
@@ -21,6 +22,7 @@ If your sandbox blocks `save` (it writes to `.git`), leave the verified state in
 `check` must end with `RESULT OK`: no accepted function lost. Work in small saved steps. When a larger rewrite fails, do not drop it
 whole. Try the parts: the full form, then the algorithm shape with the old declarations, then types and fields, then names, then
 single renames, then a comment. `isolate` does the splitting for independent pieces.
+A struct costs VC5 the same number of declarations whatever its members: complete a shortened view in place first (docs/vc5_phase_model.md, section 1).
 
 The old Visual C++ 5 numbers every declaration of a unit and orders operands by hashes of names, so a rename or an added declaration can
 change unrelated functions. That is expected: record it and go on. Never add a declaration, variable, cast or wrapper only to steer the

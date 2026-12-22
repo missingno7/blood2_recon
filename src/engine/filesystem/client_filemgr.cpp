@@ -11,7 +11,7 @@
 
 static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
-static const int FILE_SERVERFILE = 2;
+#include "file_codes.h"
 #include "bdefs.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
@@ -63,7 +63,7 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
         }
     }
 	if (pMgr->m_hFTClient) {
-		ftc_Term((FTClient_t *)pMgr->m_hFTClient);
+		ftc_Term(pMgr->m_hFTClient);
         pMgr->m_hFTClient = 0;
     }
 }
@@ -159,7 +159,7 @@ DStream *cf_OpenFileIdentifier(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
 {
 	if (!pMgr)
         return 0;
-	return df_Open(pFile->m_hFileTree, pFile->m_Filename, 0);
+	return df_Open(pFile->m_hFileTree, pFile->m_Filename, DFOPEN_READ);
 }
 
 DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
@@ -174,18 +174,18 @@ DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
 	if (pDesc->m_FileType == FILE_SERVERFILE) {
 		pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
         if (pFile)
-			return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, 0);
+			return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, DFOPEN_READ);
         else
             return 0;
 		}
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         pTree = (ClientFileTree_t *)pCur->m_pData;
-			pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, 0);
+			pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, DFOPEN_READ);
         if (pStream)
 				return pStream;
 			}
-    if (pDesc->m_FileType == 0) {
-			pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, 0);
+    if (pDesc->m_FileType == FILE_ANYFILE) {
+			pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, DFOPEN_READ);
         if (pStream)
 				return pStream;
 			}
@@ -202,7 +202,7 @@ unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)
 		return LT_ERROR;
     for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
         pTree = (ClientFileTree_t *)pCur->m_pData;
-		pStream = df_Open(pTree->m_hFileTree, pSrc, 0);
+		pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
 		if (pStream) {
 			status = df_Save(pStream, pDest);
 			pStream->Release();
@@ -213,10 +213,6 @@ unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)
 }
 
 
-// Recovered nativeClientFileMgr source closure; ordinary C++, not original source.
-// Native target: Client.exe 2.1. These are ordinary C++ reconstructions, not original source.
-// Parent integration must normalize the existing client_filemgr_lt1.h field names/types noted below.
-// Do not replace the existing strict bodies with this fragment.
 
 static const int NUM_HASHED_IDENTIFIERS = 200;
 
@@ -323,7 +319,7 @@ void cf_Term(ClientFileMgr_t *pMgr)
 void cf_ProcessPacket(ClientFileMgr_t *pMgr, CPacket *pPacket)
 {
     if(pMgr)
-        ftc_ProcessPacket((FTClient_t *)pMgr->m_hFTClient, pPacket);
+        ftc_ProcessPacket(pMgr->m_hFTClient, pPacket);
 }
 
 
@@ -374,7 +370,7 @@ void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
     initStruct.m_Fn10 = cf_OnFn10;
 
     pMgr->m_hFTClient = ftc_Init(&initStruct);
-    ftc_SetUserData1((FTClient_t *)pMgr->m_hFTClient, pMgr);
+    ftc_SetUserData1(pMgr->m_hFTClient, pMgr);
 }
 
 

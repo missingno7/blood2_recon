@@ -22,7 +22,7 @@ long g_CV_IPDebug = 0;
 long g_CV_InputDebug = 0;
 int g_CV_UpdateRate = 10;
 long g_CV_InputRate = 0;
-int g_CV_ForceRemote = 0;
+int g_bForceRemote = 0;
 int g_DebugLevel = 0;
 int g_bShowRunningTime = 0;
 int g_bNullRender = 0;
@@ -110,7 +110,7 @@ DEEngineVar g_DEEngineVars[] = {
     {"InputDebug", 0, (long*)&g_CV_InputDebug, 0, 0},
     {"UpdateRate", 0, (long*)&g_CV_UpdateRate, 0, 0},
     {"InputRate", 0, (long*)&g_CV_InputRate, 0, 0},
-    {"ForceRemote", 0, (long*)&g_CV_ForceRemote, 0, 0},
+    {"ForceRemote", 0, (long*)&g_bForceRemote, 0, 0},
     {"DebugLevel", 0, (long*)&g_DebugLevel, 0, 0},
     {"ShowRunningTime", 0, (long*)&g_bShowRunningTime, 0, 0},
     {"NullRender", 0, (long*)&g_bNullRender, 0, 0},

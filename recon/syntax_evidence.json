@@ -419,6 +419,291 @@
         "path": "recon/results/20261222T000938056872Z-worker-5af629534629.json",
         "sha256": "af27af46ef26fbaa0c405f4c4ce29379b1620bc974c687c1b6568f015bba2d8e"
       }
+    },
+    {
+      "path": "src/engine/networking/LocalDriver.cpp",
+      "owner": "<file>",
+      "kind": "optimize-unit",
+      "images": [
+        "Server.dll",
+        "Client.exe"
+      ],
+      "construct": [
+        [
+          [
+            "optimize",
+            "(",
+            "\"\"",
+            ",",
+            "off",
+            ")"
+          ],
+          [
+            "optimize",
+            "(",
+            "\"\"",
+            ",",
+            "on",
+            ")"
+          ]
+        ],
+        "optimize(\"\", on)",
+        [
+          "CBaseDriver::CBaseDriver",
+          "CBaseDriver::~CBaseDriver",
+          "CreateLocalDriver",
+          "CPacketHolder::CPacketHolder",
+          "CPacketHolder::~CPacketHolder",
+          "CLocalDriver::CLocalDriver",
+          "CLocalDriver::~CLocalDriver",
+          "CLocalDriver::Init",
+          "CLocalDriver::Term",
+          "CLocalDriver::Update",
+          "CLocalDriver::LocalConnect",
+          "CLocalDriver::Disconnect",
+          "CLocalDriver::SendPacket",
+          "CLocalDriver::GetPacket",
+          "CLocalDriver::ConnectToMe",
+          "CLocalDriver::DisconnectFromMe",
+          "CLocalDriver::DoConnection",
+          "CLocalDriver::RecvPacket"
+        ]
+      ],
+      "range_sha256": "0e77750e37bfbff3badb2d14a3c2e05d86e0157d8e7e0b19ec286167a4acd9b6",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "repo",
+          "path": "docs/unit_optimization.md",
+          "sha256": "e4c99fa51f75115cfb7389ea1ef86f0f2f0c346c79ab46fd92f7113705c1af34"
+        },
+        "scope_and_effects": "Every function of this source file in Server.dll and Client.exe, with the compiler flags given for each. No other file is affected.",
+        "detail": "Every function of the file has a frame pointer in both programs, even those that return a constant, while NetMgr.cpp next to it has none in Client.exe. The template function CMoArray::GetArray in the same object is optimized and CBaseDriver is expanded inline, which a compiler option /Od would prevent: the setting stood in the file after the headers. AVP2-Reconstructed found the same in the engine of 2001. The text of the pragma is reconstructed.",
+        "native": {
+          "Server.dll": {
+            "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+            "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+            "functions": {
+              "CreateLocalDriver": "0x13048",
+              "CPacketHolder::CPacketHolder": "0x13077",
+              "CPacketHolder::~CPacketHolder": "0x13097",
+              "CLocalDriver::CLocalDriver": "0x130c3",
+              "CLocalDriver::~CLocalDriver": "0x131ca",
+              "CLocalDriver::Init": "0x13203",
+              "CLocalDriver::Term": "0x13222",
+              "CLocalDriver::Update": "0x13354",
+              "CLocalDriver::LocalConnect": "0x133e6",
+              "CLocalDriver::Disconnect": "0x13414",
+              "CLocalDriver::SendPacket": "0x13443",
+              "CLocalDriver::GetPacket": "0x13475",
+              "CLocalDriver::ConnectToMe": "0x1352e",
+              "CLocalDriver::DisconnectFromMe": "0x13547",
+              "CLocalDriver::DoConnection": "0x1356c",
+              "CLocalDriver::RecvPacket": "0x135cf"
+            },
+            "expanded": {
+              "CBaseDriver::CBaseDriver": "Inline constructor, expanded in CLocalDriver::CLocalDriver",
+              "CBaseDriver::~CBaseDriver": "Inline destructor, expanded in CLocalDriver::~CLocalDriver"
+            },
+            "control": {
+              "?ReadFromLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAPAVDObject@@@Z": "0x4fa9",
+              "?ReadFromMessageCompPosition@CSBase@@UAEXPAVLMessage@@PAV?$_CVector@M@@@Z": "0x4e7b",
+              "?ReadFromMessageCompVector@CSBase@@UAEXPAVLMessage@@PAV?$_CVector@M@@@Z": "0x4e30"
+            }
+          },
+          "Client.exe": {
+            "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+            "cflags": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+            "functions": {
+              "CreateLocalDriver": "0x35570",
+              "CPacketHolder::CPacketHolder": "0x355b0",
+              "CPacketHolder::~CPacketHolder": "0x355e0",
+              "CLocalDriver::CLocalDriver": "0x35620",
+              "CLocalDriver::~CLocalDriver": "0x35750",
+              "CLocalDriver::Init": "0x35790",
+              "CLocalDriver::Term": "0x357d0",
+              "CLocalDriver::Update": "0x35920",
+              "CLocalDriver::LocalConnect": "0x359d0",
+              "CLocalDriver::Disconnect": "0x35a10",
+              "CLocalDriver::SendPacket": "0x35a50",
+              "CLocalDriver::GetPacket": "0x35a90",
+              "CLocalDriver::ConnectToMe": "0x35b60",
+              "CLocalDriver::DisconnectFromMe": "0x35b80",
+              "CLocalDriver::DoConnection": "0x35bb0",
+              "CLocalDriver::RecvPacket": "0x35c20"
+            },
+            "expanded": {
+              "CBaseDriver::CBaseDriver": "Inline constructor, expanded in CLocalDriver::CLocalDriver",
+              "CBaseDriver::~CBaseDriver": "Inline destructor, expanded in CLocalDriver::~CLocalDriver"
+            },
+            "control": {
+              "?EndHMessageRead@CSBase@@UAEXPAVLMessage@@@Z": "0x186c0",
+              "?EndHMessageWrite@CSBase@@UAEXPAVLMessage@@@Z": "0x18710",
+              "?ReadFromLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAPAVDObject@@@Z": "0x18600"
+            }
+          }
+        }
+      },
+      "negative_control": "The whole file with /O1 or /O2 and no pragma gives functions without frame pointer; /Od would give an unoptimized GetArray and no inline expansion.",
+      "reviewer": "Owner approved the rule and LocalDriver.cpp 2026-12-22; measured and reviewed by the integrator",
+      "receipt": {
+        "root": "repo",
+        "path": "docs/unit_optimization.md",
+        "sha256": "e4c99fa51f75115cfb7389ea1ef86f0f2f0c346c79ab46fd92f7113705c1af34"
+      }
+    },
+    {
+      "path": "src/engine/world/FullIntersectLine.cpp",
+      "owner": "<file>",
+      "kind": "optimize-unit",
+      "images": [
+        "Server.dll",
+        "Client.exe"
+      ],
+      "construct": [
+        [
+          [
+            "optimize",
+            "(",
+            "\"\"",
+            ",",
+            "off",
+            ")"
+          ],
+          [
+            "optimize",
+            "(",
+            "\"as\"",
+            ",",
+            "on",
+            ")"
+          ]
+        ],
+        "end of file",
+        [
+          "HasWorldModel",
+          "IsServerObject",
+          "ToWorldModel",
+          "i_BoundingBoxTest",
+          "i_QuickSphereTest",
+          "i_HandlePossibleIntersection",
+          "i_CheckNodeObjectsServer",
+          "i_CheckNodeObjectsClient",
+          "i_FindIntersectionsHPoly",
+          "i_FindIntersections",
+          "i_TestWorldModels",
+          "i_FreeLinks",
+          "i_IntersectSegment"
+        ]
+      ],
+      "range_sha256": "0e449c9263dcc9b9ecf5a406cbf689b8c023ac212c17ec4bd106ccbfc625cc9a",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "ancestry",
+        "artifact": {
+          "root": "oracle",
+          "path": "assets/external/gh_jupiter/Jupiter/Engine/runtime/world/src/fullintersectline.cpp",
+          "sha256": "6b667d1faca77d951d9cba562c28cca3f57c8d0a77a9453bb1d06bef1f975885"
+        },
+        "scope_and_effects": "Every function of this source file in Server.dll and Client.exe, with the compiler flags given for each. No other file is affected.",
+        "detail": "The released later source of this file has both pragmas and the reason in a comment. Every function has a frame pointer in both programs.",
+        "native": {
+          "Server.dll": {
+            "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+            "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+            "functions": {
+              "i_BoundingBoxTest": "0xbdf0",
+              "i_QuickSphereTest": "0xc4ce",
+              "i_HandlePossibleIntersection": "0xbc0b",
+              "i_CheckNodeObjectsServer": "0xbb83",
+              "i_CheckNodeObjectsClient": "0xc5c2",
+              "i_FindIntersectionsHPoly": "0xc648",
+              "i_FindIntersections": "0xc740",
+              "i_TestWorldModels": "0xc7f5",
+              "i_FreeLinks": "0xcbc9",
+              "i_IntersectSegment": "0xb7bb"
+            },
+            "expanded": {
+              "HasWorldModel": "Small inline helper, expanded in every caller; no code of its own",
+              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own",
+              "ToWorldModel": "Small inline helper, expanded in every caller; no code of its own"
+            },
+            "control": {
+              "?ReadFromLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAPAVDObject@@@Z": "0x4fa9",
+              "?ReadFromMessageCompPosition@CSBase@@UAEXPAVLMessage@@PAV?$_CVector@M@@@Z": "0x4e7b",
+              "?ReadFromMessageCompVector@CSBase@@UAEXPAVLMessage@@PAV?$_CVector@M@@@Z": "0x4e30"
+            }
+          },
+          "Client.exe": {
+            "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+            "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+            "functions": {
+              "i_BoundingBoxTest": "0x24777",
+              "i_QuickSphereTest": "0x24e55",
+              "i_HandlePossibleIntersection": "0x2454c",
+              "i_CheckNodeObjectsServer": "0x244c4",
+              "i_CheckNodeObjectsClient": "0x24f49",
+              "i_FindIntersectionsHPoly": "0x24fcf",
+              "i_FindIntersections": "0x250c7",
+              "i_TestWorldModels": "0x2517c",
+              "i_FreeLinks": "0x256cd",
+              "i_IntersectSegment": "0x240fc"
+            },
+            "expanded": {
+              "HasWorldModel": "Small inline helper, expanded in every caller; no code of its own",
+              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own",
+              "ToWorldModel": "Small inline helper, expanded in every caller; no code of its own"
+            },
+            "control": {
+              "?EndHMessageRead@CSBase@@UAEXPAVLMessage@@@Z": "0x186c0",
+              "?EndHMessageWrite@CSBase@@UAEXPAVLMessage@@@Z": "0x18710",
+              "?ReadFromLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAPAVDObject@@@Z": "0x18600"
+            }
+          }
+        }
+      },
+      "negative_control": "Without the pragmas the functions lose the frame pointer in both programs.",
+      "reviewer": "Owner approved the rule and LocalDriver.cpp 2026-12-22; measured and reviewed by the integrator",
+      "receipt": {
+        "root": "repo",
+        "path": "docs/unit_optimization.md",
+        "sha256": "e4c99fa51f75115cfb7389ea1ef86f0f2f0c346c79ab46fd92f7113705c1af34"
+      }
+    },
+    {
+      "path": "src/engine/audio/mss.h",
+      "owner": "AIL_set_3D_sample_distances",
+      "kind": "declspec",
+      "images": [
+        "Client.exe"
+      ],
+      "construct": [
+        "__declspec",
+        "(",
+        "dllimport",
+        ")"
+      ],
+      "range_sha256": "f904bbab1287bef60d0825a95de79070335f2d0cb97327ad3355335b70badf5d",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "detail": "Client.exe imports _AIL_set_3D_sample_distances@20 from mss32.dll: a handle and four 4-byte arguments. CSoundInstance::Set3DSample converts the distances to integers before the call, so this version of Miles takes U32, not the F32 of later versions. Written without the DXDEC macro so that the import can be checked.",
+        "bindings": {
+          "Client.exe": {
+            "name": "_AIL_set_3D_sample_distances@20",
+            "dll": "mss32.dll",
+            "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+          }
+        }
+      },
+      "negative_control": "With F32 parameters Set3DSample pushes floating point values and does not match.",
+      "reviewer": "Integrator review 2026-12-22",
+      "receipt": {
+        "root": "oracle",
+        "path": "assets/b2.1/Client.exe",
+        "sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+      }
     }
   ]
 }

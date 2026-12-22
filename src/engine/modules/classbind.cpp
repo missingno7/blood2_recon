@@ -10,7 +10,6 @@
 //   call. Back-evolved to the 2.1 code: the module record is allocated after ObjectDLLSetup is found,
 //   it is 0x14 bytes (two leading dwords not touched by this file), and cb_LoadModule calls an empty
 //   function with the new record before returning (debug build 0x5ede, a 'ret' only).
-// Ours: comments; m_Unknown0/4; the name and purpose of the empty hook; local names.
 
 #include "bdefs.h"
 #include "bindmgr.h"
@@ -48,8 +47,7 @@ static void cb_VerifyClassDefProperties(ClassBindModule *pModule)
 }
 
 
-// OURS (name and purpose): empty in both the Shogo 2.2 debug build and Blood II 2.1. In 2.1 the call
-// resolves to a shared one-byte 'ret' at 0x1a356 (identical empty COMDATs folded by the linker).
+// The class-module load hook is empty in Blood II 2.1 (Server.dll 0x1a356).
 static void cb_ClearUserDataPointers(ClassBindModule *pModule)
 {
 }

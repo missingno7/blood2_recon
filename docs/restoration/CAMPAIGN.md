@@ -20,6 +20,7 @@ started. [CHECKLIST.md](CHECKLIST.md) holds the audit items that must be answere
 | `recon/knowledge/semantics/views.tsv` | which view describes which native type | reviewed by hand |
 | `recon/knowledge/semantics/findings.tsv` | what was learned, its evidence, and whether the source has it | workers, reviewed |
 | `recon/knowledge/semantics/original_assertions.txt` | assertions of debug builds: original members, locals, files, lines | `tools/restore/asserts.py` |
+| `recon/knowledge/source_inventory.tsv` | every related source and binary: relation, strengths, limits, what is still open | reviewed by hand |
 | `recon/baselines/2026-12-22-before-restoration.json.gz` | everything the verifier accepted before the campaign | `scripts/baseline.py` |
 
 ## Workers
@@ -36,5 +37,7 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 |---|---|
 | 1 | Physics, collision and networking: block table members named, movement state from Jupiter, queues and packet flags explained |
 | 2 | Direct3D textures and lightmaps: four private copies of structures replaced by shared headers, `LMPoly` was the known `WorldPoly_t`, a console variable has its original name again |
+| 3 | Core, audio, world, server, models and networking (second round): member names from the assertions of debug builds, one description per model field, packet and world structures explained, swapped world pointers and a wrong angle constant of the software sound driver corrected; `LocalDriver.cpp` under the reviewed whole-file optimization rule |
+| 4 | `GameSpyMgr.lib` is built from source, so no program links a prebuilt Monolith library; inventory of all related sources (`source_inventory.md`) and of portability assumptions (`docs/portability.md`) |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

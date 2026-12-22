@@ -4,9 +4,7 @@
 
 #include "servermgr_lt1.h"
 
-// The CServerMgr constructor and destructor are inline in the original ServerMgr.h (COMDATs first emitted by
-// server_interface.cpp, Server 0x20f30/0x2106e, and ClientShell.cpp in Client; the Mac build calls them out of
-// line).
+// Server.dll 0x20f30 and 0x2106e.
 #include "motion_inl.h"
 
 inline CServerMgr::CServerMgr()

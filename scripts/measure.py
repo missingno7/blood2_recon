@@ -83,8 +83,7 @@ def source_identity(src=None, root=None):
     else:
         files = tree_files(src)
     libraries = {}
-    for name in ('barelist', 'ltguimgr'):
-        component = suites.source_component(name, root)
+    for component in (suites.source_component('barelist', root), 'src/libraries/gamespy', suites.source_component('ltguimgr', root)):
         libraries.update({f'{component}/{rel}': path
                           for rel, path in tree_files(root / component).items()})
     return {'source': mktree.GAME, 'source_sha256': files_hash(files),

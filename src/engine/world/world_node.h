@@ -5,6 +5,10 @@
 #include "basetypes_de.h"
 
 // BSP node stride 0x34 from the native w_LoadWorldBsp allocation.
+// Node_t::m_Flags of the two leaf markers NODE_IN / NODE_OUT.
+#define NF_IN           1
+#define NF_OUT          2
+
 typedef struct Node_t
 {
     DDWORD          m_Flags;            // +0x00 (8 after loading)

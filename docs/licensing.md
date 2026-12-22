@@ -9,7 +9,7 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 |---|---|---|
 | `src/game` | Monolith's 1999 source release, with a few corrections ([game_source.md](game_source.md)) | Copyright Monolith Productions; `src/game/EULA.txt` |
 | `src/engine/public`, and released headers in `src/libraries`, `src/engine` and `src/drivers` | The same release | The same |
-| `src/libraries/stdlith/StdLith.lib`, `src/libraries/gamespy/GameSpyMgr.lib` | Prebuilt libraries of the same release, unchanged. The game code links with them | The same |
+| `src/libraries/stdlith/StdLith.lib`, `src/libraries/gamespy/GameSpyMgr.lib` | Prebuilt libraries of the same release, unchanged. Kept as evidence: the builds make both from source | The same |
 | `src/drivers/audio/devpack` | Four interface headers of Monolith's LithTech developer pack of May 1998, an older version of the released ones. The sound driver matches only with them. Three unused macros are left out | Copyright Monolith Productions. We found no licence text for these files |
 | Other files in `src/engine`, `src/renderer`, `src/libraries`, `src/drivers` | This reconstruction. Some files are adapted from Jupiter or AVP2-Reconstructed | GPL-2.0-or-later |
 | `scripts`, `tools`, `docs`, `recon`, `analysis` | This project | MIT |

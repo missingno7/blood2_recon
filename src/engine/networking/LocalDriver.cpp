@@ -6,19 +6,13 @@
 // Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/kernel/net/localdriver.cpp +
 //   include/localdriver.h (LT2.2 Talon, byte-matched by that project; the same file is built without
 //   optimization there too) back-evolved to LT1; Jupiter's localdriver.cpp is a later rewrite.
-// Names: Shogo Linux server.dll symbols (CPacketHolder, CLocalDriver methods and their parameter types,
-//   CreateLocalDriver -- kept under the AVP2 name ld_CreateDriver that NetMgr.cpp's AddDriver binds);
-//   member names (A).
-// Code generation [, both modules]: every function of the file is compiled without optimization
-//   (frame pointer, `this` spilled, no register allocation) while inline expansion stays on (the
-//   CBaseDriver constructor / destructor are expanded) and the template COMDAT CMoArray::GetArray is
-//   optimized (Server.dll 0x1375f `mov eax,[ecx]; ret`). That is what `#pragma optimize("", off)` around
-//   the functions gives under the module flags (/O1 Server.dll: `push 1; pop eax`, `and [m],0`, `leave`;
-//   /O2 Client.exe: `mov`, `mov esp,ebp`). The pragma itself is OURS (hypothesis; the original may have
-//   used a per-file project setting with the same effect).
-// LT1 vs the seed: CPacketHolder (seed CLocalPacketHolder); RecvPacket(void*, DDWORD); no
-//   GetPacketOverhead slot; g_CV_ForceRemote (s_client.cpp's console
-//   variable) instead of g_bForceRemote.
+// Names: Shogo's symbols (CPacketHolder, CLocalDriver and its methods, CreateLocalDriver, g_bForceRemote) and the assertions of
+//   its debug server.dll, which quote this file (m_PacketHead, m_nBytesAlloced, m_AllocedLen, m_Data, pDelete, len; lines
+//   87, 93, 286, 287). The other member names are AVP2-Reconstructed's.
+// This file switches optimization off for itself, as FullIntersectLine.cpp does: every function has a frame pointer in both
+//   programs, while a template function from a header (CMoArray::GetArray) is optimized. The pragma's text is reconstructed, its
+//   effect is measured: docs/unit_optimization.md.
+// Differences from the engine of 2001: RecvPacket takes a plain buffer, there is no GetPacketOverhead.
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h declares CNetMgr::NewConnectionNotify / DisconnectNotify
 #include "servermgr_lt1.h"
 
@@ -37,12 +31,12 @@ public:
 	~CPacketHolder();
 
 	DDWORD				m_Flags;		// 0x00 bit 0: on the waiting list
-	int					m_AllocSize;	// 0x04
+	int					m_AllocedLen;	// 0x04
 	int					m_DataLen;		// 0x08
-	DBYTE				*m_pData;		// 0x0c
+	DBYTE				*m_Data;		// 0x0c
 	CPacketHolder		*m_pPrev;		// 0x10 waiting list
 	CPacketHolder		*m_pNext;		// 0x14
-	CPacketHolder		*m_pNextFree;	// 0x18 holder list (sorted by m_AllocSize)
+	CPacketHolder		*m_pNextFree;	// 0x18 holder list (sorted by m_AllocedLen)
 };
 
 
@@ -75,7 +69,7 @@ public:
 	virtual void		DisconnectFromMe();
 
 	virtual void		DoConnection(CLocalDriver *pDriver);
-	virtual void		RecvPacket(void *pData, int dataLen);
+	virtual void		RecvPacket(void *pData, DDWORD len);
 
 public:
 
@@ -84,23 +78,23 @@ public:
 	CLocalDriver		*m_pConnection;			// 0x54
 	CBaseConn			*m_pBaseConn;			// 0x58
 
-	CPacketHolder		m_Holders;				// 0x5c list head (m_pNextFree)
+	CPacketHolder		m_PacketHead;				// 0x5c list head (m_pNextFree)
 	CPacketHolder		m_Waiting;				// 0x78 list head (m_pPrev/m_pNext)
 
-	DDWORD				m_nAllocatedBytes;		// 0x94
+	DDWORD				m_nBytesAlloced;		// 0x94
 	DDWORD				m_nWaiting;				// 0x98
 	DDWORD				m_nPackets;				// 0x9c
 };
 
 
-// OURS (hypothesis, see the header): the functions of this file are compiled without optimization.
+// No optimization in this file, see above.
 #pragma optimize("", off)
 
 // CBaseDriver's inline constructor / destructor (netmgr_lt1.h declares them; defined where they are
 // expanded so that the shared header's declaration context stays as the other TUs need it).
 inline CBaseDriver::CBaseDriver()
 {
-	m_Bandwidth = 120.0f;
+	m_RecvTimeout = 120.0f;
 	m_DriverFlags = 0;
 }
 
@@ -109,7 +103,7 @@ inline CBaseDriver::~CBaseDriver()
 }
 
 
-CBaseDriver* ld_CreateDriver()
+CBaseDriver* CreateLocalDriver()
 {
 	return new CLocalDriver;
 }
@@ -118,15 +112,15 @@ CPacketHolder::CPacketHolder()
 {
 	m_pNextFree = NULL;
 	m_Flags = 0;
-	m_pData = NULL;
+	m_Data = NULL;
 }
 
 CPacketHolder::~CPacketHolder()
 {
-	if(m_pData)
+	if(m_Data)
 	{
-		delete m_pData;
-		m_pData = NULL;
+		delete m_Data;
+		m_Data = NULL;
 	}
 }
 
@@ -134,20 +128,20 @@ CLocalDriver::CLocalDriver()
 {
 	m_Waiting.m_pPrev = m_Waiting.m_pNext = &m_Waiting;
 
-	memset(&m_Holders, 0, sizeof(m_Holders));
-	m_Holders.m_pNextFree = &m_Holders;
-	m_Holders.m_DataLen = -1;
-	m_Holders.m_AllocSize = -1;
-	m_Holders.m_Flags = 2;
+	memset(&m_PacketHead, 0, sizeof(m_PacketHead));
+	m_PacketHead.m_pNextFree = &m_PacketHead;
+	m_PacketHead.m_DataLen = -1;
+	m_PacketHead.m_AllocedLen = -1;
+	m_PacketHead.m_Flags = 2;
 
 	m_nPackets = 0;
 	m_nWaiting = 0;
-	m_nAllocatedBytes = 0;
+	m_nBytesAlloced = 0;
 
 	m_pConnection = NULL;
 	m_pBaseConn = NULL;
 
-	m_Bandwidth = 1000000.0f;
+	m_RecvTimeout = 1000000.0f;
 	m_bPendingConnection = FALSE;
 }
 
@@ -167,17 +161,17 @@ void CLocalDriver::Term()
 	CPacketHolder *pCur;
 
 	// Free all the packet holders.
-	pCur = m_Holders.m_pNextFree;
-	while(pCur != &m_Holders)
+	pCur = m_PacketHead.m_pNextFree;
+	while(pCur != &m_PacketHead)
 	{
-		CPacketHolder *pHolder = pCur;
+		CPacketHolder *pDelete = pCur;
 		pCur = pCur->m_pNextFree;
 
-		m_nAllocatedBytes -= pHolder->m_AllocSize;
-		delete pHolder;
+		m_nBytesAlloced -= pDelete->m_AllocedLen;
+		delete pDelete;
 	}
 
-	m_Holders.m_pNextFree = &m_Holders;
+	m_PacketHead.m_pNextFree = &m_PacketHead;
 	m_Waiting.m_pPrev = m_Waiting.m_pNext = &m_Waiting;
 	m_nPackets = 0;
 	m_nWaiting = 0;
@@ -206,7 +200,7 @@ void CLocalDriver::Update()
 	{
 		m_bPendingConnection = FALSE;
 
-		if(!g_CV_ForceRemote)
+		if(!g_bForceRemote)
 		{
 			m_pBaseConn->m_ConnFlags = CONNFLAG_LOCAL;
 		}
@@ -259,8 +253,8 @@ BOOL CLocalDriver::GetPacket(CPacket *pPacket)
 
 	// Here's your packet...
 	pDest = pPacket->m_Data.GetArray();
-	memcpy(pDest, pHolder->m_pData, pHolder->m_DataLen);
-	pPacket->m_DataLen = (WORD)pHolder->m_DataLen;
+	memcpy(pDest, pHolder->m_Data, pHolder->m_DataLen);
+	pPacket->m_Len = (WORD)pHolder->m_DataLen;
 
 	// Here's who sent it...
 	pPacket->m_pSender = m_pBaseConn;
@@ -302,16 +296,16 @@ void CLocalDriver::DoConnection(CLocalDriver *pDriver)
 	}
 }
 
-void CLocalDriver::RecvPacket(void *pData, int dataLen)
+void CLocalDriver::RecvPacket(void *pData, DDWORD len)
 {
 	CPacketHolder *pCur, *pHolder, *pTail;
 
 	// Find the smallest free holder that fits.
-	pCur = m_Holders.m_pNextFree;
+	pCur = m_PacketHead.m_pNextFree;
 	pHolder = NULL;
-	while(pCur != &m_Holders)
+	while(pCur != &m_PacketHead)
 	{
-		if(!(pCur->m_Flags & 3) && pCur->m_AllocSize >= dataLen)
+		if(!(pCur->m_Flags & 3) && pCur->m_AllocedLen >= (int)len)
 		{
 			pHolder = pCur;
 			break;
@@ -324,17 +318,17 @@ void CLocalDriver::RecvPacket(void *pData, int dataLen)
 	{
 		pHolder = new CPacketHolder;
 		memset(pHolder, 0, sizeof(CPacketHolder));
-		pHolder->m_AllocSize = dataLen;
-		pHolder->m_pData = new DBYTE[dataLen];
+		pHolder->m_AllocedLen = len;
+		pHolder->m_Data = new DBYTE[len];
 
 		++m_nPackets;
-		m_nAllocatedBytes += dataLen;
+		m_nBytesAlloced += len;
 
 		// Insert it sorted by size.
-		pCur = &m_Holders;
+		pCur = &m_PacketHead;
 		while(1)
 		{
-			if(dataLen <= pCur->m_pNextFree->m_AllocSize || pCur->m_pNextFree == &m_Holders)
+			if((int)len <= pCur->m_pNextFree->m_AllocedLen || pCur->m_pNextFree == &m_PacketHead)
 			{
 				pHolder->m_pNextFree = pCur->m_pNextFree;
 				pCur->m_pNextFree = pHolder;
@@ -345,8 +339,8 @@ void CLocalDriver::RecvPacket(void *pData, int dataLen)
 		}
 	}
 
-	memcpy(pHolder->m_pData, pData, dataLen);
-	pHolder->m_DataLen = dataLen;
+	memcpy(pHolder->m_Data, pData, len);
+	pHolder->m_DataLen = len;
 
 	// Put it at the end of the waiting list.
 	pTail = m_Waiting.m_pPrev;

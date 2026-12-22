@@ -102,7 +102,7 @@ engine	ee_InitSurfaceEffects	prototype	src/engine/effects/effects.h	2	2
 engine	ee_TermSurfaceEffects	prototype	src/engine/effects/effects.h	2	2
 engine	fts_AddFile	prototype	src/engine/networking/ftserv.h	2	2
 engine	g_BaseLeechDef	extern	src/engine/objects/leech_lt1.h	2	1
-engine	g_CV_ForceRemote	extern	src/engine/console/engine_vars.h	2	2
+engine	g_bForceRemote	extern	src/engine/console/engine_vars.h	2	2
 engine	g_nConsoleLines	extern	src/engine/console/engine_vars.h	2	1
 engine	g_bShowMemStats	extern	src/engine/console/engine_vars.h	2	1
 engine	g_ClientConsoleState	extern	src/engine/console/consolecommands.h	6	3
@@ -298,7 +298,6 @@ renderer	g_SolidPolyGrids	extern	src/renderer/common/r_object_queues.h	3	1
 renderer	g_SolidWorldModels	extern	src/renderer/common/r_object_queues.h	2	1
 renderer	g_TranslucentSprites	extern	src/renderer/common/r_object_queues.h	4	1
 renderer	g_TextureFormats	extern	src/renderer/d3d/d3d_texture.h	2	1
-renderer	g_TexturePageSize	extern	src/renderer/d3d/d3d_texture.h	2	1
 renderer	g_TextureQBank	extern	src/renderer/d3d/ours_d3d_texture_queue.h	6	3
 renderer	g_TMul	extern	src/renderer/d3d/d3d_texture.h	15	4
 renderer	g_Textures	extern	src/renderer/d3d/d3d_texture.h	17	3

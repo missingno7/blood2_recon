@@ -79,7 +79,7 @@ static short SoundInit(SSoundMgr *pSoundMgr)
 
 	SoundTerm();
 
-	if(!CDirectSoundMgrStreamThread::InitThreading(50, 0x2800, 60000, 2))
+	if(!CDirectSoundMgrStreamThread::InitThreading(50, 0x2800, 60000, THREAD_PRIORITY_HIGHEST))
 		return FALSE;
 
 	if(!g_VoiceMgr.Init(pSoundMgr->m_nNumStaticVoices, pSoundMgr->m_nNumDynamicVoices, pSoundMgr->m_pStaticVoiceTypes,

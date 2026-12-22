@@ -97,7 +97,7 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 {
     if(m_pServerAppHandler)
 	{
-		m_pServerAppHandler->ProcessPacket((char*)pPacket->GetData(), pPacket->m_DataLen,
+		m_pServerAppHandler->ProcessPacket((char*)pPacket->GetData(), pPacket->m_Len,
 			senderAddr, senderPort);
 	}
 }
@@ -215,7 +215,7 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 		if(pObj->sd->m_SFXMsg)
 		{
 			nObjectType |= 0x40;
-			if(pObj->sd->m_SFXMsg->m_DataLen >= 256)
+			if(pObj->sd->m_SFXMsg->m_Len >= 256)
 				nObjectType |= 0x80;
 		}
 
@@ -225,21 +225,21 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 		if(pObj->sd->m_SFXMsg)
 		{
 			if(nObjectType & 0x80)
-				pPacket->WriteWord((D_WORD)pObj->sd->m_SFXMsg->m_DataLen);
+				pPacket->WriteWord((D_WORD)pObj->sd->m_SFXMsg->m_Len);
 			else
-				pPacket->WriteByte((DBYTE)pObj->sd->m_SFXMsg->m_DataLen);
+				pPacket->WriteByte((DBYTE)pObj->sd->m_SFXMsg->m_Len);
 
-			pPacket->WriteRaw(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_DataLen);
+			pPacket->WriteRaw(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_Len);
 			}
 
 		// Write the WorldModel name or the filename.
 	if(pObj->m_ObjectType == OT_WORLDMODEL)
 			{
-			pPacket->WriteString(ToWorldModel(pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
+			pPacket->WriteString(ToWorldModel(pObj)->m_pWorldData->m_pWorldBsp->m_WorldName);
 		}
 		else if(pObj->m_ObjectType == OT_CONTAINER)
 		{
-			pPacket->WriteString(ToContainer(pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
+			pPacket->WriteString(ToContainer(pObj)->m_pWorldData->m_pWorldBsp->m_WorldName);
 				pPacket->WriteWord(ToContainer(pObj)->m_ContainerCode);
 			}
 		else if(pObj->m_ObjectType == OT_MODEL)
@@ -430,34 +430,34 @@ DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYT
 {
 	ClientPacketBuf *pBuf;
 
-    if((pClient->m_ClientFlags & CFLAG_LOCAL) || !(packetFlags & MESSAGE_NAGGLEMASK) || pPacket->m_DataLen > 255)
+    if((pClient->m_ClientFlags & CFLAG_LOCAL) || !(packetFlags & MESSAGE_NAGGLEMASK) || pPacket->m_Len > 255)
 	{
 		SendToClient(g_pServerMgr, pClient, msgID, pPacket, TRUE, packetFlags);
         return DE_OK;
 	}
 
 	// OURS: Shogo 2.2 debug 0x49276 and 0x49285 use dword index locals.
-	int highIndex = (packetFlags & 128) != 0;
-	int lowIndex = (packetFlags & 2) != 0;
-	pBuf = &pClient->m_PacketBufs[highIndex][lowIndex];
+	int guaranteed = (packetFlags & MESSAGE_GUARANTEED) != 0;
+	int fast = (packetFlags & MESSAGE_NAGGLEFAST) != 0;
+	pBuf = &pClient->m_PacketBufs[guaranteed][fast];
 
 	// Flush the group if this one won't fit.
-    if(pPacket->m_DataLen + 1 > pBuf->m_pPacket->NumBytesAvailableToWrite())
+    if(pPacket->m_Len + 1 > pBuf->m_pPacket->NumBytesAvailableToWrite())
 	{
         SendToClient(g_pServerMgr, pClient, SMSG_PACKETGROUP, pBuf->m_pPacket, TRUE, pBuf->m_PacketFlags);
 		pBuf->m_pPacket->ResetWrite();
 	}
 
 	// Still too big?  Send it by itself.
-    if(pPacket->m_DataLen + 1 > pBuf->m_pPacket->NumBytesAvailableToWrite())
+    if(pPacket->m_Len + 1 > pBuf->m_pPacket->NumBytesAvailableToWrite())
 	{
 		SendToClient(g_pServerMgr, pClient, SMSG_PACKETGROUP, pPacket, TRUE, packetFlags);
         return DE_OK;
 	}
 
 	pPacket->SetPacketID(msgID);
-    pBuf->m_pPacket->WriteByte((DBYTE)pPacket->m_DataLen);
-	pBuf->m_pPacket->WriteRaw(pPacket->GetData(), pPacket->m_DataLen);
+    pBuf->m_pPacket->WriteByte((DBYTE)pPacket->m_Len);
+	pBuf->m_pPacket->WriteRaw(pPacket->GetData(), pPacket->m_Len);
     return DE_OK;
 }
 

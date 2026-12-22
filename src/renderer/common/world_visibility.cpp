@@ -127,7 +127,7 @@ void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
         if((pObject->m_Flags & FLAG_VISIBLE) &&
 #ifdef RENDERER_SOFT
            !(pObject->m_Flags & FLAG_HARDWAREONLY) &&
-           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode &&
+           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode &&
 #else
            pObject->m_WTFrameCode != g_CurObjectFrameCode &&
 #endif
@@ -156,7 +156,7 @@ void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 #ifndef D3D_SDK242
            ppObjects < g_pMaxStackPos &&
 #endif
-           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
+           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
         {
             ppObjects[nObjects++] = pObject;
         }
@@ -456,14 +456,14 @@ static void r_VLTagPolies(int drawWorld)
         VEC_MULSCALAR(point, g_ViewParams.m_Forward, distance);
         VEC_ADD(point, point, g_ViewParams.m_Pos);
         g_BSPClipPlanes[1].m_Dist = VEC_DOT(point, g_BSPClipPlanes[1].m_Normal);
-        context.m_pViewNode = g_pViewerLeaf;
+        context.m_pViewLeaf = g_pViewerLeaf;
     }
     else
-        context.m_pViewNode = 0;
+        context.m_pViewLeaf = 0;
     context.m_pWorldBsp = g_pMainWorld->m_pWorldBsp;
-    context.m_VisitCode = g_CurObjectFrameCode;
-    context.m_ObjectCallback = r_ProcessObject;
-    context.m_LeafCallback = r_ProcessLeaf;
+    context.m_FrameCode = g_CurObjectFrameCode;
+    context.m_ObjectCB = r_ProcessObject;
+    context.m_LeafCB = r_ProcessLeaf;
     context.m_AddObjects = r_AddRenderObjects;
     context.m_PortalTest = r_IsPortalVisible;
     VisitPVS(&context);
@@ -568,11 +568,11 @@ static void r_VLTagPolies(int drawWorld)
     }
     else
     {
-        context.m_pViewNode = g_pViewerLeaf;
+        context.m_pViewLeaf = g_pViewerLeaf;
         context.m_pWorldBsp = g_pMainWorld->m_pWorldBsp;
-        context.m_VisitCode = g_CurObjectFrameCode;
-        context.m_ObjectCallback = r_ProcessObject;
-        context.m_LeafCallback = r_ProcessLeaf;
+        context.m_FrameCode = g_CurObjectFrameCode;
+        context.m_ObjectCB = r_ProcessObject;
+        context.m_LeafCB = r_ProcessLeaf;
         context.m_AddObjects = r_AddRenderObjects;
         context.m_PortalTest = r_IsPortalVisible;
         VisitPVS(&context);

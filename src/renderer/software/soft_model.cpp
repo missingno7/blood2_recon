@@ -17,7 +17,7 @@ void r_SetModelTextureInfo(float distance, int *mode)
     SharedTexture *texture = g_pInstance->m_pSkin;
     if(texture && g_CV_TextureModels && (g_ModelHookData.flags & 1))
     {
-        distance += g_pModel->m_MipmapDistAdd;
+        distance += g_pModel->m_MipmapDistanceAdd;
         int level;
         if(distance > g_ModelDists[2]) level = 3;
         else if(distance > g_ModelDists[1]) level = 2;

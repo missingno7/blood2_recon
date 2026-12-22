@@ -16,9 +16,6 @@
 //   GetVolume returns 0 when sound is not initialised; return codes are LT1 DE_* values.
 // Ours: comments, the thread routine's name, member names marked OURS in soundmgr.h.
 
-// OURS: Shogo Mac CSoundMgr::Update calls CPacket::WriteWord. Use the same typed
-// packet API as s_client.cpp. LT1 header order inferred from the system interface
-// and the client manager embedding CSoundMgr (GetSoundMgr at Client 0xdfb0).
 #define __PACKET_ACCESSORS__
 #define __LMESSAGE_PACKET_ACCESSORS__
 #include "bdefs.h"
@@ -33,8 +30,6 @@
 static DWORD WINAPI StreamingThreadProc(void *pParam);
 
 
-// OURS: Client construction and teardown both install the RefObj table at RVA
-// 0x7fbd8. Its deleting destructor shares RVA 0x3f340 with the Packet.cpp copy.
 CSoundMgr::CSoundMgr()
 {
 	m_hDigDriver = DNULL;
@@ -380,7 +375,6 @@ static DWORD WINAPI StreamingThreadProc(void *pParam)
 {
 	GetSoundMgr()->LockThread();
 
-	// OURS local name: the native entry and locked loop backedge sample this stop state.
 	BOOL bStopThread = GetSoundMgr()->m_bStopThread;
 	while (bStopThread != TRUE)
 	{
@@ -712,7 +706,7 @@ DRESULT CSoundMgr::Remove3DSamples()
 			pSoundInstance = GetLink3DSampleSoundInstance(m_p3DSampleList[nSample].m_h3DSample);
 			if (pSoundInstance)
 			{
-			pSoundInstance->Silence();
+				pSoundInstance->Silence();
 			}
 
 			AIL_lock();
@@ -789,7 +783,7 @@ DRESULT CSoundMgr::RemoveSWSamples()
 			pSoundInstance = GetLinkSampleSoundInstance(m_pSWSampleList[nSample].m_hSample);
 			if (pSoundInstance)
 			{
-			pSoundInstance->Silence();
+				pSoundInstance->Silence();
 			}
 
 			AIL_lock();
@@ -834,7 +828,7 @@ CSoundBuffer *CSoundMgr::CreateBuffer(FileIdentifier_t &fileIdent, DDWORD dwFlag
 	if (dwFlags & SOUNDBUFFERFLAG_STREAM)
 		pSoundBuffer = m_StreamingSoundBufferBank.Allocate();
 	else
-	pSoundBuffer = m_SoundBufferBank.Allocate();
+		pSoundBuffer = m_SoundBufferBank.Allocate();
 	if (!pSoundBuffer)
 	{
 		return DNULL;
@@ -845,7 +839,7 @@ CSoundBuffer *CSoundMgr::CreateBuffer(FileIdentifier_t &fileIdent, DDWORD dwFlag
 		if (dwFlags & SOUNDBUFFERFLAG_STREAM)
 			m_StreamingSoundBufferBank.Free((CStreamingSoundBuffer *)pSoundBuffer);
 		else
-		m_SoundBufferBank.Free(pSoundBuffer);
+			m_SoundBufferBank.Free(pSoundBuffer);
 		return DNULL;
 	}
 
@@ -868,25 +862,25 @@ DRESULT CSoundMgr::RemoveBuffer(CSoundBuffer &soundBuffer)
 		return DE_OK;
 	}
 
-		// Remove any sample-buffer links
-		pCur = m_3DFreeSampleList.m_Head.m_pNext;
-		while (pCur != &m_3DFreeSampleList.m_Head)
-		{
-			pSample = (CSample *)pCur->m_pData;
-			pCur = pCur->m_pNext;
+	// Remove any sample-buffer links
+	pCur = m_3DFreeSampleList.m_Head.m_pNext;
+	while (pCur != &m_3DFreeSampleList.m_Head)
+	{
+		pSample = (CSample *)pCur->m_pData;
+		pCur = pCur->m_pNext;
 
-			if (!pSample || !pSample->m_h3DSample)
-				continue;
+		if (!pSample || !pSample->m_h3DSample)
+			continue;
 
-			if ((CSoundBuffer *)AIL_3D_user_data(pSample->m_h3DSample, SAMPLE_BUFFER) == &soundBuffer)
-				AIL_set_3D_user_data(pSample->m_h3DSample, SAMPLE_BUFFER, 0);
-		}
+		if ((CSoundBuffer *)AIL_3D_user_data(pSample->m_h3DSample, SAMPLE_BUFFER) == &soundBuffer)
+			AIL_set_3D_user_data(pSample->m_h3DSample, SAMPLE_BUFFER, 0);
+	}
 
 	soundBuffer.Term();
 	m_SoundBufferBank.Free(&soundBuffer);
 
 	return DE_OK;
-	}
+}
 
 DRESULT CSoundMgr::RemoveInstance(CSoundInstance &soundInstance)
 {
@@ -1129,7 +1123,7 @@ DRESULT CSoundMgr::Update()
 			// Try to get a free 3d sample
 			h3DSample = GetFree3DSample();
 			if (h3DSample && pSoundInstance->Set3DSample(h3DSample) == DE_OK)
-			continue;
+				continue;
 		}
 
 		// Try to get a free sw sample
@@ -1144,13 +1138,13 @@ DRESULT CSoundMgr::Update()
 
 			// Check if it has a regular sample
 			if (pSearchSoundInstance->GetSample())
-					{
-						pSearchSoundInstance->Silence();
+			{
+				pSearchSoundInstance->Silence();
 				hSample = GetFreeSWSample();
 				if (hSample)
 					pSoundInstance->SetSample(hSample);
-						break;
-					}
+				break;
+			}
 
 			// Check if it has a 3d sample and the new sound is a non-streaming 3d sound
 			if (pSearchSoundInstance->Get3DSample() && pSoundInstance->GetType() == SOUNDTYPE_3D &&
@@ -1479,10 +1473,10 @@ H3DSAMPLE CSoundMgr::GetFree3DSample()
 		pSample = (CSample *)pLink->m_pData;
 
 		return pSample->m_h3DSample;
-			}
+	}
 
 	return DNULL;
-		}
+}
 
 void CSoundMgr::ReleaseSWSample(HSAMPLE hSample)
 {
@@ -1520,11 +1514,11 @@ void CSoundMgr::UpdateStreamingSounds()
 	if (!m_bValid || !m_bEnabled)
 		return;
 
-		for (dwIndex = 0; dwIndex < m_dwNumSoundInstances; dwIndex++)
-		{
-			pSoundInstance = m_SoundInstanceList[dwIndex];
-			if (!pSoundInstance)
-				continue;
+	for (dwIndex = 0; dwIndex < m_dwNumSoundInstances; dwIndex++)
+	{
+		pSoundInstance = m_SoundInstanceList[dwIndex];
+		if (!pSoundInstance)
+			continue;
 
 		if (!pSoundInstance->GetSoundBuffer())
 			continue;
@@ -1535,7 +1529,7 @@ void CSoundMgr::UpdateStreamingSounds()
 		if (!(pSoundInstance->GetSoundInstanceFlags() & SOUNDINSTANCEFLAG_PLAYING))
 			continue;
 
-	if (!pSoundInstance->GetSample())
+		if (!pSoundInstance->GetSample())
 			continue;
 
 		pSoundInstance->UpdateStreamingOutput();
@@ -1555,7 +1549,7 @@ DRESULT CSoundMgr::UntagAllSoundBuffers()
 	while (pCur != &m_SoundBufferList.m_Head)
 	{
 		pNext = pCur->m_pNext;
-			pSoundBuffer = (CSoundBuffer *)pCur->m_pData;
+		pSoundBuffer = (CSoundBuffer *)pCur->m_pData;
 		pSoundBuffer->SetSoundBufferFlags(pSoundBuffer->GetSoundBufferFlags() & ~SOUNDBUFFERFLAG_TOUCHED);
 		pCur = pNext;
 	}
@@ -1823,6 +1817,7 @@ DRESULT CSoundMgr::GetReverbProperties(ReverbProperties *pReverbProperties)
 		pReverbProperties->m_fReflectTime = m_fReverbReflectTime;
 	if (pReverbProperties->m_dwParams & REVERBPARAM_DECAYTIME)
 		pReverbProperties->m_fDecayTime = m_fReverbDecayTime;
+	// DECAYTIME where DAMPING is meant: so in the original.
 	if (pReverbProperties->m_dwParams & REVERBPARAM_DECAYTIME)
 		pReverbProperties->m_fDamping = m_fReverbDamping;
 

@@ -410,7 +410,8 @@ def dependency_syntax(path, size, mtime_ns):
         code, branches, directives = preprocess(data.decode('latin-1'))
         modes = [d for d in directives if d.kind == 'pragma' and values(d.args)[:1] in (('pack',), ('optimize',))]
         states = scan_pragmas(Groups(code), branches, modes)
-        if all(item.kind in ('pack-pair', 'optimize-island') for item in states):
+        if all(item.kind in ('pack-pair', 'optimize-island') or
+               item.kind == 'optimize-unit' and json.loads(item.construct)[1] != 'end of file' for item in states):
             return definitions
     except Review:
         pass  # The observed pragma may affect its caller. Keep the include unresolved.
@@ -532,11 +533,54 @@ def pack_stack_key(inner, push):
     return None
 
 
+def optimize_unit(groups, branches, directives):
+    """An optimization setting of a whole source file: (construct, its directives), or (None, ()).
+
+    optimize("", off), at once followed by optimize("<flags>", on) or not, up to optimize("", on) or the end of the file, with
+    every function that the file defines inside. One function alone is an 'optimize-island'.
+    """
+    modes = [(pos, d, pragma_shape(values(d.args))) for pos, d in enumerate(directives)
+             if d.kind == 'pragma' and values(d.args)[:1] == ('optimize',)]
+    if not modes or modes[0][2][1] != ('""', ',', 'off'):
+        return None, ()
+    start, used = modes[0][1], [modes[0][1]]
+    if len(modes) > 1 and modes[1][0] == modes[0][0] + 1 and modes[1][1].index == start.index and \
+            re.fullmatch(r'"[a-z]+"', modes[1][2][1][0]) and modes[1][2][1][1:] == (',', 'on'):
+        used.append(modes[1][1])
+    rest = [(d, inner) for _, d, (_, inner) in modes[len(used):]]
+    if len(rest) > 1 or rest and rest[0][1] != ('""', ',', 'on'):
+        return None, ()
+    lo, hi = start.index, rest[0][0].index if rest else len(groups.words)
+    used += [d for d, _ in rest]
+    if any(groups.scope(d.index)[0] != '<file>' or d.branch != start.branch for d in used):
+        return None, ()
+    functions = []
+    for i in groups.flat(0, len(groups.words)):
+        if groups.words[i] != '{':
+            continue
+        sym = groups.symbol(groups.start(i), i)
+        if sym and sym[0] == 'type':
+            continue
+        if groups.words[i - 1:i] == ('=',) or groups.words[i - 1:i] == (']',):
+            continue                                        # the initial values of a variable
+        if not sym or sym[0] != 'function' or not lo <= i < hi or branches[i] != start.branch:
+            return None, ()
+        functions.append(sym[1])
+    if len(functions) < 2:
+        return None, ()
+    settings = tuple(values(d.args) for d in used)
+    end = 'optimize("", on)' if rest else 'end of file'
+    return construct('optimize-unit', '<file>', (settings, end, tuple(functions)), (), start.branch), tuple(used)
+
+
 def scan_pragmas(groups, branches, directives):
     out, pending = [], defaultdict(list)
     paired_pack = set()
+    unit, unit_directives = optimize_unit(groups, branches, directives)
+    if unit:
+        out.append(unit)
     for pos, d in enumerate(directives):
-        if d.kind != 'pragma':
+        if d.kind != 'pragma' or any(d is u for u in unit_directives):
             continue
         args = values(d.args)
         name, inner = pragma_shape(args)
@@ -783,6 +827,57 @@ def native_binding(item, attribute, witness, images):
             raise Review(f'{config}: native {attribute} binding is absent for {item.owner}')
 
 
+class NativeImage(str):
+    """The path of a shipped program, with the compiler flags that the source file has in its build."""
+    cflags = None
+
+
+FRAME = b'\x55\x8b\xec'                                     # push ebp; mov ebp, esp
+
+
+def unit_optimization(item, row, witness, images):
+    """Prove from the shipped programs that a whole source file was compiled with an optimization setting.
+
+    Without optimization, and with any flag set that lacks 'y', Visual C++ gives every function a frame pointer. Each function
+    that the setting covers must show it in every program, trivial functions included, while functions of other files in the same program
+    do without. A setting that only helps one function to match has no such trace.
+    """
+    from pecompare import Image
+
+    settings, end, functions = json.loads(item.construct)
+    if not row['path'].lower().endswith(('.c', '.cpp', '.cxx')):
+        raise Review('An optimization setting of a whole file belongs to a source file, not to a header')
+    if len(settings) > 1 and settings[1][0] == 'optimize' and settings[1][2:3] and 'y' in settings[1][2]:
+        raise Review('Frame pointers cannot prove an optimization setting that omits them (y)')
+    if set(row['images']) != set(images) or set(witness['native']) != set(images):
+        raise Review('An optimization setting needs evidence for exactly the programs that the file is built for')
+    for name, path in images.items():
+        proof = witness['native'][name]
+        if path is None:
+            raise Review(f'{name}: no shipped program to check the optimization setting against')
+        if getattr(path, 'cflags', None) != proof['cflags']:
+            raise Review(f'{name}: the evidence is for other compiler flags ({proof["cflags"]})')
+        image = Image(str(path))
+        if sha(image.data) != proof['image_sha256']:
+            raise Review(f'{name}: shipped program differs from the one in the evidence')
+        expanded = proof.get('expanded', {})
+        if any(not isinstance(why, str) or not why.strip() for why in expanded.values()):
+            raise Review(f'{name}: a function without its own code needs a reason')
+        framed, control = proof['functions'], proof['control']
+        if set(framed) & set(expanded) or set(framed) | set(expanded) != set(functions):
+            raise Review(f'{name}: the evidence covers other functions than the setting: ' +
+                         ', '.join(sorted(set(functions) ^ (set(framed) | set(expanded)))))
+        if len(framed) < 3 or len(control) < 3 or len(set(framed.values())) != len(framed):
+            raise Review(f'{name}: needs at least three functions with the setting and three of other files without')
+        for symbol, rva in framed.items():
+            if bytes(image.get(int(rva, 16), 3)) != FRAME:
+                raise Review(f'{name}: {symbol} at {rva} was compiled with optimization; the setting did not cover the whole file')
+        for symbol, rva in control.items():
+            code = bytes(image.get(int(rva, 16), 3))
+            if len(code) != 3 or code == FRAME or symbol in functions:
+                raise Review(f'{name}: {symbol} at {rva} is no control: it must be optimized code of another file')
+
+
 def check_record(item, row, images, count, root, oracle_root):
     if not images or set(images) - set(row['images']):
         raise Review('Evidence does not cover affected image/configuration(s): ' + ', '.join(sorted(images)))
@@ -800,6 +895,15 @@ def check_record(item, row, images, count, root, oracle_root):
             if basis not in ('ancestry', 'native') or not nonempty(witness, 'scope_and_effects'):
                 raise Review('Reviewed assembly or optimization needs a native/ancestry witness and scoped effects')
             reference(root, oracle_root, witness['artifact'])
+        elif kind == 'optimize-unit':
+            if basis not in ('ancestry', 'native') or not nonempty(witness, 'scope_and_effects'):
+                raise Review('An optimization setting needs a native/ancestry witness and scoped effects')
+            data = reference(root, oracle_root, witness['artifact'])
+            if basis == 'ancestry':                         # the related source must have this very setting
+                old = [values(d.args) for d in preprocess(data.decode('latin-1'))[2] if d.kind == 'pragma']
+                if any(tuple(setting) not in [tuple(v) for v in old] for setting in spelling[0]):
+                    raise Review('The related source does not have this optimization setting')
+            unit_optimization(item, row, witness, images)
         elif kind == 'declspec' and spelling in IMPORT_EXPORT and basis == 'native':
             native_binding(item, spelling[2], witness, images)
         elif kind in ('pack-pair', 'volatile', 'pragma once', 'pragma warning', 'pragma comment') and basis == 'historical-header':
@@ -827,7 +931,7 @@ def check_record(item, row, images, count, root, oracle_root):
 
 
 def compare(changes, *, root, oracle_root, register, configurations, macro_sources=(), bodies=(),
-            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None):
+            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None):
     """Check final file snapshots. Return accounted removals/introductions for callers that report them.
 
     CHANGES maps logical source paths to (before, final) byte pairs. CONFIGURATIONS
@@ -835,6 +939,8 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
     Evidence lives in the reviewed register, never in the submission itself.
     BINDING_PROOF(path, (before, final), macro names) returns '' when a changed include provably rebinds nothing on the
     file's unchanged lines (expansion.py), else the reason; without it such a change needs review.
+    ORDINARY_CODE(path, final, macro names) returns '' when the historical compiler expands every use of these macros in the
+    file to ordinary code; then a new or changed call of a macro that is something special elsewhere needs no evidence.
     """
     for body in bodies:
         require_body(body)
@@ -854,6 +960,19 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
     stateful_includes = {item.name for item in dependencies if isinstance(item, StatefulInclude)}
     definitions.extend(macro(d.args) for pair in parsed.values() for _, _, dirs in pair for d in dirs if d.kind == 'define')
     defined_names = {m.name for m in definitions}
+    # Definitions by files outside the submission. The macro sources include the old text of the changed files themselves.
+    shape = lambda m: (m.name, m.head, values(m.body))
+    others = Counter(shape(item) for item in dependencies if isinstance(item, Macro))
+    others.subtract(shape(macro(d.args)) for old, _ in parsed.values() for d in old[2] if d.kind == 'define')
+    defined_in = defaultdict(set)
+    for (name, *_), n in others.items():
+        if n > 0:
+            defined_in[name].add(None)
+    for rel, pair in parsed.items():
+        for _, _, dirs in pair:
+            for d in dirs:
+                if d.kind == 'define':
+                    defined_in[macro(d.args).name].add(rel)
     consumers, patterns = macro_consumers(definitions)
     risky = propagate(SPECIAL, consumers, patterns) - SPECIAL
     snapshots = {}
@@ -873,6 +992,9 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
             if not before_after[rel][0]:
                 # A new file has no earlier binding, and an unconditional empty macro (a release ASSERT) adds no tokens.
                 changed = {n for n in changed if any(branch or body for branch, _, body in new_defs[n])}
+            # A removed alias of plain words that nothing else defines: the name means itself again, as in every other file.
+            changed = {n for n in changed if new_defs.get(n) or n in SPECIAL | risky or defined_in[n] - {rel} or
+                       consumers[n] or any(set(body) & (SPECIAL | risky | defined_names) for _, _, body in old_defs[n])}
             if changed:
                 changed_bindings[rel] = propagate(changed, consumers, patterns)
             old_includes, new_includes = [tuple((d.kind, values(d.args), d.branch) for d in dirs if d.kind == 'include')
@@ -911,8 +1033,13 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
 
     def evidence(rel, item, count, reason, images):
         nonlocal records
+        unmeasured = ''
+        if item.kind == 'unresolved macro expansion' and ordinary_code and rel in before_after:
+            unmeasured = ordinary_code(rel, before_after[rel][1], item.dependencies & risky)
+            if not unmeasured:
+                return
         if item.kind.startswith(('unresolved', 'unrestored', 'unsupported')):
-            raise Review(f'{item.kind} at {item.owner}: {item.construct}')
+            raise Review(f'{item.kind} at {item.owner}: {item.construct}' + (unmeasured and f' ({unmeasured})'))
         if records is None:
             records = load_register(register, root)
         row = records.get((rel.casefold(), item))

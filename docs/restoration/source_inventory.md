@@ -1,0 +1,88 @@
+# Related sources: what we hold and what is left in them
+
+State: 2026-12-22, commit 197590f04. The rows are in [source_inventory.tsv](../../recon/knowledge/source_inventory.tsv). This page replaces no
+evidence note; it re-checks the October to December 2026 surveys against the files on disk. The internet was not searched.
+
+## How to read the table
+
+One row is one source or one binary set. `local_place` is relative to the repository. Hashes are the first 16 digits of
+SHA-256; a source tree has its file count. `exhausted`: `yes` = nothing more is expected for reconstruction, `partly` = a
+named use is still open, `no` = not examined or not held.
+
+**Content search** is new in this inventory. Every function of the 2.1 images with at least 24 bytes was taken from
+`recon/state`, its absolute addresses and outgoing call targets were masked, and the result was searched in the code sections of
+each other binary. 3,842 functions (1,066,883 bytes) could be tested; a control of unrelated libraries matched none. A hit means
+the same instruction shape, not proven identity: two small wrappers that differ only in the call target look equal. A miss can be
+one changed byte. `ima.dll`, `softsnd.dll` and short functions are weighted the same as the rest.
+
+| Set | Functions present | Bytes |
+|---|---:|---:|
+| Blood II 2.0 | 3,727 | 994,128 |
+| Shogo releases 1.0 to 2.2.14, together | 2,849 | 479,077 |
+| Shogo 2.2.14 alone | 2,057 | 322,675 |
+| LithTech SDK 24.2a | 2,172 | 286,692 |
+| Blood II retail 1.0 / demo | 1,277 / 969 | 149,160 / 115,282 |
+| TNN / Sanity / KISS PC (VC6) | 1,187 / 712 / 580 | 87,328 / 45,868 / 39,791 |
+
+## New against the older surveys
+
+* Shogo 2.2.14 `soft.ren` holds all 225 testable `soft.ren` functions, and its `ima.dll` all 58. The older passes compared only
+  `softdib.ren` with it.
+* The `d3d.ren` and `soft.ren` code of Blood II 2.0 holds every testable 2.1 renderer function. The 2.0 to 2.1 change is in
+  Client.exe (83 functions not found in 2.0) and Server.dll (32).
+* The Shogo Mac build names source files that our tree does not have, among them renderer units (`drawmodel.cpp`,
+  `drawpanningskypoly.cpp`, `lm_singlepass.cpp`, `lm_dualpass.cpp`, `lightmap_page.cpp`, `tagnodes.cpp`, `drawlight.cpp`).
+* 13 structure sizes of the third-party LT1 renderer study, now on disk, agree with ours.
+* The newer AVP2-Reconstructed clone has a CC0 licence file; the old survey says it has none.
+* `assets/external/gh_fear_sdk` is in no survey and has no provenance record.
+
+Old "no match" and "nothing useful" statements were about names. They still hold for Sanity, KISS, TNN and Sudden Attack.
+They do not hold for code content of the Shogo releases.
+
+## Order of trust
+
+The original binaries are the only immutable evidence. Everything below is interpretation and can be corrected.
+
+| Question | Order, strongest first |
+|---|---|
+| Behaviour | 1. Blood II 2.1 bytes and traces of the unmodified game. 2. Other shipping Blood II builds and SDK 24.2a. 3. Shogo releases. 4. Later engines |
+| Code shape | 1. 2.1 bytes (strict match). 2. Debug builds of the same engine (Shogo 2.2 server, SoftSnd, 1998 developer pack). 3. Sibling releases from the same compiler. 4. Linux and Mac builds (call order, constants). 5. Jupiter, AVP2-Reconstructed |
+| Names | 1. Text in the 2.1 files (error names, imports, exports). 2. Released headers and libraries. 3. Assertions and paths of debug builds. 4. Linux and Mac symbols, with content evidence for the pair. 5. Later source. 6. Own names, marked as such |
+| Types and layouts | 1. Released headers. 2. Layouts forced by 2.1 code and measured with the original compilers. 3. Debug assertions and parameter types of the symbol builds. 4. Later source and third-party studies |
+
+## Excluded, and why
+
+* Sudden Attack tree: leaked commercial source. Measured as adding nothing beyond Jupiter and AVP2. Evidence only, no file is
+  based on it. Its row stays so that it is not mined again.
+* Developer dumps of later titles, warez images, unlicensed re-uploads: not downloaded.
+* The private Hyperion port tree: not held. Asking for it is an owner decision.
+* Jupiter is not excluded, but its licence statement is uncertain (`docs/licensing.md`).
+* No text of other projects is copied into this inventory.
+
+## Remaining opportunities, ranked
+
+1. **Debug assertions.** 24 of 160 member and local names in the held assertions are not in `src`.
+   Next step: list the 24 with `tools/restore/asserts.py` and apply or reject each in `findings.tsv`.
+2. **Mac renderer file names.** Next step: list the functions of each missing unit, map them with `functions.tsv`, and name or
+   annotate the matching `src/renderer` files. Only one to three functions per file carry the path, so unit limits need other evidence.
+3. **Shogo 2.2.14 as a twin for `soft.ren`.** Next step: run our built `soft.ren` in an isolated Shogo 2.2 install and capture one
+   scene with both renderers.
+4. **Linux and Mac methods without a namesake** (70 and 101 on classes we have; 34 of the Linux ones on `Model`).
+   Next step: review the `Model` group against `src/engine/models`: inlined, renamed or added later.
+5. **Debug types in LT2 libraries** (NOLF and AVP2 debug `StdLith.lib`). Next step: dump the CodeView member records and compare
+   them with `types.tsv` rows of the StdLith classes.
+6. **Debug readers not yet run**: `SoftSnd.dll` of the Shogo alpha patch, `ima.dll`, `cdaudio.dll`, `DirectExport.dll` of 1998.
+   Next step: add them to `BUILDS` in `tools/restore/asserts.py`.
+7. **Third-party renderer study.** Next step: compare its `BaseObject` and camera offsets with our object views.
+8. **Version record.** Next step: write one table with the first and last build that holds each function, from the content search.
+9. **Shogo 2.1 source and tool packages** still packed. Next step: unpack in a new empty directory and diff the headers.
+10. **Housekeeping.** `gh_fear_sdk` needs a provenance record or removal (owner). `Launch.dll` needs a scope decision.
+11. **Acquisition only** (owner decision, no internet used here): the publisher FTP backup, demo build 109, the Hyperion tree.
+
+## Limits of this inventory
+
+* The content search compared whole code sections; it did not align function boundaries or report near matches.
+* Name counts test whether an identifier occurs anywhere in `src`, so they understate missing class members with common names.
+* The Shogo debug server has no symbols, so "names not taken over" can only be counted from its strings and assertions.
+* Archive contents that were never unpacked (Shogo 2.1 source, tool packages, AVP2 and NOLF libraries) were not opened again.
+  Their rows rest on the older surveys where `examined` says so.

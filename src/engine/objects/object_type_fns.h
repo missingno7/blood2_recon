@@ -9,8 +9,8 @@ struct ObjectMgr_t;
 
 // Callback roles and order from the engine factory table and Shogo symbols.
 typedef struct ObjectTypeFns_t {
- void (*m_Fn0)(ObjectMgr_t *, ObjectCreateStruct *, DObject *);
- void (*m_Fn1)(ObjectMgr_t *, DObject *);
+ void (*m_InitFn)(ObjectMgr_t *, ObjectCreateStruct *, DObject *);
+ void (*m_TermFn)(ObjectMgr_t *, DObject *);
  DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
 } ObjectTypeFns;
 

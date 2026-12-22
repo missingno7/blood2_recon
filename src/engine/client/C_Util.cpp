@@ -44,7 +44,7 @@ inline BOOL IsConnectionFucked(CBaseConn *pConn)
 {
     if(!pConn)
         return FALSE;
-    if(pConn->m_RecvQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
+    if(pConn->m_Incoming.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
        pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3)
         return TRUE;
     if(g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > (float)g_CV_SendBandwidth)
@@ -171,8 +171,8 @@ struct CUtilModelView_OURS : public DObject {
     SharedTexture *m_pTexture; BYTE m_Unk12C[0x140-0x12c]; Model_t *m_pModel;
     BYTE m_Unk144[0x15c-0x144]; struct CUtilAnimInfoView_OURS *m_pCurAnim;
 };
-struct CUtilAnimInfoView_OURS { BYTE m_Unk00[8]; DVector m_Dims; };
-struct CUtilModelNameView_OURS { BYTE m_Unk00[0xc]; char *m_Name; };
+struct CUtilAnimInfoView_OURS { BYTE m_Unk00[8]; DVector m_vDims; };
+struct CUtilModelNameView_OURS { BYTE m_Unk00[0xc]; char *m_pFilename; };
 struct CUtilWorldView_OURS {
     BYTE m_Unk00[4]; WorldBsp_t *m_pMainBsp; BYTE m_Unk08[0xa0-8];
     WorldData **m_pWorldModels; DDWORD m_nWorldModels;
@@ -540,7 +540,7 @@ void ShowBadRadius(DObject *o,float radius)
 {
     if(g_DebugLevel>=1) {
         if(o->m_ObjectType==OT_MODEL && ((CUtilModelView_OURS *)o)->m_pModel)
-            dsi_PrintToConsole("Model %s has suspiciously large internal dims (%f).",((CUtilModelNameView_OURS *)((CUtilModelView_OURS *)o)->m_pModel)->m_Name,radius);
+            dsi_PrintToConsole("Model %s has suspiciously large internal dims (%f).",((CUtilModelNameView_OURS *)((CUtilModelView_OURS *)o)->m_pModel)->m_pFilename,radius);
         else dsi_PrintToConsole("An object (type %d) has suspiciously large internal dims (%f).",o->m_ObjectType,radius);
     }
 }
@@ -554,7 +554,7 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
     MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
     if(!w) return;
     state.Setup(w->m_pWorldBsp,pMgr->m_MoveAbstract,o,o->m_BPriority);
-    DVector dims=anim->m_Dims;
+    DVector dims=anim->m_vDims;
     dims.x*=o->m_Scale.x; dims.y*=o->m_Scale.y; dims.z*=o->m_Scale.z;
     ChangeObjectDimensions(&state,dims,FALSE,TRUE);
 }

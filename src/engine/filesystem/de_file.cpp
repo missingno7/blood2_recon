@@ -32,11 +32,6 @@
 #include "object_bank.h"
 #include "rezmgr.h"
 
-// LT1 spellings of the seed's Talon types (ours).
-#define LTNULL          NULL
-#define LTRESULT        DRESULT
-#define LTFindInfo      DFindInfo
-#define dsi_ConsolePrint dsi_PrintToConsole
 
 
 // console output of file access
@@ -76,10 +71,10 @@ public:
 			{
 				m_FileLen = 0;
 				m_SeekOffset = 0;
-				m_pFile = LTNULL;
-				m_pTree = LTNULL;
+				m_pFile = NULL;
+				m_pTree = NULL;
 				m_ErrorStatus = 0;
-				m_pRezItm = LTNULL;
+				m_pRezItm = NULL;
 				m_nReads = 0;
 				m_nBytesRead = 0;
 			}
@@ -88,7 +83,7 @@ public:
 	{
 		if (g_CV_ShowFileAccess >= 2)
 		{
-			dsi_ConsolePrint("close stream %p num reads = %u bytes read = %u", this, m_nReads, m_nBytesRead);
+			dsi_PrintToConsole("close stream %p num reads = %u bytes read = %u", this, m_nReads, m_nBytesRead);
 		}
 
 		if(m_pTree->m_TreeType == DosTree && m_pFile)
@@ -97,18 +92,18 @@ public:
 		}
 	}
 
-	LTRESULT ErrorStatus()
+	DRESULT ErrorStatus()
 	{
 		return m_ErrorStatus ? LT_ERROR : LT_OK;
 	}
 
-	LTRESULT GetLen(unsigned long *len)
+	DRESULT GetLen(unsigned long *len)
 	{
 		*len = m_FileLen;
 		return LT_OK;
 	}
 
-	LTRESULT Write(void *pData, unsigned long dataLen)
+	DRESULT Write(void *pData, unsigned long dataLen)
 	{
 		// Can't write to these streams.
 		return LT_ERROR;
@@ -131,13 +126,13 @@ public:
 
 	void	Release();
 
-	LTRESULT GetPos(unsigned long *pos)
+	DRESULT GetPos(unsigned long *pos)
 	{
 		*pos = (uint32)(ftell(m_pFile)) - m_SeekOffset;
 		return LT_OK;
 	}
 
-	LTRESULT	SeekTo(unsigned long offset)
+	DRESULT	SeekTo(unsigned long offset)
 	{
 		if(fseek(m_pFile, m_SeekOffset + offset, SEEK_SET) == 0)
 		{
@@ -150,11 +145,11 @@ public:
 		}
 	}
 
-	LTRESULT Read(void *pData, unsigned long size)
+	DRESULT Read(void *pData, unsigned long size)
 	{
 		if (g_CV_ShowFileAccess >= 4)
 		{
-			dsi_ConsolePrint("read %u bytes from stream %p", size, this);
+			dsi_PrintToConsole("read %u bytes from stream %p", size, this);
 		}
 
 		if(m_ErrorStatus == 1)
@@ -190,13 +185,13 @@ public:
 
 	void		Release();
 
-	LTRESULT	GetPos(unsigned long *pos)
+	DRESULT	GetPos(unsigned long *pos)
 	{
 		*pos = m_SeekOffset;
 		return LT_OK;
 	}
 
-	LTRESULT	SeekTo(unsigned long offset)
+	DRESULT	SeekTo(unsigned long offset)
 	{
 		if(m_pRezItm->Seek(offset))
 		{
@@ -210,13 +205,13 @@ public:
 		}
 	}
 
-	LTRESULT Read(void *pData, unsigned long size)
+	DRESULT Read(void *pData, unsigned long size)
 	{
 		size_t sizeRead;
 
 		if (g_CV_ShowFileAccess >= 4)
 		{
-			dsi_ConsolePrint("read from stream %p size %u", this);
+			dsi_PrintToConsole("read from stream %p size %u", this);
 		}
 
 		if(size != 0)
@@ -274,7 +269,7 @@ void RezFileStream::Release()
 
 
 
-// LTFindInfo::m_pInternal..
+// Search state for DOS enumeration or a walk through a rez directory.
 struct FindData
 {
 	FileTree		*m_pTree;		// 0x000
@@ -294,7 +289,7 @@ struct FindData
 
 void df_Init()
 {
-	g_pDeFileLastRezItm = LTNULL;
+	g_pDeFileLastRezItm = NULL;
 	g_nDeFileLastRezPos = 0;
 }
 
@@ -325,7 +320,7 @@ int df_OpenTree(char *pName, HDEFILETREE *pTreePointer)
 		// Ok, setup a dos tree.
 		pTree = (FileTree*)dalloc_z(allocSize);
 		pTree->m_TreeType = DosTree;
-		pTree->m_pRezMgr = LTNULL;
+		pTree->m_pRezMgr = NULL;
 	}
 	else
 	{
@@ -334,7 +329,7 @@ int df_OpenTree(char *pName, HDEFILETREE *pTreePointer)
 		pTree->m_TreeType = RezFileTree;
 
 		pTree->m_pRezMgr = new CRezMgr;
-		if (pTree->m_pRezMgr == LTNULL)
+		if (pTree->m_pRezMgr == NULL)
 			return -2;
 
 		if(!pTree->m_pRezMgr->Open(pName))
@@ -345,7 +340,7 @@ int df_OpenTree(char *pName, HDEFILETREE *pTreePointer)
 		}
 
 		pTree->m_pRezMgr->SetDirSeparators("\\/");
-		g_pDeFileLastRezItm = LTNULL;
+		g_pDeFileLastRezItm = NULL;
 		g_nDeFileLastRezPos = 0;
 
 		InitializeCriticalSection(&pTree->m_CriticalSection);
@@ -366,13 +361,13 @@ void df_CloseTree(HDEFILETREE hTree)
 	if(!pTree)
 		return;
 
-	if (pTree->m_pRezMgr != LTNULL)
+	if (pTree->m_pRezMgr != NULL)
 	{
 		delete pTree->m_pRezMgr;
-		pTree->m_pRezMgr = LTNULL;
+		pTree->m_pRezMgr = NULL;
 		DeleteCriticalSection(&pTree->m_CriticalSection);
 	}
-	g_pDeFileLastRezItm = LTNULL;
+	g_pDeFileLastRezItm = NULL;
 	g_nDeFileLastRezPos = 0;
 
 	dfree(pTree);
@@ -396,7 +391,7 @@ TreeType df_GetTreeType(HDEFILETREE hTree)
 		sprintf(fullName, "%s\\%s", pTree->m_BaseName, pName);
 
 
-int df_GetFileInfo(HDEFILETREE hTree, char *pName, LTFindInfo *pInfo)
+int df_GetFileInfo(HDEFILETREE hTree, char *pName, DFindInfo *pInfo)
 {
 	FileTree *pTree;
 	_finddata_t data;
@@ -437,7 +432,7 @@ int df_GetFileInfo(HDEFILETREE hTree, char *pName, LTFindInfo *pInfo)
 	else
 	{
 		pRezItm = pTree->m_pRezMgr->GetRezFromDosPath(pName);
-		if (pRezItm != LTNULL)
+		if (pRezItm != NULL)
 		{
 			strncpy(pInfo->m_Name, pRezItm->GetName(), sizeof(pInfo->m_Name)-1);
 			pInfo->m_Type = FILE_TYPE;
@@ -473,7 +468,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 {
 	FileTree *pTree = (FileTree*)hTree;
 	if(!pTree)
-		return LTNULL;
+		return NULL;
 
 	if(pTree->m_TreeType == DosTree)
 	{
@@ -482,7 +477,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 
 		FILE *fp = fopen(fullName, "rb");
 		if(!fp)
-			return LTNULL;
+			return NULL;
 
 		fseek(fp, 0, SEEK_END);
 		uint32 fileLen = ftell(fp);
@@ -497,7 +492,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 
 		if (g_CV_ShowFileAccess >= 1)
 		{
-			dsi_ConsolePrint("stream %p open file %s size = %u",pDosStream,pName,fileLen);
+			dsi_PrintToConsole("stream %p open file %s size = %u",pDosStream,pName,fileLen);
 		}
 
 		return pDosStream;
@@ -505,7 +500,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 	else
 	{
 		CRezItm* pRezItm = pTree->m_pRezMgr->GetRezFromDosPath(pName);
-		if (pRezItm == LTNULL) return LTNULL;
+		if (pRezItm == NULL) return NULL;
 
 		uint32 fileLen = pRezItm->GetSize();
 
@@ -518,7 +513,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 
 		if (g_CV_ShowFileAccess >= 1)
 		{
-			dsi_ConsolePrint("stream %p open rez %s size = %u",pRezStream,pName,fileLen);
+			dsi_PrintToConsole("stream %p open rez %s size = %u",pRezStream,pName,fileLen);
 		}
 
 		return pRezStream;
@@ -526,7 +521,7 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 }
 
 
-int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
+int df_FindNext(HDEFILETREE hTree, char *pDirName, DFindInfo *pInfo)
 {
 	FindData *pFindData;
 	char filter[400];
@@ -566,7 +561,7 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
 		{
 			if(curRet == -1)
 			{
-				pInfo->m_pInternal = LTNULL;
+				pInfo->m_pInternal = NULL;
 
 				if(pFindData->m_Handle != -1)
 					_findclose(pFindData->m_Handle);
@@ -595,37 +590,37 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
 	else
 	{
 		// If this is the first call to FindNext then set everything up
-		if(pInfo->m_pInternal == LTNULL)
+		if(pInfo->m_pInternal == NULL)
 		{
 			// find the directory
 			pRezDir = pTree->m_pRezMgr->GetDirFromPath(pDirName);
-			if(pRezDir == LTNULL)
+			if(pRezDir == NULL)
 			{
 				return 0;
 			}
 
 			// get the first type
 			pRezTyp = pRezDir->GetFirstType();
-			if (pRezTyp != LTNULL)
+			if (pRezTyp != NULL)
 			{
 				// get the first item
 				pRezItm = pRezDir->GetFirstItem(pRezTyp);
 			}
 			else
 			{
-				pRezItm = LTNULL;
+				pRezItm = NULL;
 			}
 
 			// if there were no files then get the first sub directory
-			if (pRezItm == LTNULL)
+			if (pRezItm == NULL)
 			{
 				pRezSubDir = pRezDir->GetFirstSubDir();
-				if (pRezSubDir == LTNULL)
+				if (pRezSubDir == NULL)
 				{
 					return 0;
 				}
 			}
-			else pRezSubDir = LTNULL;
+			else pRezSubDir = NULL;
 
 			// allocate the finddata structure
 			pFindData = (FindData*)dalloc(sizeof(FindData));
@@ -645,23 +640,23 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
 			pFindData = (FindData*)pInfo->m_pInternal;
 
 			// are we searching for items
-			if (pFindData->m_pCurItm != LTNULL)
+			if (pFindData->m_pCurItm != NULL)
 			{
 				pFindData->m_pCurItm = pFindData->m_pCurDir->GetNextItem(pFindData->m_pCurItm);
 
 				// if we are finished with all the items of this type go to the next
-				while(pFindData->m_pCurItm == LTNULL)
+				while(pFindData->m_pCurItm == NULL)
 				{
 					pFindData->m_pCurTyp = pFindData->m_pCurDir->GetNextType(pFindData->m_pCurTyp);
 
 					// if we are done with all the types then we need to switch to checking sub directories
-					if (pFindData->m_pCurTyp == LTNULL)
+					if (pFindData->m_pCurTyp == NULL)
 					{
 						pFindData->m_pCurSubDir = pFindData->m_pCurDir->GetFirstSubDir();
-						if (pFindData->m_pCurSubDir == LTNULL)
+						if (pFindData->m_pCurSubDir == NULL)
 						{
 							dfree(pInfo->m_pInternal);
-							pInfo->m_pInternal = LTNULL;
+							pInfo->m_pInternal = NULL;
 							return 0;
 						}
 						break;
@@ -676,17 +671,17 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
 			else
 			{
 				pFindData->m_pCurSubDir = pFindData->m_pCurDir->GetNextSubDir(pFindData->m_pCurSubDir);
-				if (pFindData->m_pCurSubDir == LTNULL)
+				if (pFindData->m_pCurSubDir == NULL)
 				{
 					dfree(pInfo->m_pInternal);
-					pInfo->m_pInternal = LTNULL;
+					pInfo->m_pInternal = NULL;
 					return 0;
 				}
 			}
 		}
 
 		// is this a resource item
-		if (pFindData->m_pCurItm != LTNULL)
+		if (pFindData->m_pCurItm != NULL)
 		{
 			strncpy(pInfo->m_Name, pFindData->m_pCurItm->GetName(), sizeof(pInfo->m_Name)-4);
 			pTree->m_pRezMgr->TypeToStr(pFindData->m_pCurItm->GetType(),sItemType);
@@ -698,7 +693,7 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, LTFindInfo *pInfo)
 		}
 
 		// is this a sub directory
-		else if (pFindData->m_pCurSubDir != LTNULL)
+		else if (pFindData->m_pCurSubDir != NULL)
 		{
 			strncpy(pInfo->m_Name, pFindData->m_pCurSubDir->GetDirName(), sizeof(pInfo->m_Name)-1);
 			pInfo->m_Date = pFindData->m_pCurSubDir->GetTime();
@@ -732,11 +727,11 @@ int df_Save(DStream *hFile, char *pName)
 
 	// open the save file for writing
 	pSaveFile = fopen(pName, "wb");
-	if (pSaveFile == LTNULL) return 0;
+	if (pSaveFile == NULL) return 0;
 
 	// allocate memory for a temp buffer
 	pSaveBuf = new uint8[SAVEBUFSIZE];
-	if (pSaveBuf == LTNULL)
+	if (pSaveBuf == NULL)
 	{
 		fclose(pSaveFile);
 		return 0;

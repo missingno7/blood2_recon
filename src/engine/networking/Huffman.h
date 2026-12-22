@@ -16,7 +16,8 @@
 //   Huffman 0x814 (CServerMgr::Init allocates 0x814): two statistics counters +0/+4 (Encode),
 //     HRep table [256] +8, CMoArray<HNode> node array +0x808 (Load);
 //   HBNode 0x10: count +0, value byte +4, children +8/+0xC; HuffmanBuilder: counts [256].
-// Ours: every member name, the return types DRESULT of Begin/FeedData (they return 0 = DE_OK).
+// m_Sides, pMain, cur: debug ASSERTs (Shogo 2.2).
+// Ours: the other member names, the return types DRESULT of Begin/FeedData (they return 0 = DE_OK).
 
 #ifndef __HUFFMAN_H__
 #define __HUFFMAN_H__
@@ -44,7 +45,7 @@ public:
                 HNode();
 
     BOOL        Load(Huffman *pHuffman, DStream *pStream, DWORD &curNode);
-    void        BuildHRep(Huffman *pHuffman, HRep rep);
+    void        BuildHRep(Huffman *pMain, HRep cur);
 
     unsigned char   m_Value;            // +0x0
     HNode           *m_pParent;         // +0x4
@@ -90,7 +91,7 @@ public:
 
     DWORD           m_Count;            // +0x0
     unsigned char   m_Value;            // +0x4
-    HBNode          *m_Children[2];     // +0x8
+    HBNode          *m_Sides[2];        // +0x8
 };
 
 

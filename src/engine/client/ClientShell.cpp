@@ -245,10 +245,10 @@ static void SetPolyTexturePointers(CClientMgr *pClientMgr, MainWorld *pWorld)
 
 	SetWorldBspTexturePointers(pClientMgr, pWorld->m_pWorldBsp);
 
-	pListHead = &pWorld->m_WorldModels;
+	pListHead = &pWorld->m_WorldModelList.m_Head;
 		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
-		SetWorldBspTexturePointers(pClientMgr, ((WorldData*)pCur->m_pData)->m_pBsp04);
+		SetWorldBspTexturePointers(pClientMgr, ((WorldData*)pCur->m_pData)->m_pOriginalBsp);
 	}
 }
 

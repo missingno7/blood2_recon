@@ -47,7 +47,8 @@ To update the table, run `scripts/measure.py`, then `scripts/readme_progress.py`
 ## What you need
 
 This repository holds source code, tools and documentation. It does not contain game data, original programs or
-compilers. Two small libraries from Monolith's source release are included, because the game code links with them.
+compilers. The standalone servers build `GameSpyMgr.lib` from source. The released `GameSpyMgr.lib`
+and `StdLith.lib` are kept as evidence.
 
 | To do this | You need |
 |---|---|

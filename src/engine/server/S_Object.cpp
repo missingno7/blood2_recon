@@ -12,10 +12,6 @@
 // Back-evolved to 2.1 (Server.dll code): explicit CServerMgr*; C-style ClassDef engine messages
 //   (sd->m_pClass->m_EngineMessageFn(sd->m_pObject, ...)); containers by object type; one animation
 //   tracker per model; no remove-on-model-unload; property list on g_pServerMgr->m_pCurProps.
-// Inline functions (Client.exe /O2 inlines UpdateServerObjectStuff and UpdateObject into FullObjectUpdate
-//   at 0x4c3c0; Server.dll /O1 keeps them as COMDATs after their first user, which is also why they and
-//   GetPhysicsVector appear after FullObjectUpdate in the image): UpdateServerObjectStuff, UpdateObject,
-//   CanOptimizeObject (s_object.h in AVP2), SetObjectChangeFlags (servermgr_lt1.h).
 // Ours: the edits and comments.
 #include <string.h>
 #include "servermgr_lt1.h"
@@ -554,9 +550,9 @@ void sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPa
 	if(!pObj->sd->m_SFXMsg)
 		pObj->sd->m_SFXMsg = packet_Get();
 
-	pObj->sd->m_SFXMsg->Init(pPacket->m_DataLen, MAX_PACKET_LEN);
-	memcpy(pObj->sd->m_SFXMsg->m_Data.GetArray(), pPacket->m_Data.GetArray() + 1, pPacket->m_DataLen - 1);
-	pObj->sd->m_SFXMsg->m_DataLen = pPacket->m_DataLen - 1;
+	pObj->sd->m_SFXMsg->Init(pPacket->m_Len, MAX_PACKET_LEN);
+	memcpy(pObj->sd->m_SFXMsg->m_Data.GetArray(), pPacket->m_Data.GetArray() + 1, pPacket->m_Len - 1);
+	pObj->sd->m_SFXMsg->m_Len = pPacket->m_Len - 1;
 
 	sm_UpdateInBspStatus(pServerMgr, pObj);
 }

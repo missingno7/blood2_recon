@@ -102,9 +102,9 @@ void r_DrawModelTrisBiased(int mode, int flags)
     out[1] = &projected[1];
     out[2] = &projected[2];
     TLVertex **map = (TLVertex **)g_PseudoIndices;
-    UVPair_t *uv = g_pModel->m_FaceUVs + 6*g_LodNum;
-    ModelTri *tri = g_pModel->m_Faces + 2*g_LodNum;
-    int count = g_pModel->m_nFaces - 2*g_LodNum;
+    UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
+    ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
+    int count = g_pModel->m_nTris - 2*g_LodNum;
     while(count--)
     {
         if(((signed char *)g_VisibleNodes)[tri->m_iNode])
@@ -231,9 +231,9 @@ void r_DrawModelTrisClipped(int mode, int flags)
     out[1] = &projected[1];
     out[2] = &projected[2];
     TLVertex **map = (TLVertex **)g_PseudoIndices;
-    UVPair_t *uv = g_pModel->m_FaceUVs + 6*g_LodNum;
-    ModelTri *tri = g_pModel->m_Faces + 2*g_LodNum;
-    int count = g_pModel->m_nFaces - 2*g_LodNum;
+    UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
+    ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
+    int count = g_pModel->m_nTris - 2*g_LodNum;
     while(count--)
     {
         if(((signed char *)g_VisibleNodes)[tri->m_iNode])
@@ -321,10 +321,10 @@ void r_DrawModelTrisUnclipped(int mode, int flags)
     g_polyRasterize.SetTexture(g_pCurrentTexture);
     g_polyRasterize.SetAlpha(g_pInstance->m_ColorA);
 
-    ModelTri *tri = g_pModel->m_Faces + 2*g_LodNum;
-    UVPair_t *uv = g_pModel->m_FaceUVs + 6*g_LodNum;
+    ModelTri *tri = g_pModel->m_pTris + 2*g_LodNum;
+    UVPair_t *uv = g_pModel->m_pTriUVs + 6*g_LodNum;
     TLVertex **map = (TLVertex **)g_PseudoIndices;
-    int count = g_pModel->m_nFaces - 2*g_LodNum;
+    int count = g_pModel->m_nTris - 2*g_LodNum;
     while(count--)
     {
         if(((signed char *)g_VisibleNodes)[tri->m_iNode])

@@ -7,8 +7,8 @@
 // Seed: AVP2-Reconstructed include/packet.h (community byte-matching reconstruction of LithTech 2.2 "Talon"
 //   lithtech.exe), back-evolved to the LT1 form shown by Blood II 2.1 Server.dll / Client.exe:
 //   - layout identical to Talon at every offset Blood II code touches: vtable 0x00, m_RefCount 0x04,
-//     embedded LMessage implementation 0x08 (its vtable at 0x08, m_pPacket at 0x10), m_DataLen 0x34,
-//     m_wMaxPacketLen 0x36, m_ReadWritePos 0x38, 0x3a (=1 in ctor/Init), m_ErrorFlags 0x40, m_FreeLink 0x44
+//     embedded LMessage implementation 0x08 (its vtable at 0x08, m_pPacket at 0x10), m_Len 0x34,
+//     m_wMaxPacketLen 0x36, m_ReadWritePos 0x38, m_ExtraHeaderBytes 0x3a (=1 in ctor/Init), m_Flags 0x40, m_FreeLink 0x44
 //     (released StdLith CMLLNode), m_Data 0x50 (CMoArray<DBYTE>), sizeof 0x5c (operator new(0x5c) in packet_Get);
 //   - base class RefObj (refobj.h; vtable 0 deleting dtor, 1 AddRef, 2 Release -> slot 3, 3 ShutdownRefObj);
 //   - LT1 names from the unstripped Shogo Linux server.dll (GCC 2.95.2): RefObj, SmartPointer<CPacket>, LMessageImpl,
@@ -17,7 +17,7 @@
 //   - MAX_PACKET_LEN = 1024 (ctor 0x1a156 and packet_Get pass 0x400, 0x400; Talon: 1100);
 //   - GENERATE_ERROR(1, CPacket::WriteType/ReadType, LT_ERROR, "ERROR: Packet write/read overrun!");
 //   - LT1 has no WriteType->WriteTypeImpl double wrapper (not needed by any verified copy).
-// Unresolved: the original member names for the remaining LMessage storage and the sender, the
+// Ours / unknown: the LMessage implementation's class name, the
 //   order of declarations, the line layout (the debug build puts WriteType's ASSERT at line 148).
 
 #ifndef __PACKET_H__
@@ -42,9 +42,13 @@
 
 #define MAX_PACKET_LEN          1024
 
-// CPacket::m_ErrorFlags (bit values verified; names from Talon)
+// Packet ID byte: the low 6 bits are the ID, the top bits are the MESSAGE_ send flags.
+#define PACKETID_MASK           0x3f
+
+// CPacket::m_Flags bits (error names from Talon)
 #define PACKETERR_READOVERFLOW		(1<<1)
 #define PACKETERR_WRITEOVERFLOW		(1<<2)
+#define PACKETFLAG_SAVING       1       // saving / loading: a message is not rewound after its end
 
 class CPacket;
 
@@ -88,14 +92,14 @@ public:
     virtual DRESULT     GetStatus(DDWORD &flags);
 
 #ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)
-    char*               OLD_ReadString();       // Server.dll 0x12a5b (CSBase::ReadFromMessageString)
+    char*               OLD_ReadString();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name
 #endif
 
 public:
-    DDWORD      m_pHelper;        // +0x04 Client or server LMessageHelper address.
+    DDWORD      m_pHelper;          // +0x04 LMessageHelper* (set by SetupPacket)
     CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)
-    DDWORD      m_Unknown0C[5];     // +0x0c..+0x1f (Talon: message type, client, sender, object, id)
-    DVector     m_Unknown20;        // +0x20 (Talon: m_Pos). OURS: member type from the Shogo Mac LMessageImpl constructor, which calls
+    DDWORD      m_MsgInfo[5];     // +0x0c..+0x1f (LMessageInfo, serverde_impl.cpp: type, client, sender, object, id)
+    DVector     m_Pos;              // +0x20 position of an instant special effect (MSGTYPE_INSTANTSFX). OURS: member type from the Shogo Mac LMessageImpl constructor, which calls
                                     //   _CVector<f>::_CVector (its inline expansion costs Client /O2 inline budget in every embedded CPacket)
 };
 
@@ -107,7 +111,7 @@ public:
 	CPacket()
 	{
 		m_ExtraHeaderBytes = 1;
-        m_ErrorFlags = 0;     // order: AVP2 packet.h; Client.exe inline copy in CSoundMgr::CSoundMgr stores +0x3a first
+        m_Flags = 0;     // order: AVP2 packet.h; Client.exe inline copy in CSoundMgr::CSoundMgr stores +0x3a first
 		Init(MAX_PACKET_LEN, MAX_PACKET_LEN);
 	}
 
@@ -126,10 +130,10 @@ public:
     // NumBytesWritten, NumBytesAvailableToWrite -> NumBytesToWrite, GetPacketID and NumBytesToRead
     // (0x1d5d0..0x1d7e0, its older packet layout). Bodies: Blood II code / Linux bodies.
     void    SetPacketID(DBYTE id) { m_Data[0] = id; }
-    DBYTE   GetPacketID()       { return m_Data[0] & 0x3f; }
-    void    ResetWrite()        { m_ReadWritePos = 1; m_DataLen = 1; }
-    int     NumBytesWritten()   { return m_DataLen - 1; }
-    int     NumBytesToRead()    { return m_DataLen - m_ReadWritePos; }   // Server.dll S_Net.cpp handlers
+    DBYTE   GetPacketID()       { return m_Data[0] & PACKETID_MASK; }
+    void    ResetWrite()        { m_ReadWritePos = 1; m_Len = 1; }
+    int     NumBytesWritten()   { return m_Len - 1; }
+    int     NumBytesToRead()    { return m_Len - m_ReadWritePos; }   // Server.dll S_Net.cpp handlers
     // Clamped in 2.1 (Client.exe Append 0x42950; the Jan 1999 debug copy has no clamp).
     int     NumBytesToWrite()
     {
@@ -158,7 +162,7 @@ public:
 #endif
 #ifdef __LT1_PACKET_MEMBERS__
     void    ResetReadData()         { m_ReadWritePos = m_ExtraHeaderBytes; }
-    void    ResetLen()              { m_DataLen = 1; }
+    void    ResetLen()              { m_Len = 1; }
     void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__PACKET_ACCESSORS__)
@@ -172,17 +176,17 @@ public:
     void    WriteDWord(DDWORD val)  {WriteType(val);}
     void    WriteFloat(float val)   {WriteType(val);}
     void    WritePointer(void *ptr) {WriteType((DDWORD)ptr);}
-    void    IncWritePos(D_WORD n)   { m_ReadWritePos += n; m_DataLen += n; }
+    void    IncWritePos(D_WORD n)   { m_ReadWritePos += n; m_Len += n; }
     void    IncReadPos(D_WORD n)    { m_ReadWritePos += n; }
     // OURS: Mac GetReadPos at 0x3fd3c calls byte-array operator[] with m_ReadWritePos.
     DBYTE*  GetReadPos()            { return &m_Data[m_ReadWritePos]; }
-    D_WORD  GetWritePos()           { return m_DataLen; }
+    D_WORD  GetWritePos()           { return m_Len; }
 #endif
     // LT1 message and packet-state accessors, used by sm_SaveObjectData,
     // sm_RestoreNextObject and the message handlers (Shogo Linux symbols).
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__GAME_SERIALIZE__) || defined(__LMESSAGE_IMPL__)
-    DDWORD  GetFlags()          { return m_ErrorFlags; }
-    void    SetFlags(DDWORD flags) { m_ErrorFlags = flags; }
+    DDWORD  GetFlags()          { return m_Flags; }
+    void    SetFlags(DDWORD flags) { m_Flags = flags; }
     void    SetExtraHeaderBytes(D_WORD n) { m_ExtraHeaderBytes = n; }
     LMessage* GetLMessage()     { return &m_Message; }
 #endif
@@ -196,17 +200,17 @@ public:
 
         if(m_ReadWritePos + sizeof(T) < m_wMaxPacketLen)
 		{
-			while(m_DataLen + sizeof(T) >= m_Data.GetSize())
+			while(m_Len + sizeof(T) >= m_Data.GetSize())
 				m_Data.Append(0);
 
             *((T*)&m_Data[m_ReadWritePos]) = val;
             m_ReadWritePos += sizeof(T);
-			m_DataLen += sizeof(T);
+			m_Len += sizeof(T);
 		}
 		else
 		{
 			GENERATE_ERROR(1, CPacket::WriteType, LT_ERROR, "ERROR: Packet write overrun!");
-			m_ErrorFlags |= PACKETERR_WRITEOVERFLOW;
+			m_Flags |= PACKETERR_WRITEOVERFLOW;
 		}
 	}
 
@@ -217,14 +221,14 @@ public:
 
         ASSERT(( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen);   // Shogo 2.2 debug build: packet.h line 166
 
-        if(m_ReadWritePos + sizeof(T) < m_Data.GetSize() && m_ReadWritePos + sizeof(T) <= m_DataLen)
+        if(m_ReadWritePos + sizeof(T) < m_Data.GetSize() && m_ReadWritePos + sizeof(T) <= m_Len)
 		{
             val = *((T*)&m_Data[m_ReadWritePos]);
             m_ReadWritePos += sizeof(T);
 		}
 		else
 		{
-			m_ErrorFlags |= PACKETERR_READOVERFLOW;
+			m_Flags |= PACKETERR_READOVERFLOW;
 			GENERATE_ERROR(1, CPacket::ReadType, LT_ERROR, "ERROR: Packet read overrun!");
 		}
 
@@ -238,10 +242,10 @@ public:
 	{
 		T val;
 
-        if((DDWORD)(m_DataLen - m_ReadWritePos) >= sizeof(T))
+        if((DDWORD)(m_Len - m_ReadWritePos) >= sizeof(T))
 	{
-            val = *((T*)&m_Data.GetArray()[m_DataLen - sizeof(T)]);
-            m_DataLen -= sizeof(T);
+            val = *((T*)&m_Data.GetArray()[m_Len - sizeof(T)]);
+            m_Len -= sizeof(T);
 			return val;
 	}
 
@@ -264,12 +268,12 @@ public:
 
 public:
 	LMessageImpl	m_Message;		// 0x08
-    D_WORD          m_DataLen;          // 0x34 bytes written (byte 0 is the packet ID)
+    D_WORD          m_Len;          // 0x34 bytes written, ID byte included (name: debug ASSERT)
     D_WORD          m_wMaxPacketLen;    // 0x36 (original name: debug ASSERT)
     D_WORD          m_ReadWritePos;     // 0x38 (original name: debug ASSERT)
-    D_WORD          m_ExtraHeaderBytes;        // 0x3a Starting offset used by ResetReadData.
+    D_WORD          m_ExtraHeaderBytes;        // 0x3a
     void            *m_pSender;         // 0x3c (Talon: CBaseConn*)
-    DDWORD          m_ErrorFlags;       // 0x40
+    DDWORD          m_Flags;       // 0x40
 	CMLLNode		m_FreeLink;		// 0x44
     CMoArray<DBYTE> m_Data;             // 0x50
 };
@@ -277,11 +281,11 @@ public:
 
 inline void CPacket::Init(D_WORD maxSize, D_WORD cacheSize)
 {
-	m_DataLen = 1;
+	m_Len = 1;
     m_wMaxPacketLen = maxSize;
     m_ReadWritePos = 1;
 	m_ExtraHeaderBytes = 1;
-	m_ErrorFlags = 0;
+	m_Flags = 0;
 	m_Message.m_pPacket = this;
 
 	if(maxSize > m_Data.GetSize())

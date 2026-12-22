@@ -46,6 +46,12 @@ typedef U32		HPROENUM;
 
 #define M3D_NOERR			0
 
+// Sample formats (AIL_set_sample_type)
+#define DIG_F_MONO_8		0
+#define DIG_F_MONO_16		1
+#define DIG_F_STEREO_8		2
+#define DIG_F_STEREO_16		3
+
 typedef struct
 {
 	S32		format;
@@ -127,7 +133,8 @@ DXDEC S32		AILCALL AIL_set_3D_sample_info(H3DSAMPLE S, AILSOUNDINFO const *info)
 DXDEC void		AILCALL AIL_set_3D_sample_volume(H3DSAMPLE S, S32 volume);
 DXDEC void		AILCALL AIL_set_3D_sample_offset(H3DSAMPLE S, U32 offset);
 DXDEC void		AILCALL AIL_set_3D_sample_loop_count(H3DSAMPLE S, U32 loops);
-DXDEC void		AILCALL AIL_set_3D_sample_distances(H3DSAMPLE S, F32 max_front_dist, F32 min_front_dist, F32 max_back_dist, F32 min_back_dist);
+// The Miles version of 1998 takes whole distances; later versions changed them to F32 (CSoundInstance::Set3DSample converts to integers).
+extern "C" __declspec(dllimport) void	AILCALL AIL_set_3D_sample_distances(H3DSAMPLE S, U32 max_front_dist, U32 min_front_dist, U32 max_back_dist, U32 min_back_dist);
 DXDEC void		AILCALL AIL_set_3D_sample_preference(H3DSAMPLE S, char const *name, void const *val);
 
 #endif  // __MSS_H__

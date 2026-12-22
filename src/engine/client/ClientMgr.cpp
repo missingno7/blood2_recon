@@ -1529,7 +1529,7 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, unsigned short objectI
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_WorldObjects[0] = pObject;
+		((WorldModelInstance*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = pObject;
 		InitialWorldModelRotate((WorldModelInstance*)pObject);
 	}
 
@@ -1545,7 +1545,7 @@ DRESULT cm_RemoveObjectFromClientWorld(CClientMgr *pClientMgr, DObject *pObject)
 
 	if(pObject->HasWorldModel())
 	{
-		((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp->m_WorldObjects[0] = DNULL;
+		((WorldModelInstance*)pObject)->m_pWorldData->m_pWorldBsp->m_WorldObjects[0] = DNULL;
 	}
 
 	// Tell the client shell.

@@ -6,6 +6,7 @@
 
 #include "basetypes_de.h"
 
+void con_PrintString(DDWORD color, int filterLevel, char *pMsg);  // Client.exe 0x16bb0
 void con_WhitePrintf(char *format, ...);  // 0x16d00 (S)
 
 #endif

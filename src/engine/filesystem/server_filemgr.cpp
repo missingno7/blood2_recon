@@ -16,19 +16,6 @@
 #include "de_memory.h"
 #include "ftserv.h"
 
-// LT1 spellings of the seed's Talon types (ours).
-#define LTRESULT        DRESULT
-#define LTBOOL          BOOL
-#define LTTRUE          TRUE
-#define LTFALSE         FALSE
-#define LTNULL          NULL
-#define LTLink          DLink
-#define ILTStream       DStream
-#define LTFindInfo      DFindInfo
-#define ResTree         ServerFileTree
-#define HHashIterator   __HHASHITERATOR
-#define HHashElement    __HHASHELEMENT
-#define uint32          DDWORD
 #define MAX_FILETREES_TO_SEARCH 30
 
 struct FTServ_t;
@@ -48,22 +35,22 @@ void sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr)
 
 void sf_Term(ServerFileMgr *pMgr)
 {
-	LTLink *pCur, *pNext;
-	ResTree *pTree;
+	DLink *pCur, *pNext;
+	ServerFileTree *pTree;
 
 	sf_ClearUsedFiles(pMgr);
 
 	if (pMgr->m_hFileTable)
 	{
 		hs_DestroyHashTable(pMgr->m_hFileTable);
-		pMgr->m_hFileTable = LTNULL;
+		pMgr->m_hFileTable = NULL;
 	}
 
 	pCur = pMgr->m_ResTrees.m_pNext;
 	while (pCur != &pMgr->m_ResTrees)
 	{
 		pNext = pCur->m_pNext;
-		pTree = (ResTree*)pCur->m_pData;
+		pTree = (ServerFileTree*)pCur->m_pData;
 		df_CloseTree(pTree->m_hFileTree);
 		dfree(pTree);
 		pCur = pNext;
@@ -77,7 +64,7 @@ void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,
 	int i, treeStatus;
 	HDEFILETREE hTree;
 	int nTreesLoaded;
-	ResTree *pTree;
+	ServerFileTree *pTree;
 
 	nTreesLoaded = 0;
 	for (i=0; i < nTrees; i++)
@@ -86,7 +73,7 @@ void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,
 		if (treeStatus != 0)
 			continue;
 
-		pTree = (ResTree*)dalloc(sizeof(ResTree));
+		pTree = (ServerFileTree*)dalloc(sizeof(ServerFileTree));
 		pTree->m_Link.m_pData = pTree;
 		pTree->m_hFileTree = hTree;
 		dl_Insert(&pMgr->m_ResTrees, &pTree->m_Link);
@@ -100,60 +87,60 @@ void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,
 	*pnTreesLoaded = nTreesLoaded;
 }
 
-ILTStream* sf_OpenFile(ServerFileMgr *pMgr, char *pFilename)
+DStream* sf_OpenFile(ServerFileMgr *pMgr, char *pFilename)
 {
 	return sf_OpenFile2(pMgr, pFilename, 0, 0);
 }
 
-ILTStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags)
+DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags)
 {
-	HHashElement *hElement;
+	__HHASHELEMENT *hElement;
 	UsedFile *pUsedFile;
-	LTLink *pCur;
+	DLink *pCur;
 	HDEFILETREE hTree;
-	ILTStream *pRet;
+	DStream *pRet;
 
 	hElement = hs_FindElement(pMgr->m_hFileTable, pFilename, strlen(pFilename)+1);
 	if (hElement)
 	{
 		pUsedFile = (UsedFile*)hs_GetElementUserData(hElement);
 		if (pUsedFile)
-			return df_Open(pUsedFile->m_pTree->m_hFileTree, pFilename, 0);
+			return df_Open(pUsedFile->m_pTree->m_hFileTree, pFilename, DFOPEN_READ);
 	}
 
 	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
 	{
-		hTree = ((ResTree*)pCur->m_pData)->m_hFileTree;
-		pRet = df_Open(hTree, pFilename, 0);
+		hTree = ((ServerFileTree*)pCur->m_pData)->m_hFileTree;
+		pRet = df_Open(hTree, pFilename, DFOPEN_READ);
 		if (pRet)
 		{
 			if (bAddUsedFile)
-				sf_AddUsedFile(pMgr, pFilename, flags, LTNULL);
+				sf_AddUsedFile(pMgr, pFilename, flags, NULL);
 
 			return pRet;
 		}
 	}
 
-	return LTNULL;
+	return NULL;
 }
 
 // LT1: closes a stream opened through the file manager (name ours).
-void sf_CloseFile(ServerFileMgr *pMgr, ILTStream *pStream)
+void sf_CloseFile(ServerFileMgr *pMgr, DStream *pStream)
 {
 	pStream->Release();
 }
 
-LTRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest)
+DRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest)
 {
-	LTLink *pCur;
+	DLink *pCur;
 	HDEFILETREE hTree;
-	ILTStream *pStream;
+	DStream *pStream;
 	int status;
 
 	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
 	{
-		hTree = ((ResTree*)pCur->m_pData)->m_hFileTree;
-		pStream = df_Open(hTree, pSrc, 0);
+		hTree = ((ServerFileTree*)pCur->m_pData)->m_hFileTree;
+		pStream = df_Open(hTree, pSrc, DFOPEN_READ);
 		if (!pStream)
 			continue;
 
@@ -165,15 +152,15 @@ LTRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest)
 	return DE_NOTFOUND;
 }
 
-LTBOOL sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ResTree **ppTree, uint32 *pFileSize)
+BOOL sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ServerFileTree **ppTree, DDWORD *pFileSize)
 {
-	LTLink *pCur;
-	ResTree *pTree;
-	LTFindInfo info;
+	DLink *pCur;
+	ServerFileTree *pTree;
+	DFindInfo info;
 
 	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
 	{
-		pTree = (ResTree*)pCur->m_pData;
+		pTree = (ServerFileTree*)pCur->m_pData;
 		if (!df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))
 			continue;
 
@@ -183,25 +170,25 @@ LTBOOL sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ResTree **ppTree, 
 		if (pFileSize)
 			*pFileSize = info.m_Size;
 
-		return LTTRUE;
+		return TRUE;
 	}
 
-	return LTFALSE;
+	return FALSE;
 }
 
 struct FileEntry_t* sf_GetFileList(ServerFileMgr *pMgr, char *pDirName)
 {
 	HDEFILETREE trees[MAX_FILETREES_TO_SEARCH];
 	int nTrees;
-	LTLink *pCur;
+	DLink *pCur;
 
 	if (!pMgr)
-		return LTNULL;
+		return NULL;
 
 	nTrees = 0;
 	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
 	{
-		trees[nTrees] = ((ResTree*)pCur->m_pData)->m_hFileTree;
+		trees[nTrees] = ((ServerFileTree*)pCur->m_pData)->m_hFileTree;
 		nTrees++;
 		if (nTrees >= MAX_FILETREES_TO_SEARCH)
 			break;
@@ -213,14 +200,14 @@ struct FileEntry_t* sf_GetFileList(ServerFileMgr *pMgr, char *pDirName)
 int sf_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile **ppFile)
 {
 	UsedFile *pFile;
-	HHashElement *hElement;
-	uint32 strLen, fileSize;
-	ResTree *pTree;
-	LTLink *pCur, *pListHead;
+	__HHASHELEMENT *hElement;
+	DDWORD strLen, fileSize;
+	ServerFileTree *pTree;
+	DLink *pCur, *pListHead;
 	Client *pClient;
 
 	if (ppFile)
-		*ppFile = LTNULL;
+		*ppFile = NULL;
 
 	strLen = strlen(pFilename);
 	hElement = hs_FindElement(pMgr->m_hFileTable, pFilename, strLen+1);
@@ -263,8 +250,8 @@ int sf_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile *
 
 void sf_ClearUsedFiles(ServerFileMgr *pMgr)
 {
-	HHashIterator *hIterator;
-	HHashElement *hElement;
+	__HHASHITERATOR *hIterator;
+	__HHASHELEMENT *hElement;
 	UsedFile *pFile;
 
 	hIterator = hs_GetFirstElement(pMgr->m_hFileTable);
@@ -282,7 +269,7 @@ void sf_ClearUsedFiles(ServerFileMgr *pMgr)
 char* sf_GetUsedFilename(ServerFileMgr *pMgr, UsedFile *pFile)
 {
 	if (pFile)
-		return (char*)hs_GetElementKey(pFile->m_hElement, LTNULL);
+		return (char*)hs_GetElementKey(pFile->m_hElement, NULL);
 	else
 		return g_EmptyString;
 }
