@@ -10,7 +10,10 @@
 #include "3d_ops.h"
 #include "r_object_queues.h"
 #include "r_lit_polys.h"
+#include "StdLithDefs.h"
+#include "struct_bank.h"
 
+StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
 CSLEdgeTable *g_pEdgeTable;
 // Exit callbacks of the two objects: soft.ren 0x15d10 and 0x15d20.
 CSLRenderer g_slRenderer;

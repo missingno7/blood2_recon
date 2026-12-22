@@ -10,7 +10,7 @@
 
 extern int g_ZBPitch;
 extern uint32 *g_ZBuffer;
-StructBank g_SLPolygonStructBank, g_SLEdgeStructBank;
+extern StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
 void d3d_FreePaletteTables();
 void r_DrawCommonTerm();
 void r_TermTagNodes();

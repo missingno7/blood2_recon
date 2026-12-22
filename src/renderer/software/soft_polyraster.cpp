@@ -1,7 +1,5 @@
 // Shogo Mac setupmodel.cpp contains the software triangle rasterizer.
 #include "soft_polyraster.h"
-uint32 CPolyRasterize::m_dwTexXMask;
-uint32 CPolyRasterize::m_dwTexYMask;
 CPolyRasterize::CPolyRasterize() : stipple() {}
 CPolyRasterize::~CPolyRasterize() {}
 void CPolyRasterize::SetDestBuffer(unsigned short *pixels,int w,int h,int p) {

@@ -2,6 +2,9 @@
 // The perspective dispatch and the affine register entry require separate units here.
 #include "soft_polyraster.h"
 
+uint32 CPolyRasterize::m_dwTexXMask;
+uint32 CPolyRasterize::m_dwTexYMask;
+
 inline void CPolyRasterize::DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs) {
  double fw=textureWidth-1,fh=textureHeight-1;
  for(int i=0;i<3;i++) {
