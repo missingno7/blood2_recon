@@ -36,6 +36,8 @@ Symbol identity (the name a relocation binds under):
                                           per-object FP constant pool and file-local data) -> 'object!name' when
                                           the bare name is defined by more than one verified object, otherwise
                                           the bare name (an unambiguous name keeps its identity)
+  code labels ('$L<n>', numbered per object) -> the same rule, and a label of the function's own section must
+                                          stand at its own offset
 Duplicate COMDAT copies: when copies of one external function emitted by several objects are located at the
 same image address and at least one copy references symbols local to its own object, only one of them can be
 the copy the linker kept, and the others' local references are no evidence. The copy the manifest declares at
@@ -135,11 +137,13 @@ def verify(image_path, module, objs, expected, absent=(), ignore=(), aliases=())
     pending = []
     lib_mismatch = []           # (pending index, check index, symbol, target) of 'library mismatch' checks
     loaded = [(objpath, coff.CoffObj(open(objpath, 'rb').read())) for objpath in objs]
-    # file-local section symbols: how many verified objects define each bare name (more than one: ambiguous)
+    # file-local section symbols and code labels (COFF class 6, e.g. VC5's jump table targets $L<n>, numbered per
+    # object): how many verified objects define each bare name (more than one: ambiguous)
+    def scoped(s):
+        return s['section'] > 0 and (s['class'] == 3 and s['name'].startswith('.') or s['class'] == 6)
     section_names = collections.Counter()
     for _, o in loaded:
-        section_names.update({s['name'] for s in o.symbols
-                              if s['class'] == 3 and s['section'] > 0 and s['name'].startswith('.')})
+        section_names.update({s['name'] for s in o.symbols if scoped(s)})
     for objpath, o in loaded:
         sym_by_index = {s['index']: s for s in o.symbols}
         ob = os.path.basename(objpath)
@@ -147,9 +151,8 @@ def verify(image_path, module, objs, expected, absent=(), ignore=(), aliases=())
         # unique within their object: qualify them for expected-RVA lookup and bindings
         statics = {s['name'] for s in o.symbols if s['class'] == 3 and s['section'] > 0
                    and not s['name'].startswith('.') and not s['name'].startswith('$SG')}
-        # this object's section symbols whose bare name another verified object also defines
-        local_sections = {s['name'] for s in o.symbols if s['class'] == 3 and s['section'] > 0
-                          and s['name'].startswith('.') and section_names[s['name']] > 1}
+        # this object's section symbols and labels whose bare name another verified object also defines
+        local_sections = {s['name'] for s in o.symbols if scoped(s) and section_names[s['name']] > 1}
         qual = lambda n: '%s!%s' % (ob, n) if n in statics or n in local_sections else n
         for i, sname, funcs, data, mask in patterns(o):
             fname = funcs[0][0] if funcs else '%s#%d' % (sname, i + 1)
@@ -207,6 +210,9 @@ def verify(image_path, module, objs, expected, absent=(), ignore=(), aliases=())
                     tgt = (where + va + 4 + disp - inplace) & 0xFFFFFFFF
                 else:
                     checks.append((name, None, 'unsupported reloc type %#x' % typ)); continue
+                if sym.get('class') == 6 and sym['section'] == i + 1 and tgt != where + sym['value']:
+                    # a label of this very section has one possible address
+                    checks.append((name, tgt, 'label mismatch: %#x' % (where + sym['value']))); continue
                 if name.startswith('__imp_'):
                     want = name[len('__imp_'):].lstrip('_').split('@')[0]
                     # imports by decorated name (e.g. Client.exe's mss32 imports '_AIL_lock@0'): the IAT

@@ -137,5 +137,46 @@ class FpLiteralTests(unittest.TestCase):
         self.assertNotIn('.data1', bindings)
 
 
+class LabelFixture(ObjectFixture):
+    """mov eax, offset $L7 / ret, padded; the label stands at VALUE of its own section."""
+    def __init__(self, code, name, value=5):
+        super().__init__(code, b'', '$L7')
+        self.symbols = [dict(self.symbols[0], name=name),
+                        {'index': 1, 'name': '$L7', 'value': value, 'section': 1, 'class': 6, 'type': 0}]
+
+    def relocs(self, section):
+        return [(1, 1, 6)] if section == 0 else []
+
+
+class LabelTests(unittest.TestCase):
+    CODE = bytes.fromhex('b800000000c38bf6')
+
+    def verify(self, *values):
+        native = b''.join(b'\xb8' + struct.pack('<I', 0x10001005 + 8*k) + self.CODE[5:] for k in range(len(values)))
+        image = ImageFixture(native, b'')
+        image.code = bytearray(native)
+        image.sections = [TextFixture(native)]
+        objects = [LabelFixture(self.CODE, '_f%d' % k, v) for k, v in enumerate(values)]
+        with patch.object(E, 'open', mock_open(read_data=b'test-only object fixture'), create=True), \
+                patch.object(E.coff, 'CoffObj', side_effect=objects), \
+                patch.object(E.pefile, 'PE', return_value=image), \
+                patch.object(E, 'load_atlas_names', return_value={}):
+            return E.verify('test-only PE', 'fixture', ['o%d.obj' % k for k in range(len(values))],
+                            {('o%d.obj' % k, '_f%d' % k): 0x1000 + 8*k for k in range(len(values))})
+
+    def test_equal_label_numbers_of_two_objects_are_two_labels(self):
+        rows, bindings, conflicts = self.verify(5, 5)
+        self.assertEqual([r['status'] for r in rows], ['EXACT_MATCH'] * 2)
+        self.assertEqual((bindings, conflicts), ({'o0.obj!$L7': '0x1005', 'o1.obj!$L7': '0x100d'}, {}))
+
+    def test_label_of_one_object_keeps_its_name(self):
+        self.assertEqual(self.verify(5)[1], {'$L7': '0x1005'})
+
+    def test_label_must_stand_at_its_own_offset(self):
+        rows, _, _ = self.verify(5, 4)
+        self.assertEqual([r['status'] for r in rows], ['EXACT_MATCH', 'CODEGEN_EQUIVALENT'])
+        self.assertIn('label mismatch: 0x100c', rows[1]['problems'][0])
+
+
 if __name__ == '__main__':
     unittest.main()
