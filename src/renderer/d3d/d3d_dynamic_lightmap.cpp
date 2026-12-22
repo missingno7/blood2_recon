@@ -1,4 +1,5 @@
 // Dynamic lightmap texels use smooth distance attenuation unless FastLight selects the hard-radius path. d3d.ren 2.1 0x361f0.
+// The Shogo Mac build asserts r_LightData in lightmap_light_internal.h.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_dynamic_light.h"

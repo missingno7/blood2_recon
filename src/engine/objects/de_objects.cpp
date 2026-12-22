@@ -102,7 +102,7 @@ static int          g_FilterSide;
 static int          g_FilterPoint;
 static LeafLink     *g_pFilterLink;
 static StructBank   g_LeafLinkBank;
-static int          g_LeafLinkBankRef;
+static int          g_ObjInitCount;
 
 void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat);
 
@@ -113,17 +113,17 @@ static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float r
 
 void obj_Init()
 {
-	if (g_LeafLinkBankRef == 0)
+	if (g_ObjInitCount == 0)
 		sb_Init(&g_LeafLinkBank, sizeof(LeafLink), 0x20);
 
-	++g_LeafLinkBankRef;
+	++g_ObjInitCount;
 }
 
 
 void obj_Term()
 {
-	--g_LeafLinkBankRef;
-	if (g_LeafLinkBankRef == 0)
+	--g_ObjInitCount;
+	if (g_ObjInitCount == 0)
 		sb_Term(&g_LeafLinkBank);
 }
 

@@ -398,10 +398,8 @@ void vm_FunctionCall()
 #include <ctype.h>
 #undef isalnum
 extern "C" int isalnum(int);
-typedef unsigned long TypeOfToken;
-
-// OURS: token categories emitted by lasm_ParseToken.
-enum
+// Token categories of lasm_ParseToken (type name from its Shogo signature; the values are OURS).
+enum TypeOfToken
 {
     LASM_CALL = 0,
     LASM_STRING = 2,

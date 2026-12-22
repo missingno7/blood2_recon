@@ -31,6 +31,7 @@
 #include "render_host_lt1.h"
 #include "clientshell_de.h"
 #include "concommand.h"
+#include "pingreason.h"
 #include "dsys.h"
 
 #define CMSG_COMMANDSTRING	40		// Talon's plus 30 (S_Net.cpp)
@@ -129,7 +130,7 @@ void		pd_Update(CClientShell *pShell);														// 0x44040 (S)
 void		pd_InitialServerUpdate(CClientShell *pShell, float gameTime);							// 0x43d20 (S)
 void		con_PrintString(DDWORD color, int filterLevel, char *pMsg);							// 0x16bb0 (A) name
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);							// 0x16ca0 (S)
-void		clienthack_Ping(int reason);															// (S) clienthack_Ping(PingReason)
+void		clienthack_Ping(PingReason reason);													// (S)
 
 #define dsi_ConsolePrint dsi_PrintToConsole
 
@@ -923,7 +924,7 @@ void clienthack_InheritModel(Model *pModel)
 }
 
 
-void clienthack_Ping(int reason)
+void clienthack_Ping(PingReason reason)
 {
 	if(g_pClientShell)
 		cm_Ping(g_pClientShell->m_pClientMgr);

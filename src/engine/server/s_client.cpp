@@ -125,7 +125,7 @@ void*       fts_GetUserData1(struct FTServ_t *hServ);                           
 void        fts_SetUserData1(struct FTServ_t *hServ, void *pUser);                  // 0xaff6
 DDWORD      fts_GetNumNeededFiles(struct FTServ_t *hServ);                          // 0xb006
 DDWORD      fts_GetNumTotalFiles(struct FTServ_t *hServ);                           // 0xb015
-int         fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize, DDWORD fileID, short flags);  // 0xb024
+int         fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize, DDWORD fileID, unsigned short flags);  // 0xb024
 void        fts_FlushAddedFiles(struct FTServ_t *hServ);                            // 0xb138
 void        fts_Update(struct FTServ_t *hServ, float timeDelta);                    // 0xb38e
 
@@ -1082,7 +1082,7 @@ inline void UpdateMeasure(PacketMeasure *pMeasure, CPacket *pPacket)
 
 // Sends the packet and starts a new one if it doesn't have room for nRoomNeeded more bytes (always if
 // nRoomNeeded is -1). Returns TRUE if it sent the packet. Guaranteed updates may go out compressed.
-BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRoomNeeded)
+BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, DDWORD nRoomNeeded)
 {
     DBYTE compressedID;
     BOOL bCompressed;

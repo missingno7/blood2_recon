@@ -59,6 +59,7 @@ src/engine/client/cobject_wave.cpp	avp2-reconstructed	GPL-2.0-or-later	src/clien
 src/engine/client/cutil_clientmgr_lt1.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/demo/DemoMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/demomgr.cpp	4	13	54
 src/engine/client/demo/clientmgr_lt1.h	adapted	GPL-2.0-or-later		0	23	34
+src/engine/client/pingreason.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/predict.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/predict.cpp	3	27	30
 src/engine/client/setupobject.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/setupobject.cpp	0	19	20
 src/engine/client/setupobject.h	project	GPL-2.0-or-later		0	14	14

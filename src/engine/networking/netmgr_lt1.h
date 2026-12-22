@@ -267,7 +267,7 @@ CBaseDriver*    CreateInternetDriver();         // tcpdriver.cpp 0x2b548 (Shogo 
 CBaseDriver*    dp2_CreateDriver();         // DPlayDriver2.cpp 0x8e5c (ours)
 float           time_GetTime();             // 0x2b85e (S) name
 extern int      g_TransportDebug;           // Server.dll 0x4ee90 (A,J) name
-extern Counter  g_NMTimeCounter;            // Server.dll 0x4f0a0 (J) name
+extern Counter  g_TimeCounter;            // Server.dll 0x4f0a0 (S)
 
 extern int      g_bLocalDebug;              // Server.dll 0x4ee88 (A,J) name
 

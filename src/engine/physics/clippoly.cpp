@@ -19,7 +19,7 @@ extern DPlane g_MovePlanes[6];
 extern DDWORD g_nClipPolyIntoBoxCalls;
 extern DDWORD g_ClipPolyTicks;
 // +1 for the box planes facing +x/+y/+z, -1 for the ones facing -x/-y/-z (see g_MovePlanes).
-static float g_ClipSigns[6] = { 1.0f, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f };
+static float g_MulTable[6] = { 1.0f, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f };
 
 BOOL ClipPolyIntoBox(WorldPoly *pPoly)
 {
@@ -55,7 +55,7 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
     for (iPlane=0; iPlane < 6; iPlane++)
     {
         pPlane = &g_MovePlanes[iPlane];
-        sign = g_ClipSigns[iPlane];
+        sign = g_MulTable[iPlane];
         axis = iPlane >> 1;
         iPrev = nIn - 1;
         prevDist = sign * (*pIn[iPrev])[axis] - pPlane->m_Dist;

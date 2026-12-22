@@ -323,6 +323,44 @@ d3d-world-2	type	src/renderer/d3d/d3d_particle_driver.cpp r_DrawParticleBatch	ui
 d3d-world-2	type	src/renderer/d3d/d3d_polygrid_queues.cpp	GridSignedSample=int, GridUnsignedSample=uint32	char, uint8	SHOGO	high	APPLIED_STRICT	Mac r_SetupVertexPos(..,char), r_SetupVertexPosU(..,unsigned char)
 d3d-world-2	type	src/renderer/d3d/d3d_sky.cpp	struct SkyPolyLink (prev/next swapped)	DLink	USE	high	APPLIED_STRICT	same 12-byte layout as DLink; dl_Insert takes it
 d3d-world-2	type	src/renderer/d3d/d3d_worldmodel_queues.cpp r_RecurseAndDrawWM	int clipMask	uint32 clipMask	SHOGO	high	APPLIED_STRICT	Shogo Mac signature Ul
+e_evidence	behaviour	1998 ima.dll /Od comparison	-	older object layout	USE	high	VERSION_DIVERGENCE	111 of 164 paired, 63 identical; no change taken
+e_evidence	behaviour	softsound CVoiceMgr::Update	-	extra priority condition in alpha	SHOGO	high	VERSION_DIVERGENCE	not in Blood II bytes
+e_evidence	file	renderer units (headers)	-	Mac Shogo assertion file names noted	SHOGO	high	METADATA_ONLY	renaming the files is a manifest path migration for the integrator
+e_evidence	function	34 Model methods (PreApplyFlipMat, UnrotateNode, RemoveNode, AddDummyAnimation, TransposeKeyframes ...)	-	absent	SHOGO	high	VERSION_DIVERGENCE	not in any Blood II 2.1 image: all 2.1 functions are already named
+e_evidence	function	HNode::IsLeaf and other small inline accessors	open-coded	header inline	SHOGO	medium	BLOCKED_CODEGEN	adding Huffman IsLeaf lost 31 functions; call sites of the rest unknown
+e_evidence	function	LTServerDE ThreadLoad*, CServerMgr::CheckThreads/ServerEntry	-	absent	SHOGO	medium	VERSION_DIVERGENCE	later loader thread
+e_evidence	global	D3D-only globals, g_OURS_Camera*, g_OURS_D3DFormatPayload*, ours_Model* globals, filter statics, leech globals, g_CV_SCompressPackets	-	no Shogo counterpart	SHOGO	medium	UNRESOLVED	no symbol of the same object; OURS marks kept
+e_evidence	global	Shogo Linux symbol table	dm_CallMemoryFailureCallbacks	dm_CallCleanupHandlers	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_ClipSigns	g_MulTable	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_IntersectLineLen	g_IntersectLength	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_LeafLinkBankRef	g_ObjInitCount	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_NMTimeCounter	g_TimeCounter	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_pMemoryFailureCallbacks	g_pCleanupHandlers	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	Shogo Linux symbol table	g_pSoftSkyTextures	g_SoftSkyTextures	SHOGO	high	APPLIED_STRICT	same use and size in the Shogo Linux ELF
+e_evidence	global	d3d_renderer_tables.cpp	g_CV_FogR g_CV_FogG g_CV_FogB	g_CV_FogColor[3]	SHOGO	high	APPLIED_STRICT	one 12-byte symbol in Shogo; three scalars were an invention
+e_evidence	global	g_ConVars g_DEEngineVars g_ServerInterface TChunkLookup reciprocal/shift tables LightingSurface arrays g_fFogColor	Blood II size	Shogo size	SHOGO	high	VERSION_DIVERGENCE	Blood II bytes decide size
+e_evidence	layout	lt1-renderer-re baseobject.d / camera.d	-	offsets agree	USE	medium	METADATA_ONLY	every offset and the 0x150 camera size agree with DObject/CameraInstance; its unnamed fields are named here already
+e_evidence	member	assertion names of model_ops.cpp 0x32f5a/0x33103 bodies	-	m_nNormalVerts pCurTri squashedIndexMap pSrcNode pDestModelNode	SHOGO	high	VERSION_DIVERGENCE	Shogo-only functions, no Blood II counterpart
+e_evidence	member	debug StdLith.lib of NOLF and AVP2	-	-	JUPITER	high	UNRESOLVED	CodeView types are in a PDB that is not shipped (LF_TYPESERVER); all m_ names in the libs already in src
+e_evidence	member	engine command string (9 files)	m_pCommandString	m_CommandString	USE	high	APPLIED_STRICT	3ds2abc model_save.cpp assertion, SDK 24.2a; Jupiter
+e_evidence	member	model tool sources	-	chunkSizes m_Sizes m_TempVertices	USE	high	METADATA_ONLY	Processor / converter tools only, not reconstructed
+e_evidence	signature	DoNonsolidCollision DoInterObjectCollisionResponse	SMoveAbstract *	MoveAbstract * (shared base of S/CMoveAbstract)	SHOGO	high	BLOCKED_CONTEXT	base class header lost 65 matches across engine units
+e_evidence	signature	_ServerLoadWorldPing	() plus cast	(void *)	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	clienthack_Ping	int	enum PingReason	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	fts_AddFile flags	short	unsigned short	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	lasm_ParseToken	unsigned long	enum TypeOfToken	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	model_CreateTransforms and other model functions with private *View types	void * / View types	ModelAnim * ModelNode * AnimNode *	SHOGO	medium	UNRESOLVED	needs the view structs of model_views_lt1.h unified first
+e_evidence	signature	r_StartDrawWorld r_EndDrawWorld r_SetPolyFunctions r_SetGouraudStates r_DrawWorldModelList	int	WorldDrawMode	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	renderer DObject * / RGBColor parameters, model_FindAnim, se_LoadModel	-	ModelInstance * ParticleSystem *, extra parameters	SHOGO	medium	UNRESOLVED	need the object classes unified or are later additions
+e_evidence	signature	sb_LoadModule sb_UnloadModule sb_GetShellFunctions	ShellBindModule	__HSCHELLMODULE	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	sm_FlushUpdate room	int	DDWORD	SHOGO	high	APPLIED_STRICT	Shogo Linux mangled parameter types; enumerator names are OURS; symbols.tsv lists the new names
+e_evidence	signature	world/visit_pvs.cpp RecurseAndCallback	private VisitFastNodeView	FastNode_t	SHOGO	high	BLOCKED_CODEGEN	loses the Client.exe copy of RecurseAndCallback
+e_evidence	source	b2-disc-1.0 b2-patch-2.0 b2-demo b2-tools lt-sdk-24.2a older headers, b2-libs	-	-	USE	medium	METADATA_ONLY	version/lineage tables or API docs only; nothing to put in the source
+e_evidence	source	shogo-src-2.1 shogo-2.2.14 miles-smacker lt1 headers jupiter fear-sdk avp2-recon	-	-	USE	medium	UNRESOLVED	need an unpacker, runtime tests (stopped), a header not held, an owner decision, network, or are open-ended (jupiter field meanings)
+e_evidence	statement	dsndmgr DSMStrmThread.cpp Term	!IsInitialized()	!m_bInitialized	SHOGO	high	APPLIED_STRICT	debug softsnd.dll reads the member directly
+e_evidence	statement	softsound si_Update3D nVolume	parenthesised	left-associated (debug)	SHOGO	medium	BLOCKED_CODEGEN	loses the release match of si_Update3D
+e_evidence	statement	softsound sound.cpp si_UpdateLocal/Ambient/3D	other operand order	debug form of buffer offset and stream time	SHOGO	high	APPLIED_STRICT	Shogo debug softsnd.dll vs /Od build: 248+ of 270 paired functions identical
+e_evidence	tool	tools/restore/asserts.py	4 debug binaries unread	softsnd-ap ima cdaudio directexport	SHOGO	high	APPLIED_STRICT	every identifier of the softsnd-ap asserts exists in our source; 1998 ima/cdaudio have only CRT paths
 engine-client-2	behaviour	src/engine and src/libraries	24 of 160 assertion names absent	9 of 160 member and p-prefixed names absent	SHOGO	high	METADATA_ONLY	Case-sensitive comparison of asserts.py identifiers against source tokens found 9 absent among 160 member and p-prefixed names and 18 absent among all 270 identifiers.
 engine-client-2	behaviour	src/engine/client/C_Util.cpp::CClientMgr::UpdateObjects	LT1 animation/particle/grid/line updates	later UpdateModels and IncrementFrameCode	JUPITER	high	VERSION_DIVERGENCE	Mac Shogo CClientMgr::UpdateObjects corroborates the earlier five-call sequence and the extra Jupiter calls do not belong in Blood II.
 engine-client-2	behaviour	src/engine/client/ClientShell.cpp::DoLoadWorld	streamed LT1 MainWorld_t	later world ownership and loader behavior	AVP2R	high	VERSION_DIVERGENCE	Blood II DoLoadWorld builds LoadWorldRequest_t and retains the file identifier while later source owns main-world state differently.
@@ -1266,6 +1304,16 @@ software-renderer	view	soft_model.h	redundant UVPair_t forward declaration	r_mod
 software-renderer	view	soft_objectqueues.cpp	duplicate g_SolidModels and r_DrawModel declarations	r_object_queues.h	USE	high	APPLIED_STRICT	r_object_queues.h already declares both with the same types.
 software-renderer	view	soft_render_table.cpp::CSLRenderer::RasterScanline	TexInfo_t pointer	_SLPolygon::TextureRef pointer	USE	high	APPLIED_STRICT	RasterScanline uses only the texture and mip level in the polygon record.
 software-renderer	view	soft_scanline.cpp	unused StructBank and sb_FreeAll declarations	remove unused declarations	USE	high	APPLIED_STRICT	soft_scanline.cpp does not use either declaration; soft_addpoly.cpp uses the owning stdlith/struct_bank.h interface.
+w_types	member	BaseService+0x0	m_Unk_00	implicit vptr	SHOGO	high	BLOCKED_CONTEXT	netmgr_lt1.h only enables the virtual destructor for drivers; Shogo Server has __vt_11BaseService and BaseService::~BaseService.
+w_types	member	CBaseConn+0x44	CGLinkedList<CQueuedPacket*>	CGLinkedList<LatentPacket*>	SHOGO	high	BLOCKED_CONTEXT	netmgr_lt1.h records the previous CheckUnguaranteedInternal codegen impact; Shogo Server has CGLinkedList<LatentPacket*> instantiations and GDeleteAndRemoveElementsOB for this list.
+w_types	member	CClientMgr+0x284	BYTE m_SoundMgr[0x644]	CSoundMgr m_SoundMgr	B2	high	UNRESOLVED	clientmgr_lt1.h identifies the CSoundMgr constructor at Client 0x60760 called by cm_Init on this storage; the typed branch measures 0x644 bytes.
+w_types	member	CSoundInstance+0xc	void *m_pStream	CStreamingData *m_pStream	USE	high	UNRESOLVED	soundinstance.h exposes CStreamingData in the typed branch and documents it on the void pointer view.
+w_types	member	CSoundMgr+0x5bc	BYTE m_SoundUpdatePacket[0x5c]	CPacket m_SoundUpdatePacket	USE	high	UNRESOLVED	clientmgr.cpp and audio/soundmgr.h measure this at the same offset and width, and Shogo Server identifies CPacket::~CPacket.
+w_types	member	DObject+0xe0	m_Unk_0E0	cd	USE	high	UNRESOLVED	objectmgr.cpp initializes cd links and time fields, and predict.cpp records the same +0xe0..+0x11b range.
+w_types	member	LatentPacket+0xc	BYTE m_Packet[0x5c]	CPacket m_Packet	SHOGO	high	BLOCKED_CONTEXT	netmgr_lt1.h documents the existing codegen debt in non-driver TUs; Shogo Server has LatentPacket::LatentPacket, LatentPacket::~LatentPacket and CPacket::~CPacket.
+w_types	member	Model+0x48	char or BYTE m_RootNode[0x38]	ModelNode m_RootNode	SHOGO	high	UNRESOLVED	Shogo Server has ModelNode::ModelNode(); model_construct.cpp casts this storage to ModelNode in model_LoadNode and cleans it with model_DestroyNode.
+w_types	member	Model+0x80	void * or void **m_FlatNodeList	ModelNode **m_FlatNodeList	USE	high	UNRESOLVED	model_construct.cpp builds the node pointer table and impl_common.cpp reads each ModelNode::m_pName through it.
+w_types	member	RenderStruct+0x98	GetRenderInfo	GetHook	SHOGO	high	APPLIED_STRICT	Shogo glx and soft have symbols for r_GetHook(char*), and AVP2-Reconstructed include/renderstruct.h documents the LPDIRECTDRAW and BACKBUFFER keys passed by Blood II de_video.cpp.
 world	behaviour	FullIntersectLine.cpp::DO_PLANE_TEST			USE	high	METADATA_ONLY	object box hit: normal always on x axis and m_Dist = m_MinBox.x*dir for all six faces (preserved)
 world	behaviour	de_mainworld.cpp::w_FreeLightmapData			USE	high	METADATA_ONLY	frees m_pWorldBsp of world models though w_ReadLightmapData loads m_pOriginalBsp
 world	behaviour	de_mainworld.cpp::w_InitLightTable/w_CreateLightTable			USE	high	METADATA_ONLY	g_WorldGeometryMemory adds m_nData, m_MemoryUse adds m_nData*4

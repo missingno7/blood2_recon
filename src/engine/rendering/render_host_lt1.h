@@ -56,7 +56,7 @@ struct RenderStruct_t {
     DBOOL (*IsInOptimized2D)();                     // +0x8c
     int (*RenderScene)(SceneDesc_t *);              // +0x90
     void (*RenderCommand)(int, char **);            // +0x94
-    void *(*GetRenderInfo)(char *);                 // +0x98 (D source GetHook; de_video asks "LPDIRECTDRAW")
+    void *(*GetHook)(char *);                 // +0x98 (D source GetHook; de_video asks "LPDIRECTDRAW")
     void (*SwapBuffers)();                          // +0x9c
     int (*GetInfoFlags)();                          // +0xa0
     int (*GetBufferFormat)();

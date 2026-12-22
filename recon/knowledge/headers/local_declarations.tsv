@@ -1572,7 +1572,7 @@ engine	g_DLinkBank	src/engine/world/FullIntersectLine.cpp	not tested	0
 engine	g_DebugLevel	src/engine/core/bdefs.h	not tested	0	
 engine	g_DebugLevel	src/engine/input/input.cpp	not tested	0	
 engine	g_EmptyString	src/engine/core/bdefs.h	declared once	0	
-engine	g_IntersectLineLen	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
+engine	g_IntersectLength	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_IntersectTicks	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_ModelAnimationMemory	src/engine/core/memorywatch.cpp	not tested	0	
 engine	g_ModelAnimationMemory	src/engine/models/model_views_lt1.h	not tested	0	

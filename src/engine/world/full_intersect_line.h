@@ -11,6 +11,6 @@ struct WorldBsp_t;
 extern DDWORD g_IntersectTicks;  // Server.dll 0x4f594 (A names)
 extern DDWORD g_nIntersectCalls;  // Server.dll 0x4f598
 
-extern float g_IntersectLineLen;  // Server.dll 0x4f59c
+extern float g_IntersectLength;  // Server.dll 0x4f59c
 
 #endif

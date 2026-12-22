@@ -112,7 +112,7 @@ typedef struct Model_t
     float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
     void        *m_pLODVertStarts, *m_pTransforms;
     DDWORD      m_nTransforms;      // +0xcc
-    char        *m_pCommandString;  // +0xd0
+    char        *m_CommandString;  // +0xd0
     void        *m_StringList;      // +0xd4
     float       m_DrawIndexedDistance; // +0xd8
     DDWORD      *m_pStripLengths;

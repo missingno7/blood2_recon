@@ -9,7 +9,7 @@
 //   the later Talon engine, itself seeded from Jupiter) -- names, statement structure. Back-evolved to
 //   the 2.1 code: no PlayDemo CountAdder profiling, LT1 types.
 // Globals (Blood II 2.1 Server.dll): g_MemoryUsage 0x4ece8, g_OldNewHandler 0x4ecec,
-//   g_nTotalFrees 0x4ecf0, g_pMemoryFailureCallbacks 0x4ecf4, g_nTotalAllocations 0x4ecf8,
+//   g_nTotalFrees 0x4ecf0, g_pCleanupHandlers 0x4ecf4, g_nTotalAllocations 0x4ecf8,
 //   g_nAllocations 0x4ecfc, g_MemRefCount 0x4ed00 (names: seed).
 // Not linked into Server.dll 2.1 (unreferenced): dm_HeapCompact, dm_AddCleanupHandler.
 // Function names agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL); the seed calls
@@ -40,7 +40,7 @@ DDWORD g_nTotalFrees;
 static int g_MemRefCount=0;
 static _PNH g_OldNewHandler;
 
-static MemoryFailureCallback *g_pMemoryFailureCallbacks;
+static MemoryFailureCallback *g_pCleanupHandlers;
 
 
 static int dm_NewHandler(size_t size)
@@ -65,7 +65,7 @@ void dm_Init()
 {
 	if(g_MemRefCount == 0)
 	{
-        g_pMemoryFailureCallbacks = NULL;
+        g_pCleanupHandlers = NULL;
 		g_OldNewHandler = _set_new_handler(dm_NewHandler);
 
 		g_MemoryUsage = 0;
@@ -84,7 +84,7 @@ void dm_Term()
 	g_MemRefCount--;
 	if(g_MemRefCount == 0)
 	{
-		pCur = g_pMemoryFailureCallbacks;
+		pCur = g_pCleanupHandlers;
 		while(pCur)
 		{
 			pNext = pCur->m_pNext;
@@ -110,13 +110,13 @@ void dm_AddCleanupHandler(MemoryFailureFn fn, void *pUser)
 	{
 		pCallback->m_Fn = fn;
 		pCallback->m_pUser = pUser;
-		pCallback->m_pNext = g_pMemoryFailureCallbacks;
-		g_pMemoryFailureCallbacks = pCallback;
+		pCallback->m_pNext = g_pCleanupHandlers;
+		g_pCleanupHandlers = pCallback;
 	}
 }
 
 
-static void dm_CallMemoryFailureCallbacks();
+static void dm_CallCleanupHandlers();
 
 void* dalloc(unsigned long size)
 {
@@ -130,7 +130,7 @@ void* dalloc(unsigned long size)
 	if(!ptr)
 	{
 		// Let everyone free what they can and try again.
-		dm_CallMemoryFailureCallbacks();
+		dm_CallCleanupHandlers();
 		ptr = (char*)malloc(size);
 		if(!ptr)
 		{
@@ -145,11 +145,11 @@ void* dalloc(unsigned long size)
 }
 
 
-static void dm_CallMemoryFailureCallbacks()
+static void dm_CallCleanupHandlers()
 {
 	MemoryFailureCallback *pCur;
 
-	for(pCur=g_pMemoryFailureCallbacks; pCur; pCur=pCur->m_pNext)
+	for(pCur=g_pCleanupHandlers; pCur; pCur=pCur->m_pNext)
 	{
 		pCur->m_Fn(pCur->m_pUser);
 	}

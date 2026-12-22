@@ -124,7 +124,7 @@ BOOL CDirectSoundMgrStreamThread::Init(CDirectSoundMgr *pSndMgr, LPWAVEFORMATEX 
 
 void CDirectSoundMgrStreamThread::Term(BOOL bDestroyBuffer)
 {
-	if(!IsInitialized())
+	if(!m_bInitialized)
 		return;
 
 	if(m_bThreadInit)

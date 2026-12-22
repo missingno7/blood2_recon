@@ -42,7 +42,7 @@ float ACKSEND_FORCETIME = 2.0f;           // Server.dll 0x48c44 (Shogo Linux nam
 
 // Just used for the timestamp in debug output (this is a global so when debugging
 // local games, the time frame is the same between client and server).
-Counter g_NMTimeCounter(CSTART_MILLI);
+Counter g_TimeCounter(CSTART_MILLI);
 
 
 
@@ -1466,7 +1466,7 @@ void CNetMgr::NetDebugOut(int debugLevel, char *pMsg, ...)
 	vsprintf(msg, pMsg, marker);
 	va_end(marker);
 
-	dsi_PrintToConsole("(%d) %s%s", g_NMTimeCounter.CountMS(), m_pCurPrefix, msg);
+	dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
 }
 
 
@@ -1485,5 +1485,5 @@ void CNetMgr::NetDebugOut2(CBaseConn *pConn, int debugLevel, char *pMsg, ...)
 	vsprintf(msg, pMsg, marker);
 	va_end(marker);
 
-	dsi_PrintToConsole("(%d) %s%s", g_NMTimeCounter.CountMS(), m_pCurPrefix, msg);
+	dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
 }

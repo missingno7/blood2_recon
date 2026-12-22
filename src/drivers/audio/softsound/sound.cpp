@@ -466,8 +466,8 @@ void si_UpdateLocal(SoundInstance *pSound, SListener *pListener, DWORD nFrameTim
 		pSound->m_nRetries = 0;
 		if(!(si_GetFlags(pSound) & SOUNDFLAG_STREAM))
 		{
-			if(pInstance->SetCurrentPosition((DWORD)((1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()) *
-				(float)pInstance->GetBufSize())))
+			if(pInstance->SetCurrentPosition((DWORD)((float)pInstance->GetBufSize() *
+				(1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()))))
 			{
 				pInstance->Play();
 				pSound->m_bPlaying = TRUE;
@@ -475,7 +475,7 @@ void si_UpdateLocal(SoundInstance *pSound, SListener *pListener, DWORD nFrameTim
 		}
 		else
 		{
-			nPos = (DWORD)((pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) * pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec / 1000.0);
+			nPos = (DWORD)(pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec * (pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) / 1000.0);
 			nPos = pSound->m_Stream.m_nDataStart + nPos - nPos % pSound->m_Stream.m_WaveFormat.nBlockAlign;
 			nPos = DMIN(nPos, pSound->m_Stream.m_nDataSize + pSound->m_Stream.m_nDataStart);
 			if(pSound->m_Stream.m_nLastPos != nPos)
@@ -576,8 +576,8 @@ void si_UpdateAmbient(SoundInstance *pSound, SListener *pListener, DWORD nFrameT
 		pSound->m_nRetries = 0;
 		if(!(si_GetFlags(pSound) & SOUNDFLAG_STREAM))
 		{
-			if(pInstance->SetCurrentPosition((DWORD)((1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()) *
-				(float)pInstance->GetBufSize())))
+			if(pInstance->SetCurrentPosition((DWORD)((float)pInstance->GetBufSize() *
+				(1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()))))
 			{
 				pInstance->Play();
 				pSound->m_bPlaying = TRUE;
@@ -585,7 +585,7 @@ void si_UpdateAmbient(SoundInstance *pSound, SListener *pListener, DWORD nFrameT
 		}
 		else
 		{
-			nPos = (DWORD)((pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) * pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec / 1000.0);
+			nPos = (DWORD)(pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec * (pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) / 1000.0);
 			nPos = pSound->m_Stream.m_nDataStart + nPos - nPos % pSound->m_Stream.m_WaveFormat.nBlockAlign;
 			nPos = DMIN(nPos, pSound->m_Stream.m_nDataSize + pSound->m_Stream.m_nDataStart);
 			if(pSound->m_Stream.m_nLastPos != nPos)
@@ -785,8 +785,8 @@ void si_Update3D(SoundInstance *pSound, SListener *pListener, DWORD nFrameTime)
 		pSound->m_nRetries = 0;
 		if(!(si_GetFlags(pSound) & SOUNDFLAG_STREAM))
 		{
-			if(pInstance->SetCurrentPosition((DWORD)((1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()) *
-				(float)pInstance->GetBufSize())))
+			if(pInstance->SetCurrentPosition((DWORD)((float)pInstance->GetBufSize() *
+				(1.0 - (float)si_GetTimeLeft(pSound) / pInstance->GetTime()))))
 			{
 				pInstance->Play();
 				pSound->m_bPlaying = TRUE;
@@ -794,7 +794,7 @@ void si_Update3D(SoundInstance *pSound, SListener *pListener, DWORD nFrameTime)
 		}
 		else
 		{
-			nPos = (DWORD)((pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) * pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec / 1000.0);
+			nPos = (DWORD)(pSound->m_Stream.m_WaveFormat.nAvgBytesPerSec * (pSound->m_Stream.m_nDuration - si_GetTimeLeft(pSound)) / 1000.0);
 			nPos = pSound->m_Stream.m_nDataStart + nPos - nPos % pSound->m_Stream.m_WaveFormat.nBlockAlign;
 			nPos = DMIN(nPos, pSound->m_Stream.m_nDataSize + pSound->m_Stream.m_nDataStart);
 			if(pSound->m_Stream.m_nLastPos != nPos)

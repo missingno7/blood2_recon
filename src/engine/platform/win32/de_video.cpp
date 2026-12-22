@@ -33,7 +33,7 @@ static SmackDoFrameFn g_SmackDoFrame;
 static SmackNextFrameFn g_SmackNextFrame;
 static RECT g_VideoRect;
 static DWORD g_VideoFlags;
-extern RenderStruct_t g_Render;        // Client 0x91158; GetRenderInfo is renderer slot +0x98
+extern RenderStruct_t g_Render;        // Client 0x91158; GetHook is renderer slot +0x98
 class CSoundMgr;
 CSoundMgr *GetSoundMgr();
 // OURS: partial view of CSoundMgr in soundmgr.h.
@@ -103,8 +103,8 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
     if (!g_Render.m_bInitted || g_pSmack)
         return FALSE;
 
-    pDirectDraw = (IDirectDraw4 *)g_Render.GetRenderInfo("LPDIRECTDRAW");
-    pBackBuffer = (IDirectDrawSurface4 *)g_Render.GetRenderInfo("BACKBUFFER");
+    pDirectDraw = (IDirectDraw4 *)g_Render.GetHook("LPDIRECTDRAW");
+    pBackBuffer = (IDirectDrawSurface4 *)g_Render.GetHook("BACKBUFFER");
     if (!pDirectDraw || !pBackBuffer)
         return FALSE;
 

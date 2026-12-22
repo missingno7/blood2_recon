@@ -50,7 +50,7 @@ struct ModelLoadView {
     float m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
     void *m_pLODVertStarts, *m_pTransforms;
     unsigned long m_nTransforms;
-    char *m_pCommandString;
+    char *m_CommandString;
     void *m_StringList;
     float m_DrawIndexedDistance;
     unsigned long *m_pStripLengths;
@@ -370,7 +370,7 @@ struct ModelCommandView {
     float m_LODMaxDistance;
     float m_MipmapDistanceAdd;
     char ours_padc4[0x0c];
-    char *m_pCommandString;
+    char *m_CommandString;
     void *m_StringList;
     float m_DrawIndexedDistance;
 };

@@ -348,7 +348,7 @@ static inline void r_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 // free the link. The name is Shogo's (r_DrawWorldModelList(DLink*, WorldDrawMode)); the mode is not read here. The
 // second matrix product is written out in MatMul's order because the compiled code needs it; the original spelling is
 // unknown.
-static void r_DrawWorldModelList(DLink *pList, int mode)
+static void r_DrawWorldModelList(DLink *pList, WorldDrawMode mode)
 {
 #ifndef D3D_SDK242
     (void)mode;
@@ -411,8 +411,8 @@ static void r_DrawWorldModelList(DLink *pList, int mode)
 #endif
 }
 
-void r_StartDrawWorld(int mode);
-void r_EndDrawWorld(int mode);
+void r_StartDrawWorld(WorldDrawMode mode);
+void r_EndDrawWorld(WorldDrawMode mode);
 
 #ifdef D3D_SDK242
 // Shogo Mac 0x158f58 and glx.ren 0x2be60. The caller supplies the BSP and model-space

@@ -1,6 +1,6 @@
 // r_ProcessLight (d3d.ren 2.1 0x241d0..0x24692): walk the world BSP with an explicit stack of 1000 nodes and link a
 // dynamic light (LightLink) to every polygon whose plane and bounds it reaches; a polygon that gets its first light is
-// also put on the frame's lit list (LitPoly_t). The name is Shogo's.
+// also put on the frame's lit list (LitPoly_t). The name is Shogo's. Shogo Mac build: drawlight.cpp (assertion file name).
 #include "r_slots.h"
 #include "r_dynamic_light.h"
 #include "r_world_bsp.h"

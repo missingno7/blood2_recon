@@ -32,7 +32,7 @@
 class CServerMgr;
 class __HBINDMODULE;
 class DObject;
-struct ShellBindModule;
+struct __HSCHELLMODULE;
 
 
 class CClassData
@@ -63,7 +63,7 @@ public:
 
     HCLASSMODULE        m_ClassModule;
     __HBINDMODULE     *m_hServerResourceModule;
-    ShellBindModule     *m_hShellModule;
+    __HSCHELLMODULE     *m_hShellModule;
     CreateServerShellFn m_CreateServerShellFn;
     DeleteServerShellFn m_DeleteServerShellFn;
     ServerShellDE       *m_pServerShell;

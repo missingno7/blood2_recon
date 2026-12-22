@@ -307,7 +307,7 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     pStream->ReadString(header, sizeof(header));
     if (strcmp(header, "MonolithExport Model File v6")) return 0;
     pStream->ReadString(command, sizeof(command));
-    ((ModelLoadView *)pModel)->m_pCommandString = model_AddToStringList(pModel, command);
+    ((ModelLoadView *)pModel)->m_CommandString = model_AddToStringList(pModel, command);
     model_ParseCommandString(pModel);
     if (!model_SeekToSection(pStream, "Geometry")) return 0;
     pStream->Read(&((ModelLoadView *)pModel)->m_MinBounds, 12);
@@ -393,7 +393,7 @@ void *model_Create()
     memset(p, 0, sizeof(ModelLoadView));
     p->m_GeometryMemory += sizeof(ModelLoadView);
     p->m_pFilename = g_EmptyString;
-    p->m_pCommandString = g_EmptyString;
+    p->m_CommandString = g_EmptyString;
     p->m_pLinkData = p;
     VEC_SET(p->m_MinBounds, 200.0f, 200.0f, 200.0f);
     VEC_SET(p->m_MaxBounds, -200.0f, -200.0f, -200.0f);

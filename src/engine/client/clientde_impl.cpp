@@ -289,7 +289,7 @@ extern DDWORD	g_MoveObjectTicks;		// MoveObject.cpp (A)
 extern DDWORD	g_nMoveObjectCalls;		// MoveObject.cpp (A)
 extern DDWORD	g_IntersectTicks;		// (A) names, as ServerMgr.cpp
 extern DDWORD	g_nIntersectCalls;
-extern float g_IntersectLineLen;
+extern float g_IntersectLength;
 void		con_WhitePrintf(char *pMsg, ...);	// Client.exe 0x16d00 (S)
 DDWORD		cnt_NumTicksPerSecond();			// Client.exe 0x17cb0 (J) name (counter.cpp: QueryPerformanceFrequency)
 
@@ -343,7 +343,7 @@ void ctik_ShowTickStatus()
 		con_WhitePrintf("- MoveObject: (%d%% / %lu) (%d calls)",
 			TICK_PERCENT(g_MoveObjectTicks), g_MoveObjectTicks, g_nMoveObjectCalls);
 		con_WhitePrintf("- Intersect: ticks=%d, calls=%d, avg. length=%.2f",
-			g_IntersectTicks, g_nIntersectCalls, g_IntersectLineLen / (float)g_nIntersectCalls);
+			g_IntersectTicks, g_nIntersectCalls, g_IntersectLength / (float)g_nIntersectCalls);
 	}
 
 		con_WhitePrintf(g_EmptyString);

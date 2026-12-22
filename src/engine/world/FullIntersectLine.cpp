@@ -71,7 +71,7 @@ extern ObjectBank<DLink> g_DLinkBank;
 
 
 DDWORD g_IntersectTicks, g_nIntersectCalls;
-float g_IntersectLineLen;
+float g_IntersectLength;
 
 
 static void (*g_FindIntersectionsFn)(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr,

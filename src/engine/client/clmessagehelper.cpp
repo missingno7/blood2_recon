@@ -16,7 +16,7 @@
 #include "stringmgr.h"
 #include "shellbind.h"
 
-struct ShellBindModule;
+struct __HSCHELLMODULE;
 class __HBINDMODULE;
 
 

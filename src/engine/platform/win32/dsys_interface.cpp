@@ -46,8 +46,8 @@ void    packet_Term();
 int     ld_InitLeechBank();         // OURS (name): Server.dll 0x1a2f4
 int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a
 
-struct ShellBindModule;
-int     sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion);
+struct __HSCHELLMODULE;
+int     sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModule, int version, int *pVersion);
 
 
 #define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects
@@ -403,7 +403,7 @@ void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         /
 #include "client_filemgr.h"
 DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
 
-struct ShellBindModule;
+struct __HSCHELLMODULE;
 #define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
 // shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
 // sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.

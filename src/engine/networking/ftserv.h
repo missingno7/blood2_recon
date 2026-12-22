@@ -8,6 +8,6 @@
 
 struct FTServ_t;
 
-int fts_AddFile(FTServ_t *pServ, char *pFilename, DDWORD fileSize, DDWORD fileID, short flags);
+int fts_AddFile(FTServ_t *pServ, char *pFilename, DDWORD fileSize, DDWORD fileID, unsigned short flags);
 
 #endif

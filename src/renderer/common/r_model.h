@@ -123,7 +123,7 @@ struct Model
     WORD *m_pLODVertStarts;             // +0xc4, per level of detail
     DMatrix *m_pTransforms;             // +0xc8, one per node
     uint32 m_nTransforms;               // +0xcc
-    char *m_pCommandString;             // +0xd0
+    char *m_CommandString;             // +0xd0
     void *m_StringList;                 // +0xd4
     float m_DrawIndexedDistance;        // +0xd8
     uint32 *m_pStripLengths;            // +0xdc

@@ -382,10 +382,10 @@ void model_ParseCommandString(Model *pModel)
     if (!pModel)
         return;
     pView = (ModelCommandView *)pModel;
-    if (!pView->m_pCommandString)
+    if (!pView->m_CommandString)
         return;
 
-    commandPos = pView->m_pCommandString;
+    commandPos = pView->m_CommandString;
     do {
         moreCommands = cp_Parse(commandPos, &commandPos,
                                 argBuffer, args, &nArgs);

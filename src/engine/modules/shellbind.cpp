@@ -7,7 +7,7 @@
 //   against that file (licence hygiene). File name: the seed's (link order fits: between ServerMgr.cpp
 //   and slmessagehelper.cpp).
 // Names: the callers' declarations (dsys_interface.cpp, ClassMgr.cpp: sb_LoadModule, sb_UnloadModule,
-//   sb_GetShellFunctions, ShellBindModule) so every reference binds to one symbol; the Shogo Linux
+//   sb_GetShellFunctions, __HSCHELLMODULE) so every reference binds to one symbol; the module type is the Shogo Linux
 //   server.dll calls them sb_LoadModule(const char*, const char*, __HSCHELLMODULE**, int, int*),
 //   sb_UnloadModule(__HSCHELLMODULE*) and sb_GetBindModule (slmessagehelper.cpp's caller). Return codes:
 //   dsys_interface.cpp's SB_* values (0, 1, 2) and -1 on success .
@@ -32,7 +32,7 @@ typedef void (*GetShellFunctionsFn)(CreateServerShellFn *pCreate, DeleteServerSh
 typedef int (*GetShellVersionFn)();
 
 // 12 bytes (malloc(0xc)).
-struct ShellBindModule
+struct __HSCHELLMODULE
 {
     __HBINDMODULE     *m_hModule;
     CreateServerShellFn m_CreateFn;
@@ -40,7 +40,7 @@ struct ShellBindModule
 };
 
 
-int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion)
+int sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModule, int version, int *pVersion)
 {
 	__HBINDMODULE *hModule;
     char funcName[100];
@@ -48,7 +48,7 @@ int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModul
     GetShellVersionFn pGetVersion;
     CreateServerShellFn createFn;
     DeleteServerShellFn deleteFn;
-	ShellBindModule *pModule;
+	__HSCHELLMODULE *pModule;
 
     if(bm_BindModule(pModuleName, &hModule) == BIND_CANTFINDMODULE)
 		return SB_CANTFINDMODULE;
@@ -80,7 +80,7 @@ int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModul
 
     pGetFunctions(&createFn, &deleteFn);
 
-	pModule = (ShellBindModule*)malloc(sizeof(ShellBindModule));
+	pModule = (__HSCHELLMODULE*)malloc(sizeof(__HSCHELLMODULE));
 	pModule->m_hModule = hModule;
 	pModule->m_CreateFn = createFn;
 	pModule->m_DeleteFn = deleteFn;
@@ -89,21 +89,21 @@ int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModul
 }
 
 
-void sb_UnloadModule(ShellBindModule *pModule)
+void sb_UnloadModule(__HSCHELLMODULE *pModule)
 {
 	bm_UnbindModule(pModule->m_hModule);
 	free(pModule);
 }
 
 
-void sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete)
+void sb_GetShellFunctions(__HSCHELLMODULE *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete)
 {
 	*pCreate = pModule->m_CreateFn;
 	*pDelete = pModule->m_DeleteFn;
 }
 
 
-__HBINDMODULE* sb_GetBindModule(ShellBindModule *pModule)
+__HBINDMODULE* sb_GetBindModule(__HSCHELLMODULE *pModule)
 {
 	return pModule->m_hModule;
 }

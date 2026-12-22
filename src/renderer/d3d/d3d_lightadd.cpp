@@ -8,7 +8,7 @@
 
 extern int		g_CV_InvertHack;		// 0x10052bf8 "InvertHack"
 
-void r_SetGouraudStates(int mode)
+void r_SetGouraudStates(WorldDrawMode mode)
 {
 	if(mode == WORLDDRAW_NORMAL)
 	{

@@ -262,7 +262,7 @@ void	r_DrawLMPolies();					// 0x1003da30
 void	r_UnsetSinglePassLMStates();				// 0x1003e190
 void	d3d_SetDualPassLMStates();					// 0x1001d170 (empty; folded with d3d_SetSoftSky)
 void	d3d_UnsetDualPassLMStates();				// 0x1001d170 (empty; folded with d3d_SetSoftSky)
-void	r_SetGouraudStates(int mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
+void	r_SetGouraudStates(WorldDrawMode mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
 void	r_DrawGouraudPolies();						// 0x10024160
 void	r_UnsetGouraudStates();					// 0x10024130 (d3d_lightadd.cpp; glx.ren: r_UnsetGouraudStates)
 void	r_InitSaturateTable(float saturate);		// 0x100369d0
@@ -281,7 +281,7 @@ void	r_DrawCommonTerm();							// 0x10013520
 
 #define CLIP_TABLE_VERTS	300			// (ours) the clipper's output vertices r_InitFrame points g_pClipVerts at
 
-static void r_SetPolyFunctions(int mode)
+static void r_SetPolyFunctions(WorldDrawMode mode)
 {
 #ifdef D3D_SDK242
 	// SDK 24.2a: the lightmap queue is chosen first, and one-pass mode leaves the panning-sky queue alone.
@@ -443,7 +443,7 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 	g_nRendersSinceClear = 0;
 }
 
-void r_StartDrawWorld(int mode)
+void r_StartDrawWorld(WorldDrawMode mode)
 {
 	r_SetPolyFunctions(mode);
 
@@ -475,7 +475,7 @@ void r_StartDrawWorld(int mode)
 		d3d_SetDualPassLMStates();
 }
 
-void r_EndDrawWorld(int mode)
+void r_EndDrawWorld(WorldDrawMode mode)
 {
 	r_DrawPanningSkyPolies();
 

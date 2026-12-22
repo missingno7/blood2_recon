@@ -2864,10 +2864,10 @@ static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
 
     pModel = (ModelLoadView*)ToModel(pObj)->m_AnimTracker.m_pModel;
-    if(!pModel->m_pCommandString)
+    if(!pModel->m_CommandString)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
 
-    strncpy(pStr, pModel->m_pCommandString, maxLen);
+    strncpy(pStr, pModel->m_CommandString, maxLen);
     return LT_OK;
 }
 

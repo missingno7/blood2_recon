@@ -860,7 +860,7 @@
      "?dm_NewHandler@@YAHI@Z": "0x7e4d",
      "?dm_Term@@YAXXZ": "0x7e55",
      "?dalloc@@YAPAXK@Z": "0x7e93",
-     "?dm_CallMemoryFailureCallbacks@@YAXXZ": "0x7ed6",
+     "?dm_CallCleanupHandlers@@YAXXZ": "0x7ed6",
      "?dalloc_z@@YAPAXK@Z": "0x7eee",
      "?dfree@@YAXPAX@Z": "0x7f12"
     },
@@ -869,7 +869,7 @@
      "?dm_Init@@YAXXZ": "0x1c540",
      "?dm_Term@@YAXXZ": "0x1c5a0",
      "?dalloc@@YAPAXK@Z": "0x1c640",
-     "?dm_CallMemoryFailureCallbacks@@YAXXZ": "0x1c6a0",
+     "?dm_CallCleanupHandlers@@YAXXZ": "0x1c6a0",
      "?dalloc_z@@YAPAXK@Z": "0x1c6c0",
      "?dfree@@YAXPAX@Z": "0x1c6f0",
      "?dm_NewHandler@@YAHI@Z": "0x1c590",
@@ -2747,7 +2747,7 @@
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x27859",
      "?Update@CServerMgr@@QAEHJM@Z": "0x26c3b",
      "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x25cdc",
-     "?_ServerLoadWorldPing@@YAXXZ": "0x25cdb"
+     "?_ServerLoadWorldPing@@YAXPAX@Z": "0x25cdb"
     },
     "Client.exe": {
      "?sm_AllocateID@@YAKPAVCServerMgr@@PAPAVDLink@@G@Z": "0x55190",
@@ -2794,7 +2794,7 @@
      "?sm_EndCachingFiles@@YAKPAVCServerMgr@@@Z": "0x570b0",
      "?Init@CServerMgr@@QAEHXZ": "0x55330",
      "?Term@CServerMgr@@QAEXXZ": "0x55790",
-     "?_ServerLoadWorldPing@@YAXXZ": "0x566f0",
+     "?_ServerLoadWorldPing@@YAXPAX@Z": "0x566f0",
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x57250",
      "?PreUpdateObjects@CServerMgr@@QAEXXZ": "0x55e40",
      "?Update@CServerMgr@@QAEHJM@Z": "0x562c0",
@@ -3255,7 +3255,7 @@
      "?clienthack_UnloadWorld@@YAXXZ": "0x116a0",
      "?clienthack_GetEffects@@YAPAXXZ": "0x116d0",
      "?clienthack_InheritModel@@YAXPAUModel_t@@@Z": "0x116e0",
-     "?clienthack_Ping@@YAXH@Z": "0x117c0",
+     "?clienthack_Ping@@YAXW4PingReason@@@Z": "0x117c0",
      "?clienthack_TouchClientModels@@YAXXZ": "0x117e0",
      "?GetClientFileIDInfo@CClientShell@@QAEPAUFileIDInfo_t@@G@Z": "0x11830",
      "?Init@?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAEHKG@Z": "0x11900"
@@ -3668,7 +3668,7 @@
      "?sm_UpdateClientState@@YAXPAVCServerMgr@@PAUClient_t@@@Z": "0x1c655",
      "?sm_UpdateClientFileTransfer@@YAXPAVCServerMgr@@PAUClient_t@@@Z": "0x1c695",
      "?sm_TracePacket@@YAXPAVCServerMgr@@PAVCPacket@@@Z": "0x1c6b5",
-     "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z": "0x1c788",
+     "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EK@Z": "0x1c788",
      "?UpdateMeasure@@YAXPAVPacketMeasure@@PAVCPacket@@@Z": "0x1c850",
      "?VisibleObjectCallback@@YAXPAVDObject@@PAX@Z": "0x1c8a2",
      "?ShouldSendToClients@@YAHPAVDObject@@@Z": "0x1caf1",
@@ -3741,7 +3741,7 @@
      "?sm_SendCompressionTables@@YAXPAVCServerMgr@@PAUClient_t@@@Z": "0x46800",
      "?sm_ConnectClientToWorld@@YAKPAVCServerMgr@@PAUClient_t@@@Z": "0x47120",
      "?sm_GetClientOutOfWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z": "0x473c0",
-     "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z": "0x475d0",
+     "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EK@Z": "0x475d0",
      "?VisibleObjectCallback@@YAXPAVDObject@@PAX@Z": "0x47820",
      "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo_t@@@Z": "0x47b10",
      "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z": "0x47d60",
@@ -4611,16 +4611,16 @@
    ],
    "functions": {
     "Server.dll": {
-     "?sb_LoadModule@@YAHPAD0PAPAUShellBindModule@@HPAH@Z": "0x28997",
-     "?sb_UnloadModule@@YAXPAUShellBindModule@@@Z": "0x28a62",
-     "?sb_GetShellFunctions@@YAXPAUShellBindModule@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x28a78",
-     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAUShellBindModule@@@Z": "0x28a8f"
+     "?sb_LoadModule@@YAHPAD0PAPAU__HSCHELLMODULE@@HPAH@Z": "0x28997",
+     "?sb_UnloadModule@@YAXPAU__HSCHELLMODULE@@@Z": "0x28a62",
+     "?sb_GetShellFunctions@@YAXPAU__HSCHELLMODULE@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x28a78",
+     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAU__HSCHELLMODULE@@@Z": "0x28a8f"
     },
     "Client.exe": {
-     "?sb_LoadModule@@YAHPAD0PAPAUShellBindModule@@HPAH@Z": "0x58f20",
-     "?sb_UnloadModule@@YAXPAUShellBindModule@@@Z": "0x59050",
-     "?sb_GetShellFunctions@@YAXPAUShellBindModule@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x59070",
-     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAUShellBindModule@@@Z": "0x59090"
+     "?sb_LoadModule@@YAHPAD0PAPAU__HSCHELLMODULE@@HPAH@Z": "0x58f20",
+     "?sb_UnloadModule@@YAXPAU__HSCHELLMODULE@@@Z": "0x59050",
+     "?sb_GetShellFunctions@@YAXPAU__HSCHELLMODULE@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x59070",
+     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAU__HSCHELLMODULE@@@Z": "0x59090"
     }
    },
    "notes": "engine_avp2 seeded unit (decompiled; the text coincides with AVP2-Reconstructed src/shared/shellbind.cpp, stored as edits against it). Server.dll 0x28997..0x28a95 and Client.exe 0x58f20..0x5909f: all 4 functions EXACT. Names follow the existing callers (dsys_interface.cpp, ClassMgr.cpp) so every reference binds to one symbol; the Shogo Linux names are sb_LoadModule(const char*, ...), sb_UnloadModule, sb_GetShellFunctions, sb_GetBindModule (recorded in the file header).",
@@ -5411,7 +5411,7 @@
      "?lasm_GetRVal@@YAXPAULVar_t@@0@Z": "0x119f1",
      "?vm_FunctionCall@@YAXXZ": "0x11830",
      "?IsValidNameChar@@YAHD@Z": "0x12983",
-     "?lasm_ParseToken@@YAHPAULAsmMgr_t@@PAPADPADPAK@Z": "0x12768",
+     "?lasm_ParseToken@@YAHPAULAsmMgr_t@@PAPADPADPAW4TypeOfToken@@@Z": "0x12768",
      "?vm_String@@YAXXZ": "0x11846",
      "?vm_Variable@@YAXXZ": "0x118b8",
      "?vm_ConsoleVariable@@YAXXZ": "0x118f0",
@@ -5456,7 +5456,7 @@
      "?internal_jg@@YAXPAULAsmMgr_t@@@Z": "0x31fa0",
      "?lasm_GetRVal@@YAXPAULVar_t@@0@Z": "0x31d10",
      "?vm_FunctionCall@@YAXXZ": "0x31a90",
-     "?lasm_ParseToken@@YAHPAULAsmMgr_t@@PAPADPADPAK@Z": "0x32e40",
+     "?lasm_ParseToken@@YAHPAULAsmMgr_t@@PAPADPADPAW4TypeOfToken@@@Z": "0x32e40",
      "?vm_String@@YAXXZ": "0x31ab0",
      "?vm_Variable@@YAXXZ": "0x31b50",
      "?vm_ConsoleVariable@@YAXXZ": "0x31ba0",
@@ -5605,7 +5605,7 @@
     "Server.dll": {
      "??0FTServ_t@@QAE@XZ": "0xaf7e",
      "??_GFTServ_t@@QAEPAXI@Z": "0xafbc",
-     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKF@Z": "0xb024",
+     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKG@Z": "0xb024",
      "?fts_ClearFiles@@YAXPAUFTServ_t@@@Z": "0xb216",
      "?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z": "0xb367",
      "?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z": "0xb42f",
@@ -5624,7 +5624,7 @@
      "?fts_Update@@YAXPAUFTServ_t@@M@Z": "0xb38e"
     },
     "Client.exe": {
-     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKF@Z": "0x23860",
+     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKG@Z": "0x23860",
      "?fts_ClearFiles@@YAXPAUFTServ_t@@@Z": "0x23b40",
      "?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z": "0x23d60",
      "?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z": "0x23e50",

@@ -15,7 +15,7 @@
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
 
 class __HBINDMODULE;             // bindmgr.h
-struct ShellBindModule;             // shell binding (dsys_interface.cpp)
+struct __HSCHELLMODULE;             // shell binding (dsys_interface.cpp)
 struct ClientFileMgr_t;             // (S) client file manager
 
 struct MainWorld_t;                 // (S) type name (ic_ReadCompressWorldPosition mangling)
@@ -201,7 +201,7 @@ public:
     SMoveAbstract   *m_MoveAbstract;            // +0x04c [ClientMgr.cpp cm_Init: new(8); clientde_impl Eng_CPhysicsLT::MoveObject] (A); (S) type CMoveAbstract* (moveobject.h's MoveState takes SMoveAbstract*)
     CNetMgr         m_NetMgr;                   // +0x050 [shellnet ProcessPackets, SendGoodbye] (A,J)
     __HBINDMODULE *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
-    struct ShellBindModule *m_hShellModule;     // +0x128 (dsi_InitClientShellDE: cshell.dll) (A,J)
+    struct __HSCHELLMODULE *m_hShellModule;     // +0x128 (dsi_InitClientShellDE: cshell.dll) (A,J)
     ClientShellDE   *m_pClientShell;            // +0x12c (cm_ProcessError, ForwardCommandChanges) (A)
     char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 (cm_SetupError) (A)
     BYTE            m_Unk_25D[0x260 - 0x25d];

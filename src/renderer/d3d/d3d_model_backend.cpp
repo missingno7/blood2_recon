@@ -1,5 +1,6 @@
 // Model shadows (B2 0x28440) and the render states of the model passes (0x29190). Names are those of Shogo glx.ren
-// and Mac. Both are in one unit so that r_DrawModelShadows keeps its register entry.
+// and Mac. Both are in one unit so that r_DrawModelShadows keeps its register entry. r_DoModelDrawing is in
+// drawmodel.cpp in the Shogo Mac build (assertion file name).
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"

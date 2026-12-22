@@ -972,7 +972,7 @@ BOOL CServerMgr::Update(long flags, float curTime)
 	g_MoveObjectTicks = 0;
 	g_nMoveObjectCalls = 0;
 	g_IntersectTicks = g_nIntersectCalls = 0;
-	g_IntersectLineLen = 0.0f;
+	g_IntersectLength = 0.0f;
 	g_SphereFindTicks = 0;
 	g_SphereFindCount = 0;
 
@@ -1096,15 +1096,16 @@ void CServerMgr::GetErrorString(char *pStr, int maxLen)
 // The world loader passes m_pPingUser to m_PingFn between loading world models.
 #include "load_world_request.h"
 void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
-void        clienthack_Ping(int reason);    // Client.exe 0x117c0 (S name; Shogo Linux: clienthack_Ping(PingReason))
+#include "pingreason.h"
+void        clienthack_Ping(PingReason reason);    // Client.exe 0x117c0 (S name and parameter type)
 
 
 // The world loader's progress callback (Shogo Linux name). Client.exe 0x566f0 keeps the client responsive;
 // in Server.dll the body is empty and the linker folds it with the other empty functions (0x25cdb).
-void _ServerLoadWorldPing()
+void _ServerLoadWorldPing(void *pUser)
 {
 #ifndef DE_SERVER_COMPILE
-	clienthack_Ping(0);
+	clienthack_Ping(PINGREASON_LOADWORLD);
 #endif
 }
 
@@ -1132,7 +1133,7 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 	request.m_pSurfaceEffects = (SurfaceEffectReg_t*)clienthack_GetEffects();    // the client build shares its world effects
 #endif
 	// The no-argument cdecl callback ignores the user pointer passed by w_LoadWorld.
-	request.m_PingFn = (void (*)(void *))_ServerLoadWorldPing;
+	request.m_PingFn = _ServerLoadWorldPing;
 	dResult = w_LoadWorld(&request);
 	if(dResult != DE_OK)
 	{
@@ -2379,7 +2380,7 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 				{
 					pModel->m_Flags |= MODELFLAG_CACHED;
 #ifndef DE_SERVER_COMPILE
-				clienthack_Ping(1);
+				clienthack_Ping(PINGREASON_CACHEFILE);
 #endif
 			}
 			else

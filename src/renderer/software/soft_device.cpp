@@ -27,7 +27,7 @@ struct RenderContext_t
 	WorldPoint_t	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
 };
 
-SharedTexture *g_pSoftSkyTextures[6];
+SharedTexture *g_SoftSkyTextures[6];
 int g_bIn3D, g_bInOptimized2D;
 
 void d3d_DeleteContext(RenderContext_t *pContext)
@@ -82,7 +82,7 @@ DBOOL d3d_IsInOptimized2D()
 
 void d3d_SetSoftSky(SharedTexture **ppTextures)
 {
-	memcpy(g_pSoftSkyTextures, ppTextures, sizeof(g_pSoftSkyTextures));
+	memcpy(g_SoftSkyTextures, ppTextures, sizeof(g_SoftSkyTextures));
 }
 
 // The software renderer draws the world with one intensity per vertex: the red channel gets the vertex colour's

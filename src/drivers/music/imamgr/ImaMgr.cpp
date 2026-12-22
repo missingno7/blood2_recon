@@ -8,6 +8,7 @@
 // OURS: all names (functions, members, globals, locals) unless stated; comments.
 // Provenance per function: DEBUG_BUILD_GUIDED unless marked BINARY_DECOMPILED (release-only code).
 //------------------------------------------------------------------------------------------------
+#define INITGUID
 #include "ImaMgr.h"
 
 
@@ -17,9 +18,6 @@ IAAEngine	*g_pAAEngine;					// 0x100106f8
 IAASynth	*g_pAASynth;					// 0x100106fc
 HINSTANCE	g_hIMRTDLLCached;				// 0x10010700
 
-extern "C" const IID IID_IAAMIDIOut		= {0xbce4cc43, 0x2f1a, 0x11cf, {0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46}};
-extern "C" const IID IID_IAARealTime2	= {0xbce4cc44, 0x2f1a, 0x11cf, {0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46}};
-extern "C" const IID IID_IAANotifySink	= {0xbce4cc45, 0x2f1a, 0x11cf, {0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46}};
 
 
 // BINARY_DECOMPILED: release-only. The debug build imported IMUSIC25!_MusicEngineSimpleInitNT@12;

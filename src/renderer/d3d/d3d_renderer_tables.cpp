@@ -81,9 +81,7 @@ float g_CV_WarbleScale; // Original linked storage; moved from current source ow
 int g_CV_EnvMapAll; // Original linked storage; moved from current source owner below.
 int g_CV_CloudMapLight = 1; // Original linked storage; moved from current source owner below.
 float g_CV_Gamma = 100.0f; // Original linked storage; moved from current source owner below.
-int g_CV_FogR = 255; // Original linked storage; moved from current source owner below.
-int g_CV_FogG = 255; // Original linked storage; moved from current source owner below.
-int g_CV_FogB = 255; // Original linked storage; moved from current source owner below.
+int g_CV_FogColor[3] = { 255, 255, 255 }; // red, green, blue (FogR, FogG, FogB)
 int g_CV_DynamicLight = 1; // Original linked storage; moved from current source owner below.
 int g_CV_ShadowLodOffset = 100; // Original linked storage; moved from current source owner below.
 int g_CV_MaxModelShadows = 1; // Original linked storage; moved from current source owner below.
@@ -228,9 +226,9 @@ RConVar g_ConVars[NUM_RCONVARS] =
     CV_I("RefRast", g_CV_RefRast, 0.0f),
     CV_I("Force2Pass", g_CV_Force2Pass, 0.0f),
     CV_I("FogEnable", g_CV_FogEnable, 0.0f),
-    CV_I("FogR", g_CV_FogR, 255.0f),
-    CV_I("FogG", g_CV_FogG, 255.0f),
-    CV_I("FogB", g_CV_FogB, 255.0f),
+    CV_I("FogR", g_CV_FogColor[0], 255.0f),
+    CV_I("FogG", g_CV_FogColor[1], 255.0f),
+    CV_I("FogB", g_CV_FogColor[2], 255.0f),
     CV_F("FogNearZ", g_CV_FogNearZ, 0.0f),
     CV_F("FogFarZ", g_CV_FogFarZ, 2000.0f),
     CV_F("SkyFogNearZ", g_CV_SkyFogNearZ, 0.0f),

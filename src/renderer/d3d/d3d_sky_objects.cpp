@@ -352,7 +352,7 @@ inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 #ifdef RENDERER_SOFT
 struct FrameRenderContext;
 extern FrameRenderContext *g_pContext;
-extern SharedTexture *g_pSoftSkyTextures[6];
+extern SharedTexture *g_SoftSkyTextures[6];
 #include "../software/soft_raster.h"
 #include "../software/soft_scanline.h"
 
@@ -400,8 +400,8 @@ void r_DrawSoftSkyBox()
     {
         float sign=(i&1) ? -1.0f : 1.0f;
         int axis=i>>1;
-        if(!g_pSoftSkyTextures[i] || !d3d_SetTexture(g_pSoftSkyTextures[i],0,0)) continue;
-        context->surfaces[i].m_pTexture=g_pSoftSkyTextures[i];
+        if(!g_SoftSkyTextures[i] || !d3d_SetTexture(g_SoftSkyTextures[i],0,0)) continue;
+        context->surfaces[i].m_pTexture=g_SoftSkyTextures[i];
         context->planes[i].m_Dist=center.x-SKYBOX_HALF_SIZE*sign;
         SPolyVertex *v=context->faces[i]->m_Vertices;
         float dist=-SKYBOX_HALF_SIZE*sign;
@@ -446,7 +446,7 @@ static inline int r_ShouldDrawSoftSkyBox()
     for(int i=0; i<6; i++)
     {
         if(!((SkyContext *)g_pContext)->faces[i]) return 0;
-        if(!g_pSoftSkyTextures[i]) ++missing;
+        if(!g_SoftSkyTextures[i]) ++missing;
     }
     if(missing==6) return 0;
     return 1;

@@ -19,9 +19,7 @@ typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3D
 // These OURS ordinary owners use the measured defaults. RConVar link/table
 // source remains an explicit integration dependency; no fixed placement is used.
 extern float g_CV_Gamma; // Common convar provider owns native linked storage.
-extern int g_CV_FogR; // Common convar provider owns native linked storage.
-extern int g_CV_FogG; // Common convar provider owns native linked storage.
-extern int g_CV_FogB; // Common convar provider owns native linked storage.
+extern int g_CV_FogColor[3]; // Common convar provider owns native linked storage.
 extern int g_CV_Dither; // Common convar provider owns native linked storage.
 
 // Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
@@ -82,15 +80,15 @@ void r_ReadExtraConsoleVariables()
 
     if (!g_bFogInitted ||
         g_CurrentFogEnable != g_CV_FogEnable ||
-        g_CurrentFogColor[0] != g_CV_FogR ||
-        g_CurrentFogColor[1] != g_CV_FogG ||
-        g_CurrentFogColor[2] != g_CV_FogB ||
+        g_CurrentFogColor[0] != g_CV_FogColor[0] ||
+        g_CurrentFogColor[1] != g_CV_FogColor[1] ||
+        g_CurrentFogColor[2] != g_CV_FogColor[2] ||
         fabs(g_CurrentFogNearZ - g_CV_FogNearZ) > 0.001f ||
         fabs(g_CurrentFogFarZ - g_CV_FogFarZ) > 0.001f)
     {
-        g_fFogColor[0] = (float)g_CV_FogR * (1.0f / 255.0f);
-        g_fFogColor[1] = (float)g_CV_FogG * (1.0f / 255.0f);
-        g_fFogColor[2] = (float)g_CV_FogB * (1.0f / 255.0f);
+        g_fFogColor[0] = (float)g_CV_FogColor[0] * (1.0f / 255.0f);
+        g_fFogColor[1] = (float)g_CV_FogColor[1] * (1.0f / 255.0f);
+        g_fFogColor[2] = (float)g_CV_FogColor[2] * (1.0f / 255.0f);
 
         if (g_CV_CoolFog)
             g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
@@ -110,9 +108,9 @@ void r_ReadExtraConsoleVariables()
         g_FogDistance = g_CV_FogFarZ - g_CV_FogNearZ;
 
         g_CurrentFogEnable = g_CV_FogEnable;
-        g_CurrentFogColor[0] = g_CV_FogR;
-        g_CurrentFogColor[1] = g_CV_FogG;
-        g_CurrentFogColor[2] = g_CV_FogB;
+        g_CurrentFogColor[0] = g_CV_FogColor[0];
+        g_CurrentFogColor[1] = g_CV_FogColor[1];
+        g_CurrentFogColor[2] = g_CV_FogColor[2];
         g_CurrentFogNearZ = g_CV_FogNearZ;
         g_CurrentFogFarZ = g_CV_FogFarZ;
         g_bFogInitted = 1;
