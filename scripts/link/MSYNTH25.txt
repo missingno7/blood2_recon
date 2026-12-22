@@ -1,2 +1,4 @@
-# Functions of MSYNTH25.dll that this source calls, as the compiler names them. A second name is the exported one, where it differs.
+# MSYNTH25.DLL export names, Blood II 2.1. All names contribute to import hints.
+# When different, the x86 link symbol precedes the public name.
+AllocSynthesizerEngine
 _SynthesizerSimpleInit@12 SynthesizerSimpleInit

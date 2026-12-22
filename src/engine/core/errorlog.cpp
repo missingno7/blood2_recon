@@ -5,10 +5,9 @@
 #include "bdefs.h"
 #include "concommand.h"
 #include "consolecommands.h"
+#include "engine_vars.h"
 void con_SetErrorLog(void (*)(char *));
 
-extern int g_bErrorLog;         // Native data 0x4902dc; source-derived name.
-extern int g_bAlwaysFlushLog;   // Native data 0x4902e0; source-derived name.
 static FILE *g_ErrorLogFP;      // OURS name from AVP2 seed; native data 0x490304.
 
 // Client.exe 0x23200.

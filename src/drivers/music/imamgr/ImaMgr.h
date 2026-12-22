@@ -166,33 +166,9 @@
 						CImaNotifySink(CImaMgr *pImaMgr);
 						~CImaNotifySink();
 
-		STDMETHODIMP	QueryInterface(REFIID riid, void **ppv)
-		{
-			if(IsEqualIID(riid, IID_IAANotifySink) || IsEqualIID(riid, IID_IUnknown))
-			{
-				AddRef();
-				*ppv = this;
-				return S_OK;
-			}
-
-			return E_NOINTERFACE;
-		}
-
-		STDMETHODIMP_(ULONG) AddRef()
-		{
-			return ++m_cRef;
-		}
-
-		STDMETHODIMP_(ULONG) Release()
-		{
-			ULONG ret;
-
-			ret = --m_cRef;
-			if(ret == 0)
-				delete this;
-
-			return ret;
-		}
+		STDMETHODIMP	QueryInterface(REFIID riid, void **ppv);
+		STDMETHODIMP_(ULONG) AddRef();
+		STDMETHODIMP_(ULONG) Release();
 
 		STDMETHODIMP	OnSectionEnded(DWORD mtTime, IAASection *pSection, DWORD c);
 		STDMETHODIMP	OnSectionStarted(DWORD mtTime, IAASection *pSection, DWORD c);

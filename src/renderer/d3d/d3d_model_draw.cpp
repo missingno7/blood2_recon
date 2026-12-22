@@ -4,6 +4,7 @@
 // callback in both slots. The retail builds use the clipper and projection templates here, the SDK builds the plain
 // copies of d3d_clip.cpp.
 #ifdef RENDERER_D3D
+#include "soft_polyraster.h"
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -35,10 +36,6 @@ uint8 GetColorShift(uint8 value)
 #ifdef RENDERER_D3D
 
 // Shogo name.
-struct UVPair_t
-{
-    float u, v;
-};
 
 #ifdef D3D_SDK242
 // OURS policy names: the SDK build passes the UV source (transformed vertex or face) and the specular step as
@@ -116,8 +113,6 @@ void __fastcall Null_GetSpecular(TLVertex *pDest, TLVertex *pSource)
 {
 }
 
-struct Model;
-class DObject;
 
 // OURS: per-triangle UV triple (3 UVPair_t, 0x18 bytes).
 struct OursModelTriUVs

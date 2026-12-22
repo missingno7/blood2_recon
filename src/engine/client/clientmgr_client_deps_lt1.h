@@ -16,7 +16,7 @@
 #include "dhashtable.h"
 
 #define RECORDTYPE_LTOBJECT     1                       // (sm_FindObject) (J)
-#define RECORDTYPE_SOUNDTRACK   2                       // [TRACK CSoundTrack::Init 0x29038 stores 2] (ours)
+#define RECORDTYPE_SOUND        2                       // a sound or sound track [TRACK CSoundTrack::Init 0x29038 stores 2] (A)
 #define MAX_ERRORSTRING_LEN     300                     // (sm_SetupError) (A) name
 #define MAX_SKYOBJECTS          30                      // [INIT memset 0x3c] (A) name
 #include "de_world_lt1.h"

@@ -14,7 +14,7 @@
 #include "r_world_model.h"
 #include "r_model.h"
 
-extern int			g_CV_DrawLineSystems;	// 0x1004e184 "DrawLineSystems"
+
 extern DLink		g_LineSystems;		// 0x100536c0
 
 void d3d_SpritePreFrame()

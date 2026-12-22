@@ -44,8 +44,6 @@ LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);  
 BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, int bServer);   // FullIntersectLine.cpp (S: int bServer; returns int)
 
 #define SMSG_CONSOLEVAR					0x10
-#define LOADWORLD_LOADWORLDOBJECTS		(1<<0)
-#define LOADWORLD_RUNWORLD				(1<<1)
 #define IFLAG_INACTIVE_MASK				0x38
 
 // Each server console command can return a status by setting this.

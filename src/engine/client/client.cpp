@@ -29,7 +29,6 @@ extern int g_CV_HighPriority, g_bShowRunningTime, g_bNullRender;
 // Startup globals (AVP2/Jupiter kernel/sys/win/client.cpp define both; g_ClientGlob: Client .data 0x8eda0, 0x924 bytes).
 ClientGlob g_ClientGlob;
 DWORD g_EngineStartMS;
-char *cl_FindArg(const char *, int, char **);
 BOOL StartClient(ClientGlob *, CmdLineArgs *);
 CClientMgr *cm_Init();
 LRESULT CALLBACK MainWndProc(HWND, UINT, WPARAM, LPARAM);
@@ -68,80 +67,6 @@ char* cl_FindCommandLineArg(const char *pArgName)
 }
 
 
-
-// Back-evolved AVP2 startup. Native inline FPU-control assembly is represented
-// by the ordinary CRT control-word API; this is a documented codegen residue,
-// not a strict-byte claim or newly invented inline assembly.
-// Form: Jupiter runtime/kernel/src/sys/win/client.cpp StartClient: the original FPU control-word
-// _asm block (single precision), the -rez resource-tree scan and the noinput/workingdir/config
-// handling, back-evolved to LT1 cl_FindArg and CClientMgr::Init [Client.exe 0x3590].
-// The _asm block is the original LithTech source block (Jupiter client.cpp, identical text); the native
-// prologue has the same wait/fnstcw/and/fldcw sequence on the [ebp-2] control word and no _controlfp call.
-// The host test goes through a pointer local (OURS name): VC5 emits the native xor/test/setne only then.
-BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
-{
-	DDWORD initStartTime;
-	char *resTrees[20];
-	DDWORD nResTrees;
-	int i;
-	char *pDir, *pConfig, *pArg;
-	short control;
-
-	_asm {
-		fstcw	control			// Get FPU control word
-		and		control, 0xfcff	// PC field = 00 for single precision
-		fldcw	control
-	}
-
-	// Init the client mugger.
-	pArg = cl_FindArg("host", pArgs->m_Argc, pArgs->m_Argv);
-	pGlob->m_bHost = pArg != NULL;
-	pGlob->m_pWorldName = cl_FindArg("world", pArgs->m_Argc, pArgs->m_Argv);
-
-	// Find all the res trees.
-	nResTrees = 0;
-	for(i=0; i < pArgs->m_Argc-1; i++)
-	{
-		if(stricmp(pArgs->m_Argv[i], "-rez") == 0)
-		{
-			resTrees[nResTrees++] = pArgs->m_Argv[i+1];
-			if(nResTrees >= 20)
-				break;
-		}
-	}
-
-	if(cl_FindArg("noinput", pArgs->m_Argc, pArgs->m_Argv))
-		pGlob->m_bInputEnabled = FALSE;
-
-	pDir = cl_FindArg("workingdir", pArgs->m_Argc, pArgs->m_Argv);
-	if(pDir)
-		SetCurrentDirectory(pDir);
-
-	pConfig = cl_FindArg("config", pArgs->m_Argc, pArgs->m_Argv);
-	if(!pConfig)
-		pConfig = "autoexec.cfg";
-
-	initStartTime = timeGetTime();
-	if(pGlob->m_pClientMgr->Init(resTrees, nResTrees, pConfig) != DE_OK)
-		return FALSE;
-
-	DebugOut("LithTech build %s initialized in %.2f seconds.\n", "26.8",
-		(double)((timeGetTime() - initStartTime) * 0.001f));
-	return TRUE;
-}
-
-
-// Reconstructed Client startup body at RVA 0x3200.
-// Primary source ancestry: pinned AVP2 src/kernel/sys/win/client.cpp at
-// 589e337b99e89de37529e1d7cc41999ea90f3528, source SHA-256
-// 64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b.
-// This is back-evolved from that seed to the observed Blood II Client flow.
-// Native deltas from the seed body: window class style is only CS_HREDRAW |
-// CS_VREDRAW; the init message names de_msg.dll; cursor centering runs only
-// when null rendering is off and focus is held, using the freshly-read main
-// window width/height without its left/top origin; elapsed milliseconds are
-// widened to unsigned 64-bit then multiplied as double by 0.001f; cleanup does
-// not destroy the HWND or null the manager pointer.
 
 int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
 {
@@ -287,12 +212,85 @@ END_MAINLOOP:
     return nExitValue;
 }
 
+
+// Reconstructed Client startup body at RVA 0x3200.
+// Primary source ancestry: pinned AVP2 src/kernel/sys/win/client.cpp at
+// 589e337b99e89de37529e1d7cc41999ea90f3528, source SHA-256
+// 64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b.
+// This is back-evolved from that seed to the observed Blood II Client flow.
+// Native deltas from the seed body: window class style is only CS_HREDRAW |
+// CS_VREDRAW; the init message names de_msg.dll; cursor centering runs only
+// when null rendering is off and focus is held, using the freshly-read main
+// window width/height without its left/top origin; elapsed milliseconds are
+// widened to unsigned 64-bit then multiplied as double by 0.001f; cleanup does
+// not destroy the HWND or null the manager pointer.
+
+// Back-evolved AVP2 startup. Native inline FPU-control assembly is represented
+// by the ordinary CRT control-word API; this is a documented codegen residue,
+// not a strict-byte claim or newly invented inline assembly.
+// Form: Jupiter runtime/kernel/src/sys/win/client.cpp StartClient: the original FPU control-word
+// _asm block (single precision), the -rez resource-tree scan and the noinput/workingdir/config
+// handling, back-evolved to LT1 cl_FindArg and CClientMgr::Init [Client.exe 0x3590].
+// The _asm block is the original LithTech source block (Jupiter client.cpp, identical text); the native
+// prologue has the same wait/fnstcw/and/fldcw sequence on the [ebp-2] control word and no _controlfp call.
+// The host test goes through a pointer local (OURS name): VC5 emits the native xor/test/setne only then.
+BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
+{
+	DDWORD initStartTime;
+	char *resTrees[20];
+	DDWORD nResTrees;
+	int i;
+	char *pDir, *pConfig, *pArg;
+	short control;
+
+	_asm {
+		fstcw	control			// Get FPU control word
+		and		control, 0xfcff	// PC field = 00 for single precision
+		fldcw	control
+	}
+
+	// Init the client mugger.
+	pArg = cl_FindArg("host", pArgs->m_Argc, pArgs->m_Argv);
+	pGlob->m_bHost = pArg != NULL;
+	pGlob->m_pWorldName = cl_FindArg("world", pArgs->m_Argc, pArgs->m_Argv);
+
+	// Find all the res trees.
+	nResTrees = 0;
+	for(i=0; i < pArgs->m_Argc-1; i++)
+	{
+		if(stricmp(pArgs->m_Argv[i], "-rez") == 0)
+		{
+			resTrees[nResTrees++] = pArgs->m_Argv[i+1];
+			if(nResTrees >= 20)
+				break;
+		}
+	}
+
+	if(cl_FindArg("noinput", pArgs->m_Argc, pArgs->m_Argv))
+		pGlob->m_bInputEnabled = FALSE;
+
+	pDir = cl_FindArg("workingdir", pArgs->m_Argc, pArgs->m_Argv);
+	if(pDir)
+		SetCurrentDirectory(pDir);
+
+	pConfig = cl_FindArg("config", pArgs->m_Argc, pArgs->m_Argv);
+	if(!pConfig)
+		pConfig = "autoexec.cfg";
+
+	initStartTime = timeGetTime();
+	if(pGlob->m_pClientMgr->Init(resTrees, nResTrees, pConfig) != DE_OK)
+		return FALSE;
+
+	DebugOut("LithTech build %s initialized in %.2f seconds.\n", "26.8",
+		(double)((timeGetTime() - initStartTime) * 0.001f));
+	return TRUE;
+}
+
 // OURS: local boundary declarations/prefix view, all measured in native3700.
 // Reuse genuine/recovered shared layouts, never alter shared headers.
 #include "musicmgr.h"
 #include "soundmgr.h"
-void con_CycleCommandsBack();
-void con_CycleCommandsForward();
+#include "client_console.h"
 #define CLIENT_SOUNDMGR() ((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)
 
 // AVP2/Jupiter callback back-evolved to native LT1 3700. No original source

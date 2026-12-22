@@ -13,7 +13,6 @@
 #include <string.h>
 #include "bdefs.h"
 
-struct Model_t;
 typedef struct Model_t Model;
 struct ModelAnim_t;
 void model_GetNodeTransform(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,

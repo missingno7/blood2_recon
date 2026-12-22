@@ -23,8 +23,6 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct SharedTexture;
-struct WorldPoly_t;
 
 typedef char WorldPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char WorldPolyVertexOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];

@@ -13,8 +13,6 @@
 #include "soft_spans.h"
 #include <math.h>
 
-extern float g_CV_MipmapDist;
-extern int g_CV_ShowSplits;
 int d3d_SetTexture(SharedTexture *, int, int);
 
 int r_SelectMipmap(TLVertex *verts, int count)

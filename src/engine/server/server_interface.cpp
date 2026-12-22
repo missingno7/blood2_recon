@@ -20,7 +20,6 @@
 #include "s_concommand.h"
 
 
-struct FileEntry_t;
 #include "impl_common.h"
 
 #include "dsys_interface.h"
@@ -254,6 +253,23 @@ DBOOL MyServerInterface::StartWorld(StartGameRequest *pRequest)
 }
 
 
+DBOOL MyServerInterface::HostGame(NetHost* pHostInfo)
+{
+    if(!m_pServerMgr)
+        return FALSE;
+
+    if(!pHostInfo)
+        return FALSE;
+
+    if(!m_pServerMgr->m_NetMgr.m_pMainDriver)
+        return FALSE;
+
+    if(m_pServerMgr->m_NetMgr.m_pMainDriver->HostSession(pHostInfo) != LT_OK)
+        return FALSE;
+
+    return TRUE;
+}
+
 int MyServerInterface::GetNumClients()
 {
     if(!m_pServerMgr)
@@ -289,6 +305,14 @@ DBOOL MyServerInterface::BootClient(DDWORD dwClientID)
     return m_pServerMgr->BootPlayer(dwClientID);
 }
 
+
+DBOOL MyServerInterface::GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize, unsigned short &hostPort)
+{
+    if(!m_pServerMgr)
+        return FALSE;
+
+    return m_pServerMgr->m_NetMgr.GetLocalIpAddress(sAddress, dwBufferSize, hostPort) == LT_OK;
+}
 
 int MyServerInterface::GetErrorCode()
 {
@@ -361,31 +385,6 @@ DBOOL MyServerInterface::UpdateSessionName(const char* sName)
 }
 
 
-DBOOL MyServerInterface::HostGame(NetHost* pHostInfo)
-{
-    if(!m_pServerMgr)
-        return FALSE;
-
-    if(!pHostInfo)
-        return FALSE;
-
-    if(!m_pServerMgr->m_NetMgr.m_pMainDriver)
-        return FALSE;
-
-    if(m_pServerMgr->m_NetMgr.m_pMainDriver->HostSession(pHostInfo) != LT_OK)
-        return FALSE;
-
-    return TRUE;
-}
-
-
-DBOOL MyServerInterface::GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize, unsigned short &hostPort)
-{
-    if(!m_pServerMgr)
-        return FALSE;
-
-    return m_pServerMgr->m_NetMgr.GetLocalIpAddress(sAddress, dwBufferSize, hostPort) == LT_OK;
-}
 
 
 DRESULT MyServerInterface::SendTo(const void *pData, DDWORD len, const char *sAddr, DDWORD port)

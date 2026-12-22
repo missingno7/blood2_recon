@@ -4,7 +4,6 @@
 #include "r_world_bsp.h"
 #include "r_world_geometry.h"
 
-struct SharedTexture;
 
 struct RenderContextInit_t
 {

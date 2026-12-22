@@ -37,6 +37,8 @@ struct RenderStruct_t;
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
 #include "interface_helpers.h"
+#include "engine_vars.h"
+#include "client_console.h"
 struct CConsole;
 class CConCommandBox {
 public:
@@ -318,7 +320,6 @@ static void con_AllocateTextLines(CConsole *p)
     }
 }
 
-extern int g_CV_TraceConsole;
 static BOOL con_InitFont(CConsole *p)
 {
     uint32 i;

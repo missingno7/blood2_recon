@@ -37,4 +37,8 @@ void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance);
 void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int mode);
 void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects);
 
+void	r_TermObjectModules();  // 0x10029d40
+void	r_FlushObjectQueues();  // 0x10029d80 (drawobjects.cpp)
+void	r_InitObjectQueues();  // 0x10029e10 (drawobjects.cpp)
+
 #endif

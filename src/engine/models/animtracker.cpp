@@ -5,7 +5,6 @@
 #include "animtracker.h"
 #include "bdefs.h"
 
-struct AnimTracker_t;
 struct AnimKeyFrame_t;
 typedef void (*StringKeyCallbackFn)(AnimTracker_t*,AnimKeyFrame_t*);
 typedef struct AnimKeyFrame_t

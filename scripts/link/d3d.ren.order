@@ -1,14 +1,13 @@
-# First uniquely owned native code contribution per object, in ascending RVA.
+# Native contributions in ascending RVA. Split units use the indicated run.
 # Evidence: strict rows in recon/state/d3d.ren.tsv and public COFF owners.
 # Shared or folded addresses need a native owner. See the manifest locators.
-# Objects without a code anchor use the default order. See the linked programs audit.
+# Unplaced objects follow the anchors. See link_layout.md for data evidence.
 d3d_model_draw.obj # 0x1000
 d3d_model_shadow_geometry.obj # 0x6d10
 d3d_model_shadow_no_clip.obj # 0x8520
 d3d_clippoly.obj # 0x9000
 d3d_panning_sky.obj # 0x9430
 project_screen.obj # 0xaaf0
-d3d_world_dispatch.obj # 0xabc0
 d3d_quat_convert.obj # 0xac10
 transform.obj # 0xad10
 d3d_particle_driver.obj # 0xaef0
@@ -20,6 +19,7 @@ d3d_model_core.obj # 0x10630
 common_draw.obj # 0x131a0
 common_init.obj # 0x159d0
 common_stuff.obj # 0x16430
+d3d_renderer_tables.obj # .data g_ConVars 0x4e194 after g_DeviceList 0x4e0f0 and before texture sizes 0x4e900
 counter.obj # 0x16680
 d3d_drawstate.obj # 0x16700
 d3d_fill_info.obj # 0x169e0
@@ -51,6 +51,7 @@ d3d_device_enumeration.obj # 0x35fc0
 d3d_dynamic_lightmap.obj # 0x361f0
 d3d_lightmap_pages.obj # 0x36a60
 d3d_worldpoly_singlepass.obj # 0x37760
+d3d_world_dispatch.obj # 0x3da30..0x3e1cf four lightmap functions. r_InitSkyPanInfo alone is at 0xabc0.
 d3d_model_quat.obj # 0x3e1d0
 d3d_model_pose.obj # 0x3e2d0
 world_visibility.obj # 0x3f370

@@ -14,6 +14,7 @@
 #include "netmgr.h"
 #include "libraries/stdlith/renderer/Dynarray.h"
 #include "debug_output.h"
+#include "engine_vars.h"
 
 // OURS: low-confidence name for the private query-list address lookup at
 // Client.exe 0x65630. Shogo has no exported symbol at this body; it is called
@@ -47,7 +48,6 @@ public:
 // OURS binary-guided helper; Client retail code zeroes the sockaddr, sets AF_INET,
 // htons(port), and optionally inet_addr(g_CV_BindIP). Jupiter UDP is later evidence
 // for the same setup semantics, while the target addresses and operations are measured.
-extern char *g_CV_BindIP;
 
 
 
@@ -73,7 +73,6 @@ public:
 #define TCPSUB_CONNECTACCEPTED 5
 #define TCPSUB_CONNECTREJECTED 6
 #define TCPSUB_NOTSAMEGUID 7
-extern char *g_CV_IP;
 extern int32 g_CV_IPDebug;
 inline CBaseDriver::CBaseDriver() { m_RecvTimeout=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
@@ -252,7 +251,6 @@ extern int32 g_CV_IPDebug;
 
 // OURS name/signature preserve the existing StartQuery declaration and symbol
 // bindings.  The body follows Client/Server socket calls and the AVP2 helper.
-extern void dsi_PrintToConsole(char *pMsg, ...);
 
 
 // OURS: completes the driver's original LT1 ownership region. Native addresses,
@@ -309,9 +307,7 @@ extern void dsi_PrintToConsole(char *pMsg, ...);
 // comparisons/writes at Client 0x65bf0 and Server 0x2a8bd.
 #define NUM_QUERY_TIMES 32
 
-extern float g_CV_IPQueryTimeout;
 extern int32 g_CV_IPDebug;
-extern void dsi_PrintToConsole(char *pMsg, ...);
 
 // OURS name: Client 0x66130 / Server 0x2ac34 scans the driver's connection
 // list and compares the complete 16-byte sockaddr_in. This differs from the

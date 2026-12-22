@@ -7,7 +7,6 @@
 #include "3d_ops.h"
 
 #ifndef RENDERER_SOFT
-struct Model;
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 #ifdef D3D_SDK242
@@ -17,26 +16,6 @@ int ours_ModelTriangleAccumulator;
 #endif
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
-
-// The projection below with double intermediates. Nothing calls it.
-void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest,
-                                      double bias)
-{
-    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
-    float x = source->x, y = source->y, z = source->z;
-    double w0 = x*m->m[3][0] + y*m->m[3][1] + z*m->m[3][2] + m->m[3][3];
-    double invW0 = 1.0 / w0;
-    dest->m_Vec.x = (x*m->m[0][0] + y*m->m[0][1] + z*m->m[0][2] + m->m[0][3]) * invW0;
-    dest->m_Vec.y = (x*m->m[1][0] + y*m->m[1][1] + z*m->m[1][2] + m->m[1][3]) * invW0;
-    {
-        double zBias = (double)z + bias;
-        double w1 = x*m->m[3][0] + y*m->m[3][1] + zBias*m->m[3][2] + m->m[3][3];
-        double invW1 = 1.0 / w1;
-        dest->rhw = (float)invW1;
-        dest->m_Vec.z = (float)((x*m->m[2][0] + y*m->m[2][1] +
-                                  zBias*m->m[2][2] + m->m[2][3]) * invW1);
-    }
-}
 
 // B2 0x8520. x and y use the reciprocal w of the point; z gets the bias and is projected with its own w.
 void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)

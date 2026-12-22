@@ -12,13 +12,56 @@
 #include "r_object_queues.h"
 
 
-class DObject;
+// The SDK software handler table has not been recovered.
+#ifndef SOFT_SDK242
+typedef char ObjectHandlerSize[(sizeof(ObjectHandler) == 20) ? 1 : -1];
+
+extern void r_InitModelDraw();
+extern void r_TermModelDraw();
+extern void r_ModelPreFrame();
+extern void d3d_ProcessModel(DObject *);
+extern void d3d_ProcessWorldModel(DObject *);
+extern void d3d_SpritePreFrame();
+extern void d3d_ProcessSprite(DObject *);
+extern void r_ProcessLight(DObject *);
+extern void r_ParticlePreFrame();
+extern void r_ProcessParticles(DObject *);
+extern void r_InitPolyGridDraw(); // native B2 0x2cd40 / SDK 0x2a190.
+extern void r_TermPolyGridDraw(); // native B2 0x2cd00 / SDK 0x2a150.
+extern void d3d_PolyGridPreFrame();
+extern void d3d_ProcessPolyGrid(DObject *);
+#ifdef RENDERER_D3D
+extern void d3d_WorldModelPreFrame();
+extern void d3d_LineSystemPreFrame();
+extern void d3d_ProcessLineSystem(DObject *);
+#endif
+
+// D3D 0x4e9a0 (SDK 0x44990), software 0x379e0. Software has no line systems.
+ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES] =
+{
+    { 0, 0, 0, 0, 0 },
+    { r_InitModelDraw, r_TermModelDraw, 0, r_ModelPreFrame, d3d_ProcessModel },
+#ifdef RENDERER_D3D
+    { 0, 0, 0, d3d_WorldModelPreFrame, d3d_ProcessWorldModel },
+#else
+    { 0, 0, 0, 0, d3d_ProcessWorldModel },
+#endif
+    { 0, 0, 0, d3d_SpritePreFrame, d3d_ProcessSprite },
+    { 0, 0, 0, 0, r_ProcessLight },
+    { 0, 0, 0, 0, 0 },
+    { 0, 0, 0, r_ParticlePreFrame, r_ProcessParticles },
+    { r_InitPolyGridDraw, r_TermPolyGridDraw, 0, d3d_PolyGridPreFrame, d3d_ProcessPolyGrid },
+#ifdef RENDERER_D3D
+    { 0, 0, 0, d3d_LineSystemPreFrame, d3d_ProcessLineSystem },
+#else
+    { 0, 0, 0, 0, 0 },
+#endif
+    { 0, 0, 0, 0, d3d_ProcessWorldModel }
+};
+#endif
 
 #ifdef RENDERER_SOFT
-void r_DrawTranslucentParticles();
 // Software polygrid and particle names from the Shogo renderer.
-void r_DrawSolidPolyGrids();
-void r_DrawTranslucentPolyGrids();
 void r_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
 void r_DrawSolidModels();					// soft.ren 0x10015f10
 void r_DrawTranslucentSprites();		// soft.ren 0x10021990

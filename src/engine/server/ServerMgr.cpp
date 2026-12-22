@@ -24,6 +24,7 @@
 #include "world_node.h"
 #include "objectmgr.h"
 #include "world_portal.h"
+#include "engine_vars.h"
 
 // Server object bank element size (sb_Init in CServerMgr).
 LT1_CHECKSIZE(SObjData, 0x4c)
@@ -690,7 +691,6 @@ void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)
 
 
 #define IFLAG_INACTIVE_MASK 0x38        // as in S_Object.cpp
-extern int  g_CV_ShowClassTicks;            // Server.dll 0x4eed4 (A name; console variable)
 void        FullObjectUpdate(CServerMgr *pServerMgr, DObject *pObj);    // S_Object.cpp 0x1eed5
 
 
@@ -927,15 +927,10 @@ void CServerMgr::RemoveSounds()
 
 #define SIFLAG_PLAYINGDEMO      (1<<2)  // m_InternalFlags (as in s_record.cpp; ours: names)
 #define SIFLAG_TIMEDEMO         (1<<3)
-#define UPDATEFLAG_NONACTIVE    1       // (A) name
 #define SFLAG_PAUSED            1       // m_ServerFlags (A) name
 #define MIN_FRAMETIME           0.01f   // (A) values from Server.dll 0x42ba8 / 0x42bac
 #define MAX_FRAMETIME		0.2f
 
-extern int      g_CV_ShowCompressionRatio;  // Server.dll 0x4ee24 (OURS: name)
-extern int      g_CV_ShowGameTime;          // Server.dll 0x4eed0 (A name)
-extern int      g_CV_ShowSphereFindTicks;   // Server.dll 0x4eed8 (A name)
-extern float    g_ServerTimeScale;             // Server.dll 0x47ce4 (A name)
 extern DDWORD   g_MoveObjectTicks;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
 extern DDWORD   g_SphereFindTicks;          // serverde_impl.cpp 0x4f58c
@@ -1132,7 +1127,6 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 #else
 	request.m_pSurfaceEffects = (SurfaceEffectReg_t*)clienthack_GetEffects();    // the client build shares its world effects
 #endif
-	// The no-argument cdecl callback ignores the user pointer passed by w_LoadWorld.
 	request.m_PingFn = _ServerLoadWorldPing;
 	dResult = w_LoadWorld(&request);
 	if(dResult != DE_OK)
@@ -2161,8 +2155,6 @@ extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree; as in s_client.cpp).
-#define NF_IN       1
-#define NF_OUT      2
 
 // The BSP leaf containing the point (world.h inline; Client.exe expands it here).
 inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
@@ -2223,14 +2215,13 @@ void sm_ActivateObject(DObject *pObj, void *pUser)
 WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_mainworld.cpp 0x7dcd (S)
 void        SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket);    // S_Net.cpp
 DRESULT     se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // server_extradata.cpp
-extern int  g_CV_CacheFiles;                // Server.dll 0x47c20 (A) name
 
 // The engine's cache list entries (CServerMgr::m_CacheList; as in s_client.cpp; OURS: name; members (A)).
-typedef struct CachedFile_t
+struct CachedFile
 	{
     D_WORD          m_FileType;
     D_WORD          m_FileID;
-} CachedFile;
+};
 
 
 DRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags)
@@ -2451,7 +2442,3 @@ void CServerMgr::SetupPacket(CPacket *pPacket)
 {
 	pPacket->m_Message.m_pHelper = (DDWORD)m_pMessageHelper;
 }
-
-
-DRESULT sm_CreateNewIDPlaceholderNeverDefined();   // (no-op declaration; keeps the list above readable)
-

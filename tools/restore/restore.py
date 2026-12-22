@@ -160,6 +160,16 @@ def moves():
     return [dict(zip(('source', 'to', 'symbol', 'modules'), r)) for r in rows]
 
 
+def scratch_environment():
+    """Keep temporary files and compiler locks of this workspace in its .trial folder."""
+    trial = W / '.trial'
+    trial.mkdir(exist_ok=True)
+    tempfile.tempdir = str(trial)
+    for var in ('TMP', 'TEMP'):
+        os.environ[var] = str(trial)
+    os.environ['BLOOD2_COMPILE_LOCK_DIR'] = str(trial / 'locks')
+
+
 def renamer(names):
     exact = signatures()
     if exact:
@@ -370,7 +380,7 @@ def run(jobs, root, names, acc, stop=False):
         return job, (diff, b, was), None, res
     lost, changed, gained, failed = [], [], [], []
     try:
-        with ThreadPoolExecutor(min(16, max(4, (os.cpu_count() or 4) // 2))) as ex:
+        with ThreadPoolExecutor(min(int(os.environ['BLOOD2_COMPILE_SLOTS']), 16)) as ex:
             for made in ex.map(one, enumerate(jobs)):
                 if made is None:
                     continue
@@ -422,7 +432,7 @@ def check(args):
             jobs = jobs_of_manifests()
     lost, changed, gained, failed = run(jobs, W, current_names(), accepted())
     for k, err in failed:
-        print('COMPILE FAILED', k, '\n' + '\n'.join(l for l in err.splitlines() if 'error' in l or 'fatal' in l)[:1200])
+        print('COMPILE FAILED', k, '\n' + ('\n'.join(l for l in err.splitlines() if 'error' in l.lower() or 'fatal' in l.lower()) or err)[:1200])
     for r in (changed if '--functions' in args else []):
         print('CHANGED', *r)
     for r in lost:

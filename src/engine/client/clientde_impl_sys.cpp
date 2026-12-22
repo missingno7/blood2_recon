@@ -76,7 +76,6 @@ static DRESULT	cis_UnoptimizeSurface(HSURFACE hSurface);
 static HSURFACE	cis_GetScreenSurface();
 static HSURFACE	cis_CreateSurfaceFromBitmap(char *pBitmapName);
 static HSURFACE	cis_CreateSurface(DDWORD width, DDWORD height);
-DRESULT	cis_DeleteSurface(HSURFACE hSurface);
 static void*	cis_GetSurfaceUserData(HSURFACE hSurface);
 static void	cis_SetSurfaceUserData(HSURFACE hSurface, void *pUserData);
 DRESULT	cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color);

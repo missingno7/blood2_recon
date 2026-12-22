@@ -20,6 +20,7 @@
 #include "de_memory.h"
 #include "motion.h"
 #include "animtracker.h"
+#include "moveobject.h"
 
 #define IFLAG_INACTIVE_MASK 0x38        // name: Shogo 2.2 debug ASSERT text; value (sm_SetObjectStateFlags)
 #define IFLAG_FROMCLIENTREF (1<<7)      // (A)
@@ -34,8 +35,6 @@
 #define CF_TELEPORT			(1<<9)
 #define CF_SNAPROTATION		(1<<10)
 
-#define MO_DETACHSTANDING   (1<<0)      // (A) names; value 5 (UpdateObject)
-#define MO_MOVESTANDINGONS	(1<<2)
 
 #define INVALID_OBJECTID		0xFFFF
 #define PT_STRING_LOAD      0

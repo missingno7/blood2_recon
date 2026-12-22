@@ -16,6 +16,7 @@
 
 #include <stdio.h>
 #include <stdarg.h>
+#include <stddef.h>
 // Cache of engine texture data. The list is ordered from most to least recently used.
 #include "dlink.h"
 
@@ -35,16 +36,13 @@ void sc_Init(SysCache_t *pCache, unsigned long maxMem)
 
 // LT1 renderer-facing callbacks are declared as unresolved native dependencies only where
 // the verified RenderStruct ABI and r_InitRenderStruct wiring identify their slots.
-struct SharedTexture; struct DEPalette_t;
 struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
-struct DEPalMgr_t;
 #include "render_host_lt1.h"
 #include "render.h"
-typedef char RenderStruct_t_size_check[sizeof(RenderStruct_t) == 0x110 ? 1 : -1];
-class DObject; struct Attachment_t;
-struct TextureData; struct SharedTexture; struct DEPalette_t; struct Colour;
+#include "shared_texture.h"
+struct TextureData; struct Colour;
 extern DObject *r_ProcessAttachment(DObject *, Attachment_t *);
-extern TextureData *r_GetTexture(SharedTexture *, void *);
+extern TextureData *r_GetTexture(SharedTexture *, int *);
 extern void r_FreeTexture(SharedTexture *);
 extern DEPalette_t *r_DLinkToPalette(DLink *);
 extern Colour *r_GetPaletteColors(DEPalette_t *);
@@ -55,30 +53,6 @@ extern void r_ConsolePrint(char *, ...);
 extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
 extern float r_GetParameterValueFloat(HCONSOLEVAR_t *);
 extern char *ci_GetVarValueString(HCONSOLEVAR_t *);
-extern void con_BlastServer(int argc, char *argv[]);    // consolecommands.cpp; empty in release (0x4480)
-// Client.exe 0x44e50. The partial clear keeps the renderer's settings from m_UnknownD8 on.
-// Callback-role aliases follow docs/seed_pass/renderer.md; r_ProcessAttachment and ci_* use canonical Client binding names, while remaining helper names are OURS/source-guided hypotheses.
-void r_InitRenderStruct(int bFullClear)
-{
-    if (bFullClear)
-        memset(&g_Render, 0, 0x108);     // up to m_hRenderDLL
-    else
-        memset(&g_Render, 0, 0xd8);      // up to m_UnknownD8
-    g_Render.GetAttachmentObject = (void *)r_ProcessAttachment;
-    g_Render.GetTexture = (void *)r_GetTexture;
-    g_Render.FreeTexture = (void *)r_FreeTexture;
-    g_Render.DLinkToPalette = (void *)r_DLinkToPalette;
-    g_Render.GetPaletteColors = (void *)r_GetPaletteColors;
-    g_Render.GetPaletteUserData = (void *)r_GetPaletteUserData;
-    g_Render.SetPaletteUserData = (void *)r_SetPaletteUserData;
-    g_Render.RunConsoleString = (void *)r_RunConsoleString;
-    g_Render.CPrint = (void *)r_ConsolePrint;
-    g_Render.GetConsoleVar = (void *)ci_GetConsoleVar;
-    g_Render.GetVarValueFloat = (void *)r_GetParameterValueFloat;
-    g_Render.GetVarValueString = (void *)ci_GetVarValueString;
-    g_Render.BlastServer = (void *)con_BlastServer;
-}
-
 // Native LT1 texture and palette views. Members are measured in Client and both renderer oracles.
 struct TextureData {
     unsigned long m_ResType;
@@ -89,16 +63,6 @@ struct TextureData {
     void *m_pSections;
     SharedTexture *m_pSharedTexture;
     unsigned long m_CacheFlags; // OURS: native cache registration writes 2.
-};
-// The same layout as shared_texture.h; including that header changes r_ProcessAttachment.
-struct SharedTexture
-{
-    unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits
-    struct TextureData *m_pEngineData;           // +0x04 engine buffer
-    void *m_pRenderData;                         // +0x08 renderer data
-    DLink m_Link;                                // +0x0c
-    void *m_pQueues[2];                          // +0x18 renderer queue heads (TextureQ_t, r_shared_texture.h)
-    struct FileIdentifier_t *m_pFile;            // +0x20
 };
 #include "palette_lt1.h"
 struct TextureData_t;
@@ -116,12 +80,13 @@ void pal_DeletePalette(DEPalMgr_t *,DEPalette_t *);
 
 void con_WhitePrintf(char *,...);
 int con_LoadBackground();
+void con_BlastServer(int argc, char *argv[]);
+extern BOOL g_bNullRender;
 void c_CommandHandler(char *);
+extern ConsoleState_t g_ClientConsoleState;
 void vid_StopVideo();
 BOOL cis_RendererIsHere(RenderStruct_t *);
 BOOL cis_RendererGoingAway();
-extern ConsoleState_t g_ClientConsoleState;
-extern int g_bNullRender; // Native engine variable NullRender, ClientMgr.cpp and target branch verified.
 
 SysCache_t g_SysCache;
 RMode g_RMode;
@@ -138,28 +103,51 @@ unsigned long r_GetRendererTextureMemory()
     return g_Render.m_TextureMemory;
 }
 
-void r_UnloadSystemTexture(TextureData *pTexture)
+// Client.exe 0x44e50. The partial clear keeps the renderer's settings from m_UnknownD8 on.
+// Callback-role aliases follow docs/seed_pass/renderer.md; r_ProcessAttachment and ci_* use canonical Client binding names, while remaining helper names are OURS/source-guided hypotheses.
+void r_InitRenderStruct(int bFullClear)
 {
-    g_SysCache.m_CurMem-=pTexture->m_AllocSize;
-    pTexture->m_pSharedTexture->m_pEngineData=0;
-    dl_Remove(&pTexture->m_Link);
-    --g_SysCache.m_List.m_nElements;
-    dfree(pTexture);
+    if (bFullClear)
+        memset(&g_Render, 0, offsetof(RenderStruct_t, m_hRenderDLL));
+    else
+        memset(&g_Render, 0, offsetof(RenderStruct_t, m_UnknownD8));
+    g_Render.GetAttachmentObject = (void *)r_ProcessAttachment;
+    g_Render.GetTexture = (void *)r_GetTexture;
+    g_Render.FreeTexture = (void *)r_FreeTexture;
+    g_Render.DLinkToPalette = (void *)r_DLinkToPalette;
+    g_Render.GetPaletteColors = (void *)r_GetPaletteColors;
+    g_Render.GetPaletteUserData = (void *)r_GetPaletteUserData;
+    g_Render.SetPaletteUserData = (void *)r_SetPaletteUserData;
+    g_Render.RunConsoleString = (void *)r_RunConsoleString;
+    g_Render.CPrint = (void *)r_ConsolePrint;
+    g_Render.GetConsoleVar = (void *)ci_GetConsoleVar;
+    g_Render.GetVarValueFloat = (void *)r_GetParameterValueFloat;
+    g_Render.GetVarValueString = (void *)ci_GetVarValueString;
+    g_Render.BlastServer = (void *)con_BlastServer;
 }
 
-// OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
-int r_MakeRoomForTexture(CClientMgr *,SysCache_t *pCache,unsigned long required)
+TextureData *r_LoadSystemTexture(SharedTexture *, int *);
+int r_MakeRoomForTexture(CClientMgr *, SysCache_t *, unsigned long);
+void r_UnloadSystemTexture(TextureData *);
+
+// Client.exe 0x44ef0. A cache hit moves the texture to the front of the list.
+TextureData *r_GetTexture(SharedTexture *pShared,int *pEvicted)
 {
-    DLink *pHead;
-    int evicted=0;
-    pHead=&pCache->m_List.m_Head;
-    while(required+pCache->m_CurMem>pCache->m_MaxMem) {
-        if(pHead->m_pNext==pHead)
-            return -1;
-        r_UnloadSystemTexture((TextureData *)pHead->m_pPrev->m_pData);
-        ++evicted;
+    TextureData *pData=pShared->m_pEngineData;
+    if(pData) {
+        dl_Remove(&pData->m_Link);
+        --g_SysCache.m_List.m_nElements;
+        DLink *pLink=&pData->m_Link;
+        pLink->m_pData=pData;
+        pLink->m_pPrev=&g_SysCache.m_List.m_Head;
+        pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
+        g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;
+        pLink->m_pPrev->m_pNext=pLink;
+        ++g_SysCache.m_List.m_nElements;
+        return pData;
     }
-    return evicted;
+    int evicted;
+    return r_LoadSystemTexture(pShared,pEvicted?pEvicted:&evicted);
 }
 
 // Loads a texture from its file into the system cache (Client.exe 0x44f70).
@@ -195,24 +183,28 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     return pData;
 }
 
-// Client.exe 0x44ef0. A cache hit moves the texture to the front of the list.
-TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
+// OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
+int r_MakeRoomForTexture(CClientMgr *,SysCache_t *pCache,unsigned long required)
 {
-    TextureData *pData=pShared->m_pEngineData;
-    if(pData) {
-        dl_Remove(&pData->m_Link);
-        --g_SysCache.m_List.m_nElements;
-        DLink *pLink=&pData->m_Link;
-        pLink->m_pData=pData;
-        pLink->m_pPrev=&g_SysCache.m_List.m_Head;
-        pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
-        g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;
-        pLink->m_pPrev->m_pNext=pLink;
-        ++g_SysCache.m_List.m_nElements;
-        return pData;
+    DLink *pHead;
+    int evicted=0;
+    pHead=&pCache->m_List.m_Head;
+    while(required+pCache->m_CurMem>pCache->m_MaxMem) {
+        if(pHead->m_pNext==pHead)
+            return -1;
+        r_UnloadSystemTexture((TextureData *)pHead->m_pPrev->m_pData);
+        ++evicted;
     }
-    int evicted;
-    return r_LoadSystemTexture(pShared,pOut?(int *)pOut:&evicted);
+    return evicted;
+}
+
+void r_UnloadSystemTexture(TextureData *pTexture)
+{
+    g_SysCache.m_CurMem-=pTexture->m_AllocSize;
+    pTexture->m_pSharedTexture->m_pEngineData=0;
+    dl_Remove(&pTexture->m_Link);
+    --g_SysCache.m_List.m_nElements;
+    dfree(pTexture);
 }
 
 void r_FreeTexture(SharedTexture *pTexture)
@@ -377,7 +369,7 @@ void r_UnbindTexture(SharedTexture *pTexture)
 }
 
 // OURS names for the measured palette eviction and callback adapter.
-void r_DeletePalette(DEPalette_t *pPalette)
+void r_DeletePalette(DEPalette_t *pPalette, void *pUser)
 {
     if(!g_Render.m_bInitted || !g_Render.QueryDeletePalette(pPalette))
         return;
@@ -394,7 +386,7 @@ void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette_t *,void *),void *);
 // Shogo Mac r_DeletePalettes__FP10CClientMgr (ClientShell.cpp calls it): every palette through r_DeletePalette.
 void r_DeletePalettes(CClientMgr *pClientMgr)
 {
-    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette_t *,void *))r_DeletePalette,pClientMgr);
+    pal_ForEachPalette(g_Render.m_PaletteList,r_DeletePalette,pClientMgr);
 }
 
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);

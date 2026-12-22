@@ -31,7 +31,6 @@ extern int r_DrawLMPoly(WorldPoly_t *);
 extern int r_DrawSPMTFullbrite(WorldPoly_t *);
 extern int r_DrawSPMTPanningSkyPoly(WorldPoly_t *);
 #endif
-struct PolyQ_t;
 float g_SkyPanScale[2],g_SkyPanOffsets[2];
 // OURS role label, B2 +abc0: texture scale divided by world panning scale.
 void r_InitSkyPanInfo()

@@ -15,4 +15,6 @@ struct ObjectMgr_t;
 extern ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES];
 D_WORD om_IncFrameCode(ObjectMgr_t *pMgr);  // 0x425a0 (S)
 
+void		om_ClearSerializeIDs(ObjectMgr_t *pMgr);  // objectmgr.cpp 0x1af2d (S)
+
 #endif

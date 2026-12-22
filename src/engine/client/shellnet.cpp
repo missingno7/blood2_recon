@@ -38,7 +38,6 @@
 
 #define DE_NETVERSION				5		// OURS: name (Talon LT_NETVERSION 6)
 
-#define LTEVENT_DISCONNECT			1
 
 #define FILE_SERVERFILE				2		// (A) name
 
@@ -108,7 +107,6 @@ struct FileRef_t				// (S) type name; 12 bytes
 typedef FileRef_t FileRef;
 
 struct FileIdentifier_t;		// (S)
-struct Sprite_t;				// (S)
 
 // setupobject.h holds the shared 0x1c InternalObjectSetup_t.
 // Using it with file_ref.h changed OnUpdatePacket and a second function in this unit.

@@ -12,6 +12,9 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate, sb_Allocate_z, sb_Free
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter, CountAdder
+#include "d3d_device.h"
+#include "r_world.h"
+#include "r_console_vars.h"
 
 // A wanted texture format (the search tables of the format selection; layout from the binary, names ours).
 struct TextureFormatSpec
@@ -59,7 +62,6 @@ struct PaletteData
 #define NUM_TEXTURESIZES	7
 #define NUM_LIGHTMAPSIZES	3
 
-extern int		g_bLightmapCapable;		// 0x10053224 (d3d_init)
 
 int		g_TextureSizes[NUM_TEXTURESIZES] = {4, 8, 16, 32, 64, 128, 256};		// 0x1004e920
 static uint32	g_SysToVidTicks;					// 0x1005346c "Sys to vid mem ticks: %d"
@@ -336,11 +338,11 @@ static uint8	g_TextureSizeIndex[257];			// 0x10053264 size -> index of the next 
 static int		g_bRemapPalette;					// 0x10053368 ... through g_PaletteRemap
 static uint8	g_PaletteRemap[256];				// 0x1005336c texture palette index -> master palette index
 
-extern int		g_CV_ShowTextureUpload;				// 0x10052b9c "ShowTextureUpload"
-extern int		g_CV_MipmapOffset;					// 0x10052ba0 "MipmapOffset"
-extern int		g_CV_GroupOffsets[10];				// 0x10052c00 "GroupOffset0" .. "GroupOffset9"
+
+
+
 extern int		g_CV_MasterPaletteMode;				// 0x10052c30 "MasterPaletteMode"
-extern float	g_CV_ColorScale;					// 0x10052cc0 "ColorScale"
+
 
 #define LTCLAMP(a, lo, hi)	((a) < (lo) ? (lo) : ((a) > (hi) ? (hi) : (a)))
 // (ours) DirectDraw description set-up
@@ -1318,7 +1320,6 @@ RTexture_t *r_InternalSetTexture(SharedTexture *pShared, uint32 stage, uint32 fl
 }
 #endif
 
-extern SceneDesc_t	*g_pSceneDesc;			// 0x10052a68 (r_InitFrame)
 
 // Builds the polygon's lightmap with its dynamic lights into the upload surface (0x100361f0).
 int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch, uint32 width, uint32 height, void *pData2, long pitch2);

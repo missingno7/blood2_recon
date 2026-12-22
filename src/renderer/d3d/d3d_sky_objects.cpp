@@ -21,8 +21,6 @@
 #include "matrix_ops.h"
 #include <stddef.h>
 
-struct SharedTexture;
-struct Surface;
 #ifdef D3D_SDK242
 #include "dlink.h"
 #else
@@ -284,11 +282,9 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 }
 
 #endif
-struct SpriteInstance_t;
-struct PolyGrid_t;
 // Runtime console names and float links measured from the RConVar table.
-extern float g_CV_SkyFogNearZ; // B2 +52bd0
-extern float g_CV_SkyFogFarZ;  // B2 +52bcc
+
+
 
 // Back-to-front walk of a sky world model's BSP with a 500-entry node stack, drawing the visible front-facing polygons.
 // It must stay an inline function: r_DrawSkyPoly is then compiled before its caller, as in the image.

@@ -32,16 +32,16 @@ extern LPDIRECT3D3			g_pDirect3D;	// 0x10053230
 extern int			g_bWantZBufferFormat;	// 0x100530a0 (ours)
 extern DDPIXELFORMAT	g_ZBufferFormat;	// 0x10053080
 
-void	r_TermTextureManager();					// 0x100218e0 (d3d_texture)
+
 void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
 void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
 void	r_DrawTerm();			// 0x1001a350
-void	r_TermObjectModules();			// 0x10029d40
+
 int		r_CreateLMPages(RenderContext_t *pContext);	// 0x10036c30
 void	r_DestroyLMPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
-int		r_InitTextureManager();					// 0x100225c0 (d3d_texture)
+
 
 // One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).
 struct D3DDeviceNode
@@ -55,11 +55,11 @@ struct D3DDeviceNode
 };
 
 // The renderer console variables the device creation reads (linked by common_stuff's table).
-extern int			g_CV_MMXRast;			// 0x10052be0 "MMXRast"
-extern int			g_CV_RefRast;			// 0x10052be4 "RefRast"
-extern int			g_CV_RGBRast;			// 0x10052be8 "RGBRast"
-extern int			g_CV_Force1Pass;		// 0x10052bf4 "Force1Pass"
-extern int			g_CV_TripleBuffer;		// 0x10052bfc "TripleBuffer"
+
+
+
+
+
 											// software rasterizers)
 
 // What d3d_GetDeviceCaps reads from the device (0x100530a4-0x1005320b; names and field meanings ours, from the

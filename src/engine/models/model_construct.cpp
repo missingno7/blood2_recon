@@ -13,7 +13,6 @@
 #include "bdefs.h"
 #include "model_ops.h"
 
-struct Model_t;
 struct ModelAnim_t;
 
 #include "model_views_lt1.h"
@@ -196,12 +195,12 @@ static void model_LoadAnimNode(Model *pModel,
 }
 
 // Reads one animation: name, length, bounds, key frames and node tree. Client.exe 0x36d60.
-static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
+static void model_LoadAnim(Model *pModel, ModelAnim_t *pAnim, DStream *pStream)
 {
     char name[0x1f5];
     unsigned long i, keyBytes;
     ModelLoadView *modelView = (ModelLoadView *)pModel;
-    ModelLoadAnimationView *animation = (ModelLoadAnimationView *)pRecord;
+    ModelLoadAnimationView *animation = (ModelLoadAnimationView *)pAnim;
     ModelAnimKeyFrameView *keys;
 
     pStream->ReadString(name, sizeof(name));
@@ -221,8 +220,8 @@ static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
     animation->m_KeyFrames = (ModelAnimKeyFrameView *)dalloc(keyBytes);
     modelView->m_AnimationMemory += keyBytes;
     for (i = 0; i < animation->m_nKeyFrames; ++i) {
-        // Read through pRecord, not animation: the code depends on it.
-        keys = &((ModelLoadAnimationView *)pRecord)->m_KeyFrames[i];
+        // Read through pAnim, not animation: the code depends on it.
+        keys = &((ModelLoadAnimationView *)pAnim)->m_KeyFrames[i];
         pStream->Read(&keys->m_Time, 4);
         pStream->Read(&keys->m_MinBounds, 12);
         pStream->Read(&keys->m_MaxBounds, 12);
@@ -240,7 +239,7 @@ static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
     }
 
     model_LoadAnimNode(pModel, animation,
-        (AnimNodeAnimationView *)((ModelLoadAnimationView *)pRecord)->m_RootNode, 0,
+        (AnimNodeAnimationView *)((ModelLoadAnimationView *)pAnim)->m_RootNode, 0,
         (ModelNodeAnimationView *)((ModelLoadView *)pModel)->m_RootNode, pStream);
 }
 
@@ -327,7 +326,7 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     ((ModelLoadView *)pModel)->m_AnimationMemory +=
         ((ModelLoadView *)pModel)->m_nAnims * sizeof(ModelLoadAnimationView);
     for (i=0; i < ((ModelLoadView *)pModel)->m_nAnims; ++i) {
-        model_LoadAnim(pModel, &((ModelLoadView *)pModel)->m_Anims[i], pStream);
+        model_LoadAnim(pModel, (ModelAnim_t *)&((ModelLoadView *)pModel)->m_Anims[i], pStream);
         model_BuildAnimNodeList((ModelNodeArrayCountView *)pModel,
             (ModelNodeArrayOwnerView *)&((ModelLoadView *)pModel)->m_Anims[i]);
         model_BuildAnimDNodeList((ModelAnimNodeOwnerView *)pModel,

@@ -4,11 +4,10 @@
 // RECOVERED: original file C:\proj\imamgr\ImaMgr.cpp (ASSERT __FILE__ strings of the May-1998
 // DEBUG ima.dll, build/engine_evidence/os_ltdev/image/ima.dll 0x25e30..0x27100); function order
 // and statement order from that build; release form (Oct 1998, Blood II 2.x / LithTech 1.0 SDK
-// 24.2a, identical bytes) from assets/b2.1/ima.dll 0x1d50..0x2980 (+ sink 0x29b0..0x2b30).
+// 24.2a, identical bytes) from assets/b2.1/ima.dll 0x1d50..0x2980.
 // OURS: all names (functions, members, globals, locals) unless stated; comments.
 // Provenance per function: DEBUG_BUILD_GUIDED unless marked BINARY_DECOMPILED (release-only code).
 //------------------------------------------------------------------------------------------------
-#define INITGUID
 #include "ImaMgr.h"
 
 
@@ -313,7 +312,7 @@ CSection* CImaMgr::GetSection(char *pszFileName)
 	while(pos)
 	{
 		pSection = m_Sections.GetNext(pos);
-		if(_stricmp(pSection->GetName(), szPath) == 0)
+		if(stricmp(pSection->GetName(), szPath) == 0)
 			return pSection;
 	}
 
@@ -534,7 +533,7 @@ CMotif* CImaMgr::LoadMotif(char *pszName)
 	while(pos)
 	{
 		pMotif = m_Motifs.GetNext(pos);
-		if(_stricmp(pMotif->GetMotif()->GetName(), pszName) == 0)
+		if(stricmp(pMotif->GetMotif()->GetName(), pszName) == 0)
 			return pMotif;
 	}
 
@@ -623,41 +622,4 @@ BOOL CImaMgr::IsMotifPlaying(char *pszName)
 		return FALSE;
 
 	return pMotif->IsPlaying();
-}
-
-
-// CImaNotifySink: constructor / destructor are out of line in the release (called, not inlined).
-CImaNotifySink::CImaNotifySink(CImaMgr *pImaMgr)
-{
-	m_pImaMgr = pImaMgr;
-	m_cRef = 1;
-}
-
-CImaNotifySink::~CImaNotifySink()
-{
-}
-
-// CImaNotifySink handlers.
-STDMETHODIMP CImaNotifySink::OnSectionEnded(DWORD mtTime, IAASection *pSection, DWORD c)
-{
-	if(m_pImaMgr->OnSectionEnded(pSection))
-		return S_OK;
-	else
-		return E_FAIL;
-}
-
-STDMETHODIMP CImaNotifySink::OnSectionStarted(DWORD mtTime, IAASection *pSection, DWORD c)
-{
-	if(m_pImaMgr->OnSectionStarted(pSection))
-		return S_OK;
-	else
-		return E_FAIL;
-}
-
-STDMETHODIMP CImaNotifySink::OnMotifEnded(DWORD mtTime, IAAMotif *pMotif, DWORD c)
-{
-	if(m_pImaMgr->OnMotifEnded(pMotif))
-		return S_OK;
-	else
-		return E_FAIL;
 }

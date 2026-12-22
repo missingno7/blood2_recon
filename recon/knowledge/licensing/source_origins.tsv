@@ -510,7 +510,6 @@ src/renderer/software/soft_gradients.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients_affine.cpp	project	GPL-2.0-or-later		0	6	6
 src/renderer/software/soft_gradients_perspective.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_handlers.cpp	project	GPL-2.0-or-later		0	0	4
 src/renderer/software/soft_light.cpp	project	GPL-2.0-or-later		0	6	14
 src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_model.h	project	GPL-2.0-or-later		0	6	0
@@ -539,3 +538,5 @@ src/renderer/software/soft_trw.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_trwc.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_world_poly.cpp	project	GPL-2.0-or-later		1	4	3
 src/engine/world/world_surface.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	0	0	0
+src/drivers/music/imamgr/ImaGuids.cpp	project	GPL-2.0-or-later		0	0	0
+src/drivers/music/imamgr/ImaNotifySink.cpp	project	GPL-2.0-or-later		0	0	0

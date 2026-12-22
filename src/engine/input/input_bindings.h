@@ -7,4 +7,6 @@
 
 void input_SaveBindings( FILE *fp );
 
+int			input_GetManager(InputMgr_t **ppMgr);  // 0x2fd90 (S)
+
 #endif

@@ -6,6 +6,7 @@
 Programs: Client.exe Server.dll d3d.ren soft.ren softsnd.dll ima.dll DE_Msg.dll, and the game modules CShell.dll Object.lto CRes.dll
 Blood2Sv.exe with their Nightmare Levels versions (cshell_nm object_nm cres_nm b2nmsrv_nm).
 See docs/historical_build.md for tool setup and the separate original-file comparison.
+The import libraries use VC5 SP2 (IMA) and VC6 RTM (Miles). See docs/restoration/audits/link_layout.md.
 
 The icon, cursor and bitmaps of Client.exe are artwork of the original game and not part of this repository. Take them from your
 own copy with python scripts/link/pictures.py; without them the program is linked without resources.
@@ -26,6 +27,20 @@ SYSTEM = {
     'softsnd.dll': 'kernel32 winmm user32 dsound dxguid uuid',
     'ima.dll': 'IMUSIC25 MSYNTH25 kernel32 uuid',
 }
+# Relative order after the import libraries. The placement of LIBCMT changes
+# which undefineds are seen in the first archive search (see link_layout.md).
+ARCHIVES = {
+    'ima.dll': 'ImaMgr libcmt',                       # manager 1d50, CRT onexit 2cb0
+    'softsnd.dll': 'libcmt StdLith dsndmgr lith',      # 3bd0, ea10, eb40, 122d0
+    'soft.ren': 'StdLith libmmt libcmt',              # 284c0, floor 28630, fpinit 28830
+    'd3d.ren': 'StdLith libmmt libcmt',               # 41080, sqrt 411b0, chkstk 41450
+    'Server.dll': 'StdLith libcmt rezmgr',            # 2bc70, sqrt 2c2b4, CRezItm 3d3b0
+    'Client.exe': 'StdLith rezmgr libcmt',            # 686c0, CRezItm, fpinit 6c2c0
+}
+# The original export directory keeps the spelling of the DLL name.
+DLL_NAMES = {'Server.dll': 'server.DLL', 'softsnd.dll': 'SoftSnd.dll'}
+# Unmarked IMA import objects and Miles short imports with three 8168 descriptors.
+IMPORT_TOOLS = {'IMUSIC25': 'msvc5_sp2', 'MSYNTH25': 'msvc5_sp2', 'mss32': 'msvc6_rtm'}
 SUITE = {'Client.exe': 'engine', 'Server.dll': 'engine', 'd3d.ren': 'renderer', 'soft.ren': 'renderer',
          'softsnd.dll': 'drivers', 'ima.dll': 'drivers'}
 RENDERER_EXPORTS = {
@@ -64,6 +79,10 @@ def command(suite, man, cfg, mod, tu, obj):
         defines = cfg.get('defines', []) + defines
     if suite == 'drivers':
         dirs = list(reversed(lib.get('include_dirs', []))) + cfg.get('include_dirs', []) + dirs
+    # Automatic PCH gives the 1000/1040 XCU pair and requests delete/new
+    # before the EH helpers. Sink callbacks follow OnMotifEnded (2ad0).
+    if mod == 'ima.dll' and tu['source'].endswith(('/ima.cpp', '/ImaNotifySink.cpp')):
+        flags += ['/YX', '/Fp' + str(Path(obj).with_suffix('.pch'))]
     intel = compiler.lower() == 'icl.exe'
     for d in dirs:
         if suites.local_include(d) and not (ROOT / d).is_dir():
@@ -73,23 +92,26 @@ def command(suite, man, cfg, mod, tu, obj):
             ['/c', '/Fo' + (suites.relative_object(obj, (ROOT / tu['source']).parent) if intel else str(obj)), Path(tu['source']).name], env)
 
 
-def import_library(name, out, env, log):
-    """Make an import library from the list of functions in scripts/link/NAME.txt."""
-    source, exports = [], []
+def import_library(name, out, log):
+    """Build a name import library with LIB alone, without defining any middleware functions."""
+    env = build.toolchain_env(IMPORT_TOOLS[name], None)
+    dll = name + ('.dll' if name == 'mss32' else '.DLL')
+    symbols, exports = [], []
     for line in (ROOT / 'scripts/link' / (name + '.txt')).read_text().splitlines():
         if not line or line.startswith('#'):
             continue
         symbol, _, exported = line.partition(' ')
-        function, size = re.fullmatch(r'_(\w+)@(\d+)', symbol).groups()
-        # A DLL that exports the compiler's own name needs dllexport; another exported name goes to the .def file.
-        source.append('%svoid __stdcall %s(%s) {}' % ('' if exported else '__declspec(dllexport) ', function,
-                                                      ','.join('int a%d' % i for i in range(int(size) // 4))))
-        exports += [exported] if exported else []
-    (out / (name + '_stub.c')).write_text('\n'.join(source) + '\n')
-    (out / (name + '.def')).write_text('LIBRARY %s.dll\n%s' % (name, 'EXPORTS\n%s\n' % '\n'.join(exports) if exports else ''))
-    for cmd in ([build.tool(env, 'cl'), '/nologo', '/Zl', '/c', name + '_stub.c'],
-                [build.tool(env, 'link'), '/lib', '/nologo', '/machine:ix86', '/def:' + name + '.def',
-                 '/out:' + name + '.lib', name + '_stub.obj']):
+        # With no objects LIB prefixes an underscore. On the second pass it
+        # resolves public names against that x86 symbol index, including the
+        # undecorated SynthesizerSimpleInit alias. All exports affect hints.
+        symbols.append(symbol.removeprefix('_'))
+        exports.append(exported or symbol)
+    index = name + '_symbols'
+    for target, names, inputs in [(index, symbols, []), (name, exports, [index + '.lib'])]:
+        definition = target + '.def'
+        (out / definition).write_text('LIBRARY %s\nEXPORTS\n %s\n' % (dll, '\n '.join(names)))
+        cmd = [build.tool(env, 'link'), '/lib', '/nologo', '/machine:ix86',
+               '/def:' + definition, '/out:' + target + '.lib'] + inputs
         if run(cmd, log, cwd=out, env=env).returncode:
             raise SystemExit('Import library failed: %s, see %s' % (name, log))
 
@@ -140,7 +162,7 @@ def engine_program(mod):
                                          capture_output=True, text=True, errors='replace')
         return tu['source'], r.returncode == 0 and obj.exists(), r.stdout + r.stderr
     build.toolchain_env(cfg['toolchain'], cfg.get('dx'))
-    with cf.ThreadPoolExecutor(8) as pool:
+    with cf.ThreadPoolExecutor(6) as pool:
         results = list(pool.map(compile_one, jobs))
     with open(log, 'a', encoding='utf-8') as f:
         f.writelines('== %s\n%s\n' % (s, text) for s, _, text in results)
@@ -157,17 +179,29 @@ def link_program(mod, man, objects, out, image):
     for tu in man['translation_units']:
         if mod in tu['modules']:
             group = 'StdLith' if '/libraries/stdlith/' in tu['source'] else tu.get('lib', 'main')
+            if '/music/imamgr/' in tu['source']:
+                group = 'ImaMgr'
             groups['main' if group == 'softsound' else group].append(Path(objects[suites.object_name(tu)]))
-    env = dict(build.toolchain_env('msvc5_sp3', 'dx61sdk'))
+    # DX6.0 dxguid.obj matches the GUID runs in both renderers and engine
+    # images. The 6.1 member diverges at +0x920 and adds 0xc0 bytes.
+    env = dict(build.toolchain_env('msvc5_sp3', 'dx6sdk'))
     env['LIB'] = str(out) + ';' + env['LIB']
     for name in SYSTEM[mod].split():
-        if (ROOT / 'scripts/link' / (name + '.txt')).is_file():
-            import_library(name, out, env, log)
-    libraries = sorted(g for g in groups if g != 'main')
-    for g in libraries:
+        if name in IMPORT_TOOLS:
+            import_library(name, out, log)
+    libraries = ARCHIVES[mod].split()
+    if set(groups) - {'main'} != set(libraries) - {'libmmt', 'libcmt'}:
+        raise ValueError('Check archive membership for ' + mod)
+    for g in groups:
+        if g == 'main':
+            continue
+        if g == 'ImaMgr':
+            groups[g] = order_main(mod, groups[g])
         (out / (g + '.rsp')).write_text('\n'.join('"%s"' % o for o in groups[g]) + '\n')
         if run([build.tool(env, 'link'), '/lib', '/nologo', '/out:%s.lib' % g, '@%s.rsp' % g], log, cwd=out, env=env).returncode:
             return 'library failed: %s (%s)' % (g, log)
+    if image.name.lower() == mod.lower():
+        image = image.with_name(DLL_NAMES.get(mod, image.name))
     subsystem = 'windows,4.0' if mod == 'soft.ren' else 'windows'
     flags = ['/nologo', '/machine:ix86', '/incremental:no', '/subsystem:' + subsystem,
              '/map:%s.map' % mod, '/out:"%s"' % image]
@@ -178,7 +212,6 @@ def link_program(mod, man, objects, out, image):
         (out / 'renderer.def').write_text(RENDERER_EXPORTS[mod])
         flags.append('/def:renderer.def')
         env['LIB'] += ';' + build.toolchain_env(cfg['toolchain'], cfg.get('dx'))['LIB']
-        libraries += ['libmmt']
     if mod == 'soft.ren':
         flags += ['/base:0x10000000', '/stack:1048576,4096', '/heap:1048576,4096']
     wanted = RESOURCES.get(mod, ())
@@ -198,10 +231,14 @@ def link_program(mod, man, objects, out, image):
         resources = [combined]
     (out / 'link.rsp').write_text('\n'.join(
         flags + ['"%s"' % o for o in order_main(mod, groups['main']) + resources] +
-        [x + '.lib' for x in SYSTEM[mod].split() + libraries + ['libcmt']]) + '\n')
+        [x + '.lib' for x in SYSTEM[mod].split() + libraries]) + '\n')
     if image.exists():
         image.unlink()
-    r = run([build.tool(env, 'link'), '@link.rsp'], log, cwd=out, env=env)
+    # Use the same hash-checked VC5 host as the game projects. LINK's
+    # unstable qsort determines both equal-sized ICF survivors and IAT order.
+    host = 'stock' if env.get('B2_LINK_DIR') else 'vc5-sp3'
+    with build.game_link_executable(env, host) as linker:
+        r = run([linker, '@link.rsp'], log, cwd=out, env=env)
     if r.returncode or not image.exists():
         errors = [l for l in r.stdout.splitlines() if 'error' in l.lower()]
         shown = errors[:12] + [l for l in errors[12:] if 'fatal error' in l.lower()]
@@ -281,7 +318,8 @@ def main(argv):
                             work / 'obj' / suites.object_name(tu))[0]
                     for tu in man['translation_units'] if name in tu['modules']
                 ]
-            failures += report(name, problem, OUT / name, work, dx='dx61sdk',
+            failures += report(name, problem, OUT / name, work, dx='dx6sdk',
+                               host='stock' if os.environ.get('B2_LINK_DIR') else 'vc5-sp3',
                                compile_commands=compile_commands)
     modules = [n for n in chosen if n in game]
     if modules:

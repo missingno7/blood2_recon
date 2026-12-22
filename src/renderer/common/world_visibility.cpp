@@ -8,17 +8,17 @@
 // renderers (call graph, sizes and users agree) unless marked OURS; member names follow the engine sources.
 // r_TagVisibleLeaves, d3d.ren 2.1 0x40720
 #include "visit_pvs.h"
+#include "r_world.h"
+#include "r_frame.h"
+#include "r_console_vars.h"
+#include "d3d_texture.h"
 #include "r_object_types.h"
 #include "r_world_geometry.h"
 #define ASSERT(exp) // Original release assertions are absent.
 #include "libraries/stdlith/renderer/Dynarray.h" // Renderer CMoArray: measured queue layout +0/+4/+8/+10.
 
 extern Leaf_t *g_pViewerLeaf; // global at d3d.ren RVA 0x52928.
-extern WorldBsp_t *g_pWorldBsp;
-extern MainWorld *g_pMainWorld; // global pointer at RVA 0x52a60.
-extern int g_CV_DrawAll; // console variable at d3d.ren RVA 0x52b90.
-extern WORD g_CurFrameCode;
-extern WORD g_CurObjectFrameCode; // Distinct object frame counter, D3D 0x52a58.
+
 
 // Renderer view of the attachment record in servermgr_lt1.h.
 struct Attachment_t
@@ -34,7 +34,6 @@ struct Attachment_t
 // The callback names are those Shogo's r_VLTagPolies passes; each address is binary-observed.
 // Unit-local helpers are static: native 0x3f370 (attachments callback) starts with the -Qip stack-to-register entry
 // and is never called directly (its callers inline it), the static-function convention of this compiler.
-extern void VisitPVS(VisitPVSRequest *pContext); // common/visit_pvs.cpp, 0x40860.
 static void r_ProcessObject(DObject *pObject, void *pUser); // callback target 0x3f370.
 static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser); // callback target 0x3f490.
 extern void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects); // callback target 0x3f3f0.
@@ -46,19 +45,12 @@ extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
 extern CMoArray<WorldPoly_t *> g_VisiblePolies; // pointer table at RVA 0x54fd4.
 extern uint32 g_nVisiblePolies; // count at RVA 0x54fd0.
 extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554.
-extern int g_nWorldPoliesProcessed;
-extern int g_nVisibleLeaves; // Existing renderer statistic; Shogo g_nVisibleLeaves and D3D print callback.
 // Binary float pool constants: 0x593fc = 0.01f; 0x593f8 = 0.0f.
 #ifdef RENDERER_SOFT
 #endif
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern int g_CV_DrawWorld; // global at RVA 0x4e104.
-extern int g_CV_ShowPVS; // global at RVA 0x52c40.
+
+
 typedef void (*PolyFn)(WorldPoly_t *);
-extern PolyFn g_FlatFn;
-extern PolyFn g_GouraudFn;
-extern PolyFn g_LightmapFn;
-extern PolyFn g_PanningSkyFn;
 
 // OURS: TU-local specialization records the binary-observed renderer Insert revision.
 // Ancestry: released StdLith CMoArray. The oracle omits the index early-out and
@@ -112,9 +104,6 @@ inline BOOL CMoArray<WorldPoly_t *, DefaultCache>::Insert(DWORD index, WorldPoly
     return TRUE;
 }
 
-extern VisitPVSRequest *g_pVisitPVSRequest; // Shared VisitPVS context; software collector uses its frame code.
-// OURS: distinct object frame counter; not the world/leaf counter.
-extern WORD g_CurObjectFrameCode;
 // The fast tree also contains server objects. Stop at the first one in this link order.
 void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 {
@@ -142,8 +131,6 @@ void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
     }
 }
 
-extern DObject **g_pMaxStackPos; // at B2 D3D +0x54fe0.
-// g_pVisitPVSRequest is declared above the software-aware leaf collector.
 void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 {
     DLink *pLink;
@@ -164,12 +151,7 @@ void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 }
 
 // g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
-extern int g_CV_DrawFlat; // Existing CVar provider: DrawFlat at D3D0x52b60 bypasses sky diversion.
 extern void r_QueueSkyClipperPoly(WorldPoly_t *pPoly); // D3D 0x2cd60.
-extern int g_NormalTextureStage; // Existing d3d_texture.cpp declaration.
-struct RTexture_t;
-extern RTexture_t *g_CurTex[2]; // Existing d3d_texture.cpp declaration.
-extern void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly); // Existing d3d_draw.cpp target: D3D 0x17dc0.
 extern void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly); // D3D 0x22ae0.
 
 static void r_ProcessObject(DObject *pObject, void *pUser)
@@ -424,8 +406,6 @@ void ShowPVS(Node_t *pNode)
 
     }
 }
-
-
 
 #endif
 

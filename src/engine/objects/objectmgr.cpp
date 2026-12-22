@@ -13,102 +13,14 @@
 // Sentinel for the list of object managers.
 DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
-DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
-{
-    sb_Init2(&pMgr->m_ObjectBanks[OT_NORMAL], sizeof(DObject), 0x20, 0x20);    // DObject
-    sb_Init2(&pMgr->m_ObjectBanks[OT_MODEL], sizeof(ModelInstance), 0x20, 0x100);    // ModelInstance
-    sb_Init2(&pMgr->m_ObjectBanks[OT_WORLDMODEL], sizeof(WorldModelInstance_t), 0x20, 0x20);    // WorldModelInstance_t
-    sb_Init2(&pMgr->m_ObjectBanks[OT_SPRITE], sizeof(SpriteInstance), 0x20, 0x80);    // SpriteInstance
-    sb_Init2(&pMgr->m_ObjectBanks[OT_LIGHT], sizeof(DynamicLight), 0x20, 0x20);    // DynamicLight
-    sb_Init2(&pMgr->m_ObjectBanks[OT_CAMERA], 0x150, 0x20, 0x20);    // CameraInstance
-    sb_Init2(&pMgr->m_ObjectBanks[OT_PARTICLESYSTEM], 0x1c8, 0x20, 0x20);    // ParticleSystem
-    sb_Init2(&pMgr->m_ObjectBanks[OT_POLYGRID], 0x1178, 0x20, 0x20);    // PolyGrid
-    sb_Init2(&pMgr->m_ObjectBanks[OT_LINESYSTEM], 0x19c, 0x20, 0x20);    // LineSystem
-    sb_Init2(&pMgr->m_ObjectBanks[OT_CONTAINER], sizeof(ContainerInstance), 0x20, 0x20);    // ContainerInstance
-
-    if (bClient) {
-        sb_Init2(&pMgr->m_ParticleBank, 0x30, 0x400, 0x400);
-        sb_Init2(&pMgr->m_LineBank, 0x44, 0x40, 0x40);
-    } else {
-        sb_Init(&pMgr->m_ParticleBank, 0x30, 0x40);
-        sb_Init(&pMgr->m_LineBank, 0x44, 0x40);
-    }
-    sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);
-
-    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
-        dl_InitList(&pMgr->m_ObjectLists[i]);
-    }
-
-    DLink *pNode = &pMgr->m_InternalLink;
-    pNode->m_pData = pMgr;
-    dl_Insert(&g_ObjectMgrs, pNode);
-    return DE_OK;
-}
-
-DRESULT om_Term(ObjectMgr *pMgr)
-{
-    StructBank *pBank = pMgr->m_ObjectBanks;
-    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
-        sb_Term(pBank);
-        ++pBank;
-	}
-    sb_Term(&pMgr->m_ParticleBank);
-    sb_Term(&pMgr->m_LineBank);
-	sb_Term(&pMgr->m_AttachmentBank);
-
-    DLink *pNode = g_ObjectMgrs.m_pNext;
-    for (; pNode != &g_ObjectMgrs; pNode = pNode->m_pNext) {
-        if (pNode->m_pData == pMgr) {
-            pNode->m_pPrev->m_pNext = pNode->m_pNext;
-            pNode->m_pNext->m_pPrev = pNode->m_pPrev;
-			break;
-		}
-	}
-    return DE_OK;
-}
-
-DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,
-                            DVector *offset, DRotation *rotation, Attachment **outAttachment)
-{
-    Attachment *pAttachment = (Attachment *)sb_Allocate(&pMgr->m_AttachmentBank);
-    if (pAttachment == 0) {
-        return DE_ERROR;
-    }
-    pAttachment->m_pNext = pParent->m_Attachments;
-    pParent->m_Attachments = pAttachment;
-    pAttachment->m_nParentID = pParent->m_ObjectID;
-    pAttachment->m_nChildID = childID;
-    pAttachment->m_iSocket = socket;
-    if (offset) {
-        VEC_COPY(pAttachment->m_OffsetPos, *offset);
-    }
-    if (rotation) {
-        pAttachment->m_OffsetRot.m_Vec.x = rotation->m_Vec.x;
-        pAttachment->m_OffsetRot.m_Vec.y = rotation->m_Vec.y;
-        pAttachment->m_OffsetRot.m_Vec.z = rotation->m_Vec.z;
-        pAttachment->m_OffsetRot.m_Spin = rotation->m_Spin;
-    } else {
-        pAttachment->m_OffsetRot.m_Vec.z = 0.0f;
-        pAttachment->m_OffsetRot.m_Vec.y = 0.0f;
-        pAttachment->m_OffsetRot.m_Vec.x = 0.0f;
-        pAttachment->m_OffsetRot.m_Spin = 1.0f;
-	}
-    if (outAttachment) {
-        *outAttachment = pAttachment;
-	}
-    return DE_OK;
-	}
-
 #include "servermgr_lt1.h"
 #include <math.h>
 
 void BaseTerm(ObjectMgr *,DObject *);
-struct Model_t;
 
 // The camera and grid layouts used by the object callbacks.
 #include "sprite_lt1.h"
 #include "de_memory.h"
-struct SharedTexture;
 // Original CameraInstance_t name: Shogo and the existing ClientMgr source view.
 typedef struct CameraInstance_t
 {
@@ -156,6 +68,8 @@ inline void om_RemoveAttachments(ObjectMgr *pMgr, DObject *pObject)
     pObject->m_Attachments = 0;
 }
 
+void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
+
 // RVA 0x418d0, 8 bytes. Returns DObject::m_Pos at +0x38.
 DVector *BaseGetCenter(DObject *pObject) { return &pObject->m_Pos; }
 
@@ -196,6 +110,12 @@ float ModelGetRadius(DObject *pObject)
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ((WorldModelInstance_t *)pObject)->m_pWorldData = 0;
+}
+
+// RVA 0x419e0, 19 bytes. Native follows +0x128 -> first pointer -> +0x44 -> +0x18.
+DVector *ContainerGetCenter(DObject *pObject)
+{
+    return &((ContainerInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
 }
 
 // RVA 0x41a00, 19 bytes. Table shares this body for WorldModel and Container radius.
@@ -370,14 +290,6 @@ void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
     ((ContainerInstance *)pObject)->m_ContainerCode = pStruct->m_ContainerCode;
 }
 
-// RVA 0x419e0, 19 bytes. Native follows +0x128 -> first pointer -> +0x44 -> +0x18.
-DVector *ContainerGetCenter(DObject *pObject)
-{
-    return &((ContainerInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
-}
-
-void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
-
 
 // Shogo ELF om_CreateObject references g_ObjectInfos for the type callbacks.
 void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
@@ -411,6 +323,60 @@ inline void obj_InitializeObjectNode(DObject *pObject)
     pObject->m_pBspLinks = 0;
     pObject->m_NodeLink.m_pData = pObject;
     dl_TieOff(&pObject->m_WTLink);
+}
+
+DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
+{
+    sb_Init2(&pMgr->m_ObjectBanks[OT_NORMAL], sizeof(DObject), 0x20, 0x20);    // DObject
+    sb_Init2(&pMgr->m_ObjectBanks[OT_MODEL], sizeof(ModelInstance), 0x20, 0x100);    // ModelInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_WORLDMODEL], sizeof(WorldModelInstance_t), 0x20, 0x20);    // WorldModelInstance_t
+    sb_Init2(&pMgr->m_ObjectBanks[OT_SPRITE], sizeof(SpriteInstance), 0x20, 0x80);    // SpriteInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_LIGHT], sizeof(DynamicLight), 0x20, 0x20);    // DynamicLight
+    sb_Init2(&pMgr->m_ObjectBanks[OT_CAMERA], 0x150, 0x20, 0x20);    // CameraInstance
+    sb_Init2(&pMgr->m_ObjectBanks[OT_PARTICLESYSTEM], 0x1c8, 0x20, 0x20);    // ParticleSystem
+    sb_Init2(&pMgr->m_ObjectBanks[OT_POLYGRID], 0x1178, 0x20, 0x20);    // PolyGrid
+    sb_Init2(&pMgr->m_ObjectBanks[OT_LINESYSTEM], 0x19c, 0x20, 0x20);    // LineSystem
+    sb_Init2(&pMgr->m_ObjectBanks[OT_CONTAINER], sizeof(ContainerInstance), 0x20, 0x20);    // ContainerInstance
+
+    if (bClient) {
+        sb_Init2(&pMgr->m_ParticleBank, 0x30, 0x400, 0x400);
+        sb_Init2(&pMgr->m_LineBank, 0x44, 0x40, 0x40);
+    } else {
+        sb_Init(&pMgr->m_ParticleBank, 0x30, 0x40);
+        sb_Init(&pMgr->m_LineBank, 0x44, 0x40);
+    }
+    sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);
+
+    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
+        dl_InitList(&pMgr->m_ObjectLists[i]);
+    }
+
+    DLink *pNode = &pMgr->m_InternalLink;
+    pNode->m_pData = pMgr;
+    dl_Insert(&g_ObjectMgrs, pNode);
+    return DE_OK;
+}
+
+DRESULT om_Term(ObjectMgr *pMgr)
+{
+    StructBank *pBank = pMgr->m_ObjectBanks;
+    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
+        sb_Term(pBank);
+        ++pBank;
+	}
+    sb_Term(&pMgr->m_ParticleBank);
+    sb_Term(&pMgr->m_LineBank);
+	sb_Term(&pMgr->m_AttachmentBank);
+
+    DLink *pNode = g_ObjectMgrs.m_pNext;
+    for (; pNode != &g_ObjectMgrs; pNode = pNode->m_pNext) {
+        if (pNode->m_pData == pMgr) {
+            pNode->m_pPrev->m_pNext = pNode->m_pNext;
+            pNode->m_pNext->m_pPrev = pNode->m_pPrev;
+			break;
+		}
+	}
+    return DE_OK;
 }
 
 // Allocates and initializes an object of the requested type (Client.exe 0x420e0, Server.dll 0x1aaab).
@@ -515,6 +481,38 @@ BOOL om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex
     }
     return FALSE;
 }
+
+DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,
+                            DVector *offset, DRotation *rotation, Attachment **outAttachment)
+{
+    Attachment *pAttachment = (Attachment *)sb_Allocate(&pMgr->m_AttachmentBank);
+    if (pAttachment == 0) {
+        return DE_ERROR;
+    }
+    pAttachment->m_pNext = pParent->m_Attachments;
+    pParent->m_Attachments = pAttachment;
+    pAttachment->m_nParentID = pParent->m_ObjectID;
+    pAttachment->m_nChildID = childID;
+    pAttachment->m_iSocket = socket;
+    if (offset) {
+        VEC_COPY(pAttachment->m_OffsetPos, *offset);
+    }
+    if (rotation) {
+        pAttachment->m_OffsetRot.m_Vec.x = rotation->m_Vec.x;
+        pAttachment->m_OffsetRot.m_Vec.y = rotation->m_Vec.y;
+        pAttachment->m_OffsetRot.m_Vec.z = rotation->m_Vec.z;
+        pAttachment->m_OffsetRot.m_Spin = rotation->m_Spin;
+    } else {
+        pAttachment->m_OffsetRot.m_Vec.z = 0.0f;
+        pAttachment->m_OffsetRot.m_Vec.y = 0.0f;
+        pAttachment->m_OffsetRot.m_Vec.x = 0.0f;
+        pAttachment->m_OffsetRot.m_Spin = 1.0f;
+	}
+    if (outAttachment) {
+        *outAttachment = pAttachment;
+	}
+    return DE_OK;
+	}
 
 // Client.exe RVA 0x42530 / 108 bytes; Server.dll RVA 0x1ae6e / 101 bytes.
 DRESULT om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment)

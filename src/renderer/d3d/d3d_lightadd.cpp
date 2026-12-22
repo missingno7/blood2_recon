@@ -5,8 +5,9 @@
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
 #include "d3d_render_states.h"
 #include "d3d_world_draw_mode.h"
+#include "r_console_vars.h"
 
-extern int		g_CV_InvertHack;		// 0x10052bf8 "InvertHack"
+
 
 void r_SetGouraudStates(WorldDrawMode mode)
 {

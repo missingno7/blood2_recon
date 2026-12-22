@@ -1,7 +1,5 @@
 // Sentinel nodes that terminate a BSP walk on either side of the solid boundary.
 #include "r_bsp_node.h"
-#define NF_IN 1
-#define NF_OUT 2
 
 static Node_t _g_InNode(NF_IN);
 static Node_t _g_OutNode(NF_OUT);

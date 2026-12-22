@@ -14,7 +14,6 @@
 #include "de_world_lt1.h"
 
 #include "collision_sphere_lt1.h"
-#define SURF_SOLID (1<<0)    // (J) Jupiter de_world.h
 extern DPlane g_MovePlanes[6];
 extern DDWORD g_nClipPolyIntoBoxCalls;
 extern DDWORD g_ClipPolyTicks;

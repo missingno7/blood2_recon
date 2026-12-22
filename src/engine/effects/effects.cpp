@@ -12,8 +12,6 @@
 // OURS: restore the memory interface included by the AVP2 effects.cpp ancestor.
 #include "de_memory.h"
 #include "matrix_ops.h"
-void ee_InitSurfaceEffects(CClientMgr *pClientMgr);
-void ee_TermSurfaceEffects(CClientMgr *pClientMgr);
 #include <ctype.h>
 struct SEData
 {
@@ -24,16 +22,35 @@ struct SEData
     float m_Speed[2];  // +0x30
     float m_Offset[2]; // +0x38
 };
+typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
+
 // Engine functions defined in other units.
 extern DBOOL ci_GetSurfaceBounds(SurfaceData *, DVector *, DVector *);
 extern DRESULT cm_AddSurfaceEffect(CClientMgr*,SurfaceEffectDesc*);
+
+SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char **argv);
+
+void* InitPan(SurfaceData *pSurfaceData, int argc, char **argv)
+{
+    SEData *pData;
+    pData = se_CreateData(pSurfaceData, 0, argc, argv);
+    if (pData)
+    {
+        if (argc >= 1)
+            pData->m_Speed[0] = (float)atof(argv[0]);
+        if (argc >= 2)
+            pData->m_Speed[1] = (float)atof(argv[1]);
+    }
+    return pData;
+}
+
 
 SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char **argv)
 {
     SEData *pData;
     DVector vMin, vMax;
 
-    pData = (SEData *)dalloc_z(0x40);
+    pData = (SEData *)dalloc_z(sizeof(SEData));
     VEC_COPY(pData->m_P, pSurfaceData->P);
     VEC_COPY(pData->m_Q, pSurfaceData->Q);
     VEC_INIT(pData->m_Normal);
@@ -61,23 +78,6 @@ SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char 
     return pData;
 }
 
-void* InitPan(SurfaceData *pSurfaceData, int argc, char **argv)
-{
-    SEData *pData;
-    pData = se_CreateData(pSurfaceData, 0, argc, argv);
-    if (pData)
-    {
-        if (argc >= 1)
-            pData->m_Speed[0] = (float)atof(argv[0]);
-        if (argc >= 2)
-            pData->m_Speed[1] = (float)atof(argv[1]);
-    }
-    return pData;
-}
-
-typedef char SEData_size_check[(sizeof(SEData)==0x40)?1:-1];
-typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
-
 // The callbacks and their table follow AVP2 effects.cpp.
 // Pan_Update, Client.exe 0x22c50. Translate the surface along its P and Q axes.
 static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
@@ -95,18 +95,20 @@ static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
     return 1;
 }
 
+static void se_FreeData(void *pData);
+
+// Pan_Term, native Client.exe RVA 0x22d10.
+static void Pan_Term(void *pData)
+{
+    se_FreeData(pData);
+}
+
 // se_FreeData, native Client.exe RVA 0x22d20. Pan/Rotate/Warble term callbacks
 // call this shared null-safe release helper.
 static void se_FreeData(void *pData)
 {
     if (pData)
         dfree(pData);
-}
-
-// Pan_Term, native Client.exe RVA 0x22d10.
-static void Pan_Term(void *pData)
-{
-    se_FreeData(pData);
 }
 
 // Rotate_Init, native Client.exe RVA 0x22d40.

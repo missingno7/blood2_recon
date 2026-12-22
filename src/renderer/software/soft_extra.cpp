@@ -12,7 +12,6 @@ uint32 *g_ZBuffer;
 extern int g_ZBPitch; // soft_draw.cpp, +0x40044
 StructBank g_SLPolygonStructBank, g_SLEdgeStructBank;
 void d3d_FreePaletteTables();
-void r_TermObjectModules();
 void r_DrawCommonTerm();
 void r_TermTagNodes();
 

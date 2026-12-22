@@ -5,4 +5,6 @@ extern unsigned char *g_pCloudMapIntensity; // d3d.ren 2.1 RVA 0x52cb4, cloud-ma
 
 #include "r_common.h"
 
+void	r_DrawPanningSkyPolies();  // 0x10009430
+
 #endif

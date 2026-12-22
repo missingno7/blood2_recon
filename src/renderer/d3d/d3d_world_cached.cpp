@@ -37,7 +37,7 @@ typedef char CachedPolyViewProjectionOffset[(offsetof(ViewParams_t,m_DeviceTimes
 typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
 typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
-extern uint32 g_CV_Saturate;       // state selector read at 0xe2e0.
+
 #ifdef D3D_SDK242
 // SDK 0xf5e0 inlines vertex selection, view transform and projection.
 // Same helper bodies as d3d_world_gouraud.cpp. Names are OURS.
@@ -68,7 +68,6 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 #include "r_clip_transform.h"
 #include "r_projection.h"
 #endif
-struct PolyQ_t;
 
 // The stage-0 texture scale the cached UVs use (B2 g_TMul[0]; SDK the normal-stage pair).
 #ifdef D3D_SDK242

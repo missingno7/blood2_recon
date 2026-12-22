@@ -1,0 +1,5 @@
+# Code RVAs in recon/state/softsnd.dll.tsv. Shared inline bodies do not place a unit.
+softsound.obj # 0x1000 _$E12
+sound.obj # 0x1a50 ?si_Init
+soundbuffer.obj # 0x2ff0 ?ReadFromFile
+voicemgr.obj # 0x30f0 ?Init

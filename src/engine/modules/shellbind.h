@@ -15,4 +15,6 @@ __HBINDMODULE* sb_GetBindModule(__HSCHELLMODULE *pModule);  // 0x28a8f (shell bi
 void sb_GetShellFunctions(__HSCHELLMODULE *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);  // 0x59070
 void sb_UnloadModule(__HSCHELLMODULE *pModule);  // 0x59050
 
+int     sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModule, int version, int *pVersion);
+
 #endif

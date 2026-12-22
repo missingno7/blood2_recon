@@ -101,6 +101,18 @@ void dm_Term()
 }
 
 
+// OURS: source-absent LT1 statistics getters identified by Shogo sibling symbols.
+// The counters retain the original observed accounting behavior.
+DDWORD dm_GetBytesAllocated()
+{
+    return g_MemoryUsage;
+}
+
+DDWORD dm_GetNumAllocations()
+{
+    return g_nAllocations;
+}
+
 void dm_AddCleanupHandler(MemoryFailureFn fn, void *pUser)
 {
 	MemoryFailureCallback *pCallback;
@@ -197,15 +209,3 @@ void operator delete(void *ptr)
     dfree(ptr);
 }
 #endif
-
-// OURS: source-absent LT1 statistics getters identified by Shogo sibling symbols.
-// The counters retain the original observed accounting behavior.
-DDWORD dm_GetBytesAllocated()
-{
-    return g_MemoryUsage;
-}
-
-DDWORD dm_GetNumAllocations()
-{
-    return g_nAllocations;
-}

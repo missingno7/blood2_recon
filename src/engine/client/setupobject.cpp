@@ -58,7 +58,6 @@ extern LeechDef g_ClientModelLeechDef;
 typedef DRESULT (*SetupObjectExtraInitFn)(CClientMgr *, DObject *,
     InternalObjectSetup *, int);
 
-struct SharedTexture;
 // OURS consumed views: native model skin +128/tracker +12c, sprite tracker +128.
 // The tracker and base object definitions are the established engine ABI.
 struct SetupModelInstanceView { DObject m_Object; SharedTexture *m_pSkin; AnimTracker m_AnimTracker; };

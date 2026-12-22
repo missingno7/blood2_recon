@@ -49,7 +49,7 @@
 #define UPDATEINFO_CACHESIZE    40                      // (ResizeUpdateInfos) (J)
 #define UPDATEINFO_NUMSTART     200                     // [INIT m_nObjInfos = 200] (A)
 #define RECORDTYPE_LTOBJECT     1                       // (sm_FindObject) (J)
-#define RECORDTYPE_SOUNDTRACK   2                       // [TRACK CSoundTrack::Init 0x29038 stores 2] (ours)
+#define RECORDTYPE_SOUND        2                       // a sound or sound track [TRACK CSoundTrack::Init 0x29038 stores 2] (A)
 #define MAX_ERRORSTRING_LEN     300                     // (sm_SetupError) (A) name
 #define MAX_SKYOBJECTS          30                      // [INIT memset 0x3c] (A) name
 
@@ -1116,7 +1116,7 @@ inline void CSoundTrack::Term()
 // track when its change flags were 0, like SetObjectChangeFlags.
 inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, DDWORD flags)
 {
-    if(pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_nRecordType != RECORDTYPE_SOUNDTRACK ||
+    if(pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_nRecordType != RECORDTYPE_SOUND ||
 		!pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_pRecordData)
 	{
         RETURN_ERROR(1, SetSoundTrackChangeFlags, DE_ERROR);

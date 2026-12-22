@@ -3,10 +3,9 @@
 #include "soft_stipple.h"
 #include "r_tl_vertex.h"
 #include "soft_spans.h"
+#include "soft_polyraster.h"
 
 extern CSWStipple g_stipple;
-extern int g_nStippleShift;
-extern uint32 g_dwTChunkLookupY[15][256],g_dwTChunkLookupX[256];
 
 void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int shift,ScanInfo_t *info)
 {

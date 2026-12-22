@@ -63,8 +63,6 @@ struct SharedTexture;
 #include "physics_lt.h"
 
 // Node flags (A; MoveObject.cpp).
-#define NF_IN		1
-#define NF_OUT		2
 #define NF_SPLITS	8			// OURS: name (set on every node by the loader)
 
 // Shogo Mac 0x5a410..0x5a43c combines the shifted BSP index with the node index.

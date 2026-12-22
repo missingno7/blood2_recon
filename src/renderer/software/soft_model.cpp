@@ -3,10 +3,10 @@
 #include "soft_model.h"
 #include "d3d_clip_state.h"
 #include "r_console_vars.h"
+#include "soft_spans.h"
 
 extern float g_DistToModel;
 extern float g_ModelDists[3];
-extern int g_nStippleShift;
 int d3d_SetTexture(SharedTexture *, int, int);
 void r_DrawModelTrisBiased(int, int);
 void r_DrawModelTrisClipped(int, int);

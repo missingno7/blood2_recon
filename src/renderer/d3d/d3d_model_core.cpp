@@ -29,7 +29,7 @@
 #endif
 extern uint32 g_CloudMapSize[2];                 // B2 +0x52cac, d3d_draw.cpp provider.
 extern uint32 g_CloudMapMask[2];                 // B2 +0x52ca4, d3d_draw.cpp provider.
-extern int g_CV_CloudMapLight; // Common convar provider owns native linked storage.
+
 
 // The light of the current model (Shogo names): the directional light added by the normal, the ambient colour and alpha.
 DVector g_ModelLightScale;                  // B2 +0x52354
@@ -298,14 +298,13 @@ Model *g_pModel;                // B2 +0x5241c
 
 extern uint8 g_CoolFogExtra;                   // B2 +0x52550
 extern uint32 g_CV_DrawGuns;         // B2 +0x52cbc
-extern int g_CV_EnvMapEnable;             // B2 +0x52c34
-extern uint32 g_CV_ModelWarble;              // B2 +0x52bf0
-extern uint32 g_CV_LodOffset;                  // B2 +0x52b7c
-extern float g_CV_LodScale;                    // B2 +0x4e178
-extern uint32 g_CV_TintModels;             // B2 +0x4e190
+
+
+
+
+
 
 // The callbacks of r_SetupVertexLists: per model, per node transform and per vertex UV.
-struct ModelVert_t;
 typedef void (__fastcall *OursModelBeginCallback)(void);
 typedef void (__fastcall *OursModelVertexCallback)(ModelVert_t *, TLVertex *);
 typedef void (__fastcall *OursModelTransformCallback)(ModelVert_t *, TLVertex *, DMatrix *);
@@ -329,7 +328,6 @@ extern void TransformStartWarble(void);
 extern void __fastcall TransformWarble(ModelVert_t *pSrc, TLVertex *pDest, DMatrix *pMat);
 // TransformStartNormal and TCalcNone are empty and share one address (d3d.ren 0x5200, soft.ren 0xf180).
 extern void TransformStartNormal(void);
-struct ModelVert_t;
 extern void __fastcall TCalcNone(ModelVert_t *, TLVertex *);
 extern void __fastcall TCalcEnvMap(ModelVert_t *, TLVertex *); // target function RVA +0x10de0
 
@@ -404,8 +402,8 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
-    uint32 palette[32];
-    TLRGB *pColor = (TLRGB *)palette;
+    TLRGB palette[32];
+    TLRGB *pColor = palette;
     for(i=16; i; --i)
     {
         pColor->r = (uint8)RoundFloatToInt(color.x);
@@ -526,8 +524,8 @@ void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
     DVector delta, color;
     VEC_COPY(color, g_ModelLightAdd);
     VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
-    uint32 palette[32];
-    TLRGB *pColor = (TLRGB *)palette;
+    TLRGB palette[32];
+    TLRGB *pColor = palette;
     for(i=16; i; --i)
     {
         pColor->r = (uint8)RoundFloatToInt(color.x);

@@ -7,6 +7,7 @@
 #include "r_world_geometry.h"
 #include <math.h>
 #include <string.h>
+#include "r_console_vars.h"
 
 // OURS name: both native initializers and all channel lookups address one
 // contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
@@ -15,7 +16,6 @@ int g_SaturateTable[64];
 
 // FastLight console registration binds B2.1 +0x52b84 / SDK +0x48b74.
 // This C++ global label is OURS; existing registration ownership remains external.
-extern int g_CV_FastLight;
 
 void r_InitClampTable()
 {

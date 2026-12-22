@@ -3,6 +3,6 @@
 #include "r_common.h"
 #define ASSERT(exp)
 #include "libraries/stdlith/renderer/Dynarray.h"
-struct WorldPoly_t;
+#include "d3d_gouraud_light_api.h"
 CMoArray<WorldPoly_t *> g_VisiblePolies(500);
 typedef char OursWorldQueueSize[(sizeof(g_VisiblePolies)==12)?1:-1];

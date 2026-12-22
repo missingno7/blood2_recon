@@ -122,10 +122,6 @@ struct SpriteInstance_t
 
 
 // The sprite clip polygon is looked up by handle; the handle encoding and exact original BSP selection remain uncertain.
-struct WorldBsp_t;
-struct MainWorld;
-struct SceneDesc_t;
-class DObject;
 
 #ifdef D3D_SDK242
 // OURS SDK reconstruction. 0x2a9d0 and 0x2c590 share the retail object, lighting,
@@ -378,7 +374,6 @@ DLink g_SolidSprites, g_TranslucentSprites;
 
 int d3d_SetTexture(SharedTexture *, int, int);
 int r_GetSphereClipMask(DVector *, float, DPlane *, DDWORD *);
-void r_DrawTRWC(EdgeCoord_t *, int, int, WORD, uint8, int, ScanInfo_t *);
 
 #endif
 

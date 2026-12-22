@@ -147,4 +147,6 @@ struct SSoundMgr
 extern SSoundMgr	*g_pSoundMgr;
 
 
+extern CDirectSoundMgr	g_DSoundMgr;
+
 #endif  // __SOFTSOUND_H__

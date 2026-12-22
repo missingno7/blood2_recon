@@ -1,0 +1,8 @@
+# Code RVAs in recon/state/ima.dll.tsv. Shared inline bodies do not place a unit.
+# ImaMgr.lib follows ima.obj (C:\proj\imamgr). Member order is inferred
+# from first references. LINK takes GUIDs before the sink vtable.
+ima.obj # 0x1000 _$E4
+ImaMgr.obj # 0x1d50 ?MusicEngineSimpleInitNT
+ImaGuids.obj # .rdata 0xb110 follows CSection vtable 0xb108
+ImaNotifySink.obj # 0x29b0 QueryInterface, vtable 0xb310
+Section.obj # 0x2b40 ?Load

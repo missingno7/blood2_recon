@@ -36,6 +36,7 @@
 
 // A world portal (WorldBsp::m_UserPortals, 0x24 bytes; as s_client.cpp / serverde_impl.cpp view it).
 #include "world_portal.h"
+#include "objectmgr.h"
 
 // CPacket::m_Flags bit 0: the packet is a save-game message (object references by serialize ID;
 // slmessagehelper.cpp) . Name ours.
@@ -46,9 +47,7 @@
 #define INVALID_SERIALIZEID	0xFFFF
 
 #define IFLAG_INACTIVE_MASK     0x38    // name: Shogo 2.2 debug ASSERT text (S_Object.cpp)
-#define MO_SETCHANGEFLAG        (1<<1)  // (A)
 
-void		om_ClearSerializeIDs(ObjectMgr *pMgr);									// objectmgr.cpp 0x1af2d (S)
 D_WORD		GetWordCRC(char *pData, D_WORD len);									// 0x18518 (S)
 DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x10e1 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD time, DBOOL bAllowTransition);	// 0x1099 (S)

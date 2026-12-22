@@ -3,9 +3,9 @@
 #include "soft_stipple.h"
 #include "r_tl_vertex.h"
 #include "soft_spans.h"
+#include "soft_polyraster.h"
 
 extern CSWStipple g_stipple;
-extern uint32 g_dwTChunkLookupY[15][256],g_dwTChunkLookupX[256];
 
 // 2.1 0x15050. Each 16-pixel interval shares a reciprocal at either end.
 // SDK 0x15540 is UNPROVEN. The spill of X at 0x15e0e is scheduled later.

@@ -82,4 +82,6 @@ public:
  uint32 *depthLine;
 };
 extern CSLEdgeTable *g_pEdgeTable;
+void SLPolygonInit(_SLPolygon *,int);
+
 #endif

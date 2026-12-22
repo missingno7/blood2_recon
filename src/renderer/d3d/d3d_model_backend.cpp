@@ -13,18 +13,15 @@
 #include "r_frame.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
+#include "d3d_model_shadow_geometry.h"
 
-struct Model;
-struct ModelAnim;
-struct AnimTracker;
-class DObject;
 typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 extern float g_DistToModel;                   // B2 +0x1005240c
 extern float g_ModelBoundingRadius;                // B2 +0x10052404
 // Console variables (table entries 82 and 83; defaults 100 and 1).
-extern int g_CV_ShadowLodOffset; // Common convar provider owns native linked storage.
-extern int g_CV_MaxModelShadows; // Common convar provider owns native linked storage.
+
+
 
 // In d3d_model_core.cpp and d3d_model_pose.cpp.
 extern void model_CreateTransforms2(Model *pModel, ModelAnim *animA,
@@ -35,7 +32,6 @@ extern int r_SetupShadowPlane(DVector *position, DPlane *pPlane, DVector *pDirec
 extern void r_SetupShadowMatrix(DMatrix *pMat, DPlane *pPlane, DVector *pPoint, DVector *pDirection);
 extern void r_SetupShadowVertexLists(void);
 extern void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse);
-extern void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse);
 
 // OURS: MatMul of matrix_ops.h with the operands of m[3][2]*m[2][3] swapped, which the retail code requires.
 	static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
@@ -196,6 +192,7 @@ void r_DrawModelShadows(DMatrix *objectTransform)
         ours_AuxMatMul(parent, viewPlane, objectTransform);
 #endif
         AnimTracker *tracker = g_pTracker;
+        // The original passes the previous animation for both.
         model_CreateTransforms2(g_pModel, tracker->m_pPrevAnim,
                             tracker->m_pPrevAnim, tracker->m_iPrevFrame,
                             tracker->m_iCurFrame, tracker->m_Percent,
@@ -238,15 +235,13 @@ void r_DrawModelShadows(DMatrix *objectTransform)
 #include "3d_ops.h"
 #include "dlink.h"
 
-struct SharedTexture;
 
 
 
-class DObject;
 extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
-extern uint32 g_CV_ModelBoxes;                         // B2 +0x10052b74; direct boolean test
-extern uint32 g_CV_ModelFullbrite;                          // B2 +0x1004e16c
-extern uint32 g_CV_ShowFullbriteModels;                          // B2 +0x10052ba4
+
+
+
 extern uint32 g_CV_TextureModels;                        // B2 +0x1004e158; nonzero test
 uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backend GetRenderState output
 

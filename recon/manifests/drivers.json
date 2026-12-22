@@ -595,7 +595,32 @@
      "?LoadMotif@CImaMgr@@QAEPAVCMotif@@PAD@Z": "0x2780",
      "?PlayMotif@CImaMgr@@QAEHPADH@Z": "0x28d0",
      "?StopMotif@CImaMgr@@QAEHPAD@Z": "0x2940",
-     "??_GCSection@@UAEPAXI@Z": "0x2980",
+     "??_GCSection@@UAEPAXI@Z": "0x2980"
+    }
+   },
+   "not_linked": {
+    "ima.dll": [
+     "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
+    ]
+   },
+   "include_dirs": []
+  },
+  {
+   "source": "src/drivers/music/imamgr/ImaGuids.cpp",
+   "modules": [
+    "ima.dll"
+   ],
+   "_doc": "Interface identifier block, ima.dll 0xb110, between the two vtables. File name inferred."
+  },
+  {
+   "source": "src/drivers/music/imamgr/ImaNotifySink.cpp",
+   "modules": [
+    "ima.dll"
+   ],
+   "include_dirs": [],
+   "_doc": "Notification sink, ima.dll 0x29b0..0x2b3f. File name inferred.",
+   "functions": {
+    "ima.dll": {
      "?QueryInterface@CImaNotifySink@@UAGJABU_GUID@@PAPAX@Z": "0x29b0",
      "?AddRef@CImaNotifySink@@UAGKXZ": "0x2a00",
      "?Release@CImaNotifySink@@UAGKXZ": "0x2a10",
@@ -617,13 +642,7 @@
      "?Notify08@CImaNotifySink@@UAGJK@Z": "0x2b30",
      "?Notify17@CImaNotifySink@@UAGJK@Z": "0x2b30"
     }
-   },
-   "not_linked": {
-    "ima.dll": [
-     "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
-    ]
-   },
-   "include_dirs": []
+   }
   },
   {
    "source": "src/drivers/music/imamgr/Section.cpp",

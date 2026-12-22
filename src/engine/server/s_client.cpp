@@ -58,8 +58,6 @@
 #define PRELOADTYPE_TEXTURE		3
 #define PRELOADTYPE_SPRITE		4
 #define PRELOADTYPE_SOUND		5
-#define FT_SPRITE				1
-#define FT_TEXTURE				2
 
 // Compression table transfer steps (SMSG_COMPRESSIONTABLE; OURS).
 #define COMPRESSIONTABLE_START      0
@@ -102,7 +100,6 @@
 #define PACKETFLAG_UNGUARANTEED     (1<<4)
 
 // File transfer server (ftserv.cpp; Shogo Linux FTServ_t / FTInitStruct_t / fts_*; members (A)).
-struct FTServ_t;
 typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
 typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
 typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
@@ -138,8 +135,6 @@ DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest)
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree).
-#define NF_IN       1
-#define NF_OUT      2
 
 #include "world_portal.h"
 

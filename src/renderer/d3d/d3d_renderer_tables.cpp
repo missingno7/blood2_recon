@@ -1,63 +1,11 @@
-// RECONSTRUCTED SOURCE: common console responsibility in existing renderer data TU.
-// Original Windows emitting filename/TU remains unknown; RENDERER_D3D guards actual backend object handlers.
-#ifdef RENDERER_D3D
-// Renderer object handlers and their console variable storage. Provisional names are inferred.
-#include "r_common.h"
-#include "r_object_types.h"
-
-class DObject;
-typedef char ObjectHandlerSize[(sizeof(ObjectHandler) == 20) ? 1 : -1];
-
-extern void r_InitModelDraw();
-extern void r_TermModelDraw();
-extern void r_ModelPreFrame();
-extern void d3d_ProcessModel(DObject *);
-extern void d3d_WorldModelPreFrame();
-extern void d3d_ProcessWorldModel(DObject *);
-extern void d3d_SpritePreFrame();
-extern void d3d_ProcessSprite(DObject *);
-extern void r_ProcessLight(DObject *);
-extern void r_ParticlePreFrame();
-extern void r_ProcessParticles(DObject *);
-extern void r_InitPolyGridDraw(); // native B2 0x2cd40 / SDK 0x2a190.
-extern void r_TermPolyGridDraw(); // native B2 0x2cd00 / SDK 0x2a150.
-extern void d3d_PolyGridPreFrame();
-extern void d3d_ProcessPolyGrid(DObject *);
-extern void d3d_LineSystemPreFrame();
-extern void d3d_ProcessLineSystem(DObject *);
-
-// B2.1 table RVA 0x4e9a0; SDK 24.2a RVA 0x44990. Initted DWORDs begin at zero.
-ObjectHandler g_ObjectHandlers[10] =
-{
-    { 0, 0, 0, 0, 0 },
-    { r_InitModelDraw, r_TermModelDraw, 0, r_ModelPreFrame, d3d_ProcessModel },
-    { 0, 0, 0, d3d_WorldModelPreFrame, d3d_ProcessWorldModel },
-    { 0, 0, 0, d3d_SpritePreFrame, d3d_ProcessSprite },
-    { 0, 0, 0, 0, r_ProcessLight },
-    { 0, 0, 0, 0, 0 },
-    { 0, 0, 0, r_ParticlePreFrame, r_ProcessParticles },
-    { r_InitPolyGridDraw, r_TermPolyGridDraw, 0, d3d_PolyGridPreFrame, d3d_ProcessPolyGrid },
-    { 0, 0, 0, d3d_LineSystemPreFrame, d3d_ProcessLineSystem },
-    { 0, 0, 0, 0, d3d_ProcessWorldModel }
-};
-
-
-// Existing SDK model storage has no SDK convar-table witness; ownership unchanged.
-#ifdef D3D_SDK242
-uint32 g_CV_DrawGuns = 0x00000000u; // OWNERSHIP: sole current source provider; initial words measured in both images.
-#endif
-
-#endif
-
-// RECONSTRUCTED SOURCE: review-only common console table/storage replacement.
+// Shared renderer console variable storage. Object handlers live in drawobjects.cpp.
 // BINARY_GUIDED: every row/default/linked storage initial word independently measured
 // in all four unmodified PE oracles and corroborated by both original Shogo ELF tables.
 // AUTHENTIC sibling source/ELF: ordinary direct int/float links, g_ConVars, and arrays.
 // Existing canonical storage interfaces/types are retained. OURS labels include
 // RConVar and several globals; native B2 source spellings and exact owning TU are uncertain.
-// Replacement only: remove former g_ConVars and migrated storage definitions per
-// coherent-results.json; never link this alongside another table/storage provider.
 #include "r_common.h"
+#include "r_console_vars.h"
 // Keep the exact nominal tag used by common_stuff.cpp; this must remain a 20-byte record.
 struct RConVar
 {
@@ -75,7 +23,7 @@ typedef char RConVarSize[(sizeof(RConVar) == 20) ? 1 : -1];
 #define NUM_RCONVARS 95
 #endif
 #endif
-int g_CV_EnvMapEnable; // Original linked storage; moved from current source owner below.
+int g_CV_EnvMapEnable; // d3d.ren 2.1 RVA 0x52c34.
 int g_CV_OptimizeSurfaces; // Original linked storage; moved from current source owner below.
 float g_CV_WarbleScale; // Original linked storage; moved from current source owner below.
 int g_CV_EnvMapAll; // Original linked storage; moved from current source owner below.
@@ -86,8 +34,8 @@ int g_CV_DynamicLight = 1; // Original linked storage; moved from current source
 int g_CV_ShadowLodOffset = 100; // Original linked storage; moved from current source owner below.
 int g_CV_MaxModelShadows = 1; // Original linked storage; moved from current source owner below.
 int g_CV_Dither = 1; // Original linked storage; moved from current source owner below.
-#ifndef D3D_SDK242
-uint32 g_CV_DrawGuns = 0x00000000u; // OWNERSHIP: sole current source provider; initial words measured in both images.
+#if defined(RENDERER_D3D) || !defined(D3D_SDK242)
+uint32 g_CV_DrawGuns = 0;
 #endif
 float g_CV_ColorScale = 0.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
 uint32 g_CV_TintModels = 0x00000001u; // OWNERSHIP: sole current source provider; initial words measured in both images.

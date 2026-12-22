@@ -35,13 +35,12 @@
 #include "voicemgr.h"
 
 
-extern CDirectSoundMgr	g_DSoundMgr;
 
 
 // Constants kept as const variables (the release build divides by the frequency range instead of
 // multiplying by a folded reciprocal, and emits the three ahead of all literal constants).
 const float g_fSpeedOfSound = 343.0f;		// m/s
-const float g_fFreqRange = 99900.0f;		// DSBFREQUENCY_MAX - DSBFREQUENCY_MIN
+const float g_fFreqRange = DSBFREQUENCY_MAX - DSBFREQUENCY_MIN;
 const float g_fRadToDeg = 180.0f / 3.14159f;
 
 

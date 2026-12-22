@@ -24,10 +24,6 @@
 
 typedef char OursAssert_Full[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
-struct SharedTexture;
-struct Surface;
-struct WorldPoly_t;
-struct LightLink;
 
 // SDK texture data is embedded in the node below, as in the panning-sky unit.
 

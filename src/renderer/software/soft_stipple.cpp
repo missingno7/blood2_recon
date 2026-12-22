@@ -1,7 +1,7 @@
 // The selector maps opacity to an 8x8 repeating coverage pattern.
 // The skip variant stores the lengths of the draw and skip runs at each starting pixel.
 #include <string.h>
-typedef unsigned char uint8;
+#include "r_common.h"
 #include "soft_stipple.h"
 uint8 CSWStipple::s_stipple_3[8] = { 0x00, 0x20, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00 };
 uint8 CSWStipple::s_stipple_6[8] = { 0x20, 0x00, 0x02, 0x00, 0x80, 0x00, 0x08, 0x00 };

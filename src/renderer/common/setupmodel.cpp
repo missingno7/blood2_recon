@@ -2,8 +2,8 @@
 // Shogo Mac setupmodel.cpp contains the same sphere test (r_GetSphereClipMask).
 // The plane pointer advances in clip-flag order.
 #include "r_slots.h"
+#include "d3d_clip_state.h"
 
-#define ALL_CLIP_FLAGS	0x3F
 
 int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {

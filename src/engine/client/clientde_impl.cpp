@@ -46,7 +46,6 @@
 
 class CMusicMgr : public SMusicMgr {};      // GetMusicMgr() (ClientMgr.cpp) returns the embedded driver struct
 
-#define MUSIC_IMMEDIATE		0
 
 
 extern ConsoleState g_ClientConsoleState;    // Client.exe 0x8fff8 (J,A) name
@@ -531,7 +530,6 @@ void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
 DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef *pRef);			// 0x48b0 (S)
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
-#define MO_GOTHRUWORLD		(1<<4)		// (A) name
 
 
 // Eng_CPhysicsLT (vtable Client.exe 0x7f3c0, 12 bytes).
@@ -3654,16 +3652,16 @@ DRESULT ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly)
 	return LT_OK;
 }
 
-// The model-animation helpers (animtracker; Shogo Linux names). trk_GetCurAnim / trk_SetLooping are the
-// inlines serverde_impl.cpp uses (OURS: trk_SetLooping's name).
+// The model-animation helpers (animtracker; Shogo Linux names). trk_GetCurAnimIndex / trk_Loop are the
+// inlines serverde_impl.cpp uses.
 DBOOL	trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// Client.exe 0x1110 (S)
 void	trk_Reset(AnimTracker *pTracker);								// 0x11b0 (S)
 DBOOL	trk_IsStopped(AnimTracker *pTracker);							// 0x1080 (S)
 void	cm_UpdateModelDims(CClientMgr *pClientMgr, ModelInstance *pInstance);	// 0x25f0 (S)
 
-inline DDWORD trk_GetCurAnim(AnimTracker *pTracker)	{return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}
+inline DDWORD trk_GetCurAnimIndex(AnimTracker *pTracker)	{return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}
 
-inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)
+inline void trk_Loop(AnimTracker *pTracker, DBOOL bLooping)
 {
 	if(bLooping)
 		pTracker->m_Flags |= AT_LOOPING;
@@ -3683,7 +3681,7 @@ void ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim)
 DDWORD ci_GetModelAnimation(HLOCALOBJ hObj)
 {
 	if(hObj && hObj->m_ObjectType == OT_MODEL)
-		return trk_GetCurAnim(&((ModelInstance*)hObj)->m_AnimTracker);
+		return trk_GetCurAnimIndex(&((ModelInstance*)hObj)->m_AnimTracker);
 
 	return (DDWORD)-1;
 }
@@ -3721,7 +3719,7 @@ DBOOL ci_GetModelLooping(HLOCALOBJ hObj)
 void ci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop)
 {
 	if(hObj && hObj->m_ObjectType == OT_MODEL)
-		trk_SetLooping(&((ModelInstance*)hObj)->m_AnimTracker, bLoop);
+		trk_Loop(&((ModelInstance*)hObj)->m_AnimTracker, bLoop);
 }
 
 

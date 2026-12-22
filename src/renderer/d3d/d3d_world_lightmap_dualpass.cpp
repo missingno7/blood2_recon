@@ -27,7 +27,6 @@
 #include "d3d_texture_types.h"
 #include "d3d_texture.h"
 
-struct RTexture_t;
 
 typedef char TLVertexSizeMustBe32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];

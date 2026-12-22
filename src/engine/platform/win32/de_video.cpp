@@ -61,34 +61,11 @@ BOOL vid_Init()
     return TRUE;
 }
 
-void vid_StopVideo()
-{
-    if (g_pSmack)
-    {
-        g_SmackClose(g_pSmack);
-        g_pSmack = NULL;
-    }
-    if (g_pVideoSurface)
-    {
-        g_pVideoSurface->Release();
-        g_pVideoSurface = NULL;
-    }
-    if (g_hSmackDLL)
-    {
-        FreeLibrary(g_hSmackDLL);
-        g_hSmackDLL = NULL;
-    }
-    g_pBackBuffer = NULL;
-}
+void vid_StopVideo();
 
 void vid_Term()
 {
     vid_StopVideo();
-}
-
-BOOL vid_IsVideoPlaying()
-{
-    return g_pSmack != NULL;
 }
 
 BOOL vid_StartVideo(char *filename, DWORD flags)
@@ -170,6 +147,31 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
     g_pBackBuffer = pBackBuffer;
     g_VideoFlags = flags;
     return TRUE;
+}
+
+void vid_StopVideo()
+{
+    if (g_pSmack)
+    {
+        g_SmackClose(g_pSmack);
+        g_pSmack = NULL;
+    }
+    if (g_pVideoSurface)
+    {
+        g_pVideoSurface->Release();
+        g_pVideoSurface = NULL;
+    }
+    if (g_hSmackDLL)
+    {
+        FreeLibrary(g_hSmackDLL);
+        g_hSmackDLL = NULL;
+    }
+    g_pBackBuffer = NULL;
+}
+
+BOOL vid_IsVideoPlaying()
+{
+    return g_pSmack != NULL;
 }
 
 // Client.exe 0x1d970 (555 bytes; OURS name): one video frame. When Smacker says it is time, decode into the

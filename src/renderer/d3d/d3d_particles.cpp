@@ -12,18 +12,18 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate, sb_Free
 #include "Dynarray.h"		// released StdLith header (Misc): CMoArray
+#include "r_console_vars.h"
 
 #define PARTICLE_INDEX_COUNT	0x300		// (ours) 128 quads, two triangles each
 #define PARTICLE_QUADS			(PARTICLE_INDEX_COUNT / 6)
 
 #define LTMAX(a, b)		((a) > (b) ? (a) : (b))
 
-class DObject;
 
 
 // The view state the draw code fills each frame (d3d.ren 0x1005255c; layout from the binary; names ours).
 
-extern int			g_CV_DrawParticles;		// 0x1004e17c "DrawParticles"
+
 
 #ifdef RENDERER_SOFT
 #include "../software/soft_particle_batch.h"

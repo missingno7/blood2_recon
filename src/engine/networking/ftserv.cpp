@@ -39,7 +39,6 @@
 #define TODO_RETURN             0
 #define TODO_REMOVEFILE         1
 
-struct FTServ_t;
 
 typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
 typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);

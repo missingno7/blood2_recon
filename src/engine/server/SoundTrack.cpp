@@ -15,6 +15,7 @@
 //   - Update: the position change is collected in a change-flag word and sent once (LT1 form).
 // Ours: the edits and comments.
 #include "servermgr_lt1.h"
+#include "interface_helpers.h"
 
 // LT1 spellings of the seed's Talon types (ours).
 #define LTBOOL      BOOL
@@ -22,7 +23,6 @@
 #define LTFALSE     FALSE
 #define LTNULL      NULL
 #define LTObject    DObject
-#define LTMIN(a, b) ((a) < (b) ? (a) : (b))
 #define CF_POSITION (1<<1)      // (ours: name; value 2 from Update, Shogo 2.2 debug build ORs 2 the same way)
 
 
@@ -124,7 +124,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	}
 
 	// Assign the id...
-	g_pServerMgr->m_ObjectMap[GetLinkID(m_pIDLink)].m_nRecordType = RECORDTYPE_SOUNDTRACK;
+	g_pServerMgr->m_ObjectMap[GetLinkID(m_pIDLink)].m_nRecordType = RECORDTYPE_SOUND;
 	g_pServerMgr->m_ObjectMap[GetLinkID(m_pIDLink)].m_pRecordData = this;
 
 	SetSoundTrackChangeFlags(g_pServerMgr, this, 3);

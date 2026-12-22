@@ -554,7 +554,7 @@ def libraries_for(module, folder, *, capture=False):
                 lib, delim, member = match[6].lower().partition(':')
                 if delim and member.endswith('.obj'):
                     want.add(lib + '.lib')
-    env = build.toolchain_env('msvc5_sp3', 'dx6sdk' if module in GAME else 'dx61sdk')
+    env = build.toolchain_env('msvc5_sp3', 'dx6sdk')
     directories = [Path(p) for p in env['LIB'].split(';') if p]
     rsp = folder.parent / 'link.rsp'
     if rsp.is_file():

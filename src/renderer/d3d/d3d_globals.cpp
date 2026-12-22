@@ -1,11 +1,10 @@
 // Blood II 2.1 Direct3D renderer data. RVAs refer to the read-only Blood II 2.1 d3d.ren.
 // The ViewParams_t members already have storage in common_draw.cpp.
 #include "r_common.h"
+#include "d3d_clip_api.h"
+#include "r_dynamic_light.h"
+#include "r_world.h"
 
-class TLVertex;
-struct DynamicLight_t;
-class DObject;
-struct VisitPVSRequest;
 
 LPDIRECT3DDEVICE3 g_pD3DDevice;       // OURS: owner unit unknown, address 0x53238
 int g_NormalTextureStage;           // owner unit unknown, address 0x5307c
@@ -28,8 +27,6 @@ float g_EnvUAdd;                     // owner unit unknown, address 0x52538
 float g_EnvVScale;                   // owner unit unknown, address 0x52530
 float g_EnvUScale;                   // owner unit unknown, address 0x5252c
 DynamicLight_t *g_VisibleLights[40]; // owner unit unknown, address 0x5293c
-int g_BitDepth;               // OURS: owner unit unknown, address 0x52c94
-int g_SurfaceMemoryCaps;                 // OURS: owner unit unknown, address 0x52c8c
 int g_bSinglePassLM;          // owner unit unknown, address 0x5321c
 LPDIRECT3DVIEWPORT3 g_pD3DViewport;   // OURS: owner unit unknown, address 0x53228
 int g_nVisibleLeaves;                // owner unit unknown, address 0x529f4

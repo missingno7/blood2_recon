@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "musicmgr.h"
-void con_PrintString(unsigned long, int, char *);
+#include "client_console.h"
 // What music_InitDriver returns (Jupiter musicdriver_status).
 #define MUSICDRIVER_OK					0
 #define MUSICDRIVER_CANTLOADLIBRARY		1

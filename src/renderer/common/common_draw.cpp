@@ -23,6 +23,8 @@
 #include "d3d_clip_state.h"
 #include "r_console_vars.h"
 #include "d3d_panning_sky.h"
+#include "r_clip_transform.h"
+#include "3d_ops.h"
 
 
 StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)
@@ -159,9 +161,6 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 // OURS: native camera reciprocal/trig constants have distinct data identities
 // from the existing common portal/perspective literal pool. Original names
 // and historical storage filename remain unknown; no placement is asserted.
-extern const float g_OURS_CameraReciprocal;
-extern const float g_OURS_CameraHalf;
-extern const float g_OURS_CameraHalfPi;
 int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
@@ -493,11 +492,10 @@ int g_nTextureUploadSaves;
 uint32 g_nVisibleLights;
 float g_TriAreaDrawn;
 DVector g_GlobalLightScale;
-extern int g_CV_LockPVS; // CV name/default confirmed from the shipping table; link address 0x10052bac.
+
 MainWorld *g_pMainWorld;
-struct SharedTexture;
 PanningSkyInfo *g_pPanningSkyInfo;
-class TLVertex; TLVertex *g_pClipVerts;
+ TLVertex *g_pClipVerts;
 int r_InitFrustrum(ViewParams_t *, float, float, float, float, float, float, float,
     float, float, float, float, DVector *, DRotation *);
 
@@ -723,7 +721,7 @@ void r_InitLitPolyList()
 	g_LitPolyHead = 0;
 	}
 
-void r_DrawCommonInit()
+void r_DrawCommonInit() // d3d.ren 2.1 RVA 0x13560.
 {
 	sb_Init2(&g_LightLinkBank, sizeof(LightLink), 64, 64);
 	sb_Init2(&g_LitPolyBank, sizeof(LitPoly_t), 64, 64);

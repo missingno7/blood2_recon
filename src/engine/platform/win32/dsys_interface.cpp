@@ -36,18 +36,15 @@
 #include "de_file.h"
 #include "dsys_interface.h"
 #include "shellbind.h"
+#include "client_console.h"
 
 
 
 void    obj_Init();
 void    obj_Term();
-void    packet_Init();
-void    packet_Term();
 int     ld_InitLeechBank();         // OURS (name): Server.dll 0x1a2f4
 int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a
 
-struct __HSCHELLMODULE;
-int     sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModule, int version, int *pVersion);
 
 
 #define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects
@@ -393,7 +390,6 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 
 // Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
 #define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
-void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         // 0x16bb0
 #include "render_hooks.h"
 #include "effects.h"
 
@@ -403,7 +399,6 @@ void    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         /
 #include "client_filemgr.h"
 DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
 
-struct __HSCHELLMODULE;
 #define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
 // shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
 // sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.

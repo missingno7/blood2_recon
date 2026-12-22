@@ -8,7 +8,6 @@
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
-struct Model;
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];

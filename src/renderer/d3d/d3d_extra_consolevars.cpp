@@ -18,9 +18,11 @@ typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3D
 // Console-variable links identified in the shipping 20-byte RConVar table.
 // These OURS ordinary owners use the measured defaults. RConVar link/table
 // source remains an explicit integration dependency; no fixed placement is used.
-extern float g_CV_Gamma; // Common convar provider owns native linked storage.
-extern int g_CV_FogColor[3]; // Common convar provider owns native linked storage.
-extern int g_CV_Dither; // Common convar provider owns native linked storage.
+
+
+
+
+
 
 // Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
 // are independent C++ variables, with no fixed addresses or placement rules.

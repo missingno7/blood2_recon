@@ -113,17 +113,13 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 
 #define CMSG_HELLO			35		// Talon's plus 30 (S_Net.cpp)
-#define MESSAGE_GUARANTEED	(1<<7)
 #define CMD_USERCOMMAND		(1<<0)
-#define MUSIC_IMMEDIATE		0
 #include "file_codes.h"
 
 #define MUSICDRIVER_CANTLOADLIBRARY		1	// (A) names
 #define MUSICDRIVER_INVALIDDLL			2
 #define MUSICDRIVER_INVALIDOPTIONS		3
 
-#define LOADWORLD_LOADWORLDOBJECTS		(1<<0)	// (A) names
-#define LOADWORLD_RUNWORLD				(1<<1)
 
 
 #define MAX_CLIENT_COMMANDS	255
@@ -147,8 +143,6 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 #include "clientshell_surface_sprite.h"
 
-struct Sprite_t;
-struct RenderStruct_t;
 struct CameraInstance_t;
 
 // The camera object (S type name; OURS: layout from cm_Render).
@@ -231,14 +225,6 @@ public:
 // Console variables (names: the Shogo Linux engine variable table, otherwise OURS after its entries).
 extern int		g_ScreenWidth;					// Client.exe 0x487798 "ScreenWidth" (A) name
 extern int		g_ScreenHeight;					// Client.exe 0x48779c "ScreenHeight" (A) name
-extern int		g_CV_ForceConsole;				// Client.exe 0x49025c "ForceConsole"
-extern int		g_CV_FullLightScale;			// Client.exe 0x490280 "FullLightScale" (A) name
-extern int		g_ClientSleepMS;				// Client.exe 0x4902bc "ClientSleepMS" (A) name
-extern int		g_bMusicEnable;					// Client.exe 0x48780c "MusicEnable" (A) name
-extern int		g_bSoundEnable;					// Client.exe 0x487810 "SoundEnable" (A) name
-extern int		g_bShowFPSCount;				// Client.exe 0x4902e8 "ShowFrameRate"
-extern float	g_CV_MaxFPS;					// Client.exe 0x490268 "MaxFPS"
-extern int		g_bDebugNumSounds;				// Client.exe 0x4902d4 "DebugNumSounds" (A) name
 #include "render_hooks.h"
 #include "engine_vars.h"
 extern float	g_FarZ;						// Client.exe 0x487790 "FarZ" (A) name
@@ -272,19 +258,16 @@ void		cf_OnConnect(ClientFileMgr_t *hFileMgr, CBaseConn *pConn);			// 0x4200 (S)
 void		cf_OnDisconnect(ClientFileMgr_t *hFileMgr);							// 0x4490 (S)
 void		c_InitConsoleCommands();											// 0x17c00 (S)
 void		c_TermConsoleCommands();											// 0x17c80 (S)
-BOOL		con_InitBare();														// 0x16210 (S)
 BOOL		con_Init(DRect *pRect, void (*fn)(char *pCommand), RenderStruct_t *pRender);	// 0x16350 (S)
-void		con_Draw();															// 0x167d0 (S)
-void		con_DrawSmall(int nLines);											// 0x16b90 (S)
-void		con_OnKeyPress(char key);											// 0x16d40 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);		// 0x16ca0 (S)
 #include "client_console.h"
 void		InitErrorLog();														// 0x23240 (S)
 void		TermErrorLog();														// 0x23290 (S)
 #include "effects.h"
+#include "input_bindings.h"
 void		vid_Term();															// 0x1d5e0 (OURS: name; the Smacker glue)
 BOOL		vid_Init();															// 0x1d5a0 (OURS: name)
-int			input_GetManager(InputMgr_t **ppMgr);									// 0x2fd90 (S)
+
 int			music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr);			// 0x3e7e0 (S)
 void		cm_FreeSharedTextures(CClientMgr *pClientMgr);						// 0x20c0 (S)
 #include "clientmgr_utils.h"

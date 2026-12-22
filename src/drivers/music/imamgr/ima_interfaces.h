@@ -161,7 +161,7 @@
 	// The interface identifiers of the SDK header, in its order: ima.dll 0xb110..0xb30f, and the same 31 values in
 	// IMUSIC25.DLL, IMRT25.DLL and MSYNTH25.DLL. Names are OURS except IID_IReferenceClock (DirectShow) and
 	// IID_IAANotifySink (the one that the notify sink answers); a name with a number stands for an interface that
-	// ima.dll never asks for. ImaMgr.cpp defines INITGUID and so holds the values.
+	// ima.dll never asks for. ImaGuids.cpp defines INITGUID and so holds the values.
 	DEFINE_GUID(IID_IAAInterface3F,	0xbce4cc3f, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);
 	DEFINE_GUID(IID_IAAInterface4E,	0xbce4cc4e, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);
 	DEFINE_GUID(IID_IAAMIDIOut,	0xbce4cc43, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);	// asked of the real-time object

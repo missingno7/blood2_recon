@@ -17,4 +17,6 @@ void r_DrawTRWC(EdgeCoord_t *, int, int, WORD, uint8, int, ScanInfo_t *);
 void r_DrawFRW(EdgeCoord_t *, int, int, WORD, uint8, int, ScanInfo_t *);
 void r_RasterizePoly(TLVertex *, int, WORD, uint8, int, ScanFunc);
 
+extern int g_nStippleShift;
+
 #endif

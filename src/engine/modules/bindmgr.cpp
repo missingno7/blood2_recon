@@ -20,7 +20,7 @@
 typedef void (*SetInstanceHandleFn)(void *handle);
 
 
-int bm_BindModule(char *pModuleName, __HBINDMODULE **ppModule)
+int bm_BindModule(const char *pModuleName, __HBINDMODULE **ppModule)
 {
 	HINSTANCE hInstance;
 	WinBind *pBind;
@@ -87,7 +87,7 @@ DRESULT bm_GetInstanceHandle(__HBINDMODULE *hModule, void **pHandle)
 	return DE_OK;
 }
 
-void* bm_GetFunctionPointer(__HBINDMODULE *hModule, char *pFunctionName)
+void* bm_GetFunctionPointer(__HBINDMODULE *hModule, const char *pFunctionName)
 {
 	WinBind *pBind = (WinBind*)hModule;
 

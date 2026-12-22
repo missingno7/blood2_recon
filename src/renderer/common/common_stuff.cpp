@@ -20,6 +20,9 @@ HWND g_hWnd;
 int g_bRunWindowed;
 int g_bSoftware; // native software-mode flag (original Linux g_bSoftware), initial0.
 uint32 g_ScreenWidth, g_ScreenHeight;
+// d3d_Init sets both before device creation in either renderer.
+int g_BitDepth;          // soft 0x3bb34, d3d 0x52c94
+int g_SurfaceMemoryCaps; // soft 0x3bb2c, d3d 0x52c8c
 // Genuine sibling int scale state, initialized by common_init and read by SwapBuffers.
 int g_ScreenScaleX, g_ScreenScaleY;
 int g_BufferFormat; // native DWORD 5-5-5 format result, initial0, set by common_init.
@@ -40,7 +43,7 @@ struct RConVar
 #endif
 
 extern RConVar g_ConVars[NUM_RCONVARS];
-extern int g_CV_RenderDebug;			// d3d.ren 0x10052b68, soft.ren 0x1003ba08: AddDebugMessage threshold
+
 void r_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
 
 void *dalloc(unsigned long size)

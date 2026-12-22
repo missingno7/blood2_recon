@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / 'tools' / 'restore')]
 import correspondence as C
 import type_layouts as T
-import restore, words
+import funcorder, restore, words
 
 
 class Names(unittest.TestCase):
@@ -58,6 +58,15 @@ public:
 class Words(unittest.TestCase):
     def test_comment_lines(self):
         self.assertEqual(list(words.comments('int a; // Get the goods..\n/* one\n * Two words here\n */\n// -----\n')), ['get the goods..', 'two words here'])
+
+
+class FunctionOrder(unittest.TestCase):
+    def test_only_undocumented_ordinary_inversions_count(self):
+        symbols = ['first', 'folded', '_$E12', 'moved', 'last']
+        addresses = dict(zip(symbols, [20, 1, 2, 10, 30]))
+        self.assertEqual(funcorder.differences(symbols, addresses, {1}), [('first', 20)])
+        reasons = {('moved', 10): 'Measured declaration-order regression.'}
+        self.assertEqual(funcorder.differences(symbols, addresses, {1}, reasons), [])
 
 
 if __name__ == '__main__':

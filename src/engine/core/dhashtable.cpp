@@ -239,7 +239,7 @@ static inline int hs_CompareKeys(HashTable_t *pTable, char *pKey1, char *pKey2, 
 }
 
 
-static DDWORD hs_GetMapEntryIndex(HashTable_t *pTable, const void *pKey, DDWORD keyLen)
+static DDWORD hs_GetMapEntryIndex(HashTable_t *pTable, void *pKey, DDWORD keyLen)
 {
 	DDWORD sum;
 

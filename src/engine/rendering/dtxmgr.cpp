@@ -10,6 +10,7 @@
 #include "dstream.h"
 #include "dlink.h"
 #include <string.h>
+#include "render_hooks.h"
 
 
 #define CURRENT_DTX_VERSION -2
@@ -40,9 +41,6 @@ struct TextureMipData {
  DDWORD m_Width,m_Height,m_Pitch;
  DBYTE *m_Data,*m_AlphaMask;
 };
-struct DEPalMgr_t;
-struct DEPalette_t;
-struct SharedTexture;
 #include "palette_lt1.h"
 struct TextureData_t {
  DDWORD m_ResType;

@@ -321,14 +321,13 @@ typedef struct PropEntry_t
 #define CFLAG_CLIENTINFOMASK    (CIF_FULLRES|CIF_SENDCOBJROTATION|CIF_FORCENEXTUPDATE)
 #define CFLAG_VIRTUAL				(1<<6)
 
-#define MO_SETCHANGEFLAG	(1<<1)
 
 #define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (as s_record.cpp)
 #define SIFLAG_CACHING          (1<<4)
 
 // Inline helpers (Shogo Linux ToModel cast; the tracker's current animation index and looping flag;
-// OURS: IsObjectInBsp, trk_SetLooping's name).
-inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)
+// OURS: IsObjectInBsp).
+inline void trk_Loop(AnimTracker *pTracker, DBOOL bLooping)
 {
     if(bLooping)
 				pTracker->m_Flags |= AT_LOOPING;
@@ -337,7 +336,7 @@ inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)
 }
 
 inline ModelInstance* ToModel(DObject *pObj)    {return (ModelInstance*)pObj;}
-inline DDWORD trk_GetCurAnim(AnimTracker *pTracker) {return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}
+inline DDWORD trk_GetCurAnimIndex(AnimTracker *pTracker) {return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}
 inline DBOOL IsObjectInBsp(DObject *pObj)       {return pObj->m_pBspLinks != NULL;}
 
 // ---------------------------------------------------------------------------------------------
@@ -2890,7 +2889,7 @@ static void si_SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim)
     if(pObj->m_ObjectType == OT_MODEL)
 		{
         pTracker = &ToModel(pObj)->m_AnimTracker;
-        if(hAnim != trk_GetCurAnim(pTracker))
+        if(hAnim != trk_GetCurAnimIndex(pTracker))
         {
             trk_SetCurAnim(pTracker, hAnim, (pObj->m_Flags & FLAG_ANIMTRANSITION) != 0);
 		SetObjectChangeFlags(g_pServerMgr, pObj, CF_MODELINFO);
@@ -2904,7 +2903,7 @@ static HMODELANIM si_GetModelAnimation(HOBJECT hObj)
     if(pObj->m_ObjectType == OT_MODEL)
     {
         AnimTracker *pTracker = &ToModel(pObj)->m_AnimTracker;
-        return trk_GetCurAnim(pTracker);
+        return trk_GetCurAnimIndex(pTracker);
     }
 
     return (HMODELANIM)-1;
@@ -2949,7 +2948,7 @@ static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)
         pTracker = &ToModel(pObj)->m_AnimTracker;
         if(((pTracker->m_Flags & AT_LOOPING) != 0) != (bLoop != 0))
 	{
-            trk_SetLooping(pTracker, bLoop);
+            trk_Loop(pTracker, bLoop);
 		SetObjectChangeFlags(g_pServerMgr, pObj, CF_MODELINFO);
 			}
 		}

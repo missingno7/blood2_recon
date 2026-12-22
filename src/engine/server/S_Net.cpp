@@ -846,7 +846,7 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
         // Pull the sound track info out of the message...
         objectID = pPacket->ReadWord();
 		pRecord = sm_FindRecord(pServerMgr, objectID);
-        if(!pRecord || pRecord->m_nRecordType != RECORDTYPE_SOUNDTRACK)
+        if(!pRecord || pRecord->m_nRecordType != RECORDTYPE_SOUND)
 			continue;
 
 		pSoundTrack = (CSoundTrack*)pRecord->m_pRecordData;

@@ -28,7 +28,6 @@
 #include "client_console.h"
 #include "engine_vars.h"
 #include "input_bindings.h"
-struct FileIdentifier_t;
 struct ConsoleInputView {
     unsigned char beforeScale[0x30];
     BOOL (*ScaleTrigger)(InputMgr_t *,char *,char *,float,float,float,float);
@@ -50,7 +49,6 @@ CClientMgr *g_pClientMgr2;
 extern int g_ScreenWidth;
 extern int g_ScreenHeight;
 extern void con_Printf(uint32 color, int bLine, char *pMsg, ...);
-extern DEEngineVar *GetEngineVars();
 extern DRESULT cm_StartRenderFromGlobals(CClientMgr *);
 extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
@@ -62,7 +60,6 @@ extern DECommandStruct g_LTCommandStructs[30];
 #define NUM_SAVEFNS 2
 #define NUM_COMMANDSTRUCTS 30
 
-void c_CommandHandler(char *);
 void _AddSoftSkyTexture(CClientMgr *,int,char *,char *);
 void con_DoWorldCommand(char *pWorldName, char *pRecordFilename);
 
@@ -240,6 +237,22 @@ void con_RangeBind( int argc, char *argv[] )
 			}
 		}
 	}
+}
+
+// Body is ours.
+// AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
+// Client.exe 0x17490 (command table entry "Scale").
+void con_Scale(int argc, char **argv)
+{
+    if(argc >= 3)
+    {
+        if(!INPUTEX->ScaleTrigger(INPUTMGR, argv[0], argv[1], (float)atof(argv[2]),
+                                 0.0f, 0.0f, 0.0f))
+        {
+            con_Printf(CONRGB(255,255,255), 1, "Error finding device: %s, trigger: %s",
+                       argv[0], argv[1]);
+        }
+    }
 }
 
 // Seed function: con_RangeScale from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
@@ -461,7 +474,6 @@ void con_SoftSky(int argc, char *argv[])
 }
 
 // Target helper at RVA 0x17a70; native name is supported by the Shogo Mac sibling symbol.
-extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 void _AddSoftSkyTexture(CClientMgr *pClientMgr, int nIndex, char *pTexture, char *pSuffix)
 {
     char filename[256];
@@ -556,7 +568,6 @@ void c_CommandHandler(char *pCommand)
 }
 
 // Native 30-entry registration table; aliases retained, separate-owner handlers remain dependencies.
-extern void con_Scale(int,char **);
 DECommandStruct g_LTCommandStructs[30] = {
     {"BlastServer",con_BlastServer,0},
     {"ListInputDevices",con_ListInputDevices,0},
@@ -590,19 +601,3 @@ DECommandStruct g_LTCommandStructs[30] = {
     {"ShowInputDevices",con_ShowInputDevices,0},
 };
 LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
-
-// Body is ours.
-// AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
-// Client.exe 0x17490 (command table entry "Scale").
-void con_Scale(int argc, char *argv[])
-{
-    if(argc >= 3)
-    {
-        if(!INPUTEX->ScaleTrigger(INPUTMGR, argv[0], argv[1], (float)atof(argv[2]),
-                                 0.0f, 0.0f, 0.0f))
-        {
-            con_Printf(CONRGB(255,255,255), 1, "Error finding device: %s, trigger: %s",
-                       argv[0], argv[1]);
-        }
-    }
-}

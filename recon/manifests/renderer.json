@@ -489,6 +489,11 @@
      "r_InitObjectQueues": "0x18900",
      "r_InitObjectModules": "0x18920"
     }
+   },
+   "defines": {
+    "soft.ren@sdk24.2a": [
+     "SOFT_SDK242"
+    ]
    }
   },
   {
@@ -1249,13 +1254,6 @@
     "soft.ren"
    ],
    "_doc": "Storage measured at soft renderer relocation targets and in Shogo's software symbols."
-  },
-  {
-   "source": "src/renderer/software/soft_handlers.cpp",
-   "modules": [
-    "soft.ren"
-   ],
-   "_doc": "Software handler table, soft.ren 0x379e0."
   },
   {
    "source": "src/renderer/software/soft_stubs.cpp",

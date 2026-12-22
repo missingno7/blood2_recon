@@ -812,14 +812,14 @@ class PacketLenRestore
 public:
 	PacketLenRestore()
 	{
-		m_Pos = m_DataLen = 0;
+		m_Pos = m_Len = 0;
 		m_pPacket = NULL;
 	}
 
 	BOOL Init(CPacket *pPacket)
 	{
 		m_pPacket = pPacket;
-		m_DataLen = pPacket->m_Len;
+		m_Len = pPacket->m_Len;
 		m_Pos = pPacket->m_ReadWritePos;
 		return TRUE;
 	}
@@ -828,13 +828,13 @@ public:
 	{
 		if(m_pPacket)
 		{
-			m_pPacket->m_Len = (D_WORD)m_DataLen;
+			m_pPacket->m_Len = (D_WORD)m_Len;
 			m_pPacket->m_ReadWritePos = (D_WORD)m_Pos;
 		}
 	}
 
 	CPacket	*m_pPacket;
-	DDWORD	m_DataLen, m_Pos;
+	DDWORD	m_Len, m_Pos;
 };
 
 

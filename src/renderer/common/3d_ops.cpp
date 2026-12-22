@@ -16,7 +16,7 @@
 #include "r_world.h"
 #include <math.h>
 
-extern int				g_CV_LightModels;				// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)
+
 
 void r_CalcLightAdd(DObject *pObject, DVector *pLightAdd)
 {

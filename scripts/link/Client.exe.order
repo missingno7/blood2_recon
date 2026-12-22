@@ -40,7 +40,7 @@ effects.obj # 0x22aa0
 engine_vars.obj # 0x23180
 errorlog.obj # 0x23200
 ftclient.obj # 0x232c0
-ftserv.obj # 0x23730
+ftserv.obj # 0x23730. WriteType(unsigned long) follows at 0x23f70 but our copy differs.
 fullintersectline.obj # 0x240c0
 game_serialize.obj # 0x25710
 gamemath.obj # 0x27220
@@ -76,7 +76,7 @@ polygrid.obj # 0x43b80
 predict.obj # 0x43d20
 ratetracker.obj # 0x443d0
 render.obj # 0x44450
-s_client.obj # 0x45860
+s_client.obj # 0x45860. Its matching WriteType copy cannot place this entire unit at 0x23f70.
 s_concommand.obj # 0x49320
 s_net.obj # 0x49a40
 s_object.obj # 0x4c120

@@ -13,7 +13,6 @@
 
 int d3d_SetTexturePolygon(_SLPolygon *, SharedTexture *, int, int);
 extern StructBank g_SLPolygonStructBank;
-void SLPolygonInit(_SLPolygon *,int);
 void r_SoftLightVerts(WorldPoly_t *,TLVertex *,int);
 int r_SelectMipmap(TLVertex *,int);
 

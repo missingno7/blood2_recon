@@ -8,8 +8,8 @@
 // 5-5-5 / 5-6-5 screen format test instead of a PFormat, the StructBank set up in Init and freed in FreeDDraw, no
 // renderer version word, no window clamping. Names: the Talon/Jupiter ones where the function exists there
 // (d3d_Init, d3d_Term, d3d_GetHook, d3d_IsNullRenderOn, d3d_ListDevices, d3d_FreeDDraw), else ours.
-// Compiled -O1 -Qip (both builds). Measured source facts: the Talon order of the definitions (FreeDeviceList and FindDevice
-// are inlined into Term / GetSupportedModes / Init, Init calls IsNullRenderOn); IsNullRenderOn is Jupiter's
+// Compiled -O1 -Qip (both builds). Order from both images (see link_layout.md). FreeDeviceList and FindDevice
+// are inlined into Term / GetSupportedModes / Init, Init calls IsNullRenderOn; IsNullRenderOn is Jupiter's
 // `return !!...` (the `!= 0.0f` form gets inlined into Init, unlike the binary); GetSurfaceFormat gets -Qip's register
 // entry; Intel emits the independent global stores at the top of Init in reverse statement order.
 #include "r_slots.h"
@@ -21,8 +21,6 @@
 // StdLith (linked from StdLith.lib: sb_Term 0x10041140; sb_Init2 0x100410d0)
 #include "StdLithDefs.h"
 #include "struct_bank.h"
-int		sb_Init2(StructBank *pBank, unsigned long structSize, unsigned long cacheSize, unsigned long nPreallocations);
-void	sb_Term(StructBank *pBank);
 
 // One enumerated DirectDraw device (dalloc(0xec) by the enumeration callback, d3d.ren 0x35fcc): linked into
 // g_DeviceList through its own DLink (m_Link.m_pData points to the node).
@@ -54,7 +52,6 @@ void	r_InternalTermExtra();					// 0x1001ced0 (d3d_init)
 void	r_TermExtra();					// 0x1001cf90 (d3d_init)
 int		r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit);	// 0x1001d210 (d3d_init)
 int		r_PostInitializeDevice();				// 0x1001d180 (d3d_init)
-int		d3d_IsNullRenderOn();
 
 DECLARE_DLINK(g_DeviceList)
 
@@ -70,6 +67,11 @@ void d3d_FreeDeviceList()
 		pCur = pNext;
 	}
 	dl_TieOff(&g_DeviceList);
+}
+
+int d3d_IsNullRenderOn()
+{
+	return !!g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("nullrender"));
 }
 
 void d3d_ListDevices()
@@ -88,36 +90,6 @@ void* d3d_GetHook(char *pName)
 		return g_pOffscreen;
 	else
 		return 0;
-}
-
-// Is the surface's pixel format 5-5-5 or 5-6-5 (the only 16-bit formats the renderer draws to)?
-int d3d_GetSurfaceFormat(LPDIRECTDRAWSURFACE4 pSurface, int *pb555)
-{
-	DDPIXELFORMAT format;
-	WORD nRBits, nGBits, nBBits;
-
-	memset(&format, 0, sizeof(format));
-	format.dwSize = sizeof(format);
-	pSurface->GetPixelFormat(&format);
-
-	nRBits = (WORD)r_GetBitCount(format.dwRBitMask);
-	nGBits = (WORD)r_GetBitCount(format.dwGBitMask);
-	nBBits = (WORD)r_GetBitCount(format.dwBBitMask);
-
-	if(nRBits == 5 && nGBits == 5 && nBBits == 5)
-	{
-		*pb555 = 1;
-		return 1;
-	}
-	else if(nRBits == 5 && nGBits == 6 && nBBits == 5)
-	{
-		*pb555 = 0;
-		return 1;
-	}
-	else
-	{
-		return 0;
-	}
 }
 
 void d3d_FreeDDraw()
@@ -172,6 +144,36 @@ void d3d_Term()
 	d3d_FreeDeviceList();
 	r_TermExtra();
 	d3d_FreeDDraw();
+}
+
+// Is the surface's pixel format 5-5-5 or 5-6-5 (the only 16-bit formats the renderer draws to)?
+int d3d_GetSurfaceFormat(LPDIRECTDRAWSURFACE4 pSurface, int *pb555)
+{
+	DDPIXELFORMAT format;
+	WORD nRBits, nGBits, nBBits;
+
+	memset(&format, 0, sizeof(format));
+	format.dwSize = sizeof(format);
+	pSurface->GetPixelFormat(&format);
+
+	nRBits = (WORD)r_GetBitCount(format.dwRBitMask);
+	nGBits = (WORD)r_GetBitCount(format.dwGBitMask);
+	nBBits = (WORD)r_GetBitCount(format.dwBBitMask);
+
+	if(nRBits == 5 && nGBits == 5 && nBBits == 5)
+	{
+		*pb555 = 1;
+		return 1;
+	}
+	else if(nRBits == 5 && nGBits == 6 && nBBits == 5)
+	{
+		*pb555 = 0;
+		return 1;
+	}
+	else
+	{
+		return 0;
+	}
 }
 
 static D3DDeviceNode* d3d_FindDevice(char *pName)
@@ -328,12 +330,6 @@ Found:
 	g_pStruct->m_Width /= g_ScreenScaleX;
 	g_pStruct->m_Height /= g_ScreenScaleY;
 	return 0;
-}
-
-
-int d3d_IsNullRenderOn()
-{
-	return !!g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("nullrender"));
 }
 
 HRESULT WINAPI d3d_EnumModesCallback(LPDDSURFACEDESC2 pDesc, LPVOID pUser)

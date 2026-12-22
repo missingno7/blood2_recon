@@ -32,7 +32,7 @@ public:
 
 	DDWORD				m_Flags;		// 0x00 bit 0: on the waiting list
 	int					m_AllocedLen;	// 0x04
-	int					m_DataLen;		// 0x08
+	int					m_Len;		// 0x08
 	DBYTE				*m_Data;		// 0x0c
 	CPacketHolder		*m_pPrev;		// 0x10 waiting list
 	CPacketHolder		*m_pNext;		// 0x14
@@ -130,7 +130,7 @@ CLocalDriver::CLocalDriver()
 
 	memset(&m_PacketHead, 0, sizeof(m_PacketHead));
 	m_PacketHead.m_pNextFree = &m_PacketHead;
-	m_PacketHead.m_DataLen = -1;
+	m_PacketHead.m_Len = -1;
 	m_PacketHead.m_AllocedLen = -1;
 	m_PacketHead.m_Flags = 2;
 
@@ -253,8 +253,8 @@ BOOL CLocalDriver::GetPacket(CPacket *pPacket)
 
 	// Here's your packet...
 	pDest = pPacket->m_Data.GetArray();
-	memcpy(pDest, pHolder->m_Data, pHolder->m_DataLen);
-	pPacket->m_Len = (WORD)pHolder->m_DataLen;
+	memcpy(pDest, pHolder->m_Data, pHolder->m_Len);
+	pPacket->m_Len = (WORD)pHolder->m_Len;
 
 	// Here's who sent it...
 	pPacket->m_pSender = m_pBaseConn;
@@ -340,7 +340,7 @@ void CLocalDriver::RecvPacket(void *pData, DDWORD len)
 	}
 
 	memcpy(pHolder->m_Data, pData, len);
-	pHolder->m_DataLen = len;
+	pHolder->m_Len = len;
 
 	// Put it at the end of the waiting list.
 	pTail = m_Waiting.m_pPrev;

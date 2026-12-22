@@ -16,8 +16,6 @@
 #include "stringmgr.h"
 #include "shellbind.h"
 
-struct __HSCHELLMODULE;
-class __HBINDMODULE;
 
 
 CLMessageHelper::CLMessageHelper(CClientMgr *pClientMgr)

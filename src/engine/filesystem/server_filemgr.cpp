@@ -18,8 +18,6 @@
 
 #define MAX_FILETREES_TO_SEARCH 30
 
-struct FTServ_t;
-struct FileEntry_t;
 #include "impl_common.h"
 
 

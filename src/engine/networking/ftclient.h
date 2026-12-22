@@ -22,4 +22,10 @@ struct FTCInitStruct_t
     CBaseConn *m_ConnID;
 };
 
+extern FTClient_t *ftc_Init(FTCInitStruct_t *pInit);
+extern void ftc_Term(FTClient_t *hClient);
+extern void *ftc_GetUserData1(FTClient_t *hClient);
+
+extern void ftc_SetUserData1(FTClient_t *hClient, void *pUserData);
+
 #endif

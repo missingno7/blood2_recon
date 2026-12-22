@@ -14,7 +14,6 @@
 #include "d3d_line_clipper.h"
 #include <stddef.h>
 
-class DObject;
 
 typedef char OursViewParams_ViewOffset[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
 typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXScale) == 0x21c) ? 1 : -1];
@@ -22,7 +21,6 @@ typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXSca
 
 #ifdef D3D_SDK242
 // The SDK build shares this inline copy with r_DrawPolyGrid (0x248a0).
-struct RTexture_t;
 inline void r_DisableTexture()
 {
     if (g_CurTex[g_NormalTextureStage])

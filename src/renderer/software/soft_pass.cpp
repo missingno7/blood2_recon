@@ -8,6 +8,8 @@
 #include "r_scene.h"
 #include "r_world_geometry.h"
 #include "3d_ops.h"
+#include "r_object_queues.h"
+#include "r_lit_polys.h"
 
 CSLEdgeTable *g_pEdgeTable;
 // Exit callbacks of the two objects: soft.ren 0x15d10 and 0x15d20.
@@ -15,15 +17,11 @@ CSLRenderer g_slRenderer;
 CPolyRasterize g_polyRasterize;
 
 void r_UpdateBrightScale();
-void r_InitObjectQueues();
 void r_InitSkyClipperPolies();
-void r_InitLitPolyList();
 void r_InitWorldModelList();
 void r_TagVisibleLeaves();
 void r_RenderWorldModelList();
 void r_TermWorldModelList();
-void r_FlushObjectQueues();
-void r_ClearLitPolyList();
 
 void r_RouteWorldPoly(WorldPoly_t *poly)
 {

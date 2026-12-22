@@ -39,4 +39,9 @@ void r_SetSinglePassLMStates(); // d3d.ren 2.1 RVA 0x3e0a0 (glx.ren: r_SetSingle
 void d3d_SetTextureStates2D(); // d3d.ren 2.1 RVA 0x16750.
 int r_GetBitCount(unsigned long mask);
 
+void	r_TermTextureManager();  // 0x100218e0 (d3d_texture)
+void	d3d_ClearTextureUploadStats();  // 0x10021e60 (d3d_texture)
+void	d3d_ShowTextureUploadStats();  // 0x10021e80 (d3d_texture)
+int		r_InitTextureManager();  // 0x100225c0 (d3d_texture)
+
 #endif

@@ -18,11 +18,6 @@
 #define ASSERT(exp)
 #include "Dynarray.h"
 
-class DObject;
-struct WorldBsp_t;
-struct Node_t;
-struct SharedTexture;
-struct RTexture_t;
 #include "lt1_particle.h"
 #include "client_de.h"      // PS_SHADOWS
 #include "lt1_segment_query.h"

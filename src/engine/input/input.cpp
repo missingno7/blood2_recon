@@ -17,6 +17,8 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "GoodLinkList.h"
+#include "de_codes.h"
+#include "lasm.h"
 struct ActionDef {
     int m_ActionCode;
     char m_ActionName[32];
@@ -45,7 +47,6 @@ struct TriggerAction;
 // concommand.h owns DECommandVar_t. Importing it in this DirectInput unit
 // exposes conflicting prerequisites and declarations from the console interface.
 struct DECommandVar_t { char m_Buffer[16]; char *pVarName,*pStringVal; float floatVal; void *hElement; unsigned long m_VarFlags; };
-struct ConsoleState_t;
 DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
 void cc_SetConsoleVariable(ConsoleState_t*,char*,char*);
 void cc_HandleCommand(ConsoleState_t*,char*);
@@ -189,7 +190,6 @@ typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128
 #define CONTROLTYPE_KEY 9
 #define CONTROLTYPE_POV 10
 #define MAX_ACTIONNAME_LEN 30
-#define LT_OK 0
 #define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 #define LTLERP(a,b,t) ((a)+((b)-(a))*(t))
 #define SAFE_STRCPY(d,s) {strncpy(d,s,sizeof(d)-1); (d)[sizeof(d)-1]=0;}
@@ -207,7 +207,6 @@ int input_ClearBindings(InputMgr_t*,char*,char*);
 int input_AddBinding(InputMgr_t*,char*,char*,char*,float,float);
 int input_ScaleTrigger(InputMgr_t*,char*,char*,float,float,float,float);
 void input_ReadInput(InputMgr_t*,unsigned char*,float[3]);
-void input_SaveBindings(FILE*);
 static DeviceBinding *input_GetDeviceBindings(unsigned long);
 static void input_FreeDeviceBindings(DeviceBinding*);
 static int input_StartDeviceTrack(InputMgr_t*,unsigned long,unsigned long);

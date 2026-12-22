@@ -28,7 +28,6 @@
 #include <math.h>
 #include <stddef.h>
 
-struct SharedTexture;
 
 // OURS view of ViewParams_t: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
 // (+0x21c..+0x230).

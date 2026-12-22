@@ -24,7 +24,6 @@
 // ProcessPolyGrid (here in d3d_objectqueues.cpp), the queue drawers, r_DrawPolyGrid (0x2a360 / 0x2a36c), its helpers
 // 0x2c850, 0x2c990, 0x2cad0, r_TransformPoints 0x2cbd0, Term and Init.
 
-struct SharedTexture;
 // The current frame of the grid's texture sprite (engine: SpriteTracker_t, engine/effects/sprite_lt1.h).
 struct SpriteEntry_t
 {

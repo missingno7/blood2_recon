@@ -6,6 +6,7 @@
 #include "r_object_queues.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
+#include "soft_polyraster.h"
 
 extern uint32 g_dwScreenWidthFixed;
 
@@ -117,7 +118,6 @@ void CSLRenderer::ProcessScanline(CSLActiveEdgeTable *active,int y)
 
 
 
-extern uint32 g_dwTChunkLookupY[15][256], g_dwTChunkLookupX[256];
 
 // ELF 29be4, Mac e880. Four depths per iteration, then up to three more.
 inline void CSLRenderer::WriteZBuffer(int start,int count,int depthStep,uint32 depth)

@@ -13,8 +13,8 @@ layout. Extract the tool media separately from the checkout.
 | `msvc5_sp3` | Visual C++ 5.0 Professional [base media](https://archive.org/details/microsoft-visual-c-plus-plus-1997) | `3328b827ad403957b6b621bffb9d9619e1407950c52d4663e4c9d0315291a1aa` |
 | `msvc5_sp3` | Overlay Visual Studio 97 SP3 [X03-50158](https://archive.org/details/Microsoft_Visual_Studio_97_Service_Pack_3_X03-50158_1997) | `23cacc6604150cb45cce4fb18ac3735e49e6505ce6e848a0ee8a9c72634032da` |
 | `intel_cc_3.0_p98309` | Intel C/C++ 3.0, P98309.EXE from the [Intel May 1999 support CD](https://archive.org/details/Intel_Technologies_Developers_Insight_CD-ROM_May_1999) | `dfb09cd09bad8820c6cf8ee7bb9f5415bc14bb703d5e76b9a17371ce1ac6456b` |
-| `dx6sdk` | [DirectX 6.0 SDK](https://archive.org/details/dx-6-sdk), game modules | `f592938992031fd0e68ecd34211b0c14f902ac3b346a50720ba16b3e12245abe` |
-| `dx61sdk` | [DirectX 6.1 SDK Gold](https://archive.org/details/ms-dx61-sdk), engine links | `c327a81858ef0356cd26f7d0d86e3bfadfa069422743ff30238d4f8e4295e791` |
+| `dx6sdk` | [DirectX 6.0 SDK](https://archive.org/details/dx-6-sdk), game modules and all links | `f592938992031fd0e68ecd34211b0c14f902ac3b346a50720ba16b3e12245abe` |
+| `dx61sdk` | [DirectX 6.1 SDK Gold](https://archive.org/details/ms-dx61-sdk), headers for the engine and renderers | `c327a81858ef0356cd26f7d0d86e3bfadfa069422743ff30238d4f8e4295e791` |
 
 | Installed component | Version | SHA-256 |
 |---|---|---|

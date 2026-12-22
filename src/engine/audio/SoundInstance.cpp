@@ -5,7 +5,6 @@
 #include "bdefs.h"
 #include "dlink.h"
 #include "object_bank.h"
-class DStream;
 
 
 #include "servermgr_lt1.h"
@@ -35,7 +34,7 @@ public:
 };
 static ObjectBank<CStreamingData> g_StreamingDataBank(8,8);
 
-// The object map record of a server-named sound. OURS: name (as shellnet.cpp).
+// The object map record of a server-named sound.
 #define RECORDTYPE_SOUND	2
 
 static void AILCALL SoundInstanceEndOfSample(HSAMPLE hSample)

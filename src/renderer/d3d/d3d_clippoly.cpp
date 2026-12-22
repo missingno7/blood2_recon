@@ -6,13 +6,11 @@
 #include "r_world_geometry.h"
 #include <math.h>
 
-class TLVertex;
 
 // A world polygon (only what is used here; the layout of soft_device.cpp / docs/seed_pass/renderer.md A07).
 
 
 #include "d3d_gouraud_light_api.h"
-#define D3D_WORLDPOLY_FN inline
 
 // OURS: this unit's view of the 0x20-byte TLVertex (3d_ops.h layout).
 

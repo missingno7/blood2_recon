@@ -9,7 +9,6 @@
 // (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
 #include "d3d_render_states.h"
 
-class DObject;
 
 void d3d_DrawSolidModels()
 {

@@ -15,7 +15,198 @@ static const int NUM_CFM_SERVER_FILES = 100;
 #include "bdefs.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
-extern void ftc_Term(struct FTClient_t *);
+
+
+static const int NUM_HASHED_IDENTIFIERS = 200;
+
+
+// The target's file-transfer init payload is 0x1c bytes; callback pointers occupy +0x00..+0x10,
+// CNetMgr* is +0x14, CBaseConn* is +0x18. The target's ftc_Init name evidence spells the type
+// FTCInitStruct_t. Callback field names beyond m_NewFile are sibling-source names.
+#include "ftclient.h"
+
+extern void ftc_ProcessPacket(FTClient_t *hClient, CPacket *pPacket);
+
+void cf_OnDisconnect(ClientFileMgr_t *);
+ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *, char *);
+static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *, unsigned short);
+static int cf_OnFileDone(FTClient_t *);
+static int cf_OnNewFile(FTClient_t *, char *, unsigned long, unsigned long);
+
+void FormatFilename(const char *pFilename, char *pOut, int outLen)
+{
+    strncpy(pOut, pFilename, outLen);
+    pOut[outLen - 1] = 0;
+    _strupr(pOut);
+    while (*pOut != 0) {
+        if (*pOut == '/')
+            *pOut = '\\';
+        ++pOut;
+    }
+}
+
+// Native Client.exe 0x4060, 224 bytes: cf_Init(CClientMgr*). The new-expression runs the implicit
+// ClientFileMgr_t constructor (CStringHolder, then two ObjectBank ctors = sb_Init cache 32), as seed.
+ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
+{
+    ClientFileMgr_t *pMgr;
+    unsigned long i;
+
+    pMgr = new ClientFileMgr_t;
+
+    pMgr->m_hCacheTree = 0;
+    pMgr->m_hFTClient = 0;
+    pMgr->m_Strings.SetAllocSize(0x1000);
+
+    // ObjectBank::Init(64/128, 1024) = sb_Term2(bCheckObjects=1), then sb_Init2 (seed form; native 0x4060).
+    pMgr->m_FileIdentifierBank.Init(64, 1024);
+    pMgr->m_ServerFileBank.Init(128, 1024);
+
+    for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
+        dl_TieOff(&pMgr->m_ServerFiles[i]);
+
+    // m_FileTrees is tied off by hand: Client.exe stores prev, then m_pClientMgr, then next.
+    pMgr->m_FileTrees.m_pPrev = &pMgr->m_FileTrees;
+    pMgr->m_pClientMgr = pClientMgr;
+    pMgr->m_FileTrees.m_pNext = &pMgr->m_FileTrees;
+
+    for(i = 0; i < NUM_HASHED_IDENTIFIERS; i++)
+        dl_TieOff(&pMgr->m_FileIdentifiers[i]);
+
+    return pMgr;
+}
+
+// Native Client.exe 0x4140, 160 bytes: cf_Term(ClientFileMgr_t*).
+void cf_Term(ClientFileMgr_t *pMgr)
+{
+    unsigned long i;
+    DLink *pCur;
+    DLink *pNext;
+
+    if(!pMgr)
+        return;
+
+    cf_OnDisconnect(pMgr);
+
+    pCur = pMgr->m_FileTrees.m_pNext;
+    while(pCur != &pMgr->m_FileTrees)
+    {
+        pNext = pCur->m_pNext;
+        df_CloseTree(((ClientFileTree_t *)pCur->m_pData)->m_hFileTree);
+        dfree(pCur->m_pData);
+        pCur = pNext;
+    }
+
+    for(i = 0; i < NUM_HASHED_IDENTIFIERS; i++)
+    {
+        pCur = pMgr->m_FileIdentifiers[i].m_pNext;
+        while(pCur != &pMgr->m_FileIdentifiers[i])
+        {
+            pNext = pCur->m_pNext;
+            pMgr->m_FileIdentifierBank.Free((FileIdentifier_t *)pCur->m_pData);
+            pCur = pNext;
+        }
+    }
+
+    // ~ClientFileMgr_t runs ~ObjectBank (sb_Term2) for the ServerFile bank, then the FileIdentifier bank.
+    delete pMgr;
+}
+
+// Native Client.exe 0x41e0, 29 bytes: cf_ProcessPacket(ClientFileMgr_t*, CPacket*).
+void cf_ProcessPacket(ClientFileMgr_t *pMgr, CPacket *pPacket)
+{
+    if(pMgr)
+        ftc_ProcessPacket(pMgr->m_hFTClient, pPacket);
+}
+
+static void cf_OnFn08()
+{
+}
+
+static void cf_OnFn0C()
+{
+}
+
+static void cf_OnFn10()
+{
+}
+
+// Native Client.exe 0x4200, 143 bytes: cf_OnConnect(ClientFileMgr_t*, CBaseConn*).
+void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
+{
+    unsigned long i;
+    FTCInitStruct_t initStruct;
+
+    if(!pMgr)
+        return;
+
+    for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
+        dl_TieOff(&pMgr->m_ServerFiles[i]);
+
+    df_OpenTree("c:\\de_cache", &pMgr->m_hCacheTree);
+
+    // Seed store order (m_pNetMgr, m_ConnID, then callbacks) matches native Client.exe 0x4200.
+    initStruct.m_pNetMgr = &pMgr->m_pClientMgr->m_NetMgr;
+    initStruct.m_ConnID = pConn;
+    initStruct.m_NewFile = cf_OnNewFile;
+    initStruct.m_Fn04 = cf_OnFileDone;
+    initStruct.m_Fn08 = cf_OnFn08;
+    initStruct.m_Fn0C = cf_OnFn0C;
+    initStruct.m_Fn10 = cf_OnFn10;
+
+    pMgr->m_hFTClient = ftc_Init(&initStruct);
+    ftc_SetUserData1(pMgr->m_hFTClient, pMgr);
+}
+
+// Native Client.exe 0x4290, 277 bytes: cf_OnNewFile(FTClient_t*, char*, unsigned long, unsigned long).
+static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
+                        unsigned long size, unsigned long fileID)
+{
+    ClientFileMgr_t *pMgr;
+    ServerFile_t *pFile;
+    ClientFileTree_t *pTree;
+    char formattedFilename[512];
+
+    pMgr = (ClientFileMgr_t *)ftc_GetUserData1(hClient);
+    pTree = cf_FindInFileTrees(pMgr, pFilename);
+    if(!pTree)
+    {
+        con_WhitePrintf("Unable to find server file: %s", pFilename);
+        return 0;
+    }
+
+    FormatFilename(pFilename, formattedFilename, sizeof(formattedFilename));
+
+    pFile = cf_FindServerFile(pMgr, (unsigned short)fileID);
+    if(pFile)
+        return 0;
+
+    pFile = pMgr->m_ServerFileBank.Allocate();
+    memset(pFile, 0, sizeof(ServerFile_t));
+    pFile->m_Filename = pMgr->m_Strings.AddString(formattedFilename);
+    pFile->m_ClientFilename = pFile->m_Filename;
+    pFile->m_RealFilename = pFile->m_Filename;
+    pFile->m_FileID = (unsigned short)fileID;
+    pFile->m_hFileTree = pTree->m_hFileTree;
+    pFile->m_NameLen = (unsigned short)strlen(formattedFilename);
+    pFile->m_Link.m_pData = pFile;
+
+    dl_Insert(&pMgr->m_ServerFiles[fileID % NUM_CFM_SERVER_FILES], &pFile->m_Link);
+    return 0;
+}
+
+ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *pMgr, char *pFilename)
+{
+    DFindInfo info;
+    DLink *pCur;
+    ClientFileTree_t *pTree;
+    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
+        pTree = (ClientFileTree_t *)pCur->m_pData;
+        if (df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))
+            return pTree;
+    }
+    return 0;
+}
 
 static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fileID)
 {
@@ -36,6 +227,15 @@ static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fil
     }
     return 0;
 }
+
+// Native callback stubs at Client.exe 0x4470/3 and 0x4480/1. They are supporting slots, not part
+// of the six-function 1,319-byte subtotal.
+static int cf_OnFileDone(FTClient_t *hClient)
+{
+    return 0;
+}
+
+extern void ftc_Term(FTClient_t *);
 
 void cf_OnDisconnect(ClientFileMgr_t *pMgr)
 {
@@ -66,32 +266,6 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
         ftc_Term(pMgr->m_hFTClient);
         pMgr->m_hFTClient = 0;
     }
-}
-
-
-void FormatFilename(const char *pFilename, char *pOut, int outLen)
-{
-    strncpy(pOut, pFilename, outLen);
-    pOut[outLen - 1] = 0;
-    _strupr(pOut);
-    while (*pOut != 0) {
-        if (*pOut == '/')
-            *pOut = '\\';
-        ++pOut;
-    }
-}
-
-ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *pMgr, char *pFilename)
-{
-    DFindInfo info;
-    DLink *pCur;
-    ClientFileTree_t *pTree;
-    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
-        pTree = (ClientFileTree_t *)pCur->m_pData;
-        if (df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))
-            return pTree;
-    }
-    return 0;
 }
 
 void cf_AddResourceTrees(ClientFileMgr_t *pMgr, char **pTreeNames, int nTrees,
@@ -154,252 +328,6 @@ FileEntry *cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName)
     }
     return ic_GetFileList((void **)trees, nTrees, pDirName);
 }
-
-DStream *cf_OpenFileIdentifier(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
-{
-    if (!pMgr)
-        return 0;
-    return df_Open(pFile->m_hFileTree, pFile->m_Filename, DFOPEN_READ);
-}
-
-DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
-{
-    ServerFile_t *pFile;
-    ClientFileTree_t *pTree;
-    DLink *pCur;
-    DStream *pStream;
-
-    if (!pMgr)
-        return 0;
-    if (pDesc->m_FileType == FILE_SERVERFILE) {
-        pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
-        if (pFile)
-            return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, DFOPEN_READ);
-        else
-            return 0;
-    }
-    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
-        pTree = (ClientFileTree_t *)pCur->m_pData;
-        pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, DFOPEN_READ);
-        if (pStream)
-            return pStream;
-    }
-    if (pDesc->m_FileType == FILE_ANYFILE) {
-        pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, DFOPEN_READ);
-        if (pStream)
-            return pStream;
-    }
-    return 0;
-}
-
-unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)
-{
-    DLink *pCur;
-    ClientFileTree_t *pTree;
-    DStream *pStream;
-    int status;
-
-    if (!pMgr)
-        return LT_ERROR;
-    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
-        pTree = (ClientFileTree_t *)pCur->m_pData;
-        pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
-        if (pStream) {
-            status = df_Save(pStream, pDest);
-            pStream->Release();
-            return status ? LT_OK : LT_ERROR;
-        }
-    }
-    return DE_NOTFOUND;
-}
-
-
-
-static const int NUM_HASHED_IDENTIFIERS = 200;
-
-struct FTClient_t;
-class CClientMgr;
-class CBaseConn;
-class CNetMgr;
-class CPacket;
-
-// The target's file-transfer init payload is 0x1c bytes; callback pointers occupy +0x00..+0x10,
-// CNetMgr* is +0x14, CBaseConn* is +0x18. The target's ftc_Init name evidence spells the type
-// FTCInitStruct_t. Callback field names beyond m_NewFile are sibling-source names.
-#include "ftclient.h"
-
-extern FTClient_t *ftc_Init(FTCInitStruct_t *pInit);
-extern void ftc_Term(FTClient_t *hClient);
-extern void *ftc_GetUserData1(FTClient_t *hClient);
-extern void ftc_SetUserData1(FTClient_t *hClient, void *pUserData);
-extern void ftc_ProcessPacket(FTClient_t *hClient, CPacket *pPacket);
-
-
-// Native Client.exe 0x4060, 224 bytes: cf_Init(CClientMgr*). The new-expression runs the implicit
-// ClientFileMgr_t constructor (CStringHolder, then two ObjectBank ctors = sb_Init cache 32), as seed.
-ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
-{
-    ClientFileMgr_t *pMgr;
-    unsigned long i;
-
-    pMgr = new ClientFileMgr_t;
-
-    pMgr->m_hCacheTree = 0;
-    pMgr->m_hFTClient = 0;
-    pMgr->m_Strings.SetAllocSize(0x1000);
-
-    // ObjectBank::Init(64/128, 1024) = sb_Term2(bCheckObjects=1), then sb_Init2 (seed form; native 0x4060).
-    pMgr->m_FileIdentifierBank.Init(64, 1024);
-    pMgr->m_ServerFileBank.Init(128, 1024);
-
-    for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
-        dl_TieOff(&pMgr->m_ServerFiles[i]);
-
-    // m_FileTrees is tied off by hand: Client.exe stores prev, then m_pClientMgr, then next.
-    pMgr->m_FileTrees.m_pPrev = &pMgr->m_FileTrees;
-    pMgr->m_pClientMgr = pClientMgr;
-    pMgr->m_FileTrees.m_pNext = &pMgr->m_FileTrees;
-
-    for(i = 0; i < NUM_HASHED_IDENTIFIERS; i++)
-        dl_TieOff(&pMgr->m_FileIdentifiers[i]);
-
-    return pMgr;
-}
-
-
-// Native Client.exe 0x4140, 160 bytes: cf_Term(ClientFileMgr_t*).
-void cf_Term(ClientFileMgr_t *pMgr)
-{
-    unsigned long i;
-    DLink *pCur;
-    DLink *pNext;
-
-    if(!pMgr)
-        return;
-
-    cf_OnDisconnect(pMgr);
-
-    pCur = pMgr->m_FileTrees.m_pNext;
-    while(pCur != &pMgr->m_FileTrees)
-    {
-        pNext = pCur->m_pNext;
-        df_CloseTree(((ClientFileTree_t *)pCur->m_pData)->m_hFileTree);
-        dfree(pCur->m_pData);
-        pCur = pNext;
-    }
-
-    for(i = 0; i < NUM_HASHED_IDENTIFIERS; i++)
-    {
-        pCur = pMgr->m_FileIdentifiers[i].m_pNext;
-        while(pCur != &pMgr->m_FileIdentifiers[i])
-        {
-            pNext = pCur->m_pNext;
-            pMgr->m_FileIdentifierBank.Free((FileIdentifier_t *)pCur->m_pData);
-            pCur = pNext;
-        }
-    }
-
-    // ~ClientFileMgr_t runs ~ObjectBank (sb_Term2) for the ServerFile bank, then the FileIdentifier bank.
-    delete pMgr;
-}
-
-
-// Native Client.exe 0x41e0, 29 bytes: cf_ProcessPacket(ClientFileMgr_t*, CPacket*).
-void cf_ProcessPacket(ClientFileMgr_t *pMgr, CPacket *pPacket)
-{
-    if(pMgr)
-        ftc_ProcessPacket(pMgr->m_hFTClient, pPacket);
-}
-
-
-// Native callback stubs at Client.exe 0x4470/3 and 0x4480/1. They are supporting slots, not part
-// of the six-function 1,319-byte subtotal.
-static int cf_OnFileDone(FTClient_t *hClient)
-{
-    return 0;
-}
-
-static void cf_OnFn08()
-{
-}
-
-static void cf_OnFn0C()
-{
-}
-
-static void cf_OnFn10()
-{
-}
-
-
-static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
-                        unsigned long size, unsigned long fileID);
-
-// Native Client.exe 0x4200, 143 bytes: cf_OnConnect(ClientFileMgr_t*, CBaseConn*).
-void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
-{
-    unsigned long i;
-    FTCInitStruct_t initStruct;
-
-    if(!pMgr)
-        return;
-
-    for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
-        dl_TieOff(&pMgr->m_ServerFiles[i]);
-
-    df_OpenTree("c:\\de_cache", &pMgr->m_hCacheTree);
-
-    // Seed store order (m_pNetMgr, m_ConnID, then callbacks) matches native Client.exe 0x4200.
-    initStruct.m_pNetMgr = &pMgr->m_pClientMgr->m_NetMgr;
-    initStruct.m_ConnID = pConn;
-    initStruct.m_NewFile = cf_OnNewFile;
-    initStruct.m_Fn04 = cf_OnFileDone;
-    initStruct.m_Fn08 = cf_OnFn08;
-    initStruct.m_Fn0C = cf_OnFn0C;
-    initStruct.m_Fn10 = cf_OnFn10;
-
-    pMgr->m_hFTClient = ftc_Init(&initStruct);
-    ftc_SetUserData1(pMgr->m_hFTClient, pMgr);
-}
-
-
-// Native Client.exe 0x4290, 277 bytes: cf_OnNewFile(FTClient_t*, char*, unsigned long, unsigned long).
-static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
-                        unsigned long size, unsigned long fileID)
-{
-    ClientFileMgr_t *pMgr;
-    ServerFile_t *pFile;
-    ClientFileTree_t *pTree;
-    char formattedFilename[512];
-
-    pMgr = (ClientFileMgr_t *)ftc_GetUserData1(hClient);
-    pTree = cf_FindInFileTrees(pMgr, pFilename);
-    if(!pTree)
-    {
-        con_WhitePrintf("Unable to find server file: %s", pFilename);
-        return 0;
-    }
-
-    FormatFilename(pFilename, formattedFilename, sizeof(formattedFilename));
-
-    pFile = cf_FindServerFile(pMgr, (unsigned short)fileID);
-    if(pFile)
-        return 0;
-
-    pFile = pMgr->m_ServerFileBank.Allocate();
-    memset(pFile, 0, sizeof(ServerFile_t));
-    pFile->m_Filename = pMgr->m_Strings.AddString(formattedFilename);
-    pFile->m_ClientFilename = pFile->m_Filename;
-    pFile->m_RealFilename = pFile->m_Filename;
-    pFile->m_FileID = (unsigned short)fileID;
-    pFile->m_hFileTree = pTree->m_hFileTree;
-    pFile->m_NameLen = (unsigned short)strlen(formattedFilename);
-    pFile->m_Link.m_pData = pFile;
-
-    dl_Insert(&pMgr->m_ServerFiles[fileID % NUM_CFM_SERVER_FILES], &pFile->m_Link);
-    return 0;
-}
-
 
 // Native Client.exe 0x4690, 493 bytes: cf_GetFileIdentifier(ClientFileMgr_t*, FileRef_t*, unsigned char).
 FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
@@ -487,4 +415,62 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
 
     dl_Insert(&pMgr->m_FileIdentifiers[hash], &pIdentifier->m_Link);
     return pIdentifier;
+}
+
+DStream *cf_OpenFileIdentifier(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
+{
+    if (!pMgr)
+        return 0;
+    return df_Open(pFile->m_hFileTree, pFile->m_Filename, DFOPEN_READ);
+}
+
+DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)
+{
+    ServerFile_t *pFile;
+    ClientFileTree_t *pTree;
+    DLink *pCur;
+    DStream *pStream;
+
+    if (!pMgr)
+        return 0;
+    if (pDesc->m_FileType == FILE_SERVERFILE) {
+        pFile = cf_FindServerFile(pMgr, pDesc->m_FileID);
+        if (pFile)
+            return df_Open(pFile->m_hFileTree, pFile->m_ClientFilename, DFOPEN_READ);
+        else
+            return 0;
+    }
+    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
+        pTree = (ClientFileTree_t *)pCur->m_pData;
+        pStream = df_Open(pTree->m_hFileTree, pDesc->m_pFilename, DFOPEN_READ);
+        if (pStream)
+            return pStream;
+    }
+    if (pDesc->m_FileType == FILE_ANYFILE) {
+        pStream = df_Open(pMgr->m_hCacheTree, pDesc->m_pFilename, DFOPEN_READ);
+        if (pStream)
+            return pStream;
+    }
+    return 0;
+}
+
+unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)
+{
+    DLink *pCur;
+    ClientFileTree_t *pTree;
+    DStream *pStream;
+    int status;
+
+    if (!pMgr)
+        return LT_ERROR;
+    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {
+        pTree = (ClientFileTree_t *)pCur->m_pData;
+        pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
+        if (pStream) {
+            status = df_Save(pStream, pDest);
+            pStream->Release();
+            return status ? LT_OK : LT_ERROR;
+        }
+    }
+    return DE_NOTFOUND;
 }

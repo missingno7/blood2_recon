@@ -19,4 +19,7 @@ extern StructBank_t g_LightLinkBank;			// d3d.ren 2.1 0x52aac: LightLink records
 extern StructBank_t g_LitPolyBank;			// d3d.ren 2.1 0x52a90: LitPoly_t records.
 extern LitPoly_t *g_LitPolyHead;				// d3d.ren 2.1 0x52acc.
 
+void	r_ClearLitPolyList();  // 0x100134c0
+void	r_InitLitPolyList();  // 0x100135b0
+
 #endif

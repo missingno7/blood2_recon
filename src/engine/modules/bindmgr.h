@@ -21,9 +21,9 @@ class __HBINDMODULE;
 #define BIND_NOERROR            -1
 #define BIND_CANTFINDMODULE     0
 
-int     bm_BindModule(char *pModuleName, __HBINDMODULE **ppModule);
+int     bm_BindModule(const char *pModuleName, __HBINDMODULE **ppModule);
 void    bm_UnbindModule(__HBINDMODULE *hModule);
 DRESULT bm_SetInstanceHandle(__HBINDMODULE *hModule);
-void*   bm_GetFunctionPointer(__HBINDMODULE *hModule, char *pFunctionName);
+void*   bm_GetFunctionPointer(__HBINDMODULE *hModule, const char *pFunctionName);
 
 #endif  // __BINDMGR_H__
