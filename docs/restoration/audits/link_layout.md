@@ -85,8 +85,10 @@ timestamp overrides. The import lists contain export names only.
 * Relinking the final six engine/driver object sets with explicit
   `/OPT:REF,ICF` reproduced the default counts. With `/OPT:REF,NOICF`
   .text agreement fell to 1822, 2114, 11385, 37621, 7570 and 17802 bytes
-  in table order. LINK rejected ICF=2. Native shared addresses also prove
-  folding. A folded address alone cannot establish the winning object.
+  in table order. LINK rejected `ICF=2` and accepts `ICF,2`, which reproduces
+  the two-pass default. Native shared addresses also prove folding. A folded
+  address alone cannot establish the winning object. See [ICF](icf.md) for
+  the controlled pass and COMDAT comparisons.
 * `scripts/link/*.order` uses strict native code runs and identified data.
   Unplaced direct objects sort by path after the anchors. Direct objects
   precede the compiled resource, then SYSTEM and ARCHIVES in build_all.py.
@@ -434,10 +436,10 @@ direct  3d_ops common_draw common_init common_stuff d3d_renderer_tables counter 
     soft_gradients_perspective soft_bsp_segment_query d3d_model_quat d3d_model_pose transform_q
     soft_edges soft_edges_perspective soft_edges_perspective_init soft_polyraster soft_triangles
     d3d_model_core soft_scanline soft_addpoly project_screen soft_render_table soft_device
-    appheaders_inl_h soft_rasterize_poly soft_spans soft_trw soft_pass soft_model soft_model_tris
+    soft_rasterize_poly soft_spans soft_trw soft_pass soft_model soft_model_tris
     drawobjects d3d_particles setupmodel transform_s d3d_polygrid_queues d3d_sky_objects drawsprite
     soft_objectqueues soft_world_poly soft_draw soft_extra world_visibility soft_texture soft_trwc
-    soft_stipple soft_stubs renderer_visit_pvs appheaders_inl_plain lt1_port_abi soft_state
+    soft_stipple soft_stubs renderer_visit_pvs lt1_port_abi soft_state
 StdLith  struct_bank
 libmmt  floor f_sin f_cos modf
 libcmt  fpinit malloc strncpy free atox vsprintf sprintf toupper llmul lldiv fopen fwrite fclose exsup
@@ -457,13 +459,13 @@ direct  d3d_model_draw d3d_model_shadow_geometry d3d_model_shadow_no_clip d3d_cl
     project_screen d3d_quat_convert transform d3d_particle_driver d3d_bsp_segment_query
     d3d_world_lightmap_dualpass d3d_world_cached d3d_model_core 3d_ops common_draw common_init
     common_stuff d3d_renderer_tables counter d3d_drawstate d3d_fill_info d3d_draw d3d_sky_objects
-    appheaders_inl_h d3d_extra_consolevars d3d_list_device_caps d3d_init d3d_optimizedsurface
+    d3d_extra_consolevars d3d_list_device_caps d3d_init d3d_optimizedsurface
     d3d_surface d3d_texture d3d_texture_format_storage d3d_world_gouraud d3d_lightadd
     d3d_world_light_add d3d_objectqueues d3d_line_systems d3d_model_debug_bounds d3d_model_backend
     d3d_drawqueues drawobjects d3d_particles d3d_polygrid_queues d3d_sky drawsprite
     d3d_worldmodel_queues d3d_device_enumeration d3d_dynamic_lightmap d3d_lightmap_pages
     d3d_worldpoly_singlepass d3d_world_dispatch d3d_model_quat d3d_model_pose world_visibility
-    d3d_world_visibility_storage renderer_visit_pvs appheaders_inl_o1 appheaders_inl_plain d3d_globals
+    d3d_world_visibility_storage renderer_visit_pvs d3d_globals
     d3d_model_module_lifecycle d3d_model_shadow_helpers lt1_port_abi
 StdLith  struct_bank
 libmmt  nsqrt floor f_sin f_cos tr_x tr_in tr_inf modf

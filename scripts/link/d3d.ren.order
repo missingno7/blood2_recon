@@ -24,7 +24,6 @@ d3d_drawstate.obj # 0x16700
 d3d_fill_info.obj # 0x169e0
 d3d_draw.obj # 0x17dc0
 d3d_sky_objects.obj # 0x1a440
-appheaders_inl_h.obj # 0x1b940
 d3d_extra_consolevars.obj # 0x1bcf0
 d3d_list_device_caps.obj # 0x1c2d0
 d3d_init.obj # 0x1c6e0

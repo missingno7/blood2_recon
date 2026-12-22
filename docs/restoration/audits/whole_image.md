@@ -8,6 +8,20 @@
 
 The report compares the HIGHLOW site set with the PE table wherever it exists. The PE relocation records are credited when their serialized blocks regenerate. Client.exe has a weaker raw dword scan for in-image values and a named-IAT thunk search. Neither scan claims an independent complete site list. PE import and export records are resolved by names, ordinals and targets. Resources are paired by type, name and language. Header changes and section geometry remain visible. Proven alignment gaps need the next contribution's alignment and verified fill. Archive search uses masked code and available relocation-site evidence to suggest library members for unowned or unexplained original executable ranges. The candidates remain diagnostic, with the full archive path and matched extent in the JSON.
 
+The map lists a function that LINK merged with an equal one under the object of the surviving copy. If that object does not define the name, the first linked object that does define it stands for the function. Plain data of a linked object that nothing refers to is placed by its complete content, if that occurs exactly once. If it holds an address, the free data words with that address are its possible places. N equal contributions need exactly N such places; which one lies where makes no difference to the contents. The same counting rule places the start-up entries (`.CRT$X..`) of merged functions. A library member whose code LINK merged away completely is read too, if it alone defines a name that the map lists elsewhere.
+
+**Displaced** bytes are equal in contents and references and differ only in placement. They never count as proven, and they keep the levels below from closing. The check works on parts. A data contribution is cut at its named symbols, and each part may lie anywhere. A read-only contribution may stand for several identical original copies. A part holds when
+
+- its bytes equal the original's outside the fixups, and the relocation sites agree;
+- every fixup leads to a part that holds, at the matching address in both images;
+- a writable part has exactly one original address, and no two parts overlap (identical read-only ones excepted).
+
+A part ends after the last byte that an instruction can reach, if every reference is a direct access of known width and only zero bytes follow. If an address is passed on or indexed, the part reaches to the next symbol. COFF gives no size for the last variable of a zero-filled block, so less than one alignment step at its end may be fill. An address just outside its variable (`table[-1]`) counts if another reference finds the variable at the same place. An unused part of a data block can be placed by its unique content. What stays unknown is the order of the parts, and parts that nothing refers to and that are not unique.
+
+`tools/restore/mutate_image.py MODULE` tests the comparison itself. It alters settled bytes and addresses of the original image in memory and compares again. On 2026-12-22, 480 altered places in the six programs were all noticed, while the unaffected parts of the images stayed settled.
+
+For every contribution that is neither proven nor displaced, the JSON names the first failure behind it (`cause`): object, section, offset, original address and reason.
+
 | Level | Required evidence |
 |---|---|
 | FUNCTION_STRICT | Fresh strict witnesses cover the first-party function scope. |
@@ -17,6 +31,24 @@ The report compares the HIGHLOW site set with the PE table wherever it exists. T
 | IMAGE_EXACT_EXCEPT_BUILD_METADATA | Whole-file equality after the narrow metadata normalization. |
 | IMAGE_BIT_EXACT | Literal whole-file equality. |
 
-Reports partition each image into proven, placed by one reference, derived, different and unexplained bytes. First-party function bytes use a separate denominator. Every category stays in the image denominator and reviewed findings still block promotion. Structural proof permits different placement and leaves address arithmetic across objects and runtime equivalence outside its guarantee. Exchanging indistinguishable zero-filled or identical targets can leave an automorphism of the observable graph. A lone reference to each supplies placement evidence only. A pointer to a separately anchored same-signature callee is checked by target identity.
+Reports partition each image into proven, placed by one reference, derived, displaced, different and unexplained bytes. First-party function bytes use a separate denominator. Every category stays in the image denominator and reviewed findings still block promotion. Structural proof permits different placement and leaves address arithmetic across objects and runtime equivalence outside its guarantee. Exchanging indistinguishable zero-filled or identical targets can leave an automorphism of the observable graph. A lone reference to each supplies placement evidence only. A pointer to a separately anchored same-signature callee is checked by target identity.
 
 Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` set. Build receipts cover the map, image, objects and available link inputs. Use `--archive-root` with a saved report for the optional library census. Run `python -B scripts/test_imagegraph.py --ima` for synthetic mutations and private ima.dll controls under `.trial`.
+
+## Result in the main repository
+
+2026-12-23, after the renderer change: all six programs were linked again in the main repository and compared from fresh build
+receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
+
+| Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
+|---|---|---|---|---|---|---|---|
+| Client.exe | 393,829 | 1,044 | 9,762 | 148,482 | 364 | 69,259 | 66,223 |
+| Server.dll | 227,564 | 12 | 21,038 | 90,362 | 24 | 1,216 | 505 |
+| d3d.ren | 122,558 | 8 | 23,124 | 231,357 | 20 | 1,589 | 778 |
+| soft.ren | 135,063 | 408 | 20,190 | 244,972 | 24 | 17,839 | 799 |
+| softsnd.dll | 90,255 | 4 | 9,606 | 8,293 | 22 | 676 | 688 |
+| ima.dll | 60,884 | 4 | 8,169 | 4 | 4 | 559 | 543 |
+
+The mutation test ran there with five runs of eight places for each program: 240 altered places, all noticed, and in every run at least
+23,979 bytes stayed settled. The open causes are listed in
+findings.tsv.

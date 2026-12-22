@@ -3528,7 +3528,7 @@ d3d.ren	0x8520	240	ours_ModelShadowProject_08520	src/renderer/d3d/d3d_model_shad
 d3d.ren	0x8610	896	r_GetTriClipStatus	src/renderer/d3d/d3d_model_shadow_no_clip.cpp		r_GetTriClipStatus(unsigned long, unsigned long*, _CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x10f40				low	shogo_mac: args 5	
 d3d.ren	0x8990	1280	r_DrawModelTrisSolidUnclipped	src/renderer/d3d/d3d_model_shadow_no_clip.cpp	r_DrawModelTrisSolidUnclipped(unsigned long) @ glx.ren 0x1fd70					medium	shogo_linux: globals 7, args 1	
 d3d.ren	0x8e90	48	r_TermModelDrawExtra	src/renderer/d3d/d3d_model_shadow_no_clip.cpp	r_TermModelDrawExtra() @ soft.ren 0x2c05c	r_TermModelDrawExtra() @ mac-soft 0x10554				low	shogo_linux: args 0; shogo_mac: args 0	
-d3d.ren	0x8ec0	64	sb_Allocate	src/renderer/common/appheaders_inl_o1.cpp		sb_Allocate(StructBank_t*) @ mac-soft 0x3764		sb_Allocate @ jupiter_jsj2008/libs/stdlith/struct_bank.h:81		medium	shogo_mac: calls 1/1, args 1; jupiter: calls 1/2, args 1	
+d3d.ren	0x8ec0	64	sb_Allocate	src/renderer/d3d/d3d_panning_sky.cpp		sb_Allocate(StructBank_t*) @ mac-soft 0x3764		sb_Allocate @ jupiter_jsj2008/libs/stdlith/struct_bank.h:81		medium	shogo_mac: calls 1/1, args 1; jupiter: calls 1/2, args 1	
 d3d.ren	0x8f00	32	dl_Insert	src/renderer/common/appheaders_inl.cpp		dl_Insert(DLink*, DLink*) @ mac-soft 0x3a80		dl_Insert @ jupiter_jsj2008/sdk/inc/ltlink.h:154		low	shogo_mac: args 2; jupiter: args 2	
 d3d.ren	0x8f20	64	d3d_GetPolyVertices	src/renderer/d3d/d3d_sky_objects.cpp								
 d3d.ren	0x8f60	160	r_SetCurrentTexture	src/renderer/d3d/d3d_panning_sky.cpp								
@@ -3558,9 +3558,9 @@ d3d.ren	0xe2b0	976	r_DrawOverlayPolies	src/renderer/d3d/d3d_world_cached.cpp	r_D
 d3d.ren	0xe680	5312	r_DrawOverlayPolyList	src/renderer/d3d/d3d_world_cached.cpp	r_DrawOverlayPolyList(TextureQ_t*) @ glx.ren 0x3bab4					medium	shogo_linux: globals 5, args 1	
 d3d.ren	0xfb40	32	r_DrawDualLMPolies	src/renderer/d3d/d3d_world_cached.cpp	r_DrawDualLMPolies() @ glx.ren 0x3c5a8					high	shogo_linux: calls 1/1, globals 1, args 0	
 d3d.ren	0xfb60	544	MatMul	src/renderer/common/common_draw.cpp		MatMul(DMatrix*, DMatrix*, DMatrix*) @ mac-soft 0x20a4		MatMul @ jupiter_jsj2008/sdk/inc/ltmatrix.h:324		medium	shogo_mac: args 3, content; jupiter: args 3	
-d3d.ren	0xfd80	96	MatVMul_3x3	src/renderer/common/appheaders_inl_o1.cpp		MatVMul_3x3(_CVector<float>*, DMatrix*, _CVector<float>*) @ mac-soft 0x1ec8		MatVMul_3x3 @ jupiter_jsj2008/sdk/inc/ltmatrix.h:414		low	shogo_mac: args 3; jupiter: args 3	
+d3d.ren	0xfd80	96	MatVMul_3x3	src/renderer/d3d/d3d_model_core.cpp		MatVMul_3x3(_CVector<float>*, DMatrix*, _CVector<float>*) @ mac-soft 0x1ec8		MatVMul_3x3 @ jupiter_jsj2008/sdk/inc/ltmatrix.h:414		low	shogo_mac: args 3; jupiter: args 3	
 d3d.ren	0xfde0	2064	w_GetLightVal	src/renderer/d3d/d3d_model_core.cpp					w_GetLightVal @ src/client/clientde_impl.cpp:858	low	avp2r: args 3	
-d3d.ren	0x105f0	64	MatVMul_InPlace_3x3	src/renderer/common/appheaders_inl_o1.cpp		MatVMul_InPlace_3x3(DMatrix*, _CVector<float>*) @ mac-soft 0x8c8c		MatVMul_InPlace_3x3 @ jupiter_jsj2008/sdk/inc/ltmatrix.h:421		medium	shogo_mac: calls 1/1, args 2; jupiter: calls 1/1, args 2	
+d3d.ren	0x105f0	64	MatVMul_InPlace_3x3	src/renderer/d3d/d3d_model_core.cpp		MatVMul_InPlace_3x3(DMatrix*, _CVector<float>*) @ mac-soft 0x8c8c		MatVMul_InPlace_3x3 @ jupiter_jsj2008/sdk/inc/ltmatrix.h:421		medium	shogo_mac: calls 1/1, args 2; jupiter: calls 1/1, args 2	
 d3d.ren	0x10630	80	r_CallModelHook	src/renderer/d3d/d3d_model_core.cpp		r_CallModelHook() @ mac-soft 0x90b4				low	shogo_mac: args 0	
 d3d.ren	0x10680	448	r_ScaleFromClouds	src/renderer/d3d/d3d_model_core.cpp	r_ScaleFromClouds() @ glx.ren 0x345c4	r_ScaleFromClouds() @ mac-soft 0x9138				high	shogo_linux: calls 1/1, globals 8, args 0; shogo_mac: calls 1/2, args 0, content	
 d3d.ren	0x10840	1040	r_SetupModelLight	src/renderer/d3d/d3d_model_core.cpp	r_SetupModelLight() @ glx.ren 0x34770	r_SetupModelLight() @ mac-soft 0x9368				high	shogo_linux: calls 2/4, globals 8, args 0; shogo_mac: args 0	

@@ -32,7 +32,7 @@ import suites
 from pecompare import HDR_FIELDS, Image, STRICT_CLASSES, _iat, compare_functions, verify_targets
 from pefile import PEFormatError
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
-from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
+from capstone.x86 import X86_INS_LEA, X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'build/game'
@@ -172,6 +172,9 @@ class Findings:
             item['id'] = digest(json.dumps(fields, sort_keys=True).encode())
             if item['id'] in reviewed:
                 item['review'] = reviewed[item['id']]
+
+
+SETTLED = ('proven', 'one_reference')
 
 
 def level(findings, source, full, file_exact, metadata_exact):
@@ -359,7 +362,10 @@ def compare_resources(a_res, b_res, pairs, claims, out):
         name = ('/'.join(map(str, key)),)
         if a is None or b is None:
             out.add('MISSING' if b is None else 'UNEXPECTED', 'image', resource=key)
-        if (a is not None and b is not None and a[2:] == b[2:] and a[1] and
+        # The code page stands in the resource's data entry, not in its payload: a difference there is a finding of its own.
+        if a and b and a[2:] != b[2:]:
+            out.add('VALUE', 'image', resource=key, original=a[2:], linked=b[2:])
+        if (a is not None and b is not None and a[1] and
                 verify_object(ObjectBytes(a[0], len(a[1]), 'resource', a[1]),
                               ObjectBytes(b[0], len(b[1]), 'resource', b[1]), None, out, 'image')):
             pairs.append(Pair(a[0], b[0], len(a[1]), 'resource', 'PE', name, 'type/name/language and payload', True))
@@ -367,8 +373,6 @@ def compare_resources(a_res, b_res, pairs, claims, out):
             for i, r in enumerate((a, b)):
                 if r and r[1]:
                     claims[i].append((r[0], len(r[1]), 'resource', 'PE', name, False))
-            if a and b and a[2:] != b[2:]:
-                out.add('VALUE', 'image', resource=key, original=a[2:], linked=b[2:])
 
 
 def compare_pe(old, new, out, pairs, claims):
@@ -702,6 +706,21 @@ class Relation:
                 if p.new == b and p.size == site.addend and p.kind in DATA and site.symbol in p.symbols:
                     return a, b
         return site.original, site.linked
+
+
+def access_width(instructions, offset):
+    """Bytes read or written by the instruction whose 32-bit displacement lies at OFFSET, when the operand is that address
+    alone. None for an immediate, an indexed or based operand, a string instruction, an address computation or no match."""
+    i = bisect_right([ins.address for ins in instructions], offset) - 1
+    if i < 0:
+        return None
+    ins = instructions[i]
+    if ins.disp_offset == 0 or ins.address + ins.disp_offset != offset or ins.id == X86_INS_LEA or ins.prefix[0]:
+        return None
+    memory = [op for op in ins.operands if op.type == X86_OP_MEM]
+    if len(memory) != 1 or memory[0].mem.base or memory[0].mem.index or memory[0].mem.segment or not memory[0].size:
+        return None
+    return memory[0].size
 
 
 def guarded_byte(instructions, offset, addend, size, entries):
@@ -1151,6 +1170,13 @@ def graph_relocations(img, known, claims, out, side):
         if end and actual_bytes[:end] == generated and not any(actual_bytes[end:]):
             claims[:] = [claim for claim in claims if claim[2] != 'relocation table']
             claims.append((directory.VirtualAddress, directory.Size, 'relocation table', 'PE', (), 'derived'))
+            # LINK reserves more room than the table needs. Only zero bytes may follow it, up to the end of its section.
+            at = directory.VirtualAddress + directory.Size
+            for sec in img.pe.sections:
+                if sec.VirtualAddress <= directory.VirtualAddress < sec.VirtualAddress + sec.Misc_VirtualSize:
+                    rest = img.sec_bytes(sec)[at - sec.VirtualAddress:sec.Misc_VirtualSize]
+                    if rest and not any(rest):
+                        claims.append((at, len(rest), 'relocation table', 'PE', ('unused end',), 'derived'))
         elif actual_bytes and actual_bytes != generated:
             out.add('ORDER', 'image', side=side, problem='regenerated PE relocation encoding differs')
     return dict(observed=len(actual), generated=len(known), missing=missing, extra=extra)
@@ -1389,6 +1415,11 @@ def graph_report(old, new, entries, groups, objects, first, spans, endpoints, pa
         return (biased_loop(decoded[node.key],fixup.offset,fixup.addend) or
                 guarded_byte(decoded[node.key],fixup.offset,fixup.addend,len(node.body),entries))
     graph.bias_window = window
+    def width(node, fixup):
+        if node.key not in decoded:
+            decoded[node.key] = list(md.disasm(node.body, 0))
+        return access_width(decoded[node.key], fixup.offset)
+    graph.access_width = width
     for p in pairs:
         if p.kind == 'thunk':
             imagegraph.add_thunk(graph, p)
@@ -1419,6 +1450,8 @@ def graph_report(old, new, entries, groups, objects, first, spans, endpoints, pa
     imagegraph.seed_unique(graph)
     imagegraph.seed_ordered_tables(graph, groups)
     alive = graph.finish()
+    placed = imagegraph.Displaced(graph)
+    causes = placed.causes()
     rows = []
     for key, node in graph.nodes.items():
         if not node.places[1] and key not in graph.local:
@@ -1427,10 +1460,23 @@ def graph_report(old, new, entries, groups, objects, first, spans, endpoints, pa
         root = graph.blocked_by.get(key)
         rows.append(dict(**node.info(), state=status, original=sorted(node.places[0]), linked=sorted(node.places[1]),
                          alignment=node.alignment, edges=graph.edges[key],
-                         blocked_by=graph.nodes[root].info() if root else None))
+                         blocked_by=graph.nodes[root].info() if root else None,
+                         displaced=None if status in SETTLED else [r for r in placed.rows(key) if r[2]],
+                         cause=None if status in SETTLED else causes.get(key)))
     highlow, padding, layouts = [set(), set()], [set(), set()], [defaultdict(list), defaultdict(list)]
     for k, node in graph.nodes.items():
         status = imagegraph.state(graph, alive, k)
+        if status not in SETTLED and any(r[2] for r in placed.rows(k)):
+            kind = classify(k[0], dict(flags=node.flags, name=node.name), node.symbols, node.source != k[0], node.fixups)
+            for lo, size, originals in placed.rows(k):
+                linked = next(iter(node.places[1])) + lo
+                for side, starts_ in enumerate((originals, [linked])):
+                    for start in starts_:
+                        layouts[side][start, size].append((node, kind, 'displaced' if originals else status))
+                    if k in graph.local or originals:
+                        highlow[side].update(start + f.offset - lo for start in starts_ for f in node.fixups
+                                             if f.kind == 6 and f.absolute is None and lo <= f.offset < lo + size)
+            continue
         for side, img in enumerate((old, new)):
             places = node.places[side]
             if len(places) != 1:
@@ -1457,11 +1503,14 @@ def graph_report(old, new, entries, groups, objects, first, spans, endpoints, pa
                               'COFF contribution bisimulation', status == 'proven'))
     for side, img in enumerate((old, new)):
         for (start, size), candidates in sorted(layouts[side].items()):
+            # A copy that the linker left out can match the same original bytes. The linked copy speaks for them.
+            candidates = [c for c in candidates if c[0].places[1]] or candidates
             owners = ', '.join(sorted({n.key[0] for n, _, _ in candidates}))
             names = tuple(sorted({s for n, _, _ in candidates for s in n.symbols}))
             statuses = {s for _, _, s in candidates}
             state = 'different' if 'different' in statuses else 'proven' if statuses == {'proven'} else (
-                'one_reference' if statuses <= {'proven', 'one_reference'} else 'unexplained')
+                'one_reference' if statuses <= {'proven', 'one_reference'} else
+                'displaced' if statuses <= {*SETTLED, 'displaced'} else 'unexplained')
             claims[side].append((start, size, candidates[0][1], owners, names, state))
         graph_padding(img, padding[side], claims[side], out, side, layouts[side])
     relocs = [graph_relocations(img, highlow[i], claims[i], out, i) for i, img in enumerate((old,new))]
@@ -1532,6 +1581,7 @@ def audit(module, reviewed=None):
                 function_check = (functions_engine(old, new, module, folder, libs, entries, groups, objects, out)
                                   if module in build_all.SUITE else functions_game(old, new, mapfile, objects, out))
                 source, first, spans, bindings, detail, source_ok = function_check
+                objects.update(linkcheck.merged_members({*libs, *folder.parent.glob('*.lib')}, entries, objects))
                 result.update(first_party=source, linkcheck=detail)
                 if module in GAME and GAME[module][1] == 'cres':
                     source_ok = exact_resource_image(old, new, pairs, claims, out)
@@ -1578,19 +1628,19 @@ def only_link_timestamp(image):
 
 
 def show_table(reports):
-    lines = ['Bytes per image in order: proven / one reference / derived / different / unexplained',
-             f'{"Module":16} {"Level":24} {"Source bytes":18} {"Original image":32} {"Linked image":32} Findings']
+    lines = ['Bytes per image in order: proven / one reference / derived / displaced / different / unexplained',
+             f'{"Module":16} {"Level":24} {"Source bytes":18} {"Original image":38} {"Linked image":38} Findings']
     for r in reports:
         def fraction(side):
             c = r['coverage'].get(side)
-            return '/'.join(str(c.get(k, 0)) for k in ('proven', 'one_reference', 'derived',
+            return '/'.join(str(c.get(k, 0)) for k in ('proven', 'one_reference', 'derived', 'displaced',
                                                        'different', 'unexplained')) if c else '-'
 
         s = r['first_party']
         source = f"{s['strict_bytes']}/{s['inventory_bytes']}" if 'strict_bytes' in s else '-'
         findings = ' '.join(f'{k}={v}' for k, v in sorted(r['finding_counts'].items()))
-        lines.append(f"{r['module']:16} {r['level']:24} {source:18} {fraction('original'):32} "
-                     f"{fraction('linked'):32} {findings}")
+        lines.append(f"{r['module']:16} {r['level']:24} {source:18} {fraction('original'):38} "
+                     f"{fraction('linked'):38} {findings}")
     return '\n'.join(lines) + '\n'
 
 

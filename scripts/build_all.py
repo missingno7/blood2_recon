@@ -49,6 +49,9 @@ RENDERER_EXPORTS = {
     'd3d.ren': 'LIBRARY d3drender.DLL\nEXPORTS\n GetSupportedModes @1\n FreeModeList @2\n RenderDLLSetup @3\n',
     'soft.ren': 'LIBRARY Soft.ren\nEXPORTS\n FreeModeList @1\n GetSupportedModes @2\n RenderDLLSetup @3\n',
 }
+# Our own file that only makes the compiler emit released inline functions for the function records. Real units define all of them,
+# so the programs are linked without it. A function that only this file defined would stop the link.
+STAND_INS = ('src/renderer/common/appheaders_inl.cpp',)
 PICTURES = ROOT / 'scripts/link/client'
 MESSAGE = 'DE_Msg.dll'
 RESOURCES = {
@@ -177,7 +180,7 @@ def link_program(mod, man, objects, out, image):
     suite, cfg, log = SUITE[mod], man['modules'][mod], out / 'build.log'
     groups = collections.defaultdict(list)
     for tu in man['translation_units']:
-        if mod in tu['modules']:
+        if mod in tu['modules'] and tu['source'] not in STAND_INS:
             group = 'StdLith' if '/libraries/stdlith/' in tu['source'] else tu.get('lib', 'main')
             if '/music/imamgr/' in tu['source']:
                 group = 'ImaMgr'

@@ -145,6 +145,26 @@ def read_objects(folder, libraries, entries):
     return out
 
 
+def merged_members(libraries, entries, objects):
+    """{owner: object} of the library members that a link folded away completely. The map lists their functions only under
+    the object whose equal copy survived, which does not define those names. A name that two members define is left out."""
+    defined = lambda unit: {s['name'] for s in unit.symbols if s['class'] == 2 and s['section'] > 0}
+    known = set().union(*map(defined, objects.values())) if objects else set()
+    missing = {e.symbol: e.symbol.encode('latin1') for e in entries if e.symbol not in known and not e.owner.endswith('.dll')}
+    found = {}
+    for path in sorted(set(libraries)):
+        if path.name.lower().endswith('.imp.lib'):
+            continue
+        for owner, data in archive_members(path):
+            if owner in objects or not any(name in data for name in missing.values()):
+                continue
+            unit = coff.CoffObj(data)
+            if not unit.is_import:
+                for name in defined(unit) & set(missing):
+                    found.setdefault(name, {}).setdefault(owner, unit)
+    return {owner: unit for owners in found.values() if len(owners) == 1 for owner, unit in owners.items()}
+
+
 def literals(body, fixups):
     result = bytearray(body)
     end = 0

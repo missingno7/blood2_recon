@@ -7,6 +7,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import imagegraph as g
 import imageproof as proof
@@ -20,7 +21,7 @@ def word(value):
 class MemoryImage:
     base = 0x10000000
 
-    def __init__(self, packets, *, relocs=(), limit=0x2000, raw=None):
+    def __init__(self, packets, *, relocs=(), limit=0x2000, raw=None, code=None):
         data = bytearray(limit-0x1000)
         for rva, body in packets.items():
             pos = rva - 0x1000
@@ -28,9 +29,14 @@ class MemoryImage:
         self.data = bytes(data)
         self.relocs = set(relocs)
         self.section = SimpleNamespace(VirtualAddress=0x1000, SizeOfRawData=len(data) if raw is None else raw,
-                                       Misc_VirtualSize=len(data), Characteristics=0xc0000040)
-        self.pe = SimpleNamespace(get_section_by_rva=lambda r: self.section if 0x1000 <= r < limit else None,
-                                  DIRECTORY_ENTRY_BASERELOC=bool(relocs))
+                                       Misc_VirtualSize=len(data), Characteristics=0xc0000040, Name=b'.data')
+        text = SimpleNamespace(**{**vars(self.section), 'Characteristics': 0x60000020})     # everything from CODE on
+        self.pe = SimpleNamespace(get_section_by_rva=lambda r: None if not 0x1000 <= r < limit else
+                                  text if code is not None and r >= code else self.section,
+                                  DIRECTORY_ENTRY_BASERELOC=bool(relocs), sections=[self.section])
+
+    def sec_bytes(self, section):
+        return self.data
 
     def get(self, start, size):
         if start < 0x1000 or start + size > 0x1000 + self.section.SizeOfRawData:
@@ -170,6 +176,235 @@ class GraphTests(unittest.TestCase):
             out=proof.Findings()
             proof.range_map(img,base,[(0x1000,8,'first-party code','a.obj',('a',),True)],out,side)
             self.assert_kind(out,kind)
+
+
+class DisplacedTests(unittest.TestCase):
+    """The status 'displaced': equal contents and references at other addresses, and nothing weaker."""
+    B = MemoryImage.base
+
+    def graph(self, nodes, old, new, places, old_relocs, new_relocs):
+        out = proof.Findings()
+        graph = g.Graph((MemoryImage(old, relocs=old_relocs), MemoryImage(new, relocs=new_relocs)),
+                        {n.key: replace(n, places=[set(), set()]) for n in nodes}, {}, out)
+        for n, a, b in places:
+            graph.place(n.key, 0, a, ('test anchor',))
+            graph.place(n.key, 1, b, ('test anchor',))
+        alive = graph.finish()
+        return graph, alive, g.Displaced(graph)
+
+    def split(self, x=0x1040, y=0x1060, content=None, writable=True, third=None):
+        """A user with references to two variables of one contribution, which the original keeps at X and Y."""
+        key = ('vars.obj', 1)
+        data = replace(node('vars', b'AAAABBBB', flags=0xc0000040 if writable else 0x40000040), values=(0, 4))
+        fix = [g.Fixup(0, 6, 0, 'a', (key, 0)), g.Fixup(4, 6, 0, 'b', (key, 4))] + ([g.Fixup(8, 6, 0, 'b', (key, 4))] if third else [])
+        user = node('user', bytes(4 * len(fix)), tuple(fix))
+        old = {0x1000: b''.join(word(self.B + v) for v in (x, y, third) if v), x: b'AAAA', y: content or b'BBBB'}
+        if third:
+            old[third] = b'BBBB'
+        new = {0x1100: b''.join(word(self.B + v) for v in (0x1140, 0x1144, 0x1144)[:len(fix)]), 0x1140: b'AAAABBBB'}
+        relocs = [tuple(base + 4 * i for i in range(len(fix))) for base in (0x1000, 0x1100)]
+        return user, data, self.graph([user, data], old, new, [(user, 0x1000, 0x1100)], *relocs)
+
+    def test_two_variables_of_one_contribution_may_move_apart(self):
+        user, data, (graph, alive, placed) = self.split()
+        self.assertFalse(alive)                                                     # never proven
+        self.assertEqual(placed.rows(data.key), [(0, 4, [0x1040]), (4, 4, [0x1060])])
+        self.assertEqual(placed.rows(user.key), [(0, 8, [0x1000])])
+        self.assertEqual(self.split(x=0x1060, y=0x1040)[2][2].rows(user.key), [(0, 8, [0x1000])])         # other order
+
+    def test_changed_content_is_not_displaced(self):
+        user, data, (_, _, placed) = self.split(content=b'BBBC')
+        self.assertEqual(placed.rows(user.key), [(0, 8, [])])
+        self.assertEqual(placed.rows(data.key), [(0, 4, [0x1040]), (4, 4, [])])
+        self.assertIn('VALUE', placed.causes()[user.key]['reason'][0])
+
+    def test_parts_must_not_overlap(self):
+        user, _, (_, _, placed) = self.split(x=0x1040, y=0x1042, content=b'BBBB')
+        self.assertEqual(placed.rows(user.key), [(0, 8, [])])
+        data = replace(node('vars', b'', size=8, flags=0xc0000080), values=(0, 4))    # zero-filled: only the overlap can tell
+        user = node('user', bytes(8), (g.Fixup(0, 6, 0, 'a', (data.key, 0)), g.Fixup(4, 6, 0, 'b', (data.key, 4))))
+        for y, holds in ((0x1048, [0x1000]), (0x1042, [])):
+            _, _, placed = self.graph([user, data], {0x1000: word(self.B + 0x1040) + word(self.B + y)},
+                                      {0x1100: word(self.B + 0x1140) + word(self.B + 0x1144)}, [(user, 0x1000, 0x1100)],
+                                      (0x1000, 0x1004), (0x1100, 0x1104))
+            self.assertEqual(placed.rows(user.key), [(0, 8, holds)])
+
+    def test_fill_at_the_end_of_a_zero_filled_block(self):
+        big = replace(node('big', b'', size=32, flags=0xc0500080), values=(0,))                         # aligned to 16
+        far = node('far', b'', size=4, flags=0xc0300080)
+        user = node('user', bytes(8), (g.Fixup(0, 6, 0, 'big', (big.key, 0)), g.Fixup(4, 6, 0, 'far', (far.key, 0))))
+        for at, holds in ((0x1060, [0x1000]), (0x1054, [0x1000]), (0x1051, [0x1000]), (0x1050, []), (0x1044, [])):
+            _, alive, placed = self.graph([user, big, far], {0x1000: word(self.B + 0x1040) + word(self.B + at)},
+                                          {0x1100: word(self.B + 0x1140) + word(self.B + 0x1180)}, [(user, 0x1000, 0x1100)],
+                                          (0x1000, 0x1004), (0x1100, 0x1104))
+            with self.subTest(at=hex(at)):
+                self.assertEqual(placed.rows(user.key), [(0, 8, holds)])
+
+    def test_access_width(self):
+        md = proof.Cs(proof.CS_ARCH_X86, proof.CS_MODE_32)
+        md.detail = True
+        for code, offset, width in ((b'\xd9\x05' + bytes(4), 2, 4), (b'\xdd\x05' + bytes(4), 2, 8), (b'\xa1' + bytes(4), 1, 4),
+                                    (b'\x66\xc7\x05' + bytes(6), 3, 2), (b'\xb8' + bytes(4), 1, None), (b'\x68' + bytes(4), 1, None),
+                                    (b'\x8d\x05' + bytes(4), 2, None), (b'\xd9\x04\x85' + bytes(4), 3, None),
+                                    (b'\xd9\x80' + bytes(4), 2, None), (b'\xc7\x05' + bytes(8), 6, None), (b'\xd9\x05' + bytes(4), 3, None)):
+            with self.subTest(code=code.hex()):
+                self.assertEqual(proof.access_width(list(md.disasm(code, 0)), offset), width)
+
+    def test_only_unread_zero_bytes_are_left_out(self):
+        """A 4-byte constant with fill behind it: the fill may differ, a byte that is read may not, nor bytes that are not zero."""
+        for tail, original, width, holds in ((bytes(4), b'AAAAxxxx', 4, [0x1000]), (bytes(4), b'AAAAxxxx', 8, []), (bytes(4), b'AAAAxxxx', None, []),
+                                             (b'\0\0\0c', b'AAAAxxxx', 4, []), (bytes(4), b'AAABxxxx', 4, [])):
+            data = replace(node('vars', b'AAAA' + tail, flags=0x40000040), values=(0,))
+            user = replace(node('user', bytes(4), (g.Fixup(0, 6, 0, 'a', (data.key, 0)),)), flags=0x40)
+            out = proof.Findings()
+            graph = g.Graph((MemoryImage({0x1000: word(self.B + 0x1040), 0x1040: original}, relocs=(0x1000,)),
+                             MemoryImage({0x1100: word(self.B + 0x1140), 0x1140: data.body}, relocs=(0x1100,))),
+                            {n.key: replace(n, places=[set(), set()]) for n in (user, data)}, {}, out)
+            graph.place(user.key, 0, 0x1000, ('test',)); graph.place(user.key, 1, 0x1100, ('test',))
+            alive = graph.finish()
+            with mock.patch.object(g.Displaced, 'reached', lambda self: {(data.key, 0): width}), self.subTest(original=original, width=width, tail=tail):
+                self.assertNotIn(user.key, alive)
+                self.assertEqual(g.Displaced(graph).rows(user.key), [(0, 4, holds)])
+
+    def test_an_unused_variable_is_found_by_its_unique_content(self):
+        for old, places in (({0x1200: b'0123456789abcdef'}, [0x1200]), ({}, []),
+                            ({0x1200: b'0123456789abcdef', 0x1300: b'0123456789abcdef'}, []), ({0x1200: b'0123456789abcdeX'}, [])):
+            data = replace(node('vars', b'AAAA0123456789abcdef', flags=0xc0000040), values=(0, 4))
+            user = node('user', bytes(4), (g.Fixup(0, 6, 0, 'a', (data.key, 0)),))
+            _, _, placed = self.graph([user, data], {0x1000: word(self.B + 0x1040), 0x1040: b'AAAA', **old},
+                                      {0x1100: word(self.B + 0x1140), 0x1140: data.body}, [(user, 0x1000, 0x1100)], (0x1000,), (0x1100,))
+            with self.subTest(old=old):
+                self.assertEqual(placed.rows(data.key)[1], (4, 16, places))
+
+    def test_a_merged_name_is_found_in_the_object_that_defines_it(self):
+        """The map gives g the object of f, which survived. Only an equal body of g's own object may stand for it."""
+        def unit(body, *names):
+            return SimpleNamespace(symbols=[dict(index=i, name=n, value=0, section=i + 1, **{'class': 2}) for i, n in enumerate(names)],
+                                   sections=[dict(flags=0x60501020, size=len(body), name='.text')] * len(names),
+                                   section_data=lambda i: body, relocs=lambda i: [])
+        entry = lambda symbol: SimpleNamespace(rva=0x1100, symbol=symbol, owner='a.obj')
+        same = b'\x33\xc0\xc3\x90'
+        for body, found in ((same, True), (b'\x33\xc0\xc3\xcc', False)):
+            image = MemoryImage({0x1100: same})
+            image.section.Characteristics = 0x60000020
+            graph = g.make_graph(image, image, {'a.obj': unit(same, 'e', 'f'), 'b.obj': unit(body, 'g')},
+                                 [entry('e'), entry('f'), entry('g')], {}, [], proof.Findings())
+            with self.subTest(found=found):
+                self.assertEqual(graph.nodes['b.obj', 1].places[1], {0x1100} if found else set())
+
+    def pointers(self, cells, twin=False):
+        """The user refers to 'known'; nothing refers to 'p', which holds the address of 'known'. The original has CELLS."""
+        known = node('known', b'0123456789abcdef', flags=0xc0000040)
+        p = node('p', bytes(4), (g.Fixup(0, 6, 0, 'known', (known.key, 0)),), flags=0xc0000040)
+        user = node('user', bytes(4), (g.Fixup(0, 6, 0, 'known', (known.key, 0)),))
+        old = {0x1000: word(self.B + 0x1040), 0x1040: known.body}
+        old.update({a: word(self.B + v) for a, v in cells.items()})
+        new = {0x1100: word(self.B + 0x1140), 0x1140: known.body, 0x1180: word(self.B + 0x1140)}
+        q = replace(p, key=('q.obj', 1))
+        if twin:
+            new[0x1190] = new[0x1180]
+        out = proof.Findings()
+        graph = g.Graph((MemoryImage(old, relocs=(0x1000, *cells)), MemoryImage(new, relocs=[a for a in new if a != 0x1140])),
+                        {n.key: replace(n, places=[set(), set()]) for n in (user, known, p, *([q] if twin else []))}, {}, out)
+        for key, side, at in ((user.key, 0, 0x1000), (user.key, 1, 0x1100), (p.key, 1, 0x1180), *([(q.key, 1, 0x1190)] if twin else [])):
+            graph.place(key, side, at, ('test anchor',))
+        graph.finish()
+        placed = g.Displaced(graph)
+        return placed.rows(p.key) + (placed.rows(q.key) if twin else [])
+
+    def test_an_unused_pointer_is_found_by_its_target(self):
+        self.assertEqual(self.pointers({0x1080: 0x1040}), [(0, 4, [0x1080])])
+
+    def test_an_unused_pointer_needs_the_only_free_word_with_its_target(self):
+        for cells in ({}, {0x1080: 0x1044}, {0x1080: 0x1040, 0x1090: 0x1040}):
+            with self.subTest(cells=cells):
+                self.assertEqual(self.pointers(cells), [(0, 4, [])])
+
+    def test_equal_unused_pointers_need_as_many_words(self):
+        cell = 0x1040
+        self.assertEqual(self.pointers({0x1080: cell, 0x1090: cell}, twin=True), [(0, 4, [0x1080]), (0, 4, [0x1090])])
+        for cells in ({0x1080: cell}, {0x1080: cell, 0x1090: cell, 0x10a0: cell}):
+            self.assertEqual(self.pointers(cells, twin=True), [(0, 4, []), (0, 4, [])])
+
+    def test_equal_startup_entries_fill_equal_slots(self):
+        """LINK merged two equal initialisers. Their two entries fill two slots; a third slot, or another target, is not explained."""
+        def entries(old, new, twin=None):
+            f = node('f', b'0123456789abcdef')
+            ends = [replace(node(n, bytes(4)), key=(n, 1), symbols=('___xc_' + n,)) for n in 'az']
+            f = replace(f, name='.text', flags=0x60001020)
+            merged = replace(f, key=('merged.obj', 1), body=twin or f.body)
+            items = [replace(node(n, bytes(4), (g.Fixup(0, 6, 0, 'f', (to.key, 0)),)), name='.CRT$XCU') for n, to in (('p', f), ('q', merged))]
+            size = 4 * len(new)
+            images = [MemoryImage({at + 4: b''.join(word(self.B + v) for v in row), 0x1300: f.body, 0x1400: f.body},
+                                  relocs=[at + 4 + 4 * i for i in range(len(row))], code=0x1300) for at, row in ((0x1000, old), (0x1100, new))]
+            graph = g.Graph(images, {n.key: replace(n, places=[set(), set()]) for n in (f, merged, *ends, *items)}, {}, proof.Findings())
+            for n, a, b in ((f, 0x1300, 0x1300), (ends[0], 0x1000, 0x1100), (ends[1], 0x1004 + size, 0x1104 + size)):
+                graph.place(n.key, 0, a, ('test anchor',))
+                graph.place(n.key, 1, b, ('test anchor',))
+            g.seed_ordered_tables(graph, [('.CRT$XCU', 0x1104, size)])
+            alive = graph.finish()
+            return sorted(next(iter(graph.nodes[n.key].places[0])) for n in items if n.key in alive)
+        self.assertEqual(entries((0x1300, 0x1300), (0x1300, 0x1300)), [0x1004, 0x1008])
+        self.assertEqual(entries((0x1300, 0x1300, 0x1300), (0x1300, 0x1300, 0x1300)), [])
+        self.assertEqual(entries((0x1300, 0x1300), (0x1300, 0x1300), twin=b'0123456789abcdeX'), [])
+
+    def test_a_completely_merged_library_member_is_read(self):
+        """The map gives g the object of f. Only a single unread member that defines g may explain it."""
+        import linkcheck
+        unit = lambda *names: SimpleNamespace(is_import=False, symbols=[{'name': n, 'class': 2, 'section': 1} for n in names])
+        entries = [SimpleNamespace(symbol=n, owner='lib:a.obj') for n in 'fg']
+        for members, expected in (((('lib:b.obj', 'g'),), ['lib:b.obj']), ((('lib:b.obj', 'h'),), []),
+                                  ((('lib:b.obj', 'g'), ('lib:c.obj', 'g')), []), ((('lib:b.obj', 'f'),), [])):
+            with mock.patch.object(linkcheck, 'archive_members', lambda path: [(o, n.encode()) for o, n in members]), \
+                    mock.patch.object(linkcheck.coff, 'CoffObj', lambda data: unit(data.decode())), self.subTest(members=members):
+                self.assertEqual(sorted(linkcheck.merged_members([Path('x.lib')], entries, {'lib:a.obj': unit('f')})), expected)
+
+    def test_only_zero_bytes_may_follow_the_relocation_table(self):
+        table = struct.pack('<IIHH', 0x1000, 12, 0x3004, 0)
+        for tail, sites, expected in ((bytes(8), {0x1004}, [(0x2000, 12), (0x200c, 8)]), (b'\0\0\1' + bytes(5), {0x1004}, [(0x2000, 12)]),
+                                      (bytes(8), {0x1008}, [])):
+            body = table + tail
+            section = SimpleNamespace(Name=b'.reloc', VirtualAddress=0x2000, Misc_VirtualSize=len(body), SizeOfRawData=len(body))
+            header = SimpleNamespace(DATA_DIRECTORY=[None] * 5 + [SimpleNamespace(VirtualAddress=0x2000, Size=12)])
+            image = SimpleNamespace(pe=SimpleNamespace(DIRECTORY_ENTRY_BASERELOC=True, sections=[section], OPTIONAL_HEADER=header),
+                                    relocs={0x1004}, sec_bytes=lambda s: body, get=lambda a, n: body[a-0x2000:a-0x2000+n])
+            claims = []
+            proof.graph_relocations(image, sites, claims, proof.Findings(), 0)
+            with self.subTest(tail=tail, sites=sites):
+                self.assertEqual([c[:2] for c in claims], expected)
+
+    def test_a_code_page_does_not_decide_about_the_payload(self):
+        for payload, page, proven, findings in ((b'same', 1252, 1, ['VALUE']), (b'same', 0, 1, []), (b'diff', 0, 0, ['VALUE']),
+                                                (b'diff', 1252, 0, ['VALUE', 'VALUE'])):
+            out, pairs, claims = proof.Findings(), [], [[], []]
+            proof.compare_resources({(1, 2, 3): (0x1000, payload, page, 0)}, {(1, 2, 3): (0x1100, b'same', 0, 0)}, pairs, claims, out)
+            with self.subTest(payload=payload, page=page):
+                self.assertEqual((len(pairs), [f['kind'] for f in out.items]), (proven, findings))
+
+    def test_one_writable_variable_has_one_original(self):
+        self.assertEqual(self.split(third=0x1080)[2][2].rows(('user.obj', 1)), [(0, 12, [])])
+        self.assertEqual(self.split(third=0x1080, writable=False)[2][2].rows(('user.obj', 1)), [(0, 12, [0x1000])])
+
+    def test_copies_of_a_merged_function(self):
+        """One linked function stands for two original copies. Each copy must match by itself, with its own references."""
+        f = replace(node('f', b'\xc3\x90\x90\x90'), flags=0x1040)
+        user = node('user', bytes(8), (g.Fixup(0, 6, 0, 'f', (f.key, 0)), g.Fixup(4, 6, 0, 'f', (f.key, 0))))
+        for second, holds in ((b'\xc3\x90\x90\x90', [0x1000]), (b'\xc3\x90\x90\xcc', [])):
+            graph, alive, placed = self.graph(
+                [user, f], {0x1000: word(self.B + 0x1040) + word(self.B + 0x1060), 0x1040: f.body, 0x1060: second},
+                {0x1100: word(self.B + 0x1140) * 2, 0x1140: f.body}, [(user, 0x1000, 0x1100)], (0x1000, 0x1004), (0x1100, 0x1104))
+            self.assertNotIn(user.key, alive)
+            self.assertEqual(placed.rows(user.key), [(0, 8, holds)])
+
+    def test_reference_into_the_middle_of_another_part(self):
+        """The original address of a table entry has to fit the entry the linked image uses."""
+        key = ('vars.obj', 1)
+        data = replace(node('vars', b'AAAABBBB', flags=0xc0000040), values=(0, 4))
+        user = node('user', bytes(8), (g.Fixup(0, 6, 0, 'a', (key, 0)), g.Fixup(4, 6, 4, 'a', (key, 0))))       # b through a + 4
+        _, _, placed = self.graph([user, data], {0x1000: word(self.B + 0x1040) + word(self.B + 0x1060), 0x1040: b'AAAA', 0x105c: b'AAAABBBB'},
+                                  {0x1100: word(self.B + 0x1140) + word(self.B + 0x1144), 0x1140: b'AAAABBBB'},
+                                  [(user, 0x1000, 0x1100)], (0x1000, 0x1004), (0x1100, 0x1104))
+        self.assertEqual(placed.rows(user.key), [(0, 8, [])])
 
 
 @unittest.skipUnless('--ima' in sys.argv, 'enable private linked-image controls with --ima')

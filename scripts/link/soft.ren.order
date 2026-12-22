@@ -30,7 +30,6 @@ soft_addpoly.obj # 0x11310
 project_screen.obj # 0x12a30
 soft_render_table.obj # 0x13620
 soft_device.obj # 0x141d0 termination, 0x14280 context
-appheaders_inl_h.obj # 0x14700
 soft_rasterize_poly.obj # 0x14780
 soft_spans.obj # 0x14ef0
 soft_trw.obj # 0x15050

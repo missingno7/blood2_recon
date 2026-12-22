@@ -53,13 +53,14 @@ class RendererCommands(unittest.TestCase):
 
     def test_renderer_overrides_and_include_order(self):
         man = suites.manifest('renderer')
-        tu = next(t for t in man['translation_units'] if t.get('object') == 'appheaders_inl_h')
-        cfg = man['modules']['d3d.ren']
+        tu = next(t for t in man['translation_units'] if t.get('object') == 'transform_q')
+        cfg = man['modules']['soft.ren']
         with patch.dict(cfg, include_dirs=['recon/extra']):
-            _, cmd = V._cmdline(man, tu, 'd3d.ren', exact=True)
+            _, cmd = V._cmdline(man, tu, 'soft.ren', exact=True)
         self.assertTrue(cmd[0].lower().endswith('icl.exe'))
-        self.assertIn('-Qip', cmd)
-        self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_D3D','/DINL_SET_H'])
+        self.assertIn('-Qip', man['modules']['soft.ren'].get('cflags', man.get('cflags', '')).split())
+        self.assertNotIn('-Qip', cmd)                   # the unit's own flags replace the image's
+        self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_SOFT','/DXFORM_PART=1'])
         self.assertEqual([cmd[i+1] for i,c in enumerate(cmd) if c == '/I'],
                          [suites.relative_include(V.ROOT, d, tu['source']) for d in tu.get('include_dirs', man['include_dirs']) + ['recon/extra']])
         overrides = [t for t in man['translation_units'] if t.get('toolchain')]
@@ -71,9 +72,9 @@ class RendererCommands(unittest.TestCase):
                 self.assertTrue(cmd[0].lower().endswith(t.get('compiler',{}).get(mod,'cl.exe')))
 
     def test_module_and_object_select_renderer_tu(self):
-        man, tu = V._tu('d3d.ren','appheaders_inl_h.obj')
-        self.assertEqual(tu['defines']['d3d.ren'],['INL_SET_H'])
-        self.assertEqual(man['modules']['d3d.ren']['compiler'],'icl.exe')
+        man, tu = V._tu('soft.ren','transform_s.obj')
+        self.assertEqual(tu['defines']['soft.ren'],['XFORM_PART=2'])
+        self.assertEqual(man['modules']['soft.ren']['compiler'],'icl.exe')
 
 
 class RendererResolution(unittest.TestCase):
@@ -251,7 +252,7 @@ class Diagnostics(unittest.TestCase):
         ledger=A.ledgercheck.load()
         cases=[('r_ClearLitPolyList','d3d.ren','common_draw.obj'),
                ('r_IsAlphaBlendEnabled','d3d.ren','d3d_model_backend.obj'),
-               ('appheaders_inl_h.obj!MatVMul_H','d3d.ren','appheaders_inl_h.obj'),
+               ('renderer_visit_pvs.obj!VisitPVS','d3d.ren','renderer_visit_pvs.obj'),
                ('r_ClearLitPolyList','soft.ren','common_draw.obj'),
                ('r_ClearLitPolyList','d3d.ren@sdk24.2a','common_draw.obj'),
                ('r_ClearLitPolyList','soft.ren@sdk24.2a','common_draw.obj'),
