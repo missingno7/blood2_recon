@@ -7,8 +7,8 @@ Monolith released the source of the game modules in 1999. The engine, the render
 project reconstructs them function by function. A function counts as done only when the original compiler produces the same bytes as the
 original program, and every address in it points to the right place.
 
-The goal is a faithful native version of Blood II and The Nightmare Levels for modern systems, based on SDL3 and running on the
-original game data. That port has not started. This repository is the verified base for it.
+The result covers Blood II and The Nightmare Levels: a readable source that shows how the game and its engine really worked, and that
+builds the original programs again with the original compilers.
 
 ## What makes this reconstruction different
 
@@ -169,12 +169,10 @@ function. [docs/WORKFLOW.md](docs/WORKFLOW.md) explains it.
 | Goals and rules of the project | [GOALS.md](docs/GOALS.md) |
 | Structure of the source | [architecture.md](docs/architecture.md), [header_consolidation.md](docs/header_consolidation.md), [source_tree_migration.md](docs/source_tree_migration.md) |
 | Game code and its corrections | [game_source.md](docs/game_source.md) |
-| What stands between this source and a modern port | [portability.md](docs/portability.md), [renderer_modern_interface.md](docs/renderer_modern_interface.md) |
 | How the original game behaves, in detail | [docs/behaviour](docs/behaviour) |
 | How the Direct3D renderer works | [renderer_closure.md](docs/renderer_closure.md) |
 | Code generation of Visual C++ 5 and Intel C++ | [compiler_knowledge.md](docs/compiler_knowledge.md), [vc5_compiler_reference.md](docs/vc5_compiler_reference.md) |
 | Compilers and libraries of the original build | [toolchain.md](docs/toolchain.md) |
-| Functions that do not match yet | [open_functions.md](recon/knowledge/compiler/open_functions.md) |
 
 ## How names and comments are marked
 
