@@ -7,17 +7,17 @@
 
 extern CSWStipple g_stipple;
 extern int g_nStippleShift;
-extern uint32 g_TileOffsets[15][256],g_TileRowOffsets[256];
+extern uint32 g_dwTChunkLookupY[15][256],g_dwTChunkLookupX[256];
 
 void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int shift,ScanInfo_t *info)
 {
     ScanInfo_t ours_scan=*info;
-    SoftTexture_t *ours_texture=g_pCurTexture->m_pTexture;
+    SoftTexture_t *ours_texture=g_pCurrentTexture->m_pTexture;
     WORD *ours_palette=(WORD *)ours_texture->m_pPalette;
-    SoftMip *pMipData=&ours_texture->m_Mips[g_pCurTexture->m_MipLevel];
+    SoftMip *pMipData=&ours_texture->m_Mips[g_pCurrentTexture->m_MipLevel];
     uint32 ours_xmask=pMipData->m_Width-1, ours_ymask=pMipData->m_Height-1;
     uint8 *ours_texels=pMipData->m_pData;
-    uint32 *ours_rows=g_TileOffsets[g_nShiftTable[pMipData->m_Width * 4]];
+    uint32 *ours_rows=g_dwTChunkLookupY[g_nShiftTable[pMipData->m_Width * 4]];
     int stippled=0;
     if(shift && alpha<255)
     {
@@ -64,7 +64,7 @@ void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int 
                 {
                     if(z<*depth && g_stipple.IsPointOn(x))
                     {
-                        uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                        uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                         if(ours_texel)
                         {
                             *pixel=ours_palette[((ours_shade>>14)<<8)+ours_texel];
@@ -83,7 +83,7 @@ void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int 
             {
                 if(z<*depth && g_stipple.IsPointOn(x))
                 {
-                    uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                    uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                     if(ours_texel)
                     {
                         *pixel=ours_palette[((ours_shade>>14)<<8)+ours_texel];
@@ -105,7 +105,7 @@ void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int 
                 {
                     if(z<*depth)
                     {
-                        uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                        uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                         if(ours_texel)
                         {
                             *pixel=ours_palette[((ours_shade>>14)<<8)+ours_texel];
@@ -124,7 +124,7 @@ void r_DrawTRWC(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int 
             {
                 if(z<*depth)
                 {
-                    uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                    uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                     if(ours_texel)
                     {
                         *pixel=ours_palette[((ours_shade>>14)<<8)+ours_texel];

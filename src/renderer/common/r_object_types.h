@@ -5,12 +5,12 @@
 
 #include "r_common.h"
 
-struct LTObject;
+class DObject;
 
 struct ObjectLink
 {
 	DLink		m_Link;					// m_pData = the link itself
-	LTObject	*m_pObject;				// +0x0c
+	DObject	*m_pObject;				// +0x0c
 };
 
 #define NUM_OBJECTTYPES 10
@@ -21,7 +21,7 @@ struct ObjectHandler // existing renderer table layout; names from released GLX/
     void (*m_ModuleTerm)();
     int m_bModuleInitted;
     void (*m_PreFrameFn)();
-    void (*m_ProcessObjectFn)(LTObject *);
+    void (*m_ProcessObjectFn)(DObject *);
 };
 
 extern ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES]; // d3d.ren 2.1 RVA 0x4e9a0.

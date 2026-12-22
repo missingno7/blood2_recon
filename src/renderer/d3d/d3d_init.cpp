@@ -1,15 +1,15 @@
 // Blood II reconstruction -- LT1 Direct3D renderer: device unit, complete (d3d.ren 2.1 0x1c6e0-0x1decb, LithTech SDK
 // 24.2a 0x1b1f0-0x1c991): the caps reader d3d_GetDeviceCaps (static, -Qip register entry), the device creation
-// d3d_InitDevice, the RenderStruct slots CreateContext, DeleteContext, RenderCommand, GetInfoFlags, Start3D, End3D,
+// r_PreInitializeDevice, the RenderStruct slots CreateContext, DeleteContext, RenderCommand, GetInfoFlags, Start3D, End3D,
 // IsIn3D, SetSoftSky; the device release and frame set-up called by common_init; the device helpers
 // EnumAttachedSurfacesCallback, SetDefaultRenderStates, EnumZBufferFormatsCallback, IsConsoleVarString and
 // CheckSpecialCards.
 // OURS: written from the binary; the unit's shape and most names are those of the Talon/Jupiter sys/d3d/d3d_init.cpp
-// (AVP2-Reconstructed is its LT2.2 form: SIBLING_SOURCE_GUIDED); d3d_InitDevice follows the AVP2-Reconstructed device
+// (AVP2-Reconstructed is its LT2.2 form: SIBLING_SOURCE_GUIDED); r_PreInitializeDevice follows the AVP2-Reconstructed device
 // creation (FUN_1001acc0) closely enough that its DirectDraw/Direct3D call lines coincide, hence this seeded unit
 // (renderer_avp2, stored as copy ranges). LT1 differences measured: DirectDrawCreate + IDirectDraw4 / IDirect3D3,
 // Direct3D3 device objects (an IDirect3DViewport3 with a black background material, the back buffer's colour control;
-// six COM objects released by d3d_FreeDevice), the caps kept in one global struct, the four LT1 console commands of
+// six COM objects released by r_InternalTermExtra), the caps kept in one global struct, the four LT1 console commands of
 // RenderCommand, no DDERR_SURFACELOST recovery in End3D, DBOOL (char) IsIn3D. Compiled -O2 -Qip (inline strcmp).
 // Version deltas measured on the SDK 24.2a oracle (D3D_SDK242): its RenderContext_t is 0x434 bytes with a member at
 // +0x10 that CreateContext sets to 1, SetDefaultRenderStates has no D3DTSS_TEXCOORDINDEX stage set-up, InitDevice
@@ -41,8 +41,8 @@ struct RenderContext_t
 #endif
 };
 
-// The DirectDraw / Direct3D objects of the device, created by d3d_InitDevice and released in this order by
-// d3d_FreeDevice (names ours; the Talon release order with LT1's colour control, viewport and material). The colour
+// The DirectDraw / Direct3D objects of the device, created by r_PreInitializeDevice and released in this order by
+// r_InternalTermExtra (names ours; the Talon release order with LT1's colour control, viewport and material). The colour
 // control is the back buffer's IDirectDrawColorControl (QueryInterface with IID_IDirectDrawColorControl; NULL if the
 // driver has none); the viewport is the one Clear uses (IDirect3DViewport3::Clear); the material is the viewport's
 // black background.
@@ -51,16 +51,16 @@ extern LPDIRECT3D3			g_pDirect3D;	// 0x10053230
 extern int			g_bWantZBufferFormat;	// 0x100530a0 (ours)
 extern DDPIXELFORMAT	g_ZBufferFormat;	// 0x10053080
 
-void	d3d_TermTextures();					// 0x100218e0 (d3d_texture)
+void	r_TermTextureManager();					// 0x100218e0 (d3d_texture)
 void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
 void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
-void	d3d_TermPolyDrawPools();			// 0x1001a350
+void	r_DrawTerm();			// 0x1001a350
 void	d3d_TermObjectModules();			// 0x10029d40
-int		d3d_PageInLightmaps(RenderContext_t *pContext);	// 0x10036c30
-void	d3d_FreeLightmapPages(RenderContext_t *pContext);	// 0x10037670
+int		r_CreateLMPages(RenderContext_t *pContext);	// 0x10036c30
+void	r_DestroyLMPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
-int		d3d_InitTextures();					// 0x100225c0 (d3d_texture)
+int		r_InitTextureManager();					// 0x100225c0 (d3d_texture)
 
 // One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).
 struct D3DDeviceNode
@@ -85,7 +85,7 @@ extern int			g_CV_TripleBuffer;		// 0x10052bfc "TripleBuffer"
 // D3DDEVICEDESC / D3DPRIMCAPS bits tested).
 
 
-// Set by d3d_InitDevice from the device caps (names ours).
+// Set by r_PreInitializeDevice from the device caps (names ours).
 
 // Read the device's capabilities into g_DeviceCaps (the HEL description for the software rasterizers).
 static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DDeviceCaps *pCaps)
@@ -157,7 +157,7 @@ HRESULT WINAPI d3d_EnumAttachedSurfacesCallback(LPDIRECTDRAWSURFACE4 pSurface, L
 // (ours: the device is re-read for every call, as in the binary)
 #include "d3d_render_states.h"
 
-void d3d_SetDefaultRenderStates()
+void r_SetDefaultStates()
 			{
 #ifndef D3D_SDK242
 	SETTSS(0, D3DTSS_TEXCOORDINDEX, 0);
@@ -196,7 +196,7 @@ HRESULT WINAPI d3d_EnumZBufferFormatsCallback(LPDDPIXELFORMAT pFormat, LPVOID pU
 	return D3DENUMRET_OK;
 		}
 
-int d3d_IsConsoleVarString(char *pVarName, char *pValue)
+int r_CheckCVar(char *pVarName, char *pValue)
 {
 	HCONSOLEVAR hVar;
 
@@ -218,16 +218,16 @@ void d3d_CheckSpecialCards()
 	if(!g_pDirectDraw || !g_pStruct)
 		return;
 
-	g_bShadows = 1;
-	g_bNoFullbrites = 0;
+	g_bShadowCapable = 1;
+	g_bPowerVR = 0;
 	memset(&ident, 0, sizeof(ident));
 	if(g_pDirectDraw->GetDeviceIdentifier(&ident, 0) != DD_OK)
 		return;
 
 	bPowerVR = bPermedia2 = 0;
-	if(d3d_IsConsoleVarString("ForceMode", "PowerVR"))
+	if(r_CheckCVar("ForceMode", "PowerVR"))
 		bPowerVR = 1;
-	else if(d3d_IsConsoleVarString("ForceMode", "Permedia2"))
+	else if(r_CheckCVar("ForceMode", "Permedia2"))
 		bPermedia2 = 1;
 
 	if(!bPowerVR && !bPermedia2)
@@ -241,14 +241,14 @@ void d3d_CheckSpecialCards()
 	if(bPowerVR)
 	{
 		g_pStruct->CPrint("POWERVR DETECTED: disabling shadows and fullbrites");
-		g_bNoFullbrites = 1;
-		g_bShadows = 0;
+		g_bPowerVR = 1;
+		g_bShadowCapable = 0;
 	}
 	else if(bPermedia2)
 	{
 		g_pStruct->CPrint("PERMEDIA 2 DETECTED: disabling lightmapping and shadows");
-		g_bLightmapping = 0;
-		g_bShadows = 0;
+		g_bLightmapCapable = 0;
+		g_bShadowCapable = 0;
 	}
 }
 
@@ -256,14 +256,14 @@ void d3d_DeleteContext(RenderContext_t *pContext)
 {
 	if(pContext)
 {
-		d3d_FreeLightmapPages(pContext);
+		r_DestroyLMPages(pContext);
 		dfree(pContext);
 	}
 }
 
-void d3d_FreeDevice()
+void r_InternalTermExtra()
 {
-	d3d_TermTextures();
+	r_TermTextureManager();
 
 	if(g_pColorControl)
 	{
@@ -302,9 +302,9 @@ void d3d_FreeDevice()
 	}
 }
 
-void d3d_TermDevice()
+void r_TermExtra()
 {
-	d3d_TermPolyDrawPools();
+	r_DrawTerm();
 	d3d_NullPreFrameCallback();
 	d3d_TermObjectModules();
 }
@@ -313,7 +313,7 @@ void d3d_RenderCommand(int nArgs, char **ppArgs)
 {
 	if(nArgs > 0)
 	{
-		d3d_StrUpper(ppArgs[0]);
+		r_Toupper(ppArgs[0]);
 
 		if(strcmp(ppArgs[0], "LISTDEVICES") == 0)
 			d3d_ListDevices();
@@ -364,9 +364,9 @@ void d3d_SetSoftSky(SharedTexture **ppTextures)
 {
 }
 
-int d3d_InitFrameStuff()
+int r_PostInitializeDevice()
 {
-	d3d_InitPolyDrawPools();
+	r_DrawInit();
 	d3d_NullPreFrameCallback();
 	d3d_InitObjectModules();
 	return 1;
@@ -386,12 +386,12 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 	pContext->m_Unknown10 = 1;
 #endif
 
-	if(g_bLightmapping)
+	if(g_bLightmapCapable)
 	{
-		if(!d3d_PageInLightmaps(pContext))
+		if(!r_CreateLMPages(pContext))
 		{
 			AddDebugMessage(0, "Warning: unable to create lightmap pages.  Lightmapping disabled.");
-			g_bLightmapping = 0;
+			g_bLightmapCapable = 0;
 	}
 	}
 
@@ -404,7 +404,7 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 // primary plus an offscreen render target, four cleared frames, the Z buffer in the first format the enumeration
 // offers, the device, an IDirect3DViewport3 with a black background material, the caps, the default render states
 // and the lightmapping mode.
-int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
+int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	{
 	GUID deviceGuid;
 	LPDIRECTDRAW pDD;
@@ -494,7 +494,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 		return 0;
 	}
 
-	if(g_bRunWindowed || g_bFogDisabled)
+	if(g_bRunWindowed || g_bSoftware)
 	{
 		memset(&ddsd, 0, sizeof(ddsd));
 		ddsd.dwSize = sizeof(ddsd);
@@ -663,31 +663,31 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	g_pD3DViewport->SetBackground(hMaterial);
 
 	d3d_GetDeviceCaps(g_pD3DDevice, &g_DeviceCaps);
-	d3d_SetDefaultRenderStates();
+	r_SetDefaultStates();
 
 	// What the blending caps allow.
 	g_bZBufferHSR = !(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);
 
 	if(g_bZBufferHSR && (g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHA))
-		g_bAlphaBlend = 1;
+		g_bGouraudFullbriteCapable = 1;
 	else
-		g_bAlphaBlend = 0;
+		g_bGouraudFullbriteCapable = 0;
 
 	if((g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ZERO) && (g_DeviceCaps.m_TriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCCOLOR))
-		g_bLightmapping = 1;
+		g_bLightmapCapable = 1;
 	else
-		g_bLightmapping = 0;
+		g_bLightmapCapable = 0;
 
 	if((g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ONE) && (g_DeviceCaps.m_TriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ONE))
-		g_bAdditiveBlend = 1;
+		g_bLightAddPolyCapable = 1;
 	else
-		g_bAdditiveBlend = 0;
+		g_bLightAddPolyCapable = 0;
 
 	// Lightmapping mode.
 	g_LightmapTextureStage = 0;
 	g_NormalTextureStage = 0;
-	g_bOnePassLightmapping = g_CV_Force1Pass;
-	if(g_bOnePassLightmapping)
+	g_bSinglePassLM = g_CV_Force1Pass;
+	if(g_bSinglePassLM)
 	{
 #ifdef D3D_SDK242
 		// LithTech SDK 24.2a: no validation of the two-stage set-up yet.
@@ -697,7 +697,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 		g_LightmapTextureStage = 1;
 			AddDebugMessage(0, "Using 1 pass lightmapping!");
 #else
-		d3d_SetLightmapStageStates();
+		r_SetSinglePassLMStates();
 		if(g_pD3DDevice->ValidateDevice(&nPasses) == D3D_OK && g_DeviceCaps.m_Desc.wMaxSimultaneousTextures > 1)
 		{
 			g_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTFN_LINEAR);
@@ -708,7 +708,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 		}
 		else
 		{
-			g_bOnePassLightmapping = 0;
+			g_bSinglePassLM = 0;
 			AddDebugMessage(0, "Force1Pass doesn't work on this card.  Using 2 pass lightmapping.");
 		}
 #endif
@@ -720,7 +720,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
 	d3d_CheckSpecialCards();
 
-	if(!d3d_InitTextures())
+	if(!r_InitTextureManager())
 	{
 		d3d_FreeDDraw();
 		return 0;

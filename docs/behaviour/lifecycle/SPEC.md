@@ -227,7 +227,7 @@ PingObjects needs a non-null source, global enable, world and source leaf. Visit
 - `src/engine/server/ServerMgr.cpp::sm_IterateVisList 0x284c9`
 - `src/engine/world/visit_pvs.cpp::VisitPVS 0x2b91f`
 - `src/engine/world/visit_pvs.cpp::AddServerObjects 0x2b8cf`
-- `src/engine/world/visit_pvs.cpp::pv_VisitNode 0x2ba06`
+- `src/engine/world/visit_pvs.cpp::RecurseAndCallback 0x2ba06`
 - `src/engine/server/ServerMgr.cpp::sm_ActivateObject 0x28367`
 
 ### F10 · Motion and out-of-bounds removal

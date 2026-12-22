@@ -11,8 +11,8 @@ typedef unsigned short uint16;
 // OURS: LT1 TLVertex form of renderer_jupiter/3d_ops.h (colour bytes b,g,r,a at +0x10).
 // Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
 struct UVPair_t { float u,v; };
-extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture.
-extern uint32 g_TileRowOffsets[256]; // OURS name (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
+extern uint32 g_dwTChunkLookupY[15][256]; // OURS: same lookup identity as soft_texture.
+extern uint32 g_dwTChunkLookupX[256]; // (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
 // Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.
 #include "soft_edges.h"
 // Mac 0x6ab4. Both point and triangle paths convert the shade to a ramp.
@@ -26,7 +26,7 @@ public:
  CPolyRasterize();
  ~CPolyRasterize();
  void SetDestBuffer(unsigned short*,int,int,int);
- void SetTexture(SoftTextureRef*);
+ void SetTexture(TexInfo_t*);
  void SetAlpha(uint8);
  void DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs);
  inline void DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs); // ELF 147 and Mac 6bc4. Inlined in B2 and SDK.

@@ -24,7 +24,7 @@
 #define ASSERT(exp)
 #include "Dynarray.h"
 
-struct LTObject;
+class DObject;
 struct WorldBsp_t;
 struct Node_t;
 struct SharedTexture;
@@ -32,7 +32,7 @@ struct RTexture_t;
 #include "lt1_particle.h"
 #include "lt1_segment_query.h"
 
-// Measured subset of common_draw.cpp's ViewParams (the view matrices named as there).
+// Measured subset of common_draw.cpp's ViewParams_t (the view matrices named as there).
 
 // Partial views of the scene description (the Talon SceneDesc_t tick field), the bound texture (layouts from
 // d3d_texture.cpp: 2.1 RTexture_t +0x18 points to itself, the SDK one to its cache node) and the world tree root.
@@ -42,10 +42,10 @@ struct RTexture_t;
 #else
 #endif
 
-typedef char OursParticleRectOffset[(offsetof(ViewParams,m_Rect)==0x1c)?1:-1];
-typedef char OursParticleNearOffset[(offsetof(ViewParams,m_NearZ)==0x88)?1:-1];
-typedef char OursParticleViewOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
-typedef char OursParticleDeviceMatrixOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
+typedef char OursParticleRectOffset[(offsetof(ViewParams_t,m_Rect)==0x1c)?1:-1];
+typedef char OursParticleNearOffset[(offsetof(ViewParams_t,m_NearZ)==0x88)?1:-1];
+typedef char OursParticleViewOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:-1];
+typedef char OursParticleDeviceMatrixOffset[(offsetof(ViewParams_t,m_DeviceTimesProjection)==0x15c)?1:-1];
 typedef char OursParticleVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char OursParticleSceneTicksOffset[(offsetof(LMSceneDesc,m_pTicks_Render_ParticleSystems)==0x14)?1:-1];
 typedef char OursParticleTextureNodeOffset[(offsetof(RTexture_t,m_pData)==0x18)?1:-1];
@@ -60,7 +60,7 @@ inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
     RTexture_t *pTexture = &pNode->m_Tex;
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -80,10 +80,10 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&pShared->m_pRenderData->m_Tex == g_pBoundTextures[g_NormalTextureStage])
+        if(&pShared->m_pRenderData->m_Tex == g_CurTex[g_NormalTextureStage])
             return 1;
     }
-    else if(!d3d_LoadTexture(pShared))
+    else if(!r_InternalSetTexture(pShared))
         return 0;
     d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
     return 1;
@@ -95,7 +95,7 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 // OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).
 float g_ParticleLeft, g_ParticleTop;
 float g_ParticleRight, g_ParticleBottom;
-float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
+DVector g_ParticleColorScale;
 
 // The batch helper (B2 0xbd00): mode 1 transforms, culls and clips up to count screen-aligned quads and draws them;
 // any other mode only walks the list. Talon batch shape; LT1 transforms through the AppHeaders MatVMul_H /
@@ -115,9 +115,9 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
     uint32 dwAlpha;
 
     pOut = aVerts;
-    vColor.x = (float)object->colorRGBA[0] * ours_ParticleSceneRed;
-    vColor.y = (float)object->colorRGBA[1] * ours_ParticleSceneGreen;
-    vColor.z = (float)object->colorRGBA[2] * ours_ParticleSceneBlue;
+    vColor.x = (float)object->colorRGBA[0] * g_ParticleColorScale.x;
+    vColor.y = (float)object->colorRGBA[1] * g_ParticleColorScale.y;
+    vColor.z = (float)object->colorRGBA[2] * g_ParticleColorScale.z;
     dwAlpha = (uint32)object->colorRGBA[3] << 24;
     uMin = g_ParticleLeft;
     vMin = g_ParticleTop;

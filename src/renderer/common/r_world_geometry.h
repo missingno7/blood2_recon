@@ -6,7 +6,7 @@
 #define SURF_INVISIBLE		(1<<2)
 
 struct LightLink;
-struct LightmapPage;
+struct LMPage_t;
 
 struct LightmapPlane
 {
@@ -51,7 +51,7 @@ struct WorldPoly_t
     LightLink *m_pLightLinks;          // +0x18 (world-light pass also observes this chain).
     uint32 m_Unknown1c;
     DVector m_LightmapOrigin;             // +0x20
-    LightmapPage *m_pLightmapPage;        // +0x2c
+    LMPage_t *m_pLightmapPage;        // +0x2c
     uint8 m_LMX, m_LMY, m_LMWidth, m_LMHeight; // +0x30..+0x33
     uint8 *m_pLightmapSource;             // +0x34: width, height, then WORD texels.
     WORD m_iNextPoly;

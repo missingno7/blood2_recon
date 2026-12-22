@@ -148,10 +148,10 @@ static BOOL con_InitFont(CConsole *);
 static void con_InitCommandList(CConsole *);
 static void con_FreeBackground(CConsole *);
 static void con_DrawTextLines(CConsole *,int);
-static void con_AddCommand(CConsole *,char *);
+static void con_AddCommandToList(CConsole *,char *);
 void con_Term(int);
 static void con_DrawTextLine(RenderStruct_t *,char *,DRect *,DWORD,WORD *,int,WORD *,WORD *,WORD);
-static void con_DrawBorderedRect(RenderStruct_t *,DWORD,DWORD,DRect);
+static void con_BorderedRectangle(RenderStruct_t *,DWORD,DWORD,DRect);
 
 static CConsole g_Console;
 
@@ -191,7 +191,7 @@ static inline void con_WordFill(WORD *dest,WORD color,uint32 count)
 }
 
 // OURS: Windows name uncertain. Mac con_BorderedRectangle at 76c64ff uses the same helpers.
-static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
+static void con_BorderedRectangle(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
 {
     WORD fillPixel=con_ColorrefToWord(fill,pRender);
     WORD borderPixel=con_ColorrefToWord(border,pRender);
@@ -213,7 +213,7 @@ static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border
     pRender->UnlockScreen();
 }
 
-static unsigned long con_GetTextWidth(char *text, WORD *widths)
+static unsigned long con_CalcStringOffset(char *text, WORD *widths)
 {
     unsigned long width=0;
     while(*text) { width+=widths[(signed char)*text]; ++text; }
@@ -421,7 +421,7 @@ static void con_DrawTextLines(CConsole *p,int count)
         ++index;
     }
 }
-static void con_AddCommand(CConsole *p,char *command)
+static void con_AddCommandToList(CConsole *p,char *command)
 {
     if(p->history)
     {
@@ -439,14 +439,14 @@ CConCommandBox::CConCommandBox()
     flashTime=500;
 }
 void CConCommandBox::Term() { console=0; }
-// OURS: cursorRect.left is re-read from the local copy after con_GetTextWidth (native stack reload).
+// OURS: cursorRect.left is re-read from the local copy after con_CalcStringOffset (native stack reload).
 void CConCommandBox::Draw()
 {
     if(!console || !console->render) return;
     DRect cursorRect=rect;
     con_DrawTextLine(console->render,text,&cursorRect,color,console->fontPixels,
         console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
-    cursorRect.left=cursorRect.left+con_GetTextWidth(text,console->metrics+127)+2;
+    cursorRect.left=cursorRect.left+con_CalcStringOffset(text,console->metrics+127)+2;
     uint32 phase=timeGetTime()%(flashTime*2);
     if(phase>flashTime) phase=flashTime*2-phase;
     uint32 cursorColor=0x646400|(((phase*255)/flashTime)&255);
@@ -549,7 +549,7 @@ void con_Draw()
     if(!g_Console.fontPixels || !g_Console.render) return;
     if(g_Console.background)
         client->ScaleSurfaceToSurface(client->GetScreenSurface(),g_Console.background,&g_Console.rect,NULL);
-    else con_DrawBorderedRect(g_Console.render,g_Console.backgroundColor,g_Console.borderColor,g_Console.rect);
+    else con_BorderedRectangle(g_Console.render,g_Console.backgroundColor,g_Console.borderColor,g_Console.rect);
     con_DrawTextLines(&g_Console,g_Console.visibleLines);
     g_Console.commandBox.Draw();
 }
@@ -622,7 +622,7 @@ void con_OnKeyPress(char key)
         if(g_Console.commandBox.text[0])
         {
             con_PrintString(g_Console.commandBox.color,0,g_Console.commandBox.text);
-            con_AddCommand(&g_Console,g_Console.commandBox.text);
+            con_AddCommandToList(&g_Console,g_Console.commandBox.text);
             if(g_Console.commandHandler) g_Console.commandHandler(g_Console.commandBox.text);
             g_Console.commandBox.text[0]=0;
         }

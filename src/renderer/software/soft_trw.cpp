@@ -6,7 +6,7 @@
 #include "soft_spans.h"
 
 extern CSWStipple g_stipple;
-extern uint32 g_TileOffsets[15][256],g_TileRowOffsets[256];
+extern uint32 g_dwTChunkLookupY[15][256],g_dwTChunkLookupX[256];
 
 // 2.1 0x15050. Each 16-pixel interval shares a reciprocal at either end.
 // SDK 0x15540 is UNPROVEN. The spill of X at 0x15e0e is scheduled later.
@@ -15,13 +15,13 @@ extern uint32 g_TileOffsets[15][256],g_TileRowOffsets[256];
 void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int shift,ScanInfo_t *info)
 {
     ScanInfo_t ours_scan=*info;
-    if(!g_pCurTexture || !g_pCurTexture->m_pTexture) return;
-    SoftTexture_t *ours_texture=g_pCurTexture->m_pTexture;
+    if(!g_pCurrentTexture || !g_pCurrentTexture->m_pTexture) return;
+    SoftTexture_t *ours_texture=g_pCurrentTexture->m_pTexture;
     PaletteTable_t *ours_table=ours_texture->m_pPalette;
-    SoftMip *pMipData=&ours_texture->m_Mips[g_pCurTexture->m_MipLevel];
+    SoftMip *pMipData=&ours_texture->m_Mips[g_pCurrentTexture->m_MipLevel];
     uint8 *ours_texels=pMipData->m_pData;
     uint32 ours_xmask=pMipData->m_Width-1, ours_ymask=pMipData->m_Height-1;
-    uint32 *ours_rows=g_TileOffsets[g_nShiftTable[pMipData->m_Width * 4]];
+    uint32 *ours_rows=g_dwTChunkLookupY[g_nShiftTable[pMipData->m_Width * 4]];
     int stippled=0;
     if(shift)
     {
@@ -74,7 +74,7 @@ void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int s
                         if(z<*depth && g_stipple.IsPointOn(x))
                         {
                             *depth=z;
-                            uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                            uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                             *pixel=ours_table->m_Ramps[ours_shade>>14][ours_texel];
                         }
                         ++x; ours_shade+=ours_ds; z+=ours_scan.step; U+=DeltaU; V+=DeltaV;
@@ -90,7 +90,7 @@ void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int s
                     if(z<*depth && g_stipple.IsPointOn(x))
                     {
                         *depth=z;
-                        uint32 ours_texel=ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
+                        uint32 ours_texel=ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]];
                         *pixel=ours_table->m_Ramps[ours_shade>>14][ours_texel];
                     }
                     ++x; ours_shade+=ours_ds; z+=ours_scan.step; U+=DeltaU; V+=DeltaV;
@@ -110,7 +110,7 @@ void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int s
                         if(z<*depth)
                         {
                             *depth=z;
-                            *pixel=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+                            *pixel=ours_light[ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
                         }
                         z+=ours_scan.step; U+=DeltaU; V+=DeltaV;
                         ++pixel; ++depth;
@@ -123,7 +123,7 @@ void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int s
                         if(z<*depth)
                         {
                             *depth=z;
-                            *pixel=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+                            *pixel=ours_light[ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
                         }
                         z+=ours_scan.step; U+=DeltaU; V+=DeltaV;
                         ++pixel; ++depth;
@@ -140,7 +140,7 @@ void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int s
                     if(z<*depth)
                     {
                         *depth=z;
-                        *pixel=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+                        *pixel=ours_light[ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
                     }
                     z+=ours_scan.step; U+=DeltaU; V+=DeltaV;
                     ++pixel; ++depth;

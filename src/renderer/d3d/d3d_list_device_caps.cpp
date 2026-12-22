@@ -39,12 +39,12 @@ void d3d_ListDeviceCaps()
 		}
 	}
 
-	// These are the existing values prepared by d3d_InitDevice; the console command
+	// These are the existing values prepared by r_PreInitializeDevice; the console command
 	// observes them without querying Direct3D again.
 	g_pStruct->CPrint("Model fullbrites: %s, Gouraud fullbrites: %s",
-		ours_YesNo(g_bZBufferHSR), ours_YesNo(g_bAlphaBlend));
+		ours_YesNo(g_bZBufferHSR), ours_YesNo(g_bGouraudFullbriteCapable));
 	g_pStruct->CPrint("Lightmap capable: %s, Light add poly: %s",
-		ours_YesNo(g_bLightmapping), ours_YesNo(g_bAdditiveBlend));
+		ours_YesNo(g_bLightmapCapable), ours_YesNo(g_bLightAddPolyCapable));
 	g_pStruct->CPrint("DrawPrim: %s, Dither: %s",
 		ours_YesNo(g_DeviceCaps.m_bDrawPrimTLVertex), ours_YesNo(g_DeviceCaps.m_bDither));
 	g_pStruct->CPrint("Src blend SRCCOLOR: %s, Dest blend SRCALPHA: %s",

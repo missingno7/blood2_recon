@@ -335,7 +335,7 @@ public:
 };
 // OURS: TU-local like the two de_file stream banks. Only this TU uses it.
 static ObjectBank<CSoundStream> g_SoundStreamBank(8,8);
-static void AILCALL EOSSampleCallback(HSAMPLE hSample) {
+static void AILCALL SoundInstanceEndOfSample(HSAMPLE hSample) {
  CSoundInstance *pInstance=GetSoundMgr()->GetLinkSampleSoundInstance(hSample);
  if(pInstance) pInstance->m_dwSoundInstanceFlags |= 0x40;
 }
@@ -718,8 +718,8 @@ namespace
     }
 }
 
-// Client callback symbol: manifest name EOSSampleCallback, RVA 0x5ea40.
-extern void __stdcall EOSSampleCallback(void *pSample);
+// Client callback symbol: manifest name SoundInstanceEndOfSample, RVA 0x5ea40.
+extern void __stdcall SoundInstanceEndOfSample(void *pSample);
 
 DRESULT CSoundInstance::SetSample(void *hSample)
 {
@@ -735,7 +735,7 @@ DRESULT CSoundInstance::SetSample(void *hSample)
     AIL_init_sample(m_hSample);
     AIL_set_sample_type(m_hSample, m_pSoundBuffer->GetSampleType(), 0);
     AIL_set_sample_playback_rate(m_hSample, m_pSoundBuffer->GetPlaybackRate());
-    AIL_register_EOS_callback(m_hSample, reinterpret_cast<void *>(EOSSampleCallback));
+    AIL_register_EOS_callback(m_hSample, reinterpret_cast<void *>(SoundInstanceEndOfSample));
     AIL_set_sample_pan(m_hSample, 0x40);
 
     CSoundMgr *pSoundMgr = GetSoundMgr();

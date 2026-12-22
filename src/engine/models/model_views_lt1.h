@@ -7,7 +7,7 @@
 
 struct ModelNodeStorageView;
 
-extern void model_ReleaseNodeTreeStorage(ModelNodeStorageView *);
+extern void model_DestroyAnimNode(ModelNodeStorageView *);
 extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
                      char **argPointers, int *nArgs);
 
@@ -53,7 +53,7 @@ struct ModelLoadView {
     void *ours_lodsc4, *m_pMatrices;
     unsigned long ours_matrixCountcc;
     char *m_pCommandString;
-    void *ours_stringsd4;
+    void *m_StringList;
     float ours_drawIndexedd8;
     unsigned long *ours_stripLengthsdc;
     unsigned long ours_stripCounte0;
@@ -83,7 +83,7 @@ extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbo
 
 // OURS: fixed-width vertex bytes used by model geometry helper 0x36960.
 // The first 12 bytes are read as a block; +0x0c..+0x13 are left untouched here.
-struct OursModelVertex28
+struct ModelVert_t
 {
     float ours_positionOrVector00[3]; // +0x00..+0x0b; geometric role inferred, not named natively.
     float ours_u0c;                  // OURS: assigned by the native default-coordinate pass.
@@ -95,7 +95,7 @@ struct OursModelVertex28
 
 // OURS: 10-byte geometry/face record. Client D3D mesh code reads indices +0..+5
 // and selector +9; meanings of bytes +6..+8 remain unresolved.
-struct OursModelFace10
+struct ModelTri
 {
     WORD m_VertexIndices[3];
     BYTE ours_unknown06[3];
@@ -111,10 +111,10 @@ struct OursModelGeometryView
     BYTE ours_pad14[0x7c];
     unsigned long ours_groupCount90;     // +0x90; outside 0x36960's later logic.
     unsigned long m_VertexCount;         // +0x94; drives ModelVertex allocation and reads.
-    OursModelVertex28 *m_pVertices;      // +0x98; 0x1c-byte records.
+    ModelVert_t *m_pVertices;      // +0x98; 0x1c-byte records.
     unsigned long ours_relatedCount9c;   // +0x9c; read here, not otherwise consumed by 0x36960.
     unsigned long m_TriangleCount;       // +0xa0; count read before face/UV arrays.
-    OursModelFace10 *m_pFaces;           // +0xa4; 10 bytes per count entry.
+    ModelTri *m_pFaces;           // +0xa4; 10 bytes per count entry.
     float *m_pFaceUVs;                   // +0xa8; 6 floats (24 bytes) per count entry.
     BYTE ours_padac[0x04];
     unsigned long ours_offsetCountb0;    // +0xb0; count for +0xc4 WORD table.
@@ -124,7 +124,7 @@ struct OursModelGeometryView
 
 // OURS: 0x38-byte recursive node record read by 0x36c30. The 12-byte blocks,
 // count arrays, and word/flag fields are kept opaque until stronger layout evidence.
-struct OursModelNode38
+struct ModelNode
 {
     char *m_pName;                       // +0x00; interned by model_AddToStringList.
     BYTE ours_data04[0x0c];              // +0x04..+0x0f; one 12-byte stream read.
@@ -136,7 +136,7 @@ struct OursModelNode38
     WORD m_NodeIndex;                    // +0x2c; Jupiter FillNodeList stores this traversal index.
     BYTE m_Flags;                        // +0x2e; flag byte used by node helpers.
     BYTE ours_unread2f;                  // +0x2f; untouched by 0x36c30.
-    OursModelNode38 *m_pChildren;        // +0x30; array stride 0x38.
+    ModelNode *m_pChildren;        // +0x30; array stride 0x38.
     unsigned long m_ChildCount;          // +0x34; read as a 32-bit count.
 };
 
@@ -197,7 +197,7 @@ struct ModelAnimKeyFrameView;
 
 extern void model_TermAnimationRecord(ModelAnim_t *); // Client 0x38a70; OURS helper identity.
 struct ModelCleanupView;
-extern void model_ReleaseNestedStorage(ModelCleanupView *); // Existing helper for Client 0x373a0.
+extern void model_DestroyNode(ModelCleanupView *); // Existing helper for Client 0x373a0.
 extern unsigned long g_ModelGeometryMemory;           // OURS label for Client data 0x490e60.
 extern unsigned long g_ModelAnimationMemory;          // OURS label for Client data 0x490e64.
 
@@ -244,8 +244,8 @@ struct AnimNodeAnimationView {
 typedef char AnimNodeAnimationView_must_be_34[(sizeof(AnimNodeAnimationView) == 0x34) ? 1 : -1];
 
 typedef struct ModelStringNodeCleanupView {
-    struct ModelStringNodeCleanupView *ours_next00;
-    char ours_string04[1];
+    struct ModelStringNodeCleanupView *m_pNext;
+    char m_String[1];
 } ModelStringNodeCleanupView;
 
 // OURS: partial model-node layout inferred from Blood II accesses.
@@ -344,14 +344,14 @@ struct ModelAnimModelNodeFlagsView {
 // The node has next at +0 and the interned string at +4; allocation is
 // strlen(string)+8. Names and types are descriptive OURS.
 struct ModelStringNodeView {
-    ModelStringNodeView *ours_next;
-    char ours_string[1];
+    ModelStringNodeView *m_pNext;
+    char m_String[1];
 };
 struct ModelStringOwnerView {
     char ours_pad00[0x14];
     unsigned long ours_allocation14;
     char ours_pad18[0xbc];
-    ModelStringNodeView *ours_stringListd4;
+    ModelStringNodeView *m_StringList;
 };
 
 // Target ModelAnim records are contiguous, 0x74 bytes each (Model+0xf4,
@@ -383,16 +383,16 @@ struct ModelCommandView {
     float m_MipmapDistanceAdd;
     char ours_padc4[0x0c];
     char *m_pCommandString;
-    void *ours_stringListd4;
+    void *m_StringList;
     float m_DrawIndexedDistance;
 };
 
 // OURS: shared operations declaration used by the loader.
-DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices);
 
-void *model_Construct();
+void *model_Create();
 void model_Destroy(Model *pModel);
 
 #endif // MODEL_VIEWS_LT1_H

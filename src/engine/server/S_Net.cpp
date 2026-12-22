@@ -142,7 +142,7 @@ inline DynamicLight *ToLight(DObject *pObject)
 // into two bytes; the hidden-node list of models; the attachment loop stops when the packet is full.
 // ----------------------------------------------------------------------- //
 
-BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo *pInfo,
+BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo_t *pInfo,
 	CPacket *pPacket)
 {
 	DDWORD changeFlags;
@@ -518,7 +518,7 @@ CServerEvent* CreateServerEvent(CServerMgr *pServerMgr, int type)
 // position is written at the end, the fade time does not exist yet).
 // ----------------------------------------------------------------------- //
 
-void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo *pInfo,
+void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo_t *pInfo,
 	Client *pClient, CPacket *pPacket)
 {
 	FileIDInfo *pFileIDInfo, fileIDInfoCurrent;

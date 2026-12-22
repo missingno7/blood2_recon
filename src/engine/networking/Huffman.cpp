@@ -10,7 +10,7 @@
 //   the other three have no Blood II copy and stay out (LT1 bodies unknown).
 // Seed: none (binary-guided decompilation).
 // Keep the static helper definition order for historical compiler output.
-// Ours: all statement text, local names, g_ClearMasks.
+// Ours: all statement text and local names. g_Masks: Shogo Linux.
 
 #include "bdefs.h"
 #include <string.h>
@@ -22,7 +22,7 @@
 
 
 // Masks that clear bit n of a byte.
-static unsigned char g_ClearMasks[8] = {0xFE, 0xFD, 0xFB, 0xF7, 0xEF, 0xDF, 0xBF, 0x7F};
+static unsigned char g_Masks[8] = {0xFE, 0xFD, 0xFB, 0xF7, 0xEF, 0xDF, 0xBF, 0x7F};
 
 
 // ------------------------------------------------------------------ //
@@ -149,7 +149,7 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
         for(i=0; i < pRep->m_nBits; i++)
         {
             pOut[curOutBit >> 3] = (((pRep->m_Bits[i >> 3] >> (i & 7)) & 1) << (curOutBit & 7)) |
-                (pOut[curOutBit >> 3] & g_ClearMasks[curOutBit & 7]);
+                (pOut[curOutBit >> 3] & g_Masks[curOutBit & 7]);
             curOutBit++;
         }
         pIn++;

@@ -3,7 +3,7 @@
 
 #include "r_common.h"
 
-struct TextureQ;
+struct TextureQ_t;
 struct TextureData_t;
 struct RTexture_t;
 #ifdef D3D_SDK242
@@ -25,7 +25,7 @@ struct SharedTexture
     RTexture_t *m_pRenderData;         // +0x08
 #endif
     DLink m_Link;                   // +0x0c
-    TextureQ *m_pQueues[2];          // +0x18, one head per queue slot
+    TextureQ_t *m_pQueues[2];          // +0x18, one head per queue slot
     void *m_pFile;                   // +0x20, engine file identifier
 };
 

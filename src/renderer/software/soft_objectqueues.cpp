@@ -22,26 +22,26 @@
 
 // The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
 
-extern DLink		g_ModelList;			// 0x1003cfd0
-extern DLink		g_WorldModelList;		// 0x1005c1f0
+extern DLink		g_SolidModels;			// 0x1003cfd0
+extern DLink		g_worldModelRootNode;		// 0x1005c1f0
 
 
 void d3d_SpritePreFrame()
 {
-	dl_TieOff(&g_ChromaKeySpriteList);
-	dl_TieOff(&g_SpriteList);
+	dl_TieOff(&g_SolidSprites);
+	dl_TieOff(&g_TranslucentSprites);
 }
 
-void d3d_ProcessSprite(LTObject *pObject)
+void d3d_ProcessSprite(DObject *pObject)
 {
 	DLink *pList;
 	ObjectLink *pLink;
 
 	if(g_CV_DrawSprites)
 	{
-		pList = (pObject->m_Flags & FLAG_SPRITECHROMAKEY) ? &g_ChromaKeySpriteList : &g_SpriteList;
+		pList = (pObject->m_Flags & FLAG_SPRITECHROMAKEY) ? &g_SolidSprites : &g_TranslucentSprites;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
 		dl_Insert(pList, &pLink->m_Link);
@@ -50,45 +50,45 @@ void d3d_ProcessSprite(LTObject *pObject)
 
 void d3d_PolyGridPreFrame()
 {
-	dl_TieOff(&g_SolidPolyGridList);
-	dl_TieOff(&g_TranslucentPolyGridList);
+	dl_TieOff(&g_SolidPolyGrids);
+	dl_TieOff(&g_TranslucentPolyGrids);
 }
 
-void d3d_ProcessPolyGrid(LTObject *pObject)
+void d3d_ProcessPolyGrid(DObject *pObject)
 {
 	DLink *pList;
 	ObjectLink *pLink;
 
 	if(g_CV_DrawPolyGrids)
 	{
-		pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGridList : &g_TranslucentPolyGridList;
+		pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGrids : &g_TranslucentPolyGrids;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
 		dl_Insert(pList, &pLink->m_Link);
 	}
 }
 
-void d3d_ParticleSystemPreFrame()
+void r_ParticlePreFrame()
 {
-	dl_TieOff(&g_ParticleSystemList);
+	dl_TieOff(&g_Particles);
 }
 
-void d3d_ProcessModel(LTObject *pObject)
+void d3d_ProcessModel(DObject *pObject)
 {
 	ObjectLink *pLink;
 
 	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
 	{
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
-		dl_Insert(&g_ModelList, &pLink->m_Link);
+		dl_Insert(&g_SolidModels, &pLink->m_Link);
 	}
 }
 
-void d3d_ProcessWorldModel(LTObject *pObject)
+void d3d_ProcessWorldModel(DObject *pObject)
 {
 	DLink *pLink;
 
@@ -97,43 +97,43 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 		return;
 
 	pLink->m_pData = pObject;
-	dl_Insert(&g_WorldModelList, pLink);
+	dl_Insert(&g_worldModelRootNode, pLink);
 }
 
 // The draw pass of the model queue (d3d_FlushObjectQueues, drawobjects.cpp; soft.ren 2.1 0x15f10): the software
 // renderer draws every queued model and gives the links back to the bank.
-void r_DrawModel(LTObject *);
-void d3d_DrawModels()
+void r_DrawModel(DObject *);
+void r_DrawSolidModels()
 {
 	DLink *pCur, *pNext;
 	ObjectLink *pLink;
 
-	for(pCur=g_ModelList.m_pNext; pCur != &g_ModelList; pCur=pNext)
+	for(pCur=g_SolidModels.m_pNext; pCur != &g_SolidModels; pCur=pNext)
 	{
 		pLink = (ObjectLink*)pCur->m_pData;
 		pNext = pCur->m_pNext;
 		r_DrawModel(pLink->m_pObject);
-		sb_Free(&g_ObjectBank, pLink);
+		sb_Free(&g_ObjectDrawBank, pLink);
 	}
 
-	dl_TieOff(&g_ModelList);
+	dl_TieOff(&g_SolidModels);
 }
 
 // Shogo soft.ren list lifecycle. The software list stores bare DLinks.
 void r_InitWorldModelList()
 {
-    dl_TieOff(&g_WorldModelList);
+    dl_TieOff(&g_worldModelRootNode);
 }
 
 void r_TermWorldModelList()
 {
     DLink *link, *next;
-    for(link=g_WorldModelList.m_pNext; link != &g_WorldModelList; link=next)
+    for(link=g_worldModelRootNode.m_pNext; link != &g_worldModelRootNode; link=next)
     {
         next=link->m_pNext;
         sb_Free(&g_DLinkBank, link);
     }
-    g_WorldModelList.m_pPrev = g_WorldModelList.m_pNext = &g_WorldModelList;
+    g_worldModelRootNode.m_pPrev = g_worldModelRootNode.m_pNext = &g_worldModelRootNode;
 }
 
 // Shogo Linux/Mac r_RenderWorldModelList and retail soft.ren 0x21a80.
@@ -160,7 +160,7 @@ void r_RenderWorldModelList()
     DMatrix *pFullTransform = &g_ViewParams.m_FullTransform;
 
     g_ClipMask = 0x3f;
-    for(DLink *pLink = g_WorldModelList.m_pNext; pLink != &g_WorldModelList; pLink = pLink->m_pNext)
+    for(DLink *pLink = g_worldModelRootNode.m_pNext; pLink != &g_worldModelRootNode; pLink = pLink->m_pNext)
     {
         LT1WorldModelInstance *pModel = (LT1WorldModelInstance *)pLink->m_pData;
         WorldBsp_t *pBsp = (WorldBsp_t *)pModel->m_pWorldData->m_pOriginalBsp;
@@ -168,9 +168,9 @@ void r_RenderWorldModelList()
         savedView = *pView;
         savedFull = *pFullTransform;
 
-        // Mac 0x167bc..0x167e8 uses one ViewParams base for both MatMul
+        // Mac 0x167bc..0x167e8 uses one ViewParams_t base for both MatMul
         // calls and MatVMul_H. The second product consumes the new view.
-        ViewParams *pParams = &g_ViewParams;
+        ViewParams_t *pParams = &g_ViewParams;
         MatMul(&pParams->m_mView, &savedView, (DMatrix *)&pModel->m_Transform);
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
         MatVMul_H(&viewPos, (DMatrix *)&pModel->m_BackTransform, &pParams->m_Pos);

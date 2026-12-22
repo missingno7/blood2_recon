@@ -354,7 +354,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
                     return LT_OK;
             }
 
-            sb_UnloadShellModule(pInfo->m_hShellModule);
+            sb_UnloadModule(pInfo->m_hShellModule);
             pInfo->m_hShellModule = NULL;
 
 					sm_SetupError(pMgr, LT_ERRORCOPYINGFILE, "sres.dll");
@@ -406,7 +406,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 		struct ShellBindModule;
 		#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
 		// shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
-		// sb_UnloadShellModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
+		// sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
 
 		typedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)
 		typedef void (*FreeModeListFn)(RMode *pModes);
@@ -637,7 +637,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 				}
 				else
 				{
-					sb_UnloadShellModule(pClientMgr->m_hShellModule);
+					sb_UnloadModule(pClientMgr->m_hShellModule);
 					pClientMgr->m_hShellModule = NULL;
 					cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cres.dll");
 					RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cres.dll");

@@ -8,7 +8,7 @@ extern StructBank_t g_SLPolygonStructBank;
 void sb_FreeAll(StructBank_t*);
 int CSLEdgeTable::Init(int h) {
  height=h;
- edges=new SLEdgeLink[height];
+ edges=new _SLEdgeLink[height];
  polygonCount=0;
  for(int y=0;y<height;++y) {
   edges[y].next=&edges[y];
@@ -25,7 +25,7 @@ void SLPolygonInit(_SLPolygon *p, int n) {
 }
 
 // Mac 0xb300 and 0xb3c8. Insert through the new link's two neighbours.
-inline void slEdgeInsert(SLEdgeLink *ours_after, SLEdgeLink *ours_link)
+inline void slEdgeInsert(_SLEdgeLink *ours_after, _SLEdgeLink *ours_link)
 {
  ours_link->prev=ours_after;
  ours_link->next=ours_after->next;
@@ -33,7 +33,7 @@ inline void slEdgeInsert(SLEdgeLink *ours_after, SLEdgeLink *ours_link)
  ours_link->prev->next=ours_link;
 }
 
-inline void slEdgeRemove(SLEdgeLink *ours_link)
+inline void slEdgeRemove(_SLEdgeLink *ours_link)
 {
  ours_link->prev->next=ours_link->next;
  ours_link->next->prev=ours_link->prev;
@@ -60,11 +60,11 @@ int CSLActiveEdgeTable::Init() {
 // Function boundaries and link array from Shogo ELF. Native m_linkArray
 // runs from 3d120 to the span state at 40000 (3000 pointers).
 #include "soft_raster.h"
-SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
+_SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
 
 inline void CSLActiveEdgeTable::RemoveExpired(int y)
 {
- SLEdgeLink *p, *next;
+ _SLEdgeLink *p, *next;
  p=root.next;
  while(p!=&end) {
   if(y>=p->endY) {
@@ -76,9 +76,9 @@ inline void CSLActiveEdgeTable::RemoveExpired(int y)
  }
 }
 
-inline void CSLActiveEdgeTable::UpdateSortOrder(SLEdgeLink *p)
+inline void CSLActiveEdgeTable::UpdateSortOrder(_SLEdgeLink *p)
 {
- static SLEdgeLink *pCurrentLink;
+ static _SLEdgeLink *pCurrentLink;
  pCurrentLink=p->prev;
  if(pCurrentLink->x > p->x) {
   do pCurrentLink=pCurrentLink->prev;
@@ -99,7 +99,7 @@ inline void CSLActiveEdgeTable::UpdateSortOrder(SLEdgeLink *p)
 inline void CSLActiveEdgeTable::Interpolate()
 {
  int n=0;
- SLEdgeLink *p;
+ _SLEdgeLink *p;
  for(p=root.next; p!=&end; p=p->next)
   m_linkArray[n++]=p;
  int maxX=(g_dwScreenWidth-1)<<16;
@@ -117,10 +117,10 @@ inline void CSLActiveEdgeTable::Interpolate()
  }
 }
 
-inline void CSLActiveEdgeTable::AddEdge(SLEdgeLink *p)
+inline void CSLActiveEdgeTable::AddEdge(_SLEdgeLink *p)
 {
  p->polygon->edges[p->side]=p;
- for(SLEdgeLink *other=root.next; other!=&end; other=other->next) {
+ for(_SLEdgeLink *other=root.next; other!=&end; other=other->next) {
   if(p->x<other->x) {
    slEdgeInsert(other->prev,p);
    return;
@@ -131,8 +131,8 @@ inline void CSLActiveEdgeTable::AddEdge(SLEdgeLink *p)
 
 inline void CSLActiveEdgeTable::AddNewEdges(CSLEdgeTable *table,int y)
 {
- SLEdgeLink *head=table->GetEdgeList(y);
- for(SLEdgeLink *p=head->next; p!=head; p=head->next) {
+ _SLEdgeLink *head=table->GetEdgeList(y);
+ for(_SLEdgeLink *p=head->next; p!=head; p=head->next) {
   slEdgeRemove(p);
   AddEdge(p);
  }

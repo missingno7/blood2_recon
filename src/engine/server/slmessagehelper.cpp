@@ -17,7 +17,7 @@
 #define PACKETFLAG_SAVING       1
 
 struct ShellBindModule;
-class CBindModuleType;
+class __HBINDMODULE;
 #include "stringmgr.h"
 
 

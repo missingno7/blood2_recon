@@ -34,8 +34,8 @@
 #define LTCommandVar    DECommandVar
 #define LTCommandStruct DECommandStruct
 #define LTEngineVar     DEEngineVar
-#define HHashIterator   __hhashiterator
-#define HHashElement    __hhashelement
+#define HHashIterator   __HHASHITERATOR
+#define HHashElement    __HHASHELEMENT
 #define dsi_ConsolePrint dsi_PrintToConsole
 
 extern LTEngineVar* GetEngineVars();

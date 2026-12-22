@@ -231,3 +231,174 @@ src/renderer/d3d/d3d_polygrid_queues.cpp	g_GridTextureScale	g_vMul, g_uMul	Shogo
 src/renderer/common/common_init.cpp	g_FrameStat0..g_FrameStat5	g_bBilinearInitted, g_bDitherInitted, g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted, g_bWarbleScaleInitted	Same chained store and address spacing as d3d.ren 0x52b14..0x52b50.	proven by cited use or source
 src/renderer/common/common_init.cpp	g_FrameStat6	g_nFramesDrawn	r_InitFrame increments the same soft.ren variable, 0x3bb20.	proven by cited use or source
 src/renderer/d3d/d3d_model_core.cpp	d3d_CopyNoExtra (as model callback)	TransformStartNormal, TCalcNone	Shogo Linux soft.ren symbols 0x26c04 and 0x26d00; empty bodies folded by the linker.	proven by cited use or source
+src/renderer/common/world_visibility.cpp	r_CollectVisibleObjects	AddClientObjects	callback stored in the request by r_CreateLMPages and defined beside VisitPVS (glx.ren, server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	r_CollectLeafObjects	r_AddRenderObjects	request callback of r_VLTagPolies: visible flag, frame code, handler and poly grid tests (glx.ren 149 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	r_TagLeafObjects	r_ProcessLeaf	leaf callback of r_VLTagPolies: clip planes, g_nVisibleLeaves, sky polies (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	r_ProcessObjectAttachments	r_ProcessObject	object callback of r_VLTagPolies: handler call, then the attachment loop (glx.ren 163 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.h	r_AlwaysTrue	DummyPortalTest	default portal callback of VisitPVSRequest (glx.ren, server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.h	d3d_LightmapPortalVisible	DummyPortalTest	default portal callback of VisitPVSRequest in r_CreateLMPages (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	r_RenderWorldBlocks	VisitPVS	leaf list and portal walk of the request (glx.ren, server.dll; engine unit world/visit_pvs.cpp)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	r_WalkVisibleFastNode	RecurseAndCallback	recursive walk of the fast nodes called by VisitPVS (glx.ren, server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_pTagDrawContext	g_pVisitPVSRequest	current request, set by VisitPVS; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_ObjectOutputLimit	g_pMaxStackPos	end of the object stack of VisitPVS, tested by AddClientObjects; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_VisibilityBits	g_TraverseData	PVS bit data read by RecurseAndCallback; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_VisibilityBitIndex	g_TraverseBit	PVS bit position read by RecurseAndCallback; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_VisibilityObjectCursor	pTempObjects	static local of RecurseAndCallback (glx.ren, server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_VisibilityChildObjects	pNewList	static local of RecurseAndCallback (server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	g_VisibilityChildObjectCount	nNewList	static local of RecurseAndCallback (glx.ren, server.dll)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	g_QueuedWorldPolies	g_VisiblePolies	CMoArray filled by r_ProcessLeaf and drained by r_VLTagPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	g_nSkyClipperPolies	g_nVisiblePolies	count of g_VisiblePolies, adjacent to it in both images (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	r_DrawBspPrepass	r_DrawBSP	recursive node walk of r_VLTagPolies with the same three static locals (glx.ren 709 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	r_DrawWorldRoot	ShowPVS	recursive node walk that draws flat and gouraud polies for the ShowPVS variable (glx.ren 291 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	s_pPrepassHead	pListHead	static local of r_DrawBSP (glx.ren pListHead.1122)	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	s_pPrepassLink	pCur	static local of r_DrawBSP (glx.ren pCur.1123)	2026-12-22 original names: symbol or source
+src/renderer/common/3d_ops.cpp	s_pPrepassObject	pObject	static local of r_DrawBSP (glx.ren pObject.1124)	2026-12-22 original names: symbol or source
+src/renderer/common/world_visibility.cpp	s_SoftClipPlanes	g_BSPClipPlanes	96 bytes, used only by r_VLTagPolies and r_DrawBSP (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_sky.cpp	r_AddSkyPoly	r_QueueSkyClipperPoly	allocates a DLink from g_DLinkBank for the sky list (glx.ren 94 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_sky.cpp	g_SkyQueueSentinel	g_SkyClipperPolies	DLink list used by r_CalcSkyExtents, r_Init/Queue/TermSkyClipperPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_cached.cpp	r_DrawLMPolies	r_DrawDualLMPolies	tests g_LMQHead and calls r_DrawOverlayPolies; the two-pass branch of r_EndDrawWorld (glx.ren 37 bytes). The previous name belongs to the one-pass function	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSinglePassLMPolies	r_DrawLMPolies	the one-pass branch of r_EndDrawWorld; sets g_pLMClipVerts and walks g_LMQHead (glx.ren 1017 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_ReallyDrawSinglePassLMPoly	r_DrawLMPoly	poly function of r_DrawLMPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSinglePassPanningPoly	r_DrawSPMTPanningSkyPoly	panning sky poly function of r_DrawLMPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawFullbriteBasePoly	r_DrawSPMTFullbrite	fullbrite poly function of r_DrawLMPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_cached.cpp	r_DrawCachedWorldTextureBatches	r_DrawOverlayPolies	saves the blend state, tests g_CV_Saturate, walks g_LMQHead (glx.ren 445 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_cached.cpp	r_DrawCachedWorldTextureBatch	r_DrawOverlayPolyList	draws one TextureQ_t of r_DrawOverlayPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_gouraud.cpp	r_DrawTexturedGouraudWorldPoly	r_ReallyDrawGouraudPoly	called by ShowPVS and r_DrawGouraudPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_bsp_segment_query.cpp	r_BindCachedLightmap	r_SetLightmap	binds the page texture of a poly to g_LightmapTextureStage (glx.ren 335 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_dispatch.cpp	r_UpdatePanningSkyUV	r_InitSkyPanInfo	g_pPanningSkyInfo test, scale and offset setup (glx.ren 104 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_dispatch.cpp	d3d_SetLightmapStageStates	r_SetSinglePassLMStates	one-pass branch of r_StartDrawWorld, tests g_CV_LightmapsOnly (glx.ren 154 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightadd.cpp	d3d_SetLightAddStates	r_SetGouraudStates	called with the draw mode before r_DrawGouraudPolies in r_EndDrawWorld (glx.ren 46 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightadd.cpp	d3d_UnsetLightAddStates	r_UnsetGouraudStates	called after r_DrawGouraudPolies, tests g_CV_InvertHack (glx.ren 53 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_drawstate.cpp	d3d_FreeObjectQueue	r_FreePolyList	frees a PolyQ_t list to g_PolyQBank (glx.ren 48 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_drawstate.cpp	d3d_SetTLVertexBufferSize	r_SizeVertexQ	allocates, copies and replaces g_VertexQ (glx.ren 134 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	g_pTLVertexBuffer	g_VertexQ	replaced by r_SizeVertexQ, cleared by r_DrawInit (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_drawstate.cpp	g_nTLVertexBuffer	g_VertexQSize	size of g_VertexQ (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_dispatch.cpp	g_ObjectQueueBank	g_PolyQBank	bank of PolyQ_t, third bank of r_DrawInit (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_panning_sky.cpp	g_PanningSkyQueueHead	g_PanningSkyPolies	queue drained by r_DrawPanningSkyPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	g_pWorldLMClipVerts	g_pLMClipVerts	scratch vertices of r_DrawLMPolies (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_sky.cpp	g_SkyViewParams	g_SkyParams	ViewParams (972 bytes) of the sky functions (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	d3d_InitPolyDrawPools	r_DrawInit	r_DrawCommonInit and the same three banks (glx.ren 109 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	d3d_TermPolyDrawPools	r_DrawTerm	r_DrawCommonTerm and the same three banks (glx.ren 109 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	d3d_InitDevice	r_PreInitializeDevice	same parameter list (device, RenderStructInit_t*), called by r_Init before the common setup (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_InitFrameStuff	r_PostInitializeDevice	r_DrawInit, r_InitTagNodes, r_InitObjectModules (glx.ren 46 bytes; Jupiter d3d_PostInitializeDevice)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_TermDevice	r_TermExtra	r_DrawTerm, r_TermTagNodes, r_TermObjectModules (glx.ren 41 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_FreeDevice	r_InternalTermExtra	frees the renderer specific resources (soft.ren 70 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_SetDefaultRenderStates	r_SetDefaultStates	default render states at device setup (glx.ren 186 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_IsConsoleVarString	r_CheckCVar	console variable compared with stricmp (glx.ren 97 bytes; Jupiter d3d_CheckCVar)	2026-12-22 original names: symbol or source
+src/renderer/common/common_stuff.cpp	d3d_CountSetBits	r_GetBitCount	counts the bits of a mask, 16-bit counters (glx.ren 100 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	d3d_StrUpper	r_Toupper	toupper over strlen (glx.ren 208 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	d3d_DeoptimizeSurface	d3d_UnoptimizeSurface	slot after d3d_OptimizeSurface (Jupiter; glx.ren r_UnoptimizeSurface)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	g_bFogDisabled	g_bSoftware	software mode flag read by r_ReadConsoleVariables (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	g_bUseRGB	g_bSoftwareRGB	the d3drgb variable (glx.ren, soft.ren symbol)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	g_bUseMMX	g_bSoftwareMMX	the d3dmmx variable (glx.ren, soft.ren symbol)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	g_bScreen555	g_BufferFormat	value returned by r_GetBufferFormat (glx.ren 23 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	g_bShadows	g_bShadowCapable	tested by r_DrawModelShadows (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	g_bNoFullbrites	g_bPowerVR	set only when a PowerVR card is found, default 0 (glx.ren symbol; g_bFullbriteCapable has the opposite sense)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	g_bAdditiveBlend	g_bLightAddPolyCapable	tested by r_DrawLightAddPoly (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	g_bAlphaBlend	g_bGouraudFullbriteCapable	tested by r_StartDrawWorld (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	g_bLightmapping	g_bLightmapCapable	tested by r_SetPolyFunctions and r_CreateContext (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	g_bOnePassLightmapping	g_bSinglePassLM	tested by r_StartDrawWorld and r_EndDrawWorld (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/common_init.cpp	g_ObjectBank	g_ObjectDrawBank	bank of the object draw links (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	g_nLightmapUploads	g_nLightTextureUploads	counted by r_SetupLitLightmap (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	g_nLightmapUploadFailures	g_nTextureUploadSaves	counted by r_SetupLitLightmap, shown by r_RenderScene (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	g_FrameStat_52a08	g_nObjectsDrawn	only cleared, in r_InitFrame (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_PageInLightmaps	r_CreateLMPages	message "Lightmaps paged in" and the same callbacks (glx.ren 994 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_CreateLightmapPage	r_CreateNewPage	message "Unable to create (%dx%d) lightmap page" (glx.ren 315 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_AssignLeafLightmaps	r_LeafCB	leaf callback of r_CreateLMPages (glx.ren 89 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_AssignWorldPolyLightmap	r_AddToLMPage	finds a slot for the poly, called by r_LeafCB and r_CreateLMPages (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_FindLightmapRect	r_FindFreeSlot	same six parameters (glx.ren 880 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_FreeLightmapPages	r_DestroyLMPages	frees the pages and clears the polies of all models (glx.ren 254 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_ClearBspPagingTags	r_ClearLMPageInfo	clears leaves then polies of a WorldBsp_t (glx.ren 69 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	d3d_ClearBspLightmapPointers	r_ClearLMRenderData	clears the page of every poly (glx.ren 31 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_LightmapMetric0	g_ApproxLMSize	counter cleared by r_CreateLMPages; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_LightmapPageCounter	g_TotalLMPageSize	page bytes added by r_CreateNewPage (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_LightmapMetric1	g_TotalLMDataSize	source bytes added by r_AddToLMPage; .bss order is the reverse of glx.ren	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_pPageInRenderContext	g_pLeafCBContext	context of r_LeafCB (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_pPageInDrawContext	g_pLeafCBPage	page pointer of r_LeafCB (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	d3d_BindLightmap	r_SetupLitLightmap	picks a surface size, uploads through r_LightData (glx.ren 1129 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_dynamic_lightmap.cpp	d3d_BuildLightmap	r_LightData	same seven parameters (glx.ren 2770 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_dynamic_lightmap.cpp	d3d_InitLightmapStuff	r_InitClampTable	fills the three 256 entry ranges (glx.ren 292 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	d3d_InitLightmapPages	r_CreateLightingSurfaces	creates the surfaces per size and the upload surface (glx.ren 554 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_dynamic_lightmap.cpp	g_LightmapClampBank	g_ClampTable	filled by r_InitClampTable (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_dynamic_lightmap.cpp	g_LightmapIntensityCurve	g_SaturateTable	64 values filled by r_InitSaturateTable (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_LightmapPageSizes	g_LightingSurfaceSizes	surface sizes 4, 8, 16 (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_LightmapPageUVScale	g_InvLightingSurfaceSizes	reciprocals of the surface sizes (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_nLightmapPages	g_LightingSurfaceCounts	surfaces created per size (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_LightmapPages	g_LightingSurfaces	DLink list per surface size (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_pLightmapSysTextures	g_LightingUploadSurfaces	one upload surface per size (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_TextureBank	g_RTextureBank	bank of the renderer textures (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	g_bTexturesInitted	g_bTexMgrInitted	tested by r_TermTextureManager (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	g_TextureUVScale	g_TMul	float[2][2], coordinate scale per stage (glx.ren 16 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_pBoundTextures	g_CurTex	texture bound to each stage (glx.ren 8 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_init.cpp	d3d_InitTextures	r_InitTextureManager	clears g_CurTex, g_Textures and the lighting surfaces (glx.ren 699 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	d3d_TermTextures	r_TermTextureManager	tests g_bTexMgrInitted, frees all textures (glx.ren 63 bytes; Jupiter d3d_TermTextureManager)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	d3d_LoadTexture	r_InternalSetTexture	counter, GetTexture, surface setup, FreeTexture (glx.ren 130 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_texture.cpp	d3d_IsTextureFullbrite	r_IsFullbriteTexture	loads the texture when needed, returns its flag (glx.ren 158 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_particles.cpp	d3d_ParticleSystemPreFrame	r_ParticlePreFrame	builds g_ParticleIndices (glx.ren 238 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_particles.cpp	d3d_ProcessParticleSystem	r_ProcessParticles	particle handler (glx.ren; Jupiter d3d_ProcessParticles)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_particles.cpp	d3d_DrawParticleSystems	r_DrawTranslucentParticles	drains g_Particles (glx.ren 85 bytes)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_objectqueues.cpp	d3d_DrawModels	r_DrawSolidModels	drains g_SolidModels in the software renderer (soft.ren 87 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	d3d_DrawSolidPolyGrids	r_DrawSolidPolyGrids	same function under one name in both renderers (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	d3d_DrawTranslucentPolyGrids	r_DrawTranslucentPolyGrids	same function under one name in both renderers (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	d3d_GetSphereClipFlags	r_GetSphereClipMask	sphere against six planes, returns the plane mask (Shogo Mac)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_particles.cpp	g_ParticleSystemList	g_Particles	list drained by r_DrawTranslucentParticles (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_SpriteList	g_TranslucentSprites	list drained by r_DrawTranslucentSprites (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_ChromaKeySpriteList	g_SolidSprites	list drained by r_DrawSolidSprites (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_NoZSpriteList	g_NoZSprites	second list of r_DrawTranslucentSprites (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_worldmodel_queues.cpp	g_SolidWorldModelList	g_SolidWorldModels	list drained by r_DrawSolidWorldModels (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_globals.cpp	g_TranslucentWorldModelList	g_TranslucentWorldModels	list drained by r_DrawTranslucentWorldModels (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_SolidPolyGridList	g_SolidPolyGrids	list drained by r_DrawSolidPolyGrids (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_TranslucentPolyGridList	g_TranslucentPolyGrids	list drained by r_DrawTranslucentPolyGrids (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_drawqueues.cpp	g_ModelList	g_SolidModels	list drained by r_DrawSolidModels (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_objectqueues.cpp	g_WorldModelList	g_worldModelRootNode	list of r_InitWorldModelList and r_RenderWorldModelList (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_OURS_SoftSpritePassMode	g_bChromakeyedSprite	set to 1 and 0 by r_DrawSolidSprites and r_DrawTranslucentSprites (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/r_particle_draw.h	g_ParticleRed	g_nParticleSystemR	byte colour of r_DrawParticleBatch (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/r_particle_draw.h	g_ParticleGreen	g_nParticleSystemG	byte colour of r_DrawParticleBatch (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/common/r_particle_draw.h	g_ParticleBlue	g_nParticleSystemB	byte colour of r_DrawParticleBatch (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	PolyGrid_SetupVertexUnsigned	r_SetupVertexPosU	unsigned height sample (Shogo Mac)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	PolyGrid_SetupVertexSigned	r_SetupVertexPos	signed height sample (Shogo Mac)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	PolyGrid_SetupEnvMapUVs	r_SetPGEnvMapCoords	environment map coordinates of g_TriVertList (glx.ren 514 bytes)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridUOffset	g_xPan	poly grid texture offset (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridVOffset	g_yPan	poly grid texture offset (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridUScale	g_xScale	poly grid texture scale (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridVScale	g_yScale	poly grid texture scale (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridAlphaScale	g_PolyGridAlpha	poly grid alpha (glx.ren, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridVertexCapacity	g_TriVertListSize	size of g_TriVertList (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_pPolyGridVertices	g_TriVertList	vertices of r_DrawPolyGrid (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_PolyGridIndexCapacity	g_TriIndexListSize	size of g_TriIndexList (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_pPolyGridIndices	g_TriIndexList	indices of r_DrawPolyGrid (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_model_core.cpp	ours_InvokeModelHook_010630	r_CallModelHook	same function under one name in both renderers (Shogo Mac, soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_model_draw.cpp	ours_ClassifyShadowTriangle_08610	r_GetTriClipStatus	same function under one name in both renderers (glx.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_texture.cpp	g_TileRowOffsets	g_dwTChunkLookupX	column table of the tiled texture layout (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_texture.cpp	g_TileOffsets	g_dwTChunkLookupY	15 row tables of the tiled texture layout (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_texture.cpp	g_CurTexture	g_CurrentTexture	TexInfo_t written by r_SetTexture (soft.ren 8 bytes)	2026-12-22 original names: symbol or source
+src/renderer/common/drawsprite.cpp	g_pCurTexture	g_pCurrentTexture	pointer read by the span functions (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_extra.cpp	g_ZBufferPitch	g_ZBPitch	copied to g_ZPitch by r_RenderScene (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_texture.cpp	d3d_UpdatePaletteRamps	r_UpdateBrightScale	compares the brightness, rebuilds every table (soft.ren 153 bytes)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_gradients_affine.cpp	g_AffineDY02	fYDelta1	static local of CGradientsAffine::Init (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_gradients_affine.cpp	g_AffineDY12	fYDelta2	static local of CGradientsAffine::Init (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_gradients_affine.cpp	g_AffineDX02	fXDelta1	static local of CGradientsAffine::Init (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_gradients_affine.cpp	g_AffineDX12	fXDelta2	static local of CGradientsAffine::Init (soft.ren)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	QueuedObject	PolyQ_t	list entry freed by r_FreePolyList(PolyQ_t*)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_draw.cpp	PolyQ	PolyQ_t	list entry freed by r_FreePolyList(PolyQ_t*)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_panning_sky.cpp	TextureQ	TextureQ_t	parameter of r_DrawOverlayPolyList(TextureQ_t*)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_bsp_segment_query.cpp	LightmapPage	LMPage_t	parameter of r_FindFreeSlot(..., LMPage_t**)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_bsp_segment_query.cpp	CachedLightmapPage	LMPage_t	page of r_SetLightmap	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	WorldLMVertex	LMVertex	DoClip<NearZClip, LMVertex> of r_DrawLMPoly	2026-12-22 original names: symbol or source
+src/renderer/software/soft_polyraster.cpp	SoftTextureRef	TexInfo_t	parameter of CPolyRasterize::SetTexture(TexInfo_t*)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	TagDrawContext	VisitPVSRequest	parameter of VisitPVS(VisitPVSRequest*)	2026-12-22 original names: symbol or source
+src/renderer/common/visit_pvs.cpp	FastNode	FastNode_t	parameter of RecurseAndCallback(FastNode_t*, DObject**, int)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	PolyGridView	PolyGrid_t	parameter of r_SetupVertexPos(PolyGrid_t*, ...)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	OursQueueBsp	WorldBsp_t	parameter of r_RecurseAndRouteWorldPolies(WorldBsp_t*, ...)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_stipple.cpp	SWStippleSkipPattern	_SWStippleSkipPattern	parameter of CSWStippleSkip::SetupStipplePattern	2026-12-22 original names: symbol or source
+src/renderer/software/soft_addpoly.cpp	SLEdgeLink	_SLEdgeLink	parameter of slEdgeInsert(_SLEdgeLink*, ...)	2026-12-22 original names: symbol or source
+src/renderer/software/soft_addpoly.cpp	SLPolygon	_SLPolygon	parameter of SLPolygonInit(_SLPolygon*, int)	2026-12-22 original names: symbol or source
+src/renderer/common/3d_ops.cpp	LTObject	DObject	DummyIterateObject(DObject*, void*), r_CalcLightAdd(DObject*, ...); same object type as the engine	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	ViewParams	ViewParams_t	r_DrawPolyGrid(PolyGrid_t*, ViewParams_t*, int)	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_lightmap_pages.cpp	DynamicLight	DynamicLight_t	dynamic light parameter in the Shogo renderer symbols	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_optimizedsurface.cpp	RSurface	RSurface_t	surface type in the Shogo renderer symbols	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_light_add.cpp	g_ObjectDynamicLights	g_VisibleLights	Shogo glx.ren/soft.ren g_VisibleLights (160 bytes = 40 pointers), filled by r_ProcessLight and read by r_CalcLightAdd	2026-12-22 original names: symbol or source
+src/renderer/common/common_draw.cpp	g_nNumObjectDynamicLights	g_nVisibleLights	Shogo glx.ren/soft.ren g_nVisibleLights, cleared by r_InitFrame, counted by r_ProcessLight	2026-12-22 original names: symbol or source
+src/renderer/d3d/d3d_world_light_add.cpp	LitPoly	LitPoly_t	Shogo soft.ren r_ClearLightLinkList(LitPoly_t *)	2026-12-22 original names: symbol or source
+src/renderer/common/r_world.h	g_PanningSkyUOffset, g_PanningSkyVOffset	g_SkyPanOffsets	one array of two floats in the Shogo renderers (glx.ren data symbols)	2026-12-22 original names: symbol or source
+src/renderer/common/r_world.h	g_PanningSkyUScale, g_PanningSkyVScale	g_SkyPanScale	one array of two floats in the Shogo renderers (glx.ren data symbols)	2026-12-22 original names: symbol or source

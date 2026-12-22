@@ -10,8 +10,6 @@
 // Soft 2.1 shares the model pipeline. Use LT1 names from Shogo soft.ren
 // where available. The soft queue calls r_DrawModel.
 #ifdef RENDERER_SOFT
-#define ours_InvokeModelHook_010630 r_CallModelHook
-#define g_SolidModels g_ModelList
 #endif
 
 #include <math.h>
@@ -152,7 +150,7 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
 #define MODEL_UNIT_STATIC static
 #define OURS_MODEL_UNIT_MEMBER      // the included tail files below compile as parts of this object
 #endif
-struct LTObject;
+class DObject;
 struct LMSceneDesc;
 struct MainWorld;
 struct WorldBsp_t;
@@ -194,7 +192,7 @@ typedef void (*OursModelHookFn)(OursModelHookData *, void *);
 
 extern void *g_TransformedLightDirs[3];    // B2 +0x52378, 3-slot pointer array
 extern void *g_NormalTransforms;          // B2 +0x52384
-extern void *ours_ModelPoseBufferC;          // B2 +0x52388
+extern void *g_FogTransforms;          // B2 +0x52388
 #ifndef RENDERER_SOFT
 extern WORD *g_DrawIndexedIndices;          // B2 +0x5239c, model-mesh TU
 #endif
@@ -234,7 +232,7 @@ void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 // BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc_t +0xe8/+0xec are
 // the verified model hook and user pointer. The callback's released ABI is
 // ModelHookFn(ModelHookData *, void *).
-MODEL_UNIT_INLINE void ours_InvokeModelHook_010630()
+MODEL_UNIT_INLINE void r_CallModelHook()
 {
     uint8 *object = (uint8 *)g_pInstance;
     uint8 *scene = (uint8 *)g_pSceneDesc;
@@ -316,7 +314,7 @@ MODEL_UNIT_INLINE void r_SetupModelLight()
         g_ModelLightAdd.y *= g_GlobalLightScale.y;
         g_ModelLightAdd.z *= g_GlobalLightScale.z;
         VEC_CLAMP(g_ModelLightAdd, 0.0f, 255.0f);
-        ours_InvokeModelHook_010630();
+        r_CallModelHook();
         g_ModelLightScale.x = (255.0f - g_ModelLightAdd.x) * g_GlobalLightScale.x;
         g_ModelLightScale.y = (255.0f - g_ModelLightAdd.y) * g_GlobalLightScale.y;
         g_ModelLightScale.z = (255.0f - g_ModelLightAdd.z) * g_GlobalLightScale.z;
@@ -328,7 +326,7 @@ MODEL_UNIT_INLINE void r_SetupModelLight()
     g_ModelLightAdd.y = (g_ModelLightAdd.y + dynamicAdd.y) * g_GlobalLightScale.y;
     g_ModelLightAdd.z = (g_ModelLightAdd.z + dynamicAdd.z) * g_GlobalLightScale.z;
     VEC_CLAMP(g_ModelLightAdd, 0.0f, 255.0f);
-    ours_InvokeModelHook_010630();
+    r_CallModelHook();
 
     maxLight.x = 255.0f - g_ModelLightAdd.x;
     maxLight.y = 255.0f - g_ModelLightAdd.y;
@@ -395,7 +393,7 @@ void __fastcall TransformWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 
 struct Model;
 struct ModelAnim;
-struct LTObject;
+class DObject;
 
 // Exact offset view for the model's animation tracker, embedded at object+0x12c.
 struct AnimTracker
@@ -421,8 +419,9 @@ struct AnimTracker
 
 // Direct object layout view; members are present only where the binary access is
 // measured. In particular, the object model pointer is tracker.model at +0x140.
-struct LTObject
+class DObject
 {
+public:
     uint8 unknown00[0x28];
     uint32 flags;                       // +0x28
     uint8 unknown2c[4];
@@ -491,19 +490,19 @@ typedef char OursAssert_ModelCountCC[(offsetof(Model, countCC) == 0xcc) ? 1 : -1
 typedef char OursAssert_TrackerSize[(sizeof(AnimTracker) == 0x44) ? 1 : -1];
 typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, radius) == 0x30) ? 1 : -1];
 typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
-typedef char OursAssert_ObjectPosition[(offsetof(LTObject, position) == 0x38) ? 1 : -1];
-typedef char OursAssert_ObjectRotation[(offsetof(LTObject, rotation) == 0x44) ? 1 : -1];
-typedef char OursAssert_ObjectScale[(offsetof(LTObject, scale) == 0x54) ? 1 : -1];
-typedef char OursAssert_ObjectTracker[(offsetof(LTObject, tracker) == 0x12c) ? 1 : -1];
-typedef char OursAssert_ObjectModel[(offsetof(LTObject, tracker) + offsetof(AnimTracker, model) == 0x140) ? 1 : -1];
-typedef char OursAssert_ObjectHiddenNodes[(offsetof(LTObject, hiddenNodes) == 0x17c) ? 1 : -1];
-typedef char OursAssert_ViewInvView[(offsetof(ViewParams, m_mInvView) == 0x9c) ? 1 : -1];
-typedef char OursAssert_ViewMatrix[(offsetof(ViewParams, m_mView) == 0x11c) ? 1 : -1];
-typedef char OursAssert_ViewFull[(offsetof(ViewParams, m_FullTransform) == 0x1dc) ? 1 : -1];
-typedef char OursAssert_ViewPlanes[(offsetof(ViewParams, m_ClipPlanes) == 0x2d0) ? 1 : -1];
-typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams, m_ReallyCloseClipPlanes) == 0x330) ? 1 : -1];
-typedef char OursAssert_ViewPosition[(offsetof(ViewParams, m_Pos) == 0x3b4) ? 1 : -1];
-typedef char OursAssert_ViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
+typedef char OursAssert_ObjectPosition[(offsetof(DObject, position) == 0x38) ? 1 : -1];
+typedef char OursAssert_ObjectRotation[(offsetof(DObject, rotation) == 0x44) ? 1 : -1];
+typedef char OursAssert_ObjectScale[(offsetof(DObject, scale) == 0x54) ? 1 : -1];
+typedef char OursAssert_ObjectTracker[(offsetof(DObject, tracker) == 0x12c) ? 1 : -1];
+typedef char OursAssert_ObjectModel[(offsetof(DObject, tracker) + offsetof(AnimTracker, model) == 0x140) ? 1 : -1];
+typedef char OursAssert_ObjectHiddenNodes[(offsetof(DObject, hiddenNodes) == 0x17c) ? 1 : -1];
+typedef char OursAssert_ViewInvView[(offsetof(ViewParams_t, m_mInvView) == 0x9c) ? 1 : -1];
+typedef char OursAssert_ViewMatrix[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
+typedef char OursAssert_ViewFull[(offsetof(ViewParams_t, m_FullTransform) == 0x1dc) ? 1 : -1];
+typedef char OursAssert_ViewPlanes[(offsetof(ViewParams_t, m_ClipPlanes) == 0x2d0) ? 1 : -1];
+typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams_t, m_ReallyCloseClipPlanes) == 0x330) ? 1 : -1];
+typedef char OursAssert_ViewPosition[(offsetof(ViewParams_t, m_Pos) == 0x3b4) ? 1 : -1];
+typedef char OursAssert_ViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 
 // Shared renderer state below uses established global names; model-owned
@@ -528,7 +527,7 @@ uint32 g_DrawIndexedIndicesSize;
 void *g_TransformedVerts;
 uint32 g_TransformedVertsSize;
 uint8 g_ModelSpecular[4];
-void *ours_ModelPoseBufferC;
+void *g_FogTransforms;
 MODEL_UNIT_STATIC void *g_DirTransforms;
 void *g_NormalTransforms;
 MODEL_UNIT_STATIC uint32 g_NormalTransformsSize;
@@ -546,7 +545,7 @@ uint32 g_PseudoIndicesSize;                 // B2 +0x52370
 void *g_PseudoIndices;                          // B2 +0x52374
 void *g_TransformedLightDirs[3];                   // B2 +0x52378, 3-slot pointer array
 void *g_NormalTransforms;                        // B2 +0x52384
-void *ours_ModelPoseBufferC;                        // B2 +0x52388
+void *g_FogTransforms;                        // B2 +0x52388
 uint8 g_ModelSpecular[4];                         // B2 +0x5238c
 uint32 g_TransformedVertsSize;                 // B2 +0x52390
 void *g_TransformedVerts;                          // B2 +0x52394
@@ -561,7 +560,7 @@ uint32 g_bEnvMap;                       // B2 +0x52408
 float g_DistToModel;                           // B2 +0x5240c
 int g_LodNum;                             // B2 +0x52410
 AnimTracker *g_pTracker;          // B2 +0x52414
-LTObject *g_pInstance;                   // B2 +0x52418
+DObject *g_pInstance;                   // B2 +0x52418
 Model *g_pModel;                // B2 +0x5241c
 
 extern uint8 g_CoolFogExtra;                   // B2 +0x52550
@@ -901,12 +900,12 @@ void r_SetupShadowVertexLists()
 #endif
 }
 
-static AnimTracker *ours_TrackerFromObject(LTObject *object)
+static AnimTracker *ours_TrackerFromObject(DObject *object)
 {
     return &object->tracker;
 }
 
-static Model *ours_ModelFromObject(LTObject *object)
+static Model *ours_ModelFromObject(DObject *object)
 {
     return object->tracker.model;
 }
@@ -964,11 +963,11 @@ static int r_SizeAllLists()
     }
     if(g_pModel->countCC > g_DirTransformsSize)
     {
-        dfree(ours_ModelPoseBufferC);
+        dfree(g_FogTransforms);
         dfree(g_DirTransforms);
         g_DirTransforms = dalloc(g_pModel->countCC * 64);
-        ours_ModelPoseBufferC = dalloc(g_pModel->countCC * 64);
-        if(!g_DirTransforms || !ours_ModelPoseBufferC)
+        g_FogTransforms = dalloc(g_pModel->countCC * 64);
+        if(!g_DirTransforms || !g_FogTransforms)
         {
             g_DirTransformsSize = 0;
             return 0;
@@ -1135,7 +1134,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 // OURS reconstruction (ICL-LOC-04/05, retail). The nested tracker access raises the operation ID of the
 // hoisted light array base. Its vector address at transform setup then determines the slot, after delta and
 // before invViewTransform. The local type and helper boundary are inferred from code generation.
-static void r_DrawModelObject(LTObject *object)
+static void r_DrawModelObject(DObject *object)
 {
     DMatrix transform;
     DMatrix invViewTransform;
@@ -1339,7 +1338,7 @@ static void r_DrawModelObject(LTObject *object)
 
 #define LTMAX(a, b)		((a) > (b) ? (a) : (b))
 
-// The sphere clip test (the d3d_particles.cpp d3d_GetSphereClipFlags body), expanded inline here.
+// The sphere clip test (the d3d_particles.cpp r_GetSphereClipMask body), expanded inline here.
 inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, uint32 *pFlags)
 {
     int i;
@@ -1361,9 +1360,9 @@ inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes
 }
 
 // BINARY_DECOMPILED, B2 +0x12580. This is the per-model frustum sphere test: the radius is the larger bound
-// times the largest scale (LTMAX, as in d3d_ProcessParticleSystem), then the sphere clip test. Static: the binary
+// times the largest scale (LTMAX, as in r_ProcessParticles), then the sphere clip test. Static: the binary
 // has a pure -Qip register entry (object in EAX) with the clip-mask argument folded to &g_ClipMask, kept out of line.
-static int r_GetModelClipMask(LTObject *object, uint32 *clipMask)
+static int r_GetModelClipMask(DObject *object, uint32 *clipMask)
 {
     uint8 *instance = (uint8 *)object;
     OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
@@ -1380,7 +1379,7 @@ static int r_GetModelClipMask(LTObject *object, uint32 *clipMask)
 
 // BINARY_DECOMPILED, B2 +0x12670. Counter construction, visibility gate,
 // body call and scene tick accumulation follow the native order.
-void r_DrawModel(LTObject *object)
+void r_DrawModel(DObject *object)
 {
     Counter counter(CSTART_NONE);
     uint32 elapsed;
@@ -1525,8 +1524,8 @@ void r_TermModelDraw()
     dfree(g_NormalTransforms);
     g_NormalTransforms = 0;
     g_NormalTransformsSize = 0;
-    dfree(ours_ModelPoseBufferC);
-    ours_ModelPoseBufferC = 0;
+    dfree(g_FogTransforms);
+    g_FogTransforms = 0;
     dfree(g_DirTransforms);
     g_DirTransforms = 0;
     r_TermModelDrawExtra();
@@ -1574,7 +1573,7 @@ void r_InitModelDraw()
     g_TransformedVertsSize = 0;
     g_NormalTransforms = 0;
     g_NormalTransformsSize = 0;
-    ours_ModelPoseBufferC = 0;
+    g_FogTransforms = 0;
     g_DirTransforms = 0;
 
     // Native initializes solid first, clears warble phase/scale, then ties off

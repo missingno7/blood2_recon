@@ -8632,3 +8632,21 @@ from its symbol numbers.
   No reference source supports either, and the lookup form loses the Client match. Both were rejected.
 
 The open question is which declarations stood between the collision globals and the box walker.
+
+## Original names, 2026-12-22
+
+Names taken over from the Shogo Linux and Mac symbols and from the Jupiter sources are listed in `engine_renames.tsv`.
+Originals that are known but not used, because the declaration changes the compiler's symbol count and matches are lost:
+
+- `MoveAbstract` is an abstract base class; `SMoveAbstract` and `CMoveAbstract` derive from it (Shogo Linux `__12MoveAbstract`,
+  `__vt_12MoveAbstract`). Declaring the base costs about 50 functions, forward declaring the server class in
+  `servermgr_lt1.h` as well costs 43. The parameters keep the type `SMoveAbstract`.
+- `Model`, `ModelAnim`, `ModelNode`, `AnimTracker`, `AnimKeyFrame` and `MotionInfo` are the original tags. The sources use these
+  names through typedefs; the tags keep `_t`.
+- `FastNode_t` is the node type of `RecurseAndCallback`. Client.exe matches only with one more structure declared in
+  `visit_pvs.cpp`, so `VisitFastNodeView` stays.
+- `DRect_t` and `DWarpPt_t` are the types of `interface_helpers.cpp`; the local `LTRect` and `LTWarpPt` stay for the same reason.
+- `TextureData_t` is the texture type in the Shogo Mac symbols. `render.cpp` declares its own `TextureData`: with one type and
+  without the casts `r_ProcessAttachment` no longer matches.
+- `CreateLocalDriver` and `g_bForceRemote` are the originals of `ld_CreateDriver` and `g_CV_ForceRemote`. `LocalDriver.cpp` is
+  compiled inside `#pragma optimize("", off)`, which has no record in `syntax_evidence.json`.

@@ -1,103 +1,38 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// UserPortal_t pointer name follows Shogo Linux/Mac renderer symbols; fields remain OURS.
 // VisitPVS boundary is supported by the Shogo symbol/call graph and engine visit_pvs.cpp.
-// Renderer function names and fields remain OURS except the supported DummyIterate* labels.
+// Function names come from the same symbols and from the engine copy of this unit; field names are ours.
 // Source is binary-guided own reconstruction with our engine VisitPVS source as structural context.
 // SDK keeps its observed unbounded append behavior; retail includes its measured arena checks.
-#include "r_common.h"
-#include "r_bsp_node.h"
-#include "r_object.h"
-#include "r_world_bsp.h"
+#include "visit_pvs.h"
 #include "r_world.h"
-struct Node_t;
-struct FastNode;
-struct LeafList;
-struct UserPortal_t;
-struct WorldPoly_t;
-struct Plane;
-struct TagDLink
-{
-    TagDLink *m_pPrev; // OURS: DLink-compatible field at +0.
-    TagDLink *m_pNext; // OURS: DLink-compatible field at +4.
-    void *m_pData; // OURS: DLink-compatible field at +8.
-};
 
-struct Leaf_t // OURS: partial leaf layout; offsets follow engine wave 4.
-{
-    DVector m_Center;
-    float m_Radius;
-    LeafList *m_pLeafLists;
-    TagDLink m_ObjectList;
-    WorldPoly_t **m_ppPolies;
-    WORD m_nPolies;
-    WORD m_FrameCode; // Renderer observation +0x26.
-    uint32 m_Unknown28;
-    WORD m_nLeafLists, m_Unknown2e;
-};
-
-struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by Shogo.
-{
-    TagDrawContext();
-    void *m_pWorldBounds;
-    void *m_pWorldData;
-    void (*m_ObjectCallback)(LTObject *, uint32);
-    void (*m_LeafCallback)(Leaf_t *, uint32);
-    void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
-    int (*m_PortalTest)(UserPortal_t *);
-    uint32 m_UserData;
-    WORD m_FrameCode;
-};
-struct Plane // OURS field labels; normal/distance offsets follow observed 16-byte reads.
-{
-    DVector m_Normal;
-    float m_Distance;
-};
 // The fast BSP visibility walker: D3D 0x40860 / recursive continuation 0x40d20.
-// OURS names. LeafList's size WORD is not read by this algorithm; do not infer its limit.
-struct LeafList
-{
-    WORD m_PortalID, m_ListSize;
-    uint8 *m_pList;
-};
-struct UserPortal_t
-{
-    char *m_pName;
-    WORD m_Unknown04, m_Flags;
-    WORD m_Index, m_Unknown0a;
-    DVector m_Center, m_Dims;
-};
-struct FastNode
-{
-    TagDLink m_Objects;
-    Node_t *m_pNode;
-    FastNode *m_Sides[2];
-};
 // Layout checks validate assumptions without contributing executable code.
 #include <stddef.h>
 typedef char TagCheckLeafSize[sizeof(Leaf_t) == 0x30 ? 1 : -1];
 typedef char TagCheckNodeSize[sizeof(Node_t) == 0x34 ? 1 : -1];
-typedef char TagCheckFastNodeSize[sizeof(FastNode) == 0x18 ? 1 : -1];
+typedef char TagCheckFastNodeSize[sizeof(FastNode_t) == 0x18 ? 1 : -1];
 typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
 typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_ppPolies) == 0x20 ? 1 : -1];
-typedef char TagCheckObjectRadius[offsetof(LTObject, m_Radius) == 0x60 ? 1 : -1];
-typedef char TagCheckContextFrame[offsetof(TagDrawContext, m_FrameCode) == 0x1c ? 1 : -1];
-extern uint32 g_VisibilityBitIndex; // D3D +0x54fe8.
-extern uint8 *g_VisibilityBits; // D3D +0x54fec.
-extern LTObject **g_VisibilityObjectCursor; // D3D +0x555b8; callbacks may update globals.
-extern LTObject **g_VisibilityChildObjects; // D3D +0x555b4.
-extern int g_VisibilityChildObjectCount; // D3D +0x555bc.
+typedef char TagCheckObjectRadius[offsetof(DObject, m_Radius) == 0x60 ? 1 : -1];
+typedef char TagCheckContextFrame[offsetof(VisitPVSRequest, m_VisitCode) == 0x1c ? 1 : -1];
+extern uint32 g_TraverseBit; // D3D +0x54fe8.
+extern uint8 *g_TraverseData; // D3D +0x54fec.
+extern DObject **pTempObjects; // D3D +0x555b8; callbacks may update globals.
+extern DObject **pNewList; // D3D +0x555b4.
+extern int nNewList; // D3D +0x555bc.
 
-static inline uint8 r_ReadVisibilityBit()
+static inline uint8 ReadTraverseBit()
 {
-    uint8 bit = (uint8)((1 << (g_VisibilityBitIndex & 7)) & g_VisibilityBits[g_VisibilityBitIndex >> 3]);
-    ++g_VisibilityBitIndex;
+    uint8 bit = (uint8)((1 << (g_TraverseBit & 7)) & g_TraverseData[g_TraverseBit >> 3]);
+    ++g_TraverseBit;
     return bit;
 }
 
-static inline LTObject **r_ClipVisibilityBack(Plane *pPlane, LTObject **ppObjects, int count,
+static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **ppObjects, int count,
                                       int *pSelected, int append)
 {
-    LTObject **ppOut = ppObjects;
+    DObject **ppOut = ppObjects;
 #ifdef D3D_SDK242
     ppOut += count; // SDK always appends; retail can reuse a single-side list.
 #else
@@ -107,7 +42,7 @@ static inline LTObject **r_ClipVisibilityBack(Plane *pPlane, LTObject **ppObject
 
     *pSelected = 0;
 #ifndef D3D_SDK242
-    if ((int)(ppOut + count) >= (int)g_ObjectOutputLimit)
+    if ((int)(ppOut + count) >= (int)g_pMaxStackPos)
         return ppOut;
 #endif
     {
@@ -117,33 +52,33 @@ static inline LTObject **r_ClipVisibilityBack(Plane *pPlane, LTObject **ppObject
         for (int i = count; i != 0; --i, ++ppObjects)
 #endif
         {
-            LTObject *pObject = *ppObjects;
-            if (pObject->m_FrameCode != g_pTagDrawContext->m_FrameCode &&
-                (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Distance) < pObject->m_Radius)
+            DObject *pObject = *ppObjects;
+            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode &&
+                (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Dist) < pObject->m_Radius)
                 ppOut[(*pSelected)++] = *ppObjects;
         }
     }
     return ppOut;
 }
 
-static inline LTObject **r_ClipVisibilityFront(Plane *pPlane, LTObject **ppObjects, int count,
+static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **ppObjects, int count,
                                        int *pSelected)
 {
-    LTObject **ppOut = ppObjects;
+    DObject **ppOut = ppObjects;
 #ifdef D3D_SDK242
     ppOut += count; // SDK does not compact the forward-side list in place.
 #endif
     *pSelected = 0;
 #ifndef D3D_SDK242
-    if ((int)(ppOut + count) >= (int)g_ObjectOutputLimit)
+    if ((int)(ppOut + count) >= (int)g_pMaxStackPos)
         return ppOut;
 #endif
     {
         for (int i = count; i--; ++ppObjects)
         {
-            LTObject *pObject = *ppObjects;
-            if (pObject->m_FrameCode != g_pTagDrawContext->m_FrameCode &&
-                (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Distance) >
+            DObject *pObject = *ppObjects;
+            if (pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode &&
+                (VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Dist) >
 #ifdef D3D_SDK242
                 -pObject->m_Radius
 #else
@@ -156,44 +91,44 @@ static inline LTObject **r_ClipVisibilityFront(Plane *pPlane, LTObject **ppObjec
     return ppOut;
 }
 
-static inline void r_WalkVisibleFastNode(FastNode *pFastNode, LTObject **ppObjects, int count)
+static inline void RecurseAndCallback(FastNode_t *pFastNode, DObject **ppObjects, int count)
 {
     for (;;)
     {
-        ((void (*)(TagDLink *, LTObject ***, int *))g_pTagDrawContext->m_AddObjects)(&pFastNode->m_Objects, &ppObjects, &count);
-        if (pFastNode->m_pNode->m_pLeaf && r_ReadVisibilityBit())
+        g_pVisitPVSRequest->m_AddObjects(pFastNode, ppObjects, count);
+        if (pFastNode->m_pNode->m_pLeaf && ReadTraverseBit())
         {
-            g_pTagDrawContext->m_LeafCallback(pFastNode->m_pNode->m_pLeaf, g_pTagDrawContext->m_UserData);
-            g_VisibilityObjectCursor = ppObjects;
+            g_pVisitPVSRequest->m_LeafCallback(pFastNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
+            pTempObjects = ppObjects;
             while (count--)
             {
-                if ((*g_VisibilityObjectCursor)->m_FrameCode != g_pTagDrawContext->m_FrameCode)
+                if ((*pTempObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
                 {
-                    (*g_VisibilityObjectCursor)->m_FrameCode = g_pTagDrawContext->m_FrameCode;
-                    g_pTagDrawContext->m_ObjectCallback(*g_VisibilityObjectCursor, g_pTagDrawContext->m_UserData);
+                    (*pTempObjects)->m_WTFrameCode = g_pVisitPVSRequest->m_VisitCode;
+                    g_pVisitPVSRequest->m_ObjectCallback(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
                 }
-                ++g_VisibilityObjectCursor;
+                ++pTempObjects;
             }
             count = 0;
         }
         uint32 rightEligible = pFastNode->m_Sides[1]->m_pNode->m_Flags & 8;
-        if ((pFastNode->m_Sides[0]->m_pNode->m_Flags & 8) && r_ReadVisibilityBit())
+        if ((pFastNode->m_Sides[0]->m_pNode->m_Flags & 8) && ReadTraverseBit())
         {
-            g_VisibilityChildObjects = r_ClipVisibilityBack((Plane *)pFastNode->m_pNode->m_pPlane,
-                ppObjects, count, &g_VisibilityChildObjectCount, rightEligible);
+            pNewList = GetBacksideObjects(pFastNode->m_pNode->m_pPlane,
+                ppObjects, count, &nNewList, rightEligible);
             if (rightEligible)
-                r_WalkVisibleFastNode(pFastNode->m_Sides[0], g_VisibilityChildObjects, g_VisibilityChildObjectCount);
+                RecurseAndCallback(pFastNode->m_Sides[0], pNewList, nNewList);
             else
             {
-                ppObjects = g_VisibilityChildObjects;
-                count = g_VisibilityChildObjectCount;
+                ppObjects = pNewList;
+                count = nNewList;
                 pFastNode = pFastNode->m_Sides[0];
                 continue;
             }
         }
-        if (rightEligible && r_ReadVisibilityBit())
+        if (rightEligible && ReadTraverseBit())
         {
-            ppObjects = r_ClipVisibilityFront((Plane *)pFastNode->m_pNode->m_pPlane, ppObjects, count, &count);
+            ppObjects = GetFrontsideObjects(pFastNode->m_pNode->m_pPlane, ppObjects, count, &count);
             pFastNode = pFastNode->m_Sides[1];
             continue;
         }
@@ -201,50 +136,49 @@ static inline void r_WalkVisibleFastNode(FastNode *pFastNode, LTObject **ppObjec
     }
 }
 
-void r_RenderWorldBlocks(TagDrawContext *pContext)
+void VisitPVS(VisitPVSRequest *pContext)
 {
-    LTObject *objectScratch[5000];
-    LTObject **ppObjects;
+    DObject *objectScratch[5000];
+    DObject **ppObjects;
     int count;
 #ifndef D3D_SDK242
-    g_ObjectOutputLimit = objectScratch + 5000;
+    g_pMaxStackPos = objectScratch + 5000;
 #endif
-    g_pTagDrawContext = pContext;
-    LTObject **pObjectBuffer = objectScratch;
-    if (pContext->m_pWorldBounds && ((Leaf_t *)pContext->m_pWorldBounds)->m_nLeafLists > 0)
+    g_pVisitPVSRequest = pContext;
+    DObject **pObjectBuffer = objectScratch;
+    if (pContext->m_pViewNode && pContext->m_pViewNode->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < ((Leaf_t *)pContext->m_pWorldBounds)->m_nLeafLists; ++i)
+        for (uint32 i = 0; i < pContext->m_pViewNode->m_nLeafLists; ++i)
         {
-            LeafList *pList = &((Leaf_t *)pContext->m_pWorldBounds)->m_pLeafLists[i];
+            LeafList *pList = &pContext->m_pViewNode->m_pLeafLists[i];
             if (i != 0)
             {
-                UserPortal_t *pPortal = &((WorldBsp_t *)pContext->m_pWorldData)->m_pPortals[pList->m_PortalID];
+                UserPortal_t *pPortal = &pContext->m_pWorldBsp->m_pPortals[pList->m_PortalID];
                 if (!(pPortal->m_Flags & 1) || !pContext->m_PortalTest(pPortal))
                     continue;
             }
-            g_VisibilityBits = pList->m_pList;
-            g_VisibilityBitIndex = 0;
-            r_WalkVisibleFastNode(((WorldBsp_t *)pContext->m_pWorldData)->m_pFastRoot, pObjectBuffer, 0);
+            g_TraverseData = pList->m_pList;
+            g_TraverseBit = 0;
+            RecurseAndCallback(pContext->m_pWorldBsp->m_pFastRoot, pObjectBuffer, 0);
         }
     }
     else
     {
-        for (uint32 i = 0; i < ((WorldBsp_t *)pContext->m_pWorldData)->m_nFastNodes; ++i)
+        for (uint32 i = 0; i < pContext->m_pWorldBsp->m_nFastNodes; ++i)
         {
             ppObjects = pObjectBuffer;
             count = 0;
-            ((void (*)(TagDLink *, LTObject ***, int *))pContext->m_AddObjects)(&((WorldBsp_t *)pContext->m_pWorldData)->m_pFastNodes[i].m_Objects,
-                                  &ppObjects, &count);
+            pContext->m_AddObjects(&pContext->m_pWorldBsp->m_pFastNodes[i], ppObjects, count);
             for (int j = 0; j < (int)count; ++j)
 #ifdef RENDERER_SOFT
                 // Native software fallback ignores the collector-updated array pointer.
-                pContext->m_ObjectCallback(objectScratch[j], pContext->m_UserData);
+                pContext->m_ObjectCallback(objectScratch[j], pContext->m_pUserData);
 #else
-                pContext->m_ObjectCallback(ppObjects[j], pContext->m_UserData);
+                pContext->m_ObjectCallback(ppObjects[j], pContext->m_pUserData);
 #endif
         }
     }
 }
 
-void DummyIterateObject(LTObject *pObject, uint32 userData) {}
-void DummyIterateLeaf(Leaf_t *pLeaf, uint32 userData) {}
+void DummyIterateObject(DObject *pObject, void *pUser) {}
+void DummyIterateLeaf(Leaf_t *pLeaf, void *pUser) {}

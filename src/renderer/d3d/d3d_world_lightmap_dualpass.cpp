@@ -38,13 +38,13 @@ struct LMPoly;
 typedef char TLVertexSizeMustBe32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char WorldPolyVerticesAt44[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
-typedef char ViewParamsProjAt21c[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
+typedef char ViewParamsProjAt21c[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
 #include "ours_d3d_texture_queue.h"
 #ifdef D3D_SDK242
 #define LIGHTMAP_UV_SCALE(iStage, i)	g_LightmapUVScale[i]	// OURS: the SDK keeps one lightmap scale pair
 #else
-#define LIGHTMAP_UV_SCALE(iStage, i)	g_TextureUVScale[iStage][i]
+#define LIGHTMAP_UV_SCALE(iStage, i)	g_TMul[iStage][i]
 #endif
 
 #ifdef D3D_SDK242
@@ -69,11 +69,11 @@ inline void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, in
 #else
 #include "d3d_poly_vertices.h"
 #endif
-extern int d3d_SetTLVertexBufferSize(int);
+extern int r_SizeVertexQ(int);
 #ifdef D3D_SDK242
 // SDK cached bind from d3d_bsp_segment_query.cpp. The two paths each use it
 // for both fallback cases. SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
-struct CachedLightmapPage
+struct LMPage_t
 {
     uint32 m_Unknown00[2];
     uint32 m_MemoryBytes;          // +0x08
@@ -82,13 +82,13 @@ struct CachedLightmapPage
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
 
-inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
+inline int r_SetLightmap(WorldPoly_t *pPoly)
 {
-    CachedLightmapPage *pPage = (CachedLightmapPage *)pPoly->m_pLightmapPage;
+    LMPage_t *pPage = (LMPage_t *)pPoly->m_pLightmapPage;
 
     if(!pPage)
         return 0;
-    if((RTexture_t *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+    if((RTexture_t *)pPage == g_CurTex[g_LightmapTextureStage])
         return 1;
 
     if(pPage->m_FrameCode != g_CurFrameCode)
@@ -97,7 +97,7 @@ inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_pBoundTextures[g_LightmapTextureStage] = (RTexture_t *)pPage;
+    g_CurTex[g_LightmapTextureStage] = (RTexture_t *)pPage;
     return 1;
 }
 #else
@@ -105,7 +105,7 @@ inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
 
 // The camera transform and the screen projection of a clipped vertex. Inline here (c840 expands both); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0 (project_screen.cpp), which these bodies reproduce.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -129,7 +129,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 #endif
 }
 
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -140,18 +140,18 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
-// c650: put the poly on its texture's queue for the given queue slot (a new TextureQ goes on *ppHead). The native
-// layout keeps the TextureQ allocation in line, as an early skip produces (a plain if-block is laid out of line).
-inline PolyQ *r_QueueTexturePoly(WorldPoly_t *pPoly, TextureQ **ppHead, int iQueue)
+// c650: put the poly on its texture's queue for the given queue slot (a new TextureQ_t goes on *ppHead). The native
+// layout keeps the TextureQ_t allocation in line, as an early skip produces (a plain if-block is laid out of line).
+inline PolyQ_t *r_QueueTexturePoly(WorldPoly_t *pPoly, TextureQ_t **ppHead, int iQueue)
 {
     SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;
-    TextureQ *pTextureQ = pTexture->m_pQueues[iQueue];
-    PolyQ *pPolyQ;
+    TextureQ_t *pTextureQ = pTexture->m_pQueues[iQueue];
+    PolyQ_t *pPolyQ;
 
     if(pTextureQ)
         goto HaveQueue;
 
-    pTextureQ = (TextureQ *)sb_Allocate(&g_TextureQBank);
+    pTextureQ = (TextureQ_t *)sb_Allocate(&g_TextureQBank);
     pTextureQ->m_pTexture = pTexture;
     pTexture->m_pQueues[iQueue] = pTextureQ;
     pTextureQ->m_pPolies = 0;
@@ -159,7 +159,7 @@ inline PolyQ *r_QueueTexturePoly(WorldPoly_t *pPoly, TextureQ **ppHead, int iQue
     *ppHead = pTextureQ;
 
 HaveQueue:
-    pPolyQ = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+    pPolyQ = (PolyQ_t *)sb_Allocate(&g_PolyQBank);
     pPolyQ->m_pNext = pTextureQ->m_pPolies;
     pTextureQ->m_pPolies = pPolyQ;
     pPolyQ->m_pPoly = pPoly;
@@ -266,7 +266,7 @@ struct TCoord_NoTranslate
 {
     template<class V> static void HandleTCoords(V *) {}
 };
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -305,7 +305,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 }
 
 #else
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -349,7 +349,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 #include "d3d_clipper.h"	// OURS: shared frustum clippers and d3d_ClipPolygon dispatcher (see the header)
 
 // ca40 / cae0: the dynamic lightmap UVs of placed vertices. Both callers pass stage 0, which -Qip propagates into
-// the bodies (absolute g_TextureUVScale[0] operands). Native has two identical copies with their own constant
+// the bodies (absolute g_TMul[0] operands). Native has two identical copies with their own constant
 // packets (ca40 for the clipped path, cae0 for the vertex-buffer path), so these are two helpers (names ours).
 #ifdef D3D_SDK242
 // Shogo Mac 0x15b1d0 and 0x15b43c use Translate and NoTranslate respectively.
@@ -446,7 +446,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
     int nSource;
     int nVertices;
     TLVertex *pVertices;
-    PolyQ *pQueue;
+    PolyQ_t *pQueue;
 
     d3d_GetPolyVertices(pPoly, &pSource, &nSource);
     nVertices = nSource;
@@ -464,7 +464,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
         {
             if(pPoly->m_pLightLinks)
             {
-                if(d3d_BindLightmap((LMPoly *)pPoly))
+                if(r_SetupLitLightmap((LMPoly *)pPoly))
                 {
                     if(pVertices == localVertices)
                     {
@@ -488,13 +488,13 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
                             return;
                     }
                 }
-                else if(!r_BindCachedLightmap(pPoly))
+                else if(!r_SetLightmap(pPoly))
                 {
                     r_QueueFlatPoly(pPoly);
                     return;
                 }
             }
-            else if(!r_BindCachedLightmap(pPoly))
+            else if(!r_SetLightmap(pPoly))
             {
                 r_QueueFlatPoly(pPoly);
                 return;
@@ -512,31 +512,31 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
             pQueue->m_ClipMask = g_ClipMask;
 
             // The vertex queue test compares unsigned (jbe); the original operand types are unknown.
-            if((uint32)(g_VertexQCount + nVertices) > (uint32)g_nTLVertexBuffer)
+            if((uint32)(g_VertexQCount + nVertices) > (uint32)g_VertexQSize)
             {
-                if(!d3d_SetTLVertexBufferSize(g_nTLVertexBuffer + nVertices + 1500))
+                if(!r_SizeVertexQ(g_VertexQSize + nVertices + 1500))
                     return;
             }
 
-            ours_CopyDwords(&g_pTLVertexBuffer[g_VertexQCount], pVertices, nVertices * (sizeof(TLVertex)/4));
+            ours_CopyDwords(&g_VertexQ[g_VertexQCount], pVertices, nVertices * (sizeof(TLVertex)/4));
             g_VertexQCount += nVertices;
             g_nWorldPoliesDrawn += 1;
         }
     }
     else
     {
-        if((uint32)(g_VertexQCount + nVertices) > (uint32)g_nTLVertexBuffer)
+        if((uint32)(g_VertexQCount + nVertices) > (uint32)g_VertexQSize)
         {
-            if(!d3d_SetTLVertexBufferSize(g_nTLVertexBuffer + nVertices + 1500))
+            if(!r_SizeVertexQ(g_VertexQSize + nVertices + 1500))
                 return;
         }
 
-        pVertices = &g_pTLVertexBuffer[g_VertexQCount];
+        pVertices = &g_VertexQ[g_VertexQCount];
         CopyLightmapVertices(pVertices, pSource, nVertices);
 
         if(pPoly->m_pLightLinks)
         {
-            if(d3d_BindLightmap((LMPoly *)pPoly))
+            if(r_SetupLitLightmap((LMPoly *)pPoly))
             {
 #ifdef D3D_SDK242
                 r_SetupLitLMTCoords(pPoly, pVertices, pSource, nVertices, (TCoord_NoTranslate *)0);
@@ -544,13 +544,13 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
                 SetVertexBufferLightmapUVs(pPoly, pVertices, pSource, nVertices, 0);
 #endif
             }
-            else if(!r_BindCachedLightmap(pPoly))
+            else if(!r_SetLightmap(pPoly))
             {
                 r_QueueFlatPoly(pPoly);
                 return;
             }
         }
-        else if(!r_BindCachedLightmap(pPoly))
+        else if(!r_SetLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return;

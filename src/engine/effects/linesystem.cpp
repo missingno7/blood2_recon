@@ -17,17 +17,17 @@
 #include "client_de.h"
 #include "struct_bank.h"
 
-struct LineSystemView_OURS;
+struct LineSystem_t;
 
 struct LSLineView_OURS
 {
     DELinePt       m_Points[2];
-    LineSystemView_OURS *m_pSystem;
+    LineSystem_t *m_pSystem;
     LSLineView_OURS *m_pPrev;
     LSLineView_OURS *m_pNext;
 };
 
-struct LineSystemView_OURS
+struct LineSystem_t
 {
     DObject        m_Object;
     StructBank    *m_pLineBank;
@@ -43,14 +43,14 @@ typedef char ls_line_view_size_check[(sizeof(LSLineView_OURS) == 0x44) ? 1 : -1]
 typedef char ls_line_view_system_offset[(offsetof(LSLineView_OURS, m_pSystem) == 0x38) ? 1 : -1];
 typedef char ls_line_view_prev_offset[(offsetof(LSLineView_OURS, m_pPrev) == 0x3c) ? 1 : -1];
 typedef char ls_line_view_next_offset[(offsetof(LSLineView_OURS, m_pNext) == 0x40) ? 1 : -1];
-typedef char ls_system_bank_offset[(offsetof(LineSystemView_OURS, m_pLineBank) == 0x128) ? 1 : -1];
-typedef char ls_system_changed_offset[(offsetof(LineSystemView_OURS, m_bChanged) == 0x12c) ? 1 : -1];
-typedef char ls_system_head_offset[(offsetof(LineSystemView_OURS, m_LineHead) == 0x130) ? 1 : -1];
-typedef char ls_system_min_offset[(offsetof(LineSystemView_OURS, m_MinPos) == 0x174) ? 1 : -1];
-typedef char ls_system_max_offset[(offsetof(LineSystemView_OURS, m_MaxPos) == 0x180) ? 1 : -1];
-typedef char ls_system_center_offset[(offsetof(LineSystemView_OURS, m_SystemCenter) == 0x18c) ? 1 : -1];
-typedef char ls_system_radius_offset[(offsetof(LineSystemView_OURS, m_SystemRadius) == 0x198) ? 1 : -1];
-typedef char ls_system_size_check[(sizeof(LineSystemView_OURS) == 0x19c) ? 1 : -1];
+typedef char ls_system_bank_offset[(offsetof(LineSystem_t, m_pLineBank) == 0x128) ? 1 : -1];
+typedef char ls_system_changed_offset[(offsetof(LineSystem_t, m_bChanged) == 0x12c) ? 1 : -1];
+typedef char ls_system_head_offset[(offsetof(LineSystem_t, m_LineHead) == 0x130) ? 1 : -1];
+typedef char ls_system_min_offset[(offsetof(LineSystem_t, m_MinPos) == 0x174) ? 1 : -1];
+typedef char ls_system_max_offset[(offsetof(LineSystem_t, m_MaxPos) == 0x180) ? 1 : -1];
+typedef char ls_system_center_offset[(offsetof(LineSystem_t, m_SystemCenter) == 0x18c) ? 1 : -1];
+typedef char ls_system_radius_offset[(offsetof(LineSystem_t, m_SystemRadius) == 0x198) ? 1 : -1];
+typedef char ls_system_size_check[(sizeof(LineSystem_t) == 0x19c) ? 1 : -1];
 
 // AVP2 helper algorithms, back-evolved to native LT1 views.
 // Same native-evidenced copy form as linesystem_CopyLSLineView_OURSToDELine below (VEC_COPY for m_Pos).
@@ -88,7 +88,7 @@ inline void linesystem_CopyLSLineView_OURSToDELine(LSLineView_OURS *pIn, DELine 
 }
 
 
-inline void linesystem_ExtendBounds(LineSystemView_OURS *pSystem, DVector *pPt)
+inline void linesystem_ExtendBounds(LineSystem_t *pSystem, DVector *pPt)
 {
 	VEC_MIN((pSystem)->m_MinPos, (pSystem)->m_MinPos, *pPt);
 	VEC_MAX((pSystem)->m_MaxPos, (pSystem)->m_MaxPos, *pPt);
@@ -98,7 +98,7 @@ inline void linesystem_ExtendBounds(LineSystemView_OURS *pSystem, DVector *pPt)
 // Seed declares this inline; native SetLineInfo and AddLine inline it, and a standalone copy is
 // also present at 0x33820. The DVector operator forms (-, +, Mag()) compile with extra stack
 // temporaries that native lacks; VEC_SUB/VEC_MULSCALAR/VEC_ADD/VEC_MAG match native's order.
-inline void linesystem_CalcExtents(LineSystemView_OURS *pSystem)
+inline void linesystem_CalcExtents(LineSystem_t *pSystem)
 {
 	DVector half;
 
@@ -112,7 +112,7 @@ inline void linesystem_CalcExtents(LineSystemView_OURS *pSystem)
 // Target ClientDE callback, RVA 0x33210, public identity from AppHeaders slot +0x2ec.
 HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
 {
-    LineSystemView_OURS *pSystem = (LineSystemView_OURS *)hObj;
+    LineSystem_t *pSystem = (LineSystem_t *)hObj;
     LSLineView_OURS *pLine;
     if (!pSystem || pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return NULL;
@@ -150,7 +150,7 @@ void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 // Target ClientDE callback, RVA 0x33590, public identity from AppHeaders slot +0x2f8.
 HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 {
-    LineSystemView_OURS *pSystem = (LineSystemView_OURS *)hObj;
+    LineSystem_t *pSystem = (LineSystem_t *)hObj;
     LSLineView_OURS *pLine;
     if (!pSystem || !pInput || pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return NULL;
@@ -176,12 +176,12 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 // Target ClientDE callback, RVA 0x338e0, public identity from AppHeaders slot +0x2fc.
 void linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)
 {
-    LineSystemView_OURS *pSystem;
+    LineSystem_t *pSystem;
     LSLineView_OURS *pLine;
     if (!hObj || !hLine)
         return;
 
-    pSystem = (LineSystemView_OURS *)hObj;
+    pSystem = (LineSystem_t *)hObj;
     pLine = (LSLineView_OURS *)hLine;
     if (pSystem->m_Object.m_ObjectType != OT_LINESYSTEM)
         return;

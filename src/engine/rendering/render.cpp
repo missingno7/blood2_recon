@@ -20,14 +20,14 @@
 // Blood II target layout and ownership remain hypotheses.
 #include "dlink.h"
 
-struct SysCache
+struct SysCache_t
 {
     unsigned long m_MaxMem;
     unsigned long m_CurMem;
     DList m_List;
 };
 
-void sc_Init(SysCache *pCache, unsigned long maxMem)
+void sc_Init(SysCache_t *pCache, unsigned long maxMem)
 {
     dl_InitList(&pCache->m_List);
     pCache->m_CurMem = 0;
@@ -36,21 +36,21 @@ void sc_Init(SysCache *pCache, unsigned long maxMem)
 
 // LT1 renderer-facing callbacks are declared as unresolved native dependencies only where
 // the verified RenderStruct ABI and r_InitRenderStruct wiring identify their slots.
-struct SharedTexture; struct DEPalette;
+struct SharedTexture; struct DEPalette_t;
 struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
 struct DEPalMgr_t;
 #include "render_host_lt1.h"
 #include "render.h"
 typedef char RenderStruct_t_size_check[sizeof(RenderStruct_t) == 0x110 ? 1 : -1];
 class DObject; struct Attachment_t;
-struct TextureData; struct SharedTexture; struct DEPalette; struct Colour;
+struct TextureData; struct SharedTexture; struct DEPalette_t; struct Colour;
 extern DObject *r_ProcessAttachment(DObject *, Attachment_t *);
 extern TextureData *r_GetTexture(SharedTexture *, void *);
 extern void r_FreeTexture(SharedTexture *);
-extern DEPalette *r_DLinkToPalette(DLink *);
-extern Colour *r_GetPaletteColours(DEPalette *);
-extern void *r_GetPaletteUnknownFunc(DEPalette *);
-extern void r_SetPaletteUnknownFunc(DEPalette *, void *);
+extern DEPalette_t *r_DLinkToPalette(DLink *);
+extern Colour *r_GetPaletteColors(DEPalette_t *);
+extern void *r_GetPaletteUserData(DEPalette_t *);
+extern void r_SetPaletteUserData(DEPalette_t *, void *);
 extern void r_RunConsoleString(char *);
 extern void r_ConsolePrint(char *, ...);
 extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
@@ -69,9 +69,9 @@ void r_InitRenderStruct(int bFullClear)
     g_Render.m_EngineCallback[1] = (void *)r_GetTexture;
     g_Render.m_EngineCallback[2] = (void *)r_FreeTexture;
     g_Render.m_EngineCallback[3] = (void *)r_DLinkToPalette;
-    g_Render.m_EngineCallback[4] = (void *)r_GetPaletteColours;
-    g_Render.m_EngineCallback[5] = (void *)r_GetPaletteUnknownFunc;
-    g_Render.m_EngineCallback[6] = (void *)r_SetPaletteUnknownFunc;
+    g_Render.m_EngineCallback[4] = (void *)r_GetPaletteColors;
+    g_Render.m_EngineCallback[5] = (void *)r_GetPaletteUserData;
+    g_Render.m_EngineCallback[6] = (void *)r_SetPaletteUserData;
     g_Render.m_EngineCallback[7] = (void *)r_RunConsoleString;
     g_Render.m_EngineCallback[8] = (void *)r_ConsolePrint;
     g_Render.m_EngineCallback[9] = (void *)ci_GetConsoleVar;
@@ -86,7 +86,7 @@ struct TextureData {
     unsigned char m_Header[0x24];
     DLink m_Link;
     unsigned long m_AllocSize;
-    DEPalette *m_pPalette;
+    DEPalette_t *m_pPalette;
     void *m_pSections;
     SharedTexture *m_pSharedTexture;
     unsigned long m_CacheFlags; // OURS: native cache registration writes 2.
@@ -102,10 +102,10 @@ struct SharedTexture {
 struct TextureData_t;
 DRESULT dtx_Create(DStream *,DEPalMgr_t *,TextureData_t **,int);
 void dtx_Destroy(TextureData_t *);
-DStream *cf_OpenFileIdent(ClientFileMgr_t *,FileIdentifier_t *);
+DStream *cf_OpenFileIdentifier(ClientFileMgr_t *,FileIdentifier_t *);
 DEPalMgr_t *pal_CreatePalMgr();
 void pal_DestroyPalMgr(DEPalMgr_t *);
-void pal_DeletePalette(DEPalMgr_t *,DEPalette *);
+void pal_DeletePalette(DEPalMgr_t *,DEPalette_t *);
 
 // OURS. Pair the node-transform and quaternion headers as in impl_common.cpp.
 // LT1 include order is inferred.
@@ -121,7 +121,7 @@ BOOL cis_RendererGoingAway();
 extern ConsoleState_t g_ClientConsoleState;
 extern int g_bNullRender; // Native engine variable NullRender, ClientMgr.cpp and target branch verified.
 
-SysCache g_SysCache;
+SysCache_t g_SysCache;
 RMode g_RMode;
 RenderStruct_t g_Render;
 
@@ -146,7 +146,7 @@ void r_UnloadSystemTexture(TextureData *pTexture)
 }
 
 // OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
-int sc_MakeRoom(CClientMgr *,SysCache *pCache,unsigned long required)
+int r_MakeRoomForTexture(CClientMgr *,SysCache_t *pCache,unsigned long required)
 {
     DLink *pHead;   // list head held in a register natively (cmp [head+4],head)
     int evicted=0;
@@ -165,12 +165,12 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     TextureData *pData=0;
     CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
     if(!pShared->m_pFile) return 0;
-    DStream *pStream=cf_OpenFileIdent(pMgr->m_hFileMgr,pShared->m_pFile);
+    DStream *pStream=cf_OpenFileIdentifier(pMgr->m_hFileMgr,pShared->m_pFile);
     if(!pStream) return 0;
     DRESULT result=dtx_Create(pStream,g_Render.m_PaletteList,(TextureData_t **)&pData,0);
     pStream->Release();
     if(result!=DE_OK) return 0;
-    *pEvicted=sc_MakeRoom(pMgr,&g_SysCache,pData->m_AllocSize);
+    *pEvicted=r_MakeRoomForTexture(pMgr,&g_SysCache,pData->m_AllocSize);
     if(*pEvicted==-1) { dtx_Destroy((TextureData_t *)pData); return 0; }
     pData->m_CacheFlags=2;
     DLink *pLink=&pData->m_Link;
@@ -209,10 +209,10 @@ void r_FreeTexture(SharedTexture *pTexture)
 {
     if(pTexture->m_pEngineData) r_UnloadSystemTexture(pTexture->m_pEngineData);
 }
-DEPalette *r_DLinkToPalette(DLink *pLink) { return (DEPalette *)pLink->m_pData; }
-Colour *r_GetPaletteColours(DEPalette *pPalette) { return pPalette?pPalette->m_Colors:0; }
-void *r_GetPaletteUnknownFunc(DEPalette *pPalette) { return pPalette?pPalette->m_pRenderData:0; }
-void r_SetPaletteUnknownFunc(DEPalette *pPalette,void *pData) { if(pPalette) pPalette->m_pRenderData=pData; }
+DEPalette_t *r_DLinkToPalette(DLink *pLink) { return (DEPalette_t *)pLink->m_pData; }
+Colour *r_GetPaletteColors(DEPalette_t *pPalette) { return pPalette?pPalette->m_Colors:0; }
+void *r_GetPaletteUserData(DEPalette_t *pPalette) { return pPalette?pPalette->m_pRenderData:0; }
+void r_SetPaletteUserData(DEPalette_t *pPalette,void *pData) { if(pPalette) pPalette->m_pRenderData=pData; }
 void r_RunConsoleString(char *pStr) { cc_HandleCommand(&g_ClientConsoleState,pStr); }
 void r_ConsolePrint(char *pFormat,...)
 {
@@ -352,7 +352,7 @@ void r_UnbindTexture(SharedTexture *pTexture)
     }
 }
 // OURS names for the measured palette eviction and callback adapter.
-void r_DeletePalette(DEPalette *pPalette)
+void r_DeletePalette(DEPalette_t *pPalette)
 {
     if(!g_Render.m_bInitted || !g_Render.QueryDeletePalette(pPalette)) return;
     pal_DeletePalette(g_Render.m_PaletteList,pPalette);
@@ -363,11 +363,11 @@ void r_DeletePalette(DEPalette *pPalette)
         if(pTexture->m_pPalette==pPalette) r_UnloadSystemTexture(pTexture);
     }
 }
-void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette *,void *),void *);
+void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette_t *,void *),void *);
 // Shogo Mac r_DeletePalettes__FP10CClientMgr (ClientShell.cpp calls it): every palette through r_DeletePalette.
 void r_DeletePalettes(CClientMgr *pClientMgr)
 {
-    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pClientMgr);
+    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette_t *,void *))r_DeletePalette,pClientMgr);
 }
 
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);

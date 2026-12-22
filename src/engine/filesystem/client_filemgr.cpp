@@ -69,7 +69,7 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
 }
 
 
-void cf_FormatFilename(const char *pFilename, char *pOut, int outLen)
+void FormatFilename(const char *pFilename, char *pOut, int outLen)
 {
 	strncpy(pOut, pFilename, outLen);
     pOut[outLen - 1] = 0;
@@ -155,7 +155,7 @@ FileEntry *cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName)
     return ic_GetFileList((void **)trees, nTrees, pDirName);
 }
 
-DStream *cf_OpenFileIdent(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
+DStream *cf_OpenFileIdentifier(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)
 {
 	if (!pMgr)
         return 0;
@@ -395,7 +395,7 @@ static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
         return 0;
     }
 
-    cf_FormatFilename(pFilename, formattedFilename, sizeof(formattedFilename));
+    FormatFilename(pFilename, formattedFilename, sizeof(formattedFilename));
 
     pFile = cf_FindServerFile(pMgr, (unsigned short)fileID);
     if(pFile)
@@ -459,7 +459,7 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
         pFilename = pDesc->m_pFilename;
     }
 
-    cf_FormatFilename(pFilename, upperFilename, sizeof(upperFilename));
+    FormatFilename(pFilename, upperFilename, sizeof(upperFilename));
 
     strLen = 0;
     hash = 0;

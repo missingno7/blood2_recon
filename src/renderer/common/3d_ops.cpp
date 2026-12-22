@@ -18,11 +18,11 @@
 
 extern int				g_CV_LightModels;				// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)
 
-void r_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
+void r_CalcLightAdd(DObject *pObject, DVector *pLightAdd)
 {
 	DDWORD i;
     float distSquared, percent;
-	DynamicLight *pLight;
+	DynamicLight_t *pLight;
 
 
 	pLightAdd->Init();
@@ -30,16 +30,16 @@ void r_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 	if(!g_CV_LightModels)
 		return;
 
-	for(i=0; i < g_nNumObjectDynamicLights; i++)
+	for(i=0; i < g_nVisibleLights; i++)
 	{
-		pLight = g_ObjectDynamicLights[i];
+		pLight = g_VisibleLights[i];
 
 		distSquared = VEC_DISTSQR(pLight->m_Pos, pObject->m_Pos);
 
-		if(distSquared < (pLight->m_Radius*pLight->m_Radius))
+		if(distSquared < (pLight->m_LightRadius*pLight->m_LightRadius))
 		{
 			// Add some light.
-			percent = 1.0f - ((float)sqrt(distSquared) / pLight->m_Radius);
+			percent = 1.0f - ((float)sqrt(distSquared) / pLight->m_LightRadius);
 			percent *= 0.7f; // Tone down a little..
 
 			pLightAdd->x += (float)((long)pLight->m_ColorR - (255 - (long)pLight->m_ColorR)) * percent;

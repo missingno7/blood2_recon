@@ -8,7 +8,7 @@
 #include "struct_bank.h"
 
 extern uint32 *g_ZBuffer;
-extern int g_ZBufferPitch; // soft_draw.cpp, +0x40044
+extern int g_ZBPitch; // soft_draw.cpp, +0x40044
 extern StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
 void d3d_FreePaletteTables();
 void d3d_TermObjectModules();
@@ -22,7 +22,7 @@ void r_InternalTermExtra()
         free(g_ZBuffer);
         g_ZBuffer = 0;
     }
-    g_ZBufferPitch = 0;
+    g_ZBPitch = 0;
     d3d_FreePaletteTables();
 }
 
@@ -63,7 +63,7 @@ float g_fRecipTable[8192], g_fRecipTableFixedPoint[8192];
 void d3d_FreeDDraw();
 int r_InitSoftTMan();
 
-int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
+int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 {
     LPDIRECTDRAW pDD;
     DDCAPS caps;
@@ -80,7 +80,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
         g_fRecipTableFixedPoint[i] = 65535.0f / i;
 
     sb_Init(&g_DLinkBank, sizeof(DLink), 500);
-    sb_Init(&g_SLEdgeStructBank, sizeof(SLEdgeLink), 500);
+    sb_Init(&g_SLEdgeStructBank, sizeof(_SLEdgeLink), 500);
     sb_Init(&g_SLPolygonStructBank, 0x48, 300);
 
     g_pDirectDraw = 0;
@@ -181,7 +181,7 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
     }
 
     g_ZBuffer = (uint32 *)malloc(pInit->m_Mode.m_Width * sizeof(*g_ZBuffer) * pInit->m_Mode.m_Height);
-    g_ZBufferPitch = pInit->m_Mode.m_Width * sizeof(*g_ZBuffer);
+    g_ZBPitch = pInit->m_Mode.m_Width * sizeof(*g_ZBuffer);
     if(!r_InitSoftTMan())
     {
         d3d_FreeDDraw();

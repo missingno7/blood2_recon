@@ -29,7 +29,7 @@
 #include "stringmgr.h"
 
 
-struct LTFont : public CGLLNode
+struct DeFont : public CGLLNode
 {
 	HFONT		m_hFont;		// 0x08
 };
@@ -40,7 +40,7 @@ struct LTFont : public CGLLNode
 // ----------------------------------------------------------------- //
 
 // All the fonts.
-static CGLinkedList<LTFont*> g_Fonts;			// Client.exe 0x91b78
+static CGLinkedList<DeFont*> g_Fonts;			// Client.exe 0x91b78
 
 static HDC g_hTextDC;							// 0x91b80
 static HBITMAP g_hTextBitmap;					// 0x91b84
@@ -55,7 +55,7 @@ static DBYTE *g_pTextBitmapBits;				// 0x91b9c
 static HDEFONT tmgr_CreateFont(char *pFontName, int width, int height, DBOOL bItalic,
 	DBOOL bUnderline, DBOOL bBold);
 static void tmgr_DeleteFont(HDEFONT hFont);
-static void tmgr_DeleteFont(LTFont *pFont);
+static void tmgr_DeleteFont(DeFont *pFont);
 static void tmgr_GetStringDimensions(HDEFONT hFont, HSTRING hString, int *sizeX, int *sizeY);
 static void tmgr_DrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hString,
 	DRect *pRect, HDECOLOR hForeColor, HDECOLOR hBackColor);
@@ -108,7 +108,7 @@ static HDEFONT tmgr_CreateFont(char *pFontName, int width, int height, DBOOL bIt
 	DBOOL bUnderline, DBOOL bBold)
 {
 	HFONT hFont;
-	LTFont *pFont;
+	DeFont *pFont;
 
 	hFont = CreateFont(height, width, 0, 0, bBold?FW_BOLD:FW_NORMAL,
 		bItalic, bUnderline, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
@@ -117,7 +117,7 @@ static HDEFONT tmgr_CreateFont(char *pFontName, int width, int height, DBOOL bIt
 	if(!hFont)
 		return NULL;
 
-	pFont = (LTFont*)malloc(sizeof(LTFont));
+	pFont = (DeFont*)malloc(sizeof(DeFont));
 	pFont->m_hFont = hFont;
 	g_Fonts.AddHead(pFont);
 
@@ -126,16 +126,16 @@ static HDEFONT tmgr_CreateFont(char *pFontName, int width, int height, DBOOL bIt
 
 static void tmgr_DeleteFont(HDEFONT hFont)
 {
-	LTFont *pFont;
+	DeFont *pFont;
 
-	pFont = (LTFont*)hFont;
+	pFont = (DeFont*)hFont;
 	if(pFont)
 	{
 		tmgr_DeleteFont(pFont);
 	}
 }
 
-static void tmgr_DeleteFont(LTFont *pFont)
+static void tmgr_DeleteFont(DeFont *pFont)
 {
 	DeleteObject(pFont->m_hFont);
 	g_Fonts.RemoveAt(pFont);
@@ -144,13 +144,13 @@ static void tmgr_DeleteFont(LTFont *pFont)
 
 static void tmgr_GetStringDimensions(HDEFONT hFont, HSTRING hString, int *sizeX, int *sizeY)
 {
-	LTFont *pFont;
+	DeFont *pFont;
 	int nChars;
 	SIZE size;
 	HFONT hOldFont;
 
 	// Make sure they have valid parameters.
-	pFont = (LTFont*)hFont;
+	pFont = (DeFont*)hFont;
 	if(!pFont || !hString)
 	{
 		*sizeX = *sizeY = 0;
@@ -170,7 +170,7 @@ static void tmgr_GetStringDimensions(HDEFONT hFont, HSTRING hString, int *sizeX,
 static void tmgr_DrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hString,
 	DRect *pRect, HDECOLOR hForeColor, HDECOLOR hBackColor)
 {
-	LTFont *pFont;
+	DeFont *pFont;
 	SIZE size;
 	int nChars;
 	HFONT hOldFont;
@@ -180,7 +180,7 @@ static void tmgr_DrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hStr
 	if(!hFont || !hString || !hDest || !g_hTextDC)
 		return;
 
-	pFont = (LTFont*)hFont;
+	pFont = (DeFont*)hFont;
 
 	// Make sure the HDC is big enough..
 	hOldFont = (HFONT)SelectObject(g_hTextDC, pFont->m_hFont);
@@ -199,14 +199,14 @@ static void tmgr_DrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hStr
 static void tmgr_InternalDrawStringToSurface(HSURFACE hDest, HDEFONT hFont, HSTRING hString,
 	DRect *pRect, HDECOLOR hForeColor, HDECOLOR hBackColor, SIZE *pSize)
 {
-	LTFont *pFont;
+	DeFont *pFont;
 	CisSurface *pDest;
 	HFONT hOldFont;
 	int nChars;
 	DRect textRect, destRect;
 
 
-	pFont = (LTFont*)hFont;
+	pFont = (DeFont*)hFont;
 	pDest = (CisSurface*)hDest;
 
 	// Make sure we even have a DC.
@@ -438,7 +438,7 @@ static HSURFACE tmgr_CreateSurfaceFromString(HDEFONT hFont, HSTRING hString,
 {
 	CisSurface *pDest;
 	int nChars;
-	LTFont *pFont;
+	DeFont *pFont;
 	HFONT hOldFont;
 	SIZE size;
 
@@ -446,7 +446,7 @@ static HSURFACE tmgr_CreateSurfaceFromString(HDEFONT hFont, HSTRING hString,
 	if(!hFont || !g_hTextDC)
 		return NULL;
 
-	pFont = (LTFont*)hFont;
+	pFont = (DeFont*)hFont;
 
 	// Find out how big the surface needs to be.
 	if(hString)
@@ -498,7 +498,7 @@ void tmgr_Term()
 static void tmgr_DeleteAllFonts()
 {
 	GPOS pos;
-	LTFont *pFont;
+	DeFont *pFont;
 
 	for(pos=g_Fonts; pos; )
 	{

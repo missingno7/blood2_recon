@@ -100,7 +100,7 @@ void str_ShowAllStringsAllocated(StringShowFn fn, void *pUser)
 }
 
 
-uint8* str_FormatString(CBindModuleType *hModule, int stringCode, va_list *marker, int *bufferLen)
+uint8* str_FormatString(__HBINDMODULE *hModule, int stringCode, va_list *marker, int *bufferLen)
 {
 	WinBind *pBind = (WinBind*)hModule;
     char tempBuffer[5000];
@@ -143,7 +143,7 @@ void str_FreeStringBuffer(uint8 *pBuffer)
 }
 
 
-BOOL str_GetString(CBindModuleType *hModule, int stringCode,
+BOOL str_GetString(__HBINDMODULE *hModule, int stringCode,
 	uint8 *pBuffer, int bufferLen, int *pBufferLen)
 {
 	WinBind *pBind = (WinBind*)hModule;

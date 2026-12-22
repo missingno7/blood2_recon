@@ -254,3 +254,87 @@ src/engine/core/lasm.cpp	internal_Greater	internal_jg	Shogo ELF lasm_Create regi
 src/engine/core/lasm.cpp	internal_GreaterOrEqual	internal_jge	Shogo ELF lasm_Create registers jge to 0x69bd4; each callback pops label and value and uses the same invalid-jump path.	2026-12-22 readability pass: reference symbol or shared declaration
 src/engine/core/lasm.cpp	internal_Less	internal_jl	Shogo ELF lasm_Create registers jl to 0x69ca4; each callback pops label and value and uses the same invalid-jump path.	2026-12-22 readability pass: reference symbol or shared declaration
 src/engine/core/lasm.cpp	internal_LessOrEqual	internal_jle	Shogo ELF lasm_Create registers jle to 0x69d74; each callback pops label and value and uses the same invalid-jump path.	2026-12-22 readability pass: reference symbol or shared declaration
+src/engine/models/model_construct.cpp	model_CountFlaggedNodes	model_CalcNumNodes	recursive count with the flag argument, called by both list builders (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_FillAllNodes	model_FillNodeList	recursive fill of the flat node list (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_BuildAllNodeArray	model_BuildFlatNodeList	free, count, allocate, fill, then the count divided by 4 rounded up; third call after model_LoadNode (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_FillFlaggedNodeArray	model_FillDNodeList	recursive fill with the flag 4 test (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_BuildFlaggedNodeArray	model_BuildDNodeList	list of the nodes with flag 4 (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_FillNodePointerArray	model_FillAnimNodeList	recursive fill of an animation's node list (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_BuildNodePointerArray	model_BuildAnimNodeList	called for each animation by model_InternalLoad (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_FillAnimNodeTable	model_FillAnimDNodeList	recursive fill with the flag 4 test (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_BuildAnimNodeTable	model_BuildAnimDNodeList	called after model_BuildAnimNodeList (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_ResizeAnimArrayStorage	model_BuildTransformList	node count times 64 bytes, called after model_BuildDNodeList (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_Construct	model_Create	allocation and defaults, first call of model_Load (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_ReleaseNestedStorage	model_DestroyNode	recursive release of a ModelNode (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_ReleaseNodeTreeStorage	model_DestroyAnimNode	recursive release of an AnimNode_t: two arrays, then the children (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_MakeTransforms	model_CreateTransforms	identity matrix, key globals, then model_RecurseAndCreateTransforms; same seven parameters (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_LoadAnimation	model_LoadAnim	(Model *, ModelAnim *, DStream *) called for each animation (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_LoadAnimNode_36f60	model_LoadAnimNode	recursive loader called by model_LoadAnim (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	pv_VisitNode	RecurseAndCallback	recursive traversal with the static locals pNewList, pTempObjects, nNewList (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	pv_ReadVisBit	ReadTraverseBit	reads the next leaf list bit (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	pv_ClipBack	GetBacksideObjects	five parameters, distance below the radius (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	pv_ClipFront	GetFrontsideObjects	four parameters, distance above the negative radius (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/server/ServerMgr.cpp	g_pCurVisitRequest	g_pVisitPVSRequest	request of the running VisitPVS call (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	g_pVisBufEnd	g_pMaxStackPos	end of the object stack set by VisitPVS (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	g_VisBitPos	g_TraverseBit	bit position used by ReadTraverseBit (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/world/visit_pvs.cpp	g_pVisBits	g_TraverseData	leaf list bytes used by ReadTraverseBit (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	tcp_FindConnByAddress	tcp_FindConnByAddr	(TCPDriver *, sockaddr_in *) list search with memcmp (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	udp_BuildSockaddrFromString	tcp_BuildSockaddrFromString	(const char *, sockaddr_in *) (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	udp_BindToPort	tcp_BindToPort	(TCPDriver *, sockaddr_in *, sockaddr_in *) (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	tcp_CreateDriver	CreateInternetDriver	factory of TCPDriver (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	s_TCPErrorTexts	g_TCPErrorStrings	table read by tcp_GetLastError (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/NetMgr.cpp	g_PiggybackAckTime	ACKSEND_PIGGYBACK_TIMEOUT	0.125, read by ReallySendPacket, first of the group (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/NetMgr.cpp	g_AckSendTime	ACKSEND_TIMEOUT	1/3, read by Update, second of the group (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/NetMgr.cpp	g_OutOfOrderAckTime	ACKSEND_FORCETIME	2.0, read by HandleReceivedPacket, third of the group (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/Huffman.cpp	g_ClearMasks	g_Masks	bit masks read by Encode (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/modules/shellbind.cpp	sb_UnloadShellModule	sb_UnloadModule	unbinds and frees the shell module (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/server/ServerMgr.cpp	sm_LoadWorldProgress	_ServerLoadWorldPing	progress callback that only calls clienthack_Ping (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/modules/classbind.cpp	cb_OnModuleLoaded	cb_ClearUserDataPointers	empty body called at the end of cb_LoadModule (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/filesystem/client_filemgr.cpp	cf_OpenFileIdent	cf_OpenFileIdentifier	(ClientFileMgr_t *, FileIdentifier_t *) (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/filesystem/client_filemgr.cpp	cf_FormatFilename	FormatFilename	(char *, char *, int) copy, separators, strupr (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/rendering/render.cpp	r_GetPaletteColours	r_GetPaletteColors	(DEPalette_t *) (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/rendering/render.cpp	r_GetPaletteUnknownFunc	r_GetPaletteUserData	(DEPalette_t *) (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/rendering/render.cpp	r_SetPaletteUnknownFunc	r_SetPaletteUserData	(DEPalette_t *, void *) (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/rendering/render.cpp	sc_MakeRoom	r_MakeRoomForTexture	(CClientMgr *, SysCache_t *, unsigned long) (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/console/console.cpp	con_GetTextWidth	con_CalcStringOffset	(char *, unsigned short *) sums the character widths (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/console/console.cpp	con_DrawBorderedRect	con_BorderedRectangle	(RenderStruct_t *, unsigned long, unsigned long, DRect_t), calls con_ColorrefToWord and con_WordFill (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/console/console.cpp	con_AddCommand	con_AddCommandToList	(CConsole *, char *) called by con_OnKeyPress (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/audio/SoundInstance.cpp	EOSSampleCallback	SoundInstanceEndOfSample	(void *) calls GetLinkSampleSoundInstance and GetSoundMgr (Shogo Mac)	2026-12-22 original names: symbol or source
+src/engine/client/ClientMgr.cpp	g_CV_ShowMemStats	g_bShowMemStats	variable table entry ShowMemStats (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/client/ClientMgr.cpp	g_bSoundShowCounts	g_bDebugNumSounds	variable table entry DebugNumSounds (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/core/engine_vars.cpp	g_nSoundDebugLevel	g_bDebugSound	variable table entry DebugSound (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/client/ClientMgr.cpp	g_CV_ShowFrameRate	g_bShowFPSCount	variable table entry ShowFrameRate (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/client/client.cpp	g_CV_NumConsoleLines	g_nConsoleLines	variable table entry NumConsoleLines (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/core/engine_vars.cpp	g_CV_BitDepth	g_BitDepth	variable table entry BitDepth (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/core/engine_vars.cpp	g_CV_FarZ	g_FarZ	variable table entry FarZ (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/core/engine_vars.cpp	g_CV_DebugMaxDims	g_DebugMaxDims	variable table entry DebugMaxDims (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/core/engine_vars.cpp	g_CV_TimeScale	g_ServerTimeScale	variable table entry TimeScale (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/input/input.cpp	InputMgr	InputMgr_t	parameter type in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/core/dhashtable.cpp	HashTable	HashTable_t	parameter type in the Shogo Linux and Mac symbols	2026-12-22 original names: symbol or source
+src/engine/core/dhashtable.cpp	MapEntry	MapEntry_t	parameter type in the Shogo Linux and Mac symbols	2026-12-22 original names: symbol or source
+src/engine/rendering/palette_mgr.cpp	DEPalette	DEPalette_t	parameter type in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/rendering/load_pcx.h	LoadedBitmap_s	LoadedBitmap_t	parameter type in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/server/s_client.cpp	ObjInfo	ObjInfo_t	parameter type in the Shogo Linux symbols	2026-12-22 original names: symbol or source
+src/engine/core/lasm.cpp	__hhashtable	__HHASHTABLE	parameter type in the Shogo Linux symbols	2026-12-22 original names: symbol or source
+src/engine/core/lasm.cpp	__hhashelement	__HHASHELEMENT	parameter type in the Shogo Linux symbols	2026-12-22 original names: symbol or source
+src/engine/core/lasm.cpp	__hhashiterator	__HHASHITERATOR	parameter type in the Shogo Linux symbols	2026-12-22 original names: symbol or source
+src/engine/core/stringmgr.cpp	CBindModuleType	__HBINDMODULE	parameter type in the Shogo Linux symbols	2026-12-22 original names: symbol or source
+src/engine/rendering/render.cpp	SysCache	SysCache_t	parameter type in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/effects/linesystem.cpp	LineSystemView_OURS	LineSystem_t	parameter type of linesystem_CalcExtents in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/rendering/text_mgr.cpp	LTFont	DeFont	parameter type of tmgr_DeleteFont in the Shogo Mac symbols	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	OursModelNode38	ModelNode	model_LoadNode(Model *, ModelNode *, DStream *) (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	OursModelVertex28	ModelVert_t	vertex type in the Shogo Mac and Linux renderer symbols; 0x1c-byte record at Model+0x98	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	OursModelFace10	ModelTri	triangle type in the Shogo Mac renderer symbols; 10-byte record at Model+0xa4	2026-12-22 original names: symbol or source
+src/engine/client/clientde_impl.cpp	ours_next00	m_pNext	ModelString::m_pNext (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/client/clientde_impl.cpp	ours_next	m_pNext	ModelString::m_pNext (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/models/model_ops.cpp	ours_string04	m_String	ModelString::m_String (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/models/model_ops.cpp	ours_string	m_String	ModelString::m_String (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/models/model_ops.cpp	ours_stringsd4	m_StringList	ModelStringList::m_StringList (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/models/model_ops.cpp	ours_stringListd4	m_StringList	ModelStringList::m_StringList (Jupiter model.h)	2026-12-22 original names: symbol or source
+src/engine/networking/tcpdriver.cpp	JoinSession(sockaddr_in *)	ReallyJoinSession	TCPDriver member called by JoinSession (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/NetMgr.cpp	g_MaxDropChance	maxPercent	static of CNetMgr::ReallySendPacket, 0.7 (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/networking/NetMgr.cpp	g_PingFrameTimeScale	mult	static of CNetMgr::CheckUnguaranteedInternal, 0.75 (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/input/input.cpp	InputMgr (local node struct of input.cpp)	CTriggerActionConsoleVar	class, members and destructor body (Jupiter input.cpp)	2026-12-22 original names: symbol or source
+src/engine/input/input.cpp	g_pInputMgrHead	g_lstTriggerActionConsoleVariables	list head of CTriggerActionConsoleVar (Jupiter input.cpp)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_GenerateGeometry	model_GetSkinCoordinates	(Model *, unsigned long, unsigned long); model_CreateTransforms, MatVMul, the constants 255 and 0.5; same call site in model_InternalLoad (Shogo Linux server.dll)	2026-12-22 original names: symbol or source
+src/engine/models/model_construct.cpp	model_FinishGeometry	model_SetDefaultTCoords	(Model *); face coordinates to the vertices, then the replaced vertices; last call of model_InternalLoad (Shogo Linux server.dll)	2026-12-22 original names: symbol or source

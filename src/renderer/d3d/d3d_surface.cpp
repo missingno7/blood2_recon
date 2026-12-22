@@ -2,7 +2,7 @@
 // One source for both renderers: d3d.ren 0x1ed10-0x1f5b0 (ICL -O1 -Qip) and soft.ren 0x4eb0-0x5940
 // (ICL -O2 -Qip, RENDERER_SOFT). OURS: written from the binary, SIBLING_SOURCE_GUIDED by the structure of the
 // LT2.2 Talon d3d_surface unit (AVP2-Reconstructed, DX7) back-evolved to DirectDraw 4 / Direct3DDevice3 and to the
-// LT1 RSurface / BlitRequest layouts. Function names follow Talon (d3d_*); the slot identities are the verified
+// LT1 RSurface_t / BlitRequest layouts. Function names follow Talon (d3d_*); the slot identities are the verified
 // LT1 ABI (docs/seed_pass/renderer.md). Statement forms (early returns, block-local DDCOLORKEY, the inline
 // rectangle copy) are the ones Intel C/C++ 2.4 needs to reproduce the ICL-2.4-era builds of this unit (LithTech
 // SDK 24.2a / Blood II 1.0 renderers) byte for byte. See docs/seed_pass/renderer_avp2.md.
@@ -13,17 +13,17 @@
 #include <string.h>
 #include "r_common.h"
 
-void d3d_DestroyTiles(RSurface *pSurface);			// d3d.ren 0x1ded0 (optimized-surface tiles); soft.ren: empty
+void d3d_DestroyTiles(RSurface_t *pSurface);			// d3d.ren 0x1ded0 (optimized-surface tiles); soft.ren: empty
 void d3d_BlitToScreen3D(BlitRequest *pRequest);		// d3d.ren 0x1e990, soft.ren 0x23ea0
 
 extern int g_bScreenLocked;			// d3d.ren 0x10053240 / soft.ren 0x1003bb70 (defined with the screen state)
 extern RECT g_ScreenLockRect;		// d3d.ren 0x10053244 / soft.ren 0x1003bb74
 
-RSurface *d3d_CreateSurface(int width, int height)
+RSurface_t *d3d_CreateSurface(int width, int height)
 {
 	DDSURFACEDESC2 ddsd;
 	LPDIRECTDRAWSURFACE4 pSurface;
-	RSurface *pRSurface;
+	RSurface_t *pRSurface;
 
 	if (!g_pDirectDraw)
 		return NULL;
@@ -39,7 +39,7 @@ RSurface *d3d_CreateSurface(int width, int height)
 	if (g_pDirectDraw->CreateSurface(&ddsd, &pSurface, NULL) != DD_OK)
 		return NULL;
 
-	pRSurface = (RSurface *)dalloc_z(sizeof(RSurface));
+	pRSurface = (RSurface_t *)dalloc_z(sizeof(RSurface_t));
 	if (!pRSurface)
 	{
 		pSurface->Release();
@@ -61,7 +61,7 @@ RSurface *d3d_CreateSurface(int width, int height)
 	return pRSurface;
 }
 
-void d3d_DeleteSurface(RSurface *pSurface)
+void d3d_DeleteSurface(RSurface_t *pSurface)
 {
 	if (!pSurface)
 		return;
@@ -70,7 +70,7 @@ void d3d_DeleteSurface(RSurface *pSurface)
 	dfree(pSurface);
 }
 
-void d3d_GetSurfaceInfo(RSurface *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch)
+void d3d_GetSurfaceInfo(RSurface_t *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch)
 {
 	if (!pSurface)
 		return;
@@ -82,7 +82,7 @@ void d3d_GetSurfaceInfo(RSurface *pSurface, uint32 *pWidth, uint32 *pHeight, lon
 		*pPitch = pSurface->m_Desc.lPitch;
 }
 
-void *d3d_LockSurface(RSurface *pSurface)
+void *d3d_LockSurface(RSurface_t *pSurface)
 {
 	DDSURFACEDESC2 ddsd;
 
@@ -94,7 +94,7 @@ void *d3d_LockSurface(RSurface *pSurface)
 		return NULL;
 }
 
-void d3d_UnlockSurface(RSurface *pSurface)
+void d3d_UnlockSurface(RSurface_t *pSurface)
 {
 	if (!pSurface)
 		return;
@@ -141,7 +141,7 @@ static inline void LTRectToRect(RECT *pDest, LTRect *pSrc)
 
 void d3d_ReallyBlitToScreen(BlitRequest *pRequest)
 {
-	RSurface *pSurface = pRequest->m_hBuffer;
+	RSurface_t *pSurface = pRequest->m_hBuffer;
 
 	if (g_bIn3D)
 	{
@@ -251,7 +251,7 @@ void d3d_MakeScreenShot(const char *pFilename)
 		{
 		y--;
 		pLine = &pBits[pitch * y];
-		if (!g_bScreen555)
+		if (!g_BufferFormat)
 		{
 			for (x = 0; x < nWidth; x++)
 			{
@@ -285,7 +285,7 @@ void d3d_MakeScreenShot(const char *pFilename)
 
 int d3d_GetBufferFormat()
 {
-	return g_bScreen555;
+	return g_BufferFormat;
 }
 
 void d3d_SwapBuffers()

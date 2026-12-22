@@ -27,10 +27,10 @@ extern int					g_CV_UseDX6Commands;	// 0x1004e11c "UseDX6Commands"
 
 void d3d_DisableTexture()
 {
-	if(g_pBoundTextures[g_NormalTextureStage])
+	if(g_CurTex[g_NormalTextureStage])
 	{
 		g_pD3DDevice->SetTexture(0, 0);
-		g_pBoundTextures[g_NormalTextureStage] = 0;
+		g_CurTex[g_NormalTextureStage] = 0;
 	}
 }
 
@@ -67,7 +67,7 @@ void d3d_UnsetTranslucentObjectStates(int bChangeZ)
 }
 
 // Grow the TLVertex scratch buffer to nVertices (the old contents are kept).
-int d3d_SetTLVertexBufferSize(int nVertices)
+int r_SizeVertexQ(int nVertices)
 {
 	TLVertex *pNew;
 
@@ -75,34 +75,34 @@ int d3d_SetTLVertexBufferSize(int nVertices)
 	if(!pNew)
 		return 0;
 
-	memcpy(pNew, g_pTLVertexBuffer, g_nTLVertexBuffer * sizeof(TLVertex));
-	if(g_pTLVertexBuffer)
-		dfree(g_pTLVertexBuffer);
+	memcpy(pNew, g_VertexQ, g_VertexQSize * sizeof(TLVertex));
+	if(g_VertexQ)
+		dfree(g_VertexQ);
 
-	g_pTLVertexBuffer = pNew;
-	g_nTLVertexBuffer = nVertices;
+	g_VertexQ = pNew;
+	g_VertexQSize = nVertices;
 	return 1;
 }
 
-// One object queued for a later draw pass (the queue helper 0x169e0 allocates them from g_ObjectQueueBank; names ours).
-struct QueuedObject
+// One object queued for a later draw pass (the queue helper 0x169e0 allocates them from g_PolyQBank; names ours).
+struct PolyQ_t
 {
 	void			*m_pObject;			// +0x00
 	uint32			m_Unknown04[3];
 	uint32			m_ClipFlags;		// +0x10
-	QueuedObject	*m_pNext;			// +0x14
+	PolyQ_t	*m_pNext;			// +0x14
 };
 
 
 // d3d.ren 2.1 0x190d0: give a queue's entries back to the bank.
-void d3d_FreeObjectQueue(QueuedObject *pEntry)
+void r_FreePolyList(PolyQ_t *pEntry)
 {
-	QueuedObject *pNext;
+	PolyQ_t *pNext;
 
 	while(pEntry)
 	{
 		pNext = pEntry->m_pNext;
-		sb_Free(&g_ObjectQueueBank, pEntry);
+		sb_Free(&g_PolyQBank, pEntry);
 		pEntry = pNext;
 	}
 }

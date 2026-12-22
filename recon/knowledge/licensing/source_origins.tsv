@@ -410,6 +410,7 @@ src/renderer/common/soft_bsp_segment_query.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/transform.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.h	0	84	77
 src/renderer/common/vertextcoord.h	jupiter	GPL-2.0-or-later		0	100	0
 src/renderer/common/visit_pvs.cpp	project	GPL-2.0-or-later		2	4	5
+src/renderer/common/visit_pvs.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/w_get_light_val.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/world_visibility.cpp	project	GPL-2.0-or-later		5	8	9
 src/renderer/d3d/d3d_bsp_segment_query.cpp	project	GPL-2.0-or-later		0	1	3

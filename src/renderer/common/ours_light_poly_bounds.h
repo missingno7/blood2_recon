@@ -4,7 +4,7 @@
 // Shogo glx.ren/Mac genuine helper name and signature; LT1 sphere-versus-poly bounds test.
 // The two float vectors, cached countdown, separate VEC_SET component stores and six early returns follow
 // those sibling bodies. Exact B2 text remains unknown; no source-specific placement is imposed.
-static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly_t *pPoly, float planeDistance)
+static int r_DoesLightTouchPoly(DynamicLight_t *pLight, WorldPoly_t *pPoly, float planeDistance)
 {
     DVector vMin, vMax;
     VEC_SET(vMin, 100000.0f, 100000.0f, 100000.0f);
@@ -21,12 +21,12 @@ static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly_t *pPoly, float 
         if(pVertex->m_pPoint->z > vMax.z) vMax.z = pVertex->m_pPoint->z;
         ++pVertex;
     }
-    if(pLight->m_Pos.x - vMax.x > pLight->m_Radius) return 0;
-    if(pLight->m_Pos.y - vMax.y > pLight->m_Radius) return 0;
-    if(pLight->m_Pos.z - vMax.z > pLight->m_Radius) return 0;
-    if(vMin.x - pLight->m_Pos.x > pLight->m_Radius) return 0;
-    if(vMin.y - pLight->m_Pos.y > pLight->m_Radius) return 0;
-    if(vMin.z - pLight->m_Pos.z > pLight->m_Radius) return 0;
+    if(pLight->m_Pos.x - vMax.x > pLight->m_LightRadius) return 0;
+    if(pLight->m_Pos.y - vMax.y > pLight->m_LightRadius) return 0;
+    if(pLight->m_Pos.z - vMax.z > pLight->m_LightRadius) return 0;
+    if(vMin.x - pLight->m_Pos.x > pLight->m_LightRadius) return 0;
+    if(vMin.y - pLight->m_Pos.y > pLight->m_LightRadius) return 0;
+    if(vMin.z - pLight->m_Pos.z > pLight->m_LightRadius) return 0;
     if((pLight->m_Flags & 0x40) && planeDistance < 0.01f) return 0;
     return 1;
 }

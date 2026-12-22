@@ -12,22 +12,22 @@
 int d3d_SetTexture(SharedTexture *, int, int);
 extern CSWStipple g_stipple;
 extern DVector g_GlobalLightScaleOver255;
-float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
-uint8 g_ParticleRed, g_ParticleGreen, g_ParticleBlue;
+DVector g_ParticleColorScale;
+uint8 g_nParticleSystemR, g_nParticleSystemG, g_nParticleSystemB;
 
 static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
     PSParticle_t *pParticle, int nCount, DMatrix *pMat, uint32 nMode, float fRadius)
 {
     DVector vColor;
     TLVertex vert;
-    vColor.x = (float)g_ParticleRed * ours_ParticleSceneRed;
-    vColor.y = (float)g_ParticleGreen * ours_ParticleSceneGreen;
-    vColor.z = (float)g_ParticleBlue * ours_ParticleSceneBlue;
+    vColor.x = (float)g_nParticleSystemR * g_ParticleColorScale.x;
+    vColor.y = (float)g_nParticleSystemG * g_ParticleColorScale.y;
+    vColor.z = (float)g_nParticleSystemB * g_ParticleColorScale.z;
     uint8 alpha = object->colorRGBA[3];
     float scale = fRadius * g_ViewParams.m_fFovXScale *
         (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
-    if(g_pCurTexture)
-        alpha = (uint8)(object->colorRGBA[3] * (g_pCurTexture->m_pTexture->m_AlphaRef / 15.0f));
+    if(g_pCurrentTexture)
+        alpha = (uint8)(object->colorRGBA[3] * (g_pCurrentTexture->m_pTexture->m_AlphaRef / 15.0f));
     int stipple = 0;
     if(alpha < 255)
     {
@@ -48,7 +48,7 @@ static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
             WORD g = (WORD)(pParticle->color.y * vColor.y);
             WORD b = (WORD)(pParticle->color.z * vColor.z);
             WORD color;
-            if(!g_bScreen555)
+            if(!g_BufferFormat)
                 color = ((r<<8)&0xf800) | ((g<<3)&0x7e0) | (b>>3);
             else
                 color = ((r<<7)&0x7c00) | ((g<<2)&0x3e0) | (b>>3);

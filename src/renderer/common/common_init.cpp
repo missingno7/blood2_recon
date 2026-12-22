@@ -38,10 +38,10 @@ struct D3DDeviceNode
 
 RMode				*g_pModeList;			// Genuine sibling source name/type; native initial NULL.
 D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
-DECLARE_STRUCTBANK(g_ObjectBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
+DECLARE_STRUCTBANK(g_ObjectDrawBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
 extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable
-extern int				g_bUseMMX, g_bUseRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
+extern int				g_bSoftwareMMX, g_bSoftwareRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
 // Cache flags of the console variables. In d3d.ren d3d_extra_consolevars and d3d_draw own the first six. The last one
 // is the frame counter of common_draw.
 extern int g_bBilinearInitted, g_bDitherInitted;
@@ -50,10 +50,10 @@ extern int g_bWarbleScaleInitted, g_nFramesDrawn;
 extern LPDIRECTDRAWCLIPPER	g_pClipper;
 
 int		d3d_EnumerateDevices();				// 0x10036160 (device enumeration unit)
-void	d3d_FreeDevice();					// 0x1001ced0 (d3d_init)
-void	d3d_TermDevice();					// 0x1001cf90 (d3d_init)
-int		d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit);	// 0x1001d210 (d3d_init)
-int		d3d_InitFrameStuff();				// 0x1001d180 (d3d_init)
+void	r_InternalTermExtra();					// 0x1001ced0 (d3d_init)
+void	r_TermExtra();					// 0x1001cf90 (d3d_init)
+int		r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit);	// 0x1001d210 (d3d_init)
+int		r_PostInitializeDevice();				// 0x1001d180 (d3d_init)
 int		d3d_IsNullRenderOn();
 
 DECLARE_DLINK(g_DeviceList)
@@ -100,9 +100,9 @@ int d3d_GetSurfaceFormat(LPDIRECTDRAWSURFACE4 pSurface, int *pb555)
 	format.dwSize = sizeof(format);
 	pSurface->GetPixelFormat(&format);
 
-	nRBits = (WORD)d3d_CountSetBits(format.dwRBitMask);
-	nGBits = (WORD)d3d_CountSetBits(format.dwGBitMask);
-	nBBits = (WORD)d3d_CountSetBits(format.dwBBitMask);
+	nRBits = (WORD)r_GetBitCount(format.dwRBitMask);
+	nGBits = (WORD)r_GetBitCount(format.dwGBitMask);
+	nBBits = (WORD)r_GetBitCount(format.dwBBitMask);
 
 	if(nRBits == 5 && nGBits == 5 && nBBits == 5)
 	{
@@ -123,7 +123,7 @@ int d3d_GetSurfaceFormat(LPDIRECTDRAWSURFACE4 pSurface, int *pb555)
 void d3d_FreeDDraw()
 {
 	ShowCursor(TRUE);
-	d3d_FreeDevice();
+	r_InternalTermExtra();
 
 	if(g_pCloudMapIntensity)
 	{
@@ -164,13 +164,13 @@ void d3d_FreeDDraw()
 		g_pDirectDraw = 0;
 }
 
-	sb_Term(&g_ObjectBank);
+	sb_Term(&g_ObjectDrawBank);
 }
 
 void d3d_Term()
 {
 	d3d_FreeDeviceList();
-	d3d_TermDevice();
+	r_TermExtra();
 	d3d_FreeDDraw();
 }
 
@@ -181,13 +181,13 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 	D3DDeviceNode *pDevice;
 
 	strncpy(szRequested, pName, 100);
-	d3d_StrUpper(szRequested);
+	r_Toupper(szRequested);
 
 	for(pCur=g_DeviceList.m_pNext; pCur != &g_DeviceList; pCur=pCur->m_pNext)
 	{
 		pDevice = (D3DDeviceNode*)pCur->m_pData;
 		strncpy(szDevice, pDevice->m_Name, 100);
-		d3d_StrUpper(szDevice);
+		r_Toupper(szDevice);
 		if(strcmp(szRequested, szDevice) == 0)
 			return pDevice;
 	}
@@ -218,7 +218,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 
 	g_hWnd = pInit->m_hWnd;
 	g_TexturePageSize = 16;
-	g_bFogDisabled = 0;
+	g_bSoftware = 0;
 	g_TextureMemory = 0x4000;
 	g_ScreenScaleX = g_ScreenScaleY = 1;
 #ifdef RENDERER_SOFT
@@ -227,15 +227,15 @@ int d3d_Init(RenderStructInit_t *pInit)
 	g_ScreenWidth = pInit->m_Mode.m_Width / g_ScreenScaleX;
 	g_ScreenHeight = pInit->m_Mode.m_Height / g_ScreenScaleY;
 	g_TexturePageSize = 16;
-	g_bFogDisabled = 1;
+	g_bSoftware = 1;
 	g_TextureMemory = 0x800;
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("d3dmmx")) == 1.0f)
 	{
-		g_bUseMMX = 1;
+		g_bSoftwareMMX = 1;
 	}
 	else if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("d3drgb")) == 1.0f)
 	{
-		g_bUseRGB = 1;
+		g_bSoftwareRGB = 1;
 		g_TexturePageSize = 16;
 	}
 #else
@@ -257,7 +257,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 		if(pTest)
 #endif
 		{
-			if(d3d_InitDevice(pTest, pInit))
+			if(r_PreInitializeDevice(pTest, pInit))
 			{
 				pDevice = pTest;
 				goto Found;
@@ -277,7 +277,7 @@ Fallback:
 	for(pCur=g_DeviceList.m_pNext; pCur != &g_DeviceList; pCur=pCur->m_pNext)
 	{
 		pTest = (D3DDeviceNode*)pCur->m_pData;
-		if(d3d_InitDevice(pTest, pInit))
+		if(r_PreInitializeDevice(pTest, pInit))
 		{
 			pDevice = pTest;
 			break;
@@ -315,15 +315,15 @@ Found:
 		SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 	}
 
-	if(!d3d_GetSurfaceFormat(g_pBackBuffer, &g_bScreen555))
+	if(!d3d_GetSurfaceFormat(g_pBackBuffer, &g_BufferFormat))
 	{
 		d3d_Term();
 		AddDebugMessage(0, "Unknown DirectDraw surface format.");
 		return 1;
 	}
 
-	sb_Init2(&g_ObjectBank, 16, 32, 128);
-	d3d_InitFrameStuff();
+	sb_Init2(&g_ObjectDrawBank, 16, 32, 128);
+	r_PostInitializeDevice();
 
 	g_pStruct->m_Width /= g_ScreenScaleX;
 	g_pStruct->m_Height /= g_ScreenScaleY;
@@ -425,7 +425,7 @@ extern "C" __declspec(dllexport) void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->EndOptimized2D = d3d_EndOptimized2D;
 	pStruct->IsInOptimized2D = d3d_IsInOptimized2D;
 	pStruct->OptimizeSurface = d3d_OptimizeSurface;
-	pStruct->DeoptimizeSurface = d3d_DeoptimizeSurface;
+	pStruct->DeoptimizeSurface = d3d_UnoptimizeSurface;
 	pStruct->RenderScene = d3d_RenderScene;
 	pStruct->RenderCommand = d3d_RenderCommand;
 	pStruct->GetHook = d3d_GetHook;

@@ -21,31 +21,31 @@
 #include "dlink.h"
 
 
-WorldLMVertex *g_pWorldLMClipVerts; // B2 +54f10, points into dispatcher scratch.
+LMVertex *g_pLMClipVerts; // B2 +54f10, points into dispatcher scratch.
 #ifdef D3D_SDK242
 // OURS labels: SDK normal-stage scales, V at49548 and U at4954c.
 float g_NormalTextureUScale,g_NormalTextureVScale;
 #else
-extern int d3d_IsTextureFullbrite(SharedTexture *,uint32);
-extern int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *);
-extern int r_DrawFullbriteBasePoly(WorldPoly_t *);
-extern int r_DrawSinglePassPanningPoly(WorldPoly_t *);
+extern int r_IsFullbriteTexture(SharedTexture *,uint32);
+extern int r_DrawLMPoly(WorldPoly_t *);
+extern int r_DrawSPMTFullbrite(WorldPoly_t *);
+extern int r_DrawSPMTPanningSkyPoly(WorldPoly_t *);
 #endif
-struct QueuedObject;
-float g_PanningSkyUScale,g_PanningSkyVScale,g_PanningSkyUOffset,g_PanningSkyVOffset;
+struct PolyQ_t;
+float g_SkyPanScale[2],g_SkyPanOffsets[2];
 // OURS role label, B2 +abc0: texture scale divided by world panning scale.
-void r_UpdatePanningSkyUV()
+void r_InitSkyPanInfo()
 {
     if (g_pPanningSkyInfo) {
 #ifdef D3D_SDK242
-        g_PanningSkyUScale=g_LightmapUVScale[0]/g_pPanningSkyInfo->m_ScaleX;
-        g_PanningSkyVScale=g_LightmapUVScale[1]/g_pPanningSkyInfo->m_ScaleZ;
+        g_SkyPanScale[0]=g_LightmapUVScale[0]/g_pPanningSkyInfo->m_ScaleX;
+        g_SkyPanScale[1]=g_LightmapUVScale[1]/g_pPanningSkyInfo->m_ScaleZ;
 #else
-        g_PanningSkyUScale=g_TextureUVScale[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_ScaleX;
-        g_PanningSkyVScale=g_TextureUVScale[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_ScaleZ;
+        g_SkyPanScale[0]=g_TMul[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_ScaleX;
+        g_SkyPanScale[1]=g_TMul[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_ScaleZ;
 #endif
-        g_PanningSkyUOffset=g_pPanningSkyInfo->m_OffsetX;
-        g_PanningSkyVOffset=g_pPanningSkyInfo->m_OffsetZ;
+        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
+        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
     }
 }
 
@@ -53,12 +53,12 @@ void r_UpdatePanningSkyUV()
 int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 {
     RTextureNode *node=shared->m_pRenderData;
-    if (!node) node=d3d_LoadTexture(shared);
+    if (!node) node=r_InternalSetTexture(shared);
     if (!node) return 0;
     RTexture_t *tex=&node->m_Tex;
-    if (g_pBoundTextures[stage]==tex) return 1;
+    if (g_CurTex[stage]==tex) return 1;
     DLink *link=&node->m_Link;
-    g_pBoundTextures[stage]=tex;
+    g_CurTex[stage]=tex;
     if (tex->m_FrameCode!=g_CurFrameCode) {
         dl_Remove(link); dl_Insert(g_Textures.m_pPrev,link);
         g_pStruct->m_Unknown40[0]+=tex->m_MemoryUse;
@@ -78,7 +78,7 @@ int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 #ifndef D3D_SDK242
 static int IsWorldTextureFullbrite(SharedTexture *shared)
 {
-    return d3d_IsTextureFullbrite(shared,g_NormalTextureStage);
+    return r_IsFullbriteTexture(shared,g_NormalTextureStage);
 }
 #endif
 
@@ -87,24 +87,24 @@ void r_QueueLMSinglePass(WorldPoly_t *poly)
     // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
     // neither allocation is checked.
     SharedTexture *texture=poly->m_pSurface->m_pTexture;
-    TextureQ *q=texture->m_pQueues[0];
+    TextureQ_t *q=texture->m_pQueues[0];
     if (!q)
     {
-        q=(TextureQ *)sb_Allocate(&g_TextureQBank);
+        q=(TextureQ_t *)sb_Allocate(&g_TextureQBank);
         q->m_pTexture=texture;
         texture->m_pQueues[0]=q;
         q->m_pPolies=0;
         q->m_pNext=g_LMQHead;
         g_LMQHead=q;
     }
-    PolyQ *p=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+    PolyQ_t *p=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
     p->m_pNext=q->m_pPolies;
     q->m_pPolies=p;
     p->m_pPoly=poly;
     p->m_ClipMask=g_ClipMask;
 }
 
-void d3d_SetLightmapStageStates()
+void r_SetSinglePassLMStates()
 {
 #ifdef D3D_SDK242
     // Measured SDK-only calls at 33b63..33b92; B2 moved these to device setup.
@@ -144,7 +144,7 @@ inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 }
 inline void r_SetCurrentTexture(RTexture_t *tex)
 {
-    g_pBoundTextures[tex->m_Stage]=tex;
+    g_CurTex[tex->m_Stage]=tex;
     if (tex->m_FrameCode!=g_CurFrameCode) {
         dl_Remove(&tex->m_Link); dl_Insert(g_Textures.m_pPrev,&tex->m_Link);
         g_pStruct->m_Unknown40[0]+=tex->m_MemoryUse;
@@ -152,7 +152,7 @@ inline void r_SetCurrentTexture(RTexture_t *tex)
     }
     g_pD3DDevice->SetTexture(tex->m_Stage,tex->m_pD3DTexture);
     float uScale=tex->m_UScale, vScale=tex->m_VScale;
-    float *pUVScale=g_TextureUVScale[tex->m_Stage];
+    float *pUVScale=g_TMul[tex->m_Stage];
     pUVScale[0]=uScale;
     pUVScale[1]=vScale;
     ++g_nTextureChanges;
@@ -161,15 +161,15 @@ inline int r_BindCachedTexture(SharedTexture *shared, int stage)
 {
     RTexture_t *tex, *head=shared->m_pRenderData;
     if (head && (tex=r_FindStageTexture(head,stage))) {
-        if (g_pBoundTextures[stage]==tex) return 1;
+        if (g_CurTex[stage]==tex) return 1;
     } else {
         tex=shared->m_pRenderData;
         if (tex) {
-            RTexture_t *added=d3d_LoadTexture(shared,stage,1);
+            RTexture_t *added=r_InternalSetTexture(shared,stage,1);
             if (!added) return 0;
             added->m_pNext=tex->m_pNext; tex->m_pNext=added; tex=added;
         } else {
-            tex=d3d_LoadTexture(shared,stage,0);
+            tex=r_InternalSetTexture(shared,stage,0);
             if (!tex) return 0;
         }
     }
@@ -179,21 +179,21 @@ inline int r_BindCachedTexture(SharedTexture *shared, int stage)
 // OURS: native compares the panning list's address with -1 after the 0x8000 surface flag test, so the
 // destination list is selected first (-1 meaning "draw now"). Each loop takes the list address in its
 // initialiser, ahead of the loop's entry test.
-inline PolyQ **r_SelectDeferList(PolyQ *p, PolyQ **ppPanning)
+inline PolyQ_t **r_SelectDeferList(PolyQ_t *p, PolyQ_t **ppPanning)
 {
     if (p->m_pPoly->m_pSurface->m_Flags & 0x8000) return ppPanning;
-    return (PolyQ **)-1;
+    return (PolyQ_t **)-1;
 }
 
-void r_DrawSinglePassLMPolies()
+void r_DrawLMPolies()
 {
-    WorldLMVertex scratch[512];
-    PolyQ *panning, *p, *pn, **ppList, **ppPanning;
-    TextureQ *fullbrites, *q, *next;
+    LMVertex scratch[512];
+    PolyQ_t *panning, *p, *pn, **ppList, **ppPanning;
+    TextureQ_t *fullbrites, *q, *next;
     DWORD oldOp;
     int keep;
 
-    g_pWorldLMClipVerts=scratch;
+    g_pLMClipVerts=scratch;
     fullbrites=0;
     panning=0;
     q=g_LMQHead;
@@ -206,15 +206,15 @@ void r_DrawSinglePassLMPolies()
                 for (p=q->m_pPolies, ppPanning=&panning; p; p=pn) {
                     pn=p->m_pNext;
                     ppList=r_SelectDeferList(p,ppPanning);
-                    if (ppList!=(PolyQ **)-1) {
-                        PolyQ *copy;
-                        if (copy=(PolyQ *)sb_Allocate(&g_ObjectQueueBank)) {
+                    if (ppList!=(PolyQ_t **)-1) {
+                        PolyQ_t *copy;
+                        if (copy=(PolyQ_t *)sb_Allocate(&g_PolyQBank)) {
                             keep|=1;
                             copy->m_pPoly=p->m_pPoly; copy->m_ClipMask=p->m_ClipMask; copy->m_pNext=*ppList; *ppList=copy;
                         }
                     } else {
                         g_ClipMask=p->m_ClipMask;
-                        keep|=r_ReallyDrawSinglePassLMPoly(p->m_pPoly);
+                        keep|=r_DrawLMPoly(p->m_pPoly);
                     }
                 }
                 if (keep) {
@@ -223,21 +223,21 @@ void r_DrawSinglePassLMPolies()
                     q=next;
                     continue;
                 }
-                d3d_FreeObjectQueue((QueuedObject *)q->m_pPolies);
+                r_FreePolyList((PolyQ_t *)q->m_pPolies);
             } else {
                 for (p=q->m_pPolies, ppPanning=&panning; p; p=pn) {
                     pn=p->m_pNext;
                     ppList=r_SelectDeferList(p,ppPanning);
-                    if (ppList!=(PolyQ **)-1) {
-                        PolyQ *copy;
-                        if (copy=(PolyQ *)sb_Allocate(&g_ObjectQueueBank)) {
+                    if (ppList!=(PolyQ_t **)-1) {
+                        PolyQ_t *copy;
+                        if (copy=(PolyQ_t *)sb_Allocate(&g_PolyQBank)) {
                             copy->m_pPoly=p->m_pPoly; copy->m_ClipMask=p->m_ClipMask; copy->m_pNext=*ppList; *ppList=copy;
                         }
                     } else {
                         g_ClipMask=p->m_ClipMask;
-                        r_ReallyDrawSinglePassLMPoly(p->m_pPoly);
+                        r_DrawLMPoly(p->m_pPoly);
                     }
-                    sb_Free(&g_ObjectQueueBank,p);
+                    sb_Free(&g_PolyQBank,p);
                 }
             }
         }
@@ -248,11 +248,11 @@ void r_DrawSinglePassLMPolies()
     if (panning) {
         if (g_pPanningSkyInfo && g_pPanningSkyInfo->m_pCloudMap)
             r_BindCachedTexture(g_pPanningSkyInfo->m_pCloudMap,g_LightmapTextureStage);
-        r_UpdatePanningSkyUV();
+        r_InitSkyPanInfo();
         for (p=panning; p; p=pn) {
             pn=p->m_pNext; g_ClipMask=p->m_ClipMask;
-            r_DrawSinglePassPanningPoly(p->m_pPoly);
-            sb_Free(&g_ObjectQueueBank,p);
+            r_DrawSPMTPanningSkyPoly(p->m_pPoly);
+            sb_Free(&g_PolyQBank,p);
         }
     }
     if (fullbrites) {
@@ -267,8 +267,8 @@ void r_DrawSinglePassLMPolies()
                     r_BindCachedTexture(texture,g_NormalTextureStage);
                     for (p=q->m_pPolies; p; p=pn) {
                         pn=p->m_pNext; g_ClipMask=p->m_ClipMask;
-                        r_DrawFullbriteBasePoly(p->m_pPoly);
-                        sb_Free(&g_ObjectQueueBank,p);
+                        r_DrawSPMTFullbrite(p->m_pPoly);
+                        sb_Free(&g_PolyQBank,p);
                     }
                 }
             }

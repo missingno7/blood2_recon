@@ -244,7 +244,7 @@ LT1_CHECKSIZE(CNetMgr, 0xd4)
 
 // Other TUs.
 CBaseDriver*    ld_CreateDriver();          // LocalDriver.cpp 0x13048 (A) name
-CBaseDriver*    tcp_CreateDriver();         // tcpdriver.cpp 0x2b548 (ours; AVP2 udp_CreateDriver)
+CBaseDriver*    CreateInternetDriver();         // tcpdriver.cpp 0x2b548 (Shogo Linux; AVP2 udp_CreateDriver)
 CBaseDriver*    dp2_CreateDriver();         // DPlayDriver2.cpp 0x8e5c (ours)
 float           time_GetTime();             // 0x2b85e (S) name
 extern int      g_TransportDebug;           // Server.dll 0x4ee90 (A,J) name

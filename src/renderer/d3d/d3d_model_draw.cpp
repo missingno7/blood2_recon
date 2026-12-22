@@ -133,7 +133,7 @@ void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource)
 }
 
 struct Model;
-struct LTObject;
+class DObject;
 
 // OURS: model triangle view (10 bytes; vertex indices +0/+2/+4, visibility-node index +9).
 struct OursModelTri
@@ -152,7 +152,7 @@ struct OursModelTriUVs
 typedef char OursAssert_ModelTriSize[(sizeof(OursModelTri) == 10) ? 1 : -1];
 typedef char OursAssert_ModelTLVertexSize[(sizeof(TLVertex) == 32) ? 1 : -1];
 
-typedef char OursAssert_ModelViewMatrix[(offsetof(ViewParams, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
+typedef char OursAssert_ModelViewMatrix[(offsetof(ViewParams_t, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
 
 // OURS: ModelData fields of the indexed submission. Other members are deliberately opaque.
 struct OursMeshModelData

@@ -7,5 +7,5 @@
 #define ASSERT(exp)
 #include "libraries/stdlith/renderer/Dynarray.h"
 struct WorldPoly_t;
-CMoArray<WorldPoly_t *> g_QueuedWorldPolies(500);
-typedef char OursWorldQueueSize[(sizeof(g_QueuedWorldPolies)==12)?1:-1];
+CMoArray<WorldPoly_t *> g_VisiblePolies(500);
+typedef char OursWorldQueueSize[(sizeof(g_VisiblePolies)==12)?1:-1];

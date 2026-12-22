@@ -6,7 +6,7 @@
 //   CClassMgr (0x34)                                    evidence
 //     +0x00 m_ClassModule            seed name          cb_UnloadModule in Term
 //     +0x04 m_hServerResourceModule  ORIGINAL (debug ASSERT "!pInfo->m_hServerResourceModule")
-//     +0x08 m_hShellModule           seed name          sb_UnloadShellModule (0x28a62) in Term
+//     +0x08 m_hShellModule           seed name          sb_UnloadModule (0x28a62) in Term
 //     +0x0C m_CreateServerShellFn    seed name          called in LoadServerBinaries
 //     +0x10 m_DeleteServerShellFn    seed name          called in Term
 //     +0x14 m_pServerShell           ORIGINAL (debug ASSERT "m_ClassMgr.m_pServerShell")
@@ -30,7 +30,7 @@
 #include "dhashtable.h"
 
 class CServerMgr;
-class CBindModuleType;
+class __HBINDMODULE;
 class DObject;
 struct ShellBindModule;
 
@@ -62,7 +62,7 @@ public:
 public:
 
     HCLASSMODULE        m_ClassModule;
-    CBindModuleType     *m_hServerResourceModule;
+    __HBINDMODULE     *m_hServerResourceModule;
     ShellBindModule     *m_hShellModule;
     CreateServerShellFn m_CreateServerShellFn;
     DeleteServerShellFn m_DeleteServerShellFn;

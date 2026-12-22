@@ -11,8 +11,9 @@ struct ModelTri
     uint8 m_Unknown06[3], m_iNode;
 };
 
-struct LTObject
+class DObject
 {
+public:
     uint8 m_Unknown00[0x30];
     uint8 m_ColorR, m_ColorG, m_ColorB, m_ColorA;
     uint8 m_Unknown34[0xf4];

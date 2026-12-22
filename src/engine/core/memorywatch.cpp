@@ -34,7 +34,7 @@ DDWORD mw_BytesToK(DDWORD nBytes)
 
 void mw_ShowMemoryWatches()
 {
-    if(g_CV_ShowMemStats > 0)
+    if(g_bShowMemStats > 0)
     {
         con_WhitePrintf("--------- Memory Watch ----------");
         con_WhitePrintf("Total allocations: %d, total frees: %d", g_nTotalAllocations, g_nTotalFrees);
@@ -48,7 +48,7 @@ void mw_ShowMemoryWatches()
         con_WhitePrintf("-  Renderer Textures: %luk", mw_BytesToK(r_GetRendererTextureMemory()));
         con_WhitePrintf("-    MP Memory Saved: %luk", mw_BytesToK(g_Render.m_MPTextureMemorySaved));
     }
-    if(g_CV_ShowMemStats > 1)
+    if(g_bShowMemStats > 1)
     {
         con_WhitePrintf("--------- Scene Watch ----------");
         con_WhitePrintf("- Textures:  %luk", mw_BytesToK(g_Render.m_SceneTextureMemory));

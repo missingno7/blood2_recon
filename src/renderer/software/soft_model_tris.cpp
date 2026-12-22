@@ -87,15 +87,15 @@ void r_DrawModelTrisBiased(int mode, int flags)
     int nClip;
     uint32 clipMask;
 
-    if(!g_pCurTexture || !g_pCurTexture->m_pTexture)
+    if(!g_pCurrentTexture || !g_pCurrentTexture->m_pTexture)
         return;
 
-    g_pTextureBytes = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_pData;
-    g_TextureWidth = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Width;
-    g_TextureHeight = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Height;
+    g_pTextureBytes = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_pData;
+    g_TextureWidth = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Width;
+    g_TextureHeight = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Height;
     g_TextureUMul = g_TextureWidth * 65536.0f;
     g_TextureVMul = g_TextureHeight * 65536.0f;
-    g_polyRasterize.SetTexture(g_pCurTexture);
+    g_polyRasterize.SetTexture(g_pCurrentTexture);
     g_polyRasterize.SetAlpha(g_pInstance->m_ColorA);
 
     out[0] = &projected[0];
@@ -216,15 +216,15 @@ void r_DrawModelTrisClipped(int mode, int flags)
     int nClip;
     uint32 clipMask;
 
-    if(!g_pCurTexture || !g_pCurTexture->m_pTexture)
+    if(!g_pCurrentTexture || !g_pCurrentTexture->m_pTexture)
         return;
 
-    g_pTextureBytes = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_pData;
-    g_TextureWidth = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Width;
-    g_TextureHeight = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Height;
+    g_pTextureBytes = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_pData;
+    g_TextureWidth = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Width;
+    g_TextureHeight = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Height;
     g_TextureUMul = g_TextureWidth * 65536.0f;
     g_TextureVMul = g_TextureHeight * 65536.0f;
-    g_polyRasterize.SetTexture(g_pCurTexture);
+    g_polyRasterize.SetTexture(g_pCurrentTexture);
     g_polyRasterize.SetAlpha(g_pInstance->m_ColorA);
 
     out[0] = &projected[0];
@@ -310,15 +310,15 @@ void r_DrawModelTrisClipped(int mode, int flags)
 void r_DrawModelTrisUnclipped(int mode, int flags)
 {
     TLVertex *v[3];
-    if(!g_pCurTexture || !g_pCurTexture->m_pTexture)
+    if(!g_pCurrentTexture || !g_pCurrentTexture->m_pTexture)
         return;
 
-    g_pTextureBytes = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_pData;
-    g_TextureWidth = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Width;
-    g_TextureHeight = g_pCurTexture->m_pTexture->m_Mips[g_pCurTexture->m_MipLevel].m_Height;
+    g_pTextureBytes = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_pData;
+    g_TextureWidth = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Width;
+    g_TextureHeight = g_pCurrentTexture->m_pTexture->m_Mips[g_pCurrentTexture->m_MipLevel].m_Height;
     g_TextureUMul = g_TextureWidth * 65536.0f;
     g_TextureVMul = g_TextureHeight * 65536.0f;
-    g_polyRasterize.SetTexture(g_pCurTexture);
+    g_polyRasterize.SetTexture(g_pCurrentTexture);
     g_polyRasterize.SetAlpha(g_pInstance->m_ColorA);
 
     ModelTri *tri = g_pModel->m_Faces + 2*g_LodNum;

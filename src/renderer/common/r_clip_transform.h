@@ -2,8 +2,8 @@
 #define R_CLIP_TRANSFORM_H
 
 class TLVertex;
-struct ViewParams;
+struct ViewParams_t;
 
-extern void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams);
+extern void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams);
 
 #endif

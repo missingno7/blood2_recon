@@ -330,22 +330,22 @@
    ],
    "functions": {
     "Server.dll": {
-     "?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z": "0x13ab",
-     "?bm_UnbindModule@@YAXPAVCBindModuleType@@@Z": "0x13da",
-     "?bm_SetInstanceHandle@@YAKPAVCBindModuleType@@@Z": "0x13f6",
-     "?bm_GetFunctionPointer@@YAPAXPAVCBindModuleType@@PAD@Z": "0x144c"
+     "?bm_BindModule@@YAHPADPAPAV__HBINDMODULE@@@Z": "0x13ab",
+     "?bm_UnbindModule@@YAXPAV__HBINDMODULE@@@Z": "0x13da",
+     "?bm_SetInstanceHandle@@YAKPAV__HBINDMODULE@@@Z": "0x13f6",
+     "?bm_GetFunctionPointer@@YAPAXPAV__HBINDMODULE@@PAD@Z": "0x144c"
     },
     "Client.exe": {
-     "?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z": "0x14d0",
-     "?bm_UnbindModule@@YAXPAVCBindModuleType@@@Z": "0x1510",
-     "?bm_SetInstanceHandle@@YAKPAVCBindModuleType@@@Z": "0x1530",
-     "?bm_GetFunctionPointer@@YAPAXPAVCBindModuleType@@PAD@Z": "0x15e0",
-     "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z": "0x1590"
+     "?bm_BindModule@@YAHPADPAPAV__HBINDMODULE@@@Z": "0x14d0",
+     "?bm_UnbindModule@@YAXPAV__HBINDMODULE@@@Z": "0x1510",
+     "?bm_SetInstanceHandle@@YAKPAV__HBINDMODULE@@@Z": "0x1530",
+     "?bm_GetFunctionPointer@@YAPAXPAV__HBINDMODULE@@PAD@Z": "0x15e0",
+     "?bm_GetInstanceHandle@@YAKPAV__HBINDMODULE@@PAPAX@Z": "0x1590"
     }
    },
    "not_linked": {
     "Server.dll": [
-     "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z"
+     "?bm_GetInstanceHandle@@YAKPAV__HBINDMODULE@@PAPAX@Z"
     ]
    },
    "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06)."
@@ -362,7 +362,7 @@
      "?str_Init@@YAXXZ": "0x29670",
      "?str_Term@@YAXXZ": "0x2968f",
      "?str_ShowAllStringsAllocated@@YAXP6AXPADPAX@Z1@Z": "0x296c7",
-     "?str_FormatString@@YAPAEPAVCBindModuleType@@HPAPADPAH@Z": "0x296f0",
+     "?str_FormatString@@YAPAEPAV__HBINDMODULE@@HPAPADPAH@Z": "0x296f0",
      "?str_FreeStringBuffer@@YAXPAE@Z": "0x2977f",
      "?str_CreateString@@YAPAUHSTRING_t@@PAE@Z": "0x29791",
      "?str_CreateStringAnsi@@YAPAUHSTRING_t@@PAD@Z": "0x29811",
@@ -377,7 +377,7 @@
      "?str_Init@@YAXXZ": "0x64320",
      "?str_Term@@YAXXZ": "0x64340",
      "?str_ShowAllStringsAllocated@@YAXP6AXPADPAX@Z1@Z": "0x64390",
-     "?str_FormatString@@YAPAEPAVCBindModuleType@@HPAPADPAH@Z": "0x643d0",
+     "?str_FormatString@@YAPAEPAV__HBINDMODULE@@HPAPADPAH@Z": "0x643d0",
      "?str_FreeStringBuffer@@YAXPAE@Z": "0x64490",
      "?str_CreateString@@YAPAUHSTRING_t@@PAE@Z": "0x644a0",
      "?str_CreateStringAnsi@@YAPAUHSTRING_t@@PAD@Z": "0x64530",
@@ -392,11 +392,11 @@
    },
    "not_linked": {
     "Server.dll": [
-     "?str_GetString@@YAHPAVCBindModuleType@@HPAEHPAH@Z",
+     "?str_GetString@@YAHPAV__HBINDMODULE@@HPAEHPAH@Z",
      "?str_GetNumStringCharacters@@YAHPAUHSTRING_t@@@Z"
     ],
     "Client.exe": [
-     "?str_GetString@@YAHPAVCBindModuleType@@HPAEHPAH@Z"
+     "?str_GetString@@YAHPAV__HBINDMODULE@@HPAEHPAH@Z"
     ]
    }
   },
@@ -457,7 +457,7 @@
    "functions": {
     "Client.exe": {
      "??0CSoundStream@@QAE@XZ": "0x5ea60",
-     "?EOSSampleCallback@@YGXPAX@Z": "0x5ea40",
+     "?SoundInstanceEndOfSample@@YGXPAX@Z": "0x5ea40",
      "?Init@CSoundStream@@QAEKPAVCSoundBuffer@@PAVCSoundInstance@@@Z": "0x5ea70",
      "?Term@CSoundStream@@QAEXXZ": "0x5eb60",
      "?Read@CSoundStream@@QAEKPAXK@Z": "0x5ebb0",
@@ -595,7 +595,7 @@
      "?cb_UnloadModule@@YAXPAX@Z": "0x154a",
      "?cb_GetNumClassDefs@@YAHPAX@Z": "0x1561",
      "?cb_GetClassDefs@@YAPAPAUClassDef_t@@PAX@Z": "0x1569",
-     "?cb_OnModuleLoaded@@YAXPAUClassBindModule@@@Z": "0x1a356",
+     "?cb_ClearUserDataPointers@@YAXPAUClassBindModule@@@Z": "0x1a356",
      "?cb_FindClass@@YAPAUClassDef_t@@PAXPAD@Z": "0x1571",
      "?cb_IsClassFlagSet@@YAPAUClassDef_t@@PAXPAU1@K@Z": "0x15a8"
     },
@@ -605,7 +605,7 @@
      "?cb_UnloadModule@@YAXPAX@Z": "0x2ab0",
      "?cb_GetNumClassDefs@@YAHPAX@Z": "0x2ad0",
      "?cb_GetClassDefs@@YAPAPAUClassDef_t@@PAX@Z": "0x2ae0",
-     "?cb_OnModuleLoaded@@YAXPAUClassBindModule@@@Z": "0x4480",
+     "?cb_ClearUserDataPointers@@YAXPAUClassBindModule@@@Z": "0x4480",
      "?cb_FindClass@@YAPAUClassDef_t@@PAXPAD@Z": "0x2af0",
      "?cb_IsClassFlagSet@@YAPAUClassDef_t@@PAXPAU1@K@Z": "0x2b70"
     }
@@ -624,7 +624,7 @@
      "_$E2": "0x8967",
      "_$E3": "0x895b",
      "_$E4": "0x893d",
-     "?hs_CreateHashTable@@YAPAU__hhashtable@@KH@Z": "0x8976",
+     "?hs_CreateHashTable@@YAPAU__HHASHTABLE@@KH@Z": "0x8976",
      "?hs_GetCode_2ByteNumber@@YAKPBXK@Z": "0x8a39",
      "?hs_GetCode_StringNoCase@@YAKPBXK@Z": "0x8a41",
      "?hs_GetCode_Raw@@YAKPBXK@Z": "0x8a6f",
@@ -634,23 +634,23 @@
      "?hs_CompareKey_StringNoCase@@YAHPAX0K@Z": "0x8ae6",
      "?hs_CompareKey_Raw@@YAHPAX0K@Z": "0x8b2d",
      "?hs_CompareKey_Filename@@YAHPAX0K@Z": "0x8b57",
-     "?hs_DestroyHashTable@@YAXPAU__hhashtable@@@Z": "0x8ba3",
-     "?hs_AddElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAXK@Z": "0x8c05",
+     "?hs_DestroyHashTable@@YAXPAU__HHASHTABLE@@@Z": "0x8ba3",
+     "?hs_AddElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAXK@Z": "0x8c05",
      "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z": "0x1a1c",
-     "?hs_GetMapEntryIndex@@YAKPAUHashTable@@PBXK@Z": "0x8c90",
-     "?hs_RemoveElement@@YAXPAU__hhashtable@@PAU__hhashelement@@@Z": "0x8cb4",
-     "?hs_FindElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAXK@Z": "0x8cf7",
-     "?hs_FindNextElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAU1@PAXK@Z": "0x8d61",
-     "?hs_GetElementKey@@YAPAXPAU__hhashelement@@PAK@Z": "0x8dba",
-     "?hs_GetElementUserData@@YAPAXPAU__hhashelement@@@Z": "0x8dd5",
-     "?hs_SetElementUserData@@YAXPAU__hhashelement@@PAX@Z": "0x8de2",
-     "?hs_GetFirstElement@@YAPAU__hhashiterator@@PAU__hhashtable@@@Z": "0x8df2",
-     "?hs_SeekToNext@@YAPAVDLink@@PAUMapEntry@@PAV1@@Z": "0x8e0b",
-     "?hs_GetNextElement@@YAPAU__hhashelement@@PAPAU__hhashiterator@@@Z": "0x8e35"
+     "?hs_GetMapEntryIndex@@YAKPAUHashTable_t@@PBXK@Z": "0x8c90",
+     "?hs_RemoveElement@@YAXPAU__HHASHTABLE@@PAU__HHASHELEMENT@@@Z": "0x8cb4",
+     "?hs_FindElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAXK@Z": "0x8cf7",
+     "?hs_FindNextElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAU1@PAXK@Z": "0x8d61",
+     "?hs_GetElementKey@@YAPAXPAU__HHASHELEMENT@@PAK@Z": "0x8dba",
+     "?hs_GetElementUserData@@YAPAXPAU__HHASHELEMENT@@@Z": "0x8dd5",
+     "?hs_SetElementUserData@@YAXPAU__HHASHELEMENT@@PAX@Z": "0x8de2",
+     "?hs_GetFirstElement@@YAPAU__HHASHITERATOR@@PAU__HHASHTABLE@@@Z": "0x8df2",
+     "?hs_SeekToNext@@YAPAVDLink@@PAUMapEntry_t@@PAV1@@Z": "0x8e0b",
+     "?hs_GetNextElement@@YAPAU__HHASHELEMENT@@PAPAU__HHASHITERATOR@@@Z": "0x8e35"
     },
     "Client.exe": {
      "_$E1": "0x1e420",
-     "?hs_CreateHashTable@@YAPAU__hhashtable@@KH@Z": "0x1e460",
+     "?hs_CreateHashTable@@YAPAU__HHASHTABLE@@KH@Z": "0x1e460",
      "?hs_GetCode_2ByteNumber@@YAKPBXK@Z": "0x1e530",
      "?hs_GetCode_StringNoCase@@YAKPBXK@Z": "0x1e540",
      "?hs_GetCode_Raw@@YAKPBXK@Z": "0x1e580",
@@ -659,18 +659,18 @@
      "?hs_CompareKey_StringNoCase@@YAHPAX0K@Z": "0x1e610",
      "?hs_CompareKey_Raw@@YAHPAX0K@Z": "0x1e670",
      "?hs_CompareKey_Filename@@YAHPAX0K@Z": "0x1e6b0",
-     "?hs_DestroyHashTable@@YAXPAU__hhashtable@@@Z": "0x1e710",
-     "?hs_AddElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAXK@Z": "0x1e780",
-     "?hs_GetMapEntryIndex@@YAKPAUHashTable@@PBXK@Z": "0x1e840",
-     "?hs_RemoveElement@@YAXPAU__hhashtable@@PAU__hhashelement@@@Z": "0x1e870",
-     "?hs_FindElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAXK@Z": "0x1e8c0",
-     "?hs_FindNextElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAU1@PAXK@Z": "0x1e940",
-     "?hs_GetElementKey@@YAPAXPAU__hhashelement@@PAK@Z": "0x1e9c0",
-     "?hs_GetElementUserData@@YAPAXPAU__hhashelement@@@Z": "0x1e9e0",
-     "?hs_SetElementUserData@@YAXPAU__hhashelement@@PAX@Z": "0x1e9f0",
-     "?hs_GetFirstElement@@YAPAU__hhashiterator@@PAU__hhashtable@@@Z": "0x1ea00",
-     "?hs_SeekToNext@@YAPAVDLink@@PAUMapEntry@@PAV1@@Z": "0x1ea20",
-     "?hs_GetNextElement@@YAPAU__hhashelement@@PAPAU__hhashiterator@@@Z": "0x1ea50",
+     "?hs_DestroyHashTable@@YAXPAU__HHASHTABLE@@@Z": "0x1e710",
+     "?hs_AddElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAXK@Z": "0x1e780",
+     "?hs_GetMapEntryIndex@@YAKPAUHashTable_t@@PBXK@Z": "0x1e840",
+     "?hs_RemoveElement@@YAXPAU__HHASHTABLE@@PAU__HHASHELEMENT@@@Z": "0x1e870",
+     "?hs_FindElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAXK@Z": "0x1e8c0",
+     "?hs_FindNextElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAU1@PAXK@Z": "0x1e940",
+     "?hs_GetElementKey@@YAPAXPAU__HHASHELEMENT@@PAK@Z": "0x1e9c0",
+     "?hs_GetElementUserData@@YAPAXPAU__HHASHELEMENT@@@Z": "0x1e9e0",
+     "?hs_SetElementUserData@@YAXPAU__HHASHELEMENT@@PAX@Z": "0x1e9f0",
+     "?hs_GetFirstElement@@YAPAU__HHASHITERATOR@@PAU__HHASHTABLE@@@Z": "0x1ea00",
+     "?hs_SeekToNext@@YAPAVDLink@@PAUMapEntry_t@@PAV1@@Z": "0x1ea20",
+     "?hs_GetNextElement@@YAPAU__HHASHELEMENT@@PAPAU__HHASHITERATOR@@@Z": "0x1ea50",
      "_$E4": "0x1e410",
      "_$E3": "0x1e440",
      "_$E2": "0x1e450"
@@ -678,10 +678,10 @@
    },
    "not_linked": {
     "Server.dll": [
-     "?hs_GetNumCollisions@@YAKPAU__hhashtable@@@Z"
+     "?hs_GetNumCollisions@@YAKPAU__HHASHTABLE@@@Z"
     ],
     "Client.exe": [
-     "?hs_GetNumCollisions@@YAKPAU__hhashtable@@@Z"
+     "?hs_GetNumCollisions@@YAKPAU__HHASHTABLE@@@Z"
     ]
    },
    "notes": "Source stored as seeded unit recon/seeded/dhashtable (base: gh_jupiter Jupiter/Tools/shared/engine/dhashtable.cpp; near-verbatim seed text is not stored in recon/engine)."
@@ -2511,8 +2511,8 @@
    ],
    "functions": {
     "Client.exe": {
-     "?pcx_Create@@YAPAULoadedBitmap_s@@PAVDStream@@@Z": "0x353c0",
-     "?pcx_Destroy@@YAXPAULoadedBitmap_s@@@Z": "0x35550"
+     "?pcx_Create@@YAPAULoadedBitmap_t@@PAVDStream@@@Z": "0x353c0",
+     "?pcx_Destroy@@YAXPAULoadedBitmap_t@@@Z": "0x35550"
     }
    },
    "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0."
@@ -2747,7 +2747,7 @@
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x27859",
      "?Update@CServerMgr@@QAEHJM@Z": "0x26c3b",
      "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x25cdc",
-     "?sm_LoadWorldProgress@@YAXXZ": "0x25cdb"
+     "?_ServerLoadWorldPing@@YAXXZ": "0x25cdb"
     },
     "Client.exe": {
      "?sm_AllocateID@@YAKPAVCServerMgr@@PAPAVDLink@@G@Z": "0x55190",
@@ -2794,7 +2794,7 @@
      "?sm_EndCachingFiles@@YAKPAVCServerMgr@@@Z": "0x570b0",
      "?Init@CServerMgr@@QAEHXZ": "0x55330",
      "?Term@CServerMgr@@QAEXXZ": "0x55790",
-     "?sm_LoadWorldProgress@@YAXXZ": "0x566f0",
+     "?_ServerLoadWorldPing@@YAXXZ": "0x566f0",
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x57250",
      "?PreUpdateObjects@CServerMgr@@QAEXXZ": "0x55e40",
      "?Update@CServerMgr@@QAEHJM@Z": "0x562c0",
@@ -3320,8 +3320,8 @@
      "?cis_BackupSurface@@YAHPAVCisSurface@@@Z": "0xde60",
      "?cis_GetSurfaceMemory@@YAKXZ": "0xdf20",
      "?cis_InternalCreateSurface@@YAPAVCisSurface@@KK@Z": "0xb080",
-     "?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_s@@@Z": "0xb1b0",
-     "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z": "0xb1f0",
+     "?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_t@@@Z": "0xb1b0",
+     "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_t@@PAUDRect_t@@HH@Z": "0xb1f0",
      "?cis_DeleteSurface@@YAKPAUHSURFACE_t@@@Z": "0xb410",
      "?cis_DeleteSurfaceBuffer@@YAXPAVCisSurface@@@Z": "0xb500",
      "?cis_DeleteSurfaceBackupBuffer@@YAXPAVCisSurface@@@Z": "0xb530",
@@ -3332,7 +3332,7 @@
      "?IsHorzSpanSolidColor@@YAHPAGGK@Z": "0xbce0",
      "?cis_OptimizeSurface@@YAKPAUHSURFACE_t@@K@Z": "0xbd20",
      "?cis_CreateSurfaceFromBitmap@@YAPAUHSURFACE_t@@PAD@Z": "0xbe80",
-     "?cis_LoadPcx@@YAPAULoadedBitmap_s@@PAD@Z": "0xbeb0",
+     "?cis_LoadPcx@@YAPAULoadedBitmap_t@@PAD@Z": "0xbeb0",
      "?cis_DrawBitmapToSurface@@YADPAUHSURFACE_t@@PADPAUDRect_t@@HH@Z": "0xbf90",
      "?cis_DrawSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHKK@Z": "0xbfe0",
      "?cis_SolidColorDraw@@YAKPAG0KKPAUDRect_t@@1@Z": "0xc0f0",
@@ -3672,7 +3672,7 @@
      "?UpdateMeasure@@YAXPAVPacketMeasure@@PAVCPacket@@@Z": "0x1c850",
      "?VisibleObjectCallback@@YAXPAVDObject@@PAX@Z": "0x1c8a2",
      "?ShouldSendToClients@@YAHPAVDObject@@@Z": "0x1caf1",
-     "?sm_AddObjectChangeInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z": "0x1c914",
+     "?sm_AddObjectChangeInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo_t@@@Z": "0x1c914",
      "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z": "0x1cb39",
      "?sm_ProcessNagledPackets@@YAXPAVCServerMgr@@PAUUpdateInfo@@PAUClient_t@@@Z": "0x1cb5f",
      "?WriteObjectRemoves@@YAXPAUUpdateInfo@@PAUSentList_t@@@Z": "0x1cbfe",
@@ -3701,7 +3701,7 @@
      "?sm_FTOpenFn@@YAPAVDStream@@PAUFTServ_t@@PAD@Z": "0x1be61",
      "?sm_FTCloseFn@@YAXPAUFTServ_t@@PAVDStream@@@Z": "0x1be7d",
      "?sm_FTCantOpenFileFn@@YAHPAUFTServ_t@@PAD@Z": "0x1be99",
-     "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z": "0x1ca0d",
+     "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo_t@@@Z": "0x1ca0d",
      "_$E3": "0x1d365",
      "_$E2": "0x1d36f",
      "?sm_RemoveObjectFromSky@@YAKPAVCServerMgr@@PAVDObject@@@Z": "0x1d4d1",
@@ -3743,7 +3743,7 @@
      "?sm_GetClientOutOfWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z": "0x473c0",
      "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z": "0x475d0",
      "?VisibleObjectCallback@@YAXPAVDObject@@PAX@Z": "0x47820",
-     "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo@@@Z": "0x47b10",
+     "?WriteUnguaranteedInfo@@YAXPAUUpdateInfo@@PAVDObject@@PAUObjInfo_t@@@Z": "0x47b10",
      "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z": "0x47d60",
      "?sm_ProcessNagledPackets@@YAXPAVCServerMgr@@PAUUpdateInfo@@PAUClient_t@@@Z": "0x47f60",
      "?WriteObjectRemoves@@YAXPAUUpdateInfo@@PAUSentList_t@@@Z": "0x48160",
@@ -4027,15 +4027,15 @@
      "?ReadType@CPacket@@QAEGG@Z": "0xb548",
      "?ReadType@CPacket@@QAEEE@Z": "0x10a79",
      "?PopType@CPacket@@QAEEE@Z": "0x1ec44",
-     "?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo@@PAVCPacket@@@Z": "0x1dc35",
-     "?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo@@PAUClient_t@@PAVCPacket@@@Z": "0x1e362",
+     "?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo_t@@PAVCPacket@@@Z": "0x1dc35",
+     "?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo_t@@PAUClient_t@@PAVCPacket@@@Z": "0x1e362",
      "?AddRef@CSoundTrack@@QAEXXZ": "0x1e591",
      "?FillInPlaysoundMessage@@YAXPAVCServerEvent@@PAUClient_t@@PAVCPacket@@@Z": "0x1e62e"
     },
     "Client.exe": {
-     "?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo@@PAVCPacket@@@Z": "0x49ac0",
+     "?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo_t@@PAVCPacket@@@Z": "0x49ac0",
      "?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z": "0x4aa10",
-     "?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo@@PAUClient_t@@PAVCPacket@@@Z": "0x4ad60",
+     "?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo_t@@PAUClient_t@@PAVCPacket@@@Z": "0x4ad60",
      "?FillInPlaysoundMessage@@YAXPAVCServerEvent@@PAUClient_t@@PAVCPacket@@@Z": "0x4b320",
      "?OnSoundUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z": "0x4bb20",
      "?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z": "0x4bc40"
@@ -4612,15 +4612,15 @@
    "functions": {
     "Server.dll": {
      "?sb_LoadModule@@YAHPAD0PAPAUShellBindModule@@HPAH@Z": "0x28997",
-     "?sb_UnloadShellModule@@YAXPAUShellBindModule@@@Z": "0x28a62",
+     "?sb_UnloadModule@@YAXPAUShellBindModule@@@Z": "0x28a62",
      "?sb_GetShellFunctions@@YAXPAUShellBindModule@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x28a78",
-     "?sb_GetBindModule@@YAPAVCBindModuleType@@PAUShellBindModule@@@Z": "0x28a8f"
+     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAUShellBindModule@@@Z": "0x28a8f"
     },
     "Client.exe": {
      "?sb_LoadModule@@YAHPAD0PAPAUShellBindModule@@HPAH@Z": "0x58f20",
-     "?sb_UnloadShellModule@@YAXPAUShellBindModule@@@Z": "0x59050",
+     "?sb_UnloadModule@@YAXPAUShellBindModule@@@Z": "0x59050",
      "?sb_GetShellFunctions@@YAXPAUShellBindModule@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z": "0x59070",
-     "?sb_GetBindModule@@YAPAVCBindModuleType@@PAUShellBindModule@@@Z": "0x59090"
+     "?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAUShellBindModule@@@Z": "0x59090"
     }
    },
    "notes": "engine_avp2 seeded unit (decompiled; the text coincides with AVP2-Reconstructed src/shared/shellbind.cpp, stored as edits against it). Server.dll 0x28997..0x28a95 and Client.exe 0x58f20..0x5909f: all 4 functions EXACT. Names follow the existing callers (dsys_interface.cpp, ClassMgr.cpp) so every reference binds to one symbol; the Shogo Linux names are sb_LoadModule(const char*, ...), sb_UnloadModule, sb_GetShellFunctions, sb_GetBindModule (recorded in the file header).",
@@ -4765,7 +4765,7 @@
      "??0CConCommandBox@@QAE@XZ": "0x15d80",
      "?Term@CConCommandBox@@QAEXXZ": "0x15dc0",
      "?Draw@CConCommandBox@@QAEXXZ": "0x15dd0",
-     "?con_GetTextWidth@@YAKPADPAG@Z": "0x15ee0",
+     "?con_CalcStringOffset@@YAKPADPAG@Z": "0x15ee0",
      "?con_DrawTextLine@@YAXPAURenderStruct_t@@PADPAUDRect_t@@KPAGH33G@Z": "0x15f10",
      "?OnKeyPress@CConCommandBox@@QAEXD@Z": "0x160e0",
      "?con_Term@@YAXH@Z": "0x16120",
@@ -4779,11 +4779,11 @@
      "?con_InitFont@@YAHPAUCConsole@@@Z": "0x16460",
      "?con_InitCommandList@@YAXPAUCConsole@@@Z": "0x166d0",
      "?con_Draw@@YAXXZ": "0x167d0",
-     "?con_DrawBorderedRect@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z": "0x16870",
+     "?con_BorderedRectangle@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z": "0x16870",
      "?con_DrawTextLines@@YAXPAUCConsole@@H@Z": "0x16a80",
      "?con_DrawSmall@@YAXH@Z": "0x16b90",
      "?con_OnKeyPress@@YAXD@Z": "0x16d40",
-     "?con_AddCommand@@YAXPAUCConsole@@PAD@Z": "0x16da0",
+     "?con_AddCommandToList@@YAXPAUCConsole@@PAD@Z": "0x16da0",
      "_$E4": "0x15cd0",
      "_$E3": "0x15d60",
      "_$E2": "0x15d70"
@@ -4992,14 +4992,14 @@
    ],
    "functions": {
     "Client.exe": {
-     "?cf_FormatFilename@@YAXPBDPADH@Z": "0x4020",
+     "?FormatFilename@@YAXPBDPADH@Z": "0x4020",
      "?cf_FindInFileTrees@@YAPAUClientFileTree_t@@PAUClientFileMgr_t@@PAD@Z": "0x43b0",
      "?cf_FindServerFile@@YAPAUServerFile_t@@PAUClientFileMgr_t@@G@Z": "0x4420",
      "?cf_OnDisconnect@@YAXPAUClientFileMgr_t@@@Z": "0x4490",
      "?cf_AddResourceTrees@@YAXPAUClientFileMgr_t@@PAPADHPAW4TreeType@@PAH@Z": "0x4530",
      "?cf_GetFilename@@YAPBDPAUClientFileMgr_t@@PAUFileRef_t@@@Z": "0x45e0",
      "?cf_GetFileList@@YAPAUFileEntry_t@@PAUClientFileMgr_t@@PAD@Z": "0x4620",
-     "?cf_OpenFileIdent@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileIdentifier_t@@@Z": "0x4880",
+     "?cf_OpenFileIdentifier@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileIdentifier_t@@@Z": "0x4880",
      "?cf_OpenFile@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileRef_t@@@Z": "0x48b0",
      "?cf_CopyFile@@YAKPAUClientFileMgr_t@@PAD1@Z": "0x4940",
      "?cf_Init@@YAPAUClientFileMgr_t@@PAVCClientMgr@@@Z": "0x4060",
@@ -5038,9 +5038,9 @@
      "?Clear@NetSession@@QAEXXZ": "0x8f2e",
      "?StartQuery@TCPDriver@@UAEKPAD@Z": "0x29dd1",
      "?Insert@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKABVTCPQuery@@@Z": "0x2b5ae",
-     "?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x29943",
+     "?tcp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x29943",
      "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z": "0x29a4b",
-     "?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x29fe2",
+     "?tcp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x29fe2",
      "?tcp_GetLastError@@YAPADXZ": "0x2a08b",
      "??0TCPDriver@@QAE@XZ": "0x29ad0",
      "??1TCPDriver@@UAE@XZ": "0x29b65",
@@ -5058,11 +5058,11 @@
      "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z": "0x2ac7c",
      "?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z": "0x2ad33",
      "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z": "0x2ad69",
-     "?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x2af15",
+     "?ReallyJoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x2af15",
      "?ConnectTCP@TCPDriver@@UAEKPAD@Z": "0x2b492",
      "?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z": "0x2b4f0",
-     "?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ": "0x2b548",
-     "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x2ac34",
+     "?CreateInternetDriver@@YAPAVCBaseDriver@@XZ": "0x2b548",
+     "?tcp_FindConnByAddr@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x2ac34",
      "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x2a7b8",
      "?Update@TCPDriver@@UAEXXZ": "0x25cdb",
      "??0?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAE@XZ": "0x2b562",
@@ -5083,9 +5083,9 @@
      "?tcp_SetupLocalSockaddr@@YAHPAUsockaddr_in@@G@Z": "0x65050",
      "?GetQueryResults@TCPDriver@@UAEKAAPAVNetSession@@@Z": "0x65670",
      "?StartQuery@TCPDriver@@UAEKPAD@Z": "0x64ca0",
-     "?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x646e0",
+     "?tcp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x646e0",
      "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z": "0x64800",
-     "?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x650a0",
+     "?tcp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x650a0",
      "?tcp_GetLastError@@YAPADXZ": "0x65170",
      "??0TCPDriver@@QAE@XZ": "0x648b0",
      "??1TCPDriver@@UAE@XZ": "0x64980",
@@ -5103,11 +5103,11 @@
      "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z": "0x66180",
      "?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z": "0x66270",
      "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z": "0x662b0",
-     "?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x664d0",
+     "?ReallyJoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x664d0",
      "?ConnectTCP@TCPDriver@@UAEKPAD@Z": "0x66c10",
      "?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z": "0x66c80",
-     "?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ": "0x66d00",
-     "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x66130",
+     "?CreateInternetDriver@@YAPAVCBaseDriver@@XZ": "0x66d00",
+     "?tcp_FindConnByAddr@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x66130",
      "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x65aa0",
      "?Update@TCPDriver@@UAEXXZ": "0x20b40",
      "??_GTCPNetSession@@UAEPAXI@Z": "0x1ecd0",
@@ -5245,7 +5245,7 @@
      "?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x2b881",
      "?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x2b8cf",
      "?VisitPVS@@YAXPAUVisitPVSRequest@@@Z": "0x2b91f",
-     "?pv_ReadVisBit@@YAEXZ": "0x2bb31",
+     "?ReadTraverseBit@@YAEXZ": "0x2bb31",
      "?DummyPortalTest@@YAHPAUUserPortal_t@@@Z": "0x28de5",
      "?DummyIterateObject@@YAXPAVDObject@@PAX@Z": "0x25cdb",
      "?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z": "0x25cdb"
@@ -5270,54 +5270,54 @@
    ],
    "functions": {
     "Server.dll": {
-     "?model_Construct@@YAPAXXZ": "0x145a5",
-     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x14779",
-     "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x147c4",
-     "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x14b26",
-     "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x14a3e",
-     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x149f0",
+     "?model_Create@@YAPAXXZ": "0x145a5",
+     "?model_DestroyNode@@YAXPAUModelCleanupView@@@Z": "0x14779",
+     "?model_DestroyAnimNode@@YAXPAUModelNodeStorageView@@@Z": "0x147c4",
+     "?model_BuildTransformList@@YAXPAUModelAnimArrayStorageView@@@Z": "0x14b26",
+     "?model_FillAnimNodeList@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x14a3e",
+     "?model_BuildAnimNodeList@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x149f0",
      "?model_SeekToSection@@YAHPAVDStream@@PAD@Z": "0x14543",
-     "?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z": "0x148a3",
-     "?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x149a2",
-     "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x1493e",
-     "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x14ad5",
-     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87",
-     "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x13800",
+     "?model_CalcNumNodes@@YAKPAUModelFlaggedNodeView@@K@Z": "0x148a3",
+     "?model_FillDNodeList@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x149a2",
+     "?model_BuildDNodeList@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x1493e",
+     "?model_FillAnimDNodeList@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x14ad5",
+     "?model_BuildAnimDNodeList@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87",
+     "?model_SetDefaultTCoords@@YAXPAUModel_t@@@Z": "0x13800",
      "?model_Load@@YAPAUModel_t@@PAVDStream@@@Z": "0x138bf",
      "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z": "0x13906",
-     "?model_GenerateGeometry@@YAXPAUModel_t@@KK@Z": "0x13d5e",
+     "?model_GetSkinCoordinates@@YAXPAUModel_t@@KK@Z": "0x13d5e",
      "?model_LoadGeometry@@YAXPAUModel_t@@PAVDStream@@@Z": "0x13ed2",
-     "?model_LoadNode@@YAXPAUModel_t@@PAUOursModelNode38@@PAVDStream@@@Z": "0x1415e",
-     "?model_LoadAnimation@@YAXPAUModel_t@@PAXPAVDStream@@@Z": "0x1424d",
-     "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x14417",
+     "?model_LoadNode@@YAXPAUModel_t@@PAUModelNode@@PAVDStream@@@Z": "0x1415e",
+     "?model_LoadAnim@@YAXPAUModel_t@@PAXPAVDStream@@@Z": "0x1424d",
+     "?model_LoadAnimNode@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x14417",
      "?model_Destroy@@YAXPAUModel_t@@@Z": "0x1462f",
-     "?model_BuildAllNodeArray@@YAXPAUModel_t@@@Z": "0x14828",
-     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x148ef"
+     "?model_BuildFlatNodeList@@YAXPAUModel_t@@@Z": "0x14828",
+     "?model_FillNodeList@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x148ef"
     },
     "Client.exe": {
-     "?model_Construct@@YAPAXXZ": "0x37190",
-     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x373a0",
-     "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x37400",
-     "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x37820",
-     "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x37700",
-     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0",
+     "?model_Create@@YAPAXXZ": "0x37190",
+     "?model_DestroyNode@@YAXPAUModelCleanupView@@@Z": "0x373a0",
+     "?model_DestroyAnimNode@@YAXPAUModelNodeStorageView@@@Z": "0x37400",
+     "?model_BuildTransformList@@YAXPAUModelAnimArrayStorageView@@@Z": "0x37820",
+     "?model_FillAnimNodeList@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x37700",
+     "?model_BuildAnimNodeList@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0",
      "?model_SeekToSection@@YAHPAVDStream@@PAD@Z": "0x370e0",
-     "?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z": "0x37510",
-     "?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37640",
-     "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x375c0",
-     "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x377c0",
-     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760",
-     "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x36070",
+     "?model_CalcNumNodes@@YAKPAUModelFlaggedNodeView@@K@Z": "0x37510",
+     "?model_FillDNodeList@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37640",
+     "?model_BuildDNodeList@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x375c0",
+     "?model_FillAnimDNodeList@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x377c0",
+     "?model_BuildAnimDNodeList@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760",
+     "?model_SetDefaultTCoords@@YAXPAUModel_t@@@Z": "0x36070",
      "?model_Load@@YAPAUModel_t@@PAVDStream@@@Z": "0x36170",
      "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z": "0x361e0",
-     "?model_GenerateGeometry@@YAXPAUModel_t@@KK@Z": "0x36730",
+     "?model_GetSkinCoordinates@@YAXPAUModel_t@@KK@Z": "0x36730",
      "?model_LoadGeometry@@YAXPAUModel_t@@PAVDStream@@@Z": "0x36960",
-     "?model_LoadNode@@YAXPAUModel_t@@PAUOursModelNode38@@PAVDStream@@@Z": "0x36c30",
-     "?model_LoadAnimation@@YAXPAUModel_t@@PAXPAVDStream@@@Z": "0x36d60",
-     "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x36f60",
+     "?model_LoadNode@@YAXPAUModel_t@@PAUModelNode@@PAVDStream@@@Z": "0x36c30",
+     "?model_LoadAnim@@YAXPAUModel_t@@PAXPAVDStream@@@Z": "0x36d60",
+     "?model_LoadAnimNode@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x36f60",
      "?model_Destroy@@YAXPAUModel_t@@@Z": "0x37220",
-     "?model_BuildAllNodeArray@@YAXPAUModel_t@@@Z": "0x37480",
-     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37560"
+     "?model_BuildFlatNodeList@@YAXPAUModel_t@@@Z": "0x37480",
+     "?model_FillNodeList@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37560"
     }
    },
    "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only. region-lead-3: append complete missing LT1 string/animation-record/command closure. Model native owning filename remains uncertain (canonical model_construct bucket preserved). Helper names Find/TermAnimationRecord OURS; records74 independently supported by tracker and loader. Four peer RVAs measured; untouched parent bodies protected by gate. region-lead-4: recover complete v6 model load/geometry/node/keyframe/cleanup/transform closure plus Shogo nine-argument model_GetNodeTransform. New views reconcile Model fc, ModelNode38, AnimNode34, ModelAnim74, AnimKeyFrame2c/NodeKeyFrame1c. AnimNode10 is scale and1c translation, proven by both matrix-stack flows. Original source-file split remains uncertain; current model bucket retained without claiming a historical TU. Measured paired RVAs retain Server/Client dual oracles. Notifier declaration41850/1a318 is an external boundary with no body/source credit. Previously written CountFlaggedNodes/FillAnimNodeTable remain untouched and excluded from coverage."
@@ -5332,7 +5332,7 @@
    "notes": "Starts at MakeTransforms (Client 37870 Server 14b68). Client pooled 7fb0c distinct from loader 7faec. Shared layouts in model_views_lt1.h.",
    "functions": {
     "Server.dll": {
-     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x14b68",
+     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x14b68",
      "?model_RecurseAndCreateTransforms@@YAPAUDMatrix@@PAUAnimNode_t@@0PAU1@1@Z": "0x14baf",
      "?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z": "0x14e40",
      "_$E3": "0x14f55",
@@ -5344,7 +5344,7 @@
      "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261"
     },
     "Client.exe": {
-     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x37870",
+     "?model_CreateTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x37870",
      "?model_RecurseAndCreateTransforms@@YAPAUDMatrix@@PAUAnimNode_t@@0PAU1@1@Z": "0x37940",
      "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x382f0",
      "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
@@ -5516,15 +5516,15 @@
    },
    "functions": {
     "Client.exe": {
-     "?input_IsInitted@@YAHPAUInputMgr@@@Z": "0x2ca70",
-     "?input_Init@@YAHPAUInputMgr@@PAUConsoleState@@@Z": "0x2c940",
+     "?input_IsInitted@@YAHPAUInputMgr_t@@@Z": "0x2ca70",
+     "?input_Init@@YAHPAUInputMgr_t@@PAUConsoleState@@@Z": "0x2c940",
      "?DeviceEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2c9b0",
      "?Term@InputMgr@@QAEPAU1@K@Z": "0x2c8e0",
-     "?input_ListDevices@@YAXPAUInputMgr@@@Z": "0x2ca80",
+     "?input_ListDevices@@YAXPAUInputMgr_t@@@Z": "0x2ca80",
      "?ListDevicesEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2cac0",
      "?ListDeviceObjectsEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": "0x2cb30",
      "?GetDeviceObjectTypeString@@YAPADPBUDIDEVICEOBJECTINSTANCEA@@@Z": "0x2cb60",
-     "?input_FlushInputBuffers@@YAHPAUInputMgr@@@Z": "0x2d930",
+     "?input_FlushInputBuffers@@YAHPAUInputMgr_t@@@Z": "0x2d930",
      "?FindDeviceByTypeWithSkip@@YAPAUDeviceDef@@KH@Z": "0x2f980",
      "?input_FreeDeviceObjects@@YAXPAUDeviceObject@@@Z": "0x2fbf0",
      "?input_ShowInputDevices@@YAHXZ": "0x2fd60",
@@ -5533,24 +5533,24 @@
      "?input_FindDeviceByType@@YAPAUDeviceDef@@K@Z": "0x2cee0",
      "?input_FindDeviceByName@@YAPAUDeviceDef@@PBD@Z": "0x2ce50",
      "?input_FindAction@@YAPAUActionDef@@PBD@Z": "0x2dd90",
-     "?input_AddAction@@YAXPAUInputMgr@@PBDH@Z": "0x2dd20",
+     "?input_AddAction@@YAXPAUInputMgr_t@@PBDH@Z": "0x2dd20",
      "?DeviceObjectEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": "0x2e8d0",
      "?input_FindTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z": "0x2df10",
      "?input_AddTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z": "0x2e260",
-     "?input_ClearBindings@@YAHPAUInputMgr@@PAD1@Z": "0x2ddd0",
-     "?input_AddBinding@@YAHPAUInputMgr@@PAD11MM@Z": "0x2df80",
+     "?input_ClearBindings@@YAHPAUInputMgr_t@@PAD1@Z": "0x2ddd0",
+     "?input_AddBinding@@YAHPAUInputMgr_t@@PAD11MM@Z": "0x2df80",
      "?input_GetDeviceBindings@@YAPAUDeviceBinding_t@@K@Z": "0x2eeb0",
      "?input_TrackDevice@@YAHPAUDeviceInput_t@@PAK@Z": "0x2f3b0",
-     "?input_EnableDevice@@YAHPAUInputMgr@@PAD@Z": "0x2cc80",
-     "?input_ReadInput@@YAXPAUInputMgr@@PAEQAM@Z": "0x2cf10",
-     "?input_PlayJoystickEffect@@YAJPAUInputMgr@@PADMM@Z": "0x6c0b0",
-     "?input_GetManager@@YAHPAPAUInputMgr@@@Z": "0x2fd90",
-     "?input_Term@@YAXPAUInputMgr@@@Z": "0x2c740",
+     "?input_EnableDevice@@YAHPAUInputMgr_t@@PAD@Z": "0x2cc80",
+     "?input_ReadInput@@YAXPAUInputMgr_t@@PAEQAM@Z": "0x2cf10",
+     "?input_PlayJoystickEffect@@YAJPAUInputMgr_t@@PADMM@Z": "0x6c0b0",
+     "?input_GetManager@@YAHPAPAUInputMgr_t@@@Z": "0x2fd90",
+     "?input_Term@@YAXPAUInputMgr_t@@@Z": "0x2c740",
      "?input_ClearInput@@YAHXZ": "0x2d980",
-     "?input_ScaleTrigger@@YAHPAUInputMgr@@PAD1MMMM@Z": "0x2e9b0",
+     "?input_ScaleTrigger@@YAHPAUInputMgr_t@@PAD1MMMM@Z": "0x2e9b0",
      "?input_SaveBindings@@YAXPAU_iobuf@@@Z": "0x2eba0",
      "?input_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z": "0x2ee70",
-     "?input_StartDeviceTrack@@YAHPAUInputMgr@@KK@Z": "0x2f090",
+     "?input_StartDeviceTrack@@YAHPAUInputMgr_t@@KK@Z": "0x2f090",
      "?DeviceObjectCountProc@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": "0x2f330",
      "?EnumTrackObjectProc@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": "0x2f350",
      "?input_GetDeviceObjects@@YAPAUDeviceObject@@K@Z": "0x2f890",
@@ -5687,20 +5687,20 @@
    ],
    "functions": {
     "Client.exe": {
-     "?sc_Init@@YAXPAUSysCache@@K@Z": "0x45630",
+     "?sc_Init@@YAXPAUSysCache_t@@K@Z": "0x45630",
      "?r_GetInternalTextureMemory@@YAKXZ": "0x44e30",
      "?r_GetRendererTextureMemory@@YAKXZ": "0x44e40",
      "?r_InitRenderStruct@@YAXH@Z": "0x44e50",
      "?r_ProcessAttachment@@YAPAVDObject@@PAV1@PAUAttachment_t@@@Z": "0x44450",
      "?r_GetTexture@@YAPAUTextureData@@PAUSharedTexture@@PAX@Z": "0x44ef0",
      "?r_LoadSystemTexture@@YAPAUTextureData@@PAUSharedTexture@@PAH@Z": "0x44f70",
-     "?sc_MakeRoom@@YAHPAVCClientMgr@@PAUSysCache@@K@Z": "0x45080",
+     "?r_MakeRoomForTexture@@YAHPAVCClientMgr@@PAUSysCache_t@@K@Z": "0x45080",
      "?r_UnloadSystemTexture@@YAXPAUTextureData@@@Z": "0x450e0",
      "?r_FreeTexture@@YAXPAUSharedTexture@@@Z": "0x45130",
-     "?r_DLinkToPalette@@YAPAUDEPalette@@PAVDLink@@@Z": "0x45150",
-     "?r_GetPaletteColours@@YAPAUColour@@PAUDEPalette@@@Z": "0x45160",
-     "?r_GetPaletteUnknownFunc@@YAPAXPAUDEPalette@@@Z": "0x45170",
-     "?r_SetPaletteUnknownFunc@@YAXPAUDEPalette@@PAX@Z": "0x45180",
+     "?r_DLinkToPalette@@YAPAUDEPalette_t@@PAVDLink@@@Z": "0x45150",
+     "?r_GetPaletteColors@@YAPAUColour@@PAUDEPalette_t@@@Z": "0x45160",
+     "?r_GetPaletteUserData@@YAPAXPAUDEPalette_t@@@Z": "0x45170",
+     "?r_SetPaletteUserData@@YAXPAUDEPalette_t@@PAX@Z": "0x45180",
      "?r_RunConsoleString@@YAXPAD@Z": "0x45190",
      "?r_ConsolePrint@@YAXPADZZ": "0x451b0",
      "?r_GetParameterValueFloat@@YAMPAUHCONSOLEVAR_t@@@Z": "0x45210",
@@ -5708,7 +5708,7 @@
      "?r_TermRender@@YAKPAVCClientMgr@@H@Z": "0x45650",
      "?r_BindTexture@@YAXPAUSharedTexture@@@Z": "0x45780",
      "?r_UnbindTexture@@YAXPAUSharedTexture@@@Z": "0x457a0",
-     "?r_DeletePalette@@YAXPAUDEPalette@@@Z": "0x457e0",
+     "?r_DeletePalette@@YAXPAUDEPalette_t@@@Z": "0x457e0",
      "?r_DeletePalettes@@YAXPAVCClientMgr@@@Z": "0x45840"
     }
    },
@@ -6109,7 +6109,7 @@
      "?linesystem_GetLineInfo@@YAXPAUHDELINE_t@@PAUDELine_t@@@Z": "0x33250",
      "?linesystem_SetLineInfo@@YAXPAUHDELINE_t@@PAUDELine_t@@@Z": "0x332b0",
      "?linesystem_AddLine@@YAPAUHDELINE_t@@PAVDObject@@PAUDELine_t@@@Z": "0x33590",
-     "?linesystem_CalcExtents@@YAXPAULineSystemView_OURS@@@Z": "0x33820",
+     "?linesystem_CalcExtents@@YAXPAULineSystem_t@@@Z": "0x33820",
      "?linesystem_RemoveLine@@YAXPAVDObject@@PAUHDELINE_t@@@Z": "0x338e0"
     }
    },
@@ -6148,10 +6148,10 @@
     "Client.exe": {
      "?pal_CreatePalMgr@@YAPAUDEPalMgr_t@@XZ": "0x42e40",
      "?pal_DestroyPalMgr@@YAXPAUDEPalMgr_t@@@Z": "0x42e70",
-     "?pal_GetPalette@@YAPAUDEPalette@@PAUDEPalMgr_t@@PAKPAUDEColor_t@@@Z": "0x42ec0",
+     "?pal_GetPalette@@YAPAUDEPalette_t@@PAUDEPalMgr_t@@PAKPAUDEColor_t@@@Z": "0x42ec0",
      "?pal2_ArePalettesEqual@@YAHPAUDEColor_t@@0@Z": "0x42f80",
-     "?pal_ForEachPalette@@YAXPAUDEPalMgr_t@@P6AXPAUDEPalette@@PAX@Z2@Z": "0x42fc0",
-     "?pal_DeletePalette@@YAXPAUDEPalMgr_t@@PAUDEPalette@@@Z": "0x43010"
+     "?pal_ForEachPalette@@YAXPAUDEPalMgr_t@@P6AXPAUDEPalette_t@@PAX@Z2@Z": "0x42fc0",
+     "?pal_DeletePalette@@YAXPAUDEPalMgr_t@@PAUDEPalette_t@@@Z": "0x43010"
     }
    },
    "notes": "region-lead-7 complete five absent-source bodies 428 native bytes. Native 30 bucket/16c manager and 418 palette; API views shared with existing renderer/DTX owners. Exact historical owner not asserted."

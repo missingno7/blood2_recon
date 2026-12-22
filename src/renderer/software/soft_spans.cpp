@@ -5,6 +5,7 @@
 #include "r_tl_vertex.h"
 #include "soft_spans.h"
 
+// Exit callbacks of the two objects: soft.ren 0x14f30 and 0x14f40.
 CSWStipple g_stipple;
 CSWStippleSkip g_stippleSkip;
 int g_nStippleShift;

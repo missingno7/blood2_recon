@@ -28,18 +28,18 @@
 
 typedef char CachedPolySourceVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char CachedPolySourceVertexOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
-typedef char CachedPolyQueueSize[(sizeof(PolyQ)==0x18)?1:-1];
+typedef char CachedPolyQueueSize[(sizeof(PolyQ_t)==0x18)?1:-1];
 typedef char CachedPolyTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
-typedef char CachedPolyViewProjectionOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
-typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
-typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
+typedef char CachedPolyViewProjectionOffset[(offsetof(ViewParams_t,m_DeviceTimesProjection)==0x15c)?1:-1];
+typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
+typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
-extern uint32 g_CV_Saturate;       // OURS label for the state selector read at 0xe2e0.
+extern uint32 g_CV_Saturate;       // state selector read at 0xe2e0.
 #ifdef D3D_SDK242
 // SDK 0xf5e0 inlines vertex selection, view transform and projection.
 // Same helper bodies as d3d_world_gouraud.cpp. Names are OURS.
 #include "d3d_worldpoly_verts.h"
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -52,7 +52,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->y = y;
     pSrc->z = z;
 }
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -65,15 +65,15 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 #include "r_clip_transform.h"
 #include "r_projection.h"
 #endif
-struct QueuedObject;
+struct PolyQ_t;
 
-// The stage-0 texture scale the cached UVs use (B2 g_TextureUVScale[0]; SDK the normal-stage pair).
+// The stage-0 texture scale the cached UVs use (B2 g_TMul[0]; SDK the normal-stage pair).
 #ifdef D3D_SDK242
 #define CACHED_USCALE g_NormalTextureUScale
 #define CACHED_VSCALE g_NormalTextureVScale
 #else
-#define CACHED_USCALE g_TextureUVScale[0][0]
-#define CACHED_VSCALE g_TextureUVScale[0][1]
+#define CACHED_USCALE g_TMul[0][0]
+#define CACHED_VSCALE g_TMul[0][1]
 #endif
 static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 {
@@ -88,7 +88,7 @@ static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 // The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
 // success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -134,12 +134,12 @@ inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
 }
 #endif
 
-// OURS role label for native 0xe680: a static register entry (TextureQ* in EAX from 0xe2b0). Its PolyQ nodes
+// OURS role label for native 0xe680: a static register entry (TextureQ_t* in EAX from 0xe2b0). Its PolyQ_t nodes
 // are returned to the private queue free chain after each drawn or culled polygon.
-static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
+static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
 {
     TLVertex local[80]; // Native no-op array-constructor count is 0x50.
-    PolyQ *pItem, *pNext;
+    PolyQ_t *pItem, *pNext;
     for(pItem=pBatch->m_pPolies;pItem;pItem=pNext)
     {
         // Shogo Mac r_DrawOverlayPolyList (0x15c26c) processes the polygon here.
@@ -180,7 +180,7 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
         }
         else
         {
-            pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
+            pTLVertices=g_VertexQ+pItem->m_FirstTLVertex;
             pCur=pTLVertices;
             i=pItem->m_nTLVertices;
             while(i--)
@@ -201,7 +201,7 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,
                 pTLVertices,(DWORD)pItem->m_nTLVertices,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         }
-        sb_Free(&g_ObjectQueueBank,pItem);
+        sb_Free(&g_PolyQBank,pItem);
     }
 }
 
@@ -220,7 +220,7 @@ inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 }
 inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
-    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    g_CurTex[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pTexture->m_Link);
@@ -230,7 +230,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
     float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    float *pUVScale=g_TMul[pTexture->m_Stage];
     pUVScale[0]=uScale;
     pUVScale[1]=vScale;
     ++g_nTextureChanges;
@@ -240,7 +240,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
-        if(g_pBoundTextures[stage]==pTexture)
+        if(g_CurTex[stage]==pTexture)
             return 1;
     }
     else
@@ -248,7 +248,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -257,7 +257,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         }
         else
         {
-            pTexture=d3d_LoadTexture(pShared,stage,0);
+            pTexture=r_InternalSetTexture(pShared,stage,0);
             if(!pTexture)
                 return 0;
         }
@@ -287,18 +287,18 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
         pNode=(CachedTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
-        if(pTexture==g_pBoundTextures[stage])
+        if(pTexture==g_CurTex[stage])
             return 1;
     }
     else
     {
-        if(!d3d_LoadTexture(pShared))
+        if(!r_InternalSetTexture(pShared))
             return 0;
         pNode=(CachedTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
     }
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -315,11 +315,11 @@ inline int r_BindNormalTexture(SharedTexture *pShared)
 #define r_BindCachedTexture(pShared, stage)	r_BindNormalTexture(pShared)
 #endif
 
-void r_DrawCachedWorldTextureBatches()
+void r_DrawOverlayPolies()
 {
     DWORD oldAlphaBlend;
-    TextureQ *pBatch;
-    TextureQ *pDeferredFullbrite;
+    TextureQ_t *pBatch;
+    TextureQ_t *pDeferredFullbrite;
     g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,&oldAlphaBlend);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,1);
     if(g_CV_Saturate)
@@ -333,16 +333,16 @@ void r_DrawCachedWorldTextureBatches()
 
     while(pBatch)
     {
-        TextureQ *pNextBatch=pBatch->m_pNext;
+        TextureQ_t *pNextBatch=pBatch->m_pNext;
         if(g_CV_LightmapsOnly)
-            d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
+            r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
         else if(pBatch->m_pPolies)
         {
             int textureBound=r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
             if(!textureBound)
-                d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
+                r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
             else if(r_CachedFullbrite(pBatch->m_pTexture,
-                g_pBoundTextures[g_NormalTextureStage]))
+                g_CurTex[g_NormalTextureStage]))
             {
                 pBatch->m_pNext=pDeferredFullbrite;
                 pDeferredFullbrite=pBatch;
@@ -350,7 +350,7 @@ void r_DrawCachedWorldTextureBatches()
                 continue;
             }
             else
-                r_DrawCachedWorldTextureBatch(pBatch);
+                r_DrawOverlayPolyList(pBatch);
         }
         pBatch->m_pTexture->m_pQueues[0]=0;
         sb_Free(&g_TextureQBank,pBatch);
@@ -362,11 +362,11 @@ void r_DrawCachedWorldTextureBatches()
     pBatch=pDeferredFullbrite;
     while(pBatch)
     {
-        TextureQ *pNextBatch=pBatch->m_pNext;
+        TextureQ_t *pNextBatch=pBatch->m_pNext;
         if(!r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
-            d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
+            r_FreePolyList((PolyQ_t *)pBatch->m_pPolies);
         else
-            r_DrawCachedWorldTextureBatch(pBatch);
+            r_DrawOverlayPolyList(pBatch);
         pBatch->m_pTexture->m_pQueues[0]=0;
         sb_Free(&g_TextureQBank,pBatch);
         pBatch=pNextBatch;
@@ -379,8 +379,8 @@ void r_DrawCachedWorldTextureBatches()
 
 // B2 0xfb40, the last function of this unit: r_EndDrawWorld (d3d_draw.cpp) calls it for the
 // dual-pass lightmap mode; the cached-world batches drain the shared LM queue.
-void r_DrawLMPolies()
+void r_DrawDualLMPolies()
 {
     if(g_LMQHead)
-        r_DrawCachedWorldTextureBatches();
+        r_DrawOverlayPolies();
 }

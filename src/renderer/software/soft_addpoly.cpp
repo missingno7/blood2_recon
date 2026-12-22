@@ -1,5 +1,5 @@
 // 2.1 114a0..12a2f. Mac SW-Renderer CSLEdgeTable::AddPolygon and
-// r_FullSetupPoly2. Partial SLPolygon fields and names are OURS.
+// r_FullSetupPoly2. Partial _SLPolygon fields and names are OURS.
 #include "soft_scanline.h"
 #include <math.h>
 #include "r_world_geometry.h"
@@ -11,8 +11,8 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct SLPolygon;
-int d3d_SetTexturePolygon(SLPolygon *, SharedTexture *, int, int);
+struct _SLPolygon;
+int d3d_SetTexturePolygon(_SLPolygon *, SharedTexture *, int, int);
 extern StructBank g_SLPolygonStructBank;
 void SLPolygonInit(_SLPolygon *,int);
 void r_SoftLightVerts(WorldPoly_t *,TLVertex *,int);
@@ -49,7 +49,7 @@ void CSLEdgeTable::Clear() {
  polygonCount=0;
 }
 
-int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams *params, int textured)
+int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams_t *params, int textured)
 {
     if(poly->m_nVertices < 3) return 0;
     if(polygonCount > 2990) return 0;
@@ -78,7 +78,7 @@ int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams *params, int textured
     --minimumZ;
     p->world=poly;
     int mip=r_SelectMipmap(verts,count);
-    if(!d3d_SetTexturePolygon((SLPolygon *)p,poly->m_pSurface->m_pTexture,0,mip)) return 0;
+    if(!d3d_SetTexturePolygon((_SLPolygon *)p,poly->m_pSurface->m_pTexture,0,mip)) return 0;
     float scale=mipScale[mip];
     for(i=0; i<count; ++i)
     {
@@ -101,7 +101,7 @@ int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams *params, int textured
 // Linux 27f95..27fe1 stores the two screen edges consecutively.
 // The derivative sums start with the negated dot product (284af..284c6).
 void CSLEdgeTable::SetupTextureIncrements(_SLPolygon *p, TLVertex *verts, int count,
-    ViewParams *params, float scale, float *ours_w, float *ours_u, float *ours_v)
+    ViewParams_t *params, float scale, float *ours_w, float *ours_u, float *ours_v)
 {
     WorldPoly_t *poly = p->world;
     DVector ours_point;
@@ -169,7 +169,7 @@ int CSLEdgeTable::AddEdge(TLVertex *ours_a, TLVertex *ours_b, _SLPolygon *p,
     int endY = (int)ceil(ours_y2);
     if(Y == endY) return 0;
 
-    SLEdgeLink *edge = &ours_links[polygonCount++];
+    _SLEdgeLink *edge = &ours_links[polygonCount++];
     if(Top->m_Vec.x == Bottom->m_Vec.x)
         edge->stepX = 0;
     else

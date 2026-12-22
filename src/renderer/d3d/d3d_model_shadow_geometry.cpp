@@ -29,7 +29,7 @@ typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 #else
 #endif
 
-typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
+typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 // Ordinary-source restatement of native 0x8520. Its measured
 // argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
@@ -64,7 +64,7 @@ extern void ours_ModelShadowProject_08520(DVector *, TLVertex *, float);
 #ifdef D3D_SDK242
 // OURS. The SDK inlined exits carry 1 and 2 in AL. Retail uses the external int helper.
 typedef uint8 OursShadowClassification;
-static inline OursShadowClassification ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
+static inline OursShadowClassification r_GetTriClipStatus(uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {
     unsigned int inside;
@@ -230,7 +230,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
             v[0] = vertexMap[pFace->vertex[2]];
             v[1] = vertexMap[pFace->vertex[1]];
             v[2] = vertexMap[pFace->vertex[0]];
-            OursShadowClassification classification = ours_ClassifyShadowTriangle_08610(g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
+            OursShadowClassification classification = r_GetTriClipStatus(g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
             if (!classification)
             {
                 SHADOW_FACING(v[0], v[1], v[2], bFacing);

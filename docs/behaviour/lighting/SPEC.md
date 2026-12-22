@@ -8,7 +8,7 @@ A red light can **remove green and blue**. On a wall the renderer edits 16-bit t
 
 The 41 rules below use retail `EXACT_MATCH` entries from `recon/state/d3d.ren.tsv` and `recon/state/Client.exe.tsv`. Each citation is the TSV translation unit, function and hexadecimal RVA. Renderer paths denote d3d.ren and engine paths denote Client.exe. Inline code is credited to its linked caller or out-of-line copy. Names such as `ours_*` and interpretations of fields are reconstruction labels. No rule requires a non-strict body. Exactness covers the CPU code and submitted state. It cannot establish a particular GPU’s fog depth, dithering, filtering precision or display response. This is a static comparison, with no build, gameplay run or screenshot measurement.
 
-The SDK 24.2a cross-check uses `recon/state/d3d.ren@sdk24.2a.tsv`. Its exact copies of `common/3d_ops.cpp::r_CalcLightAdd` (0x14200) and `r_GetSpecularFromPoint` (0x14330), `d3d/d3d_model_core.cpp::w_GetLightVal` (0xfe40) and `r_SetupModelLight` (0x108f0) corroborate the object calculations. `d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable` (0x30c00) and `d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap` (0x312d0) corroborate the ramp and static mapping. Use retail W8 for the dynamic builder. SDK `d3d/d3d_init.cpp::d3d_InitDevice` (0x1bcd0) skips retail one-pass validation, so the retail branch governs W4.
+The SDK 24.2a cross-check uses `recon/state/d3d.ren@sdk24.2a.tsv`. Its exact copies of `common/3d_ops.cpp::r_CalcLightAdd` (0x14200) and `r_GetSpecularFromPoint` (0x14330), `d3d/d3d_model_core.cpp::w_GetLightVal` (0xfe40) and `r_SetupModelLight` (0x108f0) corroborate the object calculations. `d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable` (0x30c00) and `d3d/d3d_lightmap_pages.cpp::r_AddToLMPage` (0x312d0) corroborate the ramp and static mapping. Use retail W8 for the dynamic builder. SDK `d3d/d3d_init.cpp::r_PreInitializeDevice` (0x1bcd0) skips retail one-pass validation, so the retail branch governs W4.
 
 Scope starts at scene inputs. See [lifecycle](../lifecycle/SPEC.md), [movement](../movement/SPEC.md), [server and network](../servernet/SPEC.md) and [semantic audit](../semantic/AUDIT.md) for upstream work. In particular Client.exe the order of additions in `w_TransformWorldModel` 0x1c100 matters (it matches exactly since 2026-12-21): the transformed point Y groups (Z+Y)+X, Z groups (X+Y)+Z and the final plane dot groups (X+Z)+Y. That is separate from W13’s renderer calculation. The client node helper at 0x28a40 is also outside M6’s renderer pose path.
 
@@ -30,7 +30,7 @@ At renderer init preserve existing console variables and create missing ones fro
 
 Set or offset global RGB, clamping each component to [0,1] at each API call. Snapshot S in cm_Render. Each scene make packed opaque diffuse `round(S*255)` for lightmap draws and also S/255 for particles. Rebuild all three 256-entry Gouraud maps only if any channel differs by >0.001 from the last built scale (initially 5,5,5). Start unsigned val at zero, step `trunc(S*65536)`, store byte(val>>16) then add step per index. Grid, object, flash and fog each use their own paths. Small scale changes may update packed lightmaps while leaving vertex colours unchanged.
 
-`src/engine/client/clientde_impl.cpp::ci_SetGlobalLightScale (0x93a0)` · `src/engine/client/clientde_impl.cpp::ci_OffsetGlobalLightScale (0x94c0)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_world_gouraud.cpp::r_DrawTexturedGouraudWorldPoly (0x22ae0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::CopyLightmapVertices (0xc740)`
+`src/engine/client/clientde_impl.cpp::ci_SetGlobalLightScale (0x93a0)` · `src/engine/client/clientde_impl.cpp::ci_OffsetGlobalLightScale (0x94c0)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_world_gouraud.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::CopyLightmapVertices (0xc740)`
 
 ### P3 · Quantise palette brightness at upload
 
@@ -42,19 +42,19 @@ On first palette conversion cache 256 entries for each normal and alpha 16-bit f
 
 DTX bit 1 (mask 0x02) selects alpha format first. Otherwise 0x01 fullbrite selects normal if the no-fullbrites selector is set or normal has alpha, else alpha format. The texture’s fullbrite marker is from 0x01. At palette creation OR the target alpha mask into indices **246..255**. Client reads the mask payload unchanged. On the indexed-to-16-bit upload path (runtime flags +0x44 &2), convert via the table, then for a DTX alpha mask process width>>1 pairs per row. OR low nibble into bits 12..15 of the first WORD, high nibble into those bits of the second. Advance by width>>1 mask bytes. No final odd pixel write in this loop. This controls bright texel coverage, opacity and tiny mip edges.
 
-`src/engine/rendering/dtxmgr.cpp::dtx_Create (0x22680)` · `src/renderer/d3d/d3d_texture.cpp::d3d_CreateAndLoadTexture (0x20fb0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_GetPaletteData (0x1ff40)` · `src/renderer/d3d/d3d_texture.cpp::d3d_TransferTexture (0x20460)` · `src/renderer/d3d/d3d_texture.cpp::d3d_IsTextureFullbrite (0x22400)`
+`src/engine/rendering/dtxmgr.cpp::dtx_Create (0x22680)` · `src/renderer/d3d/d3d_texture.cpp::d3d_CreateAndLoadTexture (0x20fb0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_GetPaletteData (0x1ff40)` · `src/renderer/d3d/d3d_texture.cpp::d3d_TransferTexture (0x20460)` · `src/renderer/d3d/d3d_texture.cpp::r_IsFullbriteTexture (0x22400)`
 
 ### P5 · Apply device gamma only on change
 
 Query the back buffer for DirectDraw color control at device creation. With a D3D device present, map exactly Gamma=1 to 100 (also the default). On invalid cache or changed remapped float, if control exists, set DDCOLOR_GAMMA to `trunc(clamp(value,40,100))`. Log the low 16 error bits on failure. Cache the remapped pre-clamp value even when unsupported or failed. No software power curve is selected here. The actual display response depends on the driver.
 
-`src/renderer/d3d/d3d_init.cpp::d3d_InitDevice (0x1d210)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables (0x16590)`
+`src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables (0x16590)`
 
 ### P6 · Choose lightmap precision and filtering
 
 At init prefer 16-bit RGB 565, then alpha formats with RGB widths 555,444,833 excluding luminance. Direct copy requires masks F800,07E0,001F and no alpha. Otherwise align each source 565 channel’s high end to its destination and mask, with no replicated bits. W8 still uses literal 565 masks on the copied WORD. Stage 0 uses Bilinear (1) for linear versus point min/mag and point mip selection, with MipmapBias (0) sent as float bits. One-pass stage 1 is linear min/mag, point mip. Dither (1) sets device DITHERENABLE when cache invalid or changed. Filtering and final banding vary by device.
 
-`src/renderer/d3d/d3d_texture.cpp::d3d_GetLightmapTextureFormat (0x1feb0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_EnumTextureFormatsCallback (0x1f9d0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_CalcShift (0x1f8e0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap (0x37050)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap (0x361f0)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/d3d/d3d_init.cpp::d3d_InitDevice (0x1d210)`
+`src/renderer/d3d/d3d_texture.cpp::d3d_GetLightmapTextureFormat (0x1feb0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_EnumTextureFormatsCallback (0x1f9d0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_CalcShift (0x1f8e0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage (0x37050)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData (0x361f0)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)`
 
 ### P7 · Handle the master-palette alternative
 
@@ -68,31 +68,31 @@ For an ordinary texture after the alpha, fullbrite and 0x20 normal-only branches
 
 At client lightmap load, read the main BSP and original world-model BSPs. Each client block has a leading DWORD, **one float3 per polygon** (including unlit polygons, WorldPoly +0x20), then the lightmap byte count. In polygon order only surfaces with bit 0x80 have byte width, byte height and width×height little-endian WORDs. The BSP records data if either dimension is positive. Take P,Q from the first two surface LM vectors. For every vertex including extras, compute local texel coordinates `t = dot(point − origin, axis) * 0.05 + 0.5` per axis, then `(t + pageOffset) * 0.015625`. This places the first sample at a texel centre and anchors seams to the file.
 
-`src/engine/world/de_mainworld.cpp::w_LoadWorldBsp (0x19a20)` · `src/engine/world/de_mainworld.cpp::w_ReadLightmapData (0x1be20)` · `src/engine/world/de_mainworld.cpp::w_ReadClientData (0x1be90)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap (0x37050)`
+`src/engine/world/de_mainworld.cpp::w_LoadWorldBsp (0x19a20)` · `src/engine/world/de_mainworld.cpp::w_ReadLightmapData (0x1be20)` · `src/engine/world/de_mainworld.cpp::w_ReadClientData (0x1be90)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage (0x37050)`
 
 ### W2 · Place and recover static pages
 
 On context creation with lightmapping available, reset processed tags. With leaf lists, walk blocks from each main leaf and assign through the leaf callback, otherwise scan all main polygons. Then scan each original world-model BSP. Process bit 0x80 once per polygon. A null source clears that shared surface bit and sets 0x1000. Scan newest page first, skip if **used texels < requested area**, then first free y,x in steps of 4 fitting a 64×64 page. Occupancy bit index is `(y>>2)*64+(x>>2)` for each covered texel, used count increments per texel. Allocate at (0,0) on a new page if needed. No replicated border. Release occupancy after paging. Creation or lock failure returns failure to the caller. The leaf callback just returns early, direct loops free pages and fail, disabling lightmapping for the context setup. Placement and fallback affect filtering at seams and whether detail survives.
 
-`src/renderer/d3d/d3d_init.cpp::d3d_CreateContext (0x1d1a0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_PageInLightmaps (0x36c30)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignLeafLightmaps (0x36be0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap (0x37050)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_CreateLightmapPage (0x36a60)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_FreeLightmapPages (0x37670)`
+`src/renderer/d3d/d3d_init.cpp::d3d_CreateContext (0x1d1a0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_CreateLMPages (0x36c30)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_LeafCB (0x36be0)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage (0x37050)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_CreateNewPage (0x36a60)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_DestroyLMPages (0x37670)`
 
 ### W3 · Decode the stored lightmap
 
 For a present RGB565 source on a matching device, copy pitched rows of width WORDs directly from source+2. Bits 15..11 are red, 10..5 green, 4..0 blue. Equality here covers the stored code values and channel order only. It preserves baked colour independently of dynamic lighting.
 
-`src/engine/world/de_mainworld.cpp::w_ReadClientData (0x1be90)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap (0x37050)`
+`src/engine/world/de_mainworld.cpp::w_ReadClientData (0x1be90)` · `src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage (0x37050)`
 
 ### W4 · Choose surface and device paths
 
 At device init require ZERO source and SRCCOLOR destination blend support plus an available lightmap format. Both stages start at 0. Force1Pass (0) requires successful two-stage validation and more than one simultaneous texture, else use dual pass. Special-card checks can disable lightmapping and shadows for Permedia2, or set the no-fullbrites selector and disable shadows for PowerVR. For the ordinary queued world, skip invisible 0x04, use flat without a texture, otherwise prefer 0x80 lightmap, then 0x8000 panning, else Gouraud. ShowFillInfo precedes DrawFlat, otherwise LightMap off (default on), no capability or no BSP data routes both special paths to Gouraud. Backside mode also redirects both, absent cloud redirects panning. Solid world models compose their transform into the view and run normal world passes with front plane distance >0.0001. The translucent tree uses lit Gouraud vertices. Drain panning, lightmaps, Gouraud, flat in order. This changes brightness on doors and fallback geometry.
 
-`src/renderer/d3d/d3d_init.cpp::d3d_InitDevice (0x1d210)` · `src/renderer/d3d/d3d_texture.cpp::d3d_InitTextures (0x225c0)` · `src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::d3d_DrawSolidWorldModels (0x35110)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards (0x1cd60)`
+`src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)` · `src/renderer/d3d/d3d_texture.cpp::r_InitTextureManager (0x225c0)` · `src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::d3d_DrawSolidWorldModels (0x35110)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards (0x1cd60)`
 
 ### W11 · Register lights once per rendered scene
 
 Reset the object light count and lit-poly head each scene. Type 4 reaches the light handler through visibility dispatch (renderer table at 0x4e9a0). With world bounds, leaf-list data and DrawAll off, use block visibility. Otherwise use the BSP prepass. Ordinary collection requires visible bit 1, a different object frame code, a handler, type other than 7 and bit 0x1000 clear. Visible, untagged attachments follow their parent. Tag code is the low WORD of frame ticks. Explicit object-list draws dispatch non-null valid entries directly. DynamicLight (1) off or light flag 0x80 rejects the entire light. Otherwise append the first 40 without 0x20 in encounter order to the model/sprite list **before** testing BSP overlap. Later lights and 0x20 still affect world polygons. Clear recorded polygon links after object draws and screen add. Light selection can change with visibility or traversal order.
 
-`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves (0x40720)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/common/world_visibility.cpp::r_CollectLeafObjects (0x3f3f0)` · `src/renderer/common/world_visibility.cpp::r_DrawBspPrepass (0x3f820)` · `src/renderer/common/world_visibility.cpp::r_ProcessObjectAttachments (0x3f370)` · `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_InitLitPolyList (0x135b0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
+`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves (0x40720)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/common/world_visibility.cpp::r_AddRenderObjects (0x3f3f0)` · `src/renderer/common/world_visibility.cpp::r_DrawBSP (0x3f820)` · `src/renderer/common/world_visibility.cpp::r_ProcessObject (0x3f370)` · `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_InitLitPolyList (0x135b0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
 
 ### W14 · Respect light exclusion flags
 
@@ -110,43 +110,43 @@ For each accepted W11 light walk the current world draw root, skipping terminal 
 
 At texture init request video pools of 125, 72, 24 and a system texture each for square sides 4, 8, 16 respectively. On drawing a linked polygon with a cached page take the first side covering both dimensions. No fit or empty pool fails. Copy the static rectangle to system (0,0), lock and build in place with byte pitch. Only a hit triggers loading the pool head, flushing if reused this frame, then rotating successful loads to the tail and binding reciprocal side as UV scale. Use `t/side` from W1. If clipping moved the vertices, rebuild from originals and reclip, otherwise replace UVs. On failure or no hit bind the cached static page, queue flat if that fails. The next draw starts from baked data, so a moving light leaves no trail. A 17×1 map keeps its static lighting.
 
-`src/renderer/d3d/d3d_texture.cpp::d3d_InitLightmapPages (0x21410)` · `src/renderer/d3d/d3d_texture.cpp::d3d_BindLightmap (0x220d0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_ReallyDrawSinglePassLMPoly (0x37b60)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::SetDynamicLightmapUVs (0xca40)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::SetVertexBufferLightmapUVs (0xcae0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::BuildDynamicLightmapVertices (0xc780)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_UpdateWorldLightmapUVs (0x37830)` · `src/renderer/d3d/d3d_bsp_segment_query.cpp::r_BindCachedLightmap (0xc6c0)`
+`src/renderer/d3d/d3d_texture.cpp::r_CreateLightingSurfaces (0x21410)` · `src/renderer/d3d/d3d_texture.cpp::r_SetupLitLightmap (0x220d0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawLMPoly (0x37b60)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::SetDynamicLightmapUVs (0xca40)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::SetVertexBufferLightmapUVs (0xcae0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::BuildDynamicLightmapVertices (0xc780)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_UpdateWorldLightmapUVs (0x37830)` · `src/renderer/d3d/d3d_bsp_segment_query.cpp::r_SetLightmap (0xc6c0)`
 
 ### W7 · Walk texels and handle hard lights
 
 For each polygon link in list order set `f=1/sqrt(dot(axis,axis))`, step vector `axis*(f*20*f)` separately for U,V. Let `p=origin−lightPosition`. For each step h sample squared lengths at p, p+h, (p+h)+h. First increment is s1−s0, second is (s2−s1)−(s1−s0). Start at s0, add V increments per row and U increments per column, increasing each increment by its second difference after use. Reset the initial U increment every row, with no cross term. Only `d² < radius²` hits. FastLight (0) or bit 0x10 overwrites hits with RGB565 high bits of the light, no falloff. Copy misses. Each next link reads the previous output. Return true for any hit even if colour is unchanged. With no links copy width×height×2 contiguous bytes and return false. Hard discs and overlap order are visible.
 
-`src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap (0x361f0)`
+`src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData (0x361f0)`
 
 ### W8 · Accumulate signed, quantised world light
 
 Before r_InitFrame refreshes cvars, on first render or changed LightSaturate (1), build 64 integers `T[i]=trunc(min(1,LightSaturate*(i*(1/63)))*65536)`. No lower clamp. A cvar changed only by the ensuing read affects the next rebuild. For each soft W7 hit use `i=trunc((1−d²*(1/r²))*63)`. For byte C add the signed high DWORD of `T[i] * ((2*C−255)*65536)` to each channel unpacked as `(R5<<3,G6<<2,B5<<3)`. This floors negative products. Lookup at **255+sum** in a WORD bank containing 256 zeros, 0..255, then 256 copies of 255. In range this is `clamp(sum−1,0,255)`. Repack by discarding 3,2,3 low bits **after each light**. This can darken channels even in the outer zero-weight bin. Preserve signed arithmetic and ordering. The code assumes valid indices.
 
-`src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (0x369d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_InitLightmapStuff (0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap (0x361f0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)`
+`src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (0x369d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitClampTable (0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData (0x361f0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)`
 
 ### W9 · Light the original Gouraud vertices
 
 Per Gouraud draw seed the vertex RGB through the frame byte maps (P2), alpha 255 on the ordinary world path. Before projection and clipping, for each link skip absolute plane distance ≥r. Iterate the polygon’s own vertex count, ignoring the helper count argument. At d²<r² add `trunc((1−sqrt(d²)*(1/r))*(2*C−255))` and clamp each channel to 0..255 after each link. No 0.7 or hard replacement here. Panning and translucent world geometry use this family too. A small light inside a large triangle can miss every vertex.
 
-`src/renderer/d3d/d3d_world_gouraud.cpp::r_DrawTexturedGouraudWorldPoly (0x22ae0)` · `src/renderer/d3d/d3d_clippoly.cpp::d3d_ApplyGouraudPolyLights (0x9000)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSinglePassPanningPoly (0x3c3f0)`
+`src/renderer/d3d/d3d_world_gouraud.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/d3d_clippoly.cpp::d3d_ApplyGouraudPolyLights (0x9000)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)`
 
 ### W10 · Pan a cloud texture across lit surfaces
 
 For 0x8000 surfaces with a cloud texture, per draw use `(worldX+offsetX)*(stageUScale/scaleX)` and corresponding Z/V. Apply frame-scaled vertex light and linked Gouraud additions. Dual pass draws the cloud first then queues the base in the lightmap batches. Single pass defers panning polygons, binds cloud on the lightmap stage and uses these coordinates alongside base UVs. The moving pattern can cross otherwise static terrain.
 
-`src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_panning_sky.cpp::r_DrawPanningSkyPolies (0x9430)` · `src/renderer/d3d/d3d_panning_sky.cpp::r_DrawPanningSkyPoly (0x95a0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_UpdatePanningSkyUV (0xabc0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawSinglePassLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSinglePassPanningPoly (0x3c3f0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)`
+`src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_panning_sky.cpp::r_DrawPanningSkyPolies (0x9430)` · `src/renderer/d3d/d3d_panning_sky.cpp::r_DrawPanningSkyPoly (0x95a0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_InitSkyPanInfo (0xabc0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)`
 
 ### W5 · Composite lightmaps in the selected order
 
 Dual pass draws the lightmap fan first with packed frame scale, queues its geometry, then draws white-diffuse base texture batches. For ordinary textures the blend factors are ZERO,SRCCOLOR with Saturate=0 or DESTCOLOR,SRCCOLOR with Saturate nonzero. Thus for incoming base B and stored destination D the ideal RGB is `B*D` or `2*B*D` before target clamping. D has already passed through device fog and framebuffer precision. LightmapsOnly drops queued textures. The batch flush restores alpha enable, leaving factor state. Single pass instead modulates stage 0 base by diffuse, then stage 1 lightmap by current, or selects stage 1 alone for LightmapsOnly. No Saturate doubling here. Disable stage 1 and restore stage 0 modulation afterwards. W12 covers fullbrights.
 
-`src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::CopyLightmapVertices (0xc740)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawLMPolies (0xfb40)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatches (0xe2b0)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatch (0xe680)` · `src/renderer/d3d/d3d_world_dispatch.cpp::d3d_SetLightmapStageStates (0x3e0a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_ReallyDrawSinglePassLMPoly (0x37b60)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_UnsetSinglePassLMStates (0x3e190)`
+`src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::CopyLightmapVertices (0xc740)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawDualLMPolies (0xfb40)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawOverlayPolyList (0xe680)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_SetSinglePassLMStates (0x3e0a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawLMPoly (0x37b60)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_UnsetSinglePassLMStates (0x3e190)`
 
 ### W12 · Draw world fullbrights
 
 Fullbrite comes from the bound texture (P4). Dual-pass batches defer these textures, then use SRCALPHA,SRCCOLOR instead of the ordinary W5 factors, i.e. `B*alpha + D*B`. Single pass keeps successful or deferred fullbrite queues and replays base fans with packed scale, alpha blending enabled and stage 1 disabled, then restores the stage and disables blending. In normal Gouraud draws with alpha support, set SRCALPHA,ONE, draw lit, turn enabled fog off, redraw white diffuse with blending, turn blending off and restore fog. No Gouraud replay in backside mode. InvertHack (0) selects MODULATEALPHA_ADDCOLOR around Gouraud and leaves SELECTARG1. These paths make individual texels shine in the dark.
 
-`src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/d3d_lightadd.cpp::d3d_SetLightAddStates (0x240e0)` · `src/renderer/d3d/d3d_lightadd.cpp::d3d_UnsetLightAddStates (0x24130)` · `src/renderer/d3d/d3d_world_gouraud.cpp::r_DrawTexturedGouraudWorldPoly (0x22ae0)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatches (0xe2b0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawSinglePassLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawFullbriteBasePoly (0x3b0a0)` · `src/renderer/d3d/d3d_texture.cpp::d3d_IsTextureFullbrite (0x22400)`
+`src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/d3d_lightadd.cpp::r_SetGouraudStates (0x240e0)` · `src/renderer/d3d/d3d_lightadd.cpp::r_UnsetGouraudStates (0x24130)` · `src/renderer/d3d/d3d_world_gouraud.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTFullbrite (0x3b0a0)` · `src/renderer/d3d/d3d_texture.cpp::r_IsFullbriteTexture (0x22400)`
 
 ## Model and object light
 
@@ -172,13 +172,13 @@ On each lit object start D at zero. LightModels (1) off returns zero. For W11 en
 
 ModelAdd and ModelDirAdd commands take RGB numbers via atof and clamp each to 0..250. cm_Render copies them to scene +0x1c and +0x28. For each model retain object alpha. Start A with object RGB, or zero when M8 tint applies, then add ModelAdd. For lit objects set `A=clamp((A+D)*S,0,255)` with D from M3 and global scale S. Invoke the scene hook if present with object, object flags, flags initially 1 and a pointer to A. Use the resulting A without another clamp. Compute `H=min((grid+ModelDirAdd)*S,255−A)` per channel, then apply M7. TextureModels (1), hook flag bit 0 and a bound skin govern skin use. The hook can redirect colour or remove the texture. Clamping before adding directional light matters in bright scenes.
 
-`src/engine/console/consolecommands.cpp::con_ModelAdd (0x16e00)` · `src/engine/console/consolecommands.cpp::con_ModelDirAdd (0x16f00)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/d3d/d3d_model_core.cpp::r_DrawModelObject (0x11230)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)` · `src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 (0x10630)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing (0x29190)`
+`src/engine/console/consolecommands.cpp::con_ModelAdd (0x16e00)` · `src/engine/console/consolecommands.cpp::con_ModelDirAdd (0x16f00)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/d3d/d3d_model_core.cpp::r_DrawModelObject (0x11230)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)` · `src/renderer/d3d/d3d_model_core.cpp::r_CallModelHook (0x10630)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing (0x29190)`
 
 ### M5 · Keep the NOLIGHT directional range
 
 On flag 0x200, skip M3, M2, ModelDirAdd and cloud. Use the same initial object-or-zero plus ModelAdd, then `A=clamp(A*S,0,255)`, invoke the hook and set `H=(255−A)*S`. Return to the usual vertex palette. An unlit dark model can still have a normal-dependent highlight. At S=1 and A=0 the middle entry is 127.5 before rounding.
 
-`src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)` · `src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 (0x10630)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupVertexLists (0x10e70)`
+`src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)` · `src/renderer/d3d/d3d_model_core.cpp::r_CallModelHook (0x10630)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupVertexLists (0x10e70)`
 
 ### M6 · Quantise directional lighting per node and vertex
 
@@ -222,7 +222,7 @@ After meshes, hook object flag 2 requests shadows. Require device shadows and po
 
 Initial state is linear mode, disabled. At cvar refresh with a device, force FogEnable off without FOGTABLE capability or for exactly equal near/far. Reversed and negative ranges pass this test. Defaults off, RGB (255,255,255), near 0 and far 2000. Update on invalid cache, changed enable or integer RGB, or absolute endpoint difference >0.001 from cached. Divide RGB by 255, pack D3DRGB, choose NONE for CoolFog else LINEAR, send original float endpoints and enable. Cache check omits CoolFog itself. Derived channel values are `(normalized−0.5)*2*255` and range is far−near. Fog colour is independent of S. Ideal linear visibility is `clamp((far−z)/(far−near),0,1)` with colour mixed toward fog as visibility falls. Device depth interpretation and rounding are driver-dependent. The dual-pass world does not turn fog off between its two draws.
 
-`src/renderer/d3d/d3d_init.cpp::d3d_SetDefaultRenderStates (0x1c9e0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables (0x16590)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatches (0xe2b0)`
+`src/renderer/d3d/d3d_init.cpp::r_SetDefaultStates (0x1c9e0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables (0x16590)` · `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables (0x1bcf0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/d3d_world_cached.cpp::r_DrawOverlayPolies (0xe2b0)`
 
 ### F2 · Swap the sky range
 
@@ -272,7 +272,7 @@ Each system draw uses `V=objectByte*(S*(1/255))`. In batches of 128 then remaind
 
 SetCameraLightAdd rejects null or non-camera handles and otherwise copies RGB without clamping. After the object flush, before clearing light links, require drawing enabled, LightAddPoly (1) and ONE support for both blend factors. Skip only when all three components are <0.001. Convert each `byte(trunc(add*255))`, unbind texture, disable active fog, Z test and writes. Add two triangles covering the scene rectangle with ONE,ONE. Disable blending, restore configured Z, writes and fog. A value at threshold can draw but truncate to zero. This flash can brighten even black pixels.
 
-`src/engine/client/clientde_impl.cpp::ci_SetCameraLightAdd (0xa170)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/d3d/d3d_init.cpp::d3d_InitDevice (0x1d210)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_draw.cpp::r_DrawLightAddPoly (0x192b0)`
+`src/engine/client/clientde_impl.cpp::ci_SetCameraLightAdd (0xa170)` · `src/engine/client/ClientMgr.cpp::cm_Render (0xfb40)` · `src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_draw.cpp::r_DrawLightAddPoly (0x192b0)`
 
 ## OpenBlood2 divergences
 
@@ -283,7 +283,7 @@ SetCameraLightAdd rejects null or non-camera handles and otherwise copies RGB wi
 **01 · W8 · Accumulate signed, quantised world light** (divergent)  
 `src/engine/shaders/world.frag.hlsl::illumination` · `src/engine/shaders/world.frag.hlsl::effectLight` · `src/engine/shaders/pbr.frag.hlsl::main`
 
-Adds nonnegative normalized RGB with linear distance falloff after filtering, so coloured lights cannot subtract other channels and the pool shape is wrong. Port r_InitSaturateTable, d3d_InitLightmapStuff and d3d_BuildLightmap before texture filtering. Keep the 255 lookup offset.
+Adds nonnegative normalized RGB with linear distance falloff after filtering, so coloured lights cannot subtract other channels and the pool shape is wrong. Port r_InitSaturateTable, r_InitClampTable and r_LightData before texture filtering. Keep the 255 lookup offset.
 
 **02 · M6 · Quantise directional lighting per node and vertex** (divergent)  
 `src/app/model_lighting.cpp::ModelLighting::apply` · `src/engine/shaders/skinned.vert.hlsl::main` · `src/engine/shaders/world.frag.hlsl::modelLight` · `src/engine/shaders/pbr.frag.hlsl::originalModelLight`
@@ -298,7 +298,7 @@ Rejects out-of-range ambient, keeps fractions, scales light by BrightScale, appl
 **04 · W1 · Read the authored lightmap origin** (divergent)  
 `src/engine/world.cpp::read_lightmaps` · `src/engine/world_view.cpp::lightmap_origin` · `src/engine/world_view.cpp::WorldMesh::build`
 
-Searches the opaque tail for a size and consistent extents, then fits projected minima to a 20-unit grid with ±20 alternatives and .01 tolerance. Fitted coordinates can shift a whole patch. Port w_ReadClientData and the UV loop in d3d_AssignWorldPolyLightmap. Retain the float3 for dynamic samples too.
+Searches the opaque tail for a size and consistent extents, then fits projected minima to a 20-unit grid with ±20 alternatives and .01 tolerance. Fitted coordinates can shift a whole patch. Port w_ReadClientData and the UV loop in r_AddToLMPage. Retain the float3 for dynamic samples too.
 
 **05 · P3 · Quantise palette brightness at upload** (divergent)  
 `src/engine/texture.cpp::read_texture` · `src/engine/gpu_registry.cpp::GpuRegistry::sampler`
@@ -308,12 +308,12 @@ Expands the palette’s three bytes directly to RGBA8 without the native lift or
 **06 · W5 · Composite lightmaps in the selected order** (divergent)  
 `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/world.frag.hlsl::illumination` · `src/engine/shaders/world.frag.hlsl::main` · `src/engine/shaders/pbr.frag.hlsl::main`
 
-Supplies fixed world_saturate_scale=2, sums baked×(1−shadow) and dynamic, upper-clamps to 1, doubles, then applies albedo, scene colour and fog. Matches the ideal ordinary doubled product only in restricted conditions. Implement r_DrawCachedWorldTextureBatches and d3d_SetLightmapStageStates separately. Honour actual config and preserve intermediate precision and fog.
+Supplies fixed world_saturate_scale=2, sums baked×(1−shadow) and dynamic, upper-clamps to 1, doubles, then applies albedo, scene colour and fog. Matches the ideal ordinary doubled product only in restricted conditions. Implement r_DrawOverlayPolies and r_SetSinglePassLMStates separately. Honour actual config and preserve intermediate precision and fog.
 
 **07 · W6 · Gate dynamic uploads and fall back** (missing)  
 `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/world.frag.hlsl::illumination`
 
-Samples the immutable atlas and adds fragment light even on oversized maps. Port d3d_BindLightmap with per-draw scratch tiles and the same size, hit and fallback decisions. Preserve clipped UV interpolation.
+Samples the immutable atlas and adds fragment light even on oversized maps. Port r_SetupLitLightmap with per-draw scratch tiles and the same size, hit and fallback decisions. Preserve clipped UV interpolation.
 
 **08 · M3 · Accumulate dynamic model and sprite RGB** (divergent)  
 `src/engine/model_renderer.cpp::ModelRenderer::record` · `src/engine/shaders/world.frag.hlsl::illumination` · `src/engine/shaders/world.frag.hlsl::effectLight` · `src/engine/world_renderer.cpp::WorldRenderer::encode`
@@ -323,17 +323,17 @@ Opaque non-close draws can get positive per-fragment FX and a separate radial li
 **09 · W9 · Light the original Gouraud vertices** (divergent)  
 `src/engine/world_view.cpp::WorldMesh::build` · `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/world.frag.hlsl::illumination`
 
-Interpolates float RGB then adds radial light on opaque fragments. Translucent draws omit that selection. Port r_DrawTexturedGouraudWorldPoly and d3d_ApplyGouraudPolyLights (inline body in src/renderer/d3d/d3d_gouraud_lights.h) to a pre-clip vertex step.
+Interpolates float RGB then adds radial light on opaque fragments. Translucent draws omit that selection. Port r_ReallyDrawGouraudPoly and d3d_ApplyGouraudPolyLights (inline body in src/renderer/d3d/d3d_gouraud_lights.h) to a pre-clip vertex step.
 
 **10 · W7 · Walk texels and handle hard lights** (missing)  
 `src/engine/shaders/world.frag.hlsl::effectLight` · `src/engine/shaders/world.frag.hlsl::illumination`
 
-Evaluates smooth Euclidean distance at each fragment and has no hard replacement branch. Port d3d_BuildLightmap’s recurrence and ordered overwrite to CPU or a tile kernel. Avoid analytic recomputation at threshold pixels.
+Evaluates smooth Euclidean distance at each fragment and has no hard replacement branch. Port r_LightData’s recurrence and ordered overwrite to CPU or a tile kernel. Avoid analytic recomputation at threshold pixels.
 
 **11 · M4 · Compose model base and directional range** (divergent)  
 `src/game/client_replication.cpp::capture_client_objects` · `src/app/model_lighting.cpp::ModelLighting::apply` · `src/engine/model_renderer.cpp::ModelRenderer::record`
 
-Copies truncated server variables, uses only ModelAdd in normalized ambient, records ModelDirAdd in stats, and special-cases night goggles as a green untextured override. Port r_SetupModelLight and ours_InvokeModelHook_010630 with both command clamps. Apply hook changes before computing headroom.
+Copies truncated server variables, uses only ModelAdd in normalized ambient, records ModelDirAdd in stats, and special-cases night goggles as a green untextured override. Port r_SetupModelLight and r_CallModelHook with both command clamps. Apply hook changes before computing headroom.
 
 **12 · W11 · Register lights once per rendered scene** (divergent)  
 `src/game/local_effects.cpp::LocalEffects::publish` · `src/engine/scene_effects.cpp::select_effect_lights` · `src/engine/model_renderer.cpp::ModelRenderer::record`
@@ -365,7 +365,7 @@ Truncates endpoints and channels, rejects far≤near, clamps RGB, permits visibl
 **17 · W12 · Draw world fullbrights** (missing)  
 `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/world.frag.hlsl::main` · `src/engine/shaders/pbr.frag.hlsl::main`
 
-Ordinary world output ignores albedo alpha. Enhanced material emission uses luminance thresholds, and whole bright faces can be white. Preserve the DTX mask, port the deferred branches of r_DrawCachedWorldTextureBatches and r_DrawSinglePassLMPolies and the Gouraud replay. Keep post-process bloom optional.
+Ordinary world output ignores albedo alpha. Enhanced material emission uses luminance thresholds, and whole bright faces can be white. Preserve the DTX mask, port the deferred branches of r_DrawOverlayPolies and r_DrawLMPolies and the Gouraud replay. Keep post-process bloom optional.
 
 **18 · P4 · Decode fullbright and alpha-mask texels** (divergent)  
 `src/engine/texture.cpp::read_texture` · `src/engine/shaders/sprite.frag.hlsl::main`
@@ -410,7 +410,7 @@ Uses a shadow atlas, strongest source or vertical fallback, minimum elevation an
 **26 · W10 · Pan a cloud texture across lit surfaces** (missing)  
 `src/engine/world_view.cpp::WorldMesh::build` · `src/engine/world_renderer.cpp::WorldRenderer::encode`
 
-Supports material UV scrolling but no matched second cloud stage or shared field for models. Port r_UpdatePanningSkyUV, r_DrawPanningSkyPoly and r_DrawSinglePassPanningPoly together with M7.
+Supports material UV scrolling but no matched second cloud stage or shared field for models. Port r_InitSkyPanInfo, r_DrawPanningSkyPoly and r_DrawSPMTPanningSkyPoly together with M7.
 
 **27 · M7 · Modulate the model range under clouds** (missing)  
 `src/app/model_lighting.cpp::ModelLighting::apply` · `src/engine/world_shade.cpp::WorldShade::trace`
@@ -462,7 +462,7 @@ Uses distance uniforms, no byte field, camera bias or CoolFog selector. Add w_In
 **36 · P6 · Choose lightmap precision and filtering** (divergent)  
 `src/engine/gpu_registry.cpp::GpuRegistry::sampler` · `src/engine/gpu_registry.cpp::GpuRegistry::lightmap_sampler` · `src/engine/shaders/world.frag.hlsl::illumination`
 
-Linear level-zero lightmaps approximate the common sampling mode. Base repeat uses linear mip filtering and 8× anisotropy, with RGBA8 lightmap expansion and no matched format or dither state. Port d3d_GetLightmapTextureFormat, d3d_AssignWorldPolyLightmap conversion and the sampler choices. Treat dither pattern as device-specific.
+Linear level-zero lightmaps approximate the common sampling mode. Base repeat uses linear mip filtering and 8× anisotropy, with RGBA8 lightmap expansion and no matched format or dither state. Port d3d_GetLightmapTextureFormat, r_AddToLMPage conversion and the sampler choices. Treat dither pattern as device-specific.
 
 **37 · P1 · Read rendering controls and round consistently** (divergent)  
 `src/game/local_effects.cpp::LocalEffects::publish` · `src/client/effect_scene.cpp::gather_scene_effects` · `src/engine/world_renderer.cpp::WorldRenderer::encode`

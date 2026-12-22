@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"?con_AddCommand@@YAXPAUCConsole@@PAD@Z":"?con_AddCommandToList@@YAXPAUCConsole@@PAD@Z","?con_DrawBorderedRect@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z":"?con_BorderedRectangle@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z","?con_GetTextWidth@@YAKPADPAG@Z":"?con_CalcStringOffset@@YAKPADPAG@Z"}}

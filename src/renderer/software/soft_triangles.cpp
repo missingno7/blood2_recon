@@ -18,7 +18,7 @@ inline void CPolyRasterize::DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs
     int light=r_CalcShade(&pVert->rgb)>>3;
     unsigned short *ours_lightPalette=(unsigned short*)palette+(light<<8);
     int u=(int)(pUVs[i].u*fw),v=(int)(pUVs[i].v*fh);
-    uint8 texel=texture[g_TileRowOffsets[u]+lookupY[v]];
+    uint8 texel=texture[g_dwTChunkLookupX[u]+lookupY[v]];
     *pZ=z;
     *pDest=ours_lightPalette[texel];
    }
@@ -93,7 +93,7 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
   DeltaV=FloatToFixed16_16(VRight-VLeft)/16;
   for(int i=0;i<16;++i) {
    if(ZBuffer<*pZ) {
-    *pDest=lightPalette[texture[g_TileRowOffsets[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
+    *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
     *pZ=ZBuffer;
    }
    ZBuffer+=dZdX; pDest++; pZ++;
@@ -120,7 +120,7 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
    // Native tail compares and writes just the high half (af64..afb5).
    uint16 ours_z=(uint16)(ZBuffer>>16);
    if(ours_z<*pZ) {
-    *pDest=lightPalette[texture[g_TileRowOffsets[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
+    *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
     *pZ=ours_z;
    }
    ZBuffer+=dZdX; pDest++; pZ++;
@@ -166,7 +166,7 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
   DeltaV=FloatToFixed16_16(VRight-VLeft)/16;
   for(int i=0;i<16;++i) {
    if(stipple.IsPointOn(x) && ZBuffer<*pZ) {
-    *pDest=lightPalette[texture[g_TileRowOffsets[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
+    *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
     *pZ=ZBuffer;
    }
    ZBuffer+=dZdX; pDest++; pZ++; x++;
@@ -193,7 +193,7 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
    // Native tail compares and writes just the high half (c569..c60c).
    uint16 ours_z=(uint16)(ZBuffer>>16);
    if(ours_z<*pZ && stipple.IsPointOn(x)) {
-    *pDest=lightPalette[texture[g_TileRowOffsets[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
+    *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
     *pZ=ours_z;
    }
    pDest++; pZ++; x++;
@@ -325,7 +325,7 @@ inline void CPolyRasterize::DrawScanLineAffineStipple(CGradientsAffine const &Gr
   while(Width) {
    if(stipple.IsPointOn(x) && Z<*pZ) {
     int ours_u=U>>16, ours_v=V>>16;
-    unsigned short c=lightPalette[texture[g_TileRowOffsets[ours_u]+lookupY[ours_v]]];
+    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
     *pZ=Z;
     *pDest=c;
    }
@@ -334,7 +334,7 @@ inline void CPolyRasterize::DrawScanLineAffineStipple(CGradientsAffine const &Gr
   }
   if(stipple.IsPointOn(x) && Z<*pZ) {
    int ours_u=(U>>16)&m_dwTexXMask, ours_v=(V>>16)&m_dwTexYMask;
-   unsigned short c=lightPalette[texture[g_TileRowOffsets[ours_u]+lookupY[ours_v]]];
+   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
    *pZ=Z;
    *pDest=c;
   }
@@ -361,7 +361,7 @@ inline void CPolyRasterize::DrawScanLineAffine(CGradientsAffine const &Gradients
   while(pZ<ours_end) {
    if(Z<*pZ) {
     int ours_u=U>>16, ours_v=V>>16;
-    unsigned short c=lightPalette[texture[g_TileRowOffsets[ours_u]+lookupY[ours_v]]];
+    unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
     *pZ=Z;
     *pDest=c;
    }
@@ -370,7 +370,7 @@ inline void CPolyRasterize::DrawScanLineAffine(CGradientsAffine const &Gradients
   }
   if(Z<*pZ) {
    int ours_u=(U>>16)&m_dwTexXMask, ours_v=(V>>16)&m_dwTexYMask;
-   unsigned short c=lightPalette[texture[g_TileRowOffsets[ours_u]+lookupY[ours_v]]];
+   unsigned short c=lightPalette[texture[g_dwTChunkLookupX[ours_u]+lookupY[ours_v]]];
    *pZ=Z;
    *pDest=c;
   }
@@ -422,6 +422,7 @@ void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
   }
  }
 
+ // Exit callbacks of the four static objects: soft.ren 0xa0b0, 0xa0c0, 0xa0d0 and 0xa0e0.
  static CGradientsAffine Gradients;
  Gradients.Init(pVerts);
  static CPolyEdgeAffine TopToBottom, TopToMiddle, MiddleToBottom;

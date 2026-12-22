@@ -27,8 +27,8 @@ struct SkyPolyLink
 typedef char OursSkyAssert_Link[(sizeof(SkyPolyLink)==12)?1:-1];
 typedef char OursSkyAssert_Vertex[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char OursSkyAssert_Poly[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
-typedef char OursSkyAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
-typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams,m_SkyViewPos)==0x3c0)?1:-1];
+typedef char OursSkyAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
+typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1:-1];
 
 struct LMSceneDesc;
 struct SkySceneDescView
@@ -40,8 +40,8 @@ struct SkySceneDescView
     uint8 m_Unknownc4[0x0c];
     DRotation m_Rotation;                     // +0xd0
 };
-ViewParams g_SkyViewParams;                   // B2 D3D RVA 0x53750; OURS label.
-float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents at 0x5374c..0x53740.
+ViewParams_t g_SkyParams;                   // B2 D3D RVA 0x53750; OURS label.
+float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53740.
 
 // B2: the shared clippers and their dispatcher (d3d_clipper.h), expanded inline in r_CalcSkyExtents. Their copies
 // compile first in this unit (their packets head its .data1 at 0x58ed0, as in the other clip units).
@@ -53,45 +53,41 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents a
 #define R_CLIPPOLY_TEMPLATE
 #endif
 #include "d3d_clipper.h"
-extern int r_InitFrustrum2(ViewParams *, ViewBoxDef_t *, float, float, float, float,
+extern int r_InitFrustrum2(ViewParams_t *, ViewBoxDef_t *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 
-static SkyPolyLink g_SkyQueueSentinel;
+static SkyPolyLink g_SkyClipperPolies;
 
 void r_InitSkyClipperPolies()
 {
-    g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
-    g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
+    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
+    g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
 }
 
-#ifdef RENDERER_SOFT
-// Shogo soft.ren name. B2 0x5e60 inserts a bare DLink in the same list
+// Shogo soft.ren and glx.ren name. The software copy at 0x5e60 inserts a bare DLink in the same list
 // that r_CalcSkyExtents drains. There is no separate soft teardown call.
 void r_QueueSkyClipperPoly(WorldPoly_t *pPoly)
-#else
-void r_AddSkyPoly(WorldPoly_t *pPoly)
-#endif
 {
     DLink *pLink;
     if ((pLink = (DLink *)sb_Allocate(&g_DLinkBank)) != 0)
     {
         pLink->m_pData = pPoly;
-        dl_Insert((DLink *)&g_SkyQueueSentinel, pLink);
+        dl_Insert((DLink *)&g_SkyClipperPolies, pLink);
     }
 }
 
 #ifndef RENDERER_SOFT
 void r_TermSkyClipperPolies()
 {
-    SkyPolyLink *pLink = g_SkyQueueSentinel.m_pPrev;
-    while (pLink != &g_SkyQueueSentinel)
+    SkyPolyLink *pLink = g_SkyClipperPolies.m_pPrev;
+    while (pLink != &g_SkyClipperPolies)
     {
         SkyPolyLink *pPrev = pLink->m_pPrev;
         sb_Free(&g_DLinkBank, pLink);
         pLink = pPrev;
     }
-    g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
-    g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
+    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
+    g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
 }
 
 #endif
@@ -114,7 +110,7 @@ int r_CalcSkyExtents()
     g_SkyMinX = g_SkyMinY = 10000.0f;
     g_SkyMaxX = g_SkyMaxY = -10000.0f;
 
-    for(pLink = g_SkyQueueSentinel.m_pPrev; pLink != &g_SkyQueueSentinel; pLink = pPrev)
+    for(pLink = g_SkyClipperPolies.m_pPrev; pLink != &g_SkyClipperPolies; pLink = pPrev)
     {
         pPoly = pLink->m_pPoly;
         for(i=0; i < pPoly->m_nVertices; i++)
@@ -144,8 +140,8 @@ int r_CalcSkyExtents()
         sb_Free(&g_DLinkBank, pLink);
     }
 
-    g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
-    g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
+    g_SkyClipperPolies.m_pNext = &g_SkyClipperPolies;
+    g_SkyClipperPolies.m_pPrev = &g_SkyClipperPolies;
     return (g_SkyMaxX - g_SkyMinX > 0.9f) && (g_SkyMaxY - g_SkyMinY > 0.9f);
 }
 
@@ -200,7 +196,7 @@ void r_DrawSky()
     skyBox.m_FarZ = ((SkySceneDescView *)g_pSceneDesc)->m_FarZ;
 
     DVector scale(g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale);
-    r_InitFrustrum2(&g_SkyViewParams, &skyBox,
+    r_InitFrustrum2(&g_SkyParams, &skyBox,
                     g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY,
                     &g_ViewParams.m_SkyViewPos, &((SkySceneDescView *)g_pSceneDesc)->m_Rotation, &scale);
     r_DrawSkyObjects();

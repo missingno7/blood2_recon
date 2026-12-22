@@ -322,12 +322,12 @@ For a listed leaf start fast root with no candidates and bit index zero. Bits ar
 
 **Strict evidence**  
 `S src/engine/world/visit_pvs.cpp::VisitPVS 0x2b91f`  
-`S src/engine/world/visit_pvs.cpp::pv_VisitNode 0x2ba06`  
-`S src/engine/world/visit_pvs.cpp::pv_ReadVisBit 0x2bb31`  
-`S src/engine/world/visit_pvs.cpp::pv_ClipBack 0x2bb57`  
-`S src/engine/world/visit_pvs.cpp::pv_ClipFront 0x2bbd9`  
-`D src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x40860`  
-`D src/renderer/common/visit_pvs.cpp::r_WalkVisibleFastNode 0x40d20`
+`S src/engine/world/visit_pvs.cpp::RecurseAndCallback 0x2ba06`  
+`S src/engine/world/visit_pvs.cpp::ReadTraverseBit 0x2bb31`  
+`S src/engine/world/visit_pvs.cpp::GetBacksideObjects 0x2bb57`  
+`S src/engine/world/visit_pvs.cpp::GetFrontsideObjects 0x2bbd9`  
+`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/renderer/common/visit_pvs.cpp::RecurseAndCallback 0x40d20`
 
 ### V03 · Visit identity and limits
 
@@ -338,9 +338,9 @@ Server iteration requires world, increments shared u16 visit code once and binds
 `S src/engine/objects/objectmgr.cpp::om_IncFrameCode 0x1aed3`  
 `S src/engine/world/visit_pvs.cpp::AddServerObjects 0x2b8cf`  
 `S src/engine/world/visit_pvs.cpp::AddClientObjects 0x2b881`  
-`S src/engine/world/visit_pvs.cpp::pv_ClipBack 0x2bb57`  
-`S src/engine/world/visit_pvs.cpp::pv_ClipFront 0x2bbd9`  
-`S src/engine/world/visit_pvs.cpp::pv_VisitNode 0x2ba06`
+`S src/engine/world/visit_pvs.cpp::GetBacksideObjects 0x2bb57`  
+`S src/engine/world/visit_pvs.cpp::GetFrontsideObjects 0x2bbd9`  
+`S src/engine/world/visit_pvs.cpp::RecurseAndCallback 0x2ba06`
 
 ### V04 · Portal state and conditional PVS
 
@@ -356,7 +356,7 @@ Read portals in order with name, discarded dword, separate word at +4, center an
 `C src/engine/client/shellnet.cpp::OnPortalFlagsPacket 0x5bcb0`  
 `S src/engine/world/visit_pvs.cpp::VisitPVS 0x2b91f`  
 `S src/engine/world/visit_pvs.cpp::DummyPortalTest 0x28de5`  
-`D src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x40860`  
+`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/common/common_draw.cpp::r_IsPortalVisible 0x13310`
 
 ### V05 · No leaf versus no lists
@@ -368,7 +368,7 @@ VisitPVS itself on null leaf or zero lists iterates all fast nodes in array orde
 `S src/engine/server/ServerMgr.cpp::sm_PingObjectsFromObject 0x2830a`  
 `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea`  
 `S src/engine/server/ServerMgr.cpp::sm_SendToVisibleClients 0x28536`  
-`D src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x40860`  
+`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x40720`  
 `R src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x24c00`
 
@@ -426,21 +426,21 @@ Per view use PVS only with remembered leaf, main list byte size >0 and DrawWorld
 `D src/renderer/common/common_draw.cpp::r_InitFrame 0x135c0`  
 `D src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x40720`  
 `D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`  
-`D src/renderer/common/world_visibility.cpp::r_DrawBspPrepass 0x3f820`  
-`D src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x40860`  
+`D src/renderer/common/world_visibility.cpp::r_DrawBSP 0x3f820`  
+`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
 `R src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x24c00`  
 `R src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x24980`  
-`R src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x27c20`
+`R src/renderer/common/visit_pvs.cpp::VisitPVS 0x27c20`
 
 ### R02 · Leaf tags and final surface tests
 
 Leaf callback stamps before six-plane sphere test. Start mask 0x3F, reject d< -r, clear plane bit for d>r. On accepted leaves, repeated polygons OR masks, first visit stamps and routes flag 0x10 to sky unless DrawFlat. D3D draws sky before its ordinary queue. Ordinary queue skips eye distance <=0.01 to surface, retests masked sphere planes, skips flag 4 and dispatches textured 0x80 lightmap before 0x8000 panning sky before Gouraud, else flat. Alternate root pass uses >0.001 and excludes 0x14. Software sets far clip plane using leaf +0x28 as float distance or 65000 when zero, walks nearer side first, draws stamped face only for eye d>0.001, then far side. These strict thresholds control grazing faces and sky edges.
 
 **Strict evidence**  
-`D src/renderer/common/world_visibility.cpp::r_TagLeafObjects 0x3f490`  
+`D src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x3f490`  
 `D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`  
-`D src/renderer/common/world_visibility.cpp::r_DrawWorldRoot 0x3fdd0`  
-`R src/renderer/common/world_visibility.cpp::r_TagLeafObjects 0x24840`  
+`D src/renderer/common/world_visibility.cpp::ShowPVS 0x3fdd0`  
+`R src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x24840`  
 `R src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x24980`  
 `R src/renderer/common/world_visibility.cpp::r_DrawBSP 0x24aa0`
 
@@ -449,11 +449,11 @@ Leaf callback stamps before six-plane sphere test. Start mask 0x3F, reject d< -r
 Walk client suffix backwards. Require visible bit 1, fresh frame, handler and no SKYOBJECT 0x1000. Software also rejects HARDWAREONLY 0x400. D3D excludes type 7 here. Successful object callback processes object then visible fresh immediate children and stamps them. Leaf sphere rejection alone does not cancel the walk's object callbacks. D3D collects visible grids from accepted leaf links once. Client grid insertion transforms eight corners at half width, Y +/-127, half height. Descend full tree by strict positive sides, split both back then front if mixed, link and stop at first leaf on each path. This controls water sheets and attached visuals at room boundaries.
 
 **Strict evidence**  
-`D src/renderer/common/world_visibility.cpp::r_CollectLeafObjects 0x3f3f0`  
-`D src/renderer/common/world_visibility.cpp::r_ProcessObjectAttachments 0x3f370`  
-`D src/renderer/common/world_visibility.cpp::r_TagLeafObjects 0x3f490`  
-`R src/renderer/common/world_visibility.cpp::r_CollectLeafObjects 0x24790`  
-`D src/renderer/common/visit_pvs.cpp::r_WalkVisibleFastNode 0x40d20`  
+`D src/renderer/common/world_visibility.cpp::r_AddRenderObjects 0x3f3f0`  
+`D src/renderer/common/world_visibility.cpp::r_ProcessObject 0x3f370`  
+`D src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x3f490`  
+`R src/renderer/common/world_visibility.cpp::r_AddRenderObjects 0x24790`  
+`D src/renderer/common/visit_pvs.cpp::RecurseAndCallback 0x40d20`  
 `C src/engine/objects/de_objects.cpp::obj_AddNodeObjToBsp 0x1ccd0`  
 `C src/engine/objects/de_objects.cpp::obj_AddPolyGridToLeaves 0x1c9d0`  
 `C src/engine/objects/de_objects.cpp::obj_RecurseAndAddObjectToLeaves 0x1c840`
@@ -479,7 +479,7 @@ Draw mode 1 maps eye fractions in main BSP raw bounds at +0xE0 into SkyDef view 
 
 **Strict evidence**  
 `D src/renderer/common/common_draw.cpp::r_SetupSkyStuff 0x13240`  
-`D src/renderer/d3d/d3d_sky.cpp::r_AddSkyPoly 0x2cd60`  
+`D src/renderer/d3d/d3d_sky.cpp::r_QueueSkyClipperPoly 0x2cd60`  
 `D src/renderer/d3d/d3d_sky.cpp::r_CalcSkyExtents 0x2ce30`  
 `D src/renderer/d3d/d3d_sky.cpp::r_DrawSky 0x2e280`  
 `D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`
@@ -503,10 +503,10 @@ Bind only when renderer initialized and context absent. With a stream read main 
 At D3D page-in clear paging tags. If main total list count >0, visit from every leaf using the PVS walker and assign each visited leaf's polygons until assignment failure returns from that callback. Otherwise iterate all main polygons directly. Then process original submodels in linked order. Direct-loop failures free pages and fail. In the world UV helpers compute each axis as (dot(point minus stored polygon origin, surface LM vector 0 or 1)*0.05+0.5) times UV scale. This half-texel origin matters at seams.
 
 **Strict evidence**  
-`D src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_PageInLightmaps 0x36c30`  
-`D src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignLeafLightmaps 0x36be0`  
-`D src/renderer/d3d/d3d_lightmap_pages.cpp::d3d_AssignWorldPolyLightmap 0x37050`  
-`D src/renderer/common/visit_pvs.cpp::r_RenderWorldBlocks 0x40860`  
+`D src/renderer/d3d/d3d_lightmap_pages.cpp::r_CreateLMPages 0x36c30`  
+`D src/renderer/d3d/d3d_lightmap_pages.cpp::r_LeafCB 0x36be0`  
+`D src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage 0x37050`  
+`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_BuildWorldLightmapVertex 0x37760`  
 `D src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_UpdateWorldLightmapUVs 0x37830`
 
@@ -605,7 +605,7 @@ Door copies name into filename. Binding scans from models[0] including root, acc
 
 **#4 · R01 · Frame visibility and bypass · missing**  
 `src/engine/world_renderer.cpp::WorldRenderer::validate` · `src/engine/world_view.cpp::WorldMesh::build` · `src/client/world_view.cpp::world_draws`  
-Frustum tests whole draw ranges, with static polygons grouped by material. No retained PVS leaf-to-face pass. Implement B02 then port r_TagVisibleLeaves, r_VLTagPolies and r_DrawBspPrepass before batching. Keep an explicit bypass for absent global data and locked-view diagnostics.
+Frustum tests whole draw ranges, with static polygons grouped by material. No retained PVS leaf-to-face pass. Implement B02 then port r_TagVisibleLeaves, r_VLTagPolies and r_DrawBSP before batching. Keep an explicit bypass for absent global data and locked-view diagnostics.
 
 **#5 · K01 · Point containers · divergent**  
 `src/game/server_containers.cpp::ServerAdapter::GetPointContainerCode` · `src/game/server_containers.cpp::ServerAdapter::GetContainers` · `src/engine/container.cpp::ContainerShape::contains`  
@@ -651,7 +651,7 @@ Preserves row order but rejects false PRECREATE, passes nullptr to initial updat
 
 **#15 · R03 · Object callbacks and grids · missing**  
 `src/game/client_replication.cpp::capture_client_objects` · `src/client/world_view.cpp::world_draws` · `src/engine/world_renderer.cpp::WorldRenderer::validate`  
-Publishes active grids and builds draw ranges without these links. Port obj_AddPolyGridToLeaves, r_CollectLeafObjects and r_ProcessObjectAttachments. Keep leaf acceptance distinct from object acceptance.
+Publishes active grids and builds draw ranges without these links. Port obj_AddPolyGridToLeaves, r_AddRenderObjects and r_ProcessObject. Keep leaf acceptance distinct from object acceptance.
 
 **#16 · T07 · Gameplay point shade · missing**  
 `src/client/flashlight.cpp::CFlashlightFX::Update` · `src/app/model_lighting.cpp::ModelLighting::sample`  
@@ -663,7 +663,7 @@ Sphere comparisons agree, but rebuilds lists from filtered activation snapshots 
 
 **#18 · T02 · Lightmap placement and coordinates · divergent**  
 `src/engine/world_view.cpp::lightmap_origin` · `src/engine/world_view.cpp::WorldMesh::build`  
-Fits origin from projected extrema and polygon dimensions, then adds atlas gutter and half texel. Keep atlas backend, use the stored vector and d3d_UpdateWorldLightmapUVs formula. Compare page membership with d3d_PageInLightmaps.
+Fits origin from projected extrema and polygon dimensions, then adds atlas gutter and half texel. Keep atlas backend, use the stored vector and d3d_UpdateWorldLightmapUVs formula. Compare page membership with r_CreateLMPages.
 
 **#19 · V09 · Sound is a separate pass · divergent**  
 `src/server/audio.cpp::ServerSession::capture_audio` · `src/server/audio.cpp::ServerSession::queue_audio` · `src/game/local_audio.cpp::GameSession::publish_client_audio`  
@@ -683,7 +683,7 @@ Queues to all players with effects started subject to budgets. Port sm_SendToVis
 
 **#23 · R02 · Leaf tags and final surface tests · divergent**  
 `src/engine/world_view.cpp::WorldMesh::build` · `src/engine/world_renderer.cpp::WorldPipelines::prepare` · `src/engine/world_renderer.cpp::WorldRenderer::encode`  
-Skips flag 4 but ordinary pipelines use no face culling and draw batched ranges. Port r_TagLeafObjects and queue-side r_VLTagPolies mask merging and plane tests. Preserve software differences only for that target.
+Skips flag 4 but ordinary pipelines use no face culling and draw batched ranges. Port r_ProcessLeaf and queue-side r_VLTagPolies mask merging and plane tests. Preserve software differences only for that target.
 
 **#24 · T08 · Fog light messages · missing**  
 `src/game/local_effects.cpp::LocalEffects::publish` · `src/client/effect_snapshot.cpp::append_runtime_effects`  

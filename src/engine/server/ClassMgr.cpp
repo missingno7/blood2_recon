@@ -82,7 +82,7 @@ void CClassMgr::Term()
 		m_DeleteServerShellFn(m_pServerShell);
 
     if(m_hShellModule)
-		sb_UnloadShellModule(m_hShellModule);
+		sb_UnloadModule(m_hShellModule);
 
     if(m_ClassModule)
 		cb_UnloadModule(m_ClassModule);

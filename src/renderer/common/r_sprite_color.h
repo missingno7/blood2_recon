@@ -25,7 +25,7 @@ static inline void r_GetSpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, 
     else
     {
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        r_CalcLightAdd((LTObject *)pInstance,&add);
+        r_CalcLightAdd((DObject *)pInstance,&add);
         c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
         c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;

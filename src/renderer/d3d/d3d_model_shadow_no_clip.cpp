@@ -26,7 +26,7 @@ int ours_ModelTriangleAccumulator;
 #else
 #endif
 
-typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
+typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 // d3d.ren 2.1 0x08520
 // Native computes x/y with the unadjusted reciprocal W, then adds source.z and
@@ -74,11 +74,7 @@ void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 // Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
 
 // Soft 2.1 0x17db0. LT 3d_ops.h calls this test r_GetTriClipStatus.
-#ifdef RENDERER_SOFT
 int r_GetTriClipStatus(
-#else
-int ours_ClassifyShadowTriangle_08610(
-#endif
                                      uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {

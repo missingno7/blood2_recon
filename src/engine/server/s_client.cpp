@@ -167,7 +167,7 @@ struct VisitPVSRequest
     D_WORD          m_VisitCode;    // +0x1c (DObject::m_WTFrameCode of the objects added)
 };
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
-extern VisitPVSRequest *g_pCurVisitRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; OURS: name)
+extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree).
 #define NF_IN       1
@@ -203,9 +203,9 @@ typedef struct
 // Other TUs.
 void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE msgID, CPacket *pPacket,
                 BOOL bSendToAttachments, DDWORD packetFlags);                   // S_Net.cpp 0x1e0f2
-BOOL        FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo *pInfo,
+BOOL        FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo_t *pInfo,
                 CPacket *pPacket);                                              // S_Net.cpp 0x1dc35
-void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo *pInfo,
+void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo_t *pInfo,
                 Client *pClient, CPacket *pPacket);                             // S_Net.cpp 0x1e362
 void        WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient,
                 CPacket *pPacket);                                              // S_Net.cpp 0x1e613
@@ -262,7 +262,7 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 	ClientRef *pRef;
     DObject *pObj;
 	CSoundTrack *pSoundTrack;
-	ObjInfo *pInfo;
+	ObjInfo_t *pInfo;
 
     if(pClient->m_PuttingIntoWorldStage == PUTTINGINTOWORLD_LOADEDWORLD ||
 		(pClient->m_ClientFlags & CFLAG_LOCAL))
@@ -579,8 +579,8 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
 
 	dl_AddHead(&pServerMgr->m_Clients, &pClient->m_Link, pClient);
 
-	pClient->m_ObjInfos = (ObjInfo*)dalloc(sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
-	memset(pClient->m_ObjInfos, 0, sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
+	pClient->m_ObjInfos = (ObjInfo_t*)dalloc(sizeof(ObjInfo_t) * pServerMgr->m_nObjInfos);
+	memset(pClient->m_ObjInfos, 0, sizeof(ObjInfo_t) * pServerMgr->m_nObjInfos);
 
 	pClient->m_ConnectionID = id;
     pClient->m_pObject = NULL;
@@ -818,7 +818,7 @@ void sm_RemoveClient(CServerMgr *pServerMgr, Client *pClient)
 {
     DLink *pCur;
 	CSoundTrack *pSoundTrack;
-	ObjInfo *pInfo;
+	ObjInfo_t *pInfo;
 
     dsi_PrintToConsole("Removing client, id %d, leaving %d.", pClient->m_ClientID, pServerMgr->m_Clients.m_nElements-1);
 
@@ -1173,7 +1173,7 @@ inline BOOL ShouldSendToClients(DObject *pObj)
         return FALSE;
 
     // Not if this visit already added it.
-    return pObj->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode;
+    return pObj->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode;
 }
 
 
@@ -1181,7 +1181,7 @@ inline BOOL ShouldSendToClients(DObject *pObj)
 inline ModelInstance *ToModel(DObject *pObj) { return (ModelInstance*)pObj; }
 
 // Writes the position, rotation and animation of an object that sends them unguaranteed.
-inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pObjInfo)
+inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *pObjInfo)
 	{
     D_WORD netFlags, flags;
     DBYTE animInfo;
@@ -1232,7 +1232,7 @@ inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pOb
 
 
 // Sends the object's change info (once per update).
-inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo *pObjInfo)
+inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *pObjInfo)
 {
     D_WORD *pNewIDs;
     D_WORD size;
@@ -1457,7 +1457,7 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
     DObject *pClientObj, *pObj;
     DLink *pCur, *pNext;
 	CServerEvent *pEvent;
-	ObjInfo *pObjInfo;
+	ObjInfo_t *pObjInfo;
     DDWORD i;
 
 	// If the client's queue is backed up, wait until it's ok.
@@ -1636,7 +1636,7 @@ static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket)
 {
     DLink *pCur;
 	CSoundTrack *pSoundTrack;
-	ObjInfo *pObjInfo;
+	ObjInfo_t *pObjInfo;
 	float fMaxDistSqr;
     D_WORD *pNewIDs;
 

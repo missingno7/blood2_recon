@@ -5,26 +5,26 @@
 #include "r_common.h"
 #include "r_object_types.h"
 
-struct LTObject;
+class DObject;
 typedef char ObjectHandlerSize[(sizeof(ObjectHandler) == 20) ? 1 : -1];
 
 extern void r_InitModelDraw();
 extern void r_TermModelDraw();
 extern void r_ModelPreFrame();
-extern void d3d_ProcessModel(LTObject *);
+extern void d3d_ProcessModel(DObject *);
 extern void d3d_WorldModelPreFrame();
-extern void d3d_ProcessWorldModel(LTObject *);
+extern void d3d_ProcessWorldModel(DObject *);
 extern void d3d_SpritePreFrame();
-extern void d3d_ProcessSprite(LTObject *);
-extern void r_ProcessLight(LTObject *);
-extern void d3d_ParticleSystemPreFrame();
-extern void d3d_ProcessParticleSystem(LTObject *);
-extern void r_InitPolyGridDraw(); // OURS source label for native B2 0x2cd40 / SDK 0x2a190.
-extern void r_TermPolyGridDraw(); // OURS source label for native B2 0x2cd00 / SDK 0x2a150.
+extern void d3d_ProcessSprite(DObject *);
+extern void r_ProcessLight(DObject *);
+extern void r_ParticlePreFrame();
+extern void r_ProcessParticles(DObject *);
+extern void r_InitPolyGridDraw(); // native B2 0x2cd40 / SDK 0x2a190.
+extern void r_TermPolyGridDraw(); // native B2 0x2cd00 / SDK 0x2a150.
 extern void d3d_PolyGridPreFrame();
-extern void d3d_ProcessPolyGrid(LTObject *);
+extern void d3d_ProcessPolyGrid(DObject *);
 extern void d3d_LineSystemPreFrame();
-extern void d3d_ProcessLineSystem(LTObject *);
+extern void d3d_ProcessLineSystem(DObject *);
 
 // B2.1 table RVA 0x4e9a0; SDK 24.2a RVA 0x44990. Initted DWORDs begin at zero.
 ObjectHandler g_ObjectHandlers[10] =
@@ -35,7 +35,7 @@ ObjectHandler g_ObjectHandlers[10] =
     { 0, 0, 0, d3d_SpritePreFrame, d3d_ProcessSprite },
     { 0, 0, 0, 0, r_ProcessLight },
     { 0, 0, 0, 0, 0 },
-    { 0, 0, 0, d3d_ParticleSystemPreFrame, d3d_ProcessParticleSystem },
+    { 0, 0, 0, r_ParticlePreFrame, r_ProcessParticles },
     { r_InitPolyGridDraw, r_TermPolyGridDraw, 0, d3d_PolyGridPreFrame, d3d_ProcessPolyGrid },
     { 0, 0, 0, d3d_LineSystemPreFrame, d3d_ProcessLineSystem },
     { 0, 0, 0, 0, d3d_ProcessWorldModel }
@@ -252,7 +252,7 @@ RConVar g_ConVars[NUM_RCONVARS] =
     CV_I("DrawLineSystems", g_CV_DrawLineSystems, 1.0f),
     CV_I("ShowSplits", g_CV_ShowSplits, 0.0f),
     CV_I("ShadowLight", g_CV_ShadowLight, 0.0f),
-    CV_I("DynamicLight", g_CV_DynamicLight, 1.0f),
+    CV_I("DynamicLight_t", g_CV_DynamicLight, 1.0f),
     CV_I("FastLight", g_CV_FastLight, 0.0f),
     CV_I("LightModels", g_CV_LightModels, 1.0f),
     CV_IP("ModelFullbrite", &g_CV_ModelFullbrite, 1.0f),

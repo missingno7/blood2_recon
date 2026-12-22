@@ -21,7 +21,7 @@ struct ClassBindModule
 {
     void            *m_Unknown0;    // OURS: 8 bytes not referenced by classbind.cpp
     void            *m_Unknown4;
-    CBindModuleType *m_hModule;
+    __HBINDMODULE *m_hModule;
 	ClassDef	**m_pClassDefs;
 	int			m_nClassDefs;
 };
@@ -50,7 +50,7 @@ static void cb_VerifyClassDefProperties(ClassBindModule *pModule)
 
 // OURS (name and purpose): empty in both the Shogo 2.2 debug build and Blood II 2.1. In 2.1 the call
 // resolves to a shared one-byte 'ret' at 0x1a356 (identical empty COMDATs folded by the linker).
-static void cb_OnModuleLoaded(ClassBindModule *pModule)
+static void cb_ClearUserDataPointers(ClassBindModule *pModule)
 {
 }
 
@@ -58,7 +58,7 @@ static void cb_OnModuleLoaded(ClassBindModule *pModule)
 int cb_LoadModule(char *pModuleName, void *pServerDE, HCLASSMODULE *phModule, int *version)
 {
 	ClassBindModule *pModule;
-    CBindModuleType *hModule;
+    __HBINDMODULE *hModule;
 	ObjectDLLSetupFn theFunction;
 	int status;
 	
@@ -88,7 +88,7 @@ int cb_LoadModule(char *pModuleName, void *pServerDE, HCLASSMODULE *phModule, in
 
 	// Verify all properties!
 	cb_VerifyClassDefProperties(pModule);
-    cb_OnModuleLoaded(pModule);
+    cb_ClearUserDataPointers(pModule);
 
 	*phModule = pModule;
 	return CB_NOERROR;

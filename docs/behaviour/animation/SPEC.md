@@ -140,7 +140,7 @@ With a current shell, packets and active prediction precede PreUpdate and Update
 After transition handling, count ≤1 forces cursor, fraction and current time to zero and returns without processing any string. A normal one-key non-loop never completes. For count ≥2 use the last key timestamp E, independent of the stored length L used on the wire. Save previous time and add delta as uint32. A held pose can stay indefinitely.
 
 - `src/engine/models/animtracker.cpp::trk_ScanToKeyFrame S 0x118b, C 0x11e0`
-- `src/engine/models/model_construct.cpp::model_LoadAnimation S 0x1424d, C 0x36d60`
+- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
 
 <a id="t12"></a>
 
@@ -199,7 +199,7 @@ SetCurTime without transition first zeroes both times and indices and points bot
 
 The loader makes each file key type 0. For type 0, call the tracker string function only for nonempty text and a non-null function, independently of DOCALLBACKS. This happens after updating the clock but before choosing the new pair, advancing the cursor, wrapping or calculating the new fraction. Type 1 only invokes its own non-null callback if bit 4 is set. Other types do nothing. A node query in a callback can see the previous pose.
 
-- `src/engine/models/model_construct.cpp::model_LoadAnimation S 0x1424d`
+- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d`
 - `src/engine/models/animtracker.cpp::trk_ProcessKey S 0x12b2, C 0x1380`
 - `src/engine/models/animtracker.cpp::trk_ScanToKeyFrame S 0x118b`
 
@@ -306,7 +306,7 @@ GetNextModelNode starts from INVALID_MODEL_NODE (unsigned −1), increments to 0
 
 Read each 0x1c position/quaternion record raw. Use a + (b−a) × t componentwise. Compute raw quaternion dot, negate the second quaternion and dot when negative. If 1−dot > 0.00001f use weights sin((1−t)ω)/sin ω and sin(tω)/sin ω with ω=acos(dot), otherwise 1−t and t. Convert the result with the transposed formula using 2 / squared norm. Different input magnitudes affect in-between angles and muzzle arcs.
 
-- `src/engine/models/model_construct.cpp::model_LoadAnimNode_36f60 S 0x14417`
+- `src/engine/models/model_construct.cpp::model_LoadAnimNode S 0x14417`
 - `src/engine/models/model_ops.cpp::model_GetNodeTransform S 0x14f57, C 0x382f0`
 - `src/engine/core/impl_common.cpp::quat_Slerp S 0xf939`
 - `src/engine/models/model_ops.cpp::quat_ConvertToMatrixTransposed S 0x14e40`
@@ -324,9 +324,9 @@ Use tracker A and B animation tables for the requested index. Seed identity unle
 
 ### P05 · Bulk transform array
 
-model_MakeTransforms starts at identity and the two embedded roots. Write parent × interpolated local in preorder, recurse children in A order with matching B children, then for bit 4 postmultiply only this node's output by linearly interpolated A/B diagonal scale and shift. Children keep the unadjusted parent. This path uses both frame keys even on flagged cross-clip nodes. [M, non-strict S MatMul 0x8670]
+model_CreateTransforms starts at identity and the two embedded roots. Write parent × interpolated local in preorder, recurse children in A order with matching B children, then for bit 4 postmultiply only this node's output by linearly interpolated A/B diagonal scale and shift. Children keep the unadjusted parent. This path uses both frame keys even on flagged cross-clip nodes. [M, non-strict S MatMul 0x8670]
 
-- `src/engine/models/model_ops.cpp::model_MakeTransforms S 0x14b68, C 0x37870`
+- `src/engine/models/model_ops.cpp::model_CreateTransforms S 0x14b68, C 0x37870`
 - `src/engine/models/model_ops.cpp::model_RecurseAndCreateTransforms S 0x14baf, C 0x37940`
 
 <a id="p06"></a>
@@ -463,8 +463,8 @@ Client render initialization binds r_ProcessAttachment. During visibility traver
 
 - `src/engine/rendering/render.cpp::r_InitRenderStruct C 0x44e50`
 - `src/engine/rendering/render.cpp::r_ProcessAttachment C 0x44450`
-- `src/renderer/common/world_visibility.cpp::r_ProcessObjectAttachments D 0x3f370, F 0x246f0, R 0x34ec0, W 0x20f30`
-- `src/renderer/common/world_visibility.cpp::r_DrawBspPrepass D 0x3f820, R 0x35350`
+- `src/renderer/common/world_visibility.cpp::r_ProcessObject D 0x3f370, F 0x246f0, R 0x34ec0, W 0x20f30`
+- `src/renderer/common/world_visibility.cpp::r_DrawBSP D 0x3f820, R 0x35350`
 - `src/renderer/common/world_visibility.cpp::r_VLTagPolies D 0x40340, F 0x24980, R 0x35f20, W 0x211d0`
 
 ## Animation dimensions and collision
@@ -476,7 +476,7 @@ Client render initialization binds r_ProcessAttachment. During visibility traver
 Animation records are zeroed before load. With at least one key set each half-extent to max(−first.min, first.max) on that axis. Optional AnimDims overrides with one 12-byte vector per animation in order. Other key boxes do not resize a running body. Animation radius separately uses the larger length of animation min and max. A clip lacking AnimDims can still supply usable bounds.
 
 - `src/engine/models/model_construct.cpp::model_InternalLoad S 0x13906, C 0x361e0`
-- `src/engine/models/model_construct.cpp::model_LoadAnimation S 0x1424d, C 0x36d60`
+- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
 
 <a id="d02"></a>
 
@@ -654,7 +654,7 @@ Requires output, offset and rotation, normalizes rotation, limits handle allocat
 
 `src/game/client_replication.cpp::capture_client_objects` · `src/client/object_scene.cpp::append_client_models` · `src/game/local_presentation.cpp::LocalPresentation::publish`
 
-LocalPresentation refreshes before publishing. The fork captures an existing pose, parent and resolved bit. append_client_models hides unresolved links and submits stored poses. Add the r_ProcessObjectAttachments ordering to client traversal, with independent pose evaluation and per-pass child submission guards.
+LocalPresentation refreshes before publishing. The fork captures an existing pose, parent and resolved bit. append_client_models hides unresolved links and submits stored poses. Add the r_ProcessObject ordering to client traversal, with independent pose evaluation and per-pass child submission guards.
 
 **22. [T08 · Loop bit](#t08) · divergent**
 
@@ -732,7 +732,7 @@ compose_rotation normalizes a Hamilton product, bypassing extraction. Port quat_
 
 `src/engine/model.cpp::read_model`
 
-read_model requires AnimDims and rejects negative dimensions. Implement the model_LoadAnimation fallback before optional override in model_InternalLoad, preserving checks for malformed records.
+read_model requires AnimDims and rejects negative dimensions. Implement the model_LoadAnim fallback before optional override in model_InternalLoad, preserving checks for malformed records.
 
 **35. [A06 · Client access to links](#a06) · missing**
 

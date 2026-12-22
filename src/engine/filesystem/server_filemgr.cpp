@@ -26,8 +26,8 @@
 #define ILTStream       DStream
 #define LTFindInfo      DFindInfo
 #define ResTree         ServerFileTree
-#define HHashIterator   __hhashiterator
-#define HHashElement    __hhashelement
+#define HHashIterator   __HHASHITERATOR
+#define HHashElement    __HHASHELEMENT
 #define uint32          DDWORD
 #define MAX_FILETREES_TO_SEARCH 30
 

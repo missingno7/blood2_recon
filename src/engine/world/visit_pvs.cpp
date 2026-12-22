@@ -25,8 +25,8 @@ struct VisitPVSRequest
     D_WORD m_VisitCode;
 };
 
-VisitPVSRequest *g_pCurVisitRequest;
-DObject **g_pVisBufEnd;
+VisitPVSRequest *g_pVisitPVSRequest;
+DObject **g_pMaxStackPos;
 
 void DummyIterateObject(DObject *pObject, void *pUser)
 {
@@ -52,20 +52,20 @@ struct VisitFastNodeView
     VisitFastNodeView *m_Sides[2];
 };
 
-static DDWORD g_VisBitPos;
-static BYTE *g_pVisBits;
+static DDWORD g_TraverseBit;
+static BYTE *g_TraverseData;
 
-static inline BYTE pv_ReadVisBit()
+static inline BYTE ReadTraverseBit()
 {
     BYTE bit;
-    bit = (BYTE)((1 << (g_VisBitPos & 7)) & g_pVisBits[g_VisBitPos >> 3]);
-    g_VisBitPos++;
+    bit = (BYTE)((1 << (g_TraverseBit & 7)) & g_TraverseData[g_TraverseBit >> 3]);
+    g_TraverseBit++;
     return bit;
 }
 
 // Names pNewList, pTempObjects, and nNewList are attested by Shogo Linux ELF
 // local symbols in RecurseAndCallback; the pv_ helper names remain OURS.
-static inline DObject **pv_ClipBack(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
+static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
 {
     DObject **pOut;
     float distance; // OURS local name; staged plane distance is guided by named Shogo helpers.
@@ -73,11 +73,11 @@ static inline DObject **pv_ClipBack(DPlane *pPlane, DObject **pObjects, int nObj
     if(bAppend)
         pOut += nObjects;
     *pnOut = 0;
-    if(pOut + nObjects >= g_pVisBufEnd)
+    if(pOut + nObjects >= g_pMaxStackPos)
         return pOut;
     while(nObjects--)
     {
-        if((*pObjects)->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
         {
             distance = DIST_TO_PLANE((*pObjects)->m_Pos, *pPlane);
             if(distance < (*pObjects)->m_Radius)
@@ -91,17 +91,17 @@ static inline DObject **pv_ClipBack(DPlane *pPlane, DObject **pObjects, int nObj
     return pOut;
 }
 
-static inline DObject **pv_ClipFront(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut)
+static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut)
 {
     DObject **pOut;
     float distance; // OURS local name; staged plane distance is guided by named Shogo helpers.
     pOut = pObjects;
     *pnOut = 0;
-    if(pObjects + nObjects >= g_pVisBufEnd)
+    if(pObjects + nObjects >= g_pMaxStackPos)
         return pOut;
     while(nObjects--)
     {
-        if((*pObjects)->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+        if((*pObjects)->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
         {
             distance = DIST_TO_PLANE((*pObjects)->m_Pos, *pPlane);
             if(distance > -(*pObjects)->m_Radius)
@@ -115,7 +115,7 @@ static inline DObject **pv_ClipFront(DPlane *pPlane, DObject **pObjects, int nOb
     return pOut;
 }
 
-static inline void pv_VisitNode(VisitFastNodeView *pNode, DObject **pObjects, int nObjects)
+static inline void RecurseAndCallback(VisitFastNodeView *pNode, DObject **pObjects, int nObjects)
 {
     static DObject **pNewList;
     static DObject **pTempObjects;
@@ -124,29 +124,29 @@ static inline void pv_VisitNode(VisitFastNodeView *pNode, DObject **pObjects, in
     BOOL bBackVis;
     for(;;)
     {
-        g_pCurVisitRequest->m_AddObjects((FastNode_t *)pNode, pObjects, nObjects);
-        if(pNode->m_pNode->m_pLeaf && pv_ReadVisBit())
+        g_pVisitPVSRequest->m_AddObjects((FastNode_t *)pNode, pObjects, nObjects);
+        if(pNode->m_pNode->m_pLeaf && ReadTraverseBit())
         {
-            g_pCurVisitRequest->m_LeafCallback(pNode->m_pNode->m_pLeaf, g_pCurVisitRequest->m_pUserData);
+            g_pVisitPVSRequest->m_LeafCallback(pNode->m_pNode->m_pLeaf, g_pVisitPVSRequest->m_pUserData);
             pTempObjects = pObjects;
             while(nObjects--)
             {
                 pObject = *pTempObjects;
-                if(pObject->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+                if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
                 {
-                    pObject->m_WTFrameCode = g_pCurVisitRequest->m_VisitCode;
-                    g_pCurVisitRequest->m_ObjectCallback(*pTempObjects, g_pCurVisitRequest->m_pUserData);
+                    pObject->m_WTFrameCode = g_pVisitPVSRequest->m_VisitCode;
+                    g_pVisitPVSRequest->m_ObjectCallback(*pTempObjects, g_pVisitPVSRequest->m_pUserData);
                 }
                 ++pTempObjects;
             }
             nObjects = 0;
         }
         bBackVis = pNode->m_Sides[1]->m_pNode->m_Flags & 8;
-        if((pNode->m_Sides[0]->m_pNode->m_Flags & 8) && pv_ReadVisBit())
+        if((pNode->m_Sides[0]->m_pNode->m_Flags & 8) && ReadTraverseBit())
         {
-            pNewList = pv_ClipBack(pNode->m_pNode->m_pPlane, pObjects, nObjects, &nNewList, bBackVis);
+            pNewList = GetBacksideObjects(pNode->m_pNode->m_pPlane, pObjects, nObjects, &nNewList, bBackVis);
             if(bBackVis)
-                pv_VisitNode(pNode->m_Sides[0], pNewList, nNewList);
+                RecurseAndCallback(pNode->m_Sides[0], pNewList, nNewList);
             else
             {
                 pObjects = pNewList;
@@ -155,9 +155,9 @@ static inline void pv_VisitNode(VisitFastNodeView *pNode, DObject **pObjects, in
                 continue;
             }
         }
-        if(bBackVis && pv_ReadVisBit())
+        if(bBackVis && ReadTraverseBit())
         {
-            pObjects = pv_ClipFront(pNode->m_pNode->m_pPlane, pObjects, nObjects, &nObjects);
+            pObjects = GetFrontsideObjects(pNode->m_pNode->m_pPlane, pObjects, nObjects, &nObjects);
             pNode = pNode->m_Sides[1];
             continue;
         }
@@ -179,8 +179,8 @@ void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
         pObject = (DObject *)pCur->m_pData;
         if(pObject->sd)
             break;
-        if(ppObjects < g_pVisBufEnd &&
-           pObject->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+        if(ppObjects < g_pMaxStackPos &&
+           pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
         {
             ppObjects[nObjects] = pObject;
             nObjects++;
@@ -199,9 +199,9 @@ void AddServerObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
     for(pCur = pHead->m_pNext; pCur != pHead; pCur = pCur->m_pNext)
     {
         pObject = (DObject *)pCur->m_pData;
-        if(!pObject->sd || ppObjects >= g_pVisBufEnd)
+        if(!pObject->sd || ppObjects >= g_pMaxStackPos)
             break;
-        if(pObject->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+        if(pObject->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
         {
             ppObjects[nObjects] = pObject;
             nObjects++;
@@ -219,8 +219,8 @@ void VisitPVS(VisitPVSRequest *pRequest)
     DDWORD iList;
     DDWORD iNode;
     int i;
-    g_pVisBufEnd = &objectBuffer[5000];
-    g_pCurVisitRequest = pRequest;
+    g_pMaxStackPos = &objectBuffer[5000];
+    g_pVisitPVSRequest = pRequest;
     if(pRequest->m_pViewNode && pRequest->m_pViewNode->m_nLeafLists > 0)
     {
         for(iList = 0; iList < pRequest->m_pViewNode->m_nLeafLists; ++iList)
@@ -234,9 +234,9 @@ void VisitPVS(VisitPVSRequest *pRequest)
                 if(!pRequest->m_PortalTest((UserPortal_t *)pPortal))
                     continue;
             }
-            g_pVisBits = pList->m_pList;
-            g_VisBitPos = 0;
-            pv_VisitNode((VisitFastNodeView *)((WorldBsp *)pRequest->m_pWorldBsp)->m_FastRoot, objectBuffer, 0);
+            g_TraverseData = pList->m_pList;
+            g_TraverseBit = 0;
+            RecurseAndCallback((VisitFastNodeView *)((WorldBsp *)pRequest->m_pWorldBsp)->m_FastRoot, objectBuffer, 0);
         }
     }
     else

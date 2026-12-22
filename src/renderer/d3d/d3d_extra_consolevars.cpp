@@ -31,13 +31,12 @@ int g_bGammaInitted;
 float g_CurrentGamma;
 int g_bFogInitted;
 int g_CurrentFogEnable;
-int ours_FogCacheR52b30;
-int ours_FogCacheG52b34;
-int ours_FogCacheB52b38;
+int g_CurrentFogColor[3];    // red, green, blue
 float g_CurrentFogNearZ;
 float g_CurrentFogFarZ;
 float g_fFogColor[3];   // stores at +0,+4,+8
-float ours_FogDerivedValues52bb0[4];        // stores at +0,+4,+8,+0xc
+float g_SpriteFogFactor[3];
+float g_FogDistance;
 int g_bMipmapBiasInitted;
 float g_CurrentMipmapBias;
 int g_bDitherInitted;
@@ -83,9 +82,9 @@ void r_ReadExtraConsoleVariables()
 
     if (!g_bFogInitted ||
         g_CurrentFogEnable != g_CV_FogEnable ||
-        ours_FogCacheR52b30 != g_CV_FogR ||
-        ours_FogCacheG52b34 != g_CV_FogG ||
-        ours_FogCacheB52b38 != g_CV_FogB ||
+        g_CurrentFogColor[0] != g_CV_FogR ||
+        g_CurrentFogColor[1] != g_CV_FogG ||
+        g_CurrentFogColor[2] != g_CV_FogB ||
         fabs(g_CurrentFogNearZ - g_CV_FogNearZ) > 0.001f ||
         fabs(g_CurrentFogFarZ - g_CV_FogFarZ) > 0.001f)
     {
@@ -105,15 +104,15 @@ void r_ReadExtraConsoleVariables()
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_FogFarZ);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
 
-        ours_FogDerivedValues52bb0[0] = (g_fFogColor[0] - 0.5f) * 2.0f * 255.0f;
-        ours_FogDerivedValues52bb0[1] = (g_fFogColor[1] - 0.5f) * 2.0f * 255.0f;
-        ours_FogDerivedValues52bb0[2] = (g_fFogColor[2] - 0.5f) * 2.0f * 255.0f;
-        ours_FogDerivedValues52bb0[3] = g_CV_FogFarZ - g_CV_FogNearZ;
+        g_SpriteFogFactor[0] = (g_fFogColor[0] - 0.5f) * 2.0f * 255.0f;
+        g_SpriteFogFactor[1] = (g_fFogColor[1] - 0.5f) * 2.0f * 255.0f;
+        g_SpriteFogFactor[2] = (g_fFogColor[2] - 0.5f) * 2.0f * 255.0f;
+        g_FogDistance = g_CV_FogFarZ - g_CV_FogNearZ;
 
         g_CurrentFogEnable = g_CV_FogEnable;
-        ours_FogCacheR52b30 = g_CV_FogR;
-        ours_FogCacheG52b34 = g_CV_FogG;
-        ours_FogCacheB52b38 = g_CV_FogB;
+        g_CurrentFogColor[0] = g_CV_FogR;
+        g_CurrentFogColor[1] = g_CV_FogG;
+        g_CurrentFogColor[2] = g_CV_FogB;
         g_CurrentFogNearZ = g_CV_FogNearZ;
         g_CurrentFogFarZ = g_CV_FogFarZ;
         g_bFogInitted = 1;

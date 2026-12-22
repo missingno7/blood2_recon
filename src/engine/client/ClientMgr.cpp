@@ -186,7 +186,7 @@ public:
 
 #include "consolecommands.h"
 
-// Console variables (OURS: names after the engine variable table entries).
+// Console variables (names: the Shogo Linux engine variable table, otherwise OURS after its entries).
 extern int		g_ScreenWidth;					// Client.exe 0x487798 "ScreenWidth" (A) name
 extern int		g_ScreenHeight;					// Client.exe 0x48779c "ScreenHeight" (A) name
 extern int		g_CV_ForceConsole;				// Client.exe 0x49025c "ForceConsole"
@@ -194,12 +194,12 @@ extern int		g_CV_FullLightScale;			// Client.exe 0x490280 "FullLightScale" (A) n
 extern int		g_ClientSleepMS;				// Client.exe 0x4902bc "ClientSleepMS" (A) name
 extern int		g_bMusicEnable;					// Client.exe 0x48780c "MusicEnable" (A) name
 extern int		g_bSoundEnable;					// Client.exe 0x487810 "SoundEnable" (A) name
-extern int		g_CV_ShowFrameRate;				// Client.exe 0x4902e8 "ShowFrameRate"
+extern int		g_bShowFPSCount;				// Client.exe 0x4902e8 "ShowFrameRate"
 extern float	g_CV_MaxFPS;					// Client.exe 0x490268 "MaxFPS"
-extern int		g_bSoundShowCounts;				// Client.exe 0x4902d4 "DebugNumSounds" (A) name
+extern int		g_bDebugNumSounds;				// Client.exe 0x4902d4 "DebugNumSounds" (A) name
 #include "render_hooks.h"
 #include "engine_vars.h"
-extern float	g_CV_FarZ;						// Client.exe 0x487790 "FarZ" (A) name
+extern float	g_FarZ;						// Client.exe 0x487790 "FarZ" (A) name
 
 // Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
 extern DDWORD g_Ticks_Total;					// Client.exe 0x48f6d4
@@ -242,7 +242,7 @@ void		TermErrorLog();														// 0x23290 (S)
 #include "effects.h"
 void		vid_Term();															// 0x1d5e0 (OURS: name; the Smacker glue)
 BOOL		vid_Init();															// 0x1d5a0 (OURS: name)
-int			input_GetManager(InputMgr **ppMgr);									// 0x2fd90 (S)
+int			input_GetManager(InputMgr_t **ppMgr);									// 0x2fd90 (S)
 int			music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr);			// 0x3e7e0 (S)
 void		cm_FreeSharedTextures(CClientMgr *pClientMgr);						// 0x20c0 (S)
 #include "clientmgr_utils.h"
@@ -461,7 +461,7 @@ void CClientMgr::TermClientShellDE()
 
 	if(m_hShellModule)
 	{
-		sb_UnloadShellModule(m_hShellModule);
+		sb_UnloadModule(m_hShellModule);
 		m_hShellModule = DNULL;
 	}
 
@@ -941,12 +941,12 @@ DRESULT CClientMgr::Update()
 		dsi_ClearKeyUps();
 	}
 
-	if(g_CV_ShowFrameRate)
+	if(g_bShowFPSCount)
 	{
 		con_Printf(CONRGB(100,100,255), 0, "FPS: %.2f", m_FPSTracker.GetRate());
 	}
 
-	if(g_CV_ShowMemStats)
+	if(g_bShowMemStats)
 	{
 		con_WhitePrintf("Memory allocated: %dk", dm_GetBytesAllocated() / 1000);
 		con_WhitePrintf("Number of allocations: %d", dm_GetNumAllocations());
@@ -1002,8 +1002,8 @@ void CClientMgr::ShowDrawSurface(int bDrawConsole)
 	{
 	if(m_DemoMgr.IsConsoleUp())
 			con_Draw();
-		else if(g_CV_NumConsoleLines > 0)
-			con_DrawSmall(g_CV_NumConsoleLines);
+		else if(g_nConsoleLines > 0)
+			con_DrawSmall(g_nConsoleLines);
 	}
 
 	if(g_Render.m_bInitted)
@@ -1043,7 +1043,7 @@ void CClientMgr::UpdateAllSounds(float fFrameTime)
 
 	SOUNDMGR(this)->Update();
 
-	if(g_bSoundShowCounts)
+	if(g_bDebugNumSounds)
 	{
 		con_Printf(CONRGB(0,0,255), 0, "Sounds: playing:%d, heard:%d", SOUNDMGR(this)->m_dwNumSoundInstances,
 			SOUNDMGR(this)->m_nNumSoundsHeard);
@@ -1420,7 +1420,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 		pDesc->m_Rect.bottom = pCamera->m_Bottom;
 	}
 
-	pDesc->m_FarZ = g_CV_FarZ;
+	pDesc->m_FarZ = g_FarZ;
 
 	VEC_COPY(pDesc->m_Unknown38, pClientMgr->m_vUnk26C);
 	VEC_COPY(pDesc->m_Unknown44, pClientMgr->m_vUnk260);

@@ -323,12 +323,12 @@ case WM_KEYDOWN:
 	{
 		if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) &&
 			(GetAsyncKeyState(VK_CONTROL) & 0x8000))
-			g_CV_NumConsoleLines = 0;
+			g_nConsoleLines = 0;
 		else if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
-			++g_CV_NumConsoleLines;
+			++g_nConsoleLines;
 		else if (GetAsyncKeyState(VK_CONTROL) & 0x8000)
 		{
-			--g_CV_NumConsoleLines;
+			--g_nConsoleLines;
 		}
 		else
 		{
@@ -342,10 +342,10 @@ case WM_KEYDOWN:
 			}
 		}
 
-		if (g_CV_NumConsoleLines < 0)
-			g_CV_NumConsoleLines = 0;
-		else if (g_CV_NumConsoleLines > 90)
-			g_CV_NumConsoleLines = 90;
+		if (g_nConsoleLines < 0)
+			g_nConsoleLines = 0;
+		else if (g_nConsoleLines > 90)
+			g_nConsoleLines = 90;
 		return 0;
 	}
 

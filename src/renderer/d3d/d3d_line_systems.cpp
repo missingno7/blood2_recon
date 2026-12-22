@@ -47,8 +47,8 @@ typedef char OursLineObjectScaleOffset[(offsetof(LineSystem_t,m_Scale)==0x54)?1:
 typedef char OursLineObjectListOffset[(offsetof(LineSystem_t,m_pLines)==0x170)?1:-1];
 
 struct OursLineObjectLink { DLink m_Link; LineSystem_t *m_pObject; };
-typedef char OursLineViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
-typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
+typedef char OursLineViewMatrixOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:-1];
+typedef char OursLineViewProjectionOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
 
 struct RTexture_t;
 DLink g_LineSystems;           // B2 RVA 0x536c0
@@ -110,10 +110,10 @@ void r_DrawLineSystems()
 {
     DLink *pLink;
     if(g_LineSystems.m_pNext==&g_LineSystems) return;
-    if(g_pBoundTextures[g_NormalTextureStage])
+    if(g_CurTex[g_NormalTextureStage])
     {
         g_pD3DDevice->SetTexture(0,0);
-        g_pBoundTextures[g_NormalTextureStage]=0;
+        g_CurTex[g_NormalTextureStage]=0;
     }
     if(g_CV_FogEnable)
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,0);
@@ -124,7 +124,7 @@ void r_DrawLineSystems()
         DLink *pNext=pLink->m_pNext;
         OursLineObjectLink *pEntry=(OursLineObjectLink *)pLink->m_pData;
         r_DrawLineSystem(pEntry->m_pObject);
-        sb_Free(&g_ObjectBank,pEntry);
+        sb_Free(&g_ObjectDrawBank,pEntry);
         pLink=pNext;
     }
     dl_TieOff(&g_LineSystems);

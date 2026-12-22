@@ -34,7 +34,7 @@ class CSoundInstance;
 
 
 // FileIdentifier_t and the client file manager structures come from the client file manager header (AVP2
-// soundbuffer.h includes client_filemgr.h for FileIdentifier and cf_OpenFileIdent). OURS: reached through the
+// soundbuffer.h includes client_filemgr.h for FileIdentifier and cf_OpenFileIdentifier). OURS: reached through the
 // dormant reconstructed header in recon/engine/include/client_filemgr (relative include).
 #include "client_filemgr_lt1.h"
 
@@ -201,7 +201,7 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     m_pFileIdent = &fileIdent;
     m_dwFlags = dwFlags | SOUNDBUFFERFLAG_TOUCHED;
 
-    pFileStream = cf_OpenFileIdent(g_pClientMgr->m_hFileMgr, m_pFileIdent);
+    pFileStream = cf_OpenFileIdentifier(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!pFileStream)
     {
         if (g_DebugLevel >= 2)
@@ -291,7 +291,7 @@ DRESULT CSoundBuffer::Reload()
     if (!m_pFileIdent)
         return LT_ERROR;
 
-    pFileStream = cf_OpenFileIdent(g_pClientMgr->m_hFileMgr, m_pFileIdent);
+    pFileStream = cf_OpenFileIdentifier(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!pFileStream)
     {
         if (g_DebugLevel >= 2)
@@ -501,7 +501,7 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
 
     m_pFileIdent = &fileIdent;
     m_dwFlags = dwFlags;                    // no SOUNDBUFFERFLAG_TOUCHED here (Client.exe 0x5e170)
-    m_pStream = cf_OpenFileIdent(g_pClientMgr->m_hFileMgr, m_pFileIdent);
+    m_pStream = cf_OpenFileIdentifier(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!m_pStream)
     {
         if (g_DebugLevel >= 2)
@@ -601,7 +601,7 @@ DRESULT CStreamingSoundBuffer::Reload()
     if (!m_pFileIdent)
         return LT_ERROR;
 
-    m_pStream = cf_OpenFileIdent(g_pClientMgr->m_hFileMgr, m_pFileIdent);
+    m_pStream = cf_OpenFileIdentifier(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!m_pStream)
     {
         if (g_DebugLevel >= 2)

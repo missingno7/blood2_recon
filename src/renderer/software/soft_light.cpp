@@ -14,10 +14,10 @@
 #include "r_lit_polys.h"
 #include "ours_light_poly_bounds.h"
 
-void r_ProcessLight(LTObject *pObject)
+void r_ProcessLight(DObject *pObject)
 {
     CountAdder profile(g_pSceneDesc->m_pTicks_Lighting);
-    DynamicLight *pLight = (DynamicLight *)pObject;
+    DynamicLight_t *pLight = (DynamicLight_t *)pObject;
     Node_t *pending[1000];
     Node_t **pPending;
     Node_t *pNode;
@@ -25,8 +25,8 @@ void r_ProcessLight(LTObject *pObject)
     if(!g_CV_DynamicLight || (pLight->m_Flags & 0x80))
         return;
 
-    if(!(pLight->m_Flags & 0x20) && g_nNumObjectDynamicLights < 0x28)
-        g_ObjectDynamicLights[g_nNumObjectDynamicLights++] = pLight;
+    if(!(pLight->m_Flags & 0x20) && g_nVisibleLights < 0x28)
+        g_VisibleLights[g_nVisibleLights++] = pLight;
 
     pPending = pending;
     pNode = g_pWorldBsp->m_pDrawRoot;
@@ -45,11 +45,11 @@ void r_ProcessLight(LTObject *pObject)
         planeDistance += pPlane->m_Normal.z * pLight->m_Pos.z;
         planeDistance -= pPlane->m_Dist;
 
-        if(planeDistance < -pLight->m_Radius)
+        if(planeDistance < -pLight->m_LightRadius)
         {
             pNode = pNode->m_Sides[0];
         }
-        else if(planeDistance > pLight->m_Radius)
+        else if(planeDistance > pLight->m_LightRadius)
         {
             pNode = pNode->m_Sides[1];
         }
@@ -64,8 +64,8 @@ void r_ProcessLight(LTObject *pObject)
             {
                 if(!pPoly->m_pLightLinks)
                 {
-                    LitPoly *pLit;
-                    if((pLit = (LitPoly *)sb_Allocate(&g_LitPolyBank)) != 0)
+                    LitPoly_t *pLit;
+                    if((pLit = (LitPoly_t *)sb_Allocate(&g_LitPolyBank)) != 0)
                     {
                         pLit->m_pPoly = pPoly;
                         pLit->m_pNext = g_LitPolyHead;

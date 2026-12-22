@@ -192,7 +192,7 @@ Evidence [F295](#f295) [F299](#f299) [F096](#f096) [F097](#f097) [F111](#f111) [
 
 #### P27 Refresh and rounding
 
-Read all cached handles in order at renderer init, before rebinding shared textures if initialized and at r_InitFrame after d3d_SetFPState. Missing float reads zero. Prefer integer link using x87 FISTP with current rounding control, normally nearest ties to even. FP setup clears precision bits 0x0300 and leaves rounding control unchanged. Else write float link. Call extra reader, then when g_bFogDisabled is set zero g_CV_LightMap, actually linked to LightMap. Soft extra reader is empty. Soft init setting this override after first read and soft r_InitFrame internals are unverified.
+Read all cached handles in order at renderer init, before rebinding shared textures if initialized and at r_InitFrame after d3d_SetFPState. Missing float reads zero. Prefer integer link using x87 FISTP with current rounding control, normally nearest ties to even. FP setup clears precision bits 0x0300 and leaves rounding control unchanged. Else write float link. Call extra reader, then when g_bSoftware is set zero g_CV_LightMap, actually linked to LightMap. Soft extra reader is empty. Soft init setting this override after first read and soft r_InitFrame internals are unverified.
 
 Evidence [F300](#f300) [F295](#f295) [F296?](#f296) [F293](#f293) [F294?](#f294) [F356](#f356) [F361](#f361) [F244](#f244) [F260](#f260) [F094](#f094) · OpenBlood2 [render](#ob-render)
 
@@ -372,21 +372,21 @@ Common binding evidence [F090](#f090) [F091](#f091) [F231](#f231)
 | `E.TransportDebug` | `g_TransportDebug` | `0` | `int`<br>level | transport log | Suppress messages when requested level exceeds value. Positive also reports connection teardown. | [F070](#f070) [F073](#f073) [F074](#f074) | [diag](#ob-diag) |
 | `E.ClientSleepMS` | `g_ClientSleepMS` | `0` | `int`<br>ms | client update | Pass the value as unsigned milliseconds to Win32 Sleep, including zero, before checking audio enables. Independent of MaxFPS. | [F251](#f251) [F092](#f092) | [pace](#ob-pace) |
 | `E.ShowTickCounts` | `g_ShowTickCounts` | `0` | `int`<br>>0, >2, >3, >4 | frame end | Show render, network, shell, server, sound and object ticks. Above 2 add model/sprite/particles/world models, above 3 lighting, above 4 movement details. | [F119](#f119) | [diag](#ob-diag) |
-| `E.ShowMemStats` | `g_CV_ShowMemStats` | `0` | `int`<br>nonzero, >0, >1 | frame end | Show allocated bytes/1000 and allocation count. Positive enables memory watches, >1 adds detail. | [F197](#f197) [F251](#f251) | [diag](#ob-diag) |
+| `E.ShowMemStats` | `g_bShowMemStats` | `0` | `int`<br>nonzero, >0, >1 | frame end | Show allocated bytes/1000 and allocation count. Positive enables memory watches, >1 adds detail. | [F197](#f197) [F251](#f251) | [diag](#ob-diag) |
 | `E.Prediction` | `g_bPrediction` | `0` | `int`<br>switch | move, rotation and update | Zero applies received poses immediately. Nonzero queues interpolation for existing nonteleport moves or nonsnap rotations with nonzero server period. See servernet, separate from player prediction. | [F198](#f198) [F199](#f199) [F200](#f200) | [predict](#ob-predict) |
 | `E.DebugStrings` | `g_bDebugStrings` | `0` | `long`<br>switch | string resource calls | Log format resource and FormatMessage errors. str_GetString is NOT_LINKED in both images. | [F105](#f105) | [diag](#ob-diag) |
 | `E.DebugPackets` | `g_bDebugPackets` | `0` | `int`<br>1, 2, >3 | receive | 1 prints new objects and removals, 2 prints per-object change flags, >3 logs update game time. | [F206](#f206) [F208](#f208) [F205](#f205) | [diag](#ob-diag) |
 | `E.DoExtraObjectStuff` | `g_bDoExtraObjectStuff` | `0` | `int`<br>no clamp seen | assignment only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
-| `E.DebugNumSounds` | `g_bSoundShowCounts` | `0` | `int`<br>switch | sound update | After valid enabled sound update print playing instance count and number heard. | [F252](#f252) | [diag](#ob-diag) |
-| `E.DebugSound` | `g_nSoundDebugLevel` | `0` | `int`<br>no clamp seen | assignment only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `E.DebugNumSounds` | `g_bDebugNumSounds` | `0` | `int`<br>switch | sound update | After valid enabled sound update print playing instance count and number heard. | [F252](#f252) | [diag](#ob-diag) |
+| `E.DebugSound` | `g_bDebugSound` | `0` | `int`<br>no clamp seen | assignment only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `E.ErrorLog` | `g_bErrorLog` | `0` | `int`<br>switch | startup and each print | Open once in wtc mode if enabled. Log only with value and handle, prefix dash and space, append newline. Later enabling alone cannot open a file. | [F191](#f191) [F190](#f190) | [log](#ob-log) |
 | `E.AlwaysFlushLog` | `g_bAlwaysFlushLog` | `0` | `int`<br>switch | logged line | Flush after each line when logging and open. | [F191](#f191) | [log](#ob-log) |
-| `E.ShowFrameRate` | `g_CV_ShowFrameRate` | `0` | `int`<br>switch | frame end | Display tracker rate as FPS with two decimals. | [F251](#f251) | [diag](#ob-diag) |
-| `E.NumConsoleLines` | `g_CV_NumConsoleLines` | `6` | `int`<br>key path 0..90 | present and key event | When full console is down draw small overlay only for positive count. Assignment itself has no clamp. Hotkeys edit global directly. | [F209](#f209) [F249](#f249) | [ui](#ob-ui) |
+| `E.ShowFrameRate` | `g_bShowFPSCount` | `0` | `int`<br>switch | frame end | Display tracker rate as FPS with two decimals. | [F251](#f251) | [diag](#ob-diag) |
+| `E.NumConsoleLines` | `g_nConsoleLines` | `6` | `int`<br>key path 0..90 | present and key event | When full console is down draw small overlay only for positive count. Assignment itself has no clamp. Hotkeys edit global directly. | [F209](#f209) [F249](#f249) | [ui](#ob-ui) |
 | `E.ScreenWidth` | `g_ScreenWidth` | `640` | `int`<br>pixels | mode build | Use as mode width, also directly written by ResizeScreen with retry. Does not itself restart. | [F177](#f177) [F255](#f255) | [mode](#ob-mode) |
 | `E.ScreenHeight` | `g_ScreenHeight` | `480` | `int`<br>pixels | mode build | Use as mode height, same retry rules as width. | [F177](#f177) [F255](#f255) | [mode](#ob-mode) |
 | `E.Software` | `g_bSoftware` | `0` | `int`<br>no clamp seen | assignment only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
-| `E.BitDepth` | `g_CV_BitDepth` | `16` | `int`<br>ignored here | mode build | Default mode writes literal 16 regardless of this storage. | [F255](#f255) | [mode](#ob-mode) |
+| `E.BitDepth` | `g_BitDepth` | `16` | `int`<br>ignored here | mode build | Default mode writes literal 16 regardless of this storage. | [F255](#f255) | [mode](#ob-mode) |
 | `E.MusicEnable` | `g_bMusicEnable` | `1` | `int`<br>switch | music init and client update | Zero refuses AppInitMusic. On enabled-state mismatch with valid manager set enabled then Pause(IMMEDIATE) or Resume. | [F243](#f243) [F251](#f251) [F011](#f011) [F012](#f012) | [audio](#ob-audio) |
 | `E.SoundEnable` | `g_bSoundEnable` | `1` | `int`<br>switch | client update | On mismatch with valid manager set enabled then pause or resume instances, after music check. | [F251](#f251) [F142](#f142) [F143](#f143) [F252](#f252) | [audio](#ob-audio) |
 | `E.AllowTimeout` | `g_CV_AllowTimeout` | `1` | `int`<br>switch | network update | Accumulate clamped network delta. Disconnect on receive wait > driver threshold (TCP and DPlay 120 s, local 1000000 s) only with caller permission and this switch. Either gate off resets wait. See servernet. | [F078](#f078) [F085](#f085) [F067](#f067) [F065](#f065) [F066](#f066) [F075](#f075) [F071](#f071) | [timeout](#ob-timeout) |
@@ -413,11 +413,11 @@ Common binding evidence [F090](#f090) [F091](#f091) [F231](#f231)
 | `E.LightTableRes` | `g_CV_LightTableRes` | `350.0` | `float`<br>world units | light table creation | Set all three block sizes and calculate reciprocals without zero guard. Pad each world bound by 300 and use trunc(span\*reciprocal)+1 per dimension, changing zero to one. | [F034](#f034) | [light](#ob-light) |
 | `E.LatencySim` | `g_CV_LatencySim` | `0.0` | `float`<br>seconds | send and network update | Queue when >.001 and release when accumulated counter >= current setting. Accumulate network delta clamped to 0.001..0.3 s. | [F078](#f078) [F072](#f072) | [net](#ob-net) |
 | `E.DropRate` | `g_CV_DropRate` | `0.0` | `float`<br>percent | eligible receipt | Only if >.0001 and bMaybeDrop. Drop if 100\*(rand/RAND_MAX) &lt; value, warn for local. No 100 clamp. | [F071](#f071) | [net](#ob-net) |
-| `E.FarZ` | `g_CV_FarZ` | `10000.0` | `float`<br>world units | scene submission | Copy float to scene far plane. No truncation or positivity check at assignment. | [F261](#f261) | [far](#ob-far) |
+| `E.FarZ` | `g_FarZ` | `10000.0` | `float`<br>world units | scene submission | Copy float to scene far plane. No truncation or positivity check at assignment. | [F261](#f261) | [far](#ob-far) |
 | `E.LODScale` | `g_fLodScale` | `1.0` | `float`<br>float | assignment and renderer refresh | Client console key also feeds renderer LodScale. No separate direct engine reader identified. | [F328](#f328) | [model](#ob-model) |
-| `E.DebugMaxDims` | `g_CV_DebugMaxDims` | `3000.0` | `float`<br>world units | server dimensions change | Print warning if any new component exceeds value. No absolute value or size clamp here. | [F057](#f057) | [diag](#ob-diag) |
+| `E.DebugMaxDims` | `g_DebugMaxDims` | `3000.0` | `float`<br>world units | server dimensions change | Print warning if any new component exceeds value. No absolute value or size clamp here. | [F057](#f057) | [diag](#ob-diag) |
 | `E.DebugMaxPos` | `g_DebugMaxPos` | `0.0` | `float`<br>positive world units | server move check | Warn when squared magnitude exceeds squared positive threshold. | [F267](#f267) | [diag](#ob-diag) |
-| `E.TimeScale` | `g_CV_TimeScale` | `1.0` | `float`<br>multiplier | server update | Compute (1/ServerFPS)\*TimeScale but overwrite with true delta clamped to 0.01..0.2 seconds before game time advances. No sustained gameplay multiplier. See servernet. | [F042](#f042) | [timescale](#ob-timescale) |
+| `E.TimeScale` | `g_ServerTimeScale` | `1.0` | `float`<br>multiplier | server update | Compute (1/ServerFPS)\*TimeScale but overwrite with true delta clamped to 0.01..0.2 seconds before game time advances. No sustained gameplay multiplier. See servernet. | [F042](#f042) | [timescale](#ob-timescale) |
 | `E.AckTimeout` | `g_CV_AckTimeout` | `1.5` | `float`<br>seconds | connection check | Nonlocal ack wait strictly above threshold counts as trouble. | [F069](#f069) | [net](#ob-net) |
 
 ### R · Renderer descriptors (95)
@@ -539,9 +539,9 @@ These names are created or queried outside the two descriptor lists. An absent h
 | `L.windowed` | `g_bRunWindowed` | `absent -> 0` | `text`<br>atoi == 1 | renderer init | Request windowed mode only for integer 1. D3D uses normal cooperation or exclusive fullscreen with mode set. | [F295](#f295) [F317](#f317) | [mode](#ob-mode) |
 | `L.SysMem` | `g_SysMem` | `absent -> 0` | `float to int`<br>truncate | renderer init | Store system-memory request. No further direct reader identified. | [F295](#f295) | [idle](#ob-idle) |
 | `L.pixeldouble` | `g_ScreenScaleX/Y` | `absent -> off` | `float`<br>nonzero | soft init | UNVERIFIED soft init sets both scales to 2 then divides dimensions by scales. | [F296?](#f296) | [force](#ob-force) |
-| `L.d3dmmx` | `g_bUseMMX` | `absent -> no request` | `float`<br>exactly 1 | soft init | UNVERIFIED soft init sets MMX flag first, skips d3drgb test. Downstream effect unresolved. | [F296?](#f296) | [force](#ob-force) |
-| `L.d3drgb` | `g_bUseRGB` | `absent -> no request` | `float`<br>exactly 1 | soft init | UNVERIFIED soft init sets RGB flag and page size 16 only if d3dmmx not 1. Downstream effect unresolved. | [F296?](#f296) | [force](#ob-force) |
-| `L.ForceMode` | `g_bShadows / g_bNoFullbrites / g_bLightmapping` | `absent -> detect` | `text`<br>case insensitive | special card check | After successful device identification PowerVR disables shadows and fullbrites, Permedia2 disables lightmapping and shadows. Else vendor 104C hex selects Permedia2, 1033 hex with device 46 or 2A hex selects PowerVR. | [F315](#f315) [F318](#f318) | [force](#ob-force) |
+| `L.d3dmmx` | `g_bSoftwareMMX` | `absent -> no request` | `float`<br>exactly 1 | soft init | UNVERIFIED soft init sets MMX flag first, skips d3drgb test. Downstream effect unresolved. | [F296?](#f296) | [force](#ob-force) |
+| `L.d3drgb` | `g_bSoftwareRGB` | `absent -> no request` | `float`<br>exactly 1 | soft init | UNVERIFIED soft init sets RGB flag and page size 16 only if d3dmmx not 1. Downstream effect unresolved. | [F296?](#f296) | [force](#ob-force) |
+| `L.ForceMode` | `g_bShadowCapable / g_bPowerVR / g_bLightmapCapable` | `absent -> detect` | `text`<br>case insensitive | special card check | After successful device identification PowerVR disables shadows and fullbrites, Permedia2 disables lightmapping and shadows. Else vendor 104C hex selects Permedia2, 1033 hex with device 46 or 2A hex selects PowerVR. | [F315](#f315) [F318](#f318) | [force](#ob-force) |
 
 ### K · Settings written by commands (6)
 
@@ -1301,7 +1301,7 @@ The server uses deadlines by connection phase including 5 and 30 seconds before 
 
 Vsync selects SDL presentation mode. No explicit TripleBuffer back-buffer count or retry setting identified.
 
-**Porting guidance** Retain the request as a preference and use the d3d_InitDevice fallback policy where the backend exposes it.
+**Porting guidance** Retain the request as a preference and use the r_PreInitializeDevice fallback policy where the backend exposes it.
 
 <a id="ob-world"></a>
 
@@ -1447,7 +1447,7 @@ No matching client sleep or priority control. FPS pacing acts at the end of the 
 
 Embedded palettes expand directly to RGBA. No SoftBrightScale threshold or indexed 32-ramp table found.
 
-**Porting guidance** For a software appearance mode port r_GetPaletteTable and d3d_UpdatePaletteRamps. Validate r_CalcRamps before treating the blue-channel substitution as authoritative.
+**Porting guidance** For a software appearance mode port r_GetPaletteTable and r_UpdateBrightScale. Validate r_CalcRamps before treating the blue-channel substitution as authoritative.
 
 <a id="ob-soft"></a>
 
@@ -1525,7 +1525,7 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f018"></a>F018 | `src/engine/console/console.cpp::CConCommandBox::Draw` | `C0x15dd0` | EXACT_MATCH |
 | <a id="f019"></a>F019 | `src/engine/console/console.cpp::CConCommandBox::OnKeyPress` | `C0x160e0` | EXACT_MATCH |
 | <a id="f020"></a>F020 | `src/engine/console/console.cpp::CConsole::CConsole` | `C? (L95-112 only)` | Unverified |
-| <a id="f021"></a>F021 | `src/engine/console/console.cpp::con_AddCommand` | `C0x16da0` | EXACT_MATCH |
+| <a id="f021"></a>F021 | `src/engine/console/console.cpp::con_AddCommandToList` | `C0x16da0` | EXACT_MATCH |
 | <a id="f022"></a>F022 | `src/engine/console/console.cpp::con_AllocateTextLines` | `C0x16230` | EXACT_MATCH |
 | <a id="f023"></a>F023 | `src/engine/console/console.cpp::con_CycleCommandsBack` | `C0x16740` | EXACT_MATCH |
 | <a id="f024"></a>F024 | `src/engine/console/console.cpp::con_CycleCommandsForward` | `C0x16780` | EXACT_MATCH |
@@ -1805,9 +1805,9 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f298"></a>F298 | `src/renderer/common/common_stuff.cpp::AddDebugMessage` | `D0x164c0,W0x4be0` | EXACT_MATCH |
 | <a id="f299"></a>F299 | `src/renderer/common/common_stuff.cpp::r_CreateConsoleVariables` | `D0x16500,W0x4c50` | EXACT_MATCH |
 | <a id="f300"></a>F300 | `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables` | `D0x16590,W0x4ce0` | EXACT_MATCH |
-| <a id="f301"></a>F301 | `src/renderer/common/common_stuff.cpp::d3d_StrUpper` | `D0x16620` | EXACT_MATCH |
-| <a id="f302"></a>F302 | `src/renderer/common/world_visibility.cpp::r_DrawBspPrepass` | `D0x3f820` | EXACT_MATCH |
-| <a id="f303"></a>F303 | `src/renderer/common/world_visibility.cpp::r_TagLeafObjects` | `D0x3f490,W0x24840` | EXACT_MATCH |
+| <a id="f301"></a>F301 | `src/renderer/common/common_stuff.cpp::r_Toupper` | `D0x16620` | EXACT_MATCH |
+| <a id="f302"></a>F302 | `src/renderer/common/world_visibility.cpp::r_DrawBSP` | `D0x3f820` | EXACT_MATCH |
+| <a id="f303"></a>F303 | `src/renderer/common/world_visibility.cpp::r_ProcessLeaf` | `D0x3f490,W0x24840` | EXACT_MATCH |
 | <a id="f304"></a>F304 | `src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves` | `D0x40720,W0x24c00` | EXACT_MATCH |
 | <a id="f305"></a>F305 | `src/renderer/common/world_visibility.cpp::r_VLTagPolies` | `D0x40340` | EXACT_MATCH |
 | <a id="f306"></a>F306 | `src/renderer/d3d/d3d_clippoly.cpp::d3d_GetPolyVertices` | `D0x8f20` | EXACT_MATCH |
@@ -1816,17 +1816,17 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f309"></a>F309 | `src/renderer/d3d/d3d_draw.cpp::r_ReallyDrawFlatPoly` | `D0x17dc0` | EXACT_MATCH |
 | <a id="f310"></a>F310 | `src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions` | `D0x19110` | EXACT_MATCH |
 | <a id="f311"></a>F311 | `src/renderer/d3d/d3d_drawstate.cpp::d3d_SetTextureStates2D` | `D0x16750` | EXACT_MATCH |
-| <a id="f312"></a>F312 | `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap` | `D0x361f0` | EXACT_MATCH |
+| <a id="f312"></a>F312 | `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData` | `D0x361f0` | EXACT_MATCH |
 | <a id="f313"></a>F313 | `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable` | `D0x369d0` | EXACT_MATCH |
 | <a id="f314"></a>F314 | `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables` | `D0x1bcf0` | EXACT_MATCH |
 | <a id="f315"></a>F315 | `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards` | `D0x1cd60` | EXACT_MATCH |
 | <a id="f316"></a>F316 | `src/renderer/d3d/d3d_init.cpp::d3d_GetDeviceCaps` | `D0x1c6e0` | EXACT_MATCH |
-| <a id="f317"></a>F317 | `src/renderer/d3d/d3d_init.cpp::d3d_InitDevice` | `D0x1d210` | EXACT_MATCH |
-| <a id="f318"></a>F318 | `src/renderer/d3d/d3d_init.cpp::d3d_IsConsoleVarString` | `D0x1cd10` | EXACT_MATCH |
+| <a id="f317"></a>F317 | `src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice` | `D0x1d210` | EXACT_MATCH |
+| <a id="f318"></a>F318 | `src/renderer/d3d/d3d_init.cpp::r_CheckCVar` | `D0x1cd10` | EXACT_MATCH |
 | <a id="f319"></a>F319 | `src/renderer/d3d/d3d_init.cpp::d3d_RenderCommand` | `D0x1cfb0` | EXACT_MATCH |
-| <a id="f320"></a>F320 | `src/renderer/d3d/d3d_init.cpp::d3d_SetDefaultRenderStates` | `D0x1c9e0` | EXACT_MATCH |
-| <a id="f321"></a>F321 | `src/renderer/d3d/d3d_lightadd.cpp::d3d_SetLightAddStates` | `D0x240e0` | EXACT_MATCH |
-| <a id="f322"></a>F322 | `src/renderer/d3d/d3d_lightadd.cpp::d3d_UnsetLightAddStates` | `D0x24130` | EXACT_MATCH |
+| <a id="f320"></a>F320 | `src/renderer/d3d/d3d_init.cpp::r_SetDefaultStates` | `D0x1c9e0` | EXACT_MATCH |
+| <a id="f321"></a>F321 | `src/renderer/d3d/d3d_lightadd.cpp::r_SetGouraudStates` | `D0x240e0` | EXACT_MATCH |
+| <a id="f322"></a>F322 | `src/renderer/d3d/d3d_lightadd.cpp::r_UnsetGouraudStates` | `D0x24130` | EXACT_MATCH |
 | <a id="f323"></a>F323 | `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems` | `D0x24830` | EXACT_MATCH |
 | <a id="f324"></a>F324 | `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing` | `D0x29190` | EXACT_MATCH |
 | <a id="f325"></a>F325 | `src/renderer/d3d/d3d_model_backend.cpp::r_DrawModelShadows` | `D0x28440` | EXACT_MATCH |
@@ -1848,7 +1848,7 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f341"></a>F341 | `src/renderer/d3d/d3d_optimizedsurface.cpp::d3d_EndOptimized2D` | `D0x1e8c0` | EXACT_MATCH |
 | <a id="f342"></a>F342 | `src/renderer/d3d/d3d_optimizedsurface.cpp::d3d_OptimizeSurface` | `D0x1e3a0` | EXACT_MATCH |
 | <a id="f343"></a>F343 | `src/renderer/d3d/d3d_optimizedsurface.cpp::d3d_StartOptimized2D` | `D0x1e7f0` | EXACT_MATCH |
-| <a id="f344"></a>F344 | `src/renderer/d3d/d3d_particles.cpp::d3d_ProcessParticleSystem` | `D0x29f70` | EXACT_MATCH |
+| <a id="f344"></a>F344 | `src/renderer/d3d/d3d_particles.cpp::r_ProcessParticles` | `D0x29f70` | EXACT_MATCH |
 | <a id="f345"></a>F345 | `src/renderer/d3d/d3d_sky.cpp::r_DrawSky` | `D0x2e280` | EXACT_MATCH |
 | <a id="f346"></a>F346 | `src/renderer/d3d/d3d_sky_objects.cpp::r_DrawSkyObjects` | `D0x1b9c0` | EXACT_MATCH |
 | <a id="f347"></a>F347 | `src/renderer/d3d/d3d_sky_objects.cpp::r_DrawSkyPoly` | `D0x1a440` | EXACT_MATCH |
@@ -1856,9 +1856,9 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f349"></a>F349 | `src/renderer/d3d/d3d_texture.cpp::d3d_CreateAndLoadTexture` | `D0x20fb0` | EXACT_MATCH |
 | <a id="f350"></a>F350 | `src/renderer/d3d/d3d_texture.cpp::d3d_GetPaletteData` | `D0x1ff40` | EXACT_MATCH |
 | <a id="f351"></a>F351 | `src/renderer/d3d/d3d_texture.cpp::d3d_ShowTextureUploadStats` | `D0x21e80` | EXACT_MATCH |
-| <a id="f352"></a>F352 | `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatches` | `D0xe2b0` | EXACT_MATCH |
-| <a id="f353"></a>F353 | `src/renderer/d3d/d3d_world_dispatch.cpp::d3d_SetLightmapStageStates` | `D0x3e0a0` | EXACT_MATCH |
-| <a id="f354"></a>F354 | `src/renderer/d3d/d3d_world_gouraud.cpp::r_DrawTexturedGouraudWorldPoly` | `D0x22ae0` | EXACT_MATCH |
+| <a id="f352"></a>F352 | `src/renderer/d3d/d3d_world_cached.cpp::r_DrawOverlayPolies` | `D0xe2b0` | EXACT_MATCH |
+| <a id="f353"></a>F353 | `src/renderer/d3d/d3d_world_dispatch.cpp::r_SetSinglePassLMStates` | `D0x3e0a0` | EXACT_MATCH |
+| <a id="f354"></a>F354 | `src/renderer/d3d/d3d_world_gouraud.cpp::r_ReallyDrawGouraudPoly` | `D0x22ae0` | EXACT_MATCH |
 | <a id="f355"></a>F355 | `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight` | `D0x241d0` | EXACT_MATCH |
 | <a id="f356"></a>F356 | `src/renderer/software/soft_draw.cpp::d3d_RenderScene` | `W0x23ec0` | EXACT_MATCH |
 | <a id="f357"></a>F357 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessModel` | `W0x15e90` | EXACT_MATCH |
@@ -1867,6 +1867,6 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f360"></a>F360 | `src/renderer/software/soft_sky.cpp::r_DrawSky` | `W0x72c0` | EXACT_MATCH |
 | <a id="f361"></a>F361 | `src/renderer/software/soft_stubs.cpp::r_ReadExtraConsoleVariables` | `W0x27c00` | EXACT_MATCH |
 | <a id="f362"></a>F362 | `src/renderer/software/soft_stubs.cpp::d3d_RenderCommand` | `W0x27c00` | EXACT_MATCH |
-| <a id="f363"></a>F363 | `src/renderer/software/soft_texture.cpp::d3d_UpdatePaletteRamps` | `W0x25880` | EXACT_MATCH |
+| <a id="f363"></a>F363 | `src/renderer/software/soft_texture.cpp::r_UpdateBrightScale` | `W0x25880` | EXACT_MATCH |
 | <a id="f364"></a>F364 | `src/renderer/software/soft_texture.cpp::r_CalcRamps` | `W?0x25900 (source only)` | Unverified |
 | <a id="f365"></a>F365 | `src/renderer/software/soft_texture.cpp::r_GetPaletteTable` | `W0x24f20` | EXACT_MATCH |

@@ -32,7 +32,7 @@ typedef char GouraudTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 extern int g_bGouraudFullbrites;
 #ifndef D3D_SDK242
 // The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
-// core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
+// core 0x8f60: two r_InternalSetTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
 // array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
 // d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
@@ -45,7 +45,7 @@ inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 }
 inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
-    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    g_CurTex[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pTexture->m_Link);
@@ -55,7 +55,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
     float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    float *pUVScale=g_TMul[pTexture->m_Stage];
     pUVScale[0]=uScale;
     pUVScale[1]=vScale;
     ++g_nTextureChanges;
@@ -65,7 +65,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
-        if(g_pBoundTextures[stage]==pTexture)
+        if(g_CurTex[stage]==pTexture)
             return 1;
     }
     else
@@ -73,7 +73,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -82,7 +82,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         }
         else
         {
-            pTexture=d3d_LoadTexture(pShared,stage,0);
+            pTexture=r_InternalSetTexture(pShared,stage,0);
             if(!pTexture)
                 return 0;
         }
@@ -101,18 +101,18 @@ inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
     {
         pNode=(RTextureNode *)pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
-        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
+        if(g_CurTex[g_NormalTextureStage]==pTexture)
             return 1;
     }
     else
     {
-        if(!d3d_LoadTexture(pShared))
+        if(!r_InternalSetTexture(pShared))
             return 0;
         pNode=(RTextureNode *)pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
     }
     int stage=g_NormalTextureStage;
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -132,7 +132,7 @@ inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
 // Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -146,7 +146,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->z = z;
 }
 
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -167,7 +167,7 @@ static inline int ours_ClipGouraudPolygon(uint32 flags, TLVertex **ppVerts, int 
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -242,7 +242,7 @@ static inline int ours_ClipGouraudPolygon(uint32 flags, TLVertex **ppVerts, int 
 #endif
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
-void r_DrawTexturedGouraudWorldPoly(WorldPoly_t *pPoly)
+void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[40]; // Target's no-op array construction count is 0x28.
     TLVertex *vertices, *out;
@@ -298,17 +298,17 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly_t *pPoly)
                 v*=g_NormalTextureVScale;
                 u=pVert->tu*g_NormalTextureUScale;
 #else
-                v*=g_TextureUVScale[0][1];
-                u=pVert->tu*g_TextureUVScale[0][0];
+                v*=g_TMul[0][1];
+                u=pVert->tu*g_TMul[0][0];
 #endif
                 pVert->tv=v;
                 pVert->tu=u;
                 ++pVert;
             }
 #ifdef D3D_SDK242
-            bFullbrite=((RTextureNode *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
+            bFullbrite=((RTextureNode *)g_CurTex[g_NormalTextureStage]->m_pData)->m_bFullbrite;
 #else
-            bFullbrite=((RTexture_t *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
+            bFullbrite=((RTexture_t *)g_CurTex[g_NormalTextureStage]->m_pData)->m_bFullbrite;
 #endif
             if(bFullbrite && g_bGouraudFullbrites)
             {
@@ -351,23 +351,23 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly_t *pPoly)
 struct GouraudQueueGroup
 {
     SharedTexture *m_pTexture;
-    PolyQ *m_pPolies;
+    PolyQ_t *m_pPolies;
     GouraudQueueGroup *m_pNext;
 };
-extern PolyQ *g_GouraudQHead; // The runtime value is a texture-group list; preserve the existing declaration type.
+extern PolyQ_t *g_GouraudQHead; // The runtime value is a texture-group list; preserve the existing declaration type.
 void r_DrawGouraudPolies()
 {
     GouraudQueueGroup *pGroup=(GouraudQueueGroup *)g_GouraudQHead;
     while(pGroup)
     {
         GouraudQueueGroup *pNextGroup=pGroup->m_pNext;
-        PolyQ *pItem=pGroup->m_pPolies;
+        PolyQ_t *pItem=pGroup->m_pPolies;
         while(pItem)
         {
-            PolyQ *pNext=pItem->m_pNext;
+            PolyQ_t *pNext=pItem->m_pNext;
             g_ClipMask=pItem->m_ClipMask;
-            r_DrawTexturedGouraudWorldPoly(pItem->m_pPoly);
-            sb_Free(&g_ObjectQueueBank,pItem);
+            r_ReallyDrawGouraudPoly(pItem->m_pPoly);
+            sb_Free(&g_PolyQBank,pItem);
             pItem=pNext;
         }
         *(void **)((uint8 *)pGroup->m_pTexture+0x1c)=0;
@@ -394,9 +394,9 @@ void r_QueueGouraudPoly(WorldPoly_t *poly)
         *cache = group;
         group->m_pPolies = 0;
         group->m_pNext = (GouraudQueueGroup *)g_GouraudQHead;
-        g_GouraudQHead = (PolyQ *)group;
+        g_GouraudQHead = (PolyQ_t *)group;
     }
-    PolyQ *entry = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+    PolyQ_t *entry = (PolyQ_t *)sb_Allocate(&g_PolyQBank);
     entry->m_pNext = group->m_pPolies;
     group->m_pPolies = entry;
     entry->m_pPoly = poly;

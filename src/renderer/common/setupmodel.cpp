@@ -4,7 +4,7 @@
 
 #define ALL_CLIP_FLAGS	0x3F
 
-int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
+int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {
 	int i;
 	float dot;

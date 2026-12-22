@@ -6,7 +6,7 @@
 //   AVP2-Reconstructed src/shared/shellbind.cpp (same function, same names), so it is stored as edits
 //   against that file (licence hygiene). File name: the seed's (link order fits: between ServerMgr.cpp
 //   and slmessagehelper.cpp).
-// Names: the callers' declarations (dsys_interface.cpp, ClassMgr.cpp: sb_LoadModule, sb_UnloadShellModule,
+// Names: the callers' declarations (dsys_interface.cpp, ClassMgr.cpp: sb_LoadModule, sb_UnloadModule,
 //   sb_GetShellFunctions, ShellBindModule) so every reference binds to one symbol; the Shogo Linux
 //   server.dll calls them sb_LoadModule(const char*, const char*, __HSCHELLMODULE**, int, int*),
 //   sb_UnloadModule(__HSCHELLMODULE*) and sb_GetBindModule (slmessagehelper.cpp's caller). Return codes:
@@ -34,7 +34,7 @@ typedef int (*GetShellVersionFn)();
 // 12 bytes (malloc(0xc)).
 struct ShellBindModule
 {
-    CBindModuleType     *m_hModule;
+    __HBINDMODULE     *m_hModule;
     CreateServerShellFn m_CreateFn;
     DeleteServerShellFn m_DeleteFn;
 };
@@ -42,7 +42,7 @@ struct ShellBindModule
 
 int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion)
 {
-	CBindModuleType *hModule;
+	__HBINDMODULE *hModule;
     char funcName[100];
     GetShellFunctionsFn pGetFunctions;
     GetShellVersionFn pGetVersion;
@@ -89,7 +89,7 @@ int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModul
 }
 
 
-void sb_UnloadShellModule(ShellBindModule *pModule)
+void sb_UnloadModule(ShellBindModule *pModule)
 {
 	bm_UnbindModule(pModule->m_hModule);
 	free(pModule);
@@ -103,7 +103,7 @@ void sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate
 }
 
 
-CBindModuleType* sb_GetBindModule(ShellBindModule *pModule)
+__HBINDMODULE* sb_GetBindModule(ShellBindModule *pModule)
 {
 	return pModule->m_hModule;
 }

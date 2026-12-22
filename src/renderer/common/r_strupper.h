@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 
-void d3d_StrUpper(char *pStr)
+void r_Toupper(char *pStr)
 {
 	unsigned int i;
 

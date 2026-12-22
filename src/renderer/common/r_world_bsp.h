@@ -3,7 +3,7 @@
 
 #include "r_common.h"
 
-struct FastNode;
+struct FastNode_t;
 struct Leaf_t;
 struct Node_t;
 struct UserPortal_t;
@@ -14,7 +14,7 @@ struct WorldPoly_t;
 struct WorldBsp_t
 {
     uint8 m_Unknown00[0x18];
-    FastNode *m_pFastNodes;           // +0x18
+    FastNode_t *m_pFastNodes;           // +0x18
     uint32 m_nFastNodes;              // +0x1c
     uint8 m_Unknown20[0xc];
     uint32 m_nLeafLists;              // +0x2c
@@ -23,7 +23,7 @@ struct WorldBsp_t
     uint8 m_Unknown38[8];
     uint32 m_nLeafListData;           // +0x40
     Node_t *m_pDrawRoot;                // +0x44
-    FastNode *m_pFastRoot;            // +0x48
+    FastNode_t *m_pFastRoot;            // +0x48
     WorldPoly_t **m_ppPolies;           // +0x4c
     uint32 m_nPolies;                 // +0x50
     uint8 m_Unknown54[8];

@@ -21,9 +21,9 @@
 	#define NUM_HASH_TYPES		4
 
 	// Handle types.
-	typedef struct __hhashtable {int __nothing;} *HHASHTABLE;
-	typedef struct __hhashelement {int __nothing;} *HHASHELEMENT;
-	typedef struct __hhashiterator {int __nothing;} *HHASHITERATOR;
+	typedef struct __HHASHTABLE {int __nothing;} *HHASHTABLE;
+	typedef struct __HHASHELEMENT {int __nothing;} *HHASHELEMENT;
+	typedef struct __HHASHITERATOR {int __nothing;} *HHASHITERATOR;
 
 HHASHTABLE      hs_CreateHashTable(DDWORD mapSize, int hashType);
 	void hs_DestroyHashTable(HHASHTABLE hTable);

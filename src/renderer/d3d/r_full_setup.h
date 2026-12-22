@@ -6,7 +6,7 @@
 #undef R_CLIPPOLY_TEMPLATE
 
 template<class V>
-inline void r_TransformPoint(V *pVert, ViewParams *pParams)
+inline void r_TransformPoint(V *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -24,7 +24,7 @@ inline void r_TransformPoint(V *pVert, ViewParams *pParams)
 #include "lt1_project_vertex.h"
 
 template<class V, class TC>
-inline int r_FullSetupPoly3(V **ppVertices, int *pnVertices, ViewParams *pParams, TC *coords)
+inline int r_FullSetupPoly3(V **ppVertices, int *pnVertices, ViewParams_t *pParams, TC *coords)
 {
     V *pVert;
     int i;
@@ -64,7 +64,7 @@ inline int r_FullSetupPoly3(V **ppVertices, int *pnVertices, ViewParams *pParams
 }
 
 template<class V>
-inline int r_FullSetupPoly2(V **ppVertices, int *pnVertices, ViewParams *pParams)
+inline int r_FullSetupPoly2(V **ppVertices, int *pnVertices, ViewParams_t *pParams)
 {
     return r_FullSetupPoly3(ppVertices, pnVertices, pParams, (TCoord_NoTranslate *)NULL);
 }
@@ -72,7 +72,7 @@ inline int r_FullSetupPoly2(V **ppVertices, int *pnVertices, ViewParams *pParams
 #else
 // The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;

@@ -3,7 +3,7 @@
 
 #include "r_common.h"
 
-struct LTObject;
+class DObject;
 
 // OURS: renderer view of the engine SceneDesc_t.
 // The profiling slots and sky/object offsets have independent client-side
@@ -21,10 +21,10 @@ struct LMSceneDesc
     float m_FrameTime;                      // +0x68
     uint8 m_Unknown6c[0x1c];
     DVector m_ViewMin, m_ViewMax;           // +0x88, +0x94
-    LTObject **m_pSkyObjects;               // +0xa0
+    DObject **m_pSkyObjects;               // +0xa0
     int m_nSkyObjects;                      // +0xa4
     uint8 m_Unknowna8[0x38];
-    LTObject **m_pObjectList;               // +0xe0
+    DObject **m_pObjectList;               // +0xe0
     int m_ObjectListSize;                   // +0xe4
 };
 

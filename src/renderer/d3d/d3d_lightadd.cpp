@@ -9,7 +9,7 @@
 
 extern int		g_CV_InvertHack;		// 0x10052bf8 "InvertHack"
 
-void d3d_SetLightAddStates(int bKeepBlend)
+void r_SetGouraudStates(int bKeepBlend)
 {
 	if(!bKeepBlend)
 	{
@@ -21,7 +21,7 @@ void d3d_SetLightAddStates(int bKeepBlend)
 		SETTSS(0, D3DTSS_COLOROP, D3DTOP_MODULATEALPHA_ADDCOLOR);
 }
 
-void d3d_UnsetLightAddStates()
+void r_UnsetGouraudStates()
 {
 	if(g_CV_InvertHack)
 		SETTSS(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);

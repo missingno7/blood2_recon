@@ -292,7 +292,7 @@ At zero nonloop expire immediately for resident sounds, but streams wait for EOS
 **Strict evidence**
 
 - Client.exe `src/engine/audio/SoundMgr.cpp` — `CSoundMgr::Update 0x621a0`, `CSoundMgr::RemoveInstance 0x62010`
-- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::Stop 0x5efb0`, `CSoundInstance::Silence 0x5efd0`, `EOSSampleCallback 0x5ea40`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateTimer 0x5f0a0`, `CSoundInstance::Stop 0x5efb0`, `CSoundInstance::Silence 0x5efd0`, `SoundInstanceEndOfSample 0x5ea40`
 
 ### C06 Whole-data looping
 
@@ -352,7 +352,7 @@ Term sets stop under lock and polls thread exit with 1 ms sleeps up to 60000 ite
 **Strict evidence**
 
 - Client.exe `src/engine/audio/SoundMgr.cpp` — `StreamingThreadProc 0x61290`, `CSoundMgr::Init 0x60b30`, `CSoundMgr::Term 0x61350`, `CSoundMgr::Update 0x621a0`, `CSoundMgr::UpdateStreamingSounds 0x63000`
-- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateStreamingOutput 0x5f6f0`, `CSoundStream::Read 0x5ebb0`, `CSoundStream::FillBuffer 0x5ec20`, `EOSSampleCallback 0x5ea40`, `CSoundInstance::UpdateTimer 0x5f0a0`
+- Client.exe `src/engine/audio/SoundInstance.cpp` — `CSoundInstance::UpdateStreamingOutput 0x5f6f0`, `CSoundStream::Read 0x5ebb0`, `CSoundStream::FillBuffer 0x5ec20`, `SoundInstanceEndOfSample 0x5ea40`, `CSoundInstance::UpdateTimer 0x5f0a0`
 
 ## Interactive music
 

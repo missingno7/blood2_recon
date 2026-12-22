@@ -3,7 +3,7 @@
 
 #include "r_common.h"
 
-struct LTObject;
+class DObject;
 struct AnimTracker;
 struct Model;
 class TLVertex;
@@ -20,7 +20,7 @@ extern int g_LodNum; // d3d.ren 2.1 RVA 0x52410 (glx.ren: g_LodNum).
 extern void *g_TransformedVerts, *g_PseudoIndices, *g_NormalTransforms;
 extern void *g_TransformedLightDirs[3];
 extern Model *g_pModel; // d3d.ren 2.1 RVA 0x5241c.
-extern LTObject *g_pInstance; // d3d.ren 2.1 RVA 0x52418.
+extern DObject *g_pInstance; // d3d.ren 2.1 RVA 0x52418.
 extern AnimTracker *g_pTracker; // d3d.ren 2.1 RVA 0x52414.
 extern uint8 *g_VisibleNodes;
 extern uint32 g_bTintModel;

@@ -8,8 +8,8 @@
 #include "de_memory.h"
 #include "dlink.h"
 
-struct __hhashtable;
-struct __hhashelement;
+struct __HHASHTABLE;
+struct __HHASHELEMENT;
 struct LAsmMgr_t;
 struct LVar_t;
 typedef void (*LAsmPrintCallback)(unsigned long, unsigned long, unsigned long, char *);
@@ -18,7 +18,7 @@ typedef void (*LAsmUserFunction)(LAsmMgr_t *);
 typedef unsigned long (*LAsmProcessCallback)(LAsmMgr_t *, char *);
 typedef unsigned long (*LAsmAddUserCallback)(LAsmMgr_t *, char *, LAsmUserFunction);
 typedef unsigned long (*LAsmUpdateCallback)(LAsmMgr_t *);
-struct LFunction_t { unsigned long type; LAsmUserFunction callback; __hhashelement *element; long labels[20]; char **variables; unsigned long parameter_count; unsigned long m_nVars; char *compiled; unsigned long compiled_size; };
+struct LFunction_t { unsigned long type; LAsmUserFunction callback; __HHASHELEMENT *element; long labels[20]; char **variables; unsigned long parameter_count; unsigned long m_nVars; char *compiled; unsigned long compiled_size; };
 // OURS measured manager view: fields through the inline function/name buffer are inferred from B2.1 accesses.
 struct LAsmMgr_t {
     LAsmProcessCallback process_callback;          // +0x00
@@ -27,7 +27,7 @@ struct LAsmMgr_t {
     LAsmPrintTextCallback print_callback;           // +0x0c
     LAsmPrintCallback error_callback;               // +0x10
     void *m_pUser;                                  // +0x14
-    __hhashtable *m_pFunctionTable;                 // +0x18
+    __HHASHTABLE *m_pFunctionTable;                 // +0x18
     DLink update_list;                              // +0x1c
     unsigned long state;                            // +0x28
     LVar_t *stack_buffer;                              // +0x2c
@@ -47,19 +47,19 @@ extern "C" int sprintf(char *, const char *, ...);
 extern "C" int vsprintf(char *, const char *, va_list);
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" unsigned long strlen(const char *);
-extern __hhashelement *hs_FindElement(__hhashtable *, void *, unsigned long);
-extern __hhashelement *hs_AddElement(__hhashtable *, void *, unsigned long);
-extern void hs_RemoveElement(__hhashtable *, __hhashelement *);
-extern void *hs_GetElementUserData(__hhashelement *);
-extern void hs_SetElementUserData(__hhashelement *, void *);
-struct __hhashiterator;
-extern __hhashiterator *hs_GetFirstElement(__hhashtable *);
-extern __hhashelement *hs_GetNextElement(__hhashiterator **);
+extern __HHASHELEMENT *hs_FindElement(__HHASHTABLE *, void *, unsigned long);
+extern __HHASHELEMENT *hs_AddElement(__HHASHTABLE *, void *, unsigned long);
+extern void hs_RemoveElement(__HHASHTABLE *, __HHASHELEMENT *);
+extern void *hs_GetElementUserData(__HHASHELEMENT *);
+extern void hs_SetElementUserData(__HHASHELEMENT *, void *);
+struct __HHASHITERATOR;
+extern __HHASHITERATOR *hs_GetFirstElement(__HHASHTABLE *);
+extern __HHASHELEMENT *hs_GetNextElement(__HHASHITERATOR **);
 
 LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 {
     unsigned long length = strlen(name) + 1;
-    __hhashelement *element = hs_FindElement(mgr->m_pFunctionTable, name, length);
+    __HHASHELEMENT *element = hs_FindElement(mgr->m_pFunctionTable, name, length);
     if (element)
         return (LFunction_t *)hs_GetElementUserData(element);
     return 0;
@@ -249,10 +249,10 @@ void lasm_Destroy(LAsmMgr_t *mgr)
 {
     if (!mgr)
         return;
-    __hhashiterator *iterator = hs_GetFirstElement(mgr->m_pFunctionTable);
+    __HHASHITERATOR *iterator = hs_GetFirstElement(mgr->m_pFunctionTable);
     while (iterator)
     {
-        __hhashelement *element = hs_GetNextElement(&iterator);
+        __HHASHELEMENT *element = hs_GetNextElement(&iterator);
         LFunction_t *function = (LFunction_t *)hs_GetElementUserData(element);
         lasm_RemoveFunction(mgr, function);
     }
@@ -521,7 +521,7 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 // Bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
 // Names not backed by Shogo Linux/Mac symbols are descriptive OURS labels. No sibling source text
 // was copied. Manager/function offsets remain local to this translation unit.
-extern __hhashtable *hs_CreateHashTable(unsigned long, int);
+extern __HHASHTABLE *hs_CreateHashTable(unsigned long, int);
 struct ConsoleState_t;
 extern void cc_HandleCommand(ConsoleState_t *, char *);
 extern DECommandVar_t *cc_FindConsoleVar(ConsoleState_t *, char *);

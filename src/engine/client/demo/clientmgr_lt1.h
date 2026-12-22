@@ -15,7 +15,7 @@
 #include "servermgr_lt1.h"       // DRecord, DObject, RECORDTYPE_LTOBJECT, shared engine types
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
 
-class CBindModuleType;             // bindmgr.h
+class __HBINDMODULE;             // bindmgr.h
 struct ShellBindModule;             // shell binding (dsys_interface.cpp)
 struct ClientFileMgr_t;             // (S) client file manager
 
@@ -162,7 +162,7 @@ public:
     CollisionInfo   *m_pCollisionInfo;          // +0x048 [ClientMgr.cpp Init = NULL] (A)
     SMoveAbstract   *m_MoveAbstract;            // +0x04c [ClientMgr.cpp cm_Init: new(8); clientde_impl Eng_CPhysicsLT::MoveObject] (A); (S) type CMoveAbstract* (moveobject.h's MoveState takes SMoveAbstract*)
     CNetMgr         m_NetMgr;                   // +0x050 [shellnet ProcessPackets, SendGoodbye] (A,J)
-    CBindModuleType *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
+    __HBINDMODULE *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
     struct ShellBindModule *m_hShellModule;     // +0x128 (dsi_InitClientShellDE: cshell.dll) (A,J)
     ClientShellDE   *m_pClientShell;            // +0x12c (cm_ProcessError, ForwardCommandChanges) (A)
     char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 (cm_SetupError) (A)
@@ -211,7 +211,7 @@ public:
     DBYTE           m_LastUpdateRate;           // +0xfec [ClientMgr.cpp Init = 10] (A)
     BYTE            m_Unk_FED[3];
     float           m_AxisOffsets[3];           // +0xff0 [clientde_impl ci_GetAxisOffsets] (A)
-    InputMgr        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)
+    InputMgr_t        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)
     CClientShell    *m_pCurShell;               // +0x1000 (cm_ProcessError) (A)
     DDWORD          m_Unk_1004;
     DDWORD          m_Unk_1008;                 // +0x1008 [ClientMgr.cpp cm_Init = 0]

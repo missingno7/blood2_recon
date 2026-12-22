@@ -3,7 +3,7 @@
 // Seed: none. OURS: binary-derived implementation; no copied seed source.
 // The software renderer implements BlitToScreen3D as a plain blit and Clear as a colour-fill blit.
 // OURS: written from the binary. Names: the RenderStruct slot (Clear), the surface unit's declaration
-// (d3d_BlitToScreen3D), the D3D renderer's counterpart (d3d_InitFrameStuff, d3d_init.cpp); helpers ours.
+// (d3d_BlitToScreen3D), the D3D renderer's counterpart (r_PostInitializeDevice, d3d_init.cpp); helpers ours.
 #include "r_slots.h"
 #include "r_tl_vertex.h"
 #include "r_frame.h"
@@ -37,10 +37,10 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 	}
 }
 
-int d3d_InitFrameStuff()
+int r_PostInitializeDevice()
 {
 	d3d_InitObjectModules();
-	d3d_InitPolyDrawPools();
+	r_DrawInit();
 	d3d_NullPreFrameCallback();
 	return 0;
 }
@@ -50,7 +50,7 @@ int d3d_InitFrameStuff()
 void r_SoftwareDraw();
 extern uint32 g_dwScreenWidthFixed;
 extern uint32 *g_ZBuffer;
-extern int g_ZBufferPitch, g_ZPitch; // OURS: g_ZBufferPitch names the device pitch source.
+extern int g_ZBPitch, g_ZPitch; // g_ZBPitch is the device pitch source.
 int d3d_RenderScene(SceneDesc_t *scene)
 {
  TLVertex vertices[300];
@@ -70,7 +70,7 @@ int d3d_RenderScene(SceneDesc_t *scene)
   g_dwScreenWidthFixed=g_dwScreenWidth<<16;
   g_dwScreenHeight=surface.dwHeight;
   g_pZbuffer=g_ZBuffer;
-  g_ZPitch=g_ZBufferPitch;
+  g_ZPitch=g_ZBPitch;
   g_ZBPitchDWords=g_ZPitch/4;
   r_SoftwareDraw();
   g_pOffscreen->Unlock(0);

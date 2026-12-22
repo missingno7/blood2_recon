@@ -1,7 +1,7 @@
 // BINARY_DECOMPILED reconstruction; this is not recovered Monolith source.
 // Native identities below are supported by the ShogoMac API names and Blood II Client.exe.
 // Exact original owner TU and native C++ tag identity remain unknown. Current renderer.cpp
-// and dtxmgr.cpp consumers both spell the palette tag DEPalette, so this reconstruction follows
+// and dtxmgr.cpp consumers both spell the palette tag DEPalette_t, so this reconstruction follows
 // that current canonical API spelling while treating the name as an integration choice.
 // Struct/member names beyond established API/type spellings are OURS descriptive names.
 // Native evidence: assets/b2.1/Client.exe, SHA-256
@@ -13,7 +13,7 @@
 #include "palette_lt1.h"
 #include <string.h>
 
-typedef void (*PaletteVisitorFn)(DEPalette *, void *);
+typedef void (*PaletteVisitorFn)(DEPalette_t *, void *);
 
 BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight);
 
@@ -51,12 +51,12 @@ void pal_DestroyPalMgr(DEPalMgr_t *pMgr)
     dfree(pMgr);
 }
 
-DEPalette *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
+DEPalette_t *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
 {
     DDWORD bucketIndex;
     DLink *pHead;
     DLink *pLink;
-    DEPalette *pPalette;
+    DEPalette_t *pPalette;
 
     if(!pMgr)
         return 0;
@@ -66,7 +66,7 @@ DEPalette *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
     bucketIndex = pKeys[0] % 30;
     pHead = &pMgr->m_Buckets[bucketIndex];
     for(pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext) {
-        pPalette = (DEPalette *)pLink->m_pData;
+        pPalette = (DEPalette_t *)pLink->m_pData;
         if(pPalette->m_Keys[0] != pKeys[0])
             continue;
         if(pPalette->m_Keys[1] != pKeys[1])
@@ -77,7 +77,7 @@ DEPalette *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
 
     // Native call at 0x42f2d requests 0x418 from the zero-filling dalloc_z
     // wrapper (0x1c6c0). The renderer-data slot therefore starts null.
-    pPalette = (DEPalette *)dalloc_z(sizeof(DEPalette));
+    pPalette = (DEPalette_t *)dalloc_z(sizeof(DEPalette_t));
     memcpy(pPalette->m_Colors, pColors, sizeof(pPalette->m_Colors));
     pPalette->m_Keys[0] = pKeys[0];
     pPalette->m_Keys[1] = pKeys[1];
@@ -114,7 +114,7 @@ void pal_ForEachPalette(DEPalMgr_t *pMgr, PaletteVisitorFn pCallback, void *pUse
             // Native saves the next link before calling back, allowing the
             // callback to remove/free the current palette.
             DLink *pNext = pLink->m_pNext;
-            pCallback((DEPalette *)pLink->m_pData, pUser);
+            pCallback((DEPalette_t *)pLink->m_pData, pUser);
             pLink = pNext;
         }
     }
@@ -123,7 +123,7 @@ void pal_ForEachPalette(DEPalMgr_t *pMgr, PaletteVisitorFn pCallback, void *pUse
 
 // Client.exe 0x43010 (render.cpp r_DeletePalette's callee; last function of this unit, before the world
 // info parser).
-void pal_DeletePalette(DEPalMgr_t *pMgr, DEPalette *pPalette)
+void pal_DeletePalette(DEPalMgr_t *pMgr, DEPalette_t *pPalette)
 {
     if(pMgr && pPalette) {
         dl_Remove(&pPalette->m_Link);

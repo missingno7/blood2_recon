@@ -6,7 +6,6 @@
 struct WorldPoly_t;
 struct WorldBsp_t;
 struct Leaf_t;
-struct TagDLink;
 
 struct Node_t
 {
@@ -18,7 +17,7 @@ struct Node_t
     WorldBsp_t *m_pWorldBsp;
     DVector m_Center;
     float m_Radius;
-    TagDLink *m_pFastObjects; // Node_t +0x28: FastNode starts with a DLink sentinel.
+    DLink *m_pFastObjects; // Node_t +0x28: FastNode_t starts with a DLink sentinel.
     Node_t *m_Sides[2];
 
     Node_t() {}

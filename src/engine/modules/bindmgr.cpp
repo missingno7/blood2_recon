@@ -22,7 +22,7 @@
 typedef void (*SetInstanceHandleFn)(void *handle);
 
 
-int bm_BindModule(char *pModuleName, CBindModuleType **ppModule)
+int bm_BindModule(char *pModuleName, __HBINDMODULE **ppModule)
 {
 	HINSTANCE hInstance;
 	WinBind *pBind;
@@ -35,12 +35,12 @@ int bm_BindModule(char *pModuleName, CBindModuleType **ppModule)
 	pBind->m_hInstance = hInstance;
 	pBind->m_Type = BINDTYPE_DLL;
 
-    *ppModule = (CBindModuleType*)pBind;
+    *ppModule = (__HBINDMODULE*)pBind;
 	return BIND_NOERROR;
 }
 
 
-void bm_UnbindModule(CBindModuleType *hModule)
+void bm_UnbindModule(__HBINDMODULE *hModule)
 {
 	WinBind *pBind = (WinBind*)hModule;
 
@@ -51,7 +51,7 @@ void bm_UnbindModule(CBindModuleType *hModule)
 }
 
 
-DRESULT bm_SetInstanceHandle(CBindModuleType *hModule)
+DRESULT bm_SetInstanceHandle(__HBINDMODULE *hModule)
 {
 	SetInstanceHandleFn fn;
 	WinBind *pBind;
@@ -75,7 +75,7 @@ DRESULT bm_SetInstanceHandle(CBindModuleType *hModule)
 // Client.exe only (0x1590; not linked in Server.dll). The LT1 code reports the error under the name
 // bm_SetInstanceHandle (copy-paste in the original, kept by AVP2/Talon; Jupiter's runtime and tools copies
 // print bm_GetInstanceHandle).
-DRESULT bm_GetInstanceHandle(CBindModuleType *hModule, void **pHandle)
+DRESULT bm_GetInstanceHandle(__HBINDMODULE *hModule, void **pHandle)
 {
 	WinBind *pBind;
 
@@ -89,7 +89,7 @@ DRESULT bm_GetInstanceHandle(CBindModuleType *hModule, void **pHandle)
 	return DE_OK;
 }
 
-void* bm_GetFunctionPointer(CBindModuleType *hModule, char *pFunctionName)
+void* bm_GetFunctionPointer(__HBINDMODULE *hModule, char *pFunctionName)
 {
 	WinBind *pBind = (WinBind*)hModule;
 

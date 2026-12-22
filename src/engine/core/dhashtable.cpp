@@ -22,11 +22,11 @@
 typedef DDWORD (*GetCodeFn)(const void *pData, DDWORD dataLen);
 typedef int (*CompareKeyFn)(void *pData1, void *pData2, DDWORD dataLen);
 
-struct HashTable;
+struct HashTable_t;
 
-struct MapEntry
+struct MapEntry_t
 {
-	HashTable		*m_pHashTable;
+	HashTable_t		*m_pHashTable;
 	DDWORD	m_Index;
 	DDWORD	m_nElements;
 	DLink			m_Elements;
@@ -35,18 +35,18 @@ struct MapEntry
 struct HashElement
 {
 	DLink			m_Link;
-	MapEntry		*m_pMapEntry;
+	MapEntry_t		*m_pMapEntry;
 	void			*m_pUser;
 	unsigned short	m_KeySize;
 	char			m_Key[2];
 };
 
-struct HashTable
+struct HashTable_t
 {
 	int				m_HashType;
 	DDWORD	m_nCollisions;
 	DDWORD	m_MapSize;
-	MapEntry		m_Map[1];
+	MapEntry_t		m_Map[1];
 };
 
 
@@ -212,7 +212,7 @@ static int hs_CompareKey_Filename(void *pData1, void *pData2, DDWORD dataLen)
 
 // Back-evolved: LT1 loop form (early returns). The Jupiter for(;;)/continue/break form compiles to a
 // rotated loop that Blood II 2.1 does not have (0x8e0b).
-static DLink* hs_SeekToNext(MapEntry *pMapEntry, DLink *pCur)
+static DLink* hs_SeekToNext(MapEntry_t *pMapEntry, DLink *pCur)
 {
 	while(1)
 	{
@@ -233,13 +233,13 @@ static DLink* hs_SeekToNext(MapEntry *pMapEntry, DLink *pCur)
 		}
 
 
-static inline int hs_CompareKeys(HashTable *pTable, char *pKey1, char *pKey2, DDWORD len)
+static inline int hs_CompareKeys(HashTable_t *pTable, char *pKey1, char *pKey2, DDWORD len)
 {
 	return g_CompareKeyFns[pTable->m_HashType](pKey1, pKey2, len);
 }
 
 
-static DDWORD hs_GetMapEntryIndex(HashTable *pTable, const void *pKey, DDWORD keyLen)
+static DDWORD hs_GetMapEntryIndex(HashTable_t *pTable, const void *pKey, DDWORD keyLen)
 {
 	DDWORD sum;
 
@@ -255,7 +255,7 @@ static DDWORD hs_GetMapEntryIndex(HashTable *pTable, const void *pKey, DDWORD ke
 
 HHASHTABLE hs_CreateHashTable(DDWORD mapSize, int hashType)
 {
-	HashTable *pTable;
+	HashTable_t *pTable;
 	DDWORD size, i;
 
 	if(mapSize == 0)
@@ -264,8 +264,8 @@ HHASHTABLE hs_CreateHashTable(DDWORD mapSize, int hashType)
 	if(hashType < 0 || hashType >= NUM_HASH_TYPES)
 		return 0;
 
-	size = sizeof(HashTable) + (sizeof(MapEntry) * (mapSize-1));
-	pTable = (HashTable*)dalloc(size);
+	size = sizeof(HashTable_t) + (sizeof(MapEntry_t) * (mapSize-1));
+	pTable = (HashTable_t*)dalloc(size);
 	memset(pTable, 0, size);
 	pTable->m_HashType = hashType;
 
@@ -294,7 +294,7 @@ HHASHTABLE hs_CreateHashTable(DDWORD mapSize, int hashType)
 
 void hs_DestroyHashTable(HHASHTABLE hTable)
 {
-	HashTable *pTable;
+	HashTable_t *pTable;
 	HashElement *pElement;
 	DLink *pCur, *pNext;
 	DDWORD i;
@@ -302,7 +302,7 @@ void hs_DestroyHashTable(HHASHTABLE hTable)
 	if(!hTable)
 		return;
 	
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 
 	// Free all the elements.
 	for(i=0; i < pTable->m_MapSize; i++)
@@ -336,21 +336,21 @@ DDWORD hs_GetNumCollisions(HHASHTABLE hTable)
 	if(!hTable)
 		return 0;
 
-	return ((HashTable*)hTable)->m_nCollisions;
+	return ((HashTable_t*)hTable)->m_nCollisions;
 }
 
 
 HHASHELEMENT hs_AddElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)
 {
-	HashTable *pTable;
+	HashTable_t *pTable;
 	DDWORD mapEl;
 	HashElement *pElement;
-	MapEntry *pMapEntry;
+	MapEntry_t *pMapEntry;
 
 	if(!hTable)
 		return 0;
 
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 	mapEl = hs_GetMapEntryIndex(pTable, pKey, keyLen);
 	pMapEntry = &pTable->m_Map[mapEl];
 
@@ -383,14 +383,14 @@ HHASHELEMENT hs_AddElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)
 void hs_RemoveElement(HHASHTABLE hTable, HHASHELEMENT hElement)
 {
 	HashElement *pElement;
-	HashTable *pTable;
+	HashTable_t *pTable;
 
 	if(!hTable)
 		return;
 	if(!hElement)
 		return;
 
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 
 	pElement = (HashElement*)hElement;
 	pElement->m_pMapEntry->m_nElements--;
@@ -408,16 +408,16 @@ void hs_RemoveElement(HHASHTABLE hTable, HHASHELEMENT hElement)
 
 HHASHELEMENT hs_FindElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)
 {
-	HashTable *pTable;
+	HashTable_t *pTable;
 	DDWORD mapEl;
-	MapEntry *pMapEntry;
+	MapEntry_t *pMapEntry;
 	HashElement *pElement;
 	DLink *pCur;
 
 	if(!hTable)
 		return 0;
 
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 	
 	mapEl = hs_GetMapEntryIndex(pTable, pKey, keyLen);
 	pMapEntry = &pTable->m_Map[mapEl];
@@ -442,8 +442,8 @@ HHASHELEMENT hs_FindElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)
 
 HHASHELEMENT hs_FindNextElement(HHASHTABLE hTable, HHASHELEMENT hInElement, void *pKey, DDWORD keyLen)
 {
-	HashTable *pTable;
-	MapEntry *pMapEntry;
+	HashTable_t *pTable;
+	MapEntry_t *pMapEntry;
 	HashElement *pElement, *pInElement;
 	DLink *pCur;
 
@@ -451,7 +451,7 @@ HHASHELEMENT hs_FindNextElement(HHASHTABLE hTable, HHASHELEMENT hInElement, void
 		return 0;
 
 	pInElement = (HashElement*)hInElement;
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 	pMapEntry = pInElement->m_pMapEntry;
 
 	pCur = pInElement->m_Link.m_pNext;
@@ -505,12 +505,12 @@ void hs_SetElementUserData(HHASHELEMENT hElement, void *pUser)
 HHASHITERATOR hs_GetFirstElement(HHASHTABLE hTable)
 {
 	DLink *pIterator;
-	HashTable *pTable;
+	HashTable_t *pTable;
 
 	if(!hTable)
 		return 0;
 
-	pTable = (HashTable*)hTable;
+	pTable = (HashTable_t*)hTable;
 	pIterator = &pTable->m_Map[0].m_Elements;
 	return (HHASHITERATOR)hs_SeekToNext(&pTable->m_Map[0], pIterator);
 }

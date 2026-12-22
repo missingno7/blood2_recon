@@ -13,7 +13,7 @@
 // r_DrawLightAddPoly, r_StartDrawWorld, r_EndDrawWorld, r_UpdateCloudMapIntensity; the data names g_GouraudFn ...
 // g_SideAccept, g_LightScaleMaps, g_PrevLightScale; SIBLING_SYMBOL: the GL port of this unit has the same strings,
 // call sequence and globals) where they exist, otherwise ours; symbols other units already bind keep those units' names.
-// Jupiter's d3d_SetD3DTransformStates is the same scene set-up (from ViewParams there).
+// Jupiter's d3d_SetD3DTransformStates is the same scene set-up (from ViewParams_t there).
 #include "r_slots.h"
 #include "d3d_panning_sky.h"
 #include "d3d_polygon_queue.h"
@@ -67,14 +67,14 @@ struct SceneDesc_t
 	float		m_FrameTime;				// +0x68
 	uint32		m_FrameTicks;				// +0x6c
 	float		m_Unknown70[12];			// +0x70
-	LTObject	**m_pSkyObjects;			// +0xa0
+	DObject	**m_pSkyObjects;			// +0xa0
 	int			m_nSkyObjects;				// +0xa4
 	LTRect		m_Rect;						// +0xa8
 	float		m_xFov, m_yFov;				// +0xb8
 	float		m_FarZ;						// +0xc0
 	DVector		m_Pos;						// +0xc4
 	DRotation	m_Rotation;					// +0xd0
-	LTObject	**m_pObjectList;			// +0xe0
+	DObject	**m_pObjectList;			// +0xe0
 	int			m_ObjectListSize;			// +0xe4
 	void		*m_ModelHookFn;				// +0xe8
 	void		*m_ModelHookUser;			// +0xec
@@ -100,7 +100,7 @@ struct DEPalette_t
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
 struct RTexture_t;
-DECLARE_STRUCTBANK(g_ObjectQueueBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
+DECLARE_STRUCTBANK(g_PolyQBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
 
 // Console variables (common_stuff's table; names: glx.ren)
 extern int		g_CV_LightAddPoly;			// 0x1004e120
@@ -130,9 +130,9 @@ PolyFn		g_PanningSkyFn;					// 0x10052ce8
 int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
 int			g_bGouraudFullbrites;			// 0x10052cec
 uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
-PolyQ		*g_FlatQHead;					// 0x10052ff0
-PolyQ		*g_GouraudQHead;				// 0x10052ff4
-TextureQ		*g_LMQHead;						// 0x10052ff8
+PolyQ_t		*g_FlatQHead;					// 0x10052ff0
+PolyQ_t		*g_GouraudQHead;				// 0x10052ff4
+TextureQ_t		*g_LMQHead;						// 0x10052ff8
 StructBank	g_TextureQBank;					// 0x10052ffc
 StructBank	g_SkyClipperBank;				// 0x10053034
 int			g_VertexQCount;					// 0x10053054
@@ -158,7 +158,7 @@ void	r_CalcFillInfo(WorldPoly_t *pPoly);			// 0x10016a40
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
 // Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -172,7 +172,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->z = z;
 }
 
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -225,7 +225,7 @@ static inline int ours_ClipFlatPolygon(uint32 flags, TLVertex **ppVerts, int *pn
 	return 1;
 }
 #endif
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -299,14 +299,14 @@ void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
     r_DrawFlatVertices(vertices, nSource);
 }
 void	r_DrawPanningSkyPolies();					// 0x10009430
-void	r_DrawLMPolies();							// 0x1000fb40
-void	r_DrawSinglePassLMPolies();					// 0x1003da30
+void	r_DrawDualLMPolies();							// 0x1000fb40
+void	r_DrawLMPolies();					// 0x1003da30
 void	r_UnsetSinglePassLMStates();				// 0x1003e190
 void	d3d_SetDualPassLMStates();					// 0x1001d170 (empty; folded with d3d_SetSoftSky)
 void	d3d_UnsetDualPassLMStates();				// 0x1001d170 (empty; folded with d3d_SetSoftSky)
-void	d3d_SetLightAddStates(int mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
+void	r_SetGouraudStates(int mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
 void	r_DrawGouraudPolies();						// 0x10024160
-void	d3d_UnsetLightAddStates();					// 0x10024130 (d3d_lightadd.cpp; glx.ren: r_UnsetGouraudStates)
+void	r_UnsetGouraudStates();					// 0x10024130 (d3d_lightadd.cpp; glx.ren: r_UnsetGouraudStates)
 void	r_InitSaturateTable(float saturate);		// 0x100369d0
 void	r_SetupWarbleTable();						// 0x10012a60
 void	r_InitLitPolyList();						// 0x100135b0
@@ -327,7 +327,7 @@ static void r_SetPolyFunctions(int mode)
 {
 #ifdef D3D_SDK242
 	// SDK 24.2a: the lightmap queue is chosen first, and one-pass mode leaves the panning-sky queue alone.
-	if(g_bOnePassLightmapping)
+	if(g_bSinglePassLM)
 		g_LightmapFn = r_QueueLMSinglePass;
 	else
 		g_LightmapFn = r_DrawLMDualPass;
@@ -338,7 +338,7 @@ static void r_SetPolyFunctions(int mode)
 	g_GouraudFn = r_QueueGouraudPoly;
 	g_FlatFn = r_QueueFlatPoly;
 	g_PanningSkyFn = r_QueuePanningSkyPoly;
-	if(g_bOnePassLightmapping)
+	if(g_bSinglePassLM)
 		g_LightmapFn = g_PanningSkyFn = r_QueueLMSinglePass;
 	else
 		g_LightmapFn = r_DrawLMDualPass;
@@ -352,7 +352,7 @@ static void r_SetPolyFunctions(int mode)
 	{
 		g_FlatFn = g_GouraudFn = g_LightmapFn = g_PanningSkyFn = r_QueueFlatPoly;
 	}
-	else if(!g_CV_LightMap || !g_bLightmapping || !g_pWorldBsp->m_pLightmapData)
+	else if(!g_CV_LightMap || !g_bLightmapCapable || !g_pWorldBsp->m_pLightmapData)
 	{
 		g_PanningSkyFn = g_LightmapFn = r_QueueGouraudPoly;
 }
@@ -369,25 +369,25 @@ static void r_SetPolyFunctions(int mode)
 #else
 static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, local to the unit)
 {
-	if(g_pBoundTextures[g_NormalTextureStage])
+	if(g_CurTex[g_NormalTextureStage])
 	{
 		g_pD3DDevice->SetTexture(0, 0);
-		g_pBoundTextures[g_NormalTextureStage] = 0;
+		g_CurTex[g_NormalTextureStage] = 0;
 	}
 }
 #endif
 
 // SIBLING_SYMBOL: Shogo Mac r_DrawFlatPolies calls r_DrawFlatPolyList.
-static void r_DrawFlatPolyList(PolyQ *pList)
+static void r_DrawFlatPolyList(PolyQ_t *pList)
 	{
-	PolyQ *pCur, *pNext;
+	PolyQ_t *pCur, *pNext;
 
 	for(pCur=pList; pCur; pCur=pNext)
 	{
 		pNext = pCur->m_pNext;
 		g_ClipMask = pCur->m_ClipMask;
 		r_ReallyDrawFlatPoly(pCur->m_pPoly);
-		sb_Free(&g_ObjectQueueBank, pCur);
+		sb_Free(&g_PolyQBank, pCur);
 }
 
 	}
@@ -403,7 +403,7 @@ static void r_DrawLightAddPoly(DVector *pAdd)
 	TLVertex verts[6];
 	TLColor color;
 
-	if(!g_CV_LightAddPoly || !g_bAdditiveBlend)
+	if(!g_CV_LightAddPoly || !g_bLightAddPolyCapable)
 		return;
 
 	if(pAdd->x < 0.001f && pAdd->y < 0.001f && pAdd->z < 0.001f)
@@ -428,10 +428,10 @@ static void r_DrawLightAddPoly(DVector *pAdd)
 	verts[5].m_Vec.y = (float)g_ViewParams.m_Rect[3];
 	verts[5].color = verts[4].color = verts[3].color = verts[2].color = verts[1].color = verts[0].color = color.packed;
 
-	if(g_pBoundTextures[g_NormalTextureStage])
+	if(g_CurTex[g_NormalTextureStage])
 	{
 		g_pD3DDevice->SetTexture(0, 0);
-		g_pBoundTextures[g_NormalTextureStage] = 0;
+		g_CurTex[g_NormalTextureStage] = 0;
 }
 
 	if(g_CV_FogEnable)
@@ -499,7 +499,7 @@ void r_StartDrawWorld(int mode)
 		g_SideAccept[1] = TRUE;
 	}
 
-	if(g_bAlphaBlend)
+	if(g_bGouraudFullbriteCapable)
 	{
 		if(mode == WORLDDRAW_BACKSIDE)
 			g_bGouraudFullbrites = FALSE;
@@ -511,8 +511,8 @@ void r_StartDrawWorld(int mode)
 		g_bGouraudFullbrites = FALSE;
 	}
 
-	if(g_bOnePassLightmapping)
-		d3d_SetLightmapStageStates();
+	if(g_bSinglePassLM)
+		r_SetSinglePassLMStates();
 	else
 		d3d_SetDualPassLMStates();
 }
@@ -521,21 +521,21 @@ void r_EndDrawWorld(int mode)
 {
 	r_DrawPanningSkyPolies();
 
-	if(g_bOnePassLightmapping)
-		r_DrawSinglePassLMPolies();
-	else
+	if(g_bSinglePassLM)
 		r_DrawLMPolies();
+	else
+		r_DrawDualLMPolies();
 
-	if(g_bOnePassLightmapping)
+	if(g_bSinglePassLM)
 		r_UnsetSinglePassLMStates();
 	else
 		d3d_UnsetDualPassLMStates();
 
 	if(g_GouraudQHead)
 	{
-		d3d_SetLightAddStates(mode);
+		r_SetGouraudStates(mode);
 		r_DrawGouraudPolies();
-		d3d_UnsetLightAddStates();
+		r_UnsetGouraudStates();
 	}
 
 	if(g_FlatQHead)
@@ -639,11 +639,11 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 	TLVertex clipVerts[CLIP_TABLE_VERTS];
 	uint32 i, val, step;
 	uint8 *pMap;
-	LTObject **pCur, **pEnd;
-	LTObject *pObject;
+	DObject **pCur, **pEnd;
+	DObject *pObject;
 	int type, j, nObjects;
-	LTObject **pList;
-	void (*fn)(LTObject *pObject);
+	DObject **pList;
+	void (*fn)(DObject *pObject);
 
 	if(!pDesc || !g_pBackBuffer || !g_pD3DDevice || !g_pDirectDraw || !g_bIn3D)
 		return 0;
@@ -782,15 +782,15 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 			g_pStruct->CPrint("World Polies Processed: %d", g_nWorldPoliesProcessed);
 			g_pStruct->CPrint("World Polies Drawn: %d", g_nWorldPoliesDrawn);
 			g_pStruct->CPrint("Num Light Tests: %d", g_nLightTests);
-			g_pStruct->CPrint("Num Lit Polies: %d (textured and uploaded: %d)", g_nLitPolies, g_nLightmapUploads);
+			g_pStruct->CPrint("Num Lit Polies: %d (textured and uploaded: %d)", g_nLitPolies, g_nLightTextureUploads);
 			g_pStruct->CPrint("Model triangles drawn: %d", g_nModelTrisDrawn);
 			g_pStruct->CPrint("Particles drawn: %d", g_nParticlesDrawn);
 			g_pStruct->CPrint("Num Clip Tests: %d", g_nClipTests);
 			g_pStruct->CPrint("Visible Leaves: %d", g_nVisibleLeaves);
 			g_pStruct->CPrint("Sky Portals: %d", g_nSkyPortals);
 			g_pStruct->CPrint("Sky Polies (fragments): %d", g_nSkyPolies);
-			g_pStruct->CPrint("Visible lights: %d, rejected: %d", g_nNumObjectDynamicLights, g_nLightRejections);
-			g_pStruct->CPrint("Texture upload saves: %d", g_nLightmapUploadFailures);
+			g_pStruct->CPrint("Visible lights: %d, rejected: %d", g_nVisibleLights, g_nLightRejections);
+			g_pStruct->CPrint("Texture upload saves: %d", g_nTextureUploadSaves);
 			g_pStruct->CPrint("Triangles: %d", g_nHardwareTriangles);
 		}
 
@@ -816,26 +816,26 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 	return 0;
 }
 
-void d3d_TermPolyDrawPools()
+void r_DrawTerm()
 {
 	r_DrawCommonTerm();
 	sb_Term(&g_SkyClipperBank);
 	sb_Term(&g_TextureQBank);
-	sb_Term(&g_ObjectQueueBank);
-	if(g_pTLVertexBuffer)
+	sb_Term(&g_PolyQBank);
+	if(g_VertexQ)
 	{
-		dfree(g_pTLVertexBuffer);
-		g_pTLVertexBuffer = 0;
+		dfree(g_VertexQ);
+		g_VertexQ = 0;
 	}
 }
 
-void d3d_InitPolyDrawPools()
+void r_DrawInit()
 {
 	r_DrawCommonInit();
 	sb_Init(&g_SkyClipperBank, 0x100, 0x10);
 	sb_Init(&g_TextureQBank, 0xc, 0x64);
-	sb_Init2(&g_ObjectQueueBank, 0x18, 0x80, 0x300);
-	g_pTLVertexBuffer = 0;
+	sb_Init2(&g_PolyQBank, 0x18, 0x80, 0x300);
+	g_VertexQ = 0;
 }
 
 #ifdef D3D_SDK242

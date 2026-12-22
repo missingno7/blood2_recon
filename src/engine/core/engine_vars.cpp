@@ -30,21 +30,21 @@ int g_bLocalDebug = 0;
 int g_TransportDebug = 0;
 int g_ClientSleepMS = 0;
 int g_ShowTickCounts = 0;
-int g_CV_ShowMemStats = 0;
+int g_bShowMemStats = 0;
 int g_bPrediction = 0;
 long g_bDebugStrings = 0;
 int g_bDebugPackets = 0;
 int g_bDoExtraObjectStuff = 0;
-int g_bSoundShowCounts = 0;
-int g_nSoundDebugLevel = 0;
+int g_bDebugNumSounds = 0;
+int g_bDebugSound = 0;
 int g_bErrorLog = 0;
 int g_bAlwaysFlushLog = 0;
-int g_CV_ShowFrameRate = 0;
-int g_CV_NumConsoleLines = 6;
+int g_bShowFPSCount = 0;
+int g_nConsoleLines = 6;
 int g_ScreenWidth = 640;
 int g_ScreenHeight = 480;
 int g_bSoftware = 0;
-int g_CV_BitDepth = 16;
+int g_BitDepth = 16;
 int g_bMusicEnable = 1;
 int g_bSoundEnable = 1;
 int g_CV_AllowTimeout = 1;
@@ -71,11 +71,11 @@ float g_CV_MaxFPS = 0.0f;
 float g_CV_LightTableRes = 350.0f;
 float g_CV_LatencySim = 0.0f;
 float g_CV_DropRate = 0.0f;
-float g_CV_FarZ = 10000.0f;
+float g_FarZ = 10000.0f;
 float g_fLodScale = 1.0f;
-float g_CV_DebugMaxDims = 3000.0f;
+float g_DebugMaxDims = 3000.0f;
 float g_DebugMaxPos = 0.0f;
-float g_CV_TimeScale = 1.0f;
+float g_ServerTimeScale = 1.0f;
 float g_CV_AckTimeout = 1.5f;
 // Globals of this unit with no console descriptor (Server.dll .data: g_CV_IPQueryTimeout 0x47c30 and g_ServerFPS
 // 0x47ce0 inside this block; g_ReturnErrString 0x470d0 / g_EmptyString 0x4e924 beside g_DebugLevel, as in the
@@ -85,7 +85,7 @@ float g_ServerFPS = 30.0f;
 char *g_ReturnErrString = "DE ERROR: %s returned %s (%s)";
 char g_EmptyString[] = "";
 // Console-command globals (AVP2 engine_vars.cpp defines all four). Images: g_bUpdateServer = 1 between
-// g_CV_LightTableRes and g_CV_FarZ (Client 0x8778c, Server 0x47c54); g_SSFile "Screenshot" padded to 100 bytes
+// g_CV_LightTableRes and g_FarZ (Client 0x8778c, Server 0x47c54); g_SSFile "Screenshot" padded to 100 bytes
 // (Client 0x877a8, Server 0x47c70). The vectors are constructed (0,0,0) by two dynamic initializers, ModelAdd
 // first (Client 0x23180 -> .bss 0x490238, 0x231b0 -> 0x490228; Server 0xae9e -> 0x4ee10, 0xaebc -> 0x4ee00).
 DVector g_ConsoleModelAdd(0.0f, 0.0f, 0.0f);
@@ -118,21 +118,21 @@ DEEngineVar g_DEEngineVars[] = {
     {"TransportDebug", 0, (long*)&g_TransportDebug, 0, 0},
     {"ClientSleepMS", 0, (long*)&g_ClientSleepMS, 0, 0},
     {"ShowTickCounts", 0, (long*)&g_ShowTickCounts, 0, 0},
-    {"ShowMemStats", 0, (long*)&g_CV_ShowMemStats, 0, 0},
+    {"ShowMemStats", 0, (long*)&g_bShowMemStats, 0, 0},
     {"Prediction", 0, (long*)&g_bPrediction, 0, 0},
     {"DebugStrings", 0, (long*)&g_bDebugStrings, 0, 0},
     {"DebugPackets", 0, (long*)&g_bDebugPackets, 0, 0},
     {"DoExtraObjectStuff", 0, (long*)&g_bDoExtraObjectStuff, 0, 0},
-    {"DebugNumSounds", 0, (long*)&g_bSoundShowCounts, 0, 0},
-    {"DebugSound", 0, (long*)&g_nSoundDebugLevel, 0, 0},
+    {"DebugNumSounds", 0, (long*)&g_bDebugNumSounds, 0, 0},
+    {"DebugSound", 0, (long*)&g_bDebugSound, 0, 0},
     {"ErrorLog", 0, (long*)&g_bErrorLog, 0, 0},
     {"AlwaysFlushLog", 0, (long*)&g_bAlwaysFlushLog, 0, 0},
-    {"ShowFrameRate", 0, (long*)&g_CV_ShowFrameRate, 0, 0},
-    {"NumConsoleLines", 0, (long*)&g_CV_NumConsoleLines, 0, 0},
+    {"ShowFrameRate", 0, (long*)&g_bShowFPSCount, 0, 0},
+    {"NumConsoleLines", 0, (long*)&g_nConsoleLines, 0, 0},
     {"ScreenWidth", 0, (long*)&g_ScreenWidth, 0, 0},
     {"ScreenHeight", 0, (long*)&g_ScreenHeight, 0, 0},
     {"Software", 0, (long*)&g_bSoftware, 0, 0},
-    {"BitDepth", 0, (long*)&g_CV_BitDepth, 0, 0},
+    {"BitDepth", 0, (long*)&g_BitDepth, 0, 0},
     {"MusicEnable", 0, (long*)&g_bMusicEnable, 0, 0},
     {"SoundEnable", 0, (long*)&g_bSoundEnable, 0, 0},
     {"AllowTimeout", 0, (long*)&g_CV_AllowTimeout, 0, 0},
@@ -159,11 +159,11 @@ DEEngineVar g_DEEngineVars[] = {
     {"LightTableRes", &g_CV_LightTableRes, 0, 0, 0},
     {"LatencySim", &g_CV_LatencySim, 0, 0, 0},
     {"DropRate", &g_CV_DropRate, 0, 0, 0},
-    {"FarZ", &g_CV_FarZ, 0, 0, 0},
+    {"FarZ", &g_FarZ, 0, 0, 0},
     {"LODScale", &g_fLodScale, 0, 0, 0},
-    {"DebugMaxDims", &g_CV_DebugMaxDims, 0, 0, 0},
+    {"DebugMaxDims", &g_DebugMaxDims, 0, 0, 0},
     {"DebugMaxPos", &g_DebugMaxPos, 0, 0, 0},
-    {"TimeScale", &g_CV_TimeScale, 0, 0, 0},
+    {"TimeScale", &g_ServerTimeScale, 0, 0, 0},
     {"AckTimeout", &g_CV_AckTimeout, 0, 0, 0},
 };
 

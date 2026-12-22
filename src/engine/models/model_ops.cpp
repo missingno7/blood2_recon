@@ -1,7 +1,7 @@
 // Evidence: read-only B2.1 model bodies, Shogo symbols and measured offsets.
 // Section-scan ancestry: AVP2-Reconstructed src/model/model_load.cpp (pinned in provenance.json).
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_MakeTransforms.
+// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_CreateTransforms.
 // Server InternalLoad and Construct share constants 0x4257c and 0x42580.
 // Client GenerateGeometry compares against zero at RVA 0x7faec. Both transform
 // bodies compare against a distinct zero at 0x7fb0c. Header scope, file names and
@@ -109,15 +109,15 @@ __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 // OURS: inferred model API visible to the operations unit, from the externally
 // linked definitions of model_construct.cpp and this file. The original model
 // header boundary is unknown. Declarations already in model_views_lt1.h omitted.
-void model_FinishGeometry(Model *pModel);
-void model_BuildAllNodeArray(Model *pModel);
-void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner);
-void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
-void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
-void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p);
+void model_SetDefaultTCoords(Model *pModel);
+void model_BuildFlatNodeList(Model *pModel);
+void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);
+void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
+void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
+void model_BuildTransformList(ModelAnimArrayStorageView *p);
 void model_ParseCommandString(Model *pModel);
 Model *model_Load(DStream *pStream);
-void model_ReleaseNestedStorage(ModelCleanupView *p);
+void model_DestroyNode(ModelCleanupView *p);
 ModelAnim_t *model_FindAnim(Model *pModel, char *pName);
 void model_TermAnimationRecord(ModelAnim_t *pRecord);
 
@@ -234,7 +234,7 @@ static DMatrix *model_RecurseAndCreateTransforms(
 // animation-record pointers, frame values, fraction and matrix destination are
 // passed through as observed; +0x40 is a function-local offset, not a class
 // declaration claim.
-DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+DMatrix *model_CreateTransforms(Model *pModel, void *pAnimA, void *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices)
 {
@@ -372,19 +372,19 @@ char *model_AddToStringList(Model *pModel, char *pString)
     unsigned long size, nameLen;
     ModelStringNodeView *pNew;
 
-    for (pCur = pOwner->ours_stringListd4; pCur; pCur = pCur->ours_next) {
-        if (strcmp(pCur->ours_string, pString) == 0)
-            return pCur->ours_string;
+    for (pCur = pOwner->m_StringList; pCur; pCur = pCur->m_pNext) {
+        if (strcmp(pCur->m_String, pString) == 0)
+            return pCur->m_String;
     }
 
     nameLen = strlen(pString) + 1; // separate statement: native adds 1, then 7 (no constant folding)
     size = sizeof(ModelStringNodeView) - 1 + nameLen;
     pNew = (ModelStringNodeView *)dalloc(size);
     pOwner->ours_allocation14 += size;
-    pNew->ours_next = pOwner->ours_stringListd4;
-    pOwner->ours_stringListd4 = pNew;
-    strcpy(pNew->ours_string, pString);
-    return pNew->ours_string;
+    pNew->m_pNext = pOwner->m_StringList;
+    pOwner->m_StringList = pNew;
+    strcpy(pNew->m_String, pString);
+    return pNew->m_String;
 }
 
 // Shogo Linux name model_FindAnim (three arguments there, two in 2.1; impl_common.cpp calls it). It searches
@@ -418,7 +418,7 @@ void model_TermAnimationRecord(ModelAnim_t *pRecord)
         dfree(pView->ours_allocation3c);
         pView->ours_allocation3c = 0;
     }
-    model_ReleaseNodeTreeStorage((ModelNodeStorageView *)pView->ours_nodeTree40);
+    model_DestroyAnimNode((ModelNodeStorageView *)pView->ours_nodeTree40);
 }
 
 // Shogo name: model_ParseCommandString(Model *). The LT1 target recognizes

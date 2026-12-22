@@ -16,7 +16,7 @@ typedef unsigned char uint8;
 
 
 // The renderer's surface handle (CreateSurface allocates 0x88 bytes).
-struct RSurface
+struct RSurface_t
 {
 	LPDIRECTDRAWSURFACE4	m_pSurface;					// +0x00
 	DDSURFACEDESC2			m_Desc;						// +0x04 (0x7c)
@@ -28,7 +28,7 @@ struct RSurface
 struct LTRect { int left, top, right, bottom; };
 struct BlitRequest
 {
-	RSurface	*m_hBuffer;				// +0x00
+	RSurface_t	*m_hBuffer;				// +0x00
 	uint32		m_BlitOptions;			// +0x04 bit 0: transparent
 	uint32		m_TransparentColor;		// +0x08
 	LTRect		*m_pSrcRect;			// +0x0c
@@ -90,13 +90,13 @@ struct RenderStruct
 	void		(*SwapBuffers)();												// +0x9c
 	int			(*GetInfoFlags)();												// +0xa0
 	int			(*GetBufferFormat)();											// +0xa4
-	RSurface	*(*CreateSurface)(int width, int height);						// +0xa8
-	void		(*DeleteSurface)(RSurface *pSurface);							// +0xac
-	void		(*GetSurfaceInfo)(RSurface *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch);	// +0xb0
-	void		*(*LockSurface)(RSurface *pSurface);							// +0xb4
-	void		(*UnlockSurface)(RSurface *pSurface);							// +0xb8
-	int			(*OptimizeSurface)(RSurface *pSurface, uint32 transparentColor);	// +0xbc
-	void		(*DeoptimizeSurface)(RSurface *pSurface);						// +0xc0
+	RSurface_t	*(*CreateSurface)(int width, int height);						// +0xa8
+	void		(*DeleteSurface)(RSurface_t *pSurface);							// +0xac
+	void		(*GetSurfaceInfo)(RSurface_t *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch);	// +0xb0
+	void		*(*LockSurface)(RSurface_t *pSurface);							// +0xb4
+	void		(*UnlockSurface)(RSurface_t *pSurface);							// +0xb8
+	int			(*OptimizeSurface)(RSurface_t *pSurface, uint32 transparentColor);	// +0xbc
+	void		(*DeoptimizeSurface)(RSurface_t *pSurface);						// +0xc0
 	int			(*LockScreen)(int left, int top, int right, int bottom, void **pData, long *pPitch);	// +0xc4
 	void		(*UnlockScreen)();												// +0xc8
 	void		(*BlitToScreen)(BlitRequest *pRequest);							// +0xcc
@@ -127,7 +127,7 @@ extern int		g_bRunWindowed;
 extern HWND		g_hWnd;
 extern uint32	g_ScreenWidth, g_ScreenHeight;
 extern int		g_ScreenScaleX, g_ScreenScaleY;	// window blit stretch factors
-extern int		g_bScreen555;					// GetBufferFormat: 16-bit screen is 5-5-5 (else 5-6-5)
+extern int		g_BufferFormat;					// GetBufferFormat: 16-bit screen is 5-5-5 (else 5-6-5)
 
 // Float to int with the FPU's current rounding mode (no truncation control word switch): the inline fld/fistp the
 // renderers use for colour channels and console values (the inlined copies are fstp [tmp]; fld [tmp]; fistp [res]).
@@ -183,7 +183,7 @@ struct ViewBoxDef_t
     float m_WindowSize[2];
     float m_NearZ, m_FarZ;
 };
-struct ViewParams
+struct ViewParams_t
 {
     ViewBoxDef_t m_ViewBox;                     // +0x000
     int m_Rect[4];                             // +0x01c
@@ -214,12 +214,12 @@ struct ViewParams
     DPlane m_CSClipPlanes[6];                    // +0x270
     DPlane m_ClipPlanes[6];                      // +0x2d0
     DPlane m_ReallyCloseClipPlanes[6];            // +0x330
-    DVector m_Up, m_Right, m_Forward;             // +0x390/+0x39c/+0x3a8 (Jupiter ViewParams order)
+    DVector m_Up, m_Right, m_Forward;             // +0x390/+0x39c/+0x3a8 (Jupiter ViewParams_t order)
     DVector m_Pos;                               // +0x3b4
     DVector m_SkyViewPos;                        // +0x3c0
 };
 
-extern ViewParams g_ViewParams;
-extern ViewParams g_SkyViewParams;
+extern ViewParams_t g_ViewParams;
+extern ViewParams_t g_SkyParams;
 
 #endif

@@ -41,7 +41,7 @@ void r_SoftLightVerts(WorldPoly_t *poly, TLVertex *verts, int count)
     DVector pos, delta;
     for(LightLink *link=poly->m_pLightLinks; link; link=link->m_pNext)
     {
-        DynamicLight *light = (DynamicLight *)link->m_pLight;
+        DynamicLight_t *light = (DynamicLight_t *)link->m_pLight;
         VEC_COPY(pos,light->m_Pos);
         uint8 c = r_ScaleRGB(light->m_ColorR,light->m_ColorG,light->m_ColorB);
         float intensity = (float)c - (255.0f - (float)c);
@@ -49,10 +49,10 @@ void r_SoftLightVerts(WorldPoly_t *poly, TLVertex *verts, int count)
         LightmapPlane *plane = poly->m_pSurface->m_pPlane;
         float dist = VEC_DOT(plane->m_Normal,pos) - plane->m_Distance;
         dist = dist < 0.0f ? -dist : dist;
-        if(dist < light->m_Radius)
+        if(dist < light->m_LightRadius)
         {
-            float radiusSq = light->m_Radius * light->m_Radius;
-            float inv = 1.0f / light->m_Radius;
+            float radiusSq = light->m_LightRadius * light->m_LightRadius;
+            float inv = 1.0f / light->m_LightRadius;
             TLVertex *v=verts;
             for(uint32 i=poly->m_nVertices; i>0; --i, ++v)
             {
@@ -75,10 +75,10 @@ inline WORD r_PointerColor(void *p)
     return (WORD)((uint32)p & 0xffff);
 }
 
-void r_DrawWorldPoly2(WorldPoly_t *poly, ViewParams *params, int mode, int reverse, ScanFunc draw)
+void r_DrawWorldPoly2(WorldPoly_t *poly, ViewParams_t *params, int mode, int reverse, ScanFunc draw)
 {
-    static TLVertex buffer[30];
-    TLVertex *out = buffer;
+    static TLVertex tempVerts[30];
+    TLVertex *out = tempVerts;
     SPolyVertex *src;
     int step;
     if(reverse)
@@ -103,7 +103,7 @@ void r_DrawWorldPoly2(WorldPoly_t *poly, ViewParams *params, int mode, int rever
         ++out;
     }
 
-    TLVertex *verts = buffer;
+    TLVertex *verts = tempVerts;
     int count = poly->m_nVertices;
     r_SoftLightVerts(poly,verts,count);
     if(r_FullSetupPoly2(&verts,&count,params))
@@ -113,7 +113,7 @@ void r_DrawWorldPoly2(WorldPoly_t *poly, ViewParams *params, int mode, int rever
         if(g_CV_ShowSplits) color=r_PointerColor(poly);
         else color=r_PointerColor(poly->m_pSurface);
         d3d_SetTexture(poly->m_pSurface->m_pTexture,0,mip);
-        if(g_CV_DrawFlat || !g_pCurTexture)
+        if(g_CV_DrawFlat || !g_pCurrentTexture)
             r_RasterizePoly(verts,count,color,255,mode,r_DrawFRW);
         else
             r_RasterizePoly(verts,count,color,255,mode,draw);

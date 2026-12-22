@@ -3,16 +3,16 @@
 #define D3D_TEXTURE_QUEUE_H
 
 struct SharedTexture;
-struct PolyQ;
+struct PolyQ_t;
 
-struct TextureQ
+struct TextureQ_t
 {
     SharedTexture *m_pTexture; // +0x00
-    PolyQ *m_pPolies;           // +0x04
-    TextureQ *m_pNext;         // +0x08
+    PolyQ_t *m_pPolies;           // +0x04
+    TextureQ_t *m_pNext;         // +0x08
 };
 
-extern TextureQ *g_LMQHead;
+extern TextureQ_t *g_LMQHead;
 
 struct StructBank_t;
 typedef StructBank_t StructBank;

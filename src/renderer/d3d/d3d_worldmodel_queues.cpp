@@ -20,8 +20,8 @@
 #include "struct_bank.h"
 
 struct Node_t;
-struct OursQueueBsp { uint8 unknown00[0x44]; Node_t *root; };
-struct OursQueueWorldData { OursQueueBsp *current, *original; };
+struct WorldBsp_t { uint8 unknown00[0x44]; Node_t *root; };
+struct OursQueueWorldData { WorldBsp_t *current, *original; };
 struct WorldModelInstance_t
 {
     uint8 unknown00[0x33];
@@ -34,8 +34,8 @@ struct WorldModelInstance_t
 struct OursWorldModelLink { DLink link; WorldModelInstance_t *object; };
 typedef char OursAssert_World[(offsetof(WorldModelInstance_t,world)==0x128)?1:-1];
 typedef char OursAssert_Transform[(offsetof(WorldModelInstance_t,transform)==0x12c)?1:-1];
-typedef char OursAssert_Full[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
-typedef char OursAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
+typedef char OursAssert_Full[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
+typedef char OursAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 typedef char OursAssert_BackTransform[(offsetof(WorldModelInstance_t,backTransform)==0x16c)?1:-1];
 struct SharedTexture;
 struct Surface;
@@ -75,7 +75,7 @@ inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
     RTexture_t *pTexture = &pNode->m_Tex;
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -95,10 +95,10 @@ inline int r_BindSDKTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
     {
-        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_pBoundTextures[g_NormalTextureStage])
+        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_CurTex[g_NormalTextureStage])
             return 1;
     }
-    else if(!d3d_LoadTexture(pShared))
+    else if(!r_InternalSetTexture(pShared))
         return 0;
     d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
     return 1;
@@ -106,10 +106,10 @@ inline int r_BindSDKTexture(SharedTexture *pShared)
 
 inline void r_UnbindSDKTexture()
 {
-    if(g_pBoundTextures[g_NormalTextureStage])
+    if(g_CurTex[g_NormalTextureStage])
     {
         g_pD3DDevice->SetTexture(0, 0);
-        g_pBoundTextures[g_NormalTextureStage] = 0;
+        g_CurTex[g_NormalTextureStage] = 0;
     }
 }
 #define d3d_BindWorldTexture(pShared, stage)	r_BindSDKTexture(pShared)
@@ -122,7 +122,7 @@ inline void r_UnbindSDKTexture()
 // The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree; the SDK image
 // calls the clippers.
 #ifdef D3D_SDK242
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -178,10 +178,10 @@ inline int ours_ClipWorldModelPolygon(uint32 flags, TLVertex **ppVerts, int *pnV
 
 // OURS name. This SDK path always sets all six flags before transforming
 // the vertices. The two outputs remain addressable through projection.
-inline int ours_SetupClippedWorldModelPoly(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams)
+inline int ours_SetupClippedWorldModelPoly(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams)
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 #endif
 {
     TLVertex *pVert;
@@ -300,8 +300,8 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly_t *pPoly)
             float u, v;
 
             v = pCur->tv;
-            v *= g_TextureUVScale[0][1];
-            u = pCur->tu * g_TextureUVScale[0][0];
+            v *= g_TMul[0][1];
+            u = pCur->tu * g_TMul[0][0];
             pCur->tv = v;
             pCur->tu = u;
 #endif
@@ -369,7 +369,7 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
 // the original BSP root and all six clip flags to the tree at 0x2e5c5.
 static inline void ours_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 {
-    ViewParams *pParams = &g_ViewParams;
+    ViewParams_t *pParams = &g_ViewParams;
     g_GlobalAlpha = object->alpha;
     DMatrix savedView = pParams->m_mView;
     DMatrix savedFull = pParams->m_FullTransform;
@@ -396,7 +396,7 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
 {
 #ifndef D3D_SDK242
     (void)unused;
-    ViewParams *pParams = &g_ViewParams;
+    ViewParams_t *pParams = &g_ViewParams;
     DLink *link, *next;
     OursWorldModelLink *entry;
     WorldModelInstance_t *object;
@@ -435,7 +435,7 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
         (pParams->m_FullTransform).m[3][3] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][3];
         r_RecurseAndDrawWM(object->world->original->root, 0x3f);
         ours_RestoreViewTransforms(&savedView, &savedFull);
-        sb_Free(&g_ObjectBank, entry);
+        sb_Free(&g_ObjectDrawBank, entry);
         link = next;
     }
     dl_TieOff(pList);
@@ -448,7 +448,7 @@ static void r_DrawWorldModelList(DLink *pList, int unused)
         OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
         WorldModelInstance_t *object = entry->object;
         ours_DrawTranslucentWorldModel(object);
-        sb_Free(&g_ObjectBank, entry);
+        sb_Free(&g_ObjectDrawBank, entry);
         link = next;
     }
     dl_TieOff(pList);
@@ -461,7 +461,7 @@ void r_EndDrawWorld(int mode);
 #ifdef D3D_SDK242
 // Shogo Mac 0x158f58 and glx.ren 0x2be60. The caller supplies the BSP and model-space
 // viewpoint. The SDK routing copy only contributes the plane tolerance at 0x1004ef98.
-void r_RecurseAndRouteWorldPolies(OursQueueBsp *pBsp, DVector *pViewPos, uint32 clipMask)
+void r_RecurseAndRouteWorldPolies(WorldBsp_t *pBsp, DVector *pViewPos, uint32 clipMask)
 {
     Node_t *nodeStack[1000];
     Node_t **pStack;
@@ -479,7 +479,7 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
     Node_t *nodeStack[1000];
     Node_t **pStack;
     Node_t *pNode;
-    OursQueueBsp *pBsp;
+    WorldBsp_t *pBsp;
     DVector vViewPos, *pViewPos = &vViewPos;
 
     MatVMul_H(&vViewPos, &pWorldModel->backTransform, &g_ViewParams.m_Pos);
@@ -528,12 +528,12 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 }
 
 // B2 d3d.ren 0x35110 (SDK 0x2f2d0): the queued solid world models, each drawn with its transform composed into
-// the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams pointer) and the view restored afterwards.
+// the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams_t pointer) and the view restored afterwards.
 #ifdef D3D_SDK242
 // SDK operations follow Shogo Mac r_DrawSolidWorldModel at 0x159184.
 static inline void d3d_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 {
-    ViewParams *pParams=&g_ViewParams;
+    ViewParams_t *pParams=&g_ViewParams;
     DMatrix mSavedView, mSavedFullTransform;
     DVector vViewPos;
     mSavedView = pParams->m_mView;
@@ -557,12 +557,12 @@ void d3d_DrawSolidWorldModels()
     OursWorldModelLink *pEntry;
     WorldModelInstance_t *pWorldModel;
 #ifndef D3D_SDK242
-    ViewParams *pParams = &g_ViewParams;
+    ViewParams_t *pParams = &g_ViewParams;
     DMatrix mSavedView, mSavedFullTransform;
 #endif
 
-    pLink = g_SolidWorldModelList.m_pNext;
-    while(pLink != &g_SolidWorldModelList)
+    pLink = g_SolidWorldModels.m_pNext;
+    while(pLink != &g_SolidWorldModels)
     {
         pEntry = (OursWorldModelLink *)pLink->m_pData;
         pNext = pLink->m_pNext;
@@ -582,15 +582,15 @@ void d3d_DrawSolidWorldModels()
 
         ours_RestoreViewTransforms(&mSavedView, &mSavedFullTransform);
 #endif
-        sb_Free(&g_ObjectBank, pEntry);
+        sb_Free(&g_ObjectDrawBank, pEntry);
         pLink = pNext;
     }
 
-    dl_TieOff(&g_SolidWorldModelList);
+    dl_TieOff(&g_SolidWorldModels);
 }
 
 void d3d_DrawTranslucentWorldModels()
 {
-    r_DrawWorldModelList(&g_TranslucentWorldModelList, 1);
+    r_DrawWorldModelList(&g_TranslucentWorldModels, 1);
 }
 

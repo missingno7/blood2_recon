@@ -7,10 +7,10 @@
 // OURS names: PrepareDeltaInput outputs. Native keeps them in .bss 0x3cc70..0x3cc7c in the order dY02, dY12, dX02,
 // dX12. ICL 3.0 lays out these globals in reverse declaration order (function/file statics are laid out by use and
 // cannot produce that order), hence the declaration order below.
-float g_AffineDX12;
-float g_AffineDX02;
-float g_AffineDY12;
-float g_AffineDY02;
+float fXDelta2;
+float fXDelta1;
+float fYDelta2;
+float fYDelta1;
 
 CGradientsAffine::CGradientsAffine()
 {
@@ -35,8 +35,8 @@ void CGradientsAffine::Init(const _SWPOINT *pPoints)
         aZ[i] = (long)(pPoints[i].z * 65536.0f);
     }
 
-    PrepareDeltaInput(pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aU, &dUdX, &dUdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aV, &dVdX, &dVdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aZ, &dZdX, &dZdY);
+    PrepareDeltaInput(pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aU, &dUdX, &dUdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aV, &dVdX, &dVdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aZ, &dZdX, &dZdY);
 }

@@ -4,8 +4,8 @@
 // sprites 0x30580 / 0x305b0, world models 0x32c60 / 0x32c90, poly grids 0x2a240 / 0x2a270, line systems 0x247b0 /
 // 0x247c0, models (ProcessObject only) 0x29b80. Each type lives in its own unit of d3d.ren together with its draw
 // functions (not reconstructed yet); these entry points do not call into their units, so they are compiled here.
-// OURS: written from the binary. The queue entries are 16-byte ObjectLinks from g_ObjectBank (common_init:
-// sb_Init2(&g_ObjectBank, 16, 32, 128)) linked at the head of a DLink list (released AppHeaders dlink.h, StdLith
+// OURS: written from the binary. The queue entries are 16-byte ObjectLinks from g_ObjectDrawBank (common_init:
+// sb_Init2(&g_ObjectDrawBank, 16, 32, 128)) linked at the head of a DLink list (released AppHeaders dlink.h, StdLith
 // struct_bank.h inlines). Names: the Jupiter handler function names (d3d_ProcessSprite, d3d_ProcessWorldModel,
 // d3d_ProcessPolyGrid, d3d_ProcessLineSystem, d3d_ProcessModel); the PreFrame names and the lists ours.
 #include "r_slots.h"
@@ -30,20 +30,20 @@ extern DLink		g_LineSystems;		// 0x100536c0
 
 void d3d_SpritePreFrame()
 {
-	dl_TieOff(&g_SpriteList);
-	dl_TieOff(&g_NoZSpriteList);
+	dl_TieOff(&g_TranslucentSprites);
+	dl_TieOff(&g_NoZSprites);
 }
 
-void d3d_ProcessSprite(LTObject *pObject)
+void d3d_ProcessSprite(DObject *pObject)
 {
 	DLink *pList;
 	ObjectLink *pLink;
 
 	if(g_CV_DrawSprites)
 	{
-		pList = (pObject->m_Flags & FLAG_SPRITE_NOZ) ? &g_NoZSpriteList : &g_SpriteList;
+		pList = (pObject->m_Flags & FLAG_SPRITE_NOZ) ? &g_NoZSprites : &g_TranslucentSprites;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
 		dl_Insert(pList, &pLink->m_Link);
@@ -52,11 +52,11 @@ void d3d_ProcessSprite(LTObject *pObject)
 
 void d3d_WorldModelPreFrame()
 {
-	dl_TieOff(&g_SolidWorldModelList);
-	dl_TieOff(&g_TranslucentWorldModelList);
+	dl_TieOff(&g_SolidWorldModels);
+	dl_TieOff(&g_TranslucentWorldModels);
 }
 
-void d3d_ProcessWorldModel(LTObject *pObject)
+void d3d_ProcessWorldModel(DObject *pObject)
 {
 	QWorldBsp *pBsp;
 	ObjectLink *pLink;
@@ -65,31 +65,31 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	if(!pBsp->m_nPolies)
 		return;
 
-	pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+	pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 	pLink->m_pObject = pObject;
 	pLink->m_Link.m_pData = pLink;
 	if(pBsp->m_Polies[0]->m_pSurface->m_Flags & SURF_TRANSLUCENT)
-		dl_Insert(&g_TranslucentWorldModelList, &pLink->m_Link);
+		dl_Insert(&g_TranslucentWorldModels, &pLink->m_Link);
 	else
-		dl_Insert(&g_SolidWorldModelList, &pLink->m_Link);
+		dl_Insert(&g_SolidWorldModels, &pLink->m_Link);
 }
 
 void d3d_PolyGridPreFrame()
 {
-	dl_TieOff(&g_SolidPolyGridList);
-	dl_TieOff(&g_TranslucentPolyGridList);
+	dl_TieOff(&g_SolidPolyGrids);
+	dl_TieOff(&g_TranslucentPolyGrids);
 }
 
-void d3d_ProcessPolyGrid(LTObject *pObject)
+void d3d_ProcessPolyGrid(DObject *pObject)
 {
 	DLink *pList;
 	ObjectLink *pLink;
 
 	if(g_CV_DrawPolyGrids)
 	{
-		pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGridList : &g_TranslucentPolyGridList;
+		pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGrids : &g_TranslucentPolyGrids;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
 		dl_Insert(pList, &pLink->m_Link);
@@ -101,20 +101,20 @@ void d3d_LineSystemPreFrame()
 	dl_TieOff(&g_LineSystems);
 }
 
-void d3d_ProcessLineSystem(LTObject *pObject)
+void d3d_ProcessLineSystem(DObject *pObject)
 {
 	ObjectLink *pLink;
 
 	if(!g_CV_DrawLineSystems)
 		return;
 
-	pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+	pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 	pLink->m_pObject = pObject;
 	pLink->m_Link.m_pData = pLink;
 	dl_Insert(&g_LineSystems, &pLink->m_Link);
 }
 
-void d3d_ProcessModel(LTObject *pObject)
+void d3d_ProcessModel(DObject *pObject)
 {
 	DLink *pList;
 	ObjectLink *pLink;
@@ -123,7 +123,7 @@ void d3d_ProcessModel(LTObject *pObject)
 	{
 		pList = (pObject->m_ColorA == 255) ? &g_SolidModels : &g_TranslucentModels;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
 		dl_Insert(pList, &pLink->m_Link);

@@ -10,7 +10,7 @@
 //     (GetNumClients, GetPlayerName, GetPlayerInfo, BootPlayer, InternalGetPlayerName) that AVP2 lacks;
 //   Sudden Attack/Johnson servermgr.cpp -- identical to Jupiter for these functions (corroboration).
 // Back-evolution to LT1 (each step forced by the Blood II 2.1 code; see docs/seed_pass/managers.md):
-//   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo without send times;
+//   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo_t without send times;
 //   no SetupGlobals() in Jupiter places where 2.1 has none and an extra one where it has one;
 //   sm_FinishUpdateFrame / sm_UpdateClientsInWorld without the LT2 change-list / packet-count resets;
 //   RemoveSounds without the m_wChangeFlags test; CSoundData touched flag is bit 0 of m_dwFlags;
@@ -87,7 +87,7 @@ void CServerEvent::DecrementRefCount()
 DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)
 {
     DLink *pListHead, *pCur;
-	ObjInfo *pInfo;
+	ObjInfo_t *pInfo;
     DRESULT dResult;
     BOOL bFoundOne;
 
@@ -938,7 +938,7 @@ void CServerMgr::RemoveSounds()
 extern int      g_CV_ShowCompressionRatio;  // Server.dll 0x4ee24 (OURS: name)
 extern int      g_CV_ShowGameTime;          // Server.dll 0x4eed0 (A name)
 extern int      g_CV_ShowSphereFindTicks;   // Server.dll 0x4eed8 (A name)
-extern float    g_CV_TimeScale;             // Server.dll 0x47ce4 (A name)
+extern float    g_ServerTimeScale;             // Server.dll 0x47ce4 (A name)
 extern DDWORD   g_Ticks_MoveObject;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
 extern DDWORD   g_SphereFindTicks;          // serverde_impl.cpp 0x4f58c
@@ -1003,7 +1003,7 @@ BOOL CServerMgr::Update(long flags, float curTime)
 
 			m_LastServerFPS = g_ServerFPS;
 			fFrameTime = 1.0f / g_ServerFPS;
-			m_FrameTime = fFrameTime * g_CV_TimeScale;
+			m_FrameTime = fFrameTime * g_ServerTimeScale;
 			m_TargetTime = (float)m_nTargetTimeSteps * fFrameTime + m_TargetTimeBase;
 
 			nSteps = (int)((curTime - m_TargetTime) / fFrameTime);
@@ -1109,9 +1109,9 @@ void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
 void        clienthack_Ping(int reason);    // Client.exe 0x117c0 (S name; Shogo Linux: clienthack_Ping(PingReason))
 
 
-// The world loader's progress callback (OURS: name). Client.exe 0x566f0 keeps the client responsive;
+// The world loader's progress callback (Shogo Linux name). Client.exe 0x566f0 keeps the client responsive;
 // in Server.dll the body is empty and the linker folds it with the other empty functions (0x25cdb).
-void sm_LoadWorldProgress()
+void _ServerLoadWorldPing()
 {
 #ifndef DE_SERVER_COMPILE
 	clienthack_Ping(0);
@@ -1141,7 +1141,7 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 #else
 	request.m_pUnk_04 = clienthack_GetEffects();    // the client build shares its world effects
 #endif
-	request.m_ProgressFn = sm_LoadWorldProgress;
+	request.m_ProgressFn = _ServerLoadWorldPing;
 	dResult = w_LoadWorld(&request);
 	if(dResult != DE_OK)
 	{
@@ -1167,17 +1167,17 @@ void CServerMgr::ResizeUpdateInfos(DWORD nAllocatedIDs)
 {
     DLink *pListHead, *pCur;
 	Client *pClient;
-    ObjInfo *pNew;
+    ObjInfo_t *pNew;
 
 	pListHead = &m_Clients.m_Head;
 			for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 
-        pNew = (ObjInfo*)dalloc(sizeof(ObjInfo) * (nAllocatedIDs + UPDATEINFO_CACHESIZE));
+        pNew = (ObjInfo_t*)dalloc(sizeof(ObjInfo_t) * (nAllocatedIDs + UPDATEINFO_CACHESIZE));
 
-        memcpy(pNew, pClient->m_ObjInfos, m_nObjInfos*sizeof(ObjInfo));
-        memset(&pNew[m_nObjInfos], 0, UPDATEINFO_CACHESIZE*sizeof(ObjInfo)); // Clear all the new object infos.
+        memcpy(pNew, pClient->m_ObjInfos, m_nObjInfos*sizeof(ObjInfo_t));
+        memset(&pNew[m_nObjInfos], 0, UPDATEINFO_CACHESIZE*sizeof(ObjInfo_t)); // Clear all the new object infos.
 
 		dfree(pClient->m_ObjInfos);
         (*pClient).m_ObjInfos = pNew;
@@ -2192,7 +2192,7 @@ struct VisitPVSRequest
     void            *m_pUserData;   // +0x18
     D_WORD          m_VisitCode;    // +0x1c
 };
-extern VisitPVSRequest *g_pCurVisitRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; OURS: name)
+extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 
 // The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree; as in s_client.cpp).
@@ -2372,7 +2372,7 @@ void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObje
 		if(!pObj->sd)
 			return;
 
-		if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pCurVisitRequest->m_VisitCode)
+		if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pVisitPVSRequest->m_VisitCode)
 {
 			pObjects[nObjects] = pObj;
 			nObjects++;

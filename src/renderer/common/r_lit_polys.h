@@ -8,15 +8,15 @@
 
 struct StructBank_t;
 
-struct LitPoly
+struct LitPoly_t
 {
 	WorldPoly_t	*m_pPoly;					// +0x00
-	LitPoly		*m_pNext;					// +0x04
+	LitPoly_t		*m_pNext;					// +0x04
 };
 
 extern int g_CV_DynamicLight;
 extern StructBank_t g_LightLinkBank;			// d3d.ren 2.1 0x52aac: LightLink records.
-extern StructBank_t g_LitPolyBank;			// d3d.ren 2.1 0x52a90: LitPoly records.
-extern LitPoly *g_LitPolyHead;				// d3d.ren 2.1 0x52acc.
+extern StructBank_t g_LitPolyBank;			// d3d.ren 2.1 0x52a90: LitPoly_t records.
+extern LitPoly_t *g_LitPolyHead;				// d3d.ren 2.1 0x52acc.
 
 #endif

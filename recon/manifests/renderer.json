@@ -395,7 +395,7 @@
    ],
    "functions": {
     "soft.ren": {
-     "d3d_GetSphereClipFlags": "0x1ac70"
+     "r_GetSphereClipMask": "0x1ac70"
     }
    }
   },
@@ -594,7 +594,7 @@
    "functions": {
     "d3d.ren": {
      "d3d_DestroyTiles": "0x1ded0",
-     "d3d_DeoptimizeSurface": "0x1e320",
+     "d3d_UnoptimizeSurface": "0x1e320",
      "d3d_StartOptimized2D": "0x1e7f0",
      "d3d_EndOptimized2D": "0x1e8c0",
      "d3d_IsInOptimized2D": "0x1e980",
@@ -604,7 +604,7 @@
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DestroyTiles": "0x1c9a0",
-     "d3d_DeoptimizeSurface": "0x1ce50",
+     "d3d_UnoptimizeSurface": "0x1ce50",
      "d3d_StartOptimized2D": "0x1d330",
      "d3d_EndOptimized2D": "0x1d410",
      "d3d_IsInOptimized2D": "0x1d4d0",
@@ -781,9 +781,9 @@
      "r_StartDrawWorld": "0x196e0",
      "r_EndDrawWorld": "0x19760",
      "d3d_RenderScene": "0x19970",
-     "d3d_TermPolyDrawPools": "0x1a350",
+     "r_DrawTerm": "0x1a350",
      "re:^___sti__d3d_draw_cpp_": "0x1a3a0",
-     "d3d_InitPolyDrawPools": "0x1a3c0",
+     "r_DrawInit": "0x1a3c0",
      "r_DrawFlatPolies": "0x19260",
      "r_ReallyDrawFlatPoly": "0x17dc0",
      "d3d_NullPreFrameCallback": "0x1d170"
@@ -797,9 +797,9 @@
      "r_StartDrawWorld": "0x19000",
      "r_EndDrawWorld": "0x19080",
      "d3d_RenderScene": "0x19290",
-     "d3d_TermPolyDrawPools": "0x19c00",
+     "r_DrawTerm": "0x19c00",
      "re:^___sti__d3d_draw_cpp_": "0x19c50",
-     "d3d_InitPolyDrawPools": "0x19c70",
+     "r_DrawInit": "0x19c70",
      "r_DrawFlatPolies": "0x18b60",
      "r_ReallyDrawFlatPoly": "0x184b0"
     }
@@ -822,16 +822,16 @@
      "d3d_SetTextureStates2D": "0x16750",
      "d3d_SetTranslucentObjectStates": "0x16880",
      "d3d_UnsetTranslucentObjectStates": "0x16910",
-     "d3d_SetTLVertexBufferSize": "0x16970",
-     "d3d_FreeObjectQueue": "0x190d0"
+     "r_SizeVertexQ": "0x16970",
+     "r_FreePolyList": "0x190d0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DisableTexture": "0x18b10",
      "d3d_SetTextureStates2D": "0x17cf0",
      "d3d_SetTranslucentObjectStates": "0x17e30",
      "d3d_UnsetTranslucentObjectStates": "0x17ec0",
-     "d3d_SetTLVertexBufferSize": "0x17f20",
-     "d3d_FreeObjectQueue": "0x18a00"
+     "r_SizeVertexQ": "0x17f20",
+     "r_FreePolyList": "0x18a00"
     }
    }
   },
@@ -849,45 +849,45 @@
    "functions": {
     "d3d.ren": {
      "d3d_DeleteContext": "0x1cea0",
-     "d3d_FreeDevice": "0x1ced0",
-     "d3d_TermDevice": "0x1cf90",
+     "r_InternalTermExtra": "0x1ced0",
+     "r_TermExtra": "0x1cf90",
      "d3d_RenderCommand": "0x1cfb0",
      "d3d_GetInfoFlags": "0x1d0d0",
      "d3d_Start3D": "0x1d0e0",
      "d3d_End3D": "0x1d120",
      "d3d_IsIn3D": "0x1d160",
      "d3d_SetSoftSky": "0x1d170",
-     "d3d_InitFrameStuff": "0x1d180",
+     "r_PostInitializeDevice": "0x1d180",
      "d3d_CreateContext": "0x1d1a0",
      "d3d_EnumAttachedSurfacesCallback": "0x1c9c0",
-     "d3d_SetDefaultRenderStates": "0x1c9e0",
+     "r_SetDefaultStates": "0x1c9e0",
      "d3d_EnumZBufferFormatsCallback": "0x1cca0",
-     "d3d_IsConsoleVarString": "0x1cd10",
+     "r_CheckCVar": "0x1cd10",
      "d3d_CheckSpecialCards": "0x1cd60",
      "d3d_GetDeviceCaps": "0x1c6e0",
-     "d3d_InitDevice": "0x1d210",
+     "r_PreInitializeDevice": "0x1d210",
      "d3d_SetDualPassLMStates": "0x1d170",
      "d3d_UnsetDualPassLMStates": "0x1d170"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DeleteContext": "0x1b970",
-     "d3d_FreeDevice": "0x1b9a0",
-     "d3d_TermDevice": "0x1ba60",
+     "r_InternalTermExtra": "0x1b9a0",
+     "r_TermExtra": "0x1ba60",
      "d3d_RenderCommand": "0x1ba80",
      "d3d_GetInfoFlags": "0x1bba0",
      "d3d_Start3D": "0x1bbb0",
      "d3d_End3D": "0x1bbf0",
      "d3d_IsIn3D": "0x1bc30",
      "d3d_SetSoftSky": "0x36360",
-     "d3d_InitFrameStuff": "0x1bc40",
+     "r_PostInitializeDevice": "0x1bc40",
      "d3d_CreateContext": "0x1bc60",
      "d3d_EnumAttachedSurfacesCallback": "0x1b4d0",
-     "d3d_SetDefaultRenderStates": "0x1b4e0",
+     "r_SetDefaultStates": "0x1b4e0",
      "d3d_EnumZBufferFormatsCallback": "0x1b780",
-     "d3d_IsConsoleVarString": "0x1b7f0",
+     "r_CheckCVar": "0x1b7f0",
      "d3d_CheckSpecialCards": "0x1b840",
      "d3d_GetDeviceCaps": "0x1b1f0",
-     "d3d_InitDevice": "0x1bcd0"
+     "r_PreInitializeDevice": "0x1bcd0"
     }
    }
   },
@@ -898,8 +898,8 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_SetLightAddStates": "0x240e0",
-     "d3d_UnsetLightAddStates": "0x24130"
+     "r_SetGouraudStates": "0x240e0",
+     "r_UnsetGouraudStates": "0x24130"
     }
    },
    "cflags": {
@@ -986,8 +986,8 @@
      "AddDebugMessage": "0x164c0",
      "r_CreateConsoleVariables": "0x16500",
      "r_ReadConsoleVariables": "0x16590",
-     "d3d_StrUpper": "0x16620",
-     "d3d_CountSetBits": "0x16660"
+     "r_Toupper": "0x16620",
+     "r_GetBitCount": "0x16660"
     },
     "soft.ren": {
      "dalloc": "0x4b40",
@@ -996,8 +996,8 @@
      "AddDebugMessage": "0x4be0",
      "r_CreateConsoleVariables": "0x4c50",
      "r_ReadConsoleVariables": "0x4ce0",
-     "d3d_StrUpper": "0x4d90",
-     "d3d_CountSetBits": "0x4df0"
+     "r_Toupper": "0x4d90",
+     "r_GetBitCount": "0x4df0"
     },
     "d3d.ren@sdk24.2a": {
      "dalloc": "0x179a0",
@@ -1006,8 +1006,8 @@
      "AddDebugMessage": "0x17a50",
      "r_CreateConsoleVariables": "0x17aa0",
      "r_ReadConsoleVariables": "0x17b40",
-     "d3d_StrUpper": "0x17be0",
-     "d3d_CountSetBits": "0x17c30"
+     "r_Toupper": "0x17be0",
+     "r_GetBitCount": "0x17c30"
     },
     "soft.ren@sdk24.2a": {
      "dalloc": "0x4b40",
@@ -1016,8 +1016,8 @@
      "AddDebugMessage": "0x4bf0",
      "r_CreateConsoleVariables": "0x4c40",
      "r_ReadConsoleVariables": "0x4cd0",
-     "d3d_StrUpper": "0x4d80",
-     "d3d_CountSetBits": "0x4de0"
+     "r_Toupper": "0x4d80",
+     "r_GetBitCount": "0x4de0"
     }
    }
   },
@@ -1100,13 +1100,13 @@
     "soft.ren": {
      "d3d_BlitToScreen3D": "0x23ea0",
      "d3d_Clear": "0x24000",
-     "d3d_InitFrameStuff": "0x240b0",
+     "r_PostInitializeDevice": "0x240b0",
      "d3d_RenderScene": "0x23ec0"
     },
     "soft.ren@sdk24.2a": {
      "d3d_BlitToScreen3D": "0x20710",
      "d3d_Clear": "0x20860",
-     "d3d_InitFrameStuff": "0x20910",
+     "r_PostInitializeDevice": "0x20910",
      "d3d_RenderScene": "0x20730"
     }
    }
@@ -1170,7 +1170,7 @@
      "d3d_FreePaletteTables": "0x25800",
      "r_GetPaletteTable": "0x24f20",
      "d3d_BindTexture": "0x24fd0",
-     "d3d_UpdatePaletteRamps": "0x25880",
+     "r_UpdateBrightScale": "0x25880",
      "r_CalcRamps": "0x25900",
      "r_InitSoftTMan": "0x25e50"
     },
@@ -1184,7 +1184,7 @@
      "d3d_FreePaletteTables": "0x22060",
      "r_GetPaletteTable": "0x217a0",
      "d3d_BindTexture": "0x21850",
-     "d3d_UpdatePaletteRamps": "0x220e0",
+     "r_UpdateBrightScale": "0x220e0",
      "r_CalcRamps": "0x22160",
      "r_InitSoftTMan": "0x22670"
     }
@@ -1216,10 +1216,10 @@
      "d3d_ProcessSprite": "0x21880",
      "d3d_PolyGridPreFrame": "0x1b120",
      "d3d_ProcessPolyGrid": "0x1b150",
-     "d3d_ParticleSystemPreFrame": "0x1a410",
+     "r_ParticlePreFrame": "0x1a410",
      "d3d_ProcessModel": "0x15e90",
      "d3d_ProcessWorldModel": "0x21a20",
-     "d3d_DrawModels": "0x15f10",
+     "r_DrawSolidModels": "0x15f10",
      "r_InitWorldModelList": "0x227a0",
      "r_TermWorldModelList": "0x22740",
      "r_RenderWorldModelList": "0x21a80"
@@ -1229,10 +1229,10 @@
      "d3d_ProcessSprite": "0x1ecc0",
      "d3d_PolyGridPreFrame": "0x1a040",
      "d3d_ProcessPolyGrid": "0x1a070",
-     "d3d_ParticleSystemPreFrame": "0x19370",
+     "r_ParticlePreFrame": "0x19370",
      "d3d_ProcessModel": "0x16360",
      "d3d_ProcessWorldModel": "0x1ee70",
-     "d3d_DrawModels": "0x163e0",
+     "r_DrawSolidModels": "0x163e0",
      "r_TermWorldModelList": "0x1fc70",
      "r_InitWorldModelList": "0x1fcb0"
     }
@@ -1253,14 +1253,14 @@
      "d3d_DestroyTiles": "0x27c00",
      "r_ReadExtraConsoleVariables": "0x27c00",
      "d3d_OptimizeSurface": "0x142a0",
-     "d3d_DeoptimizeSurface": "0x27c00"
+     "d3d_UnoptimizeSurface": "0x27c00"
     },
     "soft.ren@sdk24.2a": {
      "d3d_RenderCommand": "0x24120",
      "d3d_DestroyTiles": "0x24120",
      "r_ReadExtraConsoleVariables": "0x24120",
      "d3d_OptimizeSurface": "0x14870",
-     "d3d_DeoptimizeSurface": "0x24120"
+     "d3d_UnoptimizeSurface": "0x24120"
     }
    }
   },
@@ -1391,21 +1391,21 @@
      "d3d_TransferTexture": "0x20460",
      "?d3d_CreateTextureSurface@@YAHPAUTextureData_t@@PAURTextureInfo@@HKHK@Z": "0x20bf0",
      "d3d_CreateAndLoadTexture": "0x20fb0",
-     "d3d_InitLightmapPages": "0x21410",
-     "d3d_TermTextures": "0x218e0",
+     "r_CreateLightingSurfaces": "0x21410",
+     "r_TermTextureManager": "0x218e0",
      "d3d_FreeAllTextures": "0x21a50",
      "d3d_FreeTexture": "0x21d70",
      "d3d_ClearTextureUploadStats": "0x21e60",
      "d3d_ShowTextureUploadStats": "0x21e80",
      "d3d_ListTextureFormats": "0x21f20",
-     "d3d_LoadTexture": "0x22030",
-     "d3d_IsTextureFullbrite": "0x22400",
+     "?r_InternalSetTexture@@YAPAURTexture_t@@PAUSharedTexture@@KK@Z": "0x22030",
+     "r_IsFullbriteTexture": "0x22400",
      "d3d_BindTexture": "0x22430",
      "d3d_UnbindTexture": "0x22450",
      "d3d_QueryDeletePalette": "0x22530",
      "d3d_SetMasterPalette": "0x22560",
-     "d3d_InitTextures": "0x225c0",
-     "d3d_BindLightmap": "0x220d0"
+     "r_InitTextureManager": "0x225c0",
+     "r_SetupLitLightmap": "0x220d0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_AddToString": "0x1e100",
@@ -1422,19 +1422,19 @@
      "d3d_TransferTexture": "0x1efd0",
      "?d3d_CreateTextureSurface@@YAHPAUTextureData_t@@PAURTextureInfo@@HKHK@Z": "0x1f720",
      "d3d_CreateAndLoadTexture": "0x1faf0",
-     "d3d_InitLightmapPages": "0x1ff30",
-     "d3d_TermTextures": "0x20400",
+     "r_CreateLightingSurfaces": "0x1ff30",
+     "r_TermTextureManager": "0x20400",
      "d3d_FreeAllTextures": "0x20570",
      "d3d_ClearTextureUploadStats": "0x20850",
      "d3d_ShowTextureUploadStats": "0x20870",
      "d3d_ListTextureFormats": "0x20910",
-     "d3d_LoadTexture": "0x20a20",
+     "?r_InternalSetTexture@@YAPAURTexture_t@@PAUSharedTexture@@KK@Z": "0x20a20",
      "d3d_BindTexture": "0x20df0",
      "d3d_UnbindTexture": "0x20e00",
      "d3d_QueryDeletePalette": "0x20ec0",
      "d3d_SetMasterPalette": "0x20f00",
-     "d3d_InitTextures": "0x20f70",
-     "d3d_BindLightmap": "0x20aa0"
+     "r_InitTextureManager": "0x20f70",
+     "r_SetupLitLightmap": "0x20aa0"
     }
    },
    "not_linked": {
@@ -1544,16 +1544,16 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_ParticleSystemPreFrame": "0x29e70",
-     "d3d_ProcessParticleSystem": "0x29f70",
-     "d3d_DrawParticleSystems": "0x2a0b0",
+     "r_ParticlePreFrame": "0x29e70",
+     "r_ProcessParticles": "0x29f70",
+     "r_DrawTranslucentParticles": "0x2a0b0",
      "re:^___sti__d3d_particles_cpp_": "0x2a100",
      "re:^__[0-9a-f]+$": "0x2a150"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_ParticleSystemPreFrame": "0x27e70",
-     "d3d_ProcessParticleSystem": "0x27ef0",
-     "d3d_DrawParticleSystems": "0x28040",
+     "r_ParticlePreFrame": "0x27e70",
+     "r_ProcessParticles": "0x27ef0",
+     "r_DrawTranslucentParticles": "0x28040",
      "?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z": "0x28090",
      "re:^___sti__d3d_particles_cpp_": "0x28100",
      "?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z": "0x28170",
@@ -1740,24 +1740,24 @@
     "d3d.ren": {
      "r_VLTagPolies": "0x40340",
      "r_TagVisibleLeaves": "0x40720",
-     "r_AlwaysTrue": "0x40850",
-     "r_CollectLeafObjects": "0x3f3f0",
-     "r_CollectVisibleObjects": "0x407e0"
+     "DummyPortalTest": "0x40850",
+     "r_AddRenderObjects": "0x3f3f0",
+     "AddClientObjects": "0x407e0"
     },
     "d3d.ren@sdk24.2a": {
      "r_TagVisibleLeaves": "0x36320",
      "r_VLTagPolies": "0x35f20",
-     "r_AlwaysTrue": "0x364f0",
-     "r_CollectLeafObjects": "0x34f50",
-     "r_CollectVisibleObjects": "0x36490"
+     "DummyPortalTest": "0x364f0",
+     "r_AddRenderObjects": "0x34f50",
+     "AddClientObjects": "0x36490"
     },
     "soft.ren": {
-     "r_AlwaysTrue": "0x27c10",
-     "r_CollectVisibleObjects": "0x27b90"
+     "DummyPortalTest": "0x27c10",
+     "AddClientObjects": "0x27b90"
     },
     "soft.ren@sdk24.2a": {
-     "r_AlwaysTrue": "0x21f80",
-     "r_CollectVisibleObjects": "0x240c0"
+     "DummyPortalTest": "0x21f80",
+     "AddClientObjects": "0x240c0"
     }
    },
    "not_linked": {
@@ -1970,14 +1970,14 @@
      "??0CPolyRasterize@@QAE@XZ": "0xa0f0",
      "??1CPolyRasterize@@QAE@XZ": "0xa170",
      "?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z": "0xa200",
-     "?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z": "0xa230",
+     "?SetTexture@CPolyRasterize@@QAEXPAUTexInfo_t@@@Z": "0xa230",
      "?SetAlpha@CPolyRasterize@@QAEXE@Z": "0xa290"
     },
     "soft.ren@sdk24.2a": {
      "??0CPolyRasterize@@QAE@XZ": "0xa2c0",
      "??1CPolyRasterize@@QAE@XZ": "0xa330",
      "?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z": "0xa3b0",
-     "?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z": "0xa3e0",
+     "?SetTexture@CPolyRasterize@@QAEXPAUTexInfo_t@@@Z": "0xa3e0",
      "?SetAlpha@CPolyRasterize@@QAEXE@Z": "0xa440"
     }
    },
@@ -1994,15 +1994,15 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_DrawSinglePassLMPolies": "0x3da30",
+     "r_DrawLMPolies": "0x3da30",
      "r_QueueLMSinglePass": "0x3dfe0",
-     "d3d_SetLightmapStageStates": "0x3e0a0",
+     "r_SetSinglePassLMStates": "0x3e0a0",
      "r_UnsetSinglePassLMStates": "0x3e190",
-     "r_UpdatePanningSkyUV": "0xabc0"
+     "r_InitSkyPanInfo": "0xabc0"
     },
     "d3d.ren@sdk24.2a": {
      "r_QueueLMSinglePass": "0x33aa0",
-     "d3d_SetLightmapStageStates": "0x33b60",
+     "r_SetSinglePassLMStates": "0x33b60",
      "r_UnsetSinglePassLMStates": "0x33c90"
     }
    },
@@ -2024,18 +2024,18 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_CreateLightmapPage": "0x36a60",
-     "d3d_AssignLeafLightmaps": "0x36be0",
-     "d3d_PageInLightmaps": "0x36c30",
-     "d3d_AssignWorldPolyLightmap": "0x37050",
-     "d3d_FreeLightmapPages": "0x37670"
+     "r_CreateNewPage": "0x36a60",
+     "r_LeafCB": "0x36be0",
+     "r_CreateLMPages": "0x36c30",
+     "r_AddToLMPage": "0x37050",
+     "r_DestroyLMPages": "0x37670"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_PageInLightmaps": "0x30e80",
-     "d3d_FreeLightmapPages": "0x31950",
-     "d3d_CreateLightmapPage": "0x30ca0",
-     "d3d_AssignLeafLightmaps": "0x30e30",
-     "d3d_AssignWorldPolyLightmap": "0x312d0"
+     "r_CreateLMPages": "0x30e80",
+     "r_DestroyLMPages": "0x31950",
+     "r_CreateNewPage": "0x30ca0",
+     "r_LeafCB": "0x30e30",
+     "r_AddToLMPage": "0x312d0"
     }
    },
    "defines": {
@@ -2059,24 +2059,24 @@
      "d3d_BuildWorldLightmapVertex": "0x37760",
      "d3d_UpdateWorldLightmapUVs": "0x37830",
      "d3d_ApplyWorldPolyLights": "0x378d0",
-     "r_ReallyDrawSinglePassLMPoly": "0x37b60",
-     "r_DrawFullbriteBasePoly": "0x3b0a0",
-     "r_DrawSinglePassPanningPoly": "0x3c3f0"
+     "r_DrawLMPoly": "0x37b60",
+     "r_DrawSPMTFullbrite": "0x3b0a0",
+     "r_DrawSPMTPanningSkyPoly": "0x3c3f0"
     },
     "d3d.ren@sdk24.2a": {
-     "?r_DrawSinglePassLMPolies@@YAXXZ": "0x32e00"
+     "?r_DrawLMPolies@@YAXXZ": "0x32e00"
     }
    },
    "not_linked": {
     "d3d.ren": [
      "d3d_ClipLMPolygon",
-     "?DoClip@@YAHAAVNearZClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVLeftClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVTopClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVRightClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVBottomClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVFarZClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?TransformClipProjectLM@@YAHPAPAUWorldLMVertex@@PAHPAUViewParams@@H@Z",
+     "?DoClip@@YAHAAVNearZClip@@AAPAULMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVLeftClip@@AAPAULMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVTopClip@@AAPAULMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVRightClip@@AAPAULMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVBottomClip@@AAPAULMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVFarZClip@@AAPAULMVertex@@AAH1@Z",
+     "?TransformClipProjectLM@@YAHPAPAULMVertex@@PAHPAUViewParams_t@@H@Z",
      "?DoClip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z",
      "?DoClip@@YAHAAVLeftClip@@AAPAVTLVertex@@AAH1@Z",
      "?DoClip@@YAHAAVTopClip@@AAPAVTLVertex@@AAH1@Z",
@@ -2184,13 +2184,13 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_BuildLightmap": "0x361f0",
-     "d3d_InitLightmapStuff": "0x36970",
+     "r_LightData": "0x361f0",
+     "r_InitClampTable": "0x36970",
      "r_InitSaturateTable": "0x369d0"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_BuildLightmap": "0x30420",
-     "d3d_InitLightmapStuff": "0x30bc0",
+     "r_LightData": "0x30420",
+     "r_InitClampTable": "0x30bc0",
      "r_InitSaturateTable": "0x30c00"
     }
    },
@@ -2208,12 +2208,12 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_DrawTexturedGouraudWorldPoly": "0x22ae0",
+     "r_ReallyDrawGouraudPoly": "0x22ae0",
      "r_DrawGouraudPolies": "0x24160",
      "r_QueueGouraudPoly": "0x22a20"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawTexturedGouraudWorldPoly": "0x21470",
+     "r_ReallyDrawGouraudPoly": "0x21470",
      "r_DrawGouraudPolies": "0x21f20",
      "r_QueueGouraudPoly": "0x213b0"
     }
@@ -2310,20 +2310,20 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_GetSphereClipFlags": "0x2a1c0",
-     "d3d_DrawSolidPolyGrids": "0x2a2f0",
+     "r_GetSphereClipMask": "0x2a1c0",
+     "r_DrawSolidPolyGrids": "0x2a2f0",
      "r_DrawPolyGrid": "0x2a360",
-     "PolyGrid_SetupVertexUnsigned": "0x2c850",
-     "PolyGrid_SetupVertexSigned": "0x2c990",
-     "PolyGrid_SetupEnvMapUVs": "0x2cad0",
-     "d3d_DrawTranslucentPolyGrids": "0x2cc90",
+     "?r_SetupVertexPosU@@YAXPAUPolyGrid_t@@PAVTLVertex@@MMK@Z": "0x2c850",
+     "?r_SetupVertexPos@@YAXPAUPolyGrid_t@@PAVTLVertex@@MMH@Z": "0x2c990",
+     "r_SetPGEnvMapCoords": "0x2cad0",
+     "r_DrawTranslucentPolyGrids": "0x2cc90",
      "r_TermPolyGridDraw": "0x2cd00",
      "r_InitPolyGridDraw": "0x2cd40",
      "r_TransformPoints": "0x2cbd0"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_DrawSolidPolyGrids": "0x282d0",
-     "d3d_DrawTranslucentPolyGrids": "0x2a0f0",
+     "r_DrawSolidPolyGrids": "0x282d0",
+     "r_DrawTranslucentPolyGrids": "0x2a0f0",
      "r_DrawPolyGrid": "0x28330",
      "r_InitPolyGridDraw": "0x2a190",
      "r_TermPolyGridDraw": "0x2a150"
@@ -2336,8 +2336,8 @@
      "r_DrawTranslucentPolyGrids": "0x1d6a0",
      "r_TermPolyGridDraw": "0x1d710",
      "r_InitPolyGridDraw": "0x1d750",
-     "r_SetupVertexPosU": "0x1d500",
-     "r_SetupVertexPos": "0x1d5b0",
+     "?r_SetupVertexPosU@@YAXPAUPolyGrid_t@@PAVTLVertex@@MME@Z": "0x1d500",
+     "?r_SetupVertexPos@@YAXPAUPolyGrid_t@@PAVTLVertex@@MMD@Z": "0x1d5b0",
      "r_TransformPoints": "0x1ae20"
     }
    },
@@ -2358,14 +2358,14 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_AddSkyPoly": "0x2cd60",
+     "r_QueueSkyClipperPoly": "0x2cd60",
      "r_TermSkyClipperPolies": "0x2cdd0",
      "r_CalcSkyExtents": "0x2ce30",
      "r_DrawSky": "0x2e280",
      "r_InitSkyClipperPolies": "0x2e450"
     },
     "d3d.ren@sdk24.2a": {
-     "r_AddSkyPoly": "0x2a1b0",
+     "r_QueueSkyClipperPoly": "0x2a1b0",
      "r_TermSkyClipperPolies": "0x2a220",
      "r_CalcSkyExtents": "0x2a260",
      "r_DrawSky": "0x2a770",
@@ -2387,7 +2387,7 @@
    ],
    "functions": {
     "d3d.ren": {
-     "ours_InvokeModelHook_010630": "0x10630",
+     "r_CallModelHook": "0x10630",
      "r_ScaleFromClouds": "0x10680",
      "r_SetupModelLight": "0x10840",
      "TransformNormal": "0x10c50",
@@ -2411,7 +2411,7 @@
      "?TCalcNone@@YIXPAUModelVert_t@@PAVTLVertex@@@Z": "0x5200"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_InvokeModelHook_010630": "0x106e0",
+     "r_CallModelHook": "0x106e0",
      "r_ScaleFromClouds": "0x10730",
      "r_SetupModelLight": "0x108f0",
      "r_SetupShadowVertexLists": "0x10d30",
@@ -2542,14 +2542,14 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_DrawCachedWorldTextureBatch": "0xe680",
-     "r_DrawCachedWorldTextureBatches": "0xe2b0",
-     "r_DrawLMPolies": "0xfb40"
+     "r_DrawOverlayPolyList": "0xe680",
+     "r_DrawOverlayPolies": "0xe2b0",
+     "r_DrawDualLMPolies": "0xfb40"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawCachedWorldTextureBatches": "0xf2c0",
-     "r_DrawCachedWorldTextureBatch": "0xf5e0",
-     "r_DrawLMPolies": "0xfac0"
+     "r_DrawOverlayPolies": "0xf2c0",
+     "r_DrawOverlayPolyList": "0xf5e0",
+     "r_DrawDualLMPolies": "0xfac0"
     }
    },
    "defines": {
@@ -2694,7 +2694,7 @@
     "d3d.ren": {
      "r_DrawModelTrisSolidUnclipped": "0x8990",
      "ours_ModelShadowProject_08520": "0x8520",
-     "ours_ClassifyShadowTriangle_08610": "0x8610",
+     "r_GetTriClipStatus": "0x8610",
      "r_TermModelDrawExtra": "0x8e90"
     },
     "d3d.ren@sdk24.2a": {
@@ -2763,7 +2763,7 @@
    "functions": {
     "d3d.ren": {
      "IntersectLine": "0xc390",
-     "r_BindCachedLightmap": "0xc6c0",
+     "r_SetLightmap": "0xc6c0",
      "??0OursModelPlaneHit@@QAE@XZ": "0xc380"
     },
     "d3d.ren@sdk24.2a": {
@@ -3073,24 +3073,24 @@
    "object": "renderer_visit_pvs",
    "functions": {
     "d3d.ren": {
-     "r_RenderWorldBlocks": "0x40860",
-     "r_WalkVisibleFastNode": "0x40d20",
+     "VisitPVS": "0x40860",
+     "RecurseAndCallback": "0x40d20",
      "DummyIterateObject": "0x1d170",
      "DummyIterateLeaf": "0x1d170"
     },
     "d3d.ren@sdk24.2a": {
-     "r_RenderWorldBlocks": "0x36500",
-     "r_WalkVisibleFastNode": "0x369c0",
+     "VisitPVS": "0x36500",
+     "RecurseAndCallback": "0x369c0",
      "DummyIterateObject": "0x36360",
      "DummyIterateLeaf": "0x36360"
     },
     "soft.ren": {
-     "r_RenderWorldBlocks": "0x27c20",
-     "r_WalkVisibleFastNode": "0x28120"
+     "VisitPVS": "0x27c20",
+     "RecurseAndCallback": "0x28120"
     },
     "soft.ren@sdk24.2a": {
-     "r_RenderWorldBlocks": "0x24130",
-     "r_WalkVisibleFastNode": "0x24610"
+     "VisitPVS": "0x24130",
+     "RecurseAndCallback": "0x24610"
     }
    },
    "notes": "Shared VisitPVS family, supported by Shogo GLX VisitPVSRequest/VisitPVS and engine visit_pvs.cpp. Renderer labels/layout fields are OURS. All four entry/continuation pairs are strict after the unchanged all-eight gate. D3D -O1 -Qip modes are measured from complete native bodies; software retains default -O2 -Qip. Every image uses its unchanged original compiler. SDK omits arena guards and appends child lists; retail reuses/guards space. Software fallback dispatches the original arena rather than the collector-updated pointer. Empty software callbacks stay ambiguous and have no invented locations."
@@ -3163,12 +3163,16 @@
     "soft.ren": {
      "r_RouteWorldPoly": "0x15a80",
      "r_SoftwareDraw": "0x15ac0",
-     "___sti__soft_pass_cpp_a50f668c": "0x15cd0"
+     "___sti__soft_pass_cpp_a50f668c": "0x15cd0",
+     "__exit_callback_1": "0x15d10",
+     "__exit_callback_2": "0x15d20"
     },
     "soft.ren@sdk24.2a": {
      "r_RouteWorldPoly": "0x15fc0",
      "r_SoftwareDraw": "0x16000",
-     "___sti__soft_pass_cpp____7DStream__6B_": "0x161a0"
+     "___sti__soft_pass_cpp____7DStream__6B_": "0x161a0",
+     "__exit_callback_1": "0x161e0",
+     "__exit_callback_2": "0x161f0"
     }
    },
    "cflags": {
@@ -3186,11 +3190,15 @@
    "functions": {
     "soft.ren": {
      "___sti__soft_spans_cpp_a50f668c": "0x14ef0",
-     "r_DrawFRW": "0x14f50"
+     "r_DrawFRW": "0x14f50",
+     "__exit_callback_1": "0x14f30",
+     "__exit_callback_2": "0x14f40"
     },
     "soft.ren@sdk24.2a": {
      "___sti__soft_spans_cpp____7DStream__6B_": "0x153e0",
-     "r_DrawFRW": "0x15440"
+     "r_DrawFRW": "0x15440",
+     "__exit_callback_1": "0x15420",
+     "__exit_callback_2": "0x15430"
     }
    },
    "cflags": {
@@ -3231,12 +3239,12 @@
     "soft.ren": {
      "r_InternalTermExtra": "0x141d0",
      "r_TermExtra": "0x14210",
-     "d3d_InitDevice": "0x240d0"
+     "r_PreInitializeDevice": "0x240d0"
     },
     "soft.ren@sdk24.2a": {
      "r_InternalTermExtra": "0x14700",
      "r_TermExtra": "0x14740",
-     "d3d_InitDevice": "0x20930"
+     "r_PreInitializeDevice": "0x20930"
     }
    },
    "cflags": {
@@ -3358,9 +3366,9 @@
    ],
    "functions": {
     "soft.ren": {
-     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams@@H@Z": "0x114a0",
+     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams_t@@H@Z": "0x114a0",
      "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x12b30",
-     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x12f60",
+     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams_t@@MPAM33@Z": "0x12f60",
      "??0CSLEdgeTable@@QAE@XZ": "0x11350",
      "re:^\\?\\?_GCSLEdgeTable": "0x11310",
      "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
@@ -3372,8 +3380,8 @@
      "?Clear@CSLEdgeTable@@QAEXXZ": "0x129f0",
      "?Term@CSLEdgeTable@@QAEXXZ": "0x12960",
      "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x130a0",
-     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x134e0",
-     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams@@H@Z": "0x12a50"
+     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams_t@@MPAM33@Z": "0x134e0",
+     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams_t@@H@Z": "0x12a50"
     }
    },
    "cflags": {
@@ -3393,7 +3401,11 @@
      "?DrawTriangle@CPolyRasterize@@QAEXPAPAVTLVertex@@PAUUVPair_t@@@Z": "0xa2d0",
      "?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xc680",
      "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa650",
-     "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc140"
+     "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc140",
+     "__exit_callback_1": "0xa0b0",
+     "__exit_callback_2": "0xa0c0",
+     "__exit_callback_3": "0xa0d0",
+     "__exit_callback_4": "0xa0e0"
     },
     "soft.ren@sdk24.2a": {
      "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc370",
@@ -3401,7 +3413,11 @@
      "?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xc8e0",
      "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa870",
      "?Step@CPolyEdgeAffine@@QAEXXZ": "0xe2b0",
-     "?DrawScanLineAffineStipple@CPolyRasterize@@QAEXABVCGradientsAffine@@ABVCPolyEdgeAffine@@1@Z": "0xe330"
+     "?DrawScanLineAffineStipple@CPolyRasterize@@QAEXABVCGradientsAffine@@ABVCPolyEdgeAffine@@1@Z": "0xe330",
+     "__exit_callback_1": "0xa280",
+     "__exit_callback_2": "0xa290",
+     "__exit_callback_3": "0xa2a0",
+     "__exit_callback_4": "0xa2b0"
     }
    },
    "cflags": {

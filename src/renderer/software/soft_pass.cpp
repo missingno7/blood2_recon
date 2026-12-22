@@ -10,10 +10,11 @@
 #include "3d_ops.h"
 
 CSLEdgeTable *g_pEdgeTable;
+// Exit callbacks of the two objects: soft.ren 0x15d10 and 0x15d20.
 CSLRenderer g_slRenderer;
 CPolyRasterize g_polyRasterize;
 
-void d3d_UpdatePaletteRamps();
+void r_UpdateBrightScale();
 void d3d_InitObjectQueues();
 void r_InitSkyClipperPolies();
 void r_InitLitPolyList();
@@ -30,11 +31,11 @@ void r_RouteWorldPoly(WorldPoly_t *poly)
         g_pEdgeTable->AddPolygon(poly, &g_ViewParams, 1);
 }
 
-static inline void r_ProcessObjectList(LTObject **list, int count)
+static inline void r_ProcessObjectList(DObject **list, int count)
 {
     for(int i=0; i<count; ++i)
     {
-        LTObject *obj = list[i];
+        DObject *obj = list[i];
         if(obj)
         {
             int type = obj->m_ObjectType;
@@ -54,7 +55,7 @@ void r_SoftwareDraw()
     g_pEdgeTable->Clear();
     g_polyRasterize.SetDestBuffer((WORD *)g_pScreenBytes, g_dwScreenWidth,
         g_dwScreenHeight, g_ScreenPitchWords);
-    d3d_UpdatePaletteRamps();
+    r_UpdateBrightScale();
     d3d_InitObjectQueues();
     r_InitSkyClipperPolies();
     r_InitLitPolyList();

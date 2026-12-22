@@ -31,7 +31,7 @@
 struct FileIdentifier_t;
 struct ConsoleInputView {
     unsigned char beforeScale[0x30];
-    BOOL (*ScaleTrigger)(InputMgr *,char *,char *,float,float,float,float);
+    BOOL (*ScaleTrigger)(InputMgr_t *,char *,char *,float,float,float,float);
     unsigned char beforeShow[0x58-0x34];
     BOOL (*ShowDeviceObjects)(char *);
     BOOL (*ShowInputDevices)();
@@ -255,14 +255,14 @@ void con_RangeScale( int argc, char *argv[] )
 	}
 }
 
-// Target command-table handler at RVA 0x17590. InputMgr slot +0x58 is parent-owned shared ABI work.
+// Target command-table handler at RVA 0x17590. InputMgr_t slot +0x58 is parent-owned shared ABI work.
 void con_ShowDeviceObjects(int argc, char *argv[])
 {
     if(argc >= 1 && !INPUTEX->ShowDeviceObjects(argv[0]))
         con_Printf(CONRGB(255,255,255), 1, "Error finding device: %s", argv[0]);
 }
 
-// Target command-table handler at RVA 0x175d0. InputMgr slot +0x5c is parent-owned shared ABI work.
+// Target command-table handler at RVA 0x175d0. InputMgr_t slot +0x5c is parent-owned shared ABI work.
 void con_ShowInputDevices(int argc, char *argv[])
 {
     (void)argc; (void)argv;
@@ -504,8 +504,8 @@ void con_ListCommands(int argc, char *argv[])
 void con_Set(int argc, char *argv[])
 {
 	DECommandVar *pCurVar;
-	__hhashiterator *hIterator;
-	__hhashelement *hElement;
+	__HHASHITERATOR *hIterator;
+	__HHASHELEMENT *hElement;
 	hIterator = hs_GetFirstElement( g_ClientConsoleState.m_VarHash );
 	while(hIterator)
 	{

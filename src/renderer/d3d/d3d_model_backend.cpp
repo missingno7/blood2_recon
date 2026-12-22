@@ -18,9 +18,9 @@
 struct Model;
 struct ModelAnim;
 struct AnimTracker;
-struct LTObject;
+class DObject;
 struct RTexture_t;
-typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
+typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 // Existing core/backend symbols: same global identities, no candidate providers.
 extern float g_DistToModel;                   // B2 +0x1005240c
@@ -140,12 +140,12 @@ void r_DrawModelShadows(void *renderParams)
     if (shadowCount > 3) shadowCount = 3;
 #ifdef D3D_SDK242
     // Independent clamps in Shogo Mac 0x14c7c0 and glx.ren 0x1d250.
-    // SDK +0x40 tests the count before loading g_bShadows at +0x48.
+    // SDK +0x40 tests the count before loading g_bShadowCapable at +0x48.
     if (shadowCount < 0) shadowCount = 0;
-    if (!shadowCount || !g_bShadows) return;
+    if (!shadowCount || !g_bShadowCapable) return;
 #else
     else if (shadowCount < 0) return;
-    int shadowsEnabled = g_bShadows;
+    int shadowsEnabled = g_bShadowCapable;
     if (!shadowCount || !shadowsEnabled) return;
 #endif
 
@@ -208,10 +208,10 @@ void r_DrawModelShadows(void *renderParams)
     // shadow state setup, then clears the canonical per-stage cache slot.
     {
         uint32 stage = (uint32)g_NormalTextureStage;
-        if (g_pBoundTextures[stage])
+        if (g_CurTex[stage])
         {
             g_pD3DDevice->SetTexture(0, 0);
-            g_pBoundTextures[g_NormalTextureStage] = 0;
+            g_CurTex[g_NormalTextureStage] = 0;
         }
     }
 
@@ -316,7 +316,7 @@ struct OursModelInstanceCacheView
 typedef char OursAssert_ModelCacheOffset[
     (offsetof(OursModelInstanceCacheView, textureCache) == 0x128) ? 1 : -1];
 
-struct LTObject;
+class DObject;
 extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
 extern uint32 g_CV_ModelBoxes;                         // B2 +0x10052b74; direct boolean test
 extern uint32 g_CV_ModelFullbrite;                          // B2 +0x1004e16c; meaning unresolved
@@ -342,10 +342,10 @@ extern void r_DrawModelBox(void);
 // in r_DoModelDrawing, not transplanted from the Linux GL backend.
 static inline void r_DisableTexture()
 {
-    if (g_pBoundTextures[g_NormalTextureStage])
+    if (g_CurTex[g_NormalTextureStage])
     {
         g_pD3DDevice->SetTexture(0, 0);
-        g_pBoundTextures[g_NormalTextureStage] = 0;
+        g_CurTex[g_NormalTextureStage] = 0;
     }
 }
 
@@ -370,14 +370,14 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
     texture = shared->m_pRenderData;
     if (texture && (texture = ours_FindTextureStage(texture, (uint8)stage)))
     {
-        if (g_pBoundTextures[stage] == texture) return 1;
+        if (g_CurTex[stage] == texture) return 1;
     }
     else
     {
         texture = shared->m_pRenderData;
         if (texture)
         {
-            created = d3d_LoadTexture(shared, stage, 1);
+            created = r_InternalSetTexture(shared, stage, 1);
             if (!created) return 0;
             created->m_pNext = texture->m_pNext;
             texture->m_pNext = created;
@@ -385,12 +385,12 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
         }
         else
         {
-            texture = d3d_LoadTexture(shared, stage, 0);
+            texture = r_InternalSetTexture(shared, stage, 0);
             if (!texture) return 0;
         }
     }
 
-    g_pBoundTextures[texture->m_Stage] = texture;
+    g_CurTex[texture->m_Stage] = texture;
     if (texture->m_FrameCode != g_CurFrameCode)
     {
         dl_Remove(&texture->m_Link);
@@ -399,7 +399,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
         texture->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(texture->m_Stage, texture->m_pD3DTexture);
-    float *uvScale = g_TextureUVScale[texture->m_Stage];
+    float *uvScale = g_TMul[texture->m_Stage];
     // Native snapshots both UV values before writing either destination.
     float uScale = texture->m_UScale, vScale = texture->m_VScale;
     uvScale[0] = uScale;
@@ -416,16 +416,16 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
         node = shared->m_pRenderData;
         normalStage = g_NormalTextureStage;
         texture = &node->m_Tex;
-        if (g_pBoundTextures[normalStage] == texture) return 1;
+        if (g_CurTex[normalStage] == texture) return 1;
     }
     else
     {
-        if (!d3d_LoadTexture(shared)) return 0;
+        if (!r_InternalSetTexture(shared)) return 0;
         node = shared->m_pRenderData;
         normalStage = g_NormalTextureStage;
         texture = &node->m_Tex;
     }
-    g_pBoundTextures[normalStage] = texture;
+    g_CurTex[normalStage] = texture;
     if (node->m_Tex.m_FrameCode != g_CurFrameCode)
     {
         dl_Remove(&node->m_Link);
@@ -469,11 +469,11 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
     uint32 alphaBlend = r_IsAlphaBlendEnabled();
     int fullbrite = 0;
     if (g_bZBufferHSR && g_CV_ModelFullbrite &&
-        g_pBoundTextures[g_NormalTextureStage] &&
+        g_CurTex[g_NormalTextureStage] &&
 #ifndef D3D_SDK242
-        *(uint8 *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->m_pData + 0x30) &&
+        *(uint8 *)((uint8 *)g_CurTex[g_NormalTextureStage]->m_pData + 0x30) &&
 #else
-        *(WORD *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->m_pData + 0x14) &&
+        *(WORD *)((uint8 *)g_CurTex[g_NormalTextureStage]->m_pData + 0x14) &&
 #endif
         !alphaBlend)
     {

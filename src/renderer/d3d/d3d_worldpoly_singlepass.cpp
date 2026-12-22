@@ -1,15 +1,15 @@
 // Recovered ordinary source for the d3d.ren 2.1 single-pass world polygon unit (B2 code 0x37760..0x3da2f): the static
 // lightmap-vertex helpers d3d_BuildWorldLightmapVertex 0x37760 and d3d_UpdateWorldLightmapUVs 0x37830, the out-of-line
-// copy of the inline d3d_ApplyWorldPolyLights 0x378d0, r_ReallyDrawSinglePassLMPoly 0x37b60, the r_TransformFlatClipVertex
-// copy 0x3b010, r_DrawFullbriteBasePoly 0x3b0a0 and r_DrawSinglePassPanningPoly 0x3c3f0. Names, views and packaging are
+// copy of the inline d3d_ApplyWorldPolyLights 0x378d0, r_DrawLMPoly 0x37b60, the r_TransformFlatClipVertex
+// copy 0x3b010, r_DrawSPMTFullbrite 0x3b0a0 and r_DrawSPMTPanningSkyPoly 0x3c3f0. Names, views and packaging are
 // OURS. The SDK 24.2a queue dispatcher (0x32e00, called from 0x1909f) contains the polygon pass inline.
-// The six WorldLMVertex plane clippers immediately precede it at 0x31a40..0x32dff. The SDK pool at
+// The six LMVertex plane clippers immediately precede it at 0x31a40..0x32dff. The SDK pool at
 // 0x4f130..0x4f16f holds the transform copy, one lightmap UV helper, the six planes and the dispatcher.
 // The SDK helper names and boundaries are inferred. Its queue and stage setup follow in d3d_world_dispatch.cpp.
 //
 // Unit evidence (B2): the bodies are contiguous in code, and the unit's FP constants are one .data1 block in compile
 // order, 0x591c0..0x5925f: the two helpers (0.05, 0.5 each); the lone 1.0f of the out-of-line TransformClipProjectLM
-// copy; the TLVertex clipper copies' and the WorldLMVertex clipper copies' packets; d3d_ApplyWorldPolyLights; the
+// copy; the TLVertex clipper copies' and the LMVertex clipper copies' packets; d3d_ApplyWorldPolyLights; the
 // single-pass body; the fullbrite body; the lone 1.0f of the ProjectVertexToScreen copy; the panning body (and its
 // CPrint format). The lightmap page functions before 0x37760 are a separate object (their floats and strings end at
 // 0x591bf). ICL compiles a copy refused at a routine's own call site at the copy's definition, and one refused inside
@@ -25,10 +25,10 @@
 // call once the helper's entry cost includes its clip expansion, so the first pass is reached through another inline
 // function (OURS: ours_TransformClipProjectWorldLM), whose own out-of-line analysis in turn refuses the helper; that is
 // what compiles the TransformClipProjectLM copy behind the lone 1.0f at 0x591d0 (measured, mcpcom -mIPOPT_trace=3/8).
-// The heavier lightmapped clip expansion this needs is the colour conversion of WorldLMVertex::ClipExtra (see
+// The heavier lightmapped clip expansion this needs is the colour conversion of LMVertex::ClipExtra (see
 // ours_TruncFloatToInt). d3d_ClipLMPolygon has no copy in the image (both expansions and the panning pass inline it);
 // its out-of-line copy is discarded. The similar dispatcher at 0x9290 loads g_pClipVerts (0x52558)
-// and calls the TLVertex planes. The lightmap path instead uses g_pWorldLMClipVerts (0x54f10).
+// and calls the TLVertex planes. The lightmap path instead uses g_pLMClipVerts (0x54f10).
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_polygon_queue.h"
@@ -50,7 +50,7 @@
 struct SharedTexture;
 struct LMPoly;
 
-// OURS view of ViewParams: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
+// OURS view of ViewParams_t: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
 // (+0x21c..+0x230).
 
 
@@ -70,9 +70,9 @@ inline int ours_TruncFloatToInt(float f)
 #endif
 
 #ifdef D3D_SDK242
-inline WorldLMVertex *WorldLMVertex::GetClipVerts() { return g_pWorldLMClipVerts; }
+inline LMVertex *LMVertex::GetClipVerts() { return g_pLMClipVerts; }
 #endif
-inline void WorldLMVertex::ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t)
+inline void LMVertex::ClipExtra(LMVertex *pPrev, LMVertex *pCur, LMVertex *pOut, float t)
 {
     pOut->m_U = pPrev->m_U + t * (pCur->m_U - pPrev->m_U);
     pOut->m_V = pPrev->m_V + t * (pCur->m_V - pPrev->m_V);
@@ -101,21 +101,21 @@ inline void WorldLMVertex::ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
 typedef char WorldPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];
 typedef char SourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
-typedef char LightmappedVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
+typedef char LightmappedVertexSize[sizeof(LMVertex)==0x24 ? 1 : -1];
 typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
 #ifdef D3D_SDK242
 #define LM_UV_SCALE_U g_LightmapUVScale[1]  // SDK 0x49544, see 0x33403
 #define LM_UV_SCALE_V g_LightmapUVScale[0]  // SDK 0x49540, see 0x338e8
 #else
-#define LM_UV_SCALE_U g_TextureUVScale[1][0]
-#define LM_UV_SCALE_V g_TextureUVScale[1][1]
+#define LM_UV_SCALE_U g_TMul[1][0]
+#define LM_UV_SCALE_V g_TMul[1][1]
 #endif
 
 
 // The camera transform and the screen projection of a clipped vertex (d3d_world_lightmap_dualpass.cpp); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -130,7 +130,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 }
 
 #ifndef D3D_SDK242
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -141,7 +141,7 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 
 // B2 0x37760: copy position, frame light colour and texture UVs, and compute the lightmap UVs from the surface's
 // lightmap vectors relative to the polygon's lightmap origin.
-static inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
+static inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex *pSource, long count)
 {
     for (; count > 0; --count)
     {
@@ -163,7 +163,7 @@ static inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVerte
 }
 
 // B2 0x37830: the lightmap UVs only (positions, colour and texture UVs are already in place).
-static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
+static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex *pSource, long count)
 {
     for (; count > 0; --count)
     {
@@ -180,11 +180,11 @@ static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, WorldLMVertex 
 
 #endif
 
-inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts);
+inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts);
 // The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp) on the lightmapped vertex. OURS name.
-inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProjectLM(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
-    WorldLMVertex *pVert;
+    LMVertex *pVert;
     int i;
 
     if(!g_ClipMask)
@@ -223,7 +223,7 @@ inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, V
 
 #ifdef D3D_SDK242
 // OURS SDK helper. Both paths refresh lightmap UVs. Only clipped polygons need their source vertices back.
-inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count, int rebuild)
+inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex *pSource, long count, int rebuild)
 {
     for (; count > 0; --count)
     {
@@ -251,7 +251,7 @@ inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVertex *pOut
 // The world-poly transform/clip/project helper of the plain TLVertex passes (d3d_world_lightmap_dualpass.cpp),
 // inlined into the fullbrite base body.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
     int i;
@@ -289,42 +289,42 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 #include "d3d_clipper.h"	// shared TLVertex frustum clippers and d3d_ClipPolygon dispatcher
 
-// The SDK instantiates the same plane templates on WorldLMVertex as the sky pass does on TLVertex.
+// The SDK instantiates the same plane templates on LMVertex as the sky pass does on TLVertex.
 // The retail out-of-line instances are compiler-emitted COMDAT copies, not located native bodies: their only
 // object caller is the unused dispatcher, and the native world passes contain the complete inline expansions.
-inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts)
+inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 {
-	WorldLMVertex *pVerts, *pOut;
+	LMVertex *pVerts, *pOut;
 	int nVerts;
 #ifdef D3D_SDK242
-	WorldLMVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+	LMVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
 #else
 	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
 #endif
 
 #ifndef D3D_SDK242
 	// B2: the TLVertex dispatcher's order (d3d_clipper.h), measured in both 0x37b60 expansions.
-	pOut = g_pWorldLMClipVerts;
+	pOut = g_pLMClipVerts;
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 #else
-	pOut = WorldLMVertex::GetClipVerts();
+	pOut = LMVertex::GetClipVerts();
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 #endif
 
 #ifdef D3D_SDK242
-	if((flags & 1) && !ClipNear((WorldLMVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & 1) && !ClipNear((LMVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((WorldLMVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & 4) && !ClipLeft((LMVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((WorldLMVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & 8) && !ClipTop((LMVertex*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((WorldLMVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & 0x10) && !ClipRight((LMVertex*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((WorldLMVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & 0x20) && !ClipBottom((LMVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((WorldLMVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & 2) && !ClipFar((LMVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 #else
 	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
@@ -360,7 +360,7 @@ inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 }
 inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
-    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    g_CurTex[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pTexture->m_Link);
@@ -370,7 +370,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
     float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    float *pUVScale=g_TMul[pTexture->m_Stage];
     pUVScale[0]=uScale;
     pUVScale[1]=vScale;
     ++g_nTextureChanges;
@@ -380,7 +380,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
-        if(g_pBoundTextures[stage]==pTexture)
+        if(g_CurTex[stage]==pTexture)
             return 1;
     }
     else
@@ -388,7 +388,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -397,7 +397,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         }
         else
         {
-            pTexture=d3d_LoadTexture(pShared,stage,0);
+            pTexture=r_InternalSetTexture(pShared,stage,0);
             if(!pTexture)
                 return 0;
         }
@@ -406,8 +406,8 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     return 1;
 }
 #define r_BindPolyTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
-#define POLY_USCALE g_TextureUVScale[0][0]
-#define POLY_VSCALE g_TextureUVScale[0][1]
+#define POLY_USCALE g_TMul[0][0]
+#define POLY_VSCALE g_TMul[0][1]
 #else
 #define POLY_USCALE g_NormalTextureUScale
 #define POLY_VSCALE g_NormalTextureVScale
@@ -420,18 +420,18 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 // truncates. Interface: the one caller (the panning body, 0x3c4ff..0x3c508) pushes the polygon, its vertices and
 // their count; the body counts the polygon's own m_nVertices and never reads the third argument.
 // The order of the light-field reads follows the AVP2 sibling FUN_10019923.
-inline void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, WorldLMVertex *pVertices, int count)
+inline void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     for (; pLink; pLink = pLink->m_pNext)
     {
-        DynamicLight *pLight = (DynamicLight *)pLink->m_pLight;
+        DynamicLight_t *pLight = (DynamicLight_t *)pLink->m_pLight;
         LightmapPlane *pPlane;
         DVector lightPos, delta;
         float red, green, blue;
         float invRadius, radiusSquared;
         float planeDistance;
-        WorldLMVertex *pVertex;
+        LMVertex *pVertex;
         uint32 nVertices;
 
         lightPos.x = pLight->m_Pos.x;
@@ -445,11 +445,11 @@ inline void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, WorldLMVertex *pVertice
         planeDistance = lightPos.x * pPlane->m_Normal.x + lightPos.y * pPlane->m_Normal.y +
             lightPos.z * pPlane->m_Normal.z - pPlane->m_Distance;
         planeDistance = planeDistance < 0.0f ? -planeDistance : planeDistance;
-        if (planeDistance >= pLight->m_Radius)
+        if (planeDistance >= pLight->m_LightRadius)
             continue;
 
-        invRadius = 1.0f / pLight->m_Radius;
-        radiusSquared = pLight->m_Radius * pLight->m_Radius;
+        invRadius = 1.0f / pLight->m_LightRadius;
+        radiusSquared = pLight->m_LightRadius * pLight->m_LightRadius;
         pVertex = pVertices;
         for (nVertices = pPoly->m_nVertices; nVertices > 0; --nVertices)
         {
@@ -487,15 +487,15 @@ inline void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, WorldLMVertex *pVertice
 
 #ifndef D3D_SDK242
 // OURS: the first pass's inline step (see the header); the rebuild pass calls the helper directly.
-inline int ours_TransformClipProjectWorldLM(WorldLMVertex **ppVertices, int *pnVertices)
+inline int ours_TransformClipProjectWorldLM(LMVertex **ppVertices, int *pnVertices)
 {
     return TransformClipProjectLM(ppVertices, pnVertices, &g_ViewParams, 0);
 }
 
-int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
+int r_DrawLMPoly(WorldPoly_t *pPoly)
 {
-    WorldLMVertex localVertices[64];
-    WorldLMVertex *vertices, *pCur;
+    LMVertex localVertices[64];
+    LMVertex *vertices, *pCur;
     int count, i;
     SPolyVertex *source;
     unsigned int n;
@@ -527,7 +527,7 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 
     if(pPoly->m_pLightLinks)
     {
-        if(d3d_BindLightmap((LMPoly *)pPoly))
+        if(r_SetupLitLightmap((LMPoly *)pPoly))
         {
             if(vertices==localVertices)
             {
@@ -543,13 +543,13 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
                     return 0;
             }
         }
-        else if(!r_BindCachedLightmap(pPoly))
+        else if(!r_SetLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return 0;
         }
     }
-    else if(!r_BindCachedLightmap(pPoly))
+    else if(!r_SetLightmap(pPoly))
     {
         r_QueueFlatPoly(pPoly);
         return 0;
@@ -557,7 +557,7 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 
     r_BindPolyTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
     {
-        WorldLMVertex *pVert=vertices;
+        LMVertex *pVert=vertices;
         i=count;
         while(i--)
         {
@@ -601,18 +601,18 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
         pNode=(CachedTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
-        if(pTexture==g_pBoundTextures[stage])
+        if(pTexture==g_CurTex[stage])
             return 1;
     }
     else
     {
-        if(!d3d_LoadTexture(pShared))
+        if(!r_InternalSetTexture(pShared))
             return 0;
         pNode=(CachedTextureNode *)pShared->m_pRenderData;
         stage=g_NormalTextureStage;
         pTexture=&pNode->m_Tex;
     }
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -626,7 +626,7 @@ static inline int r_BindNormalTexture(SharedTexture *pShared)
     ++g_nTextureChanges;
     return 1;
 }
-struct CachedLightmapPage
+struct LMPage_t
 {
     uint32 m_Unknown00[2];
     uint32 m_MemoryUse;          // +0x08
@@ -634,13 +634,13 @@ struct CachedLightmapPage
     uint32 m_Unknown10;
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
-static inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
+static inline int r_SetLightmap(WorldPoly_t *pPoly)
 {
-    CachedLightmapPage *pPage = *(CachedLightmapPage **)((uint8 *)pPoly + 0x2c);
+    LMPage_t *pPage = *(LMPage_t **)((uint8 *)pPoly + 0x2c);
 
     if(!pPage)
         return 0;
-    if((RTexture_t *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+    if((RTexture_t *)pPage == g_CurTex[g_LightmapTextureStage])
         return 1;
 
     if(pPage->m_FrameCode != g_CurFrameCode)
@@ -649,14 +649,14 @@ static inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_pBoundTextures[g_LightmapTextureStage] = (RTexture_t *)pPage;
+    g_CurTex[g_LightmapTextureStage] = (RTexture_t *)pPage;
     return 1;
 }
 
-static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
+static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
 {
-    WorldLMVertex localVertices[40];  // SDK 0x32e11, inferred extent to the clip arguments
-    WorldLMVertex *vertices, *pCur;
+    LMVertex localVertices[40];  // SDK 0x32e11, inferred extent to the clip arguments
+    LMVertex *vertices, *pCur;
     int count, i;
     SPolyVertex *source;
     unsigned int n;
@@ -685,7 +685,7 @@ static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 
     if(pPoly->m_pLightLinks)
     {
-        if(d3d_BindLightmap((LMPoly *)pPoly))
+        if(r_SetupLitLightmap((LMPoly *)pPoly))
         {
             if(vertices==localVertices)
             {
@@ -701,13 +701,13 @@ static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
                     return 0;
             }
         }
-        else if(!r_BindCachedLightmap(pPoly))
+        else if(!r_SetLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return 0;
         }
     }
-    else if(!r_BindCachedLightmap(pPoly))
+    else if(!r_SetLightmap(pPoly))
     {
         r_QueueFlatPoly(pPoly);
         return 0;
@@ -733,12 +733,12 @@ static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 
 // BINARY_DECOMPILED, SDK 0x32e00..0x33a9f. The scratch array begins at EBP-0x2a48.
 // Each queue entry is freed here. The retail deferred fullbrite and panning lists are absent.
-void r_DrawSinglePassLMPolies()
+void r_DrawLMPolies()
 {
-    WorldLMVertex scratch[300];
-    TextureQ *q, *next;
-    PolyQ *p, *pn;
-    g_pWorldLMClipVerts=scratch;
+    LMVertex scratch[300];
+    TextureQ_t *q, *next;
+    PolyQ_t *p, *pn;
+    g_pLMClipVerts=scratch;
     for(q=g_LMQHead; q; q=next)
     {
         next=q->m_pNext;
@@ -746,8 +746,8 @@ void r_DrawSinglePassLMPolies()
         {
             pn=p->m_pNext;
             g_ClipMask=p->m_ClipMask;
-            r_ReallyDrawSinglePassLMPoly(p->m_pPoly);
-            sb_Free(&g_ObjectQueueBank,p);
+            r_DrawLMPoly(p->m_pPoly);
+            sb_Free(&g_PolyQBank,p);
         }
         q->m_pTexture->m_pQueues[0]=0;
         sb_Free(&g_TextureQBank,q);
@@ -757,11 +757,11 @@ void r_DrawSinglePassLMPolies()
 #endif
 
 #ifndef D3D_SDK242
-#define MAT_USCALE g_TextureUVScale[0][0]
-#define MAT_VSCALE g_TextureUVScale[0][1]
+#define MAT_USCALE g_TMul[0][0]
+#define MAT_VSCALE g_TMul[0][1]
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan, through the plain world-poly
 // TransformClipProject (its clip expansion inlines the shared d3d_clipper.h dispatcher and six clippers).
-int r_DrawFullbriteBasePoly(WorldPoly_t *pPoly)
+int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
     TLVertex *vertices, *pCur;
@@ -803,10 +803,10 @@ int r_DrawFullbriteBasePoly(WorldPoly_t *pPoly)
 // here once the clip expansion has spent the budget: its copy is 0x378d0), and then has the single-pass body's
 // shape: the lightmapped TransformClipProject, the texture bind, the stage-0 UV scale and the fan (no polygon count).
 // Its UV-scale loop counts the clipped count down directly (the single-pass body copies it first).
-int r_DrawSinglePassPanningPoly(WorldPoly_t *pPoly)
+int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
 {
-    WorldLMVertex localVertices[64];
-    WorldLMVertex *vertices, *pCur;
+    LMVertex localVertices[64];
+    LMVertex *vertices, *pCur;
     int count, i;
     SPolyVertex *source;
     unsigned int n;
@@ -829,13 +829,13 @@ int r_DrawSinglePassPanningPoly(WorldPoly_t *pPoly)
             pCur->m_U=u;
             pCur->m_V=v;
         }
-        pCur->m_LMU=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;
-        pCur->m_LMV=(position->z+g_PanningSkyVOffset)*g_PanningSkyVScale;
+        pCur->m_LMU=(position->x+g_SkyPanOffsets[0])*g_SkyPanScale[0];
+        pCur->m_LMV=(position->z+g_SkyPanOffsets[1])*g_SkyPanScale[1];
         ++pCur;
         ++source;
     }
     g_pStruct->CPrint("X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f",
-        g_PanningSkyUOffset,g_PanningSkyVOffset,g_PanningSkyUScale,g_PanningSkyVScale);
+        g_SkyPanOffsets[0],g_SkyPanOffsets[1],g_SkyPanScale[0],g_SkyPanScale[1]);
     vertices=localVertices;
     count=pPoly->m_nVertices;
     d3d_ApplyWorldPolyLights(pPoly,vertices,count);

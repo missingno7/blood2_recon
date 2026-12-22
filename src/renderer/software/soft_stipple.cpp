@@ -39,22 +39,22 @@ CSWStipple::CSWStipple()
  SetupStippleMap(96,100,s_stipple_100);
 }
 
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_0;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_3;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_6;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_12;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_25;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_37;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_50;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_62;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_75;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_87;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_93;
-SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_100;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_0;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_3;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_6;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_12;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_25;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_37;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_50;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_62;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_75;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_87;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_93;
+_SWStippleSkipPattern CSWStippleSkip::s_stipple_skip_100;
 
-SWStippleSkipPattern *CSWStippleSkip::s_pStippleMap[100];
+_SWStippleSkipPattern *CSWStippleSkip::s_pStippleMap[100];
 CSWStippleSkip::~CSWStippleSkip() {}
-void CSWStippleSkip::SetupStippleMap(int begin, int end, SWStippleSkipPattern *pattern)
+void CSWStippleSkip::SetupStippleMap(int begin, int end, _SWStippleSkipPattern *pattern)
 {
  for(int i=begin; i<end; ++i) s_pStippleMap[i]=pattern;
 }
@@ -84,7 +84,7 @@ void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int
  while(x < 8 && row[x] == ' ') { ++x; ++run; }
  *skip=(uint8)run;
 }
-void CSWStippleSkip::SetupStipplePattern(SWStippleSkipPattern *out, uint8 pattern[8][8])
+void CSWStippleSkip::SetupStipplePattern(_SWStippleSkipPattern *out, uint8 pattern[8][8])
 {
  for(int y=0; y<8; ++y)
   for(int x=0; x<8; ++x)

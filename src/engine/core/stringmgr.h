@@ -12,7 +12,7 @@
 #ifndef __STRINGMGR_H__
 #define __STRINGMGR_H__
 
-    class CBindModuleType;
+    class __HBINDMODULE;
 
 	typedef void (*StringShowFn)(char *pData, void *pUser);
 
@@ -22,10 +22,10 @@
 
 // bufferLen is set to the number of bytes in the string (see str_FormatString).
 // The returned buffer must be freed with str_FreeStringBuffer.
-	uint8* str_FormatString(CBindModuleType *hModule, int stringCode, va_list *marker, int *bufferLen);
+	uint8* str_FormatString(__HBINDMODULE *hModule, int stringCode, va_list *marker, int *bufferLen);
 	void str_FreeStringBuffer(uint8 *pBuffer);
 
-BOOL    str_GetString(CBindModuleType *hModule, int stringCode, uint8 *pBuffer, int bufferLen, int *pBufferLen);
+BOOL    str_GetString(__HBINDMODULE *hModule, int stringCode, uint8 *pBuffer, int bufferLen, int *pBufferLen);
 
 	HSTRING str_CreateString(uint8 *pBuffer);
 	HSTRING str_CreateStringAnsi(char *pString);

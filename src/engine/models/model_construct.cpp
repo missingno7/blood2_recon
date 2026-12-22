@@ -7,7 +7,7 @@
 // Shogo Linux sibling symbol calls the Server function Model::Model() (medium confidence).
 // OURS: function, struct, field names and field types below are descriptive guesses where noted;
 // only byte offsets, stored values, allocation size and calls are directly observed.
-// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_MakeTransforms.
+// OURS: proposed model_construct.cpp / model_ops.cpp boundary at model_CreateTransforms.
 // Server InternalLoad and Construct share constants 0x4257c and 0x42580.
 // Client GenerateGeometry compares against zero at RVA 0x7faec. Both transform
 // bodies compare against a distinct zero at 0x7fb0c. Header scope, file names and
@@ -28,19 +28,19 @@ struct ModelAnim_t;
 
 #include "model_views_lt1.h"
 
-static void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
+static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex,
                             unsigned long frameIndex)
 {
     ModelLoadAnimationView *animation =
         (ModelLoadAnimationView *)((ModelGeometryTablesViewOURS *)pModel)->m_pAnimations + animationIndex;
     OursGeometryKeyBounds2c *key =
         (OursGeometryKeyBounds2c *)animation->m_pKeyFrames + frameIndex;
-    model_MakeTransforms(pModel, animation, animation,
+    model_CreateTransforms(pModel, animation, animation,
                          frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->m_pMatrices);
 
     float *coords = (float *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleWorkac;
-    OursModelFace10 *face = (OursModelFace10 *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
-    OursModelFace10 *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->m_TriangleCount;
+    ModelTri *face = (ModelTri *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
+    ModelTri *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->m_TriangleCount;
     DVector points[3];
     unsigned long corner;
     // OURS: debug 0x2f12d keeps points/cross/edge temporaries as function-scope DVector locals and
@@ -48,8 +48,8 @@ static void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
     DVector cross, edge1, edge2;
     for (; face < endFace; ++face) {
         for (corner = 0; corner < 3; ++corner) {
-            OursModelVertex28 *vertex =
-                (OursModelVertex28 *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->m_VertexIndices[corner];
+            ModelVert_t *vertex =
+                (ModelVert_t *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->m_VertexIndices[corner];
             // Native Server calls the released MatVMul at RVA0x7caf. Client
             // expands the same API. The matrix selector is byte +0x17.
             MatVMul(&points[corner],
@@ -76,13 +76,13 @@ static void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
     }
 }
 
-// OURS name for the void helper at Client.exe 0x36960 / Server.dll 0x13ed2.
+// Shogo Linux name. Client.exe 0x36960 / Server.dll 0x13ed2.
 static void model_LoadGeometry(Model *pModel, DStream *pStream)
 {
     OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
     unsigned long i, j, bytes;
-    OursModelFace10 *pFace;
-    OursModelVertex28 *pVertex;
+    ModelTri *pFace;
+    ModelVert_t *pVertex;
     float *coords;
 
     pStream->Read(&pView->ours_offsetCountb0, 4);
@@ -92,7 +92,7 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
     pStream->Read(pView->ours_frameOffsetsc4, bytes);
 
     pStream->Read(&pView->m_TriangleCount, 4);
-    pView->m_pFaces = (OursModelFace10 *)dalloc(pView->m_TriangleCount * 10);
+    pView->m_pFaces = (ModelTri *)dalloc(pView->m_TriangleCount * 10);
     pView->m_AllocatedBytes += pView->m_TriangleCount * 10;
     pView->m_pFaceUVs = (float *)dalloc(pView->m_TriangleCount * 24);
     pFace = pView->m_pFaces;
@@ -117,7 +117,7 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
 
     pStream->Read(&pView->m_VertexCount, 4);
     pStream->Read(&pView->ours_relatedCount9c, 4);
-    pView->m_pVertices = (OursModelVertex28 *)dalloc(pView->m_VertexCount * 0x1c);
+    pView->m_pVertices = (ModelVert_t *)dalloc(pView->m_VertexCount * 0x1c);
     pView->m_AllocatedBytes += pView->m_VertexCount * 0x1c;
     pVertex = pView->m_pVertices;
     for (i = 0; i < pView->m_VertexCount; ++i) {
@@ -140,10 +140,10 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
     }
 }
 
-// OURS name for the void recursive record helper at Client.exe 0x36c30 /
+// Shogo Linux name. Recursive node reader at Client.exe 0x36c30 /
 // Server.dll 0x1415e. It makes no allocation/error checks; the outer Model
 // wrapper observes DStream errors only after the complete InternalLoad path.
-static void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStream)
+static void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
 {
     char name[0x1f4];
     unsigned long childBytes;
@@ -162,14 +162,14 @@ static void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStre
     pStream->Read(&pNode->m_ChildCount, 4);
 
     childBytes = pNode->m_ChildCount * 0x38;
-    pNode->m_pChildren = (OursModelNode38 *)dalloc(childBytes);
+    pNode->m_pChildren = (ModelNode *)dalloc(childBytes);
     pOwner->m_AllocatedBytes += childBytes;
     memset(pNode->m_pChildren, 0, childBytes);
     for (i = 0; i < pNode->m_ChildCount; ++i)
         model_LoadNode(pModel, &pNode->m_pChildren[i], pStream);
 }
 
-static void model_LoadAnimNode_36f60(Model *pModel,
+static void model_LoadAnimNode(Model *pModel,
                                      ModelLoadAnimationView *pAnimation,
                                      AnimNodeAnimationView *pNode,
                                      AnimNodeAnimationView *pParent,
@@ -202,7 +202,7 @@ static void model_LoadAnimNode_36f60(Model *pModel,
         pNode->m_pChildren = (AnimNodeAnimationView *)dalloc(pModelNode->m_ChildCount * 0x34);
         memset(pNode->m_pChildren, 0, pModelNode->m_ChildCount * 0x34);
         for (i = 0; i < pModelNode->m_ChildCount; ++i) {
-            model_LoadAnimNode_36f60(pModel, pAnimation,
+            model_LoadAnimNode(pModel, pAnimation,
                 (AnimNodeAnimationView *)((char *)pNode->m_pChildren + i * 0x34),
                 pNode,
                 (ModelNodeAnimationView *)((char *)pModelNode->m_pChildren + i * 0x38),
@@ -213,7 +213,7 @@ static void model_LoadAnimNode_36f60(Model *pModel,
 
 // Client.exe 0x36d60, called as (Model*, ModelAnim*, DStream*).
 // No return/failure branch exists here; the outer loader checks ErrorStatus.
-static void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
+static void model_LoadAnim(Model *pModel, void *pRecord, DStream *pStream)
 {
     char name[0x1f5];
     unsigned long i, keyBytes;
@@ -263,13 +263,12 @@ static void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
     // The native root call uses Model+0x48 and the embedded AnimNode at +0x40;
     // null parent is stored at AnimNode+0x2c. The first helper parameter is
     // the owning Model and is also passed unchanged by this source rendition.
-    model_LoadAnimNode_36f60(pModel, animation,
+    model_LoadAnimNode(pModel, animation,
         (AnimNodeAnimationView *)((ModelLoadAnimationView *)pRecord)->ours_root40, 0,
         (ModelNodeAnimationView *)((ModelLoadView *)pModel)->m_RootNode, pStream);
 }
 
-// OURS: Shogo model_SeekToSection identity is medium confidence. The scan
-// shape is back-evolved from AVP2 FindSection and the released DStream API.
+// Shogo Linux name (DStream *, char *). OURS: the scan shape is back-evolved from AVP2 FindSection and the released DStream API.
 static int model_SeekToSection(DStream *stream, char *sectionName)
 {
     char name[256];
@@ -287,11 +286,11 @@ static int model_SeekToSection(DStream *stream, char *sectionName)
     return 0;
 }
 
-// OURS: postprocesses the model's 0x1c-byte vertex records for Client.exe
+// Shogo Linux name. Postprocesses the model's 0x1c-byte vertex records for Client.exe
 // 0x36070. It copies three 8-byte source pairs per 10-byte triangle row into
 // vertex offsets +0x0c/+0x10, then resolves the remaining records through the
 // two 16-bit indices at each record's +0x18/+0x1a. Field meanings stay local.
-void model_FinishGeometry(Model *pModel)
+void model_SetDefaultTCoords(Model *pModel)
 {
     OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
     unsigned long i, j;
@@ -321,11 +320,11 @@ void model_FinishGeometry(Model *pModel)
 }
 
 // OURS: forward declarations of this TU's own extern functions called before their definition.
-void model_BuildAllNodeArray(Model *pModel);
-void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner);
-void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
-void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
-void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p);
+void model_BuildFlatNodeList(Model *pModel);
+void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);
+void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
+void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
+void model_BuildTransformList(ModelAnimArrayStorageView *p);
 
 // Shogo-supported native name/signature. Header magic/sections come from the
 // Blood II v6 stream; AVP2 v9-v12 provides ancestry only, not format substitution.
@@ -346,10 +345,10 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     pStream->Read(&((ModelLoadView *)pModel)->m_MaxBounds, 12);
     model_LoadGeometry(pModel, pStream);
     if (!model_SeekToSection(pStream, "Nodes")) return 0;
-    model_LoadNode(pModel, (OursModelNode38 *)((ModelLoadView *)pModel)->m_RootNode, pStream);
-    model_BuildAllNodeArray(pModel);
-    model_BuildFlaggedNodeArray((ModelFlaggedNodeOwnerView *)pModel);
-    model_ResizeAnimArrayStorage((ModelAnimArrayStorageView *)pModel);
+    model_LoadNode(pModel, (ModelNode *)((ModelLoadView *)pModel)->m_RootNode, pStream);
+    model_BuildFlatNodeList(pModel);
+    model_BuildDNodeList((ModelFlaggedNodeOwnerView *)pModel);
+    model_BuildTransformList((ModelAnimArrayStorageView *)pModel);
     if (!model_SeekToSection(pStream, "Animation")) return 0;
     *pStream >> ((ModelLoadView *)pModel)->m_AnimationCount;
     // Native owner reads occur again after each allocator or loader call.
@@ -362,15 +361,15 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     ((ModelLoadView *)pModel)->m_AnimationMemory +=
         ((ModelLoadView *)pModel)->m_AnimationCount * sizeof(ModelLoadAnimationView);
     for (i=0; i < ((ModelLoadView *)pModel)->m_AnimationCount; ++i) {
-        model_LoadAnimation(pModel, &((ModelLoadView *)pModel)->m_pAnimations[i], pStream);
-        model_BuildNodePointerArray((ModelNodeArrayCountView *)pModel,
+        model_LoadAnim(pModel, &((ModelLoadView *)pModel)->m_pAnimations[i], pStream);
+        model_BuildAnimNodeList((ModelNodeArrayCountView *)pModel,
             (ModelNodeArrayOwnerView *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
-        model_BuildAnimNodeTable((ModelAnimNodeOwnerView *)pModel,
+        model_BuildAnimDNodeList((ModelAnimNodeOwnerView *)pModel,
             (ModelAnimNodeTableView *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
     }
     ((ModelLoadView *)pModel)->ours_workac = dalloc(((ModelLoadView *)pModel)->m_TriangleCount * 24);
     ((ModelLoadView *)pModel)->m_GeometryMemory += ((ModelLoadView *)pModel)->m_TriangleCount * 24;
-    model_GenerateGeometry(pModel, 0, 0);
+    model_GetSkinCoordinates(pModel, 0, 0);
     // The original native loader stores x, y, then z. Use the released
     // LT1 vector initialization API rather than a reconstructed assignment chain.
     VEC_SET(((ModelLoadView *)pModel)->m_MinBounds, 200.0f, 200.0f, 200.0f);
@@ -407,15 +406,15 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
             pStream->Read(((ModelLoadView *)pModel)->m_pVertices + i*28 + 16, 4);
         }
     }
-    model_FinishGeometry(pModel);
+    model_SetDefaultTCoords(pModel);
     return 1;
 }
 
-// OURS public-wrapper name; native Shogo name still uncertain. Failure cleanup
+// Shogo Linux name. Failure cleanup
 // intentionally keeps the original counter subtraction even before success.
 Model *model_Load(DStream *pStream)
 {
-    Model *pModel = (Model *)model_Construct();
+    Model *pModel = (Model *)model_Create();
     if (!model_InternalLoad(pModel, pStream)) { model_Destroy(pModel); return 0; }
     if (pStream->ErrorStatus() != 0) { model_Destroy(pModel); return 0; }
     ModelLoadView *p = (ModelLoadView *)pModel;
@@ -448,7 +447,7 @@ struct ModelInit {
     char padDC[0x20]; // OURS: remaining zeroed bytes through object size 0xfc.
 };
 
-void *model_Construct()
+void *model_Create()
 {
     ModelInit *p = (ModelInit *)dalloc(0xfc);
     memset(p, 0, 0xfc);
@@ -481,11 +480,11 @@ void model_Destroy(Model *pModel)
         // OURS: animation base read through the pModel parameter; measured operand order for
         // Server.dll 0x1462f and Client.exe 0x37220.
         model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
-    model_ReleaseNestedStorage((ModelCleanupView *)((ModelLoadView *)pModel)->m_RootNode);
+    model_DestroyNode((ModelCleanupView *)((ModelLoadView *)pModel)->m_RootNode);
 
-    stringNode = (ModelStringNodeCleanupView *)p->ours_stringsd4;
+    stringNode = (ModelStringNodeCleanupView *)p->m_StringList;
     while (stringNode) {
-        nextStringNode = stringNode->ours_next00;
+        nextStringNode = stringNode->m_pNext;
         dfree(stringNode);
         stringNode = nextStringNode;
     }
@@ -521,7 +520,7 @@ struct ModelCleanupView {
     unsigned long m_ChildCount;
 };
 
-void model_ReleaseNestedStorage(ModelCleanupView *p)
+void model_DestroyNode(ModelCleanupView *p)
 {
     unsigned long i;
     if (p->ours_pointer20) {
@@ -531,13 +530,13 @@ void model_ReleaseNestedStorage(ModelCleanupView *p)
     p->ours_word24 = 0;
     if (p->m_pChildren) {
         for (i = 0; i < p->m_ChildCount; ++i) {
-            model_ReleaseNestedStorage(&p->m_pChildren[i]);
+            model_DestroyNode(&p->m_pChildren[i]);
         }
         dfree(p->m_pChildren);
     }
 }
 
-void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
+void model_DestroyAnimNode(ModelNodeStorageView *p)
 {
     unsigned long i;
     if (p->ours_storage28) {
@@ -552,7 +551,7 @@ void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
         i = 0;
         if (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->m_ChildCount) {
             do {
-                model_ReleaseNodeTreeStorage(&p->m_pChildren[i]);
+                model_DestroyAnimNode(&p->m_pChildren[i]);
                 ++i;
             } while (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->m_ChildCount);
         }
@@ -564,7 +563,7 @@ void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
 // OURS counter names; native defining TU uncertain, loader owns updates in both images.
 unsigned long g_ModelGeometryMemory=0, g_ModelAnimationMemory=0;
 
-static unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
+static unsigned long model_CalcNumNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
 {
     unsigned long count;
     unsigned long i;
@@ -574,7 +573,7 @@ static unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigne
     i = 0;
     if (i < node->m_ChildCount) {
         do {
-            count += model_CountFlaggedNodes(
+            count += model_CalcNumNodes(
                 (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), flagsOnly);
             ++i;
         } while (i < node->m_ChildCount);
@@ -584,11 +583,11 @@ static unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigne
 
 // OURS: all-node pointer-table fill for the 0x38-byte ModelNode view reached
 // from Model+0x48. This is distinct from the 0x34-byte helper views.
-static void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
+static void model_FillNodeList(ModelFlaggedNodeOwnerView *owner,
                         ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    ((OursModelNode38 *)node)->m_NodeIndex = (unsigned short)*index;
+    ((ModelNode *)node)->m_NodeIndex = (unsigned short)*index;
     ((ModelFlaggedNodeView **)owner->m_FlatNodeList)[*index] = node;
     ++*index;
 
@@ -597,13 +596,13 @@ static void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
         do {
             ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
                 ((unsigned char *)node->m_pChildren + i * 0x38);
-            model_FillAllNodes(owner, child, index);
+            model_FillNodeList(owner, child, index);
             ++i;
         } while (i < node->m_ChildCount);
     }
 }
 
-static void model_FillFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
+static void model_FillDNodeList(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
     if (node->m_Flags & 4) {
@@ -613,28 +612,28 @@ static void model_FillFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner, ModelFl
     i = 0;
     if (i < node->m_ChildCount) {
         do {
-            model_FillFlaggedNodeArray(owner,
+            model_FillDNodeList(owner,
                 (ModelFlaggedNodeView *)((char *)node->m_pChildren + i * 0x38), index);
             ++i;
         } while (i < node->m_ChildCount);
     }
 }
 
-// OURS: recursive node-pointer fill; native helper name remains unknown.
+// Recursive node-pointer fill (Shogo Linux name).
 // Server.dll 0x14a3e; Client.exe 0x37700.
-static void model_FillNodePointerArray(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
+static void model_FillAnimNodeList(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
 {
     unsigned long i = 0;
     owner->m_pNodes[*index] = node;
     ++*index;
     if (((ModelNodeStorageOwnerView *)node->ours_owner00)->m_ChildCount <= 0) return;
     do {
-        model_FillNodePointerArray(owner, (ModelNodeStorageView *)((char *)node->m_pChildren + i * 0x34), index);
+        model_FillAnimNodeList(owner, (ModelNodeStorageView *)((char *)node->m_pChildren + i * 0x34), index);
         ++i;
     } while (i < ((ModelNodeStorageOwnerView *)node->ours_owner00)->m_ChildCount);
 }
 
-static void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, unsigned long *index)
+static void model_FillAnimDNodeList(void *animation, ModelAnimNodeView *node, unsigned long *index)
 {
     unsigned long i;
     if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_Flags & 4) {
@@ -644,7 +643,7 @@ static void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, un
     i = 0;
     if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_ChildCount) {
         do {
-            model_FillAnimNodeTable(animation,
+            model_FillAnimDNodeList(animation,
                 (ModelAnimNodeView *)((char *)node->m_pChildren + i * 0x34), index);
             ++i;
         } while (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->m_ChildCount);
@@ -654,7 +653,7 @@ static void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, un
 // OURS: creates the 0x38-byte ModelNode pointer table at Model+0x80.
 // 0x37510 counts all nodes when its flagsOnly argument is zero; 0x37560 fills
 // this table and stores each traversal index at node+0x2c.
-void model_BuildAllNodeArray(Model *pModel)
+void model_BuildFlatNodeList(Model *pModel)
 {
     ModelFlaggedNodeOwnerView *owner = (ModelFlaggedNodeOwnerView *)pModel;
     unsigned long size;
@@ -665,19 +664,19 @@ void model_BuildAllNodeArray(Model *pModel)
         owner->m_FlatNodeList = 0;
     }
     owner->m_AllNodeCount =
-        model_CountFlaggedNodes(&owner->m_RootNode, 0);
+        model_CalcNumNodes(&owner->m_RootNode, 0);
     size = owner->m_AllNodeCount * 4;
     owner->m_FlatNodeList = dalloc(size);
     owner->ours_allocation10 += size;
     index = 0;
-    model_FillAllNodes(owner, &owner->m_RootNode, &index);
+    model_FillNodeList(owner, &owner->m_RootNode, &index);
     ((ModelLoadView *)pModel)->ours_nodeGroups90 =
         owner->m_AllNodeCount >> 2;
     if (owner->m_AllNodeCount & 3)
         ++((ModelLoadView *)pModel)->ours_nodeGroups90;
 }
 
-void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
+void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner)
 {
     unsigned long size;
     unsigned long index;
@@ -685,15 +684,15 @@ void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
         dfree(owner->m_pFlaggedNodes);
         owner->m_pFlaggedNodes = 0;
     }
-    owner->m_FlaggedNodeCount = model_CountFlaggedNodes(&owner->m_RootNode, 1);
+    owner->m_FlaggedNodeCount = model_CalcNumNodes(&owner->m_RootNode, 1);
     size = owner->m_AllNodeCount << 2;
     owner->m_pFlaggedNodes = dalloc(size);
     owner->ours_allocation10 += size;
     index = 0;
-    model_FillFlaggedNodeArray(owner, &owner->m_RootNode, &index);
+    model_FillDNodeList(owner, &owner->m_RootNode, &index);
 }
 
-void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
+void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
 {
     unsigned long size;
     unsigned long index;
@@ -705,10 +704,10 @@ void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNode
     pOwner->m_pNodes = (ModelNodeStorageView **)dalloc(size);
     pCountOwner->ours_allocation14 += size;
     index = 0;
-    model_FillNodePointerArray(pOwner, &pOwner->ours_root_node40, &index);
+    model_FillAnimNodeList(pOwner, &pOwner->ours_root_node40, &index);
 }
 
-void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
+void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
 {
     unsigned long size;
     unsigned long index;
@@ -720,10 +719,10 @@ void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableV
     animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
     model->ours_allocation14 += size;
     index = 0;
-    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((ModelLoadAnimationView *)animation)->ours_root40, &index);
+    model_FillAnimDNodeList(animation, (ModelAnimNodeView *)((ModelLoadAnimationView *)animation)->ours_root40, &index);
 }
 
-void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p)
+void model_BuildTransformList(ModelAnimArrayStorageView *p)
 {
     unsigned long size;
     if (p->ours_arrayc8) {

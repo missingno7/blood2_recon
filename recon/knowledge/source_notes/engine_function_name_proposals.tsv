@@ -1,6 +1,5 @@
 file	old	proposal	evidence
-src/engine/models/model_ops.cpp	ours_InterpolateAnimNodesRecursive	model_RecurseAndCreateTransforms	Shogo Linux name already cited above the recursive transform body.
-src/engine/models/model_ops.cpp	ours_HasFlag	HasFlag	Returns flags & supplied flag.
-src/engine/models/model_ops.cpp	ours_GetNode	GetNode	Indexes node pointer table.
-src/engine/networking/DPlayDriver2.cpp	ours_DPlay_EnumerateProvider_1f4c0	EnumerateProviderCallback	DirectPlayEnumerateA callback.
-src/engine/networking/DPlayDriver2.cpp	ours_DPlay_EnumerateSession_1f9e0	EnumerateSessionCallback	EnumSessions callback.
+src/engine/models/model_ops.cpp	ours_HasFlag	HasFlag	Returns flags & supplied flag. 2026-12-22: no original with this name in the Shogo symbols or the later sources, so the ours_ mark stays.
+src/engine/models/model_ops.cpp	ours_GetNode	GetNode	Indexes node pointer table. 2026-12-22: no original with this name in the Shogo symbols or the later sources, so the ours_ mark stays.
+src/engine/networking/DPlayDriver2.cpp	ours_DPlay_EnumerateProvider_1f4c0	EnumerateProviderCallback	DirectPlayEnumerateA callback. 2026-12-22: no original with this name in the Shogo symbols or the later sources, so the ours_ mark stays.
+src/engine/networking/DPlayDriver2.cpp	ours_DPlay_EnumerateSession_1f9e0	EnumerateSessionCallback	EnumSessions callback. 2026-12-22: no original with this name in the Shogo symbols or the later sources, so the ours_ mark stays.

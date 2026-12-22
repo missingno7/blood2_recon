@@ -14,7 +14,7 @@
 
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
 
-class CBindModuleType;             // bindmgr.h
+class __HBINDMODULE;             // bindmgr.h
 struct ShellBindModule;             // shell binding (dsys_interface.cpp)
 struct ClientFileMgr_t;             // (S) client file manager
 
@@ -119,25 +119,25 @@ public:
 struct SharedTexture;
 
 struct ConsoleState_t;
-struct InputMgr                     // (J,A) name: LT1 input driver interface (C function table); slot
+struct InputMgr_t                     // (J,A) name: LT1 input driver interface (C function table); slot
 {                                   //   offsets = AVP2 include/input.h, verified by clientde_impl users
-    BOOL            (*Init)(InputMgr *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)
-    void            (*Term)(InputMgr *pMgr);                                                        // 0x04 (A)
-    BOOL            (*IsInitted)(InputMgr *pMgr);                                                   // 0x08 (A)
-    void            (*ListDevices)(InputMgr *pMgr);                                                 // 0x0c (A)
-    void            (*PlayJoystickEffect)(InputMgr *pMgr, char *pEffectName, float x, float y);     // 0x10 [clientde_impl]
-    void            (*ReadInput)(InputMgr *pMgr, BYTE *pActionsOn, float axisOffsets[3]);           // 0x14 (A)
-    BOOL            (*FlushInputBuffers)(InputMgr *pMgr);                                           // 0x18 (A)
+    BOOL            (*Init)(InputMgr_t *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)
+    void            (*Term)(InputMgr_t *pMgr);                                                        // 0x04 (A)
+    BOOL            (*IsInitted)(InputMgr_t *pMgr);                                                   // 0x08 (A)
+    void            (*ListDevices)(InputMgr_t *pMgr);                                                 // 0x0c (A)
+    void            (*PlayJoystickEffect)(InputMgr_t *pMgr, char *pEffectName, float x, float y);     // 0x10 [clientde_impl]
+    void            (*ReadInput)(InputMgr_t *pMgr, BYTE *pActionsOn, float axisOffsets[3]);           // 0x14 (A)
+    BOOL            (*FlushInputBuffers)(InputMgr_t *pMgr);                                           // 0x18 (A)
     DRESULT         (*ClearInput)();                                                                // 0x1c (A)
-    void            (*AddAction)(InputMgr *pMgr, char *pActionName, int actionCode);                // 0x20 (A)
-    BOOL            (*EnableDevice)(InputMgr *pMgr, char *pDeviceName);                             // 0x24 [clientde_impl]
-    BOOL            (*ClearBindings)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName);        // 0x28 (A)
-    BOOL            (*AddBinding)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName,
+    void            (*AddAction)(InputMgr_t *pMgr, char *pActionName, int actionCode);                // 0x20 (A)
+    BOOL            (*EnableDevice)(InputMgr_t *pMgr, char *pDeviceName);                             // 0x24 [clientde_impl]
+    BOOL            (*ClearBindings)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName);        // 0x28 (A)
+    BOOL            (*AddBinding)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName,
                         char *pActionName, float rangeLow, float rangeHigh);                        // 0x2c (A)
-    BOOL            (*ScaleTrigger)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName, float scale);  // 0x30 (A; LT1 args unknown)
+    BOOL            (*ScaleTrigger)(InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName, float scale);  // 0x30 (A; LT1 args unknown)
     DeviceBinding*  (*GetDeviceBindings)(DDWORD nDevice);                                           // 0x34 [clientde_impl]
     void            (*FreeDeviceBindings)(DeviceBinding *pBindings);                                // 0x38 [clientde_impl]
-    BOOL            (*StartDeviceTrack)(InputMgr *pMgr, DDWORD nDevices, DDWORD nBufferSize);       // 0x3c [clientde_impl]
+    BOOL            (*StartDeviceTrack)(InputMgr_t *pMgr, DDWORD nDevices, DDWORD nBufferSize);       // 0x3c [clientde_impl]
     BOOL            (*TrackDevice)(DeviceInput *pInputArray, DDWORD *pnInOut);                      // 0x40 [clientde_impl]
     BOOL            (*EndDeviceTrack)();                                                            // 0x44 [clientde_impl]
     DeviceObject*   (*GetDeviceObjects)(DDWORD nDeviceFlags);                                       // 0x48 [clientde_impl]
@@ -193,7 +193,7 @@ public:
     CollisionInfo   *m_pCollisionInfo;          // +0x048 [ClientMgr.cpp Init = NULL] (A)
     SMoveAbstract   *m_MoveAbstract;            // +0x04c [ClientMgr.cpp cm_Init: new(8); clientde_impl Eng_CPhysicsLT::MoveObject] (A); (S) type CMoveAbstract* (moveobject.h's MoveState takes SMoveAbstract*)
     CNetMgr         m_NetMgr;                   // +0x050 [shellnet ProcessPackets, SendGoodbye] (A,J)
-    CBindModuleType *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
+    __HBINDMODULE *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
     struct ShellBindModule *m_hShellModule;     // +0x128 (dsi_InitClientShellDE: cshell.dll) (A,J)
     ClientShellDE   *m_pClientShell;            // +0x12c (cm_ProcessError, ForwardCommandChanges) (A)
     char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 (cm_SetupError) (A)
@@ -242,7 +242,7 @@ public:
     DBYTE           m_LastUpdateRate;           // +0xfec [ClientMgr.cpp Init = 10] (A)
     BYTE            m_Unk_FED[3];
     float           m_AxisOffsets[3];           // +0xff0 [clientde_impl ci_GetAxisOffsets] (A)
-    InputMgr        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)
+    InputMgr_t        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)
     CClientShell    *m_pCurShell;               // +0x1000 (cm_ProcessError) (A)
     DDWORD          m_Unk_1004;
     DDWORD          m_Unk_1008;                 // +0x1008 [ClientMgr.cpp cm_Init = 0]

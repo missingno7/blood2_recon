@@ -4,7 +4,7 @@
 // out-of-line copy 0x2a1c0 is called by the poly-grid and sprite units; here it is inlined).
 // OURS: written from the binary (BINARY_DECOMPILED). The index table is a released StdLith CMoArray<WORD>
 // (Misc/Dynarray.h: SetSize / GetSize inlines, new / delete [] of the WORD array); queue entries are 16-byte
-// ObjectLinks from g_ObjectBank (released AppHeaders dlink.h, StdLith struct_bank.h inlines). The radius is the
+// ObjectLinks from g_ObjectDrawBank (released AppHeaders dlink.h, StdLith struct_bank.h inlines). The radius is the
 // largest scale component through a two-argument max macro (the binary evaluates the inner max twice). Names ours.
 #include "r_slots.h"
 #include "r_object_types.h"
@@ -21,7 +21,7 @@
 
 #define LTMAX(a, b)		((a) > (b) ? (a) : (b))
 
-struct LTObject;
+class DObject;
 
 
 // The particle-system object fields used here (layout from the binary; names ours).
@@ -43,20 +43,19 @@ extern int			g_CV_DrawParticles;		// 0x1004e17c "DrawParticles"
 #ifdef RENDERER_SOFT
 #include "../software/soft_particle_batch.h"
 #include "r_particle_draw.h"
-#define d3d_ProcessParticleSystem r_ProcessParticles
 #else
 CMoArray<WORD>		g_ParticleIndices;		// 0x100536e0 the triangle list indices of PARTICLE_QUADS quads
 #endif
-DLink g_ParticleSystemList;	// 0x100536ec
+DLink g_Particles;	// 0x100536ec
 
 
 #ifndef RENDERER_SOFT
-void d3d_ParticleSystemPreFrame()
+void r_ParticlePreFrame()
 {
 	uint32 i;
 	WORD *pIndex, iVert;
 
-	dl_TieOff(&g_ParticleSystemList);
+	dl_TieOff(&g_Particles);
 
 	if(g_ParticleIndices.GetSize() == 0)
 	{
@@ -81,9 +80,9 @@ void d3d_ParticleSystemPreFrame()
 
 #endif
 
-// The shared sphere clip test, expanded inline in d3d_ProcessParticleSystem (this unit emits no copy: the
+// The shared sphere clip test, expanded inline in r_ProcessParticles (this unit emits no copy: the
 // image's out-of-line copy at B2 0x2a1c0 and its constant belong to the polygrid unit, d3d_polygrid_queues.cpp).
-inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
+inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {
 	int i;
 	float dot;
@@ -103,7 +102,7 @@ inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes,
 	return 1;
 }
 
-void d3d_ProcessParticleSystem(LTObject *pObject)
+void r_ProcessParticles(DObject *pObject)
 {
 	LTParticleSystem *pSystem;
 	float radius;
@@ -119,29 +118,25 @@ void d3d_ProcessParticleSystem(LTObject *pObject)
 
 	pSystem = (LTParticleSystem*)pObject;
 	radius = LTMAX(pSystem->m_Scale.x, LTMAX(pSystem->m_Scale.y, pSystem->m_Scale.z)) * pSystem->m_SystemRadius;
-	if(d3d_GetSphereClipFlags(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
+	if(r_GetSphereClipMask(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
 	{
 		pSystem->m_Flags |= FLAG_QUEUED;
 
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
 		pLink->m_pObject = pObject;
 		pLink->m_Link.m_pData = pLink;
-		dl_Insert(&g_ParticleSystemList, &pLink->m_Link);
+		dl_Insert(&g_Particles, &pLink->m_Link);
 	}
 }
 
-#ifdef RENDERER_SOFT
 void r_DrawTranslucentParticles()
-#else
-void d3d_DrawParticleSystems()
-#endif
 {
 	DLink *pCur, *pNext;
 	ObjectLink *pLink;
 
-	if(g_ParticleSystemList.m_pNext != &g_ParticleSystemList)
+	if(g_Particles.m_pNext != &g_Particles)
 	{
-		for(pCur=g_ParticleSystemList.m_pNext; pCur != &g_ParticleSystemList; pCur=pNext)
+		for(pCur=g_Particles.m_pNext; pCur != &g_Particles; pCur=pNext)
 		{
 			pLink = (ObjectLink*)pCur->m_pData;
 			pNext = pCur->m_pNext;
@@ -150,7 +145,7 @@ void d3d_DrawParticleSystems()
 #else
             r_DrawParticleSystem(pLink->m_pObject);
 #endif
-			sb_Free(&g_ObjectBank, pLink);
+			sb_Free(&g_ObjectDrawBank, pLink);
 		}
 	}
 }

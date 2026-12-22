@@ -48,10 +48,10 @@ void CSLRenderer::ProcessScanline(CSLActiveEdgeTable *active,int y)
     root.m_pData=0;
     DLink *head=&root;
     dl_TieOff(head);
-    SLEdgeLink *first=active->root.next;
-    SLEdgeLink *next;
-    SLEdgeLink *edge=first;
-    SLEdgeLink *end=&active->end;
+    _SLEdgeLink *first=active->root.next;
+    _SLEdgeLink *next;
+    _SLEdgeLink *edge=first;
+    _SLEdgeLink *end=&active->end;
     if(first==end) return;
 
     _SLPolygon *visible=pLastDrawnPoly=first->polygon;
@@ -119,7 +119,7 @@ void CSLRenderer::ProcessScanline(CSLActiveEdgeTable *active,int y)
 
 
 
-extern uint32 g_TileOffsets[15][256], g_TileRowOffsets[256];
+extern uint32 g_dwTChunkLookupY[15][256], g_dwTChunkLookupX[256];
 
 // ELF 29be4, Mac e880. Four depths per iteration, then up to three more.
 inline void CSLRenderer::WriteZBuffer(int start,int count,int ours_step,uint32 ours_z)
@@ -148,7 +148,7 @@ inline void CSLRenderer::WriteZBuffer(int start,int count,int ours_step,uint32 o
 void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
 {
     if(((end-start)>>16)<=0) return;
-    static SoftTextureRef *pTexInfo;
+    static TexInfo_t *pTexInfo;
     static uint32 dwMipmap;
     static SoftMip *pMipData;
     pTexInfo=&poly->ours_texture;
@@ -157,12 +157,12 @@ void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
     uint8 *ours_texels=pMipData->m_pData;
     uint32 ours_xmask=pMipData->m_Width-1;
     uint32 ours_ymask=pMipData->m_Height-1;
-    uint32 *ours_rows=g_TileOffsets[g_nShiftTable[pMipData->m_Width * 4]];
+    uint32 *ours_rows=g_dwTChunkLookupY[g_nShiftTable[pMipData->m_Width * 4]];
     int x=start>>16;
     WORD *pDest=screenLine+x;
     uint32 *ours_pair=(uint32 *)pDest;
     WORD *ours_palette=(WORD *)pTexInfo->m_pTexture->m_pPalette;
-    SLEdgeLink *Left=poly->edges[0], *Right=poly->edges[1];
+    _SLEdgeLink *Left=poly->edges[0], *Right=poly->edges[1];
     int ours_offset=(start-Left->x)>>16;
     float ours_prestep=(float)ours_offset;
     int count=(end>>16)-x+1;
@@ -232,11 +232,11 @@ void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
             uint32 ours_tx=(U>>16)&ours_xmask, ours_ty=(V>>16)&ours_ymask;
             U+=DeltaU; V+=DeltaV;
             int ours_ramp=ours_shade>>16;
-            uint32 ours_low=ours_light[ours_texels[g_TileRowOffsets[ours_tx]+ours_rows[ours_ty]]];
+            uint32 ours_low=ours_light[ours_texels[g_dwTChunkLookupX[ours_tx]+ours_rows[ours_ty]]];
             ours_light=ours_palette+(ours_ramp<<8);
             ours_tx=(U>>16)&ours_xmask; ours_ty=(V>>16)&ours_ymask;
             U+=DeltaU; V+=DeltaV;
-            uint32 ours_high=ours_light[ours_texels[g_TileRowOffsets[ours_tx]+ours_rows[ours_ty]]];
+            uint32 ours_high=ours_light[ours_texels[g_dwTChunkLookupX[ours_tx]+ours_rows[ours_ty]]];
             ours_pair[i]=ours_low|(ours_high<<16);
         }
         ours_pair+=4;
@@ -249,7 +249,7 @@ void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
     for(int i=0;i<ours_tail;++i)
     {
         WORD *ours_light=ours_palette+((ours_shade>>16)<<8);
-        pDest[i]=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+        pDest[i]=ours_light[ours_texels[g_dwTChunkLookupX[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
         U+=DeltaU; V+=DeltaV;
         ours_shade+=ours_dshade;
     }

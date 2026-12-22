@@ -1,5 +1,5 @@
 // servermgr_lt1.h -- server-side manager layouts (LithTech 1.0, Blood II 2.1 Server.dll / Client.exe):
-// CServerMgr, Client, ObjInfo, DRecord, SObjData, DObject (server view), CSoundTrack, CSoundData.
+// CServerMgr, Client, ObjInfo_t, DRecord, SObjData, DObject (server view), CSoundTrack, CSoundData.
 // RECONSTRUCTED HEADER -- NOT original Monolith source.
 // Provenance per field:
 //   (fn)        corresponding function using the annotated offset or size
@@ -394,7 +394,7 @@ void        clienthack_TouchClientModels();             // Client.exe 0x117e0 (S
 // ---------------------------------------------------------------------------------------------
 // Client (server side, s_client.h).
 // ---------------------------------------------------------------------------------------------
-struct ObjInfo                      // (ResizeUpdateInfos, sm_AllocateID) 4 bytes
+struct ObjInfo_t                      // (ResizeUpdateInfos, sm_AllocateID) 4 bytes
 {
     WORD    m_ChangeFlags;          // +0 (J)
     BYTE    m_nSoundFlags;          // +2 (J)
@@ -485,7 +485,7 @@ typedef struct Client_t
     DVector     m_ViewPos;          // +0x6c (con_SpawnObject) (A)
     DLink       m_Attachments;      // +0x78 (SendToClient) (A)
     struct FTServ_t *m_hFTServ;     // +0x84 (sf_AddUsedFile) (A)
-    ObjInfo     *m_ObjInfos;        // +0x88 (ResizeUpdateInfos, sm_AllocateID) (J)
+    ObjInfo_t     *m_ObjInfos;        // +0x88 (ResizeUpdateInfos, sm_AllocateID) (J)
     SentList_t  m_SentLists[2];     // +0x8c (sm_FreeClient) (J)
     DDWORD      m_iPrevSentList;    // +0x9c (sm_UpdateClientInWorld) (J)
     BYTE        m_Commands[2][255]; // +0xa0 (HandleCommandChanges) (A)

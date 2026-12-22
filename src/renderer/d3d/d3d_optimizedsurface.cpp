@@ -2,7 +2,7 @@
 // B2.1 d3d.ren: DestroyTiles 0x1ded0, CreateTiles adapter/body 0x1df40/0x1df4c,
 // OptimizeSurface 0x1e3a0, BlitToScreen3D 0x1e990.
 // OURS: written from the binary; the slot names are the Talon/Jupiter ones (sys/d3d/d3d_optimizedsurface.cpp, whose
-// LT2 form draws through Direct3D7 textures: SIBLING_SOURCE_GUIDED for the shape only). LT1: an RSurface's optimized copy
+// LT2 form draws through Direct3D7 textures: SIBLING_SOURCE_GUIDED for the shape only). LT1: an RSurface_t's optimized copy
 // is a grid of tiles, each holding a DirectDraw surface and its IDirect3DTexture2 interface; optimized 2D turns off the
 // Z buffer, switches the texture filters to point sampling when the filtering variables allow it and enables alpha
 // blending (IDirect3DDevice3 render states / texture stage states).
@@ -13,7 +13,7 @@
 #include <stddef.h>
 #include <string.h>
 
-// OURS: measured layout of the optimized copy held by RSurface::m_pTiles (+0x84).
+// OURS: measured layout of the optimized copy held by RSurface_t::m_pTiles (+0x84).
 struct OptTile
 {
 	RECT				m_Rect;				// +0x00: source-space LTRB, written by CreateTiles
@@ -65,7 +65,7 @@ extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked s
 extern int		g_CV_FilterOptimized;			// 0x10052c5c (ours)
 
 
-void d3d_DestroyTiles(RSurface *pSurface)
+void d3d_DestroyTiles(RSurface_t *pSurface)
 {
 	uint32 i, nTiles;
 	OptTile *pTile;
@@ -89,7 +89,7 @@ void d3d_DestroyTiles(RSurface *pSurface)
 	}
 }
 
-void d3d_DeoptimizeSurface(RSurface *pSurface)
+void d3d_UnoptimizeSurface(RSurface_t *pSurface)
 {
 	if(pSurface)
 					d3d_DestroyTiles(pSurface);
@@ -152,7 +152,7 @@ DBOOL d3d_IsInOptimized2D()
 // OURS: both pixel-loop postdecrement conditions and the keyed iterator order are supported by the SDK native
 // instructions. OURS mask names. Separate WORD fields let ICL 3.0 advance both pixel pointers before
 // decrementing the opaque loop counter. Shift pairs load second-first as in native.
-int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
+int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
 	TextureFormatView *pFormat = (TextureFormatView*)pDestFormat;
 	int rShiftR, rShiftL, gShiftR, gShiftL, bShiftR, bShiftL;
@@ -165,7 +165,7 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 	int nRows, pixel;
 
 	// The destination format's conversion shifts for the screen layout.
-	if (g_bScreen555 == 1)
+	if (g_BufferFormat == 1)
 	{
 		rShiftL = pFormat->m_Shifts[15];
 		rShiftR = pFormat->m_Shifts[14];
@@ -282,7 +282,7 @@ static uint32 d3d_GetValidTileSize(uint32 size)
 
 // Back-evolved from the Jupiter/Talon d3d_OptimizeSurface (SIBLING_SOURCE_GUIDED): LT1 has 128-pixel tiles, a
 // DirectDraw surface plus its IDirect3DTexture2 interface per tile, and no last-transparent-colour field.
-int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
+int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 {
 	uint32 x, y, tileXSize, tileYSize;
 	uint32 nTilesX, nTilesY;
@@ -389,7 +389,7 @@ inline void OURS_BlitUV(TLVertex *p,float u,float v) { p->tu=u;p->tv=v; }
 
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
 {
-	RSurface *pRSurface = pRequest->m_hBuffer;
+	RSurface_t *pRSurface = pRequest->m_hBuffer;
 	OptTiles *pTiles = (OptTiles*)pRSurface->m_pTiles;
 	if (!pTiles)
 		return;

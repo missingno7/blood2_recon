@@ -32,14 +32,12 @@ extern float g_CV_DropRate;                // Server.dll 0x4ee64 (A) name
 extern int  g_CV_SendBandwidth;             // Server.dll 0x4ee30 "SendBandwidth"
 
 // How long a connection waits before piggybacking an ack on an outgoing packet.
-float g_PiggybackAckTime = 0.125f;          // Server.dll 0x48c3c (A) name
+float ACKSEND_PIGGYBACK_TIMEOUT = 0.125f;          // Server.dll 0x48c3c (Shogo Linux name)
 
 // How long a connection waits before sending an ack on its own.
-float g_AckSendTime = 1.0f / 3.0f;          // Server.dll 0x48c40 (A) name
+float ACKSEND_TIMEOUT = 1.0f / 3.0f;          // Server.dll 0x48c40 (Shogo Linux name)
 
-float g_OutOfOrderAckTime = 2.0f;           // Server.dll 0x48c44 (name ours) (HandleReceivedPacket: forces an ack)
-float g_MaxDropChance = 0.7f;               // Server.dll 0x48c48 (name ours) (ReallySendPacket)
-float g_PingFrameTimeScale = 0.75f;         // Server.dll 0x48c4c (name ours) (CheckUnguaranteedInternal)
+float ACKSEND_FORCETIME = 2.0f;           // Server.dll 0x48c44 (Shogo Linux name) (HandleReceivedPacket: forces an ack)
 
 #define PACKETERR_FRAGMENTED    (1<<3)      // CPacket::m_ErrorFlags (A) names; values (ReallySendPacket)
 #define PACKETERR_GROUPED       (1<<4)
@@ -380,7 +378,7 @@ void CNetMgr::Update(char *pPrefix, float curTime, BOOL bAllowTimeout)
 		pConn->m_PingTimer -= timeDelta;
 		pConn->m_RecvWait += timeDelta;
 
-		if(!(pConn->m_ConnFlags & CONNFLAG_LOCAL) && pConn->m_AckTimer > g_AckSendTime)
+		if(!(pConn->m_ConnFlags & CONNFLAG_LOCAL) && pConn->m_AckTimer > ACKSEND_TIMEOUT)
 		{
 			NetDebugOut2(pConn, 2, "Sending ack on packet %d.", pConn->m_AckFrame);
 
@@ -507,7 +505,7 @@ CBaseDriver* CNetMgr::AddDriver(char *pInfo)
 	}
 	else if(strcmp(pInfo, "internet") == 0)
 	{
-        pDriver = tcp_CreateDriver();
+        pDriver = CreateInternetDriver();
     }
     else if(strcmp(pInfo, "dplay2") == 0)
     {
@@ -903,11 +901,13 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 		limit = (float)g_CV_SendBandwidth;
 		if(!(pPacket->m_Data[0] & 0x40) && rate > limit)
 		{
+			static float maxPercent = 0.7f;
+
 			dropChance = (rate - limit) / limit;
 			if(dropChance < 0.0f)
 				dropChance = 0.0f;
-			else if(dropChance > g_MaxDropChance)
-				dropChance = g_MaxDropChance;
+			else if(dropChance > maxPercent)
+				dropChance = maxPercent;
 
 			if(((float)rand() / RAND_MAX) < dropChance || !(pPacket->m_Data[0] & MESSAGE_GUARANTEED))
 				return FALSE;
@@ -943,7 +943,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	}
 
 	// Piggyback an ack if it is time.
-	if(idSendTo->m_AckTimer > g_PiggybackAckTime && !(m_Flags & NETMGR_GETTINGPACKETS) &&
+	if(idSendTo->m_AckTimer > ACKSEND_PIGGYBACK_TIMEOUT && !(m_Flags & NETMGR_GETTINGPACKETS) &&
 		!(idSendTo->m_ConnFlags & CONNFLAG_LOCAL) && pPacket->NumBytesToWrite() >= 44)
 	{
 		NetDebugOut2(idSendTo, 2, "Piggybacking ack on packet %d.", idSendTo->m_AckFrame);
@@ -1065,7 +1065,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 				SortPacketIntoList(pSender->m_SentQueue, pQueued);
 			}
 
-			pSender->m_AckTimer += g_OutOfOrderAckTime;
+			pSender->m_AckTimer += ACKSEND_FORCETIME;
 			return FALSE;
 		}
 
@@ -1215,10 +1215,12 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	else if(subType == 2)
 	{
 		// Ping reply.
+		static float mult = 0.75f;
+
 		if(packet.ReadWord() == id->m_PingID)
 		{
 			id->m_Ping = id->m_PingCounter.EndMS() / 1000.0f;
-			id->m_Ping -= m_FrameTime * g_PingFrameTimeScale;
+			id->m_Ping -= m_FrameTime * mult;
 			if(id->m_Ping < 0.0f)
 				id->m_Ping = 0.0f;
 		}

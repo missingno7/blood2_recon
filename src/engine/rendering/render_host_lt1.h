@@ -7,7 +7,7 @@
 // signatures follow the Client call sites; names follow the AVP2/D-source members.
 #ifndef ENGINE_RENDER_HOST_LT1_H
 #define ENGINE_RENDER_HOST_LT1_H
-struct SharedTexture; struct DEPalette; struct DEPalMgr_t;
+struct SharedTexture; struct DEPalette_t; struct DEPalMgr_t;
 struct RenderStructInit_t; struct RenderContextInit_t; struct SceneDesc_t;
 struct BlitRequest {
     void *m_hBuffer;
@@ -31,7 +31,7 @@ struct RenderStruct_t {
     void (*SetSoftSky)(SharedTexture **);
     void (*BindTexture)(SharedTexture *);
     void (*UnbindTexture)(SharedTexture *);
-    DBOOL (*QueryDeletePalette)(DEPalette *);
+    DBOOL (*QueryDeletePalette)(DEPalette_t *);
     DBOOL (*SetMasterPalette)(SharedTexture *);     // +0x68 (ClientMgr tests the result)
     void *(*CreateContext)(RenderContextInit_t *);  // +0x6c
     void (*DeleteContext)(void *);                  // +0x70

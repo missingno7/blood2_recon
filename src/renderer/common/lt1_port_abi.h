@@ -336,7 +336,7 @@ LT1P_SIZE(LT1WorldData, 0x14)
 
 // The objects of a BSP region (WorldBsp_t +0x18 array, +0x1c count). The engine inserts server objects (sd != 0) at
 // the head and client objects at the tail; d3d.ren walks from the tail and stops at the first server object
-// (STRICT r_CollectLeafObjects 0x3f3f0). Link data = DObject*.
+// (STRICT r_AddRenderObjects 0x3f3f0). Link data = DObject*.
 struct LT1FastNode
 {
     LT1Link         m_Objects;              // +0x00 list head

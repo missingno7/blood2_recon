@@ -41,7 +41,7 @@ struct TextureMipData {
  DBYTE *m_Data,*m_AlphaMask;
 };
 struct DEPalMgr_t;
-struct DEPalette;
+struct DEPalette_t;
 struct SharedTexture;
 #include "palette_lt1.h"
 struct TextureData_t {
@@ -49,7 +49,7 @@ struct TextureData_t {
  DtxHeader m_Header;
  DLink m_Link;
  DDWORD m_AllocSize;
- DEPalette *m_pPalette;
+ DEPalette_t *m_pPalette;
  DtxSection *m_pSections;
  SharedTexture *m_pSharedTexture;
  DDWORD m_Unknown44; // OURS name, meaning unrecovered; not initialized by allocator.
@@ -58,7 +58,7 @@ struct TextureData_t {
 // OURS local name for the on-disk palette block. Header keys and 256 colours,
 // read as 0x408 bytes; pal_GetPalette name/signature from Shogo Linux and Mac.
 struct DtxPaletteBlock { DDWORD m_Keys[2]; DEColor_t m_Colors[256]; };
-DEPalette *pal_GetPalette(DEPalMgr_t*,DDWORD*,DEColor_t*);
+DEPalette_t *pal_GetPalette(DEPalMgr_t*,DDWORD*,DEColor_t*);
 void dtx_Destroy(TextureData_t*);
 
 TextureData_t *dtx_Alloc(DDWORD baseWidth,DDWORD baseHeight,int bAlphaMasks,
@@ -133,7 +133,7 @@ DRESULT dtx_Create(DStream *pStream,DEPalMgr_t *pPalMgr,TextureData_t **ppOut,in
  SectionHeader sectionHeader;
  DtxSection *pSection;
  DtxPaletteBlock palette;
- DEPalette *pPalette;
+ DEPalette_t *pPalette;
  DBYTE *pData,*pAlphaData; // OURS name for the separate alpha cursor
 
  STREAM_READ(hdr);

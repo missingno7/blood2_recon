@@ -9,7 +9,7 @@
 // Provenance: BINARY_DECOMPILED from Server.dll (statement order cross-checked against the Shogo 2.2
 //   debug build where it has the function). No seed text: the later generations (AVP2 CLTServer,
 //   Jupiter) restructured this file completely; AVP2-Reconstructed / Jupiter only supplied names
-//   (g_CV_DebugMaxDims, g_SphereFindCount, CLTServer method order).
+//   (g_DebugMaxDims, g_SphereFindCount, CLTServer method order).
 // Names: Shogo Linux server.dll symbols (LTServerDE, Eng_SPhysicsLT, ServerCommonLT, si_* with their
 //   parameter types, si_RecurseAndFindObjectsInSphere/Cone, si_AnyPointsOnFrontside/Backside,
 //   _FindProp, _SetNumProp, si_SetColorInfoChangeFlag, si_DoObjectRotation, _RecurseAndFindContainers,
@@ -330,7 +330,7 @@ inline DBOOL IsObjectInBsp(DObject *pObj)       {return pObj->m_pBspLinks != NUL
 // ---------------------------------------------------------------------------------------------
 // Externals.
 // ---------------------------------------------------------------------------------------------
-extern float    g_CV_DebugMaxDims;          // Server.dll 0x47ce8 "DebugMaxDims" (A name)
+extern float    g_DebugMaxDims;          // Server.dll 0x47ce8 "DebugMaxDims" (A name)
 
 int         ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);         // impl_common.cpp 0xf351 (S)
 DDWORD      ic_EndCounter(DCounter *pCounter);                           // 0xf90f (S)
@@ -740,7 +740,7 @@ DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD fl
     if(!pObj || !pNewDims)
         RETURN_ERROR(2, SPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);
 
-    if(pNewDims->x > g_CV_DebugMaxDims || pNewDims->y > g_CV_DebugMaxDims || pNewDims->z > g_CV_DebugMaxDims)
+    if(pNewDims->x > g_DebugMaxDims || pNewDims->y > g_DebugMaxDims || pNewDims->z > g_DebugMaxDims)
     {
         dsi_PrintToConsole("ServerDE::SetObjectDims: dims larger than 'DebugMaxDims'");
         dsi_PrintToConsole("Object class: %s, dims (%.2f, %.2f, %.2f)",
@@ -3038,7 +3038,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->ours_nodeCount84)
             {
                 if(ic_FindModelNode((Model*)pNewModel,
-                    ((OursModelNode38**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
+                    ((ModelNode**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
                     pCur->m_iSocket = iNode;
 			}
 		}

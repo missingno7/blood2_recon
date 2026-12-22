@@ -12,18 +12,15 @@
 #include "r_object_queues.h"
 
 
-struct LTObject;
+class DObject;
 
 #ifdef RENDERER_SOFT
 void r_DrawTranslucentParticles();
-#define d3d_DrawParticleSystems r_DrawTranslucentParticles
 // Software polygrid and particle names from the Shogo renderer.
 void r_DrawSolidPolyGrids();
 void r_DrawTranslucentPolyGrids();
-#define d3d_DrawSolidPolyGrids r_DrawSolidPolyGrids
-#define d3d_DrawTranslucentPolyGrids r_DrawTranslucentPolyGrids
 void r_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
-void d3d_DrawModels();					// soft.ren 0x10015f10
+void r_DrawSolidModels();					// soft.ren 0x10015f10
 void r_DrawTranslucentSprites();		// soft.ren 0x10021990
 #else
 void d3d_DrawSolidModels();				// d3d.ren 0x10029c10
@@ -53,26 +50,26 @@ void d3d_FlushObjectQueues()
 {
 #ifdef RENDERER_SOFT
 	r_DrawSolidSprites();
-	d3d_DrawModels();
-	d3d_DrawSolidPolyGrids();
+	r_DrawSolidModels();
+	r_DrawSolidPolyGrids();
 	r_DrawTranslucentSprites();
-	d3d_DrawParticleSystems();
-	d3d_DrawTranslucentPolyGrids();
+	r_DrawTranslucentParticles();
+	r_DrawTranslucentPolyGrids();
 #else
 	g_pStruct->UnknownFunc_5();
 	d3d_DrawSolidModels();
 	g_pStruct->UnknownFunc_5();
 	d3d_DrawSolidWorldModels();
 	g_pStruct->UnknownFunc_5();
-	d3d_DrawSolidPolyGrids();
+	r_DrawSolidPolyGrids();
 
 	g_pStruct->UnknownFunc_5();
 	d3d_SetTranslucentObjectStates();
 	d3d_DrawTranslucentModels();
 	g_pStruct->UnknownFunc_5();
-	d3d_DrawParticleSystems();
+	r_DrawTranslucentParticles();
 	g_pStruct->UnknownFunc_5();
-	d3d_DrawTranslucentPolyGrids();
+	r_DrawTranslucentPolyGrids();
 	g_pStruct->UnknownFunc_5();
 	r_DrawLineSystems();
 	g_pStruct->UnknownFunc_5();

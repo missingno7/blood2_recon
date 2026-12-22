@@ -3,13 +3,13 @@
 // OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
 // r_InitFrustrum2 follows the Jupiter d3d_InitFrustum2 form.
 // Blood II reconstruction -- LT1 renderers, common draw unit (best-effort closure): the portal visibility test, the projection cache
-// of a ViewParams, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams. d3d.ren 2.1
+// of a ViewParams_t, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams_t. d3d.ren 2.1
 // 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
 // SDK 24.2a d3d.ren 0x14770-0x14afb (ICL 2.4). One source for both renderers (the Shogo Linux soft.ren and glx.ren keep
 // the same functions in one object: r_CalcLightAdd ... r_DrawCommonTerm; names from those symbols).
 // Seeded unit renderer_avp2: the portal test and the projection cache are the AVP2-Reconstructed common_draw.cpp
 // functions (FUN_1000f458, FUN_1000f6de; the LT2.2 descendants of these LT1 functions), back-evolved to the LT1 data
-// (UserPortal, the LT1 ViewParams offsets, the Blood II loop forms); the rest OURS (BINARY_DECOMPILED).
+// (UserPortal, the LT1 ViewParams_t offsets, the Blood II loop forms); the rest OURS (BINARY_DECOMPILED).
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include <math.h>
@@ -19,26 +19,17 @@
 #include "r_lighting.h"
 #include "r_lit_polys.h"
 #include "r_scene.h"
-#include "r_world_bsp.h"
+#include "visit_pvs.h"
 #include "r_frame.h"
 #include "d3d_clip_state.h"
 #include "r_console_vars.h"
 #include "d3d_panning_sky.h"
 
 
-// UserPortal_t pointer name is supported by Shogo Linux soft/glx and Mac renderer symbols.
-// OURS: partial record fields/layout below remain binary-observed LT1 views.
-struct UserPortal_t
-{
-	uint32		m_Unknown00[3];
-	DVector		m_Center;					// +0x0c
-	DVector		m_Dims;						// +0x18 half extents
-};
-
 StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)
 StructBank		g_LitPolyBank;				// d3d 0x10052a90: LitPolys (8 bytes)
 StructBank		g_DLinkBank;				// d3d 0x10052a74: 12-byte DLinks of the object queues (soft_objectqueues.cpp)
-LitPoly			*g_LitPolyHead;				// d3d 0x10052acc the polys lit this frame
+LitPoly_t			*g_LitPolyHead;				// d3d 0x10052acc the polys lit this frame
 int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 
 
@@ -80,7 +71,7 @@ void r_SetupSkyStuff()
 
 
 void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ);
-void r_SetupFastProjection(ViewParams *pParams);
+void r_SetupFastProjection(ViewParams_t *pParams);
 
 
 int r_IsPortalVisible(UserPortal_t *pPortal)
@@ -117,7 +108,7 @@ int r_IsPortalVisible(UserPortal_t *pPortal)
 	return 1;
 }
 
-void r_SetupFastProjection(ViewParams *pParams)
+void r_SetupFastProjection(ViewParams_t *pParams)
 {
 	pParams->m_fProjXScale = pParams->m_DeviceTimesProjection.m[0][0];
 	pParams->m_fProjXOffset = pParams->m_DeviceTimesProjection.m[0][2];
@@ -129,7 +120,7 @@ void r_SetupFastProjection(ViewParams *pParams)
 
 void r_ClearLitPolyList()
 {
-	LitPoly *pCur, *pNext;
+	LitPoly_t *pCur, *pNext;
 	LightLink *pLink, *pNextLink;
 
 	g_nLitPolies = 0;
@@ -156,9 +147,9 @@ void r_DrawCommonTerm()
 	sb_Term(&g_DLinkBank);
 }
 
-ViewParams g_ViewParams;
+ViewParams_t g_ViewParams;
 
-int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef_t *pViewBox,
+int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
 	DVector *pPos, DRotation *pRot, DVector *pScale);
 
@@ -172,7 +163,7 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef_t *pViewBox,
 extern const float g_OURS_CameraReciprocal;
 extern const float g_OURS_CameraHalf;
 extern const float g_OURS_CameraHalfPi;
-int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
+int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
 {
@@ -242,7 +233,7 @@ static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
 // parameter homes, per-use constant packets), which ICL 3.0 reproduces for exactly this function with
 // the LithTech `#pragma optimize("", off)` (as in FullIntersectLine.cpp).
 #pragma optimize("", off)
-int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef_t *pViewBox,
+int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
 	DVector *pPos, DRotation *pRot, DVector *pScale)
 {
@@ -538,22 +529,22 @@ inline void d3d_SetFPState()
 // stores are visible in the two LT1 frame bodies; cross-unit meaning remains open.
 WORD g_CurFrameCode;
 #ifdef RENDERER_D3D
-WORD g_CurObjectFrameCode; // OURS. Shared with world_visibility.cpp at retail D3D 0x52a58.
+WORD g_CurObjectFrameCode; // Shared with world_visibility.cpp at retail D3D 0x52a58.
 #else
 WORD g_CurObjectFrameCode;
 #endif
-FrameRenderContext *g_pContext; // OURS: slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
-void *g_pViewerLeaf;
+FrameRenderContext *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
+Leaf_t *g_pViewerLeaf;
 DVector g_GlobalLightColor;
 DVector g_GlobalLightDir;
 DVector g_GlobalLightScale255;
 DVector g_GlobalLightScaleOver255;
 FramePackedColor g_GlobalLightScaleColor;
-uint8 g_GlobalAlpha; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
-uint8 g_CoolFogExtra; // OURS. Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
-int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
+uint8 g_GlobalAlpha; // observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+uint8 g_CoolFogExtra; // Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
+int g_nObjectsDrawn; // individual counter slot observed cleared at 0x10052a08.
 
-int g_nFramesDrawn; // OURS: increment-only frame sequence slot at 0x10052c80.
+int g_nFramesDrawn; // increment-only frame sequence slot at 0x10052c80.
 int g_nWorldPoliesProcessed;
 int g_nWorldPoliesDrawn;
 int g_nModelTrisDrawn;
@@ -566,9 +557,9 @@ int g_nLightRejections;
 int g_nHardwareTriangles;
 int g_nTextureUploads;
 int g_nTextureChanges;
-int g_nLightmapUploads;
-int g_nLightmapUploadFailures;
-uint32 g_nNumObjectDynamicLights;
+int g_nLightTextureUploads;
+int g_nTextureUploadSaves;
+uint32 g_nVisibleLights;
 float g_TriAreaDrawn;
 DVector g_GlobalLightScale;
 extern int g_CV_LockPVS; // CV name/default confirmed from the shipping table; link address 0x10052bac.
@@ -576,7 +567,7 @@ MainWorld *g_pMainWorld;
 struct SharedTexture;
 PanningSkyInfo *g_pPanningSkyInfo;
 class TLVertex; TLVertex *g_pClipVerts;
-int r_InitFrustrum(ViewParams *, float, float, float, float, float, float, float,
+int r_InitFrustrum(ViewParams_t *, float, float, float, float, float, float, float,
     float, float, float, float, DVector *, DRotation *);
 
 static void r_ResetWorldFrameCode(FrameWorldBsp *pWorld)
@@ -677,7 +668,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     d3d_SetFPState();
     r_ReadConsoleVariables();
 
-    ++g_nFramesDrawn; // OURS: frame sequence counter at the observed +1 store.
+    ++g_nFramesDrawn; // frame sequence counter at the observed +1 store.
     g_pClipVerts = pClipScratch;
 #ifdef RENDERER_D3D
     // OURS. Deferring this view until first use preserves the ICL CoolFog stack layout.
@@ -754,19 +745,19 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     // The clear order is the same in the retail D3D (0x52xxx) and software (0x2183..0x21ce) images.
     g_nParticlesDrawn = 0;
     g_nModelTrisDrawn = 0;
-    g_FrameStat_52a08 = 0;
+    g_nObjectsDrawn = 0;
     g_nLightTests = 0;
     g_nClipTests = 0;
     g_nLightRejections = 0;
     g_nSkyPortals = 0;
     g_nSkyPolies = 0;
-    g_nNumObjectDynamicLights = 0;
+    g_nVisibleLights = 0;
     g_nHardwareTriangles = 0;
     g_nTextureUploads = 0;
     g_nTextureChanges = 0;
     g_TriAreaDrawn = 0.0f;
-    g_nLightmapUploads = 0;
-    g_nLightmapUploadFailures = 0;
+    g_nLightTextureUploads = 0;
+    g_nTextureUploadSaves = 0;
 
     // LockPVS suppresses the per-frame BSP lookup; otherwise the current camera path is queried.
     if (g_pWorldBsp)
@@ -808,7 +799,7 @@ void r_InitLitPolyList()
 void r_DrawCommonInit()
 {
 	sb_Init2(&g_LightLinkBank, sizeof(LightLink), 64, 64);
-	sb_Init2(&g_LitPolyBank, sizeof(LitPoly), 64, 64);
+	sb_Init2(&g_LitPolyBank, sizeof(LitPoly_t), 64, 64);
 	sb_Init2(&g_DLinkBank, sizeof(DLink), 512, 2048);
 }
 

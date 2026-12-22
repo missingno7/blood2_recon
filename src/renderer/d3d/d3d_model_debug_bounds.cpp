@@ -21,10 +21,10 @@
 #include "d3d_line_clipper.h"
 #include <stddef.h>
 
-struct LTObject;
+class DObject;
 
-typedef char OursViewParams_ViewOffset[(offsetof(ViewParams, m_mView) == 0x11c) ? 1 : -1];
-typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams, m_fProjXScale) == 0x21c) ? 1 : -1];
+typedef char OursViewParams_ViewOffset[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
+typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXScale) == 0x21c) ? 1 : -1];
 
 struct OursModelBoundsRecord
 {
@@ -52,10 +52,10 @@ typedef char OursModelDebugObject_BoundsOffset[
 struct RTexture_t;
 inline void r_DisableTexture()
 {
-    if (g_pBoundTextures[g_NormalTextureStage])
+    if (g_CurTex[g_NormalTextureStage])
     {
         g_pD3DDevice->SetTexture(0, 0);
-        g_pBoundTextures[g_NormalTextureStage] = 0;
+        g_CurTex[g_NormalTextureStage] = 0;
     }
 }
 #else
@@ -67,7 +67,7 @@ inline void r_DisableTexture()
 
 // OURS: source-level recovery of 0x28370. B2: a static inline helper whose out-of-line copy (compiled with the default
 // heuristic only) calls the vector transform, the line clipper and the projection out of line; the native copy takes
-// its arguments in registers. It transforms a TLVertex pair by ViewParams+0x11c, clips it with the full mask, projects
+// its arguments in registers. It transforms a TLVertex pair by ViewParams_t+0x11c, clips it with the full mask, projects
 // it and submits one line.
 static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVector &b, uint32 color)
 {
@@ -112,7 +112,7 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
     {
         {
             TLVertex *pVert = &vertices[0];
-            ViewParams *pParams = &g_ViewParams;
+            ViewParams_t *pParams = &g_ViewParams;
             float reciprocalZ = 1.0f / pVert->m_Vec.z;
             pVert->rhw = reciprocalZ;
             pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
@@ -121,7 +121,7 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
         }
         {
             TLVertex *pVert = &vertices[1];
-            ViewParams *pParams = &g_ViewParams;
+            ViewParams_t *pParams = &g_ViewParams;
             float reciprocalZ = 1.0f / pVert->m_Vec.z;
             pVert->rhw = reciprocalZ;
             pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;

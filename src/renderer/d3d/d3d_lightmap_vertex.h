@@ -4,12 +4,12 @@
 #include "r_tl_vertex.h"
 
 // The 0x24-byte FVF 0x244 vertex used by the D3D lightmap passes.
-struct WorldLMVertex
+struct LMVertex
 {
 #ifdef D3D_SDK242
-    static WorldLMVertex *GetClipVerts();
+    static LMVertex *GetClipVerts();
 #endif
-    static void ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t);
+    static void ClipExtra(LMVertex *pPrev, LMVertex *pCur, LMVertex *pOut, float t);
 
     DVector m_Vec;                      // +0x00
     float rhw;                          // +0x0c

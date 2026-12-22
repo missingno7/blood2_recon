@@ -39,10 +39,10 @@ void r_FreeTexture(SoftTexture_t *pTexture)
 		if(pTexture->m_Link.m_pData)
 			dl_Remove(&pTexture->m_Link);
 
-		if(g_pCurTexture && g_pCurTexture->m_pTexture == pTexture)
+		if(g_pCurrentTexture && g_pCurrentTexture->m_pTexture == pTexture)
 		{
-			g_pCurTexture->m_pTexture = 0;
-			g_pCurTexture = 0;
+			g_pCurrentTexture->m_pTexture = 0;
+			g_pCurrentTexture = 0;
 		}
 
 		if(pTexture->m_pShared)
@@ -85,7 +85,7 @@ int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 }
 
 // The polygon of the span drawers (ours: only the texture fields).
-struct SLPolygon
+struct _SLPolygon
 {
 	uint32			m_Unknown00[16];
 	SoftTexture_t		*m_pTexture;			// +0x40
@@ -96,24 +96,24 @@ struct SLPolygon
 
 int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
 {
-	g_pCurTexture = 0;
+	g_pCurrentTexture = 0;
 	if(!pTexture)
 		return 0;
 
-	g_CurTexture.m_pTexture = pTexture->m_pRenderData;
-	if(!g_CurTexture.m_pTexture)
+	g_CurrentTexture.m_pTexture = pTexture->m_pRenderData;
+	if(!g_CurrentTexture.m_pTexture)
 		return 0;
 
-	if(iMipmap >= g_CurTexture.m_pTexture->m_nMipmaps)
-		iMipmap = g_CurTexture.m_pTexture->m_nMipmaps - 1;
+	if(iMipmap >= g_CurrentTexture.m_pTexture->m_nMipmaps)
+		iMipmap = g_CurrentTexture.m_pTexture->m_nMipmaps - 1;
 
-	g_CurTexture.m_MipLevel = iMipmap;
-	g_pCurTexture = &g_CurTexture;
-	g_CurTexture.m_pData = g_CurTexture.m_pData2 = g_MipData[iMipmap];
+	g_CurrentTexture.m_MipLevel = iMipmap;
+	g_pCurrentTexture = &g_CurrentTexture;
+	g_CurrentTexture.m_pData = g_CurrentTexture.m_pData2 = g_MipData[iMipmap];
 	return 1;
 }
 
-int d3d_SetTexturePolygon(SLPolygon *pPoly, SharedTexture *pTexture, int nUnused, int iMipmap)
+int d3d_SetTexturePolygon(_SLPolygon *pPoly, SharedTexture *pTexture, int nUnused, int iMipmap)
 {
 	int iLevel;
 
@@ -125,14 +125,14 @@ int d3d_SetTexturePolygon(SLPolygon *pPoly, SharedTexture *pTexture, int nUnused
 	if(!pPoly->m_pTexture)
 		return 0;
 
-	g_CurTexture.m_pData = g_CurTexture.m_pData2 = g_MipData[iLevel];
+	g_CurrentTexture.m_pData = g_CurrentTexture.m_pData2 = g_MipData[iLevel];
 	pPoly->m_MipLevel = iLevel;
 	return 1;
 }
 
 void d3d_DisableTexture()
 {
-	g_pCurTexture = 0;
+	g_pCurrentTexture = 0;
 }
 
 void d3d_FreePaletteTables()
@@ -168,7 +168,7 @@ static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
 	WORD *pOut;
 
 	cnt_StartCounter(&cnt);
-	if(g_bScreen555 == 1)
+	if(g_BufferFormat == 1)
 	{
 		rShift = 7;
 		gShift = 2;
@@ -279,7 +279,7 @@ static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 
 // Retail 251df and 25433 add the row to the source before indexing x.
 // The destination is a 4x4 tile, then a pixel inside the tile. The same
-// terms occur in g_TileRowOffsets and g_TileOffsets below.
+// terms occur in g_dwTChunkLookupX and g_dwTChunkLookupY below.
 #define ours_TileAddress(dest, x, y, shift) \
 	((dest) + (((x) >> 2) << 4) + ((x) & 3) + ((y) & 3) * 4 + (((y) >> 2) << (shift)))
 
@@ -421,7 +421,7 @@ void d3d_BindTexture(SharedTexture *pShared)
 }
 
 // Rebuilds the ramps of every converted palette when SoftBrightScale changed.
-void d3d_UpdatePaletteRamps()
+void r_UpdateBrightScale()
 {
 	DLink *pCur;
 	PaletteTable_t *pTable;
@@ -443,18 +443,18 @@ void d3d_UpdatePaletteRamps()
 
 // Shogo's software texture manager initializes its 4-by-4 tile tables
 // and ties off the two lists (Blood II soft.ren 0x25e50).
-extern uint32 g_TileRowOffsets[256];
-extern uint32 g_TileOffsets[15][256];
+extern uint32 g_dwTChunkLookupX[256];
+extern uint32 g_dwTChunkLookupY[15][256];
 
 int r_InitSoftTMan()
 {
 	for(int x=0; x < 256; ++x)
-		g_TileRowOffsets[x] = ((x >> 2) << 4) + (x & 3);
+		g_dwTChunkLookupX[x] = ((x >> 2) << 4) + (x & 3);
 
 	for(int shift=0; shift <= 14; ++shift)
 	{
 		for(int y=0; y < 256; ++y)
-			g_TileOffsets[shift][y] = ((y >> 2) << shift) + (y & 3) * 4;
+			g_dwTChunkLookupY[shift][y] = ((y >> 2) << shift) + (y & 3) * 4;
 	}
 
 	dl_InitList(&g_PaletteTables);

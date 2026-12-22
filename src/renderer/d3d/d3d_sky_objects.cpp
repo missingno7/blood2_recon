@@ -28,9 +28,9 @@ struct Surface;
 
 typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char SkyPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
-typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
-typedef char SkyViewPositionOffset[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
+typedef char SkyViewMatrixOffset[(offsetof(ViewParams_t,m_mView)==0x11c)?1:-1];
+typedef char SkyProjectionOffset[(offsetof(ViewParams_t,m_fProjXScale)==0x21c)?1:-1];
+typedef char SkyViewPositionOffset[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 
 #ifndef RENDERER_SOFT
 extern int g_CV_ShowSkySplits;
@@ -38,7 +38,7 @@ extern int g_CV_ShowSkySplits;
 
 #ifndef D3D_SDK242
 // The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
-// core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
+// core 0x8f60: two r_InternalSetTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
 // array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
 // d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
@@ -51,7 +51,7 @@ inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 }
 inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
-    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    g_CurTex[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pTexture->m_Link);
@@ -61,7 +61,7 @@ inline void r_SetCurrentTexture(RTexture_t *pTexture)
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
     float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    float *pUVScale=g_TMul[pTexture->m_Stage];
     pUVScale[0]=uScale;
     pUVScale[1]=vScale;
     ++g_nTextureChanges;
@@ -71,7 +71,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
-        if(g_pBoundTextures[stage]==pTexture)
+        if(g_CurTex[stage]==pTexture)
             return 1;
     }
     else
@@ -79,7 +79,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -88,7 +88,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         }
         else
         {
-            pTexture=d3d_LoadTexture(pShared,stage,0);
+            pTexture=r_InternalSetTexture(pShared,stage,0);
             if(!pTexture)
                 return 0;
         }
@@ -107,18 +107,18 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
     {
         pNode=(RTextureNode *)pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
-        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
+        if(g_CurTex[g_NormalTextureStage]==pTexture)
             return 1;
     }
     else
     {
-        if(!d3d_LoadTexture(pShared))
+        if(!r_InternalSetTexture(pShared))
             return 0;
         pNode=(RTextureNode *)pShared->m_pRenderData;
         pTexture=&pNode->m_Tex;
     }
     int stage=g_NormalTextureStage;
-    g_pBoundTextures[stage]=pTexture;
+    g_CurTex[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
         dl_Remove(&pNode->m_Link);
@@ -140,7 +140,7 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
 
 // The camera transform of a clipped vertex (r_TransformFlatClipVertex, d3d_world_lightmap_dualpass.cpp; its kept copy is
 // 0x3b010), expanded inline here with the sky view.
-inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
@@ -158,10 +158,10 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 // d3d_draw.cpp), expanded inline at both of its sites here.
 inline void r_DisableSkyTexture()
 {
-    if(g_pBoundTextures[g_NormalTextureStage])
+    if(g_CurTex[g_NormalTextureStage])
     {
         g_pD3DDevice->SetTexture(0, 0);
-        g_pBoundTextures[g_NormalTextureStage] = 0;
+        g_CurTex[g_NormalTextureStage] = 0;
     }
 }
 
@@ -239,7 +239,7 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
     i=count;
     while(i--)
     {
-        r_TransformFlatClipVertex(pVert,&g_SkyViewParams);
+        r_TransformFlatClipVertex(pVert,&g_SkyParams);
         ++pVert;
     }
 
@@ -264,9 +264,9 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
         {
             float reciprocalZ=1.0f/pVert->m_Vec.z;
             pVert->rhw=reciprocalZ;
-            pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyViewParams.m_fProjXScale+pVert->m_Vec.z*g_SkyViewParams.m_fProjXOffset)*reciprocalZ;
-            pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyViewParams.m_fProjYScale+pVert->m_Vec.z*g_SkyViewParams.m_fProjYOffset)*reciprocalZ;
-            pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyViewParams.m_fProjZScale+g_SkyViewParams.m_fProjZOffset)*reciprocalZ;
+            pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyParams.m_fProjXScale+pVert->m_Vec.z*g_SkyParams.m_fProjXOffset)*reciprocalZ;
+            pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyParams.m_fProjYScale+pVert->m_Vec.z*g_SkyParams.m_fProjYOffset)*reciprocalZ;
+            pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyParams.m_fProjZScale+g_SkyParams.m_fProjZOffset)*reciprocalZ;
             {
                 float u, v;
                 v=pVert->tv;
@@ -274,8 +274,8 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
                 v*=g_NormalTextureVScale;
                 u=pVert->tu*g_NormalTextureUScale;
 #else
-                v*=g_TextureUVScale[0][1];
-                u=pVert->tu*g_TextureUVScale[0][0];
+                v*=g_TMul[0][1];
+                u=pVert->tu*g_TMul[0][0];
 #endif
                 pVert->tv=v;
                 pVert->tu=u;
@@ -365,7 +365,7 @@ inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
 #endif
             }
 
-            if(pNode->plane->m_Normal.Dot(g_SkyViewParams.m_Pos) - pNode->plane->m_Dist > 0.0f)
+            if(pNode->plane->m_Normal.Dot(g_SkyParams.m_Pos) - pNode->plane->m_Dist > 0.0f)
             {
                 side = 1;
 #ifndef RENDERER_SOFT
@@ -436,7 +436,7 @@ void r_DrawSoftSkyBox()
     forward[5]=1;
     const float ours_Size=50.0f;
     SkyContext *context=(SkyContext *)g_pContext;
-    VEC_COPY(center, g_SkyViewParams.m_Pos);
+    VEC_COPY(center, g_SkyParams.m_Pos);
     for(int i=0; i<6; i++)
     {
         float sign=(i&1) ? -1.0f : 1.0f;
@@ -460,8 +460,8 @@ void r_DrawSoftSkyBox()
             r_SetVec(v[1].m_pPoint,axis,&center,dist,-ours_Size,-ours_Size);
             r_SetVec(v[0].m_pPoint,axis,&center,dist, ours_Size,-ours_Size);
         }
-        float w=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Width;
-        float h=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Height;
+        float w=(float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Width;
+        float h=(float)g_pCurrentTexture->m_pTexture->m_Mips[0].m_Height;
         v[0].m_U=w; v[0].m_V=0.0f;
         v[1].m_U=w; v[1].m_V=h;
         v[2].m_U=0.0f; v[2].m_V=h;
@@ -473,7 +473,7 @@ void r_DrawSoftSkyBox()
             v[1].m_U=0.0f; v[1].m_V=h;
             v[2].m_U=0.0f; v[2].m_V=0.0f;
         }
-        g_pEdgeTable->AddPolygon(context->faces[i],&g_SkyViewParams,0);
+        g_pEdgeTable->AddPolygon(context->faces[i],&g_SkyParams,0);
     }
 }
 
@@ -584,7 +584,7 @@ void r_DrawSkyObjects()
                     translucent = 0;
                 }
             }
-            r_DrawPolyGrid((PolyGrid_t *)pObject, &g_SkyViewParams, 1);
+            r_DrawPolyGrid((PolyGrid_t *)pObject, &g_SkyParams, 1);
         }
         else if(pObject->type == OT_SPRITE)
         {
@@ -593,7 +593,7 @@ void r_DrawSkyObjects()
                 d3d_SetTranslucentObjectStates();
                 translucent = 1;
             }
-            r_DrawSprite(&g_SkyViewParams, (SpriteInstance_t *)pObject);
+            r_DrawSprite(&g_SkyParams, (SpriteInstance_t *)pObject);
         }
     }
 

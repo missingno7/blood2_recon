@@ -1,9 +1,9 @@
 #ifndef SOFT_RASTER_H
 #define SOFT_RASTER_H
 
-struct SoftTextureRef;
+struct TexInfo_t;
 
-extern SoftTextureRef g_CurTexture, *g_pCurTexture;
+extern TexInfo_t g_CurrentTexture, *g_pCurrentTexture;
 extern unsigned char *g_pScreenBytes;
 extern unsigned long g_dwScreenWidth, g_dwScreenHeight;
 extern unsigned long *g_pZbuffer;
@@ -40,7 +40,7 @@ struct SoftTexture_t
 	// +0x4c: the mipmap data
 };
 
-struct SoftTextureRef
+struct TexInfo_t
 {
 	SoftTexture_t		*m_pTexture;			// +0x00
 	int				m_MipLevel;				// +0x04

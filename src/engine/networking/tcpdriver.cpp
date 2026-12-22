@@ -108,7 +108,7 @@ public:
     void Disconnect(CBaseConn *, int);
     DRESULT HostSession(NetHost *);
     DRESULT JoinSession(NetSession *);
-    DRESULT JoinSession(sockaddr_in *);
+    DRESULT ReallyJoinSession(sockaddr_in *);
     DRESULT ConnectTCP(char *);
     DRESULT SendTcpIp(const void *, DDWORD, const char *, DDWORD);
     DRESULT SendPacket(void *, DDWORD, DDWORD, CBaseConn *);
@@ -181,8 +181,8 @@ public:
 
 // OURS: StartQuery body inferred from retail Server.dll/Client.exe disassembly.
 // Jupiter udpdriver.cpp and its helper names are later-generation supporting evidence only.
-extern SOCKET udp_BindToPort(TCPDriver *pDriver, sockaddr_in *pAddress, sockaddr_in *pFinalAddress);
-extern int udp_BuildSockaddrFromString(const char *text, sockaddr_in *address);
+extern SOCKET tcp_BindToPort(TCPDriver *pDriver, sockaddr_in *pAddress, sockaddr_in *pFinalAddress);
+extern int tcp_BuildSockaddrFromString(const char *text, sockaddr_in *address);
 
 
 
@@ -195,7 +195,7 @@ struct TCPErrorText
     char *m_ErrorString;
 };
 
-static TCPErrorText s_TCPErrorTexts[] =
+static TCPErrorText g_TCPErrorStrings[] =
 {
     { WSAEINTR, "WSAEINTR" },
     { WSAEBADF, "WSAEBADF" },
@@ -343,20 +343,20 @@ extern void dsi_PrintToConsole(char *pMsg, ...);
 
 
 
-// OURS factory: Shogo CreateInternetDriver; existing NetMgr caller retains tcp_CreateDriver spelling.
+// Factory: Shogo Linux CreateInternetDriver.
 
 
 // OURS ordering hypothesis: retail and descendant ordinary-source function family order.
-int udp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo);
+int tcp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo);
 int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
                        sockaddr_in *pSender);
 int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
-SOCKET udp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
+SOCKET tcp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
                       sockaddr_in *pFinalAddress);
 char *tcp_GetLastError();
 static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list);
-TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress);
-int udp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
+TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress);
+int tcp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
 {
     hostent *pHostName;
     unsigned char *pAddrList;
@@ -577,7 +577,7 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
 
     EndQuery();
     if (!tcp_SetupLocalSockaddr(&m_queryAddress, 0) ||
-        !(m_querySocket = udp_BindToPort(this, &m_queryAddress, &m_queryAddress)))
+        !(m_querySocket = tcp_BindToPort(this, &m_queryAddress, &m_queryAddress)))
         RETURN_ERROR_PARAM(2, TCPDriver::StartQuery, LT_ERROR, "Can't bind to port");
     {
         parse.Init(pInfo);
@@ -600,7 +600,7 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
                     query.m_LastResponseTime = time_GetTime();
                     m_queries.Append(query);
                 }
-                else if (udp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
+                else if (tcp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
                 {
                     query.m_LastResponseTime = time_GetTime();
                     m_queries.Append(query);
@@ -627,7 +627,7 @@ int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
     return 1;
 }
 
-SOCKET udp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
+SOCKET tcp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
                       sockaddr_in *pFinalAddress)
 {
     SOCKET socketHandle;
@@ -673,10 +673,10 @@ char *tcp_GetLastError()
 {
     int lastError = WSAGetLastError();
     unsigned int i;
-    for (i = 0; i < sizeof(s_TCPErrorTexts) / sizeof(s_TCPErrorTexts[0]); ++i)
+    for (i = 0; i < sizeof(g_TCPErrorStrings) / sizeof(g_TCPErrorStrings[0]); ++i)
     {
-        if (s_TCPErrorTexts[i].m_ErrorCode == lastError)
-            return s_TCPErrorTexts[i].m_ErrorString;
+        if (g_TCPErrorStrings[i].m_ErrorCode == lastError)
+            return g_TCPErrorStrings[i].m_ErrorString;
     }
     return "<unknown>";
 }
@@ -937,7 +937,7 @@ DRESULT TCPDriver::HostSession(NetHost *pHost)
 	if(!tcp_SetupLocalSockaddr(&m_hostAddress, port))
 		return LT_ERROR;
 
-	m_socket = udp_BindToPort(this, &m_hostAddress, &addr);
+	m_socket = tcp_BindToPort(this, &m_hostAddress, &addr);
 	if(!m_socket)
 	{
 		sprintf(portStr, "%d", port);
@@ -962,7 +962,7 @@ DRESULT TCPDriver::HostSession(NetHost *pHost)
 
 DRESULT TCPDriver::JoinSession(NetSession *pSession)
 {
-	return JoinSession(&((TCPNetSession*)pSession)->m_TcpAddress);
+	return ReallyJoinSession(&((TCPNetSession*)pSession)->m_TcpAddress);
 }
 
 void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
@@ -985,7 +985,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
     if (m_hosting)
     {
-        if (tcp_FindConnByAddress(this, pSender))
+        if (tcp_FindConnByAddr(this, pSender))
             return;
 
         if (subPacketID == TCPSUB_QUERY)
@@ -1102,7 +1102,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
         }
     }
 }
-TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress)
+TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress)
 {
     MPOS pos;
     TCPConn *pConn;
@@ -1264,7 +1264,7 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 	return TRUE;
 }
 
-DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
+DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 {
 	sockaddr_in addr, localAddr, fromAddr, sockName;
 	char addrStr[128];
@@ -1289,7 +1289,7 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
 		pAddr->sin_addr.S_un.S_un_b.s_b4,
 		ntohs(pAddr->sin_port));
 
-	theSocket = udp_BindToPort(this, &localAddr, &localAddr);
+	theSocket = tcp_BindToPort(this, &localAddr, &localAddr);
 	if(!theSocket)
 	{
 		RETURN_ERROR_PARAM(2, TCPDriver::JoinSession, LT_CANTBINDTOPORT, addrStr);
@@ -1447,10 +1447,10 @@ DRESULT TCPDriver::ConnectTCP(char *sAddress)
 {
     sockaddr_in address;
 
-    if (!udp_BuildSockaddrFromString(sAddress, &address))
+    if (!tcp_BuildSockaddrFromString(sAddress, &address))
         RETURN_ERROR(1, ConnectTCP, LT_CANTBINDTOPORT);
 
-    return JoinSession(&address);
+    return ReallyJoinSession(&address);
 }
 
 DRESULT TCPDriver::SendTcpIp(const void *pData, DDWORD dataLen,
@@ -1461,7 +1461,7 @@ DRESULT TCPDriver::SendTcpIp(const void *pData, DDWORD dataLen,
     if (!m_socket)
         return LT_NOTINITIALIZED;
 
-    if (!udp_BuildSockaddrFromString(sAddress, &address))
+    if (!tcp_BuildSockaddrFromString(sAddress, &address))
         return LT_ERROR;
 
     address.sin_port = htons((u_short)port);
@@ -1469,4 +1469,4 @@ DRESULT TCPDriver::SendTcpIp(const void *pData, DDWORD dataLen,
     return LT_OK;
 }
 
-CBaseDriver* tcp_CreateDriver() { return new TCPDriver; }
+CBaseDriver* CreateInternetDriver() { return new TCPDriver; }

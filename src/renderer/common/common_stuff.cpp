@@ -21,11 +21,11 @@
 RenderStruct *g_pStruct = NULL;
 HWND g_hWnd;
 int g_bRunWindowed;
-int g_bFogDisabled; // OURS name; native software-mode flag (original Linux g_bSoftware), initial0.
+int g_bSoftware; // native software-mode flag (original Linux g_bSoftware), initial0.
 uint32 g_ScreenWidth, g_ScreenHeight;
 // Genuine sibling int scale state, initialized by common_init and read by SwapBuffers.
 int g_ScreenScaleX, g_ScreenScaleY;
-int g_bScreen555; // OURS name; native DWORD 5-5-5 format result, initial0, set by common_init.
+int g_BufferFormat; // native DWORD 5-5-5 format result, initial0, set by common_init.
 
 // One renderer console variable: created with its default by r_CreateConsoleVariables, copied into the int or
 // float it is linked to by r_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).
@@ -129,13 +129,13 @@ void r_ReadConsoleVariables()
 	}
 
 	r_ReadExtraConsoleVariables();
-	if (g_bFogDisabled)
+	if (g_bSoftware)
 		g_CV_LightMap = 0;
 }
 
 #include "r_strupper.h"
 
-int d3d_CountSetBits(uint32 mask)
+int r_GetBitCount(uint32 mask)
 {
 #ifdef D3D_SDK242
 	WORD i, count;		// LithTech SDK 24.2a: 16-bit counters (and 0xffff after each increment)

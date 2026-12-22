@@ -47,25 +47,24 @@ struct ConsoleState_t;
 DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
 void cc_SetConsoleVariable(ConsoleState_t*,char*,char*);
 void cc_HandleCommand(ConsoleState_t*,char*);
-// OURS: InputMgr at 0x2c8e0 is the console-variable node in the
-// AVP2 ancestry; its native class spelling remains unknown.
-struct InputMgr {
+// Class, member and list names: LithTech Jupiter input.cpp (deleting destructor 0x2c8e0, list head 0x90670).
+class CTriggerActionConsoleVar {
+public:
     TriggerAction *m_pTriggerAction;
     DECommandVar_t *m_pCommandVar;
-    InputMgr *next;
-    ~InputMgr(); // OURS: restored ancestor CV-node destructor; native class spelling remains unknown.
-    InputMgr() { m_pTriggerAction=0; m_pCommandVar=0; }
+    CTriggerActionConsoleVar *m_pNext;
+    ~CTriggerActionConsoleVar();
+    CTriggerActionConsoleVar() { m_pTriggerAction=0; m_pCommandVar=0; }
     char *GetCommandName();
     void InitCommandVar();
     void SetFloat(float);
     float GetFloat();
 };
-// OURS: head label bound to Client RVA 0x90670; native variable name unknown.
-static InputMgr *g_pInputMgrHead;
+static CTriggerActionConsoleVar *g_lstTriggerActionConsoleVariables;
 
 // OURS: measured Blood II input-device view for the debug/device-list tail.
 // DeviceDef: the recovered region supports the 0x300-byte LT1 layout below.
-// Trigger state names and the CV-node/public-manager distinction are OURS; native
+// Trigger state names are OURS; native
 // spellings remain uncertain. State fields are constrained by Client oracle accesses.
 struct DeviceObject;
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
@@ -74,7 +73,6 @@ enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Inpu
 #define MAX_OBJECT_BINDINGS 150
 #define INPUT_BUFFER_SIZE 64
 #define DIDEVTYPE_JOYSTICK 4
-typedef InputMgr CTriggerActionConsoleVar;
 struct TriggerAction {
     float m_RangeLow, m_RangeHigh;
     char *m_pConsoleString;
@@ -198,17 +196,17 @@ struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; 
 static CJoystickEffect *g_pJoystickEffects;
 static DeviceDef *g_pCurrentEnumDevice;
 static TriggerObject g_TriggerHead;
-int input_EnableDevice(InputMgr*,char*);
+int input_EnableDevice(InputMgr_t*,char*);
 static int input_ClearInput();
-void input_Term(InputMgr*);
-int input_ClearBindings(InputMgr*,char*,char*);
-int input_AddBinding(InputMgr*,char*,char*,char*,float,float);
-int input_ScaleTrigger(InputMgr*,char*,char*,float,float,float,float);
-void input_ReadInput(InputMgr*,unsigned char*,float[3]);
+void input_Term(InputMgr_t*);
+int input_ClearBindings(InputMgr_t*,char*,char*);
+int input_AddBinding(InputMgr_t*,char*,char*,char*,float,float);
+int input_ScaleTrigger(InputMgr_t*,char*,char*,float,float,float,float);
+void input_ReadInput(InputMgr_t*,unsigned char*,float[3]);
 void input_SaveBindings(FILE*);
 static DeviceBinding *input_GetDeviceBindings(unsigned long);
 static void input_FreeDeviceBindings(DeviceBinding*);
-static int input_StartDeviceTrack(InputMgr*,unsigned long,unsigned long);
+static int input_StartDeviceTrack(InputMgr_t*,unsigned long,unsigned long);
 static int input_TrackDevice(DeviceInput*,unsigned long*);
 static DeviceObject *input_GetDeviceObjects(unsigned long);
 static int input_GetDeviceName(unsigned long,char*,unsigned long);
@@ -221,12 +219,11 @@ static int input_ShowDeviceObjects(char*);
 // TrackObjectInfo, DeviceBinding, GameAction and DeviceInput layouts are supplied
 // by the input TU owner; see the handoff for measured offsets and remaining ABI notes.
 
-BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName);
+BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName);
 
 // Reconstructed Blood II input-device bindings.
 // Seed ancestry: AVP2-Reconstructed kernel/sys/win/input.cpp, adapted to the existing LT1 views.
 // DirectInputDevice2 QueryInterface and Poll are supported by Client.exe oracle calls.
-// Integrator supplies CTriggerActionConsoleVar alias/methods, InputMgr globals, and prototypes.
 
 
 // OURS: ActionDef offsets, circular sentinel, 100-code limit and 30-byte name
@@ -704,51 +701,49 @@ static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID
     return DIENUM_CONTINUE;
 }
 
-// OURS: actual Jupiter/AVP2 CV-node lifetime source, with the existing recovered field aliases.
+// Lifetime source: Jupiter input.cpp.
 // Native ClearBindings and AddBinding inline this unlink before deallocating the CV node.
-inline InputMgr::~InputMgr()
+inline CTriggerActionConsoleVar::~CTriggerActionConsoleVar()
 {
     m_pTriggerAction = 0;
     m_pCommandVar = 0;
-    if (g_pInputMgrHead == this) {
-        g_pInputMgrHead = next;
+    if (g_lstTriggerActionConsoleVariables == this) {
+        g_lstTriggerActionConsoleVariables = m_pNext;
     } else {
-        InputMgr *pLink = g_pInputMgrHead;
+        CTriggerActionConsoleVar *pLink = g_lstTriggerActionConsoleVariables;
         while (pLink != 0) {
-            if (pLink->next == this) {
-                pLink->next = next;
+            if (pLink->m_pNext == this) {
+                pLink->m_pNext = m_pNext;
                 pLink = 0;
             } else {
-                pLink = pLink->next;
+                pLink = pLink->m_pNext;
             }
         }
     }
 }
 
-// AVP2 node methods; the local InputMgr spelling is retained solely for provenance
-// continuity with the accepted deleting-destructor reconstruction.
-// OURS: restore the surviving Jupiter CV-node accessor source branch; field aliases remain reconstructed.
-inline char *InputMgr::GetCommandName() {
+// Accessors: Jupiter input.cpp.
+inline char *CTriggerActionConsoleVar::GetCommandName() {
  if (m_pTriggerAction == LTNULL) return LTNULL;
  return m_pTriggerAction->m_pAction->m_ActionName;
 }
 
-inline void InputMgr::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
+inline void CTriggerActionConsoleVar::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
 
 // OURS: null-first like GetCommandName; Client.exe 0x2cf10 inlines it with the null case as the fall-through
 // (fldz, jmp) and the node load after it at all three console-variable sites of input_ReadInput.
-inline float InputMgr::GetFloat() {
+inline float CTriggerActionConsoleVar::GetFloat() {
  if (m_pCommandVar == LTNULL) return 0.0f;
  return m_pCommandVar->floatVal;
 }
 
-inline void InputMgr::SetFloat(float val) {
+inline void CTriggerActionConsoleVar::SetFloat(float val) {
  char text[100]; if(m_pTriggerAction) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
  cc_SetConsoleVariable((ConsoleState_t*)g_pInputConsoleState,GetCommandName(),text); }
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
-void input_Term(InputMgr *pMgr)
+void input_Term(InputMgr_t *pMgr)
 {
 	DeviceDef		*pDef, *pNext;
 	ActionDef		*pCurAction, *pNextAction;
@@ -811,7 +806,7 @@ void input_Term(InputMgr *pMgr)
 	g_ActionDefHead.m_pPrev = g_ActionDefHead.m_pNext = &g_ActionDefHead;
 }
 
-int input_Init(InputMgr *pMgr, ConsoleState *pState)
+int input_Init(InputMgr_t *pMgr, ConsoleState *pState)
 {
 	HRESULT hResult;
 	g_InputHWND = (HWND)dsi_GetMainWindow();
@@ -826,12 +821,12 @@ int input_Init(InputMgr *pMgr, ConsoleState *pState)
     return 1;
 }
 
-BOOL input_IsInitted(InputMgr *pMgr)
+BOOL input_IsInitted(InputMgr_t *pMgr)
 {
 	return g_pDirectInput != 0;
 }
 
-void input_ListDevices(InputMgr *pMgr)
+void input_ListDevices(InputMgr_t *pMgr)
 {
     if (!g_pDirectInput)
         dsi_PrintToConsole("Input not initialized");
@@ -840,8 +835,8 @@ void input_ListDevices(InputMgr *pMgr)
 }
 
 // OURS: recovered 24-slot interface at Client.exe 0x488430; names follow
-// the AVP2 InputMgr table. The accepted local InputMgr tag denotes a CV node.
-long input_PlayJoystickEffect(InputMgr *pMgr,char *name,float x,float y)
+// the AVP2 InputMgr table.
+long input_PlayJoystickEffect(InputMgr_t *pMgr,char *name,float x,float y)
 {
     return DI_OK; // Seed no-op; retail table points to folded return-zero code.
 }
@@ -849,7 +844,7 @@ long input_PlayJoystickEffect(InputMgr *pMgr,char *name,float x,float y)
 // OURS: input_EnableDevice follows the AVP2 seed control flow (GUID copy, mouse/keyboard
 // special names, CreateDevice/QueryInterface/SetCooperativeLevel/SetDataFormat/Acquire); each
 // failure is a separate inline return FALSE as in the Client.exe listing (no shared Failed label).
-BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
+BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName)
 {
 	DeviceDef *pDevice;
 	HRESULT hResult;
@@ -928,7 +923,7 @@ BOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 // ReadInput recovery from Client.exe 0x2cf10.
 // The target uses integer fixed-point state (scale 10000) and a per-trigger
 // elapsed-time rate accumulator; the AVP2 three-sample float average is not used.
-void input_ReadInput(InputMgr *pMgr, unsigned char *pActionsOn, float axisOffsets[3])
+void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffsets[3])
 {
 	DeviceDef *pDevice;
 	TriggerObject *pTrigger;
@@ -953,11 +948,11 @@ void input_ReadInput(InputMgr *pMgr, unsigned char *pActionsOn, float axisOffset
 	// OURS: chained assignment; the image stores [2], [1], [0] in that order.
 	axisOffsets[0] = axisOffsets[1] = axisOffsets[2] = 0.0f;
 
-	pTrigConVar = g_pInputMgrHead;
+	pTrigConVar = g_lstTriggerActionConsoleVariables;
 	while (pTrigConVar != LTNULL) {
 		pTrigConVar->SetFloat(0.0f);
 		pTrigConVar->InitCommandVar();
-		pTrigConVar = pTrigConVar->next;
+		pTrigConVar = pTrigConVar->m_pNext;
 	}
 
 	dwTickCount = GetTickCount();
@@ -1205,7 +1200,7 @@ void input_ReadInput(InputMgr *pMgr, unsigned char *pActionsOn, float axisOffset
 }
 
 // OURS: AVP2-guided buffer flush; device +0 and next +0x2fc independently measured.
-int input_FlushInputBuffers(InputMgr *pMgr)
+int input_FlushInputBuffers(InputMgr_t *pMgr)
 {
     int bSuccess = 1;
     DeviceDef *pDef = g_pDeviceHead;
@@ -1238,7 +1233,7 @@ static int input_ClearInput()
 	return LT_OK;
 }
 
-void input_AddAction(InputMgr *pMgr, const char *pActionName, int code)
+void input_AddAction(InputMgr_t *pMgr, const char *pActionName, int code)
 {
     ActionDef *pDef;
     if (code >= 100)
@@ -1257,7 +1252,7 @@ void input_AddAction(InputMgr *pMgr, const char *pActionName, int code)
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
-int input_ClearBindings( InputMgr *pMgr, char *pDeviceName, char *pTriggerName )
+int input_ClearBindings( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName )
 {
 	DeviceDef *pDef = input_FindDeviceByName(pDeviceName);
 	// OURS: all native invalid-device/disabled-device/missing-trigger guards join the final failure path.
@@ -1279,7 +1274,7 @@ int input_ClearBindings( InputMgr *pMgr, char *pDeviceName, char *pTriggerName )
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
-int input_AddBinding(InputMgr *pMgr,
+int input_AddBinding(InputMgr_t *pMgr,
 	char *pDeviceName, char *pTriggerName, char *pActionName,
 	float rangeLow, float rangeHigh)
 {
@@ -1336,8 +1331,8 @@ int input_AddBinding(InputMgr *pMgr,
 			pConVar = new CTriggerActionConsoleVar;
 
 			// add to list of console vars for trigger actions
-			pConVar->next = g_pInputMgrHead;
-			g_pInputMgrHead = pConVar;
+			pConVar->m_pNext = g_lstTriggerActionConsoleVariables;
+			g_lstTriggerActionConsoleVariables = pConVar;
 		}
 	}
 
@@ -1386,7 +1381,7 @@ int input_AddBinding(InputMgr *pMgr,
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
-int input_ScaleTrigger( InputMgr *pMgr, char *pDeviceName, char *pTriggerName, float scale, float fRangeScaleMin, float fRangeScaleMax, float fRangeScalePreCenterOffset )
+int input_ScaleTrigger( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName, float scale, float fRangeScaleMin, float fRangeScaleMax, float fRangeScalePreCenterOffset )
 {
 	DeviceDef		*pDevice;
 	TriggerObject	*pTrigger;
@@ -1626,7 +1621,7 @@ static BOOL CALLBACK EnumTrackObjectProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID 
 }
 
 // FUNCTION: Client.exe 0x2f090
-static BOOL input_StartDeviceTrack(InputMgr *pMgr, unsigned long nDevices, unsigned long nBufferSize)
+static BOOL input_StartDeviceTrack(InputMgr_t *pMgr, unsigned long nDevices, unsigned long nBufferSize)
 {
     if (nBufferSize > MAX_INPUT_BUFFER_SIZE)
         return FALSE;
@@ -2058,22 +2053,22 @@ static int input_ShowInputDevices()
 }
 
 struct InputInterface {
-    int (*Init)(InputMgr*,ConsoleState*);
-    void (*Term)(InputMgr*);
-    BOOL (*IsInitted)(InputMgr*);
-    void (*ListDevices)(InputMgr*);
-    long (*PlayJoystickEffect)(InputMgr*,char*,float,float);
-    void (*ReadInput)(InputMgr*,unsigned char*,float*);
-    int (*FlushInputBuffers)(InputMgr*);
+    int (*Init)(InputMgr_t*,ConsoleState*);
+    void (*Term)(InputMgr_t*);
+    BOOL (*IsInitted)(InputMgr_t*);
+    void (*ListDevices)(InputMgr_t*);
+    long (*PlayJoystickEffect)(InputMgr_t*,char*,float,float);
+    void (*ReadInput)(InputMgr_t*,unsigned char*,float*);
+    int (*FlushInputBuffers)(InputMgr_t*);
     int (*ClearInput)();
-    void (*AddAction)(InputMgr*,const char*,int);
-    int (*EnableDevice)(InputMgr*,char*);
-    int (*ClearBindings)(InputMgr*,char*,char*);
-    int (*AddBinding)(InputMgr*,char*,char*,char*,float,float);
-    int (*ScaleTrigger)(InputMgr*,char*,char*,float,float,float,float);
+    void (*AddAction)(InputMgr_t*,const char*,int);
+    int (*EnableDevice)(InputMgr_t*,char*);
+    int (*ClearBindings)(InputMgr_t*,char*,char*);
+    int (*AddBinding)(InputMgr_t*,char*,char*,char*,float,float);
+    int (*ScaleTrigger)(InputMgr_t*,char*,char*,float,float,float,float);
     DeviceBinding *(*GetDeviceBindings)(unsigned long);
     void (*FreeDeviceBindings)(DeviceBinding*);
-    int (*StartDeviceTrack)(InputMgr*,unsigned long,unsigned long);
+    int (*StartDeviceTrack)(InputMgr_t*,unsigned long,unsigned long);
     int (*TrackDevice)(DeviceInput*,unsigned long*);
     int (*EndDeviceTrack)();
     DeviceObject *(*GetDeviceObjects)(unsigned long);
@@ -2092,9 +2087,9 @@ InputInterface g_MainInputMgr = {
     input_FreeDeviceObjects,input_GetDeviceName,input_IsDeviceEnabled,
     input_ShowDeviceObjects,input_ShowInputDevices
 };
-int input_GetManager(InputMgr **pMgr)
+int input_GetManager(InputMgr_t **pMgr)
 {
-    *pMgr=(InputMgr*)&g_MainInputMgr;
+    *pMgr=(InputMgr_t*)&g_MainInputMgr;
     return LT_OK;
 }
 

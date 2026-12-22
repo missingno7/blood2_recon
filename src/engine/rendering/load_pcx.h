@@ -41,7 +41,7 @@
 
 	// This is a PCX file loaded into memory.. 
 	// LoadedBitmaps are just malloc()'d into one big block of memory.
-	typedef struct LoadedBitmap_s
+	typedef struct LoadedBitmap_t
 	{
 		DDWORD	m_Width, m_Height, m_Pitch;
 		DBYTE	m_Palette[768];

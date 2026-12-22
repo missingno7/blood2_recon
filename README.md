@@ -13,10 +13,10 @@ original game data. That port has not started. This repository is the verified b
 ## Status
 
 - The game code matches the original 2.1 programs and the expansion completely.
-- The engine and the Direct3D renderer are complete as source, and nearly all of their functions are proven identical.
+- The engine and both renderers are complete as source, and nearly all of their functions are proven identical.
 - `Client.exe` and `Server.dll` link from this source and run in the original game: a new game starts, the first level loads, and a
   dedicated server runs a map.
-- The software renderer is mostly not reconstructed. It serves as a reference only, because the port will not need it.
+- The software renderer has not been linked or run yet; its functions are only compared one by one.
 
 <!-- progress:begin -->
 
@@ -25,17 +25,17 @@ original game data. That port has not started. This repository is the verified b
 | LithTech engine client (Client.exe) | `██████████████████████████████` 100.0% | 2,291 / 2,291 | 422,165 / 422,165 |
 | LithTech engine server (Server.dll) | `██████████████████████████████` 100.0% | 1,550 / 1,550 | 189,406 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
-| Software renderer (soft.ren) | `██████████████████████████████`  99.9% | 505 / 513 | 160,928 / 161,048 |
+| Software renderer (soft.ren) | `██████████████████████████████` 100.0% | 513 / 513 | 161,048 / 161,048 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████████` 100.0% | 5,180 / 5,188 | 1,061,685 / 1,061,805 |
-| **Whole game (engine + game code)** | `██████████████████████████████` 100.0% | — | 2,389,528 / 2,389,648 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████████` 100.0% | 5,188 / 5,188 | 1,061,805 / 1,061,805 |
+| **Whole game (engine + game code)** | `██████████████████████████████` 100.0% | — | 2,389,648 / 2,389,648 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-21); CRT/MFC objects are not counted.
-- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 243 strict functions, 122,288 bytes.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 251 strict functions, 122,416 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 
@@ -63,7 +63,7 @@ The compilers are Visual C++ 5.0 with Service Pack 3, and Intel C++ 3.0 for the 
 | Directory | Contents |
 |---|---|
 | [`src/engine`](src/engine) | The LithTech 1 engine: client, server, world, physics, models, networking, resources |
-| [`src/renderer`](src/renderer) | The Direct3D renderer, parts of the software renderer, and what they share |
+| [`src/renderer`](src/renderer) | The Direct3D renderer, the software renderer, and what they share |
 | [`src/drivers`](src/drivers) | Sound and interactive music drivers |
 | [`src/libraries`](src/libraries) | Monolith's shared libraries: containers, resource archives, menus |
 | [`src/game`](src/game) | The released game code, with a few corrections that the original programs prove |
@@ -80,7 +80,7 @@ python scripts/build_all.py
 ```
 
 This compiles and links the game into `build/game`. It reads no original game file. `python scripts/build_all.py Client.exe` builds one
-program. The software renderer is not linked, because it is not complete. The engine programs have no icons, version information or
+program. The software renderer is not linked yet. The engine programs have no icons, version information or
 dialogs, because the repository does not have those resources yet.
 
 ## Compare with the original

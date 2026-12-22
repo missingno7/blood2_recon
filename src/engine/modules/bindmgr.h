@@ -16,14 +16,14 @@
 #ifndef __BINDMGR_H__
 #define __BINDMGR_H__
 
-class CBindModuleType;
+class __HBINDMODULE;
 
 #define BIND_NOERROR            -1
 #define BIND_CANTFINDMODULE     0
 
-int     bm_BindModule(char *pModuleName, CBindModuleType **ppModule);
-void    bm_UnbindModule(CBindModuleType *hModule);
-DRESULT bm_SetInstanceHandle(CBindModuleType *hModule);
-void*   bm_GetFunctionPointer(CBindModuleType *hModule, char *pFunctionName);
+int     bm_BindModule(char *pModuleName, __HBINDMODULE **ppModule);
+void    bm_UnbindModule(__HBINDMODULE *hModule);
+DRESULT bm_SetInstanceHandle(__HBINDMODULE *hModule);
+void*   bm_GetFunctionPointer(__HBINDMODULE *hModule, char *pFunctionName);
 
 #endif  // __BINDMGR_H__

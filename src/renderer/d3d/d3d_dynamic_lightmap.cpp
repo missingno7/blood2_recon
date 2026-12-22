@@ -43,14 +43,14 @@ struct LMPoly
 
 // OURS name: both native initializers and all channel lookups address one
 // contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
-WORD g_LightmapClampBank[768];
-int g_LightmapIntensityCurve[64];
+WORD g_ClampTable[768];
+int g_SaturateTable[64];
 
 // FastLight console registration binds B2.1 +0x52b84 / SDK +0x48b74.
 // This C++ global label is OURS; existing registration ownership remains external.
 extern int g_CV_FastLight;
 
-void d3d_InitLightmapStuff()
+void r_InitClampTable()
 {
 #ifdef D3D_SDK242
     WORD i;
@@ -60,9 +60,9 @@ void d3d_InitLightmapStuff()
 
     for(i=0; i < 256; i++)
     {
-        g_LightmapClampBank[i] = 0;
-        g_LightmapClampBank[256+i] = (WORD)i;
-        g_LightmapClampBank[512+i] = 255;
+        g_ClampTable[i] = 0;
+        g_ClampTable[256+i] = (WORD)i;
+        g_ClampTable[512+i] = 255;
     }
 }
 
@@ -80,7 +80,7 @@ void r_InitSaturateTable(float intensity)
         float ramp = intensity * ((float)(uint32)i * (1.0f / 63.0f));
         if(ramp > 1.0f)
             ramp = 1.0f;
-        g_LightmapIntensityCurve[i] = (int)(ramp * 65536.0f);
+        g_SaturateTable[i] = (int)(ramp * 65536.0f);
     }
 }
 
@@ -118,7 +118,7 @@ inline void d3d_LightmapDiffs(const DVector &origin, const DVector &axis, float 
 
 // The target uses 20 world units per lightmap texel and walks the squared light distance with first and second
 // differences (rows: V axis, pixels: U axis).
-int d3d_BuildLightmap(LMPoly *pPoly, void *pData, long pitch,
+int r_LightData(LMPoly *pPoly, void *pData, long pitch,
                       uint32 width, uint32 height, void *pData2, long pitch2)
 {
     LightmapBuildLink *pLink;
@@ -214,15 +214,15 @@ int d3d_BuildLightmap(LMPoly *pPoly, void *pData, long pitch,
                     {
                         if(fCurDist < fRadiusSq)
                         {
-                            sat = g_LightmapIntensityCurve[(uint32)((1.0f - fCurDist * fInvRadiusSq) * 63.0f)];
+                            sat = g_SaturateTable[(uint32)((1.0f - fCurDist * fInvRadiusSq) * 63.0f)];
                             pixelColor[0] = (*pSrc & 0xf800) >> 8;
                             pixelColor[0] += d3d_LightmapFixedMul(sat, lightColor[0]);
                             pixelColor[1] = (*pSrc & 0x07e0) >> 3;
                             pixelColor[1] += d3d_LightmapFixedMul(sat, lightColor[1]);
                             pixelColor[2] = (*pSrc & 0x001f) << 3;
                             pixelColor[2] += d3d_LightmapFixedMul(sat, lightColor[2]);
-                            *pDest = (WORD)(((g_LightmapClampBank[255+pixelColor[0]] << 8) & 0xf800) |
-                                ((g_LightmapClampBank[255+pixelColor[1]] << 3) & 0x07e0) | (g_LightmapClampBank[255+pixelColor[2]] >> 3));
+                            *pDest = (WORD)(((g_ClampTable[255+pixelColor[0]] << 8) & 0xf800) |
+                                ((g_ClampTable[255+pixelColor[1]] << 3) & 0x07e0) | (g_ClampTable[255+pixelColor[2]] >> 3));
                             bLit = 1;
                         }
                         else

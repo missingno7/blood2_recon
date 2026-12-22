@@ -8,11 +8,11 @@
 #include "serverobj_de.h"
 #include "servershell_de.h"
 
-class CBindModuleType;
+class __HBINDMODULE;
 struct ShellBindModule;
 
-CBindModuleType* sb_GetBindModule(ShellBindModule *pModule);  // 0x28a8f (shell binding TU)
+__HBINDMODULE* sb_GetBindModule(ShellBindModule *pModule);  // 0x28a8f (shell binding TU)
 void sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);  // 0x59070
-void sb_UnloadShellModule(ShellBindModule *pModule);  // 0x59050
+void sb_UnloadModule(ShellBindModule *pModule);  // 0x59050
 
 #endif

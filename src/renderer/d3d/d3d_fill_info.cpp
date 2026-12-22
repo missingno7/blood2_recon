@@ -18,10 +18,10 @@
 #include "r_projection.h"
 // B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
 // through its -Qip register entry (0x17d65 -> 0x169e4).
-extern PolyQ *g_FlatQHead;
+extern PolyQ_t *g_FlatQHead;
 void r_QueueFlatPoly(WorldPoly_t *poly)
 {
- PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+ PolyQ_t *entry=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
  entry->m_pPoly=poly;
  entry->m_pNext=g_FlatQHead;
  entry->m_ClipMask=g_ClipMask;

@@ -17,7 +17,7 @@
 #include "shellbind.h"
 
 struct ShellBindModule;
-class CBindModuleType;
+class __HBINDMODULE;
 
 
 CLMessageHelper::CLMessageHelper(CClientMgr *pClientMgr)

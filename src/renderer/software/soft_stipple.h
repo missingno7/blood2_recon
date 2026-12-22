@@ -1,6 +1,6 @@
 #ifndef SOFT_STIPPLE_H
 #define SOFT_STIPPLE_H
-struct SWStippleSkipPattern { uint8 draw[8][8], skip[8][8]; };
+struct _SWStippleSkipPattern { uint8 draw[8][8], skip[8][8]; };
 
 // OURS: eight row bit masks per opacity; CSWStipple name from Shogo symbols.
 class CSWStipple {
@@ -31,24 +31,24 @@ class CSWStippleSkip {
 public:
  CSWStippleSkip();
  virtual ~CSWStippleSkip();
- void SetupStippleMap(int begin, int end, SWStippleSkipPattern *pattern);
- static SWStippleSkipPattern *s_pStippleMap[100];
- SWStippleSkipPattern *m_pattern;
+ void SetupStippleMap(int begin, int end, _SWStippleSkipPattern *pattern);
+ static _SWStippleSkipPattern *s_pStippleMap[100];
+ _SWStippleSkipPattern *m_pattern;
  uint8 *m_draw, *m_skip;
  void InitStipplePatterns();
- void SetupStipplePattern(SWStippleSkipPattern *out, uint8 pattern[8][8]);
+ void SetupStipplePattern(_SWStippleSkipPattern *out, uint8 pattern[8][8]);
  void SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int x);
- static SWStippleSkipPattern s_stipple_skip_0;
- static SWStippleSkipPattern s_stipple_skip_3;
- static SWStippleSkipPattern s_stipple_skip_6;
- static SWStippleSkipPattern s_stipple_skip_12;
- static SWStippleSkipPattern s_stipple_skip_25;
- static SWStippleSkipPattern s_stipple_skip_37;
- static SWStippleSkipPattern s_stipple_skip_50;
- static SWStippleSkipPattern s_stipple_skip_62;
- static SWStippleSkipPattern s_stipple_skip_75;
- static SWStippleSkipPattern s_stipple_skip_87;
- static SWStippleSkipPattern s_stipple_skip_93;
- static SWStippleSkipPattern s_stipple_skip_100;
+ static _SWStippleSkipPattern s_stipple_skip_0;
+ static _SWStippleSkipPattern s_stipple_skip_3;
+ static _SWStippleSkipPattern s_stipple_skip_6;
+ static _SWStippleSkipPattern s_stipple_skip_12;
+ static _SWStippleSkipPattern s_stipple_skip_25;
+ static _SWStippleSkipPattern s_stipple_skip_37;
+ static _SWStippleSkipPattern s_stipple_skip_50;
+ static _SWStippleSkipPattern s_stipple_skip_62;
+ static _SWStippleSkipPattern s_stipple_skip_75;
+ static _SWStippleSkipPattern s_stipple_skip_87;
+ static _SWStippleSkipPattern s_stipple_skip_93;
+ static _SWStippleSkipPattern s_stipple_skip_100;
 };
 #endif

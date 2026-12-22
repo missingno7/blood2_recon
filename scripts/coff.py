@@ -8,7 +8,7 @@ As a module:
   read_archive(data) -> [(member_name, bytes)]
   CoffObj(data) -> .machine .timestamp .sections[...] .symbols[...] .comp_id
 """
-import struct, sys
+import re, struct, sys
 
 
 def read_archive(data):
@@ -67,6 +67,18 @@ class CoffObj:
             self.symbols.append({'index': i, 'name': name, 'value': value, 'section': secn, 'type': typ,
                                  'class': cls, 'naux': naux})
             i += 1 + naux
+        self._name_exit_callbacks()
+
+    def _name_exit_callbacks(self):
+        """Intel C++ names the exit callback of a global object '__<hex>' after an address in the compiler's own
+        memory, so the name differs in every build. Several in one object become __exit_callback_<n>, counted by
+        section and offset; a single one keeps its name (the manifests find it by pattern). Names only: bytes,
+        relocations and places are verified as before."""
+        found = [s for s in self.symbols if s['class'] == 3 and s['type'] == 0x20 and s['section'] > 0
+                 and re.match(r'__[0-9a-f]{7,8}$', s['name'])]
+        if len(found) > 1:
+            for n, s in enumerate(sorted(found, key=lambda s: (s['section'], s['value'])), 1):
+                s['name'] = '__exit_callback_%d' % n
 
     def _str(self, off):
         e = self.strtab.index(b'\0', off)

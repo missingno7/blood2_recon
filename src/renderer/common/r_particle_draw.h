@@ -17,9 +17,9 @@ static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode,
     nBatches = pSystem->particleCount / PARTICLES_PER_BATCH;
     nRest = pSystem->particleCount - nBatches * PARTICLES_PER_BATCH;
 #ifdef RENDERER_SOFT
-    g_ParticleRed = pSystem->particleRGB[0];
-    g_ParticleGreen = pSystem->particleRGB[1];
-    g_ParticleBlue = pSystem->particleRGB[2];
+    g_nParticleSystemR = pSystem->particleRGB[0];
+    g_nParticleSystemG = pSystem->particleRGB[1];
+    g_nParticleSystemB = pSystem->particleRGB[2];
 #endif
     pParticle = pSystem->firstParticle;
     for (i = 0; i < nBatches; i++)
@@ -40,7 +40,7 @@ static void r_DrawParticleSystem(ParticleSystem_t *pSystem)
     DMatrix mFull;
     d3d_SetTexture(pSystem->texture, 2, 0);
 #else
-void r_DrawParticleSystem(LTObject *objectTag)
+void r_DrawParticleSystem(DObject *objectTag)
 {
     CountAdder cTimer(g_pSceneDesc->m_pTicks_Render_ParticleSystems);
     ParticleSystem_t *pSystem = (ParticleSystem_t *)objectTag;
@@ -64,25 +64,25 @@ void r_DrawParticleSystem(LTObject *objectTag)
     {
 #ifdef D3D_SDK242
         g_ParticleLeft = g_NormalTextureUScale * 2.0f;
-        pTexture = g_pBoundTextures[g_NormalTextureStage];
+        pTexture = g_CurTex[g_NormalTextureStage];
         g_ParticleRight = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_NormalTextureUScale;
         g_ParticleTop = g_NormalTextureVScale * 2.0f;
         g_ParticleBottom = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_NormalTextureVScale;
 #else
-        g_ParticleLeft = g_TextureUVScale[0][0] * 2.0f;
-        pTexture = g_pBoundTextures[g_NormalTextureStage];
-        g_ParticleRight = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_TextureUVScale[0][0];
-        g_ParticleTop = g_TextureUVScale[0][1] * 2.0f;
-        g_ParticleBottom = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_TextureUVScale[0][1];
+        g_ParticleLeft = g_TMul[0][0] * 2.0f;
+        pTexture = g_CurTex[g_NormalTextureStage];
+        g_ParticleRight = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_TMul[0][0];
+        g_ParticleTop = g_TMul[0][1] * 2.0f;
+        g_ParticleBottom = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_TMul[0][1];
 #endif
     }
     else
     {
         g_ParticleLeft = g_ParticleTop = g_ParticleRight = g_ParticleBottom = 0.0f;
-        if (g_pBoundTextures[g_NormalTextureStage])
+        if (g_CurTex[g_NormalTextureStage])
         {
             g_pD3DDevice->SetTexture(0, 0);
-            g_pBoundTextures[g_NormalTextureStage] = 0;
+            g_CurTex[g_NormalTextureStage] = 0;
         }
     }
 
@@ -91,9 +91,9 @@ void r_DrawParticleSystem(LTObject *objectTag)
     MatMul(&mFull, &g_ViewParams.m_mView, &mObject);
 
     vPos = pSystem->position;
-    ours_ParticleSceneRed = g_GlobalLightScaleOver255.x;
-    ours_ParticleSceneGreen = g_GlobalLightScaleOver255.y;
-    ours_ParticleSceneBlue = g_GlobalLightScaleOver255.z;
+    g_ParticleColorScale.x = g_GlobalLightScaleOver255.x;
+    g_ParticleColorScale.y = g_GlobalLightScaleOver255.y;
+    g_ParticleColorScale.z = g_GlobalLightScaleOver255.z;
 
     r_DrawParticles(pSystem, &mFull, 1, pSystem->particleRadius);
 
@@ -112,7 +112,7 @@ void r_DrawParticleSystem(LTObject *objectTag)
                 -plane.m_Normal.x, 0.0f, -plane.m_Normal.z, plane.m_Dist,
                 0.0f, 0.0f, plane.m_Normal.y, 0.0f,
                 0.0f, 0.0f, 0.0f, plane.m_Normal.y);
-            ours_ParticleSceneBlue = ours_ParticleSceneGreen = ours_ParticleSceneRed = 0.0f;
+            g_ParticleColorScale.z = g_ParticleColorScale.y = g_ParticleColorScale.x = 0.0f;
 
             MatMul(&mTemp, &g_ViewParams.m_mView, &mProjection);
             MatMul(&mProjection, &mTemp, &mObject);

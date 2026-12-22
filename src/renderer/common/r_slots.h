@@ -45,13 +45,13 @@ void		*d3d_GetHook(char *pName);												// common_init
 void		d3d_SwapBuffers();														// surface
 int			d3d_GetInfoFlags();
 int			d3d_GetBufferFormat();													// surface
-RSurface	*d3d_CreateSurface(int width, int height);								// surface
-void		d3d_DeleteSurface(RSurface *pSurface);									// surface
-void		d3d_GetSurfaceInfo(RSurface *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch);	// surface
-void		*d3d_LockSurface(RSurface *pSurface);									// surface
-void		d3d_UnlockSurface(RSurface *pSurface);									// surface
-int			d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor);
-void		d3d_DeoptimizeSurface(RSurface *pSurface);
+RSurface_t	*d3d_CreateSurface(int width, int height);								// surface
+void		d3d_DeleteSurface(RSurface_t *pSurface);									// surface
+void		d3d_GetSurfaceInfo(RSurface_t *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch);	// surface
+void		*d3d_LockSurface(RSurface_t *pSurface);									// surface
+void		d3d_UnlockSurface(RSurface_t *pSurface);									// surface
+int			d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor);
+void		d3d_UnoptimizeSurface(RSurface_t *pSurface);
 int			d3d_LockScreen(int left, int top, int right, int bottom, void **pData, long *pPitch);	// surface
 void		d3d_UnlockScreen();														// surface
 void		d3d_BlitToScreen(BlitRequest *pRequest);								// surface
