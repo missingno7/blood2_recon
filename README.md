@@ -10,10 +10,69 @@ original program, and every address in it points to the right place.
 The goal is a faithful native version of Blood II and The Nightmare Levels for modern systems, based on SDL3 and running on the
 original game data. That port has not started. This repository is the verified base for it.
 
+## What makes this reconstruction different
+
+A decompiler turns a program into code that does the same thing. It does not give back the code somebody wrote: names, types and the shape
+of the source are gone. A rewrite can be clean, but nothing shows that it still behaves like the original.
+
+This project aims for both at once: **source that compiles to the original bytes and looks as much like Monolith's own source as the
+evidence allows.** Two kinds of evidence make that possible.
+
+**The original program is the judge.** We use the same compilers as Monolith did. Every function is compiled and compared with the shipped
+program, instruction by instruction, including what each address points to. The compilers of 1998 are sensitive to how code is written: a
+different type, a different order of statements or a missing inline function often changes the result. So an exact match does more than
+prove the behaviour. It also rules out many wrong guesses about the source.
+
+**The relatives fill in what the bytes cannot say.** Many different sources compile to the same bytes, and names leave no trace at all. But
+Blood II did not come from nowhere. Its engine shares its ancestry with other LithTech games, and different relatives kept different pieces:
+
+| Relative | What it kept |
+|---|---|
+| Blood II itself | The released game source and SDK headers, text inside the programs, other versions of the game |
+| Shogo: Mobile Armor Division, same engine generation | Linux and Mac programs with function names and parameter types; a debug build whose assertions quote original expressions, with file names and line numbers |
+| LithTech Jupiter and other later engines | Real source of the same functions, some years later |
+| AVP2-Reconstructed | Another team's reconstruction of a later engine version |
+
+We line these up function by function. Of 4,265 engine, renderer and driver functions compared so far, about 2,800 have a counterpart in a
+relative with good evidence. A small example, the function that unloads a DLL:
+
+```cpp
+void bm_UnbindModule(__HBINDMODULE *hModule)
+{
+	WinBind *pBind = (WinBind*)hModule;
+
+	if(pBind->m_Type == BINDTYPE_DLL)
+		FreeLibrary(pBind->m_hInstance);
+
+    free(pBind);
+}
+```
+
+The name and the parameter type come from the symbols of the Mac and Linux versions of Shogo. The file name `bindmgr.cpp` and the variable
+`pBind` come from an assertion in a Shogo debug build. Jupiter has a later version of the same function. The Blood II program decides
+whether all of it fits: this source compiles to exactly its bytes.
+
+A relative is only ever a clue. Blood II often differs from its relatives, and then Blood II is right. A few rules keep the result honest:
+
+- A function counts only when the match is exact. "Nearly the same" is not done.
+- No tricks: no original machine code pasted into the source, and code that only serves to steer the compiler is not accepted. Assembly
+  appears only where the original was most likely assembly too.
+- A name we had to invent is marked as ours. We do not present a guess as original.
+- Evidence and failed ideas are recorded, so that anyone can check or challenge a decision.
+
+Some traces of the work are still visible. For example, a few structures are declared again in single files, because including the shared
+header there changes the compiled code. Such places are marked.
+
+This cannot recover Monolith's exact text. Lost comments stay lost, and where no relative kept a name, the original one is unknown. The aim is
+the closest version that the surviving evidence supports. The method and its databases are described in
+[docs/restoration/CAMPAIGN.md](docs/restoration/CAMPAIGN.md), and the sources we compare with in
+[docs/restoration/source_inventory.md](docs/restoration/source_inventory.md).
+
 ## Status
 
 - The game code matches the original 2.1 programs and the expansion completely.
-- The engine and both renderers are complete as source, and nearly all of their functions are proven identical.
+- The engine, both renderers and the sound drivers are complete as source, and all of their own functions are proven identical.
+- Work on names, types and readability continues. Every such change has to keep all matches.
 - `Client.exe` and `Server.dll` link from this source and run in the original game: a new game starts, the first level loads, and a
   dedicated server runs a map.
 - The software renderer has not been linked or run yet; its functions are only compared one by one.
