@@ -220,6 +220,7 @@ soft_scanline.obj	?Term@CSLActiveEdgeTable@@QAEXXZ	0x11060	32	EXACT_MATCH	src/re
 soft_scanline.obj	?Update@CSLActiveEdgeTable@@QAEHPAVCSLEdgeTable@@HH@Z	0x11080	592	EXACT_MATCH	src/renderer/software/soft_scanline.cpp
 soft_sky.obj	??0ViewBoxDef_t@@QAE@XZ	0x8080	16	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_sky.obj	??_HTLVertex@@QAEPAV0@H@Z	0x5e50	16	EXACT_MATCH	src/renderer/software/soft_sky.cpp
+soft_sky.obj	?r_CalcSkyExtents@@YAHXZ	0x5ed0	5104	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_sky.obj	?r_DrawSky@@YAXXZ	0x72c0	464	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x7490	16	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_sky.obj	?r_QueueSkyClipperPoly@@YAXPAUWorldPoly_t@@@Z	0x5e60	112	EXACT_MATCH	src/renderer/software/soft_sky.cpp

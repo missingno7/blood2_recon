@@ -101,7 +101,7 @@ void r_TermSkyClipperPolies()
 // clippers), and its clipped vertices widen the extents through the device projection; the queue links go back to
 // the bank. The chained initialisations give B2's store order (MinX, MinY, MaxY, MaxX).
 // Software SDK 0x5ee0 calls all six DoClip specializations. Retail
-// 0x5ed0 inlines them and remains unproven at the stack displacements.
+// 0x5ed0 inlines them. The four side clippers read back out.z (see d3d_clipper.h).
 int r_CalcSkyExtents()
 {
     TLVertex vertices[50];

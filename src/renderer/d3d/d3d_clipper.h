@@ -133,18 +133,18 @@ public:
 	}
 };
 
+// Shogo Mac drawsky.cpp reloads the stored depth for the side coordinate
+// at 0x50b8 (left), 0x51b8 (top), 0x52a8 (right) and 0x53a0 (bottom).
 class LeftClip
 {
 public:
 	static int Test(DVector &pt) { return LEFTTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float z;
 		float t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		z = pt1.z + t * (pt2.z - pt1.z);
-		out.z = z;
-		out.x = -z;
+		out.z = pt1.z + t * (pt2.z - pt1.z);
+		out.x = -out.z;
 		return t;
 	}
 };
@@ -155,12 +155,10 @@ public:
 	static int Test(DVector &pt) { return TOPTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float z;
 		float t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
-		z = pt1.z + t * (pt2.z - pt1.z);
-		out.z = z;
-		out.y = z;
+		out.z = pt1.z + t * (pt2.z - pt1.z);
+		out.y = out.z;
 		return t;
 	}
 };
@@ -171,12 +169,10 @@ public:
 	static int Test(DVector &pt) { return RIGHTTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float z;
 		float t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z);
 		out.y = pt1.y + t * (pt2.y - pt1.y);
-		z = pt1.z + t * (pt2.z - pt1.z);
-		out.z = z;
-		out.x = z;
+		out.z = pt1.z + t * (pt2.z - pt1.z);
+		out.x = out.z;
 		return t;
 	}
 };
@@ -187,12 +183,10 @@ public:
 	static int Test(DVector &pt) { return BOTTOMTEST(pt); }
 	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
 	{
-		float z;
 		float t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z);
 		out.x = pt1.x + t * (pt2.x - pt1.x);
-		z = pt1.z + t * (pt2.z - pt1.z);
-		out.z = z;
-		out.y = -z;
+		out.z = pt1.z + t * (pt2.z - pt1.z);
+		out.y = -out.z;
 		return t;
 	}
 };

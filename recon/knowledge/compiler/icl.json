@@ -306,6 +306,11 @@
       "function": "r_DrawModelTrisClipped<TLVertex>: shift -2 predicted, typed ModelData field reads instead of three byte-offset additions; pVerts=19, rhw=25, vertBuffer=27 predicted before compiling and measured; 5 -> 0 B",
       "image": "d3d.ren 0x26d0",
       "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-iclids.txt"
+     },
+     {
+      "function": "r_CalcSkyExtents: 42 displacement bytes -> 0 when the four inlined side clippers read the stored out.z back instead of a local; each corrected clipper moved the loop-exit operation ids by one",
+      "image": "soft.ren 0x5ed0",
+      "ref": "recon/results/20261222T092416404198Z-worker-84982033cab2.json"
      }
     ]
    },
