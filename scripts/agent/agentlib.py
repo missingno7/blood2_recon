@@ -1392,9 +1392,11 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
               fact, a generated-name pattern, or empty evidence. Accepted strict rows cannot be declared absent; after each
               candidate build every declaration must be an emitted row reported NOT_LINKED (NOT_LINKED_UNCONFIRMED means
               the masked pattern occurs somewhere and refuses the candidate).
-          declare_alias {tu, module, alias}: the local initialized-data alias of a TU that this delta creates (renderer only;
-              fields as in docs/CORRECTIONS.md). A row of a published TU needs a correction instead. The verifier proves the
-              alias in every build, and delta_inert requires that proof with both names bound and free of conflicts.
+          declare_alias {tu, module, alias, replaces}: the local initialized-data alias of a TU (renderer only; fields as in
+              docs/CORRECTIONS.md). A changed source or option can rename the pool of a published TU: `replaces` then lists the
+              two names of its current entry, and section, place, size and content must stay. An accepted row changes only by a
+              correction. The verifier proves the alias in every build, and delta_inert requires that proof with both names
+              bound and free of conflicts.
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
         raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
@@ -1648,14 +1650,16 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                                                   'functions': functions})
             touch(t)
         elif kind == 'declare_alias':
-            _delta_fields(op, ('op', 'tu', 'module', 'alias'), what)
+            _delta_fields(op, ('op', 'tu', 'module', 'alias', 'replaces'), what)
             t, mod = _delta_tu(out, op.get('tu'), what), op.get('module')
-            if SUITE != 'renderer' or mod not in t['modules'] or tu_key(t) not in report['created']:
-                raise ValueError('Manifest delta %s: only a renderer TU that this delta creates can declare an alias, for an '
-                                 'image it is built into; use a correction for a published row' % what)
+            if SUITE != 'renderer' or mod not in t['modules']:
+                raise ValueError('Manifest delta %s: only a renderer TU can declare an alias, for an image it is built into'
+                                 % what)
             import correction as corrections
-            corrections.add_alias(out['modules'][mod], tu_obj(t), json.loads(json.dumps(op.get('alias'))))
-            report['aliases'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': mod, 'alias': op['alias']})
+            corrections.add_alias(out['modules'][mod], tu_obj(t), json.loads(json.dumps(op.get('alias'))), op.get('replaces'))
+            report['aliases'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': mod, 'alias': op['alias'],
+                                      **({'replaces': op['replaces']} if 'replaces' in op else {})})
+            touch(t)
         elif kind == 'add_modules':
             _delta_fields(op, ('op', 'tu', 'modules', 'cflags'), what)
             t = _delta_tu(out, op.get('tu'), what)

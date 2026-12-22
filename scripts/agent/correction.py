@@ -91,8 +91,9 @@ def _facts(t, m, symbol):
     return result[0] if result else None
 
 
-def add_alias(cfg, obj, spec):
-    """Add one proposed coff_aliases entry of OBJ to a module's settings. The verifier proves it in every build."""
+def add_alias(cfg, obj, spec, replaces=None):
+    """Add one proposed coff_aliases entry of OBJ to a module's settings. The verifier proves it in every build.
+    `replaces` names the pair of the current entry of the same contribution, which then only changes its names."""
     require(isinstance(spec, dict) and set(spec) == {'object', 'section', 'offset', 'names', 'rva', 'size', 'sha256'}
             and spec['object'] == obj and type(spec['section']) is int and spec['section'] > 0
             and type(spec['offset']) is int and spec['offset'] == 0 and type(spec['size']) is int
@@ -101,6 +102,10 @@ def add_alias(cfg, obj, spec):
             and spec['names'] == sorted(set(spec['names'])) and re.fullmatch('[a-f0-9]{64}', spec['sha256']),
             'invalid alias identity')
     entries = cfg.setdefault('coff_aliases', [])
+    if replaces is not None:
+        old = dict(spec, names=replaces)
+        require(old != spec and entries.count(old) == 1, 'no such alias entry to replace')
+        entries.remove(old)
     require(not any(x['object'] == obj and x['section'] == spec['section'] or
                     addr(spec['rva']) < addr(x['rva'])+x['size'] and addr(x['rva']) < addr(spec['rva'])+spec['size']
                     for x in entries), 'duplicate or overlapping alias')

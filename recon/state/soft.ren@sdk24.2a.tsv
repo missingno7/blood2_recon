@@ -117,9 +117,11 @@ soft_gradients.obj	??1CGradients@@UAE@XZ	0x7970	16	EXACT_MATCH	src/renderer/soft
 soft_gradients.obj	re:^\?\?_GCGradients@	0x7930	48	EXACT_MATCH	src/renderer/software/soft_gradients.cpp
 soft_gradients_affine.obj	??0CGradientsAffine@@QAE@XZ	0x79b0	112	EXACT_MATCH	src/renderer/software/soft_gradients_affine.cpp
 soft_gradients_affine.obj	??1CGradientsAffine@@UAE@XZ	0x7a20	128	EXACT_MATCH	src/renderer/software/soft_gradients_affine.cpp
+soft_gradients_affine.obj	?Init@CGradientsAffine@@QAEXPBU_SWPOINT@@@Z	0x7aa0	608	EXACT_MATCH	src/renderer/software/soft_gradients_affine.cpp
 soft_gradients_affine.obj	re:^\?\?_GCGradientsAffine@	0x7980	48	EXACT_MATCH	src/renderer/software/soft_gradients_affine.cpp
 soft_gradients_perspective.obj	??0CGradientsPerspective@@QAE@XZ	0x7d30	112	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7da0	128	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
+soft_gradients_perspective.obj	?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z	0x7eb0	768	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z	0x7e20	144	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7d00	48	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_model.obj	?r_DoModelDrawing@@YAXPAUDMatrix@@@Z	0x162b0	176	EXACT_MATCH	src/renderer/software/soft_model.cpp
@@ -157,6 +159,7 @@ soft_render_table.obj	??0CSLRenderer@@QAE@XZ	0x13be0	16	EXACT_MATCH	src/renderer
 soft_render_table.obj	??1CSLRenderer@@UAE@XZ	0x13bf0	32	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?Init@CSLRenderer@@QAEHXZ	0x146f0	16	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?ProcessScanline@CSLRenderer@@QAEXPAVCSLActiveEdgeTable@@H@Z	0x13d20	848	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
+soft_render_table.obj	?RasterScanline@CSLRenderer@@QAEXHHHPAU_SLPolygon@@@Z	0x14070	1664	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?RenderTable@CSLRenderer@@QAEXPAVCSLEdgeTable@@@Z	0x13c10	272	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	re:^\?\?_GCSLRenderer	0x13bb0	48	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_scanline.obj	??0CSLActiveEdgeTable@@QAE@XZ	0x125f0	16	EXACT_MATCH	src/renderer/software/soft_scanline.cpp

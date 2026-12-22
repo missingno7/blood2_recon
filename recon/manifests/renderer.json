@@ -37,18 +37,6 @@
      "sha256": "fcec40ce5057c98c9d32ac4ffd358dce4b5059feb107c8dbf667e4742cbd9fd5"
     },
     {
-     "object": "soft_gradients_perspective.obj",
-     "section": 6,
-     "offset": 0,
-     "names": [
-      ".data1",
-      "cppeh1.0.3"
-     ],
-     "rva": "0x63ae0",
-     "size": 112,
-     "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
-    },
-    {
      "object": "soft_light.obj",
      "section": 6,
      "offset": 0,
@@ -59,6 +47,30 @@
      "rva": "0x63900",
      "size": 64,
      "sha256": "0d69b68dfe46edad95baa07a44862c9f0d49fe087e5bf450c2541c9992f04693"
+    },
+    {
+     "object": "soft_gradients_perspective.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.4"
+     ],
+     "rva": "0x63ae0",
+     "size": 112,
+     "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
+    },
+    {
+     "object": "soft_render_table.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.12"
+     ],
+     "rva": "0x63f70",
+     "size": 64,
+     "sha256": "ddd4fee2d2fee328fa7e42a37b39509bc0fdec9439831a3e0cce7a4abc382535"
     }
    ],
    "classifications": {
@@ -200,11 +212,35 @@
      "offset": 0,
      "names": [
       ".data1",
-      "cppeh1.0.3"
+      "cppeh1.0.4"
      ],
      "rva": "0x5fad0",
      "size": 112,
      "sha256": "b389bfa9e89499608d251b1ab804e6019fae026736ab88c4a977dfa7d7de8ed4"
+    },
+    {
+     "object": "soft_render_table.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.12"
+     ],
+     "rva": "0x5ff60",
+     "size": 64,
+     "sha256": "7c6dfade39d72e65516ae3d91e61f803d67989e4bfab9fa94ae45e791d26c5de"
+    },
+    {
+     "object": "soft_gradients_affine.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.3"
+     ],
+     "rva": "0x5fa70",
+     "size": 96,
+     "sha256": "36b2b8726bbd9b5dbdeac0812ee8bb16c53b2f7d5ef5e002a1230ec8a16e3666"
     }
    ]
   }
@@ -1830,7 +1866,8 @@
      "??0CSLRenderer@@QAE@XZ": "0x13be0",
      "??1CSLRenderer@@UAE@XZ": "0x13bf0",
      "?Init@CSLRenderer@@QAEHXZ": "0x146f0",
-     "re:^\\?\\?_GCSLRenderer": "0x13bb0"
+     "re:^\\?\\?_GCSLRenderer": "0x13bb0",
+     "?RasterScanline@CSLRenderer@@QAEXHHHPAU_SLPolygon@@@Z": "0x14070"
     }
    },
    "cflags": {
@@ -1908,7 +1945,7 @@
    },
    "cflags": {
     "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd /MT",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd /MT"
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -1934,8 +1971,8 @@
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd /MT",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {

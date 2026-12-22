@@ -33,10 +33,12 @@ void CGradientsPerspective::SetupRoundingModifiers(long *pModifier, float dUOver
     }
 }
 
+// Mac FloatToFixed16_16__Ff, same conversion as soft_triangles.cpp.
+inline long FloatToFixed16_16(float ours_f) { return (long)(ours_f*65536.0f); }
+
 void CGradientsPerspective::Init(const _SWPOINT *pPoints)
 {
-    // UNPROVEN. Linux local static names. The depth is saved before conversion
-    // to 16.16. The native static layout and loop unrolling remain unresolved.
+    // Linux local static names. Keep the unrounded depths for SetupDeltas.
     static float fZ[3];
     static float fYDelta1, fYDelta2, fXDelta1, fXDelta2, fDzDx, fDzDy;
     int i;
@@ -51,7 +53,7 @@ void CGradientsPerspective::Init(const _SWPOINT *pPoints)
         aUOverZ[i] = pPoints[i].u * pPoints[i].oneOverZ;
         aVOverZ[i] = pPoints[i].v * pPoints[i].oneOverZ;
         fZ[i] = pPoints[i].z;
-        aZ[i] = (long)(fZ[i] * 65536.0f);
+        aZ[i] = FloatToFixed16_16(fZ[i]);
     }
 
     PrepareDeltaInput(pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2);
@@ -59,8 +61,8 @@ void CGradientsPerspective::Init(const _SWPOINT *pPoints)
     SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aUOverZ, &dUOverZdX, &dUOverZdY);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aVOverZ, &dVOverZdX, &dVOverZdY);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, fZ, &fDzDx, &fDzDy);
-    dZdX = (long)(fDzDx * 65536.0f);
-    dZdY = (long)(fDzDy * 65536.0f);
+    dZdX = FloatToFixed16_16(fDzDx);
+    dZdY = FloatToFixed16_16(fDzDy);
 
     SetupRoundingModifiers(&dUdXModifier, dUOverZdX, dUOverZdY, aUOverZ[0], aOneOverZ[0]);
     SetupRoundingModifiers(&dVdXModifier, dVOverZdX, dVOverZdY, aVOverZ[0], aOneOverZ[0]);

@@ -453,7 +453,7 @@ class DefinesTests(unittest.TestCase):
 
 
 class DeclareAliasTests(unittest.TestCase):
-    """declare_alias: only for a TU the same delta creates, and only with the verifier's proof in the candidate build."""
+    """declare_alias: one entry per contribution of the TU's own object, and only with the verifier's proof in the candidate build."""
     SPEC = {'object': 'new.obj', 'section': 6, 'offset': 0, 'names': ['.data1', 'cppeh1.0.5'], 'rva': '0x900', 'size': 64,
             'sha256': '0' * 64}
     ADD = {'op': 'add_tu', 'after': ONE, 'tu': {'source': NEW, 'modules': ['a.ren'], 'functions': {'a.ren': {'n': '0x40'}}}}
@@ -471,9 +471,27 @@ class DeclareAliasTests(unittest.TestCase):
         self.assertEqual([s['obj'] for s in report['aliases']], ['new.obj'])
         self.assertNotIn('coff_aliases', MAN['modules']['a.ren'])
 
+    def test_published_unit_adds_or_renames_its_entry(self):
+        first = dict(self.SPEC, object='one.obj')
+        man, report = apply([self.op(tu=ONE, object='one.obj')])
+        self.assertEqual((man['modules']['a.ren']['coff_aliases'], report['touched']), ([first], [ONE]))
+        new = dict(first, names=['.data1', 'cppeh1.0.6'])
+        rename = dict(self.op(tu=ONE, **{k: new[k] for k in ('object', 'names')}), replaces=first['names'])
+        after, report = apply([rename], man=man)
+        self.assertEqual(after['modules']['a.ren']['coff_aliases'], [new])
+        self.assertEqual((report['aliases'][0]['alias'], report['aliases'][0]['replaces']), (new, first['names']))
+        for what, op in (('duplicate or overlapping', {k: v for k, v in rename.items() if k != 'replaces'}),
+                         ('no such alias entry', dict(rename, replaces=['.data1', 'cppeh1.0.7'])),
+                         ('no such alias entry', dict(rename, replaces=new['names'])),
+                         ('no such alias entry', dict(rename, alias=dict(new, sha256='1' * 64))),
+                         ('no such alias entry', dict(rename, alias=dict(new, rva='0xa00'))),
+                         ('no such alias entry', dict(rename, alias=dict(new, section=7)))):
+            with self.subTest(what=what, op=op), self.assertRaisesRegex(ValueError, what):
+                apply([op], man=man)
+
     def test_refusals(self):
-        for what, ops, files in (('that this delta creates', [self.op(tu=ONE, object='one.obj')], None),
-                                 ('that this delta creates', [self.ADD, self.op(module='b.ren')], {NEW: 'n.cpp'}),
+        for what, ops, files in (('invalid alias identity', [self.op(tu=ONE)], None),
+                                 ('an image it is built into', [self.ADD, self.op(module='b.ren')], {NEW: 'n.cpp'}),
                                  ('invalid alias identity', [self.ADD, self.op(object='one.obj')], {NEW: 'n.cpp'}),
                                  ('invalid alias identity', [self.ADD, self.op(offset=4)], {NEW: 'n.cpp'}),
                                  ('duplicate or overlapping', [self.ADD, self.op(), self.op(section=7, rva='0x920')], {NEW: 'n.cpp'})):

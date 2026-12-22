@@ -173,6 +173,7 @@ soft_gradients_affine.obj	?Init@CGradientsAffine@@QAEXPBU_SWPOINT@@@Z	0x78c0	688
 soft_gradients_affine.obj	re:^\?\?_GCGradientsAffine@	0x7780	48	EXACT_MATCH	src/renderer/software/soft_gradients_affine.cpp
 soft_gradients_perspective.obj	??0CGradientsPerspective@@QAE@XZ	0x7ba0	128	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7c20	144	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
+soft_gradients_perspective.obj	?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z	0x7d30	848	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z	0x7cb0	128	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7b70	48	EXACT_MATCH	src/renderer/software/soft_gradients_perspective.cpp
 soft_light.obj	?r_ProcessLight@@YAXPAULTObject@@@Z	0x59e0	1136	EXACT_MATCH	src/renderer/software/soft_light.cpp
@@ -206,6 +207,7 @@ soft_render_table.obj	??0CSLRenderer@@QAE@XZ	0x13650	16	EXACT_MATCH	src/renderer
 soft_render_table.obj	??1CSLRenderer@@UAE@XZ	0x13660	32	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?Init@CSLRenderer@@QAEHXZ	0x141c0	16	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?ProcessScanline@CSLRenderer@@QAEXPAVCSLActiveEdgeTable@@H@Z	0x137b0	880	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
+soft_render_table.obj	?RasterScanline@CSLRenderer@@QAEXHHHPAU_SLPolygon@@@Z	0x13b20	1696	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?RenderTable@CSLRenderer@@QAEXPAVCSLEdgeTable@@@Z	0x13680	304	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	re:^\?\?_GCSLRenderer	0x13620	48	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_scanline.obj	??0CSLActiveEdgeTable@@QAE@XZ	0x11030	16	EXACT_MATCH	src/renderer/software/soft_scanline.cpp
