@@ -41,10 +41,12 @@ public:
 '''
 
     def test_members(self):
-        found = {n: [m for m, _ in ms] for n, ms, _ in T.structures(self.TEXT)}
-        self.assertEqual(found['Base'], ['m_A'])
-        self.assertNotIn('List', found)
-        self.assertEqual([m for m in found['Thing'] if m != 'm_Inner'], ['m_X', 'm_pY', 'm_Z', 'm_Flags'])
+        found = {name: ([member for member, _ in members], reason)
+                 for name, members, _, _, reason, _ in T.structures(self.TEXT)}
+        self.assertEqual(found['Base'], (['m_A'], ''))
+        self.assertEqual(found['List'][1], 'class template requires an instantiation')
+        self.assertEqual(found['Thing'][0], ['m_X', 'm_pY', 'm_Z', 'm_Inner', 'm_Flags'])
+        self.assertEqual(found['Thing::Inner'][0], ['m_C'])
 
     def test_unknown_names(self):
         for n in ('m_Unknown04', 'ours_pad18', 'unknown2c', 'm_Unk_1C', 'padb0'):
