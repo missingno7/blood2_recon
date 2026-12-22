@@ -99,9 +99,6 @@ Node_t *NODE_IN = &_g_InNode;
 Node_t *NODE_OUT = &_g_OutNode;
 
 
-static LeafLink     *g_pFilterLink = NULL;
-static int          g_FilterSide = 0;
-static int          g_FilterPoint = 0;
 static DECLARE_STRUCTBANK(g_LeafLinkBank)
 static int          g_ObjInitCount = 0;
 void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat);
@@ -160,19 +157,22 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 	DObject *pObject, DLink *pObjectLeafList)
 {
 	int side;
+	static LeafLink *pLeafLink;
+	static int i;
+	static int testSide;
 
 	while (!(pRoot->m_Flags & (NF_IN | NF_OUT)))
 	{
 		if (pRoot->m_pLeaf)
 		{
-			g_pFilterLink = (LeafLink *)sb_Allocate(&g_LeafLinkBank);
-			g_pFilterLink->m_ObjLink.m_pData = g_pFilterLink;
-			g_pFilterLink->m_LeafLink.m_pData = g_pFilterLink;
-			g_pFilterLink->m_pObject = pObject;
-			g_pFilterLink->m_pLeaf = pRoot->m_pLeaf;
+			pLeafLink = (LeafLink *)sb_Allocate(&g_LeafLinkBank);
+			pLeafLink->m_ObjLink.m_pData = pLeafLink;
+			pLeafLink->m_LeafLink.m_pData = pLeafLink;
+			pLeafLink->m_pObject = pObject;
+			pLeafLink->m_pLeaf = pRoot->m_pLeaf;
 
-			dl_Insert(&pRoot->m_pLeaf->m_LeafLinks, &g_pFilterLink->m_LeafLink);
-			dl_Insert(pObjectLeafList, &g_pFilterLink->m_ObjLink);
+			dl_Insert(&pRoot->m_pLeaf->m_LeafLinks, &pLeafLink->m_LeafLink);
+			dl_Insert(pObjectLeafList, &pLeafLink->m_ObjLink);
 			return;
 		}
 
@@ -181,14 +181,14 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 		else
 			side = 0;
 
-		for (g_FilterPoint = 1; g_FilterPoint < nPoints; g_FilterPoint++)
+		for (i = 1; i < nPoints; i++)
 		{
-			if (DIST_TO_PLANE(pPoints[g_FilterPoint], *pRoot->m_pPlane) > 0.0f)
-				g_FilterSide = 1;
+			if (DIST_TO_PLANE(pPoints[i], *pRoot->m_pPlane) > 0.0f)
+				testSide = 1;
 			else
-				g_FilterSide = 0;
+				testSide = 0;
 
-			if (g_FilterSide != side)
+			if (testSide != side)
 			{
 				side = 2;
 				break;

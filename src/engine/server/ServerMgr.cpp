@@ -30,12 +30,12 @@
 LT1_CHECKSIZE(SObjData, 0x4c)
 
 // Server.dll 0x4f588, next to the timing counters and DLink bank in this unit.
-DDWORD g_ObjectMemory = 0;
-DDWORD g_SphereFindTicks = 0;
-DDWORD g_SphereFindCount = 0;
-DDWORD g_IntersectTicks = 0;
-DDWORD g_nIntersectCalls = 0;
-float g_IntersectLength = 0.0f;
+DDWORD g_ObjectMemory;
+DDWORD g_SphereFindTicks;
+DDWORD g_SphereFindCount;
+DDWORD g_IntersectTicks;
+DDWORD g_nIntersectCalls;
+float g_IntersectLength;
 
 
 // ----------------------------------------------------------------------- //

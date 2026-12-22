@@ -48,7 +48,7 @@ extern DEPalette_t *r_DLinkToPalette(DLink *);
 extern Colour *r_GetPaletteColors(DEPalette_t *);
 extern void *r_GetPaletteUserData(DEPalette_t *);
 extern void r_SetPaletteUserData(DEPalette_t *, void *);
-extern void r_RunConsoleString(char *);
+static void r_RunConsoleString(char *);
 extern void r_ConsolePrint(char *, ...);
 extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
 extern float r_GetParameterValueFloat(HCONSOLEVAR_t *);
@@ -217,7 +217,7 @@ DEPalette_t *r_DLinkToPalette(DLink *pLink) { return (DEPalette_t *)pLink->m_pDa
 Colour *r_GetPaletteColors(DEPalette_t *pPalette) { return pPalette?pPalette->m_Colors:0; }
 void *r_GetPaletteUserData(DEPalette_t *pPalette) { return pPalette?pPalette->m_pRenderData:0; }
 void r_SetPaletteUserData(DEPalette_t *pPalette,void *pData) { if(pPalette) pPalette->m_pRenderData=pData; }
-void r_RunConsoleString(char *pStr) { cc_HandleCommand(&g_ClientConsoleState,pStr); }
+static void r_RunConsoleString(char *pStr) { cc_HandleCommand(&g_ClientConsoleState,pStr); }
 void r_ConsolePrint(char *pFormat,...)
 {
     char message[300];

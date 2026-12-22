@@ -294,7 +294,7 @@ void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 
 
 // Shogo ELF om_CreateObject references g_ObjectInfos for the type callbacks.
-void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
+static void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
 ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
  {BaseInit,BaseTerm,BaseGetCenter,BaseGetRadius},
  {ModelInit,ModelTerm,BaseGetCenter,ModelGetRadius},

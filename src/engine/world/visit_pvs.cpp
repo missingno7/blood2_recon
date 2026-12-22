@@ -101,7 +101,7 @@ static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, 
     return pOut;
 }
 
-static inline void RecurseAndCallback(VisitFastNodeView *pNode, DObject **pObjects, int nObjects)
+inline void RecurseAndCallback(VisitFastNodeView *pNode, DObject **pObjects, int nObjects)
 {
     static DObject **pNewList;
     static DObject **pTempObjects;

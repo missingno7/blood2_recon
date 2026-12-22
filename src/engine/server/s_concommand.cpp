@@ -240,7 +240,7 @@ static void con_DisableWMPhysics(int argc, char **argv)
 	}
 }
 
-static void con_ExhaustMemory(int argc, char **argv)
+void con_ExhaustMemory(int argc, char **argv)
 {
 }
 

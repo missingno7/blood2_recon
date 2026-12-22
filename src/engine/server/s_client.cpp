@@ -201,7 +201,7 @@ DRESULT     sm_DetachClientChildren(CServerMgr *pServerMgr, Client *pClient);
 void        sm_FreeClient(CServerMgr *pServerMgr, Client *pClient);
 DStream*    sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename);
 void        sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream);
-int         sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename);
+static int  sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename);
 
 
 // ----------------------------------------------------------------------- //
@@ -634,7 +634,7 @@ void sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream)
 }
 
 
-int sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename)
+static int sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename)
 {
     return 1;
 }

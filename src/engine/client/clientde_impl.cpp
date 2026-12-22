@@ -161,7 +161,7 @@ float	ci_GetTime();
 float	ci_GetFrameTime();
 float		ci_GetGameTime();
 float		ci_GetGameFrameTime();
-void	ci_CPrint(char *pMsg, ...);
+static void ci_CPrint(char *pMsg, ...);
 void	DebugOut(char *pMsg, ...);			// (S) Shogo name, as serverde_impl.cpp (one function for both tables)
 DBOOL	ci_IsCommandOn(int commandNum);
 void		ci_RunConsoleString(char *pString);
@@ -2823,7 +2823,7 @@ float ci_GetGameFrameTime()
 		return 0.0f;
 }
 
-void ci_CPrint(char *pMsg, ...)
+static void ci_CPrint(char *pMsg, ...)
 {
 	va_list marker;
 	char str[500];
