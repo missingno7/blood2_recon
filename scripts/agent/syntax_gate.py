@@ -931,7 +931,7 @@ def check_record(item, row, images, count, root, oracle_root):
 
 
 def compare(changes, *, root, oracle_root, register, configurations, macro_sources=(), bodies=(),
-            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None, rebound_code=None):
+            related_sources=None, new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
     """Check final file snapshots. Return accounted removals/introductions for callers that report them.
 
     CHANGES maps logical source paths to (before, final) byte pairs. CONFIGURATIONS
@@ -1026,14 +1026,8 @@ def compare(changes, *, root, oracle_root, register, configurations, macro_sourc
                     for item in items:
                         affected = names & item.dependencies
                         if affected:
-                            # The calls themselves are measured in the units that contain both files.
-                            unmeasured = 'no candidate tree to measure'
-                            if rebound_code and item.kind == 'unresolved macro expansion':
-                                unmeasured = rebound_code(origin, path, data, item.dependencies & risky)
-                                if not unmeasured:
-                                    continue
                             raise Review(f'macro binding changed in {origin} for {item.kind} at {item.owner} '
-                                         f'({", ".join(sorted(affected))}; {unmeasured})')
+                                         f'({", ".join(sorted(affected))})')
                 except Review as err:
                     raise Review(f'Syntax review required for {path}: {err}') from err
 

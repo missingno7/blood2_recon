@@ -822,14 +822,12 @@ def fragment(path):
 
 
 def acceptance_syntax(changes, *, configurations, macro_dirs=(), bodies=(), related_sources=None,
-                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None,
-                      rebound_code=None):
+                      new_configurations=None, reconfigured=False, binding_proof=None, ordinary_code=None, absent_code=None):
     return syntax_gate.compare(changes, root=ROOT, oracle_root=suites.oracle_root(),
                                register=ROOT / syntax_gate.REGISTER, configurations=configurations,
                                macro_sources=syntax_gate.source_syntax(macro_dirs), bodies=bodies,
                                related_sources=related_sources, new_configurations=new_configurations,
-                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code,
-                               rebound_code=rebound_code)
+                               reconfigured=reconfigured, binding_proof=binding_proof, ordinary_code=ordinary_code, absent_code=absent_code)
 
 
 def syntax_include_dirs(specs):
@@ -899,14 +897,6 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
         return measured(path, final, frozenset(names))
 
     @functools.lru_cache(maxsize=None)
-    def rebound(units, path, data, names):
-        import expansion
-        return expansion.ordinary(path, data, names, syntax_gate.SPECIAL, root, units)
-
-    def rebound_code(origin, path, data, names):
-        return rebound(frozenset(graph(True).get(origin, ())) & frozenset(graph(True).get(path, ())), path, data, frozenset(names))
-
-    @functools.lru_cache(maxsize=None)
     def unreached(path, data, word, images):
         import expansion
         return expansion.absent(path, data, word, root, graph(True).get(path, ()), images)
@@ -923,8 +913,7 @@ def core_source_syntax(changes, root=None, bodies=(), reconfigured=False):
                              related_sources=related_sources, new_configurations=new_configurations,
                              reconfigured=reconfigured, binding_proof=binding_proof if root != Path(ROOT) else None,
                              ordinary_code=ordinary_code if root != Path(ROOT) else None,
-                             absent_code=absent_code if root != Path(ROOT) else None,
-                             rebound_code=rebound_code if root != Path(ROOT) else None)
+                             absent_code=absent_code if root != Path(ROOT) else None)
 
 
 # ------------------------------------------------------------------------------------------------
