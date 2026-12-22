@@ -64,12 +64,7 @@ struct _SLPolygon {
  float dVOverZdy, dVOverZdx, dVOverZdx8;
  int active;
  int textured;
- // The polygon bank stores the texture and mip level. The scales live in g_CurrentTexture.
- struct TextureRef // OURS
- {
-  SoftTexture_t *m_pTexture;
-  int m_MipLevel;
- } texInfo;
+ TexInfo_t texInfo;
 };
 class CSLRenderer {
 public:

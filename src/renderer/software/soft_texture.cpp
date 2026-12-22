@@ -22,6 +22,7 @@ DECLARE_DLINK(g_Textures)
 float g_MipmapMuls[4] = {1.0f, 0.5f, 0.25f, 0.125f};
 TexInfo_t g_CurrentTexture;
 TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;
+float g_uMul, g_vMul;		// texture coordinate scales of the current mip level
 extern int				g_CV_BrightRamps;		// 0x1003bae4 "BrightRamps"
 extern float			g_CV_SoftBrightScale;	// 0x1003bb30 "SoftBrightScale"
 float					g_LastBrightScale = 1.0f;		// 0x10037b1c (ours)
@@ -95,7 +96,7 @@ int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
 
 	g_CurrentTexture.m_MipLevel = iMipmap;
 	g_pCurrentTexture = &g_CurrentTexture;
-	g_CurrentTexture.m_MipVScale = g_CurrentTexture.m_MipUScale = g_MipmapMuls[iMipmap];
+	g_uMul = g_vMul = g_MipmapMuls[iMipmap];
 	return 1;
 }
 
@@ -111,7 +112,7 @@ int d3d_SetTexturePolygon(_SLPolygon *pPoly, SharedTexture *pTexture, int nUnuse
 	if(!pPoly->texInfo.m_pTexture)
 		return 0;
 
-	g_CurrentTexture.m_MipVScale = g_CurrentTexture.m_MipUScale = g_MipmapMuls[iLevel];
+	g_uMul = g_vMul = g_MipmapMuls[iLevel];
 	pPoly->texInfo.m_MipLevel = iLevel;
 	return 1;
 }

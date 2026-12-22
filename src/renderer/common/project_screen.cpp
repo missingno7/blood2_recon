@@ -15,7 +15,8 @@
 #include "lt1_project_vertex.h"
 
 // The no-divide camera transform uses released matrix_ops.h. d3d.ren 2.1 0x3b010.
-#if !(defined(RENDERER_D3D) && !defined(D3D_SDK242))
+// The other builds get it from the units that use it inline.
+#if defined(RENDERER_D3D) && defined(D3D_SDK242)
 void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     MatVMul_InPlace(&pParams->m_mView, &pVert->m_Vec);

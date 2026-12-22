@@ -29,5 +29,3 @@ SharedTexture *g_pLastCloudMap;
 uint32 g_CloudMapMask[2], g_CloudMapSize[2];
 uint8 *g_pCloudMapIntensity;
 
-// Texture coordinate scales.
-float g_uMul, g_vMul;

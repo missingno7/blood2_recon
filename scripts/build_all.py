@@ -1,6 +1,6 @@
 """Compile and link the whole game from this repository. No original game file is read.
 
-  python scripts/build_all.py              default programs, into build/game
+  python scripts/build_all.py              every program, into build/game
   python scripts/build_all.py d3d.ren      only the named programs
 
 Programs: Client.exe Server.dll d3d.ren soft.ren softsnd.dll ima.dll, and the game modules CShell.dll Object.lto CRes.dll
@@ -217,7 +217,7 @@ def main(argv):
     unknown = [p for p in a.programs if p.lower() not in names]
     if unknown:
         ap.error('unknown program: ' + ', '.join(unknown))
-    chosen = [names[p.lower()] for p in a.programs] or [n for n in SUITE if n != 'soft.ren'] + list(game)
+    chosen = [names[p.lower()] for p in a.programs] or list(SUITE) + list(game)
     OUT.mkdir(parents=True, exist_ok=True)
     failures = 0
 

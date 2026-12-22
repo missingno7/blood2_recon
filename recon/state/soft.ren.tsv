@@ -120,9 +120,7 @@ drawsprite.obj	?r_DrawSprite@@YAXPAUSpriteInstance_t@@@Z	0x1f540	8976	EXACT_MATC
 drawsprite.obj	?r_DrawTranslucentSprites@@YAXXZ	0x21990	144	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_GetSpriteColor@@YAXPAUSpriteInstance_t@@PAUTLRGB@@PAV?$_CVector@M@@@Z	0x1dc90	496	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_GetSpriteMipmap@@YAHM@Z	0x1dc50	64	EXACT_MATCH	src/renderer/common/drawsprite.cpp
-project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x1dbf0	96	EXACT_MATCH	src/renderer/common/project_screen.cpp
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams_t@@@Z	0x12a30	112	EXACT_MATCH	src/renderer/common/project_screen.cpp
-project_screen.obj	?r_TransformPoint@@YAXPAVTLVertex@@PAUViewParams_t@@@Z	0x12aa0	144	EXACT_MATCH	src/renderer/common/project_screen.cpp
 renderer_visit_pvs.obj	?RecurseAndCallback@@YAXPAUFastNode_t@@PAPAVDObject@@H@Z	0x28120	912	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
 renderer_visit_pvs.obj	?VisitPVS@@YAXPAUVisitPVSRequest@@@Z	0x27c20	1280	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
 setupmodel.obj	?r_GetSphereClipMask@@YAHPAV?$_CVector@M@@MPAUDPlane_t@@PAK@Z	0x1ac70	128	EXACT_MATCH	src/renderer/common/setupmodel.cpp

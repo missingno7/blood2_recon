@@ -1710,8 +1710,7 @@
      "ProjectVertexToScreen": "0xaaf0"
     },
     "soft.ren": {
-     "ProjectVertexToScreen": "0x12a30",
-     "r_TransformPoint": "0x12aa0"
+     "ProjectVertexToScreen": "0x12a30"
     },
     "d3d.ren@sdk24.2a": {
      "ProjectVertexToScreen": "0x22450"
@@ -3388,7 +3387,8 @@
      "??0CSLEdgeTable@@QAE@XZ": "0x11350",
      "re:^\\?\\?_GCSLEdgeTable": "0x11310",
      "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
-     "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0"
+     "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0",
+     "r_TransformPoint": "0x12aa0"
     },
     "soft.ren@sdk24.2a": {
      "??0CSLEdgeTable@@QAE@XZ": "0x128f0",

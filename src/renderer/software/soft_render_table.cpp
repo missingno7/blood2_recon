@@ -146,7 +146,7 @@ inline void CSLRenderer::WriteZBuffer(int start,int count,int depthStep,uint32 d
 void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
 {
     if(((end-start)>>16)<=0) return;
-    static _SLPolygon::TextureRef *pTexInfo;
+    static TexInfo_t *pTexInfo;
     static uint32 dwMipmap;
     static SoftMip *pMipData;
     pTexInfo=&poly->texInfo;

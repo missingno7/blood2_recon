@@ -44,7 +44,6 @@ struct TexInfo_t
 {
 	SoftTexture_t		*m_pTexture;			// +0x00
 	int				m_MipLevel;				// +0x04
-	float m_MipUScale, m_MipVScale; // +0x08 and +0x0c
 };
 
 #endif
