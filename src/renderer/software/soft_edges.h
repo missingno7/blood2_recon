@@ -11,7 +11,9 @@ inline long Ceil28_4(long ours_value)
     long ours_n = ours_value + 15;
     if (ours_n >= 0)
         return ours_n / 16;
-    return -((-ours_n) / 16) - ((-ours_n) % 16 != 0);
+    // Mac 0x628c..0x62bc forms the negated quotient before the remainder test.
+    long ours_q = -((-ours_n) / 16);
+    return ours_q - ((-ours_n) % 16 ? 1 : 0);
 }
 
 inline void FloorDivMod(long Numerator, long Denominator, long &ours_quotient, long &ours_remainder)

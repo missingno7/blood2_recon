@@ -13,6 +13,14 @@ extern int g_ScreenPitch, g_ScreenPitchWords, g_ZBPitchDWords;
 
 #include "r_common.h"
 
+// The converted palette (dalloc 0x4010) holds 32 ramps of 256 colours.
+struct PaletteTable_t
+{
+	WORD			m_Ramps[32][256];		// +0x0000 [0] darkest .. [31] full colour
+	DLink			m_Link;					// +0x4000 in g_PaletteTables
+	DEPalette_t		*m_pPalette;			// +0x400c
+};
+
 // One mipmap of a converted texture, stored in 4x4-pixel tiles.
 
 struct SoftMip
@@ -25,7 +33,7 @@ struct SoftTexture_t
 {
 	DLink			m_Link;					// +0x00 in g_TextureList while m_Link.m_pData != NULL
 	SharedTexture	*m_pShared;				// +0x0c (its m_pRenderData points back here)
-	void			*m_pPalette;			// +0x10 the converted palette it was built with
+	PaletteTable_t	*m_pPalette;			// +0x10 the converted palette it was built with
 	SoftMip			m_Mips[4];				// +0x14
 	uint32			m_AlphaRef;				// +0x44 average 4-bit alpha (or the DTX override)
 	int				m_nMipmaps;				// +0x48

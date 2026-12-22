@@ -401,6 +401,9 @@ int d3d_SetTexture(SharedTexture *, int, int);
 struct SkyContext
 {
     uint8 unknown00[0x10];
+#ifdef SOFT_SDK242
+    int ours_PositionPending; // SDK context, same extra word as soft_device.cpp
+#endif
     WorldPoly_t *faces[6];
     Surface surfaces[6];
     LightmapPlane planes[6];
@@ -421,32 +424,41 @@ static inline void r_SetVec(DVector *point, int axis, DVector *center,
 
 void r_DrawSoftSkyBox()
 {
-    int forward[6]={1,0,0,1,0,1};
+    DVector center;
+    // Mac 0x14754..0x14790 constructs center, stores the six winding
+    // flags in face order, then copies the three view coordinates.
+    int forward[6];
+    forward[0]=1;
+    forward[1]=0;
+    forward[2]=0;
+    forward[3]=1;
+    forward[4]=0;
+    forward[5]=1;
+    const float ours_Size=50.0f;
     SkyContext *context=(SkyContext *)g_pContext;
-    DVector center=g_SkyViewParams.m_Pos;
+    VEC_COPY(center, g_SkyViewParams.m_Pos);
     for(int i=0; i<6; i++)
     {
         float sign=(i&1) ? -1.0f : 1.0f;
         int axis=i>>1;
         if(!g_pSoftSkyTextures[i] || !d3d_SetTexture(g_pSoftSkyTextures[i],0,0)) continue;
-        WorldPoly_t *poly=context->faces[i];
-        SPolyVertex *v=poly->m_Vertices;
         context->surfaces[i].m_pTexture=g_pSoftSkyTextures[i];
-        context->planes[i].m_Distance=center.x-sign*50.0f;
-        float dist=sign*-50.0f;
+        context->planes[i].m_Distance=center.x-ours_Size*sign;
+        SPolyVertex *v=context->faces[i]->m_Vertices;
+        float dist=-ours_Size*sign;
         if(forward[i])
         {
-            r_SetVec(v[0].m_pPoint,axis,&center,dist, 50.0f, 50.0f);
-            r_SetVec(v[1].m_pPoint,axis,&center,dist,-50.0f, 50.0f);
-            r_SetVec(v[2].m_pPoint,axis,&center,dist,-50.0f,-50.0f);
-            r_SetVec(v[3].m_pPoint,axis,&center,dist, 50.0f,-50.0f);
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, ours_Size, ours_Size);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-ours_Size, ours_Size);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-ours_Size,-ours_Size);
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, ours_Size,-ours_Size);
         }
         else
         {
-            r_SetVec(v[3].m_pPoint,axis,&center,dist, 50.0f, 50.0f);
-            r_SetVec(v[2].m_pPoint,axis,&center,dist,-50.0f, 50.0f);
-            r_SetVec(v[1].m_pPoint,axis,&center,dist,-50.0f,-50.0f);
-            r_SetVec(v[0].m_pPoint,axis,&center,dist, 50.0f,-50.0f);
+            r_SetVec(v[3].m_pPoint,axis,&center,dist, ours_Size, ours_Size);
+            r_SetVec(v[2].m_pPoint,axis,&center,dist,-ours_Size, ours_Size);
+            r_SetVec(v[1].m_pPoint,axis,&center,dist,-ours_Size,-ours_Size);
+            r_SetVec(v[0].m_pPoint,axis,&center,dist, ours_Size,-ours_Size);
         }
         float w=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Width;
         float h=(float)g_pCurTexture->m_pTexture->m_Mips[0].m_Height;

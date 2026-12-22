@@ -21,9 +21,9 @@ void r_DrawFRW(EdgeCoord_t *edges, int y, int end, WORD color, uint8 alpha,
         if(right > left)
         {
             uint32 z = (uint32)((left * info->dzdx + info->z0 + y * info->dzdy) * 4294901760.0f);
-            uint32 *depth = g_pZbuffer + (y * g_ZBPitchDWords + left);
-            WORD *pixel = (WORD *)g_pScreenBytes + (y * g_ScreenPitchWords + left);
             uint32 step = info->step;
+            WORD *pixel = (WORD *)g_pScreenBytes + (y * g_ScreenPitchWords + left);
+            uint32 *depth = g_pZbuffer + (y * g_ZBPitchDWords + left);
             int count = right - left;
             while(count--)
             {

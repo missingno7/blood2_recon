@@ -96,8 +96,8 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
         d3d_FreeDDraw();
         return 0;
     }
-    if(g_pDirectDraw->SetCooperativeLevel(pInit->m_hWnd,
-        g_bRunWindowed ? DDSCL_NORMAL : DDSCL_ALLOWMODEX | DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) != DD_OK)
+    DWORD dwCoopFlags = g_bRunWindowed ? DDSCL_NORMAL : DDSCL_ALLOWMODEX | DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN;
+    if(g_pDirectDraw->SetCooperativeLevel(pInit->m_hWnd, dwCoopFlags) != DD_OK)
     {
         AddDebugMessage(1, "SetCooperativeLevel failed.");
         d3d_FreeDDraw();
@@ -116,8 +116,8 @@ int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
     caps.dwSize = sizeof(caps);
     g_pDirectDraw->GetCaps(&caps, 0);
-    int overlays = (caps.dwCaps & DDCAPS_OVERLAY) != 0;
-    int scaledOverlays = (caps.dwCaps & DDCAPS_OVERLAYSTRETCH) != 0;
+    int overlays = !!(caps.dwCaps & DDCAPS_OVERLAY);
+    int scaledOverlays = !!(caps.dwCaps & DDCAPS_OVERLAYSTRETCH);
     if(overlays)
         AddDebugMessage(0, "This device supports %s overlays!", scaledOverlays ? "scaled" : "unscaled");
 

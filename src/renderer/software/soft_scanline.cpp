@@ -6,36 +6,6 @@
 struct StructBank_t;
 extern StructBank_t g_SLPolygonStructBank;
 void sb_FreeAll(StructBank_t*);
-CSLEdgeTable::CSLEdgeTable() {
- mipScale[0]=1.0f;
- mipScale[1]=0.5f;
- mipScale[2]=0.25f;
- mipScale[3]=0.125f;
- initted=0;
- mipScale[4]=0.0625f;
- mipScale[5]=0.03125f;
- mipScale[6]=0.015625f;
- mipScale[7]=0.0078125f;
- mipScale[8]=0.00390625f;
-}
-void CSLEdgeTable::Term() {
- if(!edges) return;
- Clear();
- if(edges) {
-  delete [] edges;
-  edges=0;
- }
- initted=0;
-}
-void CSLEdgeTable::Clear() {
- for(int y=0;y<height;++y) {
-  edges[y].next=&edges[y];
-  edges[y].prev=&edges[y];
- }
- sb_FreeAll(&g_SLPolygonStructBank);
- minimumZ=0x0fffffff;
- polygonCount=0;
-}
 int CSLEdgeTable::Init(int h) {
  height=h;
  edges=new SLEdgeLink[height];
@@ -54,19 +24,35 @@ void SLPolygonInit(_SLPolygon *p, int n) {
  p->active=0; p->link=0; p->edges[0]=0; p->edges[1]=0;
 }
 
+// Mac 0xb300 and 0xb3c8. Insert through the new link's two neighbours.
+inline void slEdgeInsert(SLEdgeLink *ours_after, SLEdgeLink *ours_link)
+{
+ ours_link->prev=ours_after;
+ ours_link->next=ours_after->next;
+ ours_link->next->prev=ours_link;
+ ours_link->prev->next=ours_link;
+}
+
+inline void slEdgeRemove(SLEdgeLink *ours_link)
+{
+ ours_link->prev->next=ours_link->next;
+ ours_link->next->prev=ours_link->prev;
+}
+
 CSLActiveEdgeTable::~CSLActiveEdgeTable() { if(initted) Term(); }
 CSLActiveEdgeTable::CSLActiveEdgeTable() {}
 
 void CSLActiveEdgeTable::Term() {
- dl_Remove((DLink *)&end);
+ slEdgeRemove(&end);
  initted=0;
 }
 int CSLActiveEdgeTable::Init() {
- root.next=root.prev=&end;
- end.prev=end.next=&root;
+ root.prev=root.next=&root;
  root.x=-10000;
  root.polygon=0;
+ end.prev=end.next=&end;
  end.x=0x270fd900; // measured fixed-point sentinel
+ slEdgeInsert(&root,&end);
  initted=1;
  return 1;
 }
@@ -83,7 +69,7 @@ inline void CSLActiveEdgeTable::RemoveExpired(int y)
  while(p!=&end) {
   if(y>=p->endY) {
    next=p->next;
-   dl_Remove((DLink *)p);
+   slEdgeRemove(p);
    p=next;
   } else
    p=p->next;
@@ -97,15 +83,15 @@ inline void CSLActiveEdgeTable::UpdateSortOrder(SLEdgeLink *p)
  if(pCurrentLink->x > p->x) {
   do pCurrentLink=pCurrentLink->prev;
   while(pCurrentLink->x > p->x);
-  dl_Remove((DLink *)p);
-  dl_Insert((DLink *)pCurrentLink,(DLink *)p);
+  slEdgeRemove(p);
+  slEdgeInsert(pCurrentLink,p);
  } else {
   pCurrentLink=p->next;
   if(pCurrentLink->x < p->x) {
    do pCurrentLink=pCurrentLink->next;
    while(pCurrentLink->x < p->x);
-   dl_Remove((DLink *)p);
-   dl_Insert((DLink *)pCurrentLink->prev,(DLink *)p);
+   slEdgeRemove(p);
+   slEdgeInsert(pCurrentLink->prev,p);
   }
  }
 }
@@ -136,18 +122,18 @@ inline void CSLActiveEdgeTable::AddEdge(SLEdgeLink *p)
  p->polygon->edges[p->side]=p;
  for(SLEdgeLink *other=root.next; other!=&end; other=other->next) {
   if(p->x<other->x) {
-   dl_Insert((DLink *)other->prev,(DLink *)p);
+   slEdgeInsert(other->prev,p);
    return;
   }
  }
- dl_Insert((DLink *)end.prev,(DLink *)p);
+ slEdgeInsert(end.prev,p);
 }
 
 inline void CSLActiveEdgeTable::AddNewEdges(CSLEdgeTable *table,int y)
 {
- SLEdgeLink *head=table->edges+y;
+ SLEdgeLink *head=table->GetEdgeList(y);
  for(SLEdgeLink *p=head->next; p!=head; p=head->next) {
-  dl_Remove((DLink *)p);
+  slEdgeRemove(p);
   AddEdge(p);
  }
 }

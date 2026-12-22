@@ -9,7 +9,9 @@ uint8 *g_pTextureBytes;
 int g_TextureWidth, g_TextureHeight;
 float g_TextureUMul, g_TextureVMul;
 
+#define R_CLIPPOLY_TEMPLATE
 #include "d3d_clipper.h"
+#undef R_CLIPPOLY_TEMPLATE
 #include "lt1_project_vertex.h"
 #include "matrix_ops.h"
 
@@ -33,11 +35,6 @@ inline int r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex
 
 #define TRI_FACING() (vec1.y * vec2.x - vec1.x * vec2.y)
 
-class TCoord_NoTranslate
-{
-public:
-    template<class V> static void HandleTCoords(V *) {}
-};
 template<class V, class TC>
 inline void r_ProjectWithBias2(V *dest, DVector *source, float bias, TC *coords)
 {
@@ -149,7 +146,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
                 projected[2].tv = uv[2].v;
                 pClip = projected;
                 nClip = 3;
-                if(d3d_ClipPolygon(clipMask, &pClip, &nClip))
+                if(r_ClipPoly(clipMask, &pClip, &nClip))
                 {
                     CALC_TRI_FACING(&pClip[0], &pClip[1], &pClip[2])
                     if(TRI_FACING() > 0.0f)
@@ -184,6 +181,29 @@ void r_DrawModelTrisBiased(int mode, int flags)
         uv += 3;
         ++tri;
     }
+}
+
+// Mac 0x1169c calls r_ProjectPoints, then 0x117a4 forwards to the TC specialization.
+template<class V>
+inline void r_ProjectPoint(V *p)
+{
+    ProjectVertexToScreen(p, &g_ViewParams);
+}
+
+template<class V, class TC>
+inline void r_ProjectPoints3(V *p, int n, TC *coords)
+{
+    for(; n; --n, ++p)
+    {
+        r_ProjectPoint(p);
+        TC::HandleTCoords(p);
+    }
+}
+
+template<class V>
+inline void r_ProjectPoints(V *p, int n)
+{
+    r_ProjectPoints3(p, n, (TCoord_NoTranslate *)NULL);
 }
 
 void r_DrawModelTrisClipped(int mode, int flags)
@@ -255,14 +275,12 @@ void r_DrawModelTrisClipped(int mode, int flags)
                 projected[2].tv = uv[2].v;
                 pClip = projected;
                 nClip = 3;
-                if(d3d_ClipPolygon(clipMask, &pClip, &nClip))
+                if(r_ClipPoly(clipMask, &pClip, &nClip))
                 {
                     CALC_TRI_FACING(&pClip[0], &pClip[1], &pClip[2])
                     if(TRI_FACING() > 0.0f)
                     {
-                        TLVertex *p = pClip;
-                        for(int n = nClip; n; --n, ++p)
-                            ProjectVertexToScreen(p, &g_ViewParams);
+                        r_ProjectPoints(pClip, nClip);
                         --nClip;
                         // Advance to the next fan edge before drawing (1961c, 1965a).
                         for(int i=1; i < nClip;)
@@ -315,7 +333,7 @@ void r_DrawModelTrisUnclipped(int mode, int flags)
             v[1] = map[tri->m_Indices[1]];
             v[2] = map[tri->m_Indices[2]];
             if((v[1]->m_Vec.x-v[0]->m_Vec.x)*(v[2]->m_Vec.y-v[0]->m_Vec.y) -
-               (v[2]->m_Vec.x-v[0]->m_Vec.x)*(v[1]->m_Vec.y-v[0]->m_Vec.y) > 1.5f)
+               (v[1]->m_Vec.y-v[0]->m_Vec.y)*(v[2]->m_Vec.x-v[0]->m_Vec.x) > 1.5f)
                 g_polyRasterize.DrawTriangle(v,uv);
         }
         uv += 3;

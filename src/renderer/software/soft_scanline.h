@@ -17,6 +17,7 @@ class CSLEdgeTable {
 public:
  CSLEdgeTable();
  virtual ~CSLEdgeTable() { if(initted) Term(); }
+ SLEdgeLink *GetEdgeList(int y) { return &edges[y]; }
  int Init(int);
  void Clear();
  int AddPolygon(WorldPoly_t *, ViewParams *, int);

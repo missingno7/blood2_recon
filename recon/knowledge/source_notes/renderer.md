@@ -733,14 +733,18 @@ Lines 40–41
 ## Software renderer units added 2026-12-22
 
 - Shared Direct3D sources (model core and pose, particles, polygrid queues, sky, sprites) also build soft.ren under `RENDERER_SOFT`. Names come from the Shogo Linux `soft.ren` and `glx.ren` symbols; file names of the new units are OURS.
-- One option set, `-O2 -Qip -Qrcd -Qmem -GX`, reproduces every newly matched unit of 2.1 except `soft_spans.cpp`, which needs no `-GX`. The same set makes `RenderTable`, `ProcessScanline`, `r_GetSpecularFromPoint` and `d3d_StrUpper` exact in SDK 24.2a.
+- One option set, `-O2 -Qip -Qrcd -Qmem -GX`, reproduces every newly matched unit of 2.1 except `soft_spans.cpp`, which needs no `-GX`, and `common_init.cpp`, which needs no `-Qmem`: `d3d_Init` is exact without it and wrong with it in both 2.1 (ICL 3.0) and SDK 24.2a (ICL 2.4). The same set makes `RenderTable`, `ProcessScanline`, `r_GetSpecularFromPoint` and `d3d_StrUpper` exact in SDK 24.2a.
 - `CSLRenderer` is a unit of its own (0x13620..0x141ff), and `CPolyEdgePerspective` is separate from its base class: joining either pair expands a constructor or method in place that the image calls.
 - `DWordClear` is the fill from the surviving LithTech `3d_ops.h`. Its `repnz stosd` (F2 AB) never comes from the compiler, whose own fills are F3 AB.
 - Eight 16-byte exit callbacks (0xa0b0..0xa0e0, 0x14f30, 0x14f40, 0x15d10, 0x15d20) are written but not claimed: the compiler derives their names from the folder path, so no stable name identifies them.
 - The compiler gives each function its own block of the `.data1` constant section, in definition order. The addresses of these blocks therefore show which functions shared a source file and in which order they stood there.
 - Sprites are one unit in every renderer. `r_TransformPoints` belongs to the polygrid unit: soft.ren 0x1ae20 reads its 1.0 from 0x6418c, between `d3d_SetupTransformation` and the clippers. d3d.ren 2.1 keeps it out of line there (0x2cbd0).
 - `soft_triangles.cpp` and `soft_polyraster.cpp` were one original file (code 0xa0f0..0xe29f, constants 0x63d40..0x63dff). `CPolyEdgePerspective::Init` belongs with its constructor. Both stay split here because the first address of a constant block gets two names in one object.
-- Not matched yet: `d3d_Init` 0x4580, sky extents 0x5ed0, `CGradientsPerspective::Init` 0x7d30, `RasterScanline` 0x13b20, `r_DrawTRW` 0x15050, sky box 0x1d770 and the world-model list 0x21a80.
+- Not matched yet: sky extents 0x5ed0 (42 stack displacement bytes; the SDK build is exact) and the world-model list 0x21a80. `RasterScanline` 0x13b20 and `CGradientsPerspective::Init` 0x7d30 have exact candidates in both images, and `CGradientsAffine::Init` has one in SDK 24.2a. They wait for alias proofs on published units.
+- `r_ClipPoly<TLVertex>` (Shogo Mac 0x3d3c, 0x17534) is the clip dispatcher of the software sky, polygon set-up and model units (`R_CLIPPOLY_TEMPLATE` in `d3d_clipper.h`).
+- The constructor, `Term` and `Clear` of `CSLEdgeTable` stand with `AddPolygon`: together they give the whole constant block, with all nine mip scales, at 0x63ef0 and SDK 0x5fef0.
+- `d3d_Init` clears the same seven variables in both renderers. Six are the `g_b...Initted` flags of the console variables, the seventh is `g_nFramesDrawn` (soft.ren 0x3bb20).
+- SDK `r_DrawTRW` 0x15540 differs in 19 bytes: the spill of X at 0x15e0e is scheduled later.
 - 26 small functions from 0x28630 on are compiler library code: `floor`, `modf`, `sin` and `cos` come from the Intel C++ 3.0 math library (`libmmt.lib`), the others from the VC5 runtime (`LIBCMT.LIB`). The correction record names the library member of each.
 - `r_ProcessLight` (0x59e0) and the two node objects were one file in Shogo. The lit polygon declarations of both renderers are in `r_lit_polys.h`.
 

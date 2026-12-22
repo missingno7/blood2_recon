@@ -221,6 +221,10 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
     return 1;
 }
 
+#endif
+
+// Both SDK software bodies expand the same helpers as SDK D3D.
+#if defined(D3D_SDK242) || defined(SOFT_SDK242)
 inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {
 	int i;
@@ -253,6 +257,8 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->y = y;
     pSrc->z = z;
 }
+#endif
+#ifdef D3D_SDK242
 inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
@@ -755,10 +761,18 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
     return 1;
 }
 
-// OURS names: the corner orders of a rotatable sprite (B2 .data 0x1004ea70 / 0x1004ea80). Seen from behind, the
+// Linux 0x4c6d8 / 0x4c6e8: the corner orders of a rotatable sprite (B2 .data 0x1004ea70 / 0x1004ea80). Seen from behind, the
 // reversed order keeps the fan's winding.
-static int g_SpriteBackOrder[4] = {3, 2, 1, 0};
-static int g_SpriteFrontOrder[4] = {0, 1, 2, 3};
+#ifdef SOFT_SDK242
+// SDK 0x1c465 and 0x1c473 address these arrays in Linux order at
+// 0x33ac0 and 0x33ad0. External linkage here is inferred. ICL 2.4
+// emits the static pair in order of use, as seen in retail instead.
+int g_ForwardIndices[4] = {0, 1, 2, 3};
+int g_BackwardIndices[4] = {3, 2, 1, 0};
+#else
+static int g_BackwardIndices[4] = {3, 2, 1, 0};
+static int g_ForwardIndices[4] = {0, 1, 2, 3};
+#endif
 
 #ifndef RENDERER_SOFT
 // The sprite's world-polygon clip (LT1 form of the Jupiter d3d_ClipSprite; native 0x2ebb2..0x2f0f7, inline): the quad
@@ -919,7 +933,7 @@ static void r_DrawRotateableSprite(ViewParams *pParams, SpriteInstance_t *pInsta
 #else
     VEC_SUB(toCamera, pParams->m_Pos, *pPos);
 #endif
-    pOrder = VEC_DOT(toCamera, forward) < 0.0f ? g_SpriteBackOrder : g_SpriteFrontOrder;
+    pOrder = VEC_DOT(toCamera, forward) < 0.0f ? g_BackwardIndices : g_ForwardIndices;
 
 #ifdef RENDERER_SOFT
     MatVMul(&vCameraPos, &g_ViewParams.m_mView, &pInstance->m_Position);

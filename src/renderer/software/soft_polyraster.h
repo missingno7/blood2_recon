@@ -15,6 +15,12 @@ extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_text
 extern uint32 g_TileRowOffsets[256]; // OURS name (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
 // Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.
 #include "soft_edges.h"
+// Mac 0x6ab4. Both point and triangle paths convert the shade to a ramp.
+inline uint8 r_CalcShade(TLRGB *ours_rgb)
+{
+ return (uint8)(((ours_rgb->r+ours_rgb->g+ours_rgb->b)>>2)+32);
+}
+
 class CPolyRasterize {
 public:
  CPolyRasterize();
@@ -35,7 +41,7 @@ public:
   pt->v=textureHeight*pUV->v;
   pt->oneOverZ=pVert->rhw;
   pt->z=pVert->m_Vec.z*65535.0f;
-  pt->light=(uint8)(((pVert->rgb.r+pVert->rgb.g+pVert->rgb.b)>>2)+32)>>3;
+  pt->light=r_CalcShade(&pVert->rgb)>>3;
  }
  void DrawTrianglePerspective(_SWPOINT *pVerts);
  void DrawScanLinePerspective(CGradientsPerspective const &, CPolyEdgePerspective *, CPolyEdgePerspective *);

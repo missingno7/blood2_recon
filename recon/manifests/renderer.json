@@ -425,6 +425,9 @@
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
+     "SOFT_SDK242"
     ]
    },
    "not_linked": {
@@ -674,7 +677,7 @@
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT",
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -GX /MT"
    },
    "functions": {
     "d3d.ren": {
@@ -1209,7 +1212,9 @@
      "d3d_ParticleSystemPreFrame": "0x19370",
      "d3d_ProcessModel": "0x16360",
      "d3d_ProcessWorldModel": "0x1ee70",
-     "d3d_DrawModels": "0x163e0"
+     "d3d_DrawModels": "0x163e0",
+     "r_TermWorldModelList": "0x1fc70",
+     "r_InitWorldModelList": "0x1fcb0"
     }
    },
    "cflags": {
@@ -1782,13 +1787,9 @@
    ],
    "functions": {
     "soft.ren": {
-     "??0CSLEdgeTable@@QAE@XZ": "0x11350",
-     "re:^\\?\\?_GCSLEdgeTable": "0x11310",
-     "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
      "?Init@CSLEdgeTable@@QAEHH@Z": "0x13590",
      "SLPolygonInit": "0x13600",
      "??0CSLActiveEdgeTable@@QAE@XZ": "0x11030",
-     "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0",
      "??1CSLActiveEdgeTable@@UAE@XZ": "0x11040",
      "?Term@CSLActiveEdgeTable@@QAEXXZ": "0x11060",
      "?Init@CSLActiveEdgeTable@@QAEHXZ": "0x112d0",
@@ -1796,13 +1797,14 @@
      "??_GCSLActiveEdgeTable@@UAEPAXI@Z": "0x10ff0"
     },
     "soft.ren@sdk24.2a": {
-     "??0CSLEdgeTable@@QAE@XZ": "0x128f0",
-     "re:^\\?\\?_GCSLEdgeTable": "0x128b0",
-     "?Clear@CSLEdgeTable@@QAEXXZ": "0x129f0",
      "?Init@CSLEdgeTable@@QAEHH@Z": "0x13b10",
      "SLPolygonInit": "0x13b90",
      "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0",
-     "?Term@CSLEdgeTable@@QAEXXZ": "0x12960"
+     "??_GCSLActiveEdgeTable@@UAEPAXI@Z": "0x125b0",
+     "??1CSLActiveEdgeTable@@UAE@XZ": "0x12600",
+     "?Term@CSLActiveEdgeTable@@QAEXXZ": "0x12620",
+     "?Update@CSLActiveEdgeTable@@QAEHPAVCSLEdgeTable@@HH@Z": "0x12640",
+     "?Init@CSLActiveEdgeTable@@QAEHXZ": "0x12870"
     }
    }
   },
@@ -1851,11 +1853,14 @@
      "??_HTLVertex@@QAEPAV0@H@Z": "0x5e50"
     },
     "soft.ren@sdk24.2a": {
-     "r_InitSkyClipperPolies": "0x7680"
+     "r_InitSkyClipperPolies": "0x7680",
+     "r_CalcSkyExtents": "0x5ee0",
+     "??0ViewBoxDef_t@@QAE@XZ": "0x81b0"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -2238,7 +2243,8 @@
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a",
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {
@@ -2253,17 +2259,25 @@
     "soft.ren": {
      "r_DrawSkyObjects": "0x1da90",
      "r_DrawSoftSkyBox": "0x1d770"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_DrawSoftSkyBox": "0x1bd30",
+     "r_DrawSkyObjects": "0x1c050"
     }
    },
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
+     "SOFT_SDK242"
     ]
    },
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT",
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -2679,12 +2693,17 @@
    ],
    "functions": {
     "soft.ren": {},
-    "soft.ren@sdk24.2a": {}
+    "soft.ren@sdk24.2a": {
+     "w_GetLightVal": "0xe510"
+    }
    },
    "defines": {
     "soft.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
+   },
+   "cflags": {
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -2996,7 +3015,10 @@
      "IntersectLine": "0x81c0"
     }
    },
-   "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven."
+   "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven.",
+   "cflags": {
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   }
   },
   {
    "modules": [
@@ -3048,7 +3070,8 @@
   {
    "source": "src/renderer/software/soft_edges.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
@@ -3060,125 +3083,181 @@
      "??1CPolyEdgeAffine@@UAE@XZ": "0x9730",
      "?InitEdgeOnly@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x9740",
      "?Init@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x9960"
+    },
+    "soft.ren@sdk24.2a": {
+     "??_GCPolyEdge@@UAEPAXI@Z": "0x9830",
+     "??0CPolyEdge@@QAE@XZ": "0x9860",
+     "??1CPolyEdge@@UAE@XZ": "0x9870",
+     "??_GCPolyEdgeAffine@@UAEPAXI@Z": "0x9880",
+     "??0CPolyEdgeAffine@@QAE@XZ": "0x98b0",
+     "??1CPolyEdgeAffine@@UAE@XZ": "0x98c0",
+     "?InitEdgeOnly@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x98d0",
+     "?Init@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x9ad0"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_edges_perspective.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "??_GCPolyEdgePerspective@@UAEPAXI@Z": "0x9c60",
      "??0CPolyEdgePerspective@@QAE@XZ": "0x9c90",
      "??1CPolyEdgePerspective@@UAE@XZ": "0x9d10"
+    },
+    "soft.ren@sdk24.2a": {
+     "??_GCPolyEdgePerspective@@UAEPAXI@Z": "0x9e30",
+     "??0CPolyEdgePerspective@@QAE@XZ": "0x9e60",
+     "??1CPolyEdgePerspective@@UAE@XZ": "0x9ed0"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_pass.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "r_RouteWorldPoly": "0x15a80",
      "r_SoftwareDraw": "0x15ac0",
      "___sti__soft_pass_cpp_a50f668c": "0x15cd0"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_RouteWorldPoly": "0x15fc0",
+     "r_SoftwareDraw": "0x16000",
+     "___sti__soft_pass_cpp____7DStream__6B_": "0x161a0"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_spans.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "___sti__soft_spans_cpp_a50f668c": "0x14ef0",
      "r_DrawFRW": "0x14f50"
+    },
+    "soft.ren@sdk24.2a": {
+     "___sti__soft_spans_cpp____7DStream__6B_": "0x153e0",
+     "r_DrawFRW": "0x15440"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_model.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "r_SetModelTextureInfo": "0x15d30",
      "r_DoModelDrawing": "0x15de0"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_SetModelTextureInfo": "0x16200",
+     "r_DoModelDrawing": "0x162b0"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_extra.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "r_InternalTermExtra": "0x141d0",
      "r_TermExtra": "0x14210",
      "d3d_InitDevice": "0x240d0"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_InternalTermExtra": "0x14700",
+     "r_TermExtra": "0x14740",
+     "d3d_InitDevice": "0x20930"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_model_tris.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "r_DrawModelTrisUnclipped": "0x19830",
      "r_DrawModelTrisBiased": "0x15f70",
      "r_DrawModelTrisClipped": "0x18130"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_DrawModelTrisBiased": "0x16440",
+     "r_DrawModelTrisUnclipped": "0x186f0",
+     "r_DrawModelTrisClipped": "0x17730"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_nodes.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "___sti__soft_nodes_cpp_a50f668c": "0x5940"
+    },
+    "soft.ren@sdk24.2a": {
+     "___sti__soft_nodes_cpp____7DStream__6B_": "0x5960"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
@@ -3200,7 +3279,8 @@
   {
    "source": "src/renderer/software/soft_world_poly.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
@@ -3208,42 +3288,69 @@
      "r_SoftLightVerts": "0x22820",
      "r_DrawWorldPoly2": "0x22a10",
      "r_DrawWorldPoly": "0x23e70"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_SelectMipmap": "0x1fcc0",
+     "r_SoftLightVerts": "0x1fd10",
+     "r_DrawWorldPoly": "0x206e0",
+     "r_DrawWorldPoly2": "0x1ff10"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_edges_perspective_init.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "?Init@CPolyEdgePerspective@@QAEXABVCGradientsPerspective@@PBU_SWPOINT@@HH@Z": "0x9da0"
+    },
+    "soft.ren@sdk24.2a": {
+     "?Init@CPolyEdgePerspective@@QAEXABVCGradientsPerspective@@PBU_SWPOINT@@HH@Z": "0x9f50"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_addpoly.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams@@H@Z": "0x114a0",
      "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x12b30",
-     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x12f60"
+     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x12f60",
+     "??0CSLEdgeTable@@QAE@XZ": "0x11350",
+     "re:^\\?\\?_GCSLEdgeTable": "0x11310",
+     "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
+     "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0"
+    },
+    "soft.ren@sdk24.2a": {
+     "??0CSLEdgeTable@@QAE@XZ": "0x128f0",
+     "re:^\\?\\?_GCSLEdgeTable": "0x128b0",
+     "?Clear@CSLEdgeTable@@QAEXXZ": "0x129f0",
+     "?Term@CSLEdgeTable@@QAEXXZ": "0x12960",
+     "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x130a0",
+     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x134e0",
+     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams@@H@Z": "0x12a50"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
@@ -3264,7 +3371,9 @@
      "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc370",
      "?DrawTriangle@CPolyRasterize@@QAEXPAPAVTLVertex@@PAUUVPair_t@@@Z": "0xa490",
      "?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xc8e0",
-     "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa870"
+     "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa870",
+     "?Step@CPolyEdgeAffine@@QAEXXZ": "0xe2b0",
+     "?DrawScanLineAffineStipple@CPolyRasterize@@QAEXABVCGradientsAffine@@ABVCPolyEdgeAffine@@1@Z": "0xe330"
     }
    },
    "cflags": {
@@ -3276,45 +3385,60 @@
   {
    "source": "src/renderer/software/soft_trwc.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "?r_DrawTRWC@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x25f20"
+    },
+    "soft.ren@sdk24.2a": {
+     "?r_DrawTRWC@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x22710"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_rasterize_poly.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "r_RasterizePoly": "0x14780"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_RasterizePoly": "0x14c30"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
    "source": "src/renderer/software/soft_trw.cpp",
    "modules": [
-    "soft.ren"
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "soft.ren": {
      "?r_DrawTRW@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x15050"
+    },
+    "soft.ren@sdk24.2a": {
+     "?r_DrawTRW@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x15540"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   }

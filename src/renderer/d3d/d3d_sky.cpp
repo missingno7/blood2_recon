@@ -49,6 +49,8 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents a
 // template copies leave ten float literals between the extents and draw packets (0x4ee50..0x4ee77).
 #ifdef D3D_SDK242
 #define D3D_CLIPPER_SDK_TEMPLATES
+#elif defined(RENDERER_SOFT)
+#define R_CLIPPOLY_TEMPLATE
 #endif
 #include "d3d_clipper.h"
 extern int r_InitFrustrum2(ViewParams *, ViewBoxDef_t *, float, float, float, float,
@@ -98,6 +100,8 @@ void r_TermSkyClipperPolies()
 // (MatVMul_H) into a 50-vertex local, is clipped by the shared dispatcher against all six planes (inlined with its
 // clippers), and its clipped vertices widen the extents through the device projection; the queue links go back to
 // the bank. The chained initialisations give B2's store order (MinX, MinY, MaxY, MaxX).
+// Software SDK 0x5ee0 calls all six DoClip specializations. Retail
+// 0x5ed0 inlines them and remains unproven at the stack displacements.
 int r_CalcSkyExtents()
 {
     TLVertex vertices[50];
@@ -118,7 +122,11 @@ int r_CalcSkyExtents()
 
         pVerts = vertices;
         nVerts = pPoly->m_nVertices;
+#ifdef RENDERER_SOFT
+        if(r_ClipPoly(0x3f, &pVerts, &nVerts))
+#else
         if(d3d_ClipPolygon(0x3f, &pVerts, &nVerts))
+#endif
         {
             pEnd = pVerts + nVerts;
             for(pVert = pVerts; pVert != pEnd; pVert++)

@@ -7,8 +7,6 @@
 #include "../d3d/d3d_clip_state.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
-#include "r_clip_transform.h"
-#include "lt1_project_vertex.h"
 #include "../d3d/r_full_setup.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
@@ -19,6 +17,37 @@ extern StructBank g_SLPolygonStructBank;
 void SLPolygonInit(_SLPolygon *,int);
 void r_SoftLightVerts(WorldPoly_t *,TLVertex *,int);
 int r_SelectMipmap(TLVertex *,int);
+
+CSLEdgeTable::CSLEdgeTable() {
+ mipScale[0]=1.0f;
+ mipScale[1]=0.5f;
+ mipScale[2]=0.25f;
+ mipScale[3]=0.125f;
+ initted=0;
+ mipScale[4]=0.0625f;
+ mipScale[5]=0.03125f;
+ mipScale[6]=0.015625f;
+ mipScale[7]=0.0078125f;
+ mipScale[8]=0.00390625f;
+}
+void CSLEdgeTable::Term() {
+ if(!edges) return;
+ Clear();
+ if(edges) {
+  delete [] edges;
+  edges=0;
+ }
+ initted=0;
+}
+void CSLEdgeTable::Clear() {
+ for(int y=0;y<height;++y) {
+  edges[y].next=&edges[y];
+  edges[y].prev=&edges[y];
+ }
+ sb_FreeAll(&g_SLPolygonStructBank);
+ minimumZ=0x0fffffff;
+ polygonCount=0;
+}
 
 int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams *params, int textured)
 {
@@ -40,7 +69,7 @@ int CSLEdgeTable::AddPolygon(WorldPoly_t *poly, ViewParams *params, int textured
 
     r_SoftLightVerts(poly,polygonStorage,count);
     TLVertex *verts=polygonStorage;
-    if(!r_FullSetupPoly2(&verts,&count,params,0)) return 0;
+    if(!r_FullSetupPoly2(&verts,&count,params)) return 0;
 
     _SLPolygon *p = (_SLPolygon *)sb_Allocate(&g_SLPolygonStructBank);
     SLPolygonInit(p,count);

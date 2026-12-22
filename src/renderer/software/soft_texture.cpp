@@ -23,14 +23,6 @@ struct RPaletteColor
 	uint8			m_Unused, r, g, b;
 };
 
-// The converted palette (dalloc 0x4010): 32 brightness ramps of the 256 colours in the screen's 16-bit format.
-struct PaletteTable_t
-{
-	WORD			m_Ramps[32][256];		// +0x0000 [0] darkest .. [31] full colour
-	DLink			m_Link;					// +0x4000 in g_PaletteTables
-	DEPalette_t		*m_pPalette;			// +0x400c
-};
-
 // The sentinels are already self-linked in the retail image's data section.
 DECLARE_DLIST(g_PaletteTables)
 DECLARE_DLINK(g_Textures)
@@ -68,11 +60,11 @@ void d3d_UnbindTexture(SharedTexture *pTexture)
 
 int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 {
-	char *pConverted;
+	PaletteTable_t *pConverted;
 	DLink *pCur, *pNext;
 	SoftTexture_t *pTexture;
 
-	pConverted = (char*)g_pStruct->GetPaletteUnknown(pPalette);
+	pConverted = (PaletteTable_t*)g_pStruct->GetPaletteUnknown(pPalette);
 	if(pConverted)
 	{
 		pCur = g_Textures.m_pNext;
@@ -85,7 +77,7 @@ int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 			pCur = pNext;
 		}
 
-		dl_RemoveAt(&g_PaletteTables, (DLink*)(pConverted + 0x4000));
+		dl_RemoveAt(&g_PaletteTables, &pConverted->m_Link);
 		dfree(pConverted);
 	}
 

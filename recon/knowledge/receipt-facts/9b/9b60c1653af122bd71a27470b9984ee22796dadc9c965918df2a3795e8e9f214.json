@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["suite","renderer"],["description","Software renderer: r_DrawTRW, d3d_Init and the sky box; SDK rasterizer, model and sprite functions; edge table constructor in its own unit"],["base",{"recon/manifests/renderer.json":"63c5be6664b549e05e595e0580c043e435e666ba2113f12e1d2bfe1c48a1c0be"}]]}

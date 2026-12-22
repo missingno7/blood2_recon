@@ -10,8 +10,6 @@
 #include "../d3d/d3d_clip_state.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
-#include "r_clip_transform.h"
-#include "lt1_project_vertex.h"
 #include "../d3d/r_full_setup.h"
 #include "soft_spans.h"
 #include <math.h>
@@ -108,7 +106,7 @@ void r_DrawWorldPoly2(WorldPoly_t *poly, ViewParams *params, int mode, int rever
     TLVertex *verts = buffer;
     int count = poly->m_nVertices;
     r_SoftLightVerts(poly,verts,count);
-    if(r_FullSetupPoly2(&verts,&count,params,0))
+    if(r_FullSetupPoly2(&verts,&count,params))
     {
         int mip = r_SelectMipmap(verts,count);
         WORD color;

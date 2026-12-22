@@ -341,19 +341,31 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 // cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
 // those of the Talon dispatcher (AVP2-Reconstructed FUN_100264ad, SIBLING_SOURCE_GUIDED: LT2.2 adds a D3D-clipping
 // early-out that LT1 does not have). Names are ours.
-#ifdef D3D_CLIPPOLYGON_OUT_OF_LINE
+#ifdef R_CLIPPOLY_TEMPLATE
+// r_ClipPoly<TLVertex>, Shogo Mac 0x3d3c and 0x17534. The software renderer's sky, polygon set-up and model units
+// instantiate it. It takes its output buffer from the vertex class before it copies the inputs.
+class TCoord_NoTranslate
+{
+public:
+	template<class V> static void HandleTCoords(V *) {}
+};
+template<class T>
+inline int r_ClipPoly(uint32 flags, T **ppVerts, int *pnVerts)
+#elif defined(D3D_CLIPPOLYGON_OUT_OF_LINE)
 int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 #endif
 {
-	TLVertex *pVerts, *pOut;
-	int nVerts;
+#ifdef R_CLIPPOLY_TEMPLATE
+	T *pOut = T::GetClipVerts();
+	T *pVerts = *ppVerts;
+#else
+	TLVertex *pOut = g_pClipVerts;
+	TLVertex *pVerts = *ppVerts;
+#endif
+	int nVerts = *pnVerts;
 	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
-
-	pOut = g_pClipVerts;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
 
 	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
 		return 0;

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["common_init.obj!?d3d_Init@@YAHPAURenderStructInit_t@@@Z","d3d_sky_objects.obj!?r_DrawSoftSkyBox@@YAXXZ","soft_world_poly.obj!?r_TransformPoint@@YAXPAVTLVertex@@PAUViewParams@@@Z","soft_addpoly.obj!?r_TransformPoint@@YAXPAVTLVertex@@PAUViewParams@@@Z","soft_trw.obj!?r_DrawTRW@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z"]}

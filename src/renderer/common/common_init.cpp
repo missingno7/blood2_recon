@@ -42,15 +42,11 @@ DECLARE_STRUCTBANK(g_ObjectBank) // OURS name; native16-byte ObjectLink allocato
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
 extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable
 extern int				g_bUseMMX, g_bUseRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
-#ifdef RENDERER_D3D
-// BINARY_GUIDED: the six D3D cache flags are owned by d3d_extra_consolevars
-// and d3d_draw. The last reset is the frame sequence in common_draw.
+// Cache flags of the console variables. In d3d.ren d3d_extra_consolevars and d3d_draw own the first six. The last one
+// is the frame counter of common_draw.
 extern int g_bBilinearInitted, g_bDitherInitted;
 extern int g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted;
 extern int g_bWarbleScaleInitted, g_nFramesDrawn;
-#else
-extern int				g_FrameStat0, g_FrameStat1, g_FrameStat2, g_FrameStat3, g_FrameStat4, g_FrameStat5, g_FrameStat6;
-#endif
 extern LPDIRECTDRAWCLIPPER	g_pClipper;
 
 int		d3d_EnumerateDevices();				// 0x10036160 (device enumeration unit)
@@ -199,10 +195,10 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 	return 0;
 }
 
-// OURS: assignment in the FindDevice condition retains the native inlined zero-result join.
-// OURS: In D3D the empty-name edge goes directly to the fallback scan. ICL then
-// emits the selected-device assignment between the failure log and that scan.
-// The original condition spelling is uncertain.
+// The empty name jumps straight to the fallback scan. SDK software
+// 0x4811 and 0x4883 read the same candidate slot before and after
+// InitDevice. D3D retains the assignment in the search condition.
+// Both software builds match only without -Qmem.
 int d3d_Init(RenderStructInit_t *pInit)
 {
 	char *pWindowed;
@@ -227,7 +223,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 	g_ScreenScaleX = g_ScreenScaleY = 1;
 #ifdef RENDERER_SOFT
 	if(g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar("pixeldouble")) != 0.0f)
-		g_ScreenScaleX = g_ScreenScaleY = 2;
+		g_ScreenScaleY = g_ScreenScaleX = 2;
 	g_ScreenWidth = pInit->m_Mode.m_Width / g_ScreenScaleX;
 	g_ScreenHeight = pInit->m_Mode.m_Height / g_ScreenScaleY;
 	g_TexturePageSize = 16;
@@ -252,26 +248,20 @@ int d3d_Init(RenderStructInit_t *pInit)
 
 	pDevice = 0;
 	pName = pInit->m_Mode.m_InternalName;
-#ifdef RENDERER_D3D
 	if(!pName[0]) goto Fallback;
-#else
-	if(pName[0])
-#endif
 	{
-		if((pTest = d3d_FindDevice(pName)) != 0)
-		{
 #ifdef RENDERER_D3D
+		if((pTest = d3d_FindDevice(pName)) != 0)
+#else
+		pTest = d3d_FindDevice(pName);
+		if(pTest)
+#endif
+		{
 			if(d3d_InitDevice(pTest, pInit))
 			{
 				pDevice = pTest;
 				goto Found;
 			}
-#else
-			if(d3d_InitDevice(pTest, pInit) && (pDevice = pTest))
-			{
-				goto Found;
-			}
-#endif
 			else
 			{
 				AddDebugMessage(1, "Can't initialize hardware device: %s", pName);
@@ -283,9 +273,7 @@ int d3d_Init(RenderStructInit_t *pInit)
 		}
 	}
 
-#ifdef RENDERER_D3D
 Fallback:
-#endif
 	for(pCur=g_DeviceList.m_pNext; pCur != &g_DeviceList; pCur=pCur->m_pNext)
 	{
 		pTest = (D3DDeviceNode*)pCur->m_pData;
@@ -296,7 +284,6 @@ Fallback:
 		}
 	}
 Found:
-
 	if(!pDevice)
 	{
 		d3d_Term();
@@ -308,12 +295,9 @@ Found:
 	strncpy(pInit->m_Mode.m_Description, pDevice->m_Description, 99);
 	AddDebugMessage(0, "Using Direct3D Device %s", pDevice->m_Name);
 
-#ifdef RENDERER_D3D
+	// The same seven variables in both renderers, equally spaced: d3d.ren 0x52b14..0x52b50, soft.ren 0x3b9b4..0x3b9f0.
 	g_bBilinearInitted = g_bDitherInitted = g_bMipmapBiasInitted =
 		g_bFogInitted = g_bGammaInitted = g_bWarbleScaleInitted = g_nFramesDrawn = 0;
-#else
-	g_FrameStat0 = g_FrameStat1 = g_FrameStat2 = g_FrameStat3 = g_FrameStat4 = g_FrameStat5 = g_FrameStat6 = 0;
-#endif
 
 	if(g_bRunWindowed || d3d_IsNullRenderOn())
 	{

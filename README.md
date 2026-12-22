@@ -25,17 +25,17 @@ original game data. That port has not started. This repository is the verified b
 | LithTech engine client (Client.exe) | `██████████████████████████████` 100.0% | 2,291 / 2,291 | 422,165 / 422,165 |
 | LithTech engine server (Server.dll) | `██████████████████████████████`  99.2% | 1,548 / 1,550 | 187,808 / 189,406 |
 | Direct3D renderer (d3d.ren) | `██████████████████████████████` 100.0% | 562 / 562 | 262,387 / 262,387 |
-| Software renderer (soft.ren) | `███████████████████████████░░░`  90.1% | 489 / 513 | 145,123 / 161,048 |
+| Software renderer (soft.ren) | `████████████████████████████░░`  93.1% | 495 / 513 | 150,002 / 161,048 |
 | Sound driver (softsnd.dll) | `██████████████████████████████` 100.0% | 187 / 187 | 19,952 / 19,952 |
 | Interactive music driver (ima.dll) | `██████████████████████████████` 100.0% | 85 / 85 | 6,847 / 6,847 |
 | Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `██████████████████████████████` 100.0% | — | 1,327,843 / 1,327,843 |
-| **LithTech engine, renderers and drivers** | `██████████████████████████████`  98.3% | 5,162 / 5,188 | 1,044,282 / 1,061,805 |
-| **Whole game (engine + game code)** | `██████████████████████████████`  99.3% | — | 2,372,125 / 2,389,648 |
+| **LithTech engine, renderers and drivers** | `██████████████████████████████`  98.8% | 5,168 / 5,188 | 1,049,161 / 1,061,805 |
+| **Whole game (engine + game code)** | `██████████████████████████████`  99.5% | — | 2,377,004 / 2,389,648 |
 
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
 - Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-12-21); CRT/MFC objects are not counted.
-- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 165 strict functions, 44,240 bytes.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 240 strict functions, 119,248 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 

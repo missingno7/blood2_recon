@@ -12,17 +12,15 @@ inline void CPolyRasterize::DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs
   int y=(int)ceil(pVert->m_Vec.y);
   if(y>g_ViewParams.m_Rect[1] && y<g_ViewParams.m_Rect[3]) {
    int offset=y*width+(int)pVert->m_Vec.x;
-   if(z<g_pZbuffer[offset]) {
+   uint32 *pZ=g_pZbuffer+offset;
+   if(z<*pZ) {
+    unsigned short *pDest=dest+offset;
+    int light=r_CalcShade(&pVert->rgb)>>3;
+    unsigned short *ours_lightPalette=(unsigned short*)palette+(light<<8);
     int u=(int)(pUVs[i].u*fw),v=(int)(pUVs[i].v*fh);
     uint8 texel=texture[g_TileRowOffsets[u]+lookupY[v]];
-    unsigned short *pDest=dest;
-    int ours_b = pVert->rgb.b;
-    int ours_r = pVert->rgb.r;
-    int ours_g = pVert->rgb.g;
-    int light=(uint8)(((ours_r+ours_g+ours_b)>>2)+32)>>3;
-    unsigned short *ours_lightPalette=(unsigned short*)palette+(light<<8);
-    g_pZbuffer[offset]=z;
-    pDest[offset]=ours_lightPalette[texel];
+    *pZ=z;
+    *pDest=ours_lightPalette[texel];
    }
   }
  }
@@ -247,13 +245,13 @@ void CPolyRasterize::DrawTrianglePerspective(_SWPOINT *pVerts)
  CPolyEdgePerspective *Left,*Right;
  int ours_middleIsLeft;
  if(nBottomForCompare>nMiddleForCompare) {
+  ours_middleIsLeft=0;
   Left=&TopToBottom;
   Right=&TopToMiddle;
-  ours_middleIsLeft=0;
  } else {
+  ours_middleIsLeft=1;
   Left=&TopToMiddle;
   Right=&TopToBottom;
-  ours_middleIsLeft=1;
  }
  lightPalette=(unsigned short*)palette+(pVerts[nTop].light<<8);
  int Height=TopToMiddle.Height;
@@ -331,8 +329,7 @@ inline void CPolyRasterize::DrawScanLineAffineStipple(CGradientsAffine const &Gr
     *pZ=Z;
     *pDest=c;
    }
-   Width--;
-   Z+=dZdX; pDest++; pZ++; x++;
+   Z+=dZdX; pDest++; Width--; pZ++; x++;
    U+=dUdX; V+=dVdX;
   }
   if(stipple.IsPointOn(x) && Z<*pZ) {
