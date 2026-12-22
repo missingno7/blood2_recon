@@ -28,7 +28,7 @@ struct OursModelNode;
 // The two DVectors are used only when the associated ModelNode has flag bit 4: the interpolated scale (diagonal) and
 // translation of an additional matrix (the engine copy's view has the same DVector pair at +0x10 / +0x1c). Member
 // access, not a float array, is what the native -Qip scheduling regions of model_CreateTransforms2 require.
-struct OursModelAnimNode
+struct AnimNode_t
 {
     OursModelNode *modelNode;            // +0x00
     uint8 unknown04[0x0c];               // +0x04
@@ -36,7 +36,7 @@ struct OursModelAnimNode
     DVector nodeTranslation;             // +0x1c
     OursModelAnimFrame *frames;          // +0x28
     uint32 unknown2c;                    // +0x2c
-    OursModelAnimNode *children;         // +0x30; children are 0x34 bytes apart
+    AnimNode_t *children;         // +0x30; children are 0x34 bytes apart
 };
 
 // OURS: the target reads only these fields from the associated model-node object (SDK 24.2a: child count +0x04,
@@ -59,21 +59,21 @@ struct OursModelNode
 // OURS: the 0x74-byte ModelAnim view evidenced by the inline root record.
 // The root record starts at +0x40; its frame and child pointers are consequently
 // at +0x68 and +0x70.
-struct OursModelAnim
+struct ModelAnim
 {
     uint8 unknown00[0x40];
-    OursModelAnimNode root;
+    AnimNode_t root;
 };
 
 // OURS: compile-time layout checks for the measured B2 frame/node records.
 typedef char OursAssert_FrameSize[(sizeof(OursModelAnimFrame) == 0x1c) ? 1 : -1];
-typedef char OursAssert_NodeSize[(sizeof(OursModelAnimNode) == 0x34) ? 1 : -1];
-typedef char OursAssert_RootOffset[(offsetof(OursModelAnim, root) == 0x40) ? 1 : -1];
-typedef char OursAssert_AnimSize[(sizeof(OursModelAnim) == 0x74) ? 1 : -1];
+typedef char OursAssert_NodeSize[(sizeof(AnimNode_t) == 0x34) ? 1 : -1];
+typedef char OursAssert_RootOffset[(offsetof(ModelAnim, root) == 0x40) ? 1 : -1];
+typedef char OursAssert_AnimSize[(sizeof(ModelAnim) == 0x74) ? 1 : -1];
 typedef char OursAssert_RootFramesOffset[
-    (offsetof(OursModelAnim, root) + offsetof(OursModelAnimNode, frames) == 0x68) ? 1 : -1];
+    (offsetof(ModelAnim, root) + offsetof(AnimNode_t, frames) == 0x68) ? 1 : -1];
 typedef char OursAssert_RootChildrenOffset[
-    (offsetof(OursModelAnim, root) + offsetof(OursModelAnimNode, children) == 0x70) ? 1 : -1];
+    (offsetof(ModelAnim, root) + offsetof(AnimNode_t, children) == 0x70) ? 1 : -1];
 
 typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
 
@@ -130,13 +130,13 @@ inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 }
 
 // BINARY_DECOMPILED, RVA 0x3e2d0 (Shogo name model_RecurseAndCreateTransforms(AnimNode_t*, AnimNode_t*, DMatrix*,
-// DMatrix*), a static recursive routine; ours_BlendAnimNode is OURS). Its function-local statics follow the Shogo
+// DMatrix*), a static recursive routine; model_RecurseAndCreateTransforms is OURS). Its function-local statics follow the Shogo
 // symbols mTemp, pKey1, pKey2, quat, scale, shift (B2 0x54f30..0x54f9f); the two DVector statics carry the guard bits
 // 1 and 2 of 0x54f2c that native tests at entry (ICL -Qvc5 guard byte). B2's quat is a plain float[4] (no guard
 // bit). Statement order as the Shogo debug body: keys, slerp, conversion, interpolated translation, parent * local
 // into the saved output slot, children, then the post-order scale/shift composition. Returns the first unused
 // matrix slot after this node and every descendant (each matrix occupies 0x40 bytes).
-static inline OursMatrix4 *ours_BlendAnimNode(OursModelAnimNode *a, OursModelAnimNode *b,
+static inline OursMatrix4 *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_t *b,
                                              OursMatrix4 *parent, OursMatrix4 *dest)
 {
     static OursMatrix4 mTemp;
@@ -161,7 +161,7 @@ static inline OursMatrix4 *ours_BlendAnimNode(OursModelAnimNode *a, OursModelAni
 
     for (i = 0; i < a->modelNode->childCount; i++)
     {
-        dest = ours_BlendAnimNode(&a->children[i], &b->children[i], current, dest);
+        dest = model_RecurseAndCreateTransforms(&a->children[i], &b->children[i], current, dest);
     }
 
     if (a->modelNode->flags & 4)
@@ -186,7 +186,7 @@ static inline OursMatrix4 *ours_BlendAnimNode(OursModelAnimNode *a, OursModelAni
 // copy is Client.exe 0x37870): the identity-parent variant. Unreferenced in the renderer, so the original link dropped
 // it (no code in B2.1 d3d.ren), but it is compiled here: its .data1 packet is the pool bytes at 0x592b0..0x592d3
 // (SDK 0x4f190), and it fixes the SDK 24.2a .bss order of the unit statics (percent, pKey2, keys, pKey1, ...).
-void model_CreateTransforms(void *pModel, OursModelAnim *pAnim1, OursModelAnim *pAnim2,
+void model_CreateTransforms(void *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
                             uint32 iKey1, uint32 iKey2, float percent, OursMatrix4 *pTransforms)
 {
     OursMatrix4 mIdentity;
@@ -195,21 +195,21 @@ void model_CreateTransforms(void *pModel, OursModelAnim *pAnim1, OursModelAnim *
     g_iCreateTransformKeys[0] = iKey1;
     g_iCreateTransformKeys[1] = iKey2;
     g_CreateTransformPercent = percent;
-    ours_BlendAnimNode(&pAnim1->root, &pAnim2->root, &mIdentity, pTransforms);
+    model_RecurseAndCreateTransforms(&pAnim1->root, &pAnim2->root, &mIdentity, pTransforms);
 }
 
 // BINARY_DECOMPILED, RVA 0x3e710 (Shogo name model_CreateTransforms2(Model*, ModelAnim*, ModelAnim*, unsigned long,
-// unsigned long, float, DMatrix*, DMatrix*); ours_BlendModelPose and the const parent are the existing OURS link
+// unsigned long, float, DMatrix*, DMatrix*); model_CreateTransforms2 and the const parent are the existing OURS link
 // identity of its callers). The first argument is not read. It publishes the key pair and percent, then forms the
 // root and its subtree through the node routine (native expands that routine here).
-void ours_BlendModelPose(void *unreadFirstSlot, OursModelAnim *animA, OursModelAnim *animB,
+void model_CreateTransforms2(void *unreadFirstSlot, ModelAnim *animA, ModelAnim *animB,
                          uint32 frameA, uint32 frameB, float blend,
                          const OursMatrix4 *parent, OursMatrix4 *outputMatrices)
 {
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = blend;
-    ours_BlendAnimNode(&animA->root, &animB->root, (OursMatrix4 *)parent, outputMatrices);
+    model_RecurseAndCreateTransforms(&animA->root, &animB->root, (OursMatrix4 *)parent, outputMatrices);
 }
 
 // LT1 model_GetNodeTransform (Shogo Linux ELF model_GetNodeTransform__FP5ModelP9ModelAnimT1UlUlfUlP7DMatrixT7; engine
@@ -219,10 +219,10 @@ void ours_BlendModelPose(void *unreadFirstSlot, OursModelAnim *animA, OursModelA
 struct OursNodeAnimTable
 {
     uint8 unknown00[0x3c];
-    OursModelAnimNode **nodes;           // +0x3c
+    AnimNode_t **nodes;           // +0x3c
 };
 
-void model_GetNodeTransform(void *pModel, OursModelAnim *pAnimA, OursModelAnim *pAnimB,
+void model_GetNodeTransform(void *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             uint32 frameA, uint32 frameB, float fraction,
                             uint32 nodeIndex, OursMatrix4 *pInstanceMatrix,
                             OursMatrix4 *pOutputMatrix)
@@ -231,8 +231,8 @@ void model_GetNodeTransform(void *pModel, OursModelAnim *pAnimA, OursModelAnim *
     static OursModelAnimFrame *pKey2;
     static float quat[4];
     OursMatrix4 local;
-    OursModelAnimNode *nodeA;
-    OursModelAnimNode *nodeB;
+    AnimNode_t *nodeA;
+    AnimNode_t *nodeB;
     OursMatrix4 accumulated;
     OursMatrix4 composed;
 
@@ -278,8 +278,8 @@ void model_GetNodeTransform(void *pModel, OursModelAnim *pAnimA, OursModelAnim *
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
 
-        nodeA = (OursModelAnimNode *)nodeA->unknown2c;
-        nodeB = (OursModelAnimNode *)nodeB->unknown2c;
+        nodeA = (AnimNode_t *)nodeA->unknown2c;
+        nodeB = (AnimNode_t *)nodeB->unknown2c;
     }
 
     MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
@@ -290,8 +290,8 @@ void model_GetNodeTransform(void *pModel, OursModelAnim *pAnimA, OursModelAnim *
 // literals sit at 0x59344/0x59348 inside this unit's pool, right after the model_GetNodeTransform packet, and its loop
 // head carries the -O2 alignment pad (mov esi,esi at 0x3f2ae). Called through a plain stack entry from the model draw
 // unit.
-struct OursModelData;
-struct OursModelVertex
+struct Model;
+struct ModelVert_t
 {
     float position[3];                 // +0x00
     float baseU, baseV;                 // +0x0c
@@ -301,15 +301,15 @@ struct OursModelVertex
 };
 // OURS view of the model record's vertex array (+0x98): the typed member access gives native's base+index store
 // addressing; the byte-offset cast form did not.
-struct OursModelVertexTable { uint8 m_Unknown00[0x98]; OursModelVertex *m_pVertices; };
-typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : -1];
+struct OursModelVertexTable { uint8 m_Unknown00[0x98]; ModelVert_t *m_pVertices; };
+typedef char OursAssert_ModelVertexSize[(sizeof(ModelVert_t) == 0x1c) ? 1 : -1];
 
 // BINARY_GUIDED B2 +0x3f200 (364 bytes). The animation frame records and their
 // packed point buffers are represented by measured offsets, not guessed source
 // types. Each record supplies a three-byte-per-node frame stride and a word map
 // selecting the model vertex whose position is updated.
-void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
-                                    OursModelAnim *animB, uint32 frameA,
+void model_InterpolateDVertices(Model *model, ModelAnim *animA,
+                                    ModelAnim *animB, uint32 frameA,
                                     uint32 frameB, float blend)
 {
 #ifdef D3D_SDK242
@@ -323,7 +323,7 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
     int packed[3];
     uint8 *frameInfoA, *frameInfoB, *packedA, *packedB;
     WORD *vertexMap;
-    OursModelVertex *dst;
+    ModelVert_t *dst;
 
     for (node = 0; node < *(uint32 *)(modelBytes + 0x8c); node++)
     {

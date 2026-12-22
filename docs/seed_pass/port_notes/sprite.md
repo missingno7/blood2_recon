@@ -25,7 +25,7 @@
   - animation +0x12c;
   - frame +0x130 → `{SharedTexture*}`;
   - clipper poly +0x13c.
-- **Light:** the MainWorld light grid (+0x2c) and dynamic lights (`d3d_CalcLightAdd`).
+- **Light:** the MainWorld light grid (+0x2c) and dynamic lights (`r_CalcLightAdd`).
 - **Scene:** `g_GlobalLightScale` (SceneDesc +0x50, copied raw to 0x10052a34 each frame by `r_InitFrame`, native-read at 0x13ba4; that body is not strict)
   and the fog table (CoolFog sampler 0x12e60, which both bodies call).
 
@@ -56,7 +56,7 @@ edges of that world poly (HPOLY → world poly lookup).
 - **alpha** = object alpha (+0x33).
 - **Without FLAG_NOLIGHT (0x200):**
   - grid = the MainWorld light-grid sample at the sprite position (call 0xfde0 with MainWorld +0x2c), bytes b, g, r;
-  - add = `d3d_CalcLightAdd` (strict): dynamic lights, (2c − 255) × 0.7 × falloff;
+  - add = `r_CalcLightAdd` (strict): dynamic lights, (2c − 255) × 0.7 × falloff;
   - per channel: `c = clamp(obj.c × GlobalLightScale.c + grid.c + add.c, 0, 255)`, rounded.
   - **The light is additive:** the object colour is not modulated by the grid.
 - **With FLAG_NOLIGHT:** `c = round(obj.c × GlobalLightScale.c)`, not clamped.

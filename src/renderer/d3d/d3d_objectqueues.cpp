@@ -26,7 +26,7 @@ struct QWorldBsp	{ uint32 m_Unknown00[19]; QWorldPoly **m_Polies; uint32 m_nPoli
 #define SURF_TRANSLUCENT	(1<<3)		// (ours: the surface flag that sends a world model to the translucent list)
 
 extern int			g_CV_DrawLineSystems;	// 0x1004e184 "DrawLineSystems"
-extern DLink		g_LineSystemList;		// 0x100536c0
+extern DLink		g_LineSystems;		// 0x100536c0
 
 void d3d_SpritePreFrame()
 {
@@ -98,7 +98,7 @@ void d3d_ProcessPolyGrid(LTObject *pObject)
 
 void d3d_LineSystemPreFrame()
 {
-	dl_TieOff(&g_LineSystemList);
+	dl_TieOff(&g_LineSystems);
 }
 
 void d3d_ProcessLineSystem(LTObject *pObject)
@@ -111,7 +111,7 @@ void d3d_ProcessLineSystem(LTObject *pObject)
 	pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
 	pLink->m_pObject = pObject;
 	pLink->m_Link.m_pData = pLink;
-	dl_Insert(&g_LineSystemList, &pLink->m_Link);
+	dl_Insert(&g_LineSystems, &pLink->m_Link);
 }
 
 void d3d_ProcessModel(LTObject *pObject)
@@ -121,7 +121,7 @@ void d3d_ProcessModel(LTObject *pObject)
 
 	if(g_CV_DrawModels && *(void **)((uint8 *)pObject + 0x140))
 	{
-		pList = (pObject->m_ColorA == 255) ? &g_SolidModelList : &g_TranslucentModelList;
+		pList = (pObject->m_ColorA == 255) ? &g_SolidModels : &g_TranslucentModels;
 
 		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
 		pLink->m_pObject = pObject;

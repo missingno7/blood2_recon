@@ -2,7 +2,7 @@
 // variable table. One source for both renderers: d3d.ren 0x16430-0x1667b (ICL -O1 -Qip) and soft.ren
 // 0x4b40-0x4e0f (ICL -O2 -Qip). OURS: written from the binary, SIBLING_SOURCE_GUIDED by the LT2.2 Talon
 // sys/d3d/common_stuff unit (AVP2-Reconstructed: dalloc / dfree / dsi_ConsolePrint-AddDebugMessage /
-// d3d_CreateConsoleVariables / d3d_ReadConsoleVariables / string helpers in this order) back-evolved to the LT1
+// r_CreateConsoleVariables / r_ReadConsoleVariables / string helpers in this order) back-evolved to the LT1
 // form: a static table of console variables (the Talon unit uses ConVar objects with constructors) and the LT1
 // RenderStruct callbacks (verified ABI, docs/seed_pass/renderer.md). Names are Talon's where the function exists
 // there, else ours. See docs/seed_pass/renderer_avp2.md.
@@ -27,8 +27,8 @@ uint32 g_ScreenWidth, g_ScreenHeight;
 int g_ScreenScaleX, g_ScreenScaleY;
 int g_bScreen555; // OURS name; native DWORD 5-5-5 format result, initial0, set by common_init.
 
-// One renderer console variable: created with its default by d3d_CreateConsoleVariables, copied into the int or
-// float it is linked to by d3d_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).
+// One renderer console variable: created with its default by r_CreateConsoleVariables, copied into the int or
+// float it is linked to by r_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).
 struct RConVar
 {
 	char		*m_pName;
@@ -43,8 +43,8 @@ struct RConVar
 #endif
 
 extern RConVar g_ConVars[NUM_RCONVARS];
-extern int g_DebugLevel;			// d3d.ren 0x10052b68, soft.ren 0x1003ba08: AddDebugMessage threshold
-void d3d_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
+extern int g_CV_RenderDebug;			// d3d.ren 0x10052b68, soft.ren 0x1003ba08: AddDebugMessage threshold
+void r_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
 
 void *dalloc(unsigned long size)
 {
@@ -84,7 +84,7 @@ void AddDebugMessage(int level, const char *pMsg, ...)
 	char msg[256];
 	va_list marker;
 
-	if (level <= g_DebugLevel)
+	if (level <= g_CV_RenderDebug)
 	{
 		va_start(marker, pMsg);
 		vsprintf(msg, pMsg, marker);
@@ -93,7 +93,7 @@ void AddDebugMessage(int level, const char *pMsg, ...)
 	}
 }
 
-void d3d_CreateConsoleVariables()
+void r_CreateConsoleVariables()
 {
 	char str[256];
 	unsigned int i;
@@ -116,7 +116,7 @@ void d3d_CreateConsoleVariables()
 	}
 }
 
-void d3d_ReadConsoleVariables()
+void r_ReadConsoleVariables()
 {
 	unsigned int i;
 
@@ -128,9 +128,9 @@ void d3d_ReadConsoleVariables()
 			*g_ConVars[i].m_pFloatLink = g_pStruct->GetVarValueFloat(g_ConVars[i].m_hVar);
 	}
 
-	d3d_ReadExtraConsoleVariables();
+	r_ReadExtraConsoleVariables();
 	if (g_bFogDisabled)
-		g_FogEnableVar = 0;
+		g_CV_LightMap = 0;
 }
 
 void d3d_StrUpper(char *pStr)

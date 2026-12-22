@@ -19,10 +19,10 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct Node;
-struct OursQueueBsp { uint8 unknown00[0x44]; Node *root; };
+struct Node_t;
+struct OursQueueBsp { uint8 unknown00[0x44]; Node_t *root; };
 struct OursQueueWorldData { OursQueueBsp *current, *original; };
-struct OursQueueWorldModel
+struct WorldModelInstance_t
 {
     uint8 unknown00[0x33];
     uint8 alpha;
@@ -31,15 +31,15 @@ struct OursQueueWorldModel
     DMatrix transform;
     DMatrix backTransform;
 };
-struct OursWorldModelLink { DLink link; OursQueueWorldModel *object; };
-typedef char OursAssert_World[(offsetof(OursQueueWorldModel,world)==0x128)?1:-1];
-typedef char OursAssert_Transform[(offsetof(OursQueueWorldModel,transform)==0x12c)?1:-1];
+struct OursWorldModelLink { DLink link; WorldModelInstance_t *object; };
+typedef char OursAssert_World[(offsetof(WorldModelInstance_t,world)==0x128)?1:-1];
+typedef char OursAssert_Transform[(offsetof(WorldModelInstance_t,transform)==0x12c)?1:-1];
 typedef char OursAssert_Full[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
-typedef char OursAssert_BackTransform[(offsetof(OursQueueWorldModel,backTransform)==0x16c)?1:-1];
+typedef char OursAssert_BackTransform[(offsetof(WorldModelInstance_t,backTransform)==0x16c)?1:-1];
 struct SharedTexture;
 struct Surface;
-struct WorldPoly;
+struct WorldPoly_t;
 struct LightLink;
 
 struct PlaneView
@@ -62,19 +62,19 @@ struct DynamicLightView
 
 // SDK texture data is embedded in the node below, as in the panning-sky unit.
 
-typedef char NodeSizeCheck[(sizeof(Node)==0x34)?1:-1];
-typedef char WorldPolyVerticesCheck[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char NodeSizeCheck[(sizeof(Node_t)==0x34)?1:-1];
+typedef char WorldPolyVerticesCheck[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char SPolyVertexSizeCheck[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 
 #ifdef D3D_SDK242
 // SDK 24.2a: the tree expands the world bind and the texture unbind inline (0x2f020..0x2f1cf), the SDK form of the bind
-// d3d_panning_sky.cpp also expands (one texture node per SharedTexture, the RTexture at +0x18, the normal-stage scale
+// d3d_panning_sky.cpp also expands (one texture node per SharedTexture, the RTexture_t at +0x18, the normal-stage scale
 // pair). Views and names are ours.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Tex;
+    RTexture_t *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
@@ -234,7 +234,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 // and all three fit, as in the image. The vertex storage is this function's (native frame: it lies below the walk's
 // node stack, the clippers' arrays above); plain D3DTLVERTEX storage viewed as TLVertex, as the image has no
 // array-constructor call. The copy and UV-scale loops use the forms of the other world passes (u/v locals).
-inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
+inline void r_DrawTranslucentWorldPoly(WorldPoly_t *pPoly)
 {
 #ifdef D3D_SDK242
     // Shogo Mac r_DrawWMPoly constructs 40 TLVertex instances at 0x157f6c.
@@ -256,7 +256,7 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
         pDest->rgb.r = g_LightScaleMaps[0][pSource->m_Color[2]];
         pDest->rgb.g = g_LightScaleMaps[1][pSource->m_Color[1]];
         pDest->rgb.b = g_LightScaleMaps[2][pSource->m_Color[0]];
-        pDest->rgb.a = g_FrameByte_52a14;
+        pDest->rgb.a = g_GlobalAlpha;
 #ifdef D3D_SDK242
         pDest->SetTCoordsRaw(pSource->m_U, pSource->m_V);
 #else
@@ -312,17 +312,17 @@ inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
     }
 }
 
-// OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the original WorldBsp root at Node+0x44;
+// OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the original WorldBsp_t root at Node_t+0x44;
 // the walk is the solid drawer's (a node-pointer stack, sentinel nodes with low flag bits set). Each visible poly is
 // staged from its vertex list (the FixTJunc extra set when on), lit by the touching dynamic lights, clipped through
 // d3d_ClipPolygon, projected and drawn as a fan with the frame alpha. The caller supplies the mask in a register.
 // ICL propagates its value. The SDK list passes 0x3f in edx at 0x2dbb0+0x9df.
 // Shogo Mac r_RecurseAndDrawWM (0x158b74) writes the mask before initializing the node stack
 // and draws a visible node through r_DrawWMPoly (0x157f34).
-static void ours_DrawTranslucentWorldModelTree(Node *pNode, int clipMask)
+static void r_RecurseAndDrawWM(Node_t *pNode, int clipMask)
 {
-    Node *nodeStack[1000];
-    Node **pStack;
+    Node_t *nodeStack[1000];
+    Node_t **pStack;
 
 #ifdef D3D_SDK242
     g_ClipMask = clipMask;
@@ -345,7 +345,7 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int clipMask)
         if(pNode->m_pPoly && !(pNode->m_pPoly->m_pSurface->m_Flags & 4))
             r_DrawTranslucentWorldPoly(pNode->m_pPoly);
 #else
-        WorldPoly *pPoly = pNode->m_pPoly;
+        WorldPoly_t *pPoly = pNode->m_pPoly;
         if(pPoly && !(pPoly->m_pSurface->m_Flags & 4))
             r_DrawTranslucentWorldPoly(pPoly);
 #endif
@@ -367,10 +367,10 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
 // OURS name and inferred per-object boundary, analogous to Shogo r_DrawSolidWorldModel.
 // SDK 0x2dbb0 saves the view at esp+0x40 and full transform at esp, then passes
 // the original BSP root and all six clip flags to the tree at 0x2e5c5.
-static inline void ours_DrawTranslucentWorldModel(OursQueueWorldModel *object)
+static inline void ours_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 {
     ViewParams *pParams = &g_ViewParams;
-    g_FrameByte_52a14 = object->alpha;
+    g_GlobalAlpha = object->alpha;
     DMatrix savedView = pParams->m_mView;
     DMatrix savedFull = pParams->m_FullTransform;
     // MatMul's destination must not alias its inputs. Saved view is required
@@ -378,7 +378,7 @@ static inline void ours_DrawTranslucentWorldModel(OursQueueWorldModel *object)
     MatMul(&pParams->m_mView, &savedView, &object->transform);
     MatMul(&pParams->m_FullTransform,
            &pParams->m_DeviceTimesProjection, &pParams->m_mView);
-    ours_DrawTranslucentWorldModelTree(object->world->original->root, 0x3f);
+    r_RecurseAndDrawWM(object->world->original->root, 0x3f);
     pParams->m_mView = savedView;
     pParams->m_FullTransform = savedFull;
 }
@@ -392,14 +392,14 @@ static inline void ours_DrawTranslucentWorldModel(OursQueueWorldModel *object)
 // view/full restores, bank free and final dl_TieOff. Retail's second product is spelled directly in the released
 // MatMul equation order below: this reproduces its CSE split and complete native code; the original call/macro
 // boundary remains uncertain.
-static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
+static void r_DrawWorldModelList(DLink *pList, int unused)
 {
 #ifndef D3D_SDK242
     (void)unused;
     ViewParams *pParams = &g_ViewParams;
     DLink *link, *next;
     OursWorldModelLink *entry;
-    OursQueueWorldModel *object;
+    WorldModelInstance_t *object;
     DMatrix savedView, savedFull;
     link = pList->m_pNext;
     while(link != pList)
@@ -407,7 +407,7 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
         next = link->m_pNext;
         entry = (OursWorldModelLink *)link->m_pData;
         object = entry->object;
-        g_FrameByte_52a14 = object->alpha;
+        g_GlobalAlpha = object->alpha;
         savedView = pParams->m_mView;
         savedFull = pParams->m_FullTransform;
         // MatMul's destination must not alias its inputs. Saved view is required
@@ -433,7 +433,7 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
         (pParams->m_FullTransform).m[1][3] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][3];
         (pParams->m_FullTransform).m[2][3] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][3];
         (pParams->m_FullTransform).m[3][3] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][3];
-        ours_DrawTranslucentWorldModelTree(object->world->original->root, 0x3f);
+        r_RecurseAndDrawWM(object->world->original->root, 0x3f);
         ours_RestoreViewTransforms(&savedView, &savedFull);
         sb_Free(&g_ObjectBank, entry);
         link = next;
@@ -446,7 +446,7 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
     {
         DLink *next = link->m_pNext;
         OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
-        OursQueueWorldModel *object = entry->object;
+        WorldModelInstance_t *object = entry->object;
         ours_DrawTranslucentWorldModel(object);
         sb_Free(&g_ObjectBank, entry);
         link = next;
@@ -463,9 +463,9 @@ void r_EndDrawWorld(int mode);
 // viewpoint. The SDK routing copy only contributes the plane tolerance at 0x1004ef98.
 void r_RecurseAndRouteWorldPolies(OursQueueBsp *pBsp, DVector *pViewPos, uint32 clipMask)
 {
-    Node *nodeStack[1000];
-    Node **pStack;
-    Node *pNode;
+    Node_t *nodeStack[1000];
+    Node_t **pStack;
+    Node_t *pNode;
     g_ClipMask = clipMask;
 #else
 // Draws a solid world model's BSP from the view position (in the model's space): every node whose plane faces
@@ -474,11 +474,11 @@ void r_RecurseAndRouteWorldPolies(OursQueueBsp *pBsp, DVector *pViewPos, uint32 
 // constant packet (1.0 of MatVMul_H, the 0.0001 plane threshold; .data1 0x10059028) between the tree's and the
 // solid drawer's in the image. It computes the view position itself (MatVMul_H, the address kept in a register as
 // in native) and sets the clip mask between fetching the original BSP and reading its root.
-void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
+void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 {
-    Node *nodeStack[1000];
-    Node **pStack;
-    Node *pNode;
+    Node_t *nodeStack[1000];
+    Node_t **pStack;
+    Node_t *pNode;
     OursQueueBsp *pBsp;
     DVector vViewPos, *pViewPos = &vViewPos;
 
@@ -501,7 +501,7 @@ void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
         if(pPlane->m_Normal.x * pViewPos->x + pPlane->m_Normal.y * pViewPos->y +
             pPlane->m_Normal.z * pViewPos->z - pPlane->m_Dist > 0.0001f && pNode->m_pPoly)
         {
-            WorldPoly *pPoly = pNode->m_pPoly;
+            WorldPoly_t *pPoly = pNode->m_pPoly;
             ++g_nWorldPoliesProcessed;
 
             uint32 flags = pPoly->m_pSurface->m_Flags;
@@ -531,7 +531,7 @@ void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
 // the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams pointer) and the view restored afterwards.
 #ifdef D3D_SDK242
 // SDK operations follow Shogo Mac r_DrawSolidWorldModel at 0x159184.
-static inline void d3d_DrawSolidWorldModel(OursQueueWorldModel *pWorldModel)
+static inline void d3d_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 {
     ViewParams *pParams=&g_ViewParams;
     DMatrix mSavedView, mSavedFullTransform;
@@ -555,7 +555,7 @@ void d3d_DrawSolidWorldModels()
 {
     DLink *pLink, *pNext;
     OursWorldModelLink *pEntry;
-    OursQueueWorldModel *pWorldModel;
+    WorldModelInstance_t *pWorldModel;
 #ifndef D3D_SDK242
     ViewParams *pParams = &g_ViewParams;
     DMatrix mSavedView, mSavedFullTransform;
@@ -577,7 +577,7 @@ void d3d_DrawSolidWorldModels()
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
 
         r_StartDrawWorld(0);
-        ours_DrawSolidWorldModelTree(pWorldModel);
+        r_DrawSolidWorldModel(pWorldModel);
         r_EndDrawWorld(0);
 
         ours_RestoreViewTransforms(&mSavedView, &mSavedFullTransform);
@@ -591,6 +591,6 @@ void d3d_DrawSolidWorldModels()
 
 void d3d_DrawTranslucentWorldModels()
 {
-    ours_DrawTranslucentWorldModelsList(&g_TranslucentWorldModelList, 1);
+    r_DrawWorldModelList(&g_TranslucentWorldModelList, 1);
 }
 

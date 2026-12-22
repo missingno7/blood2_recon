@@ -251,7 +251,7 @@
    "evidence": {
     "examples": [
      {
-      "function": "ours_DrawTranslucentWorldModelsList",
+      "function": "r_DrawWorldModelList",
       "image": "d3d.ren",
       "ref": "receipt insights"
      }
@@ -532,7 +532,7 @@
    "evidence": {
     "examples": [
      {
-      "function": "ours_DrawTranslucentWorldModelTree",
+      "function": "r_RecurseAndDrawWM",
       "image": "d3d.ren",
       "ref": "receipt insights"
      }

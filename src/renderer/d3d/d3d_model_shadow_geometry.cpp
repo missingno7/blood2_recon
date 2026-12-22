@@ -14,7 +14,7 @@
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
-struct OursModelData;
+struct Model;
 struct OursShadowFace
 {
     WORD vertex[3];
@@ -198,7 +198,7 @@ static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, u
 
 // B2 0x6d10: the shadow of the current model, its faces clipped against the planes the classifier leaves active and
 // drawn as a triangle list from a 1,500-vertex stack batch.
-void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
+void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
 {
     TLVertex batch[1500];
     TLVertex *pBatch, *pBatchEnd, *pVerts;
@@ -213,19 +213,19 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
     float rz[3];
     DVector pt0, pt1, pt2;
 
-    vertexMap = (TLVertex **)ours_ModelBuffer94B;
-    pFace = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) + ours_ModelFrame * 2;
-    pFaceEnd = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) +
-        *(uint32 *)((uint8 *)ours_ModelCurrentData + 0xa0);
+    vertexMap = (TLVertex **)g_PseudoIndices;
+    pFace = (OursShadowFace *)(*(void **)((uint8 *)g_pModel + 0xa4)) + g_LodNum * 2;
+    pFaceEnd = (OursShadowFace *)(*(void **)((uint8 *)g_pModel + 0xa4)) +
+        *(uint32 *)((uint8 *)g_pModel + 0xa0);
     nFaces = pFaceEnd - pFace;
-    bias = 0.0f - ours_ShadowZRange4e108;
+    bias = 0.0f - g_CV_ShadowZRange;
     pBatchEnd = &batch[1500];
     pBatch = batch;
-    biasStep = ours_ShadowZRange4e108 / ((nFaces * 3) >> 2);
+    biasStep = g_CV_ShadowZRange / ((nFaces * 3) >> 2);
 
     for (; nFaces--; ++pFace)
     {
-        if((signed char)ours_ModelNodeVisibility[pFace->visibilityIndex09])
+        if((signed char)g_VisibleNodes[pFace->visibilityIndex09])
         {
             v[0] = vertexMap[pFace->vertex[2]];
             v[1] = vertexMap[pFace->vertex[1]];

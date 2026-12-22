@@ -9,11 +9,11 @@
 #include "r_object.h"
 #include "r_world_bsp.h"
 #include "r_world.h"
-struct Node;
+struct Node_t;
 struct FastNode;
 struct LeafList;
 struct UserPortal_t;
-struct WorldPoly;
+struct WorldPoly_t;
 struct Plane;
 struct TagDLink
 {
@@ -22,13 +22,13 @@ struct TagDLink
     void *m_pData; // OURS: DLink-compatible field at +8.
 };
 
-struct Leaf // OURS: partial leaf layout; offsets follow engine wave 4.
+struct Leaf_t // OURS: partial leaf layout; offsets follow engine wave 4.
 {
     DVector m_Center;
     float m_Radius;
     LeafList *m_pLeafLists;
     TagDLink m_ObjectList;
-    WorldPoly **m_ppPolies;
+    WorldPoly_t **m_ppPolies;
     WORD m_nPolies;
     WORD m_FrameCode; // Renderer observation +0x26.
     uint32 m_Unknown28;
@@ -41,7 +41,7 @@ struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by 
     void *m_pWorldBounds;
     void *m_pWorldData;
     void (*m_ObjectCallback)(LTObject *, uint32);
-    void (*m_LeafCallback)(Leaf *, uint32);
+    void (*m_LeafCallback)(Leaf_t *, uint32);
     void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
     int (*m_PortalTest)(UserPortal_t *);
     uint32 m_UserData;
@@ -69,16 +69,16 @@ struct UserPortal_t
 struct FastNode
 {
     TagDLink m_Objects;
-    Node *m_pNode;
+    Node_t *m_pNode;
     FastNode *m_Sides[2];
 };
 // Layout checks validate assumptions without contributing executable code.
 #include <stddef.h>
-typedef char TagCheckLeafSize[sizeof(Leaf) == 0x30 ? 1 : -1];
-typedef char TagCheckNodeSize[sizeof(Node) == 0x34 ? 1 : -1];
+typedef char TagCheckLeafSize[sizeof(Leaf_t) == 0x30 ? 1 : -1];
+typedef char TagCheckNodeSize[sizeof(Node_t) == 0x34 ? 1 : -1];
 typedef char TagCheckFastNodeSize[sizeof(FastNode) == 0x18 ? 1 : -1];
 typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
-typedef char TagCheckLeafPolies[offsetof(Leaf, m_ppPolies) == 0x20 ? 1 : -1];
+typedef char TagCheckLeafPolies[offsetof(Leaf_t, m_ppPolies) == 0x20 ? 1 : -1];
 typedef char TagCheckObjectRadius[offsetof(LTObject, m_Radius) == 0x60 ? 1 : -1];
 typedef char TagCheckContextFrame[offsetof(TagDrawContext, m_FrameCode) == 0x1c ? 1 : -1];
 extern uint32 g_VisibilityBitIndex; // D3D +0x54fe8.
@@ -211,29 +211,29 @@ void r_RenderWorldBlocks(TagDrawContext *pContext)
 #endif
     g_pTagDrawContext = pContext;
     LTObject **pObjectBuffer = objectScratch;
-    if (pContext->m_pWorldBounds && ((Leaf *)pContext->m_pWorldBounds)->m_nLeafLists > 0)
+    if (pContext->m_pWorldBounds && ((Leaf_t *)pContext->m_pWorldBounds)->m_nLeafLists > 0)
     {
-        for (uint32 i = 0; i < ((Leaf *)pContext->m_pWorldBounds)->m_nLeafLists; ++i)
+        for (uint32 i = 0; i < ((Leaf_t *)pContext->m_pWorldBounds)->m_nLeafLists; ++i)
         {
-            LeafList *pList = &((Leaf *)pContext->m_pWorldBounds)->m_pLeafLists[i];
+            LeafList *pList = &((Leaf_t *)pContext->m_pWorldBounds)->m_pLeafLists[i];
             if (i != 0)
             {
-                UserPortal_t *pPortal = &((WorldBsp *)pContext->m_pWorldData)->m_pPortals[pList->m_PortalID];
+                UserPortal_t *pPortal = &((WorldBsp_t *)pContext->m_pWorldData)->m_pPortals[pList->m_PortalID];
                 if (!(pPortal->m_Flags & 1) || !pContext->m_PortalTest(pPortal))
                     continue;
             }
             g_VisibilityBits = pList->m_pList;
             g_VisibilityBitIndex = 0;
-            r_WalkVisibleFastNode(((WorldBsp *)pContext->m_pWorldData)->m_pFastRoot, pObjectBuffer, 0);
+            r_WalkVisibleFastNode(((WorldBsp_t *)pContext->m_pWorldData)->m_pFastRoot, pObjectBuffer, 0);
         }
     }
     else
     {
-        for (uint32 i = 0; i < ((WorldBsp *)pContext->m_pWorldData)->m_nFastNodes; ++i)
+        for (uint32 i = 0; i < ((WorldBsp_t *)pContext->m_pWorldData)->m_nFastNodes; ++i)
         {
             ppObjects = pObjectBuffer;
             count = 0;
-            ((void (*)(TagDLink *, LTObject ***, int *))pContext->m_AddObjects)(&((WorldBsp *)pContext->m_pWorldData)->m_pFastNodes[i].m_Objects,
+            ((void (*)(TagDLink *, LTObject ***, int *))pContext->m_AddObjects)(&((WorldBsp_t *)pContext->m_pWorldData)->m_pFastNodes[i].m_Objects,
                                   &ppObjects, &count);
             for (int j = 0; j < (int)count; ++j)
 #ifdef RENDERER_SOFT
@@ -247,4 +247,4 @@ void r_RenderWorldBlocks(TagDrawContext *pContext)
 }
 
 void DummyIterateObject(LTObject *pObject, uint32 userData) {}
-void DummyIterateLeaf(Leaf *pLeaf, uint32 userData) {}
+void DummyIterateLeaf(Leaf_t *pLeaf, uint32 userData) {}

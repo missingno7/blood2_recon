@@ -119,7 +119,7 @@ For each world model:
   - then, per vertex with |v − L|² < r², add `(c − (255 − c)) × (1 − |v − L| / r)` per channel. The value is
     truncated (FISTP with round-to-zero) and clamped to 0..255.
 - **The (2c − 255) form is the LT1 light-colour convention:**
-  - the strict `d3d_CalcLightAdd` (3d_ops.cpp:55) uses the same `c - (255 - c)` with an extra 0.7 for objects;
+  - the strict `r_CalcLightAdd` (3d_ops.cpp:55) uses the same `c - (255 - c)` with an extra 0.7 for objects;
   - native: fsubr 255 / fsubp at 0x339e8 (translucent world models), 0x9099 (world Gouraud) and 0x37969 (the
     dynamic-lightmap unit).
   - So a light colour of 128 adds almost nothing, and colours below 128 **darken**.

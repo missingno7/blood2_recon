@@ -91,7 +91,7 @@ void CPolyRasterize::SetDestBuffer(unsigned short *pixels,int w,int h,int p) {
  width=w;height=h;pitch=p;dest=pixels;
 }
 void CPolyRasterize::SetTexture(SoftTextureRef *info) {
- SoftTexture *pTexture=info->m_pTexture;
+ SoftTexture_t *pTexture=info->m_pTexture;
  SoftMip *pMip=&pTexture->m_Mips[info->m_MipLevel];
  texture=pMip->m_pData;
  textureWidth=pMip->m_Width;

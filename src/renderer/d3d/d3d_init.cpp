@@ -11,7 +11,7 @@
 // Direct3D3 device objects (an IDirect3DViewport3 with a black background material, the back buffer's colour control;
 // six COM objects released by d3d_FreeDevice), the caps kept in one global struct, the four LT1 console commands of
 // RenderCommand, no DDERR_SURFACELOST recovery in End3D, DBOOL (char) IsIn3D. Compiled -O2 -Qip (inline strcmp).
-// Version deltas measured on the SDK 24.2a oracle (D3D_SDK242): its RenderContext is 0x434 bytes with a member at
+// Version deltas measured on the SDK 24.2a oracle (D3D_SDK242): its RenderContext_t is 0x434 bytes with a member at
 // +0x10 that CreateContext sets to 1, SetDefaultRenderStates has no D3DTSS_TEXCOORDINDEX stage set-up, InitDevice
 // computes the cooperative level in a local and sets the one-pass lightmap stage without validating it
 // (docs/seed_pass/renderer_phase3.md).
@@ -23,12 +23,12 @@
 
 // The renderer context (CreateContext dalloc_z's 0x430 bytes; docs/seed_pass/renderer.md A06: the world at +8, the
 // frame code word 0xffff at +0xc; the rest is not typed yet).
-struct RenderContextInit
+struct RenderContextInit_t
 {
 	void		*m_pMainWorld;
 };
 
-struct RenderContext
+struct RenderContext_t
 {
 	uint32		m_Unknown00[2];
 	void		*m_pMainWorld;			// +0x08
@@ -57,8 +57,8 @@ void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
 void	d3d_TermPolyDrawPools();			// 0x1001a350
 void	d3d_TermObjectModules();			// 0x10029d40
-int		d3d_PageInLightmaps(RenderContext *pContext);	// 0x10036c30
-void	d3d_FreeLightmapPages(RenderContext *pContext);	// 0x10037670
+int		d3d_PageInLightmaps(RenderContext_t *pContext);	// 0x10036c30
+void	d3d_FreeLightmapPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
 int		d3d_InitTextures();					// 0x100225c0 (d3d_texture)
 
@@ -182,7 +182,7 @@ void d3d_SetDefaultRenderStates()
 	SETRS(D3DRENDERSTATE_WRAPU, FALSE);
 	SETRS(D3DRENDERSTATE_WRAPV, FALSE);
 	SETRS(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);
-	SETRS(D3DRENDERSTATE_MIPMAPLODBIAS, g_MipMapBias);
+	SETRS(D3DRENDERSTATE_MIPMAPLODBIAS, g_CV_MipmapBias);
 			}
 
 HRESULT WINAPI d3d_EnumZBufferFormatsCallback(LPDDPIXELFORMAT pFormat, LPVOID pUser)
@@ -252,7 +252,7 @@ void d3d_CheckSpecialCards()
 	}
 }
 
-void d3d_DeleteContext(RenderContext *pContext)
+void d3d_DeleteContext(RenderContext_t *pContext)
 {
 	if(pContext)
 {
@@ -372,11 +372,11 @@ int d3d_InitFrameStuff()
 	return 1;
 }
 
-RenderContext* d3d_CreateContext(RenderContextInit *pInit)
+RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 {
-	RenderContext *pContext;
+	RenderContext_t *pContext;
 
-	pContext = (RenderContext*)dalloc_z(sizeof(RenderContext));
+	pContext = (RenderContext_t*)dalloc_z(sizeof(RenderContext_t));
 	if(!pContext)
 		return 0;
 
@@ -404,7 +404,7 @@ RenderContext* d3d_CreateContext(RenderContextInit *pInit)
 // primary plus an offscreen render target, four cleared frames, the Z buffer in the first format the enumeration
 // offers, the device, an IDirect3DViewport3 with a black background material, the caps, the default render states
 // and the lightmapping mode.
-int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit *pInit)
+int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	{
 	GUID deviceGuid;
 	LPDIRECTDRAW pDD;

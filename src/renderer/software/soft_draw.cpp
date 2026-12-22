@@ -51,7 +51,7 @@ void r_SoftwareDraw();
 extern uint32 g_dwScreenWidthFixed;
 extern uint32 *g_ZBuffer;
 extern int g_ZBufferPitch, g_ZPitch; // OURS: g_ZBufferPitch names the device pitch source.
-int d3d_RenderScene(SceneDesc *scene)
+int d3d_RenderScene(SceneDesc_t *scene)
 {
  TLVertex vertices[300];
  DDSURFACEDESC2 surface;

@@ -4,27 +4,27 @@
 #include "r_common.h"
 
 struct FastNode;
-struct Leaf;
-struct Node;
+struct Leaf_t;
+struct Node_t;
 struct UserPortal_t;
-struct WorldPoly;
+struct WorldPoly_t;
 
 // OURS: renderer-visible world BSP fields. The engine's serialization
 // and the renderer's root/leaf/poly loads establish the offsets.
-struct WorldBsp
+struct WorldBsp_t
 {
     uint8 m_Unknown00[0x18];
     FastNode *m_pFastNodes;           // +0x18
     uint32 m_nFastNodes;              // +0x1c
     uint8 m_Unknown20[0xc];
     uint32 m_nLeafLists;              // +0x2c
-    Leaf *m_pLeaves;                  // +0x30
+    Leaf_t *m_pLeaves;                  // +0x30
     uint32 m_nLeaves;                 // +0x34
     uint8 m_Unknown38[8];
     uint32 m_nLeafListData;           // +0x40
-    Node *m_pDrawRoot;                // +0x44
+    Node_t *m_pDrawRoot;                // +0x44
     FastNode *m_pFastRoot;            // +0x48
-    WorldPoly **m_ppPolies;           // +0x4c
+    WorldPoly_t **m_ppPolies;           // +0x4c
     uint32 m_nPolies;                 // +0x50
     uint8 m_Unknown54[8];
     UserPortal_t *m_pPortals;         // +0x5c

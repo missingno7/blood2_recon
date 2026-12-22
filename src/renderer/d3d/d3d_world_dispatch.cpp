@@ -27,9 +27,9 @@ WorldLMVertex *g_pWorldLMClipVerts; // B2 +54f10, points into dispatcher scratch
 float g_NormalTextureUScale,g_NormalTextureVScale;
 #else
 extern int d3d_IsTextureFullbrite(SharedTexture *,uint32);
-extern int r_ReallyDrawSinglePassLMPoly(WorldPoly *);
-extern int r_DrawFullbriteBasePoly(WorldPoly *);
-extern int r_DrawSinglePassPanningPoly(WorldPoly *);
+extern int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *);
+extern int r_DrawFullbriteBasePoly(WorldPoly_t *);
+extern int r_DrawSinglePassPanningPoly(WorldPoly_t *);
 #endif
 struct QueuedObject;
 float g_PanningSkyUScale,g_PanningSkyVScale,g_PanningSkyUOffset,g_PanningSkyVOffset;
@@ -55,7 +55,7 @@ int d3d_BindWorldTexture(SharedTexture *shared,int stage)
     RTextureNode *node=shared->m_pRenderData;
     if (!node) node=d3d_LoadTexture(shared);
     if (!node) return 0;
-    RTexture *tex=&node->m_Tex;
+    RTexture_t *tex=&node->m_Tex;
     if (g_pBoundTextures[stage]==tex) return 1;
     DLink *link=&node->m_Link;
     g_pBoundTextures[stage]=tex;
@@ -82,7 +82,7 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
 }
 #endif
 
-void r_QueueLMSinglePass(WorldPoly *poly)
+void r_QueueLMSinglePass(WorldPoly_t *poly)
 {
     // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
     // neither allocation is checked.
@@ -134,15 +134,15 @@ void r_UnsetSinglePassLMStates()
 // B2 0x3da30. Its two stage binds expand the world-texture bind that the cached and panning passes also
 // expand (d3d_world_cached.cpp, d3d_panning_sky.cpp); B2's out-of-line d3d_BindWorldTexture (0xae40) is
 // its own file, d3d_bind_world_texture.cpp. Helper and local names are OURS.
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(BYTE)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *tex)
+inline void r_SetCurrentTexture(RTexture_t *tex)
 {
     g_pBoundTextures[tex->m_Stage]=tex;
     if (tex->m_FrameCode!=g_CurFrameCode) {
@@ -159,13 +159,13 @@ inline void r_SetCurrentTexture(RTexture *tex)
 }
 inline int r_BindCachedTexture(SharedTexture *shared, int stage)
 {
-    RTexture *tex, *head=shared->m_pRenderData;
+    RTexture_t *tex, *head=shared->m_pRenderData;
     if (head && (tex=r_FindStageTexture(head,stage))) {
         if (g_pBoundTextures[stage]==tex) return 1;
     } else {
         tex=shared->m_pRenderData;
         if (tex) {
-            RTexture *added=d3d_LoadTexture(shared,stage,1);
+            RTexture_t *added=d3d_LoadTexture(shared,stage,1);
             if (!added) return 0;
             added->m_pNext=tex->m_pNext; tex->m_pNext=added; tex=added;
         } else {

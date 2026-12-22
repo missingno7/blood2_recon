@@ -1,6 +1,6 @@
 // Recovered ordinary source proposal for Blood II 2.1 d3d.ren RVA 0x22ae4 (5,617 bytes).
 // Function and field labels are OURS. The SDK stack entry is 0x21470 and the register entry is 0x21474.
-// Caller evidence: r_DrawGouraudPolies dequeues a WorldPoly and installs that item's clip mask.
+// Caller evidence: r_DrawGouraudPolies dequeues a WorldPoly_t and installs that item's clip mask.
 #include "r_slots.h"
 #include "d3d_polygon_queue.h"
 #include "d3d_texture_types.h"
@@ -23,10 +23,10 @@
 #include "struct_bank.h"
 
 struct SharedTexture;
-struct WorldPoly;
+struct WorldPoly_t;
 
 typedef char WorldPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char WorldPolyVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char WorldPolyVertexOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char GouraudTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 
 extern int g_bGouraudFullbrites;
@@ -35,15 +35,15 @@ extern int g_bGouraudFullbrites;
 // core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
 // array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
 // d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -62,7 +62,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -73,7 +73,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -96,7 +96,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
 {
     RTextureNode *pNode;
-    RTexture *pTexture;
+    RTexture_t *pTexture;
     if(pShared->m_pRenderData)
     {
         pNode=(RTextureNode *)pShared->m_pRenderData;
@@ -242,7 +242,7 @@ static inline int ours_ClipGouraudPolygon(uint32 flags, TLVertex **ppVerts, int 
 #endif
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
-void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
+void r_DrawTexturedGouraudWorldPoly(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[40]; // Target's no-op array construction count is 0x28.
     TLVertex *vertices, *out;
@@ -262,7 +262,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
         out->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
         out->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
         out->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
-        out->rgb.a=g_FrameByte_52a14;
+        out->rgb.a=g_GlobalAlpha;
         u=source->m_U;
         v=source->m_V;
         out->tu=u;
@@ -308,7 +308,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
 #ifdef D3D_SDK242
             bFullbrite=((RTextureNode *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
 #else
-            bFullbrite=((RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
+            bFullbrite=((RTexture_t *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
 #endif
             if(bFullbrite && g_bGouraudFullbrites)
             {
@@ -381,7 +381,7 @@ void r_DrawGouraudPolies()
 // Both images use the second SharedTexture queue slot (+0x1c), distinct
 // from the lightmap/base-texture queue at +0x18. The native release path
 // does not guard either bank-allocation failure before writing the entry.
-void r_QueueGouraudPoly(WorldPoly *poly)
+void r_QueueGouraudPoly(WorldPoly_t *poly)
 {
     Surface *surface = *(Surface **)((uint8 *)poly + 0x10);
     SharedTexture *texture = surface->m_pTexture;

@@ -10,7 +10,7 @@
 // copy keeps the plain stack entry.
 // Packaging (OURS): consumer units include this header as is. D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp, the present
 // home of the kept copies until the panning-sky unit is recovered) emits it as an ordinary function. The includer
-// provides WorldPoly (m_nVertices +0x40, m_nExtraVertices +0x42, m_Vertices +0x44) and the 0x18-byte SPolyVertex.
+// provides WorldPoly_t (m_nVertices +0x40, m_nExtraVertices +0x42, m_Vertices +0x44) and the 0x18-byte SPolyVertex.
 #ifndef __D3D_WORLDPOLY_VERTS_H__
 #define __D3D_WORLDPOLY_VERTS_H__
 
@@ -26,7 +26,7 @@
 
 
 // The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
-D3D_WORLDPOLY_FN void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
+D3D_WORLDPOLY_FN void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices)
 {
 	if(g_CV_FixTJunc)
 	{

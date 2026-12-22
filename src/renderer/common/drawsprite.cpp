@@ -72,7 +72,7 @@ void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 // OURS (binary-guided; AVP2 and Jupiter descendants): LT1 sprite layouts and
 // function boundaries remain provisional. Source ancestry covers the callback,
 // state scope, camera-facing and rotatable draw paths, and the per-edge HPOLY
-// clip. B2.1 reads support SpriteInstance offsets 0x28, 0x38, 0x44, 0x54,
+// clip. B2.1 reads support SpriteInstance_t offsets 0x28, 0x38, 0x44, 0x54,
 // 0x12c, 0x130, and 0x13c. The 300-vertex workspace is observed at d3d.ren
 // 0x2e7f0. Texture cache ownership, light lookup, and fog-alpha semantics remain
 // uncertain; the bodies below keep those paths explicit and ordinary C++.
@@ -157,7 +157,7 @@ struct SpriteTextureData
     LPDIRECT3DTEXTURE2 m_pD3DTexture;
 };
 #else
-// OURS: B2.1 RTexture dimensions are at +0x28/+0x2a; COM texture at +8.
+// OURS: B2.1 RTexture_t dimensions are at +0x28/+0x2a; COM texture at +8.
 struct SpriteTextureData
 {
     uint8 m_Unknown00[8];
@@ -169,7 +169,7 @@ struct SpriteTextureData
 struct SpriteTexture { uint8 m_Unknown00[8]; SpriteTextureData *m_pRenderData; };
 struct SpriteFrame { SpriteTexture *m_pTexture; };
 struct SpriteAnimation { uint8 m_Unknown00[0x3c]; };
-struct SpriteInstance
+struct SpriteInstance_t
 {
     uint8 m_Unknown00[0x28];
     uint32 m_Flags;
@@ -210,7 +210,7 @@ struct SpriteWorldPoly
     uint8 m_Unknown14[0x2c]; WORD m_nVertices, m_nExtraVertices;
     SpritePolyVertex m_Vertices[1];
 };
-// OURS, binary-guided overlay of LT1 WorldBsp::m_Nodes and Node::m_pPoly.
+// OURS, binary-guided overlay of LT1 WorldBsp_t::m_Nodes and Node_t::m_pPoly.
 struct SpriteWorldNode { uint32 m_Unknown00; SpriteWorldPoly *m_pPoly; uint8 m_Unknown08[0x2c]; };
 struct SpriteWorldBsp { uint8 m_Unknown00[0x10]; SpriteWorldNode *m_pNodes; uint32 m_nNodes; };
 struct SpriteWorldData { SpriteWorldBsp *m_pWorldBsp, *m_pOriginalBsp; };
@@ -219,7 +219,7 @@ struct SpriteMainWorld
     uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
-struct WorldBsp;
+struct WorldBsp_t;
 struct MainWorld;
 struct LMSceneDesc;
 struct LTObject;
@@ -228,12 +228,12 @@ struct LTObject;
 // OURS SDK reconstruction. 0x2a9d0 and 0x2c590 share the retail object, lighting,
 // fog, sphere and draw paths below. The SDK texture layout and light-grid access
 // follow d3d_sky_objects.cpp. Both pass through the SDK stage cache and use
-// the dimensions at +0xc/+0xe of the node reached via RTexture+0x18.
+// the dimensions at +0xc/+0xe of the node reached via RTexture_t+0x18.
 // OURS name for the SDK stage update.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Tex;
+    RTexture_t *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
@@ -393,19 +393,19 @@ extern int d3d_GetSphereClipFlags(DVector *pPos, float radius, DPlane *pPlanes, 
 #include "r_object_transform.h"
 #include "r_clip_transform.h"
 
-// OURS partial view of the B2 RTexture (as in the world units): a bound stage copy's m_pData is the base texture.
+// OURS partial view of the B2 RTexture_t (as in the world units): a bound stage copy's m_pData is the base texture.
 
 // The stage texture bind of the B2 draw passes (the steps of d3d_BindWorldTexture 0xae40 and its make-current core
 // 0x8f60; same helpers as d3d_world_cached.cpp). The rotatable body calls the out-of-line copy 0xae40.
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -424,7 +424,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -435,7 +435,7 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -462,7 +462,7 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 // 0..255; FLAG_NOLIGHT gives the scaled object colour unclamped. The third argument (the camera-space position) is
 // not read. The FLAG_NOLIGHT case is tested first: native jumps to it out of line (then-part) and its rounding
 // temporaries take the lowest frame slots (first defined).
-static inline void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVector *pUnused)
+static inline void r_SpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, DVector *pUnused)
 {
     DVector add, c;
     SpriteRGB lightRGB;
@@ -476,7 +476,7 @@ static inline void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVect
     else
     {
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        d3d_CalcLightAdd((LTObject *)pInstance,&add);
+        r_CalcLightAdd((LTObject *)pInstance,&add);
         c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
         c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
@@ -523,7 +523,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 // space and projected (with a depth bias for FLAG_SPRITEBIAS). Expanded inline, its call sites are decided in source
 // order: the bind, the colour (with the light-grid sample) and the clip expansion fit the budget, after which the
 // bias/projection helpers are called out of line.
-static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
 {
     TLVertex verts[4];
     TLVertex *pVerts;
@@ -531,7 +531,7 @@ static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pI
 #ifdef D3D_SDK242
     RTextureNode *pRTexture;
 #else
-    RTexture *pRTexture;
+    RTexture_t *pRTexture;
 #endif
     DVector vCameraPos;
     RGBColor fogColor;
@@ -540,7 +540,7 @@ static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pI
     int i;
 
     MatVMul(&vCameraPos, &pParams->m_mView, pPos);
-    ours_SampleModelFogAlpha((const float *)pPos, (uint8 *)&fogColor);
+    r_GetSpecularFromPoint((const float *)pPos, (uint8 *)&fogColor);
     if(vCameraPos.z <= 7.0f)
         return;
 
@@ -553,7 +553,7 @@ static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pI
     if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
         return;
 
-    pRTexture = (RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
+    pRTexture = (RTexture_t *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
 #endif
     width = (float)pRTexture->m_Width;
     height = (float)pRTexture->m_Height;
@@ -817,7 +817,7 @@ inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVe
 // B2 0x2e7f0 (static: -Qip register arguments, no stub): a sprite drawn in its own plane. The texture-sized quad is
 // transformed by the object's rotation and scale, clipped to its world polygon if it has one, then transformed,
 // frustum-clipped and projected like a world polygon. The scale arguments are not read.
-static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
 {
     TLVertex verts[4];
     TLVertex clippedVerts[300];
@@ -832,7 +832,7 @@ static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance
 #ifdef D3D_SDK242
     RTextureNode *pRTexture;
 #else
-    RTexture *pRTexture;
+    RTexture_t *pRTexture;
 #endif
 
 #ifdef D3D_SDK242
@@ -844,12 +844,12 @@ static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance
     if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
         return;
 
-    pRTexture = (RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
+    pRTexture = (RTexture_t *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
 #endif
     width = (float)pRTexture->m_Width;
     height = (float)pRTexture->m_Height;
 
-    ours_SampleModelFogAlpha((const float *)&pInstance->m_Position, (uint8 *)&fogColor);
+    r_GetSpecularFromPoint((const float *)&pInstance->m_Position, (uint8 *)&fogColor);
 
 #ifdef D3D_SDK242
     uMin = 2.0f * g_NormalTextureUScale;
@@ -955,7 +955,7 @@ static void d3d_DrawSpriteList(DLink *pList)
     {
         pLink=(ObjectLink *)pCur->m_pData;
         pNext=pCur->m_pNext;
-        r_DrawSprite(&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
+        r_DrawSprite(&g_ViewParams,(SpriteInstance_t *)pLink->m_pObject);
         sb_Free(&g_ObjectBank,pLink);
     }
     dl_TieOff(pList);
@@ -974,7 +974,7 @@ void d3d_DrawSprites()
 
 // B2 0x307b8 (stub 0x307b0: d3d_DrawSprites calls it in-unit): one sprite: frustum flags from its bounding sphere,
 // then the rotatable or the camera-facing body.
-void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance)
+void r_DrawSprite(ViewParams *pParams, SpriteInstance_t *pInstance)
 {
     SpriteFrame *pFrame;
     SpriteAnimation *pAnim;
@@ -1021,7 +1021,7 @@ void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance)
 struct SpriteTexture { uint8 m_Unknown00[8]; void *m_pRenderData; };
 struct SpriteFrame { SpriteTexture *m_pTexture; };
 struct SpriteAnimation { uint8 m_Unknown00[0x3c]; };
-struct SpriteInstance
+struct SpriteInstance_t
 {
     uint8 m_Unknown00[0x28];
     uint32 m_Flags, m_Flags2;
@@ -1159,7 +1159,7 @@ static int r_SoftBindSprite(SpriteTexture *pTexture)
 
 static void r_SoftDrawTriangle(TLVertex *a, TLVertex *b, TLVertex *c, uint32 color, uint8 alpha)
 {
-    SoftTexture *pTexture=g_CurTexture.m_pTexture;
+    SoftTexture_t *pTexture=g_CurTexture.m_pTexture;
     SoftMip *pMip;
     SpritePalette *pPalette;
     uint8 *pTexels;
@@ -1228,7 +1228,7 @@ static void r_SoftDrawFan(TLVertex *pVerts, uint32 nVerts, uint32 color, uint8 a
     for(i=2;i<nVerts;i++) r_SoftDrawTriangle(&pVerts[0],&pVerts[i-1],&pVerts[i],color,alpha);
 }
 
-static int r_SoftClipWorld(SpriteInstance *pInstance, ViewParams *pParams,
+static int r_SoftClipWorld(SpriteInstance_t *pInstance, ViewParams *pParams,
                            TLVertex **ppVerts, uint32 *pNVerts, TLVertex *pScratch)
 {
     uint32 h=(uint32)pInstance->m_ClipperPoly, count=*pNVerts;
@@ -1287,7 +1287,7 @@ static int r_SoftClipWorld(SpriteInstance *pInstance, ViewParams *pParams,
 // B2 soft.ren r_DrawSprite 0x1f540 (colour at 0x1ff43..0x20178) uses the same form as d3d.ren: the
 // object colour scaled by the raw GlobalLightScale copy (0x1003b8d4..dc), plus the light-grid
 // sample and the dynamic-light add, clamped to 0..255; FLAG_NOLIGHT gives the scaled colour.
-static uint32 r_SoftSpriteColor(SpriteInstance *pInstance)
+static uint32 r_SoftSpriteColor(SpriteInstance_t *pInstance)
 {
     TLRGB color;
     color.a=pInstance->m_Color.a;
@@ -1295,7 +1295,7 @@ static uint32 r_SoftSpriteColor(SpriteInstance *pInstance)
     {
         SpriteRGB lightRGB; DVector add,c;
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
-        d3d_CalcLightAdd((LTObject *)pInstance,&add);
+        r_CalcLightAdd((LTObject *)pInstance,&add);
         c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         if(c.x<0.0f)c.x=0.0f; else if(c.x>255.0f)c.x=255.0f;
         c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
@@ -1323,7 +1323,7 @@ static void r_SoftClipToView(ViewParams *pParams, TLVertex *pVerts, uint32 *pCou
         *pCount=0;
 }
 
-void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance,
+void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance_t *pInstance,
                                       DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
 {
     TLVertex verts[4], scratch[600], *pVerts=verts;
@@ -1361,7 +1361,7 @@ void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance,
     r_SoftDrawFan(pVerts,n,color,pInstance->m_Color.a);
 }
 
-void r_DrawSprite(SpriteInstance *pInstance)
+void r_DrawSprite(SpriteInstance_t *pInstance)
 {
     ViewParams *pParams=&g_ViewParams;
     SpriteTexture *pTexture;
@@ -1431,7 +1431,7 @@ void d3d_DrawSolidSprites()
     {
         pLink=(ObjectLink *)pCur->m_pData;
         pNext=pCur->m_pNext;
-        r_DrawSprite((SpriteInstance *)pLink->m_pObject);
+        r_DrawSprite((SpriteInstance_t *)pLink->m_pObject);
         sb_Free(&g_ObjectBank,pLink);
     }
     dl_TieOff(&g_ChromaKeySpriteList);
@@ -1452,7 +1452,7 @@ void d3d_DrawTranslucentSprites()
     {
         pLink=(ObjectLink *)pCur->m_pData;
         pNext=pCur->m_pNext;
-        r_DrawSprite((SpriteInstance *)pLink->m_pObject);
+        r_DrawSprite((SpriteInstance_t *)pLink->m_pObject);
         sb_Free(&g_ObjectBank,pLink);
     }
     dl_TieOff(&g_SpriteList);

@@ -36,7 +36,7 @@ struct SPolyVertex
     uint8 m_Color[4];                   // +0x14 (B, G, R, A)
 };
 
-struct WorldPoly
+struct WorldPoly_t
 {
     DVector m_Center;                     // +0x00
     float m_Radius;                       // +0x0c

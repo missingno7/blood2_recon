@@ -27,14 +27,14 @@
 
 
 typedef char CachedPolySourceVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char CachedPolySourceVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char CachedPolySourceVertexOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char CachedPolyQueueSize[(sizeof(PolyQ)==0x18)?1:-1];
 typedef char CachedPolyTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char CachedPolyViewProjectionOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
 typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
 typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
-extern uint32 g_UnknownRenderState52c6c;       // OURS label for the state selector read at 0xe2e0.
+extern uint32 g_CV_Saturate;       // OURS label for the state selector read at 0xe2e0.
 #ifdef D3D_SDK242
 // SDK 0xf5e0 inlines vertex selection, view transform and projection.
 // Same helper bodies as d3d_world_gouraud.cpp. Names are OURS.
@@ -75,13 +75,13 @@ struct QueuedObject;
 #define CACHED_USCALE g_TextureUVScale[0][0]
 #define CACHED_VSCALE g_TextureUVScale[0][1]
 #endif
-static int r_CachedFullbrite(SharedTexture *shared,RTexture *bound)
+static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 {
 #ifdef D3D_SDK242
     // SDK: the bound texture's +0x18 points back to its node; node +0x14 is the WORD fullbrite flag.
     return *(WORD *)((uint8 *)bound->m_pData+0x14);
 #else
-    return ((RTexture *)bound->m_pData)->m_bFullbrite;
+    return ((RTexture_t *)bound->m_pData)->m_bFullbrite;
 #endif
 }
 
@@ -209,16 +209,16 @@ static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
 // The source name and the state-selector name are descriptive; values and order are native facts.
 #ifndef D3D_SDK242
 // B2 0xe2b0 expands the whole stage bind inline (the same steps as d3d_BindWorldTexture 0xae40 and its out-of-line
-// core 0x8f60): find the RTexture for the stage, load it on a miss, then make it current.
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+// core 0x8f60): find the RTexture_t for the stage, load it on a miss, then make it current.
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -237,7 +237,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -248,7 +248,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -273,14 +273,14 @@ struct CachedTextureNode
     WORD m_Width, m_Height;        // +0x0c
     SharedTexture *m_pShared;      // +0x10
     WORD m_bFullbrite, m_b8Bit;    // +0x14
-    RTexture m_Tex;                // +0x18
+    RTexture_t m_Tex;                // +0x18
 };
 // The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
 // texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
 inline int r_BindNormalTexture(SharedTexture *pShared)
 {
     CachedTextureNode *pNode;
-    RTexture *pTexture;
+    RTexture_t *pTexture;
     int stage;
     if(pShared->m_pRenderData)
     {
@@ -322,7 +322,7 @@ void r_DrawCachedWorldTextureBatches()
     TextureQ *pDeferredFullbrite;
     g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,&oldAlphaBlend);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,1);
-    if(g_UnknownRenderState52c6c)
+    if(g_CV_Saturate)
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_DESTCOLOR);
     else
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_ZERO);

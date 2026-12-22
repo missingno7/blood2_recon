@@ -404,7 +404,7 @@ use content identities; accepted proof never depends on caches. Promotion reprod
 the same object inventory, the same status for every row, and unchanged canonical facts for strict
 and protected rows, including their status, RVA, size and object identity. ICL 2.4's
 `d3d_worldmodel_queues.obj` code generation for the still-UNPROVEN
-`ours_DrawTranslucentWorldModelsList` varies deterministically with scratch-path contents even
+`r_DrawWorldModelList` varies deterministically with scratch-path contents even
 when path lengths, sources, includes, flags and compiler inputs match. For UNPROVEN rows only,
 promotion therefore omits size and free-text problem descriptions from the reproducibility
 comparison; all other row and module facts remain checked. This accepts no new proof: every strict

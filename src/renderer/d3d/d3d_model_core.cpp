@@ -1,5 +1,5 @@
 // Blood II reconstruction -- d3d.ren model drawing unit: per-frame model lighting, the model vertex callbacks, the
-// model draw body with its visibility test and d3d_DrawModel.
+// model draw body with its visibility test and r_DrawModel.
 // Keep the first four pose-storage words file-local so allocator calls do not force reloads.
 // SDK builds specialize vertex setup instead of invoking the retail callbacks.
 
@@ -148,15 +148,15 @@ inline void w_GetLightVal(SpriteLightTable *pTable, DVector *pPos, SpriteRGB *pR
 struct LTObject;
 struct LMSceneDesc;
 struct MainWorld;
-struct WorldBsp;
-struct Node;
+struct WorldBsp_t;
+struct Node_t;
 struct PanningSkyInfo;
 
 struct OursModelSceneDescView
 {
     uint8 unknown00[0x1c];
-    DVector m_GlobalModelLightAdd;       // SceneDesc +0x1c; see engine SceneDesc.
-    DVector m_GlobalModelDirAdd;       // SceneDesc +0x28; see engine SceneDesc.
+    DVector m_GlobalModelLightAdd;       // SceneDesc_t +0x1c; see engine SceneDesc_t.
+    DVector m_GlobalModelDirAdd;       // SceneDesc_t +0x28; see engine SceneDesc_t.
 };
 
 typedef char OursModelSceneDescViewSize[(sizeof(OursModelSceneDescView) == 0x34) ? 1 : -1];
@@ -167,33 +167,33 @@ extern uint32 g_CloudMapMask[2];                 // B2 +0x52ca4, d3d_draw.cpp pr
 extern int g_CV_CloudMapLight; // Common convar provider owns native linked storage.
 
 // Ordinary global views of three independently measured output locations.
-DVector ours_ModelInverseLightColor;             // B2 +0x52354; byte-grid/cloud contribution.
-DVector ours_ModelFrameLightColor(0.0f, 0.0f, 0.0f);               // B2 +0x52360; model RGB in 0..255 units.
-uint8 ours_ModelFrameAlpha;                      // B2 +0x5236c; byte store only.
+DVector g_ModelLightScale;             // B2 +0x52354; byte-grid/cloud contribution.
+DVector g_ModelLightAdd(0.0f, 0.0f, 0.0f);               // B2 +0x52360; model RGB in 0..255 units.
+uint8 g_ModelAlpha;                      // B2 +0x5236c; byte store only.
 
 // B2 +0x4e0c0 is the released ModelHookData record. Its last field is already
-// initialized in the oracle to &ours_ModelFrameLightColor (0x10052360); the
+// initialized in the oracle to &g_ModelLightAdd (0x10052360); the
 // 68-byte helper updates only the first three fields.
-OursModelHookData ours_ModelHookData = { 0, 0, 0, &ours_ModelFrameLightColor };
+OursModelHookData g_ModelHookData = { 0, 0, 0, &g_ModelLightAdd };
 
 typedef void (*OursModelHookFn)(OursModelHookData *, void *);
 
 // The direct call at B2 +0x10680 uses a measured six-argument cdecl query
-// seam at +0xc390. The query walks the WorldBsp root against the object position
-// and a point 200 units below it, returning a Node and writing two local records.
+// seam at +0xc390. The query walks the WorldBsp_t root against the object position
+// and a point 200 units below it, returning a Node_t and writing two local records.
 // Those output fields are kept numeric because the helper's source identity is
 // not recovered in this bounded unit.
 #include "lt1_segment_query.h"
 
-extern void *ours_ModelNormalScratch[3];    // B2 +0x52378, 3-slot pointer array
-extern void *ours_ModelPoseBufferA;          // B2 +0x52384
+extern void *g_TransformedLightDirs[3];    // B2 +0x52378, 3-slot pointer array
+extern void *g_NormalTransforms;          // B2 +0x52384
 extern void *ours_ModelPoseBufferC;          // B2 +0x52388
-extern WORD *ours_ModelIndexBuffer;          // B2 +0x5239c, model-mesh TU
-void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
+extern WORD *g_DrawIndexedIndices;          // B2 +0x5239c, model-mesh TU
+void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 
-// r_SetupWarbleTable (0x12a60) precedes d3d_ModelTerm in this unit: its constant pool is
+// r_SetupWarbleTable (0x12a60) precedes r_TermModelDraw in this unit: its constant pool is
 // followed by this unit's static-initializer pool entry (0x57250) and then by the
-// d3d_ModelInit pool (0x57254), both in this unit. Called by
+// r_InitModelDraw pool (0x57254), both in this unit. Called by
 // d3d_draw.cpp when the WarbleScale console value changes.
 
 // ---- Model vertex callbacks (B2 0x10c50..0x10ddf; not present in SDK 24.2a) ----
@@ -205,12 +205,12 @@ void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
 
 #endif
 
-// ---- Model draw: hook callbacks, the draw body, visibility, d3d_DrawModel (B2 0x10de0..0x126cf) ----
+// ---- Model draw: hook callbacks, the draw body, visibility, r_DrawModel (B2 0x10de0..0x126cf) ----
 // BINARY_DECOMPILED, provisional source for B2 d3d.ren model drawing.
 // Address ancestry: B2.1 0x11230 (4943 bytes), 0x12580 (227 bytes),
 // 0x12670 (94 bytes); the corresponding B2.0 bodies are byte-identical.
 // All added names are OURS. The model-data field labels that remain opaque are
-// deliberately expressed as measured offsets in OursModelData rather than as
+// deliberately expressed as measured offsets in Model rather than as
 // claims about the original LithTech source.
 
 #include <math.h>
@@ -222,43 +222,43 @@ void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
 #include "counter.h"
 #include "lt1_object_transform.h"
 
-// BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc +0xe8/+0xec are
+// BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc_t +0xe8/+0xec are
 // the verified model hook and user pointer. The callback's released ABI is
 // ModelHookFn(ModelHookData *, void *).
 MODEL_UNIT_INLINE void ours_InvokeModelHook_010630()
 {
-    uint8 *object = (uint8 *)ours_ModelCurrentObject;
+    uint8 *object = (uint8 *)g_pInstance;
     uint8 *scene = (uint8 *)g_pSceneDesc;
     OursModelHookFn hook;
 
     // Native (0x10630) loads the object flags before storing the hook data; unit built -O1.
-    ours_ModelHookData.objectFlags = *(uint32 *)(object + 0x28);
-    ours_ModelHookData.object = object;
-    ours_ModelHookData.flags = 1;
+    g_ModelHookData.objectFlags = *(uint32 *)(object + 0x28);
+    g_ModelHookData.object = object;
+    g_ModelHookData.flags = 1;
     hook = *(OursModelHookFn *)(scene + 0xe8);
     if (hook)
-        hook(&ours_ModelHookData, *(void **)(scene + 0xec));
+        hook(&g_ModelHookData, *(void **)(scene + 0xec));
 }
 
 // BINARY_GUIDED B2 +0x10680 (441 bytes): CloudMapLight modulation for the
 // inverse-light RGB vector. The body assumes panning info exists whenever the
 // cloud map intensity buffer is present; the native code has no null check.
-MODEL_UNIT_INLINE void ours_ModulateModelLightFromCloud_010680()
+MODEL_UNIT_INLINE void r_ScaleFromClouds()
 {
     OursModelPlaneHit hitPlane;
     DVector query, hit;
     uint8 *object;
-    Node *node;
+    Node_t *node;
     float cloudU, cloudV, light;
     int x, y;
 
     if (!g_CV_CloudMapLight || !g_pCloudMapIntensity || !g_pWorldBsp)
         return;
 
-    object = (uint8 *)ours_ModelCurrentObject;
+    object = (uint8 *)g_pInstance;
     VEC_COPY(query, *(DVector *)(object + 0x38));
     query.y -= 200.0f;
-    node = ours_QueryWorldNode_00c390(*(Node **)((uint8 *)g_pWorldBsp + 0x44), (DVector *)(object + 0x38),
+    node = IntersectLine(*(Node_t **)((uint8 *)g_pWorldBsp + 0x44), (DVector *)(object + 0x38),
                                       &query, &hit, &hitPlane, (OursNodeVisitCallback)0);
     if(node && node->m_pPoly && *(uint8 **)((uint8 *)node->m_pPoly + 0x10) &&
        (*(uint32 *)(*(uint8 **)((uint8 *)node->m_pPoly + 0x10) + 0x50) & 0x8000))
@@ -272,134 +272,134 @@ MODEL_UNIT_INLINE void ours_ModulateModelLightFromCloud_010680()
     light += (float)g_pCloudMapIntensity[(uint32)x + (uint32)y * g_CloudMapSize[0]] * (1.0f / 255.0f);
     light = DCLAMP(light, 0.2f, 1.0f);
 
-    ours_ModelInverseLightColor.x *= light;
-    ours_ModelInverseLightColor.y *= light;
-    ours_ModelInverseLightColor.z *= light;
+    g_ModelLightScale.x *= light;
+    g_ModelLightScale.y *= light;
+    g_ModelLightScale.z *= light;
     }
 }
 
 // d3d.ren 2.1 0x10840
-MODEL_UNIT_INLINE void ours_SetupModelFrameState()
+MODEL_UNIT_INLINE void r_SetupModelLight()
 {
     DVector dynamicAdd;
     DVector maxLight;
     SpriteRGB sample;
 
-    ours_ModelFrameAlpha = ((uint8 *)ours_ModelCurrentObject)[0x33];
-    if (ours_ModelOpaquePath)
+    g_ModelAlpha = ((uint8 *)g_pInstance)[0x33];
+    if (g_bTintModel)
     {
-        VEC_INIT(ours_ModelFrameLightColor);
+        VEC_INIT(g_ModelLightAdd);
     }
     else
     {
-        ours_ModelFrameLightColor.x = (float)((uint8 *)ours_ModelCurrentObject)[0x30];
-        ours_ModelFrameLightColor.y = (float)((uint8 *)ours_ModelCurrentObject)[0x31];
-        ours_ModelFrameLightColor.z = (float)((uint8 *)ours_ModelCurrentObject)[0x32];
+        g_ModelLightAdd.x = (float)((uint8 *)g_pInstance)[0x30];
+        g_ModelLightAdd.y = (float)((uint8 *)g_pInstance)[0x31];
+        g_ModelLightAdd.z = (float)((uint8 *)g_pInstance)[0x32];
     }
 
-    ours_ModelFrameLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.x;
-    ours_ModelFrameLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.y;
-    ours_ModelFrameLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.z;
+    g_ModelLightAdd.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.x;
+    g_ModelLightAdd.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.y;
+    g_ModelLightAdd.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelLightAdd.z;
 
-    if (*(uint32 *)((uint8 *)ours_ModelCurrentObject + 0x28) & FLAG_NOLIGHT)
+    if (*(uint32 *)((uint8 *)g_pInstance + 0x28) & FLAG_NOLIGHT)
     {
-        ours_ModelFrameLightColor.x *= g_GlobalLightScale.x;
-        ours_ModelFrameLightColor.y *= g_GlobalLightScale.y;
-        ours_ModelFrameLightColor.z *= g_GlobalLightScale.z;
-        VEC_CLAMP(ours_ModelFrameLightColor, 0.0f, 255.0f);
+        g_ModelLightAdd.x *= g_GlobalLightScale.x;
+        g_ModelLightAdd.y *= g_GlobalLightScale.y;
+        g_ModelLightAdd.z *= g_GlobalLightScale.z;
+        VEC_CLAMP(g_ModelLightAdd, 0.0f, 255.0f);
         ours_InvokeModelHook_010630();
-        ours_ModelInverseLightColor.x = (255.0f - ours_ModelFrameLightColor.x) * g_GlobalLightScale.x;
-        ours_ModelInverseLightColor.y = (255.0f - ours_ModelFrameLightColor.y) * g_GlobalLightScale.y;
-        ours_ModelInverseLightColor.z = (255.0f - ours_ModelFrameLightColor.z) * g_GlobalLightScale.z;
+        g_ModelLightScale.x = (255.0f - g_ModelLightAdd.x) * g_GlobalLightScale.x;
+        g_ModelLightScale.y = (255.0f - g_ModelLightAdd.y) * g_GlobalLightScale.y;
+        g_ModelLightScale.z = (255.0f - g_ModelLightAdd.z) * g_GlobalLightScale.z;
         return;
     }
 
-    d3d_CalcLightAdd(ours_ModelCurrentObject, &dynamicAdd);
-    ours_ModelFrameLightColor.x = (ours_ModelFrameLightColor.x + dynamicAdd.x) * g_GlobalLightScale.x;
-    ours_ModelFrameLightColor.y = (ours_ModelFrameLightColor.y + dynamicAdd.y) * g_GlobalLightScale.y;
-    ours_ModelFrameLightColor.z = (ours_ModelFrameLightColor.z + dynamicAdd.z) * g_GlobalLightScale.z;
-    VEC_CLAMP(ours_ModelFrameLightColor, 0.0f, 255.0f);
+    r_CalcLightAdd(g_pInstance, &dynamicAdd);
+    g_ModelLightAdd.x = (g_ModelLightAdd.x + dynamicAdd.x) * g_GlobalLightScale.x;
+    g_ModelLightAdd.y = (g_ModelLightAdd.y + dynamicAdd.y) * g_GlobalLightScale.y;
+    g_ModelLightAdd.z = (g_ModelLightAdd.z + dynamicAdd.z) * g_GlobalLightScale.z;
+    VEC_CLAMP(g_ModelLightAdd, 0.0f, 255.0f);
     ours_InvokeModelHook_010630();
 
-    maxLight.x = 255.0f - ours_ModelFrameLightColor.x;
-    maxLight.y = 255.0f - ours_ModelFrameLightColor.y;
-    maxLight.z = 255.0f - ours_ModelFrameLightColor.z;
+    maxLight.x = 255.0f - g_ModelLightAdd.x;
+    maxLight.y = 255.0f - g_ModelLightAdd.y;
+    maxLight.z = 255.0f - g_ModelLightAdd.z;
 
     if (g_pMainWorld)
     {
         w_GetLightVal((SpriteLightTable *)((uint8 *)g_pMainWorld + 0x2c),
-                      (DVector *)((uint8 *)ours_ModelCurrentObject + 0x38), &sample);
-        ours_ModelInverseLightColor.x = (float)sample.r;
-        ours_ModelInverseLightColor.y = (float)sample.g;
-        ours_ModelInverseLightColor.z = (float)sample.b;
+                      (DVector *)((uint8 *)g_pInstance + 0x38), &sample);
+        g_ModelLightScale.x = (float)sample.r;
+        g_ModelLightScale.y = (float)sample.g;
+        g_ModelLightScale.z = (float)sample.b;
     }
     else
     {
-        VEC_INIT(ours_ModelInverseLightColor);
+        VEC_INIT(g_ModelLightScale);
     }
 
-    ours_ModelInverseLightColor.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.x;
-    ours_ModelInverseLightColor.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.y;
-    ours_ModelInverseLightColor.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.z;
-    ours_ModelInverseLightColor.x *= g_GlobalLightScale.x;
-    ours_ModelInverseLightColor.y *= g_GlobalLightScale.y;
-    ours_ModelInverseLightColor.z *= g_GlobalLightScale.z;
+    g_ModelLightScale.x += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.x;
+    g_ModelLightScale.y += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.y;
+    g_ModelLightScale.z += ((OursModelSceneDescView *)g_pSceneDesc)->m_GlobalModelDirAdd.z;
+    g_ModelLightScale.x *= g_GlobalLightScale.x;
+    g_ModelLightScale.y *= g_GlobalLightScale.y;
+    g_ModelLightScale.z *= g_GlobalLightScale.z;
 
-    if (ours_ModelInverseLightColor.x > maxLight.x)
-        ours_ModelInverseLightColor.x = maxLight.x;
-    if (ours_ModelInverseLightColor.y > maxLight.y)
-        ours_ModelInverseLightColor.y = maxLight.y;
-    if (ours_ModelInverseLightColor.z > maxLight.z)
-        ours_ModelInverseLightColor.z = maxLight.z;
+    if (g_ModelLightScale.x > maxLight.x)
+        g_ModelLightScale.x = maxLight.x;
+    if (g_ModelLightScale.y > maxLight.y)
+        g_ModelLightScale.y = maxLight.y;
+    if (g_ModelLightScale.z > maxLight.z)
+        g_ModelLightScale.z = maxLight.z;
 
-    ours_ModulateModelLightFromCloud_010680();
+    r_ScaleFromClouds();
 }
 
 #ifndef D3D_SDK242
-void __fastcall d3d_TransformModelVert(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
+void __fastcall TransformNormal(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 {
 	pDest->rhw = MatVMul_H(&pDest->m_Vec, pMat, pSrc);
 }
 
-void d3d_ResetModelWarble()
+void TransformStartWarble()
 {
-	g_WarbleIndex = (int)g_WarbleStart;
+	g_TempWarbleOffset = (int)g_ModelWarbleOffset;
 }
 
-void __fastcall d3d_TransformModelVertWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
+void __fastcall TransformWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
 {
 	float scale;
 	DVector vScaled;
 
-	scale = g_WarbleTable1[g_WarbleIndex & 31] * g_WarbleScale + g_WarbleTable2[g_WarbleIndex & 31];
-	g_WarbleIndex++;
+	scale = g_ModelWarbleTableDiff[g_TempWarbleOffset & 31] * g_ModelWarbleBetween + g_ModelWarbleTable[g_TempWarbleOffset & 31];
+	g_TempWarbleOffset++;
 	VEC_MULSCALAR(vScaled, *pSrc, scale);
 	pDest->rhw = MatVMul_H(&pDest->m_Vec, pMat, &vScaled);
 }
 
 #endif
 
-struct OursModelData;
-struct OursModelAnim;
+struct Model;
+struct ModelAnim;
 struct LTObject;
 
 // Exact offset view for the model's animation tracker, embedded at object+0x12c.
-struct OursAnimTracker
+struct AnimTracker
 {
     uint8 unknown00[0x14];
-    OursModelData *model;                // +0x14 (object+0x140)
+    Model *model;                // +0x14 (object+0x140)
 #ifndef D3D_SDK242
     // SIBLING_SOURCE_GUIDED: LTAnimTracker::GetModel returns m_TimeRef.m_pModel in the released Jupiter
     // ltanimtracker.h. The B2 tracker record is still the measured flattened view above (model at +0x14).
     // Shogo Mac r_DrawModelObject reads this pointer through the just-published tracker.
     // OURS retail expression obtains that same tracker from the object for both accesses.
-    OursModelData *GetModel() { return model; }
+    Model *GetModel() { return model; }
 #endif
     uint8 unknown18[8];
-    OursModelAnim *previous;             // +0x20
+    ModelAnim *previous;             // +0x20
     uint8 unknown24[8];
     uint32 previousFrame;                // +0x2c
-    OursModelAnim *current;              // +0x30
+    ModelAnim *current;              // +0x30
     uint8 unknown34[8];
     uint32 currentFrame;                 // +0x3c
     float blend;                         // +0x40
@@ -416,20 +416,20 @@ struct LTObject
     DRotation rotation;                 // +0x44
     DVector scale;                      // +0x54
     uint8 unknown60[0xcc];
-    OursAnimTracker tracker;             // +0x12c
+    AnimTracker tracker;             // +0x12c
     uint8 unknown170[0x0c];
     uint8 *hiddenNodes;                  // +0x17c
 };
 
 // B2 model-data fields read by 0x11230. The counts/pointers are direct reads,
 // while most member identities remain OURS/unknown.
-struct OursModelVertex;
-struct OursModelData
+struct ModelVert_t;
+struct Model
 {
     uint8 unknown00[0x90];
     uint32 count90;                      // +0x90; controls byte map allocation/init
     uint32 count94;                      // +0x94; controls 32-byte and 4-byte buffers
-    OursModelVertex *vertices;           // OURS +0x98, 28-byte records
+    ModelVert_t *vertices;           // OURS +0x98, 28-byte records
     uint32 vertexCount;                  // +0x9c
     uint32 limitA0;                      // +0xa0; compared to selected frame * 2
     uint8 unknownA4[0x0c];
@@ -466,20 +466,20 @@ struct LMSceneDesc
     uint32 *modelTicks;                 // +0x08 counter touched by 0x12670
 };
 
-typedef char OursAssert_ModelCount90[(offsetof(OursModelData, count90) == 0x90) ? 1 : -1];
-typedef char OursAssert_ModelCount94[(offsetof(OursModelData, count94) == 0x94) ? 1 : -1];
-typedef char OursAssert_ModelLimitA0[(offsetof(OursModelData, limitA0) == 0xa0) ? 1 : -1];
-typedef char OursAssert_ModelLimitB0[(offsetof(OursModelData, limitB0) == 0xb0) ? 1 : -1];
-typedef char OursAssert_ModelArrayC8[(offsetof(OursModelData, arrayC8) == 0xc8) ? 1 : -1];
-typedef char OursAssert_ModelCountCC[(offsetof(OursModelData, countCC) == 0xcc) ? 1 : -1];
-typedef char OursAssert_TrackerSize[(sizeof(OursAnimTracker) == 0x44) ? 1 : -1];
+typedef char OursAssert_ModelCount90[(offsetof(Model, count90) == 0x90) ? 1 : -1];
+typedef char OursAssert_ModelCount94[(offsetof(Model, count94) == 0x94) ? 1 : -1];
+typedef char OursAssert_ModelLimitA0[(offsetof(Model, limitA0) == 0xa0) ? 1 : -1];
+typedef char OursAssert_ModelLimitB0[(offsetof(Model, limitB0) == 0xb0) ? 1 : -1];
+typedef char OursAssert_ModelArrayC8[(offsetof(Model, arrayC8) == 0xc8) ? 1 : -1];
+typedef char OursAssert_ModelCountCC[(offsetof(Model, countCC) == 0xcc) ? 1 : -1];
+typedef char OursAssert_TrackerSize[(sizeof(AnimTracker) == 0x44) ? 1 : -1];
 typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, radius) == 0x30) ? 1 : -1];
 typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
 typedef char OursAssert_ObjectPosition[(offsetof(LTObject, position) == 0x38) ? 1 : -1];
 typedef char OursAssert_ObjectRotation[(offsetof(LTObject, rotation) == 0x44) ? 1 : -1];
 typedef char OursAssert_ObjectScale[(offsetof(LTObject, scale) == 0x54) ? 1 : -1];
 typedef char OursAssert_ObjectTracker[(offsetof(LTObject, tracker) == 0x12c) ? 1 : -1];
-typedef char OursAssert_ObjectModel[(offsetof(LTObject, tracker) + offsetof(OursAnimTracker, model) == 0x140) ? 1 : -1];
+typedef char OursAssert_ObjectModel[(offsetof(LTObject, tracker) + offsetof(AnimTracker, model) == 0x140) ? 1 : -1];
 typedef char OursAssert_ObjectHiddenNodes[(offsetof(LTObject, hiddenNodes) == 0x17c) ? 1 : -1];
 typedef char OursAssert_ViewInvView[(offsetof(ViewParams, m_mInvView) == 0x9c) ? 1 : -1];
 typedef char OursAssert_ViewMatrix[(offsetof(ViewParams, m_mView) == 0x11c) ? 1 : -1];
@@ -495,66 +495,66 @@ typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
 // File-local scratch shared with term and init.
-MODEL_UNIT_STATIC uint32 s_ModelPosePairCapacity;              // B2 +0x52340
-MODEL_UNIT_STATIC void *s_ModelViewPoseBuffer;                        // B2 +0x52344
-MODEL_UNIT_STATIC void *s_ModelCurrentPose;                        // B2 +0x52348
-MODEL_UNIT_STATIC uint32 s_ModelPoseBufferCapacity;                  // B2 +0x5234c
-uint32 ours_ModelBufferCapacity94B;                 // B2 +0x52370
-void *ours_ModelBuffer94B;                          // B2 +0x52374
-void *ours_ModelNormalScratch[3];                   // B2 +0x52378, 3-slot pointer array
-void *ours_ModelPoseBufferA;                        // B2 +0x52384
+MODEL_UNIT_STATIC uint32 g_DirTransformsSize;              // B2 +0x52340
+MODEL_UNIT_STATIC void *g_DirTransforms;                        // B2 +0x52344
+MODEL_UNIT_STATIC void *g_pDirTransforms;                        // B2 +0x52348
+MODEL_UNIT_STATIC uint32 g_NormalTransformsSize;                  // B2 +0x5234c
+uint32 g_PseudoIndicesSize;                 // B2 +0x52370
+void *g_PseudoIndices;                          // B2 +0x52374
+void *g_TransformedLightDirs[3];                   // B2 +0x52378, 3-slot pointer array
+void *g_NormalTransforms;                        // B2 +0x52384
 void *ours_ModelPoseBufferC;                        // B2 +0x52388
-uint8 ours_ModelAmbient[4];                         // B2 +0x5238c
-uint32 ours_ModelBufferCapacity94A;                 // B2 +0x52390
-void *ours_ModelBuffer94A;                          // B2 +0x52394
-uint32 ours_ModelBufferCapacity90;                  // B2 +0x523a0
-uint8 *ours_ModelNodeVisibility;                    // B2 +0x523a4
-OursModelVector3 ours_ModelLightDirection;          // B2 +0x523cc
-uint32 ours_ModelOpaquePath;                        // B2 +0x523fc
-uint32 ours_ModelMode;                              // B2 +0x52400
-float ours_ModelBoundRadius;                        // B2 +0x52404
-uint32 ours_ModelFeatureMode;                       // B2 +0x52408
-float ours_ModelDistance;                           // B2 +0x5240c
-int ours_ModelFrame;                             // B2 +0x52410
-OursAnimTracker *ours_ModelCurrentTracker;          // B2 +0x52414
-LTObject *ours_ModelCurrentObject;                   // B2 +0x52418
-OursModelData *ours_ModelCurrentData;                // B2 +0x5241c
+uint8 g_ModelSpecular[4];                         // B2 +0x5238c
+uint32 g_TransformedVertsSize;                 // B2 +0x52390
+void *g_TransformedVerts;                          // B2 +0x52394
+uint32 g_VisibleNodesSize;                  // B2 +0x523a0
+uint8 *g_VisibleNodes;                    // B2 +0x523a4
+OursModelVector3 g_ModelDirectionalLights;          // B2 +0x523cc
+uint32 g_bTintModel;                        // B2 +0x523fc
+uint32 g_bDrawModelIndexed;                              // B2 +0x52400
+float g_ModelBoundingRadius;                        // B2 +0x52404
+uint32 g_bEnvMap;                       // B2 +0x52408
+float g_DistToModel;                           // B2 +0x5240c
+int g_LodNum;                             // B2 +0x52410
+AnimTracker *g_pTracker;          // B2 +0x52414
+LTObject *g_pInstance;                   // B2 +0x52418
+Model *g_pModel;                // B2 +0x5241c
 
-extern uint8 ours_ModelColorBias;                   // B2 +0x52550
-extern uint32 ours_ModelAlternatePlaneMode;         // B2 +0x52cbc
+extern uint8 g_CoolFogExtra;                   // B2 +0x52550
+extern uint32 g_CV_DrawGuns;         // B2 +0x52cbc
 extern int g_CV_EnvMapEnable;             // B2 +0x52c34
-extern uint32 ours_ModelForceHookMode;              // B2 +0x52bf0
-extern uint32 ours_ModelBaseFrame;                  // B2 +0x52b7c
-extern float ours_ModelLODScale;                    // B2 +0x4e178
-extern uint32 ours_ModelTextureFeature;             // B2 +0x4e190
+extern uint32 g_CV_ModelWarble;              // B2 +0x52bf0
+extern uint32 g_CV_LodOffset;                  // B2 +0x52b7c
+extern float g_CV_LodScale;                    // B2 +0x4e178
+extern uint32 g_CV_TintModels;             // B2 +0x4e190
 
 // Existing APIs and direct helpers identified by the call graph.
-extern void ours_SetupModelFrameState();                       // B2 +0x10840; helper identity not yet bound
-extern void ours_DrawModelMeshes(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
-extern void ours_BlendModelPose(void *modelArgument, OursModelAnim *animA,
-                                OursModelAnim *animB, uint32 frameA,
+extern void r_SetupModelLight();                       // B2 +0x10840; helper identity not yet bound
+extern void r_DoModelDrawing(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
+extern void model_CreateTransforms2(void *modelArgument, ModelAnim *animA,
+                                ModelAnim *animB, uint32 frameA,
                                 uint32 frameB, float blend,
                                 const DMatrix *parent, DMatrix *outputMatrices);
 #ifdef D3D_SDK242
 #else
-extern void ours_ModelHookDispatch(void *eaxValue, void *edxValue, void *ecxValue); // B2 +0x10e7c
+extern void r_SetupVertexLists(void *eaxValue, void *edxValue, void *ecxValue); // B2 +0x10e7c
 #endif
 // Existing callbacks recovered in common/drawmodel.cpp; B2 addresses are
 // 0x10010c50, 0x10010cd0, and 0x10010d10 respectively.
-extern void __fastcall d3d_TransformModelVert(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
-extern void d3d_ResetModelWarble(void);
-extern void __fastcall d3d_TransformModelVertWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
+extern void __fastcall TransformNormal(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
+extern void TransformStartWarble(void);
+extern void __fastcall TransformWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
 // The empty +0x05200 callback is the existing clipping completion helper.
 extern void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource);
-struct OursModelVertex;
-extern void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *, TLVertex *); // target function RVA +0x10de0
+struct ModelVert_t;
+extern void __fastcall TCalcEnvMap(ModelVert_t *, TLVertex *); // target function RVA +0x10de0
 
 // OURS: native shared model callback/TU context.
 struct MainWorld;
-struct OursModelData;
-struct OursModelAnim;
-struct OursAnimTracker;
-struct OursModelVertex
+struct Model;
+struct ModelAnim;
+struct AnimTracker;
+struct ModelVert_t
 {
     float position[3];                 // +0x00
     float baseU, baseV;                 // +0x0c
@@ -562,24 +562,24 @@ struct OursModelVertex
     uint8 vertexType;                   // +0x17
     WORD remapA, remapB;                 // +0x18, +0x1a; role unresolved
 };
-typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : -1];
+typedef char OursAssert_ModelVertexSize[(sizeof(ModelVert_t) == 0x1c) ? 1 : -1];
 
 // CVar names/links/defaults measured in both tables; C++ owners are OURS.
 
-extern void *ours_ModelNormalScratch[3];      // B2 +0x52378, measured three-slot buffer array.
-extern void *ours_ModelPoseBufferA;           // B2 +0x52384, 64-byte per-type matrix records.
-extern DVector ours_ModelInverseLightColor;   // B2 +0x52354.
-extern DVector ours_ModelFrameLightColor;     // B2 +0x52360.
-extern uint8 ours_ModelFrameAlpha;            // B2 +0x5236c.
+extern void *g_TransformedLightDirs[3];      // B2 +0x52378, measured three-slot buffer array.
+extern void *g_NormalTransforms;           // B2 +0x52384, 64-byte per-type matrix records.
+extern DVector g_ModelLightScale;   // B2 +0x52354.
+extern DVector g_ModelLightAdd;     // B2 +0x52360.
+extern uint8 g_ModelAlpha;            // B2 +0x5236c.
 
 // BINARY_GUIDED: the zero-argument begin callback uses fastcall register-call lowering.
 typedef void (__fastcall *OursModelBeginCallback)(void);
-typedef void (__fastcall *OursModelVertexCallback)(OursModelVertex *, TLVertex *);
+typedef void (__fastcall *OursModelVertexCallback)(ModelVert_t *, TLVertex *);
 typedef void (__fastcall *OursModelTransformCallback)(DVector *, TLVertex *, DMatrix *);
 
 // B2 0x3f200 lies in another unit (d3d_model_blend_frame.cpp: a plain stack call from 0x10e70, no register entry).
-void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
-                                    OursModelAnim *animB, uint32 frameA,
+void model_InterpolateDVertices(Model *model, ModelAnim *animA,
+                                    ModelAnim *animB, uint32 frameA,
                                     uint32 frameB, float blend);
 
 #ifndef D3D_SDK242
@@ -593,10 +593,10 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
 // fst 0x10052530 then fstp 0x1005252c) binds g_EnvVScale to 0x10052530 and g_EnvUScale to 0x1005252c, so the
 // names below follow that verified binding. The SDK 24.2a model code pairs the outer (first-stored) scale with
 // g_EnvUAdd, which suggests the retail scale names may be swapped; the code bytes do not depend on the names.
-void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *source, TLVertex *output)
+void __fastcall TCalcEnvMap(ModelVert_t *source, TLVertex *output)
 {
     DVector normal, transformed;
-    DMatrix *pMat = &((DMatrix *)ours_ModelPoseBufferA)[source->vertexType];
+    DMatrix *pMat = &((DMatrix *)g_NormalTransforms)[source->vertexType];
     float u, v;
 
     normal.x = (float)source->normalX;
@@ -615,14 +615,14 @@ struct OursModelNormal { int x, y, z; };
 
 // OURS: binary-guided record expansion, native transform precedes the normal-light reads.
 #ifndef D3D_SDK242
-static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output, TLVertex *transformOutput,
+static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLVertex *transformOutput,
                                       OursModelTransformCallback transform,
                                       OursModelVertexCallback vertexCallback,
                                       uint32 *palette)
 {
-    DMatrix *matrix = &((DMatrix *)ours_ModelCurrentData->arrayC8)[source->vertexType];
+    DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
     transform((DVector *)source->position, transformOutput, matrix);
-    OursModelNormal *normal = (OursModelNormal *)ours_ModelNormalScratch[0] + (uint32)source->vertexType;
+    OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->vertexType;
     int light = source->normalX * normal->x +
                   source->normalY * normal->y +
                   source->normalZ * normal->z;
@@ -635,26 +635,26 @@ static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output,
 // transform and colour cursors. Binary-guided offsets and names otherwise remain OURS.
 // OURS: native pointer walks and per-channel palette writes at B2 0x10e70.
 // The 32-entry local palette extent is inferred from native frame offsets; only 16 entries are filled.
-void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValue)
+void r_SetupVertexLists(void *beginValue, void *transformValue, void *uvValue)
 {
-    uint8 *tracker = (uint8 *)ours_ModelCurrentTracker;
+    uint8 *tracker = (uint8 *)g_pTracker;
     OursModelBeginCallback begin = (OursModelBeginCallback)beginValue;
     OursModelTransformCallback transform = (OursModelTransformCallback)transformValue;
     OursModelVertexCallback vertexCallback = (OursModelVertexCallback)uvValue;
-    ours_BlendFrameVertices_03f200(ours_ModelCurrentData,
-        *(OursModelAnim **)(tracker + 0x20), *(OursModelAnim **)(tracker + 0x30),
+    model_InterpolateDVertices(g_pModel,
+        *(ModelAnim **)(tracker + 0x20), *(ModelAnim **)(tracker + 0x30),
         *(uint32 *)(tracker + 0x2c), *(uint32 *)(tracker + 0x3c),
         *(float *)(tracker + 0x40));
 
-    uint32 start = ours_ModelCurrentData->starts[ours_ModelFrame];
+    uint32 start = g_pModel->starts[g_LodNum];
     uint32 i;
-    OursModelVertex *end = ours_ModelCurrentData->vertices + ours_ModelCurrentData->vertexCount;
-    OursModelVertex *first = ours_ModelCurrentData->vertices + start;
-    uint32 *remap = (uint32 *)ours_ModelBuffer94B;
-    uint32 *pEnd = remap + ours_ModelCurrentData->vertexCount;
+    ModelVert_t *end = g_pModel->vertices + g_pModel->vertexCount;
+    ModelVert_t *first = g_pModel->vertices + start;
+    uint32 *remap = (uint32 *)g_PseudoIndices;
+    uint32 *pEnd = remap + g_pModel->vertexCount;
     DVector delta, color;
-    VEC_COPY(color, ours_ModelFrameLightColor);
-    VEC_MULSCALAR(delta, ours_ModelInverseLightColor, 0.0625f);
+    VEC_COPY(color, g_ModelLightAdd);
+    VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
     uint32 palette[32];
     TLRGB *pColor = (TLRGB *)palette;
     for(i=16; i; --i)
@@ -662,30 +662,30 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
         pColor->r = (uint8)RoundFloatToInt(color.x);
         pColor->g = (uint8)RoundFloatToInt(color.y);
         pColor->b = (uint8)RoundFloatToInt(color.z);
-        pColor->a = ours_ModelFrameAlpha;
+        pColor->a = g_ModelAlpha;
         VEC_ADD(color, color, delta);
         ++pColor;
     }
     begin();
-    OursModelVertex *source;
-    uint32 *pRemap = (uint32 *)ours_ModelBuffer94B + start;
-    TLVertex *out = (TLVertex *)ours_ModelBuffer94A;
+    ModelVert_t *source;
+    uint32 *pRemap = (uint32 *)g_PseudoIndices + start;
+    TLVertex *out = (TLVertex *)g_TransformedVerts;
     for(source = first; source < end; ++source)
     {
         *pRemap++ = (uint32)out;
         ours_TransformModelRecord(source, out, out, transform, vertexCallback, palette);
         ++out;
     }
-    out = (TLVertex *)ours_ModelBuffer94A + (ours_ModelCurrentData->vertexCount - start);
-    uint32 *mapEnd = pEnd + ours_ModelFrame;
+    out = (TLVertex *)g_TransformedVerts + (g_pModel->vertexCount - start);
+    uint32 *mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
     // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
-    TLVertex *transformOutput = (TLVertex *)ours_ModelBuffer94A + (ours_ModelFrame + ours_ModelCurrentData->vertexCount - 1 - start);
+    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->vertexCount - 1 - start);
     out = transformOutput;
-    source = end + ours_ModelFrame - 1;
-    pRemap = pEnd + ours_ModelFrame - 1;
+    source = end + g_LodNum - 1;
+    pRemap = pEnd + g_LodNum - 1;
     for(; source >= end; --source)
     {
         if(*pRemap == (uint32)out)
@@ -710,14 +710,14 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
 
 struct OursPlainUV
 {
-    void Apply(OursModelVertex *, TLVertex *) {}
+    void Apply(ModelVert_t *, TLVertex *) {}
 };
 
 struct OursEnvUV
 {
-    void Apply(OursModelVertex *source, TLVertex *output)
+    void Apply(ModelVert_t *source, TLVertex *output)
     {
-        DMatrix *m = &((DMatrix *)ours_ModelPoseBufferA)[source->vertexType];
+        DMatrix *m = &((DMatrix *)g_NormalTransforms)[source->vertexType];
         float u = source->normalX * m->m[0][0] + source->normalY * m->m[0][1] + source->normalZ * m->m[0][2];
         float v = source->normalX * m->m[1][0] + source->normalY * m->m[1][1] + source->normalZ * m->m[1][2];
         output->SetTCoords(g_EnvUAdd + u * g_EnvVScale, g_EnvVAdd + v * g_EnvUScale);
@@ -726,9 +726,9 @@ struct OursEnvUV
 
 struct OursModelLighting
 {
-    void Apply(OursModelVertex *source, TLVertex *output, uint32 *palette)
+    void Apply(ModelVert_t *source, TLVertex *output, uint32 *palette)
     {
-        OursModelNormal *normal = (OursModelNormal *)ours_ModelNormalScratch[0] + (uint32)source->vertexType;
+        OursModelNormal *normal = (OursModelNormal *)g_TransformedLightDirs[0] + (uint32)source->vertexType;
         int light = source->normalX * normal->x +
                       source->normalY * normal->y +
                       source->normalZ * normal->z;
@@ -747,35 +747,35 @@ struct OursNormalTransform
 
 struct OursWarbleTransform
 {
-    void Begin() { g_WarbleIndex = (DDWORD)g_WarbleStart; }
+    void Begin() { g_TempWarbleOffset = (DDWORD)g_ModelWarbleOffset; }
     void Apply(DVector *pSrc, TLVertex *pDest, DMatrix *pMat)
     {
         float scale;
         DVector vScaled;
 
-        scale = g_WarbleTable1[g_WarbleIndex & 31] * g_WarbleScale + g_WarbleTable2[g_WarbleIndex & 31];
-        g_WarbleIndex++;
+        scale = g_ModelWarbleTableDiff[g_TempWarbleOffset & 31] * g_ModelWarbleBetween + g_ModelWarbleTable[g_TempWarbleOffset & 31];
+        g_TempWarbleOffset++;
         VEC_MULSCALAR(vScaled, *pSrc, scale);
         pDest->rhw = MatVMul_H(&pDest->m_Vec, pMat, &vScaled);
     }
 };
 
 template<class UV, class Lighting, class Transform>
-void ours_ModelHookDispatch(UV *uv, Lighting *lighting, Transform *transform)
+void r_SetupVertexLists(UV *uv, Lighting *lighting, Transform *transform)
 {
-    OursAnimTracker *tracker = ours_ModelCurrentTracker;
-    ours_BlendFrameVertices_03f200(ours_ModelCurrentData, tracker->previous, tracker->current,
+    AnimTracker *tracker = g_pTracker;
+    model_InterpolateDVertices(g_pModel, tracker->previous, tracker->current,
         tracker->previousFrame, tracker->currentFrame, tracker->blend);
 
-    uint32 start = ours_ModelCurrentData->starts[ours_ModelFrame];
+    uint32 start = g_pModel->starts[g_LodNum];
     uint32 i;
-    OursModelVertex *end = ours_ModelCurrentData->vertices + ours_ModelCurrentData->vertexCount;
-    OursModelVertex *first = ours_ModelCurrentData->vertices + start;
-    uint32 *remap = (uint32 *)ours_ModelBuffer94B;
-    uint32 *pEnd = remap + ours_ModelCurrentData->vertexCount;
+    ModelVert_t *end = g_pModel->vertices + g_pModel->vertexCount;
+    ModelVert_t *first = g_pModel->vertices + start;
+    uint32 *remap = (uint32 *)g_PseudoIndices;
+    uint32 *pEnd = remap + g_pModel->vertexCount;
     DVector delta, color;
-    VEC_COPY(color, ours_ModelFrameLightColor);
-    VEC_MULSCALAR(delta, ours_ModelInverseLightColor, 0.0625f);
+    VEC_COPY(color, g_ModelLightAdd);
+    VEC_MULSCALAR(delta, g_ModelLightScale, 0.0625f);
     uint32 palette[32];
     TLRGB *pColor = (TLRGB *)palette;
     for(i=16; i; --i)
@@ -783,39 +783,39 @@ void ours_ModelHookDispatch(UV *uv, Lighting *lighting, Transform *transform)
         pColor->r = (uint8)RoundFloatToInt(color.x);
         pColor->g = (uint8)RoundFloatToInt(color.y);
         pColor->b = (uint8)RoundFloatToInt(color.z);
-        pColor->a = ours_ModelFrameAlpha;
+        pColor->a = g_ModelAlpha;
         VEC_ADD(color, color, delta);
         ++pColor;
     }
     transform->Begin();
-    OursModelVertex *source;
-    uint32 *pRemap = (uint32 *)ours_ModelBuffer94B + start;
-    TLVertex *out = (TLVertex *)ours_ModelBuffer94A;
+    ModelVert_t *source;
+    uint32 *pRemap = (uint32 *)g_PseudoIndices + start;
+    TLVertex *out = (TLVertex *)g_TransformedVerts;
     for(source = first; source < end; ++source)
     {
         *pRemap++ = (uint32)out;
-        DMatrix *matrix = &((DMatrix *)ours_ModelCurrentData->arrayC8)[source->vertexType];
+        DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
         transform->Apply((DVector *)source->position, out, matrix);
         lighting->Apply(source, out, palette);
         out->SetTCoordsRaw(source->baseU, source->baseV);
         uv->Apply(source, out);
         ++out;
     }
-    out = (TLVertex *)ours_ModelBuffer94A + (ours_ModelCurrentData->vertexCount - start);
-    uint32 *mapEnd = pEnd + ours_ModelFrame;
+    out = (TLVertex *)g_TransformedVerts + (g_pModel->vertexCount - start);
+    uint32 *mapEnd = pEnd + g_LodNum;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
     // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
-    TLVertex *transformOutput = (TLVertex *)ours_ModelBuffer94A + (ours_ModelFrame + ours_ModelCurrentData->vertexCount - 1 - start);
+    TLVertex *transformOutput = (TLVertex *)g_TransformedVerts + (g_LodNum + g_pModel->vertexCount - 1 - start);
     out = transformOutput;
-    source = end + ours_ModelFrame - 1;
-    pRemap = pEnd + ours_ModelFrame - 1;
+    source = end + g_LodNum - 1;
+    pRemap = pEnd + g_LodNum - 1;
     for(; source >= end; --source)
     {
         if(*pRemap == (uint32)out)
         {
-            DMatrix *matrix = &((DMatrix *)ours_ModelCurrentData->arrayC8)[source->vertexType];
+            DMatrix *matrix = &((DMatrix *)g_pModel->arrayC8)[source->vertexType];
             transform->Apply((DVector *)source->position, transformOutput, matrix);
             lighting->Apply(source, out, palette);
             out->SetTCoordsRaw(source->baseU, source->baseV);
@@ -830,26 +830,26 @@ void ours_ModelHookDispatch(UV *uv, Lighting *lighting, Transform *transform)
 }
 #endif
 
-void ours_ModelShadowFinalize_11210()
+void r_SetupShadowVertexLists()
 {
 #ifdef D3D_SDK242
     OursPlainUV plain;
     OursModelLighting lighting;
     OursNormalTransform normal;
-    ours_ModelHookDispatch(&plain, &lighting, &normal);
+    r_SetupVertexLists(&plain, &lighting, &normal);
 #else
-    ours_ModelHookDispatch((void *)&d3d_CopyNoExtra,
-                          (void *)&d3d_TransformModelVert,
+    r_SetupVertexLists((void *)&d3d_CopyNoExtra,
+                          (void *)&TransformNormal,
                           (void *)&d3d_CopyNoExtra);
 #endif
 }
 
-static OursAnimTracker *ours_TrackerFromObject(LTObject *object)
+static AnimTracker *ours_TrackerFromObject(LTObject *object)
 {
     return &object->tracker;
 }
 
-static OursModelData *ours_ModelFromObject(LTObject *object)
+static Model *ours_ModelFromObject(LTObject *object)
 {
     return object->tracker.model;
 }
@@ -873,67 +873,67 @@ static int r_SizeAllLists()
 {
     uint32 i;
 
-    if(ours_ModelCurrentData->count90 > ours_ModelBufferCapacity90)
+    if(g_pModel->count90 > g_VisibleNodesSize)
     {
-        dfree(ours_ModelNodeVisibility);
-        ours_ModelNodeVisibility = (uint8 *)dalloc(ours_ModelCurrentData->count90 * 4);
-        if(!ours_ModelNodeVisibility)
+        dfree(g_VisibleNodes);
+        g_VisibleNodes = (uint8 *)dalloc(g_pModel->count90 * 4);
+        if(!g_VisibleNodes)
         {
-            ours_ModelBufferCapacity90 = 0;
+            g_VisibleNodesSize = 0;
             return 0;
         }
-        ours_ModelBufferCapacity90 = ours_ModelCurrentData->count90;
+        g_VisibleNodesSize = g_pModel->count90;
     }
-    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94A)
+    if(g_pModel->count94 > g_TransformedVertsSize)
     {
-        dfree(ours_ModelBuffer94A);
-        ours_ModelBuffer94A = dalloc(ours_ModelCurrentData->count94 * 32);
-        if(!ours_ModelBuffer94A)
+        dfree(g_TransformedVerts);
+        g_TransformedVerts = dalloc(g_pModel->count94 * 32);
+        if(!g_TransformedVerts)
         {
-            ours_ModelBufferCapacity94A = 0;
+            g_TransformedVertsSize = 0;
             return 0;
         }
-        ours_ModelBufferCapacity94A = ours_ModelCurrentData->count94;
+        g_TransformedVertsSize = g_pModel->count94;
     }
-    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94B)
+    if(g_pModel->count94 > g_PseudoIndicesSize)
     {
-        dfree(ours_ModelBuffer94B);
-        ours_ModelBuffer94B = dalloc(ours_ModelCurrentData->count94 * 4);
-        if(!ours_ModelBuffer94B)
+        dfree(g_PseudoIndices);
+        g_PseudoIndices = dalloc(g_pModel->count94 * 4);
+        if(!g_PseudoIndices)
         {
-            ours_ModelBufferCapacity94B = 0;
+            g_PseudoIndicesSize = 0;
             return 0;
         }
-        ours_ModelBufferCapacity94B = ours_ModelCurrentData->count94;
+        g_PseudoIndicesSize = g_pModel->count94;
     }
-    if(ours_ModelCurrentData->countCC > s_ModelPoseBufferCapacity)
+    if(g_pModel->countCC > g_NormalTransformsSize)
     {
-        dfree(ours_ModelPoseBufferA);
-        ours_ModelPoseBufferA = dalloc(ours_ModelCurrentData->countCC * 64);
-        if(!ours_ModelPoseBufferA)
+        dfree(g_NormalTransforms);
+        g_NormalTransforms = dalloc(g_pModel->countCC * 64);
+        if(!g_NormalTransforms)
         {
-            s_ModelPoseBufferCapacity = 0;
+            g_NormalTransformsSize = 0;
             return 0;
         }
-        s_ModelPoseBufferCapacity = ours_ModelCurrentData->countCC;
+        g_NormalTransformsSize = g_pModel->countCC;
     }
-    if(ours_ModelCurrentData->countCC > s_ModelPosePairCapacity)
+    if(g_pModel->countCC > g_DirTransformsSize)
     {
         dfree(ours_ModelPoseBufferC);
-        dfree(s_ModelViewPoseBuffer);
-        s_ModelViewPoseBuffer = dalloc(ours_ModelCurrentData->countCC * 64);
-        ours_ModelPoseBufferC = dalloc(ours_ModelCurrentData->countCC * 64);
-        if(!s_ModelViewPoseBuffer || !ours_ModelPoseBufferC)
+        dfree(g_DirTransforms);
+        g_DirTransforms = dalloc(g_pModel->countCC * 64);
+        ours_ModelPoseBufferC = dalloc(g_pModel->countCC * 64);
+        if(!g_DirTransforms || !ours_ModelPoseBufferC)
         {
-            s_ModelPosePairCapacity = 0;
+            g_DirTransformsSize = 0;
             return 0;
         }
-        s_ModelPosePairCapacity = ours_ModelCurrentData->countCC;
+        g_DirTransformsSize = g_pModel->countCC;
         for(i=0; i < 3; i++)
         {
-            dfree(ours_ModelNormalScratch[i]);
-            ours_ModelNormalScratch[i] = dalloc(ours_ModelCurrentData->countCC * 12);
-            if(!ours_ModelNormalScratch[i])
+            dfree(g_TransformedLightDirs[i]);
+            g_TransformedLightDirs[i] = dalloc(g_pModel->countCC * 12);
+            if(!g_TransformedLightDirs[i])
                 return 0;
         }
     }
@@ -953,13 +953,13 @@ inline void r_TransformLightDirs()
     uint32 i;
     float mag;
 
-    lightDir.x = -ours_ModelLightDirection.x;
-    lightDir.y = -ours_ModelLightDirection.y;
-    lightDir.z = -ours_ModelLightDirection.z;
+    lightDir.x = -g_ModelDirectionalLights.x;
+    lightDir.y = -g_ModelDirectionalLights.y;
+    lightDir.z = -g_ModelDirectionalLights.z;
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
-    pScratch = (int *)ours_ModelNormalScratch[0];
-    pPose = (DMatrix *)s_ModelCurrentPose;
-    for(i=ours_ModelCurrentData->countCC; i; i--)
+    pScratch = (int *)g_TransformedLightDirs[0];
+    pPose = (DMatrix *)g_pDirTransforms;
+    for(i=g_pModel->countCC; i; i--)
     {
         MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
@@ -984,13 +984,13 @@ inline void r_TransformLightDirs()
 inline void r_SetupVisibleNodes()
 {
     uint8 *pHidden;
-    ours_FillDwords(ours_ModelNodeVisibility, 0x01010101, ours_ModelCurrentData->count90);
-    if(ours_ModelCurrentObject->hiddenNodes)
+    ours_FillDwords(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    if(g_pInstance->hiddenNodes)
     {
-        pHidden = ours_ModelCurrentObject->hiddenNodes;
+        pHidden = g_pInstance->hiddenNodes;
         while(*pHidden != 0xff)
         {
-            ours_ModelNodeVisibility[*pHidden] = 0;
+            g_VisibleNodes[*pHidden] = 0;
             ++pHidden;
         }
     }
@@ -1007,9 +1007,9 @@ inline void r_TransformLightDirs(DVector *lightDir)
     float mag;
 
     MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, lightDir);
-    pScratch = (int *)ours_ModelNormalScratch[0];
-    pPose = (DMatrix *)s_ModelCurrentPose;
-    for(i=ours_ModelCurrentData->countCC; i; i--)
+    pScratch = (int *)g_TransformedLightDirs[0];
+    pPose = (DMatrix *)g_pDirTransforms;
+    for(i=g_pModel->countCC; i; i--)
     {
         MatVMul_Transposed3x3(pNodeDir, pPose, lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
@@ -1032,7 +1032,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 }
 
 #endif
-// BINARY_DECOMPILED, B2 +0x11230 (static: pure -Qip register entry, object in EAX, called from d3d_DrawModel).
+// BINARY_DECOMPILED, B2 +0x11230 (static: pure -Qip register entry, object in EAX, called from r_DrawModel).
 // Publishes the current object/tracker/model, picks the LOD frame from the camera distance, sets up the
 // frame lighting, grows the per-model scratch buffers, builds the object transform (handedness flipped), blends
 // the pose, transforms the model light direction into every node and hands off to the mesh pass 0x29190.
@@ -1045,7 +1045,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 // OURS reconstruction (ICL-LOC-04/05, retail). The nested tracker access raises the operation ID of the
 // hoisted light array base. Its vector address at transform setup then determines the slot, after delta and
 // before invViewTransform. The local type and helper boundary are inferred from code generation.
-static void ours_DrawModelBody(LTObject *object)
+static void r_DrawModelObject(LTObject *object)
 {
     DMatrix transform;
     DMatrix invViewTransform;
@@ -1054,72 +1054,72 @@ static void ours_DrawModelBody(LTObject *object)
 #ifndef D3D_SDK242
     struct OursLightDir { float v[3]; } lightDir;  // OURS indexed storage for the vector
 #endif
-    OursModelAnim *pPrevAnim, *pCurAnim;
+    ModelAnim *pPrevAnim, *pCurAnim;
     float nearTier, farTier, step;
 #ifndef D3D_SDK242
     uint8 *pHidden;
 #endif
 
-    ours_ModelCurrentTracker = ours_TrackerFromObject(object);
+    g_pTracker = ours_TrackerFromObject(object);
 #ifdef D3D_SDK242
-    ours_ModelCurrentData = object->tracker.model;
+    g_pModel = object->tracker.model;
 #else
-    ours_ModelCurrentData = ours_TrackerFromObject(object)->GetModel();
+    g_pModel = ours_TrackerFromObject(object)->GetModel();
 #endif
-    ours_ModelCurrentObject = object;
+    g_pInstance = object;
     if((g_CV_EnvMapAll || (object->flags & FLAG_ENVIRONMENTMAP)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
-        ours_ModelFeatureMode = 1;
+        g_bEnvMap = 1;
     else
-        ours_ModelFeatureMode = 0;
+        g_bEnvMap = 0;
 
 #ifndef D3D_SDK242
-    if(!ours_ModelAlternatePlaneMode && (object->flags & FLAG_REALLYCLOSE))
+    if(!g_CV_DrawGuns && (object->flags & FLAG_REALLYCLOSE))
         return;
 
 #endif
-    pPrevAnim = ours_ModelCurrentTracker->previous;
-    pCurAnim = ours_ModelCurrentTracker->current;
-    VEC_SUB(delta, ours_ModelCurrentObject->position, g_ViewParams.m_Pos);
-    ours_ModelDistance = (float)sqrt(VEC_MAGSQR(delta));
+    pPrevAnim = g_pTracker->previous;
+    pCurAnim = g_pTracker->current;
+    VEC_SUB(delta, g_pInstance->position, g_ViewParams.m_Pos);
+    g_DistToModel = (float)sqrt(VEC_MAGSQR(delta));
 
-    nearTier = ours_ModelCurrentData->m_LODStartDistance * ours_ModelLODScale;
-    farTier = ours_ModelCurrentData->m_LODMaxDistance * ours_ModelLODScale;
-    step = ours_ModelCurrentData->m_LODIncrement * ours_ModelLODScale;
+    nearTier = g_pModel->m_LODStartDistance * g_CV_LodScale;
+    farTier = g_pModel->m_LODMaxDistance * g_CV_LodScale;
+    step = g_pModel->m_LODIncrement * g_CV_LodScale;
 
-    if(ours_ModelTextureFeature && (object->flags & 4) && *((uint8 *)object + 0x33) == 0xff)
-        ours_ModelOpaquePath = 1;
+    if(g_CV_TintModels && (object->flags & 4) && *((uint8 *)object + 0x33) == 0xff)
+        g_bTintModel = 1;
     else
-        ours_ModelOpaquePath = 0;
+        g_bTintModel = 0;
 
-    if(nearTier > ours_ModelDistance)
-        ours_ModelFrame = 0;
-    else if(farTier < ours_ModelDistance)
+    if(nearTier > g_DistToModel)
+        g_LodNum = 0;
+    else if(farTier < g_DistToModel)
         return;
     else
-        ours_ModelFrame = (int)((ours_ModelDistance - nearTier) / step);
+        g_LodNum = (int)((g_DistToModel - nearTier) / step);
 
-    ours_ModelFrame += ours_ModelBaseFrame;
-    if(ours_ModelFrame >= (int)ours_ModelCurrentData->limitB0)
-        ours_ModelFrame = ours_ModelCurrentData->limitB0 - 1;
-    if(ours_ModelFrame < 0)
-        ours_ModelFrame = 0;
+    g_LodNum += g_CV_LodOffset;
+    if(g_LodNum >= (int)g_pModel->limitB0)
+        g_LodNum = g_pModel->limitB0 - 1;
+    if(g_LodNum < 0)
+        g_LodNum = 0;
 
-    if(ours_ModelDistance >= ours_ModelCurrentData->m_DrawIndexedDistance)
-        ours_ModelMode = 1;
+    if(g_DistToModel >= g_pModel->m_DrawIndexedDistance)
+        g_bDrawModelIndexed = 1;
     else
-        ours_ModelMode = 0;
+        g_bDrawModelIndexed = 0;
 
-    ours_SetupModelFrameState();
+    r_SetupModelLight();
 #ifdef D3D_SDK242
     ours_ModelTriangleAccumulator = 0;
 #endif
-    if((ours_ModelFrame * 2) >= (int)ours_ModelCurrentData->limitA0)
+    if((g_LodNum * 2) >= (int)g_pModel->limitA0)
         return;
 
     if(!r_SizeAllLists())
         return;
 
-    if(ours_ModelHookData.objectFlags & 0x40)
+    if(g_ModelHookData.objectFlags & 0x40)
     {
         g_ClipMask |= 1;
         g_ViewParams.m_NearZ = 0.01f;
@@ -1129,45 +1129,45 @@ static void ours_DrawModelBody(LTObject *object)
 #ifndef D3D_SDK242
     DVector *pLightDir = (DVector *)&lightDir;  // OURS vector view
 #endif
-    d3d_SetupTransformation(&ours_ModelCurrentObject->position, (float *)&ours_ModelCurrentObject->rotation,
-        &ours_ModelCurrentObject->scale, &transform);
+    d3d_SetupTransformation(&g_pInstance->position, (float *)&g_pInstance->rotation,
+        &g_pInstance->scale, &transform);
     transform.m[0][2] = -transform.m[0][2];
     transform.m[1][2] = -transform.m[1][2];
     transform.m[2][2] = -transform.m[2][2];
     transform.m[3][2] = -transform.m[3][2];
 
-    if(ours_ModelFeatureMode)
-        ours_BlendModelPose(ours_ModelCurrentData, pPrevAnim, pCurAnim, ours_ModelCurrentTracker->previousFrame,
-            ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &transform,
-            (DMatrix *)ours_ModelPoseBufferA);
+    if(g_bEnvMap)
+        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
+            g_pTracker->currentFrame, g_pTracker->blend, &transform,
+            (DMatrix *)g_NormalTransforms);
 
     if(g_CV_CoolFog)
     {
-        ours_SampleModelFogAlpha((const float *)&ours_ModelCurrentObject->position, ours_ModelAmbient);
-        uint8 alpha = ours_ModelAmbient[3], bias = ours_ModelColorBias;
+        r_GetSpecularFromPoint((const float *)&g_pInstance->position, g_ModelSpecular);
+        uint8 alpha = g_ModelSpecular[3], bias = g_CoolFogExtra;
         if(alpha > bias)
-            ours_ModelAmbient[3] = alpha - bias;
+            g_ModelSpecular[3] = alpha - bias;
         else
-            ours_ModelAmbient[3] = 0;
+            g_ModelSpecular[3] = 0;
     }
 
     if(g_ClipMask & 0x3f)
     {
-        s_ModelCurrentPose = ours_ModelCurrentData->arrayC8;
+        g_pDirTransforms = g_pModel->arrayC8;
         MatMul(&finalTransform, &g_ViewParams.m_mView, &transform);
     }
     else
     {
         MatMul(&invViewTransform, &g_ViewParams.m_mInvView, &transform);
-        ours_BlendModelPose(ours_ModelCurrentData, pPrevAnim, pCurAnim, ours_ModelCurrentTracker->previousFrame,
-            ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &invViewTransform,
-            (DMatrix *)s_ModelViewPoseBuffer);
-        s_ModelCurrentPose = s_ModelViewPoseBuffer;
+        model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
+            g_pTracker->currentFrame, g_pTracker->blend, &invViewTransform,
+            (DMatrix *)g_DirTransforms);
+        g_pDirTransforms = g_DirTransforms;
         MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &transform);
     }
-    ours_BlendModelPose(ours_ModelCurrentData, pPrevAnim, pCurAnim, ours_ModelCurrentTracker->previousFrame,
-        ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &finalTransform,
-        (DMatrix *)ours_ModelCurrentData->arrayC8);
+    model_CreateTransforms2(g_pModel, pPrevAnim, pCurAnim, g_pTracker->previousFrame,
+        g_pTracker->currentFrame, g_pTracker->blend, &finalTransform,
+        (DMatrix *)g_pModel->arrayC8);
 
 #ifdef D3D_SDK242
     r_TransformLightDirs();
@@ -1178,58 +1178,58 @@ static void ours_DrawModelBody(LTObject *object)
     OursModelLighting lighting;
     OursNormalTransform normal;
     OursWarbleTransform warble;
-    if(ours_ModelForceHookMode)
+    if(g_CV_ModelWarble)
     {
-        if(ours_ModelFeatureMode)
-            ours_ModelHookDispatch(&environment, &lighting, &warble);
+        if(g_bEnvMap)
+            r_SetupVertexLists(&environment, &lighting, &warble);
         else
-            ours_ModelHookDispatch(&plain, &lighting, &warble);
+            r_SetupVertexLists(&plain, &lighting, &warble);
     }
     else
     {
-        if(ours_ModelFeatureMode)
-            ours_ModelHookDispatch(&environment, &lighting, &normal);
+        if(g_bEnvMap)
+            r_SetupVertexLists(&environment, &lighting, &normal);
         else
-            ours_ModelHookDispatch(&plain, &lighting, &normal);
+            r_SetupVertexLists(&plain, &lighting, &normal);
     }
 #else
-    lightDir.v[0] = -ours_ModelLightDirection.x;
-    lightDir.v[1] = -ours_ModelLightDirection.y;
-    lightDir.v[2] = -ours_ModelLightDirection.z;
+    lightDir.v[0] = -g_ModelDirectionalLights.x;
+    lightDir.v[1] = -g_ModelDirectionalLights.y;
+    lightDir.v[2] = -g_ModelDirectionalLights.z;
     r_TransformLightDirs(pLightDir);
 
-    ours_FillDwords(ours_ModelNodeVisibility, 0x01010101, ours_ModelCurrentData->count90);
-    if(ours_ModelCurrentObject->hiddenNodes)
+    ours_FillDwords(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    if(g_pInstance->hiddenNodes)
     {
-        pHidden = ours_ModelCurrentObject->hiddenNodes;
+        pHidden = g_pInstance->hiddenNodes;
         while(*pHidden != 0xff)
         {
-            ours_ModelNodeVisibility[*pHidden] = 0;
+            g_VisibleNodes[*pHidden] = 0;
             ++pHidden;
         }
     }
 
-    if(ours_ModelForceHookMode)
+    if(g_CV_ModelWarble)
     {
-        if(ours_ModelFeatureMode)
-            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
-                (void *)&ours_ModelHookTarget_10de0);
+        if(g_bEnvMap)
+            r_SetupVertexLists((void *)&TransformStartWarble, (void *)&TransformWarble,
+                (void *)&TCalcEnvMap);
         else
-            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
+            r_SetupVertexLists((void *)&TransformStartWarble, (void *)&TransformWarble,
                 (void *)&d3d_CopyNoExtra);
     }
     else
     {
-        if(ours_ModelFeatureMode)
-            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
-                (void *)&ours_ModelHookTarget_10de0);
+        if(g_bEnvMap)
+            r_SetupVertexLists((void *)&d3d_CopyNoExtra, (void *)&TransformNormal,
+                (void *)&TCalcEnvMap);
         else
-            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
+            r_SetupVertexLists((void *)&d3d_CopyNoExtra, (void *)&TransformNormal,
                 (void *)&d3d_CopyNoExtra);
     }
 #endif
 
-    ours_DrawModelMeshes(&transform);
+    r_DoModelDrawing(&transform);
 #ifdef D3D_SDK242
     g_nModelTrisDrawn += ours_ModelTriangleAccumulator;
 #endif
@@ -1261,15 +1261,15 @@ inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes
 // BINARY_DECOMPILED, B2 +0x12580. This is the per-model frustum sphere test: the radius is the larger bound
 // times the largest scale (LTMAX, as in d3d_ProcessParticleSystem), then the sphere clip test. Static: the binary
 // has a pure -Qip register entry (object in EAX) with the clip-mask argument folded to &g_ClipMask, kept out of line.
-static int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
+static int r_GetModelClipMask(LTObject *object, uint32 *clipMask)
 {
     uint8 *instance = (uint8 *)object;
     OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
     OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
 
-    ours_ModelBoundRadius = LTMAX(previous->radius, current->radius) *
+    g_ModelBoundingRadius = LTMAX(previous->radius, current->radius) *
         LTMAX(*(float *)(instance + 0x54), LTMAX(*(float *)(instance + 0x58), *(float *)(instance + 0x5c)));
-    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), ours_ModelBoundRadius,
+    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), g_ModelBoundingRadius,
         (*(uint32 *)(instance + 0x28) & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,
         clipMask))
         return 0;
@@ -1278,15 +1278,15 @@ static int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
 
 // BINARY_DECOMPILED, B2 +0x12670. Counter construction, visibility gate,
 // body call and scene tick accumulation follow the native order.
-void d3d_DrawModel(LTObject *object)
+void r_DrawModel(LTObject *object)
 {
     Counter counter(CSTART_NONE);
     uint32 elapsed;
 
-    if (g_CV_DrawModels && ours_IsModelVisible(object, &g_ClipMask))
+    if (g_CV_DrawModels && r_GetModelClipMask(object, &g_ClipMask))
     {
         cnt_StartCounter(&counter);
-        ours_DrawModelBody(object);
+        r_DrawModelObject(object);
         elapsed = cnt_EndCounter(&counter);
         *g_pSceneDesc->modelTicks += elapsed;
     }
@@ -1298,32 +1298,32 @@ void d3d_DrawModel(LTObject *object)
 #include "d3d_model_shadow_helpers.cpp"
 #include "d3d_model_module_lifecycle.cpp"
 #else
-extern OursModelVector3 ours_ModelAuxDirection523d8;
+extern OursModelVector3 g_FogDir;
 #include "r_object_queues.h"
 #endif
 
 // ---- Shadow helpers (B2 0x126d0..0x1283f) ----
 // The shadow probe traces 3000 units straight down regardless of the supplied direction and returns the hit plane.
-int ours_ModelShadowProbe_126d0(void *objectPosition, void *planeRecord,
+int r_SetupShadowPlane(void *objectPosition, void *planeRecord,
                                void *unusedDirection)
 {
     DVector *position=(DVector *)objectPosition;
     DVector end, hit;
-    Node *root;
-    if(ours_ModelDistance > 1500.0f)
+    Node_t *root;
+    if(g_DistToModel > 1500.0f)
         return 0;
     end.x=position->x;
     end.y=position->y-3000.0f;
     end.z=position->z;
-    root=*(Node **)((uint8 *)g_pWorldBsp+0x44);
-    return ours_QueryWorldNode_00c390(root,position,&end,&hit,
+    root=*(Node_t **)((uint8 *)g_pWorldBsp+0x44);
+    return IntersectLine(root,position,&end,&hit,
         (OursModelPlaneHit *)planeRecord,(OursNodeVisitCallback)0)!=0;
 }
 
 // Native four-argument helper ignores pointScratch. It projects along d
 // onto n dot x = planeDistance. The homogeneous matrix is
 // (n dot d) I - d n^T, with translation d*planeDistance.
-void ours_ModelShadowBuildPlane_12740(void *outMatrix, void *planeRecord,
+void r_SetupShadowMatrix(void *outMatrix, void *planeRecord,
                                     void *unusedPointScratch, void *direction)
 {
     DMatrix *out=(DMatrix *)outMatrix;
@@ -1353,16 +1353,16 @@ void ours_ModelShadowBuildPlane_12740(void *outMatrix, void *planeRecord,
 
 // OURS name inferred from the model row at handler table RVA 0x4e9c0: the
 // adjacent measured slot at 0x4e9c4 is d3d_ProcessModel (RVA 0x29b80).
-void d3d_ModelPreFrame()
+void r_ModelPreFrame()
 {
     // Released DVector.h VEC_SET/VEC_NORM on each direction; the table rows
     // are viewed as three vectors over the measured float[9].
-    DVector *rows = (DVector *)ours_ModelShadowMatrix3x3_523a8;
+    DVector *rows = (DVector *)g_ModelShadowLights;
 
-    VEC_SET(ours_ModelLightDirection, 0.0f, -2.0f, -1.0f);
-    VEC_NORM(ours_ModelLightDirection);
-    VEC_SET(ours_ModelAuxDirection523d8, 0.0f, -2.0f, 0.0f);
-    VEC_NORM(ours_ModelAuxDirection523d8);
+    VEC_SET(g_ModelDirectionalLights, 0.0f, -2.0f, -1.0f);
+    VEC_NORM(g_ModelDirectionalLights);
+    VEC_SET(g_FogDir, 0.0f, -2.0f, 0.0f);
+    VEC_NORM(g_FogDir);
     VEC_SET(rows[0], 0.0f, -1.0f, -1.0f);
     VEC_SET(rows[1], -2.0f, -2.0f, -2.0f);
     VEC_SET(rows[2], 2.0f, -2.0f, -1.0f);
@@ -1370,8 +1370,8 @@ void d3d_ModelPreFrame()
     VEC_NORM(rows[1]);
     VEC_NORM(rows[2]);
 
-    dl_TieOff(&g_SolidModelList);
-    dl_TieOff(&g_TranslucentModelList);
+    dl_TieOff(&g_SolidModels);
+    dl_TieOff(&g_TranslucentModels);
 }
 
 // ---- Warble table and module term (B2 0x12a60..0x12bef) ----
@@ -1386,60 +1386,60 @@ void r_SetupWarbleTable()
         scale = g_CV_WarbleScale;
         // Native clamps only the amplitude term; the raw CVar stays the base.
         amplitude = (1.0f - (scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale))) * 0.5f;
-        g_WarbleTable2[i] = amplitude * sine + (scale + amplitude);
+        g_ModelWarbleTable[i] = amplitude * sine + (scale + amplitude);
     }
     for (i = 0; i < 32; ++i)
-        g_WarbleTable1[i] = g_WarbleTable2[(i + 1) & 31] - g_WarbleTable2[i];
+        g_ModelWarbleTableDiff[i] = g_ModelWarbleTable[(i + 1) & 31] - g_ModelWarbleTable[i];
 }
 
-// d3d_ModelTerm (0x12b10) is the last function of this unit before its static initializer (0x12bf0)
+// r_TermModelDraw (0x12b10) is the last function of this unit before its static initializer (0x12bf0)
 // and compiles exact only with the unit's -O1 flags; moved here from d3d_model_module_lifecycle.cpp.
 // the native order; dfree itself owns null handling.
-void d3d_ModelTerm()
+void r_TermModelDraw()
 {
     // B2 uses a pointer loop over the three-slot model-normal scratch array.
     int i;
 
     for (i = 0; i < 3; ++i)
     {
-        if (ours_ModelNormalScratch[i])
+        if (g_TransformedLightDirs[i])
         {
-            dfree(ours_ModelNormalScratch[i]);
-            ours_ModelNormalScratch[i] = 0;
+            dfree(g_TransformedLightDirs[i]);
+            g_TransformedLightDirs[i] = 0;
         }
     }
 
-    dfree(ours_ModelIndexBuffer);
-    ours_ModelIndexBuffer = 0;
-    dfree(ours_ModelNodeVisibility);
-    ours_ModelNodeVisibility = 0;
-    dfree(ours_ModelBuffer94B);
-    ours_ModelBuffer94B = 0;
-    dfree(ours_ModelBuffer94A);
-    ours_ModelBuffer94A = 0;
-    dfree(ours_ModelPoseBufferA);
-    ours_ModelPoseBufferA = 0;
-    s_ModelPoseBufferCapacity = 0;
+    dfree(g_DrawIndexedIndices);
+    g_DrawIndexedIndices = 0;
+    dfree(g_VisibleNodes);
+    g_VisibleNodes = 0;
+    dfree(g_PseudoIndices);
+    g_PseudoIndices = 0;
+    dfree(g_TransformedVerts);
+    g_TransformedVerts = 0;
+    dfree(g_NormalTransforms);
+    g_NormalTransforms = 0;
+    g_NormalTransformsSize = 0;
     dfree(ours_ModelPoseBufferC);
     ours_ModelPoseBufferC = 0;
-    dfree(s_ModelViewPoseBuffer);
-    s_ModelViewPoseBuffer = 0;
-    ours_ReleaseModelModuleInterface();
+    dfree(g_DirTransforms);
+    g_DirTransforms = 0;
+    r_TermModelDrawExtra();
 }
 
 
 // OURS: ordinary binary-guided source proposal for the model module init
 // callback registered in g_ObjectHandlers[1]: B2.1 0x12c10 (290 mapped bytes),
 // SDK24.2a 0x140d0; B2.0 is byte-identical.
-extern uint32 ours_ModelIndexCapacity;      // B2 +0x52398, model-mesh TU
+extern uint32 g_DrawIndexedIndicesSize;      // B2 +0x52398, model-mesh TU
 // OURS name from the verified module-init slot at g_ObjectHandlers[1].
-void d3d_ModelInit()
+void r_InitModelDraw()
 {
     int i;
     float sine, scale, amplitude;
 
     for (i = 0; i < 3; ++i)
-        ours_ModelNormalScratch[i] = 0;
+        g_TransformedLightDirs[i] = 0;
 
     // The init callback carries its own copy of the warble table build
     // (the same operations as r_SetupWarbleTable above).
@@ -1448,30 +1448,30 @@ void d3d_ModelInit()
         sine = (float)sin(((float)i * 0.03125f) * 6.2831855f);
         scale = g_CV_WarbleScale;
         amplitude = (1.0f - (scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale))) * 0.5f;
-        g_WarbleTable2[i] = amplitude * sine + (scale + amplitude);
+        g_ModelWarbleTable[i] = amplitude * sine + (scale + amplitude);
     }
     for (i = 0; i < 32; ++i)
-        g_WarbleTable1[i] = g_WarbleTable2[(i + 1) & 31] - g_WarbleTable2[i];
+        g_ModelWarbleTableDiff[i] = g_ModelWarbleTable[(i + 1) & 31] - g_ModelWarbleTable[i];
 
     // ICL emits these zero stores in reverse statement order.
-    ours_ModelIndexBuffer = 0;
-    ours_ModelIndexCapacity = 0;
-    ours_ModelNodeVisibility = 0;
-    ours_ModelBufferCapacity90 = 0;
-    ours_ModelBuffer94B = 0;
-    ours_ModelBufferCapacity94B = 0;
-    ours_ModelBuffer94A = 0;
-    ours_ModelBufferCapacity94A = 0;
-    ours_ModelPoseBufferA = 0;
-    s_ModelPoseBufferCapacity = 0;
+    g_DrawIndexedIndices = 0;
+    g_DrawIndexedIndicesSize = 0;
+    g_VisibleNodes = 0;
+    g_VisibleNodesSize = 0;
+    g_PseudoIndices = 0;
+    g_PseudoIndicesSize = 0;
+    g_TransformedVerts = 0;
+    g_TransformedVertsSize = 0;
+    g_NormalTransforms = 0;
+    g_NormalTransformsSize = 0;
     ours_ModelPoseBufferC = 0;
-    s_ModelViewPoseBuffer = 0;
+    g_DirTransforms = 0;
 
     // Native initializes solid first, clears warble phase/scale, then ties off
     // the translucent head. The same canonical heads are reset by ModelPreFrame.
-    dl_TieOff(&g_SolidModelList);
-    g_WarbleScale = 0.0f;
-    g_WarbleStart = 0.0f;
-    dl_TieOff(&g_TranslucentModelList);
+    dl_TieOff(&g_SolidModels);
+    g_ModelWarbleBetween = 0.0f;
+    g_ModelWarbleOffset = 0.0f;
+    dl_TieOff(&g_TranslucentModels);
 }
 

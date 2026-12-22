@@ -40,7 +40,7 @@ struct LightmapPage
 
 // Prefix fields only. The first fields and world pointer are from the measured
 // CreateContext/world ABI; +4 is incremented for each successful page insertion.
-struct RenderContext
+struct RenderContext_t
 {
     LightmapPage *m_pLightmapPages;       // +0x00
     uint32 m_Unknown04;                   // +0x04; incremented on page insertion, not cleared here.
@@ -63,10 +63,10 @@ struct TextureFormat
 
 struct LightLink;
 
-struct Leaf
+struct Leaf_t
 {
     uint8 m_Unknown00[0x20];
-    WorldPoly **m_ppPolies;               // +0x20
+    WorldPoly_t **m_ppPolies;               // +0x20
     WORD m_nPolies;                       // +0x24
     WORD m_Unknown26;
     uint32 m_Unknown28;
@@ -78,7 +78,7 @@ struct Leaf
 struct LightmapWorldModel
 {
     uint32 m_Unknown00;
-    WorldBsp *m_pOriginalBsp;             // +0x04
+    WorldBsp_t *m_pOriginalBsp;             // +0x04
 };
 
 struct LightmapWorldModelLink
@@ -113,10 +113,10 @@ struct TagDrawContext
         m_Unknown18 = 0;
     }
     void *m_pStartLeaf;                   // +0x00
-    WorldBsp *m_pWorldBsp;                 // +0x04
+    WorldBsp_t *m_pWorldBsp;                 // +0x04
     // VisitPVSRequest callback fields; names follow the strict visibility unit.
     void (*m_ObjectCallback)(LTObject *, uint32);
-    void (*m_LeafCallback)(Leaf *, uint32);
+    void (*m_LeafCallback)(Leaf_t *, uint32);
     void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
     int (*m_PortalTest)(void *);
     uint32 m_Unknown18;                   // +0x18
@@ -141,7 +141,7 @@ uint32 g_LightmapPageCounter;     // target global 0x10054efc: +=0x2000 per inse
 uint32 g_LightmapMetric0;         // target global 0x10054ef8; bucketed texel-byte metric.
 uint32 g_LightmapMetric1;         // target global 0x10054f00; source texel bytes.
 
-RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
+RenderContext_t *g_pPageInRenderContext; // target callback context at 0x10054ef4.
 LightmapPageInState *g_pPageInDrawContext; // target stack-state pointer at 0x10054ef0.
 // OURS label; native retail 0x4ea90 and SDK 0x44a80 are writable .data, outside the float pool.
 static uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};
@@ -151,9 +151,9 @@ typedef char LightmapPageSizeCheck[sizeof(LightmapPage) == 0x1c ? 1 : -1];
 typedef char LightmapPageSurfaceOffsetCheck[offsetof(LightmapPage, m_pSurface) == 0x10 ? 1 : -1];
 typedef char LightmapPageFrameCodeOffsetCheck[offsetof(LightmapPage, m_FrameCode) == 0x0c ? 1 : -1];
 typedef char LightmapPageNextOffsetCheck[offsetof(LightmapPage, m_pNext) == 0x18 ? 1 : -1];
-typedef char WorldPolySourceOffsetCheck[offsetof(WorldPoly, m_pLightmapSource) == 0x34 ? 1 : -1];
-typedef char WorldPolyPageOffsetCheck[offsetof(WorldPoly, m_pLightmapPage) == 0x2c ? 1 : -1];
-typedef char WorldPolyVerticesOffsetCheck[offsetof(WorldPoly, m_Vertices) == 0x44 ? 1 : -1];
+typedef char WorldPolySourceOffsetCheck[offsetof(WorldPoly_t, m_pLightmapSource) == 0x34 ? 1 : -1];
+typedef char WorldPolyPageOffsetCheck[offsetof(WorldPoly_t, m_pLightmapPage) == 0x2c ? 1 : -1];
+typedef char WorldPolyVerticesOffsetCheck[offsetof(WorldPoly_t, m_Vertices) == 0x44 ? 1 : -1];
 typedef char SurfacePlaneOffsetCheck[offsetof(Surface, m_pPlane) == 0x4c ? 1 : -1];
 typedef char SurfaceFlagsOffsetCheck[offsetof(Surface, m_Flags) == 0x50 ? 1 : -1];
 typedef char SPolyVertexSizeCheck[sizeof(SPolyVertex) == 0x18 ? 1 : -1];
@@ -189,7 +189,7 @@ tested:
     return result;
 }
 
-static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 height,
+static int d3d_FindLightmapRect(RenderContext_t *pContext, uint32 width, uint32 height,
                                 int *pX, int *pY, LightmapPage **ppPage)
 {
     const uint32 area=height*width;
@@ -211,7 +211,7 @@ static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 he
 }
 
 
-LightmapPage *d3d_CreateLightmapPage(RenderContext *pContext)
+LightmapPage *d3d_CreateLightmapPage(RenderContext_t *pContext)
 {
     LightmapPage *pPage = (LightmapPage *)dalloc_z(sizeof(LightmapPage));
     if (!pPage)
@@ -313,7 +313,7 @@ static uint32 d3d_LightmapBucketSize(uint32 dimension)
 // one CSE pass; no retail two-pass operation-id formula is asserted for this generation. The source stream starts with byte width/height,
 // followed by width*height 16-bit texels; the assigned rectangle and page pointer are written last.
 // The middle parameter is passed by every caller (the page-in draw context) but not read (native 0x37069 overwrites edx).
-int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pDraw, WorldPoly *pPoly)
+int d3d_AssignWorldPolyLightmap(RenderContext_t *pContext, LightmapPageInState *pDraw, WorldPoly_t *pPoly)
 {
     (void)pDraw;
     Surface *pSurface = pPoly->m_pSurface;
@@ -443,7 +443,7 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
 
 // The visibility walk calls this with each leaf. As in the target, a failed poly stops this
 // leaf callback; the visibility dispatcher has no return channel for a page-allocation failure.
-static void d3d_ClearBspPagingTags(WorldBsp *pBsp)
+static void d3d_ClearBspPagingTags(WorldBsp_t *pBsp)
 {
     for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
         *(WORD *)((uint8 *)pBsp->m_pLeaves + i * 0x30 + 0x26) = 0;
@@ -451,7 +451,7 @@ static void d3d_ClearBspPagingTags(WorldBsp *pBsp)
         pBsp->m_ppPolies[polyIndex]->m_LightmapProcessed = 0;
 }
 
-static void d3d_ClearBspLightmapPointers(WorldBsp *pBsp)
+static void d3d_ClearBspLightmapPointers(WorldBsp_t *pBsp)
 {
     for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
         pBsp->m_ppPolies[i]->m_pLightmapPage = 0;
@@ -460,12 +460,12 @@ static void d3d_ClearBspLightmapPointers(WorldBsp *pBsp)
 struct PageInMainWorldView
 {
     uint32 m_Unknown00;
-    WorldBsp *m_pWorldBsp;
+    WorldBsp_t *m_pWorldBsp;
     uint8 m_Unknown08[0xa4];
     LightmapWorldModelLink m_WorldModels;
 };
 
-static void d3d_FreeLightmapPageObjects(RenderContext *pContext)
+static void d3d_FreeLightmapPageObjects(RenderContext_t *pContext)
 {
     d3d_ForgetPageOccupancy(pContext->m_pLightmapPages);
     LightmapPage *pPage = pContext->m_pLightmapPages;
@@ -485,9 +485,9 @@ static void d3d_FreeLightmapPageObjects(RenderContext *pContext)
     pContext->m_pLightmapPages = 0;
 }
 
-// Target d3d.ren 2.1 0x37670. The RenderContext and engine-world offsets are verified
+// Target d3d.ren 2.1 0x37670. The RenderContext_t and engine-world offsets are verified
 // in d3d_init.cpp / engine wave 4; names in these local views are ours.
-void d3d_FreeLightmapPages(RenderContext *pContext)
+void d3d_FreeLightmapPages(RenderContext_t *pContext)
 {
     d3d_FreeLightmapPageObjects(pContext);
     d3d_ClearBspLightmapPointers(((PageInMainWorldView *)pContext->m_pMainWorld)->m_pWorldBsp);
@@ -498,7 +498,7 @@ void d3d_FreeLightmapPages(RenderContext *pContext)
 
 // Target d3d.ren 2.1 0x36be0. The global context is set by d3d_PageInLightmaps before
 // r_RenderWorldBlocks invokes this leaf callback.
-void d3d_AssignLeafLightmaps(Leaf *pLeaf, uint32 unused)
+void d3d_AssignLeafLightmaps(Leaf_t *pLeaf, uint32 unused)
 {
     (void)unused;
     for (uint32 i = 0; i < pLeaf->m_nPolies; ++i)
@@ -508,10 +508,10 @@ void d3d_AssignLeafLightmaps(Leaf *pLeaf, uint32 unused)
 
 // Target d3d.ren 2.1 0x36c30. It builds the main BSP through the visibility walk when
 // leaf lists exist, then directly processes each world-model BSP's polygon array.
-int d3d_PageInLightmaps(RenderContext *pContext)
+int d3d_PageInLightmaps(RenderContext_t *pContext)
 {
     LightmapPageInState state;
-    WorldBsp *pBsp;
+    WorldBsp_t *pBsp;
     uint32 startTime;
 
     state.m_Unknown00 = 0;
@@ -527,7 +527,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
     {
         for (uint32 i = 0; i < pBsp->m_nLeaves; ++i)
         {
-            Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeaves + i * 0x30);
+            Leaf_t *pLeaf = (Leaf_t *)((uint8 *)pBsp->m_pLeaves + i * 0x30);
             // Capture the callback user-data context before constructing the per-leaf request.
             LightmapPageInState *pState = &state;
             TagDrawContext draw;
@@ -584,12 +584,12 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 // bytes of the 0x24-byte world-light vertex records. Native forms each light's
 // contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at
 // 0x37967..0x37987), the LT1 light-colour convention of the strict
-// d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates.
+// r_CalcLightAdd; colours below 128 darken. The contribution conversion truncates.
 // Source form (OURS, binary-verified, not original text): statement order of the AVP2 sibling
 // FUN_10019923 (copy the light position, colours, light-test count, plane distance); at -O1 the
 // vertex pointer and unsigned countdown are explicit, the abs is a ternary and the clamps are
 // if/else-if chains stored after all three.
-void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
+void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, WorldLMVertex *pVertices)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     for (; pLink; pLink = pLink->m_pNext)

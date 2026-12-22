@@ -475,6 +475,22 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(A.delta_kept(dict(report, manifest=man), status),
                          {('b.ren', 'one.obj', '?k@@YAXXZ'): (('b.ren', 'one.obj', '?kk@@YAXXZ'), 'NOT_LINKED', None, 64)})
 
+    def test_rename_of_an_absent_function_needs_its_protected_row(self):
+        # ?k is only a not_linked fact: the rename needs no accepted row, but the baseline must hold its protected row.
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?k@@YAXXZ': '?kk@@YAXXZ'}}])
+        info = dict(report, manifest=man)
+        self.assertEqual(A.delta_moves(info, self.LEDGER), {})
+        row = dict(obj='one.obj', func='?k@@YAXXZ', status='NOT_LINKED', size=64)
+        self.assertEqual(A.delta_kept(info, {'b.ren': {'results': [row]}}),
+                         {('b.ren', 'one.obj', '?k@@YAXXZ'): (('b.ren', 'one.obj', '?kk@@YAXXZ'), 'NOT_LINKED', None, 64)})
+        for bad in ([], [dict(row, status='UNPROVEN')], [dict(row, obj='two.obj')]):
+            with self.assertRaisesRegex(ValueError, 'neither an accepted nor a protected'):
+                A.delta_kept(info, {'b.ren': {'results': bad}})
+        # a symbol that no fact and no accepted row names still refuses
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?nosuch@@YAXXZ': '?kk@@YAXXZ'}}])
+        with self.assertRaisesRegex(ValueError, 'names no accepted row'):
+            A.delta_moves(dict(report, manifest=man), self.LEDGER)
+
     def test_signature_only_rename_keeps_the_plain_key(self):
         # A plain-keyed locator (renderer manifests) whose decorated symbol only changes its signature keeps its key;
         # the rename is still recorded, so the accepted row moves to the new decorated identity.
@@ -523,6 +539,26 @@ class RenameTests(unittest.TestCase):
                     with self.subTest(candidate=bad):
                         self.assertTrue(L.compare(base, bad))
                         self.assertTrue(P.protect(base, bad, scope))
+
+    def test_a_definition_the_scan_never_saw_is_left_to_the_build(self):
+        # The text scan cannot see a compiler-generated constructor. It refuses a rename only when it sees the OLD symbol
+        # in the current sources; otherwise the accepted row must come out of the candidate build.
+        ctor = {'??0Box@@QAE@XZ': '??0Box_t@@QAE@XZ'}
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': ctor}])
+        info = dict(report, manifest=man)
+        with tempfile.TemporaryDirectory(prefix='delta-unseen-') as tmp:
+            now, new = Path(tmp) / 'now', Path(tmp) / 'new'
+            for base in (now, new):
+                (base / 'recon/renderer/x').mkdir(parents=True)
+                (base / 'recon/renderer/manifest.json').write_text(json.dumps(man))
+                (base / TWO).write_bytes(b'int h;\n')
+            (new / ONE).write_bytes(b'struct Box_t { V m; };\n')
+            with mock.patch.object(A, 'ROOT', now):
+                (now / ONE).write_bytes(b'struct Box { V m; };\n')                # generated: never visible
+                A.delta_defined(new, info)
+                (now / ONE).write_bytes(b'struct Box { V m; Box() {} };\nBox::Box()\n{\n}\n')    # visible, then gone
+                with self.assertRaisesRegex(ValueError, 'do not define'):
+                    A.delta_defined(new, info)
 
     def test_the_sources_must_define_the_new_symbol(self):
         man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?g@@YAXXZ': '?gg@@YAXXZ'}}])

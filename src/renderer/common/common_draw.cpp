@@ -55,7 +55,7 @@ int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 
 // OURS: fields established from the LT1 renderer reads.
 LMSceneDesc *g_pSceneDesc;
-WorldBsp *g_pWorldBsp;
+WorldBsp_t *g_pWorldBsp;
 
 static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
@@ -167,7 +167,7 @@ void r_DrawCommonTerm()
 
 ViewParams g_ViewParams;
 
-int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
+int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
 	DVector *pPos, DRotation *pRot, DVector *pScale);
 
@@ -185,7 +185,7 @@ int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
 {
-    ViewBoxDef box;
+    ViewBoxDef_t box;
     // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
     DVector scale(1.0f, 1.0f, 1.0f);
     // float half-angles (widened to double only for sin/cos): SDK 24.2a frame layout of box/scale requires it
@@ -251,7 +251,7 @@ static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
 // parameter homes, per-use constant packets), which ICL 3.0 reproduces for exactly this function with
 // the LithTech `#pragma optimize("", off)` (as in FullIntersectLine.cpp).
 #pragma optimize("", off)
-int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
+int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
 	DVector *pPos, DRotation *pRot, DVector *pScale)
 {
@@ -495,7 +495,7 @@ struct FrameFogTable // LT1 FogTable_t (Shogo symbols; layout de_world_lt1.h)
 struct FrameMainWorld
 {
     uint32 m_Unknown00;
-    WorldBsp *m_pWorldBsp;                  // +0x04, verified by world_visibility.cpp
+    WorldBsp_t *m_pWorldBsp;                  // +0x04, verified by world_visibility.cpp
     FrameFogTable m_FogTable;               // +0x08
     uint8 m_Unknown2c[0x74];
     void ***m_ppWorldModels;                // +0xa0
@@ -547,26 +547,26 @@ inline void d3d_SetFPState()
 // stores are visible in the two LT1 frame bodies; cross-unit meaning remains open.
 WORD g_CurFrameCode;
 #ifdef RENDERER_D3D
-WORD g_TagObjectFrameCode; // OURS. Shared with world_visibility.cpp at retail D3D 0x52a58.
+WORD g_CurObjectFrameCode; // OURS. Shared with world_visibility.cpp at retail D3D 0x52a58.
 #else
 WORD g_CurObjectFrameCode;
 #endif
-FrameRenderContext *g_FrameRenderContext; // OURS: slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc +0x34.
-void *g_pWorldBounds;
-DVector g_FrameLightColor;
-DVector g_FrameLightDirection;
-DVector g_FrameLightScale255;
-DVector g_FrameLightScaleNormalized;
-FramePackedColor g_FrameLightColorPacked;
-uint8 g_FrameByte_52a14; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+FrameRenderContext *g_pContext; // OURS: slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
+void *g_pViewerLeaf;
+DVector g_GlobalLightColor;
+DVector g_GlobalLightDir;
+DVector g_GlobalLightScale255;
+DVector g_GlobalLightScaleOver255;
+FramePackedColor g_GlobalLightScaleColor;
+uint8 g_GlobalAlpha; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
 #ifdef RENDERER_D3D
-uint8 ours_ModelColorBias; // OURS. Camera fog adjustment read by d3d_model_core.cpp at 0x11975.
+uint8 g_CoolFogExtra; // OURS. Camera fog adjustment read by d3d_model_core.cpp at 0x11975.
 #else
 uint8 g_FrameLightSampleValue; // OURS: camera fog-table byte from CoolFog (d3d 0x10052550, read at 0x11975).
 #endif
 int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
 
-int g_FrameSequenceCounter; // OURS: increment-only frame sequence slot at 0x10052c80.
+int g_nFramesDrawn; // OURS: increment-only frame sequence slot at 0x10052c80.
 int g_nWorldPoliesProcessed;
 int g_nWorldPoliesDrawn;
 int g_nModelTrisDrawn;
@@ -592,7 +592,7 @@ class TLVertex; TLVertex *g_pClipVerts;
 int r_InitFrustrum(ViewParams *, float, float, float, float, float, float, float,
     float, float, float, float, DVector *, DRotation *);
 
-static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
+static void r_ResetWorldFrameCode(FrameWorldBsp *pWorld)
 {
     uint32 i;
     for (i = 0; i < pWorld->m_nWorldPolies; ++i)
@@ -621,7 +621,7 @@ static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
 #ifdef RENDERER_D3D
 // OURS name and signature inferred from the Mac w_DoFogLookup call in r_InitFrame.
 // Sampler adapted from 3d_ops.cpp. ICL inlines it with separate interpolation arrays.
-static inline uint8 ours_FrameFog(FrameFogTable *pTable, DVector *position)
+static inline uint8 w_DoFogLookup(FrameFogTable *pTable, DVector *position)
 {
     DVector fSamplePt;
     DVector vInv;
@@ -681,7 +681,7 @@ extern int ours_FramePosition(DVector *position);
 // CoolFog samples the LT1 FogTable_t of the main world (MainWorld_t +0x08: data, dims,
 // XSizeTimesYSize, min) at the camera in the strict w_GetLightVal trilinear form; native stores
 // (255 - sample) / 4. Field and global names are OURS labels.
-int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
+int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 {
 #ifndef RENDERER_D3D
     FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
@@ -690,9 +690,9 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     uint32 i;
 
     d3d_SetFPState();
-    d3d_ReadConsoleVariables();
+    r_ReadConsoleVariables();
 
-    ++g_FrameSequenceCounter; // OURS: frame sequence counter at the observed +1 store.
+    ++g_nFramesDrawn; // OURS: frame sequence counter at the observed +1 store.
     g_pClipVerts = pClipScratch;
 #ifdef RENDERER_D3D
     // OURS. Deferring this view until first use preserves the ICL CoolFog stack layout.
@@ -709,7 +709,7 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 
         g_pMainWorld = *(MainWorld **)((uint8 *)pContext + 8);
         g_pWorldBsp = ((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp;
-        g_FrameRenderContext = pContext;
+        g_pContext = pContext;
         // Native 0x13642: an unsigned compare of the root node with zero (never taken).
         if ((uint32)((FrameWorldBsp *)g_pWorldBsp)->m_pRootNode < 0)
             return 0;
@@ -718,9 +718,9 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
         if (pContext->m_CurFrameCode == 0xffff)
         {
             pContext->m_CurFrameCode = 1;
-            r_ResetFrameWorldCodes((FrameWorldBsp *)((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp);
+            r_ResetWorldFrameCode((FrameWorldBsp *)((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp);
             for (i = 0; i < ((FrameMainWorld *)g_pMainWorld)->m_nWorldModels; i++)
-                r_ResetFrameWorldCodes((FrameWorldBsp *)*((FrameMainWorld *)g_pMainWorld)->m_ppWorldModels[i]);
+                r_ResetWorldFrameCode((FrameWorldBsp *)*((FrameMainWorld *)g_pMainWorld)->m_ppWorldModels[i]);
         }
         ++pContext->m_CurFrameCode;
 #ifdef D3D_SDK242
@@ -733,13 +733,13 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     }
     else
     {
-        g_FrameRenderContext = 0;
+        g_pContext = 0;
         g_pMainWorld = 0;
         g_pWorldBsp = 0;
     }
 
 #ifdef RENDERER_D3D
-    g_TagObjectFrameCode = (WORD)pDesc->m_FrameTicks;
+    g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
 #else
     g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
 #endif
@@ -748,7 +748,7 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     if (g_CV_CoolFog)
     {
 #ifdef RENDERER_D3D
-        ours_ModelColorBias = (uint8)((255 - ours_FrameFog(
+        g_CoolFogExtra = (uint8)((255 - w_DoFogLookup(
             &((FrameMainWorld *)g_pMainWorld)->m_FogTable, &pDesc->m_Pos)) / 4);
 #else
         FrameFogTable *pTable = &((FrameMainWorld *)g_pMainWorld)->m_FogTable;
@@ -812,16 +812,16 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 
     g_ClipMask = 0x3f;
 
-    VEC_COPY(g_FrameLightColor, pDesc->m_GlobalLightColor);
-    VEC_COPY(g_FrameLightDirection, pDesc->m_GlobalLightDirection);
+    VEC_COPY(g_GlobalLightColor, pDesc->m_GlobalLightColor);
+    VEC_COPY(g_GlobalLightDir, pDesc->m_GlobalLightDirection);
     VEC_COPY(g_GlobalLightScale, pDesc->m_GlobalLightScale);
-    VEC_MULSCALAR(g_FrameLightScale255, g_GlobalLightScale, 255.0f);
-    VEC_MULSCALAR(g_FrameLightScaleNormalized, g_GlobalLightScale, (1.0f / 255.0f));
-    g_FrameLightColorPacked.r = (uint8)RoundFloatToInt(g_FrameLightScale255.x);
-    g_FrameLightColorPacked.g = (uint8)RoundFloatToInt(g_GlobalLightScale.y * 255.0f);
-    g_FrameLightColorPacked.b = (uint8)RoundFloatToInt(g_GlobalLightScale.z * 255.0f);
-    g_FrameLightColorPacked.a = 0xff;
-    g_FrameByte_52a14 = 0xff;
+    VEC_MULSCALAR(g_GlobalLightScale255, g_GlobalLightScale, 255.0f);
+    VEC_MULSCALAR(g_GlobalLightScaleOver255, g_GlobalLightScale, (1.0f / 255.0f));
+    g_GlobalLightScaleColor.r = (uint8)RoundFloatToInt(g_GlobalLightScale255.x);
+    g_GlobalLightScaleColor.g = (uint8)RoundFloatToInt(g_GlobalLightScale.y * 255.0f);
+    g_GlobalLightScaleColor.b = (uint8)RoundFloatToInt(g_GlobalLightScale.z * 255.0f);
+    g_GlobalLightScaleColor.a = 0xff;
+    g_GlobalAlpha = 0xff;
 
     g_nWorldPoliesProcessed = 0;
     g_nWorldPoliesDrawn = 0;
@@ -876,12 +876,12 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
                 pBounds = pNode->m_pWorldBounds;
             pNode = pNode->m_Sides[pNode->m_pPlane->m_Normal.Dot(pDesc->m_Pos) - pNode->m_pPlane->m_Dist >= -0.0001f];
         }
-        g_pWorldBounds = pBounds;
+        g_pViewerLeaf = pBounds;
     }
     }
     else
     {
-        g_pWorldBounds = 0;
+        g_pViewerLeaf = 0;
     }
 
     return r_InitFrustrum(&g_ViewParams,

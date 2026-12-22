@@ -15,16 +15,16 @@
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
-struct OursModelData;
-struct OursModelAnim;
-struct OursAnimTracker;
+struct Model;
+struct ModelAnim;
+struct AnimTracker;
 struct LTObject;
-struct RTexture;
+struct RTexture_t;
 typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 // Existing core/backend symbols: same global identities, no candidate providers.
-extern float ours_ModelDistance;                   // B2 +0x1005240c
-extern float ours_ModelBoundRadius;                // B2 +0x10052404
+extern float g_DistToModel;                   // B2 +0x1005240c
+extern float g_ModelBoundingRadius;                // B2 +0x10052404
 // SIBLING_SYMBOL_GUIDED: g_ModelShadowLights[3] (DVector) in Shogo glx.ren.
 // Retain the existing provider's float[9] linkage and the measured Blood II
 // initializer storage at 0x523a8..0x523c8; the cross-version identity is inferred.
@@ -38,25 +38,25 @@ extern int g_CV_MaxModelShadows; // Common convar provider owns native linked st
 // 0x12740: r_SetupShadowMatrix(DMatrix*,DPlane*,DVector*,DVector*);
 // 0x11210: r_SetupShadowVertexLists(). Blood II signatures remain measured views.
 // 0x3e710 has the canonical eight-argument model-pose blend shape.
-extern void ours_BlendModelPose(void *modelArgument, OursModelAnim *animA,
-                                OursModelAnim *animB, uint32 frameA,
+extern void model_CreateTransforms2(void *modelArgument, ModelAnim *animA,
+                                ModelAnim *animB, uint32 frameA,
                                 uint32 frameB, float blend,
                                 const DMatrix *parent, DMatrix *outputMatrices);
-extern int ours_ModelShadowProbe_126d0(void *objectPosition, void *pointRecord,
+extern int r_SetupShadowPlane(void *objectPosition, void *pointRecord,
                                        void *shadowMatrixRow);
-extern void ours_ModelShadowBuildPlane_12740(void *outMatrix,
+extern void r_SetupShadowMatrix(void *outMatrix,
                                              void *pointRecords,
                                              void *pointScratch,
                                              void *shadowMatrixRow);
-extern void ours_ModelShadowFinalize_11210(void);
-extern void ours_ModelShadowNoClip_08990(uint32 alphaDiffuse);
-extern void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse);
+extern void r_SetupShadowVertexLists(void);
+extern void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse);
+extern void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse);
 
 // Minimal measured tracker view for offsets read at 0x28e2b..0x28e5b.
 struct OursShadowTrackerView
 {
     uint8 unknown00[0x20];
-    OursModelAnim *anim20;
+    ModelAnim *anim20;
     uint8 unknown24[8];
     uint32 frame2c;
     uint8 unknown30[0x0c];
@@ -113,7 +113,7 @@ static inline int r_GetSphereClipMask(DVector *center, float radius,
 
 // B2 entry 0x28444. The DMatrix type is a measured logical view of the pointer
 // passed in EAX; no additional fields are attached to it.
-void ours_ModelAuxiliary_28444(void *renderParams)
+void r_DrawModelShadows(void *renderParams)
 {
     DMatrix *objectTransform = (DMatrix *)renderParams;
     // OURS names. Shogo Mac 0x14c720..0x14c7a4 constructs eight points,
@@ -153,7 +153,7 @@ void ours_ModelAuxiliary_28444(void *renderParams)
     // result as a qword, caps that value at 110, then performs the later double
     // comparison against 254.4. Keep the signed raw-float threshold test.
     {
-        float clampedDistance = DMIN(ours_ModelDistance, 1000.0f);
+        float clampedDistance = DMIN(g_DistToModel, 1000.0f);
         float opacity = (1000.0f - clampedDistance) * 0.001f * 255.0f;
         fade = opacity < 110.0f ? opacity : 110.0f;
         // Native retains this compare after the 110 cap. It is normally false
@@ -170,9 +170,9 @@ void ours_ModelAuxiliary_28444(void *renderParams)
     for (i = 0; i < shadowCount; ++i)
     {
         DPlane *record = &pointRecordsStorage[acceptedCount];
-        if (ours_ModelShadowProbe_126d0(
-                (uint8 *)ours_ModelCurrentObject + 0x38, record,
-                &ours_ModelShadowMatrix3x3_523a8[i * 3]) &&
+        if (r_SetupShadowPlane(
+                (uint8 *)g_pInstance + 0x38, record,
+                &g_ModelShadowLights[i * 3]) &&
             pointRecordsStorage[acceptedCount].m_Normal.y > 0.7f)
         {
             // Native copies and transforms the control triple into a compact
@@ -181,13 +181,13 @@ void ours_ModelAuxiliary_28444(void *renderParams)
             // accepted-record index. When a candidate is skipped, later reads
             // at candidateVector retain the native uninitialized stack state.
             {
-                pointVectorsStorage[acceptedCount].x = -ours_ModelShadowMatrix3x3_523a8[i * 3 + 0];
+                pointVectorsStorage[acceptedCount].x = -g_ModelShadowLights[i * 3 + 0];
                 pointVectorsStorage[acceptedCount].x = 200.0f * pointVectorsStorage[i].x;
-                pointVectorsStorage[acceptedCount].y = -ours_ModelShadowMatrix3x3_523a8[i * 3 + 1];
+                pointVectorsStorage[acceptedCount].y = -g_ModelShadowLights[i * 3 + 1];
                 pointVectorsStorage[acceptedCount].y = 200.0f * pointVectorsStorage[i].y;
-                pointVectorsStorage[acceptedCount].z = -ours_ModelShadowMatrix3x3_523a8[i * 3 + 2];
+                pointVectorsStorage[acceptedCount].z = -g_ModelShadowLights[i * 3 + 2];
                 pointVectorsStorage[acceptedCount].z = 200.0f * pointVectorsStorage[i].z;
-                VEC_ADD(pointVectorsStorage[acceptedCount], pointVectorsStorage[i], *(DVector *)((uint8 *)ours_ModelCurrentObject + 0x38));
+                VEC_ADD(pointVectorsStorage[acceptedCount], pointVectorsStorage[i], *(DVector *)((uint8 *)g_pInstance + 0x38));
             }
             ++acceptedCount;
         }
@@ -195,11 +195,11 @@ void ours_ModelAuxiliary_28444(void *renderParams)
 
     // SIBLING_GUIDED: signed g_LodNum is advanced before the clamp
     // (Shogo Mac 0x14c954..0x14c994; Linux 0x1d445..0x1d472).
-    ours_ModelFrame += g_CV_ShadowLodOffset;
-    if (ours_ModelFrame < 0)
-        ours_ModelFrame = 0;
+    g_LodNum += g_CV_ShadowLodOffset;
+    if (g_LodNum < 0)
+        g_LodNum = 0;
     else
-        ours_ModelFrame = (ours_ModelFrame > *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) ? *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) : ours_ModelFrame);
+        g_LodNum = (g_LodNum > *(int *)((uint8 *)g_pModel + 0xb0) ? *(int *)((uint8 *)g_pModel + 0xb0) : g_LodNum);
 
     savedClipMask = g_ClipMask;
     g_ClipMask = 0x3f;
@@ -238,8 +238,8 @@ void ours_ModelAuxiliary_28444(void *renderParams)
         DMatrix *parent = &parentStorage;
         uint8 *pointRecords = (uint8 *)&pointRecordsStorage[i];
         uint8 *pointScratch = (uint8 *)&pointVectorsStorage[i];
-        void *shadowMatrixRow = &ours_ModelShadowMatrix3x3_523a8[i * 3];
-        ours_ModelShadowBuildPlane_12740(planeMatrix, pointRecords,
+        void *shadowMatrixRow = &g_ModelShadowLights[i * 3];
+        r_SetupShadowMatrix(planeMatrix, pointRecords,
                                          pointScratch, shadowMatrixRow);
         MatMul(viewPlane, &g_ViewParams.m_mView, planeMatrix);
 #ifdef D3D_SDK242
@@ -251,12 +251,12 @@ void ours_ModelAuxiliary_28444(void *renderParams)
         ours_AuxMatMul(parent, viewPlane, objectTransform);
 #endif
         OursShadowTrackerView *tracker =
-            (OursShadowTrackerView *)ours_ModelCurrentTracker;
-        ours_BlendModelPose(ours_ModelCurrentData, tracker->anim20,
+            (OursShadowTrackerView *)g_pTracker;
+        model_CreateTransforms2(g_pModel, tracker->anim20,
                             tracker->anim20, tracker->frame2c,
                             tracker->frame3c, tracker->blend40,
                             parent,
-                            *(DMatrix **)((uint8 *)ours_ModelCurrentData + 0xc8));
+                            *(DMatrix **)((uint8 *)g_pModel + 0xc8));
 
         // 0x28e68..0x28f0b computes the object-position center through the
         // helper-produced matrix with a homogeneous divide; 0x58e00 is 1.0f.
@@ -264,23 +264,23 @@ void ours_ModelAuxiliary_28444(void *renderParams)
         // full homogeneous transform and all six bounding-plane tests.
         {
             DVector *center = &projectedCenter;
-            MatVMul_H(center, planeMatrix, (DVector *)((uint8 *)ours_ModelCurrentObject + 0x38));
-            if (!r_GetSphereClipMask(center, ours_ModelBoundRadius,
+            MatVMul_H(center, planeMatrix, (DVector *)((uint8 *)g_pInstance + 0x38));
+            if (!r_GetSphereClipMask(center, g_ModelBoundingRadius,
                     g_ViewParams.m_ClipPlanes, &g_ClipMask))
                 continue;
         }
 
-        ours_ModelShadowFinalize_11210();
+        r_SetupShadowVertexLists();
         {
             if (g_ClipMask != 0)
-                ours_ModelShadowGeometry_06d10(((uint32)(__int64)fade) << 24);
+                r_DrawModelTrisSolidClipped(((uint32)(__int64)fade) << 24);
             else
-                ours_ModelShadowNoClip_08990(((uint32)(__int64)fade) << 24);
+                r_DrawModelTrisSolidUnclipped(((uint32)(__int64)fade) << 24);
         }
     }
 
     // Restore the five captured states, optional fog default, and original clip
-    // mask in native order. Native does not restore ours_ModelFrame here.
+    // mask in native order. Native does not restore g_LodNum here.
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadowPassShadeMode);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, savedShadowPassAlphaBlend);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, savedShadowPassSrcBlend);
@@ -302,7 +302,7 @@ void ours_ModelAuxiliary_28444(void *renderParams)
 struct SharedTexture;
 
 #ifndef D3D_SDK242
-// Measured B2 RTexture record (0x3c bytes); field labels are OURS. This repeats the existing
+// Measured B2 RTexture_t record (0x3c bytes); field labels are OURS. This repeats the existing
 // d3d_texture.cpp layout because its tag is translation-unit local there.
 #else
 // SDK 24.2a uses a StructBank wrapper and embedded 0x1c texture view, not the B2 chain.
@@ -317,12 +317,12 @@ typedef char OursAssert_ModelCacheOffset[
     (offsetof(OursModelInstanceCacheView, textureCache) == 0x128) ? 1 : -1];
 
 struct LTObject;
-extern uint32 ours_ModelFeatureMode;                             // B2 +0x10052408; measured CoolFog selector
-extern uint32 ours_ModelDebugBoxes52b74;                         // B2 +0x10052b74; direct boolean test
-extern uint32 ours_ModelStateGate4e16c;                          // B2 +0x1004e16c; meaning unresolved
-extern uint32 ours_ModelStateGate52ba4;                          // B2 +0x10052ba4; meaning unresolved
-extern uint32 ours_ModelTextureGate4e158;                        // B2 +0x1004e158; nonzero test
-uint32 ours_ModelSavedState8_536d0;                              // B2 +0x100536d0; backend GetRenderState output
+extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
+extern uint32 g_CV_ModelBoxes;                         // B2 +0x10052b74; direct boolean test
+extern uint32 g_CV_ModelFullbrite;                          // B2 +0x1004e16c; meaning unresolved
+extern uint32 g_CV_ShowFullbriteModels;                          // B2 +0x10052ba4; meaning unresolved
+extern uint32 g_CV_TextureModels;                        // B2 +0x1004e158; nonzero test
+uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backend GetRenderState output
 
 #ifndef D3D_SDK242
 #else
@@ -331,11 +331,11 @@ uint32 ours_ModelSavedState8_536d0;                              // B2 +0x100536
 
 // B2 call-linked geometry dependency. Native 29190 calls RVA 0x05250 with three stack arguments
 // (observed tuples: (hintVALUE,0,value52bec), (0,1,0), or (0,0,value52bec)).
-extern void ours_ModelMeshSubmit_05250(uint32 hintValue, uint32 fallbackMode, uint32 unknownArg2);
+extern void r_DrawTheModelTris(uint32 hintValue, uint32 fallbackMode, uint32 unknownArg2);
 // BINARY_GUIDED: the genuine caller and shadow pass share this TU so -Qip
 // supplies the native register entry; external callers retain the stack stub.
-extern void ours_ModelAuxiliary_28444(void *opaqueTransform);
-extern void ours_DrawDebugModelBounds_269b0(void);
+extern void r_DrawModelShadows(void *opaqueTransform);
+extern void r_DrawModelBox(void);
 
 // SIBLING_SYMBOL_GUIDED: r_DisableTexture(), r_SetTexture(SharedTexture*,uint32).
 // The D3D bodies below are BINARY_DECOMPILED from their complete inline copies
@@ -352,7 +352,7 @@ static inline void r_DisableTexture()
 #ifndef D3D_SDK242
 // OURS helper name: stage-chain search. Native lowering retains this early-return
 // search's merged pointer separately from the chain head used on a load miss.
-static inline RTexture *ours_FindTextureStage(RTexture *texture, uint8 stage)
+static inline RTexture_t *ours_FindTextureStage(RTexture_t *texture, uint8 stage)
 {
     do
     {
@@ -366,7 +366,7 @@ static inline RTexture *ours_FindTextureStage(RTexture *texture, uint8 stage)
 static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
 {
 #ifndef D3D_SDK242
-    RTexture *texture, *created;
+    RTexture_t *texture, *created;
     texture = shared->m_pRenderData;
     if (texture && (texture = ours_FindTextureStage(texture, (uint8)stage)))
     {
@@ -409,7 +409,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
     // BINARY_DECOMPILED: SDK has one normal stage. Capture it after a load,
     // then retain the allocation node and embedded packet as distinct live values.
     RTextureNode *node;
-    RTexture *texture;
+    RTexture_t *texture;
     uint32 normalStage;
     if (shared->m_pRenderData)
     {
@@ -443,7 +443,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
 
 // SIBLING_SYMBOL_GUIDED: r_IsAlphaBlendEnabled() (Shogo Mac 0x14d014).
 // Existing strict OURS linker label retained. B2 RVA0x29b50 returns raw state27.
-static uint32 ours_ReadModelState27()
+static uint32 r_IsAlphaBlendEnabled()
 {
     uint32 value;
     g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
@@ -454,21 +454,21 @@ static uint32 ours_ReadModelState27()
 // r_UnsetModelTextureInfo(); D3D bodies measured in the two native inline copies.
 static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass)
 {
-    SharedTexture *shared = ((OursModelInstanceCacheView *)ours_ModelCurrentObject)->textureCache;
-    if (shared && ours_ModelTextureGate4e158 && (ours_ModelHookData.flags & 1))
+    SharedTexture *shared = ((OursModelInstanceCacheView *)g_pInstance)->textureCache;
+    if (shared && g_CV_TextureModels && (g_ModelHookData.flags & 1))
     {
-        if (!r_SetTexture(((OursModelInstanceCacheView *)ours_ModelCurrentObject)->textureCache, g_NormalTextureStage)) r_DisableTexture();
+        if (!r_SetTexture(((OursModelInstanceCacheView *)g_pInstance)->textureCache, g_NormalTextureStage)) r_DisableTexture();
     }
     else
         r_DisableTexture();
 
-    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_FILLMODE, &ours_ModelSavedState8_536d0);
-    if (ours_ModelHookData.objectFlags & 0x10)
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_FILLMODE, &g_OldModelFillMode);
+    if (g_ModelHookData.objectFlags & 0x10)
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME);
 
-    uint32 alphaBlend = ours_ReadModelState27();
+    uint32 alphaBlend = r_IsAlphaBlendEnabled();
     int fullbrite = 0;
-    if (g_bZBufferHSR && ours_ModelStateGate4e16c &&
+    if (g_bZBufferHSR && g_CV_ModelFullbrite &&
         g_pBoundTextures[g_NormalTextureStage] &&
 #ifndef D3D_SDK242
         *(uint8 *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->m_pData + 0x30) &&
@@ -478,7 +478,7 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
         !alphaBlend)
     {
         fullbrite = 1;
-        if (ours_ModelStateGate52ba4)
+        if (g_CV_ShowFullbriteModels)
         {
             fullbrite = 0;
             r_DisableTexture();
@@ -489,43 +489,43 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
 
 static inline void r_UnsetModelTextureInfo()
 {
-    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, ours_ModelSavedState8_536d0);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_OldModelFillMode);
 }
 
 // Genuine identity: Shogo Linux r_DoModelDrawing(DMatrix*) at0x1e168,
 // Mac at0x14ce24. OURS linker label retained. This pass dispatches whole-model
 // triangle draws; neither sibling nor Blood II has a per-piece loop here.
-void ours_DrawModelMeshes(void *renderParams)
+void r_DoModelDrawing(void *renderParams)
 {
     int fullbritePass;
     DWORD savedAlphaBlend;
     if (g_CV_EnvMapAll && g_pStruct->m_pEnvMapTexture)
     {
         r_SetTexture(g_pStruct->m_pEnvMapTexture, g_NormalTextureStage);
-        ours_ModelMeshSubmit_05250(0, 1, 0); // r_DrawTheModelTris(int,int,int).
+        r_DrawTheModelTris(0, 1, 0); // r_DrawTheModelTris(int,int,int).
     }
-    else if (ours_ModelFeatureMode) // sibling g_bEnvMap.
+    else if (g_bEnvMap) // sibling g_bEnvMap.
     {
         r_SetTexture(g_pStruct->m_pEnvMapTexture, g_NormalTextureStage);
-        ours_ModelMeshSubmit_05250(0, 1, 0);
+        r_DrawTheModelTris(0, 1, 0);
         g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &savedAlphaBlend);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
-        r_SetModelTextureInfo(ours_ModelDistance, &fullbritePass);
-        ours_ModelMeshSubmit_05250(0, 0, g_CV_CoolFog);
+        r_SetModelTextureInfo(g_DistToModel, &fullbritePass);
+        r_DrawTheModelTris(0, 0, g_CV_CoolFog);
         r_UnsetModelTextureInfo();
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, savedAlphaBlend);
     }
     else
     {
-        r_SetModelTextureInfo(ours_ModelDistance, &fullbritePass);
-        ours_ModelMeshSubmit_05250(fullbritePass, 0, g_CV_CoolFog);
+        r_SetModelTextureInfo(g_DistToModel, &fullbritePass);
+        r_DrawTheModelTris(fullbritePass, 0, g_CV_CoolFog);
         r_UnsetModelTextureInfo();
     }
     // OURS: normalized D3D-width shadow decision.
-    DWORD drawShadows = (ours_ModelHookData.objectFlags & 2) != 0;
-    if (drawShadows) ours_ModelAuxiliary_28444(renderParams);
-    if (ours_ModelDebugBoxes52b74) ours_DrawDebugModelBounds_269b0();
-    if (ours_ModelHookData.objectFlags & 0x40) g_ViewParams.m_NearZ = 7.0f;
+    DWORD drawShadows = (g_ModelHookData.objectFlags & 2) != 0;
+    if (drawShadows) r_DrawModelShadows(renderParams);
+    if (g_CV_ModelBoxes) r_DrawModelBox();
+    if (g_ModelHookData.objectFlags & 0x40) g_ViewParams.m_NearZ = 7.0f;
 }

@@ -192,7 +192,7 @@ Evidence [F295](#f295) [F299](#f299) [F096](#f096) [F097](#f097) [F111](#f111) [
 
 #### P27 Refresh and rounding
 
-Read all cached handles in order at renderer init, before rebinding shared textures if initialized and at r_InitFrame after d3d_SetFPState. Missing float reads zero. Prefer integer link using x87 FISTP with current rounding control, normally nearest ties to even. FP setup clears precision bits 0x0300 and leaves rounding control unchanged. Else write float link. Call extra reader, then when g_bFogDisabled is set zero g_FogEnableVar, actually linked to LightMap. Soft extra reader is empty. Soft init setting this override after first read and soft r_InitFrame internals are unverified.
+Read all cached handles in order at renderer init, before rebinding shared textures if initialized and at r_InitFrame after d3d_SetFPState. Missing float reads zero. Prefer integer link using x87 FISTP with current rounding control, normally nearest ties to even. FP setup clears precision bits 0x0300 and leaves rounding control unchanged. Else write float link. Call extra reader, then when g_bFogDisabled is set zero g_CV_LightMap, actually linked to LightMap. Soft extra reader is empty. Soft init setting this override after first read and soft r_InitFrame internals are unverified.
 
 Evidence [F300](#f300) [F295](#f295) [F296?](#f296) [F293](#f293) [F294?](#f294) [F356](#f356) [F361](#f361) [F244](#f244) [F260](#f260) [F094](#f094) · OpenBlood2 [render](#ob-render)
 
@@ -428,23 +428,23 @@ Common binding evidence [F299](#f299) [F300](#f300)
 
 | Rule and name | Storage | Default | Type and limits | Read when | Effect | Readers | OpenBlood2 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `R.DrawGuns` | `ours_ModelAlternatePlaneMode` | `1 (initial 0)` | `int`<br>switch | model draw | Off skips models with flags & 0x40, including near-view models. Retail only. | [F328](#f328) | [draw](#ob-draw) |
+| `R.DrawGuns` | `g_CV_DrawGuns` | `1 (initial 0)` | `int`<br>switch | model draw | Off skips models with flags & 0x40, including near-view models. Retail only. | [F328](#f328) | [draw](#ob-draw) |
 | `R.ColorScale` | `g_CV_ColorScale` | `1.0 (initial 0)` | `float`<br>float | palette build | Scale each channel after any format rounding add (1 shifted left by channel bits minus 1). Round with FISTP, narrow to WORD, saturate above 255 then pack. Rebuild to affect existing palettes. | [F350](#f350) | [tex](#ob-tex) |
-| `R.TintModels` | `ours_ModelTextureFeature` | `1` | `int`<br>switch | model draw | Set opaque path only if on, flags & 4 and byte +0x33 equals 255. Otherwise clear it. Opaque branch starts base RGB at zero instead of object RGB. | [F328](#f328) [F330](#f330) | [model](#ob-model) |
-| `R.SoftBrightScale` | `ours_CVarStorage_52c90 / soft g_CV_SoftBrightScale` | `1.5 (initial 0)` | `float`<br>absolute change >.01 | palette conversion and update | Recompute cached palettes when update helper runs and threshold passes. Ramp formula unverified, see P38. | [F365](#f365) [F363](#f363) [F364?](#f364) | [ramps](#ob-ramps) |
-| `R.Saturate` | `g_UnknownRenderState52c6c` | `0` | `int`<br>switch | world texture batch | Switch source blend state 0x13 from 1 to 9, destination 0x14 stays 3. | [F352](#f352) | [light](#ob-light) |
+| `R.TintModels` | `g_CV_TintModels` | `1` | `int`<br>switch | model draw | Set opaque path only if on, flags & 4 and byte +0x33 equals 255. Otherwise clear it. Opaque branch starts base RGB at zero instead of object RGB. | [F328](#f328) [F330](#f330) | [model](#ob-model) |
+| `R.SoftBrightScale` | `g_CV_SoftBrightScale / soft g_CV_SoftBrightScale` | `1.5 (initial 0)` | `float`<br>absolute change >.01 | palette conversion and update | Recompute cached palettes when update helper runs and threshold passes. Ramp formula unverified, see P38. | [F365](#f365) [F363](#f363) [F364?](#f364) | [ramps](#ob-ramps) |
+| `R.Saturate` | `g_CV_Saturate` | `0` | `int`<br>switch | world texture batch | Switch source blend state 0x13 from 1 to 9, destination 0x14 stays 3. | [F352](#f352) | [light](#ob-light) |
 | `R.Bilinear` | `g_CV_Bilinear` | `1 (initial 0)` | `int`<br>switch | state refresh and optimized 2D | Stage 0 MIN and MAG linear if set else point, MIP remains point. FilterOptimized controls temporary override. | [F314](#f314) [F343](#f343) [F341](#f341) | [sampling](#ob-sampling) |
 | `R.EnvMapEnable` | `g_CV_EnvMapEnable` | `0` | `int`<br>switch | model draw | Select environment hooks if enabled, texture exists and either EnvMapAll or object bit 0x20. | [F328](#f328) | [model](#ob-model) |
-| `R.Texture4444` | `ours_CVarStorage_52ba8` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.Texture4444` | `g_CV_Texture4444` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `R.FixTJunc` | `g_CV_FixTJunc` | `0` | `int`<br>switch | polygon vertices | Select extra vertex run at base + ordinary count and use extra count instead of ordinary vertices. | [F306](#f306) | [draw](#ob-draw) |
 | `R.ModelDist1` | `g_ModelDists[0]` | `150.0` | `float`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. Model drawing uses per-model thresholds instead. | Link only [F328](#f328) | [idle](#ob-idle) |
 | `R.ModelDist2` | `g_ModelDists[1]` | `250.0` | `float`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. Model drawing uses per-model thresholds instead. | Link only [F328](#f328) | [idle](#ob-idle) |
 | `R.ModelDist3` | `g_ModelDists[2]` | `350.0` | `float`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. Model drawing uses per-model thresholds instead. | Link only [F328](#f328) | [idle](#ob-idle) |
 | `R.LightSaturate` | `g_CV_LightSaturate` | `1.0 (initial 0)` | `float`<br>float | before scene refresh | Rebuild 64-entry ramp on first use or change. Entry i = int(min(1,value\*(i\*(1/63)))\*65536). No lower clamp. Used by non-fast lightmaps. | [F307](#f307) [F313](#f313) [F312](#f312) | [light](#ob-light) |
-| `R.FilterOptimized` | `g_bNoBilinear` | `0` | `int`<br>switch | optimized 2D enter and exit | If zero and Bilinear on, force point MIN/MAG at entry and restore linear on exit. MIP point. | [F343](#f343) [F341](#f341) | [sampling](#ob-sampling) |
-| `R.ShowPVS` | `g_UnknownWorldDrawSwitch52c40` | `0` | `int`<br>switch | world tag | After DrawWorld check, diagnostic draw of root with Z test and writes disabled. | [F305](#f305) | [draw](#ob-draw) |
+| `R.FilterOptimized` | `g_CV_FilterOptimized` | `0` | `int`<br>switch | optimized 2D enter and exit | If zero and Bilinear on, force point MIN/MAG at entry and restore linear on exit. MIP point. | [F343](#f343) [F341](#f341) | [sampling](#ob-sampling) |
+| `R.ShowPVS` | `g_CV_ShowPVS` | `0` | `int`<br>switch | world tag | After DrawWorld check, diagnostic draw of root with Z test and writes disabled. | [F305](#f305) | [draw](#ob-draw) |
 | `R.OptimizeSurfaces` | `g_CV_OptimizeSurfaces` | `0` | `int`<br>switch | surface optimization | Zero refuses optimization. Also fails with null surface, square-only device or missing format. | [F342](#f342) | [filter](#ob-filter) |
-| `R.BrightRamps` | `ours_CVarStorage_52c44 / soft g_CV_BrightRamps` | `0` | `int`<br>switch | palette conversion | UNVERIFIED full-bright ramp path. Toggling alone does not invalidate scale cache. See P38. | [F365](#f365) [F363](#f363) [F364?](#f364) | [ramps](#ob-ramps) |
+| `R.BrightRamps` | `g_CV_BrightRamps / soft g_CV_BrightRamps` | `0` | `int`<br>switch | palette conversion | UNVERIFIED full-bright ramp path. Toggling alone does not invalidate scale cache. See P38. | [F365](#f365) [F363](#f363) [F364?](#f364) | [ramps](#ob-ramps) |
 | `R.MasterPaletteMode` | `g_CV_MasterPaletteMode` | `0` | `int`<br>1 special | texture create | With palettized support and master palette, identical palettes use it directly. Mode 1 also remaps others by least squared RGB distance, first tie wins. | [F349](#f349) | [tex](#ob-tex) |
 | `R.ShowSkySplits` | `g_CV_ShowSkySplits` | `0` | `int`<br>switch | sky polygon | Disable sky texture even when present. | [F347](#f347) | [draw](#ob-draw) |
 | `R.WarbleSpeed` | `g_CV_WarbleSpeed` | `25.0 (initial 0)` | `float`<br>cycles/s | scene end | Add speed times scene frame time to phase then subtract floor for fractional phase. | [F307](#f307) | [model](#ob-model) |
@@ -452,11 +452,11 @@ Common binding evidence [F299](#f299) [F300](#f300)
 | `R.EnvMapAll` | `g_CV_EnvMapAll` | `0` | `int`<br>switch | model draw | Treat all as env candidates when texture exists. See EnvMapEnable for hook selection. | [F324](#f324) [F328](#f328) | [model](#ob-model) |
 | `R.EnvPanSpeed` | `g_CV_EnvPanSpeed` | `0.0005` | `float`<br>UV/unit | before scene refresh | Add speed times camera X,Z plus 0.5 to U,V respectively. | [F307](#f307) | [model](#ob-model) |
 | `R.EnvScale` | `g_CV_EnvScale` | `1.0 (initial 0)` | `float`<br>divisor | before scene refresh | Both environment UV scales = (1/254)/value, no zero guard. | [F307](#f307) | [model](#ob-model) |
-| `R.DrawWorld` | `g_UnknownWorldDrawSwitch4e104` | `1` | `int`<br>switch | world tag | Off returns after sky draw, before root polygon pass. | [F305](#f305) | [draw](#ob-draw) |
-| `R.ShadowZRange` | `ours_ShadowZRange4e108` | `17.0` | `float`<br>depth bias | shadow geometry | Begin at negative range and advance by range / ((faceCount\*3) shifted right 2). | [F335](#f335) [F336](#f336) | [shadow](#ob-shadow) |
+| `R.DrawWorld` | `g_CV_DrawWorld` | `1` | `int`<br>switch | world tag | Off returns after sky draw, before root polygon pass. | [F305](#f305) | [draw](#ob-draw) |
+| `R.ShadowZRange` | `g_CV_ShadowZRange` | `17.0` | `float`<br>depth bias | shadow geometry | Begin at negative range and advance by range / ((faceCount\*3) shifted right 2). | [F335](#f335) [F336](#f336) | [shadow](#ob-shadow) |
 | `R.CloudMapLight` | `g_CV_CloudMapLight` | `1` | `int`<br>switch | model lighting | Require map and world. Trace 200 down Y. For hit with surface bit 0x8000 multiply inverse light RGB by clamp(heightAboveHit\*.0025+wrappedCloudSample/255,.2,1). | [F329](#f329) | [light](#ob-light) |
 | `R.SkyScale` | `g_CV_SkyScale` | `1.0` | `float`<br>float | sky draw | Uniform XYZ scale for sky frustum around sky view position. | [F345](#f345) [F360](#f360) | [draw](#ob-draw) |
-| `R.Gamma` | `ours_CV_Gamma4e114` | `100.0` | `float`<br>1 becomes 100, clamp output 40..100 | D3D state refresh | Cache normalized value even if control absent or call fails. Send LONG of clamped value to DirectDraw gamma on cache miss. | [F314](#f314) | [gamma](#ob-gamma) |
+| `R.Gamma` | `g_CV_Gamma` | `100.0` | `float`<br>1 becomes 100, clamp output 40..100 | D3D state refresh | Cache normalized value even if control absent or call fails. Send LONG of clamped value to DirectDraw gamma on cache miss. | [F314](#f314) | [gamma](#ob-gamma) |
 | `R.GroupOffset0` | `g_CV_GroupOffsets[0]` | `0` | `int`<br>integer mip levels | texture create | For group 0 add to MipmapOffset, clamp sum first to 0..3 then 0..mipCount-1. | [F349](#f349) | [tex](#ob-tex) |
 | `R.GroupOffset1` | `g_CV_GroupOffsets[1]` | `0` | `int`<br>integer mip levels | texture create | For group 1 add to MipmapOffset, clamp sum first to 0..3 then 0..mipCount-1. | [F349](#f349) | [tex](#ob-tex) |
 | `R.GroupOffset2` | `g_CV_GroupOffsets[2]` | `0` | `int`<br>integer mip levels | texture create | For group 2 add to MipmapOffset, clamp sum first to 0..3 then 0..mipCount-1. | [F349](#f349) | [tex](#ob-tex) |
@@ -468,22 +468,22 @@ Common binding evidence [F299](#f299) [F300](#f300)
 | `R.GroupOffset8` | `g_CV_GroupOffsets[8]` | `0` | `int`<br>integer mip levels | texture create | For group 8 add to MipmapOffset, clamp sum first to 0..3 then 0..mipCount-1. | [F349](#f349) | [tex](#ob-tex) |
 | `R.GroupOffset9` | `g_CV_GroupOffsets[9]` | `0` | `int`<br>integer mip levels | texture create | For group 9 or higher add to MipmapOffset, clamp sum first to 0..3 then 0..mipCount-1. | [F349](#f349) | [tex](#ob-tex) |
 | `R.TripleBuffer` | `g_CV_TripleBuffer` | `0` | `int`<br>switch | device init | Fullscreen flipping chain only when neither windowed nor override. Request two back buffers when enabled and one otherwise. Retry failed two-buffer creation with one. | [F317](#f317) | [triple](#ob-triple) |
-| `R.MipmapDist` | `ours_CVarStorage_4e118` | `375.0 (initial 390)` | `float`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.MipmapDist` | `g_CV_MipmapDist` | `375.0 (initial 390)` | `float`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `R.UseDX6Commands` | `g_CV_UseDX6Commands` | `1` | `int`<br>switch | 2D setup | Select texture stage modulation of texture and diffuse versus legacy texture blend setup. | [F311](#f311) | [filter](#ob-filter) |
-| `R.ClearScreen` | `ours_CVarStorage_4e14c` | `1` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.ClearScreen` | `g_CV_ClearScreen` | `1` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `R.InvertHack` | `g_CV_InvertHack` | `0` | `int`<br>switch | additive pass boundaries | Set stage 0 MODULATEALPHA_ADDCOLOR, restore SELECTARG1 afterwards. | [F321](#f321) [F322](#f322) | [light](#ob-light) |
 | `R.Force1Pass` | `g_CV_Force1Pass` | `0` | `int`<br>switch | device init | Request lightmap on stage 1. Require ValidateDevice success and >1 simultaneous textures, else fall back. | [F317](#f317) | [light](#ob-light) |
 | `R.LightAddPoly` | `g_CV_LightAddPoly` | `1` | `int`<br>switch | additive polygon | Also requires additive blend support. Skip if all three add components &lt;.001. | [F308](#f308) | [light](#ob-light) |
-| `R.ModelWarble` | `ours_ModelForceHookMode` | `0` | `int`<br>switch | model draw | Select warble transform hooks with or without environment path. | [F328](#f328) | [model](#ob-model) |
+| `R.ModelWarble` | `g_CV_ModelWarble` | `0` | `int`<br>switch | model draw | Select warble transform hooks with or without environment path. | [F328](#f328) | [model](#ob-model) |
 | `R.CoolFog` | `g_CV_CoolFog` | `0` | `int`<br>switch | state refresh and draw | Use NONE vs LINEAR table mode on fog cache miss, select sampled fog and model vertex paths. Alone does not invalidate fog cache. D3D camera bias = (255-fogSample)/4 truncated. Model alpha samples fog, else 255. | [F292](#f292) [F293](#f293) [F314](#f314) [F324](#f324) [F328](#f328) | [cool](#ob-cool) |
 | `R.MMXRast` | `g_CV_MMXRast` | `0` | `int`<br>switch | device init | MMX device plus system memory if neither RefRast nor RGBRast. Any raster switch selects HEL caps. | [F316](#f316) [F317](#f317) | [force](#ob-force) |
 | `R.RGBRast` | `g_CV_RGBRast` | `0` | `int`<br>switch | device init | RGB device plus system memory after RefRast, before MMXRast. Any raster switch selects HEL caps. | [F316](#f316) [F317](#f317) | [force](#ob-force) |
 | `R.RefRast` | `g_CV_RefRast` | `0` | `int`<br>switch | device init | Reference device plus system memory first. If all three off select HAL. Any raster switch selects HEL caps. | [F316](#f316) [F317](#f317) | [force](#ob-force) |
-| `R.Force2Pass` | `ours_CVarStorage_52bdc` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.Force2Pass` | `g_CV_Force2Pass` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `R.FogEnable` | `g_CV_FogEnable` | `0` | `int`<br>switch | state refresh and draw | Force linked value off without table-fog caps or when near == far. Reversed interval alone passes. Controls fog state and draw paths. | [F308](#f308) [F314](#f314) [F323](#f323) [F325](#f325) [F332](#f332) [F334](#f334) [F354](#f354) [F333](#f333) | [fog](#ob-fog) |
-| `R.FogR` | `ours_CV_FogR4e124` | `255` | `int`<br>RGB intent 0..255 | state refresh | Red times 1/255, no explicit clamp before color packing. See fog cache rule. | [F314](#f314) | [fog](#ob-fog) |
-| `R.FogG` | `ours_CV_FogG4e128` | `255` | `int`<br>RGB intent 0..255 | state refresh | Green times 1/255, no explicit clamp before color packing. | [F314](#f314) | [fog](#ob-fog) |
-| `R.FogB` | `ours_CV_FogB4e12c` | `255` | `int`<br>RGB intent 0..255 | state refresh | Blue times 1/255, no explicit clamp before color packing. | [F314](#f314) | [fog](#ob-fog) |
+| `R.FogR` | `g_CV_FogR` | `255` | `int`<br>RGB intent 0..255 | state refresh | Red times 1/255, no explicit clamp before color packing. See fog cache rule. | [F314](#f314) | [fog](#ob-fog) |
+| `R.FogG` | `g_CV_FogG` | `255` | `int`<br>RGB intent 0..255 | state refresh | Green times 1/255, no explicit clamp before color packing. | [F314](#f314) | [fog](#ob-fog) |
+| `R.FogB` | `g_CV_FogB` | `255` | `int`<br>RGB intent 0..255 | state refresh | Blue times 1/255, no explicit clamp before color packing. | [F314](#f314) | [fog](#ob-fog) |
 | `R.FogNearZ` | `g_CV_FogNearZ` | `0.0` | `float`<br>world units | state refresh and sky exit | Table start, restored after sky. Cache miss on absolute delta >.001. | [F314](#f314) [F346](#f346) | [fog](#ob-fog) |
 | `R.FogFarZ` | `g_CV_FogFarZ` | `2000.0` | `float`<br>world units | state refresh and sky exit | Table end, restored after sky. Cache miss on absolute delta >.001. | [F314](#f314) [F346](#f346) | [fog](#ob-fog) |
 | `R.SkyFogNearZ` | `g_CV_SkyFogNearZ` | `0.0` | `float`<br>world units | sky pass | Temporary fog start, raw float bits, restore world start afterwards. | [F346](#f346) | [fog](#ob-fog) |
@@ -491,38 +491,38 @@ Common binding evidence [F299](#f299) [F300](#f300)
 | `R.MipmapOffset` | `g_CV_MipmapOffset` | `0` | `int`<br>integer mip levels | texture create | Add GroupOffset[min(group,9)] then clamp sum to 0..3 then 0..mipCount-1. Rebind for resident textures. | [F349](#f349) | [tex](#ob-tex) |
 | `R.LockPVS` | `g_CV_LockPVS` | `0` | `int`<br>switch | frame setup | Skip updating world bounds from current view, retaining visibility selection. | [F293](#f293) | [draw](#ob-draw) |
 | `R.DrawEnable` | `g_CV_DrawEnable` | `1` | `int`<br>switch | scene | Gate object-list or world draw block. Setup and end bookkeeping still run. | [F307](#f307) | [draw](#ob-draw) |
-| `R.ShowFullbriteModels` | `ours_ModelStateGate52ba4` | `0` | `int`<br>switch | model setup | When eligible for fullbrite pass, turn that pass off and disable texture to highlight affected models. | [F324](#f324) | [model](#ob-model) |
+| `R.ShowFullbriteModels` | `g_CV_ShowFullbriteModels` | `0` | `int`<br>switch | model setup | When eligible for fullbrite pass, turn that pass off and disable texture to highlight affected models. | [F324](#f324) | [model](#ob-model) |
 | `R.ShowTextureUpload` | `g_CV_ShowTextureUpload` | `0` | `int`<br>switch | upload statistics | Enable resetting and printing upload counters. | [F348](#f348) [F351](#f351) | [diag](#ob-diag) |
-| `R.BumpMap` | `ours_CVarStorage_52b98` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.BumpMap` | `g_CV_BumpMap` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
 | `R.DrawSky` | `g_CV_DrawSky` | `1` | `int`<br>switch | sky pass | Gate sky draw. | [F345](#f345) [F360](#f360) | [draw](#ob-draw) |
-| `R.TextureModels` | `ours_ModelTextureGate4e158` | `1` | `int`<br>switch | model setup | Require shared texture, this gate and texture flags bit 0, otherwise disable texture. Binding failure also disables. | [F324](#f324) | [model](#ob-model) |
+| `R.TextureModels` | `g_CV_TextureModels` | `1` | `int`<br>switch | model setup | Require shared texture, this gate and texture flags bit 0, otherwise disable texture. Binding failure also disables. | [F324](#f324) | [model](#ob-model) |
 | `R.ShowFillInfo` | `g_CV_ShowFillInfo` | `0` | `int`<br>switch | poly dispatch and scene end | Override normal handlers with area accounting before DrawFlat. Report triangle area and overdraw = area/viewport area. | [F310](#f310) [F307](#f307) | [diag](#ob-diag) |
-| `R.DrawAll` | `g_CV_DrawWorld` | `0` | `int`<br>switch | visibility pass | Force all-leaf path. Otherwise use PVS only when bounds and leaf list data exist. | [F304](#f304) | [draw](#ob-draw) |
+| `R.DrawAll` | `g_CV_DrawAll` | `0` | `int`<br>switch | visibility pass | Force all-leaf path. Otherwise use PVS only when bounds and leaf list data exist. | [F304](#f304) | [draw](#ob-draw) |
 | `R.DrawSprites` | `g_CV_DrawSprites` | `1` | `int`<br>switch | object processing | Allow sprite processing. | [F340](#f340) [F359](#f359) | [draw](#ob-draw) |
 | `R.DrawPolyGrids` | `g_CV_DrawPolyGrids` | `1` | `int`<br>switch | object processing | Allow polygrid processing. | [F339](#f339) [F358](#f358) | [draw](#ob-draw) |
 | `R.DrawParticles` | `g_CV_DrawParticles` | `1` | `int`<br>switch | object processing | Require enabled and correct particle index array size before processing. | [F344](#f344) | [draw](#ob-draw) |
 | `R.DrawModels` | `g_CV_DrawModels` | `1` | `int`<br>switch | process and draw | Gate model queuing with model data and visible model draw. | [F326](#f326) [F338](#f338) [F357](#f357) | [draw](#ob-draw) |
 | `R.DrawLineSystems` | `g_CV_DrawLineSystems` | `1` | `int`<br>switch | object processing | Off rejects line systems. | [F337](#f337) | [draw](#ob-draw) |
 | `R.ShowSplits` | `g_CV_ShowSplits` | `0` | `int`<br>switch | flat polygon | Use polygon address as diagnostic color instead of stored color. | [F309](#f309) | [draw](#ob-draw) |
-| `R.ShadowLight` | `ours_CVarStorage_52b88` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
-| `R.DynamicLight` | `g_CV_DynamicLightWorld` | `1` | `int`<br>switch | light insertion | Off or light flags & 0x80 rejects world light. Object light list also requires bit 0x20 clear and count &lt;40. | [F355](#f355) | [light](#ob-light) |
+| `R.ShadowLight` | `g_CV_ShadowLight` | `0` | `int`<br>no clamp seen | refresh only | Linked storage updated. No direct downstream read identified in surveyed source. | Link only | [idle](#ob-idle) |
+| `R.DynamicLight` | `g_CV_DynamicLight` | `1` | `int`<br>switch | light insertion | Off or light flags & 0x80 rejects world light. Object light list also requires bit 0x20 clear and count &lt;40. | [F355](#f355) | [light](#ob-light) |
 | `R.FastLight` | `g_CV_FastLight` | `0` | `int`<br>switch | dynamic lightmap | On or light bit 0x10 writes hard color inside radius squared, else use saturation curve. Outside copies source. | [F312](#f312) | [light](#ob-light) |
-| `R.LightModels` | `g_CV_DynamicLight` | `1` | `int`<br>switch | object lighting | Off skips dynamic contribution from object light list. | [F291](#f291) | [light](#ob-light) |
-| `R.ModelFullbrite` | `ours_ModelStateGate4e16c` | `1` | `int`<br>switch | model setup | Fullbrite pass also requires Z HSR, bound texture data byte +0x30 nonzero and alpha blending off. See ShowFullbriteModels. | [F324](#f324) | [model](#ob-model) |
+| `R.LightModels` | `g_CV_LightModels` | `1` | `int`<br>switch | object lighting | Off skips dynamic contribution from object light list. | [F291](#f291) | [light](#ob-light) |
+| `R.ModelFullbrite` | `g_CV_ModelFullbrite` | `1` | `int`<br>switch | model setup | Fullbrite pass also requires Z HSR, bound texture data byte +0x30 nonzero and alpha blending off. See ShowFullbriteModels. | [F324](#f324) | [model](#ob-model) |
 | `R.ShowTextureCounts` | `g_CV_ShowTextureCounts` | `0` | `int`<br>switch | scene end | Report texture changes and uploads via level 0 debug. | [F307](#f307) | [diag](#ob-diag) |
 | `R.ShadowLodOffset` | `g_CV_ShadowLodOffset` | `100` | `int`<br>integer | shadow pass | Add to model frame then clamp to 0..field at +0xb0 inclusive, unlike regular model upper bound. | [F325](#f325) | [shadow](#ob-shadow) |
 | `R.MaxModelShadows` | `g_CV_MaxModelShadows` | `1` | `int`<br>cap 3 | shadow pass | Nonpositive or disabled shadows skips. Probe up to min(value,3), subject to fade and accepted geometry. Fade capped at 110 using (1000-min(distance,1000))\*.001\*255, then a >=254.4 exit check. | [F325](#f325) | [shadowcount](#ob-shadowcount) |
-| `R.LodScale` | `ours_ModelLODScale` | `1.0` | `float`<br>multiplier | model draw | Scale near, step and far by value. Below near frame 0, above far cull, else truncate (distance-near)/step. No zero guard. Then LodOffset. | [F328](#f328) | [model](#ob-model) |
-| `R.LodOffset` | `ours_ModelBaseFrame` | `0` | `int`<br>integer | model draw | Add to chosen frame, bound above at limitB0-1 then below at 0. Skip if twice frame >= limitA0. | [F328](#f328) | [model](#ob-model) |
+| `R.LodScale` | `g_CV_LodScale` | `1.0` | `float`<br>multiplier | model draw | Scale near, step and far by value. Below near frame 0, above far cull, else truncate (distance-near)/step. No zero guard. Then LodOffset. | [F328](#f328) | [model](#ob-model) |
+| `R.LodOffset` | `g_CV_LodOffset` | `0` | `int`<br>integer | model draw | Add to chosen frame, bound above at limitB0-1 then below at 0. Skip if twice frame >= limitA0. | [F328](#f328) | [model](#ob-model) |
 | `R.Wireframe` | `g_CV_Wireframe` | `0` | `int`<br>switch | scene draw | Select wireframe versus solid fill. | [F307](#f307) | [draw](#ob-draw) |
-| `R.ModelBoxes` | `ours_ModelDebugBoxes52b74` | `0` | `int`<br>switch | model meshes | Draw debug bounds. | [F324](#f324) | [diag](#ob-diag) |
-| `R.MipmapBias` | `g_MipMapBias` | `0.0` | `float`<br>float bits | state refresh | Set stage 0 MIPMAPLODBIAS using raw DWORD on float change and in default state setup. | [F314](#f314) [F320](#f320) | [sampling](#ob-sampling) |
+| `R.ModelBoxes` | `g_CV_ModelBoxes` | `0` | `int`<br>switch | model meshes | Draw debug bounds. | [F324](#f324) | [diag](#ob-diag) |
+| `R.MipmapBias` | `g_CV_MipmapBias` | `0.0` | `float`<br>float bits | state refresh | Set stage 0 MIPMAPLODBIAS using raw DWORD on float change and in default state setup. | [F314](#f314) [F320](#f320) | [sampling](#ob-sampling) |
 | `R.RenderDebug` | `g_DebugLevel` | `0` | `int`<br>threshold | renderer print | Print AddDebugMessage when level &lt;= value, including level 0 by default. | [F298](#f298) | [diag](#ob-diag) |
 | `R.ShowPolyCounts` | `g_CV_ShowPolyCounts` | `0` | `int`<br>switch | scene end | Print polygon and light counters. | [F307](#f307) | [diag](#ob-diag) |
-| `R.LightMap` | `g_FogEnableVar` | `1` | `int`<br>switch | post-refresh and polygon dispatch | Linked g_FogEnableVar is the lightmap gate. Off, unavailable lightmapping or absent data routes lightmap and panning sky to Gouraud after debug overrides. Soft init of override is unverified. | [F300](#f300) [F310](#f310) [F296?](#f296) | [lightmap](#ob-lightmap) |
+| `R.LightMap` | `g_CV_LightMap` | `1` | `int`<br>switch | post-refresh and polygon dispatch | Linked g_CV_LightMap is the lightmap gate. Off, unavailable lightmapping or absent data routes lightmap and panning sky to Gouraud after debug overrides. Soft init of override is unverified. | [F300](#f300) [F310](#f310) [F296?](#f296) | [lightmap](#ob-lightmap) |
 | `R.DrawFlat` | `g_CV_DrawFlat` | `0` | `int`<br>switch | tag and dispatch | Suppress normal sky tagging for flag 0x10 and queue flat polygons unless ShowFillInfo wins. Backside override follows. | [F303](#f303) [F302](#f302) [F310](#f310) | [draw](#ob-draw) |
 | `R.LightmapsOnly` | `g_CV_LightmapsOnly` | `0` | `int`<br>switch | world pass | Skip cached base texture batches or select stage 1 texture alone on multi-stage path. | [F352](#f352) [F353](#f353) | [light](#ob-light) |
-| `R.Dither` | `ours_CV_Dither4e18c` | `1` | `int`<br>integer state | D3D state refresh | On change send directly to DITHERENABLE. | [F314](#f314) | [filter](#ob-filter) |
+| `R.Dither` | `g_CV_Dither` | `1` | `int`<br>integer state | D3D state refresh | On change send directly to DITHERENABLE. | [F314](#f314) | [filter](#ob-filter) |
 
 ### L · Additional named console values (12)
 
@@ -747,7 +747,7 @@ Local effects read server.variables() directly. The network path has no generic 
 
 Typed detail, lighting and view fields are passed directly. No 95-entry create-if-absent table, cached handles, per-scene resampling or binding refresh callback.
 
-**Porting guidance** Port d3d_CreateConsoleVariables, d3d_ReadConsoleVariables and r_InitFrame ordering. Preserve integer rounding and do not write renderer clamps back to console text.
+**Porting guidance** Port r_CreateConsoleVariables, r_ReadConsoleVariables and r_InitFrame ordering. Preserve integer rounding and do not write renderer clamps back to console text.
 
 <a id="ob-fog"></a>
 
@@ -759,7 +759,7 @@ Typed detail, lighting and view fields are passed directly. No 95-entry create-i
 
 Server text drives effects. Enable, color and distances truncate, channels clamp to 0..255, far&lt;=near invalidates fog. Sky requires SkyFog, active color and increasing range. No native state cache or independent renderer override.
 
-**Porting guidance** Port d3d_ReadExtraConsoleVariables and ours_DrawSkyObjects at presentation boundaries. Keep world-property inputs separate and test fractional, equal and reversed ranges plus CoolFog-only changes.
+**Porting guidance** Port r_ReadExtraConsoleVariables and r_DrawSkyObjects at presentation boundaries. Keep world-property inputs separate and test fractional, equal and reversed ranges plus CoolFog-only changes.
 
 <a id="ob-far"></a>
 
@@ -819,7 +819,7 @@ Positive deactivation periods set auto_deactivate and expire by object time. No 
 
 Clamped requests use point filters, wrap uses linear MIN/MAG and linear mip filtering with anisotropy 8. Retail Bilinear defaults on but uses point mip selection and separate optimized 2D overrides.
 
-**Porting guidance** Mirror d3d_ReadExtraConsoleVariables and d3d_StartOptimized2D/EndOptimized2D with distinct cached samplers and bias. Test text, distant walls and floor detail.
+**Porting guidance** Mirror r_ReadExtraConsoleVariables and d3d_StartOptimized2D/EndOptimized2D with distinct cached samplers and bias. Test text, distant walls and floor detail.
 
 <a id="ob-lightmap"></a>
 
@@ -953,7 +953,7 @@ Decodes authored DTX palette and mip chain to RGBA and keeps all levels. No corr
 
 Combines options.model_shadows with detail >=2 as a boolean. No per-model console budget of one by default, capped at three.
 
-**Porting guidance** Use ours_ModelAuxiliary_28444 as the per-model budget rule after capability checks.
+**Porting guidance** Use r_DrawModelShadows as the per-model budget rule after capability checks.
 
 <a id="ob-miles"></a>
 
@@ -1025,7 +1025,7 @@ Individual frontend actions exist but the named built-in is not callable through
 
 World and volume fog feed uniforms but there is no CoolFog setting or corresponding model alpha switch.
 
-**Porting guidance** Implement r_InitFrame and ours_SampleModelFogAlpha alongside the fog cache. Off writes alpha 255.
+**Porting guidance** Implement r_InitFrame and r_GetSpecularFromPoint alongside the fog cache. Off writes alpha 255.
 
 <a id="ob-display"></a>
 
@@ -1085,7 +1085,7 @@ Zero also disables pacing. Otherwise accepts 30..1000 in preferences and uses on
 
 Post-processing includes tonemapping and bloom. No legacy Gamma remap, clamp or color-control cache found.
 
-**Porting guidance** Adapt d3d_ReadExtraConsoleVariables gamma conversion as an optional presentation adjustment.
+**Porting guidance** Adapt r_ReadExtraConsoleVariables gamma conversion as an optional presentation adjustment.
 
 <a id="ob-hostarg"></a>
 
@@ -1795,16 +1795,16 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f288"></a>F288 | `src/engine/core/dhashtable.cpp::hs_GetMapEntryIndex` | `C0x1e840,S0x8c90` | EXACT_MATCH |
 | <a id="f289"></a>F289 | `src/engine/core/dhashtable.cpp::hs_GetNextElement` | `C0x1ea50,S0x8e35` | EXACT_MATCH |
 | <a id="f290"></a>F290 | `src/engine/core/dhashtable.cpp::hs_SeekToNext` | `C0x1ea20,S0x8e0b` | EXACT_MATCH |
-| <a id="f291"></a>F291 | `src/renderer/common/3d_ops.cpp::d3d_CalcLightAdd` | `D0x12d40,W0x1000` | EXACT_MATCH |
-| <a id="f292"></a>F292 | `src/renderer/common/3d_ops.cpp::ours_SampleModelFogAlpha` | `D0x12e60` | EXACT_MATCH |
+| <a id="f291"></a>F291 | `src/renderer/common/3d_ops.cpp::r_CalcLightAdd` | `D0x12d40,W0x1000` | EXACT_MATCH |
+| <a id="f292"></a>F292 | `src/renderer/common/3d_ops.cpp::r_GetSpecularFromPoint` | `D0x12e60` | EXACT_MATCH |
 | <a id="f293"></a>F293 | `src/renderer/common/common_draw.cpp::r_InitFrame` | `D0x135c0` | EXACT_MATCH |
 | <a id="f294"></a>F294 | `src/renderer/common/common_draw.cpp::r_InitFrame` | `W?0x1a40 (source only)` | Unverified |
 | <a id="f295"></a>F295 | `src/renderer/common/common_init.cpp::d3d_Init` | `D0x16010` | EXACT_MATCH |
 | <a id="f296"></a>F296 | `src/renderer/common/common_init.cpp::d3d_Init` | `W?0x4580 (source only)` | Unverified |
 | <a id="f297"></a>F297 | `src/renderer/common/common_init.cpp::d3d_IsNullRenderOn` | `D0x15a20,W0x3f30` | EXACT_MATCH |
 | <a id="f298"></a>F298 | `src/renderer/common/common_stuff.cpp::AddDebugMessage` | `D0x164c0,W0x4be0` | EXACT_MATCH |
-| <a id="f299"></a>F299 | `src/renderer/common/common_stuff.cpp::d3d_CreateConsoleVariables` | `D0x16500,W0x4c50` | EXACT_MATCH |
-| <a id="f300"></a>F300 | `src/renderer/common/common_stuff.cpp::d3d_ReadConsoleVariables` | `D0x16590,W0x4ce0` | EXACT_MATCH |
+| <a id="f299"></a>F299 | `src/renderer/common/common_stuff.cpp::r_CreateConsoleVariables` | `D0x16500,W0x4c50` | EXACT_MATCH |
+| <a id="f300"></a>F300 | `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables` | `D0x16590,W0x4ce0` | EXACT_MATCH |
 | <a id="f301"></a>F301 | `src/renderer/common/common_stuff.cpp::d3d_StrUpper` | `D0x16620` | EXACT_MATCH |
 | <a id="f302"></a>F302 | `src/renderer/common/world_visibility.cpp::r_DrawBspPrepass` | `D0x3f820` | EXACT_MATCH |
 | <a id="f303"></a>F303 | `src/renderer/common/world_visibility.cpp::r_TagLeafObjects` | `D0x3f490,W0x24840` | EXACT_MATCH |
@@ -1818,7 +1818,7 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f311"></a>F311 | `src/renderer/d3d/d3d_drawstate.cpp::d3d_SetTextureStates2D` | `D0x16750` | EXACT_MATCH |
 | <a id="f312"></a>F312 | `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap` | `D0x361f0` | EXACT_MATCH |
 | <a id="f313"></a>F313 | `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable` | `D0x369d0` | EXACT_MATCH |
-| <a id="f314"></a>F314 | `src/renderer/d3d/d3d_extra_consolevars.cpp::d3d_ReadExtraConsoleVariables` | `D0x1bcf0` | EXACT_MATCH |
+| <a id="f314"></a>F314 | `src/renderer/d3d/d3d_extra_consolevars.cpp::r_ReadExtraConsoleVariables` | `D0x1bcf0` | EXACT_MATCH |
 | <a id="f315"></a>F315 | `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards` | `D0x1cd60` | EXACT_MATCH |
 | <a id="f316"></a>F316 | `src/renderer/d3d/d3d_init.cpp::d3d_GetDeviceCaps` | `D0x1c6e0` | EXACT_MATCH |
 | <a id="f317"></a>F317 | `src/renderer/d3d/d3d_init.cpp::d3d_InitDevice` | `D0x1d210` | EXACT_MATCH |
@@ -1827,20 +1827,20 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f320"></a>F320 | `src/renderer/d3d/d3d_init.cpp::d3d_SetDefaultRenderStates` | `D0x1c9e0` | EXACT_MATCH |
 | <a id="f321"></a>F321 | `src/renderer/d3d/d3d_lightadd.cpp::d3d_SetLightAddStates` | `D0x240e0` | EXACT_MATCH |
 | <a id="f322"></a>F322 | `src/renderer/d3d/d3d_lightadd.cpp::d3d_UnsetLightAddStates` | `D0x24130` | EXACT_MATCH |
-| <a id="f323"></a>F323 | `src/renderer/d3d/d3d_line_systems.cpp::d3d_DrawLineSystems` | `D0x24830` | EXACT_MATCH |
-| <a id="f324"></a>F324 | `src/renderer/d3d/d3d_model_backend.cpp::ours_DrawModelMeshes` | `D0x29190` | EXACT_MATCH |
-| <a id="f325"></a>F325 | `src/renderer/d3d/d3d_model_backend.cpp::ours_ModelAuxiliary_28444` | `D0x28440` | EXACT_MATCH |
-| <a id="f326"></a>F326 | `src/renderer/d3d/d3d_model_core.cpp::d3d_DrawModel` | `D0x12670` | EXACT_MATCH |
-| <a id="f327"></a>F327 | `src/renderer/d3d/d3d_model_core.cpp::d3d_ModelInit` | `D0x12c10` | EXACT_MATCH |
-| <a id="f328"></a>F328 | `src/renderer/d3d/d3d_model_core.cpp::ours_DrawModelBody` | `D0x11230` | EXACT_MATCH |
-| <a id="f329"></a>F329 | `src/renderer/d3d/d3d_model_core.cpp::ours_ModulateModelLightFromCloud_010680` | `D0x10680` | EXACT_MATCH |
-| <a id="f330"></a>F330 | `src/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState` | `D0x10840` | EXACT_MATCH |
+| <a id="f323"></a>F323 | `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems` | `D0x24830` | EXACT_MATCH |
+| <a id="f324"></a>F324 | `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing` | `D0x29190` | EXACT_MATCH |
+| <a id="f325"></a>F325 | `src/renderer/d3d/d3d_model_backend.cpp::r_DrawModelShadows` | `D0x28440` | EXACT_MATCH |
+| <a id="f326"></a>F326 | `src/renderer/d3d/d3d_model_core.cpp::r_DrawModel` | `D0x12670` | EXACT_MATCH |
+| <a id="f327"></a>F327 | `src/renderer/d3d/d3d_model_core.cpp::r_InitModelDraw` | `D0x12c10` | EXACT_MATCH |
+| <a id="f328"></a>F328 | `src/renderer/d3d/d3d_model_core.cpp::r_DrawModelObject` | `D0x11230` | EXACT_MATCH |
+| <a id="f329"></a>F329 | `src/renderer/d3d/d3d_model_core.cpp::r_ScaleFromClouds` | `D0x10680` | EXACT_MATCH |
+| <a id="f330"></a>F330 | `src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight` | `D0x10840` | EXACT_MATCH |
 | <a id="f331"></a>F331 | `src/renderer/d3d/d3d_model_core.cpp::r_SetupWarbleTable` | `D0x12a60` | EXACT_MATCH |
-| <a id="f332"></a>F332 | `src/renderer/d3d/d3d_model_draw.cpp::ours_ModelFallback_01000` | `D0x1000` | EXACT_MATCH |
-| <a id="f333"></a>F333 | `src/renderer/d3d/d3d_model_draw.cpp::ours_ModelFallback_026d0` | `D0x26d0` | EXACT_MATCH |
-| <a id="f334"></a>F334 | `src/renderer/d3d/d3d_model_draw.cpp::ours_ModelMeshSubmit_05250` | `D0x5250` | EXACT_MATCH |
-| <a id="f335"></a>F335 | `src/renderer/d3d/d3d_model_shadow_geometry.cpp::ours_ModelShadowGeometry_06d10` | `D0x6d10` | EXACT_MATCH |
-| <a id="f336"></a>F336 | `src/renderer/d3d/d3d_model_shadow_no_clip.cpp::ours_ModelShadowNoClip_08990` | `D0x8990` | EXACT_MATCH |
+| <a id="f332"></a>F332 | `src/renderer/d3d/d3d_model_draw.cpp::r_DrawModelTrisBiased` | `D0x1000` | EXACT_MATCH |
+| <a id="f333"></a>F333 | `src/renderer/d3d/d3d_model_draw.cpp::r_DrawModelTrisClipped` | `D0x26d0` | EXACT_MATCH |
+| <a id="f334"></a>F334 | `src/renderer/d3d/d3d_model_draw.cpp::r_DrawTheModelTris` | `D0x5250` | EXACT_MATCH |
+| <a id="f335"></a>F335 | `src/renderer/d3d/d3d_model_shadow_geometry.cpp::r_DrawModelTrisSolidClipped` | `D0x6d10` | EXACT_MATCH |
+| <a id="f336"></a>F336 | `src/renderer/d3d/d3d_model_shadow_no_clip.cpp::r_DrawModelTrisSolidUnclipped` | `D0x8990` | EXACT_MATCH |
 | <a id="f337"></a>F337 | `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem` | `D0x247c0` | EXACT_MATCH |
 | <a id="f338"></a>F338 | `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessModel` | `D0x29b80` | EXACT_MATCH |
 | <a id="f339"></a>F339 | `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid` | `D0x2a270` | EXACT_MATCH |
@@ -1850,8 +1850,8 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f343"></a>F343 | `src/renderer/d3d/d3d_optimizedsurface.cpp::d3d_StartOptimized2D` | `D0x1e7f0` | EXACT_MATCH |
 | <a id="f344"></a>F344 | `src/renderer/d3d/d3d_particles.cpp::d3d_ProcessParticleSystem` | `D0x29f70` | EXACT_MATCH |
 | <a id="f345"></a>F345 | `src/renderer/d3d/d3d_sky.cpp::r_DrawSky` | `D0x2e280` | EXACT_MATCH |
-| <a id="f346"></a>F346 | `src/renderer/d3d/d3d_sky_objects.cpp::ours_DrawSkyObjects` | `D0x1b9c0` | EXACT_MATCH |
-| <a id="f347"></a>F347 | `src/renderer/d3d/d3d_sky_objects.cpp::ours_DrawSkyWorldPoly` | `D0x1a440` | EXACT_MATCH |
+| <a id="f346"></a>F346 | `src/renderer/d3d/d3d_sky_objects.cpp::r_DrawSkyObjects` | `D0x1b9c0` | EXACT_MATCH |
+| <a id="f347"></a>F347 | `src/renderer/d3d/d3d_sky_objects.cpp::r_DrawSkyPoly` | `D0x1a440` | EXACT_MATCH |
 | <a id="f348"></a>F348 | `src/renderer/d3d/d3d_texture.cpp::d3d_ClearTextureUploadStats` | `D0x21e60` | EXACT_MATCH |
 | <a id="f349"></a>F349 | `src/renderer/d3d/d3d_texture.cpp::d3d_CreateAndLoadTexture` | `D0x20fb0` | EXACT_MATCH |
 | <a id="f350"></a>F350 | `src/renderer/d3d/d3d_texture.cpp::d3d_GetPaletteData` | `D0x1ff40` | EXACT_MATCH |
@@ -1859,13 +1859,13 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f352"></a>F352 | `src/renderer/d3d/d3d_world_cached.cpp::r_DrawCachedWorldTextureBatches` | `D0xe2b0` | EXACT_MATCH |
 | <a id="f353"></a>F353 | `src/renderer/d3d/d3d_world_dispatch.cpp::d3d_SetLightmapStageStates` | `D0x3e0a0` | EXACT_MATCH |
 | <a id="f354"></a>F354 | `src/renderer/d3d/d3d_world_gouraud.cpp::r_DrawTexturedGouraudWorldPoly` | `D0x22ae0` | EXACT_MATCH |
-| <a id="f355"></a>F355 | `src/renderer/d3d/d3d_world_light_add.cpp::ours_AddDynamicLightToWorldBsp` | `D0x241d0` | EXACT_MATCH |
+| <a id="f355"></a>F355 | `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight` | `D0x241d0` | EXACT_MATCH |
 | <a id="f356"></a>F356 | `src/renderer/software/soft_draw.cpp::d3d_RenderScene` | `W0x23ec0` | EXACT_MATCH |
 | <a id="f357"></a>F357 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessModel` | `W0x15e90` | EXACT_MATCH |
 | <a id="f358"></a>F358 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessPolyGrid` | `W0x1b150` | EXACT_MATCH |
 | <a id="f359"></a>F359 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessSprite` | `W0x21880` | EXACT_MATCH |
 | <a id="f360"></a>F360 | `src/renderer/software/soft_sky.cpp::r_DrawSky` | `W0x72c0` | EXACT_MATCH |
-| <a id="f361"></a>F361 | `src/renderer/software/soft_stubs.cpp::d3d_ReadExtraConsoleVariables` | `W0x27c00` | EXACT_MATCH |
+| <a id="f361"></a>F361 | `src/renderer/software/soft_stubs.cpp::r_ReadExtraConsoleVariables` | `W0x27c00` | EXACT_MATCH |
 | <a id="f362"></a>F362 | `src/renderer/software/soft_stubs.cpp::d3d_RenderCommand` | `W0x27c00` | EXACT_MATCH |
 | <a id="f363"></a>F363 | `src/renderer/software/soft_texture.cpp::d3d_UpdatePaletteRamps` | `W0x25880` | EXACT_MATCH |
 | <a id="f364"></a>F364 | `src/renderer/software/soft_texture.cpp::r_CalcRamps` | `W?0x25900 (source only)` | Unverified |

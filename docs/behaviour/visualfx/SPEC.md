@@ -38,7 +38,7 @@ Per world draw use the visibility traversal when world bounds exist, leaf-list d
 
 D3D flushes solid models, solid world models and solid grids. Next come translucent models, particles, translucent grids, lines, translucent world models and sprites. DrawSprites, DrawParticles, DrawPolyGrids and DrawLineSystems gate their respective submissions. Each of these four queues inserts just after the head and drains next first, reversing submission within a list. No common depth sort. Smoke, water, streaks and flashes therefore cover one another in a fixed sequence.
 
-`src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessSprite (D 0x305b0)` · `src/renderer/d3d/d3d_particles.cpp::d3d_ProcessParticleSystem (D 0x29f70)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/common/drawsprite.cpp::d3d_DrawSprites (D 0x30630)` · `src/renderer/d3d/d3d_particles.cpp::d3d_DrawParticleSystems (D 0x2a0b0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::d3d_DrawSolidPolyGrids (D 0x2a2f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::d3d_DrawTranslucentPolyGrids (D 0x2cc90)` · `src/renderer/d3d/d3d_line_systems.cpp::d3d_DrawLineSystems (D 0x24830)`
+`src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessSprite (D 0x305b0)` · `src/renderer/d3d/d3d_particles.cpp::d3d_ProcessParticleSystem (D 0x29f70)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/common/drawsprite.cpp::d3d_DrawSprites (D 0x30630)` · `src/renderer/d3d/d3d_particles.cpp::d3d_DrawParticleSystems (D 0x2a0b0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::d3d_DrawSolidPolyGrids (D 0x2a2f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::d3d_DrawTranslucentPolyGrids (D 0x2cc90)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems (D 0x24830)`
 
 #### V05 · Ordinary translucent blending
 
@@ -50,7 +50,7 @@ The shared translucent state enables blending, disables Z writes and uses source
 
 Build the sky list in slot order, omitting unresolved handles. The sky handler skips hidden objects, switches translucency for world models by material and grids by A!=255, calls r_DrawPolyGrid with forced clipping and submits sprites directly with translucent state and sky view. Their normal no-Z queue is bypassed. Sky water or distant sprites can therefore differ from ordinary objects.
 
-`src/engine/client/ClientMgr.cpp::cm_Render (C 0xfb40)` · `src/renderer/d3d/d3d_sky_objects.cpp::ours_DrawSkyObjects (D 0x1b9c0)` · `src/renderer/d3d/d3d_sky.cpp::r_DrawSky (D 0x2e280)`
+`src/engine/client/ClientMgr.cpp::cm_Render (C 0xfb40)` · `src/renderer/d3d/d3d_sky_objects.cpp::r_DrawSkyObjects (D 0x1b9c0)` · `src/renderer/d3d/d3d_sky.cpp::r_DrawSky (D 0x2e280)`
 
 #### V07 · Software pass variant
 
@@ -112,7 +112,7 @@ ClipSprite stores a handle on a valid sprite. Only the rotated path uses it afte
 
 Once per sprite at its world center, start with byte RGB times global scale. Bit 0x200 NOLIGHT rounds this directly. Otherwise add light-table RGB then the signed dynamic term in L03, clamp 0–255 and RoundFloatToInt. For the table use (pos-start)×inverseBlockSize, truncate and clamp indices, use fract from floor, interpolate eight samples Y then X then Z and truncate to bytes. Alpha stays the object byte. CoolFog supplies separate specular alpha from an eight-sample Y,X,Z interpolation at (pos-min)×0.0025 with truncated indices and floor fractions, else 255. This gives uniform card lighting and fog input.
 
-`src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)` · `src/renderer/d3d/d3d_model_core.cpp::w_GetLightVal (D 0xfde0)` · `src/renderer/common/3d_ops.cpp::d3d_CalcLightAdd (D 0x12d40)` · `src/renderer/common/3d_ops.cpp::ours_SampleModelFogAlpha (D 0x12e60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
+`src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)` · `src/renderer/d3d/d3d_model_core.cpp::w_GetLightVal (D 0xfde0)` · `src/renderer/common/3d_ops.cpp::r_CalcLightAdd (D 0x12d40)` · `src/renderer/common/3d_ops.cpp::r_GetSpecularFromPoint (D 0x12e60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
 
 ### Particle systems
 
@@ -168,19 +168,19 @@ Ordinary local min/max start at zero and grow without resetting. Save center and
 
 Transform each local center by view×object including scale and rotation. Require near&lt;Z&lt;far and -Z&lt;X,Y&lt;Z in FOV-scaled view space, all strict. Project the center then use the same pixel half-size on X and Y, reciprocal W times (stored particleRadius×Fx×integer viewport width). Scale moves centers without multiplying that size. Clip left, top, right, bottom to inclusive screen bounds, remapping UV linearly from the remaining interval. A center beyond an edge disappears even if the square overlaps.
 
-`src/renderer/d3d/d3d_particle_driver.cpp::d3d_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::ours_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrustrum2 (D 0x13e00)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
+`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrustrum2 (D 0x13e00)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
 
 #### P10 · Particle order, tint and untextured draws
 
 Walk first to next in spawn order, 128 at a time then remainder. Emit two triangles 012,023 per survivor. Use the same two-texel inset as sprites. Failed binding clears texture and uses zero UVs but still submits. Each RGB field is RoundFloatToInt((systemByte×(globalScale/255))×particleChannel), packed without a clamp, using byte-range particle floats. Alpha is system byte for every quad. No per-particle depth sort, fade or lighting lookup. Overlapping colored smoke depends on spawn order.
 
-`src/renderer/d3d/d3d_particles.cpp::d3d_ParticleSystemPreFrame (D 0x29e70)` · `src/renderer/d3d/d3d_particle_driver.cpp::d3d_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::ours_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
+`src/renderer/d3d/d3d_particles.cpp::d3d_ParticleSystemPreFrame (D 0x29e70)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
 
 #### P11 · Shadow flag output
 
 PS_SHADOWS=2 triggers a second query down 200 units from the system after the normal pass. On a hit it forms a plane projection, zeros RGB scales and requests mode 2 with radius 1. The matched batch emits vertices only for mode 1, so mode 2 produces no indexed shadow draw. The normal system remains visible.
 
-`src/renderer/d3d/d3d_particle_driver.cpp::d3d_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::ours_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/d3d_bsp_segment_query.cpp::ours_QueryWorldNode_00c390 (D 0xc390)`
+`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/d3d_bsp_segment_query.cpp::IntersectLine (D 0xc390)`
 
 ### Poly grids
 
@@ -232,7 +232,7 @@ An empty circular list starts with zero min/max, center, radius and dirty bit. A
 
 Unbind stage 0 if bound and turn configured fog off for the line pass, restoring fog afterward. In list order transform endpoints by view×object. Round each endpoint RGB×255 and endpoint A×object alpha byte. Neither object RGB nor global scale enters this calculation. Clip near, left, top, right, bottom, far (inclusive Z bounds, strict -Z&lt;X,Y&lt;Z), rejecting two outside and replacing a crossing endpoint with interpolated attributes. Project both and emit an untextured line list pair. Color gradients survive clipping.
 
-`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/d3d/d3d_line_systems.cpp::d3d_DrawLineSystems (D 0x24830)` · `src/renderer/d3d/d3d_line_systems.cpp::ours_DrawLineSystem_24930 (D 0x24930)` · `src/renderer/d3d/d3d_model_debug_bounds.cpp::ours_ClipLineSegment (D 0x26120)` · `src/renderer/d3d/d3d_line_systems.cpp::TLVertex::ClipExtra (D 0x246a0)` · `src/renderer/common/project_screen.cpp::ProjectVertexToScreen (D 0xaaf0)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
+`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems (D 0x24830)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystem (D 0x24930)` · `src/renderer/d3d/d3d_model_debug_bounds.cpp::ours_ClipLineSegment (D 0x26120)` · `src/renderer/d3d/d3d_line_systems.cpp::TLVertex::ClipExtra (D 0x246a0)` · `src/renderer/common/project_screen.cpp::ProjectVertexToScreen (D 0xaaf0)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
 
 ### Lights and global color
 
@@ -246,19 +246,19 @@ A new light starts black, opaque, radius 100 world units. The RGB setter delegat
 
 Reset the object light count each D3D frame. DynamicLightWorld off or FOGLIGHT 0x80 returns before both paths. Unless ONLYLIGHTWORLD 0x20, append to the object array while count&lt;40. Still traverse the world BSP when full or world-only. Outside ±radius visit just the corresponding side. Within, reject polygon AABB gaps >radius or, with bit 0x40, plane distance &lt;0.01. Prepend the light link on success and visit side 0 before 1. This governs crowded light scenes and backfaces.
 
-`src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)` · `src/renderer/d3d/d3d_world_light_add.cpp::ours_AddDynamicLightToWorldBsp (D 0x241d0)`
+`src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)` · `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (D 0x241d0)`
 
 #### L03 · Signed object falloff
 
 Start at zero. With DynamicLight enabled, for each admitted light test squared distance between object and light positions strictly below radius². Compute p=1-sqrt(d²)/radius, then p=p×0.7. Add (channel-(255-channel))×p per byte channel in list order. No surface cosine or per-light clamp here. At center a red light (255,0,0) contributes (+178.5,-178.5,-178.5). The receiver clamps later. Dark and saturated lights can remove other colors.
 
-`src/renderer/common/3d_ops.cpp::d3d_CalcLightAdd (D 0x12d40)` · `src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)`
+`src/renderer/common/3d_ops.cpp::r_CalcLightAdd (D 0x12d40)` · `src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)`
 
 #### L04 · Lightmapped surface falloff
 
 For each linked light start at lightmap origin minus light position. U,V steps are axis×(inverse length×20×inverse length). Advance squared distances by first and second differences, resetting the column step per row. For d²>=r² copy the source. Inside, FastLight or bit 0x10 overwrites with light RGB565. Otherwise index trunc((1-d²×(1/r²))×63) into a 64-entry table of int(min(1,LightSaturate×(i/63))×65536). Add the signed high 32 bits of table value times ((2×C-255)×65536) to each unpacked 565 channel (R,B shifted left 3, G left 2). Lookup at 255+sum in the bank of 256 zeros, 0…255, then 256 whites. Repack 565 before the next light. This shapes hard pools and colored shadows.
 
-`src/renderer/d3d/d3d_world_light_add.cpp::ours_AddDynamicLightToWorldBsp (D 0x241d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap (D 0x361f0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_InitLightmapStuff (D 0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (D 0x369d0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
+`src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (D 0x241d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_BuildLightmap (D 0x361f0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::d3d_InitLightmapStuff (D 0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (D 0x369d0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
 
 #### L05 · Global modulation
 
@@ -336,19 +336,19 @@ Update calls advance_particles before the stream visibility logic, with no rende
 
 **6. S07 · Sprite light and fog** — divergent
 
-The SpriteAlpha path skips the opaque light selection. The shader multiplies face color by scene color and applies depth fog per fragment. Port r_SpriteColor, w_GetLightVal, d3d_CalcLightAdd and ours_SampleModelFogAlpha before batching. Preserve NOLIGHT and avoid scaling the added colors twice.
+The SpriteAlpha path skips the opaque light selection. The shader multiplies face color by scene color and applies depth fog per fragment. Port r_SpriteColor, w_GetLightVal, r_CalcLightAdd and r_GetSpecularFromPoint before batching. Preserve NOLIGHT and avoid scaling the added colors twice.
 
 `src/engine/sprite_view.cpp::SpriteView::add_frame` · `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/sprite.frag.hlsl::illumination` · `src/engine/shaders/sprite.frag.hlsl::fogged`
 
 **7. L03 · Signed object falloff** — divergent
 
-Effect lights use positive normalized RGB times linear attenuation on world receivers and SpriteAlpha bypasses that selection. Port d3d_CalcLightAdd with the L02 list into the sprite light calculation. Do not reuse the world shader's positive-only sum.
+Effect lights use positive normalized RGB times linear attenuation on world receivers and SpriteAlpha bypasses that selection. Port r_CalcLightAdd with the L02 list into the sprite light calculation. Do not reuse the world shader's positive-only sum.
 
 `src/engine/scene_effects.cpp::select_effect_lights` · `src/engine/world_renderer.cpp::WorldRenderer::encode` · `src/engine/shaders/world.frag.hlsl::effectLight`
 
 **8. P09 · Projected particle size and edge clipping** — divergent
 
-Many effect snapshots pass a recipe radius/640 as a world half extent and CPU-transform selected systems. Camera-axis world quads can straddle the screen when the center is outside. Port ours_DrawParticleBatch's center tests and pixel sizing. Trace each caller's conversion to the stored radius first. The recipe and engine radius are different inputs, so no universal size ratio is established.
+Many effect snapshots pass a recipe radius/640 as a world half extent and CPU-transform selected systems. Camera-axis world quads can straddle the screen when the center is outside. Port r_DrawParticleBatch's center tests and pixel sizing. Trace each caller's conversion to the stored radius first. The recipe and engine radius are different inputs, so no universal size ratio is established.
 
 `src/client/effect_snapshot.cpp::append_runtime_effects` · `src/engine/sprite_view.cpp::SpriteView::add_particle_system` · `src/engine/sprite_view.cpp::SpriteView::add_particle`
 
@@ -404,7 +404,7 @@ The view spans ±dims.x and ±dims.z exactly and uses signed height×dims.y/127.
 
 **17. L02 · Dynamic light admission** — divergent
 
-The fork filters fog lights and world-only model lights but ranks per receiver by brightness times linear attenuation, limited to 32 desktop or 12 mobile. The shader tests backfaces at &lt;=0. Port ours_AddDynamicLightToWorldBsp for the first 40 lights, polygon eligibility and link order.
+The fork filters fog lights and world-only model lights but ranks per receiver by brightness times linear attenuation, limited to 32 desktop or 12 mobile. The shader tests backfaces at &lt;=0. Port r_ProcessLight for the first 40 lights, polygon eligibility and link order.
 
 `src/client/effect_snapshot.cpp::append_runtime_effects` · `src/engine/scene_effects.cpp::select_effect_lights` · `src/engine/shaders/world.frag.hlsl::effectLight`
 
@@ -434,7 +434,7 @@ The stream creation path reads a single texture and fails on a bad resource. The
 
 **22. N02 · Line color, clipping and draw** — divergent
 
-The SDL line list already blends with depth test and no depth write. The presenter pre-multiplies world-space endpoint RGB by light scale and fade and draws after transparency. Use ours_DrawLineSystem_24930 for local transforms, endpoint quantization and clipping. Remove the extra light scale and schedule as V04.
+The SDL line list already blends with depth test and no depth write. The presenter pre-multiplies world-space endpoint RGB by light scale and fade and draws after transparency. Use r_DrawLineSystem for local transforms, endpoint quantization and clipping. Remove the extra light scale and schedule as V04.
 
 `src/app/scene_presenter.cpp::ScenePresenter::update` · `src/app/scene_presenter.cpp::ScenePresenter::record_view` · `src/engine/line_renderer.cpp::LineRenderer::prepare` · `src/engine/line_renderer.cpp::LineRenderer::draw`
 
@@ -508,7 +508,7 @@ SDL has one sprite path and no software-specific color/pass mode. For a software
 
 **34. V06 · Sky objects** — divergent
 
-The presenter preserves sky order and strips the sky bit for sprite draws but groups every other entry with sky world draws. Add a sky-grid route beside sky sprites using ours_DrawSkyObjects. Preserve the existing order.
+The presenter preserves sky order and strips the sky bit for sprite draws but groups every other entry with sky world draws. Add a sky-grid route beside sky sprites using r_DrawSkyObjects. Preserve the existing order.
 
 `src/app/scene_presenter.cpp::ScenePresenter::update` · `src/app/scene_presenter.cpp::ScenePresenter::record_view`
 

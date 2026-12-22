@@ -5,7 +5,7 @@
 
 struct LTObject;
 
-// OURS: renderer view of the engine SceneDesc.
+// OURS: renderer view of the engine SceneDesc_t.
 // The profiling slots and sky/object offsets have independent client-side
 // witnesses in lt1_port_abi.h.
 struct LMSceneDesc

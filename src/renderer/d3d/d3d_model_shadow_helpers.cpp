@@ -10,17 +10,17 @@
 
 // The first nine floats are the separately measured row-major direction table
 // at B2 +0x100523a8..+0x100523c8. Owner/type remain root-owned.
-float ours_ModelShadowMatrix3x3_523a8[9];
+float g_ModelShadowLights[9];
 
 // First direction is owned by model_core.cpp and consumed by model lighting.
 // Keep that nominal tag/provider; the second measured triple has its own owner.
 #ifdef D3D_SDK242
 struct OursModelVector3 { float x, y, z; };
 #endif
-OursModelVector3 ours_ModelAuxDirection523d8;
+OursModelVector3 g_FogDir;
 
 // Measured model-list owners; objectqueues.cpp consumes these same DLink tags.
-DLink g_TranslucentModelList; // B2 +0x100523e4
-DLink g_SolidModelList;       // B2 +0x100523f0
+DLink g_TranslucentModels; // B2 +0x100523e4
+DLink g_SolidModels;       // B2 +0x100523f0
 
 #endif

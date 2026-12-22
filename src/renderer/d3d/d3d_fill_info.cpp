@@ -19,7 +19,7 @@
 // B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
 // through its -Qip register entry (0x17d65 -> 0x169e4).
 extern PolyQ *g_FlatQHead;
-void r_QueueFlatPoly(WorldPoly *poly)
+void r_QueueFlatPoly(WorldPoly_t *poly)
 {
  PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
  entry->m_pPoly=poly;
@@ -71,14 +71,14 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 // OURS name: twice the signed screen area of a fan triangle (B2 0x17d8c, a global function: its in-unit caller uses
 // the -Qip register entry, 0x17d80 is the stack-to-register stub).
-float ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 {
     return pA->m_Vec.x*pB->m_Vec.y - pB->m_Vec.x*pA->m_Vec.y +
            pA->m_Vec.y*pC->m_Vec.x - pA->m_Vec.x*pC->m_Vec.y +
            pC->m_Vec.y*pB->m_Vec.x - pC->m_Vec.x*pB->m_Vec.y;
 }
 
-void r_CalcFillInfo(WorldPoly *pPoly)
+void r_CalcFillInfo(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[30];               // target passes 30 to its local array helper.
     int nVertices = pPoly->m_nVertices;
@@ -101,7 +101,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
     {
         doubledArea = 0.0f;
         for(i = 0; i < nVertices-2; ++i)
-            doubledArea += ours_FillInfoTriangleArea2(pVertices, &pVertices[i+1], &pVertices[i+2]);
+            doubledArea += r_CalcDoubleArea(pVertices, &pVertices[i+1], &pVertices[i+2]);
         // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
         if(!(pPoly->m_pSurface->m_Flags & 0x80))
             goto Halve;
@@ -115,7 +115,7 @@ Halve:
 #else
 // The target's call at 0x17d16 passes (fan origin, next, next+1) in EAX/EDX/ECX.
 // It returns the signed doubled 2D area; winding is preserved.
-static double ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+static double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 {
     return (double)pA->m_Vec.x * (double)pB->m_Vec.y - (double)pB->m_Vec.x * (double)pA->m_Vec.y +
            (double)pA->m_Vec.y * (double)pC->m_Vec.x - (double)pA->m_Vec.x * (double)pC->m_Vec.y +
@@ -124,7 +124,7 @@ static double ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *p
 
 #include "d3d_clip_api.h"
 
-void r_CalcFillInfo(WorldPoly *pPoly)
+void r_CalcFillInfo(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[30];               // target passes 30 to its local array helper.
     TLVertex *pVertices = localVertices;
@@ -166,7 +166,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
     {
         double doubledArea = 0.0;
         for(i=0; i<nVertices-2; ++i)
-            doubledArea += ours_FillInfoTriangleArea2(pVertices,pVertices+i+1,pVertices+i+2);
+            doubledArea += r_CalcDoubleArea(pVertices,pVertices+i+1,pVertices+i+2);
         if(pPoly->m_pSurface->m_Flags & 0x80)
             doubledArea += doubledArea;
         g_TriAreaDrawn = (float)((double)g_TriAreaDrawn + doubledArea * (double)0.5f);

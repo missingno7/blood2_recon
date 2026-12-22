@@ -1,5 +1,5 @@
 // BINARY_DECOMPILED, ordinary-source proposal for B2 d3d.ren RVA 0x1bcf0.
-// The canonical d3d_ReadConsoleVariables at 0x16590 calls this once after its
+// The canonical r_ReadConsoleVariables at 0x16590 calls this once after its
 // 95-entry RConVar table walk. The symbol name/signature are already declared
 // by common_stuff.cpp; this private TU supplies only the missing body.
 #include <math.h>
@@ -18,34 +18,34 @@ typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3D
 // Console-variable links identified in the shipping 20-byte RConVar table.
 // These OURS ordinary owners use the measured defaults. RConVar link/table
 // source remains an explicit integration dependency; no fixed placement is used.
-extern float ours_CV_Gamma4e114; // Common convar provider owns native linked storage.
-extern int ours_CV_FogR4e124; // Common convar provider owns native linked storage.
-extern int ours_CV_FogG4e128; // Common convar provider owns native linked storage.
-extern int ours_CV_FogB4e12c; // Common convar provider owns native linked storage.
-extern int ours_CV_Dither4e18c; // Common convar provider owns native linked storage.
+extern float g_CV_Gamma; // Common convar provider owns native linked storage.
+extern int g_CV_FogR; // Common convar provider owns native linked storage.
+extern int g_CV_FogG; // Common convar provider owns native linked storage.
+extern int g_CV_FogB; // Common convar provider owns native linked storage.
+extern int g_CV_Dither; // Common convar provider owns native linked storage.
 
 // Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
 // are independent C++ variables, with no fixed addresses or placement rules.
 // Raster caps at531dc belong to g_DeviceCaps.m_TriCaps, not a detached global.
-int ours_GammaCacheValid52b48;
-float ours_GammaCacheValue52b44;
-int ours_FogCacheValid52b40;
-int ours_FogCacheEnable52b3c;
+int g_bGammaInitted;
+float g_CurrentGamma;
+int g_bFogInitted;
+int g_CurrentFogEnable;
 int ours_FogCacheR52b30;
 int ours_FogCacheG52b34;
 int ours_FogCacheB52b38;
-float ours_FogCacheNear52b2c;
-float ours_FogCacheFar52b28;
-float ours_FogChannelsNormalized52bc0[3];   // stores at +0,+4,+8
+float g_CurrentFogNearZ;
+float g_CurrentFogFarZ;
+float g_fFogColor[3];   // stores at +0,+4,+8
 float ours_FogDerivedValues52bb0[4];        // stores at +0,+4,+8,+0xc
-int ours_MipmapBiasCacheValid52b24;
-float ours_MipmapBiasCacheValue52b20;
-int ours_DitherCacheValid52b1c;
-int ours_DitherCacheValue52b18;
-int ours_FilterCacheValid52b14;
-int ours_FilterCacheValue52b10;
+int g_bMipmapBiasInitted;
+float g_CurrentMipmapBias;
+int g_bDitherInitted;
+int g_CurrentDither;
+int g_bBilinearInitted;
+int g_CurrentBilinear;
 
-void d3d_ReadExtraConsoleVariables()
+void r_ReadExtraConsoleVariables()
 {
     DDCOLORCONTROL colorControl;
     HRESULT hResult;
@@ -54,24 +54,24 @@ void d3d_ReadExtraConsoleVariables()
         return;
 
     // Gamma: the raw value 1.0 becomes 100; color-control gamma is applied when it changes.
-    if (ours_CV_Gamma4e114 == 1.0f)
-        ours_CV_Gamma4e114 = 100.0f;
+    if (g_CV_Gamma == 1.0f)
+        g_CV_Gamma = 100.0f;
 
-    if (!ours_GammaCacheValid52b48 || ours_CV_Gamma4e114 != ours_GammaCacheValue52b44)
+    if (!g_bGammaInitted || g_CV_Gamma != g_CurrentGamma)
     {
         if (g_pColorControl)
         {
             memset(&colorControl, 0, sizeof(colorControl));
             colorControl.dwSize = sizeof(colorControl);
             colorControl.dwFlags = DDCOLOR_GAMMA;
-            colorControl.lGamma = (LONG)DCLAMP(ours_CV_Gamma4e114, 40.0f, 100.0f);
+            colorControl.lGamma = (LONG)DCLAMP(g_CV_Gamma, 40.0f, 100.0f);
             hResult = g_pColorControl->SetColorControls(&colorControl);
             if (hResult != DD_OK)
                 g_pStruct->CPrint("Error changing gamma (0x%x)", hResult & 0xffff);
         }
 
-        ours_GammaCacheValue52b44 = ours_CV_Gamma4e114;
-        ours_GammaCacheValid52b48 = 1;
+        g_CurrentGamma = g_CV_Gamma;
+        g_bGammaInitted = 1;
     }
 
     // Fog needs table fog and a non-empty range.
@@ -81,17 +81,17 @@ void d3d_ReadExtraConsoleVariables()
     if (g_CV_FogNearZ == g_CV_FogFarZ)
         g_CV_FogEnable = 0;
 
-    if (!ours_FogCacheValid52b40 ||
-        ours_FogCacheEnable52b3c != g_CV_FogEnable ||
-        ours_FogCacheR52b30 != ours_CV_FogR4e124 ||
-        ours_FogCacheG52b34 != ours_CV_FogG4e128 ||
-        ours_FogCacheB52b38 != ours_CV_FogB4e12c ||
-        fabs(ours_FogCacheNear52b2c - g_CV_FogNearZ) > 0.001f ||
-        fabs(ours_FogCacheFar52b28 - g_CV_FogFarZ) > 0.001f)
+    if (!g_bFogInitted ||
+        g_CurrentFogEnable != g_CV_FogEnable ||
+        ours_FogCacheR52b30 != g_CV_FogR ||
+        ours_FogCacheG52b34 != g_CV_FogG ||
+        ours_FogCacheB52b38 != g_CV_FogB ||
+        fabs(g_CurrentFogNearZ - g_CV_FogNearZ) > 0.001f ||
+        fabs(g_CurrentFogFarZ - g_CV_FogFarZ) > 0.001f)
     {
-        ours_FogChannelsNormalized52bc0[0] = (float)ours_CV_FogR4e124 * (1.0f / 255.0f);
-        ours_FogChannelsNormalized52bc0[1] = (float)ours_CV_FogG4e128 * (1.0f / 255.0f);
-        ours_FogChannelsNormalized52bc0[2] = (float)ours_CV_FogB4e12c * (1.0f / 255.0f);
+        g_fFogColor[0] = (float)g_CV_FogR * (1.0f / 255.0f);
+        g_fFogColor[1] = (float)g_CV_FogG * (1.0f / 255.0f);
+        g_fFogColor[2] = (float)g_CV_FogB * (1.0f / 255.0f);
 
         if (g_CV_CoolFog)
             g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
@@ -99,53 +99,53 @@ void d3d_ReadExtraConsoleVariables()
             g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
 
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGCOLOR,
-            D3DRGB(ours_FogChannelsNormalized52bc0[0], ours_FogChannelsNormalized52bc0[1],
-                   ours_FogChannelsNormalized52bc0[2]));
+            D3DRGB(g_fFogColor[0], g_fFogColor[1],
+                   g_fFogColor[2]));
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *(DWORD *)&g_CV_FogNearZ);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_FogFarZ);
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
 
-        ours_FogDerivedValues52bb0[0] = (ours_FogChannelsNormalized52bc0[0] - 0.5f) * 2.0f * 255.0f;
-        ours_FogDerivedValues52bb0[1] = (ours_FogChannelsNormalized52bc0[1] - 0.5f) * 2.0f * 255.0f;
-        ours_FogDerivedValues52bb0[2] = (ours_FogChannelsNormalized52bc0[2] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[0] = (g_fFogColor[0] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[1] = (g_fFogColor[1] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[2] = (g_fFogColor[2] - 0.5f) * 2.0f * 255.0f;
         ours_FogDerivedValues52bb0[3] = g_CV_FogFarZ - g_CV_FogNearZ;
 
-        ours_FogCacheEnable52b3c = g_CV_FogEnable;
-        ours_FogCacheR52b30 = ours_CV_FogR4e124;
-        ours_FogCacheG52b34 = ours_CV_FogG4e128;
-        ours_FogCacheB52b38 = ours_CV_FogB4e12c;
-        ours_FogCacheNear52b2c = g_CV_FogNearZ;
-        ours_FogCacheFar52b28 = g_CV_FogFarZ;
-        ours_FogCacheValid52b40 = 1;
+        g_CurrentFogEnable = g_CV_FogEnable;
+        ours_FogCacheR52b30 = g_CV_FogR;
+        ours_FogCacheG52b34 = g_CV_FogG;
+        ours_FogCacheB52b38 = g_CV_FogB;
+        g_CurrentFogNearZ = g_CV_FogNearZ;
+        g_CurrentFogFarZ = g_CV_FogFarZ;
+        g_bFogInitted = 1;
     }
 
     // MIPMAPLODBIAS, compared as the float the raw state DWORD holds.
-    if (!ours_MipmapBiasCacheValid52b24 || ours_MipmapBiasCacheValue52b20 != *(float *)&g_MipMapBias)
+    if (!g_bMipmapBiasInitted || g_CurrentMipmapBias != *(float *)&g_CV_MipmapBias)
     {
-        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, g_MipMapBias);
-        ours_MipmapBiasCacheValue52b20 = *(float *)&g_MipMapBias;
-        ours_MipmapBiasCacheValid52b24 = 1;
+        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, g_CV_MipmapBias);
+        g_CurrentMipmapBias = *(float *)&g_CV_MipmapBias;
+        g_bMipmapBiasInitted = 1;
     }
 
-    if (!ours_DitherCacheValid52b1c || ours_DitherCacheValue52b18 != ours_CV_Dither4e18c)
+    if (!g_bDitherInitted || g_CurrentDither != g_CV_Dither)
     {
         if (g_pD3DDevice)
         {
-            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE, ours_CV_Dither4e18c);
-            ours_DitherCacheValue52b18 = ours_CV_Dither4e18c;
-            ours_DitherCacheValid52b1c = 1;
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE, g_CV_Dither);
+            g_CurrentDither = g_CV_Dither;
+            g_bDitherInitted = 1;
         }
     }
 
-    if (!ours_FilterCacheValid52b14 || ours_FilterCacheValue52b10 != g_CV_Bilinear)
+    if (!g_bBilinearInitted || g_CurrentBilinear != g_CV_Bilinear)
     {
         if (g_pD3DDevice)
         {
             g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
             g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
             g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
-            ours_FilterCacheValue52b10 = g_CV_Bilinear;
-            ours_FilterCacheValid52b14 = 1;
+            g_CurrentBilinear = g_CV_Bilinear;
+            g_bBilinearInitted = 1;
         }
     }
 }

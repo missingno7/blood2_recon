@@ -53,13 +53,13 @@ union TLColor
 
 // The engine's scene description (240 bytes; docs/seed_pass/renderer.md A05; names ours).
 
-struct SceneDesc
+struct SceneDesc_t
 {
 	int			m_DrawMode;					// +0x00 DRAWMODE_*
 	uint32		*m_pTicks_RenderObjects;	// +0x04 profiling counters of the engine
 	uint32		*m_pTicks_Unknown[5];		// +0x08
 	float		m_Unknown1c[6];				// +0x1c
-	RenderContext	*m_pRenderContext;		// +0x34
+	RenderContext_t	*m_pRenderContext;		// +0x34
 	DVector		m_GlobalLightColor;			// +0x38
 	DVector		m_GlobalLightDir;			// +0x44
 	DVector		m_GlobalLightScale;			// +0x50
@@ -84,10 +84,10 @@ struct SceneDesc
 #define DRAWMODE_OBJECTLIST	2
 
 
-struct WorldPoly;
+struct WorldPoly_t;
 
-struct TextureData;
-struct DEPalette
+struct TextureData_t;
+struct DEPalette_t
 {
 	uint8		m_Unknown00[0x18];
 	uint8		m_Colors[256][4];		// +0x18 (unused, r, g, b)
@@ -99,7 +99,7 @@ struct DEPalette
 
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
-struct RTexture;
+struct RTexture_t;
 DECLARE_STRUCTBANK(g_ObjectQueueBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
 
 // Console variables (common_stuff's table; names: glx.ren)
@@ -147,11 +147,11 @@ uint32		g_ClipMask;						// 0x10052554 (the clip planes of the poly being drawn)
 SharedTexture	*g_pLastCloudMap;				// 0x10052ca0 the cloud map g_pCloudMapIntensity was made from
 uint8		*g_pCloudMapIntensity;			// 0x10052cb4 its grey levels (CloudMapSize[0] x [1] bytes)
 
-void	r_QueueGouraudPoly(WorldPoly *pPoly);		// 0x10022a20
-void	r_QueuePanningSkyPoly(WorldPoly *pPoly);	// 0x1000ab60
-void	r_DrawLMDualPass(WorldPoly *pPoly);			// 0x1000cb80
-void	r_QueueLMSinglePass(WorldPoly *pPoly);		// 0x1003dfe0
-void	r_CalcFillInfo(WorldPoly *pPoly);			// 0x10016a40
+void	r_QueueGouraudPoly(WorldPoly_t *pPoly);		// 0x10022a20
+void	r_QueuePanningSkyPoly(WorldPoly_t *pPoly);	// 0x1000ab60
+void	r_DrawLMDualPass(WorldPoly_t *pPoly);			// 0x1000cb80
+void	r_QueueLMSinglePass(WorldPoly_t *pPoly);		// 0x1003dfe0
+void	r_CalcFillInfo(WorldPoly_t *pPoly);			// 0x10016a40
 #include "r_world_geometry.h"
 
 
@@ -274,7 +274,7 @@ inline void r_DrawFlatVertices(TLVertex *pVerts, int nVerts)
         ++g_nWorldPoliesDrawn;
     }
 }
-void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
+void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
 {
     SPolyVertex *pSource;
     int nSource, nRemaining;
@@ -352,7 +352,7 @@ static void r_SetPolyFunctions(int mode)
 	{
 		g_FlatFn = g_GouraudFn = g_LightmapFn = g_PanningSkyFn = r_QueueFlatPoly;
 	}
-	else if(!g_FogEnableVar || !g_bLightmapping || !g_pWorldBsp->m_pLightmapData)
+	else if(!g_CV_LightMap || !g_bLightmapping || !g_pWorldBsp->m_pLightmapData)
 	{
 		g_PanningSkyFn = g_LightmapFn = r_QueueGouraudPoly;
 }
@@ -574,11 +574,11 @@ void d3d_SetD3DTransformStates()
 static void r_UpdateCloudMapIntensity()
 {
 	SharedTexture *pCloudMap;
-	TextureData *pData;
+	TextureData_t *pData;
 	TextureMipData (*pMip)[4];
 	uint32 unused, x, y;
 	uint8 *pSrcLine, *pDestLine, *pSrc, *pDest;
-	DEPalette *pPalette;
+	DEPalette_t *pPalette;
 
 	if(g_pLastCloudMap == g_pPanningSkyInfo->m_pCloudMap)
 		return;
@@ -594,7 +594,7 @@ static void r_UpdateCloudMapIntensity()
 	if(!pCloudMap)
 		return;
 
-	pData = (TextureData*)g_pStruct->GetTexture(pCloudMap, &unused);
+	pData = (TextureData_t*)g_pStruct->GetTexture(pCloudMap, &unused);
 	if(!pData)
 		return;
 
@@ -633,7 +633,7 @@ static void r_UpdateCloudMapIntensity()
 
 #define LTDIFF(a, b)	((a) < (b) ? (b) - (a) : (a) - (b))		// (ours)
 
-int d3d_RenderScene(SceneDesc *pDesc)
+int d3d_RenderScene(SceneDesc_t *pDesc)
 {
 	Counter cnt;
 	TLVertex clipVerts[CLIP_TABLE_VERTS];
@@ -810,8 +810,8 @@ int d3d_RenderScene(SceneDesc *pDesc)
 		g_CurrentWarbleScale = g_CV_WarbleScale;
 }
 
-	g_WarbleStart += g_CV_WarbleSpeed * g_pSceneDesc->m_FrameTime;
-	g_WarbleScale = (float)(g_WarbleStart - floor(g_WarbleStart));
+	g_ModelWarbleOffset += g_CV_WarbleSpeed * g_pSceneDesc->m_FrameTime;
+	g_ModelWarbleBetween = (float)(g_ModelWarbleOffset - floor(g_ModelWarbleOffset));
 	g_nRendersSinceClear++;
 	return 0;
 }

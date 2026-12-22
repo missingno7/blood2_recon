@@ -21,14 +21,14 @@
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
 typedef char MaterialSourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
-typedef char MaterialPolyVertexOffset[offsetof(WorldPoly,m_Vertices)==0x44 ? 1 : -1];
+typedef char MaterialPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];
 typedef char MaterialLightVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char MaterialPlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
 #include "r_clip_transform.h"
 #include "r_projection.h"
 #define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
-extern void d3d_ApplyWorldPolyLights(WorldPoly *, WorldLMVertex *);
+extern void d3d_ApplyWorldPolyLights(WorldPoly_t *, WorldLMVertex *);
 
 enum WorldClipPlane
 {
@@ -186,7 +186,7 @@ static int r_ClipPanning(WorldLMVertex *&v, int &n, WorldLMVertex *&out)
 #define MAT_VSCALE vScale
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
 // inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
-int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
+int r_DrawFullbriteBasePoly(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
     TLVertex *vertices, *pCur;
@@ -195,7 +195,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     unsigned int n;
     DVector *position;
     float u, v;
-    RTexture *bound=g_pBoundTextures[g_NormalTextureStage];
+    RTexture_t *bound=g_pBoundTextures[g_NormalTextureStage];
     float uScale=bound->m_UScale, vScale=bound->m_VScale;
 
     pCur=localVertices;
@@ -206,7 +206,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
         pCur->m_Vec.x=position->x;
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
-        pCur->color=*(uint32 *)&g_FrameLightColorPacked;
+        pCur->color=*(uint32 *)&g_GlobalLightScaleColor;
         u=source->m_U*MAT_USCALE;
         v=MAT_VSCALE*source->m_V;
         pCur->tu=u;
@@ -250,7 +250,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
 
 // OURS role label for 0x3c3f0: single-pass panning/lightmapped pass,
 // FVF 0x244, triangle fan. The B2 body prints the four UV transform values.
-int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
+int r_DrawSinglePassPanningPoly(WorldPoly_t *pPoly)
 {
     int i;
     WorldLMVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
@@ -267,7 +267,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
         diffuse[0]=g_LightScaleMaps[2][source->m_Color[0]];
         diffuse[1]=g_LightScaleMaps[1][source->m_Color[1]];
         diffuse[2]=g_LightScaleMaps[0][source->m_Color[2]];
-        diffuse[3]=g_FrameByte_52a14;
+        diffuse[3]=g_GlobalAlpha;
         vertices->m_U=source->m_U;
         vertices->m_V=source->m_V;
         vertices->m_LMU=(position->x+g_PanningSkyUOffset)*g_PanningSkyUScale;

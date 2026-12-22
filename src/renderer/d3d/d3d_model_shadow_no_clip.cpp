@@ -6,7 +6,7 @@
 #include "matrix_ops.h"
 #include "3d_ops.h"
 
-struct OursModelData;
+struct Model;
 struct OursShadowFace
 {
     WORD vertex[3];
@@ -170,26 +170,26 @@ static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
 // face records (count = record-pointer difference, idiv 10) without clip tests, projects accepted triples
 // through a vertex cursor into a fixed 1,500-vertex stack batch and flushes when the cursor reaches the end
 // (count = cursor difference >> 5, triangles = count / 3). Names remain OURS.
-void ours_ModelShadowNoClip_08990(uint32 alphaDiffuse)
+void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
 {
     TLVertex batch[1500];
     // SIBLING_SOURCE_GUIDED: Linux/Mac capture the vertex map before cursor/end setup,
     // then form the current face before its end/count. ICL readiness order reproduces B2.1.
-    TLVertex **vertexMap = (TLVertex **)ours_ModelBuffer94B;
+    TLVertex **vertexMap = (TLVertex **)g_PseudoIndices;
     TLVertex *pEnd = &batch[1500];
     TLVertex *pVert = batch;
-    uint8 *model = (uint8 *)ours_ModelCurrentData;
-    OursShadowFace *pFace = (OursShadowFace *)(*(void **)(model + 0xa4)) + ours_ModelFrame * 2;
+    uint8 *model = (uint8 *)g_pModel;
+    OursShadowFace *pFace = (OursShadowFace *)(*(void **)(model + 0xa4)) + g_LodNum * 2;
     OursShadowFace *pFaceEnd = (OursShadowFace *)(*(void **)(model + 0xa4)) + *(uint32 *)(model + 0xa0);
     uint32 nFaces = pFaceEnd - pFace;
-    float bias = -ours_ShadowZRange4e108;
-    float biasStep = ours_ShadowZRange4e108 / ((nFaces * 3) >> 2);
+    float bias = -g_CV_ShadowZRange;
+    float biasStep = g_CV_ShadowZRange / ((nFaces * 3) >> 2);
     TLVertex *pts[3];
 
     // SIBLING_SOURCE_GUIDED: both ports use a postdecrement face-count condition.
     while (nFaces--)
     {
-        if ((signed char)ours_ModelNodeVisibility[pFace->visibilityIndex09])
+        if ((signed char)g_VisibleNodes[pFace->visibilityIndex09])
         {
             pts[0] = vertexMap[pFace->vertex[0]];
             pts[1] = vertexMap[pFace->vertex[1]];
@@ -219,11 +219,11 @@ void ours_ModelShadowNoClip_08990(uint32 alphaDiffuse)
         ours_FlushShadowBatch(batch, pVert);
 }
 
-// Native 0x8e90 follows ours_ModelShadowNoClip_08990 ([0x8990,0x8e8f)) in this unit; d3d_ModelTerm calls it.
+// Native 0x8e90 follows r_DrawModelTrisSolidUnclipped ([0x8990,0x8e8f)) in this unit; r_TermModelDraw calls it.
 extern IUnknown *ours_ModelReleaseObject_522d4;
 extern uint32 ours_ModelTermState_522d0;
 // OURS: a COM Release through vtable slot +8, then the adjacent renderer state word is cleared.
-void ours_ReleaseModelModuleInterface()
+void r_TermModelDrawExtra()
 {
     if (ours_ModelReleaseObject_522d4)
     {

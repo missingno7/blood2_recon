@@ -12,9 +12,9 @@
 //    call it but do not keep it: the sky unit (.data1 0x10057de0, ahead of its clipper packets) and the Gouraud unit
 //    (0x10058d40). Those are the discarded copies their call sites refused, compiled at the definition.
 // Packaging (OURS): consumer units include this header as is; D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp) emits it as
-// an ordinary function. The includer provides WorldPoly (m_nVertices +0x40), the 0x20-byte TLVertex (m_Vec, color at
+// an ordinary function. The includer provides WorldPoly_t (m_nVertices +0x40), the 0x20-byte TLVertex (m_Vec, color at
 // +0x10) and DVector; the polygon's light links (+0x18) and surface (+0x10) are read by offset, as each unit has its
-// own WorldPoly view.
+// own WorldPoly_t view.
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
@@ -51,12 +51,12 @@ struct GouraudLight
 
 
 // B2 RVA 0x9000 (binary-guided). Native forms each light's contribution as c - (255 - c) in floating point (fsubr
-// 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the strict d3d_CalcLightAdd: colours below 128
-// darken. The supplied third argument is not read; the loop count comes from WorldPoly +0x40. Source form as
+// 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the strict r_CalcLightAdd: colours below 128
+// darken. The supplied third argument is not read; the loop count comes from WorldPoly_t +0x40. Source form as
 // d3d_ApplyWorldPolyLights (d3d_worldpoly_singlepass.cpp, native code identical but for the vertex stride): AVP2
 // sibling statement order, explicit vertex pointer and unsigned countdown, ternary abs, if/else-if clamps stored after
 // all three.
-D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly *pPoly, TLVertex *pVertices, int unusedCount)
+D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
 {
     GouraudLightLink *pLink = *(GouraudLightLink **)((uint8 *)pPoly + 0x18);
     GouraudPlane *pPlane;

@@ -22,7 +22,7 @@
 #include "d3d_render_states.h"
 
 
-struct RTexture;
+struct RTexture_t;
 extern int					g_CV_UseDX6Commands;	// 0x1004e11c "UseDX6Commands"
 
 void d3d_DisableTexture()

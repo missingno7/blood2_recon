@@ -20,21 +20,21 @@ void d3d_DrawSolidModels()
 	DLink *pCur, *pNext;
 	ObjectLink *pLink;
 
-	if(g_SolidModelList.m_pNext == &g_SolidModelList)
+	if(g_SolidModels.m_pNext == &g_SolidModels)
 		return;
 
 	SETRS(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
 	SETRS(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 
-	for(pCur=g_SolidModelList.m_pNext; pCur != &g_SolidModelList; pCur=pNext)
+	for(pCur=g_SolidModels.m_pNext; pCur != &g_SolidModels; pCur=pNext)
 	{
 		pLink = (ObjectLink*)pCur->m_pData;
 		pNext = pCur->m_pNext;
-		d3d_DrawModel(pLink->m_pObject);
+		r_DrawModel(pLink->m_pObject);
 		sb_Free(&g_ObjectBank, pLink);
 	}
 
-	dl_TieOff(&g_SolidModelList);
+	dl_TieOff(&g_SolidModels);
 }
 
 void d3d_DrawTranslucentModels()
@@ -42,16 +42,16 @@ void d3d_DrawTranslucentModels()
 	DLink *pCur, *pNext;
 	ObjectLink *pLink;
 
-	if(g_TranslucentModelList.m_pNext == &g_TranslucentModelList)
+	if(g_TranslucentModels.m_pNext == &g_TranslucentModels)
 		return;
 
-	for(pCur=g_TranslucentModelList.m_pNext; pCur != &g_TranslucentModelList; pCur=pNext)
+	for(pCur=g_TranslucentModels.m_pNext; pCur != &g_TranslucentModels; pCur=pNext)
 	{
 		pLink = (ObjectLink*)pCur->m_pData;
 		pNext = pCur->m_pNext;
-		d3d_DrawModel(pLink->m_pObject);
+		r_DrawModel(pLink->m_pObject);
 		sb_Free(&g_ObjectBank, pLink);
 	}
 
-	dl_TieOff(&g_TranslucentModelList);
+	dl_TieOff(&g_TranslucentModels);
 }

@@ -69,7 +69,7 @@ StartGame calls StartShell. Stop the demo and delete old session first, create a
 
 On the D3D path, model setup adds scene light and, unless object flag 0x200 is set, dynamic light. Apply global scale then clamp each channel to 0..255. Before inverse light is calculated, copy the object flags and pointer, set hook flags to 1, and invoke the current scene hook with the user pointer if registered. Its light pointer aliases the current frame light. This ordering is specifically verified for d3d.ren.
 
-`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
+`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
 
 The released `BloodClientShell.cpp#L296` default hook, installed at line 1230, reads user flags. The first matching branch wins. Night goggles with bit 10 clear texture use and replace RGB with (0,255,0). Bit 7 makes all channels clamp(128+128 sin(πt),0,255). Bits 8 then 9 use g=clamp(192+64 sin(12πt),0,255), with red or green respectively set to g and both other channels 255−g. Time t is client seconds. These are shell-source effects using `Shared/ClientServerShared.h` masks. OpenBlood2's `src/app/model_lighting.cpp::ModelLighting::apply` lines 190–199 reproduce the green override. Test all three pulse cases with goggles disabled, including objects marked unlit.
 
@@ -1280,7 +1280,7 @@ ClientDE · `DRESULT SetModelHook(ModelHookFn fn, void *pUser)` · `BloodClientS
 
 Store callback and user pointer, including null. OK. Scene submission copies both. Term clears function. D3D invokes after clamping light and before computing inverse light. See model callback below.
 
-`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `src/engine/client/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_SetupModelFrameState @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
+`src/engine/client/clientde_impl.cpp::ci_SetModelHook @ 0x6af0` · `src/engine/client/ClientMgr.cpp::cm_Render @ 0xfb40` · `src/engine/client/ClientMgr.cpp::CClientMgr::TermClientShellDE @ 0xe3c0` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight @ 0x10840` · `d3d.ren src/renderer/d3d/d3d_model_core.cpp::ours_InvokeModelHook_010630 @ 0x10630`
 
 ### Network services and lobby
 

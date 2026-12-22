@@ -62,7 +62,7 @@ typedef char TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offset
 // RConVar OptimizeSurfaces: B2 0x4e2c0 -> int0x52c2c, SDK0x442ac -> int0x48c1c; default0.
 extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked storage.
 
-extern int		g_bNoBilinear;			// 0x10052c5c (ours)
+extern int		g_CV_FilterOptimized;			// 0x10052c5c (ours)
 
 
 void d3d_DestroyTiles(RSurface *pSurface)
@@ -106,7 +106,7 @@ int d3d_StartOptimized2D()
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
 
-	if(!g_bNoBilinear && g_CV_Bilinear)
+	if(!g_CV_FilterOptimized && g_CV_Bilinear)
 	{
 		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
 		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
@@ -130,7 +130,7 @@ void d3d_EndOptimized2D()
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
 
-	if(!g_bNoBilinear && g_CV_Bilinear)
+	if(!g_CV_FilterOptimized && g_CV_Bilinear)
 	{
 		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
 		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);

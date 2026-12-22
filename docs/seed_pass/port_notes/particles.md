@@ -5,7 +5,7 @@
   strict since 2026-10-09), `d3d_DrawParticleSystems`, the index-table constructor/destructor;
 - the sphere clip test `d3d_GetSphereClipFlags` is an inline expanded in `d3d_ProcessParticleSystem`; the image's
   out-of-line copy (0x2a1c0, **strict**) belongs to the polygrid unit, which calls it from `r_DrawPolyGrid`;
-- driver `d3d_DrawParticleSystem` 0x0aef0 (3,597 B) and batch 0x0bd00 (register-argument helper, ~1.7 KB).
+- driver `r_DrawParticleSystem` 0x0aef0 (3,597 B) and batch 0x0bd00 (register-argument helper, ~1.7 KB).
 
 **Source:** `recon/renderer/d3d/d3d_particles.cpp` (strict part), `d3d_particle_driver.cpp` and
 `d3d_particle_batch.cpp` (written-unproven candidates). Every claim below about the driver and batch was checked

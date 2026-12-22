@@ -26,7 +26,7 @@ struct Surface;
 #include "dlink.h"
 #endif
 
-typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char SkyPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
@@ -40,15 +40,15 @@ extern int g_CV_ShowSkySplits;
 // core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
 // array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
 // d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -67,7 +67,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -78,7 +78,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -101,7 +101,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 inline int r_BindSkyTexture(SharedTexture *pShared)
 {
     RTextureNode *pNode;
-    RTexture *pTexture;
+    RTexture_t *pTexture;
     if(pShared->m_pRenderData)
     {
         pNode=(RTextureNode *)pShared->m_pRenderData;
@@ -205,7 +205,7 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 // instance transform with the light-scale-map colours, apply the polygon's dynamic lights, move them into sky view
 // space, clip against all six planes, bind (or unbind) the texture, project with the stage-0 UV scale and draw a fan.
 // Keep the post-decrement transform loop and guarded projection loop to preserve the native call sequence.
-void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
+void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
     TLVertex *vertices, *pVert;
@@ -222,7 +222,7 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
         pVert->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
         pVert->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
         pVert->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
-        pVert->rgb.a=g_FrameByte_52a14;
+        pVert->rgb.a=g_GlobalAlpha;
         {
             float u=source->m_U, v=source->m_V;
             pVert->tu=u;
@@ -285,12 +285,12 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX, vertices,count,D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 }
 
-struct SpriteInstance;
+struct SpriteInstance_t;
 struct PolyGrid_t;
 struct OursSkyNode
 {
     uint32 flags;
-    WorldPoly *poly;
+    WorldPoly_t *poly;
     DPlane *plane;
     uint8 unknown0c[0x20];
     OursSkyNode *sides[2];
@@ -300,7 +300,7 @@ struct OursSkyBsp
     uint8 unknown00[0x44];
     OursSkyNode *root;
     uint32 unknown48;
-    WorldPoly **polies;
+    WorldPoly_t **polies;
     uint32 count;
 };
 struct OursSkyWorldData { OursSkyBsp *current, *original; };
@@ -329,7 +329,7 @@ extern float g_CV_SkyFogFarZ;  // B2 +52bcc
 
 // OURS name: back-to-front walk of a sky world model's BSP (an explicit node stack of 500 entries; leaves carry flag
 // bits 3), drawing the front-facing visible polygons through the instance transform. Expanded inline in
-// ours_DrawSkyObjects; the poly call sits in this clone, which is why ours_DrawSkyWorldPoly compiles before its caller
+// r_DrawSkyObjects; the poly call sits in this clone, which is why r_DrawSkyPoly compiles before its caller
 // (measured ICL rule: a callee called from a loop of the caller itself compiles after it).
 inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
 {
@@ -356,7 +356,7 @@ inline void r_DrawSkyWorldModel(OursSkyObject *pObject)
             {
                 side = 1;
                 if(!(pNode->poly->m_pSurface->m_Flags & SURF_INVISIBLE))
-                    ours_DrawSkyWorldPoly(pNode->poly, &pObject->transform);
+                    r_DrawSkyPoly(pNode->poly, &pObject->transform);
             }
             else
             {
@@ -377,8 +377,8 @@ inline int r_IsSkyWorldModelTranslucent(OursSkyBsp *pBsp)
     return 0;
 }
 
-// B2 0x1b9c0: the sky objects in SceneDesc order with the sky fog range, no Z and stage 1 disabled.
-void ours_DrawSkyObjects()
+// B2 0x1b9c0: the sky objects in SceneDesc_t order with the sky fog range, no Z and stage 1 disabled.
+void r_DrawSkyObjects()
 {
 #ifndef D3D_SDK242
     DWORD oldColorOp;
@@ -454,7 +454,7 @@ void ours_DrawSkyObjects()
                 d3d_SetTranslucentObjectStates();
                 translucent = 1;
             }
-            r_DrawSprite(&g_SkyViewParams, (SpriteInstance *)pObject);
+            r_DrawSprite(&g_SkyViewParams, (SpriteInstance_t *)pObject);
         }
     }
 

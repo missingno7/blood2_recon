@@ -10,28 +10,28 @@
 #include "r_common.h"
 
 struct SharedTexture;
-struct DEPalette;
-struct RenderContext;
-struct RenderContextInit;
-struct SceneDesc;
+struct DEPalette_t;
+struct RenderContext_t;
+struct RenderContextInit_t;
+struct SceneDesc_t;
 
-// RenderStructInit: the mode to set and the main window (Client.exe r_InitRender; A03).
-struct RenderStructInit
+// RenderStructInit_t: the mode to set and the main window (Client.exe r_InitRender; A03).
+struct RenderStructInit_t
 {
 	RMode	m_Mode;			// +0x000
 	HWND	m_hWnd;			// +0x1a4
 };
 
 // The slot functions (definitions in the units named in the comments).
-int			d3d_Init(RenderStructInit *pInit);										// common_init
+int			d3d_Init(RenderStructInit_t *pInit);										// common_init
 void		d3d_Term();																// common_init
 void		d3d_SetSoftSky(SharedTexture **ppTextures);
 void		d3d_BindTexture(SharedTexture *pTexture);
 void		d3d_UnbindTexture(SharedTexture *pTexture);
-int			d3d_QueryDeletePalette(DEPalette *pPalette);
+int			d3d_QueryDeletePalette(DEPalette_t *pPalette);
 int			d3d_SetMasterPalette(SharedTexture *pTexture);
-RenderContext *d3d_CreateContext(RenderContextInit *pInit);
-void		d3d_DeleteContext(RenderContext *pContext);
+RenderContext_t *d3d_CreateContext(RenderContextInit_t *pInit);
+void		d3d_DeleteContext(RenderContext_t *pContext);
 void		d3d_Clear(LTRect *pRect, uint32 flags);
 int			d3d_Start3D();
 int			d3d_End3D();
@@ -39,7 +39,7 @@ DBOOL		d3d_IsIn3D();
 int			d3d_StartOptimized2D();
 void		d3d_EndOptimized2D();
 DBOOL		d3d_IsInOptimized2D();
-int			d3d_RenderScene(SceneDesc *pScene);
+int			d3d_RenderScene(SceneDesc_t *pScene);
 void		d3d_RenderCommand(int nArgs, char **ppArgs);
 void		*d3d_GetHook(char *pName);												// common_init
 void		d3d_SwapBuffers();														// surface
@@ -56,7 +56,7 @@ int			d3d_LockScreen(int left, int top, int right, int bottom, void **pData, lon
 void		d3d_UnlockScreen();														// surface
 void		d3d_BlitToScreen(BlitRequest *pRequest);								// surface
 void		d3d_MakeScreenShot(const char *pFilename);								// surface
-void		d3d_ReadConsoleVariables();												// common_stuff
-void		d3d_CreateConsoleVariables();											// common_stuff
+void		r_ReadConsoleVariables();												// common_stuff
+void		r_CreateConsoleVariables();											// common_stuff
 
 #endif

@@ -29,7 +29,7 @@
           ")"
         ]
       ],
-      "range_sha256": "b56d832028e0375883c340087465f3e25d62e1ccdc6e175bba3a273f798a7bd9",
+      "range_sha256": "0fb659a2e6e43d57d7b9d041b16d3efc30fb834a29cf7aefd0890ab896de8c58",
       "multiplicity": 1,
       "witness": {
         "kind": "native",
@@ -39,7 +39,7 @@
           "sha256": "90dc2c5df78874887a1a7e997233c485edb9c8ea4d239c03f98bb2056c07ea6d"
         },
         "scope_and_effects": "Optimization disabled for this one function and restored immediately after it in all four renderers.",
-        "detail": "Native d3d.ren 0x13e00 / soft 0x2340 / SDK r_InitFrustrum2 is an optimization-off compile (every operand reloaded from its home, inline helpers with memory parameter homes, one constant packet per use); ICL 3.0/2.4 reproduce all four images byte-exactly only under this pragma pair (optimize(\"as\",on) falsified). LithTech precedent: FullIntersectLine.cpp. recon/results/20261012T213946787988Z-worker-79d4674c7ebe.json"
+        "detail": "Native d3d.ren 0x13e00 / soft 0x2340 / SDK r_InitFrustrum2 is an optimization-off compile (every operand reloaded from its home, inline helpers with memory parameter homes, one constant packet per use); ICL 3.0/2.4 reproduce all four images byte-exactly only under this pragma pair (optimize(\"as\",on) falsified). LithTech precedent: FullIntersectLine.cpp. recon/results/20261012T213946787988Z-worker-79d4674c7ebe.json. Range digest updated 2026-12-22 by the integrator after comparing the texts: only the type name of one parameter changed (ViewBoxDef -> ViewBoxDef_t); the pragma pair and the function are unchanged."
       },
       "negative_control": "optimize(\"as\", on) restores optimization and fails to reproduce the native body. Adjacent strict rows were checked in the receipt.",
       "reviewer": "Owner approved 2026-10-12 (r_InitFrustrum2 only)",

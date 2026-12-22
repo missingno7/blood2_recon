@@ -18,26 +18,26 @@ struct WorldVertex					// 16 bytes (the position and one more dword, not used he
 
 struct WorldData
 {
-	WorldBsp	*m_pWorldBsp;		// +0x00
+	WorldBsp_t	*m_pWorldBsp;		// +0x00
 };
 
 struct MainWorld
 {
 	uint32		m_Unknown00;
-	WorldBsp	*m_pWorldBsp;		// +0x04
+	WorldBsp_t	*m_pWorldBsp;		// +0x04
 	uint32		m_Unknown08[38];
 	WorldData	**m_WorldModels;	// +0xa0
 	uint32		m_nWorldModels;		// +0xa4
 };
 
-struct RenderContextInit
+struct RenderContextInit_t
 {
 	MainWorld	*m_pMainWorld;
 };
 
 // The software renderer's context (0x430 bytes; LithTech SDK 24.2a: 0x434 with a member at +0x10 that CreateContext
 // sets to 1, as in d3d.ren): the six polygons of the sky box with their surfaces, planes and vertices.
-struct RenderContext
+struct RenderContext_t
 {
 	uint32		m_Unknown00[2];
 	MainWorld	*m_pMainWorld;		// +0x08
@@ -45,7 +45,7 @@ struct RenderContext
 #ifdef D3D_SDK242
 	int			m_Unknown10;		// SDK 24.2a only
 #endif
-	WorldPoly	*m_SkyPolies[6];	// +0x10
+	WorldPoly_t	*m_SkyPolies[6];	// +0x10
 	Surface		m_SkySurfaces[6];	// +0x28
 	LightmapPlane		m_SkyPlanes[6];		// +0x250
 	WorldVertex	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
@@ -53,7 +53,7 @@ struct RenderContext
 
 extern SharedTexture	*g_pSoftSkyTextures[6];		// soft.ren 0x10040020 (ours)
 
-void d3d_DeleteContext(RenderContext *pContext)
+void d3d_DeleteContext(RenderContext_t *pContext)
 {
 	if(pContext)
 		dfree(pContext);
@@ -111,10 +111,10 @@ void d3d_SetSoftSky(SharedTexture **ppTextures)
 // The software renderer draws the world with one intensity per vertex: the red channel gets the vertex colour's
 // brightness (ours: the weights 0.2968 / 0.585 / 0.109 as in the binary; inlined into CreateContext for the main BSP
 // and every world model).
-static void d3d_SetVertexIntensities(WorldBsp *pBsp)
+static void d3d_SetVertexIntensities(WorldBsp_t *pBsp)
 {
 	uint32 i, j;
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 	SPolyVertex *pVert;
 	uint32 r, g, b;
 
@@ -132,14 +132,14 @@ static void d3d_SetVertexIntensities(WorldBsp *pBsp)
 	}
 }
 
-RenderContext* d3d_CreateContext(RenderContextInit *pInit)
+RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 {
-	RenderContext *pContext;
+	RenderContext_t *pContext;
 	SPolyVertex *pVert;
 	WorldVertex *pSkyVert;
 	uint32 i, j;
 
-	pContext = (RenderContext*)dalloc_z(sizeof(RenderContext));
+	pContext = (RenderContext_t*)dalloc_z(sizeof(RenderContext_t));
 	if(!pContext)
 		return 0;
 
@@ -157,7 +157,7 @@ RenderContext* d3d_CreateContext(RenderContextInit *pInit)
 	pSkyVert = pContext->m_SkyVertices;
 	for(i=0; i < 6; i++)
 	{
-		pContext->m_SkyPolies[i] = (WorldPoly*)dalloc_z(sizeof(WorldPoly) + sizeof(SPolyVertex)*3);
+		pContext->m_SkyPolies[i] = (WorldPoly_t*)dalloc_z(sizeof(WorldPoly_t) + sizeof(SPolyVertex)*3);
 		if(pContext->m_SkyPolies[i])
 		{
 			pContext->m_SkyPolies[i]->m_nVertices = 4;

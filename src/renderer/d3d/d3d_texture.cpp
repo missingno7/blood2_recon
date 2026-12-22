@@ -40,7 +40,7 @@ struct SharedTexture;
 // StructBank node whose last 0x1c bytes are the part the draw code binds (g_pBoundTextures point to +0x18; m_pData
 // there points back to the node). The node has no stage / owner flags / chained textures, LoadTexture takes only the
 // SharedTexture, and the texture release is an inline function (no d3d_FreeTexture / d3d_IsTextureFullbrite symbols).
-struct RTexture
+struct RTexture_t
 {
 	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
 	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
@@ -50,7 +50,7 @@ struct RTexture
 	void					*m_pData;				// +0x18 the RTextureNode
 };
 
-typedef RTexture RTextureInfo;		// what d3d_CreateTextureSurface fills in
+typedef RTexture_t RTextureInfo;		// what d3d_CreateTextureSurface fills in
 
 struct RTextureNode
 {
@@ -59,11 +59,11 @@ struct RTextureNode
 	SharedTexture			*m_pSharedTexture;		// +0x10
 	WORD					m_bFullbrite;			// +0x14
 	WORD					m_b8Bit;				// +0x16 8-bit palettized surface
-	RTexture				m_Tex;					// +0x18
+	RTexture_t				m_Tex;					// +0x18
 };
 #else
 // The renderer's texture (StructBank g_TextureBank, 0x3c bytes; layout from the binary, names ours).
-struct RTexture
+struct RTexture_t
 {
 	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
 	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
@@ -78,10 +78,10 @@ struct RTexture
 	uint8					m_Stage;				// +0x31 the texture stage it was created for
 	WORD					m_b8Bit;				// +0x32 8-bit palettized surface (counted in the video memory statistic)
 	uint32					m_Flags;				// +0x34 RT_* (bit 0: not owned by the SharedTexture)
-	RTexture				*m_pNext;				// +0x38 chained textures
+	RTexture_t				*m_pNext;				// +0x38 chained textures
 };
 
-// What d3d_CreateTextureSurface fills in (the first fields of an RTexture; 0x1c bytes; names ours).
+// What d3d_CreateTextureSurface fills in (the first fields of an RTexture_t; 0x1c bytes; names ours).
 struct RTextureInfo
 {
 	float					m_UScale, m_VScale;
@@ -92,7 +92,7 @@ struct RTextureInfo
 	void					*m_pData;
 };
 
-typedef RTexture RTextureNode;		// (2.1: one structure)
+typedef RTexture_t RTextureNode;		// (2.1: one structure)
 #endif
 
 #ifdef D3D_SDK242
@@ -101,7 +101,7 @@ typedef RTexture RTextureNode;		// (2.1: one structure)
 #define TEX(pNode)		(pNode)
 #endif
 
-// A palette entry as the engine's DEPalette holds it (RenderStruct GetPaletteColours; name ours).
+// A palette entry as the engine's DEPalette_t holds it (RenderStruct GetPaletteColours; name ours).
 struct RPaletteColor
 {
 	uint8		m_Unused, r, g, b;
@@ -113,14 +113,14 @@ struct PaletteData
 	WORD				m_Colors[2][256];		// +0x000 the palette in the alpha and the normal texture format
 	LPDIRECTDRAWPALETTE	m_pDDPalette;			// +0x400 for 8-bit surfaces
 	DLink				m_Link;					// +0x404 in g_PaletteList
-	DEPalette			*m_pPalette;			// +0x410
+	DEPalette_t			*m_pPalette;			// +0x410
 };
 
-// The engine's SharedTexture and TextureData as far as the renderer reads them (docs/seed_pass/renderer.md; names ours).
+// The engine's SharedTexture and TextureData_t as far as the renderer reads them (docs/seed_pass/renderer.md; names ours).
 struct SharedTexture
 {
 	uint32				m_Unknown00;
-	struct TextureData	*m_pEngineData;			// +0x04
+	struct TextureData_t	*m_pEngineData;			// +0x04
 	RTextureNode		*m_pRenderData;			// +0x08
 };
 
@@ -132,7 +132,7 @@ struct TextureMipData
 	uint8		*m_AlphaData;					// +0x10 4-bit alpha mask (DTX_ALPHA_MASKS)
 };
 
-struct TextureData
+struct TextureData_t
 {
 	uint32			m_Unknown00;
 	uint32			m_ResType, m_Version;			// +0x04 the DTX header
@@ -146,7 +146,7 @@ struct TextureData
 	uint32			m_Unknown24;
 	DLink			m_Link;							// +0x28
 	uint32			m_MemoryUse;					// +0x34
-	DEPalette		*m_pPalette;					// +0x38
+	DEPalette_t		*m_pPalette;					// +0x38
 	void			*m_Unknown3c;
 	SharedTexture	*m_pSharedTexture;				// +0x40
 	uint32			m_Flags;						// +0x44
@@ -444,7 +444,7 @@ float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture 
 float			g_TextureUVScale[2][2];				// 0x10053550 texture coordinate scale per stage (u, v)
 #define LIGHTMAP_UVSCALE	g_TextureUVScale[g_LightmapTextureStage]
 #endif
-RTexture		*g_pBoundTextures[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
+RTexture_t		*g_pBoundTextures[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
 PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
 TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
 int				g_UploadCounts[NUM_TEXTURESIZES][NUM_TEXTURESIZES];	// 0x10053580 per (width, height) size index
@@ -466,7 +466,7 @@ extern float	g_CV_ColorScale;					// 0x10052cc0 "ColorScale"
 
 #define PALETTE_FULLBRITE_START		246		// (ours) the last palette entries get the alpha bit in the 16-bit tables
 
-PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
+PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
 {
 	PaletteData *pData;
 	RPaletteColor *pColors, *pColor;
@@ -651,7 +651,7 @@ inline void d3d_ConvertTo16Bit(uint32 width, uint32 height, void *pDest, uint32 
 }
 
 // Copies mipmaps iStartMip .. iStartMip+nMips-1 of pData into pSurface and its attached mipmap surfaces.
-static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface, int iFormat, uint32 iStartMip, uint32 nMips)
+static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurface, int iFormat, uint32 iStartMip, uint32 nMips)
 {
 	Counter cnt;
 	TextureFormat *pFormat;
@@ -818,13 +818,13 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 	return 1;
 }
 
-// Creates the texture surface (with its mipmaps) of a TextureData and fills it.
+// Creates the texture surface (with its mipmaps) of a TextureData_t and fills it.
 #ifdef D3D_SDK242
 #define TEXTURE_STAGE	g_NormalTextureStage		// (SDK: every texture is created for the normal stage)
-static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips)
+static int d3d_CreateTextureSurface(TextureData_t *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips)
 #else
 #define TEXTURE_STAGE	stage
-static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips, uint32 stage)
+static int d3d_CreateTextureSurface(TextureData_t *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips, uint32 stage)
 #endif
 {
 	Counter cntCreate, cntUpload;
@@ -904,15 +904,15 @@ static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int
 }
 
 #ifdef D3D_SDK242
-static RTextureNode *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *pData)
+static RTextureNode *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_t *pData)
 #else
-static RTexture *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *pData, uint32 stage, uint32 flags)
+static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_t *pData, uint32 stage, uint32 flags)
 #endif
 {
 	RTextureInfo info, *pInfo;
 	RTextureNode *pTex;
 	uint8 *pColors, *pMasterColors;
-	DEPalette *pMasterPalette;
+	DEPalette_t *pMasterPalette;
 	int iFormat, iStartMip, nMips, nAvail, offset, shift, group;
 	uint32 i, j, iMip, iBest, r, g, b;
 	int best, dist;
@@ -1050,7 +1050,7 @@ static RTexture *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *p
 	if(!d3d_CreateTextureSurface(pData, &info, iFormat, iStartMip, nMips, stage))
 		return 0;
 
-	pTex = (RTexture*)sb_Allocate(&g_TextureBank);
+	pTex = (RTexture_t*)sb_Allocate(&g_TextureBank);
 	if(!pTex)
 	{
 		info.m_pSurface->Release();
@@ -1219,7 +1219,7 @@ inline void d3d_FreeTexture(RTextureNode *pTex)
 	sb_Free(&g_TextureBank, pTex);
 }
 #else
-static void d3d_FreeTexture(RTexture *pTex, int bForce);
+static void d3d_FreeTexture(RTexture_t *pTex, int bForce);
 #endif
 void d3d_FreeAllTextures(void);
 
@@ -1292,7 +1292,7 @@ void d3d_FreeAllTextures(void)
 	for(pCur=g_Textures.m_pNext; pCur != &g_Textures; pCur=pNext)
 	{
 		pNext = pCur->m_pNext;
-		d3d_FreeTexture((RTexture*)pCur->m_pData, 0);
+		d3d_FreeTexture((RTexture_t*)pCur->m_pData, 0);
 	}
 	dl_TieOff(&g_Textures);
 
@@ -1301,7 +1301,7 @@ void d3d_FreeAllTextures(void)
 		for(pCur=g_LightmapPages[i].m_pNext; pCur != &g_LightmapPages[i]; pCur=pNext)
 		{
 			pNext = pCur->m_pNext;
-			d3d_FreeTexture((RTexture*)pCur->m_pData, 0);
+			d3d_FreeTexture((RTexture_t*)pCur->m_pData, 0);
 		}
 		dl_TieOff(&g_LightmapPages[i]);
 
@@ -1313,9 +1313,9 @@ void d3d_FreeAllTextures(void)
 	}
 }
 
-static void d3d_FreeTexture(RTexture *pTex, int bForce)
+static void d3d_FreeTexture(RTexture_t *pTex, int bForce)
 {
-	RTexture *pCur, *pNext;
+	RTexture_t *pCur, *pNext;
 	int i;
 	uint32 memUse;
 
@@ -1413,11 +1413,11 @@ RTextureNode *d3d_LoadTexture(SharedTexture *pShared)
 {
 	Counter cnt;
 	uint32 unused;
-	TextureData *pData;
+	TextureData_t *pData;
 	RTextureNode *pTex;
 
 	cnt_StartCounter(&cnt);
-	pData = (TextureData*)g_pStruct->GetTexture(pShared, &unused);
+	pData = (TextureData_t*)g_pStruct->GetTexture(pShared, &unused);
 	if(!pData)
 		return 0;
 
@@ -1427,15 +1427,15 @@ RTextureNode *d3d_LoadTexture(SharedTexture *pShared)
 	return pTex;
 }
 #else
-RTexture *d3d_LoadTexture(SharedTexture *pShared, uint32 stage, uint32 flags)
+RTexture_t *d3d_LoadTexture(SharedTexture *pShared, uint32 stage, uint32 flags)
 {
 	Counter cnt;
 	uint32 unused;
-	TextureData *pData;
-	RTexture *pTex;
+	TextureData_t *pData;
+	RTexture_t *pTex;
 
 	cnt_StartCounter(&cnt);
-	pData = (TextureData*)g_pStruct->GetTexture(pShared, &unused);
+	pData = (TextureData_t*)g_pStruct->GetTexture(pShared, &unused);
 	if(!pData)
 		return 0;
 
@@ -1598,7 +1598,7 @@ void d3d_BindTexture(SharedTexture *pTexture)
 
 void d3d_UnbindTexture(SharedTexture *pTexture)
 {
-	RTexture *pTex;
+	RTexture_t *pTex;
 
 	pTex = pTexture->m_pRenderData;
 	if(pTex)
@@ -1606,7 +1606,7 @@ void d3d_UnbindTexture(SharedTexture *pTexture)
 }
 #endif
 
-int d3d_QueryDeletePalette(DEPalette *pPalette)
+int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 {
 	PaletteData *pData;
 
@@ -1624,13 +1624,13 @@ int d3d_QueryDeletePalette(DEPalette *pPalette)
 
 int d3d_SetMasterPalette(SharedTexture *pTexture)
 {
-	TextureData *pData;
+	TextureData_t *pData;
 
 	g_pMasterPaletteData = 0;
 	if(!pTexture)
 		return 1;
 
-	pData = (TextureData*)g_pStruct->GetTexture(pTexture, 0);
+	pData = (TextureData_t*)g_pStruct->GetTexture(pTexture, 0);
 	if(!pData)
 		return 0;
 

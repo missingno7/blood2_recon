@@ -32,12 +32,12 @@
 #include "r_object_queues.h"
 #include "d3d_texture.h"
 
-struct RTexture;
+struct RTexture_t;
 struct LMPoly;
 
 typedef char TLVertexSizeMustBe32[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char WorldPolyVerticesAt44[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char WorldPolyVerticesAt44[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char ViewParamsProjAt21c[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
 #include "ours_d3d_texture_queue.h"
@@ -53,7 +53,7 @@ typedef char ViewParamsProjAt21c[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-
 #include "r_console_vars.h"
 
 // The vertex list of a world polygon: the extra (T-junction fixed) set when FixTJunc is on.
-inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
+inline void d3d_GetPolyVertices(WorldPoly_t *pPoly, SPolyVertex **ppVertices, int *pnVertices)
 {
 	if(g_CV_FixTJunc)
 	{
@@ -82,13 +82,13 @@ struct CachedLightmapPage
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
 
-inline int r_BindCachedLightmap(WorldPoly *pPoly)
+inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
 {
     CachedLightmapPage *pPage = (CachedLightmapPage *)pPoly->m_pLightmapPage;
 
     if(!pPage)
         return 0;
-    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+    if((RTexture_t *)pPage == g_pBoundTextures[g_LightmapTextureStage])
         return 1;
 
     if(pPage->m_FrameCode != g_CurFrameCode)
@@ -97,7 +97,7 @@ inline int r_BindCachedLightmap(WorldPoly *pPoly)
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture_t *)pPage;
     return 1;
 }
 #else
@@ -142,7 +142,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
 // c650: put the poly on its texture's queue for the given queue slot (a new TextureQ goes on *ppHead). The native
 // layout keeps the TextureQ allocation in line, as an early skip produces (a plain if-block is laid out of line).
-inline PolyQ *r_QueueTexturePoly(WorldPoly *pPoly, TextureQ **ppHead, int iQueue)
+inline PolyQ *r_QueueTexturePoly(WorldPoly_t *pPoly, TextureQ **ppHead, int iQueue)
 {
     SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;
     TextureQ *pTextureQ = pTexture->m_pQueues[iQueue];
@@ -173,7 +173,7 @@ static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, in
     while(nVertices > 0)
     {
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
-        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         pOut->SetTCoordsRaw(pSource->m_LMU, pSource->m_LMV);
         ++pSource;
         ++pOut;
@@ -183,14 +183,14 @@ static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, in
 
 // c780: position and frame light colour with the dynamic lightmap UVs (the surface's lightmap axes from the poly's
 // lightmap origin, 1/20 texel scale and half-texel offset, the stage-0 UV scale).
-static inline void BuildDynamicLightmapVertices(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     DVector delta;
     while(nVertices > 0)
     {
         --nVertices;
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
-        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
         pOut->SetTCoordsRaw(
             (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*0.05f + 0.5f) * g_LightmapUVScale[1],
@@ -212,7 +212,7 @@ static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, in
 
         --nVertices;
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
-        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         u = pSource->m_LMU;
         v = pSource->m_LMV;
         pOut->tu = u;
@@ -224,7 +224,7 @@ static inline void CopyLightmapVertices(TLVertex *pOut, SPolyVertex *pSource, in
 
 // c780: position and frame light colour with the dynamic lightmap UVs (the surface's lightmap axes from the poly's
 // lightmap origin, 1/20 texel scale and half-texel offset, the stage-0 UV scale).
-static inline void BuildDynamicLightmapVertices(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
+static inline void BuildDynamicLightmapVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices)
 {
     while(nVertices > 0)
     {
@@ -234,7 +234,7 @@ static inline void BuildDynamicLightmapVertices(WorldPoly *pPoly, TLVertex *pOut
 
         --nVertices;
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
-        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         pPoint = pSource->m_pPoint;
         pSurface = pPoly->m_pSurface;
         uScale = LIGHTMAP_UV_SCALE(0, 0);
@@ -355,7 +355,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 // Shogo Mac 0x15b1d0 and 0x15b43c use Translate and NoTranslate respectively.
 // SDK +0x226/+0x22c load the U then V scales from 0x49544 and 0x49540.
 template<class TC>
-inline void r_SetupLitLMTCoords(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, TC *pTranslate)
+inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, TC *pTranslate)
 {
     DVector delta;
     while(nVertices > 0)
@@ -372,7 +372,7 @@ inline void r_SetupLitLMTCoords(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *p
 }
 
 #else
-static inline void SetDynamicLightmapUVs(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, int iStage)
+static inline void SetDynamicLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, int iStage)
 {
     while(nVertices > 0)
     {
@@ -397,7 +397,7 @@ static inline void SetDynamicLightmapUVs(WorldPoly *pPoly, TLVertex *pOut, SPoly
     }
 }
 
-static inline void SetVertexBufferLightmapUVs(WorldPoly *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, int iStage)
+static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex *pSource, int nVertices, int iStage)
 {
     while(nVertices > 0)
     {
@@ -439,7 +439,7 @@ inline void ours_CopyDwords(void *pDest, void *pSrc, uint32 count)
     }
 }
 
-void r_DrawLMDualPass(WorldPoly *pPoly)
+void r_DrawLMDualPass(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[80];
     SPolyVertex *pSource;

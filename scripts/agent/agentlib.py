@@ -1808,8 +1808,17 @@ def delta_moves(info, ledger):
         if unknown:
             raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s%s'
                              % (unknown, mv['from'], mv['from_obj'], ' in %s' % mv['modules'] if 'modules' in mv else ''))
+    info['kept_only'] = []
     for rn in info.get('renamed', []):
+        t = next((u for u in info['manifest'].get('translation_units', []) if tu_key(u) == rn['tu']), {})
+        absent = {n for fact in ('not_linked', 'ignore') for m, v in t.get(fact, {}).items()
+                  if m in rn.get('modules', t['modules']) for n in v}
         unknown = [s for s in rn['renames'] if (rn['op'], s) not in matched]
+        # A symbol that only a not_linked / ignore fact names (now under its new name) has no accepted row: delta_kept
+        # must find its protected baseline row instead. A plain name does not identify that row.
+        kept = [s for s in unknown if s.startswith('?') and {rn['renames'][s], undecorate(rn['renames'][s], True)} & absent]
+        info['kept_only'] += [(rn['op'], rn['obj'], s) for s in kept]
+        unknown = [s for s in unknown if s not in kept]
         if unknown:
             raise ValueError('Manifest delta: renamed %s names no accepted row of %s%s'
                              % (unknown, rn['obj'], ' in %s' % rn['modules'] if 'modules' in rn else ''))
@@ -1838,7 +1847,10 @@ def delta_kept(info, status):
     rows = {(image, r['obj'], ledgercheck.stable_symbol(image, r['obj'], r['func'])): r
             for image, detail in sorted(status.items()) if image in info['manifest']['modules']
             for r in detail.get('results', []) if r['status'] in PROTECTED}
-    moved, _ = _delta_follow(info, rows)
+    moved, matched = _delta_follow(info, rows)
+    lost = [(obj, s) for n, obj, s in info.get('kept_only', ()) if (n, s) not in matched]
+    if lost:
+        raise ValueError('Manifest delta: renames of %s name neither an accepted nor a protected NOT_LINKED/IGNORED row' % lost)
     _delta_dropped(info, rows, moved, 'protected NOT_LINKED/IGNORED')
     return {k: (v, rows[k]['status'], rows[k].get('rva'), rows[k].get('size')) for k, v in moved.items()}
 
@@ -1847,15 +1859,23 @@ def delta_defined(root, info):
     """After the candidate is written into scratch ROOT: each new symbol of a rename has a braced definition in its TU's
     text or in a file of that TU's include closure (a rename corrects the identity of what the source defines). A
     function-template instance counts as defined by a template of the same base name and parameter count (function_spans:
-    ICL's plain-looking '?DoClip@@...' or VC5's '??$DoClip@...'); a different base name or parameter count refuses."""
+    ICL's plain-looking '?DoClip@@...' or VC5's '??$DoClip@...'); a different base name or parameter count refuses.
+    The text scan is blind to a compiler-generated constructor, a member defined inside a class template and a header split
+    by #if. When it does not find the OLD symbol in the current sources either, it proves nothing about the new one: the
+    accepted (or protected) row must then come out of the candidate build under the new name, at the same RVA and size."""
     root, man = Path(root), info['manifest']
+    def texts_of(base, t):
+        return [(base / f).read_bytes().decode('latin-1')
+                for f in sorted(include_closure(base, base / tu_text_path(t), tu_include_dirs(base, man, t)))]
     for rn in info.get('renamed', []):
         t = next((u for u in man['translation_units'] if tu_key(u) == rn['tu']), None)
         if t is None:
             raise ValueError('Manifest delta renames symbols of %s, which it removes' % rn['tu'])
-        texts = [(root / f).read_bytes().decode('latin-1')
-                 for f in sorted(include_closure(root, root / tu_text_path(t), tu_include_dirs(root, man, t)))]
+        texts = texts_of(root, t)
         missing = [s for s in rn['renames'].values() if not any(function_spans(x, s) for x in texts)]
+        if missing and (ROOT / tu_text_path(t)).is_file():
+            now = texts_of(ROOT, t)
+            missing = [s for o, s in rn['renames'].items() if s in missing and any(function_spans(x, o) for x in now)]
         if missing:
             raise ValueError('Manifest delta renames to %s, which the sources of %s do not define' % (missing, rn['tu']))
 

@@ -30,19 +30,19 @@ struct LMSceneDesc;
 typedef char DynamicLightObjectSize[(sizeof(LTObject)==0x44)?1:-1];
 typedef char DynamicLightSize[(sizeof(DynamicLight)==0x12c)?1:-1];
 typedef char LightAddVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char LightAddVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
-typedef char LightAddNodeSize[(sizeof(Node)==0x34)?1:-1];
+typedef char LightAddVertexOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
+typedef char LightAddNodeSize[(sizeof(Node_t)==0x34)?1:-1];
 typedef char LightAddLinkSize[(sizeof(LightLink)==8)?1:-1];
 typedef char LightAddLitPolySize[(sizeof(LitPoly)==8)?1:-1];
 
-extern int g_CV_DynamicLightWorld; // Common convar provider owns native linked storage.
+extern int g_CV_DynamicLight; // Common convar provider owns native linked storage.
 extern StructBank g_LitPolyBank, g_LightLinkBank;
 extern LitPoly *g_LitPolyHead;
 
 // Shogo glx.ren/Mac genuine helper name and signature; LT1 sphere-versus-poly bounds test.
 // The two float vectors, cached countdown, separate VEC_SET component stores and six early returns follow
 // those sibling bodies. Exact B2 text remains unknown; no source-specific placement is imposed.
-static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly *pPoly, float planeDistance)
+static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly_t *pPoly, float planeDistance)
 {
     DVector vMin, vMax;
     VEC_SET(vMin, 100000.0f, 100000.0f, 100000.0f);
@@ -71,15 +71,15 @@ static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly *pPoly, float pl
 
 // Genuine sibling identity: r_ProcessLight(DObject *); existing OURS B2 ABI/locator retained.
 // Shogo Linux's pending range [ebp-0xfa0,ebp) is 1000 node pointers, independent of bounds storage.
-void ours_AddDynamicLightToWorldBsp(LTObject *pObject)
+void r_ProcessLight(LTObject *pObject)
 {
     CountAdder profile(*(uint32 **)((uint8 *)g_pSceneDesc + 0x18));
     DynamicLight *pLight = (DynamicLight *)pObject;
-    Node *pending[1000];
-    Node **pPending;
-    Node *pNode;
+    Node_t *pending[1000];
+    Node_t **pPending;
+    Node_t *pNode;
 
-    if(!g_CV_DynamicLightWorld || (pLight->m_Flags & 0x80))
+    if(!g_CV_DynamicLight || (pLight->m_Flags & 0x80))
         return;
 
     if(!(pLight->m_Flags & 0x20) && g_nNumObjectDynamicLights < 0x28)
@@ -113,7 +113,7 @@ void ours_AddDynamicLightToWorldBsp(LTObject *pObject)
             continue;
         }
 
-        WorldPoly *pPoly = pNode->m_pPoly;
+        WorldPoly_t *pPoly = pNode->m_pPoly;
         if(!r_DoesLightTouchPoly(pLight, pPoly, planeDistance))
         {
             ++g_nLightRejections;

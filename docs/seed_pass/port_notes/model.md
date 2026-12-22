@@ -6,9 +6,9 @@
 > 0x1199d..0x119d6, 0x121a0..0x1227f, 0x143b6..0x14621). LOD/warble/console-variable corrections: D "Corrections".
 
 Units, in pipeline order:
-- `recon/renderer/d3d/d3d_model_core.cpp`, the native model unit 0x10630..0x12c01 up to `d3d_DrawModel`: frame
+- `recon/renderer/d3d/d3d_model_core.cpp`, the native model unit 0x10630..0x12c01 up to `r_DrawModel`: frame
   lighting (0x10840 / 0x10630 / 0x10680), the vertex callbacks, the draw body (0x11230), visibility (0x12580),
-  `d3d_DrawModel` (0x12670); its tail (shadow helpers, PreFrame 0x12840, warble table, term) is
+  `r_DrawModel` (0x12670); its tail (shadow helpers, PreFrame 0x12840, warble table, term) is
   `d3d_model_shadow_helpers.cpp`;
 - `d3d_model_blend_frame.cpp` (0x3f200, the frame-vertex blend);
 - `d3d_model_pose.cpp` (0x3e710 / 0x3e2d0 / 0x3e1d0);
@@ -25,11 +25,11 @@ native instruction stream; **guess** = interpretation.
 
 **Strict pieces:**
 - `d3d_ProcessModel` and the solid/translucent queue draws;
-- `d3d_TransformModelVert` and `d3d_TransformModelVertWarble`;
-- `d3d_ResetModelWarble`;
-- `r_SetupWarbleTable` and `d3d_ModelInit` (warble tables, module init);
-- `d3d_ModelPreFrame` (light/shadow directions);
-- the per-frame model lighting `ours_SetupModelFrameState` (0x10840: ambient, hook, directional cap);
+- `TransformNormal` and `TransformWarble`;
+- `TransformStartWarble`;
+- `r_SetupWarbleTable` and `r_InitModelDraw` (warble tables, module init);
+- `r_ModelPreFrame` (light/shadow directions);
+- the per-frame model lighting `r_SetupModelLight` (0x10840: ambient, hook, directional cap);
 - `quat_ConvertToMatrix`;
 - the shadow finalize, the shadow ground probe (0x126d0) and the shadow vertex projection (0x8520).
 
@@ -71,10 +71,10 @@ Everything else below is candidate unless marked otherwise.
   - CloudMapLight (default 1);
   - FogEnable;
   - ModelWarble (candidate default 0.92);
-  - the LOD scale and base offset (the console names of `ours_ModelLODScale` / `ours_ModelBaseFrame` are in the
+  - the LOD scale and base offset (the console names of `g_CV_LodScale` / `g_CV_LodOffset` are in the
     d3d CV table).
 
-## Per-object flow (`d3d_DrawModel` strict; the body 0x11230 is candidate)
+## Per-object flow (`r_DrawModel` strict; the body 0x11230 is candidate)
 1. **Visibility** (0x12580, strict): skipped entirely when DrawModels = 0.
    - Take the bounding radius as max(prev anim radius, cur anim radius) at ModelAnim +0x30, times the largest
      scale axis.
@@ -102,7 +102,7 @@ Everything else below is candidate unless marked otherwise.
 7. **Hidden nodes:** every node is visible by default; each index in the 0xff-terminated list hides its node.
    Faces are skipped when their selector byte (+9) maps to a hidden node.
 8. **Vertex processing** (0x10e7c, candidate), for each vertex from the LOD's first vertex (WORD table +0xc4[LOD]):
-   - TL position = node matrix [vertex+0x17] × position, projected with 1/w into rhw (`d3d_TransformModelVert`,
+   - TL position = node matrix [vertex+0x17] × position, projected with 1/w into rhw (`TransformNormal`,
      strict: MatVMul_H).
    - The colour comes from the light ramp (section "Lighting").
    - The UV is (u, v) from the vertex.
@@ -125,8 +125,8 @@ Everything else below is candidate unless marked otherwise.
     directions.
   - It is then transformed by each node pose (transpose of the 3x3, i.e. world to node).
   - It is normalized and stored as an integer vector × 1024. If |v| falls outside 1e-4..1e4, it becomes (1,0,0).
-- **Ambient** (strict `ours_SetupModelFrameState` 0x10840..0x109df; strict hook call 0x10630): A = object colour (0 when the model-tint opaque path is active) + ModelAdd.
-  - Without FLAG_NOLIGHT: add the dynamic lights' contribution at the object (`d3d_CalcLightAdd`, **strict**):
+- **Ambient** (strict `r_SetupModelLight` 0x10840..0x109df; strict hook call 0x10630): A = object colour (0 when the model-tint opaque path is active) + ModelAdd.
+  - Without FLAG_NOLIGHT: add the dynamic lights' contribution at the object (`r_CalcLightAdd`, **strict**):
     for each light with d < radius, add `(c - (255 - c)) × 0.7 × (1 - d / radius)` per channel, i.e.
     (2c - 255): a light colour below 128 **darkens**. This is the LT1 light-colour convention; see
     `worldmodels.md` for the same form in the world light loops.
@@ -157,7 +157,7 @@ Everything else below is candidate unless marked otherwise.
   - So k ≈ 8 × (1 + cos θ): **wrapped ("half-Lambert") lighting**. Back faces relative to the light still get A, and
     the lit side gets up to A + 15/16 D.
   - Packed as D3DCOLOR (b, g, r, a).
-- **CoolFog** (`ours_SampleModelFogAlpha`, B2 0x12e60, in the 3d_ops unit; strict in SDK 24.2a 0x14330, B2 differs
+- **CoolFog** (`r_GetSpecularFromPoint`, B2 0x12e60, in the 3d_ops unit; strict in SDK 24.2a 0x14330, B2 differs
   only in stack layout): samples MainWorld's fog table at the object position into a fog alpha. The caller then
   subtracts a bias, clamping at 0.
   - CoolFog off: alpha = 255.
@@ -213,7 +213,7 @@ Everything else below is candidate unless marked otherwise.
   TEXTUREMAPBLEND DECAL (1), ALPHABLENDENABLE on, FOGENABLE off; then MODULATEALPHA, blend off and fog back on.
 - **Tint pass** (FLAG_MODELTINT with object alpha 255):
   - Vertex colours are shifted right per channel by the object colour bucket: ≥253 → 0, ≥126 → 1, ≥62 → 2,
-    ≥30 → 3, else 7 (bucket function strict: `ours_ColorChannelShift`, 0x5210).
+    ≥30 → 3, else 7 (bucket function strict: `GetColorShift`, 0x5210).
   - Then the mesh is redrawn with alpha blending.
 - **Environment map** (FLAG_ENVIRONMENTMAP or EnvMapAll, with EnvMapEnable and RenderStruct+0xdc set):
   1. First, the env texture with UVs from the env-map callback (0x10de0, candidate): u = (n·row0 of the node's

@@ -21,12 +21,12 @@ struct SkyPolyLink
 {
     SkyPolyLink *m_pNext;                     // +0x00
     SkyPolyLink *m_pPrev;                     // +0x04
-    WorldPoly *m_pPoly;                       // +0x08
+    WorldPoly_t *m_pPoly;                       // +0x08
 };
 
 typedef char OursSkyAssert_Link[(sizeof(SkyPolyLink)==12)?1:-1];
 typedef char OursSkyAssert_Vertex[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char OursSkyAssert_Poly[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char OursSkyAssert_Poly[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char OursSkyAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams,m_SkyViewPos)==0x3c0)?1:-1];
 
@@ -51,7 +51,7 @@ float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents a
 #define D3D_CLIPPER_SDK_TEMPLATES
 #endif
 #include "d3d_clipper.h"
-extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
+extern int r_InitFrustrum2(ViewParams *, ViewBoxDef_t *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 
 static SkyPolyLink g_SkyQueueSentinel;
@@ -62,7 +62,7 @@ void r_InitSkyClipperPolies()
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
 }
 
-void r_AddSkyPoly(WorldPoly *pPoly)
+void r_AddSkyPoly(WorldPoly_t *pPoly)
 {
     DLink *pLink;
     if ((pLink = (DLink *)sb_Allocate(&g_DLinkBank)) != 0)
@@ -95,7 +95,7 @@ int r_CalcSkyExtents()
     TLVertex *pVerts, *pVert, *pEnd;
     int nVerts, i;
     SkyPolyLink *pLink, *pPrev;
-    WorldPoly *pPoly;
+    WorldPoly_t *pPoly;
     DVector vScreen;
 
     g_SkyMinX = g_SkyMinY = 10000.0f;
@@ -149,7 +149,7 @@ void r_DrawSky()
     float width, height;
     float left, top;
     float xMin, yMin, xMax, yMax;
-    ViewBoxDef skyBox;
+    ViewBoxDef_t skyBox;
 
     if (!g_CV_DrawSky)
         return;
@@ -186,5 +186,5 @@ void r_DrawSky()
     r_InitFrustrum2(&g_SkyViewParams, &skyBox,
                     g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY,
                     &g_ViewParams.m_SkyViewPos, &((SkySceneDescView *)g_pSceneDesc)->m_Rotation, &scale);
-    ours_DrawSkyObjects();
+    r_DrawSkyObjects();
 }

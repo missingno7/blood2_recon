@@ -4,25 +4,25 @@
 #include "r_common.h"
 
 struct TextureQ;
-struct TextureData;
-struct RTexture;
+struct TextureData_t;
+struct RTexture_t;
 #ifdef D3D_SDK242
 struct RTextureNode;
 #endif
-struct SoftTexture;
+struct SoftTexture_t;
 
 // Engine-owned texture handle. The renderer owns the binding and both queue heads.
 // See lt1_port_abi.h for the per-field client and renderer witnesses.
 struct SharedTexture
 {
     uint32 m_TagFlags;              // +0x00
-    TextureData *m_pEngineData;      // +0x04
+    TextureData_t *m_pEngineData;      // +0x04
 #ifdef RENDERER_SOFT
-    SoftTexture *m_pRenderData;      // +0x08
+    SoftTexture_t *m_pRenderData;      // +0x08
 #elif defined(D3D_SDK242)
     RTextureNode *m_pRenderData;     // +0x08
 #else
-    RTexture *m_pRenderData;         // +0x08
+    RTexture_t *m_pRenderData;         // +0x08
 #endif
     DLink m_Link;                   // +0x0c
     TextureQ *m_pQueues[2];          // +0x18, one head per queue slot

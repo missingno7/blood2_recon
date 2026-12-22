@@ -71,7 +71,7 @@ class RendererResolution(unittest.TestCase):
 
     def test_all_locator_forms_and_modules(self):
         A.configure('renderer')
-        sym='?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z'
+        sym='?r_InitFrame@@YAHPAUSceneDesc_t@@PAVTLVertex@@@Z'
         for text in (sym,'r_InitFrame','common_draw.obj!r_InitFrame','common_draw.obj!'+sym,'d3d.ren:0x135c0'):
             fn=A.resolve(text,module='d3d.ren')
             self.assertEqual(fn['symbol'],sym)
@@ -239,7 +239,7 @@ class Diagnostics(unittest.TestCase):
     def test_canonical_try_rows_match_ledger(self):
         ledger=A.ledgercheck.load()
         cases=[('r_ClearLitPolyList','d3d.ren','common_draw.obj'),
-               ('ours_ReadModelState27','d3d.ren','d3d_model_backend.obj'),
+               ('r_IsAlphaBlendEnabled','d3d.ren','d3d_model_backend.obj'),
                ('drawsprite_xform.obj!d3d_TransformSpriteVerts','d3d.ren','drawsprite_xform.obj'),
                ('r_ClearLitPolyList','soft.ren','common_draw.obj'),
                ('r_ClearLitPolyList','d3d.ren@sdk24.2a','common_draw.obj'),

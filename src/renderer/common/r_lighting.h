@@ -5,7 +5,7 @@
 
 struct LTObject;
 struct DynamicLight;
-struct WorldPoly;
+struct WorldPoly_t;
 class TLVertex;
 
 extern uint8 g_LightScaleMaps[3][256]; // d3d.ren 2.1 RVA 0x52cf0.
@@ -14,8 +14,8 @@ extern DVector g_GlobalLightScale; // d3d.ren 2.1 RVA 0x52a34, set by r_InitFram
 extern int g_nLightTests, g_nLightRejections; // d3d.ren 2.1 RVAs 0x529fc, 0x5292c.
 extern unsigned long g_nNumObjectDynamicLights; // soft.ren 2.1 RVA 0x3b7d8.
 
-void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd);
-void ours_SampleModelFogAlpha(const float *position, uint8 *rgba);
+void r_CalcLightAdd(LTObject *pObject, DVector *pLightAdd);
+void r_GetSpecularFromPoint(const float *position, uint8 *rgba);
 
 struct LightLink
 {

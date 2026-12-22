@@ -38,10 +38,10 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   ZWRITE TRUE; Gouraud shading; perspective correction on.
 - **Texturing:** dither on; ADDRESS WRAP; COLORKEYENABLE FALSE; SPECULARENABLE FALSE.
 - **Fog:** FOGTABLEMODE LINEAR, FOGENABLE FALSE.
-- **Mip bias:** MIPMAPLODBIAS = g_MipMapBias.
+- **Mip bias:** MIPMAPLODBIAS = g_CV_MipmapBias.
 - **Stage 0:** MODULATE / MODULATE (TEXTURE, DIFFUSE) via `d3d_SetTextureStates2D` when UseDX6Commands (default
   1); otherwise TEXTUREMAPBLEND MODULATEALPHA.
-- **Per-frame console state (strict `d3d_ReadExtraConsoleVariables` 0x1bcf0 B2 / 0x1a7e0 SDK 24.2a, since 2026-10-09):**
+- **Per-frame console state (strict `r_ReadExtraConsoleVariables` 0x1bcf0 B2 / 0x1a7e0 SDK 24.2a, since 2026-10-09):**
   - Each block runs only when its inputs changed since the last applied call (cached; first call always).
   - FOGCOLOR = D3DRGB(FogR/255, FogG/255, FogB/255) (default 255, 255, 255); FOGTABLESTART/END = FogNearZ /
     FogFarZ (0 / 2000), passed as float bits;
@@ -52,7 +52,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
     those addresses (a port can drop them).
   - CoolFog switches FOGTABLEMODE to NONE (the renderer computes fog itself; see `model.md`).
   - Filters: Bilinear (default 1) → stage-0 MIN then MAG LINEAR, else POINT; MIPFILTER POINT.
-  - MIPMAPLODBIAS = g_MipMapBias (raw float bits), when it changes.
+  - MIPMAPLODBIAS = g_CV_MipmapBias (raw float bits), when it changes.
   - Dither from the Dither console variable.
 - **Gamma (strict, same function):** a raw Gamma of 1.0 is rewritten to 100. Gamma (default 100) is clamped to
   40..100, truncated to an integer and goes to `IDirectDrawColorControl::SetColorControls` (DDCOLOR_GAMMA)
@@ -100,7 +100,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   | ShowFillInfo / DrawFlat | all four → fill-info / flat | | | |
 
   - The console variable gating lightmaps is **"LightMap"** (0x1004e188, default 1). The source names it
-    `g_FogEnableVar`, which is a mislabel (RConVar entry at 0x1004e8b4).
+    `g_CV_LightMap`, which is a mislabel (RConVar entry at 0x1004e8b4).
 - **Two-pass is the Blood II default (strict `d3d_InitDevice`):**
   - `g_bOnePassLightmapping = Force1Pass` (default 0).
   - Even with Force1Pass, it falls back to two-pass unless ValidateDevice succeeds and the device has ≥ 2
@@ -112,7 +112,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
 ### 4.1 Two-pass (default)
 - **Pass A, the lightmap, drawn immediately per poly** (native-read 0xcb80):
   - lightmap page bound on stage 0;
-  - vertex diffuse = `g_FrameLightColorPacked` (= GlobalLightScale × 255, rounded; alpha 0xff; native-read
+  - vertex diffuse = `g_GlobalLightScaleColor` (= GlobalLightScale × 255, rounded; alpha 0xff; native-read
     `r_InitFrame` 0x13bf9..);
   - UV = lightmap UV;
   - blend off, Z write on;

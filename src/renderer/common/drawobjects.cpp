@@ -22,7 +22,7 @@ void d3d_DrawTranslucentSprites();		// soft.ren 0x10021990
 void d3d_DrawSolidModels();				// d3d.ren 0x10029c10
 void d3d_DrawSolidWorldModels();		// d3d.ren 0x10035110
 void d3d_DrawTranslucentModels();		// d3d.ren 0x10029cd0
-void d3d_DrawLineSystems();				// d3d.ren 0x10024830
+void r_DrawLineSystems();				// d3d.ren 0x10024830
 void d3d_DrawTranslucentWorldModels();	// d3d.ren 0x10035fa0
 void d3d_DrawSprites();					// d3d.ren 0x10030630
 #endif
@@ -67,7 +67,7 @@ void d3d_FlushObjectQueues()
 	g_pStruct->UnknownFunc_5();
 	d3d_DrawTranslucentPolyGrids();
 	g_pStruct->UnknownFunc_5();
-	d3d_DrawLineSystems();
+	r_DrawLineSystems();
 	g_pStruct->UnknownFunc_5();
 	d3d_DrawTranslucentWorldModels();
 	g_pStruct->UnknownFunc_5();

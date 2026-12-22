@@ -11,7 +11,7 @@ struct TextureMipData
 	uint8		*m_AlphaData;					// +0x10 4-bit alpha mask (DTX_ALPHA_MASKS)
 };
 
-struct TextureData
+struct TextureData_t
 {
 	uint32			m_Unknown00;
 	uint32			m_ResType, m_Version;			// +0x04 the DTX header
@@ -27,7 +27,7 @@ struct TextureData
 	uint32			m_Unknown24;
 	DLink			m_Link;							// +0x28
 	uint32			m_MemoryUse;					// +0x34
-	DEPalette		*m_pPalette;					// +0x38
+	DEPalette_t		*m_pPalette;					// +0x38
 	void			*m_Unknown3c;
 	SharedTexture	*m_pSharedTexture;				// +0x40
 	uint32			m_Flags;						// +0x44

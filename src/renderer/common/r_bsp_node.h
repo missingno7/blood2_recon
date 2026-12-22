@@ -3,23 +3,23 @@
 
 #include "r_common.h"
 
-struct WorldPoly;
-struct WorldBsp;
-struct Leaf;
+struct WorldPoly_t;
+struct WorldBsp_t;
+struct Leaf_t;
 struct TagDLink;
 
-struct Node
+struct Node_t
 {
     uint32 m_Flags;
-    WorldPoly *m_pPoly;
+    WorldPoly_t *m_pPoly;
     DPlane *m_pPlane;
     WORD m_PlaneType, m_Unknown0e;
-    Leaf *m_pLeaf;
-    WorldBsp *m_pWorldBsp;
+    Leaf_t *m_pLeaf;
+    WorldBsp_t *m_pWorldBsp;
     DVector m_Center;
     float m_Radius;
-    TagDLink *m_pFastObjects; // Node +0x28: FastNode starts with a DLink sentinel.
-    Node *m_Sides[2];
+    TagDLink *m_pFastObjects; // Node_t +0x28: FastNode starts with a DLink sentinel.
+    Node_t *m_Sides[2];
 };
 
 #endif

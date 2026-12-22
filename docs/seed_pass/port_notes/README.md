@@ -24,7 +24,7 @@ The specification for GPU-renderer consumers (d_ren). The ABI is in `../renderer
 
 ## Cross-cutting findings where the candidate source was wrong (follow native)
 1. **Light colour convention:** every light loop adds `(c − (255 − c)) × falloff`, i.e. (2c − 255).
-   - Sources: the strict `d3d_CalcLightAdd`; native at 0x9099, 0x339e8, 0x37969; the dynamic lightmap builder.
+   - Sources: the strict `r_CalcLightAdd`; native at 0x9099, 0x339e8, 0x37969; the dynamic lightmap builder.
    - **Fixed in canonical source (2026-10-08, neutral promotions):** `d3d_world_gouraud.cpp`,
      `d3d_worldmodel_queues.cpp` and `d3d_lightmap_pages.cpp` now use the native form (they used `c × falloff`).
 2. **Frame colour scale** at 0x10052a1c is GlobalLightScale / 255, used by particles. **Fixed in canonical
@@ -33,7 +33,7 @@ The specification for GPU-renderer consumers (d_ren). The ABI is in `../renderer
    +0x38 was wrong. Fixed 2026-10-08: native sprite colour is additive, clamp(obj × GlobalLightScale + grid +
    dynamic add); see `sprite.md`.
 4. **Particle shadows** (PS flag 2) draw nothing: the batch returns for mode ≠ 1.
-5. **Console variable "LightMap"** is 0x1004e188; the source's `g_FogEnableVar` label is a misnomer.
+5. **Console variable "LightMap"** is 0x1004e188; the source's `g_CV_LightMap` label is a misnomer.
 6. **Sky blend reset** is SRCALPHA / ONE, not SRCALPHA / INVSRCALPHA (fixed 2026-10-08; `sky.md`).
 7. **Polygrid helpers never write specular** (source comment corrected 2026-10-08; `polygrid.md`).
 

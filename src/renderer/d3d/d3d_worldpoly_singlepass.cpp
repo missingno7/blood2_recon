@@ -99,7 +99,7 @@ inline void WorldLMVertex::ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, 
 #endif
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
-typedef char WorldPolyVertexOffset[offsetof(WorldPoly,m_Vertices)==0x44 ? 1 : -1];
+typedef char WorldPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];
 typedef char SourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char LightmappedVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
@@ -141,14 +141,14 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 
 // B2 0x37760: copy position, frame light colour and texture UVs, and compute the lightmap UVs from the surface's
 // lightmap vectors relative to the polygon's lightmap origin.
-static inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
+static inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
 {
     for (; count > 0; --count)
     {
         pOut->m_Vec.x = pSource->m_pPoint->x;
         pOut->m_Vec.y = pSource->m_pPoint->y;
         pOut->m_Vec.z = pSource->m_pPoint->z;
-        pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+        pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
         float u = pSource->m_U, v = pSource->m_V;
         pOut->m_U = u;
         pOut->m_V = v;
@@ -163,7 +163,7 @@ static inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex 
 }
 
 // B2 0x37830: the lightmap UVs only (positions, colour and texture UVs are already in place).
-static inline void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
+static inline void d3d_UpdateWorldLightmapUVs(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
 {
     for (; count > 0; --count)
     {
@@ -223,7 +223,7 @@ inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, V
 
 #ifdef D3D_SDK242
 // OURS SDK helper. Both paths refresh lightmap UVs. Only clipped polygons need their source vertices back.
-inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count, int rebuild)
+inline void d3d_BuildWorldLightmapVertex(WorldPoly_t *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count, int rebuild)
 {
     for (; count > 0; --count)
     {
@@ -232,7 +232,7 @@ inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, 
             pOut->m_Vec.x = pSource->m_pPoint->x;
             pOut->m_Vec.y = pSource->m_pPoint->y;
             pOut->m_Vec.z = pSource->m_pPoint->z;
-            pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+            pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
             pOut->m_U = pSource->m_U;
             pOut->m_V = pSource->m_V;
         }
@@ -350,15 +350,15 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 
 #ifndef D3D_SDK242
 // The texture bind of the world passes (d3d_world_cached.cpp, d3d_panning_sky.cpp), expanded inline.
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -377,7 +377,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -388,7 +388,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -416,11 +416,11 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 #ifndef D3D_SDK242
 // B2 0x378d0. Applies every linked dynamic light to the diffuse RGB bytes of the lightmapped vertices. Native forms
 // each light's contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at 0x37967..0x37987), the LT1
-// light-colour convention of the strict d3d_CalcLightAdd; colours below 128 darken. The contribution conversion
+// light-colour convention of the strict r_CalcLightAdd; colours below 128 darken. The contribution conversion
 // truncates. Interface: the one caller (the panning body, 0x3c4ff..0x3c508) pushes the polygon, its vertices and
 // their count; the body counts the polygon's own m_nVertices and never reads the third argument.
 // The order of the light-field reads follows the AVP2 sibling FUN_10019923.
-inline void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices, int count)
+inline void d3d_ApplyWorldPolyLights(WorldPoly_t *pPoly, WorldLMVertex *pVertices, int count)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     for (; pLink; pLink = pLink->m_pNext)
@@ -492,7 +492,7 @@ inline int ours_TransformClipProjectWorldLM(WorldLMVertex **ppVertices, int *pnV
     return TransformClipProjectLM(ppVertices, pnVertices, &g_ViewParams, 0);
 }
 
-int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
+int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 {
     WorldLMVertex localVertices[64];
     WorldLMVertex *vertices, *pCur;
@@ -509,7 +509,7 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
         pCur->m_Vec.x=position->x;
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
-        pCur->color=*(uint32 *)&g_FrameLightColorPacked;
+        pCur->color=*(uint32 *)&g_GlobalLightScaleColor;
         {
             float u=source->m_U, v=source->m_V;
             pCur->m_U=u;
@@ -587,14 +587,14 @@ struct CachedTextureNode
     WORD m_Width, m_Height;        // +0x0c
     SharedTexture *m_pShared;      // +0x10
     WORD m_bFullbrite, m_b8Bit;    // +0x14
-    RTexture m_Tex;                // +0x18
+    RTexture_t m_Tex;                // +0x18
 };
 // The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
 // texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
 static inline int r_BindNormalTexture(SharedTexture *pShared)
 {
     CachedTextureNode *pNode;
-    RTexture *pTexture;
+    RTexture_t *pTexture;
     int stage;
     if(pShared->m_pRenderData)
     {
@@ -634,13 +634,13 @@ struct CachedLightmapPage
     uint32 m_Unknown10;
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
-static inline int r_BindCachedLightmap(WorldPoly *pPoly)
+static inline int r_BindCachedLightmap(WorldPoly_t *pPoly)
 {
     CachedLightmapPage *pPage = *(CachedLightmapPage **)((uint8 *)pPoly + 0x2c);
 
     if(!pPage)
         return 0;
-    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+    if((RTexture_t *)pPage == g_pBoundTextures[g_LightmapTextureStage])
         return 1;
 
     if(pPage->m_FrameCode != g_CurFrameCode)
@@ -649,11 +649,11 @@ static inline int r_BindCachedLightmap(WorldPoly *pPoly)
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture_t *)pPage;
     return 1;
 }
 
-static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
+static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly_t *pPoly)
 {
     WorldLMVertex localVertices[40];  // SDK 0x32e11, inferred extent to the clip arguments
     WorldLMVertex *vertices, *pCur;
@@ -670,7 +670,7 @@ static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
         pCur->m_Vec.x=position->x;
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
-        pCur->color=*(uint32 *)&g_FrameLightColorPacked;
+        pCur->color=*(uint32 *)&g_GlobalLightScaleColor;
         pCur->m_U=source->m_U;
         pCur->m_V=source->m_V;
         pCur->m_LMU=source->m_LMU;
@@ -761,7 +761,7 @@ void r_DrawSinglePassLMPolies()
 #define MAT_VSCALE g_TextureUVScale[0][1]
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan, through the plain world-poly
 // TransformClipProject (its clip expansion inlines the shared d3d_clipper.h dispatcher and six clippers).
-int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
+int r_DrawFullbriteBasePoly(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
     TLVertex *vertices, *pCur;
@@ -779,7 +779,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
         pCur->m_Vec.x=position->x;
         pCur->m_Vec.y=position->y;
         pCur->m_Vec.z=position->z;
-        pCur->color=*(uint32 *)&g_FrameLightColorPacked;
+        pCur->color=*(uint32 *)&g_GlobalLightScaleColor;
         u=source->m_U*MAT_USCALE;
         v=MAT_VSCALE*source->m_V;
         pCur->tu=u;
@@ -803,7 +803,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
 // here once the clip expansion has spent the budget: its copy is 0x378d0), and then has the single-pass body's
 // shape: the lightmapped TransformClipProject, the texture bind, the stage-0 UV scale and the fan (no polygon count).
 // Its UV-scale loop counts the clipped count down directly (the single-pass body copies it first).
-int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
+int r_DrawSinglePassPanningPoly(WorldPoly_t *pPoly)
 {
     WorldLMVertex localVertices[64];
     WorldLMVertex *vertices, *pCur;
@@ -823,7 +823,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
         pCur->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];
         pCur->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
         pCur->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
-        pCur->rgb.a=g_FrameByte_52a14;
+        pCur->rgb.a=g_GlobalAlpha;
         {
             float u=source->m_U, v=source->m_V;
             pCur->m_U=u;

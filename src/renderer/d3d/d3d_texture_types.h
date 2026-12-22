@@ -8,7 +8,7 @@
 // SDK 24.2a binds the tail of a 0x34-byte node at +0x18. Retail uses a single
 // 0x3c-byte texture, including its list node and stage/owner fields.
 
-struct RTexture
+struct RTexture_t
 {
 	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
 	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
@@ -24,7 +24,7 @@ struct RTexture
 	uint8					m_Stage;				// +0x31 the texture stage it was created for
 	WORD					m_b8Bit;				// +0x32 8-bit palettized surface (counted in the video memory statistic)
 	uint32					m_Flags;				// +0x34 RT_* (bit 0: not owned by the SharedTexture)
-	RTexture				*m_pNext;				// +0x38 chained textures
+	RTexture_t				*m_pNext;				// +0x38 chained textures
 #endif
 };
 
@@ -36,10 +36,10 @@ struct RTextureNode
 	SharedTexture			*m_pSharedTexture;		// +0x10
 	WORD					m_bFullbrite;			// +0x14
 	WORD					m_b8Bit;				// +0x16 8-bit palettized surface
-	RTexture				m_Tex;					// +0x18
+	RTexture_t				m_Tex;					// +0x18
 };
 #else
-typedef RTexture RTextureNode;
+typedef RTexture_t RTextureNode;
 #endif
 
 #endif

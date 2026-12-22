@@ -17,18 +17,18 @@
 #include <string.h>
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter
 
-// A palette as the engine's DEPalette hands it out (GetPaletteColours).
+// A palette as the engine's DEPalette_t hands it out (GetPaletteColours).
 struct RPaletteColor
 {
 	uint8			m_Unused, r, g, b;
 };
 
 // The converted palette (dalloc 0x4010): 32 brightness ramps of the 256 colours in the screen's 16-bit format.
-struct PaletteTable
+struct PaletteTable_t
 {
 	WORD			m_Ramps[32][256];		// +0x0000 [0] darkest .. [31] full colour
 	DLink			m_Link;					// +0x4000 in g_PaletteList
-	DEPalette		*m_pPalette;			// +0x400c
+	DEPalette_t		*m_pPalette;			// +0x400c
 };
 
 extern DLink			g_TextureList;			// 0x10037b10
@@ -39,7 +39,7 @@ extern float			g_CV_SoftBrightScale;	// 0x1003bb30 "SoftBrightScale"
 float					g_LastBrightScale;		// 0x10037b1c (ours)
 // d3d_InitTextureTables initializes the tile row offsets and tile lookup tables.
 
-void d3d_FreeTextureData(SoftTexture *pTexture)
+void r_FreeTexture(SoftTexture_t *pTexture)
 {
 	if(pTexture)
 	{
@@ -62,14 +62,14 @@ void d3d_FreeTextureData(SoftTexture *pTexture)
 void d3d_UnbindTexture(SharedTexture *pTexture)
 {
 	if(pTexture->m_pRenderData)
-		d3d_FreeTextureData(pTexture->m_pRenderData);
+		r_FreeTexture(pTexture->m_pRenderData);
 }
 
-int d3d_QueryDeletePalette(DEPalette *pPalette)
+int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 {
 	char *pConverted;
 	DLink *pCur, *pNext;
-	SoftTexture *pTexture;
+	SoftTexture_t *pTexture;
 
 	pConverted = (char*)g_pStruct->GetPaletteUnknown(pPalette);
 	if(pConverted)
@@ -78,9 +78,9 @@ int d3d_QueryDeletePalette(DEPalette *pPalette)
 		while(pCur != &g_TextureList)
 		{
 			pNext = pCur->m_pNext;
-			pTexture = (SoftTexture*)pCur->m_pData;
+			pTexture = (SoftTexture_t*)pCur->m_pData;
 			if(pTexture->m_pPalette && pConverted == pTexture->m_pPalette)
-				d3d_FreeTextureData(pTexture);
+				r_FreeTexture(pTexture);
 			pCur = pNext;
 		}
 
@@ -95,7 +95,7 @@ int d3d_QueryDeletePalette(DEPalette *pPalette)
 struct SLPolygon
 {
 	uint32			m_Unknown00[16];
-	SoftTexture		*m_pTexture;			// +0x40
+	SoftTexture_t		*m_pTexture;			// +0x40
 	int				m_MipLevel;				// +0x44
 };
 
@@ -152,7 +152,7 @@ void d3d_FreePaletteTables()
 	{
 		pNext = pCur->m_pNext;
 		pTable = (char*)pCur->m_pData;
-		g_pStruct->SetPaletteUnknown(*(DEPalette**)(pTable + 0x400c), 0);
+		g_pStruct->SetPaletteUnknown(*(DEPalette_t**)(pTable + 0x400c), 0);
 		dfree(pTable);
 		pCur = pNext;
 	}
@@ -162,7 +162,7 @@ void d3d_FreePaletteTables()
 
 // Builds the 32 brightness ramps of a palette (Shogo Linux / Mac name r_CalcRamps). With BrightRamps every ramp is the
 // full colour (the green channel is taken from the blue byte there, as in the binary).
-static void r_CalcRamps(PaletteTable *pTable, RPaletteColor *pColors)
+static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
 {
 	Counter cnt;
 	int i, j, level;
@@ -252,20 +252,20 @@ static void r_CalcRamps(PaletteTable *pTable, RPaletteColor *pColors)
 	AddDebugMessage(2, "Created palette lookup %d in %lu ticks.", g_PaletteList.m_nElements, cnt_EndCounter(&cnt));
 }
 
-// The converted palette of a DEPalette, created on first use (Shogo Linux / Mac name r_GetPaletteTable).
-static PaletteTable *r_GetPaletteTable(DEPalette *pPalette)
+// The converted palette of a DEPalette_t, created on first use (Shogo Linux / Mac name r_GetPaletteTable).
+static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 {
-	PaletteTable *pTable;
+	PaletteTable_t *pTable;
 	RPaletteColor *pColors;
 
-	pTable = (PaletteTable*)g_pStruct->GetPaletteUnknown(pPalette);
+	pTable = (PaletteTable_t*)g_pStruct->GetPaletteUnknown(pPalette);
 	if(!pTable)
 	{
 		pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pPalette);
 		if(!pColors)
 			return 0;
 
-		pTable = (PaletteTable*)dalloc(sizeof(PaletteTable));
+		pTable = (PaletteTable_t*)dalloc(sizeof(PaletteTable_t));
 		if(!pTable)
 			return 0;
 
@@ -282,15 +282,15 @@ static PaletteTable *r_GetPaletteTable(DEPalette *pPalette)
 
 void d3d_BindTexture(SharedTexture *pShared)
 {
-	TextureData *pData;
-	PaletteTable *pTable;
-	SoftTexture *pTex;
+	TextureData_t *pData;
+	PaletteTable_t *pTable;
+	SoftTexture_t *pTex;
 	TextureMipData *pMip;
 	uint8 *pDest, *pSrc, *pAlpha, *pCopyDest, *pCopySrc;
 	uint32 alphaRef, nMips, size, iMip, x, y, shift, alphaSum, a;
 	int iAverage;
 
-	pData = (TextureData*)g_pStruct->GetTexture(pShared, 0);
+	pData = (TextureData_t*)g_pStruct->GetTexture(pShared, 0);
 	if(!pData)
 		return;
 
@@ -306,11 +306,11 @@ void d3d_BindTexture(SharedTexture *pShared)
 		nMips = nMips ? (nMips < 1 ? 1 : (nMips > 3 ? 3 : nMips)) : 3;
 		nMips = nMips < 1 ? 1 : (nMips > pData->m_nMipmaps ? pData->m_nMipmaps : nMips);
 
-		size = sizeof(SoftTexture) + 3;
+		size = sizeof(SoftTexture_t) + 3;
 		for(iMip=0; iMip < nMips; iMip++)
 			size += pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height;
 
-		pTex = (SoftTexture*)dalloc(size);
+		pTex = (SoftTexture_t*)dalloc(size);
 		if(pTex)
 		{
 			pTex->m_nMipmaps = nMips;
@@ -401,14 +401,14 @@ void d3d_BindTexture(SharedTexture *pShared)
 void d3d_UpdatePaletteRamps()
 {
 	DLink *pCur;
-	PaletteTable *pTable;
+	PaletteTable_t *pTable;
 	RPaletteColor *pColors;
 
 	if(fabs(g_CV_SoftBrightScale - g_LastBrightScale) > 0.01f)
 	{
 		for(pCur=g_PaletteList.m_Head.m_pNext; pCur != &g_PaletteList.m_Head; pCur=pCur->m_pNext)
 		{
-			pTable = (PaletteTable*)pCur->m_pData;
+			pTable = (PaletteTable_t*)pCur->m_pData;
 			pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pTable->m_pPalette);
 			if(pColors)
 				r_CalcRamps(pTable, pColors);

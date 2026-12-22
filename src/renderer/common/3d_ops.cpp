@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.cpp). See docs/licensing.md.
 // Blood II reconstruction -- LT1 renderer 3d_ops: the dynamic-light colour added to an object (sprites, models).
-// D3D builds also hold the CoolFog table sample (ours_SampleModelFogAlpha, B2 0x12e60 / SDK 24.2a 0x14330; its .data1
-// constants continue d3d_CalcLightAdd's pool in both images).
+// D3D builds also hold the CoolFog table sample (r_GetSpecularFromPoint, B2 0x12e60 / SDK 24.2a 0x14330; its .data1
+// constants continue r_CalcLightAdd's pool in both images).
 // d3d.ren 2.1 0x12d40, soft.ren 2.1 0x1000 (ICL 3.0 -O2 -Qip); LithTech SDK 24.2a d3d.ren 0x14200, soft.ren 0x1000
 // (ICL 2.4 -O2 -Qip). SEEDED unit renderer_jupiter (base Jupiter jsj2008 runtime/render_a/src/sys/d3d/3d_ops.cpp):
-// d3d_CalcLightAdd is Jupiter's, back-evolved (ours): LT1 types, the AppHeaders VEC_DISTSQR (the binaries compute
+// r_CalcLightAdd is Jupiter's, back-evolved (ours): LT1 types, the AppHeaders VEC_DISTSQR (the binaries compute
 // the squared distance inline, without Jupiter's DistSqr temporary), the dynamic-light switch tested once before the
 // loop (no FLAG_ONLYLIGHTWORLD in LT1). Object layout: the verified header offsets (docs/seed_pass/renderer.md A10);
 // the light radius at +0x128 and the light list globals are ours.
@@ -16,9 +16,9 @@
 #include "r_world.h"
 #include <math.h>
 
-extern int				g_CV_DynamicLight;				// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)
+extern int				g_CV_LightModels;				// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)
 
-void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
+void r_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 {
 	DDWORD i;
     float distSquared, percent;
@@ -27,7 +27,7 @@ void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 
 	pLightAdd->Init();
 
-	if(!g_CV_DynamicLight)
+	if(!g_CV_LightModels)
 		return;
 
 	for(i=0; i < g_nNumObjectDynamicLights; i++)
@@ -62,12 +62,12 @@ extern const float g_OURS_CameraHalfPi = 1.57079632679489661923f;
 
 #ifdef RENDERER_D3D
 #include "3d_ops.h"
-// B2 0x12e60 / SDK 24.2a 0x14330: the CoolFog table sample, the next function after d3d_CalcLightAdd in both images;
+// B2 0x12e60 / SDK 24.2a 0x14330: the CoolFog table sample, the next function after r_CalcLightAdd in both images;
 // its callers (model body 0x11966, sprite bodies 0x2e8d9 / 0x30923) all use plain stack calls (another unit).
 struct MainWorld;
 
 // OURS view of the MainWorld fog table (+0x08): byte grid, 400-unit cells (B2 0x12e60 reads these fields).
-struct OursFogTable
+struct FogTable_t
 {
     uint8 *m_pData;
     uint32 m_Unknown04;
@@ -78,7 +78,7 @@ struct OursFogTable
 
 // OURS factoring of the Shogo w_DoFogLookup ancestry: weighted scalar lerps
 // and a direct final conversion; the exact original statement spelling is unknown.
-inline uint8 OURS_SampleFogTable(OursFogTable *pTable, const float *position)
+inline uint8 OURS_SampleFogTable(FogTable_t *pTable, const float *position)
 {
     DVector fSamplePt;
     DVector vInv;
@@ -126,12 +126,12 @@ inline uint8 OURS_SampleFogTable(OursFogTable *pTable, const float *position)
     return (uint8)(int)(xySamples[0] * vInv.z + xySamples[1] * fSamplePt.z);
 }
 
-void ours_SampleModelFogAlpha(const float *position, uint8 *output)
+void r_GetSpecularFromPoint(const float *position, uint8 *output)
 {
     // OURS anchored-ABI adapter: the sibling prototype takes RGBColor*, and
     // the existing shared type places alpha at the measured byte offset +3.
     if (g_CV_CoolFog)
-        ((RGBColor *)output)->rgb.a = OURS_SampleFogTable((OursFogTable *)((uint8 *)g_pMainWorld + 0x08), position);
+        ((RGBColor *)output)->rgb.a = OURS_SampleFogTable((FogTable_t *)((uint8 *)g_pMainWorld + 0x08), position);
     else
         ((RGBColor *)output)->rgb.a = 0xff;
 }

@@ -1,10 +1,10 @@
 #ifndef D3D_TEXTURE_H
 #define D3D_TEXTURE_H
 
-struct RTexture;
+struct RTexture_t;
 
 extern int g_NormalTextureStage; // d3d.ren 2.1 RVA 0x5307c.
-extern RTexture *g_pBoundTextures[2]; // d3d.ren 2.1 RVA 0x53560, one entry per stage.
+extern RTexture_t *g_pBoundTextures[2]; // d3d.ren 2.1 RVA 0x53560, one entry per stage.
 
 struct SharedTexture;
 struct TextureFormat;
@@ -28,7 +28,7 @@ extern int g_nLightmapUploadFailures; // d3d.ren 2.1 RVA 0x529e0 (glx.ren: g_nTe
 struct RTextureNode;
 RTextureNode *d3d_LoadTexture(SharedTexture *pShared);
 #else
-RTexture *d3d_LoadTexture(SharedTexture *pShared, unsigned long stage, unsigned long flags);
+RTexture_t *d3d_LoadTexture(SharedTexture *pShared, unsigned long stage, unsigned long flags);
 #endif
 
 int d3d_BindWorldTexture(SharedTexture *pTexture, int stage);

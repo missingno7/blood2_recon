@@ -20,7 +20,7 @@ struct SoftMip
 	uint8			*m_pData;				// +0x08
 };
 
-struct SoftTexture
+struct SoftTexture_t
 {
 	DLink			m_Link;					// +0x00 in g_TextureList while m_Link.m_pData != NULL
 	SharedTexture	*m_pShared;				// +0x0c (its m_pRenderData points back here)
@@ -33,7 +33,7 @@ struct SoftTexture
 
 struct SoftTextureRef
 {
-	SoftTexture		*m_pTexture;			// +0x00
+	SoftTexture_t		*m_pTexture;			// +0x00
 	int				m_MipLevel;				// +0x04
 	void			*m_pData;				// +0x08
 	void			*m_pData2;				// +0x0c

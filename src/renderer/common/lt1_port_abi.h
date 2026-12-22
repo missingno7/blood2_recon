@@ -163,7 +163,7 @@ struct LT1SceneDesc
                                             // renderer stamps collected objects' DObject +0x6c with it
     lt1_u16         m_Pad6E;                // never written by the engine (stack garbage): do not read
     LT1SkyDef       m_SkyDef;               // +0x70
-    LT1DObject      **m_SkyObjects;         // +0xa0 30-entry array outside the SceneDesc
+    LT1DObject      **m_SkyObjects;         // +0xa0 30-entry array outside the SceneDesc_t
     int             m_nSkyObjects;          // +0xa4
     LT1Rect         m_Rect;                 // +0xa8
     float           m_xFov, m_yFov;         // +0xb8
@@ -334,7 +334,7 @@ struct LT1WorldData { LT1WorldBsp *m_pWorldBsp, *m_pOriginalBsp; LT1Link m_Link;
 LT1P_CHECK(LT1WorldData, m_pOriginalBsp, 0x04)
 LT1P_SIZE(LT1WorldData, 0x14)
 
-// The objects of a BSP region (WorldBsp +0x18 array, +0x1c count). The engine inserts server objects (sd != 0) at
+// The objects of a BSP region (WorldBsp_t +0x18 array, +0x1c count). The engine inserts server objects (sd != 0) at
 // the head and client objects at the tail; d3d.ren walks from the tail and stops at the first server object
 // (STRICT r_CollectLeafObjects 0x3f3f0). Link data = DObject*.
 struct LT1FastNode
@@ -489,7 +489,7 @@ struct LT1DObject
     float           m_Unknown64;
     lt1_u16         m_ObjectID;             // +0x68
     lt1_u16         m_SerializeID;          // +0x6a
-    lt1_u16         m_WTFrameCode;          // +0x6c stamped with SceneDesc m_FrameCode when the renderer collects it
+    lt1_u16         m_WTFrameCode;          // +0x6c stamped with SceneDesc_t m_FrameCode when the renderer collects it
     signed char     m_ObjectType;           // +0x6e OT_*
     lt1_u8          m_BPriority;            // +0x6f
     void            *m_pUserData;           // +0x70
@@ -523,7 +523,7 @@ struct LT1Camera
     int             m_Left, m_Top, m_Right, m_Bottom;  // +0x128 viewport
     float           m_xFov, m_yFov;         // +0x138
     lt1_u32         m_bFullScreen;          // +0x140 dword (cm_Render reads 32 bits)
-    LT1Vector       m_LightAdd;             // +0x144 -> SceneDesc m_GlobalLightAdd
+    LT1Vector       m_LightAdd;             // +0x144 -> SceneDesc_t m_GlobalLightAdd
 };
 LT1P_CHECK(LT1Camera, m_bFullScreen, 0x140)
 LT1P_SIZE(LT1Camera, 0x150)

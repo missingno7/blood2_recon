@@ -318,7 +318,7 @@ Lines 3–11
 
 ```cpp
 // d3d.ren 2.1 0x10630..0x12c01, SDK 24.2a 0x106e0..0x140c1 (ICL -O1 -Qip). One native unit: the bodies are contiguous
-// in this order, d3d_DrawModel calls the body and the visibility test through their -Qip register entries, and the
+// in this order, r_DrawModel calls the body and the visibility test through their -Qip register entries, and the
 // .data1 constants form one run. SDK starts at 0x4d180, with the kept w_GetLightVal word at 0x4d184
 // and discarded quat_ConvertToMatrix packet at 0x4d188. Retail starts at 0x57190. The first
 // four storage words are file-local, with no reloads across dalloc/dfree. SDK specializes vertex setup
@@ -595,8 +595,8 @@ Lines 3–17
 ```cpp
 //
 // Unit (d3d.ren 2.1, one ICL 3.0 -O1 -Qip object, recovered 2026-10-13; formerly d3d_sky_objects.cpp and
-// d3d_sky_world.cpp): code 0x1a440..0x1bce6 = ours_DrawSkyWorldPoly (stub 0x1a440, register body 0x1a448; -Qip gives
-// it register arguments because its one caller is in this unit), the MatVMul_H copy 0x1b940 and ours_DrawSkyObjects
+// d3d_sky_world.cpp): code 0x1a440..0x1bce6 = r_DrawSkyPoly (stub 0x1a440, register body 0x1a448; -Qip gives
+// it register arguments because its one caller is in this unit), the MatVMul_H copy 0x1b940 and r_DrawSkyObjects
 // 0x1b9c0. The SDK 24.2a image has the same pair (stub 0x19cf0, objects 0x1a4f0).
 // Evidence for the organization (all measured on the image and on ICL traces):
 //  - Compile order poly, MatVMul_H, objects: ICL compiles a callee called from a loop of its caller after the caller,
@@ -734,12 +734,12 @@ Lines 40–41
 
 | Existing symbol | Proposed spelling | Evidence |
 |---|---|---|
-| `ours_ModelFallback_01000` | `r_DrawModelTrisBiased` | Shogo glx.ren template symbol and matching biased triangle path in d3d_model_draw.cpp. |
-| `ours_ModelFallback_026d0` | `r_DrawModelTrisClipped` | Shogo glx.ren template symbol and matching clipped triangle path in d3d_model_draw.cpp. |
-| `ours_ModelMeshSubmit_05250` | `r_DrawTheModelTris` | Shogo glx.ren call graph, dispatch order and UV callback pairing in d3d_model_draw.cpp. |
-| `ours_ModelAuxiliary_28444` | `r_DrawModelShadows` | Shogo glx.ren and Mac renderer symbols, with auxiliary-pass geometry corroborated in d3d_model_backend.cpp. |
-| `ours_ReadModelState27` | `ReadModelAlphaBlendState` | Its only state query is Direct3D's D3DRENDERSTATE_ALPHABLENDENABLE. This is a descriptive proposal. |
-| `ours_QueryWorldNode_00c390` | `QueryWorldSegment` | Both renderer BSP implementations walk the segment from objectPos to queryPos and return its hit node. This is a descriptive proposal. |
+| `r_DrawModelTrisBiased` | `r_DrawModelTrisBiased` | Shogo glx.ren template symbol and matching biased triangle path in d3d_model_draw.cpp. |
+| `r_DrawModelTrisClipped` | `r_DrawModelTrisClipped` | Shogo glx.ren template symbol and matching clipped triangle path in d3d_model_draw.cpp. |
+| `r_DrawTheModelTris` | `r_DrawTheModelTris` | Shogo glx.ren call graph, dispatch order and UV callback pairing in d3d_model_draw.cpp. |
+| `r_DrawModelShadows` | `r_DrawModelShadows` | Shogo glx.ren and Mac renderer symbols, with auxiliary-pass geometry corroborated in d3d_model_backend.cpp. |
+| `r_IsAlphaBlendEnabled` | `ReadModelAlphaBlendState` | Its only state query is Direct3D's D3DRENDERSTATE_ALPHABLENDENABLE. This is a descriptive proposal. |
+| `IntersectLine` | `QueryWorldSegment` | Both renderer BSP implementations walk the segment from objectPos to queryPos and return its hit node. This is a descriptive proposal. |
 | `ours_ClipLineSegment` | `ClipLineSegment` | d3d_line_clipper.h moves both endpoints against the requested frustum planes. This is a descriptive proposal. |
 | `OURS_BlitUV` | `SetBlitUV` | The helper writes tu and tv to one optimized blit vertex. This is a descriptive proposal. |
 

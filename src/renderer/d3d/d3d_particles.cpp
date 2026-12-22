@@ -128,7 +128,7 @@ void d3d_DrawParticleSystems()
 		{
 			pLink = (ObjectLink*)pCur->m_pData;
 			pNext = pCur->m_pNext;
-			d3d_DrawParticleSystem(pLink->m_pObject);
+			r_DrawParticleSystem(pLink->m_pObject);
 			sb_Free(&g_ObjectBank, pLink);
 		}
 	}

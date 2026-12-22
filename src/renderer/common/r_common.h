@@ -37,11 +37,11 @@ struct BlitRequest
 #define BLIT_TRANSPARENT	1
 
 struct SharedTexture;
-struct DEPalette;
-struct RenderContext;
-struct RenderContextInit;
-struct SceneDesc;
-struct RenderStructInit;
+struct DEPalette_t;
+struct RenderContext_t;
+struct RenderContextInit_t;
+struct SceneDesc_t;
+struct RenderStructInit_t;
 
 // The interface struct (verified layout, docs/seed_pass/renderer.md A04): 13 engine callbacks, data members, 34
 // renderer slots, engine data.
@@ -50,10 +50,10 @@ struct RenderStruct
 	void		*(*GetAttachmentObject)(void *pParent, void *pAttachment);	// +0x00
 	void		*(*GetTexture)(SharedTexture *pTexture, void *pOut);	// +0x04
 	void		(*FreeTexture)(SharedTexture *pTexture);				// +0x08
-	DEPalette	*(*DLinkToPalette)(DLink *pLink);					// +0x0c
-	void		*(*GetPaletteColours)(DEPalette *pPalette);			// +0x10
-	void		*(*GetPaletteUnknown)(DEPalette *pPalette);			// +0x14 the renderer's per-palette data
-	void		(*SetPaletteUnknown)(DEPalette *pPalette, void *pData);	// +0x18
+	DEPalette_t	*(*DLinkToPalette)(DLink *pLink);					// +0x0c
+	void		*(*GetPaletteColours)(DEPalette_t *pPalette);			// +0x10
+	void		*(*GetPaletteUnknown)(DEPalette_t *pPalette);			// +0x14 the renderer's per-palette data
+	void		(*SetPaletteUnknown)(DEPalette_t *pPalette, void *pData);	// +0x18
 	void		(*RunConsoleString)(char *pStr);			// +0x1c
 	void		(*CPrint)(char *pMsg, ...);					// +0x20
 	HCONSOLEVAR	(*GetConsoleVar)(char *pName);				// +0x24
@@ -68,15 +68,15 @@ struct RenderStruct
 	uint32		m_TextureMemory;							// +0x48 bytes of the renderer's textures (d3d_texture; name ours)
 	uint32		m_TextureMemory8Bit;						// +0x4c ... of them in 8-bit palettized surfaces (name ours)
 
-	int			(*Init)(RenderStructInit *pInit);								// +0x50
+	int			(*Init)(RenderStructInit_t *pInit);								// +0x50
 	void		(*Term)();														// +0x54
 	void		(*SetSoftSky)(SharedTexture **ppTextures);						// +0x58
 	void		(*BindTexture)(SharedTexture *pTexture);						// +0x5c
 	void		(*UnbindTexture)(SharedTexture *pTexture);						// +0x60
-	int			(*QueryDeletePalette)(DEPalette *pPalette);						// +0x64
+	int			(*QueryDeletePalette)(DEPalette_t *pPalette);						// +0x64
 	int			(*SetMasterPalette)(SharedTexture *pTexture);					// +0x68
-	RenderContext *(*CreateContext)(RenderContextInit *pInit);					// +0x6c
-	void		(*DeleteContext)(RenderContext *pContext);						// +0x70
+	RenderContext_t *(*CreateContext)(RenderContextInit_t *pInit);					// +0x6c
+	void		(*DeleteContext)(RenderContext_t *pContext);						// +0x70
 	void		(*Clear)(LTRect *pRect, uint32 flags);							// +0x74
 	int			(*Start3D)();													// +0x78
 	int			(*End3D)();														// +0x7c
@@ -84,7 +84,7 @@ struct RenderStruct
 	int			(*StartOptimized2D)();											// +0x84
 	void		(*EndOptimized2D)();											// +0x88
 	DBOOL		(*IsInOptimized2D)();											// +0x8c
-	int			(*RenderScene)(SceneDesc *pScene);								// +0x90
+	int			(*RenderScene)(SceneDesc_t *pScene);								// +0x90
 	void		(*RenderCommand)(int nArgs, char **ppArgs);						// +0x94
 	void		*(*GetHook)(char *pName);										// +0x98
 	void		(*SwapBuffers)();												// +0x9c
@@ -155,7 +155,7 @@ struct OursModelHookData
     uint32 objectFlags;    // +0x08
     DVector *lightAdd;     // +0x0c
 };
-extern OursModelHookData ours_ModelHookData;
+extern OursModelHookData g_ModelHookData;
 
 struct D3DDeviceCaps
 {
@@ -177,7 +177,7 @@ struct D3DDeviceCaps
 };
 extern D3DDeviceCaps g_DeviceCaps;
 
-struct ViewBoxDef
+struct ViewBoxDef_t
 {
     DVector m_COP;
     float m_WindowSize[2];
@@ -185,7 +185,7 @@ struct ViewBoxDef
 };
 struct ViewParams
 {
-    ViewBoxDef m_ViewBox;                     // +0x000
+    ViewBoxDef_t m_ViewBox;                     // +0x000
     int m_Rect[4];                             // +0x01c
     float m_fScreenMinX, m_fScreenMaxX;        // +0x02c
     float m_fScreenMinY, m_fScreenMaxY;        // +0x034

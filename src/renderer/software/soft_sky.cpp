@@ -27,7 +27,7 @@ ViewParams g_SkyViewParams;                   // B2 soft RVA 0x3bc10; OURS label
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names; B2 soft 0x3bc00..0x3bc0c.
 
 extern int r_CalcSkyExtents();               // Shogo Linux r_CalcSkyExtents__Fv; B2 soft 0x5ed0.
-extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
+extern int r_InitFrustrum2(ViewParams *, ViewBoxDef_t *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 
 // OURS: the Windows function's two pointer fields form the circular sentinel reset by InitSkyClipperPolies.
@@ -49,7 +49,7 @@ void r_DrawSky()
     float rcpWidth, rcpHeight;
     float left, top;
     float xMin, yMin, xMax, yMax;
-    ViewBoxDef skyBox;
+    ViewBoxDef_t skyBox;
 
     if (!g_CV_DrawSky)
         return;
@@ -86,5 +86,5 @@ void r_DrawSky()
     r_InitFrustrum2(&g_SkyViewParams, &skyBox,
                     g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY,
                     &g_ViewParams.m_SkyViewPos, &((SkySceneDescView *)g_pSceneDesc)->m_Rotation, &scale);
-    ours_DrawSkyObjects();
+    r_DrawSkyObjects();
 }

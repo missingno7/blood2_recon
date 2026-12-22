@@ -45,9 +45,9 @@ extern int				g_bUseMMX, g_bUseRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: t
 #ifdef RENDERER_D3D
 // BINARY_GUIDED: the six D3D cache flags are owned by d3d_extra_consolevars
 // and d3d_draw. The last reset is the frame sequence in common_draw.
-extern int ours_FilterCacheValid52b14, ours_DitherCacheValid52b1c;
-extern int ours_MipmapBiasCacheValid52b24, ours_FogCacheValid52b40, ours_GammaCacheValid52b48;
-extern int g_bWarbleScaleInitted, g_FrameSequenceCounter;
+extern int g_bBilinearInitted, g_bDitherInitted;
+extern int g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted;
+extern int g_bWarbleScaleInitted, g_nFramesDrawn;
 #else
 extern int				g_FrameStat0, g_FrameStat1, g_FrameStat2, g_FrameStat3, g_FrameStat4, g_FrameStat5, g_FrameStat6;
 #endif
@@ -56,7 +56,7 @@ extern LPDIRECTDRAWCLIPPER	g_pClipper;
 int		d3d_EnumerateDevices();				// 0x10036160 (device enumeration unit)
 void	d3d_FreeDevice();					// 0x1001ced0 (d3d_init)
 void	d3d_TermDevice();					// 0x1001cf90 (d3d_init)
-int		d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit *pInit);	// 0x1001d210 (d3d_init)
+int		d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit);	// 0x1001d210 (d3d_init)
 int		d3d_InitFrameStuff();				// 0x1001d180 (d3d_init)
 int		d3d_IsNullRenderOn();
 
@@ -203,7 +203,7 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 // OURS: In D3D the empty-name edge goes directly to the fallback scan. ICL then
 // emits the selected-device assignment between the failure log and that scan.
 // The original condition spelling is uncertain.
-int d3d_Init(RenderStructInit *pInit)
+int d3d_Init(RenderStructInit_t *pInit)
 {
 	char *pWindowed;
 	D3DDeviceNode *pDevice;
@@ -212,8 +212,8 @@ int d3d_Init(RenderStructInit *pInit)
 	D3DDeviceNode *pTest;
 	char *pName;
 
-	d3d_CreateConsoleVariables();
-	d3d_ReadConsoleVariables();
+	r_CreateConsoleVariables();
+	r_ReadConsoleVariables();
 
 	pWindowed = g_pStruct->GetVarValueString(g_pStruct->GetConsoleVar("windowed"));
 	g_bRunWindowed = pWindowed ? (atoi(pWindowed) == 1) : 0;
@@ -309,8 +309,8 @@ Found:
 	AddDebugMessage(0, "Using Direct3D Device %s", pDevice->m_Name);
 
 #ifdef RENDERER_D3D
-	ours_FilterCacheValid52b14 = ours_DitherCacheValid52b1c = ours_MipmapBiasCacheValid52b24 =
-		ours_FogCacheValid52b40 = ours_GammaCacheValid52b48 = g_bWarbleScaleInitted = g_FrameSequenceCounter = 0;
+	g_bBilinearInitted = g_bDitherInitted = g_bMipmapBiasInitted =
+		g_bFogInitted = g_bGammaInitted = g_bWarbleScaleInitted = g_nFramesDrawn = 0;
 #else
 	g_FrameStat0 = g_FrameStat1 = g_FrameStat2 = g_FrameStat3 = g_FrameStat4 = g_FrameStat5 = g_FrameStat6 = 0;
 #endif
@@ -458,7 +458,7 @@ extern "C" __declspec(dllexport) void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->MakeScreenShot = d3d_MakeScreenShot;
 	pStruct->QueryDeletePalette = d3d_QueryDeletePalette;
 	pStruct->SetSoftSky = d3d_SetSoftSky;
-	pStruct->ReadConsoleVariables = d3d_ReadConsoleVariables;
+	pStruct->ReadConsoleVariables = r_ReadConsoleVariables;
 	pStruct->BlitToScreen = d3d_BlitToScreen;
 }
 

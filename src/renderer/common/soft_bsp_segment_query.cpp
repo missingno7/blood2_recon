@@ -7,23 +7,23 @@
 // OURS state names; native stack record is 32 bytes, 400 entries.
 struct OursSegmentWalkFrame
 {
-    Node *deferredSide;
-    Node *splitNode;
+    Node_t *deferredSide;
+    Node_t *splitNode;
     DVector splitPoint;
     DVector oldEnd;
 };
 
-Node *ours_QueryWorldNode_00c390(Node *rootNode,
+Node_t *IntersectLine(Node_t *rootNode,
                                DVector *objectPos,
                                DVector *queryPos,
                                DVector *hitPoint,
                                OursModelPlaneHit *hitPlane,
-                               void (*visitNode)(Node *))
+                               void (*visitNode)(Node_t *))
 {
     OursSegmentWalkFrame deferred[400];
     OursSegmentWalkFrame *frame = deferred;
-    Node *lastCrossing = 0;
-    Node *node = rootNode;
+    Node_t *lastCrossing = 0;
+    Node_t *node = rootNode;
     DVector start;
     DVector end;
     VEC_COPY(start, *objectPos);

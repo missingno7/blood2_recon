@@ -24,8 +24,8 @@
 // .data1 0x10058e50..): the discarded copies of the header inlines (Mat_Identity 0x2a180 kept, the sphere test 0x2a1c0
 // kept, d3d_SetupTransformation, the six clippers, ProjectVertexToScreen), d3d_PolyGridPreFrame, d3d_ProcessPolyGrid,
 // d3d_DrawSolidPolyGrids, r_DrawPolyGrid (stack entry 0x2a360, register body 0x2a36c), its three static helpers
-// 0x2c850/0x2c990/0x2cad0, d3d_TransformSpriteVerts 0x2cbd0, d3d_DrawTranslucentPolyGrids, d3d_PolyGridTerm,
-// d3d_PolyGridInit. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
+// 0x2c850/0x2c990/0x2cad0, d3d_TransformSpriteVerts 0x2cbd0, d3d_DrawTranslucentPolyGrids, r_TermPolyGridDraw,
+// r_InitPolyGridDraw. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
 // .bss 0x10053700/0x1005370c just below this unit's statics) and d3d_TransformSpriteVerts (drawsprite.cpp part 3).
 
 struct PolyGrid_t;
@@ -131,7 +131,7 @@ inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes,
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Tex;
+    RTexture_t *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
@@ -191,15 +191,15 @@ inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
 // The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
 // texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
 
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
-    RTexture *pCur;
+    RTexture_t *pCur;
     for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
 }
-inline void r_SetCurrentTexture(RTexture *pTexture)
+inline void r_SetCurrentTexture(RTexture_t *pTexture)
 {
     g_pBoundTextures[pTexture->m_Stage]=pTexture;
     if(pTexture->m_FrameCode!=g_CurFrameCode)
@@ -218,7 +218,7 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
     if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
@@ -229,7 +229,7 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
         pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            RTexture_t *pNew=d3d_LoadTexture(pShared,stage,1);
             if(!pNew)
                 return 0;
             pNew->m_pNext=pTexture->m_pNext;
@@ -774,14 +774,14 @@ void d3d_DrawTranslucentPolyGrids()
 
 // OURS names for ObjectHandler row7; B2 init2cd40/23,term2cd00/53.
 // This source records lifetime/effects, not native individual zero-store order.
-void d3d_PolyGridInit()
+void r_InitPolyGridDraw()
 {
     g_pPolyGridVertices = 0;
     g_PolyGridVertexCapacity = 0;
     g_pPolyGridIndices = 0;
     g_PolyGridIndexCapacity = 0;
 }
-void d3d_PolyGridTerm()
+void r_TermPolyGridDraw()
 {
     dfree(g_pPolyGridVertices);
     dfree(g_pPolyGridIndices);

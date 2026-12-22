@@ -49,7 +49,7 @@ typedef char OursModelDebugObject_BoundsOffset[
 #ifdef D3D_SDK242
 // SDK 0x2497c and r_DrawPolyGrid at 0x2849d call this same inline copy
 // at 0x248a0. The r_EndDrawWorld call at 0x190dd goes to 0x18b10.
-struct RTexture;
+struct RTexture_t;
 inline void r_DisableTexture()
 {
     if (g_pBoundTextures[g_NormalTextureStage])
@@ -137,7 +137,7 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
 // the eight perimeter edges, the four vertical edges, and state transitions.
 // Retail keeps the perimeter helper calls and expands the vertical edge.
 // SDK retains its previously reconstructed source shape.
-void ours_DrawDebugModelBounds_269b0()
+void r_DrawModelBox()
 {
     OursModelDebugObjectView *object;
     OursModelBoundsRecord *bounds;
@@ -149,7 +149,7 @@ void ours_DrawDebugModelBounds_269b0()
 #else
     d3d_DisableTexture();
 #endif
-    object = (OursModelDebugObjectView *)ours_ModelCurrentObject;
+    object = (OursModelDebugObjectView *)g_pInstance;
     if(object->m_pBounds)
     {
     bounds = object->m_pBounds;

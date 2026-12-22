@@ -1,4 +1,4 @@
-// The LT1 particle-system unit: B2 d3d.ren 0x0aef0..0x0c376 (d3d_DrawParticleSystem 0xaef0, its batch helper
+// The LT1 particle-system unit: B2 d3d.ren 0x0aef0..0x0c376 (r_DrawParticleSystem 0xaef0, its batch helper
 // 0xbd00); SDK 24.2a 0xc6c0..0xddcb (driver 0xc6f0, batch 0xd720). B2.0 is raw-byte identical to B2.1.
 // BINARY_GUIDED, with the Talon batch shape (AVP2-Reconstructed FUN_10008ce0 / FUN_10009370) and the Jupiter
 // d3d_DrawParticles batching as SIBLING_SOURCE_GUIDED evidence. Type, global and helper names are OURS unless cited.
@@ -25,17 +25,17 @@
 #include "Dynarray.h"
 
 struct LTObject;
-struct WorldBsp;
-struct Node;
+struct WorldBsp_t;
+struct Node_t;
 struct SharedTexture;
-struct RTexture;
+struct RTexture_t;
 #include "lt1_particle.h"
 #include "lt1_segment_query.h"
 
 // Measured subset of common_draw.cpp's ViewParams (the view matrices named as there).
 
-// Partial views of the scene description (the Talon SceneDesc tick field), the bound texture (layouts from
-// d3d_texture.cpp: 2.1 RTexture +0x18 points to itself, the SDK one to its cache node) and the world tree root.
+// Partial views of the scene description (the Talon SceneDesc_t tick field), the bound texture (layouts from
+// d3d_texture.cpp: 2.1 RTexture_t +0x18 points to itself, the SDK one to its cache node) and the world tree root.
 #ifdef D3D_SDK242
 // Same SDK node and texture as d3d_polygrid_queues.cpp. The particle path reads
 // back the node at texture +0x18 for its width and height (node +0xc/+0xe).
@@ -48,10 +48,10 @@ typedef char OursParticleViewOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char OursParticleDeviceMatrixOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
 typedef char OursParticleVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char OursParticleSceneTicksOffset[(offsetof(LMSceneDesc,m_pTicks_Render_ParticleSystems)==0x14)?1:-1];
-typedef char OursParticleTextureNodeOffset[(offsetof(RTexture,m_pData)==0x18)?1:-1];
-typedef char OursParticleRootOffset[(offsetof(WorldBsp,m_pDrawRoot)==0x44)?1:-1];
+typedef char OursParticleTextureNodeOffset[(offsetof(RTexture_t,m_pData)==0x18)?1:-1];
+typedef char OursParticleRootOffset[(offsetof(WorldBsp_t,m_pDrawRoot)==0x44)?1:-1];
 
-extern DVector g_FrameLightScaleNormalized;
+extern DVector g_GlobalLightScaleOver255;
 extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
 
 #ifdef D3D_SDK242
@@ -59,7 +59,7 @@ extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
     RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture *pTexture = &pNode->m_Tex;
+    RTexture_t *pTexture = &pNode->m_Tex;
     g_pBoundTextures[stage]=pTexture;
     if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
     {
@@ -75,7 +75,7 @@ inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 }
 
 // OURS name, same bind as 0x248f0. Here the node comparison, load on cache
-// miss (0xc733) and stage update all expand into d3d_DrawParticleSystem.
+// miss (0xc733) and stage update all expand into r_DrawParticleSystem.
 inline int r_BindSpriteTexture(SharedTexture *pShared)
 {
     if(pShared->m_pRenderData)
@@ -93,8 +93,8 @@ inline int r_BindSpriteTexture(SharedTexture *pShared)
 #include "r_object_transform.h"
 
 // OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).
-float ours_ParticleUMin, ours_ParticleVMin;
-float ours_ParticleUMax, ours_ParticleVMax;
+float g_ParticleLeft, g_ParticleTop;
+float g_ParticleRight, g_ParticleBottom;
 float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
 
 // The batch helper (B2 0xbd00): mode 1 transforms, culls and clips up to count screen-aligned quads and draws them;
@@ -102,8 +102,8 @@ float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
 // MatVMul_InPlace_H inlines, sizes every quad from the system radius and has no per-particle size or alpha.
 // Returns the particle after the last one walked. The clips interpolate as t * range + base (the operand order
 // that reproduces the native x87 stack order in both images).
-static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
-    OursParticle *pParticle, uint32 nCount, DMatrix *pMat,
+static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
+    PSParticle_t *pParticle, uint32 nCount, DMatrix *pMat,
     int nMode, float fRadius)
 {
     TLVertex aVerts[128*4];
@@ -119,10 +119,10 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
     vColor.y = (float)object->colorRGBA[1] * ours_ParticleSceneGreen;
     vColor.z = (float)object->colorRGBA[2] * ours_ParticleSceneBlue;
     dwAlpha = (uint32)object->colorRGBA[3] << 24;
-    uMin = ours_ParticleUMin;
-    vMin = ours_ParticleVMin;
-    uMax = ours_ParticleUMax;
-    vMax = ours_ParticleVMax;
+    uMin = g_ParticleLeft;
+    vMin = g_ParticleTop;
+    uMax = g_ParticleRight;
+    vMax = g_ParticleBottom;
     fSizeScale = fRadius * g_ViewParams.m_fFovXScale * (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
 
     if (nMode == 1)
@@ -197,9 +197,9 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
 
 // Draws a system's particles through the batch helper, 128 at a time (the remainder last). Inlined into both
 // driver passes (Jupiter d3d_DrawParticles shape).
-static void ours_DrawParticles(OursParticleSystemView *pSystem, DMatrix *pMat, int nMode, float fRadius)
+static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode, float fRadius)
 {
-    OursParticle *pParticle;
+    PSParticle_t *pParticle;
     int nBatches, nRest;
     int i;
 
@@ -207,21 +207,21 @@ static void ours_DrawParticles(OursParticleSystemView *pSystem, DMatrix *pMat, i
     nRest = pSystem->particleCount - nBatches * 128;
     pParticle = pSystem->firstParticle;
     for (i = 0; i < nBatches; i++)
-        pParticle = ours_DrawParticleBatch(pSystem, pParticle, 128, pMat, nMode, fRadius);
+        pParticle = r_DrawParticleBatch(pSystem, pParticle, 128, pMat, nMode, fRadius);
     if (nRest)
-        ours_DrawParticleBatch(pSystem, pParticle, nRest, pMat, nMode, fRadius);
+        r_DrawParticleBatch(pSystem, pParticle, nRest, pMat, nMode, fRadius);
 }
 
 // B2 d3d.ren 0x0aef0. Binds the system texture (the texture-inset UVs), or unbinds the stage (the d3d_DisableTexture
 // body, inline here as in the other draw units) and zeroes them; draws the particles lit by the frame light scale;
 // with flag 2 also projects them along world Y onto the polygon plane found up to 200 units below the system and
 // draws that shadow in mode 2 (radius 1, black). The texture pointer is held in a local (native reads it once).
-void d3d_DrawParticleSystem(LTObject *objectTag)
+void r_DrawParticleSystem(LTObject *objectTag)
 {
     CountAdder cTimer(g_pSceneDesc->m_pTicks_Render_ParticleSystems);
-    OursParticleSystemView *pSystem = (OursParticleSystemView *)objectTag;
+    ParticleSystem_t *pSystem = (ParticleSystem_t *)objectTag;
     SharedTexture *pSharedTexture;
-    RTexture *pTexture;
+    RTexture_t *pTexture;
     DMatrix mProjection;
     DMatrix mObject;
     DVector vPos;
@@ -239,22 +239,22 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
 #endif
     {
 #ifdef D3D_SDK242
-        ours_ParticleUMin = g_NormalTextureUScale * 2.0f;
+        g_ParticleLeft = g_NormalTextureUScale * 2.0f;
         pTexture = g_pBoundTextures[g_NormalTextureStage];
-        ours_ParticleUMax = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_NormalTextureUScale;
-        ours_ParticleVMin = g_NormalTextureVScale * 2.0f;
-        ours_ParticleVMax = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_NormalTextureVScale;
+        g_ParticleRight = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_NormalTextureUScale;
+        g_ParticleTop = g_NormalTextureVScale * 2.0f;
+        g_ParticleBottom = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_NormalTextureVScale;
 #else
-        ours_ParticleUMin = g_TextureUVScale[0][0] * 2.0f;
+        g_ParticleLeft = g_TextureUVScale[0][0] * 2.0f;
         pTexture = g_pBoundTextures[g_NormalTextureStage];
-        ours_ParticleUMax = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_TextureUVScale[0][0];
-        ours_ParticleVMin = g_TextureUVScale[0][1] * 2.0f;
-        ours_ParticleVMax = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_TextureUVScale[0][1];
+        g_ParticleRight = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Width - 2.0f) * g_TextureUVScale[0][0];
+        g_ParticleTop = g_TextureUVScale[0][1] * 2.0f;
+        g_ParticleBottom = ((float)(uint32)((RTextureNode *)pTexture->m_pData)->m_Height - 2.0f) * g_TextureUVScale[0][1];
 #endif
     }
     else
     {
-        ours_ParticleUMin = ours_ParticleVMin = ours_ParticleUMax = ours_ParticleVMax = 0.0f;
+        g_ParticleLeft = g_ParticleTop = g_ParticleRight = g_ParticleBottom = 0.0f;
         if (g_pBoundTextures[g_NormalTextureStage])
         {
             g_pD3DDevice->SetTexture(0, 0);
@@ -266,18 +266,18 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
     MatMul(&mFull, &g_ViewParams.m_mView, &mObject);
 
     vPos = pSystem->position;
-    ours_ParticleSceneRed = g_FrameLightScaleNormalized.x;
-    ours_ParticleSceneGreen = g_FrameLightScaleNormalized.y;
-    ours_ParticleSceneBlue = g_FrameLightScaleNormalized.z;
+    ours_ParticleSceneRed = g_GlobalLightScaleOver255.x;
+    ours_ParticleSceneGreen = g_GlobalLightScaleOver255.y;
+    ours_ParticleSceneBlue = g_GlobalLightScaleOver255.z;
 
-    ours_DrawParticles(pSystem, &mFull, 1, pSystem->particleRadius);
+    r_DrawParticles(pSystem, &mFull, 1, pSystem->particleRadius);
 
     if (pSystem->particleFlags & 2)
     {
         vTo.x = vPos.x;
         vTo.y = vPos.y - 200.0f;
         vTo.z = vPos.z;
-        if (ours_QueryWorldNode_00c390(g_pWorldBsp->m_pDrawRoot, &vPos, &vTo, &vHit,
+        if (IntersectLine(g_pWorldBsp->m_pDrawRoot, &vPos, &vTo, &vHit,
                 (OursModelPlaneHit *)&plane, 0))
         {
             // Project along world Y onto n.p = d: (n.y * I) - (0,1,0,0) * (n.x, n.y, n.z, -d).
@@ -291,7 +291,7 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
             MatMul(&mTemp, &g_ViewParams.m_mView, &mProjection);
             MatMul(&mProjection, &mTemp, &mObject);
 
-            ours_DrawParticles(pSystem, &mProjection, 2, 1.0f);
+            r_DrawParticles(pSystem, &mProjection, 2, 1.0f);
         }
     }
 }

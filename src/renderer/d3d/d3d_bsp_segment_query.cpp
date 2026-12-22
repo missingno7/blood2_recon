@@ -1,6 +1,6 @@
 // Reconstructed ordinary source for B2 d3d.ren 0xc390 and SDK 24.2a 0xdde0.
-// OURS: function and local names. Node/DVector/DPlane layouts come from the
-// verified engine header; visitor is an ordinary void(Node*) callback.
+// OURS: function and local names. Node_t/DVector/DPlane layouts come from the
+// verified engine header; visitor is an ordinary void(Node_t*) callback.
 #include "r_slots.h"
 #include "d3d_texture.h"
 #include "r_frame.h"
@@ -14,23 +14,23 @@ OursModelPlaneHit::OursModelPlaneHit()
 // OURS state names; native stack record is 32 bytes, 400 entries.
 struct OursSegmentWalkFrame
 {
-    Node *deferredSide;
-    Node *splitNode;
+    Node_t *deferredSide;
+    Node_t *splitNode;
     DVector splitPoint;
     DVector oldEnd;
 };
 
-Node *ours_QueryWorldNode_00c390(Node *rootNode,
+Node_t *IntersectLine(Node_t *rootNode,
                                DVector *objectPos,
                                DVector *queryPos,
                                DVector *hitPoint,
                                OursModelPlaneHit *hitPlane,
-                               void (*visitNode)(Node *))
+                               void (*visitNode)(Node_t *))
 {
     OursSegmentWalkFrame deferred[400];
     OursSegmentWalkFrame *frame = deferred;
-    Node *lastCrossing = 0;
-    Node *node = rootNode;
+    Node_t *lastCrossing = 0;
+    Node_t *node = rootNode;
     DVector start;
     DVector end;
     VEC_COPY(start, *objectPos);
@@ -102,7 +102,7 @@ Node *ours_QueryWorldNode_00c390(Node *rootNode,
 // r_BindCachedLightmap (B2 0xc6c0) is the last function of this unit: it is called with
 // stack arguments from three other units (0xcc44, 0xe08e, 0x394dd) and has no -Qip
 // register entry. The cached page view: byte count +8, frame code +0xc, texture +0x14.
-struct RTexture;
+struct RTexture_t;
 struct CachedLightmapPage
 {
     uint32 m_Unknown00[2];
@@ -112,13 +112,13 @@ struct CachedLightmapPage
     LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
 };
 
-int r_BindCachedLightmap(WorldPoly *pPoly)
+int r_BindCachedLightmap(WorldPoly_t *pPoly)
 {
     CachedLightmapPage *pPage = *(CachedLightmapPage **)((uint8 *)pPoly + 0x2c);
 
     if(!pPage)
         return 0;
-    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+    if((RTexture_t *)pPage == g_pBoundTextures[g_LightmapTextureStage])
         return 1;
 
     if(pPage->m_FrameCode != g_CurFrameCode)
@@ -127,6 +127,6 @@ int r_BindCachedLightmap(WorldPoly *pPoly)
         pPage->m_FrameCode = g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture_t *)pPage;
     return 1;
 }

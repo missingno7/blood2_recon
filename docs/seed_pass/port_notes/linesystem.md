@@ -2,7 +2,7 @@
 
 **Native:**
 - queue `d3d_ProcessLineSystem` 0x247c0 and `d3d_LineSystemPreFrame` 0x247b0 (**strict**);
-- `d3d_DrawLineSystems` 0x24830;
+- `r_DrawLineSystems` 0x24830;
 - per-system body 0x24930 (5,955 B).
 
 **Source:** `recon/renderer/d3d/d3d_line_systems.cpp` (written-unproven). The claims below were spot-checked
@@ -45,7 +45,7 @@ against native. Layout: `docs/seed_pass/renderer_port_abi.md` 4.8.
 - a = round(segment alpha × object alpha) (native reads byte +0x33 at 0x249a5).
 - Untextured.
 
-## Render state (strict `d3d_DrawLineSystems` 0x24830)
+## Render state (strict `r_DrawLineSystems` 0x24830)
 - Before the list:
   - if a texture is bound on the normal stage, `SetTexture(stage, NULL)`;
   - if FogEnable, `FOGENABLE = FALSE` (state 0x1c).
