@@ -175,7 +175,7 @@ Parked with evidence (next experiments in the rules named):
 * effects Rotate_Init (>= 11 symbols before it), model_GenerateGeometry (24..39 before line ~1000),
   gr_SetupTransformation (1 symbol), internal_Pow / CheckIntersectOnMovement (count-unreachable: source form),
   CSoundMgr ctor (CPacket header family), w_DoLightLookup (best private 839 -> 539 / 1174 -> 959),
-  ic_ReadCompressWorldPosition (x87), ours_InterpolateAnimNodesRecursive (VC5-CPP-06 atexit stubs).
+  ic_ReadCompressWorldPosition (x87), model_RecurseAndCreateTransforms (VC5-CPP-06 atexit stubs).
 
 ## Compiler study: how c2.exe decides (2026-10-18)
 

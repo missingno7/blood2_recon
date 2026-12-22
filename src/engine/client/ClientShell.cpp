@@ -132,8 +132,8 @@ extern LeechDef g_ClientModelLeechDef;		// Client.exe 0x486008 = {ModelInheritDe
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
 
-inline DVector* om_ObjectCenter(DObject *pObj)	{return g_ObjectTypeFns[pObj->m_ObjectType].m_CenterFn(pObj);}
-inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectTypeFns[pObj->m_ObjectType].m_RadiusFn(pObj);}
+inline DVector* om_ObjectCenter(DObject *pObj)	{return g_ObjectInfos[pObj->m_ObjectType].m_CenterFn(pObj);}
+inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectInfos[pObj->m_ObjectType].m_RadiusFn(pObj);}
 
 // The renderer's context functions (OURS: names; AVP2 g_Render.CreateContext / DeleteContext).
 typedef struct RenderContextInit_t

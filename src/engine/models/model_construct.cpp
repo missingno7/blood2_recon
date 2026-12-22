@@ -154,7 +154,7 @@ static void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStre
     pStream->Read(&pNode->ours_data10[0], 0x0c);
     pStream->ReadString(name, sizeof(name));
     pNode->m_pName = model_AddToStringList(pModel, name);
-    pStream->Read(&pNode->ours_word2c, 2);
+    pStream->Read(&pNode->m_NodeIndex, 2);
     pStream->Read(&pNode->m_Flags, 1);
     pStream->Read(&pNode->ours_wordCount24, 4);
     pNode->ours_wordArray20 = (WORD *)dalloc(pNode->ours_wordCount24 * 2);
@@ -242,11 +242,11 @@ static void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
         // OURS: key address read through the pRecord parameter (not the local animation);
         // measured operand order for Server.dll 0x1424d and Client.exe 0x36d60.
         keys = &((ModelLoadAnimationView *)pRecord)->m_pKeyFrames[i];
-        pStream->Read(&keys->ours_time00, 4);
+        pStream->Read(&keys->m_Time, 4);
         pStream->Read(&keys->m_MinBounds, 12);
         pStream->Read(&keys->m_MaxBounds, 12);
         pStream->ReadString(name, sizeof(name));
-        keys->ours_string1c = model_AddToStringList(pModel, name);
+        keys->m_pString = model_AddToStringList(pModel, name);
         keys->ours_type20 = 0;
         // Native code leaves +21..+2b as returned by dalloc.
     }
@@ -264,8 +264,8 @@ static void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
     // null parent is stored at AnimNode+0x2c. The first helper parameter is
     // the owning Model and is also passed unchanged by this source rendition.
     model_LoadAnimNode_36f60(pModel, animation,
-        (AnimNodeAnimationView *)((char *)animation + 0x40), 0,
-        (ModelNodeAnimationView *)((char *)pModel + 0x48), pStream);
+        (AnimNodeAnimationView *)((ModelLoadAnimationView *)pRecord)->ours_root40, 0,
+        (ModelNodeAnimationView *)((ModelLoadView *)pModel)->m_RootNode, pStream);
 }
 
 // OURS: Shogo model_SeekToSection identity is medium confidence. The scan
@@ -476,12 +476,12 @@ void model_Destroy(Model *pModel)
     ModelLoadView *p = (ModelLoadView *)pModel;
     ModelStringNodeCleanupView *stringNode, *nextStringNode;
 
-    nexus_Term(&p->ours_nexus34);
+    nexus_Term(&p->m_Nexus);
     for (i = 0; i < p->m_AnimationCount; ++i)
         // OURS: animation base read through the pModel parameter; measured operand order for
         // Server.dll 0x1462f and Client.exe 0x37220.
         model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->m_pAnimations[i]);
-    model_ReleaseNestedStorage((ModelCleanupView *)((char *)pModel + 0x48));
+    model_ReleaseNestedStorage((ModelCleanupView *)((ModelLoadView *)pModel)->m_RootNode);
 
     stringNode = (ModelStringNodeCleanupView *)p->ours_stringsd4;
     while (stringNode) {
@@ -494,7 +494,7 @@ void model_Destroy(Model *pModel)
     if (p->ours_uvsa8) dfree(p->ours_uvsa8);
     if (p->ours_workac) dfree(p->ours_workac);
     if (p->m_pVertices) dfree(p->m_pVertices);
-    if (p->ours_nodes80) dfree(p->ours_nodes80);
+    if (p->m_FlatNodeList) dfree(p->m_FlatNodeList);
     if (p->ours_flaggedNodes88) dfree(p->ours_flaggedNodes88);
     if (p->ours_trianglesa4) dfree(p->ours_trianglesa4);
     if (p->m_pMatrices) dfree(p->m_pMatrices);
@@ -588,8 +588,8 @@ static void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
                         ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    *(unsigned short *)((unsigned char *)node + 0x2c) = (unsigned short)*index;
-    ((ModelFlaggedNodeView **)owner->m_pAllNodes)[*index] = node;
+    ((OursModelNode38 *)node)->m_NodeIndex = (unsigned short)*index;
+    ((ModelFlaggedNodeView **)owner->m_FlatNodeList)[*index] = node;
     ++*index;
 
     i = 0;
@@ -660,21 +660,21 @@ void model_BuildAllNodeArray(Model *pModel)
     unsigned long size;
     unsigned long index;
 
-    if (owner->m_pAllNodes) {
-        dfree(owner->m_pAllNodes);
-        owner->m_pAllNodes = 0;
+    if (owner->m_FlatNodeList) {
+        dfree(owner->m_FlatNodeList);
+        owner->m_FlatNodeList = 0;
     }
     owner->m_AllNodeCount =
         model_CountFlaggedNodes(&owner->m_RootNode, 0);
     size = owner->m_AllNodeCount * 4;
-    owner->m_pAllNodes = dalloc(size);
+    owner->m_FlatNodeList = dalloc(size);
     owner->ours_allocation10 += size;
     index = 0;
     model_FillAllNodes(owner, &owner->m_RootNode, &index);
-    *(unsigned long *)((unsigned char *)pModel + 0x90) =
+    ((ModelLoadView *)pModel)->ours_nodeGroups90 =
         owner->m_AllNodeCount >> 2;
     if (owner->m_AllNodeCount & 3)
-        ++*(unsigned long *)((unsigned char *)pModel + 0x90);
+        ++((ModelLoadView *)pModel)->ours_nodeGroups90;
 }
 
 void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
@@ -720,7 +720,7 @@ void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableV
     animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
     model->ours_allocation14 += size;
     index = 0;
-    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((char *)animation + 0x40), &index);
+    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((ModelLoadAnimationView *)animation)->ours_root40, &index);
 }
 
 void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p)

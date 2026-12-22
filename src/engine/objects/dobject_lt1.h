@@ -18,9 +18,9 @@ public:
 
     DLink       m_WTLink;           // +0x00 [sm_ClearAutoDeactivate: m_pNext == &m_WTLink means
                                     //        'not in the world tree'] (ours; AVP2 m_Link60 plays this role)
-    BYTE        m_Unk_00C[0x18 - 0xc];
+    DLink       m_NodeLink;         // +0x0c BSP node membership (name ours).
     void        *m_pBspLinks;       // +0x18 (sm_UpdateInBspStatus: NULL = not in the BSP) (ours)
-    BYTE        m_Unk_01C[0x28 - 0x1c];
+    DLink       m_Link;             // +0x1c ObjectMgr list membership (Jupiter om_CreateObject).
     DDWORD      m_Flags;            // +0x28 (con_DisableWMPhysics: FLAG_BOXPHYSICS) (A) (engine strand)
     DDWORD      m_UserFlags;        // +0x2c (FillPacketFromInfo) (A)
     BYTE        m_ColorR;           // +0x30 (FillPacketFromInfo) (A)

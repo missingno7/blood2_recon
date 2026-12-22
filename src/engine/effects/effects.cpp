@@ -194,8 +194,8 @@ static void Warble_Term(void *pData)
 }
 
 // The native table at VA 0x487710 contains exactly these three 16-byte records.
-// Static storage/linkage and this C++ spelling follow the sibling seed, not recovered B2 source.
-static SurfaceEffectDesc g_SurfaceEffects_OURS[] = {
+// The AVP2 effects registration loop uses the same Pan, Rotate and Warble table.
+static SurfaceEffectDesc g_SurfaceEffects[] = {
     {"Pan",    InitPan,     Pan_Update,    Pan_Term},
     {"Rotate", Rotate_Init, Rotate_Update, Rotate_Term},
     {"Warble", Warble_Init, Warble_Update, Warble_Term}
@@ -206,8 +206,8 @@ static SurfaceEffectDesc g_SurfaceEffects_OURS[] = {
 void ee_InitSurfaceEffects(CClientMgr *pClientMgr)
 {
     unsigned int i;
-    for (i = 0; i < sizeof(g_SurfaceEffects_OURS) / sizeof(g_SurfaceEffects_OURS[0]); ++i)
-        cm_AddSurfaceEffect(pClientMgr, &g_SurfaceEffects_OURS[i]);
+    for (i = 0; i < sizeof(g_SurfaceEffects) / sizeof(g_SurfaceEffects[0]); ++i)
+        cm_AddSurfaceEffect(pClientMgr, &g_SurfaceEffects[i]);
 }
 
 // ee_TermSurfaceEffects (Shogo Mac ee_TermSurfaceEffects__FP10CClientMgr; AVP2 se_RemoveSurfaceEffects), native Client.exe RVA 0x23150; traverses m_pSurfaceEffects (+0xd28)

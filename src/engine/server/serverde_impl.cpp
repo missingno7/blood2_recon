@@ -3038,7 +3038,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->ours_nodeCount84)
             {
                 if(ic_FindModelNode((Model*)pNewModel,
-                    ((OursModelNode38**)pOldModel->ours_nodes80)[pCur->m_iSocket]->m_pName, &iNode))
+                    ((OursModelNode38**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
                     pCur->m_iSocket = iNode;
 			}
 		}

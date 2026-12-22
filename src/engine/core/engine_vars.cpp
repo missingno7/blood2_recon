@@ -93,8 +93,8 @@ DVector g_ConsoleModelDirAdd(0.0f, 0.0f, 0.0f);
 int g_bUpdateServer = 1;
 char g_SSFile[100] = "Screenshot";
 
-// OURS array identifier; native returns this exact descriptor table.
-DEEngineVar g_EngineVars_OURS[] = {
+// Shogo ELF GetEngineVars returns g_DEEngineVars.
+DEEngineVar g_DEEngineVars[] = {
     {"BindIP", 0, 0, 0, &g_CV_BindIP},
     {"IP", 0, 0, 0, &g_CV_IP},
     {"CacheFiles", 0, (long*)&g_CV_CacheFiles, 0, 0},
@@ -169,10 +169,10 @@ DEEngineVar g_EngineVars_OURS[] = {
 
 DEEngineVar* GetEngineVars()
 {
-    return g_EngineVars_OURS;
+    return g_DEEngineVars;
 }
 
 int GetNumEngineVars()
 {
-    return sizeof(g_EngineVars_OURS)/sizeof(g_EngineVars_OURS[0]);
+    return sizeof(g_DEEngineVars)/sizeof(g_DEEngineVars[0]);
 }

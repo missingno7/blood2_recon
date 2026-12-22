@@ -111,7 +111,7 @@ engine	g_ConsoleModelDirAdd	extern	src/engine/console/engine_vars.h	2	1
 engine	g_EmptyString	extern	src/engine/core/bdefs.h	6	3
 engine	g_IntersectLineLen	extern	src/engine/world/full_intersect_line.h	2	2
 engine	g_IntersectTicks	extern	src/engine/world/full_intersect_line.h	2	2
-engine	g_ObjectTypeFns	extern	src/engine/objects/objectmgr.h	3	2
+engine	g_ObjectInfos	extern	src/engine/objects/objectmgr.h	3	2
 engine	g_RMode	extern	src/engine/rendering/render_hooks.h	2	1
 engine	g_Render	extern	src/engine/client/clientmgr_lt1.h	9	5
 engine	g_SSFile	extern	src/engine/console/engine_vars.h	2	1

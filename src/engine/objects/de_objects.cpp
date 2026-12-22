@@ -255,7 +255,7 @@ void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 		MatVMul_InPlace_H(&mat, &pts[i]);
 
 	obj_RecurseAndAddObjectToLeaves(((WorldBspNodesView *)pWorldBsp)->m_RootNode,
-		pts, 8, (DObject *)pGrid, (DLink *)((BYTE *)pGrid + 0x164));
+		pts, 8, (DObject *)pGrid, &pGrid->m_LeafLinks);
 }
 
 
@@ -265,8 +265,8 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 	DLink *pNext;
 	LeafLink *pLink;
 
-	pCur = ((DLink *)((BYTE *)pGrid + 0x164))->m_pNext;
-	while (pCur != (DLink *)((BYTE *)pGrid + 0x164))
+	pCur = pGrid->m_LeafLinks.m_pNext;
+	while (pCur != &pGrid->m_LeafLinks)
 	{
 		pNext = pCur->m_pNext;
 		pLink = (LeafLink *)pCur->m_pData;
@@ -294,11 +294,11 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 	{
 		if (pObject->sd)
 		{
-			dl_Insert(&pNode->m_Objects, (DLink *)((BYTE *)pObject + 0x0c));
+			dl_Insert(&pNode->m_Objects, &pObject->m_NodeLink);
 		}
 		else
 		{
-			dl_Insert(pNode->m_Objects.m_pPrev, (DLink *)((BYTE *)pObject + 0x0c));
+			dl_Insert(pNode->m_Objects.m_pPrev, &pObject->m_NodeLink);
 			if (pObject->m_ObjectType == OT_POLYGRID)
 				obj_AddPolyGridToLeaves(pWorldBsp, (PolyGrid *)pObject);
 		}
@@ -319,7 +319,7 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 
 	if (pObject->m_pBspLinks)
 	{
-		pObjectLink = (DLink *)((BYTE *)pObject + 0x0c);
+		pObjectLink = &pObject->m_NodeLink;
 		dl_Remove(pObjectLink);
 		pObject->m_pBspLinks = 0;
 	}

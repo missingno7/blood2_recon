@@ -81,9 +81,10 @@ public:
 #include "concommand.h"
 typedef struct ObjectMgr_t
 {
-    BYTE        m_Unk_000[0x44];
+    DLink       m_InternalLink;
+    StructBank  m_ParticleBank, m_LineBank;
     StructBank  m_AttachmentBank;               // +0x44 [shellnet UnpackObjectChange: inline om_RemoveAttachments] (A)
-    BYTE        m_Unk_060[0x178 - 0x60];
+    StructBank  m_ObjectBanks[NUM_OBJECTTYPES];
     DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;

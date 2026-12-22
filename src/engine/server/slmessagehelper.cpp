@@ -12,9 +12,6 @@
 #include "servermgr_lt1.h"
 #include "shellbind.h"
 
-// The object's serialize ID (save games): DObject +0x6a (ReadObjectFL / WriteObject) (ours: name).
-#define OBJ_SERIALIZEID(pObj)   (*(D_WORD*)((DBYTE*)(pObj) + 0x6a))
-
 // CPacket::m_ErrorFlags bit 0: the message is being saved / loaded (object references go by
 // serialize ID instead of object ID). Name ours.
 #define PACKETFLAG_SAVING       1
@@ -50,7 +47,7 @@ DRESULT SLMessageHelper::ReadObjectFL(LMessageImpl *pMsg, DObject* &hObj)
                 for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)
                 {
                     pObj = (DObject*)pCur->m_pData;
-                    if(OBJ_SERIALIZEID(pObj) == id)
+                    if(pObj->m_SerializeID == id)
                     {
                         hObj = pObj;
                         break;
@@ -77,7 +74,7 @@ DRESULT SLMessageHelper::WriteObject(LMessageImpl *pMsg, DObject *hObj)
     if(pMsg->m_pPacket->m_ErrorFlags & PACKETFLAG_SAVING)
     {
         if(hObj)
-            pMsg->m_pPacket->WriteType(OBJ_SERIALIZEID(hObj));
+            pMsg->m_pPacket->WriteType(hObj->m_SerializeID);
         else
             pMsg->m_pPacket->WriteType((D_WORD)0xFFFF);
     }

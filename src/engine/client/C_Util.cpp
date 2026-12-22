@@ -146,14 +146,12 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 // ancestry and read-only Client.exe 2.1 bodies. Private view and field names are OURS.
 #include "sprite_lt1.h"
 #include "client_de.h"
+#include "surface_effect_lt1.h"
 #include "struct_bank.h"
 #include "moveobject.h"
 #include <string.h>
 #include <stddef.h>
 
-struct SurfaceEffectReg_OURS {
-    void *m_Init,*m_Update,*m_Term; SurfaceEffectReg_OURS *m_pNext; char m_Name[1];
-};
 struct CUtilSpriteAnimView_OURS {
     BYTE m_Unk00[0x20]; SpriteEntry_t *m_pFrames; DDWORD m_nFrames;
     BYTE m_Unk28[0x3c-0x28];
@@ -180,7 +178,7 @@ struct CUtilWorldView_OURS {
     WorldData **m_pWorldModels; DDWORD m_nWorldModels;
 };
 struct CUtilSurfaceView_OURS { BYTE m_Unk00[0x48]; SharedTexture *m_pTexture; BYTE m_Unk4C[0x5c-0x4c]; };
-extern ObjectTypeFns g_ObjectTypeFns[10]; // Existing ObjectMgr native callback table identity.
+extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback table identity.
 struct CUtilRenderView_OURS {
     BYTE m_Unk00[0x3c]; BOOL m_bInitted; BYTE m_Unk40[0xdc-0x40];
     SharedTexture *m_pEnvMap; struct Pan { SharedTexture *m_pTexture; BYTE m_Unk04[0x10]; } m_Pans[2];
@@ -294,10 +292,10 @@ void cm_UpdateLineSystems(CClientMgr *pMgr)
 }
 DRESULT cm_AddSurfaceEffect(CClientMgr *pMgr,SurfaceEffectDesc *pDesc)
 {
-    SurfaceEffectReg_OURS *e=(SurfaceEffectReg_OURS *)dalloc(strlen(pDesc->m_pName)+sizeof(SurfaceEffectReg_OURS));
+    SurfaceEffectReg *e=(SurfaceEffectReg *)dalloc(strlen(pDesc->m_pName)+sizeof(SurfaceEffectReg));
     if(e) {
-        e->m_Init=(void *)pDesc->InitEffect; e->m_Update=(void *)pDesc->UpdateEffect; e->m_Term=(void *)pDesc->TermEffect;
-        strcpy(e->m_Name,pDesc->m_pName); e->m_pNext=(SurfaceEffectReg_OURS *)pMgr->m_pSurfaceEffects; pMgr->m_pSurfaceEffects=e;
+        e->InitEffect=pDesc->InitEffect; e->UpdateEffect=pDesc->UpdateEffect; e->TermEffect=pDesc->TermEffect;
+        strcpy(e->m_Name,pDesc->m_pName); e->m_pNext=(SurfaceEffectReg *)pMgr->m_pSurfaceEffects; pMgr->m_pSurfaceEffects=e;
     }
     return DE_OK;
 }
@@ -532,8 +530,8 @@ void cm_ScaleObject(CClientMgr *pMgr,DObject *o,DVector *scale)
     o->m_Scale=*scale;
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
-        float radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
-        DVector *pos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
+        float radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
+        DVector *pos=g_ObjectInfos[o->m_ObjectType].m_CenterFn(o);
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,pos,radius);
     }
     if(changed && o->m_ObjectType==OT_MODEL) cm_UpdateModelDims(pMgr,(ModelInstance *)o);
@@ -578,9 +576,9 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
             WorldModelInstance *instance=(WorldModelInstance *)o; // OURS name
             if(instance->m_pWorldData) RetransformWorldModel(instance);
         }
-        o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
+        o->m_Radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
         if(o->m_Radius>2000.0f) ShowBadRadius(o,o->m_Radius);
-        DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
+        DVector *actualPos=g_ObjectInfos[o->m_ObjectType].m_CenterFn(o);
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }
 }
@@ -600,8 +598,8 @@ void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *
     MainWorld_t *w=pMgr->m_pCurShell?pMgr->m_pCurShell->m_pWorld:NULL;
     if(w) {
         if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
-        DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
-        o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
+        DVector *actualPos=g_ObjectInfos[o->m_ObjectType].m_CenterFn(o);
+        o->m_Radius=g_ObjectInfos[o->m_ObjectType].m_RadiusFn(o);
         obj_AddNodeObjToBsp(w->m_pWorldBsp,o,actualPos,o->m_Radius);
     }
 }

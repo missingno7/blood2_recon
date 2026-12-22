@@ -6,7 +6,7 @@
 
 ## Scope and evidence
 
-This is a static comparison. No builds, gameplay runs or measurements were made. Impact ranks are estimates for authored game content. Rule IDs and descriptive terms are ours. Functions and local labels follow reconstruction names, including inferred names such as `ours_InterpolateAnimNodesRecursive`.
+This is a static comparison. No builds, gameplay runs or measurements were made. Impact ranks are estimates for authored game content. Rule IDs and descriptive terms are ours. Functions and local labels follow reconstruction names, including inferred names such as `model_RecurseAndCreateTransforms`.
 
 - **S** means Server.dll and **C** means Client.exe. Addresses are image-relative hexadecimal RVAs. Every listed entry point was checked as `EXACT_MATCH` in its `recon/state/<image>.tsv`. The two images share some server code. Server claims here use the standalone S entries unless explicitly stated. A09 additionally uses **D** d3d.ren, **F** soft.ren, **R** d3d.ren@sdk24.2a and **W** soft.ren@sdk24.2a. Sound and input drivers are outside this scope.
 - Inline helper citations identify their compiled translation unit. See `src/engine/core/quat_lt1.h`, `src/engine/public/matrix_ops.h`, `DVector.h` and `src/libraries/stdlith/struct_bank.h` for their bodies. Flag, message and parser names come from `src/engine/public/{basetypes_de,basedefs_de,client_de,serverobj_de,physics_lt}.h`.
@@ -327,7 +327,7 @@ Use tracker A and B animation tables for the requested index. Seed identity unle
 model_MakeTransforms starts at identity and the two embedded roots. Write parent × interpolated local in preorder, recurse children in A order with matching B children, then for bit 4 postmultiply only this node's output by linearly interpolated A/B diagonal scale and shift. Children keep the unadjusted parent. This path uses both frame keys even on flagged cross-clip nodes. [M, non-strict S MatMul 0x8670]
 
 - `src/engine/models/model_ops.cpp::model_MakeTransforms S 0x14b68, C 0x37870`
-- `src/engine/models/model_ops.cpp::ours_InterpolateAnimNodesRecursive S 0x14baf, C 0x37940`
+- `src/engine/models/model_ops.cpp::model_RecurseAndCreateTransforms S 0x14baf, C 0x37940`
 
 <a id="p06"></a>
 
@@ -696,7 +696,7 @@ No general ci_SetModelAnimation counterpart found. The view-model helper resets 
 
 `src/engine/model.cpp::fill_pose` · `src/engine/model.cpp::sample_vertices` · `src/engine/model.cpp::sample_skin`
 
-fill_pose composes rigid single-clip poses. sample_vertices applies scale and shift to decoded deformations separately. Preserve the child isolation, add both clips and the post-order correction from ours_InterpolateAnimNodesRecursive. Do not apply deformation scale twice.
+fill_pose composes rigid single-clip poses. sample_vertices applies scale and shift to decoded deformations separately. Preserve the child isolation, add both clips and the post-order correction from model_RecurseAndCreateTransforms. Do not apply deformation scale twice.
 
 **29. [K04 · Command grammar](#k04) · divergent**
 

@@ -2039,7 +2039,7 @@
       "ref": "recon/results/20261016T212906848569Z-claude-kb2-5748725b3034.json"
      },
      {
-      "function": "internal_Printf (Server/Client): top K>=9, before:g_lasm_stack K>=10, nothing after line 149 -> hoisting the library prototypes there closes both images",
+      "function": "internal_Printf (Server/Client): top K>=9, before:g_pStackPos K>=10, nothing after line 149 -> hoisting the library prototypes there closes both images",
       "image": "Client.exe+Server.dll",
       "ref": "recon/results/20261016T205501327145Z-worker-c85fd7048452.json"
      },
@@ -3315,7 +3315,7 @@
    "evidence": {
     "examples": [
      {
-      "function": "ours_InterpolateAnimNodesRecursive static DVectors (Server 0x14f55/0x14f56 ret stubs)",
+      "function": "model_RecurseAndCreateTransforms static DVectors (Server 0x14f55/0x14f56 ret stubs)",
       "image": "Server.dll",
       "ref": "candidates/claude-kb2-w1/SUMMARY.md (worker, 2026-10-16)"
      }

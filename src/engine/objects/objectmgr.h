@@ -12,7 +12,7 @@ struct ModelInstance_t;
 struct ObjectMgr_t;
 #include "object_type_fns.h"
 
-extern ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES];
+extern ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES];
 D_WORD om_IncFrameCode(ObjectMgr_t *pMgr);  // 0x425a0 (S)
 
 #endif

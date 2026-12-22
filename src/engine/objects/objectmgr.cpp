@@ -7,29 +7,30 @@
 #include "animtracker.h"
 #include "particle_system.h"
 #include "object_type_fns.h"
+#include "world_node.h"
 
 // OURS: retail data has two self-linked pointers and a null data field; the target initializes a DLink sentinel.
 DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
 DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 {
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x60), 0x128, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x7c), 0x180, 0x20, 0x100);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x98), 0x1ac, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0xb4), 0x148, 0x20, 0x80);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0xd0), 0x12c, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0xec), 0x150, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x108), 0x1c8, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x124), 0x1178, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x140), 0x19c, 0x20, 0x20);
-    sb_Init2((StructBank *)((BYTE *)pMgr + 0x15c), 0x1b0, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[0], 0x128, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[1], 0x180, 0x20, 0x100);
+    sb_Init2(&pMgr->m_ObjectBanks[2], 0x1ac, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[3], 0x148, 0x20, 0x80);
+    sb_Init2(&pMgr->m_ObjectBanks[4], 0x12c, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[5], 0x150, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[6], 0x1c8, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[7], 0x1178, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[8], 0x19c, 0x20, 0x20);
+    sb_Init2(&pMgr->m_ObjectBanks[9], 0x1b0, 0x20, 0x20);
 
     if (bClient) {
-        sb_Init2((StructBank *)((BYTE *)pMgr + 0x0c), 0x30, 0x400, 0x400);
-        sb_Init2((StructBank *)((BYTE *)pMgr + 0x28), 0x44, 0x40, 0x40);
+        sb_Init2(&pMgr->m_ParticleBank, 0x30, 0x400, 0x400);
+        sb_Init2(&pMgr->m_LineBank, 0x44, 0x40, 0x40);
     } else {
-        sb_Init((StructBank *)((BYTE *)pMgr + 0x0c), 0x30, 0x40);
-        sb_Init((StructBank *)((BYTE *)pMgr + 0x28), 0x44, 0x40);
+        sb_Init(&pMgr->m_ParticleBank, 0x30, 0x40);
+        sb_Init(&pMgr->m_LineBank, 0x44, 0x40);
 }
     sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);
 
@@ -37,7 +38,7 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 		dl_InitList(&pMgr->m_ObjectLists[i]);
 	}
 
-    DLink *pNode = (DLink *)pMgr;
+    DLink *pNode = &pMgr->m_InternalLink;
     pNode->m_pData = pMgr;
     dl_Insert(&g_ObjectMgrs, pNode);
     return DE_OK;
@@ -45,13 +46,13 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 
 DRESULT om_Term(ObjectMgr *pMgr)
 {
-    StructBank *pBank = (StructBank *)((BYTE *)pMgr + 0x60);
+    StructBank *pBank = pMgr->m_ObjectBanks;
     for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
         sb_Term(pBank);
-        pBank = (StructBank *)((BYTE *)pBank + 0x1c);
+        ++pBank;
 	}
-    sb_Term((StructBank *)((BYTE *)pMgr + 0x0c));
-    sb_Term((StructBank *)((BYTE *)pMgr + 0x28));
+    sb_Term(&pMgr->m_ParticleBank);
+    sb_Term(&pMgr->m_LineBank);
 	sb_Term(&pMgr->m_AttachmentBank);
 
     DLink *pNode = g_ObjectMgrs.m_pNext;
@@ -99,7 +100,7 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
     return DE_OK;
 	}
 
-// Native callback/factory source closure. Names/offset helper labels OURS.
+// Native callback/factory source closure. Layout names without symbol evidence are ours.
 #include "servermgr_lt1.h"
 #include <math.h>
 
@@ -112,15 +113,7 @@ struct Model_t;
 #include "sprite_lt1.h"
 #include "de_memory.h"
 struct SharedTexture;
-struct ObjectMgrBanksView_OURS
-{
-    DLink m_InternalLink;
-    StructBank m_ParticleBank;
-    StructBank m_LineBank;
-    StructBank m_AttachmentBank;
-    StructBank m_ObjectBanks_OURS[NUM_OBJECTTYPES]; // Native array at +0x60, stride0x1c.
-    DList m_ObjectLists[NUM_OBJECTTYPES];
-};
+// ModelInit uses the client texture and lighting fields in the shared instance's gaps.
 struct ObjectModelInitView_OURS
 {
     DObject m_Object;
@@ -130,7 +123,7 @@ struct ObjectModelInitView_OURS
     DBYTE *m_HiddenNodes;
 };
 struct ObjectSpriteInitView_OURS;
-struct ObjectSpriteControlView_OURS
+struct SpriteControlImpl
 {
     void *m_VTable_OURS; // +0x140 is not initialized by this native callback.
     ObjectSpriteInitView_OURS *m_pSprite;
@@ -140,7 +133,7 @@ struct ObjectSpriteInitView_OURS
     DObject m_Object;
     SpriteTracker_t m_SpriteTracker;
     HPOLY m_ClipperPoly;
-    ObjectSpriteControlView_OURS m_SCImpl;
+    SpriteControlImpl m_SCImpl;
 };
 // Original CameraInstance_t name: Shogo and the existing ClientMgr source view.
 typedef struct CameraInstance_t
@@ -170,10 +163,10 @@ typedef struct PolyGrid_t
 // LineSystem_t follows Shogo naming; LSLine_t tag spelling is OURS after the
 // descendant LSLine. Point/prev/next fields and 0x44-byte size are native-measured.
 struct LineSystem_t;
-struct LSLinePt_OURS { DVector m_Pos; float r, g, b, a; };
+struct LSLinePoint { DVector m_Pos; float r, g, b, a; };
 typedef struct LSLine_t
 {
-    LSLinePt_OURS m_Points[2];
+    LSLinePoint m_Points[2];
     LineSystem_t *m_pSystem;
     LSLine_t *m_pPrev, *m_pNext;
 } LSLine;
@@ -190,7 +183,7 @@ typedef struct LineSystem_t
 
 // OURS full consumed DObject view. Known fields follow servermgr_lt1.h; the
 // interpolation subobject is the existing predict.cpp ClientPredictionData layout.
-// Unknown +0x0c/+0x1c link names remain OURS. No shared DObject declaration changes.
+// The +0x0c BSP membership link name remains ours.
 struct ObjectPredictionFields_OURS
 {
     float m_fMoveAccumulatedTime;
@@ -205,7 +198,7 @@ struct ObjectLifecycleView_OURS
     DLink m_WTLink;
     DLink m_NodeLink_OURS;
     void *m_pBspLinks;
-    DLink m_ObjectLink_OURS;
+    DLink m_Link;
     DDWORD m_Flags, m_UserFlags;
     DBYTE m_ColorR, m_ColorG, m_ColorB, m_ColorA;
     Attachment *m_Attachments;
@@ -229,30 +222,6 @@ struct ObjectLifecycleView_OURS
     BYTE m_Unk11E_OURS[6];
     SObjData *sd;
 };
-
-inline BYTE *om_Bytes(DObject *pObject) { return (BYTE *)pObject; }
-inline BYTE *om_BankBytes(ObjectMgr *pMgr) { return (BYTE *)pMgr; }
-inline DDWORD &om_Dword(DObject *pObject, DDWORD offset)
-{
-    return *(DDWORD *)(om_Bytes(pObject) + offset);
-}
-inline float &om_Float(DObject *pObject, DDWORD offset)
-{
-    return *(float *)(om_Bytes(pObject) + offset);
-}
-inline void *&om_Pointer(DObject *pObject, DDWORD offset)
-{
-    return *(void **)(om_Bytes(pObject) + offset);
-}
-inline float om_Max3(float x, float y, float z)
-{
-    float v = y > z ? y : z;
-    return x > v ? x : v;
-}
-inline float om_Max2(float x, float y)
-{
-    return x > y ? x : y;
-}
 
 // Original helper name/API: Shogo ELF om_RemoveAttachments(ObjectMgr_t*, DObject*).
 // Released sb_Free and the native Attachment/StructBank fields recover the same loop.
@@ -290,33 +259,31 @@ void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // RVA 0x41940, 40 bytes. Frees ModelInstance+0x17c when non-null, then BaseTerm.
 void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    if (om_Pointer(pObject, 0x17c))
-        dfree(om_Pointer(pObject, 0x17c));
+    if (((ModelInstance *)pObject)->m_HiddenNodes)
+        dfree(((ModelInstance *)pObject)->m_HiddenNodes);
     BaseTerm(pMgr, pObject);
 }
 
 // Native selects max of scale xyz and multiplies Model+0x30.
 // Released DMAX evaluates the nested scale expression again on its false branch;
-// Shogo ELF and the AVP2 descendant corroborate that source form. Model radius name is unresolved here.
+// Shogo ELF and the AVP2 descendant corroborate that source form. Model radius is read from the measured +0x30 field.
 float ModelGetRadius(DObject *pObject)
 {
     float scale = DMAX(pObject->m_Scale.x, DMAX(pObject->m_Scale.y, pObject->m_Scale.z));
-    Model_t *pModel = *(Model_t **)(om_Bytes(pObject) + 0x140);
-    return scale * *(float *)((BYTE *)pModel + 0x30);
+    Model_t *pModel = ((ModelInstance *)pObject)->m_AnimTracker.m_pModel;
+    return scale * pModel->m_Radius;
 }
 
 // RVA 0x419d0, 15 bytes.
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    om_Dword(pObject, 0x128) = 0;
+    ((WorldModelInstance *)pObject)->m_pWorldData = 0;
 }
 
 // RVA 0x41a00, 19 bytes. Table shares this body for WorldModel and Container radius.
 float WorldModelGetRadius(DObject *pObject)
 {
-    BYTE *pData = *(BYTE **)(om_Bytes(pObject) + 0x128);
-    BYTE *pWorldData = *(BYTE **)(*(BYTE **)pData + 0x44);
-    return *(float *)(pWorldData + 0x24);
+    return ((WorldModelInstance *)pObject)->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;
 }
 
 // RVA 0x41a20, 54 bytes.
@@ -340,11 +307,11 @@ float SpriteGetRadius(DObject *pObject)
 // RVA 0x41aa0, 15 bytes. The native stores IEEE-754 100.0f at +0x128.
 void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    om_Float(pObject, 0x128) = 100.0f;
+    ((DynamicLight *)pObject)->m_LightRadius = 100.0f;
 }
 
 // RVA 0x41ab0, 11 bytes.
-float LightGetRadius(DObject *pObject) { return om_Float(pObject, 0x128); }
+float LightGetRadius(DObject *pObject) { return ((DynamicLight *)pObject)->m_LightRadius; }
 
 // RVA 0x41ac0, 52 bytes. Two half-pi values, unit zoom, remaining words zero.
 void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
@@ -373,7 +340,7 @@ void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
     pSystem->m_ParticleRadius = 300.0f;
     pSystem->m_GravityAccel = -500.0f;
     pSystem->m_PSFlags = 0;
-    pSystem->m_pParticleBank = &((ObjectMgrBanksView_OURS *)pMgr)->m_ParticleBank;
+    pSystem->m_pParticleBank = &pMgr->m_ParticleBank;
     pSystem->m_pSprite = 0;
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
     pSystem->m_SoftwareR = pSystem->m_SoftwareG = pSystem->m_SoftwareB = 0xff;
@@ -394,7 +361,7 @@ void PSTerm(ObjectMgr *pMgr, DObject *pObject)
     while (pCur != &pSystem->m_ParticleHead)
     {
         PSParticle *pNext = static_cast<PSParticle *>(pCur->m_pNext);
-        sb_Free(&((ObjectMgrBanksView_OURS *)pMgr)->m_ParticleBank, pCur);
+        sb_Free(&pMgr->m_ParticleBank, pCur);
         pCur = pNext;
     }
     pSystem->m_ParticleHead.m_pNext = pSystem->m_ParticleHead.m_pPrev = &pSystem->m_ParticleHead;
@@ -403,10 +370,10 @@ void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 }
 
 // RVA 0x41c60, 10 bytes.
-DVector *PSGetCenter(DObject *pObject) { return (DVector *)(om_Bytes(pObject) + 0x17c); }
+DVector *PSGetCenter(DObject *pObject) { return &((ParticleSystem *)pObject)->m_SystemCenter; }
 
 // RVA 0x41c70, 11 bytes.
-float PSGetRadius(DObject *pObject) { return om_Float(pObject, 0x188); }
+float PSGetRadius(DObject *pObject) { return ((ParticleSystem *)pObject)->m_SystemRadius; }
 
 // RVA 0x41c80, 95 bytes. The +0x164 list head is self-linked in both directions.
 void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
@@ -427,8 +394,8 @@ void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // RVA 0x41ce0, 79 bytes. Native frees both auxiliary pointers and then BaseTerm.
 void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    if (om_Pointer(pObject, 0x128)) { dfree(om_Pointer(pObject, 0x128)); om_Pointer(pObject, 0x128) = 0; }
-    if (om_Pointer(pObject, 0x12c)) { dfree(om_Pointer(pObject, 0x12c)); om_Pointer(pObject, 0x12c) = 0; }
+    if (((PolyGrid *)pObject)->m_Data) { dfree(((PolyGrid *)pObject)->m_Data); ((PolyGrid *)pObject)->m_Data = 0; }
+    if (((PolyGrid *)pObject)->m_Indices) { dfree(((PolyGrid *)pObject)->m_Indices); ((PolyGrid *)pObject)->m_Indices = 0; }
     BaseTerm(pMgr, pObject);
 }
 
@@ -437,9 +404,9 @@ float PGGetRadius(DObject *pObject)
 {
     DVector vDims;
 
-    vDims.x = (float)(om_Dword(pObject, 0x170) >> 1) * om_Float(pObject, 0x54);
-    vDims.y = om_Float(pObject, 0x58) * 128.0f;
-    vDims.z = (float)(om_Dword(pObject, 0x174) >> 1) * om_Float(pObject, 0x5c);
+    vDims.x = (float)(((PolyGrid *)pObject)->m_Width >> 1) * pObject->m_Scale.x;
+    vDims.y = pObject->m_Scale.y * 128.0f;
+    vDims.z = (float)(((PolyGrid *)pObject)->m_Height >> 1) * pObject->m_Scale.z;
     return VEC_MAG(vDims) + 1.0f;
 }
 
@@ -448,7 +415,7 @@ void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
     LineSystem *pSystem = (LineSystem *)pObject;
     pSystem->m_LineHead.m_pNext = pSystem->m_LineHead.m_pPrev = &pSystem->m_LineHead;
-    pSystem->m_pLineBank = &((ObjectMgrBanksView_OURS *)pMgr)->m_LineBank;
+    pSystem->m_pLineBank = &pMgr->m_LineBank;
     pSystem->m_SystemRadius = 0.0f;
     pSystem->m_bChanged = FALSE;
     VEC_INIT(pSystem->m_SystemCenter);
@@ -473,34 +440,30 @@ void LSTerm(ObjectMgr *pMgr, DObject *pObject)
 }
 
 // RVA 0x41e80, 10 bytes.
-DVector *LSGetCenter(DObject *pObject) { return (DVector *)(om_Bytes(pObject) + 0x18c); }
+DVector *LSGetCenter(DObject *pObject) { return &((LineSystem *)pObject)->m_SystemCenter; }
 
 // RVA 0x41e90, 11 bytes.
-float LSGetRadius(DObject *pObject) { return om_Float(pObject, 0x198); }
+float LSGetRadius(DObject *pObject) { return ((LineSystem *)pObject)->m_SystemRadius; }
 
 // RVA 0x41ea0, 30 bytes. Copies OCS word +0x30 to object word +0x1ac.
 void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 {
-    om_Dword(pObject, 0x128) = 0;
-    *(D_WORD *)(om_Bytes(pObject) + 0x1ac) = *(D_WORD *)((BYTE *)pStruct + 0x30);
+    ((ContainerInstance *)pObject)->m_pWorldData = 0;
+    ((ContainerInstance *)pObject)->m_ContainerCode = pStruct->m_ContainerCode;
 }
 
 // RVA 0x419e0, 19 bytes. Native follows +0x128 -> first pointer -> +0x44 -> +0x18.
 DVector *ContainerGetCenter(DObject *pObject)
 {
-    BYTE *pData = *(BYTE **)(om_Bytes(pObject) + 0x128);
-    BYTE *pInstance = *(BYTE **)pData;
-    BYTE *pWorldData = *(BYTE **)(pInstance + 0x44);
-    return (DVector *)(pWorldData + 0x18);
+    return &((ContainerInstance *)pObject)->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Center;
 }
 
 void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
 
 
-// OURS table/global names reuse the already recovered ClientMgr/ClientShell API identity.
-// Callback roles/names are corroborated by Shogo; exact historical table name is unknown.
+// Shogo ELF om_CreateObject references g_ObjectInfos for the type callbacks.
 void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
-ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] = {
+ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
  {BaseInit,BaseTerm,BaseGetCenter,BaseGetRadius},
  {ModelInit,ModelTerm,BaseGetCenter,ModelGetRadius},
  {WorldModelInit,BaseTerm,BaseGetCenter,WorldModelGetRadius},
@@ -513,19 +476,13 @@ ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] = {
  {ContainerInit,BaseTerm,ContainerGetCenter,WorldModelGetRadius}
 };
 
-D_WORD g_ObjectFrameCode_OURS = 1;
-extern D_WORD g_ObjectFrameCode_OURS; // OURS alias; native global VA differs by image and source name is unresolved.
+D_WORD g_OMCurFrameCode = 1;
 
 typedef void (*OMTypeInitFn)(ObjectMgr *, ObjectCreateStruct *, DObject *);
 typedef void (*OMTypeTermFn)(ObjectMgr *, DObject *);
 static OMTypeInitFn om_TypeInitAt(int type)
 {
-    return (OMTypeInitFn)g_ObjectTypeFns[type].m_Fn0;
-}
-
-static DWORD *om_DwordAt(DObject *pObject, DWORD offset)
-{
-    return (DWORD *)((BYTE *)pObject + offset);
+    return (OMTypeInitFn)g_ObjectInfos[type].m_Fn0;
 }
 
 
@@ -547,8 +504,7 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     unsigned short objectType = pStruct->m_ObjectType;
     if (objectType >= NUM_OBJECTTYPES)
         RETURN_ERROR_PARAM(1, om_CreateObject, DE_ERROR, pStruct->m_Filename);
-    ObjectMgrBanksView_OURS *pMgrView = (ObjectMgrBanksView_OURS *)pMgr;
-    DObject *pObject = (DObject *)sb_Allocate(&pMgrView->m_ObjectBanks_OURS[objectType]);
+    DObject *pObject = (DObject *)sb_Allocate(&pMgr->m_ObjectBanks[objectType]);
     ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
     dl_TieOff(&pView->m_WTLink);
     dl_TieOff(&pView->m_NodeLink_OURS);
@@ -564,7 +520,7 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     VEC_COPY(pView->m_Scale, pStruct->m_Scale);
     pView->m_Radius = 0.0f;
     pView->m_ObjectID = 0xffff;
-    pView->m_WTFrameCode = g_ObjectFrameCode_OURS - 1;
+    pView->m_WTFrameCode = g_OMCurFrameCode - 1;
     pView->m_ObjectType = (char)objectType;
     pView->m_pUserData = 0;
     VEC_INIT(pView->m_Velocity);
@@ -589,8 +545,8 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
     pView->cd.m_fRotAccumulatedTime = 0.0f;
     pView->cd.m_RotatingLink.m_pData = pObject;
     dl_TieOff(&pView->cd.m_RotatingLink);
-    dl_AddHead(&pMgrView->m_ObjectLists[objectType], &pView->m_ObjectLink_OURS, pObject);
-    g_ObjectTypeFns[objectType].m_Fn0(pMgr, pStruct, pObject);
+    dl_AddHead(&pMgr->m_ObjectLists[objectType], &pView->m_Link, pObject);
+    g_ObjectInfos[objectType].m_Fn0(pMgr, pStruct, pObject);
     *ppObject = pObject;
     return DE_OK;
 }
@@ -602,16 +558,15 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **
 DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 {
     ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
-    ObjectMgrBanksView_OURS *pMgrView = (ObjectMgrBanksView_OURS *)pMgr;
     if (pView->cd.m_fMoveAccumulatedTime != 0.0f)
         dl_Remove(&pView->cd.m_MovingLink);
     if (pView->cd.m_fRotAccumulatedTime != 0.0f)
         dl_Remove(&pView->cd.m_RotatingLink);
     obj_RemoveNodeObjFromBsp(pObject);
-    dl_RemoveAt(&pMgrView->m_ObjectLists[pView->m_ObjectType], &pView->m_ObjectLink_OURS);
+    dl_RemoveAt(&pMgr->m_ObjectLists[pView->m_ObjectType], &pView->m_Link);
     if (pView->m_ObjectType < NUM_OBJECTTYPES)
-        g_ObjectTypeFns[pView->m_ObjectType].m_Fn1(pMgr, pObject);
-    sb_Free(&pMgrView->m_ObjectBanks_OURS[pView->m_ObjectType], pObject);
+        g_ObjectInfos[pView->m_ObjectType].m_Fn1(pMgr, pObject);
+    sb_Free(&pMgr->m_ObjectBanks[pView->m_ObjectType], pObject);
     return DE_OK;
 }
 
@@ -619,9 +574,7 @@ DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 
 
 // Native frame-code globals are Client VA 0x4890d8 and Server VA 0x10049098.
-// The source-level global name is not established here; this is an explicitly OURS alias.
-extern WORD g_ObjectFrameCode_OURS;
-extern DLink g_ObjectMgrs;
+// Shogo ELF om_IncFrameCode names the global g_OMCurFrameCode.
 
 // Client.exe RVA 0x42400 / 36 bytes; Server.dll RVA 0x1ad8e / 30 bytes.
 // Exact released/native name: om_GetNumHiddenNodes (not om_GetNumModelHiddenNodes).
@@ -676,9 +629,9 @@ DRESULT om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAtta
 // Native ignores pMgr and uses the global ObjectMgr registry to clear stale visit codes on wrap.
 D_WORD om_IncFrameCode(ObjectMgr *pMgr)
 {
-    if (++g_ObjectFrameCode_OURS == 0)
+    if (++g_OMCurFrameCode == 0)
     {
-        g_ObjectFrameCode_OURS = 1;
+        g_OMCurFrameCode = 1;
         for (DLink *pMgrLink = g_ObjectMgrs.m_pNext;
              pMgrLink != &g_ObjectMgrs;
              pMgrLink = pMgrLink->m_pNext)
@@ -697,7 +650,7 @@ D_WORD om_IncFrameCode(ObjectMgr *pMgr)
             }
         }
     }
-    return g_ObjectFrameCode_OURS;
+    return g_OMCurFrameCode;
 }
 
 // Native Server.dll 0x1af2d; Shogo Linux om_ClearSerializeIDs__FP11ObjectMgr_t follows om_IncFrameCode.

@@ -44,14 +44,14 @@ struct ours_ModelNode38 {
  unsigned char ours_HasFlag(unsigned char flag) const { return m_Flags & flag; }
 };
 struct ours_AnimKeyFrame1c { float m_Translation[3]; float m_Quaternion[4]; };
-struct ours_AnimNode34 {
+struct AnimNode_t {
  ours_ModelNode38 *m_pModelNode; void *m_pAnimation, *ours_vertexData08;
  unsigned long ours_unknown0c; DVector m_Scale, m_Translation;
- ours_AnimKeyFrame1c *m_pKeyFrames; ours_AnimNode34 *m_pParent, *m_pChildren;
+ ours_AnimKeyFrame1c *m_pKeyFrames; AnimNode_t *m_pParent, *m_pChildren;
 };
 typedef char ModelLoadView_size_fc[(sizeof(ModelLoadView)==0xfc)?1:-1];
 typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x74)?1:-1];
-typedef char ours_AnimNode34_size_34[(sizeof(ours_AnimNode34)==0x34)?1:-1];
+typedef char ours_AnimNode34_size_34[(sizeof(AnimNode_t)==0x34)?1:-1];
 typedef char ours_ModelNode38_size_38[(sizeof(ours_ModelNode38)==0x38)?1:-1];
 
 // OURS: group the sibling-attested inline helper before the quaternion header.
@@ -137,15 +137,15 @@ static float g_CreateTransformPercent;
 // The common model-layout header supplies these reconstructed views. Its
 // invented views must keep these measured offsets (unclassified slots stay pad):
 //   ours_AnimKeyFrame1c: translation +0x00 (3 floats), quaternion +0x0c (4 floats), stride 0x1c.
-//   ours_AnimNode34: ModelNode* +0, DVector scale +0x10, DVector translation +0x1c,
+//   AnimNode_t: ModelNode* +0, DVector scale +0x10, DVector translation +0x1c,
 //       keyframe pointer +0x28, parent pointer +0x2c, child-array pointer +0x30, stride 0x34.
 //   ours_ModelNode38: flags +0x2e, child pointer +0x30, child count +0x34, stride 0x38.
 // These `ours_` spellings and declarations are not asserted original class names.
 
 
-static DMatrix *ours_InterpolateAnimNodesRecursive(
-    ours_AnimNode34 *nodeA,
-    ours_AnimNode34 *nodeB,
+static DMatrix *model_RecurseAndCreateTransforms(
+    AnimNode_t *nodeA,
+    AnimNode_t *nodeB,
     DMatrix *pParentMatrix,
     DMatrix *pOutputMatrices)
 {
@@ -191,7 +191,7 @@ static DMatrix *ours_InterpolateAnimNodesRecursive(
          childIndex < nodeA->m_pModelNode->m_ChildCount;
          childIndex++)
     {
-        pOutputMatrices = ours_InterpolateAnimNodesRecursive(
+        pOutputMatrices = model_RecurseAndCreateTransforms(
             &nodeA->m_pChildren[childIndex],
             &nodeB->m_pChildren[childIndex],
             pCurrentMatrix,
@@ -245,9 +245,9 @@ DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = fraction;
 
-    return ours_InterpolateAnimNodesRecursive(
-        (ours_AnimNode34 *)((unsigned char *)pAnimA + 0x40),
-        (ours_AnimNode34 *)((unsigned char *)pAnimB + 0x40),
+    return model_RecurseAndCreateTransforms(
+        (AnimNode_t *)((ModelLoadAnimationView *)pAnimA)->ours_root40,
+        (AnimNode_t *)((ModelLoadAnimationView *)pAnimB)->ours_root40,
         &identity, pOutputMatrices);
 }
 
@@ -271,7 +271,7 @@ struct OursNodeTransformAnimNode34
 {
     void *m_pModelNode;
     unsigned char ours_unknown04[0x0c];
-    DVector m_Scale, m_Translation;                  // OURS: as in ours_AnimNode34.
+    DVector m_Scale, m_Translation;                  // OURS: as in AnimNode_t.
     OursNodeTransformFrame1c *m_pKeyFrames;
     OursNodeTransformAnimNode34 *m_pParent;
     unsigned char ours_unknown30[4];
@@ -281,8 +281,8 @@ struct OursNodeTransformAnimTableView
 {
     unsigned char ours_unknown00[0x3c];
     OursNodeTransformAnimNode34 **ours_nodes3c;
-    // OURS: accessor form inferred. The LT1 table is indexed at +0x3c.
-    OursNodeTransformAnimNode34 *ours_GetNode(unsigned long i) const { return ours_nodes3c[i]; }
+    // Jupiter TransformMaker indexes the current and previous animations with GetAnimNode.
+    OursNodeTransformAnimNode34 *GetAnimNode(unsigned long i) const { return ours_nodes3c[i]; }
 };
 
 struct OursNodeTransformModelNodeView
@@ -315,8 +315,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = fraction;
 
-    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->ours_GetNode(nodeIndex);
-    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->ours_GetNode(nodeIndex);
+    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->GetAnimNode(nodeIndex);
+    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->GetAnimNode(nodeIndex);
 
     ours_modelNode = (OursNodeTransformModelNodeView *)nodeA->m_pModelNode;
     if (ours_modelNode->m_Flags & 4)

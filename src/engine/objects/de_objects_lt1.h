@@ -73,7 +73,7 @@ struct SpriteTracker_t;
 typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGrid
 {
     char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
-    BYTE        m_Unk_12C[4];
+    unsigned short *m_Indices;      // +0x12c (PGTerm)
     struct Sprite_t *m_pSprite;     // +0x130 [ci_SetPolyGridTexture] (A)
     BYTE        m_SpriteTracker[0x148 - 0x134];  // +0x134 SpriteTracker (A)
     SharedTexture *m_pEnvMap;       // +0x148 [ci_SetPolyGridEnvMap] (A)
@@ -81,7 +81,8 @@ typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGri
     float       m_yPan;             // +0x150 (A)
     float       m_xScale;           // +0x154 (A)
     float       m_yScale;           // +0x158 (A)
-    BYTE        m_Unk_15C[0x170 - 0x15c];
+    DDWORD      m_nTris, m_nIndices; // +0x15c, +0x160 (PGInit)
+    DLink       m_LeafLinks;        // +0x164 (PGInit, obj_RemovePolyGridFromLeaves)
     DDWORD      m_Width;            // +0x170 [ci_GetPolyGridInfo, ci_FitPolyGrid] (A)
     DDWORD      m_Height;           // +0x174 (A)
     PGColor     m_ColorTable[256];  // +0x178 (A)

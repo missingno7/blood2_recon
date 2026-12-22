@@ -164,7 +164,7 @@ CClientMgr *g_pClientMgr;
 #include "object_type_fns.h"
 #include "objectmgr.h"
 
-inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectTypeFns[pObj->m_ObjectType].m_RadiusFn(pObj);}
+inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectInfos[pObj->m_ObjectType].m_RadiusFn(pObj);}
 
 // The client's object messages (Mac CLMessageHelper(CClientMgr*)): full class in clmessagehelper.h (vtable
 // Client.exe 0x47f6f8); this TU keeps a context-neutral stand-in, as servermgr_lt1.h does for SLMessageHelper.

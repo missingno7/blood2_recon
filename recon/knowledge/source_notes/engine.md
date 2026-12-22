@@ -6873,7 +6873,7 @@ scale.z = ours_node_a->ours_node_scale.z +
 
 (ours_node_b->ours_node_scale.z - ours_node_a->ours_node_scale.z) * g_CreateTransformPercent;
 
-DVector ours_node_scale, ours_node_translation;  // OURS: as in ours_AnimNode34.
+DVector ours_node_scale, ours_node_translation;  // OURS: as in AnimNode_t.
 
 nodeB->ours_node_scale.x, 0.0f, 0.0f, nodeB->ours_node_translation.x,
 
@@ -6906,7 +6906,7 @@ shift.z = ours_node_a->ours_node_translation.z +
 
 (ours_node_b->ours_node_translation.z - ours_node_a->ours_node_translation.z) * g_CreateTransformPercent;
 
-DVector m_Scale, ours_node_translation;  // OURS: as in ours_AnimNode34.
+DVector m_Scale, ours_node_translation;  // OURS: as in AnimNode_t.
 
 nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->ours_node_translation.x,
 
@@ -7009,7 +7009,7 @@ local.m[2][3] = pKey1->ours_position[2] +
 
 ours_ModelNode38 *ours_children; unsigned long ours_child_count_34;
 
-ours_AnimKeyFrame1c *ours_keyframes; ours_AnimNode34 *ours_parent2c, *ours_children;
+ours_AnimKeyFrame1c *ours_keyframes; AnimNode_t *ours_parent2c, *ours_children;
 
 &ours_node_a->ours_children[ours_child_index],
 
@@ -7043,7 +7043,7 @@ if (ours_node_a->ours_model_node->ours_HasFlag(4))
 
 ```cpp
 
-ours_AnimKeyFrame1c *ours_keyframes; ours_AnimNode34 *ours_parent2c, *m_pChildren;
+ours_AnimKeyFrame1c *ours_keyframes; AnimNode_t *ours_parent2c, *m_pChildren;
 
 pKey1 = ours_node_a->ours_keyframes + g_iCreateTransformKeys[0];
 
@@ -7169,7 +7169,7 @@ if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->m_Flags & 4) &
 
 ```cpp
 
-ours_AnimKeyFrame1c *m_pKeyFrames; ours_AnimNode34 *ours_parent2c, *m_pChildren;
+ours_AnimKeyFrame1c *m_pKeyFrames; AnimNode_t *ours_parent2c, *m_pChildren;
 
 OursNodeTransformAnimNode34 *ours_parent2c;
 
@@ -7317,7 +7317,7 @@ pView->ours_drawIndexedDistd8 = (float)atof(args[1]);
 
 ### Function identity left unchanged
 
-Proposal only: `ours_InterpolateAnimNodesRecursive` → `model_RecurseAndCreateTransforms`. Shogo Linux name already cited above the recursive transform body.
+Proposal only: `model_RecurseAndCreateTransforms` → `model_RecurseAndCreateTransforms`. Shogo Linux name already cited above the recursive transform body.
 
 ### Function identity left unchanged
 
@@ -7330,7 +7330,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ### Function identity left unchanged
 
-Proposal only: `ours_InterpolateAnimNodesRecursive` → `model_RecurseAndCreateTransforms`. Shogo Linux name already cited above the recursive transform body.
+Proposal only: `model_RecurseAndCreateTransforms` → `model_RecurseAndCreateTransforms`. Shogo Linux name already cited above the recursive transform body.
 
 ### Function identity left unchanged
 
@@ -8615,3 +8615,20 @@ No unreachable #if 0 blocks were found in the eligible source files. No cast or 
 
 
 No unreachable #if 0 blocks were found in the eligible source files. No cast or declaration was removed without independent evidence that every image permits it.
+
+## The two open Server functions (2026-12-22)
+
+`DoPointCollision` (Server 0x279a, 437 bytes, 14 differ) and `ClipBoxIntoTree2` (Server 0x2ee8, 1161 bytes, ours 1159).
+Both are exact in Client.exe. What is left is the order of dot-product terms and one node address, which VC5 derives
+from its symbol numbers.
+
+- With synthetic numbering gaps between definitions (diagnostic only, never in `src/`), all 66 collision bodies of the
+  two programs match at once. Four values of the Client-minus-Server numbering difference allow it (7, 9, 23, 25 modulo
+  32), so the gaps do not identify the original declarations. The bodies themselves show no remaining discrepancy.
+- No uniform shift of the numbering solves both. The distance from `g_pRequest` to the `pBN` local of `ClipBoxIntoTree2`
+  is 232 symbols in the best-supported declaration order; the native code requires at most 205.
+- A header chain modelled on Jupiter plus the BSP headers matches both functions but loses 14 other strict rows.
+- Asymmetric parentheses, or repeating the indexed block lookup, also reach the Server bytes of `ClipBoxIntoTree2`.
+  No reference source supports either, and the lookup form loses the Client match. Both were rejected.
+
+The open question is which declarations stood between the collision globals and the box walker.

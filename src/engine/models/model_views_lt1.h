@@ -32,14 +32,14 @@ struct ModelLoadAnimationView {
 struct ModelLoadView {
     char ours_unknown00[8];
     void *ours_self08;
-    char *ours_filename0c;
+    char *m_pFilename;
     unsigned long m_GeometryMemory, m_AnimationMemory;
     DVector m_MinBounds, m_MaxBounds;
     float m_Radius;
-    Nexus ours_nexus34; // +0x34: released basetypes_de.h Nexus (leech head + user data)
+    Nexus m_Nexus; // +0x34: released basetypes_de.h Nexus (leech head + user data)
     char ours_unknown40[8];
     char m_RootNode[0x38];
-    void *ours_nodes80;
+    void *m_FlatNodeList;
     unsigned long ours_nodeCount84;
     void *ours_flaggedNodes88;
     unsigned long ours_flaggedNodeCount8c, ours_nodeGroups90;
@@ -133,7 +133,7 @@ struct OursModelNode38
     WORD *ours_wordArray20;              // +0x20; count*2 bytes, stream-loaded.
     unsigned long ours_wordCount24;      // +0x24; read as a 32-bit count.
     BYTE ours_unknown28[4];              // +0x28..+0x2b; untouched by 0x36c30.
-    WORD ours_word2c;                    // +0x2c; read as a 16-bit value.
+    WORD m_NodeIndex;                    // +0x2c; Jupiter FillNodeList stores this traversal index.
     BYTE m_Flags;                        // +0x2e; flag byte used by node helpers.
     BYTE ours_unread2f;                  // +0x2f; untouched by 0x36c30.
     OursModelNode38 *m_pChildren;        // +0x30; array stride 0x38.
@@ -171,7 +171,7 @@ struct ModelGeometryTablesViewOURS {
 // 16-bit indices per 10-byte triangle row, and six 32-bit outputs per row.
 // BINARY_GUIDED function-local key bounds view. All field names are OURS.
 struct OursGeometryKeyBounds2c {
-    unsigned long ours_time00;
+    unsigned long m_Time;
     DVector m_MinBounds, m_MaxBounds;
     char ours_other1c[0x10];
 };
@@ -205,9 +205,9 @@ extern unsigned long g_ModelAnimationMemory;          // OURS label for Client d
 // Raw +4..+1b payload meaning is not established by this loader.
 typedef void (*ModelAnimKeyCallbackView)(AnimTracker_t *, ModelAnimKeyFrameView *);
 struct ModelAnimKeyFrameView {
-    unsigned long ours_time00;
+    unsigned long m_Time;
     DVector m_MinBounds, m_MaxBounds; // OURS bound names; authentic twelve-byte vector API.
-    char *ours_string1c;
+    char *m_pString;
     unsigned char ours_type20;
     unsigned char ours_padding21[3];
     ModelAnimKeyCallbackView ours_callback24;
@@ -264,7 +264,7 @@ struct ModelFlaggedNodeOwnerView {
     unsigned long ours_allocation10;
     char ours_pad14[0x34];
     ModelFlaggedNodeView m_RootNode;
-    void *m_pAllNodes;
+    void *m_FlatNodeList;
     unsigned long m_AllNodeCount;
     void *m_pFlaggedNodes;
     unsigned long m_FlaggedNodeCount;

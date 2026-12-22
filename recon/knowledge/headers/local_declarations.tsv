@@ -1644,11 +1644,11 @@ engine	model_GetNodeTransform	src/engine/models/model_ops.cpp	not tested	0
 engine	model_Load	src/engine/client/setupobject.cpp	not tested	0	
 engine	model_Load	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_Load	src/engine/server/server_extradata.cpp	not tested	0	
-engine	model_ReleaseNestedStorage	src/engine/models/model_ops.cpp	changes code	2	Client.exe ours_InterpolateAnimNodesRecursive 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
+engine	model_ReleaseNestedStorage	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
 engine	model_ReleaseNestedStorage	src/engine/models/model_views_lt1.h	not tested	0	
 engine	model_ResizeAnimArrayStorage	src/engine/models/model_construct.cpp	not tested	0	
 engine	model_ResizeAnimArrayStorage	src/engine/models/model_ops.cpp	not tested	0	
-engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	changes code	2	Client.exe ours_InterpolateAnimNodesRecursive 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
+engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
 engine	model_TermAnimationRecord	src/engine/models/model_views_lt1.h	not tested	0	
 engine	music_TermDriver	src/engine/audio/musicdriver.cpp	not tested	0	
 engine	music_TermDriver	src/engine/client/clientmgr_lt1.h	not tested	0	

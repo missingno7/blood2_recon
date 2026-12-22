@@ -271,9 +271,9 @@ public:
 
     DLink       m_WTLink;           // +0x00 [sm_ClearAutoDeactivate: m_pNext == &m_WTLink means
                                     //        'not in the world tree'] (ours; AVP2 m_Link60 plays this role)
-    BYTE        m_Unk_00C[0x18 - 0xc];
+    DLink       m_NodeLink;         // +0x0c BSP node membership (name ours).
     void        *m_pBspLinks;       // +0x18 (sm_UpdateInBspStatus: NULL = not in the BSP) (ours)
-    BYTE        m_Unk_01C[0x28 - 0x1c];
+    DLink       m_Link;             // +0x1c ObjectMgr list membership (Jupiter om_CreateObject).
     DDWORD      m_Flags;            // +0x28 (con_DisableWMPhysics: FLAG_BOXPHYSICS) (A) (engine strand)
     DDWORD      m_UserFlags;        // +0x2c (FillPacketFromInfo) (A)
     BYTE        m_ColorR;           // +0x30 (FillPacketFromInfo) (A)
@@ -325,7 +325,8 @@ typedef struct Model_t
 {
     DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
     char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
-    BYTE        m_Unk_10[0x34 - 0x10];
+    BYTE        m_Unk_10[0x30 - 0x10];
+    float       m_Radius;           // +0x30 (ModelGetRadius)
     Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
     DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
     DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
@@ -585,9 +586,10 @@ typedef struct Client_t
 // ObjectMgr_t (objectmgr.cpp, om_*; (S) name ObjectMgr_t). 0x218 bytes at CServerMgr+0x548.
 typedef struct ObjectMgr_t
 {
-    BYTE        m_Unk_000[0x44];
+    DLink       m_InternalLink;
+    StructBank  m_ParticleBank, m_LineBank;
     StructBank  m_AttachmentBank;               // +0x44 [shellnet UnpackObjectChange: inline om_RemoveAttachments] (A)
-    BYTE        m_Unk_060[0x178 - 0x60];
+    StructBank  m_ObjectBanks[NUM_OBJECTTYPES];
     DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;

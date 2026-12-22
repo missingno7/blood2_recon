@@ -13,6 +13,8 @@ static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
 static const int FILE_SERVERFILE = 2;
 #include "bdefs.h"
+#include "clientmgr_client_deps_lt1.h"
+#include "clientmgr_lt1.h"
 extern void ftc_Term(struct FTClient_t *);
 
 static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fileID)
@@ -363,9 +365,7 @@ void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
     df_OpenTree("c:\\de_cache", &pMgr->m_hCacheTree);
 
     // Seed store order (m_pNetMgr, m_ConnID, then callbacks) matches native Client.exe 0x4200.
-    // Native ClientMgr.m_NetMgr address is m_pClientMgr + 0x50. Keep this measured view
-    // until parent ABI integration supplies a non-conflicting named ClientMgr view.
-    initStruct.m_pNetMgr = (CNetMgr *)((unsigned char *)pMgr->m_pClientMgr + 0x50);
+    initStruct.m_pNetMgr = &pMgr->m_pClientMgr->m_NetMgr;
     initStruct.m_ConnID = pConn;
     initStruct.m_NewFile = cf_OnNewFile;
     initStruct.m_Fn04 = cf_OnFileDone;
