@@ -146,6 +146,9 @@ class ApplyTests(unittest.TestCase):
             ('matches 0 manifest entries', [{'op': 'set_flags', 'tu': 'recon/renderer/x/none.cpp', 'cflags': {'a.ren': '-O2'}}], None, MAN),
             ('unknown fields', [{'op': 'set_flags', 'tu': ONE, 'cflags': {'a.ren': '-O2'}, 'defines': {}}], None, MAN),
             ('cflags maps modules', [{'op': 'set_flags', 'tu': TWO, 'cflags': {'b.ren': '-O2'}}], None, MAN),
+            ('defines maps modules', [{'op': 'set_defines', 'tu': TWO, 'defines': {'b.ren': ['X']}}], None, MAN),
+            ('defines maps modules', [{'op': 'set_defines', 'tu': TWO, 'defines': {'a.ren': []}}], None, MAN),
+            ('defines maps modules', [{'op': 'set_defines', 'tu': TWO, 'defines': {'a.ren': ['X /O1']}}], None, MAN),
             ('exactly one link position', [dict(new(), before=ONE)], {NEW: 'n.cpp'}, MAN),
             ('may use only', [new(toolchain={'a.ren': 'msvc5_sp3'})], {NEW: 'n.cpp'}, MAN),
             ('already exists', [{'op': 'add_tu', 'after': ONE, 'tu': {'source': TWO, 'modules': ['a.ren']}}], None, MAN),
@@ -437,6 +440,16 @@ class KeptTests(unittest.TestCase):
                     self.assertTrue(P.protect(base, bad, scope))
                     self.assertTrue(P.target_gate(base, bad, scope)[1])
         self.assertTrue(P.protect(base, cand(), scope))                         # the scope ends with the run
+
+
+class DefinesTests(unittest.TestCase):
+    def test_set_defines_replaces_and_clears_one_images_list(self):
+        man, report = apply([{'op': 'set_defines', 'tu': ONE, 'defines': {'a.ren': None, 'b.ren': ['PART=1']}}], man=SETTINGS, exists=lambda rel: True)
+        one = man['translation_units'][0]
+        self.assertEqual(one['defines'], {'b.ren': ['PART=1'], 'c.ren': ['C']})
+        self.assertEqual((one['cflags'], report['touched']), (SETTINGS['translation_units'][0]['cflags'], [ONE]))
+        man, _ = apply([{'op': 'set_defines', 'tu': ONE, 'defines': {'a.ren': None, 'c.ren': None}}], man=SETTINGS, exists=lambda rel: True)
+        self.assertNotIn('defines', man['translation_units'][0])
 
 
 class RenameTests(unittest.TestCase):

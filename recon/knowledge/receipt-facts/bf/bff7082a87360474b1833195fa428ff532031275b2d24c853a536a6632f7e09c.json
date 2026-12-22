@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["suite","renderer"],["description","Software renderer: model, scene, sprite and rasterizer functions; one sprite unit; original sprite names"],["base",{"recon/manifests/renderer.json":"b755fb41cc583b77ad40303fa4157fd17554b7e73c1c80cca246fdf243fc80ce"}]]}

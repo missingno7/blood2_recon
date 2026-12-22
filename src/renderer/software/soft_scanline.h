@@ -1,15 +1,16 @@
 #ifndef SOFT_SCANLINE_H
 #define SOFT_SCANLINE_H
 #include "r_common.h"
+#include "soft_raster.h"
+#include "r_tl_vertex.h"
 struct WorldPoly_t;
-class TLVertex;
 struct _SLPolygon;
 struct SLEdgeLink {
  SLEdgeLink *prev,*next;
  int endY,stepX,x,side;
- int light,stepLight;
+ int light,stepLight; // Legacy names. +18 is reciprocal depth in 4.28.
  float u,v,stepU,stepV;
- int fixedU,fixedStepU,fixedV,fixedStepV;
+ int fixedU,fixedStepU,fixedV,fixedStepV; // +30 is shade, +38 is depth.
  _SLPolygon *polygon; // OURS field names, observed offsets and 0x44-byte stride.
 };
 class CSLEdgeTable {
@@ -19,14 +20,16 @@ public:
  int Init(int);
  void Clear();
  int AddPolygon(WorldPoly_t *, ViewParams *, int);
- void AddEdge(TLVertex *, TLVertex *, _SLPolygon *, float, float, float);
+ int AddEdge(TLVertex *, TLVertex *, _SLPolygon *, float, float, float);
  void SetupTextureIncrements(_SLPolygon *, TLVertex *, int, ViewParams *, float, float *, float *, float *);
  void Term();
  int initted,height;
  SLEdgeLink *edges;
  uint32 minimumZ;
- uint8 polygonStorage[0x320a0]; // OURS: fixed storage region; internal layout unresolved.
- int polygonCount;
+ // 114e2 copies TLVertices here. 12bec indexes 0x44-byte edges at +0x3d4.
+ TLVertex polygonStorage[30];
+ SLEdgeLink ours_links[3000];
+ int polygonCount; // Counts edge links. AddPolygon leaves room for ten more.
  float mipScale[9];
 };
 // Shogo CSLActiveEdgeTable. The Windows Update walk starts at +0xc
@@ -53,9 +56,13 @@ struct _SLPolygon {
  SLEdgeLink *edges[2];
  WorldPoly_t *world;
  DLink *link;
- int unknown14[9];
+ float ours_dWdx, ours_dWdy;
+ int ours_fixedDWdx;
+ float ours_dUdy, ours_dUdx, ours_dUdx8;
+ float ours_dVdy, ours_dVdx, ours_dVdx8;
  int active;
  int textured;
+ SoftTextureRef ours_texture;
 };
 class CSLRenderer {
 public:
@@ -64,6 +71,7 @@ public:
  int Init();
  void RenderTable(CSLEdgeTable *);
  void ProcessScanline(CSLActiveEdgeTable *, int);
+ inline void WriteZBuffer(int,int,int,uint32);
  inline void ClearZBuffer(int start,int count);
  void RasterScanline(int,int,int,_SLPolygon *);
  void Term();

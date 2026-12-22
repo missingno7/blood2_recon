@@ -109,9 +109,9 @@ void d3d_SetSoftSky(SharedTexture **ppTextures)
 }
 
 // The software renderer draws the world with one intensity per vertex: the red channel gets the vertex colour's
-// brightness (ours: the weights 0.2968 / 0.585 / 0.109 as in the binary; inlined into CreateContext for the main BSP
-// and every world model).
-static void d3d_SetVertexIntensities(WorldBsp_t *pBsp)
+// brightness with the native weights 0.2968 / 0.585 / 0.109. Shogo calls this helper r_ConvertBSPLight.
+// Retail inlines it into CreateContext for the main BSP and every world model.
+static void r_ConvertBSPLight(WorldBsp_t *pBsp)
 {
 	uint32 i, j;
 	WorldPoly_t *pPoly;
@@ -124,10 +124,10 @@ static void d3d_SetVertexIntensities(WorldBsp_t *pBsp)
 		for(j=0; j < pPoly->m_nVertices; j++)
 		{
 			pVert = &pPoly->m_Vertices[j];
-			r = pVert->m_Color[2];
-			g = pVert->m_Color[1];
-			b = pVert->m_Color[0];
-			pVert->m_Color[2] = (uint8)(uint32)(r*0.2968 + g*0.585 + b*0.109);
+			r = pVert->ours_Color.r;
+			g = pVert->ours_Color.g;
+			b = pVert->ours_Color.b;
+			pVert->ours_Color.r = (uint8)(uint32)((r*0.2968 + g*0.585) + b*0.109);
 		}
 	}
 }
@@ -143,9 +143,9 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 	if(!pContext)
 		return 0;
 
-	d3d_SetVertexIntensities(pInit->m_pMainWorld->m_pWorldBsp);
+	r_ConvertBSPLight(pInit->m_pMainWorld->m_pWorldBsp);
 	for(i=0; i < pInit->m_pMainWorld->m_nWorldModels; i++)
-		d3d_SetVertexIntensities(pInit->m_pMainWorld->m_WorldModels[i]->m_pWorldBsp);
+		r_ConvertBSPLight(pInit->m_pMainWorld->m_WorldModels[i]->m_pWorldBsp);
 
 	pContext->m_pMainWorld = pInit->m_pMainWorld;
 	pContext->m_CurFrameCode = 0xFFFF;
@@ -161,14 +161,14 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 		if(pContext->m_SkyPolies[i])
 		{
 			pContext->m_SkyPolies[i]->m_nVertices = 4;
-			pVert = pContext->m_SkyPolies[i]->m_Vertices;
+			WorldPoly_t *pPoly = pContext->m_SkyPolies[i];
 			for(j=0; j < 4; j++)
 			{
+				pVert = &pPoly->m_Vertices[j];
 				pVert->m_pPoint = &pSkyVert++->m_Vec;
-				pVert->m_Color[2] = pVert->m_Color[1] = pVert->m_Color[0] = 255;
+				pVert->ours_Color.r = pVert->ours_Color.g = pVert->ours_Color.b = 255;
 				pVert->m_V = 0.0f;
 				pVert->m_U = 0.0f;
-				pVert++;
 			}
 
 			pContext->m_SkyPolies[i]->m_pSurface = &pContext->m_SkySurfaces[i];

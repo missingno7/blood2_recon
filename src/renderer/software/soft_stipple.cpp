@@ -74,8 +74,9 @@ CSWStippleSkip::CSWStippleSkip()
  InitStipplePatterns();
 }
 
-void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int x)
+void CSWStippleSkip::SetupStipplePixel(uint8 *draw, uint8 *skip, uint8 *row, int ours_start)
 {
+ int x=ours_start;
  int run=0;
  while(x < 8 && row[x] != ' ') { ++x; ++run; }
  *draw=(uint8)run;

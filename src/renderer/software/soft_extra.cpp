@@ -1,5 +1,7 @@
 // Soft 2.1 0x141d0 and 0x14210. Names from Shogo soft.ren.
 #include <stdlib.h>
+#include "r_slots.h"
+#include "d3d_texture.h"
 #include "soft_scanline.h"
 #include "r_object_queues.h"
 #define ASSERT(exp)
@@ -38,4 +40,152 @@ void r_TermExtra()
     sb_Term(&g_DLinkBank);
     sb_Term(&g_SLEdgeStructBank);
     sb_Term(&g_SLPolygonStructBank);
+}
+
+
+// The software version of the common InitDevice slot initializes the tables
+// from Shogo's r_InitExtra before creating the Windows display surfaces.
+// Reconstructed from soft.ren 2.1 RVA 0x240d0.
+struct D3DDeviceNode
+{
+    DLink m_Link;
+    int m_bHardware;
+    GUID m_Guid;
+    GUID *m_pGuid;
+    char m_Name[100];
+    char m_Description[100];
+};
+
+extern int g_SysMem;
+unsigned char g_nShiftTable[1 << 14];
+float g_fRecipTable[8192], g_fRecipTableFixedPoint[8192];
+
+void d3d_FreeDDraw();
+int r_InitSoftTMan();
+
+int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
+{
+    LPDIRECTDRAW pDD;
+    DDCAPS caps;
+    DDSURFACEDESC2 desc;
+    DDSCAPS2 backCaps;
+    int i;
+
+    ShowCursor(FALSE);
+    for(i=0; i < 14; ++i)
+        g_nShiftTable[1 << i] = (unsigned char)i;
+    for(i=0; i < 8192; ++i)
+        g_fRecipTable[i] = 1.0f / i;
+    for(i=0; i < 8192; ++i)
+        g_fRecipTableFixedPoint[i] = 65535.0f / i;
+
+    sb_Init(&g_DLinkBank, sizeof(DLink), 500);
+    sb_Init(&g_SLEdgeStructBank, sizeof(SLEdgeLink), 500);
+    sb_Init(&g_SLPolygonStructBank, 0x48, 300);
+
+    g_pDirectDraw = 0;
+    if(DirectDrawCreate(pDevice->m_pGuid, &pDD, 0) != DD_OK)
+    {
+        AddDebugMessage(1, "DirectDrawCreate failed.");
+        d3d_FreeDDraw();
+        return 0;
+    }
+    if(pDD->QueryInterface(IID_IDirectDraw4, (void **)&g_pDirectDraw) != DD_OK)
+    {
+        AddDebugMessage(1, "Couldn't get IDirectDraw4 interface.");
+        d3d_FreeDDraw();
+        return 0;
+    }
+    if(g_pDirectDraw->SetCooperativeLevel(pInit->m_hWnd,
+        g_bRunWindowed ? DDSCL_NORMAL : DDSCL_ALLOWMODEX | DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) != DD_OK)
+    {
+        AddDebugMessage(1, "SetCooperativeLevel failed.");
+        d3d_FreeDDraw();
+        return 0;
+    }
+    if(!g_bRunWindowed)
+    {
+        if(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height,
+            g_TexturePageSize, 0, 0) != DD_OK)
+        {
+            AddDebugMessage(1, "SetDisplayMode failed.");
+            d3d_FreeDDraw();
+            return 0;
+        }
+    }
+
+    caps.dwSize = sizeof(caps);
+    g_pDirectDraw->GetCaps(&caps, 0);
+    int overlays = (caps.dwCaps & DDCAPS_OVERLAY) != 0;
+    int scaledOverlays = (caps.dwCaps & DDCAPS_OVERLAYSTRETCH) != 0;
+    if(overlays)
+        AddDebugMessage(0, "This device supports %s overlays!", scaledOverlays ? "scaled" : "unscaled");
+
+    if(g_bRunWindowed || g_SysMem || g_ScreenScaleX != 1 || g_ScreenScaleY != 1)
+    {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+        if(g_pDirectDraw->CreateSurface(&desc, &g_pPrimary, 0) != DD_OK)
+        {
+            AddDebugMessage(1, "Unable to create a primary surface.");
+            d3d_FreeDDraw();
+            return 0;
+        }
+
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.ddsCaps.dwCaps = g_TextureMemory;
+        desc.dwBackBufferCount = 0;
+        desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+        desc.dwWidth = pInit->m_Mode.m_Width;
+        desc.dwHeight = pInit->m_Mode.m_Height;
+        if(g_pDirectDraw->CreateSurface(&desc, &g_pBackBuffer, 0) != DD_OK)
+        {
+            AddDebugMessage(1, "Failed to make rendering surface.");
+            d3d_FreeDDraw();
+            return 0;
+        }
+        g_pOffscreen = g_pBackBuffer;
+    }
+    else
+    {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX;
+        desc.dwBackBufferCount = 2;
+        if(g_pDirectDraw->CreateSurface(&desc, &g_pBackBuffer, 0) == DD_OK)
+            AddDebugMessage(0, "Tripple buffering enabled!");
+        else
+        {
+            desc.dwBackBufferCount = 1;
+            if(g_pDirectDraw->CreateSurface(&desc, &g_pBackBuffer, 0) != DD_OK)
+            {
+                AddDebugMessage(1, "Unable to create a primary surface.");
+                d3d_FreeDDraw();
+                return 0;
+            }
+        }
+
+        g_pOffscreen = 0;
+        backCaps.dwCaps = DDSCAPS_BACKBUFFER;
+        g_pBackBuffer->GetAttachedSurface(&backCaps, &g_pOffscreen);
+        if(!g_pOffscreen)
+        {
+            AddDebugMessage(1, "Couldn't get pointer to offscreen surface.");
+            d3d_FreeDDraw();
+            return 0;
+        }
+    }
+
+    g_ZBuffer = (uint32 *)malloc(pInit->m_Mode.m_Width * sizeof(*g_ZBuffer) * pInit->m_Mode.m_Height);
+    g_ZBufferPitch = pInit->m_Mode.m_Width * sizeof(*g_ZBuffer);
+    if(!r_InitSoftTMan())
+    {
+        d3d_FreeDDraw();
+        return 0;
+    }
+    return 1;
 }

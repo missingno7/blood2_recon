@@ -26,9 +26,9 @@
 // .data1 0x10058e50..): the discarded copies of the header inlines (Mat_Identity 0x2a180 kept, the sphere test 0x2a1c0
 // kept, d3d_SetupTransformation, the six clippers, ProjectVertexToScreen), d3d_PolyGridPreFrame, d3d_ProcessPolyGrid,
 // d3d_DrawSolidPolyGrids, r_DrawPolyGrid (stack entry 0x2a360, register body 0x2a36c), its three static helpers
-// 0x2c850/0x2c990/0x2cad0, d3d_TransformSpriteVerts 0x2cbd0, d3d_DrawTranslucentPolyGrids, r_TermPolyGridDraw,
+// 0x2c850/0x2c990/0x2cad0, r_TransformPoints 0x2cbd0, d3d_DrawTranslucentPolyGrids, r_TermPolyGridDraw,
 // r_InitPolyGridDraw. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
-// .bss 0x10053700/0x1005370c just below this unit's statics) and d3d_TransformSpriteVerts (drawsprite.cpp part 3).
+// .bss 0x10053700/0x1005370c just below this unit's statics).
 
 struct PolyGrid_t;
 
@@ -179,19 +179,10 @@ inline void r_DisableTexture()
     }
 }
 
-template<class V>
-inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
-{
-    while(nVerts)
-    {
-        MatVMul_InPlace_H(pMat, &pVerts->m_Vec);
-        --nVerts;
-        ++pVerts;
-    }
-}
 #define D3D_CLIPPER_SDK_TEMPLATES
-#else
+#endif
 #include "r_sprite_transform.h"
+#ifndef D3D_SDK242
 // The triangle classifier of the model shadow unit (0x8610): 0 inside, 1 outside, else crossing (*pOutFlags = the
 // planes still to clip). Name of the kept definition OURS.
 #include "d3d_model_shadow_geometry.h"
@@ -203,7 +194,7 @@ inline void r_TransformPoints(V *pVerts, int nVerts, DMatrix *pMat)
 extern int r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
 extern int d3d_SetTexture(SharedTexture *, int, int);
 extern void d3d_DisableTexture();
-extern float g_GridTextureScale[2]; // OURS, 0x5c648
+extern float g_uMul, g_vMul; // Shogo Linux names; 0x5c64c, 0x5c648
 #include "../software/soft_spans.h"
 
 float r_CalcDoubleArea(DVector *, DVector *, DVector *);
@@ -420,23 +411,27 @@ static inline float OURS_ProjectGridWithTemp(DMatrix *pMat, DVector *pSrc, DVect
 	}
 static inline int OURS_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
 // OURS: actual global indexed-grid projection stage.
-static inline void OURS_GridGlobalStage(TLVertex *pVert,uint32 i) { 
-                for(; i; i--)
-                {
-                    DMatrix *pMat=&g_ViewParams.m_DeviceTimesProjection; DVector *pSrc=&pVert->m_Vec;
-		float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-		DVector temp;
+static inline void OURS_GridGlobalStage(TLVertex *pVert, uint32 i)
+{
+    // As in the SDK projection template, count down before projecting.
+    while(i)
+    {
+        --i;
+        DMatrix *pMat = &g_ViewParams.m_DeviceTimesProjection;
+        DVector *pSrc = &pVert->m_Vec;
+        float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
+        DVector temp;
 
-		temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-		temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-		temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-	
-		VEC_COPY(*pSrc, temp);
-		pVert->rhw=one_over_w;
-	
-                    pVert++;
-                }
- }
+        temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
+        temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
+        temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
+
+        VEC_COPY(*pSrc, temp);
+
+        pVert->rhw = one_over_w;
+        ++pVert;
+    }
+}
 #endif
 void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
 {
@@ -486,8 +481,8 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     // 0x1b37d..0x1b464: raw pan, reciprocal texture scales, no second pass.
     g_PolyGridUOffset = pGrid->m_xPan;
     g_PolyGridVOffset = pGrid->m_yPan;
-    g_PolyGridUScale = (g_GridTextureScale[1] / pGrid->m_xScale) * pGrid->m_Scale.x;
-    g_PolyGridVScale = (g_GridTextureScale[0] / pGrid->m_yScale) * pGrid->m_Scale.z;
+    g_PolyGridUScale = (g_uMul / pGrid->m_xScale) * pGrid->m_Scale.x;
+    g_PolyGridVScale = (g_vMul / pGrid->m_yScale) * pGrid->m_Scale.z;
     g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
     pGrid->m_Flags |= FLAG_INTERNAL1;
     bClip = OURS_GridNeedsClip(clipFlags);
@@ -534,7 +529,12 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     nVerts = pGrid->m_Width * pGrid->m_Height;
     if(nVerts > g_PolyGridVertexCapacity)
     {
+#ifdef RENDERER_SOFT
+        if(g_pPolyGridVertices)
+            dfree(g_pPolyGridVertices);
+#else
         dfree(g_pPolyGridVertices);
+#endif
         g_pPolyGridVertices = (TLVertex *)dalloc(nVerts * sizeof(TLVertex));
         if(!g_pPolyGridVertices)
         {
@@ -610,25 +610,9 @@ DrawPass:
             PolyGrid_SetupEnvMapUVs(pGrid);
 #endif
 
-#ifdef RENDERER_SOFT
-        // 1b734..1bc71 handles the unclipped grid first, then exits.
-        if(!bForceClip && !bClip)
-        {
-            MatMul(&mTemp2, &pParams->m_FullTransform, &mObject);
-            MatMul(&mFinal, &mTemp2, &mCenter);
-            pVert = pVerts;
-            for(i = nVerts; i--; )
-            {
-                pVert->rhw = MatVMul_InPlace_H(&mFinal, &pVert->m_Vec);
-                ++pVert;
-            }
-            if(pGrid->m_nIndices)
-                r_DrawIndexedTris(pVerts, pGrid->m_pIndices, pGrid->m_nIndices);
-            return;
-        }
-#else
+        // Soft 1b734 emits the no-clip branch first. The source order follows
+        // the Mac grid pass, with the full transform in the else branch.
         if(bForceClip || bClip)
-#endif
         {
             // Native grows the index list without freeing the previous one.
             if(pGrid->m_nIndices > g_PolyGridIndexCapacity)
@@ -642,11 +626,7 @@ DrawPass:
                 g_PolyGridIndexCapacity = pGrid->m_nIndices;
             }
 
-#ifdef D3D_SDK242
             r_TransformPoints(pVerts, nVerts, &mGrid);
-#else
-            d3d_TransformSpriteVerts(pVerts, nVerts, &mGrid);
-#endif
 
             // Row counts kept in locals (computed before the row loop, 0x2ae9c): with them the grid pointer leaves its
             // register for the whole pass loop, as native.
@@ -710,7 +690,7 @@ DrawPass:
                             float area = 0.0f;
                             int k;
                             for(k=0; k<nClip-2; ++k)
-                                area += r_CalcDoubleArea(&pClip[0].m_Vec, &pClip[k+1].m_Vec, &pClip[k+2].m_Vec);
+                                area += r_CalcDoubleArea(&pClip->m_Vec, &(pClip + 1 + k)->m_Vec, &(pClip + 2 + k)->m_Vec);
                             if(area < 0.0f)
                             {
                                 static TLVertex reversed[20]; // 0x5bf4c..0x5c1cb
@@ -746,10 +726,9 @@ DrawPass:
 #endif
             }
         }
-#ifndef RENDERER_SOFT
         else
         {
-#ifdef D3D_SDK242
+#if defined(D3D_SDK242) || defined(RENDERER_SOFT)
             MatMul(&mTemp2, &pParams->m_FullTransform, &mObject);
             MatMul(&mFinal, &mTemp2, &mCenter);
             pVert = pVerts;
@@ -766,10 +745,15 @@ DrawPass:
             pVert=pVerts; for(i=nVerts;i;--i) {pVert->rhw = OURS_ProjectGridWithTemp(&mFinal, &pVert->m_Vec,*tempPtr); ++pVert;}
 #endif
             if(pGrid->m_nIndices)
+            {
+#ifdef RENDERER_SOFT
+                r_DrawIndexedTris(pVerts, pGrid->m_pIndices, pGrid->m_nIndices);
+#else
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, nVerts,
                     pGrid->m_pIndices, pGrid->m_nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-        }
 #endif
+            }
+        }
     }
 
 #ifndef RENDERER_SOFT
@@ -865,6 +849,20 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
         pDataRow += pGrid->m_Width;
     }
 }
+
+#ifndef D3D_SDK242
+// B2 0x2cbd0, called by the grid and sprite units. Declared without inline in the header, defined inline here:
+// the grid pass keeps its call, and the copy follows the environment-map helper as native.
+inline void r_TransformPoints(TLVertex *pVerts, int nVerts, DMatrix *pMat)
+{
+    while(nVerts)
+    {
+        MatVMul_InPlace_H(pMat, &pVerts->m_Vec);
+        --nVerts;
+        ++pVerts;
+    }
+}
+#endif
 
 #else
 // Soft 0x1d660. Signed double area for winding in screen space.

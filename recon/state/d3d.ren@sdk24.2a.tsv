@@ -322,7 +322,7 @@ drawsprite.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT
 drawsprite.obj	?d3d_DrawSprites@@YAXXZ	0x2c420	368	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_BindSpriteTexture@@YAHPAUSharedTexture@@@Z	0x248f0	96	EXACT_MATCH	src/renderer/common/drawsprite.cpp
-drawsprite.obj	?r_DrawRotatableSprite@@YAXPAUViewParams@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z	0x2a9d0	6544	EXACT_MATCH	src/renderer/common/drawsprite.cpp
+drawsprite.obj	?r_DrawRotateableSprite@@YAXPAUViewParams@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z	0x2a9d0	6544	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_DrawSprite@@YAXPAUViewParams@@PAUSpriteInstance_t@@@Z	0x2c590	5440	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	src/renderer/common/project_screen.cpp
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x22450	112	EXACT_MATCH	src/renderer/common/project_screen.cpp

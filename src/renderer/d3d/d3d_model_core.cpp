@@ -195,7 +195,9 @@ typedef void (*OursModelHookFn)(OursModelHookData *, void *);
 extern void *g_TransformedLightDirs[3];    // B2 +0x52378, 3-slot pointer array
 extern void *g_NormalTransforms;          // B2 +0x52384
 extern void *ours_ModelPoseBufferC;          // B2 +0x52388
+#ifndef RENDERER_SOFT
 extern WORD *g_DrawIndexedIndices;          // B2 +0x5239c, model-mesh TU
+#endif
 void r_TermModelDrawExtra(); // native 0x8e90, shadow no-clip unit
 
 // r_SetupWarbleTable (0x12a60) precedes r_TermModelDraw in this unit: its constant pool is
@@ -418,7 +420,9 @@ struct LTObject
 {
     uint8 unknown00[0x28];
     uint32 flags;                       // +0x28
-    uint8 unknown2c[0x0c];
+    uint8 unknown2c[4];
+    uint8 m_ColorR, m_ColorG, m_ColorB, m_ColorA; // +0x30, as in soft_model.h
+    uint8 unknown34[4];
     DVector position;                   // +0x38
     DRotation rotation;                 // +0x44
     DVector scale;                      // +0x54
@@ -502,6 +506,33 @@ typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
 // File-local scratch shared with term and init.
+#ifdef RENDERER_SOFT
+// Soft model storage in descending address groups. Warble (3d004..3d10b)
+// and queues (3cfc4, 3cfd0) precede the light and scratch buffers.
+#include "d3d_model_module_lifecycle.cpp"
+#include "d3d_model_shadow_helpers.cpp"
+
+// OURS grouping based on the descending pairs in soft 10f84..10fbb.
+// r_SizeAllLists and r_TermModelDraw identify each allocation. The soft
+// unit owns the index pair too (3cf7c/3cf78, between nodes and vertices).
+OursModelVector3 g_ModelDirectionalLights[1];       // soft +0x3cfac
+uint8 *g_VisibleNodes;
+uint32 g_VisibleNodesSize;
+WORD *g_DrawIndexedIndices;
+uint32 g_DrawIndexedIndicesSize;
+void *g_TransformedVerts;
+uint32 g_TransformedVertsSize;
+uint8 g_ModelSpecular[4];
+void *ours_ModelPoseBufferC;
+MODEL_UNIT_STATIC void *g_DirTransforms;
+void *g_NormalTransforms;
+MODEL_UNIT_STATIC uint32 g_NormalTransformsSize;
+void *g_TransformedLightDirs[3];
+void *g_PseudoIndices;
+uint32 g_PseudoIndicesSize;
+MODEL_UNIT_STATIC uint32 g_DirTransformsSize;
+MODEL_UNIT_STATIC void *g_pDirTransforms;
+#else
 MODEL_UNIT_STATIC uint32 g_DirTransformsSize;              // B2 +0x52340
 MODEL_UNIT_STATIC void *g_DirTransforms;                        // B2 +0x52344
 MODEL_UNIT_STATIC void *g_pDirTransforms;                        // B2 +0x52348
@@ -517,6 +548,7 @@ void *g_TransformedVerts;                          // B2 +0x52394
 uint32 g_VisibleNodesSize;                  // B2 +0x523a0
 uint8 *g_VisibleNodes;                    // B2 +0x523a4
 OursModelVector3 g_ModelDirectionalLights;          // B2 +0x523cc
+#endif
 uint32 g_bTintModel;                        // B2 +0x523fc
 uint32 g_bDrawModelIndexed;                              // B2 +0x52400
 float g_ModelBoundingRadius;                        // B2 +0x52404
@@ -947,9 +979,53 @@ static int r_SizeAllLists()
 
 // SIBLING_GUIDED: Shogo Linux glx.ren r_TransformLightDirs (static there): the model light direction into camera
 // space, then into every node's space as a 1024-scale vector (B2 has one direction and one output list).
-#ifdef D3D_SDK242
-// SDK. Shogo Mac r_DrawModelObject calls these two helpers at +0x3a4 and +0x3a8.
+#if defined(D3D_SDK242) || defined(RENDERER_SOFT)
+// Shogo Mac r_DrawModelObject calls these two helpers at +0x3a4 and +0x3a8.
 // Its r_TransformLightDirs (0x8a10) owns both direction vectors.
+#ifdef RENDERER_SOFT
+// Linux soft.ren 25eda..262b8 indexes the 12-byte directional light array
+// and the output pointer table with the same signed index, even with one
+// light. The output triples are the normals read by r_SetupVertexLists.
+static inline void r_TransformLightDirs()
+{
+    DVector nodeDir, lightDir;
+    DMatrix *pPose;
+    OursModelNormal *pScratch;
+    uint32 i;
+    float mag;
+    int n;
+
+    for(n = 0; n < (int)(sizeof(g_ModelDirectionalLights) / sizeof(g_ModelDirectionalLights[0])); ++n)
+    {
+        lightDir.x = -g_ModelDirectionalLights[n].x;
+        lightDir.y = -g_ModelDirectionalLights[n].y;
+        lightDir.z = -g_ModelDirectionalLights[n].z;
+        MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
+        pScratch = (OursModelNormal *)g_TransformedLightDirs[n];
+        pPose = (DMatrix *)g_pDirTransforms;
+        for(i=g_pModel->countCC; i; i--)
+        {
+            MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
+            mag = (float)sqrt(VEC_MAGSQR(nodeDir));
+            if(mag < 0.0001f || mag > 10000.0f)
+            {
+                nodeDir.x = 1.0f;
+                nodeDir.y = 0.0f;
+                nodeDir.z = 0.0f;
+            }
+            else
+            {
+                VEC_MULSCALAR(nodeDir, nodeDir, 1.0f / mag);
+            }
+            pScratch->x = RoundFloatToInt(nodeDir.x * 1024.0f);
+            pScratch->y = RoundFloatToInt(nodeDir.y * 1024.0f);
+            pScratch->z = RoundFloatToInt(nodeDir.z * 1024.0f);
+            ++pScratch;
+            ++pPose;
+        }
+    }
+}
+#else
 inline void r_TransformLightDirs()
 {
     DVector nodeDir, lightDir;
@@ -985,6 +1061,7 @@ inline void r_TransformLightDirs()
         ++pPose;
     }
 }
+#endif
 
 inline void r_SetupVisibleNodes()
 {
@@ -1056,19 +1133,24 @@ static void r_DrawModelObject(LTObject *object)
     DMatrix invViewTransform;
     DMatrix finalTransform;
     DVector delta;
-#ifndef D3D_SDK242
+#if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
     struct OursLightDir { float v[3]; } lightDir;  // OURS indexed storage for the vector
 #endif
     ModelAnim *pPrevAnim, *pCurAnim;
     float nearTier, farTier, step;
-#ifndef D3D_SDK242
+#if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
     uint8 *pHidden;
 #endif
 
+#ifdef RENDERER_SOFT
+    // Soft f770. Mac a0ac..a0bc fetches the model through the published tracker.
+    g_pTracker = &object->tracker;
+    g_pModel = g_pTracker->model;
+#elif defined(D3D_SDK242)
     g_pTracker = ours_TrackerFromObject(object);
-#ifdef D3D_SDK242
     g_pModel = object->tracker.model;
 #else
+    g_pTracker = ours_TrackerFromObject(object);
     g_pModel = ours_TrackerFromObject(object)->GetModel();
 #endif
     g_pInstance = object;
@@ -1096,7 +1178,7 @@ static void r_DrawModelObject(LTObject *object)
     farTier = g_pModel->m_LODMaxDistance * g_CV_LodScale;
     step = g_pModel->m_LODIncrement * g_CV_LodScale;
 
-    if(g_CV_TintModels && (object->flags & 4) && *((uint8 *)object + 0x33) == 0xff)
+    if(g_CV_TintModels && (object->flags & 4) && object->m_ColorA == 0xff)
         g_bTintModel = 1;
     else
         g_bTintModel = 0;
@@ -1136,7 +1218,7 @@ static void r_DrawModelObject(LTObject *object)
     }
 
     // The object transform, then the handedness change (negated third column).
-#ifndef D3D_SDK242
+#if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
     DVector *pLightDir = (DVector *)&lightDir;  // OURS vector view
 #endif
     d3d_SetupTransformation(&g_pInstance->position, (float *)&g_pInstance->rotation,
@@ -1179,10 +1261,28 @@ static void r_DrawModelObject(LTObject *object)
         g_pTracker->currentFrame, g_pTracker->blend, &finalTransform,
         (DMatrix *)g_pModel->arrayC8);
 
-#ifdef D3D_SDK242
+#if defined(D3D_SDK242) || defined(RENDERER_SOFT)
     r_TransformLightDirs();
     r_SetupVisibleNodes();
+#else
+    lightDir.v[0] = -g_ModelDirectionalLights.x;
+    lightDir.v[1] = -g_ModelDirectionalLights.y;
+    lightDir.v[2] = -g_ModelDirectionalLights.z;
+    r_TransformLightDirs(pLightDir);
 
+    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
+    if(g_pInstance->hiddenNodes)
+    {
+        pHidden = g_pInstance->hiddenNodes;
+        while(*pHidden != 0xff)
+        {
+            g_VisibleNodes[*pHidden] = 0;
+            ++pHidden;
+        }
+    }
+#endif
+
+#ifdef D3D_SDK242
     OursPlainUV plain;
     OursEnvUV environment;
     OursModelLighting lighting;
@@ -1203,22 +1303,6 @@ static void r_DrawModelObject(LTObject *object)
             r_SetupVertexLists(&plain, &lighting, &normal);
     }
 #else
-    lightDir.v[0] = -g_ModelDirectionalLights.x;
-    lightDir.v[1] = -g_ModelDirectionalLights.y;
-    lightDir.v[2] = -g_ModelDirectionalLights.z;
-    r_TransformLightDirs(pLightDir);
-
-    DWordClear(g_VisibleNodes, 0x01010101, g_pModel->count90);
-    if(g_pInstance->hiddenNodes)
-    {
-        pHidden = g_pInstance->hiddenNodes;
-        while(*pHidden != 0xff)
-        {
-            g_VisibleNodes[*pHidden] = 0;
-            ++pHidden;
-        }
-    }
-
     if(g_CV_ModelWarble)
     {
         if(g_bEnvMap)
@@ -1302,14 +1386,12 @@ void r_DrawModel(LTObject *object)
     }
 }
 
-// Retail keeps the storage in this object. SDK keeps the shared list and warble
-// storage separate. Both versions use the same file-local scratch above.
-#ifndef D3D_SDK242
-#include "d3d_model_shadow_helpers.cpp"
-#include "d3d_model_module_lifecycle.cpp"
-#else
+#ifdef D3D_SDK242
 extern OursModelVector3 g_FogDir;
 #include "r_object_queues.h"
+#elif !defined(RENDERER_SOFT)
+#include "d3d_model_shadow_helpers.cpp"
+#include "d3d_model_module_lifecycle.cpp"
 #endif
 
 // ---- Shadow helpers (B2 0x126d0..0x1283f) ----
@@ -1369,8 +1451,13 @@ void r_ModelPreFrame()
     // are viewed as three vectors over the measured float[9].
     DVector *rows = (DVector *)g_ModelShadowLights;
 
+#ifdef RENDERER_SOFT
+    VEC_SET(g_ModelDirectionalLights[0], 0.0f, -2.0f, -1.0f);
+    VEC_NORM(g_ModelDirectionalLights[0]);
+#else
     VEC_SET(g_ModelDirectionalLights, 0.0f, -2.0f, -1.0f);
     VEC_NORM(g_ModelDirectionalLights);
+#endif
     VEC_SET(g_FogDir, 0.0f, -2.0f, 0.0f);
     VEC_NORM(g_FogDir);
     VEC_SET(rows[0], 0.0f, -1.0f, -1.0f);
@@ -1441,16 +1528,21 @@ void r_TermModelDraw()
 // OURS: ordinary binary-guided source proposal for the model module init
 // callback registered in g_ObjectHandlers[1]: B2.1 0x12c10 (290 mapped bytes),
 // SDK24.2a 0x140d0; B2.0 is byte-identical.
+#ifndef RENDERER_SOFT
 extern uint32 g_DrawIndexedIndicesSize;      // B2 +0x52398, model-mesh TU
+#endif
 // OURS name from the verified module-init slot at g_ObjectHandlers[1].
 void r_InitModelDraw()
 {
     int i;
-    float sine, scale, amplitude;
-
     for (i = 0; i < 3; ++i)
         g_TransformedLightDirs[i] = 0;
 
+#ifdef RENDERER_SOFT
+    // Mac r_InitModelDraw calls the shared builder. Soft 10eb0 expands it.
+    r_SetupWarbleTable();
+#else
+    float sine, scale, amplitude;
     // The init callback carries its own copy of the warble table build
     // (the same operations as r_SetupWarbleTable above).
     for (i = 0; i < 32; ++i)
@@ -1462,8 +1554,8 @@ void r_InitModelDraw()
     }
     for (i = 0; i < 32; ++i)
         g_ModelWarbleTableDiff[i] = g_ModelWarbleTable[(i + 1) & 31] - g_ModelWarbleTable[i];
-
-    // ICL emits these zero stores in reverse statement order.
+#endif
+    // The D3D copy emits these stores in roughly reverse statement order.
     g_DrawIndexedIndices = 0;
     g_DrawIndexedIndicesSize = 0;
     g_VisibleNodes = 0;

@@ -14,6 +14,11 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
 #include "r_dynamic_light.h"
+#include "lt1_port_abi.h"
+#include "r_world_bsp.h"
+#include "r_world_geometry.h"
+#include "d3d_clip_state.h"
+#include "matrix_ops.h"
 
 // The object header fields used here (docs/seed_pass/renderer.md A10; names ours).
 
@@ -129,4 +134,58 @@ void r_TermWorldModelList()
         sb_Free(&g_DLinkBank, link);
     }
     g_WorldModelList.m_pPrev = g_WorldModelList.m_pNext = &g_WorldModelList;
+}
+
+// Shogo Linux/Mac r_RenderWorldModelList and retail soft.ren 0x21a80.
+// The first polygon's surface selects the two-sided pass for the instance.
+// The native polygon loop uses different plane tolerances for the two modes.
+// Unproven.
+void r_DrawWorldPoly(WorldPoly_t *pPoly, int mode, int reverse);
+
+// The same pair of restores as the retail D3D world-model queues.
+static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
+{
+    g_ViewParams.m_mView = *pView;
+    g_ViewParams.m_FullTransform = *pFullTransform;
+}
+
+void r_RenderWorldModelList()
+{
+    const uint32 ours_SurfaceTranslucent = 1 << 3;
+    ViewParams *pParams = &g_ViewParams;
+    g_ClipMask = 0x3f;
+    for(DLink *pLink = g_WorldModelList.m_pNext; pLink != &g_WorldModelList; pLink = pLink->m_pNext)
+    {
+        LT1WorldModelInstance *pModel = (LT1WorldModelInstance *)pLink->m_pData;
+        WorldBsp_t *pBsp = (WorldBsp_t *)pModel->m_pWorldData->m_pOriginalBsp;
+        DMatrix savedView = pParams->m_mView;
+        DMatrix savedFull = pParams->m_FullTransform;
+        DVector viewPos;
+        MatMul(&g_ViewParams.m_mView, &savedView, (DMatrix *)&pModel->m_Transform);
+        MatMul(&g_ViewParams.m_FullTransform, &g_ViewParams.m_DeviceTimesProjection, &g_ViewParams.m_mView);
+        MatVMul_H(&viewPos, (DMatrix *)&pModel->m_BackTransform, &g_ViewParams.m_Pos);
+
+        int translucent = 0;
+        if(pBsp->m_nPolies > 0 && (pBsp->m_ppPolies[0]->m_pSurface->m_Flags & ours_SurfaceTranslucent))
+            translucent = 1;
+
+        for(uint32 i=0; i < pBsp->m_nPolies; ++i)
+        {
+            WorldPoly_t *pPoly = pBsp->m_ppPolies[i];
+            if(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE)
+                continue;
+
+            if(translucent)
+            {
+                if(VEC_DOT(viewPos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Distance > 0.001f)
+                    r_DrawWorldPoly(pPoly, translucent, 0);
+                else
+                    r_DrawWorldPoly(pPoly, translucent, 1);
+            }
+            else if(VEC_DOT(viewPos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Distance > 0.0001f)
+                r_DrawWorldPoly(pPoly, translucent, 0);
+        }
+
+        ours_RestoreViewTransforms(&savedView, &savedFull);
+    }
 }

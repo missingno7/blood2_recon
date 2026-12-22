@@ -11,6 +11,10 @@ public:
  static uint8 *m_pStippleMap[100];
  uint8 *m_pattern;
  uint8 m_row;
+ // Shogo Mac SW-Renderer 6738, 7c7c, 7c34. Each pattern repeats every eight pixels.
+ void SetAlpha(uint8 alpha) { m_pattern = m_pStippleMap[(alpha * 100) / 256]; }
+ void SetScanLine(int y) { m_row = m_pattern[y & 7]; }
+ int IsPointOn(unsigned long x) { return m_row & (1 << (x & 7)); }
  static uint8 s_stipple_3[8];
  static uint8 s_stipple_6[8];
  static uint8 s_stipple_12[8];

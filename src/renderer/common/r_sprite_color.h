@@ -7,16 +7,11 @@
 #ifdef RENDERER_SOFT
 // Mac and Linux software colour helper. 1dde7 and 1de28 use direct
 // byte conversion (fistp qword), unlike the D3D fld/fistp helper.
-#define r_SpriteColor r_GetSpriteColor
 #define SPRITE_CHANNEL(v) ((uint8)(v))
 #else
 #define SPRITE_CHANNEL(v) ((uint8)RoundFloatToInt(v))
 #endif
-static
-#ifndef SOFT_SPRITE_DRAW
-inline
-#endif
-void r_SpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, DVector *pUnused)
+static inline void r_GetSpriteColor(SpriteInstance_t *pInstance, TLRGB *pColor, DVector *pUnused)
 {
     DVector add, c;
     SpriteRGB lightRGB;

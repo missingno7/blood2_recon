@@ -270,72 +270,49 @@
     "soft.ren@sdk24.2a"
    ],
    "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT"
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "functions": {
     "d3d.ren": {
      "r_ProjectSpriteVerts": "0x2e7b0",
-     "r_DrawRotatableSprite": "0x2e7f0",
+     "r_DrawRotateableSprite": "0x2e7f0",
      "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0",
-     "r_SpriteColor": "0x2e4c0",
+     "r_GetSpriteColor": "0x2e4c0",
      "d3d_DrawSprites": "0x30630",
      "r_DrawSprite": "0x307b0",
      "d3d_BindWorldTexture": "0xae40"
     },
     "soft.ren": {
-     "d3d_TransformSpriteVerts": "0x1ae20",
      "r_DrawSprite": "0x1f540",
-     "r_DrawRotatableSprite": "0x1de80",
-     "d3d_DrawSolidSprites": "0x21900",
-     "d3d_DrawTranslucentSprites": "0x21990"
+     "r_DrawRotateableSprite": "0x1de80",
+     "r_DrawSolidSprites": "0x21900",
+     "r_DrawTranslucentSprites": "0x21990",
+     "r_GetSpriteColor": "0x1dc90",
+     "r_GetSpriteMipmap": "0x1dc50"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawRotatableSprite": "0x2a9d0",
+     "r_DrawRotateableSprite": "0x2a9d0",
      "r_DrawSprite": "0x2c590",
      "d3d_DrawSprites": "0x2c420"
     },
     "soft.ren@sdk24.2a": {
      "r_DrawSprite": "0x1d7b0",
-     "r_DrawRotatableSprite": "0x1c1a0",
-     "d3d_DrawSolidSprites": "0x1ed50",
-     "d3d_DrawTranslucentSprites": "0x1ede0"
+     "r_DrawRotateableSprite": "0x1c1a0",
+     "r_DrawSolidSprites": "0x1ed50",
+     "r_DrawTranslucentSprites": "0x1ede0"
     }
    },
    "defines": {
-    "d3d.ren": [
-     "DRAWSPRITE_PART=1"
-    ],
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
-    ],
-    "soft.ren@sdk24.2a": [
-     "SOFT_SDK242"
     ]
    },
    "not_linked": {
     "d3d.ren": [
      "?SetTCoordsRaw@TLVertex@@QAEXMM@Z"
     ]
-   }
-  },
-  {
-   "source": "src/renderer/common/drawsprite.cpp",
-   "object": "drawsprite_xform",
-   "modules": [
-    "d3d.ren"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "d3d_TransformSpriteVerts": "0x2cbd0"
-    }
-   },
-   "defines": {
-    "d3d.ren": [
-     "DRAWSPRITE_PART=3"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT"
    }
   },
   {
@@ -579,7 +556,7 @@
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT",
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "functions": {
     "d3d.ren": {
@@ -1031,8 +1008,8 @@
     ]
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -1053,7 +1030,8 @@
      "r_GetPaletteTable": "0x24f20",
      "d3d_BindTexture": "0x24fd0",
      "d3d_UpdatePaletteRamps": "0x25880",
-     "r_CalcRamps": "0x25900"
+     "r_CalcRamps": "0x25900",
+     "r_InitSoftTMan": "0x25e50"
     },
     "soft.ren@sdk24.2a": {
      "r_FreeTexture": "0x21e20",
@@ -1066,12 +1044,13 @@
      "r_GetPaletteTable": "0x217a0",
      "d3d_BindTexture": "0x21850",
      "d3d_UpdatePaletteRamps": "0x220e0",
-     "r_CalcRamps": "0x22160"
+     "r_CalcRamps": "0x22160",
+     "r_InitSoftTMan": "0x22670"
     }
    },
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd /MT"
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "not_linked": {
     "soft.ren": [
@@ -1101,7 +1080,8 @@
      "d3d_ProcessWorldModel": "0x21a20",
      "d3d_DrawModels": "0x15f10",
      "r_InitWorldModelList": "0x227a0",
-     "r_TermWorldModelList": "0x22740"
+     "r_TermWorldModelList": "0x22740",
+     "r_RenderWorldModelList": "0x21a80"
     },
     "soft.ren@sdk24.2a": {
      "d3d_SpritePreFrame": "0x1ec90",
@@ -1113,6 +1093,9 @@
      "d3d_ProcessWorldModel": "0x1ee70",
      "d3d_DrawModels": "0x163e0"
     }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -1475,7 +1458,8 @@
    ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT /DD3D_SDK242"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT /DD3D_SDK242",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "functions": {
     "d3d.ren": {
@@ -1667,7 +1651,8 @@
    },
    "object": "soft_stipple",
    "cflags": {
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qmem /MT"
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qmem /MT",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "OURS binary-derived software stipple unit. Class names: Shogo Linux symbols. Constructors/destructors strict on both soft images; initializer remains UNPROVEN. SDK-only -Qmem reproduces the measured three-wide unrolled constructor loops (see renderer_phase7.md)."
   },
@@ -1716,7 +1701,8 @@
      "??0CSLRenderer@@QAE@XZ": "0x13650",
      "??1CSLRenderer@@UAE@XZ": "0x13660",
      "?Init@CSLRenderer@@QAEHXZ": "0x141c0",
-     "re:^\\?\\?_GCSLRenderer": "0x13620"
+     "re:^\\?\\?_GCSLRenderer": "0x13620",
+     "?RasterScanline@CSLRenderer@@QAEXHHHPAU_SLPolygon@@@Z": "0x13b20"
     },
     "soft.ren@sdk24.2a": {
      "?RenderTable@CSLRenderer@@QAEXPAVCSLEdgeTable@@@Z": "0x13c10",
@@ -1749,6 +1735,9 @@
     "soft.ren@sdk24.2a": {
      "r_InitSkyClipperPolies": "0x7680"
     }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {
@@ -2176,7 +2165,8 @@
      "PolyGrid_SetupEnvMapUVs": "0x2cad0",
      "d3d_DrawTranslucentPolyGrids": "0x2cc90",
      "r_TermPolyGridDraw": "0x2cd00",
-     "r_InitPolyGridDraw": "0x2cd40"
+     "r_InitPolyGridDraw": "0x2cd40",
+     "r_TransformPoints": "0x2cbd0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DrawSolidPolyGrids": "0x282d0",
@@ -2194,7 +2184,8 @@
      "r_TermPolyGridDraw": "0x1d710",
      "r_InitPolyGridDraw": "0x1d750",
      "r_SetupVertexPosU": "0x1d500",
-     "r_SetupVertexPos": "0x1d5b0"
+     "r_SetupVertexPos": "0x1d5b0",
+     "r_TransformPoints": "0x1ae20"
     }
    },
    "defines": {
@@ -2297,7 +2288,9 @@
      "r_DrawModel": "0x10c60",
      "r_DrawModelObject": "0xf770",
      "r_SetupVertexLists": "0xf390",
-     "___sti__d3d_model_core_cpp_a50f668c": "0x10e90"
+     "___sti__d3d_model_core_cpp_a50f668c": "0x10e90",
+     "w_GetLightVal": "0xe300",
+     "r_InitModelDraw": "0x10eb0"
     }
    },
    "defines": {
@@ -2946,7 +2939,9 @@
      "??1CPolyEdge@@UAE@XZ": "0x96e0",
      "??_GCPolyEdgeAffine@@UAEPAXI@Z": "0x96f0",
      "??0CPolyEdgeAffine@@QAE@XZ": "0x9720",
-     "??1CPolyEdgeAffine@@UAE@XZ": "0x9730"
+     "??1CPolyEdgeAffine@@UAE@XZ": "0x9730",
+     "?InitEdgeOnly@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x9740",
+     "?Init@CPolyEdgeAffine@@QAEXABVCGradientsAffine@@PBU_SWPOINT@@HH@Z": "0x9960"
     }
    },
    "cflags": {
@@ -3028,7 +3023,8 @@
    "functions": {
     "soft.ren": {
      "r_InternalTermExtra": "0x141d0",
-     "r_TermExtra": "0x14210"
+     "r_TermExtra": "0x14210",
+     "d3d_InitDevice": "0x240d0"
     }
    },
    "cflags": {
@@ -3043,7 +3039,9 @@
    ],
    "functions": {
     "soft.ren": {
-     "r_DrawModelTrisUnclipped": "0x19830"
+     "r_DrawModelTrisUnclipped": "0x19830",
+     "r_DrawModelTrisBiased": "0x15f70",
+     "r_DrawModelTrisClipped": "0x18130"
     }
    },
    "cflags": {
@@ -3067,36 +3065,6 @@
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
   },
   {
-   "source": "src/renderer/software/soft_sprite.cpp",
-   "modules": [
-    "soft.ren"
-   ],
-   "functions": {
-    "soft.ren": {
-     "r_GetSpriteColor": "0x1dc90"
-    }
-   },
-   "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
-   },
-   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
-  },
-  {
-   "source": "src/renderer/software/soft_sprite_mip.cpp",
-   "modules": [
-    "soft.ren"
-   ],
-   "functions": {
-    "soft.ren": {
-     "r_GetSpriteMipmap": "0x1dc50"
-    }
-   },
-   "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
-   },
-   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
-  },
-  {
    "source": "src/renderer/software/soft_world_poly.cpp",
    "modules": [
     "soft.ren"
@@ -3107,6 +3075,109 @@
      "r_SoftLightVerts": "0x22820",
      "r_DrawWorldPoly2": "0x22a10",
      "r_DrawWorldPoly": "0x23e70"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_edges_perspective_init.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?Init@CPolyEdgePerspective@@QAEXABVCGradientsPerspective@@PBU_SWPOINT@@HH@Z": "0x9da0"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_addpoly.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams@@H@Z": "0x114a0",
+     "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x12b30",
+     "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams@@MPAM33@Z": "0x12f60"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_triangles.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?DrawTriangle@CPolyRasterize@@QAEXPAPAVTLVertex@@PAUUVPair_t@@@Z": "0xa2d0",
+     "?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xc680",
+     "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa650",
+     "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc140"
+    },
+    "soft.ren@sdk24.2a": {
+     "?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z": "0xc370",
+     "?DrawTriangle@CPolyRasterize@@QAEXPAPAVTLVertex@@PAUUVPair_t@@@Z": "0xa490",
+     "?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xc8e0",
+     "?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z": "0xa870"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_trwc.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?r_DrawTRWC@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x25f20"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_rasterize_poly.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "r_RasterizePoly": "0x14780"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
+   },
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_trw.cpp",
+   "modules": [
+    "soft.ren"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?r_DrawTRW@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z": "0x15050"
     }
    },
    "cflags": {

@@ -7,7 +7,8 @@ extern SoftTextureRef g_CurTexture, *g_pCurTexture;
 extern unsigned char *g_pScreenBytes;
 extern unsigned long g_dwScreenWidth, g_dwScreenHeight;
 extern unsigned long *g_pZbuffer;
-extern unsigned long g_WidthShifts[];
+// The tile lookup uses the stride of four texel rows.
+extern unsigned char g_nShiftTable[];
 extern int g_ScreenPitch, g_ScreenPitchWords, g_ZBPitchDWords;
 
 #include "r_common.h"

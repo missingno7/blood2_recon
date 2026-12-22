@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"?DrawScanLinePerspectiveStipple@CPolyRasterize@@QAEXABVCGradientsPerspective@@PAVCPolyEdgePerspective@@1@Z":"0xc140","?DrawTriangle@CPolyRasterize@@QAEXPAPAVTLVertex@@PAUUVPair_t@@@Z":"0xa2d0","?DrawTriangleAffine@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z":"0xc680","?DrawTrianglePerspective@CPolyRasterize@@QAEXPAU_SWPOINT@@@Z":"0xa650"}}

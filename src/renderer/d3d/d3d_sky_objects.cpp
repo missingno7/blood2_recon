@@ -484,16 +484,15 @@ static inline int r_ShouldDrawSoftSkyBox()
 void r_DrawSkyObjects()
 {
     if(r_ShouldDrawSoftSkyBox())
-    {
         r_DrawSoftSkyBox();
-        return;
-    }
-    int i;
-    for(i=g_pSceneDesc->m_nSkyObjects-1; i>=0; --i)
+    else
     {
-        OursSkyObject *object=(OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
-        if((object->flags & FLAG_VISIBLE) && object->type==OT_WORLDMODEL)
-            r_DrawSkyWorldModel(object);
+        for(int i=g_pSceneDesc->m_nSkyObjects-1; i>=0; --i)
+        {
+            OursSkyObject *object=(OursSkyObject *)g_pSceneDesc->m_pSkyObjects[i];
+            if((object->flags & FLAG_VISIBLE) && object->type==OT_WORLDMODEL)
+                r_DrawSkyWorldModel(object);
+        }
     }
 }
 #else

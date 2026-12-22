@@ -20,7 +20,12 @@ struct OursModelVector3 { float x, y, z; };
 OursModelVector3 g_FogDir;
 
 // Measured model-list owners; objectqueues.cpp consumes these same DLink tags.
+#ifdef RENDERER_SOFT
+DLink g_SolidModels;
+DLink g_TranslucentModels;
+#else
 DLink g_TranslucentModels; // B2 +0x100523e4
 DLink g_SolidModels;       // B2 +0x100523f0
+#endif
 
 #endif

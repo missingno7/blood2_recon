@@ -23,7 +23,7 @@ public:
  void SetTexture(SoftTextureRef*);
  void SetAlpha(uint8);
  void DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs);
- inline void DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs); // OURS inline: no out-of-line copy in B2/SDK
+ inline void DrawTrianglePoints(TLVertex **ppVerts,UVPair_t *pUVs); // ELF 147 and Mac 6bc4. Inlined in B2 and SDK.
  // GetArea2/ConvertVertex: Shogo Linux weak (inline) symbols; fully inlined into DrawTriangle in B2.
  float GetArea2(DVector *a,DVector *b,DVector *c) {
   return a->x*b->y-a->y*b->x+a->y*c->x-a->x*c->y+b->x*c->y-c->x*b->y;
@@ -37,7 +37,11 @@ public:
   pt->z=pVert->m_Vec.z*65535.0f;
   pt->light=(uint8)(((pVert->rgb.r+pVert->rgb.g+pVert->rgb.b)>>2)+32)>>3;
  }
- void DrawTriangleAffine(_SWPOINT *pVerts); // soft.ren 0xc680 (-Qip stub; register entry 0xc684), partial reconstruction
+ void DrawTrianglePerspective(_SWPOINT *pVerts);
+ void DrawScanLinePerspective(CGradientsPerspective const &, CPolyEdgePerspective *, CPolyEdgePerspective *);
+ void DrawScanLinePerspectiveStipple(CGradientsPerspective const &, CPolyEdgePerspective *, CPolyEdgePerspective *);
+ void DrawTriangleAffine(_SWPOINT *pVerts); // soft.ren 0xc680 (-Qip stub; register entry 0xc684)
+ void DrawScanLineAffine(CGradientsAffine const &,CPolyEdgeAffine const &,CPolyEdgeAffine const &);
  void DrawScanLineAffineStipple(CGradientsAffine const &Gradients,CPolyEdgeAffine const &Left,CPolyEdgeAffine const &Right);
  int width,height,pitch;
  int textureWidth,textureHeight;

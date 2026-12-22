@@ -22,9 +22,9 @@ void r_DrawSolidPolyGrids();
 void r_DrawTranslucentPolyGrids();
 #define d3d_DrawSolidPolyGrids r_DrawSolidPolyGrids
 #define d3d_DrawTranslucentPolyGrids r_DrawTranslucentPolyGrids
-void d3d_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
+void r_DrawSolidSprites();			// soft.ren 0x10021900 (sprite lists 0x1005c1d0 / 0x1005c1dc)
 void d3d_DrawModels();					// soft.ren 0x10015f10
-void d3d_DrawTranslucentSprites();		// soft.ren 0x10021990
+void r_DrawTranslucentSprites();		// soft.ren 0x10021990
 #else
 void d3d_DrawSolidModels();				// d3d.ren 0x10029c10
 void d3d_DrawSolidWorldModels();		// d3d.ren 0x10035110
@@ -52,10 +52,10 @@ void d3d_TermObjectModules()
 void d3d_FlushObjectQueues()
 {
 #ifdef RENDERER_SOFT
-	d3d_DrawSolidSprites();
+	r_DrawSolidSprites();
 	d3d_DrawModels();
 	d3d_DrawSolidPolyGrids();
-	d3d_DrawTranslucentSprites();
+	r_DrawTranslucentSprites();
 	d3d_DrawParticleSystems();
 	d3d_DrawTranslucentPolyGrids();
 #else

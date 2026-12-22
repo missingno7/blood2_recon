@@ -117,3 +117,136 @@ void CSLRenderer::ProcessScanline(CSLActiveEdgeTable *active,int y)
         ClearZBuffer(nEndSpan>>16,(g_dwScreenWidthFixed-nEndSpan)>>16);
 }
 
+
+
+extern uint32 g_TileOffsets[15][256], g_TileRowOffsets[256];
+
+// ELF 29be4, Mac e880. Four depths per iteration, then up to three more.
+inline void CSLRenderer::WriteZBuffer(int start,int count,int ours_step,uint32 ours_z)
+{
+    uint32 *pZ=depthLine+start;
+    int ours_groups=count>>2;
+    count-=ours_groups<<2;
+    while(ours_groups)
+    {
+        --ours_groups;
+        *pZ++=ours_z; ours_z+=ours_step;
+        *pZ++=ours_z; ours_z+=ours_step;
+        *pZ++=ours_z; ours_z+=ours_step;
+        *pZ++=ours_z; ours_z+=ours_step;
+    }
+    while(count)
+    {
+        --count;
+        *pZ++=ours_z;
+        ours_z+=ours_step;
+    }
+}
+
+// UNPROVEN. The plane equations use screen X, while interpolation
+// between the two edges starts at the offset from the left edge.
+void CSLRenderer::RasterScanline(int start,int end,int y,_SLPolygon *poly)
+{
+    if(((end-start)>>16)<=0) return;
+    static SoftTextureRef *pTexInfo;
+    static uint32 dwMipmap;
+    static SoftMip *pMipData;
+    pTexInfo=&poly->ours_texture;
+    dwMipmap=pTexInfo->m_MipLevel;
+    pMipData=&pTexInfo->m_pTexture->m_Mips[dwMipmap];
+    uint8 *ours_texels=pMipData->m_pData;
+    uint32 ours_xmask=pMipData->m_Width-1;
+    uint32 ours_ymask=pMipData->m_Height-1;
+    uint32 *ours_rows=g_TileOffsets[g_nShiftTable[pMipData->m_Width * 4]];
+    int x=start>>16;
+    int count=(end>>16)-x+1;
+    WORD *pDest=screenLine+x;
+    uint32 *ours_pair=(uint32 *)pDest;
+    WORD *ours_palette=(WORD *)pTexInfo->m_pTexture->m_pPalette;
+    SLEdgeLink *Left=poly->edges[0], *Right=poly->edges[1];
+    int ours_offset=(start-Left->x)>>16;
+    float ours_prestep=(float)ours_offset;
+    float ours_inv=1.0f/(((Right->x>>16)-(Left->x>>16))+1.0f);
+    if(ours_inv>1.0f) return;
+
+    int ours_w,ours_dw;
+    float ours_u,ours_v,ours_du8,ours_dv8;
+    if(poly->textured)
+    {
+        ours_dw=poly->ours_fixedDWdx;
+        ours_w=Left->light+x*ours_dw;
+        ours_du8=poly->ours_dUdx8;
+        ours_dv8=poly->ours_dVdx8;
+        ours_u=Left->u+x*poly->ours_dUdx;
+        ours_v=Left->v+x*poly->ours_dVdx;
+    }
+    else
+    {
+        float ours_du=(Right->u-Left->u)*ours_inv;
+        float ours_dv=(Right->v-Left->v)*ours_inv;
+        ours_dw=(int)((Right->light-Left->light)*ours_inv);
+        ours_w=Left->light+ours_offset*ours_dw;
+        ours_du8=ours_du*8;
+        ours_dv8=ours_dv*8;
+        ours_u=Left->u+ours_prestep*ours_du;
+        ours_v=Left->v+ours_prestep*ours_dv;
+    }
+
+    int ours_dshade=(int)((Right->fixedU-Left->fixedU)*ours_inv);
+    int ours_shade=Left->fixedU+ours_offset*ours_dshade;
+    int ours_dz=(int)((Right->fixedV-Left->fixedV)*ours_inv);
+    uint32 ours_z=Left->fixedV+ours_offset*ours_dz;
+    float ours_recip=268435456.0f/ours_w;
+    int U=(int)(ours_u*ours_recip*65535.0f);
+    int V=(int)(ours_v*ours_recip*65535.0f);
+    int ours_dw8=ours_dw<<3;
+    ours_w+=ours_dw8;
+    ours_u+=ours_du8;
+    ours_v+=ours_dv8;
+    ours_recip=268435456.0f/ours_w;
+    if(poly->textured)
+        WriteZBuffer(x,count,ours_dz,ours_z);
+    else
+        ClearZBuffer(x,count);
+
+    int DeltaU=((int)(ours_u*ours_recip*65535.0f)-U)>>3;
+    int DeltaV=((int)(ours_v*ours_recip*65535.0f)-V)>>3;
+    int ours_groups=count>>3;
+    int ours_tail=count&7;
+    // The pair cursor writes whole groups. pDest handles the tail.
+    pDest+=ours_groups<<3;
+    ours_w+=ours_dw8;
+    while(ours_groups)
+    {
+        --ours_groups;
+        ours_recip=268435456.0f/ours_w;
+        ours_w+=ours_dw8;
+        WORD *ours_light=ours_palette+((ours_shade>>16)<<8);
+        for(int i=0;i<4;++i)
+        {
+            uint32 ours_low=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+            U+=DeltaU; V+=DeltaV;
+            // The high half uses the shade two pixels ahead (14005).
+            ours_shade+=2*ours_dshade;
+            ours_light=ours_palette+((ours_shade>>16)<<8);
+            uint32 ours_high=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+            U+=DeltaU; V+=DeltaV;
+            ours_pair[i]=ours_low|(ours_high<<16);
+        }
+        ours_pair+=4;
+        ours_u+=ours_du8;
+        ours_v+=ours_dv8;
+        DeltaU=((int)(ours_u*ours_recip*65535.0f)-U)>>3;
+        DeltaV=((int)(ours_v*ours_recip*65535.0f)-V)>>3;
+    }
+    if(ours_tail>0)
+    {
+        for(int i=0;i<ours_tail;++i)
+        {
+            WORD *ours_light=ours_palette+((ours_shade>>16)<<8);
+            *pDest++=ours_light[ours_texels[g_TileRowOffsets[(U>>16)&ours_xmask]+ours_rows[(V>>16)&ours_ymask]]];
+            U+=DeltaU; V+=DeltaV;
+            ours_shade+=ours_dshade;
+        }
+    }
+}

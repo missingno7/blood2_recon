@@ -33,7 +33,13 @@ struct SPolyVertex
     DVector *m_pPoint;                  // +0x00
     float m_U, m_V;                     // +0x04, +0x08
     float m_LMU, m_LMV;                 // +0x0c, +0x10
-    uint8 m_Color[4];                   // +0x14 (B, G, R, A)
+    // BGRA as in TLRGB. Shogo r_ConvertBSPLight and retail 14404..14410
+    // read R, G and B separately, then replace R with the intensity.
+    union
+    {
+        uint8 m_Color[4];               // +0x14
+        struct { uint8 b, g, r, a; } ours_Color;
+    };
 };
 
 struct WorldPoly_t

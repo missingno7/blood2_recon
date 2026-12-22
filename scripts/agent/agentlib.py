@@ -1137,7 +1137,7 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
+DELTA_OPS = ('set_flags', 'set_defines', 'set_include_dirs', 'set_default_include_dirs', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'add_modules', 'drop_modules',
              'declare_not_linked')
 CLASS_PATTERN = r're:^\?\?_G'                            # ICL's scalar deleting destructor of a named class
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
@@ -1355,6 +1355,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
 
     ops: set_flags {tu, cflags: {module: flags | null for the module default}};
+         set_defines {tu, defines: {module: [macro] | null for none beyond the module's}};
          set_include_dirs {tu, include_dirs: [directory] | null}: the TU's complete ordered project include path, or null to
              use the suite's default. New entries must be directories of the source tree; toolchain and SDK directories
              stay as they are listed;
@@ -1449,6 +1450,21 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
                 t['cflags'] = merged
             else:
                 t.pop('cflags', None)
+            touch(t)
+        elif kind == 'set_defines':
+            _delta_fields(op, ('op', 'tu', 'defines'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            defines = op.get('defines')
+            if not (isinstance(defines, dict) and defines and all(
+                    m in t['modules'] and (d is None or isinstance(d, list) and d and len(set(d)) == len(d) and
+                                           all(isinstance(x, str) and re.fullmatch(r'[A-Za-z_]\w*(=\w+)?', x) for x in d))
+                    for m, d in defines.items())):
+                raise ValueError('Manifest delta %s: defines maps modules of %s to macro lists (null: none)' % (what, tu_key(t)))
+            merged = {m: d for m, d in dict(t.get('defines', {}), **defines).items() if d is not None}
+            if merged:
+                t['defines'] = merged
+            else:
+                t.pop('defines', None)
             touch(t)
         elif kind == 'set_include_dirs':
             _delta_fields(op, ('op', 'tu', 'include_dirs'), what)

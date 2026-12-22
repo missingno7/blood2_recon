@@ -737,7 +737,11 @@ Lines 40–41
 - `CSLRenderer` is a unit of its own (0x13620..0x141ff), and `CPolyEdgePerspective` is separate from its base class: joining either pair expands a constructor or method in place that the image calls.
 - `DWordClear` is the fill from the surviving LithTech `3d_ops.h`. Its `repnz stosd` (F2 AB) never comes from the compiler, whose own fills are F3 AB.
 - Eight 16-byte exit callbacks (0xa0b0..0xa0e0, 0x14f30, 0x14f40, 0x15d10, 0x15d20) are written but not claimed: the compiler derives their names from the folder path, so no stable name identifies them.
-- Not matched yet: sky extents 0x5ed0, model body 0xf770, model set-up 0x10eb0, `AddPolygon` 0x114a0, polygrid body 0x1b24c, sky box 0x1d770, sky objects 0x1da90, `r_DrawRotateableSprite` and `r_DrawParticleBatch`.
+- The compiler gives each function its own block of the `.data1` constant section, in definition order. The addresses of these blocks therefore show which functions shared a source file and in which order they stood there.
+- Sprites are one unit in every renderer. `r_TransformPoints` belongs to the polygrid unit: soft.ren 0x1ae20 reads its 1.0 from 0x6418c, between `d3d_SetupTransformation` and the clippers. d3d.ren 2.1 keeps it out of line there (0x2cbd0).
+- `soft_triangles.cpp` and `soft_polyraster.cpp` were one original file (code 0xa0f0..0xe29f, constants 0x63d40..0x63dff). `CPolyEdgePerspective::Init` belongs with its constructor. Both stay split here because the first address of a constant block gets two names in one object.
+- Not matched yet: `d3d_Init` 0x4580, `r_ProcessLight` 0x59e0 (identical bytes, waits for an alias proof), sky extents 0x5ed0, `CGradientsPerspective::Init` 0x7d30, `RasterScanline` 0x13b20, `r_DrawTRW` 0x15050, sky box 0x1d770 and the world-model list 0x21a80.
+- 0x28630 `floor`, 0x28750 `modf` (Intel math library) and 0x2f3b0 `_lseek` (MSVC 5 `libcmt.lib`) are compiler library members.
 
 ## Function identity proposals
 

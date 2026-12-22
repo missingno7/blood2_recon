@@ -42,13 +42,13 @@ class RendererCommands(unittest.TestCase):
 
     def test_renderer_overrides_and_include_order(self):
         man = suites.manifest('renderer')
-        tu = next(t for t in man['translation_units'] if t.get('object') == 'drawsprite_xform')
+        tu = next(t for t in man['translation_units'] if t.get('object') == 'appheaders_inl_h')
         cfg = man['modules']['d3d.ren']
         with patch.dict(cfg, include_dirs=['recon/extra']):
             _, cmd = V._cmdline(man, tu, 'd3d.ren', exact=True)
         self.assertTrue(cmd[0].lower().endswith('icl.exe'))
         self.assertIn('-Qip', cmd)
-        self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_D3D','/DDRAWSPRITE_PART=3'])
+        self.assertEqual([c for c in cmd if c.startswith('/D')], ['/DWIN32','/DRENDERER_D3D','/DINL_SET_H'])
         self.assertEqual([cmd[i+1] for i,c in enumerate(cmd) if c == '/I'],
                          [suites.include_path(V.ROOT,d) for d in tu.get('include_dirs', man['include_dirs']) + ['recon/extra']])
         overrides = [t for t in man['translation_units'] if t.get('toolchain')]
@@ -60,8 +60,8 @@ class RendererCommands(unittest.TestCase):
                 self.assertTrue(cmd[0].lower().endswith(t.get('compiler',{}).get(mod,'cl.exe')))
 
     def test_module_and_object_select_renderer_tu(self):
-        man, tu = V._tu('d3d.ren','drawsprite_xform.obj')
-        self.assertEqual(tu['defines']['d3d.ren'],['DRAWSPRITE_PART=3'])
+        man, tu = V._tu('d3d.ren','appheaders_inl_h.obj')
+        self.assertEqual(tu['defines']['d3d.ren'],['INL_SET_H'])
         self.assertEqual(man['modules']['d3d.ren']['compiler'],'icl.exe')
 
 
@@ -240,7 +240,7 @@ class Diagnostics(unittest.TestCase):
         ledger=A.ledgercheck.load()
         cases=[('r_ClearLitPolyList','d3d.ren','common_draw.obj'),
                ('r_IsAlphaBlendEnabled','d3d.ren','d3d_model_backend.obj'),
-               ('drawsprite_xform.obj!d3d_TransformSpriteVerts','d3d.ren','drawsprite_xform.obj'),
+               ('appheaders_inl_h.obj!MatVMul_H','d3d.ren','appheaders_inl_h.obj'),
                ('r_ClearLitPolyList','soft.ren','common_draw.obj'),
                ('r_ClearLitPolyList','d3d.ren@sdk24.2a','common_draw.obj'),
                ('r_ClearLitPolyList','soft.ren@sdk24.2a','common_draw.obj'),

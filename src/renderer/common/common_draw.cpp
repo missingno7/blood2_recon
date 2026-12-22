@@ -98,7 +98,7 @@ int r_IsPortalVisible(UserPortal_t *pPortal)
 {
 	DVector aCorners[8];
 	DPlane *pPlane;
-	int i, j;
+	int i, j, bVisible;
 
 	aCorners[0].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[0].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[0].z = pPortal->m_Center.z + pPortal->m_Dims.z;
 	aCorners[1].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[1].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[1].z = pPortal->m_Center.z + pPortal->m_Dims.z;
@@ -112,15 +112,17 @@ int r_IsPortalVisible(UserPortal_t *pPortal)
 	for(i=0; i < 6; i++)
 	{
 		pPlane = &g_ViewParams.m_ClipPlanes[i];
-		j = 0;
-		do
+		bVisible = 0;
+		for(j=0; j < 8; j++)
 		{
-			if(j >= 8)
-				return 0;
 			if(VEC_DOT(pPlane->m_Normal, aCorners[j]) - pPlane->m_Dist > 0.0f)
+			{
+				bVisible = 1;
 				break;
-			j++;
-		} while(1);
+			}
+		}
+		if(!bVisible)
+			return 0;
 	}
 
 	return 1;
@@ -559,11 +561,7 @@ DVector g_GlobalLightScale255;
 DVector g_GlobalLightScaleOver255;
 FramePackedColor g_GlobalLightScaleColor;
 uint8 g_GlobalAlpha; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
-#ifdef RENDERER_D3D
-uint8 g_CoolFogExtra; // OURS. Camera fog adjustment read by d3d_model_core.cpp at 0x11975.
-#else
-uint8 g_FrameLightSampleValue; // OURS: camera fog-table byte from CoolFog (d3d 0x10052550, read at 0x11975).
-#endif
+uint8 g_CoolFogExtra; // OURS. Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
 int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
 
 int g_nFramesDrawn; // OURS: increment-only frame sequence slot at 0x10052c80.
@@ -618,7 +616,6 @@ static void r_ResetWorldFrameCode(FrameWorldBsp *pWorld)
         *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
 }
 
-#ifdef RENDERER_D3D
 // OURS name and signature inferred from the Mac w_DoFogLookup call in r_InitFrame.
 // Sampler adapted from 3d_ops.cpp. ICL inlines it with separate interpolation arrays.
 static inline uint8 w_DoFogLookup(FrameFogTable *pTable, DVector *position)
@@ -668,7 +665,6 @@ static inline uint8 w_DoFogLookup(FrameFogTable *pTable, DVector *position)
     xySamples[1] = ySamples[0] * vInv.x + ySamples[1] * fSamplePt.x;
     return (uint8)(int)(xySamples[0] * vInv.z + xySamples[1] * fSamplePt.z);
 }
-#endif
 
 #ifdef D3D_SDK242
 // OURS. SDK 0x14df6 passes the scene position to the constant-return routine at 0x364f0.
@@ -747,67 +743,8 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     // CoolFog: fog-table byte at the camera, 1/400 world-unit grid (constant 0.0025f at d3d 0x572bc).
     if (g_CV_CoolFog)
     {
-#ifdef RENDERER_D3D
         g_CoolFogExtra = (uint8)((255 - w_DoFogLookup(
             &((FrameMainWorld *)g_pMainWorld)->m_FogTable, &pDesc->m_Pos)) / 4);
-#else
-        FrameFogTable *pTable = &((FrameMainWorld *)g_pMainWorld)->m_FogTable;
-        DVector fSamplePt;
-        float samples[8];
-        float ySamples[2];
-        float xySamples[2];
-        DVector vInv;
-        float finalVal;
-        int gridCoords[3];
-        uint8 *pBase;
-
-        fSamplePt.x = pDesc->m_Pos.x - pTable->m_Min.x;
-        fSamplePt.y = pDesc->m_Pos.y - pTable->m_Min.y;
-        fSamplePt.z = pDesc->m_Pos.z - pTable->m_Min.z;
-        fSamplePt.x *= 0.0025f;
-        fSamplePt.y *= 0.0025f;
-        fSamplePt.z *= 0.0025f;
-
-        gridCoords[0] = (int)fSamplePt.x;
-        gridCoords[1] = (int)fSamplePt.y;
-        gridCoords[2] = (int)fSamplePt.z;
-
-        fSamplePt.x = fSamplePt.x - (float)floor(fSamplePt.x);
-        fSamplePt.y = fSamplePt.y - (float)floor(fSamplePt.y);
-        fSamplePt.z = fSamplePt.z - (float)floor(fSamplePt.z);
-        vInv.x = 1.0f - fSamplePt.x;
-        vInv.y = 1.0f - fSamplePt.y;
-        vInv.z = 1.0f - fSamplePt.z;
-
-        pBase = &pTable->m_pData[gridCoords[2]*pTable->m_XSizeTimesYSize + gridCoords[1]*pTable->m_Dims[0] + gridCoords[0]];
-        samples[0] = pBase[pTable->m_Dims[0]];
-        samples[1] = pBase[pTable->m_Dims[0] + 1];
-        samples[2] = pBase[0];
-        samples[3] = pBase[1];
-
-        pBase += pTable->m_XSizeTimesYSize;
-        samples[4] = pBase[pTable->m_Dims[0]];
-        samples[5] = pBase[pTable->m_Dims[0] + 1];
-        samples[6] = pBase[0];
-        samples[7] = pBase[1];
-
-        ySamples[0] = samples[2] * vInv.y;
-        ySamples[0] += samples[0] * fSamplePt.y;
-        ySamples[1] = samples[3] * vInv.y;
-        ySamples[1] += samples[1] * fSamplePt.y;
-        xySamples[0] = ySamples[0] * vInv.x;
-        xySamples[0] += ySamples[1] * fSamplePt.x;
-        ySamples[0] = samples[6] * vInv.y;
-        ySamples[0] += samples[4] * fSamplePt.y;
-        ySamples[1] = samples[7] * vInv.y;
-        ySamples[1] += samples[5] * fSamplePt.y;
-        xySamples[1] = ySamples[0] * vInv.x;
-        xySamples[1] += ySamples[1] * fSamplePt.x;
-        finalVal = xySamples[0] * vInv.z;
-        finalVal += xySamples[1] * fSamplePt.z;
-
-        g_FrameLightSampleValue = (uint8)((255 - (uint8)(int)finalVal) / 4);
-#endif
     }
 
     g_ClipMask = 0x3f;
@@ -825,8 +762,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 
     g_nWorldPoliesProcessed = 0;
     g_nWorldPoliesDrawn = 0;
-#ifdef RENDERER_D3D
-    // OURS. Retail D3D clear order follows the counter addresses used by the drawing routines.
+    // The clear order is the same in the retail D3D (0x52xxx) and software (0x2183..0x21ce) images.
     g_nParticlesDrawn = 0;
     g_nModelTrisDrawn = 0;
     g_FrameStat_52a08 = 0;
@@ -842,23 +778,6 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     g_TriAreaDrawn = 0.0f;
     g_nLightmapUploads = 0;
     g_nLightmapUploadFailures = 0;
-#else
-    g_nModelTrisDrawn = 0;
-    g_nParticlesDrawn = 0;
-    g_nClipTests = 0;
-    g_nLightTests = 0;
-    g_nSkyPortals = 0;
-    g_nSkyPolies = 0;
-    g_nLightRejections = 0;
-    g_nHardwareTriangles = 0;
-    g_nTextureUploads = 0;
-    g_nTextureChanges = 0;
-    g_nLightmapUploads = 0;
-    g_nLightmapUploadFailures = 0;
-    g_TriAreaDrawn = 0.0f;
-    g_nNumObjectDynamicLights = 0;
-    g_FrameStat_52a08 = 0;
-#endif
 
     // LockPVS suppresses the per-frame BSP lookup; otherwise the current camera path is queried.
     if (g_pWorldBsp)

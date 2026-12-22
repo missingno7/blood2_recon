@@ -221,3 +221,10 @@ src/renderer/common/common_draw.cpp	ViewBoxDef	ViewBoxDef_t	B2 0x158b0 and GLX 0
 src/renderer/common/common_draw.cpp	WorldBsp	WorldBsp_t	The B2 frame reset and solid model draw at 0x135c0 and 0x35110 operate on the BSP root/world descriptor, called WorldBsp_t in GLX 0x10a80 and 0x2be60.	2026-12-22 names pass: high
 src/renderer/common/lt1_segment_query.h	WorldPoly	WorldPoly_t	B2 0x1a440/0x95a0 and GLX 0x30a40/0x208f0 pass the same BSP polygon record with surface and vertex data through the sky and panning functions.	2026-12-22 names pass: high
 src/renderer/common/3d_ops.h	ours_FillDwords	DWordClear	the surviving LithTech 3d_ops.h has this function with the same four instructions; Mac Shogo calls it from the corresponding functions	proven by cited use or source
+src/renderer/common/drawsprite.cpp	r_DrawRotatableSprite	r_DrawRotateableSprite	Shogo Linux glx.ren and soft.ren symbol of the same routine (original spelling).	proven by cited use or source
+src/renderer/common/drawsprite.cpp	r_DrawBillboardSprite	r_DrawSpriteObjectParams	Shogo Linux glx.ren symbol with the same parameter list.	proven by cited use or source
+src/renderer/common/r_sprite_color.h	r_SpriteColor	r_GetSpriteColor	Shogo Linux glx.ren symbol with the same role.	proven by cited use or source
+src/renderer/common/drawsprite.cpp	d3d_DrawSolidSprites	r_DrawSolidSprites	Shogo Linux soft.ren symbol.	proven by cited use or source
+src/renderer/common/drawsprite.cpp	d3d_DrawTranslucentSprites	r_DrawTranslucentSprites	Shogo Linux soft.ren symbol.	proven by cited use or source
+src/renderer/common/r_sprite_transform.h	d3d_TransformSpriteVerts	r_TransformPoints	Shogo Mac renderer symbol of the same loop.	proven by cited use or source
+src/renderer/d3d/d3d_polygrid_queues.cpp	g_GridTextureScale	g_vMul, g_uMul	Shogo Linux symbols; two scalars at 0x5c648 and 0x5c64c in d3d.ren, not an array.	proven by cited use or source

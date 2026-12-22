@@ -2,6 +2,8 @@
 // Native global construction at 0x14ef0 and exit callbacks at 0x14f30/40.
 #include "soft_raster.h"
 #include "soft_stipple.h"
+#include "r_tl_vertex.h"
+#include "soft_spans.h"
 
 CSWStipple g_stipple;
 CSWStippleSkip g_stippleSkip;
@@ -9,9 +11,6 @@ int g_nStippleShift;
 
 // Shogo Mac SW-Renderer r_DrawFRW. Edge and depth fields inferred from
 // 14f75..14fbe. The flat opaque span ignores the stipple parameters.
-struct EdgeCoord_t { float x, unused; };
-struct ScanInfo_t { float dzdx, dzdy, z0; uint32 step; };
-
 void r_DrawFRW(EdgeCoord_t *edges, int y, int end, WORD color, uint8 alpha,
                int shift, ScanInfo_t *info)
 {

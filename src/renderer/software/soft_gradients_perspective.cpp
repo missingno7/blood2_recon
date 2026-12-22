@@ -35,34 +35,34 @@ void CGradientsPerspective::SetupRoundingModifiers(long *pModifier, float dUOver
 
 void CGradientsPerspective::Init(const _SWPOINT *pPoints)
 {
-    // OURS: function-local statics (B2 .bss 0x3cc80..0x3cca3); a file-scope declaration changes the native frame
-    // (0x44 instead of 0x4c). Native layout order (aDepth, dX02, dY12, dX12, dZdXf, dZdYf, dY02) is not yet reproduced.
-    static float aDepth[3];
-    static float dY02, dY12, dX02, dX12, dZdXf, dZdYf;
-    const _SWPOINT *pPoint = pPoints;
+    // UNPROVEN. Linux local static names. The depth is saved before conversion
+    // to 16.16. The native static layout and loop unrolling remain unresolved.
+    static float fZ[3];
+    static float fYDelta1, fYDelta2, fXDelta1, fXDelta2, fDzDx, fDzDy;
     int i;
 
     float OneOverdX = 1.0f / ((float)((((pPoints[1].x - pPoints[2].x) * (pPoints[0].y - pPoints[2].y)) / 16) -
                                       (((pPoints[0].x - pPoints[2].x) * (pPoints[1].y - pPoints[2].y)) / 16)) * (1.0f / 16.0f));
     float OneOverdY = -OneOverdX;
 
-    for (i = 0; i < 3; i++, pPoint++)
+    for (i = 0; i < 3; i++)
     {
-        aOneOverZ[i] = pPoint->oneOverZ;
-        aUOverZ[i] = pPoint->u * pPoint->oneOverZ;
-        aVOverZ[i] = pPoint->v * pPoint->oneOverZ;
-        aZ[i] = (long)(pPoint->z * 65536.0f);
-        aDepth[i] = pPoint->z;
+        aOneOverZ[i] = pPoints[i].oneOverZ;
+        aUOverZ[i] = pPoints[i].u * pPoints[i].oneOverZ;
+        aVOverZ[i] = pPoints[i].v * pPoints[i].oneOverZ;
+        fZ[i] = pPoints[i].z;
+        aZ[i] = (long)(fZ[i] * 65536.0f);
     }
 
-    PrepareDeltaInput(pPoints, dY02, dY12, dX02, dX12);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aOneOverZ, &dOneOverZdX, &dOneOverZdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aUOverZ, &dUOverZdX, &dUOverZdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aVOverZ, &dVOverZdX, &dVOverZdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aDepth, &dZdXf, &dZdYf);
-    dZdX = (long)(dZdXf * 65536.0f);
-    dZdY = (long)(dZdYf * 65536.0f);
+    PrepareDeltaInput(pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aOneOverZ, &dOneOverZdX, &dOneOverZdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aUOverZ, &dUOverZdX, &dUOverZdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, aVOverZ, &dVOverZdX, &dVOverZdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, fYDelta1, fYDelta2, fXDelta1, fXDelta2, fZ, &fDzDx, &fDzDy);
+    dZdX = (long)(fDzDx * 65536.0f);
+    dZdY = (long)(fDzDy * 65536.0f);
 
     SetupRoundingModifiers(&dUdXModifier, dUOverZdX, dUOverZdY, aUOverZ[0], aOneOverZ[0]);
     SetupRoundingModifiers(&dVdXModifier, dVOverZdX, dVOverZdY, aVOverZ[0], aOneOverZ[0]);
 }
+
