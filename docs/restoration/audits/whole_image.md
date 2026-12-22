@@ -1,0 +1,22 @@
+# Whole-image verification
+
+`engverify.py` proves COFF function bodies against a shipping PE. The whole-image driver replays the accepted locators, including the authentic CRT new/delete objects and library funclet layout. It reports separately the current source inventory and every original inventory row that exceeds fresh strict evidence. A locally stale name can be reconciled with an exact function of the same original extent when the current MAIN ledger records that identity and the workspace object reverifies under it.
+
+`pecompare.py` supplies the PE reader and the released-game function gate. Its address-masked function finder does not prove a linked contribution. `coff.py` supplies section extents, symbols, relocations and archive members. `linkcheck.py` supplies map validation, ownership, the legacy function/object diagnostics and renderer table and CRT checks. Its individual unresolved binding counts remain in the JSON as legacy diagnostics. `discarded.py` checks selected copies for the recorded discarded-copy exceptions. It does not own every linked byte.
+
+`imagegraph.py` places selected COFF sections, COMMON allocations, named import slots and import thunks. Map definitions and exact same-slot aliases witness linked ownership. Entry points, exports, fresh strict signatures, ordered CRT sentinels and unique complete literal matches supply placement candidates. Each paired section compares its full non-fixup payload, verifies the type and encoded addend of each fixup, and places the destination contribution in both images. It reports conflicting placements and overlapping intervals. A fold needs equal checked contents and matching fixup recipes on shared intervals on both sides. A one-past address requires the checked extent. A displacement outside that extent needs a bounded induction witness, including the executed access width. Reverse propagation from failed obligations computes the greatest surviving relation, so a closed cycle can prove itself. Zero-fill placed by one reference remains a separate category unless a paired neighboring contribution bounds it.
+
+The report compares the HIGHLOW site set with the PE table wherever it exists. The PE relocation records are credited when their serialized blocks regenerate. Client.exe has a weaker raw dword scan for in-image values and a named-IAT thunk search. Neither scan claims an independent complete site list. PE import and export records are resolved by names, ordinals and targets. Resources are paired by type, name and language. Header changes and section geometry remain visible. Proven alignment gaps need the next contribution's alignment and verified fill. Archive search uses masked code and available relocation-site evidence to suggest library members for unowned or unexplained original executable ranges. The candidates remain diagnostic, with the full archive path and matched extent in the JSON.
+
+| Level | Required evidence |
+|---|---|
+| FUNCTION_STRICT | Fresh strict witnesses cover the first-party function scope. |
+| LINKED_CODE_STRICT | Executable scope closes on both sides, including contributions, targets and padding. |
+| LINKED_DATA_STRICT | Initialized and zero-filled objects, ordered tables and their references also close. |
+| IMAGE_STRUCTURALLY_VERIFIED | All file and virtual zero-fill bytes close, including loader metadata. |
+| IMAGE_EXACT_EXCEPT_BUILD_METADATA | Whole-file equality after the narrow metadata normalization. |
+| IMAGE_BIT_EXACT | Literal whole-file equality. |
+
+Reports partition each image into proven, placed by one reference, derived, different and unexplained bytes. First-party function bytes use a separate denominator. Every category stays in the image denominator and reviewed findings still block promotion. Structural proof permits different placement and leaves address arithmetic across objects and runtime equivalence outside its guarantee. Exchanging indistinguishable zero-filled or identical targets can leave an automorphism of the observable graph. A lone reference to each supplies placement evidence only. A pointer to a separately anchored same-signature callee is checked by target identity.
+
+Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` set. Build receipts cover the map, image, objects and available link inputs. Use `--archive-root` with a saved report for the optional library census. Run `python -B scripts/test_imagegraph.py --ima` for synthetic mutations and private ima.dll controls under `.trial`.

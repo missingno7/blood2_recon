@@ -212,7 +212,7 @@ def identical_span(old, new, nr, sr, size, fixups, same_target, observe=None, ab
     return first
 
 
-def fresh_proof(module, original, folder):
+def fresh_proof(module, original, folder, *, supplemental=()):
     accepted = ledgercheck.load()['images'][module]
     suite, man = next((s, m) for s in suites.SUITES if module in (m := suites.manifest(s))['modules'])
     cfg = man['modules'][module]
@@ -230,11 +230,23 @@ def fresh_proof(module, original, folder):
                     for name, rva in t.get('functions', {}).get(module, {}).items()}
         absent, ignore = ({(p.name, name) for t, p in done for name in t.get(field, {}).get(module, ())}
                           for field in ('not_linked', 'ignore'))
+        for key, lib in man.get('libraries', {}).items():
+            window = lib.get('funclet_window', {}).get(module)
+            members = [str(p) for t, p in done if t.get('lib') == key]
+            if window and members:
+                locators, dropped = engverify.funclet_layout(original.path, members,
+                                                            tuple(int(x, 16) for x in window),
+                                                            lib.get('link_order', []))
+                for identity, address in locators.items():
+                    expected.setdefault(identity, address)
+                absent |= dropped
     # Retain exact locators for automatically discovered, named representatives.
     for obj, name, rva, _, _, _ in accepted:
         if obj.lower() in tus and not name.startswith('re:'):
             expected.setdefault((obj, name), int(rva, 16))
-    rows, bindings, _ = engverify.verify(original.path, module, [str(p) for _, p in done],
+    for path in supplemental:
+        expected.update({(path.name, fn): int(rva, 16) for fn, rva in cfg.get('crt_functions', {}).items()})
+    rows, bindings, _ = engverify.verify(original.path, module, [str(p) for _, p in done] + list(map(str, supplemental)),
                                          expected, absent, ignore, cfg.get('coff_aliases', ()))
     for row in rows:
         if (row['obj'], row['func']) in ignore:
@@ -290,9 +302,11 @@ def findings_exit(items, reviewed):
     return int(any('review' not in item for item in items))
 
 
-def full_report(old, new, entries, groups, module, folder, libraries, add):
-    accepted, proof, bindings, tus, cfg = fresh_proof(module, old, folder)
-    objects = read_objects(folder, libraries, entries)
+def full_report(old, new, entries, groups, module, folder, libraries, add, *, observe=None,
+                evidence=None, objects=None):
+    accepted, proof, bindings, tus, cfg = evidence if evidence is not None else fresh_proof(module, old, folder)
+    if objects is None:
+        objects = read_objects(folder, libraries, entries)
     original_rows = {(r['obj'].lower(), r['func']): r for r in proof}
     strict = defaultdict(list)
     native_names = defaultdict(set)
@@ -765,6 +779,8 @@ def full_report(old, new, entries, groups, module, folder, libraries, add):
                     if rva is not None:
                         details['original_sha256'] = hashlib.sha256(old.get(rva, hi - lo)).hexdigest()
                     add(kind + '_' + status, [owner, symbols], details['original_rva'], dict(details, reason=reason))
+                if observe is not None:
+                    observe(owner, source, sec, lo, end, rva, linked_rva, symbols, status, reason)
                 (functions if is_code else data)[status] += 1
                 if is_vtable:
                     vtables.append(dict(details, symbols=symbols, status=status, slots=slots))
