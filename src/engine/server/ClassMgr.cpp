@@ -7,6 +7,7 @@
 #include "bindmgr.h"
 #include "ClassMgr.h"
 #include "ServerMgr.h"
+#include "quat_lt1.h"
 #include "s_Object.h"
 #include "shellbind.h"
 

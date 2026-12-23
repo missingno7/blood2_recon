@@ -911,7 +911,7 @@ void        sm_ActivateObject(DObject *pObj, void *pUser);
 void        sm_SetObjectStateFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags);  // S_Object.cpp 0x1f832
 extern BOOL g_bAutoDeactivate;      // Server.dll 0x4eec8 (A) name
 // The loaded world points to the main BSP at +4.
-#if !defined(__NETMGR_DRIVER_CALLS__) && !defined(__S_CLIENT_CPP__)
+#ifndef __NETMGR_DRIVER_CALLS__
 // Keep this opaque local view conditional to preserve historical compiler context.
 class CTUContextPad
 {

@@ -5,6 +5,7 @@
 // Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "s_Object.h"
 #include "objectmgr.h"
 #include "classbind.h"

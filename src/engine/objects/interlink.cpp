@@ -5,6 +5,7 @@
 // Function names and parameter types follow Shogo Linux.
 // Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 
 #define uint32          DDWORD
 

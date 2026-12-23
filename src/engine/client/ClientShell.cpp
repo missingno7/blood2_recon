@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "clientmgr_lt1.h"
 #include "servermgr_inl.h"
 #include "render_host_lt1.h"

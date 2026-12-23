@@ -6,6 +6,7 @@
 // Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "server_extradata.h"
 #include "objectmgr.h"
 #include "moveobject.h"

@@ -14,6 +14,7 @@
 #include "de_memory.h"
 #include "stringmgr.h"
 #include "ServerMgr.h"
+#include "quat_lt1.h"
 #include "appresource.h"
 #include "de_file.h"
 #include "dsys_interface.h"

@@ -7,6 +7,7 @@
 
 #include "bdefs.h"
 #include "ServerMgr.h"
+#include "quat_lt1.h"
 #include "servermgr_inl.h"
 #include "server_filemgr.h"
 #include "s_concommand.h"

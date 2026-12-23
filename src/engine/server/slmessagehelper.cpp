@@ -5,11 +5,13 @@
 #include <stdarg.h>
 #include "lmessagehelper.h"
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "shellbind.h"
 
 // OURS: flag name. Saved messages use serialize IDs in place of live object IDs.
 
 #include "stringmgr.h"
+#include "StdLith.h"		// later engine versions include it in bdefs.h; OURS: this position
 
 
 SLMessageHelper::SLMessageHelper(CServerMgr *pServerMgr)

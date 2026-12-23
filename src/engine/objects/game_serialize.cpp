@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
+#include "s_client.h"
 #include "s_Object.h"
 #include "classbind.h"
 #include "moveobject.h"

@@ -2,6 +2,7 @@
 // The Linux build of Shogo has this function in a file of its own.
 // Based on AVP2-Reconstructed src/server/serverevent.cpp. Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 
 // Client.exe 0x55120, Server.dll 0x25cdc.
 void CServerEvent::DecrementRefCount()

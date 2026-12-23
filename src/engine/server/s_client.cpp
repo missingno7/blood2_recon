@@ -5,10 +5,14 @@
 #include <string.h>
 // OURS: expose the LT1 packet accessors used below. The exact set of typed call sites is inferred.
 #define __LMESSAGE_PACKET_ACCESSORS__
-#define __S_CLIENT_CPP__            // OURS: TU-context guard (servermgr_lt1.h)
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "StdLith.h"		// later engine versions include it in bdefs.h; OURS: this position
 #include "impl_common.h"
+#include "s_client.h"
+#include "s_net.h"
+#include "s_record.h"
+#include "s_Object.h"
 #include "counter.h"
 #include "PacketCompress.h"
 
@@ -83,8 +87,6 @@ BOOL        FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject 
                 CPacket *pPacket);                                              // S_Net.cpp 0x1dc35
 void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo_t *pInfo,
                 Client *pClient, CPacket *pPacket);                             // S_Net.cpp 0x1e362
-DRESULT     sm_DemoRecordClientEnter(CServerMgr *pServerMgr, Client *pClient);  // s_record.cpp 0x1fa58
-DRESULT     sm_DemoRecordClientExit(CServerMgr *pServerMgr, Client *pClient);   // s_record.cpp 0x1fa8a
 #ifndef DE_SERVER_COMPILE
 void        clienthack_InheritModel(Model *pModel);     // Client.exe 0x116e0 (name: Mac Shogo symbol)
 void        clienthack_UnloadWorld();                   // Client.exe 0x116a0 (name: Mac Shogo symbol)
@@ -111,11 +113,6 @@ static void        sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClien
 static void        sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient);
 static DRESULT     sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient);
 static void        sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient);
-void        sm_TellClientAboutSky(CServerMgr *pServerMgr, Client *pClient);
-void        sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient);  // OURS: name
-DRESULT     sm_DetachClient(CServerMgr *pServerMgr, Client *pClient);
-DRESULT     sm_DetachClientChildren(CServerMgr *pServerMgr, Client *pClient);
-void        sm_FreeClient(CServerMgr *pServerMgr, Client *pClient);
 static DStream*    sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename);
 static void        sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream);
 static int  sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename);

@@ -4,6 +4,7 @@
 // The Linux build of Shogo has this function in a file of its own.
 // Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "full_intersect_line.h"
 
 // Client.exe 0x49a10, Server.dll 0x1dba9.

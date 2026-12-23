@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
+#include "s_client.h"
+#include "s_record.h"
 #include "de_memory.h"
 #include "server_de.h"
 
@@ -22,7 +25,6 @@
 #define DEMO_MAXRECORDLEN       8U
 
 extern ServerPacketHandlerFn g_ServerHandlers[256];             // S_Net.cpp
-Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id);   // OURS: name. Server.dll 0x1d3f3.
 DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen);
 
 

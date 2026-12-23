@@ -5,6 +5,7 @@
 // Original file name unknown. Shogo debug names the related SoundTrack.h.
 // Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "interface_helpers.h"
 
 

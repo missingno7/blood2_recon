@@ -7,16 +7,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "s_concommand.h"
 #include "server_de.h"
 #include "de_memory.h"
 #include "engine_vars.h"
 #include "server_world.h"
 #include "s_net.h"
+#include "s_record.h"
 
 
 
-DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
 
 #define IFLAG_INACTIVE_MASK				0x38
 

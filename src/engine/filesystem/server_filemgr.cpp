@@ -6,6 +6,7 @@
 #include <windows.h>
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "server_filemgr.h"
 #include "de_file.h"
 #include "de_memory.h"
