@@ -1329,7 +1329,66 @@ static void AddVisibleObjects(FastNode_t *pNode, DObject** &pObjects, int &nObje
 	}
 }
 
-static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket);
+static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket)
+{
+    DLink *pCur;
+	CSoundTrack *pSoundTrack;
+	ObjInfo_t *pObjInfo;
+	float fMaxDistSqr;
+    D_WORD *pNewIDs;
+
+    for(pCur=pInfo->m_pServerMgr->m_SoundTrackList.m_Head.m_pNext; pCur != &pInfo->m_pServerMgr->m_SoundTrackList.m_Head;
+		pCur=pCur->m_pNext)
+	{
+		pSoundTrack = (CSoundTrack*)pCur->m_pData;
+
+			// Check if the sound was removed.
+        if(pSoundTrack->GetRemove())
+				continue;
+
+			// Check if the sound is done...
+        if(pSoundTrack->m_pSoundData && pSoundTrack->GetTimeLeft() <= 0.0f)
+				continue;
+
+			// Check if the sound is within 2x its outer radius from the client or the viewer pos...
+        if(pSoundTrack->m_dwFlags & (PLAYSOUND_3D | PLAYSOUND_AMBIENT))
+			{
+            fMaxDistSqr = pSoundTrack->m_fOuterRadius * pSoundTrack->m_fOuterRadius * 4.0f;
+            if(VEC_DISTSQR(pSoundTrack->m_vPosition, pInfo->m_pClient->m_pObject->m_Pos) >= fMaxDistSqr &&
+                VEC_DISTSQR(pSoundTrack->m_vPosition, pInfo->m_pClient->m_ViewPos) >= fMaxDistSqr)
+				{
+					continue;
+			}
+		}
+
+		sm_FlushUpdate(pInfo, pPacket, SMSG_UPDATE, 45);
+
+		pObjInfo = &pInfo->m_pClient->m_ObjInfos[GetLinkID(pSoundTrack->m_pIDLink)];
+
+        if(g_pCurSentList->m_nObjectIDs >= g_pCurSentList->m_AllocatedSize)
+		{
+            pNewIDs = (D_WORD*)dalloc(sizeof(D_WORD) * (g_pCurSentList->m_AllocatedSize + 200));
+            memcpy(pNewIDs, g_pCurSentList->m_ObjectIDs, sizeof(D_WORD) * g_pCurSentList->m_nObjectIDs);
+			dfree(g_pCurSentList->m_ObjectIDs);
+			g_pCurSentList->m_ObjectIDs = pNewIDs;
+			g_pCurSentList->m_AllocatedSize += 200;
+		}
+
+        g_pCurSentList->m_ObjectIDs[g_pCurSentList->m_nObjectIDs] = (D_WORD)GetLinkID(pSoundTrack->m_pIDLink);
+		g_pCurSentList->m_nObjectIDs++;
+
+		// If the client already told us the sound is done, then don't send it again...
+        if(pObjInfo->m_ChangeFlags && !(pObjInfo->m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE))
+		{
+			FillSoundTrackPacketFromInfo(pInfo->m_pServerMgr, pSoundTrack, pObjInfo, pInfo->m_pClient, pPacket);
+		}
+
+		// Clear 'em.
+		ASSERT(!(pObjInfo->m_ChangeFlags & CF_SENTINFO));
+		pObjInfo->m_ChangeFlags = CF_SENTINFO;
+	}
+}
+
 
 // Is the client's connection backed up?
 inline BOOL IsClientInTrouble(Client *pClient)
@@ -1513,67 +1572,6 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	{
 		pClient->m_ClientFlags &= ~CFLAG_SENDSKYDEF;
 		sm_TellClientAboutSky(pServerMgr, pClient);
-	}
-}
-
-
-static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket)
-{
-    DLink *pCur;
-	CSoundTrack *pSoundTrack;
-	ObjInfo_t *pObjInfo;
-	float fMaxDistSqr;
-    D_WORD *pNewIDs;
-
-    for(pCur=pInfo->m_pServerMgr->m_SoundTrackList.m_Head.m_pNext; pCur != &pInfo->m_pServerMgr->m_SoundTrackList.m_Head;
-		pCur=pCur->m_pNext)
-	{
-		pSoundTrack = (CSoundTrack*)pCur->m_pData;
-
-			// Check if the sound was removed.
-        if(pSoundTrack->GetRemove())
-				continue;
-
-			// Check if the sound is done...
-        if(pSoundTrack->m_pSoundData && pSoundTrack->GetTimeLeft() <= 0.0f)
-				continue;
-
-			// Check if the sound is within 2x its outer radius from the client or the viewer pos...
-        if(pSoundTrack->m_dwFlags & (PLAYSOUND_3D | PLAYSOUND_AMBIENT))
-			{
-            fMaxDistSqr = pSoundTrack->m_fOuterRadius * pSoundTrack->m_fOuterRadius * 4.0f;
-            if(VEC_DISTSQR(pSoundTrack->m_vPosition, pInfo->m_pClient->m_pObject->m_Pos) >= fMaxDistSqr &&
-                VEC_DISTSQR(pSoundTrack->m_vPosition, pInfo->m_pClient->m_ViewPos) >= fMaxDistSqr)
-				{
-					continue;
-			}
-		}
-
-		sm_FlushUpdate(pInfo, pPacket, SMSG_UPDATE, 45);
-
-		pObjInfo = &pInfo->m_pClient->m_ObjInfos[GetLinkID(pSoundTrack->m_pIDLink)];
-
-        if(g_pCurSentList->m_nObjectIDs >= g_pCurSentList->m_AllocatedSize)
-		{
-            pNewIDs = (D_WORD*)dalloc(sizeof(D_WORD) * (g_pCurSentList->m_AllocatedSize + 200));
-            memcpy(pNewIDs, g_pCurSentList->m_ObjectIDs, sizeof(D_WORD) * g_pCurSentList->m_nObjectIDs);
-			dfree(g_pCurSentList->m_ObjectIDs);
-			g_pCurSentList->m_ObjectIDs = pNewIDs;
-			g_pCurSentList->m_AllocatedSize += 200;
-		}
-
-        g_pCurSentList->m_ObjectIDs[g_pCurSentList->m_nObjectIDs] = (D_WORD)GetLinkID(pSoundTrack->m_pIDLink);
-		g_pCurSentList->m_nObjectIDs++;
-
-		// If the client already told us the sound is done, then don't send it again...
-        if(pObjInfo->m_ChangeFlags && !(pObjInfo->m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE))
-		{
-			FillSoundTrackPacketFromInfo(pInfo->m_pServerMgr, pSoundTrack, pObjInfo, pInfo->m_pClient, pPacket);
-		}
-
-		// Clear 'em.
-		ASSERT(!(pObjInfo->m_ChangeFlags & CF_SENTINFO));
-		pObjInfo->m_ChangeFlags = CF_SENTINFO;
 	}
 }
 
