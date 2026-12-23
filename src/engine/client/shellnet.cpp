@@ -2,7 +2,7 @@
 // Client world and object packets. Original file name unknown.
 // Based on AVP2-Reconstructed src/client/shellnet.cpp.
 // The statement and declaration order affects the compiled packet handlers.
-#define __SHELLNET_WORLD__          // OURS: servermgr_lt1.h TU-context guard (WorldBsp_t::m_Polies, the fog table)
+#define __CLIENTSHELL_WORLD__       // Uses the client world layout in servermgr_lt1.h.
 #define __PACKET_ACCESSORS__        // OURS: packet.h TU-context guard (CPacket::ReadByte .. WriteByte)
 #include <windows.h>
 #include <string.h>
@@ -10,13 +10,21 @@
                                     //   ASSERT as an empty object-like macro, so ASSERT(x) leaves the expression
                                     //   (x) in inline bodies. Keep this include for historical compiler output.
 #include "servermgr_lt1.h"
+#include "StdLith.h"
+#include "quat_lt1.h"
 #include "clientmgr_lt1.h"
+#include "animtracker.h"
+#include "s_client.h"
+#include "soundinstance.h"
+#include "objectmgr.h"
+#include "predict.h"
 #include "clientshell_de.h"
 #include "concommand.h"
 #include "streamsim.h"
 #include "client_console.h"
 #include "impl_common.h"
 #include "shared_texture.h"
+#include "setupobject.h"
 
 
 void cs_UnloadWorld(CClientShell *pShell);		// Client.exe 0x11430 (S)
@@ -28,61 +36,15 @@ extern int g_CV_UpdateRate;
 #define CF_NEWOBJECT		(1<<0)
 
 
-// Client-side types (LT1 layouts from this TU's code; names (S) / (A)).
-struct FileRef_t				// (S) type name; 12 bytes
-{
-	int			m_FileType;			// +0x00
-	char		*m_pFilename;		// +0x04
-	D_WORD		m_FileID;			// +0x08
-};
-typedef FileRef_t FileRef;
-
-struct FileIdentifier_t;		// (S)
-
-// setupobject.h holds the shared 0x1c InternalObjectSetup_t.
-// Using it with file_ref.h changed OnUpdatePacket and a second function in this unit.
-typedef struct InternalObjectSetup_t	// (S) type name
-{
-	FileRef_t					m_Filename;		// +0x00
-	FileRef_t					m_SkinName;		// +0x0c
-	ObjectCreateStruct		*m_pSetup;		// +0x18
-} InternalObjectSetup;
-
 #define FOGTABLE_SPACING		400.0f		// OURS: name
 
 #include "world_poly.h"
-
-struct UserPortal_t
-{
-    char            *m_pName;           // +0x00
-    D_WORD          m_Unknown04;        // +0x04 (read from the file)
-    D_WORD          m_Flags;            // +0x06 PORTAL_ (sm_SetPortalFlags)
-    D_WORD          m_Index;            // +0x08
-    D_WORD          m_Unknown0A;
-    DVector         m_Center;           // +0x0c
-    DVector         m_Dims;             // +0x18
-};
+#include "world_portal.h"
+#include "client_resource_load.h"
+#include "client_filemgr.h"
+#include "clientmgr_utils.h"
 
 typedef struct Sprite_t Sprite;
-
-// Client audio calls use the CSoundInstance virtual prefix in soundinstance.h.
-class CSoundInstance
-{
-public:
-	virtual void		Slot0();		// OURS (stand-ins for the vtable up to SetPosition)
-	virtual void		Slot1();
-	virtual void Term();
-	virtual void		Slot3();
-	virtual void		Slot4();
-	virtual DRESULT UpdateStreamingOutput();
-	virtual void		Slot6();
-	virtual BOOL CanPlay();
-	virtual DRESULT Stop();
-	virtual DRESULT Silence();
-	virtual DRESULT Pause();
-	virtual DRESULT Resume();
-	virtual DRESULT		SetPosition(const DVector &vPos, BOOL bTeleport);		// +0x30 (S)
-};
 
 class CSoundMgr
 {
@@ -97,23 +59,13 @@ public:
 DRESULT		cm_RemoveObjectFromClientWorld(CClientMgr *pClientMgr, DObject *pObject);		// Client.exe 0x10050 (S)
 DRESULT		cm_AddObjectToClientWorld(CClientMgr *pClientMgr, unsigned short objectID,
 				InternalObjectSetup *pSetup, DObject **ppObject, int bMove, int bRotate);	// 0xfeb0 (S)
-void		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// 0x24b0 (S)
 void		cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObject);				// 0x25d0 (S)
 void		cm_UpdateModelDims(CClientMgr *pClientMgr, ModelInstance *pInstance);		// 0x25f0 (S)
-void		cm_UntagAllTextures(CClientMgr *pClientMgr);								// 0x2160 (S)
-SharedTexture* cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);				// 0x1f90 (S; LT1 has two arguments)
-DRESULT		so_ExtraInit(CClientMgr *pClientMgr, DObject *pObject, InternalObjectSetup *pSetup, int bNewObject);	// 0x58ef0 (S)
-DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef *pRef, Sprite **ppSprite);		// 0x58970 (S)
 DRESULT		LoadModel(CClientMgr *pClientMgr, FileRef *pRef, Model **ppModel);		// 0x58b10 (atlas name)
-FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
 void		cf_ProcessPacket(ClientFileMgr_t *hFileMgr, CPacket *pPacket);				// 0x41e0 (S)
-void		pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos, int bNew, int bTeleport);			// 0x43d50 (S)
-void		pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRot, int bNew, int bSnap);		// 0x43ed0 (S)
 DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x1110 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD curTime, DBOOL bAllowTransition);	// 0x10c0 (S)
 void		ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);	// 0x2a6c0 (S)
-DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
-				DVector *pOffset, DRotation *pRotationOffset, Attachment **ppAttachment);	// 0x42470 (S)
 BOOL		pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket);					// 0x42da0 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);					// 0x16ca0 (S)
 
@@ -495,7 +447,7 @@ static DRESULT OnPacketGroupPacket(CClientShell *pShell, CPacket *pPacket)
 
 		// Set up a sub-packet.
 		pSubPacket->Init(nLength, MAX_PACKET_LEN);
-		pPacket->ReadRaw(pSubPacket->m_Data.GetArray(), nLength);
+		pPacket->ReadRaw(pSubPacket->GetData(), nLength);
 		pSubPacket->m_Len = nLength;
 		pSubPacket->m_ReadWritePos = 1;
 
@@ -1246,7 +1198,7 @@ static DRESULT OnFogLightPacket(CClientShell *pShell, CPacket *pPacket)
 	DDWORD x, y, z;
 	DBYTE val, curVal;
 	DVector pos, gridPos;
-	float radius, dist, xDist, yDist, zDist;
+	float radius, dist;
 	FogTable *pTable;
 
 	pos.x = pPacket->ReadFloat();
@@ -1268,10 +1220,7 @@ static DRESULT OnFogLightPacket(CClientShell *pShell, CPacket *pPacket)
 			{
 				gridPos.z = ((float)z * FOGTABLE_SPACING) + pTable->m_Min.z;
 
-				xDist = gridPos.x - pos.x;
-				yDist = gridPos.y - pos.y;
-				zDist = gridPos.z - pos.z;
-				dist = (float)sqrt(xDist*xDist + yDist*yDist + zDist*zDist);
+				dist = VEC_DIST(gridPos, pos);
 				if(dist < radius)
 				{
 					val = (DBYTE)(dist / radius * 255.0f);

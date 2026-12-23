@@ -2,16 +2,14 @@
 // Original file name unknown. AVP2-Reconstructed uses smoveabstract.cpp.
 // Based on AVP2-Reconstructed src/server/smoveabstract.cpp and Shogo Linux symbols.
 // Reconstructed source, not original Monolith source.
-// OURS: infer the inline ServerMgr.h definitions shared with server_interface.cpp.
-#include "servermgr_lt1.h"
-#include "servermgr_inl.h"
-#undef __SERVERMGR_INLINES__
+#include "bdefs.h"
+#include "smoveabstract_lt1.h"
+#include "ServerMgr.h"
+#include "quat_lt1.h"
 #include "moveobject.h"
 #include "s_Object.h"
 #include "physics_lt.h"  // OURS: LT1 movement header context as in MoveObject.cpp.
 #include "impl_common.h"  // OURS: original include list uncertain.
-
-extern float g_DebugMaxPos;		// Original console name DebugMaxPos comes from the error message.
 
 
 void SMoveAbstract::SetObjectChangeFlags(DObject *pObj, DDWORD flags)

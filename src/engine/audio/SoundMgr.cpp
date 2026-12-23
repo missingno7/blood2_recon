@@ -7,10 +7,9 @@
 
 #define __LMESSAGE_PACKET_ACCESSORS__
 #include "bdefs.h"
-#include "dsys.h"
 #include "servermgr_lt1.h"
+#include "client_filemgr_lt1.h"
 #include "soundmgr.h"
-#define __CLIENTMGR_IMPL__
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
 

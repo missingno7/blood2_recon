@@ -12,12 +12,15 @@
 #include "dlink.h"
 #include "shared_texture.h"
 #include "servermgr_lt1.h"
-// OURS shared file records follow AVP2 cutil.cpp and soundbuffer.h.
-#include "client_filemgr_lt1.h"
+#include "de_file.h"
+#include "de_memory.h"
+#include "quat_lt1.h"
 #include "soundmgr.h"
 #include "cutil_clientmgr_lt1.h"
 #include "dsys.h"
 #include "object_type_fns.h"
+#include "object_nodes.h"
+#include "objectmgr.h"
 
 
 // Client.exe 0x1600. It writes each command to the packet before saving
@@ -103,52 +106,26 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 
 
 #include "sprite_lt1.h"
+#include "animtracker.h"
+#include "line_system_lt1.h"
+#include "particle_system.h"
 #include "polygrid.h"
 #include "clientshell_surface_sprite.h"
 #include "surface_effect_lt1.h"
 #include "moveobject.h"
 #include <string.h>
 
-// Including effects/particle_system.h changes the compiled cm_MoveObject.
-// This view stores the 0x30-byte PSParticle list head as bytes.
-struct ParticleSystem_t : public DObject
-{
-    BYTE        m_ParticleHead[0x30]; // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
-    struct StructBank_t *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
-    struct SharedTexture *m_pCurTexture;    // +0x15c
-    DBYTE       m_SoftwareR;        // +0x160 [ci_SetSoftwarePSColor] (A)
-    DBYTE       m_SoftwareG;        // +0x161 (A)
-    DBYTE       m_SoftwareB;        // +0x162 (A)
-    DBYTE       m_Unknown163;
-    struct Sprite_t *m_pSprite;     // +0x164
-    SpriteTracker_t m_SpriteTracker;    // +0x168, 0x14 bytes
-    DVector     m_SystemCenter;     // +0x17c
-    float       m_SystemRadius;     // +0x188
-    DVector     m_OldCenter;        // +0x18c
-    float       m_OldRadius;        // +0x198
-    DDWORD      m_nParticles;       // +0x19c (A)
-    DDWORD      m_nChangedParticles;    // +0x1a0 (A)
-    DVector     m_MinPos;           // +0x1a4 (A)
-    DVector     m_MaxPos;           // +0x1b0 (A)
-    float       m_GravityAccel;     // +0x1bc [ci_SetupParticleSystem] (A)
-    float       m_ParticleRadius;   // +0x1c0 (A)
-    DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
-};
-struct LineSystem_t { DObject m_Object; StructBank *m_pLineBank; BOOL m_bChanged; };
 typedef SharedTexture SharedTexture_t;
 #include "world_surface.h"
-extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback table identity.
 #include "render_host_lt1.h"
 ModelInstance *g_pCUtilCurrentModelInstance; // native current callback instance, VA0x48ed94.
-void trk_Update(AnimTracker *,DDWORD);
 void ps_StartUpdatingPositions(ParticleSystem_t *);
 void ps_UpdateParticles(ParticleSystem_t *,float);
 BOOL ps_EndUpdatingPositions(ParticleSystem_t *);
 #include "client_filemgr.h"
-void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
+#include "clientmgr_utils.h"
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);
-void obj_SetupWorldModelTransform(WorldModelInstance_t *);
 void RetransformWorldModel(WorldModelInstance_t *);
 
 static void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *pFrame)
@@ -547,7 +524,7 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
     if(!anim || !pMgr->m_pCurShell) return;
     MainWorld_t *w=pMgr->m_pCurShell->m_pWorld;
     if(!w) return;
-    state.Setup(w->m_pWorldBsp,pMgr->m_MoveAbstract,o,o->m_BPriority);
+    state.SetupBP(w->m_pWorldBsp,pMgr->m_MoveAbstract,o);
     DVector dims=anim->m_vDims;
     dims.x*=o->m_Scale.x; dims.y*=o->m_Scale.y; dims.z*=o->m_Scale.z;
     ChangeObjectDimensions(&state,dims,FALSE,TRUE);

@@ -5,11 +5,13 @@
 // Jupiter clientde_impl.cpp and client_ticks.cpp also supply names.
 // CI world views, g_Ticks_Lighting and renderer member global names are OURS.
 
-#define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
+#define __NETMGR_DRIVER_CALLS__   // Exposes the client session-list and driver API.
 // OURS: include order and GetLMessage call sites.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "debug_output.h"
 #include "servermgr_lt1.h"
+#include "StdLith.h"
+#define __CLIENTSHELL_METHODS__   // Exposes CClientMgr::ShowDrawSurface.
 #include "clientmgr_lt1.h"
 // OURS: the original include for the platform render API is unknown.
 #include "dsys.h"
@@ -47,7 +49,7 @@ void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL
 void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
 void	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
 void	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
-int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 (conparse.cpp)
+#include "conparse.h"
 void	cis_Init(ClientDE *pClientDE);			// Client.exe 0xb7e0 (clientde_impl_sys)
 void	cis_Term();								// Client.exe 0xdab0 (clientde_impl_sys)
 
@@ -259,7 +261,7 @@ struct LMessageInfo
 int			ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);		// Client.exe 0x28980 (S)
 BOOL		CalcMotion(MotionInfo *pInfo);								// 0x38c20 (S)
 void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
-DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pRef);			// 0x48b0 (S)
+#include "client_filemgr.h"
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
 

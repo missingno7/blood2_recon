@@ -10,7 +10,9 @@
                                     //   the CClientMgr / CClientShell / DemoMgr methods this TU defines or calls)
 #define __CLIENTMGR_IMPL__          // OURS: TU-context guard (clientmgr_lt1.h: the members with constructors)
 
+#define __LT1_PACKET_MEMBERS__     // Exposes CPacket::WriteWord.
 #include "bdefs.h"
+#include "clmessagehelper.h"
 
 struct FileIdentifier_t;
 
@@ -93,6 +95,7 @@ public:
 #include "shared_texture.h"
 
 #include "servermgr_lt1.h"
+#include "quat_lt1.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
 #include "musicmgr.h"
@@ -144,16 +147,6 @@ CClientMgr *g_pClientMgr = NULL;
 #include "objectmgr.h"
 
 inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectInfos[pObj->m_ObjectType].m_RadiusFn(pObj);}
-
-// Client.exe CLMessageHelper vtable is at 0x47f6f8. This local view
-// keeps the declaration context used by the compiled client manager.
-class CLMessageHelper
-{
-public:
-					CLMessageHelper(CClientMgr *pClientMgr);	// Client.exe 0x11c90 (S)
-	virtual void	Slot0();									// OURS (stand-in for the vtable)
-	CClientMgr	*m_pClientMgr;
-};
 
 // The client's move abstraction (cmoveabstract.cpp; vtable Client.exe 0x47f678, the 12 SMoveAbstract slots).
 #include "cmoveabstract.h"
@@ -634,7 +627,7 @@ DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 	{
 		cHello = packet_Get();
 
-		cHello->WriteType((D_WORD)pRequest->m_ClientDataLen);
+		cHello->WriteWord((D_WORD)pRequest->m_ClientDataLen);
 		cHello->WriteRaw(pRequest->m_pClientData, (D_WORD)pRequest->m_ClientDataLen);
 		cHello->SetPacketID(CMSG_HELLO);
 		m_NetMgr.SendPacket(cHello, m_pCurShell->m_HostID, MESSAGE_GUARANTEED);

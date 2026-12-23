@@ -13,17 +13,6 @@
 #include "MultiLinkList.h"      // StdLith CMLLNode / CMultiLinkList
 #include "refobj.h"             // RefObj, SmartPointer (LT1 names)
 
-#ifndef GENERATE_ERROR          // normally from recon/engine bdefs.h (identical expansion)
-#define GENERATE_ERROR(debugLevel, fnName, err, msg) \
-{ \
-    dsi_OnReturnError(err);\
-    if (g_DebugLevel >= debugLevel)\
-    {\
-        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, msg); \
-    }\
-}
-#endif
-
 #define MAX_PACKET_LEN          1024
 
 // Packet ID byte: the low 6 bits are the ID, the top bits are the MESSAGE_ send flags.
@@ -289,7 +278,7 @@ SmartPointer<CPacket>  packet_Get();
 
 // ---------------------------------------------------------------------- //
 // Packet identifiers and flags.
-// The released Jupiter source has these in PacketDefs.h and ftbase.h, with the same names. Here they stand in this header, which
+// The released Jupiter source has these in PacketDefs.h, with the same names. Here they stand in this header, which
 // all their users include: a further file changes the numbers that the compiler gives to declarations, and with them several
 // compiled functions. The values are those of Blood II. OURS marks names of packets that Jupiter no longer has.
 // ---------------------------------------------------------------------- //
@@ -378,20 +367,6 @@ SmartPointer<CPacket>  packet_Get();
 #define CMSG_CONNECTSTAGE			39
 #define CMSG_COMMANDSTRING			40
 #define CMSG_MESSAGE				41
-
-
-// ---------------------------------------------------------------------- //
-// File transfer.
-// ---------------------------------------------------------------------- //
-// Blocks that are sent before the server waits for an answer.
-#define NUM_UNVERIFIED_BLOCKS		6
-
-#define STC_FILEDESC				50
-#define STC_CANCELFILETRANSFER		52
-#define STC_FILEBLOCK				53
-
-#define CTS_FILESTATUS				54
-#define CTS_DATARECEIVED			56
 
 
 #endif

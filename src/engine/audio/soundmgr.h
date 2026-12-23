@@ -6,6 +6,8 @@
 #define __SOUNDMGR_H__
 
 #include "mss.h"
+#include "packet.h"
+#include "object_bank.h"
 #include "soundbuffer.h"
 #include "soundinstance.h"
 

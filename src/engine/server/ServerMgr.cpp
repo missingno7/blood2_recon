@@ -4,18 +4,30 @@
 // OURS: the CSoundTrack::Term name.
 // Reconstructed source, not original Monolith source.
 
-#define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
-#include "servermgr_lt1.h"
+#define __SERVERMGR_IMPL__          // OURS: local driver and packet interfaces.
+#include "bdefs.h"
+#include "dsys.h"
+#include "de_memory.h"
+#include "lmessagehelper.h"
+#include "ServerMgr.h"
+#include "serverde_impl.h"
+#include "quat_lt1.h"
+#include "objectmgr.h"
 #include "full_intersect_line.h"
 #include "de_world.h"
 #include "s_net.h"
+#include "s_Object.h"
+#include "s_client.h"
+#include "s_record.h"
+#include "server_extradata.h"
+#include "load_world_request.h"
 #include "visit_pvs.h"
 #include "world_node.h"
 #include "world_portal.h"
 #include "engine_vars.h"
-
-// objectmgr.h declares it; its conversions change CMoArray::Insert in this file.
-D_WORD		om_IncFrameCode(ObjectMgr *pMgr);
+#include "stringmgr.h"
+#include "moveobject.h"
+#include "ftserv.h"
 
 // Server object bank element size (sb_Init in CServerMgr).
 LT1_CHECKSIZE(SObjData, 0x4c)
@@ -658,7 +670,6 @@ void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)
 
 
 #define IFLAG_INACTIVE_MASK 0x38        // as in S_Object.cpp
-void        FullObjectUpdate(CServerMgr *pServerMgr, DObject *pObj);    // S_Object.cpp 0x1eed5
 
 
 // Updates the active objects (and counts the per-class ticks when ShowClassTicks is on).
@@ -906,9 +917,6 @@ void CServerMgr::RemoveSounds()
 
 extern DDWORD   g_MoveObjectTicks;         // MoveObject.cpp 0x4f050
 extern DDWORD   g_nMoveObjectCalls;         // MoveObject.cpp 0x4f054
-DRESULT     ProcessIncomingPackets(CServerMgr *pServerMgr);         // S_Net.cpp 0x1e854
-DRESULT     sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime);  // s_record.cpp 0x1fdd2
-DRESULT     sm_DemoRecordFrame(CServerMgr *pServerMgr, DDWORD frameTime);      // s_record.cpp 0x1fb52
 
 
 BOOL CServerMgr::Update(long flags, float curTime)
@@ -1060,12 +1068,6 @@ void CServerMgr::GetErrorString(char *pStr, int maxLen)
 
 
 // The world loader passes m_pPingUser to m_PingFn between loading world models.
-#include "load_world_request.h"
-void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
-#include "pingreason.h"
-void        clienthack_Ping(PingReason reason);    // Client.exe 0x117c0 (S name and parameter type)
-
-
 // Keeps the client responsive while loading. Client.exe 0x566f0, Server.dll 0x25cdb (empty).
 // Name from Shogo Linux.
 void _ServerLoadWorldPing(void *pUser)
@@ -1301,10 +1303,10 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
 	pObject->sd->m_pObject = pBaseClass;
 
 	// Transform it if it's a Worldmodel.
-    if(pObject->HasWorldModel())
+    if(HasWorldModel(pObject))
     {
-        InitialWorldModelRotate((WorldModelInstance_t*)pObject);
-	}
+        InitialWorldModelRotate(ToWorldModel(pObject));
+    }
 
 	// Add it to the bsp...
 	sm_UpdateInBspStatus(pServerMgr, pObject);
@@ -1501,9 +1503,6 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 
     return DE_OK;
 }
-DRESULT     LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, DBOOL bAllObjects);  // S_Object.cpp 0x1f35a
-DRESULT     CreateTheWorldObject(CServerMgr *pServerMgr);                // S_Object.cpp 0x1ec6f
-void        clienthack_PreLoadWorld(char *pWorldName);  // OURS: name. Client.exe 0x11670 calls ClientShellDE::PreLoadWorld.
 
 
 DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
@@ -1751,8 +1750,6 @@ void CServerMgr::InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen)
     strncpy(pStr, pClient->m_Name, nMaxLen);
 }
 
-
-CServerEvent* CreateServerEvent(CServerMgr *pServerMgr, int type);        // S_Net.cpp 0x1e291
 
 // Adds a sound (ServerDE::PlaySound): server-kept sounds become CSoundTracks, the rest a play-sound event.
 DBOOL CServerMgr::AddSound(PlaySoundInfo *pPlaySoundInfo)
@@ -2141,7 +2138,6 @@ inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
         pRoot = pRoot->m_Sides[dot >= -0.0001f];
 	}
 }
-DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);
 
 
 // Wakes up the objects that can see pObj (Shogo Linux name).
@@ -2181,10 +2177,6 @@ void sm_ActivateObject(DObject *pObject, void *pUser)
 	}
 }
 
-
-UserPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_mainworld.cpp 0x7dcd (S)
-void        SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket);    // S_Net.cpp
-DRESULT     se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // server_extradata.cpp
 
 // OURS: cache entry type name. Members follow AVP2-Reconstructed.
 struct CachedFile

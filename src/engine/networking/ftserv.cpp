@@ -5,11 +5,14 @@
 // The original ftserv.cpp name follows Jupiter runtime/shared/src/ftserv.cpp.
 // Shogo Linux supplies the function names and signatures. Layout views are OURS.
 #include <string.h>
-#include "servermgr_lt1.h"
+// Include order from Jupiter ftserv.cpp, with the server manager in the place of netmgr.h.
+#include "bdefs.h"
 #include "ftserv.h"
 #include "dstream.h"
 #include "de_world.h"
-#include "Packet.h"
+#include "packet.h"
+#include "ftbase.h"
+#include "servermgr_lt1.h"
 #include "de_memory.h"
 #include "StringHolder.h"
 #include "object_bank.h"

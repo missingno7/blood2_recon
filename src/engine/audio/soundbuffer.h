@@ -8,8 +8,6 @@
 
 #include "mss.h"
 
-class CSoundInstance;
-
 // Sound buffer flags (m_dwFlags)
 #define SOUNDBUFFERFLAG_STREAM		(1<<0)
 #define SOUNDBUFFERFLAG_TOUCHED		(1<<1)		// OURS: name (Talon keeps a separate m_bTouched)
@@ -30,9 +28,6 @@ struct FileIdentifier_t
 	char		*m_Filename;
 };
 #endif
-
-#define TYPECODE_SOUND		4
-
 
 // 0x74 bytes.
 class CSoundBuffer

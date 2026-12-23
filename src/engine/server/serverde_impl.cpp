@@ -11,9 +11,11 @@
 // OURS: include order and GetLMessage call sites. Original spelling uncertain.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "bdefs.h"
-#include "struct_bank.h"
-#include "dsys.h"
+#include "StdLith.h"
 #include "ServerMgr.h"
+#include "serverde_impl.h"
+#include "s_client.h"
+#include "objectmgr.h"
 #include "physics_lt.h"
 #include "common_de.h"
 #include "impl_common.h"
@@ -25,10 +27,18 @@
 #include "matrix_ops.h"
 #include "quat_lt1.h"
 #include "model_lt1.h"
+
+struct SharedTexture_t;
+#include "world_surface.h"
+#include "world_poly.h"
+#include "world_node.h"
 #include "world_portal.h"
 #include "server_filemgr.h"   // sf_GetFileList 0x206ed (S)
+#include "de_world.h"
+#include "collision_lt1.h"
 #include "conparse.h"
 #include "s_net.h"
+#include "game_serialize.h"
 #include "debug_output.h"     // DebugOut 0x890b (S)
 #include "dutil.h"            // du_UpperStrcmp 0xae5d (S). TRUE when equal.
 
@@ -36,13 +46,32 @@
 // OURS: local views of the engine structures used by the server interface.
 // ---------------------------------------------------------------------------------------------
 
+// Server message state stored in LMessageImpl::m_MsgInfo.
+struct LMessageInfo
+{
+    DDWORD      m_MsgType;          // +0x0c MSGTYPE_
+    HCLIENT     m_hClient;          // +0x10
+    HOBJECT     m_hSender;          // +0x14
+    HOBJECT     m_hObject;          // +0x18
+    DDWORD      m_MsgID;            // +0x1c
+    DVector     m_Pos;              // +0x20
+};
+#define MSGINFO(pMsg)   ((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
+#define MSGPACKET(pMsg) (((LMessageImpl*)(pMsg))->m_pPacket)
+
+#define MSGTYPE_TOOBJECT        0
+#define MSGTYPE_TOCLIENT        1
+#define MSGTYPE_OBJECTSFX       2
+#define MSGTYPE_INSTANTSFX	3
+#define MSGTYPE_TOSERVER        4
+
 // Light table sample: b, g, r (+ pad), 4 bytes (w_DoLightLookup indexes by 4).
 struct DRGBColor
 {
     DBYTE       b, g, r, a;
 };
 
-// The world's light grid. A shared definition changes world loading and light lookup code.
+// Layout of MainWorld_t::m_LightTable. See de_world_lt1.h.
 typedef struct LightTable_t
 {
     DRGBColor   *m_pData;           // +0x00
@@ -143,117 +172,9 @@ inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
     pRGB->b = (DBYTE)result.z;
 }
 
-// OURS: local polygon and surface views for the server helper.
-struct SITexture
-{
-    BYTE        m_Unk_00[0x54];
-    D_WORD      m_TextureFlags;     // +0x54
-};
-struct SISurface
-{
-    BYTE        m_Unk_00[0x10];
-    SITexture   *m_pSurface;        // +0x10
-};
-
-// OURS: node stride and m_pPoly follow de_world_lt1.h.
-struct Node_t
-{
-    DDWORD          m_Flags;            // +0x00 (8 after loading)
-    SISurface       *m_pPoly;           // +0x04 WorldPoly_t
-    DPlane          *m_pPlane;          // +0x08
-    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
-    D_WORD          m_Unknown0E;
-    void            *m_pLeaf;           // +0x10 Leaf_t
-    struct WorldBsp_t *m_pWorldBsp;     // +0x14
-    DVector         m_Center;           // +0x18
-    float           m_Radius;           // +0x24
-    struct FastNode_t *m_pFastNode;     // +0x28
-    struct Node_t   *m_Sides[2];        // +0x2c
-};
-// OURS: layout of the plane referenced by Node_t and the point tests.
+// Plane used by the BSP nodes and point tests.
 LT1_CHECKOFFSET(DPlane, m_Dist, 0xc)
 LT1_CHECKSIZE(DPlane, 0x10)
-
-struct FastNode_t
-{
-    DLink           m_Objects;          // +0x00
-    struct Node_t   *m_pNode;           // +0x0c
-    struct FastNode_t *m_Sides[2];      // +0x10
-};
-
-struct SIWorldBsp
-{
-    DDWORD      m_MemoryUse;        // +0x00
-    DDWORD      m_ClientDataPos;    // +0x04
-    DPlane      *m_Planes;          // +0x08
-    DDWORD      m_nPlanes;          // +0x0c
-    Node_t      *m_Nodes;          // +0x10
-    DDWORD      m_nNodes;          // +0x14
-    FastNode_t  *m_FastNodes;       // +0x18
-    DDWORD      m_nFastNodes;       // +0x1c
-    void        *m_Surfaces;        // +0x20 Surface_t
-    DDWORD      m_nSurfaces;        // +0x24
-    void        *m_LeafLists;       // +0x28 LeafList_t
-    DDWORD      m_nLeafLists;       // +0x2c
-    void        *m_Leafs;           // +0x30 Leaf_t
-    DDWORD      m_nLeafs;           // +0x34
-    void        **m_LeafPolies;     // +0x38 WorldPoly_t
-    DDWORD      m_nLeafPolies;      // +0x3c
-    DDWORD      m_LeafListDataSize; // +0x40
-    Node_t      *m_RootNode;        // +0x44
-    FastNode_t  *m_FastRoot;        // +0x48
-};
-
-struct SIMainWorld
-{
-    void        *m_pSurfaceEffects; // +0x00 SurfaceEffectInst_t
-    SIWorldBsp  *m_pWorldBsp;       // +0x04
-    BYTE        m_FogTable[0x2c - 8]; // +0x08 FogTable_t
-    LightTable  m_LightTable;       // +0x2c
-    DVector     m_ExtentsMin, m_ExtentsMax, m_ExtentsDiffInv; // +0x74
-    BOOL        m_bLoaded;         // +0x98
-    DStream     *m_pWorldStream;   // +0x9c
-    WorldData   **m_WorldModels;    // +0xa0
-    DDWORD      m_nWorldModels;     // +0xa4
-};
-#define SIWORLD(pWorld) ((SIMainWorld*)(pWorld))
-#define SIBSP(pBsp)     ((SIWorldBsp*)(pBsp))
-
-// WorldData (WorldModel data): the world-space and the original BSP.
-struct SIWorldData
-{
-    SIWorldBsp  *m_pWorldBsp;       // +0x00 (world space)
-    SIWorldBsp  *m_pOriginalBsp;    // +0x04 (untransformed)
-    DLink       m_Link;            // +0x08 in MainWorld_t::m_WorldModelList
-};
-
-struct SIContainer                  // ContainerInstance_t
-{
-    DObject     m_Object;
-    SIWorldData *m_pWorldData;      // +0x128
-    DMatrix     m_Transform;        // +0x12c container -> world space
-    DMatrix     m_BackTransform;    // +0x16c world -> container space
-    D_WORD      m_ContainerCode;    // +0x1ac
-};
-
-// Message state as used by the server. Direct LMessageImpl fields change compiled callers.
-struct LMessageInfo
-{
-    DDWORD      m_MsgType;          // +0x0c MSGTYPE_
-    HCLIENT     m_hClient;          // +0x10
-    HOBJECT     m_hSender;          // +0x14
-    HOBJECT     m_hObject;          // +0x18
-    DDWORD      m_MsgID;            // +0x1c
-    DVector     m_Pos;              // +0x20
-};
-#define MSGINFO(pMsg)   ((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
-#define MSGPACKET(pMsg) (((LMessageImpl*)(pMsg))->m_pPacket)
-
-#define MSGTYPE_TOOBJECT        0
-#define MSGTYPE_TOCLIENT        1
-#define MSGTYPE_OBJECTSFX       2
-#define MSGTYPE_INSTANTSFX	3
-#define MSGTYPE_TOSERVER        4
 
 // A world object property (the string props given to CreateObjectProps; 0xc0 bytes).
 typedef struct PropEntry_t
@@ -270,62 +191,33 @@ typedef struct PropEntry_t
 #define CF_SENTINFO             (1<<12)
 #define IFLAG_INACTIVE_MASK     0x38
 
-// Shogo Linux names ToModel. OURS: IsObjectInBsp.
 inline void trk_Loop(AnimTracker *pTracker, DBOOL bLooping)
 {
     if(bLooping)
-				pTracker->m_Flags |= AT_LOOPING;
-			else
-				pTracker->m_Flags &= ~AT_LOOPING;
+        pTracker->m_Flags |= AT_LOOPING;
+    else
+        pTracker->m_Flags &= ~AT_LOOPING;
 }
 
-inline ModelInstance* ToModel(DObject *pObj)    {return (ModelInstance*)pObj;}
 inline DDWORD trk_GetCurAnimIndex(AnimTracker *pTracker) {return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}
+
+// OURS: IsObjectInBsp.
 inline DBOOL IsObjectInBsp(DObject *pObj)       {return pObj->m_pBspLinks != NULL;}
 
 // ---------------------------------------------------------------------------------------------
 // Externals.
 // ---------------------------------------------------------------------------------------------
-extern float    g_DebugMaxDims;          // Server.dll 0x47ce8 "DebugMaxDims" (A name)
-
 int         ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);         // impl_common.cpp 0xf351 (S)
 DDWORD      ic_EndCounter(DCounter *pCounter);                           // 0xf90f (S)
 float       ic_Random(float min, float max);                             // 0x10a55 (S)
 void        ic_FreeString(HSTRING hString);                              // 0x108c7 (S)
 void        ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp,
                                      DVector *pForward);                 // 0xf1c7 (S)
-UserPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)
 void        trk_Reset(AnimTracker *pTracker);                            // 0x115d (S)
 DBOOL       trk_IsStopped(AnimTracker *pTracker);                        // 0x106f (S)
 DBOOL       trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);  // 0x10e1 (S)
-DRESULT     om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
-                                DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);  // 0x1addb (S)
-DRESULT     om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment);  // 0x1ae6e (S)
 void        RotateWorldModel(MoveState *pState, DRotation *pRot);       // 0x17dfd (S)
 void        RetransformWorldModel(WorldModelInstance_t *pInstance);       // 0x15c43 (S)
-DBOOL       ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);   // 0x1dba9
-void        FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);  // SMoveAbstract.cpp
-void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CPacket *pPacket,
-                         BOOL bOnlyIfVisible, DDWORD flags);             // S_Net.cpp 0x1e0f2
-DRESULT     sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE packetID, CPacket *pPacket,
-                                    BOOL bOnlyIfVisible, DVector *pPos, DDWORD flags);  // 0x28536 (S)
-void        sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPacket *pPacket);  // 0x1f79d
-void        AddObjectToRemoveList(CServerMgr *pServerMgr, DObject *pObj);   // 0x1f677
-DRESULT     sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);   // 0x283b6
-void        sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj);   // 0x2830a (S)
-DRESULT     sm_AttachClient(CServerMgr *pServerMgr, Client *pParent, Client *pChild);   // s_client.cpp
-DRESULT     sm_DetachClient(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp
-void        sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList, DDWORD dwParam,
-                           DDWORD flags);                                // 0xcc07 (S)
-DRESULT     sm_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwParam, DDWORD flags);  // 0xd4b2 (S)
-FileEntry*  sf_GetFileList(ServerFileMgr *pMgr, char *pDirName);        // 0x206ed (S)
-void        BPrint(char *pMsg, ...);                                     // 0x27f6e (S)
-
-// Sphere search counters reported by ServerMgr.cpp.
-extern DDWORD      g_SphereFindTicks;
-extern DDWORD      g_SphereFindCount;
-
-void si_SetupServerDE(ServerDE *pServerDE);
 
 
 // ---------------------------------------------------------------------------------------------
@@ -365,10 +257,10 @@ public:
     virtual DRESULT CreateMessage(LMessage* &pMsg);
 };
 
-inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
+inline WorldPoly_t* w_GetSurfaceFromHPoly(MainWorld_t *pWorld, HPOLY hPoly)
 {
     DDWORD iWorld, iPoly;
-    SIWorldBsp *pBsp;
+    WorldBsp *pBsp;
 
     iWorld = hPoly >> 16;
     iPoly = hPoly & 0xFFFF;
@@ -381,7 +273,7 @@ inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
         if(iWorld >= pWorld->m_nWorldModels)
             return NULL;
 
-        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp);
+        pBsp = pWorld->m_WorldModels[iWorld]->m_pWorldBsp;
     }
 
     if(iPoly >= pBsp->m_nNodes)
@@ -389,8 +281,6 @@ inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
 
     return pBsp->m_Nodes[iPoly].m_pPoly;
 }
-
-DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor);
 
 class ServerCommonLT : public SharedCommonLT
 {
@@ -405,13 +295,13 @@ public:
     }
     virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
     {
-        SISurface *pPoly;
+        WorldPoly_t *pPoly;
 
         if(!m_pServerMgr->m_pWorld)
             RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, LT_NOTINITIALIZED);
 
         *pFlags = 0;
-        pPoly = w_GetSurfaceFromHPoly(SIWORLD(m_pServerMgr->m_pWorld), hPoly);
+        pPoly = w_GetSurfaceFromHPoly(m_pServerMgr->m_pWorld, hPoly);
         if(pPoly)
         {
             *pFlags = pPoly->m_pSurface->m_TextureFlags;
@@ -488,7 +378,7 @@ inline DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DD
     if(pObj->m_ObjectType == OT_CONTAINER || pObj->m_ObjectType == OT_WORLDMODEL)
         return DE_INVALIDPARAMS;
 
-    moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, pObj);
+    moveState.SetupBP(g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, pObj);
     if(ChangeObjectDimensions(&moveState, newDims, (flags & SETDIMS_PUSHOBJECTS) != 0, TRUE))
         return LT_OK;
 
@@ -523,7 +413,7 @@ inline DRESULT ServerCommonLT::GetPointStatus(DVector *pPoint)
     if(!m_pServerMgr->m_pWorld)
         return DE_NOTINWORLD;
 
-    return ci_IsPointInsideBSP(SIWORLD(m_pServerMgr->m_pWorld)->m_pWorldBsp->m_RootNode, pPoint) ?
+    return ci_IsPointInsideBSP(m_pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, pPoint) ?
         DE_INSIDE : DE_OUTSIDE;
 }
 
@@ -761,12 +651,6 @@ public:
 };
 
 
-// Cone search vectors.
-static DVector      g_ConeDir;
-static DVector      g_ConePts[5];
-static DVector      g_ConeCenter;
-
-
 // ---------------------------------------------------------------------------------------------
 // Point shading.
 // ---------------------------------------------------------------------------------------------
@@ -777,7 +661,7 @@ DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor)
 
     if(g_pServerMgr->m_pWorld)
     {
-        w_DoLightLookup(&SIWORLD(g_pServerMgr->m_pWorld)->m_LightTable, pPoint, &color);
+        w_DoLightLookup((LightTable*)g_pServerMgr->m_pWorld->m_LightTable, pPoint, &color);
         pColor->x = (float)color.r;
         pColor->y = (float)color.g;
         pColor->z = (float)color.b;
@@ -1106,6 +990,12 @@ inline BOOL IsServerObject(DObject *pObj)
     return pObj->sd != NULL;
 }
 
+// Cone search vectors.
+static DVector      g_ConeDir;
+static DVector      g_ConePts[5];
+static DVector      g_ConeCenter;
+
+
 // Names from Shogo Linux. Declaration grouping is OURS.
 static ObjectList   *g_pSphereTouchList;
 static DVector      *g_pSphereTouchPos;
@@ -1155,7 +1045,7 @@ static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)
     float dist, distSqr;    // OURS: locals inferred from Shogo debug 0x5215e and 0x520ac.
     DPlane *pPlane;
 
-    while(!(pNode->m_pNode->m_Flags & 3))
+    while(!(pNode->m_pNode->m_Flags & (NF_IN | NF_OUT)))
     {
         for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
         {
@@ -1228,7 +1118,7 @@ static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
 
     // OURS: inferred loop label. Pop consecutive leaves before scanning objects.
 NextNode:
-    while(pNode->m_pNode->m_Flags & 3)
+    while(pNode->m_pNode->m_Flags & (NF_IN | NF_OUT))
     {
         if(pStackPos == nodeStack)
             return;
@@ -1288,7 +1178,7 @@ static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius
     g_SphereTouchRadiusTimes2 = radius + radius;
 
     cnt_StartCounter(&cnt);
-    si_RecurseAndFindObjectsInSphere(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);
+    si_RecurseAndFindObjectsInSphere((FastNode_t*)g_pServerMgr->m_pWorld->m_pWorldBsp->m_FastRoot);
     g_SphereFindTicks += cnt_EndCounter(&cnt);
     g_SphereFindCount += g_pSphereTouchList->m_nInList;
 
@@ -1356,7 +1246,7 @@ static ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, floa
     g_ConeRadius = (float)sqrt(g_ConeRadius);
     g_ConeRadiusTimes2 = g_ConeRadius + g_ConeRadius;
 
-    si_RecurseAndFindObjectsInCone(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);
+    si_RecurseAndFindObjectsInCone((FastNode_t*)g_pServerMgr->m_pWorld->m_pWorldBsp->m_FastRoot);
     return g_pSphereTouchList;
 }
 
@@ -1737,13 +1627,13 @@ static DRESULT si_CacheFile(DDWORD fileType, char *pFilename)
 
 static DRESULT si_GetNextPoly(HPOLY *hPoly)
 {
-    SIMainWorld *pWorld;
+    MainWorld_t *pWorld;
     DDWORD iWorld, iPoly;
 
     if(!hPoly)
         RETURN_ERROR(1, ServerDE::GetNextPoly, DE_INVALIDPARAMS);
 
-    pWorld = SIWORLD(g_pServerMgr->m_pWorld);
+    pWorld = g_pServerMgr->m_pWorld;
     if(!pWorld)
         RETURN_ERROR(1, ServerDE::GetNextPoly, LT_NOTINITIALIZED);
 
@@ -1765,7 +1655,7 @@ static DRESULT si_GetNextPoly(HPOLY *hPoly)
 }
     else
 {
-        if(iPoly >= SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp)->m_nNodes)
+        if(iPoly >= pWorld->m_WorldModels[iWorld]->m_pWorldBsp->m_nNodes)
 	{
 		iWorld++;
 		iPoly = 0;
@@ -2595,13 +2485,13 @@ static void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
     if((flags ^ hObj->m_Flags) & 0xFFFF)
 		SetObjectChangeFlags(g_pServerMgr, hObj, CF_FLAGS);
 
-			oldFlags = hObj->m_Flags;
+    oldFlags = hObj->m_Flags;
     hObj->m_Flags = flags;
-    if(hObj->HasWorldModel())
+    if(HasWorldModel(hObj))
     {
         if((oldFlags & FLAG_BOXPHYSICS) && !(flags & FLAG_BOXPHYSICS))
-				RetransformWorldModel((WorldModelInstance_t*)hObj);
-}
+            RetransformWorldModel(ToWorldModel(hObj));
+    }
 
     sm_UpdateInBspStatus(g_pServerMgr, hObj);
 }
@@ -2670,9 +2560,9 @@ static DRESULT si_DoObjectRotation(HOBJECT hObj, DRotation *pRotation, BOOL bSna
         return LT_OK;
 	}
 
-    if(hObj->HasWorldModel())
+    if(HasWorldModel(hObj))
 	{
-        moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, hObj);
+        moveState.SetupBP(g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, hObj);
         RotateWorldModel(&moveState, pRotation);
 	}
 	else
@@ -2737,9 +2627,9 @@ static DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)
 	if(hObj->m_ObjectType != OT_SPRITE)
         return DE_ERROR;
 
-    if(((SpriteInstance*)hObj)->m_ClipperPoly != hPoly)
+    if(ToSprite(hObj)->m_ClipperPoly != hPoly)
 	{
-		((SpriteInstance*)hObj)->m_ClipperPoly = hPoly;
+		ToSprite(hObj)->m_ClipperPoly = hPoly;
 		SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
 	}
 
@@ -2788,16 +2678,16 @@ static void si_SetLightColor(HOBJECT hObj, float r, float g, float b)
 static float si_GetLightRadius(HOBJECT hObj)
 {
     if(hObj->m_ObjectType == OT_LIGHT)
-		return ((DynamicLight*)hObj)->m_LightRadius;
+        return ToDynamicLight(hObj)->m_LightRadius;
 
-		return 1.0f;
+    return 1.0f;
 }
 
 static void si_SetLightRadius(HOBJECT hObj, float radius)
 {
     if(hObj->m_ObjectType == OT_LIGHT)
 	{
-		((DynamicLight*)hObj)->m_LightRadius = radius;
+		ToDynamicLight(hObj)->m_LightRadius = radius;
 		SetObjectChangeFlags(g_pServerMgr, hObj, CF_COLORINFO);
 	}
 }
@@ -3033,7 +2923,7 @@ static DBOOL si_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
     if(pObj->m_ObjectType != OT_CONTAINER)
         return FALSE;
 
-    *pCode = ((ContainerInstance*)pObj)->m_ContainerCode;
+    *pCode = ToContainer(pObj)->m_ContainerCode;
     return TRUE;
 }
 
@@ -3096,16 +2986,18 @@ static DDWORD si_GetContainedObjects(HOBJECT hContainer, HOBJECT *pObjectList, D
 static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)
 {
     DVector localPt;
-    DDWORD nFound;
     DLink *pCur;
-    SIContainer *pContainer;
+    ContainerInstance *pContainer;
+    float distSqr;
+    DDWORD nFound;
+    int side;
+    float radius;
     DObject *pObj;
-    float distSqr, radius;
 
     nFound = 0;
     while(1)
     {
-        if(pNode->m_pNode->m_Flags & 3)
+        if(pNode->m_pNode->m_Flags & (NF_IN | NF_OUT))
             return nFound;
 
         for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
@@ -3116,7 +3008,7 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
 
             if(pObj->m_ObjectType == OT_CONTAINER)
             {
-                pContainer = (SIContainer*)pObj;
+                pContainer = ToContainer(pObj);
                 if(pContainer->m_pWorldData)
                 {
                     distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);
@@ -3138,13 +3030,14 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJ
             }
         }
 
-        pNode = pNode->m_Sides[DIST_TO_PLANE(*pPoint, *pNode->m_pNode->m_pPlane) > 0.0f];
+        side = DIST_TO_PLANE(*pPoint, *pNode->m_pNode->m_pPlane) > 0.0f;
+        pNode = pNode->m_Sides[side];
     }
 }
 
 static DDWORD si_GetPointContainers(DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)
 {
-    return _RecurseAndFindContainers(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot, pPoint, pList, maxListSize);
+    return _RecurseAndFindContainers((FastNode_t*)g_pServerMgr->m_pWorld->m_pWorldBsp->m_FastRoot, pPoint, pList, maxListSize);
 }
 
 static FileEntry* si_GetFileList(char *pDirName)

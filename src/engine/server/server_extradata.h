@@ -17,6 +17,7 @@ public:
 
 DRESULT	sm_InitExtraData(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct);	// Server.dll 0x20357.
 DRESULT	sm_TermExtraData(CServerMgr *pServerMgr, DObject *pObject);							// Server.dll 0x2037c.
+DRESULT	se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // Server.dll 0x20010.
 DRESULT	BackupExtraData(DObject *pObject, ExtraDataBackup *pBackup);							// Server.dll 0x2039c.
 DRESULT	RestoreExtraData(DObject *pObject, ExtraDataBackup *pBackup);							// Server.dll 0x20411.
 

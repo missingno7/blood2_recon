@@ -8,7 +8,8 @@
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "StdLith.h"		// later engine versions include it in bdefs.h; OURS: this position
-#include "Packet.h"
+#include "packet.h"
+#include "ftbase.h"
 #include "de_memory.h"
 
 #include "ftclient.h"

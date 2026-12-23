@@ -188,10 +188,6 @@ public:
     void        ProcessAllInput(BOOL bForceClear);                      // 0xf0c0 (S)
     void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S)
     void        UpdateAllSounds(float fFrameTime);                      // 0xf2a0 (S)
-#else
-#ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard (one more member declaration here costs shellnet.cpp OnUpdatePacket)
-    void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S) [clientde_impl ci_FlipScreen] (argument name ours)
-#endif
 #endif
 
     CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]

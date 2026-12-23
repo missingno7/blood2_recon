@@ -8,6 +8,13 @@
 
 #include "ServerMgr.h"
 
+DRESULT     CreateTheWorldObject(CServerMgr *pServerMgr);                          // 0x1ec6f
+void        DeleteTheWorldObject(CServerMgr *pServerMgr);               // S_Object.cpp 0x1ed3b (S)
+void        FullObjectUpdate(CServerMgr *pServerMgr, DObject *pObj);              // 0x1eed5
+DRESULT     LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, DBOOL bAllObjects);  // 0x1f35a
+void        AddObjectToRemoveList(CServerMgr *pServerMgr, DObject *pObj);         // 0x1f677
+void        sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPacket *pPacket);  // 0x1f79d
+
 inline LPBASECLASS sm_AllocateObjectOfClass(CServerMgr *pServerMgr, ClassDef *pClass)
 {
     LPBASECLASS pObject;
@@ -22,10 +29,6 @@ inline LPBASECLASS sm_AllocateObjectOfClass(CServerMgr *pServerMgr, ClassDef *pC
 
     return pObject;
 }
-
-// The released Blood II headers give this name to the flags that keep an object in the tree.
-#define FLAG_OPTIMIZEMASK   ((FLAG_VISIBLE)|(FLAG_SOLID)|(FLAG_TOUCH_NOTIFY)|\
-                            (FLAG_RAYHIT)|(FLAG_FORCECLIENTUPDATE)|(FLAG_GOTHRUWORLD))
 
 // Can the object be left out of the BSP? Server.dll 0x1ed95.
 // Inlined into Client.exe SMoveAbstract::CanOptimizeObject at 0x5d810.

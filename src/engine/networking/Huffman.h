@@ -7,6 +7,7 @@
 #ifndef __HUFFMAN_H__
 #define __HUFFMAN_H__
 
+#include "bdefs.h"
 #include "Dynarray.h"
 
 class DStream;

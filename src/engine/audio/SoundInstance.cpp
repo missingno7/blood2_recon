@@ -10,9 +10,10 @@
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
+#include "soundinstance.h"
 #include "soundmgr.h"
 #include <math.h>
-extern DDWORD g_dwSoundMemory;
+#include "sound_buffer_stats.h"
 
 // The two half-buffers and the file read cursor. Shogo Mac names CStreamingData and its methods.
 // Member names are OURS.
@@ -421,9 +422,6 @@ namespace
         return (static_cast<int>(nVolume) * 127) / 100;
     }
 }
-
-// Keep the repeated declaration for CAmbientSoundInstance::UpdateOutput to match.
-extern void __stdcall SoundInstanceEndOfSample(void *pSample);
 
 DRESULT CSoundInstance::SetSample(void *hSample)
 {

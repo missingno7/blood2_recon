@@ -205,7 +205,7 @@ public:
     void        AddToGroup(CPacket *pGroup, CPacket *pPacket);      // 0x19fb0 (S)
     void        AddToGroup2(CPacket *pGroup, void *pData, int dataLen);    // 0x19fc8 (S)
 #endif
-#if defined(__CLIENTDE_IMPL_CPP__) || (defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE))
+#if defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE)
     DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
     DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
 #endif
@@ -223,7 +223,7 @@ public:
     CQueuedPacket* FindFrameInList(CGLinkedList<CQueuedPacket*> &list, DDWORD frame);  // 0x19e7c (S)
     void        DeletePacketList(CGLinkedList<CQueuedPacket*> &list);  // 0x19f1d (S)
     void        SetAppGuid(DGUID *pAppGuid);                        // 0x19fe8  (S)
-#if defined(__CLIENTDE_IMPL_CPP__) || defined(__CLIENTSHELL_METHODS__) || (defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE))
+#if defined(__CLIENTSHELL_METHODS__) || (defined(__NETMGR_DRIVER_CALLS__) && defined(DE_CLIENT_COMPILE))
     CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]
 #endif
 #ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)

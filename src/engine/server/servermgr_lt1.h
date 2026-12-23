@@ -20,6 +20,7 @@
 #include "server_interface.h"    // (R) ClientInfo, ServerAppHandler
 #include "servershell_de.h"      // (R) ServerShellDE (C function-pointer interface)
 #include "GoodLinkList.h"        // (R) released StdLith CGLinkedList
+#include "pingreason.h"
 #include "dhashtable.h"          // reconstruction (recon/engine/DE/Shared), hs_* API
 
 // Compile-time layout checks (VC5 has no static_assert).
@@ -87,6 +88,7 @@ typedef struct DRecord_t
 // Forward declarations of engine types used only through pointers here.
 // ---------------------------------------------------------------------------------------------
 class  CServerMgr;
+class  SLMessageHelper;
 class  CNetHandler;
 class  CBaseConn;
 class  CSoundTrack;
@@ -391,7 +393,7 @@ typedef struct WorldBsp_t
     DDWORD               m_LeafListDataSize;  // +0x040
     struct Node_t        *m_RootNode;         // +0x044
     void                 *m_FastRoot;         // +0x048 FastNode_t
-#if defined(__CLIENTSHELL_WORLD__) || defined(__SHELLNET_WORLD__)
+#if defined(__CLIENTSHELL_WORLD__)
     struct WorldPoly_t   **m_Polies;          // +0x04c
 #else
     void                 **m_Polies;          // +0x04c WorldPoly_t
@@ -466,6 +468,12 @@ typedef struct DynamicLight_t
     DObject     m_Object;
     float       m_LightRadius;      // +0x128 (FillPacketFromInfo) (A)
 } DynamicLight;
+
+// Callbacks into the local client during world loading and caching.
+void        clienthack_PreLoadWorld(char *pWorldName);  // OURS: name. Client.exe 0x11670 calls ClientShellDE::PreLoadWorld.
+void        clienthack_UnloadWorld();                   // Client.exe 0x116a0 (name: Mac Shogo symbol)
+void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
+void        clienthack_Ping(PingReason reason);    // Client.exe 0x117c0 (S name and parameter type)
 void        clienthack_TouchClientModels();             // Client.exe 0x117e0 (S) name
 
 // ---------------------------------------------------------------------------------------------
@@ -664,17 +672,6 @@ DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list mar
 
 #include "smoveabstract_lt1.h"
 
-// Keep these declarations local to preserve historical compiler context.
-#ifndef __LMESSAGEHELPER_H__
-class SLMessageHelper
-{
-public:
-                    SLMessageHelper(CServerMgr *pServerMgr);
-    virtual void    Slot0();        // OURS (stand-in for the vtable)
-    CServerMgr      *m_pServerMgr;  // +0x04
-};
-#endif
-
 // Shogo Linux gives the handler vtable order. Blood II Server.dll uses vtable 0x42868.
 class CNetHandler
 {
@@ -746,19 +743,16 @@ public:
     BOOL        GetPlayerName(int index, char *pName, int nMaxLen);         // 0x266fe
     BOOL        GetPlayerInfo(int index, ClientInfo *pCi);                  // 0x26743
     BOOL        BootPlayer(DDWORD dwClientID);                              // 0x267b0
+    void        PreUpdateObjects();                                         // 0x26845 (S)
     void        UpdateSounds(float fDeltaTime);                             // 0x26b66
     void        RemoveSounds();                                             // 0x26ba0
     void        SetupGlobals();                                             // 0x26f9e
     int         GetErrorCode();                                             // 0x26fb1
     void        GetErrorString(char *pStr, int maxLen);                     // 0x26fb5
+    DRESULT     LoadWorld(DStream *pStream, char *pWorldName);              // 0x26fcc (A)
     void        ResizeUpdateInfos(DWORD nAllocatedIDs);                     // 0x270b8
     DRESULT     DoRunWorld();                                               // 0x27ae7  (R) name
     DRESULT     DoStartWorld(char *pWorldName, DDWORD flags, float curTime);  // Server.dll 0x27859. (A)
-#ifdef __SERVERMGR_IMPL__ // OURS: TU-context guard -- ServerMgr.cpp's own methods; declared here they cost
-// too many declarations in some units for their functions to match.
-    DRESULT     LoadWorld(DStream *pStream, char *pWorldName);              // 0x26fcc (A)
-    void        PreUpdateObjects();                                         // 0x26845 (S)
-#endif
 #if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_IMPL__) // Genuine local-driver API consumers.
     BOOL        Listen(char *pDriverInfo, char *pListenInfo);               // Client.exe 0x55b50 (A)
     BOOL        TransferNetDriver(CBaseDriver *pDriver);                    // Client.exe 0x55ba0 (A)
@@ -880,11 +874,15 @@ LT1_CHECKOFFSET(CServerMgr, m_pServerAppHandler, 0x81c)
 extern CServerMgr           *g_pServerMgr;          // Server.dll 0x4f5c0 (SetupGlobals) (J)
 extern CClassMgr            *g_pClassMgr;           // Server.dll 0x4f5c4 (SetupGlobals) (A)
 extern ObjectBank<DLink>    g_DLinkBank;            // Server.dll 0x4f5a0  (J)
+extern DDWORD               g_SphereFindTicks;      // FindObjectsTouchingSphere
+extern DDWORD               g_SphereFindCount;
 
 
 // ---------------------------------------------------------------------------------------------
 // sm_* functions (LT1 signatures: explicit CServerMgr*).
 // ---------------------------------------------------------------------------------------------
+#include "../world/server_world.h"
+
 DRESULT     sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID);
 void        sm_FreeID(CServerMgr *pServerMgr, DLink *pIDLink);
 DRESULT     sm_CreateNewID(CServerMgr *pServerMgr, DLink **pID);
@@ -893,7 +891,6 @@ void        sm_RemoveAllObjectsFromWorld(CServerMgr *pServerMgr, BOOL bRemoveSta
 DRESULT     sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pObject);   // 0x27517
 void        sm_ClearChangedObjectList(CServerMgr *pServerMgr);
 void        sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr);
-void        sm_FinishUpdateFrame(CServerMgr *pServerMgr);
 void sm_UpdateClientStates(CServerMgr *pServerMgr);
 void sm_UpdateClientsInWorld(CServerMgr *pServerMgr);
 void sm_MergeClientChangeLists(CServerMgr *pServerMgr);
@@ -906,10 +903,20 @@ void sm_RemoveAllSoundInstances(CServerMgr *pServerMgr);
 void s_DisassociateClientsFromObjects(CServerMgr *pServerMgr);
 void sm_ClearAutoDeactivate(CServerMgr *pServerMgr);
 void        sm_ActivateObject(DObject *pObj, void *pUser);
+void        sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj);      // 0x2830a (S)
+DRESULT     sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket,
+                BOOL bOnlyIfVisible, DVector *pPos, DDWORD flags);               // 0x28536 (S)
+
+DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // Server.dll 0x284c9 (S)
 
 // Other TUs.
+void        FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pPos, DDWORD flags);  // SMoveAbstract.cpp 0x28e08 (S)
+DBOOL       ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);  // s_intersect.cpp 0x1dba9
 void        sm_SetObjectStateFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags);  // S_Object.cpp 0x1f832
 extern BOOL g_bAutoDeactivate;      // Server.dll 0x4eec8 (A) name
+extern float g_DebugMaxPos;         // Server.dll "DebugMaxPos"
+extern float g_DebugMaxDims;        // Server.dll 0x47ce8 "DebugMaxDims" (A) name
+
 // The loaded world points to the main BSP at +4.
 #ifndef __NETMGR_DRIVER_CALLS__
 // Keep this opaque local view conditional to preserve historical compiler context.
@@ -920,7 +927,7 @@ public:
     virtual void    Slot1();
 };
 #endif
-#if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)  // OURS: TU-context guard (shellnet.cpp, ClientShell.cpp; see WorldBsp_t)
+#if defined(__CLIENTSHELL_WORLD__)  // Shared client world layout in ClientShell.cpp and shellnet.cpp.
 // OURS: fog grid layout from the client fog-light update. Type name from Shogo.
 // A shared declaration changes the compiled world and network routines.
 typedef struct FogTable_t
@@ -942,7 +949,7 @@ typedef struct MainWorld_t
     void            *m_pSurfaceEffects; // +0x00 SurfaceEffectInst_t
 #endif
     WorldBsp        *m_pWorldBsp;       // +0x04
-#if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)
+#if defined(__CLIENTSHELL_WORLD__)
     FogTable        m_FogTable;         // +0x08
 #else
     DBYTE           m_FogTable[0x24];   // +0x08 FogTable_t
@@ -961,6 +968,7 @@ typedef struct MainWorld_t
     void            *m_hRenderContext;  // +0xc8 (ClientShell.cpp BindWorlds / UnbindWorlds)
 } MainWorld;
 void        w_DestroyWorld(MainWorld *pWorld);                      // Server.dll 0x7a5c (ours: name)
+UserPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName);             // de_mainworld.cpp 0x7dcd (S)
 extern float g_ServerFPS;           // Server.dll 0x47ce0 (A) name
 DRESULT     sm_StartCachingFiles(CServerMgr *pServerMgr, BOOL bBuildCacheList);    // 0x27690 (S)
 DRESULT     sm_EndCachingFiles(CServerMgr *pServerMgr);                 // 0x276ee (S)
@@ -969,10 +977,6 @@ DRESULT     sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilenam
 void        model_Destroy(Model *pModel);                               // 0x1462f (ours: name)
 void        sm_RemoveOldClientRefObjects(CServerMgr *pServerMgr);       // S_Object.cpp 0x1f954 (A) name
 void        sm_ClearClientReferenceList(CServerMgr *pServerMgr);        // S_Object.cpp 0x1f8c6 (A) name
-BOOL        sm_SetClientState(CServerMgr *pServerMgr, Client *pClient, int state);  // s_client 0x1c3ba (A)
-void        DeleteTheWorldObject(CServerMgr *pServerMgr);               // S_Object.cpp 0x1ed3b (S)
-DRESULT     sm_StopDemoRecord(CServerMgr *pServerMgr);                  // s_record.cpp 0x1fa24 (ours: name)
-DRESULT     sm_StopDemoPlayback(CServerMgr *pServerMgr);                // s_record.cpp 0x1fce7 (ours: name)
 // Destroys and frees a game object. Server.dll 0x23c27, inlined into Client.exe sm_FreeObjectScript.
 inline void sm_DeleteObjectOfClass(CServerMgr *pServerMgr, ClassDef *pClass, LPBASECLASS pObject);
 void        sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject);
@@ -999,10 +1003,7 @@ DRESULT     sm_TermExtraData(CServerMgr *pServerMgr, DObject *pObject);         
 struct WorldModelInstance_t;
 void        InitialWorldModelRotate(struct WorldModelInstance_t *pInstance);                    // 0x15eb3 (S)
 DRESULT     sm_UpdateInBspStatus(CServerMgr *pServerMgr, DObject *pObject);                     // 0x1ed47 (S)
-inline DRESULT SetObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags);      // s_Object.h, below
 DDWORD      sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObject);               // 0x1edbd (S)
-void        sm_SetSendSkyDef(CServerMgr *pServerMgr);                                           // 0x1d422 (A)
-DRESULT     sm_RemoveObjectFromSky(CServerMgr *pServerMgr, DObject *pObject);                   // 0x1d4d1 (A)
 void        DetachObjectStanding(DObject *pObject);                                              // 0x15b99 (S)
 void        DetachObjectsStandingOn(DObject *pObject);                                           // 0x15bcd (S)
 void        obj_RemoveNodeObjFromBsp(DObject *pObject);                                          // 0x835d (S)
@@ -1027,8 +1028,6 @@ void        BreakInterLinks(CServerMgr *pServerMgr, DObject *pObject, DDWORD lin
 #define SERV_RUNNINGWORLD           0                   // (DoRunWorld) (A)
 #define SERV_NOSTATE                1                   // (DoEndWorld) (A)
 void       *obj_AddNodeObjToBsp(struct WorldBsp_t *pWorldBsp, DObject *pObj, DVector *pPos, float radius);  // 0x8287 (ours: name; returns the node)
-void        sm_UpdateClientState(CServerMgr *pServerMgr, Client *pClient);     // s_client.cpp 0x1c655
-void        sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp 0x1ccea
 void        sm_RemoveObjectsThatNeedToGetRemoved(CServerMgr *pServerMgr);      // S_Object.cpp 0x1f6d4
 void        DisconnectLinks(CServerMgr *pServerMgr, DObject *pObj, void *pOther); // interlink 0x110ed (ours: types)
 
@@ -1105,8 +1104,6 @@ DRESULT     CreateInterLink(CServerMgr *pServerMgr, DObject *pOwner, void *pOthe
 // Helpers used by Init and Term.
 DRESULT     om_Init(ObjectMgr *pMgr, BOOL bClient);                     // objectmgr.cpp 0x1a8c9 (A)
 DRESULT        om_Term(ObjectMgr *pMgr);                                   // objectmgr.cpp 0x1aa46 (A)
-ServerDE*   CreateLTServerDE(CServerMgr *pServerMgr);                   // serverde_impl.cpp 0x215a7 (S)
-void        InitServerNetHandlers();                                    // S_Net.cpp 0x1e932 (A) name
 void        sm_RemoveClient(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp 0x1c1ea (S)
 void        DeleteModels(CServerMgr *pServerMgr);                       // S_Object.cpp 0x1ee88 (S)
 void        sm_Fn1F935(CServerMgr *pServerMgr);                         // S_Object.cpp 0x1f935 (unidentified, ours)
@@ -1114,17 +1111,12 @@ void        sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 void sm_TermConsoleCommands(ConsoleState *pState);
 void        str_ShowAllStringsAllocated(void (*fn)(char *pString, void *pUser), void *pUser);  // stringmgr.cpp
 void        _ServerStringWhine(char *pString, void *pUser);             // ServerMgr.cpp 0x2662c (S)
-extern char *g_CFilenames[NUM_COMPRESSION_TABLES];          // Server.dll 0x49ef8 (Shogo Linux name)
 
 // Network handlers and reporting.
 typedef DRESULT (*ServerPacketHandlerFn)(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);
-struct FTServ_t;
 Client*     sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal);  // s_client.cpp 0x1babc (S)
 void        sm_OnBrokenConnection(CServerMgr *pServerMgr, CBaseConn *id);   // s_client.cpp 0x1c04b (A) name
 Client*     sm_FindClient(CServerMgr *pServerMgr, CBaseConn *id);           // s_client.cpp 0x1d3c6 (S)
-BOOL        fts_ProcessPacket(struct FTServ_t *hServ, CPacket *pPacket);    // ftserv.cpp 0xb2f2 (S)
-DRESULT     sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket);   // s_record.cpp 0x1fabc (ours: name)
-void        FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPacket);  // S_Net.cpp 0x1e62e (A)
 
 // S_Object.cpp
 DObject*   sm_FindObject(CServerMgr *pServerMgr, WORD objectID);

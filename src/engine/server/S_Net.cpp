@@ -3,18 +3,26 @@
 // Server network notifications, outgoing events, and incoming packet handlers.
 // Original file C:\proj\DE\MiniServ\S_Net.cpp, named in Shogo debug assertions.
 // Based on AVP2-Reconstructed src/server/s_net.cpp. Names also follow Shogo Linux.
-// OURS: include order. The server message helper declaration goes before ServerMgr.h.
+// OURS: include order.
 // Reconstructed source, not original Monolith source.
 #include <string.h>
 #define __LT1_PACKET_MEMBERS__     // OURS: select the full LT1 packet interface already used by NetMgr.cpp.
 #include "bdefs.h"
-#include "StdLith.h"
 #include "de_memory.h"
 #include "lmessagehelper.h"
 #include "ServerMgr.h"
+#include "geomroutines.h"
+#include "quat_lt1.h"
+#include "objectmgr.h"
+#include "s_net.h"
+#include "s_concommand.h"
 #include "s_Object.h"
 #include "impl_common.h"
-#include "s_concommand.h"
+#include "s_client.h"
+#include "s_record.h"
+#include "ftserv.h"
+#include "server_filemgr.h"
+#include "de_world.h"
 
 
 #define DISCONNECTREASON_VOLUNTARY_SERVERSIDE	5
@@ -22,11 +30,6 @@
 #define PUTTINGINTOWORLD_PRELOADED		3
 
 #define CF_NEWOBJECT		(1<<0)
-
-DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance);                                     // 0x1ad8e (S)
-FileIDInfo* sm_GetClientFileIDInfo(Client *pClient, D_WORD wFileID);                         // s_client.cpp 0x1d534 (S)
-void GetSoundFileIDInfoFlags(FileIDInfo *pFileIDInfo, FileIDInfo *pCurrent);
-
 
 ServerPacketHandlerFn g_ServerHandlers[256];
 
@@ -59,37 +62,6 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 	}
 }
 
-
-// OURS: inline casts follow Shogo debug. Shogo Linux names ToContainer, ToSprite, and ToDynamicLight.
-inline ModelInstance *ToModel(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_MODEL);
-	return (ModelInstance*)pObject;
-}
-
-inline WorldModelInstance_t *ToWorldModel(DObject *pObject)
-{
-	ASSERT(pObject->HasWorldModel());
-	return (WorldModelInstance_t*)pObject;
-}
-
-inline ContainerInstance *ToContainer(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_CONTAINER);
-	return (ContainerInstance*)pObject;
-}
-
-inline SpriteInstance *ToSprite(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_SPRITE);
-	return (SpriteInstance*)pObject;
-}
-
-inline DynamicLight *ToDynamicLight(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_LIGHT);
-	return (DynamicLight*)pObject;
-}
 
 // ----------------------------------------------------------------------- //
 // Looks at the flags in pInfo and fills the packet with update data.

@@ -15,6 +15,7 @@
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "soundmgr.h"
+#include "soundbuffer.h"
 // Sound allocation counter at Client.exe VA 0x490e5c. OURS: placement in this file.
 DDWORD g_dwSoundMemory=0;
 static BOOL soundbuffer_GetWaveInfo(DStream*,void*,DDWORD*,DDWORD*);

@@ -7,9 +7,11 @@
 #ifndef __MOVEOBJECT_H__
 #define __MOVEOBJECT_H__
 
+#include "bdefs.h"
+#include "dobject_lt1.h"
+#include "smoveabstract_lt1.h"
+
 struct WorldBsp_t;
-class SMoveAbstract;
-class DObject;
 
 // MoveState is a struct in the movement function signatures.
 struct MoveState

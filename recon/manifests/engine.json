@@ -4179,7 +4179,7 @@
      "?GetPointStatus@ServerCommonLT@@UAEKPAV?$_CVector@M@@@Z": "0x21926",
      "?GetPointShade@ServerCommonLT@@UAEKPAV?$_CVector@M@@0@Z": "0x21953",
      "?GetPolyTextureFlags@ServerCommonLT@@UAEKKPAK@Z": "0x21968",
-     "?w_GetSurfaceFromHPoly@@YAPAUSISurface@@PAUSIMainWorld@@K@Z": "0x21a08",
+     "?w_GetSurfaceFromHPoly@@YAPAUWorldPoly_t@@PAUMainWorld_t@@K@Z": "0x21a08",
      "?CreateMessage@ServerCommonLT@@UAEKAAPAVLMessage@@@Z": "0x21a4f",
      "?GetClientPing@LTServerDE@@UAEKPAUHCLIENT_t@@AAM@Z": "0x21a82",
      "?GetNetFlags@LTServerDE@@UAEKPAVDObject@@AAK@Z": "0x21b0a",

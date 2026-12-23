@@ -3,6 +3,7 @@
 #define ENGINE_WORLD_NODE_H
 
 #include "basetypes_de.h"
+#include "dlink.h"
 
 // BSP node stride 0x34 from the native w_LoadWorldBsp allocation.
 // Node_t::m_Flags of the two leaf markers NODE_IN / NODE_OUT.
@@ -25,7 +26,6 @@ struct Node_t
     struct Node_t   *m_Sides[2];
 
 #if defined(RENDERER_SOFT) || defined(__DE_NODES_IMPL__)
-    Node_t() {}
     // LT1 constructor of the two leaf markers (engine/world/de_nodes.cpp).
     Node_t(DDWORD flags)
     {
