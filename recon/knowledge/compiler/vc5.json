@@ -2561,6 +2561,65 @@
    "keywords": "function order static inline prototype definition last"
   },
   {
+   "id": "VC5-CTX-17",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A static table in a header leaves a copy in every including unit",
+   "symptoms": {},
+   "symptom": "Original .data has a small table between the variables of two units, or all data behind one object is displaced by the size of the table.",
+   "construct": "Include the header that defines the table in the unit whose data starts there.",
+   "explanation": "The compiler keeps an initialized static variable although nothing in the unit uses it. The variables of the units stand in link order, so the place of each copy names the unit that included the header, and a missing copy shows a unit that did not.",
+   "experiment": "List the copies in the original image and compare them with the units in link order; add or remove the include and link again.",
+   "not_when": "The unit also needs other missing headers: the declarations of the header shift the counter (VC5-CTX-18).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Qnxt",
+      "image": "Server.dll, Client.exe",
+      "ref": "quat_lt1.h"
+     }
+    ],
+    "refs": [
+     "tools/restore/dataorder.py",
+     "recon/knowledge/semantics/findings.tsv"
+    ]
+   },
+   "keywords": "header static table qnxt include data displaced copy"
+  },
+  {
+   "id": "VC5-CTX-18",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "One private switch in a header can stand for several missing includes",
+   "symptoms": {},
+   "symptom": "A header needs a private variant (another inline body, a hidden class) for one unit to stay exact.",
+   "construct": "Add the headers with evidence of their own first, then remove the switch.",
+   "explanation": "Every added header moves the declaration count. With only one of them exact functions are lost, which looks like evidence against it. s_client.cpp lost functions with each step alone and is exact with the shared SmartPointer::operator-> once the five headers with evidence are there.",
+   "experiment": "python -B tools/restore/headerfit.py UNIT counts 0:63 with the edits; an exact count shows that the form is right and only declarations are missing.",
+   "not_when": "Unrelated headers fit by chance about once in 64 to 128 tries: a hit of a search is not evidence for a header.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "sm_FlushUpdate, sm_ProcessNagledPackets",
+      "image": "Client.exe",
+      "ref": "s_client.cpp"
+     }
+    ],
+    "refs": [
+     "tools/restore/headerfit.py"
+    ]
+   },
+   "keywords": "header switch guard include declaration count chance"
+  },
+  {
    "id": "VC5-RA-01",
    "section": "regalloc",
    "tier": "MICRO",

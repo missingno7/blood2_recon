@@ -297,6 +297,35 @@
    "keywords": "function order member declaration class"
   },
   {
+   "id": "ICL-CTX-09",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Order of a unit's variables: .bss reversed, .data as defined",
+   "symptoms": {},
+   "symptom": "Variables of a unit stand in reverse order, or an explicit zero does not move a variable to .data.",
+   "construct": "Define uninitialized variables in the reverse order of their addresses and initialized ones in address order.",
+   "explanation": "ICL 3.0 lays out .bss in reverse definition order, also for variables with an explicit zero. Under -Qip it drops static variables that nothing uses, unlike VC5.",
+   "experiment": "Compare the addresses with tools/restore/dataorder.py and link again: function matching does not notice a wrong variable order.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "console variables",
+      "image": "d3d.ren, soft.ren",
+      "ref": "commit 8776d2d9b"
+     }
+    ],
+    "refs": [
+     "tools/restore/dataorder.py"
+    ]
+   },
+   "keywords": "variable order bss data static dropped zero"
+  },
+  {
    "id": "ICL-LOC-01",
    "section": "locals",
    "tier": "PROVEN",

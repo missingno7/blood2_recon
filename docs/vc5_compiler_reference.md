@@ -944,6 +944,34 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** A plain static function: it follows its first user (VC5-CTX-13).
 
+### VC5-CTX-17 — A static table in a header leaves a copy in every including unit
+
+*Evidence: PROVEN; scope: tu-context; flags: any.*
+
+**Symptom:** Original .data has a small table between the variables of two units, or all data behind one object is displaced by the size of the table.
+
+**Source construct:** Include the header that defines the table in the unit whose data starts there.
+
+**Why:** The compiler keeps an initialized static variable although nothing in the unit uses it. The variables of the units stand in link order, so the place of each copy names the unit that included the header, and a missing copy shows a unit that did not.
+
+**Experiment:** List the copies in the original image and compare them with the units in link order; add or remove the include and link again.
+
+**Do not apply when:** The unit also needs other missing headers: the declarations of the header shift the counter (VC5-CTX-18).
+
+### VC5-CTX-18 — One private switch in a header can stand for several missing includes
+
+*Evidence: INDICATED; scope: tu-context; flags: any.*
+
+**Symptom:** A header needs a private variant (another inline body, a hidden class) for one unit to stay exact.
+
+**Source construct:** Add the headers with evidence of their own first, then remove the switch.
+
+**Why:** Every added header moves the declaration count. With only one of them exact functions are lost, which looks like evidence against it. s_client.cpp lost functions with each step alone and is exact with the shared SmartPointer::operator-> once the five headers with evidence are there.
+
+**Experiment:** python -B tools/restore/headerfit.py UNIT counts 0:63 with the edits; an exact count shows that the form is right and only declarations are missing.
+
+**Do not apply when:** Unrelated headers fit by chance about once in 64 to 128 tries: a hit of a search is not evidence for a header.
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free

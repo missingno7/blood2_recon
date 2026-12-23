@@ -14,6 +14,7 @@ python -B tools/restore/restore.py check               every unit that reaches a
 python -B tools/restore/restore.py rename TABLE [PATH...]   whole-word renames, lines old|new|evidence; refuses a name that is taken
 python -B tools/restore/restore.py isolate             keeps the largest part of your edits that loses nothing, takes the rest out
 python -B tools/restore/combine.py add|single|solve    several justified edits that each lose something alone: which of them fit together
+python -B tools/restore/headerfit.py UNIT counts|search   which numbers of declarations, which real headers keep a file of the engine exact
 python -B tools/restore/restore.py save TEXT           check, then record the step; do this after every verified piece
 ```
 
