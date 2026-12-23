@@ -70,6 +70,7 @@ C_Util.obj	?cm_UpdateLineSystems@@YAXPAVCClientMgr@@@Z	0x1cd0	80	EXACT_MATCH	src
 C_Util.obj	?cm_UpdateModelDims@@YAXPAVCClientMgr@@PAUModelInstance_t@@@Z	0x25f0	192	EXACT_MATCH	src/engine/client/C_Util.cpp
 C_Util.obj	?cm_UpdateParticleSystems@@YAXPAVCClientMgr@@@Z	0x19b0	272	EXACT_MATCH	src/engine/client/C_Util.cpp
 C_Util.obj	?cm_UpdatePolyGrids@@YAXPAVCClientMgr@@@Z	0x1c50	128	EXACT_MATCH	src/engine/client/C_Util.cpp
+C_Util.obj	?cm_UpdateSpriteSurfaces@@YAXPAVCClientMgr@@@Z	0x1bf0	96	EXACT_MATCH	src/engine/client/C_Util.cpp
 ClassMgr.obj	??0CClassMgr@@QAE@XZ	0x2b90	32	EXACT_MATCH	src/engine/server/ClassMgr.cpp
 ClassMgr.obj	??1CClassMgr@@QAE@XZ	0x2bb0	16	EXACT_MATCH	src/engine/server/ClassMgr.cpp
 ClassMgr.obj	?CreateStaticObjects@@YAKPAVCClassMgr@@@Z	0x3040	240	EXACT_MATCH	src/engine/server/ClassMgr.cpp
@@ -1092,7 +1093,6 @@ cmoveabstract.obj	?MoveAttachments@CMoveAbstract@@UAEXPAUMoveState@@@Z	0x6ab40	1
 cmoveabstract.obj	?PutObjectInContainer@CMoveAbstract@@UAEXPAVDObject@@0@Z	0x121f0	16	EXACT_MATCH	src/engine/client/cmoveabstract.cpp
 cmoveabstract.obj	?SetObjectChangeFlags@CMoveAbstract@@UAEXPAVDObject@@K@Z	0x121f0	16	EXACT_MATCH	src/engine/client/cmoveabstract.cpp
 cmoveabstract.obj	?ShouldPushObject@CMoveAbstract@@UAEHPAUMoveState@@PAVDObject@@1@Z	0x12270	48	EXACT_MATCH	src/engine/client/cmoveabstract.cpp
-cobject_wave.obj	?UpdateAnimations@@YAXPAVCClientMgr@@@Z	0x1bf0	96	EXACT_MATCH	src/engine/client/cobject_wave.cpp
 collision.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyHighX@@YAHPAUClassifyPoints@@@Z	0x12570	96	EXACT_MATCH	src/engine/physics/collision.cpp
 collision.obj	?ClassifyHighY@@YAHPAUClassifyPoints@@@Z	0x12640	96	EXACT_MATCH	src/engine/physics/collision.cpp

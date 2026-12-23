@@ -31,24 +31,7 @@ typedef struct CameraInstance_t
     BOOL m_bFullScreen;
     DVector m_LightAdd;
 } CameraInstance;
-// Shogo names this type PolyGrid_t.
-typedef struct PolyGrid_t : public DObject
-{
-    char        *m_Data;
-    unsigned short *m_Indices;
-    struct Sprite_t *m_pSprite;
-    SpriteTracker_t m_SpriteTracker;
-    SharedTexture *m_pEnvMap;
-    float       m_xPan;
-    float       m_yPan;
-    float       m_xScale;
-    float       m_yScale;
-    DDWORD      m_nTris, m_nIndices;
-    DLink       m_LeafLinks;
-    DDWORD      m_Width;
-    DDWORD      m_Height;
-    PGColor     m_ColorTable[256];  // PGInit leaves the color table untouched.
-} PolyGrid;
+#include "polygrid.h"
 #include "line_system_lt1.h"
 
 

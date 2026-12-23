@@ -17,7 +17,6 @@
 #include "soundmgr.h"
 #include "cutil_clientmgr_lt1.h"
 #include "dsys.h"
-#include "client_time_data.h"
 #include "object_type_fns.h"
 
 
@@ -106,12 +105,11 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 
 
 #include "sprite_lt1.h"
-#include "client_de.h"
+#include "polygrid.h"
+#include "clientshell_surface_sprite.h"
 #include "surface_effect_lt1.h"
-#include "struct_bank.h"
 #include "moveobject.h"
 #include <string.h>
-#include <stddef.h>
 
 // Including effects/particle_system.h changes the compiled cm_MoveObject.
 // This view stores the 0x30-byte PSParticle list head as bytes.
@@ -138,29 +136,12 @@ struct ParticleSystem_t : public DObject
     float       m_ParticleRadius;   // +0x1c0 (A)
     DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
 };
-struct PolyGrid_t : public DObject {
-    char *m_Data;
-    unsigned short *m_Indices;
-    Sprite_t *m_pSprite;
-    SpriteTracker_t m_SpriteTracker;
-};
 struct LineSystem_t { DObject m_Object; StructBank *m_pLineBank; BOOL m_bChanged; };
 typedef SharedTexture SharedTexture_t;
 #include "world_surface.h"
 extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback table identity.
 #include "render_host_lt1.h"
-typedef char CUtil_SharedTexture_size[(sizeof(SharedTexture)==0x24)?1:-1];
-typedef char CUtil_PS_changed[(offsetof(ParticleSystem_t,m_nChangedParticles)==0x1a0)?1:-1];
-typedef char CUtil_PG_sprite[(offsetof(PolyGrid_t,m_pSprite)==0x130)?1:-1];
-typedef char CUtil_LS_changed[(offsetof(LineSystem_t,m_bChanged)==0x12c)?1:-1];
-typedef char CUtil_Object_callback_size[(sizeof(ObjectTypeFns)==0x10)?1:-1];
 ModelInstance *g_pCUtilCurrentModelInstance; // native current callback instance, VA0x48ed94.
-void UpdateAnimations(CClientMgr *);
-void cm_UpdateAnimations(CClientMgr *);
-void cm_UpdateParticleSystems(CClientMgr *);
-void cm_UpdatePolyGrids(CClientMgr *);
-void cm_UpdateLineSystems(CClientMgr *);
-void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *);
 void trk_Update(AnimTracker *,DDWORD);
 void ps_StartUpdatingPositions(ParticleSystem_t *);
 void ps_UpdateParticles(ParticleSystem_t *,float);
@@ -173,19 +154,30 @@ void _TagWorldBspTextures(WorldBsp_t *);
 void obj_SetupWorldModelTransform(WorldModelInstance_t *);
 void RetransformWorldModel(WorldModelInstance_t *);
 
-void CClientMgr::UpdateObjects()
+static void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *pFrame)
 {
-    UpdateAnimations(this);
-    cm_UpdateAnimations(this);
-    cm_UpdateParticleSystems(this);
-    cm_UpdatePolyGrids(this);
-    cm_UpdateLineSystems(this);
+    ArgList argList;
+    ConParse parse;
+    if(!(g_pCUtilCurrentModelInstance->m_Object.m_ClientFlags&CF_NOTIFYMODELKEYS)) return;
+    CClientMgr *pMgr=g_pClientMgr;
+    if(!pMgr->m_pClientShell) return;
+    parse.Init(pFrame->m_pString);
+    argList.argv = parse.m_Args;
+    while(parse.Parse())
+    {
+        if(parse.m_nArgs > 0)
+        {
+            argList.argc = parse.m_nArgs;
+            pMgr->m_pClientShell->OnModelKey(pMgr->m_pClientShell, (HLOCALOBJ)g_pCUtilCurrentModelInstance, &argList);
+        }
+    }
 }
-void cm_UpdateParticleSystems(CClientMgr *pMgr)
+
+static void cm_UpdateParticleSystems(CClientMgr *pMgr)
 {
 
     float ft=pMgr->m_FrameTime;
-    int ms=(int)(ft*g_ClientMillisecondsPerSecond_OURS);
+    int ms=(int)(ft*1000.0f);
     if(ms>0) for(DLink *p=pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head.m_pNext;
         p!=&pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head;p=p->m_pNext) {
         ParticleSystem_t *s=(ParticleSystem_t *)p->m_pData; DDWORD flags=s->m_Flags;
@@ -205,10 +197,10 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_nChangedParticles=0;
     }
 }
-// Client.exe 0x1ac0.
-void cm_UpdateAnimations(CClientMgr *pMgr)
+
+static void cm_UpdateAnimations(CClientMgr *pMgr)
 {
-    int ms=(int)(pMgr->m_FrameTime*g_ClientMillisecondsPerSecond_OURS);
+    int ms=(int)(pMgr->m_FrameTime*1000.0f);
     if(ms>0) {
         DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
         for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
@@ -222,27 +214,33 @@ void cm_UpdateAnimations(CClientMgr *pMgr)
             spr_UpdateTracker((SpriteTracker_t *)((SpriteInstance *)p->m_pData)->m_SpriteTracker,ms);
     }
 }
-void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *pFrame)
+
+// Refresh the textures of BSP surfaces that use animated sprites.
+static void cm_UpdateSpriteSurfaces(CClientMgr *pClientMgr)
 {
-    ArgList argList;
-    ConParse parse;
-    if(!(g_pCUtilCurrentModelInstance->m_Object.m_ClientFlags&CF_NOTIFYMODELKEYS)) return;
-    CClientMgr *pMgr=g_pClientMgr;
-    if(!pMgr->m_pClientShell) return;
-    parse.Init(pFrame->m_pString);
-    argList.argv = parse.m_Args;
-    while(parse.Parse())
+    CClientShell *pShell;
+    SurfaceSprite *pCur;
+    unsigned long msFrameTime;
+
+    pShell = pClientMgr->m_pCurShell;
+    if(pShell)
     {
-        if(parse.m_nArgs > 0)
+        msFrameTime = (unsigned long)(pShell->m_GameFrameTime * 1000.0f);
+        if(msFrameTime > 0)
         {
-            argList.argc = parse.m_nArgs;
-            pMgr->m_pClientShell->OnModelKey(pMgr->m_pClientShell, (HLOCALOBJ)g_pCUtilCurrentModelInstance, &argList);
+            for(pCur = (SurfaceSprite *)pClientMgr->m_SurfaceSprites; pCur; pCur = pCur->m_pNext)
+            {
+                spr_UpdateTracker(&pCur->m_SpriteTracker, msFrameTime);
+                if(pCur->m_SpriteTracker.m_pCurFrame)
+                    pCur->m_pSurface->m_pTexture = pCur->m_SpriteTracker.m_pCurFrame->m_pTex;
+            }
         }
     }
 }
-void cm_UpdatePolyGrids(CClientMgr *pMgr)
+
+static void cm_UpdatePolyGrids(CClientMgr *pMgr)
 {
-    int ms=(int)(pMgr->m_FrameTime*g_ClientMillisecondsPerSecond_OURS);
+    int ms=(int)(pMgr->m_FrameTime*1000.0f);
     if(ms) {
         DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_POLYGRID].m_Head;
         for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
@@ -254,7 +252,8 @@ void cm_UpdatePolyGrids(CClientMgr *pMgr)
         }
     }
 }
-void cm_UpdateLineSystems(CClientMgr *pMgr)
+
+static void cm_UpdateLineSystems(CClientMgr *pMgr)
 {
     DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_LINESYSTEM].m_Head;
     for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
@@ -264,6 +263,16 @@ void cm_UpdateLineSystems(CClientMgr *pMgr)
         s->m_bChanged=FALSE;
     }
 }
+
+void CClientMgr::UpdateObjects()
+{
+    cm_UpdateSpriteSurfaces(this);
+    cm_UpdateAnimations(this);
+    cm_UpdateParticleSystems(this);
+    cm_UpdatePolyGrids(this);
+    cm_UpdateLineSystems(this);
+}
+
 DRESULT cm_AddSurfaceEffect(CClientMgr *pMgr,SurfaceEffectDesc *pDesc)
 {
     SurfaceEffectReg *e=(SurfaceEffectReg *)dalloc(strlen(pDesc->m_pName)+sizeof(SurfaceEffectReg));

@@ -1544,8 +1544,6 @@ engine	g_CV_UpdateRate	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm
 engine	g_CV_UpdateRate	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x9f 89->8b)
 engine	g_ClientConsoleState	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_ClientConsoleState	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
-engine	g_ClientMillisecondsPerSecond_OURS	src/engine/client/cobject_wave.cpp	not tested	0	
-engine	g_ClientMillisecondsPerSecond_OURS	src/engine/core/client_time_data.h	not tested	0	
 engine	g_ClientModelLeechDef	src/engine/client/ClientShell.cpp	not tested	0	
 engine	g_ClientModelLeechDef	src/engine/client/setupobject.cpp	not tested	0	
 engine	g_DLinkBank	src/engine/client/clientmgr_lt1.h	not tested	0	

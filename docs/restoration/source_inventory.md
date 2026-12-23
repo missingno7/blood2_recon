@@ -85,6 +85,27 @@ The original binaries are the only immutable evidence. Everything below is inter
 10. **Housekeeping.** `gh_fear_sdk` needs a provenance record or removal (owner). `Launch.dll` needs a scope decision.
 11. **Acquisition only** (owner decision, no internet used here): the publisher FTP backup, demo build 109, the Hyperion tree.
 
+## File boundaries from the Shogo ports
+
+Two symbols of the compilers give the original split into source files. Nothing else in our evidence is this direct.
+
+* **Linux (GCC 2.95).** Every object ends with a local symbol `Letext` in `.text`. The functions between two such marks come from one
+  source file. `server.dll`, `glx.ren` and `soft.ren` have them.
+* **Mac (CodeWarrior).** A file with static constructors has a function `__sinit_<file name>_cpp`. It gives the original name of the file.
+  141 names are in the retail program, most of them game code. Files without static constructors have no such function.
+
+Found on 2026-12-23 with these marks. The first row is in `src`; the others are not applied yet.
+
+| Original file | Before | Evidence |
+|---|---|---|
+| `C_Util.cpp` holds `cm_UpdateSpriteSurfaces` | own file `cobject_wave.cpp`, function named `UpdateAnimations` | Mac function order and name; address between two functions of `C_Util.cpp` |
+| `DE_NODES.cpp` holds only the two leaf markers `NODE_IN` and `NODE_OUT` | part of `de_objects.cpp` | Linux file with one initializer keyed to `NODE_IN`; Mac `__sinit_DE_NODES_cpp` |
+| `DebugOut`, `ServerIntersectSegment` and `CServerEvent::DecrementRefCount` each stand alone in a file | end of `de_objects.cpp`, end of `s_concommand.cpp`, start of `ServerMgr.cpp` | Linux files with one function each; Jupiter names `debugging.cpp`, `s_intersect.cpp` and `serverevent.cpp` |
+| `model_ops.cpp` starts at `model_DestroyNode` | most of it in `model_load.cpp` | Linux mark between `model_Destroy` and `model_DestroyNode`; `glx.ren` has the second file without the loader |
+
+The compiler numbers all declarations of a file, so a function in the wrong file can change the code of its neighbours. Whether this
+explains the `BLOCKED_CODEGEN` entries for `de_objects.cpp` in `findings.tsv` is still open.
+
 ## Limits of this inventory
 
 * The content search compared whole code sections; it did not align function boundaries or report near matches.

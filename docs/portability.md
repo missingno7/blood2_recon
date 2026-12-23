@@ -41,7 +41,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/world/de_mainworld.cpp: world BSP loader (leaf polygon lists) | 32-bit disk polygon index is stored in a pointer slot, then replaced by the pointer | x64: disk record is 4 bytes, slot 8 | read into uint32, then assign |
 | engine/networking/tcpdriver.cpp: TCPDriver::GetQueryResults | query pointer stored in DGUID field a | x64 | side table |
 | engine/effects/sprite.cpp: spr_Create | sprite pointer written at byte offset 8 of a DLink (assumes 12-byte DLink) | x64: DLink is 24 bytes, corrupts memory | use the named m_pData member |
-| engine/effects/sprite.cpp: sprite frame table load | SharedTexture* stored as unsigned long (SpriteEntry m_Value); cast back in client/C_Util.cpp and cobject_wave.cpp | x64: truncated on LLP64 | typed pointer member |
+| engine/effects/sprite.cpp: sprite frame table load | SharedTexture* stored as unsigned long (SpriteEntry m_Value); cast back in client/C_Util.cpp | x64: truncated on LLP64 | typed pointer member |
 | engine/console/consolecommands.cpp: sky texture console command | SharedTexture* stored in m_SoftSkyTextures DDWORD | x64 | pointer array |
 | engine/effects/particlesystem.cpp: particle system texture setup | integer to pointer conversion of a 32-bit field | x64 | typed field |
 | engine/core/lasm.cpp: lasm VM (push/call) | pointers live in 32-bit VM stack slots | x64: VM model is 32 bit | widen slots or replace the VM |
