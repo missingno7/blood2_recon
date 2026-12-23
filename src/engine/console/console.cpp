@@ -72,6 +72,8 @@ struct ConsoleTextList {
         lineCount=0;
     }
     uint32 GetSize() const { return lineCount; }
+    // Shogo Mac CGLinkedList::GetHead.
+    TextLine *GetHead() const { return lineHead; }
     TextLine *FindIndex(uint32 index) const
     {
         if(index>=lineCount)
@@ -296,7 +298,7 @@ static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRec
 
 static void con_AllocateTextLines(CConsole *p)
 {
-    if(p->lines.lineCount) return;
+    if(p->lines.GetSize()) return;
     for(int i=0;i<90;++i)
     {
         TextLine *line=new TextLine;
@@ -613,8 +615,8 @@ void con_PrintString(uint32 color, int filterLevel, char *text)
         OutputDebugStringA(text);
         OutputDebugStringA("\n");
     }
-    if ((uint32)g_Console.lines.lineCount > 0) {
-        TextLine *line = g_Console.lines.lineHead;
+    if (g_Console.lines.GetSize() > 0) {
+        TextLine *line = g_Console.lines.GetHead();
         line->prev->next = line->next;
         line->next->prev = line->prev;
         if (line == g_Console.lines.lineHead)

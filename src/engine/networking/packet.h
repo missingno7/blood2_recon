@@ -154,6 +154,8 @@ public:
     DDWORD  IsGuaranteed()          { return m_Data[0] & 0x80; }
     void    SetPacketSender(void *pSender) { m_pSender = pSender; }
     void*   GetPacketSender()       { return m_pSender; }
+#endif
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__)
     DBYTE   GetFullPacketID()       { return m_Data[0]; }
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__) || defined(__LMESSAGE_IMPL__)

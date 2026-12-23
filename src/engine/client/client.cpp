@@ -17,8 +17,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+char* cl_FindArg(const char *pArgName, int argc, char **argv);
+
 class CmdLineArgs {
 public:
+    // Shogo Mac CmdLineArgs::FindArg.
+    char *FindArg(const char *pArgName) { return cl_FindArg(pArgName, m_Argc, m_Argv); }
     char **m_Argv;
     int m_Argc;
     char *m_pArgBuffer; // native SetupArgs +8; seed name
@@ -83,7 +87,7 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
     memset(pGlob, 0, sizeof(*pGlob));
     nExitValue = 0;
 
-    pArg = cl_FindArg("DebugStructBanks", pArgs->m_Argc, pArgs->m_Argv);
+    pArg = pArgs->FindArg("DebugStructBanks");
     if (pArg)
         g_bDebugStructBanks = TRUE;
 
@@ -93,7 +97,7 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
         goto END_MAINLOOP;
     }
 
-    pArg = cl_FindArg("workingdir", pArgs->m_Argc, pArgs->m_Argv);
+    pArg = pArgs->FindArg("workingdir");
     if (pArg)
         SetCurrentDirectory(pArg);
 
@@ -115,11 +119,11 @@ int RunClientApp(HINSTANCE hInstance, CmdLineArgs *pArgs)
     pGlob->m_pClientMgr = cm_Init();
     pGlob->m_bClientActive = TRUE;
 
-    pGlob->m_WndCaption = cl_FindArg("windowtitle", pArgs->m_Argc, pArgs->m_Argv);
+    pGlob->m_WndCaption = pArgs->FindArg("windowtitle");
     if (!pGlob->m_WndCaption)
         pGlob->m_WndCaption = "LithTech";
 
-    pArg = cl_FindArg("breakonerror", pArgs->m_Argc, pArgs->m_Argv);
+    pArg = pArgs->FindArg("breakonerror");
     pGlob->m_bBreakOnError = pArg != NULL;
 
     wndclass.style = CS_HREDRAW | CS_VREDRAW;
@@ -225,9 +229,6 @@ END_MAINLOOP:
 // widened to unsigned 64-bit then multiplied as double by 0.001f; cleanup does
 // not destroy the HWND or null the manager pointer.
 
-// Back-evolved AVP2 startup. Native inline FPU-control assembly is represented
-// by the ordinary CRT control-word API; this is a documented codegen residue,
-// not a strict-byte claim or newly invented inline assembly.
 // Form: Jupiter runtime/kernel/src/sys/win/client.cpp StartClient: the original FPU control-word
 // _asm block (single precision), the -rez resource-tree scan and the noinput/workingdir/config
 // handling, back-evolved to LT1 cl_FindArg and CClientMgr::Init [Client.exe 0x3590].

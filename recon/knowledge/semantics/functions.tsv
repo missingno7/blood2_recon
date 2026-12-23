@@ -3716,7 +3716,7 @@ d3d.ren	0x240e0	80	r_SetGouraudStates	src/renderer/d3d/drawgouraudpoly.cpp	r_Set
 d3d.ren	0x24130	48	r_UnsetGouraudStates	src/renderer/d3d/drawgouraudpoly.cpp	r_UnsetGouraudStates() @ glx.ren 0x186ac					medium	shogo_linux: globals 1, args 0	
 d3d.ren	0x24160	112	r_DrawGouraudPolies	src/renderer/d3d/drawgouraudpoly.cpp	r_DrawGouraudPolies() @ glx.ren 0x186e4					medium	shogo_linux: globals 4, args 0	
 d3d.ren	0x241d0	1232	r_ProcessLight	src/renderer/d3d/drawlight.cpp	r_ProcessLight(DObject*) @ soft.ren 0x149f4	r_ProcessLight(DObject*) @ mac-soft 0x354c				high	shogo_linux: calls 4/4, globals 9, args 1; shogo_mac: args 1	
-d3d.ren	0x246a0	272	TLVertex::ClipExtra	src/renderer/d3d/d3d_model_backend.cpp		TLVertex::ClipExtra(TLVertex*, TLVertex*, TLVertex*, float) @ mac-soft 0x5450				low	shogo_mac: args 4	
+d3d.ren	0x246a0	272	TLVertex::ClipExtra	src/renderer/d3d/drawlinesystem.cpp		TLVertex::ClipExtra(TLVertex*, TLVertex*, TLVertex*, float) @ mac-soft 0x5450				low	shogo_mac: args 4	
 d3d.ren	0x247b0	16	d3d_LineSystemPreFrame	src/renderer/d3d/drawlinesystem.cpp								
 d3d.ren	0x247c0	112	d3d_ProcessLineSystem	src/renderer/d3d/drawlinesystem.cpp				d3d_ProcessLineSystem @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawlinesystem.cpp:88	d3d_ProcessLineSystem @ src/d3dren/sys/d3d/drawlinesystem.cpp:39	low	jupiter: args 1; avp2r: args 1	
 d3d.ren	0x24830	256	r_DrawLineSystems	src/renderer/d3d/drawlinesystem.cpp	r_DrawLineSystems() @ glx.ren 0x1b1d0					high	shogo_linux: calls 1/2, globals 2, args 0	

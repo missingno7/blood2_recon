@@ -1043,7 +1043,7 @@ void sm_TracePacket(CServerMgr *pServerMgr, CPacket *pPacket)
 
     for(i=0; i < pPacket->m_Len; i++)
 	{
-        *pServerMgr->m_pTracePacketFile << pPacket->m_Data[i];
+        *pServerMgr->m_pTracePacketFile << pPacket->GetData()[i];
 	}
 
     if(g_CV_DelimitPackets)
@@ -1083,7 +1083,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, DDWORD 
     DDWORD iMeasure;
 
     int room = nRoomNeeded;
-    if(room != -1 && pPacket->NumBytesAvailableToWrite() >= room)
+    if(room != -1 && pPacket->NumBytesToWrite() >= room)
         return FALSE;
 
     bCompressed = FALSE;
@@ -1383,8 +1383,8 @@ inline BOOL IsClientInTrouble(Client *pClient)
     pConn = pClient->m_ConnectionID;
     if(pConn)
 	{
-        if(pConn->m_Incoming.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
-            pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount ||
+        if(pConn->m_Incoming.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
+            pConn->m_SendQueue.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
             (g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > g_CV_SendBandwidth) ||
             pConn->IsInTrouble())
 		{

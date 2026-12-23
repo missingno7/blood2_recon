@@ -597,7 +597,7 @@ static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 		// If this is a remote positional sound, then get the position...
 		if(!bLocalOverride)
 		{
-			ic_ReadCompressWorldPosition(pPacket, &playSoundInfo.m_vPosition, pShell->GetWorld());
+			ic_ReadCompressWorldPosition(pPacket, &playSoundInfo.m_vPosition, pShell->GetCurWorld());
 		}
 		else
 		{

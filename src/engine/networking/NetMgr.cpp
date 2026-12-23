@@ -890,7 +890,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	}
 
 	NetDebugOut2(idSendTo, 5, "Sent packet %d to connection %p (packet ID %d (%d), length %d).",
-		idSendTo->m_OutgoingFrame, idSendTo, pPacket->GetPacketID(), pPacket->m_Data[0], pPacket->m_Len);
+		idSendTo->m_OutgoingFrame, idSendTo, pPacket->GetPacketID(), pPacket->GetFullPacketID(), pPacket->m_Len);
 
 	// Throttle to the send bandwidth: drop unguaranteed packets, and guaranteed ones by chance.
 	if(g_CV_SendBandwidth)
@@ -1348,7 +1348,7 @@ CQueuedPacket* CNetMgr::GetFreeQueuedPacket(DDWORD size)
 
 	size += sizeof(WORD);	// room for the packet CRC word
 
-	for(pos=m_FreeQueuedPackets; pos; )
+	for(pos=m_FreeQueuedPackets.GetHeadPosition(); pos; )
 	{
 		pPacket = m_FreeQueuedPackets.GetNext(pos);
 		if(pPacket->m_AllocedSize >= (int)size)

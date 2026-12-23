@@ -419,7 +419,7 @@ BOOL fts_ProcessPacket(FTServ_t *pServ, CPacket *pPacket)
 	D_WORD fileID;
 	FTFile_t *pFile;
 
-	packetID = pPacket->m_Data[0] & 0x3f;
+	packetID = pPacket->GetPacketID();
 	if(packetID == CTS_FILESTATUS)
 	{
 		while(pPacket->NumBytesToRead() > 0)

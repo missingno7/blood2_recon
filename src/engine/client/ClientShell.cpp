@@ -221,7 +221,7 @@ static void AddAllObjectsToBSP(CClientShell *pShell, DList *pList)
 		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pObj = (DObject*)pCur->m_pData;
-		obj_AddNodeObjToBsp(pShell->m_pWorld->m_pWorldBsp, pObj, om_ObjectCenter(pObj), om_ObjectRadius(pObj));
+		obj_AddNodeObjToBsp(pShell->GetCurWorld()->m_pWorldBsp, pObj, om_ObjectCenter(pObj), om_ObjectRadius(pObj));
 	}
 }
 

@@ -36,8 +36,14 @@ public:
 	void		Term(BOOL bRemoveSounds);							// 0x61350
 	BOOL		IsValid()			{ return m_bValid; }
 	BOOL		IsEnabled()			{ return m_bEnabled; }
+	// Shogo Mac CSoundMgr::SetEnable.
+	void		SetEnable(BOOL enable) { m_bEnabled = enable; }
 	DRESULT		PlaySound(PlaySoundInfo &playSoundInfo, FileIdentifier_t &fileIdent, DDWORD dwOffsetTime);	// 0x62bd0
 	DRESULT		Update();											// 0x621a0
+	// Shogo Mac CSoundMgr::GetNumSoundsPlaying.
+	DDWORD		GetNumSoundsPlaying() { return m_dwNumSoundInstances; }
+	// Shogo Mac CSoundMgr::GetNumSoundsHeard.
+	DBYTE		GetNumSoundsHeard() { return m_nNumSoundsHeard; }
 	DRESULT		Pause();											// 0x63360
 	DRESULT		Resume();											// 0x633b0
 
@@ -872,11 +878,11 @@ DRESULT CClientMgr::Update()
 	}
 
 	// Pause sound if disabled...
-	if(SOUNDMGR(this)->m_bValid)
+	if(SOUNDMGR(this)->IsValid())
 	{
-		if(g_bSoundEnable != SOUNDMGR(this)->m_bEnabled)
+		if(g_bSoundEnable != SOUNDMGR(this)->IsEnabled())
 		{
-			SOUNDMGR(this)->m_bEnabled = g_bSoundEnable;
+			SOUNDMGR(this)->SetEnable(g_bSoundEnable);
 			if(!g_bSoundEnable)
 			{
 				SOUNDMGR(this)->Pause();
@@ -1038,8 +1044,8 @@ void CClientMgr::UpdateAllSounds(float fFrameTime)
 
 	if(g_bDebugNumSounds)
 	{
-		con_Printf(CONRGB(0,0,255), 0, "Sounds: playing:%d, heard:%d", SOUNDMGR(this)->m_dwNumSoundInstances,
-			SOUNDMGR(this)->m_nNumSoundsHeard);
+		con_Printf(CONRGB(0,0,255), 0, "Sounds: playing:%d, heard:%d", SOUNDMGR(this)->GetNumSoundsPlaying(),
+			SOUNDMGR(this)->GetNumSoundsHeard());
 	}
 }
 
@@ -1389,8 +1395,8 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 	height = g_Render.m_Height;
 
 	// Get stuff from the camera object.
-	if(pClientMgr->m_pCurShell && pClientMgr->m_pCurShell->m_pWorld)
-		pDesc->m_hRenderContext = (RenderContext_t *)pClientMgr->m_pCurShell->m_pWorld->m_hRenderContext;
+	if(pClientMgr->m_pCurShell && pClientMgr->m_pCurShell->GetCurWorld())
+		pDesc->m_hRenderContext = (RenderContext_t *)pClientMgr->m_pCurShell->GetCurWorld()->m_hRenderContext;
 	else
 		pDesc->m_hRenderContext = 0;
 

@@ -1680,8 +1680,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
             for(j=0; j < 2; j++)
 			{
 				pPacket = pClient->m_PacketBufs[i][j].m_pPacket;
-                pPacket->m_ReadWritePos = 1;
-                pPacket->m_Len = 1;
+                pPacket->ResetWrite();
 		}
 	}
 }

@@ -25,7 +25,7 @@ PacketMeasure::PacketMeasure(char *pFilename)
 void PacketMeasure::UpdatePacket(CPacket *pPacket)
 {
     if(pPacket->m_Len > 1)
-        Update(&pPacket->m_Data.GetArray()[1], pPacket->m_Len - 1);
+        Update(pPacket->GetData() + 1, pPacket->m_Len - 1);
 }
 
 
@@ -122,7 +122,7 @@ BOOL pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket)
 
     if(pPacket->m_Len > 1)
     {
-        pData = &pPacket->m_Data.GetArray()[1];
+        pData = pPacket->GetData() + 1;
         dataLen = pPacket->m_Len - 1;
         cDataLen = sizeof(cData);
 

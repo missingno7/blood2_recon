@@ -41,7 +41,8 @@ public:
     void            SendGoodbye();                      // 0x5cd10 (S)
     DRESULT         DoLoadWorld(CPacket *pPacket, BOOL bLocal);     // 0x10db0 (S) CClientShell::DoLoadWorld(CPacket*, int)
     FileIDInfo*     GetClientFileIDInfo(D_WORD wFileID);            // 0x11830 (S)
-    struct MainWorld_t* GetWorld()  {return m_pWorld;}             // (A) inline
+    // Shogo Mac CClientShell::GetCurWorld.
+    struct MainWorld_t* GetCurWorld() { return m_pWorld; }
 #ifdef __CLIENTSHELL_METHODS__      // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp): named member-function
 // Keep these declarations local to preserve historical compiler context.
                     CClientShell();                     // 0x10380 (S)

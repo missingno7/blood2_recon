@@ -86,7 +86,7 @@ void ftc_ProcessPacket(FTClient_t *pClient, CPacket *pPacket)
             pFilename = pPacket->ReadString();
             if(pClient->m_Init.m_NewFile(pClient, pFilename, fileSize, fileID) == NF_HAVEFILE)
                 fileID |= 0x8000;
-            spaceLeft = pResponse->NumBytesToWrite();
+            spaceLeft = pResponse->NumBytesAvailableToWrite();
             if((DDWORD)spaceLeft < sizeof(DDWORD))
             {
                 pResponse->SetPacketID(CTS_FILESTATUS);

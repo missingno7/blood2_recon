@@ -138,58 +138,46 @@ DRESULT CSBase::WriteToLoadSaveMessageObject(HMESSAGEWRITE hMessage, HOBJECT hOb
 
 float CSBase::ReadFromMessageFloat(HMESSAGEREAD hMessage)
 {
-	float val;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageFloat);
 		return 0.0f;
 	}
 
-	hMessage->ReadFloatFL(val);
-	return val;
+	return hMessage->ReadFloat();
 }
 
 DBYTE CSBase::ReadFromMessageByte(HMESSAGEREAD hMessage)
 {
-    DBYTE val;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageByte);
 		return 0;
 	}
 
-	hMessage->ReadByteFL(val);
-	return val;
+	return hMessage->ReadByte();
 }
 
 D_WORD CSBase::ReadFromMessageWord(HMESSAGEREAD hMessage)
 {
-    D_WORD val;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageWord);
 		return 0;
 	}
 
-	hMessage->ReadWordFL(val);
-	return val;
+	return hMessage->ReadWord();
 }
 
 DDWORD CSBase::ReadFromMessageDWord(HMESSAGEREAD hMessage)
 {
-    DDWORD val;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageDWord);
 		return 0;
 	}
 
-	hMessage->ReadDWordFL(val);
-	return val;
+	return hMessage->ReadDWord();
 }
 
 char* CSBase::ReadFromMessageString(HMESSAGEREAD hMessage)
@@ -237,30 +225,24 @@ void CSBase::ReadFromMessageRotation(HMESSAGEREAD hMessage, DRotation *pVal)
 
 HOBJECT CSBase::ReadFromMessageObject(HMESSAGEREAD hMessage)
 {
-	HOBJECT hObj;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageObject);
         return NULL;
 	}
 
-	hMessage->ReadObjectFL(hObj);
-	return hObj;
+	return hMessage->ReadObject();
 }
 
 HSTRING CSBase::ReadFromMessageHString(HMESSAGEREAD hMessage)
 {
-	HSTRING hString;
-
 	if(!hMessage)
 	{
         CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageHString);
         return NULL;
 	}
 
-	hMessage->ReadHStringFL(hString);
-	return hString;
+	return hMessage->ReadHString();
 }
 
 DRESULT CSBase::ReadFromLoadSaveMessageObject(HMESSAGEREAD hMessage, HOBJECT *hObject)

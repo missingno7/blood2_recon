@@ -25,6 +25,7 @@ question to the source, and the answer comes from the evidence: original symbols
 | `recon/knowledge/semantics/canonical.tsv` | the reviewed name, type, offset and size of the members of the main types, and the views that show them | reviewed by hand, checked by `scripts/type_layouts.py canonical --check` |
 | `recon/knowledge/semantics/opaque_views.tsv` | members that a view leaves untyped or incomplete, with the reason | the same |
 | `recon/knowledge/semantics/findings.tsv` | what was learned, its evidence, and whether the source has it | workers, reviewed |
+| `recon/knowledge/semantics/file_names.tsv` | the original name of each source file as far as known, its strength and evidence, and whether the file has it | reviewed by hand |
 | `recon/knowledge/semantics/original_assertions.txt` | assertions of debug builds: original members, locals, files, lines | `tools/restore/asserts.py` |
 | `recon/knowledge/source_inventory.tsv` | every related source and binary: relation, strengths, limits, what is still open | reviewed by hand |
 | `recon/baselines/2026-12-22-before-restoration.json.gz` | everything the verifier accepted before the campaign | `scripts/baseline.py` |

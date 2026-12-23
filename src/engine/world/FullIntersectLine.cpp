@@ -445,7 +445,7 @@ inline void i_FreeLinks(DLink *pLink)
     while (pCur)
     {
         pNext = pCur->m_pNext;
-        sb_Free(&g_DLinkBank.m_Bank, pCur);
+        g_DLinkBank.Free(pCur);
         pCur = pNext;
     }
 }

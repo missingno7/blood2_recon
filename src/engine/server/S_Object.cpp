@@ -496,7 +496,7 @@ void sm_RemoveObjectsThatNeedToGetRemoved(CServerMgr *pServerMgr)
 
 		pNext = pCur->m_pNext;
 		dl_Remove(pCur);
-		sb_Free(&g_DLinkBank.m_Bank, pCur);
+		g_DLinkBank.Free(pCur);
 		pCur = pNext;
 	}
 }
@@ -550,7 +550,7 @@ void sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPa
 		pObj->sd->m_SFXMsg = packet_Get();
 
 	pObj->sd->m_SFXMsg->Init(pPacket->m_Len, MAX_PACKET_LEN);
-	memcpy(pObj->sd->m_SFXMsg->m_Data.GetArray(), pPacket->m_Data.GetArray() + 1, pPacket->m_Len - 1);
+	memcpy(pObj->sd->m_SFXMsg->GetData(), pPacket->GetData() + 1, pPacket->m_Len - 1);
 	pObj->sd->m_SFXMsg->m_Len = pPacket->m_Len - 1;
 
 	sm_UpdateInBspStatus(pServerMgr, pObj);

@@ -71,7 +71,9 @@ The original binaries are the only immutable evidence. Everything below is inter
    scene with both renderers.
 4. **Linux and Mac methods without a namesake.** The 34 Linux symbols on `Model` were reviewed on 2026-12-23: only
    `Model::NumNodes` fits, as an inline accessor of a count that our code reads directly. The others belong to model editing or to code
-   paths of Shogo. The 101 Mac methods are still to be reviewed.
+   paths of Shogo. The Mac build calls
+   inline members out of line. All 162 places where a paired function of ours did not use the accessor were tried on 2026-12-23: 38 use it
+   now, the others are in `findings.tsv` (region `mac-accessors`) with the reason.
 5. **Debug types in LT2 libraries** (NOLF and AVP2 debug `StdLith.lib`). Done: the types are in a separate debug file that was never
    shipped, and every member name in the libraries is already in `src`.
 6. **Debug readers.** Done on 2026-12-23. The 252 assertions of the Shogo alpha `SoftSnd.dll` stand in our driver source with the same
