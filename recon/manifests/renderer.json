@@ -624,6 +624,11 @@
      "d3d_OptimizeSurface": "0x1ced0",
      "d3d_BlitToScreen3D": "0x1d4e0"
     }
+   },
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
    }
   },
   {
@@ -915,6 +920,11 @@
      "d3d_DrawTranslucentModels": "0x27cc0",
      "d3d_ProcessModel": "0x27b60"
     }
+   },
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
    }
   },
   {
@@ -1589,6 +1599,11 @@
     ],
     "soft.ren@sdk24.2a": [
      "re:^___sti__common_draw_cpp_"
+    ]
+   },
+   "defines": {
+    "soft.ren@sdk24.2a": [
+     "SOFT_SDK242"
     ]
    }
   },

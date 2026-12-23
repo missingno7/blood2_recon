@@ -988,7 +988,6 @@ CStringHolder	0xc	m_AllocSize	2	0x10	unsigned short m_AllocSize	src/libraries/st
 CTriggerActionConsoleVar	0x0	m_pTriggerAction	4	0xc	TriggerAction *m_pTriggerAction	src/engine/input/input.cpp	Client.exe
 CTriggerActionConsoleVar	0x4	m_pCommandVar	4	0xc	DECommandVar_t *m_pCommandVar	src/engine/input/input.cpp	Client.exe
 CTriggerActionConsoleVar	0x8	m_pNext	4	0xc	CTriggerActionConsoleVar *m_pNext	src/engine/input/input.cpp	Client.exe
-CUtilSpriteInstanceView_OURS	0x128	m_SpriteTracker	20	0x13c	SpriteTracker_t m_SpriteTracker	src/engine/client/c_util.cpp	Client.exe
 CVirtBaseList	0x4	m_pFirst	4	0xc	CVirtBaseListItem* m_pFirst	src/libraries/rezmgr/virtlist.h	Client.exe, Server.dll
 CVirtBaseList	0x8	m_pLast	4	0xc	CVirtBaseListItem* m_pLast	src/libraries/rezmgr/virtlist.h	Client.exe, Server.dll
 CVirtBaseListItem	0x4	m_pNext	4	0xc	CVirtBaseListItem* m_pNext	src/libraries/rezmgr/virtlist.h	Client.exe, Server.dll
@@ -1360,50 +1359,50 @@ ClientRef	0x0	m_Link	12	0x14	DLink m_Link	src/engine/server/servermgr_lt1.h	Clie
 ClientRef	0xc	m_ClientFlags	4	0x14	unsigned long m_ClientFlags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ClientRef	0x10	m_ObjectID	2	0x14	unsigned short m_ObjectID	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ClientRef	0x12	m_ClientName	1	0x14	char m_ClientName[1]	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-ClientShellDE_t	0x0	OnEngineInitialized	4	0x58	DRESULT (*OnEngineInitialized)(LPCLIENTSHELLDE pShell, struct RMode_t *pMode, DGUID *pAppGuid)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x0	OnEngineInitialized	4	0x58	DRESULT (*OnEngineInitialized)(LPCLIENTSHELLDE pShell, struct RMode_t *pMode, DGUID *pAppGuid)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x0	cpp_4BytesForVTable	4	0x5c	void *cpp_4BytesForVTable	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x4	OnEngineInitialized	4	0x5c	DRESULT (*OnEngineInitialized)(LPCLIENTSHELLDE pShell, struct RMode_t *pMode, DGUID *pAppGuid)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x4	OnEngineTerm	4	0x58	void (*OnEngineTerm)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-ClientShellDE_t	0x8	OnCommandOn	4	0x58	void (*OnCommandOn)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x4	OnEngineTerm	4	0x58	void (*OnEngineTerm)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x8	OnCommandOn	4	0x58	void (*OnCommandOn)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x8	OnEngineTerm	4	0x5c	void (*OnEngineTerm)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0xc	OnCommandOff	4	0x58	void (*OnCommandOff)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0xc	OnCommandOff	4	0x58	void (*OnCommandOff)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0xc	OnCommandOn	4	0x5c	void (*OnCommandOn)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x10	OnCommandOff	4	0x5c	void (*OnCommandOff)(LPCLIENTSHELLDE pShell, int command)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x10	OnKeyDown	4	0x58	void (*OnKeyDown)(LPCLIENTSHELLDE pShell, int key, int rep)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x10	OnKeyDown	4	0x58	void (*OnKeyDown)(LPCLIENTSHELLDE pShell, int key, int rep)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x14	OnKeyDown	4	0x5c	void (*OnKeyDown)(LPCLIENTSHELLDE pShell, int key, int rep)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x14	OnKeyUp	4	0x58	void (*OnKeyUp)(LPCLIENTSHELLDE pShell, int key)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x14	OnKeyUp	4	0x58	void (*OnKeyUp)(LPCLIENTSHELLDE pShell, int key)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x18	OnKeyUp	4	0x5c	void (*OnKeyUp)(LPCLIENTSHELLDE pShell, int key)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x18	OnMessage	4	0x58	void (*OnMessage)(LPCLIENTSHELLDE pShell, unsigned char messageID, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x18	OnMessage	4	0x58	void (*OnMessage)(LPCLIENTSHELLDE pShell, unsigned char messageID, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x1c	OnMessage	4	0x5c	void (*OnMessage)(LPCLIENTSHELLDE pShell, unsigned char messageID, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x1c	OnModelKey	4	0x58	void (*OnModelKey)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, ArgList *pArgList)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x1c	OnModelKey	4	0x58	void (*OnModelKey)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, ArgList *pArgList)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x20	OnModelKey	4	0x5c	void (*OnModelKey)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, ArgList *pArgList)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x20	PreLoadWorld	4	0x58	void (*PreLoadWorld)(LPCLIENTSHELLDE pShell, char *pWorldName)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-ClientShellDE_t	0x24	OnEnterWorld	4	0x58	void (*OnEnterWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x20	PreLoadWorld	4	0x58	void (*PreLoadWorld)(LPCLIENTSHELLDE pShell, char *pWorldName)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x24	OnEnterWorld	4	0x58	void (*OnEnterWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x24	PreLoadWorld	4	0x5c	void (*PreLoadWorld)(LPCLIENTSHELLDE pShell, char *pWorldName)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x28	OnEnterWorld	4	0x5c	void (*OnEnterWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x28	OnExitWorld	4	0x58	void (*OnExitWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x28	OnExitWorld	4	0x58	void (*OnExitWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x2c	OnExitWorld	4	0x5c	void (*OnExitWorld)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x2c	SpecialEffectNotify	4	0x58	void (*SpecialEffectNotify)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-ClientShellDE_t	0x30	OnObjectRemove	4	0x58	void (*OnObjectRemove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x2c	SpecialEffectNotify	4	0x58	void (*SpecialEffectNotify)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x30	OnObjectRemove	4	0x58	void (*OnObjectRemove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x30	SpecialEffectNotify	4	0x5c	void (*SpecialEffectNotify)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, HMESSAGEREAD hMessage)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x34	OnObjectMove	4	0x58	DRESULT (*OnObjectMove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, _CVector<float> *pNewPos)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x34	OnObjectMove	4	0x58	DRESULT (*OnObjectMove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, _CVector<float> *pNewPos)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x34	OnObjectRemove	4	0x5c	void (*OnObjectRemove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x38	OnObjectMove	4	0x5c	DRESULT (*OnObjectMove)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, _CVector<float> *pNewPos)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x38	OnObjectRotate	4	0x58	DRESULT (*OnObjectRotate)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, DRotation *pNewRot)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x38	OnObjectRotate	4	0x58	DRESULT (*OnObjectRotate)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, DRotation *pNewRot)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x3c	OnObjectRotate	4	0x5c	DRESULT (*OnObjectRotate)(LPCLIENTSHELLDE pShell, HLOCALOBJ hObj, char bTeleport, DRotation *pNewRot)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x3c	PreUpdate	4	0x58	void (*PreUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x3c	PreUpdate	4	0x58	void (*PreUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x40	PreUpdate	4	0x5c	void (*PreUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x40	Update	4	0x58	void (*Update)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-ClientShellDE_t	0x44	PostUpdate	4	0x58	void (*PostUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x40	Update	4	0x58	void (*Update)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x44	PostUpdate	4	0x58	void (*PostUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x44	Update	4	0x5c	void (*Update)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x48	PostUpdate	4	0x5c	void (*PostUpdate)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x48	SRand	4	0x58	void (*SRand)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-ClientShellDE_t	0x4c	DemoSerialize	4	0x58	void (*DemoSerialize)(LPCLIENTSHELLDE pShell, DStream *pStream, char bLoad)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x48	SRand	4	0x58	void (*SRand)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x4c	DemoSerialize	4	0x58	void (*DemoSerialize)(LPCLIENTSHELLDE pShell, DStream *pStream, char bLoad)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x4c	SRand	4	0x5c	void (*SRand)(LPCLIENTSHELLDE pShell)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientShellDE_t	0x50	DemoSerialize	4	0x5c	void (*DemoSerialize)(LPCLIENTSHELLDE pShell, DStream *pStream, char bLoad)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x50	OnEvent	4	0x58	void (*OnEvent)(LPCLIENTSHELLDE pShell, unsigned long dwEventID, unsigned long dwParam)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x50	OnEvent	4	0x58	void (*OnEvent)(LPCLIENTSHELLDE pShell, unsigned long dwEventID, unsigned long dwParam)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x54	OnEvent	4	0x5c	void (*OnEvent)(LPCLIENTSHELLDE pShell, unsigned long dwEventID, unsigned long dwParam)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
-ClientShellDE_t	0x54	OnTouchNotify	4	0x58	DRESULT (*OnTouchNotify)(LPCLIENTSHELLDE pShell, HOBJECT hMain, CollisionInfo *pInfo, float forceMag)	src/engine/public/clientshell_de.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
+ClientShellDE_t	0x54	OnTouchNotify	4	0x58	DRESULT (*OnTouchNotify)(LPCLIENTSHELLDE pShell, HOBJECT hMain, CollisionInfo *pInfo, float forceMag)	src/engine/public/clientshell_de.h	d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ClientShellDE_t	0x58	OnTouchNotify	4	0x5c	DRESULT (*OnTouchNotify)(LPCLIENTSHELLDE pShell, HOBJECT hMain, CollisionInfo *pInfo, float forceMag)	src/engine/public/clientshell_de.h	Client.exe, Server.dll
 ClientStructNode_t	0x0	m_mllNode	12	0x18	DLink m_mllNode	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ClientStructNode_t	0xc	m_Link	12	0x18	DLink m_Link	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
@@ -2488,7 +2487,7 @@ ModelLoadView	0xf0	m_nStripTris	4	0xfc	unsigned long m_nStripTris	src/engine/mod
 ModelLoadView	0xf4	m_Anims	4	0xfc	ModelLoadAnimationView *m_Anims	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelLoadView	0xf8	m_nAnims	4	0xfc	unsigned long m_nAnims	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x0	m_Unknown00	4	0x38	uint8 m_Unknown00[4]	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
-ModelNode	0x0	m_Unknown00	32	0x38	uint8 m_Unknown00[0x20]	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x0	m_Unknown00	32	0x38	uint8 m_Unknown00[0x20]	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x0	m_pName	4	0x38	char *m_pName	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x4	m_MinBounds	12	0x38	_CVector<float> m_MinBounds	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x4	m_nChildren	4	0x38	uint32 m_nChildren	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
@@ -2496,11 +2495,11 @@ ModelNode	0x8	m_Unknown08	32	0x38	uint8 m_Unknown08[0x28 - 0x08]	src/renderer/co
 ModelNode	0x10	m_MaxBounds	12	0x38	_CVector<float> m_MaxBounds	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x1c	ours_unknown1c	4	0x38	BYTE ours_unknown1c[4]	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x1c	ours_unknown1c	4	0x38	unsigned char ours_unknown1c[4]	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
-ModelNode	0x20	m_pDeformVerts	4	0x38	WORD *m_pDeformVerts	src/engine/models/model_views_lt1.h, src/renderer/common/r_model.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x20	m_pDeformVerts	4	0x38	WORD *m_pDeformVerts	src/engine/models/model_views_lt1.h, src/renderer/common/r_model.h	Client.exe, Server.dll, d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x20	m_pDeformVerts	4	0x38	unsigned short *m_pDeformVerts	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
-ModelNode	0x24	m_nDeformVerts	4	0x38	uint32 m_nDeformVerts	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x24	m_nDeformVerts	4	0x38	uint32 m_nDeformVerts	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x24	m_nDeformVerts	4	0x38	unsigned long m_nDeformVerts	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
-ModelNode	0x28	m_Unknown28	6	0x38	uint8 m_Unknown28[0x2e - 0x28]	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x28	m_Unknown28	6	0x38	uint8 m_Unknown28[0x2e - 0x28]	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x28	m_pDeformVerts	4	0x38	WORD *m_pDeformVerts	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
 ModelNode	0x28	ours_unknown28	4	0x38	BYTE ours_unknown28[4]	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x28	ours_unknown28	4	0x38	unsigned char ours_unknown28[4]	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
@@ -2508,14 +2507,14 @@ ModelNode	0x2c	m_NodeIndex	2	0x38	WORD m_NodeIndex	src/engine/models/model_views
 ModelNode	0x2c	m_NodeIndex	2	0x38	unsigned short m_NodeIndex	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x2c	m_nDeformVerts	4	0x38	uint32 m_nDeformVerts	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
 ModelNode	0x2e	m_Flags	1	0x38	BYTE m_Flags	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
-ModelNode	0x2e	m_Flags	1	0x38	uint8 m_Flags	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x2e	m_Flags	1	0x38	uint8 m_Flags	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x2e	m_Flags	1	0x38	unsigned char m_Flags	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x2f	m_Unknown2f	1	0x38	BYTE m_Unknown2f	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
-ModelNode	0x2f	m_Unknown2f	1	0x38	uint8 m_Unknown2f	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x2f	m_Unknown2f	1	0x38	uint8 m_Unknown2f	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x2f	m_Unknown2f	1	0x38	unsigned char m_Unknown2f	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x30	m_Unknown30	6	0x38	uint8 m_Unknown30[0x36 - 0x30]	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
-ModelNode	0x30	m_pChildren	4	0x38	ModelNode *m_pChildren	src/engine/models/model_views_lt1.h, src/renderer/common/r_model.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ModelNode	0x34	m_nChildren	4	0x38	uint32 m_nChildren	src/renderer/common/r_model.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x30	m_pChildren	4	0x38	ModelNode *m_pChildren	src/engine/models/model_views_lt1.h, src/renderer/common/r_model.h	Client.exe, Server.dll, d3d.ren, soft.ren, soft.ren@sdk24.2a
+ModelNode	0x34	m_nChildren	4	0x38	uint32 m_nChildren	src/renderer/common/r_model.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 ModelNode	0x34	m_nChildren	4	0x38	unsigned long m_nChildren	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelNode	0x36	m_Flags	1	0x38	uint8 m_Flags	src/renderer/common/r_model.h	d3d.ren@sdk24.2a
 ModelNodeAnimationView	0x0	m_pName	4	0x38	char *m_pName	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
@@ -2978,28 +2977,28 @@ RTextureNode	0x14	m_bFullbrite	2	0x34	WORD m_bFullbrite	src/renderer/d3d/d3d_tex
 RTextureNode	0x16	m_bUsesMasterPalette	2	0x34	WORD m_bUsesMasterPalette	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
 RTextureNode	0x18	m_Tex	28	0x34	RTexture_t m_Tex	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
 RTexture_t	0x0	m_UScale	4	0x1c	float m_UScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x0	m_UScale	4	0x3c	float m_UScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x0	m_UScale	4	0x3c	float m_UScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0x4	m_VScale	4	0x1c	float m_VScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x4	m_VScale	4	0x3c	float m_VScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x4	m_VScale	4	0x3c	float m_VScale	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0x8	m_pD3DTexture	4	0x1c	LPDIRECT3DTEXTURE2 m_pD3DTexture	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x8	m_pD3DTexture	4	0x3c	LPDIRECT3DTEXTURE2 m_pD3DTexture	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x8	m_pD3DTexture	4	0x3c	LPDIRECT3DTEXTURE2 m_pD3DTexture	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0xc	m_pSurface	4	0x1c	IDirectDrawSurface4 *m_pSurface	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0xc	m_pSurface	4	0x3c	IDirectDrawSurface4 *m_pSurface	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0xc	m_pSurface	4	0x3c	IDirectDrawSurface4 *m_pSurface	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0x10	m_MemoryUse	4	0x1c	uint32 m_MemoryUse	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x10	m_MemoryUse	4	0x3c	uint32 m_MemoryUse	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x10	m_MemoryUse	4	0x3c	uint32 m_MemoryUse	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0x14	m_FrameCode	2	0x1c	WORD m_FrameCode	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x14	m_FrameCode	2	0x3c	WORD m_FrameCode	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x14	m_FrameCode	2	0x3c	WORD m_FrameCode	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RTexture_t	0x18	m_pData	4	0x1c	void *m_pData	src/renderer/d3d/d3d_texture_types.h	d3d.ren@sdk24.2a
-RTexture_t	0x18	m_pData	4	0x3c	void *m_pData	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x1c	m_Link	12	0x3c	DLink m_Link	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x28	m_Width	2	0x3c	WORD m_Width	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x2a	m_Height	2	0x3c	WORD m_Height	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x2c	m_pSharedTexture	4	0x3c	SharedTexture *m_pSharedTexture	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x30	m_bFullbrite	1	0x3c	uint8 m_bFullbrite	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x31	m_Stage	1	0x3c	uint8 m_Stage	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x32	m_bUsesMasterPalette	2	0x3c	WORD m_bUsesMasterPalette	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x34	m_Flags	4	0x3c	uint32 m_Flags	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RTexture_t	0x38	m_pNext	4	0x3c	RTexture_t *m_pNext	src/renderer/d3d/d3d_texture_types.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x18	m_pData	4	0x3c	void *m_pData	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x1c	m_Link	12	0x3c	DLink m_Link	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x28	m_Width	2	0x3c	WORD m_Width	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x2a	m_Height	2	0x3c	WORD m_Height	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x2c	m_pSharedTexture	4	0x3c	SharedTexture *m_pSharedTexture	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x30	m_bFullbrite	1	0x3c	uint8 m_bFullbrite	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x31	m_Stage	1	0x3c	uint8 m_Stage	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x32	m_bUsesMasterPalette	2	0x3c	WORD m_bUsesMasterPalette	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x34	m_Flags	4	0x3c	uint32 m_Flags	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RTexture_t	0x38	m_pNext	4	0x3c	RTexture_t *m_pNext	src/renderer/d3d/d3d_texture_types.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
 RateTracker	0x0	m_Total	4	0xc	float m_Total	src/engine/networking/netmgr_lt1.h, src/engine/networking/ratetracker.h	Client.exe, Server.dll
 RateTracker	0x4	m_Seconds	4	0xc	float m_Seconds	src/engine/networking/netmgr_lt1.h, src/engine/networking/ratetracker.h	Client.exe, Server.dll
 RateTracker	0x8	m_CycleTime	4	0xc	float m_CycleTime	src/engine/networking/netmgr_lt1.h, src/engine/networking/ratetracker.h	Client.exe, Server.dll
@@ -3009,26 +3008,26 @@ RayStack	0x8	m_Point1	12	0x20	_CVector<float> m_Point1	src/engine/world/intersec
 RayStack	0x14	m_Point2	12	0x20	_CVector<float> m_Point2	src/engine/world/intersect_line.cpp	Client.exe, Server.dll
 RefObj	0x4	m_RefCount	4	0x8	unsigned long m_RefCount	src/engine/networking/refobj.h	Client.exe, Server.dll
 RenderContextInit_t	0x0	m_pMainWorld	4	0x4	MainWorld *m_pMainWorld	src/engine/client/clientshell.cpp, src/renderer/d3d/d3d_render_context.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-RenderContext_t	0x0	m_Unknown00	8	0x430	uint32 m_Unknown00[2]	src/renderer/d3d/d3d_render_context.h	soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x0	m_Unknown00	8	0x430	uint32 m_Unknown00[2]	src/renderer/d3d/d3d_render_context.h	soft.ren
 RenderContext_t	0x0	m_Unknown00	8	0x434	uint32 m_Unknown00[2]	src/renderer/d3d/d3d_render_context.h	soft.ren@sdk24.2a
 RenderContext_t	0x0	m_pLightmapPages	4	0x430	LMPage_t *m_pLightmapPages	src/renderer/d3d/d3d_render_context.h	d3d.ren
 RenderContext_t	0x0	m_pLightmapPages	4	0x434	LMPage_t *m_pLightmapPages	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a
 RenderContext_t	0x4	m_nLightmapPages	4	0x430	uint32 m_nLightmapPages	src/renderer/d3d/d3d_render_context.h	d3d.ren
 RenderContext_t	0x4	m_nLightmapPages	4	0x434	uint32 m_nLightmapPages	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a
-RenderContext_t	0x8	m_pMainWorld	4	0x430	MainWorld *m_pMainWorld	src/renderer/d3d/d3d_render_context.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x8	m_pMainWorld	4	0x430	MainWorld *m_pMainWorld	src/renderer/d3d/d3d_render_context.h	d3d.ren, soft.ren
 RenderContext_t	0x8	m_pMainWorld	4	0x434	MainWorld *m_pMainWorld	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a, soft.ren@sdk24.2a
-RenderContext_t	0xc	m_CurFrameCode	2	0x430	WORD m_CurFrameCode	src/renderer/d3d/d3d_render_context.h	d3d.ren, soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0xc	m_CurFrameCode	2	0x430	WORD m_CurFrameCode	src/renderer/d3d/d3d_render_context.h	d3d.ren, soft.ren
 RenderContext_t	0xc	m_CurFrameCode	2	0x434	WORD m_CurFrameCode	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a, soft.ren@sdk24.2a
 RenderContext_t	0xe	m_Unknown0e	1058	0x430	BYTE m_Unknown0e[0x430 - 0x0e]	src/renderer/d3d/d3d_render_context.h	d3d.ren
 RenderContext_t	0x10	m_PositionPending	4	0x434	int m_PositionPending	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a, soft.ren@sdk24.2a
-RenderContext_t	0x10	m_SkyPolies	24	0x430	WorldPoly_t *m_SkyPolies[6]	src/renderer/d3d/d3d_render_context.h	soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x10	m_SkyPolies	24	0x430	WorldPoly_t *m_SkyPolies[6]	src/renderer/d3d/d3d_render_context.h	soft.ren
 RenderContext_t	0x14	m_SkyPolies	24	0x434	WorldPoly_t *m_SkyPolies[6]	src/renderer/d3d/d3d_render_context.h	soft.ren@sdk24.2a
 RenderContext_t	0x14	m_Unknown14	1056	0x434	BYTE m_Unknown14[0x434 - 0x14]	src/renderer/d3d/d3d_render_context.h	d3d.ren@sdk24.2a
-RenderContext_t	0x28	m_SkySurfaces	552	0x430	Surface m_SkySurfaces[6]	src/renderer/d3d/d3d_render_context.h	soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x28	m_SkySurfaces	552	0x430	Surface m_SkySurfaces[6]	src/renderer/d3d/d3d_render_context.h	soft.ren
 RenderContext_t	0x2c	m_SkySurfaces	552	0x434	Surface m_SkySurfaces[6]	src/renderer/d3d/d3d_render_context.h	soft.ren@sdk24.2a
-RenderContext_t	0x250	m_SkyPlanes	96	0x430	DPlane m_SkyPlanes[6]	src/renderer/d3d/d3d_render_context.h	soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x250	m_SkyPlanes	96	0x430	DPlane m_SkyPlanes[6]	src/renderer/d3d/d3d_render_context.h	soft.ren
 RenderContext_t	0x254	m_SkyPlanes	96	0x434	DPlane m_SkyPlanes[6]	src/renderer/d3d/d3d_render_context.h	soft.ren@sdk24.2a
-RenderContext_t	0x2b0	m_SkyVertices	384	0x430	WorldPoint_t m_SkyVertices[24]	src/renderer/d3d/d3d_render_context.h	soft.ren, soft.ren@sdk24.2a
+RenderContext_t	0x2b0	m_SkyVertices	384	0x430	WorldPoint_t m_SkyVertices[24]	src/renderer/d3d/d3d_render_context.h	soft.ren
 RenderContext_t	0x2b4	m_SkyVertices	384	0x434	WorldPoint_t m_SkyVertices[24]	src/renderer/d3d/d3d_render_context.h	soft.ren@sdk24.2a
 RenderStruct	0x0	GetAttachmentObject	4	0x110	void *(*GetAttachmentObject)(void *pParent, void *pAttachment)	src/renderer/common/r_common.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 RenderStruct	0x4	GetTexture	4	0x110	void *(*GetTexture)(SharedTexture *pTexture, void *pOut)	src/renderer/common/r_common.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
@@ -3623,18 +3622,13 @@ ServerShellDE_t	0x30	Update	4	0x40	void (*Update)(struct ServerShellDE_t *pShell
 ServerShellDE_t	0x34	OnPlaybackFinish	4	0x40	void (*OnPlaybackFinish)(struct ServerShellDE_t *pShell)	src/engine/public/servershell_de.h	Client.exe, Server.dll
 ServerShellDE_t	0x38	CacheFiles	4	0x40	void (*CacheFiles)(struct ServerShellDE_t *pShell)	src/engine/public/servershell_de.h	Client.exe, Server.dll
 ServerShellDE_t	0x3c	SRand	4	0x40	void (*SRand)(struct ServerShellDE_t *pShell)	src/engine/public/servershell_de.h	Client.exe, Server.dll
-SetupModelInstanceView	0x0	m_Object	296	0x170	DObject m_Object	src/engine/client/setupobject.cpp	Client.exe
-SetupModelInstanceView	0x128	m_pSkin	4	0x170	SharedTexture *m_pSkin	src/engine/client/setupobject.cpp	Client.exe
-SetupModelInstanceView	0x12c	m_AnimTracker	68	0x170	AnimTracker m_AnimTracker	src/engine/client/setupobject.cpp	Client.exe
-SetupSpriteInstanceView	0x0	m_Object	296	0x13c	DObject m_Object	src/engine/client/setupobject.cpp	Client.exe
-SetupSpriteInstanceView	0x128	m_SpriteTracker	20	0x13c	SpriteTracker_t m_SpriteTracker	src/engine/client/setupobject.cpp	Client.exe
 SharedTexture	0x0	m_Flags	4	0x24	uint32 m_Flags	src/renderer/common/r_shared_texture.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SharedTexture	0x0	m_Flags	4	0x24	unsigned long m_Flags	src/engine/client/clientmgr_client_deps_lt1.h, src/engine/rendering/shared_texture.h	Client.exe
 SharedTexture	0x4	m_pEngineData	4	0x24	TextureData_t *m_pEngineData	src/renderer/common/r_shared_texture.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SharedTexture	0x4	m_pEngineData	4	0x24	struct TextureData *m_pEngineData	src/engine/rendering/shared_texture.h	Client.exe
 SharedTexture	0x4	m_pEngineData	4	0x24	void *m_pEngineData	src/engine/client/clientmgr_client_deps_lt1.h	Client.exe
 SharedTexture	0x8	m_pRenderData	4	0x24	RTextureNode *m_pRenderData	src/renderer/common/r_shared_texture.h	d3d.ren@sdk24.2a
-SharedTexture	0x8	m_pRenderData	4	0x24	RTexture_t *m_pRenderData	src/renderer/common/r_shared_texture.h	d3d.ren, d3d.ren@sdk24.2a
+SharedTexture	0x8	m_pRenderData	4	0x24	RTexture_t *m_pRenderData	src/renderer/common/r_shared_texture.h	d3d.ren
 SharedTexture	0x8	m_pRenderData	4	0x24	SoftTexture_t *m_pRenderData	src/renderer/common/r_shared_texture.h	soft.ren, soft.ren@sdk24.2a
 SharedTexture	0x8	m_pRenderData	4	0x24	void *m_pRenderData	src/engine/client/clientmgr_client_deps_lt1.h, src/engine/rendering/shared_texture.h	Client.exe
 SharedTexture	0xc	m_Link	12	0x24	DLink m_Link	src/engine/client/clientmgr_client_deps_lt1.h, src/engine/rendering/shared_texture.h, src/renderer/common/r_shared_texture.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
@@ -3699,14 +3693,15 @@ SpriteAnim_t	0x34	m_ColourKey	4	0x3c	unsigned long m_ColourKey	src/engine/effect
 SpriteAnim_t	0x38	m_Translucent	1	0x3c	unsigned char m_Translucent	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteAnim_t	0x39	private_39	3	0x3c	unsigned char private_39[3]	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteEntry_t	0x0	m_pTex	4	0x4	SharedTexture *m_pTex	src/engine/effects/sprite_lt1.h, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteInstance_t	0x0	m_Object	296	0x140	DObject m_Object	src/engine/server/servermgr_lt1.h, src/renderer/common/drawsprite.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SpriteInstance_t	0x0	m_Object	296	0x140	DObject m_Object	src/renderer/common/drawsprite.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteInstance_t	0x0	m_Object	296	0x148	DObject m_Object	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t	0x128	m_SpriteTracker	20	0x140	SpriteTracker_t m_SpriteTracker	src/renderer/common/drawsprite.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteInstance_t	0x128	m_SpriteTracker	20	0x140	unsigned char m_SpriteTracker[0x13c - 0x128]	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t	0x128	m_SpriteTracker	20	0x148	SpriteTracker_t m_SpriteTracker	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-SpriteInstance_t	0x13c	m_ClipperPoly	4	0x140	HPOLY m_ClipperPoly	src/engine/server/servermgr_lt1.h, src/renderer/common/drawsprite.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SpriteInstance_t	0x128	m_SpriteTracker	20	0x148	unsigned char m_SpriteTracker[0x13c - 0x128]	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
+SpriteInstance_t	0x13c	m_ClipperPoly	4	0x140	HPOLY m_ClipperPoly	src/renderer/common/drawsprite.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteInstance_t	0x13c	m_ClipperPoly	4	0x148	HPOLY m_ClipperPoly	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t	0x140	m_SCImpl	8	0x148	SpriteControlImpl m_SCImpl	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
+SpriteInstance_t	0x140	m_SCImpl	8	0x148	unsigned char m_SCImpl[8]	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t::SpriteControlImpl	0x0	m_VTable_OURS	4	0x8	void *m_VTable_OURS	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t::SpriteControlImpl	0x4	m_pSprite	4	0x8	SpriteInstance_t *m_pSprite	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteObject	0x128	m_SpriteTracker	20	0x144	unsigned char m_SpriteTracker[0x13c - 0x128]	src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll

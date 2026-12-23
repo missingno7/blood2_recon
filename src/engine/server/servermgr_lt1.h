@@ -436,6 +436,8 @@ typedef struct SpriteInstance_t
         void             *m_VTable_OURS;
         SpriteInstance_t *m_pSprite;
     } m_SCImpl;                     // +0x140
+#else
+    BYTE        m_SCImpl[8];        // +0x140 SpriteControlImpl. Its declaration here changes other units.
 #endif
 } SpriteInstance;
 typedef struct DynamicLight_t

@@ -3,6 +3,7 @@
 // Shogo Mac symbols support the original file name client_filemgr.cpp.
 // Related designs are found in Jupiter and AVP2-Reconstructed.
 #include <windows.h>
+#include "bdefs.h"
 #include "client_filemgr.h"
 #include <string.h>
 #include "client_filemgr_lt1.h"
@@ -11,7 +12,6 @@
 static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
 #include "file_codes.h"
-#include "bdefs.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
 

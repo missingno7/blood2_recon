@@ -145,7 +145,6 @@ struct PolyGrid_t : public DObject {
     SpriteTracker_t m_SpriteTracker;
 };
 struct LineSystem_t { DObject m_Object; StructBank *m_pLineBank; BOOL m_bChanged; };
-struct CUtilSpriteInstanceView_OURS : public DObject { SpriteTracker_t m_SpriteTracker; };
 typedef SharedTexture SharedTexture_t;
 #include "world_surface.h"
 extern ObjectTypeFns g_ObjectInfos[10]; // Existing ObjectMgr native callback table identity.
@@ -220,7 +219,7 @@ void cm_UpdateAnimations(CClientMgr *pMgr)
         }
         head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;
         for(p=head->m_pNext;p!=head;p=p->m_pNext)
-            spr_UpdateTracker(&((CUtilSpriteInstanceView_OURS *)p->m_pData)->m_SpriteTracker,ms);
+            spr_UpdateTracker((SpriteTracker_t *)((SpriteInstance *)p->m_pData)->m_SpriteTracker,ms);
     }
 }
 void ClientStringKeyCallback(AnimTracker *,AnimKeyFrame *pFrame)

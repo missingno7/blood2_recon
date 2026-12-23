@@ -46,11 +46,8 @@ extern LeechDef g_ClientModelLeechDef;
 typedef DRESULT (*SetupObjectExtraInitFn)(CClientMgr *, DObject *,
     InternalObjectSetup *, int);
 
-// OURS: model and sprite layout views for object setup.
-struct SetupModelInstanceView { DObject m_Object; SharedTexture *m_pSkin; AnimTracker m_AnimTracker; };
-struct SetupSpriteInstanceView { DObject m_Object; SpriteTracker_t m_SpriteTracker; };
-typedef char SetupModelTrackerOffset[(offsetof(SetupModelInstanceView,m_AnimTracker)==0x12c)?1:-1];
-typedef char SetupSpriteTrackerOffset[(offsetof(SetupSpriteInstanceView,m_SpriteTracker)==0x128)?1:-1];
+typedef char SetupModelTrackerOffset[(offsetof(ModelInstance,m_AnimTracker)==0x12c)?1:-1];
+typedef char SetupSpriteTrackerOffset[(offsetof(SpriteInstance,m_SpriteTracker)==0x128)?1:-1];
 static DRESULT ModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT WorldModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT SpriteExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
@@ -208,11 +205,11 @@ static DRESULT ModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
             return dResult;
 
         // trk_Init is at Client.exe 0x1000.
-        trk_Init(&((SetupModelInstanceView *)pObject)->m_AnimTracker, pModel, 0);
+        trk_Init(&((ModelInstance *)pObject)->m_AnimTracker, pModel, 0);
     }
 
     // cm_AddSharedTexture (Client.exe 0x1f90) can return null.
-    ((SetupModelInstanceView *)pObject)->m_pSkin =
+    ((ModelInstance *)pObject)->m_pSkin =
         cm_AddSharedTexture(pClientMgr, &pSetup->m_SkinName);
     return DE_OK;
 }
@@ -263,7 +260,7 @@ static DRESULT SpriteExtraInit(CClientMgr *pClientMgr, DObject *pObject,
     if (dResult != DE_OK)
         return dResult;
 
-    spr_InitTracker(&((SetupSpriteInstanceView *)pObject)->m_SpriteTracker, pSprite);
+    spr_InitTracker((SpriteTracker_t *)((SpriteInstance *)pObject)->m_SpriteTracker, pSprite);
     return DE_OK;
 }
 
