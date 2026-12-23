@@ -434,12 +434,12 @@ src/renderer/common/r_world_geometry.h	project	GPL-2.0-or-later		0	12	16
 src/renderer/common/r_world_model.h	project	GPL-2.0-or-later		0	0	17
 src/renderer/common/setupmodel.cpp	project	GPL-2.0-or-later		12	12	25
 src/renderer/common/soft_bsp_segment_query.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/common/tagnodes.cpp	project	GPL-2.0-or-later		0	8	7
 src/renderer/common/transform.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.h	0	0	0
 src/renderer/common/vertextcoord.h	jupiter	GPL-2.0-or-later		0	100	0
 src/renderer/common/visit_pvs.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/visit_pvs.h	project	GPL-2.0-or-later		4	4	4
 src/renderer/common/w_get_light_val.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/world_visibility.cpp	project	GPL-2.0-or-later		0	8	7
 src/renderer/d3d/d3d_cached_lightmap.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_cached_texture.h	project	GPL-2.0-or-later		0	4	4
 src/renderer/d3d/d3d_clip.cpp	jupiter	GPL-2.0-or-later		0	0	0
@@ -460,7 +460,6 @@ src/renderer/d3d/d3d_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys
 src/renderer/d3d/d3d_lightmap_pages.cpp	project	GPL-2.0-or-later		0	5	5
 src/renderer/d3d/d3d_lightmap_vertex.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_line_clipper.h	project	GPL-2.0-or-later		0	0	12
-src/renderer/d3d/d3d_line_systems.cpp	project	GPL-2.0-or-later		0	8	10
 src/renderer/d3d/d3d_model_backend.cpp	project	GPL-2.0-or-later		0	7	6
 src/renderer/d3d/d3d_model_core.cpp	project	GPL-2.0-or-later		0	0	1
 src/renderer/d3d/d3d_model_pose.cpp	project	GPL-2.0-or-later		2	3	2
@@ -468,11 +467,9 @@ src/renderer/d3d/d3d_model_quat.cpp	adapted	GPL-2.0-or-later		89	89	0
 src/renderer/d3d/d3d_model_shadow_geometry.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_optimizedsurface.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_optimizedsurface.cpp	0	20	37
 src/renderer/d3d/d3d_panning_sky.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_particle_driver.cpp	project	GPL-2.0-or-later		0	1	12
 src/renderer/d3d/d3d_particles.cpp	project	GPL-2.0-or-later		5	12	10
 src/renderer/d3d/d3d_poly_vertices.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_polygon_queue.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_polygrid_queues.cpp	project	GPL-2.0-or-later		4	11	9
 src/renderer/d3d/d3d_quat_convert.cpp	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	0	0	0
 src/renderer/d3d/d3d_render_context.h	project	GPL-2.0-or-later		0	0	6
 src/renderer/d3d/d3d_render_states.h	project	GPL-2.0-or-later		0	0	0
@@ -487,20 +484,23 @@ src/renderer/d3d/d3d_texture_types.h	adapted	GPL-2.0-or-later		0	24	31
 src/renderer/d3d/d3d_transform_vertex.h	project	GPL-2.0-or-later		0	12	0
 src/renderer/d3d/d3d_vertex_buffer.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_world_clip_polygon.h	project	GPL-2.0-or-later		0	0	12
-src/renderer/d3d/d3d_world_dispatch.cpp	project	GPL-2.0-or-later		0	0	14
 src/renderer/d3d/d3d_world_draw_mode.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_world_light_add.cpp	project	GPL-2.0-or-later		0	0	11
 src/renderer/d3d/d3d_world_material.cpp	project	GPL-2.0-or-later		0	1	0
 src/renderer/d3d/d3d_world_visibility_storage.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_worldmodel_queues.cpp	project	GPL-2.0-or-later		0	1	5
 src/renderer/d3d/d3d_worldpoly_singlepass.cpp	project	GPL-2.0-or-later		0	0	2
 src/renderer/d3d/d3d_worldpoly_verts.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/drawgouraudpoly.cpp	project	GPL-2.0-or-later		0	0	4
+src/renderer/d3d/drawlight.cpp	project	GPL-2.0-or-later		0	0	11
+src/renderer/d3d/drawlinesystem.cpp	project	GPL-2.0-or-later		0	8	10
 src/renderer/d3d/drawmodel.cpp	project	GPL-2.0-or-later		0	1	2
 src/renderer/d3d/drawpanningskypoly.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/d3d/drawparticles.cpp	project	GPL-2.0-or-later		0	1	12
+src/renderer/d3d/drawpolygrid.cpp	project	GPL-2.0-or-later		4	11	9
+src/renderer/d3d/drawworldmodel.cpp	project	GPL-2.0-or-later		0	1	5
 src/renderer/d3d/dwordcopy.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/intersect_line.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/lm_dualpass.cpp	project	GPL-2.0-or-later		0	2	5
+src/renderer/d3d/lm_singlepass.cpp	project	GPL-2.0-or-later		0	0	14
 src/renderer/d3d/ours_d3d_texture_queue.h	adapted	GPL-2.0-or-later		0	11	33
 src/renderer/d3d/r_full_setup.h	project	GPL-2.0-or-later		0	3	9
 src/renderer/d3d/r_tl_vertex.h	jupiter	GPL-2.0-or-later		0	73	0

@@ -6,7 +6,7 @@ drawmodel.obj # 0x1000
 drawpanningskypoly.obj # 0x9000
 d3d_quat_convert.obj # 0xac10
 transform.obj # 0xad10
-d3d_particle_driver.obj # 0xaef0
+drawparticles.obj # 0xaef0
 intersect_line.obj # 0xc390
 lm_dualpass.obj # 0xc650
 d3d_model_core.obj # 0x10630
@@ -23,23 +23,23 @@ d3d_surface.obj # 0x1ed10
 d3d_texture.obj # 0x1f5b0
 d3d_texture_format_storage.obj # 0x22980
 drawgouraudpoly.obj # 0x22a20
-d3d_world_light_add.obj # 0x241d0
-d3d_line_systems.obj # 0x247b0 callbacks, 0x24830 draw
+drawlight.obj # 0x241d0
+drawlinesystem.obj # 0x247b0 callbacks, 0x24830 draw
 d3d_model_backend.obj # 0x26080 bounding box, 0x28440 shadows, 0x29190 model draw
 d3d_drawqueues.obj # 0x29b80
 drawobjects.obj # 0x29d40
 d3d_particles.obj # 0x29e70
-d3d_polygrid_queues.obj # 0x2a1c0
+drawpolygrid.obj # 0x2a1c0
 d3d_sky.obj # 0x2cd60
 drawsprite.obj # 0x2e4c0
-d3d_worldmodel_queues.obj # 0x32c60 callbacks, 0x32d40 draw
+drawworldmodel.obj # 0x32c60 callbacks, 0x32d40 draw
 d3d_device_enumeration.obj # 0x35fc0
 d3d_dynamic_lightmap.obj # 0x361f0
 d3d_lightmap_pages.obj # 0x36a60
 d3d_worldpoly_singlepass.obj # 0x37760
-d3d_world_dispatch.obj # 0x3da30..0x3e1cf
+lm_singlepass.obj # 0x3da30..0x3e1cf
 d3d_model_quat.obj # 0x3e1d0
 d3d_model_pose.obj # 0x3e2d0
-world_visibility.obj # 0x3f370
+tagnodes.obj # 0x3f370
 d3d_world_visibility_storage.obj # 0x40760
 renderer_visit_pvs.obj # 0x407e0 AddClientObjects, 0x40850 DummyPortalTest, 0x40860 VisitPVS

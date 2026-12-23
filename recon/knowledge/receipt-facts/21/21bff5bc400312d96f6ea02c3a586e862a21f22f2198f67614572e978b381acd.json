@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["src/renderer/d3d/d3d_world_light_add.cpp","src/renderer/common/world_visibility.cpp","src/renderer/d3d/d3d_line_systems.cpp","src/renderer/d3d/d3d_polygrid_queues.cpp","src/renderer/d3d/d3d_worldmodel_queues.cpp","src/renderer/d3d/d3d_particle_driver.cpp","src/renderer/d3d/d3d_world_dispatch.cpp"]}

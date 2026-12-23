@@ -1695,57 +1695,57 @@ engine	w_GetInfoString	src/engine/client/clientde_impl.cpp	changes code	3	Client
 engine	w_GetInfoString	src/engine/world/de_mainworld.cpp	not tested	0	
 engine	w_TransformWorldModel	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	w_TransformWorldModel	src/engine/world/de_mainworld.cpp	not tested	0	
-renderer	DummyIterateLeaf	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	DummyIterateObject	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	DummyIterateLeaf	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	DummyIterateObject	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	Include-context refusal	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	LMSceneDesc	src/renderer/d3d/d3d_model_core.cpp	r_scene.h lacks the modelTicks member used by this unit; including the owner header fails compilation.	0	
 renderer	LMSceneDesc	src/renderer/d3d/d3d_texture.cpp	r_scene.h lacks m_pTicks_LightmapUpload used by this unit; including the owner header fails compilation.	0	
 renderer	DObject	src/renderer/common/r_object.h	r_dynamic_light.h is a partial LTObject view; it lacks this record?s m_Radius, m_FrameCode, m_ObjectType and m_ObjectListStop fields.	0	
-renderer	DObject	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	DObject	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	DObject	src/renderer/d3d/d3d_model_core.cpp	r_dynamic_light.h is layout-incompatible: this unit accesses LTObject position, rotation and scale members absent from the owner view.	0	
-renderer	Node_t	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	ObjectHandler	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	Node_t	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	ObjectHandler	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	Plane	src/renderer/common/visit_pvs.cpp	Recorded owner r_world_geometry.h does not define Plane (it defines LightmapPlane); retain the unit-local view pending owner correction.	0	
-renderer	Plane	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	PolyFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	Plane	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	PolyFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	RTexture_t	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	RTextureNode	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	SDK compiler reproducibility	src/renderer/common/world_visibility.cpp	changes code	1	d3d.ren@sdk24.2a r_DrawBspPrepass 0x35350, 1488→1520 B, first difference +0x2a5.
+renderer	SDK compiler reproducibility	src/renderer/common/tagnodes.cpp	changes code	1	d3d.ren@sdk24.2a r_DrawBspPrepass 0x35350, 1488→1520 B, first difference +0x2a5.
 renderer	SharedTexture	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	Surface	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	Surface	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	TextureData_t	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	TextureMipData	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	Visibility records and declarations	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	WorldBsp_t	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	WorldPoly_t	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	Visibility records and declarations	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	WorldBsp_t	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	WorldPoly_t	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	r_GetBitCount	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	d3d_FreeAllTextures	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_CV_DrawFlat	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_ClipMask	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_CurFrameCode	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_CV_DrawFlat	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_ClipMask	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_CurFrameCode	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_CurFrameCode	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_FlatFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_GouraudFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_LightmapFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_FlatFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_GouraudFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_LightmapFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_LightmapTextureStage	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_NormalTextureStage	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_NormalTextureStage	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_NormalTextureStage	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_pMaxStackPos	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_PanningSkyFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_pMaxStackPos	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_PanningSkyFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_SkyPanOffsets	src/renderer/d3d/drawpanningskypoly.cpp	refused by source check	0	
 renderer	g_SkyPanScale	src/renderer/d3d/drawpanningskypoly.cpp	refused by source check	0	
 renderer	g_bLightmapCapable	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_bPowerVR	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_nTextureUploadSaves	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_nLightTextureUploads	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_nVisibleLeaves	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_nWorldPoliesProcessed	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_CurTex	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pD3DDevice	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pMainWorld	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_nVisibleLeaves	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_nWorldPoliesProcessed	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_CurTex	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_pD3DDevice	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_pMainWorld	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pSceneDesc	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_pVisitPVSRequest	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_pWorldBsp	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	AddClientObjects	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	r_ReallyDrawFlatPoly	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	VisitPVS	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_pVisitPVSRequest	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	g_pWorldBsp	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	AddClientObjects	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	r_ReallyDrawFlatPoly	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
+renderer	VisitPVS	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)

@@ -1806,10 +1806,10 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f299"></a>F299 | `src/renderer/common/common_stuff.cpp::r_CreateConsoleVariables` | `D0x16500,W0x4c50` | EXACT_MATCH |
 | <a id="f300"></a>F300 | `src/renderer/common/common_stuff.cpp::r_ReadConsoleVariables` | `D0x16590,W0x4ce0` | EXACT_MATCH |
 | <a id="f301"></a>F301 | `src/renderer/common/common_stuff.cpp::r_Toupper` | `D0x16620` | EXACT_MATCH |
-| <a id="f302"></a>F302 | `src/renderer/common/world_visibility.cpp::r_DrawBSP` | `D0x3f820` | EXACT_MATCH |
-| <a id="f303"></a>F303 | `src/renderer/common/world_visibility.cpp::r_ProcessLeaf` | `D0x3f490,W0x24840` | EXACT_MATCH |
-| <a id="f304"></a>F304 | `src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves` | `D0x40720,W0x24c00` | EXACT_MATCH |
-| <a id="f305"></a>F305 | `src/renderer/common/world_visibility.cpp::r_VLTagPolies` | `D0x40340` | EXACT_MATCH |
+| <a id="f302"></a>F302 | `src/renderer/common/tagnodes.cpp::r_DrawBSP` | `D0x3f820` | EXACT_MATCH |
+| <a id="f303"></a>F303 | `src/renderer/common/tagnodes.cpp::r_ProcessLeaf` | `D0x3f490,W0x24840` | EXACT_MATCH |
+| <a id="f304"></a>F304 | `src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves` | `D0x40720,W0x24c00` | EXACT_MATCH |
+| <a id="f305"></a>F305 | `src/renderer/common/tagnodes.cpp::r_VLTagPolies` | `D0x40340` | EXACT_MATCH |
 | <a id="f306"></a>F306 | `src/renderer/d3d/drawpanningskypoly.cpp::d3d_GetPolyVertices` | `D0x8f20` | EXACT_MATCH |
 | <a id="f307"></a>F307 | `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene` | `D0x19970` | EXACT_MATCH |
 | <a id="f308"></a>F308 | `src/renderer/d3d/d3d_draw.cpp::r_DrawLightAddPoly` | `D0x192b0` | EXACT_MATCH |
@@ -1827,7 +1827,7 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f320"></a>F320 | `src/renderer/d3d/d3d_init.cpp::r_SetDefaultStates` | `D0x1c9e0` | EXACT_MATCH |
 | <a id="f321"></a>F321 | `src/renderer/d3d/drawgouraudpoly.cpp::r_SetGouraudStates` | `D0x240e0` | EXACT_MATCH |
 | <a id="f322"></a>F322 | `src/renderer/d3d/drawgouraudpoly.cpp::r_UnsetGouraudStates` | `D0x24130` | EXACT_MATCH |
-| <a id="f323"></a>F323 | `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems` | `D0x24830` | EXACT_MATCH |
+| <a id="f323"></a>F323 | `src/renderer/d3d/drawlinesystem.cpp::r_DrawLineSystems` | `D0x24830` | EXACT_MATCH |
 | <a id="f324"></a>F324 | `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing` | `D0x29190` | EXACT_MATCH |
 | <a id="f325"></a>F325 | `src/renderer/d3d/d3d_model_backend.cpp::r_DrawModelShadows` | `D0x28440` | EXACT_MATCH |
 | <a id="f326"></a>F326 | `src/renderer/d3d/d3d_model_core.cpp::r_DrawModel` | `D0x12670` | EXACT_MATCH |
@@ -1857,9 +1857,9 @@ Each row identifies a function and its image-relative address. A question mark m
 | <a id="f350"></a>F350 | `src/renderer/d3d/d3d_texture.cpp::d3d_GetPaletteData` | `D0x1ff40` | EXACT_MATCH |
 | <a id="f351"></a>F351 | `src/renderer/d3d/d3d_texture.cpp::d3d_ShowTextureUploadStats` | `D0x21e80` | EXACT_MATCH |
 | <a id="f352"></a>F352 | `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolies` | `D0xe2b0` | EXACT_MATCH |
-| <a id="f353"></a>F353 | `src/renderer/d3d/d3d_world_dispatch.cpp::r_SetSinglePassLMStates` | `D0x3e0a0` | EXACT_MATCH |
+| <a id="f353"></a>F353 | `src/renderer/d3d/lm_singlepass.cpp::r_SetSinglePassLMStates` | `D0x3e0a0` | EXACT_MATCH |
 | <a id="f354"></a>F354 | `src/renderer/d3d/drawgouraudpoly.cpp::r_ReallyDrawGouraudPoly` | `D0x22ae0` | EXACT_MATCH |
-| <a id="f355"></a>F355 | `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight` | `D0x241d0` | EXACT_MATCH |
+| <a id="f355"></a>F355 | `src/renderer/d3d/drawlight.cpp::r_ProcessLight` | `D0x241d0` | EXACT_MATCH |
 | <a id="f356"></a>F356 | `src/renderer/software/soft_draw.cpp::d3d_RenderScene` | `W0x23ec0` | EXACT_MATCH |
 | <a id="f357"></a>F357 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessModel` | `W0x15e90` | EXACT_MATCH |
 | <a id="f358"></a>F358 | `src/renderer/software/soft_objectqueues.cpp::d3d_ProcessPolyGrid` | `W0x1b150` | EXACT_MATCH |

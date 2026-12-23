@@ -87,15 +87,15 @@ ArgList	0x0	argv	4	0x8	char **argv	src/drivers/audio/devpack/basetypes_de.h	soft
 ArgList	0x4	argc	4	0x8	int argc	src/drivers/audio/devpack/basetypes_de.h	softsnd.dll
 ArgList_t	0x0	argv	4	0x8	char **argv	src/engine/public/basetypes_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 ArgList_t	0x4	argc	4	0x8	int argc	src/engine/public/basetypes_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
-Attachment_t	0x0	m_OffsetPos	12	0x28	_CVector<float> m_OffsetPos	src/engine/server/servermgr_lt1.h, src/renderer/common/world_visibility.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Attachment_t	0xc	m_OffsetRot	16	0x28	DRotation m_OffsetRot	src/engine/server/servermgr_lt1.h, src/renderer/common/world_visibility.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Attachment_t	0x1c	m_nParentID	2	0x28	WORD m_nParentID	src/renderer/common/world_visibility.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0x0	m_OffsetPos	12	0x28	_CVector<float> m_OffsetPos	src/engine/server/servermgr_lt1.h, src/renderer/common/tagnodes.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0xc	m_OffsetRot	16	0x28	DRotation m_OffsetRot	src/engine/server/servermgr_lt1.h, src/renderer/common/tagnodes.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0x1c	m_nParentID	2	0x28	WORD m_nParentID	src/renderer/common/tagnodes.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Attachment_t	0x1c	m_nParentID	2	0x28	unsigned short m_nParentID	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-Attachment_t	0x1e	m_nChildID	2	0x28	WORD m_nChildID	src/renderer/common/world_visibility.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0x1e	m_nChildID	2	0x28	WORD m_nChildID	src/renderer/common/tagnodes.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Attachment_t	0x1e	m_nChildID	2	0x28	unsigned short m_nChildID	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-Attachment_t	0x20	m_iSocket	4	0x28	uint32 m_iSocket	src/renderer/common/world_visibility.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0x20	m_iSocket	4	0x28	uint32 m_iSocket	src/renderer/common/tagnodes.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Attachment_t	0x20	m_iSocket	4	0x28	unsigned long m_iSocket	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-Attachment_t	0x24	m_pNext	4	0x28	Attachment_t *m_pNext	src/renderer/common/world_visibility.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Attachment_t	0x24	m_pNext	4	0x28	Attachment_t *m_pNext	src/renderer/common/tagnodes.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Attachment_t	0x24	m_pNext	4	0x28	struct Attachment_t *m_pNext	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 BaseClass_t	0x0	cpp_4BytesForVTable	4	0xc	void *cpp_4BytesForVTable	src/engine/public/engineobjects_de.h	Client.exe, Server.dll
 BaseClass_t	0x4	m_pFirstAggregate	4	0xc	struct Aggregate_t *m_pFirstAggregate	src/engine/public/engineobjects_de.h	Client.exe, Server.dll
@@ -2871,30 +2871,30 @@ PlaySoundInfo_t	0x11c	m_fInnerRadius	4	0x130	float m_fInnerRadius	src/engine/pub
 PlaySoundInfo_t	0x120	m_nVolume	1	0x130	unsigned char m_nVolume	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 PlaySoundInfo_t	0x124	m_vPosition	12	0x130	_CVector<float> m_vPosition	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 PolyGrid_t	0x128	m_Data	4	0x148	char *m_Data	src/engine/client/c_util.cpp	Client.exe
-PolyGrid_t	0x128	m_Data	4	0x1178	char *m_Data	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x128	m_Data	4	0x1178	char *m_Data	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x12c	m_Indices	4	0x148	unsigned short *m_Indices	src/engine/client/c_util.cpp	Client.exe
-PolyGrid_t	0x12c	m_Indices	4	0x1178	WORD *m_Indices	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x12c	m_Indices	4	0x1178	WORD *m_Indices	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x12c	m_Indices	4	0x1178	unsigned short *m_Indices	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
 PolyGrid_t	0x130	m_pSprite	4	0x148	Sprite_t *m_pSprite	src/engine/client/c_util.cpp	Client.exe
-PolyGrid_t	0x130	m_pSprite	4	0x1178	struct Sprite_t *m_pSprite	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x130	m_pSprite	4	0x1178	struct Sprite_t *m_pSprite	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x134	m_SpriteTracker	20	0x148	SpriteTracker_t m_SpriteTracker	src/engine/client/c_util.cpp	Client.exe
-PolyGrid_t	0x134	m_SpriteTracker	20	0x1178	SpriteTracker_t m_SpriteTracker	src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x134	m_SpriteTracker	20	0x1178	SpriteTracker_t m_SpriteTracker	src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x134	m_SpriteTracker	20	0x1178	unsigned char m_SpriteTracker[0x148 - 0x134]	src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll
-PolyGrid_t	0x148	m_pEnvMap	4	0x1178	SharedTexture *m_pEnvMap	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x14c	m_xPan	4	0x1178	float m_xPan	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x150	m_yPan	4	0x1178	float m_yPan	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x154	m_xScale	4	0x1178	float m_xScale	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x158	m_yScale	4	0x1178	float m_yScale	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x15c	m_nTris	4	0x1178	uint32 m_nTris	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x148	m_pEnvMap	4	0x1178	SharedTexture *m_pEnvMap	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x14c	m_xPan	4	0x1178	float m_xPan	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x150	m_yPan	4	0x1178	float m_yPan	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x154	m_xScale	4	0x1178	float m_xScale	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x158	m_yScale	4	0x1178	float m_yScale	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x15c	m_nTris	4	0x1178	uint32 m_nTris	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x15c	m_nTris	4	0x1178	unsigned long m_nTris	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
-PolyGrid_t	0x160	m_nIndices	4	0x1178	uint32 m_nIndices	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x160	m_nIndices	4	0x1178	uint32 m_nIndices	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x160	m_nIndices	4	0x1178	unsigned long m_nIndices	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
-PolyGrid_t	0x164	m_LeafLinks	12	0x1178	DLink m_LeafLinks	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
-PolyGrid_t	0x170	m_Width	4	0x1178	uint32 m_Width	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x164	m_LeafLinks	12	0x1178	DLink m_LeafLinks	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x170	m_Width	4	0x1178	uint32 m_Width	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x170	m_Width	4	0x1178	unsigned long m_Width	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
-PolyGrid_t	0x174	m_Height	4	0x1178	uint32 m_Height	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x174	m_Height	4	0x1178	uint32 m_Height	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyGrid_t	0x174	m_Height	4	0x1178	unsigned long m_Height	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
-PolyGrid_t	0x178	m_ColorTable	4096	0x1178	PGColor m_ColorTable[256]	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
+PolyGrid_t	0x178	m_ColorTable	4096	0x1178	PGColor m_ColorTable[256]	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren
 PolyQ_t	0x0	m_pPoly	4	0x18	WorldPoly_t *m_pPoly	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren, d3d.ren@sdk24.2a
 PolyQ_t	0x4	m_FirstTLVertex	4	0x18	unsigned long m_FirstTLVertex	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren, d3d.ren@sdk24.2a
 PolyQ_t	0x8	m_nTLVertices	4	0x18	unsigned long m_nTLVertices	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren, d3d.ren@sdk24.2a
@@ -3698,7 +3698,7 @@ SpriteAnim_t	0x31	private_31	3	0x3c	unsigned char private_31[3]	src/engine/effec
 SpriteAnim_t	0x34	m_ColourKey	4	0x3c	unsigned long m_ColourKey	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteAnim_t	0x38	m_Translucent	1	0x3c	unsigned char m_Translucent	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteAnim_t	0x39	private_39	3	0x3c	unsigned char private_39[3]	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteEntry_t	0x0	m_pTex	4	0x4	SharedTexture *m_pTex	src/engine/effects/sprite_lt1.h, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SpriteEntry_t	0x0	m_pTex	4	0x4	SharedTexture *m_pTex	src/engine/effects/sprite_lt1.h, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteInstance_t	0x0	m_Object	296	0x140	DObject m_Object	src/engine/server/servermgr_lt1.h, src/renderer/common/drawsprite.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SpriteInstance_t	0x0	m_Object	296	0x148	DObject m_Object	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SpriteInstance_t	0x128	m_SpriteTracker	20	0x140	SpriteTracker_t m_SpriteTracker	src/renderer/common/drawsprite.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
@@ -3713,13 +3713,13 @@ SpriteObject	0x128	m_SpriteTracker	20	0x144	unsigned char m_SpriteTracker[0x13c 
 SpriteObject	0x13c	m_ClipperPoly	4	0x144	HPOLY m_ClipperPoly	src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll
 SpriteObject	0x140	m_SCImpl	4	0x144	unsigned long m_SCImpl	src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll
 SpriteTracker_t	0x0	m_pSprite	4	0x14	Sprite_t *m_pSprite	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteTracker_t	0x0	m_pSprite	4	0x14	struct Sprite_t *m_pSprite	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+SpriteTracker_t	0x0	m_pSprite	4	0x14	struct Sprite_t *m_pSprite	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 SpriteTracker_t	0x4	m_pCurAnim	4	0x14	SpriteAnim_t *m_pCurAnim	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteTracker_t	0x4	m_pCurAnim	4	0x14	struct SpriteAnim_t *m_pCurAnim	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
-SpriteTracker_t	0x8	m_pCurFrame	4	0x14	SpriteEntry_t *m_pCurFrame	src/engine/effects/sprite_lt1.h, src/renderer/d3d/d3d_polygrid_queues.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteTracker_t	0xc	m_MsCurTime	4	0x14	uint32 m_MsCurTime	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+SpriteTracker_t	0x4	m_pCurAnim	4	0x14	struct SpriteAnim_t *m_pCurAnim	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+SpriteTracker_t	0x8	m_pCurFrame	4	0x14	SpriteEntry_t *m_pCurFrame	src/engine/effects/sprite_lt1.h, src/renderer/d3d/drawpolygrid.cpp	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SpriteTracker_t	0xc	m_MsCurTime	4	0x14	uint32 m_MsCurTime	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 SpriteTracker_t	0xc	m_MsCurTime	4	0x14	unsigned long m_MsCurTime	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SpriteTracker_t	0x10	m_Flags	4	0x14	uint32 m_Flags	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
+SpriteTracker_t	0x10	m_Flags	4	0x14	uint32 m_Flags	src/renderer/d3d/drawpolygrid.cpp	d3d.ren, d3d.ren@sdk24.2a, soft.ren
 SpriteTracker_t	0x10	m_Flags	4	0x14	unsigned long m_Flags	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Sprite_t	0x0	m_Link	12	0x14	DLink m_Link	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Sprite_t	0xc	m_Anims	4	0x14	SpriteAnim_t *m_Anims	src/engine/effects/sprite_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a

@@ -235,7 +235,7 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
 
 ICL 2.4 and 3.0 let two accidental inputs reach the generated code: heap memory they never initialised, and
 the numeric addresses of their own memory blocks. Current Windows randomises both, so a unit near a
-decision boundary can come out in several versions from identical input. Measured on `world_visibility.cpp`:
+decision boundary can come out in several versions from identical input. Measured on `tagnodes.cpp`:
 
 | Environment | d3d.ren (ICL 3.0) | d3d.ren@sdk24.2a (ICL 2.4) |
 |---|---|---|
@@ -262,7 +262,7 @@ The compiler processes therefore get their own drive letters, which no other pro
 tree, `O:` the folder of the object, `T:` the temporary folder. Commands, paths and environment are now equal in
 every checkout, and two folders give the same object, byte for byte apart from the time stamp. All accepted rows
 of the four renderer images hold with it. What remains is a real property of the source: a longer or shorter
-name in a shared header can change `world_visibility.cpp`, and then it does so everywhere.
+name in a shared header can change `tagnodes.cpp`, and then it does so everywhere.
 
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated

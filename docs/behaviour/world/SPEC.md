@@ -369,8 +369,8 @@ VisitPVS itself on null leaf or zero lists iterates all fast nodes in array orde
 `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea`  
 `S src/engine/server/ServerMgr.cpp::sm_SendToVisibleClients 0x28536`  
 `D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
-`D src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x40720`  
-`R src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x24c00`
+`D src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x40720`  
+`R src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x24c00`
 
 ### V06 · When simulation sleeps and wakes
 
@@ -424,12 +424,12 @@ Per view use PVS only with remembered leaf, main list byte size >0 and DrawWorld
 
 **Strict evidence**  
 `D src/renderer/common/common_draw.cpp::r_InitFrame 0x135c0`  
-`D src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x40720`  
-`D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`  
-`D src/renderer/common/world_visibility.cpp::r_DrawBSP 0x3f820`  
+`D src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x40720`  
+`D src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x40340`  
+`D src/renderer/common/tagnodes.cpp::r_DrawBSP 0x3f820`  
 `D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
-`R src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves 0x24c00`  
-`R src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x24980`  
+`R src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x24c00`  
+`R src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x24980`  
 `R src/renderer/common/visit_pvs.cpp::VisitPVS 0x27c20`
 
 ### R02 · Leaf tags and final surface tests
@@ -437,22 +437,22 @@ Per view use PVS only with remembered leaf, main list byte size >0 and DrawWorld
 Leaf callback stamps before six-plane sphere test. Start mask 0x3F, reject d< -r, clear plane bit for d>r. On accepted leaves, repeated polygons OR masks, first visit stamps and routes flag 0x10 to sky unless DrawFlat. D3D draws sky before its ordinary queue. Ordinary queue skips eye distance <=0.01 to surface, retests masked sphere planes, skips flag 4 and dispatches textured 0x80 lightmap before 0x8000 panning sky before Gouraud, else flat. Alternate root pass uses >0.001 and excludes 0x14. Software sets far clip plane using leaf +0x28 as float distance or 65000 when zero, walks nearer side first, draws stamped face only for eye d>0.001, then far side. These strict thresholds control grazing faces and sky edges.
 
 **Strict evidence**  
-`D src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x3f490`  
-`D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`  
-`D src/renderer/common/world_visibility.cpp::ShowPVS 0x3fdd0`  
-`R src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x24840`  
-`R src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x24980`  
-`R src/renderer/common/world_visibility.cpp::r_DrawBSP 0x24aa0`
+`D src/renderer/common/tagnodes.cpp::r_ProcessLeaf 0x3f490`  
+`D src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x40340`  
+`D src/renderer/common/tagnodes.cpp::ShowPVS 0x3fdd0`  
+`R src/renderer/common/tagnodes.cpp::r_ProcessLeaf 0x24840`  
+`R src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x24980`  
+`R src/renderer/common/tagnodes.cpp::r_DrawBSP 0x24aa0`
 
 ### R03 · Object callbacks and grids
 
 Walk client suffix backwards. Require visible bit 1, fresh frame, handler and no SKYOBJECT 0x1000. Software also rejects HARDWAREONLY 0x400. D3D excludes type 7 here. Successful object callback processes object then visible fresh immediate children and stamps them. Leaf sphere rejection alone does not cancel the walk's object callbacks. D3D collects visible grids from accepted leaf links once. Client grid insertion transforms eight corners at half width, Y +/-127, half height. Descend full tree by strict positive sides, split both back then front if mixed, link and stop at first leaf on each path. This controls water sheets and attached visuals at room boundaries.
 
 **Strict evidence**  
-`D src/renderer/common/world_visibility.cpp::r_AddRenderObjects 0x3f3f0`  
-`D src/renderer/common/world_visibility.cpp::r_ProcessObject 0x3f370`  
-`D src/renderer/common/world_visibility.cpp::r_ProcessLeaf 0x3f490`  
-`R src/renderer/common/world_visibility.cpp::r_AddRenderObjects 0x24790`  
+`D src/renderer/common/tagnodes.cpp::r_AddRenderObjects 0x3f3f0`  
+`D src/renderer/common/tagnodes.cpp::r_ProcessObject 0x3f370`  
+`D src/renderer/common/tagnodes.cpp::r_ProcessLeaf 0x3f490`  
+`R src/renderer/common/tagnodes.cpp::r_AddRenderObjects 0x24790`  
 `D src/renderer/common/visit_pvs.cpp::RecurseAndCallback 0x40d20`  
 `C src/engine/objects/de_objects.cpp::obj_AddNodeObjToBsp 0x1ccd0`  
 `C src/engine/objects/de_objects.cpp::obj_AddPolyGridToLeaves 0x1c9d0`  
@@ -482,7 +482,7 @@ Draw mode 1 maps eye fractions in main BSP raw bounds at +0xE0 into SkyDef view 
 `D src/renderer/d3d/d3d_sky.cpp::r_QueueSkyClipperPoly 0x2cd60`  
 `D src/renderer/d3d/d3d_sky.cpp::r_CalcSkyExtents 0x2ce30`  
 `D src/renderer/d3d/d3d_sky.cpp::r_DrawSky 0x2e280`  
-`D src/renderer/common/world_visibility.cpp::r_VLTagPolies 0x40340`
+`D src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x40340`
 
 ## Lightmaps, lighting data and surface effects
 

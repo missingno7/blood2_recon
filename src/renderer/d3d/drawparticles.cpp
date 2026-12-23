@@ -2,6 +2,7 @@
 // and clip state and calls r_DrawParticleBatch (0xbd00 / 0xd720) for up to 128 quads at a time. 2.0 is byte-identical.
 // Shape guided by AVP2-Reconstructed (0x10008ce0 / 0x10009370) and Jupiter d3d_DrawParticles; names ours unless cited.
 // The batch function is static (register arguments, radius in ST0). The inline budget decides what stays out of line.
+// File name: the Shogo Mac build has the initializer of drawparticles.cpp right after r_DrawParticleSystem.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -27,7 +28,7 @@
 // Partial views of the scene description (the Talon SceneDesc_t tick field), the bound texture (layouts from
 // d3d_texture.cpp: 2.1 RTexture_t +0x18 points to itself, the SDK one to its cache node) and the world tree root.
 #ifdef D3D_SDK242
-// Same SDK node and texture as d3d_polygrid_queues.cpp. The particle path reads
+// Same SDK node and texture as drawpolygrid.cpp. The particle path reads
 // back the node at texture +0x18 for its width and height (node +0xc/+0xe).
 #else
 #endif

@@ -2,6 +2,7 @@
 // with the sprite texture and, if there is an environment map, a second time with coordinates from the height slopes.
 // Grids that cross a clip plane are clipped per triangle. Also compiled for soft.ren (no second pass, software
 // rasteriser). From the 2.1 and SDK 24.2a binaries; AVP2-Reconstructed was consulted for ideas only, no text kept.
+// File name: LithTech Jupiter and AVP2 have the poly grid code in drawpolygrid.cpp.
 
 #include "r_common.h"
 #include "d3d_texture_types.h"

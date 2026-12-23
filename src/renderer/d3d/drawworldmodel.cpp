@@ -1,5 +1,6 @@
 // Draw translucent queues and walk solid world-model BSPs. Private views and helper names are inferred.
 // d3d.ren 2.1 0x32d40, 0x337a0, 0x35110 and 0x35fa0.
+// File name: LithTech Jupiter and AVP2 have the world model code in drawworldmodel.cpp.
 #include "r_slots.h"
 
 static DLink g_SolidWorldModels;

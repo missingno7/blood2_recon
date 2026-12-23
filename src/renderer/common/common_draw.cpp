@@ -39,7 +39,7 @@ SceneDesc_t *g_pSceneDesc;
 WorldBsp_t *g_pWorldBsp;
 MainWorld *g_pMainWorld;
 WORD g_CurFrameCode;
-WORD g_CurObjectFrameCode; // Shared with world_visibility.cpp at retail D3D 0x52a58.
+WORD g_CurObjectFrameCode; // Shared with tagnodes.cpp at retail D3D 0x52a58.
 
 DVector g_GlobalLightColor;
 DVector g_GlobalLightDir;

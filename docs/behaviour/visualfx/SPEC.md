@@ -32,13 +32,13 @@ A non-null scale call copies XYZ verbatim, even unchanged, then in a world recom
 
 Per world draw use the visibility traversal when world bounds exist, leaf-list data is present and DrawWorld is off, otherwise the BSP prepass. Ordinary roots need mask 0x01, a handler, a fresh frame tag, type other than 7 and no sky bit 0x1000. Both scan ordinary object links backwards until the stop marker. Dispatch the parent then resolved visible untagged children once, without reapplying root sky/type filters. Grids come separately through sphere-visible leaves or all leaves in the full pass. Their type 7, visible and fresh tests omit the sky check. This prevents most duplicate drawing across leaves.
 
-`src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves (D 0x40720)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (D 0x40340)` · `src/renderer/common/world_visibility.cpp::r_DrawBSP (D 0x3f820)` · `src/renderer/common/world_visibility.cpp::r_AddRenderObjects (D 0x3f3f0)` · `src/renderer/common/world_visibility.cpp::r_ProcessObject (D 0x3f370)` · `src/renderer/common/world_visibility.cpp::r_ProcessLeaf (D 0x3f490)` · `src/renderer/common/visit_pvs.cpp::VisitPVS (D 0x40860)`
+`src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves (D 0x40720)` · `src/renderer/common/tagnodes.cpp::r_VLTagPolies (D 0x40340)` · `src/renderer/common/tagnodes.cpp::r_DrawBSP (D 0x3f820)` · `src/renderer/common/tagnodes.cpp::r_AddRenderObjects (D 0x3f3f0)` · `src/renderer/common/tagnodes.cpp::r_ProcessObject (D 0x3f370)` · `src/renderer/common/tagnodes.cpp::r_ProcessLeaf (D 0x3f490)` · `src/renderer/common/visit_pvs.cpp::VisitPVS (D 0x40860)`
 
 #### V04 · Transparency pass order
 
 D3D flushes solid models, solid world models and solid grids. Next come translucent models, particles, translucent grids, lines, translucent world models and sprites. DrawSprites, DrawParticles, DrawPolyGrids and DrawLineSystems gate their respective submissions. Each of these four queues inserts just after the head and drains next first, reversing submission within a list. No common depth sort. Smoke, water, streaks and flashes therefore cover one another in a fixed sequence.
 
-`src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessSprite (D 0x305b0)` · `src/renderer/d3d/d3d_particles.cpp::r_ProcessParticles (D 0x29f70)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/common/drawsprite.cpp::d3d_DrawSprites (D 0x30630)` · `src/renderer/d3d/d3d_particles.cpp::r_DrawTranslucentParticles (D 0x2a0b0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawSolidPolyGrids (D 0x2a2f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawTranslucentPolyGrids (D 0x2cc90)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems (D 0x24830)`
+`src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessSprite (D 0x305b0)` · `src/renderer/d3d/d3d_particles.cpp::r_ProcessParticles (D 0x29f70)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/common/drawsprite.cpp::d3d_DrawSprites (D 0x30630)` · `src/renderer/d3d/d3d_particles.cpp::r_DrawTranslucentParticles (D 0x2a0b0)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawSolidPolyGrids (D 0x2a2f0)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawTranslucentPolyGrids (D 0x2cc90)` · `src/renderer/d3d/drawlinesystem.cpp::r_DrawLineSystems (D 0x24830)`
 
 #### V05 · Ordinary translucent blending
 
@@ -94,7 +94,7 @@ For ordinary positive scales the unmodified billboard faces the camera, with cam
 
 Require animation, frame and texture. Radius is max(sx,sy)×362.038666 (client sqrt(256²+256²)), independent of frame dimensions and glow. Start mask 0x3f, reject any distance &lt; -radius and clear that plane only above +radius. Billboard center Z&lt;=7 rejects the entire card. Rotatable cards use polygon clipping. Process active planes in near, left, top, right, bottom, far order. Polygon clipping includes the Z limits but excludes side equality. A bind failure skips either. Both use UV endpoints 2 and dimension-2 times the texture UV scale on each axis, even for tiny frames. The inset changes halos and decal borders.
 
-`src/engine/objects/objectmgr.cpp::SpriteGetRadius (C 0x41a60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_GetSphereClipMask (D 0x2a1c0)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
+`src/engine/objects/objectmgr.cpp::SpriteGetRadius (C 0x41a60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/drawpolygrid.cpp::r_GetSphereClipMask (D 0x2a1c0)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
 
 #### S05 · Glow, bias and no-Z
 
@@ -168,19 +168,19 @@ Ordinary local min/max start at zero and grow without resetting. Save center and
 
 Transform each local center by view×object including scale and rotation. Require near&lt;Z&lt;far and -Z&lt;X,Y&lt;Z in FOV-scaled view space, all strict. Project the center then use the same pixel half-size on X and Y, reciprocal W times (stored particleRadius×Fx×integer viewport width). Scale moves centers without multiplying that size. Clip left, top, right, bottom to inclusive screen bounds, remapping UV linearly from the remaining interval. A center beyond an edge disappears even if the square overlaps.
 
-`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrustrum2 (D 0x13e00)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
+`src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrustrum2 (D 0x13e00)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
 
 #### P10 · Particle order, tint and untextured draws
 
 Walk first to next in spawn order, 128 at a time then remainder. Emit two triangles 012,023 per survivor. Use the same two-texel inset as sprites. Failed binding clears texture and uses zero UVs but still submits. Each RGB field is RoundFloatToInt((systemByte×(globalScale/255))×particleChannel), packed without a clamp, using byte-range particle floats. Alpha is system byte for every quad. No per-particle depth sort, fade or lighting lookup. Overlapping colored smoke depends on spawn order.
 
-`src/renderer/d3d/d3d_particles.cpp::r_ParticlePreFrame (D 0x29e70)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
+`src/renderer/d3d/d3d_particles.cpp::r_ParticlePreFrame (D 0x29e70)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)`
 
 #### P11 · Shadow flag output
 
 PS_SHADOWS=2 triggers a second query down 200 units from the system after the normal pass. On a hit it forms a plane projection, zeros RGB scales and requests mode 2 with radius 1. The matched batch emits vertices only for mode 1, so mode 2 produces no indexed shadow draw. The normal system remains visible.
 
-`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (D 0xc390)`
+`src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (D 0xc390)`
 
 ### Poly grids
 
@@ -188,37 +188,37 @@ PS_SHADOWS=2 triggers a second query down 200 units from the system after the no
 
 Start empty. Setup frees old data and indices before rejecting width or height &lt;2 or product >65000. Allocate W×H zero bytes and 16-bit indices. For each row-major cell with upper-left i emit (i+W+1,i+1,i), then (i+W,i+W+1,i) unless half-triangles. GetInfo returns live bytes, dimensions and palette, requiring all outputs. Unclipped draw uses the stored index count. Forced/partial clipping assumes two triangles per cell, draws clipped fans immediately and batches inside indices afterward. That loop exceeds the half-grid count, so its excess output is unspecified.
 
-`src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/engine/client/clientde_impl.cpp::ci_SetupPolyGrid (C 0xa550)` · `src/engine/effects/polygrid.cpp::pg_Init (C 0x43b80)` · `src/engine/effects/polygrid.cpp::pg_Term (C 0x43cd0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridInfo (C 0xa850)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawmodel.cpp::r_GetTriClipStatus (D 0x8610)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
+`src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/engine/client/clientde_impl.cpp::ci_SetupPolyGrid (C 0xa550)` · `src/engine/effects/polygrid.cpp::pg_Init (C 0x43b80)` · `src/engine/effects/polygrid.cpp::pg_Term (C 0x43cd0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridInfo (C 0xa850)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawmodel.cpp::r_GetTriClipStatus (D 0x8610)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
 
 #### G02 · Fit and vertex positions
 
 Fit requires a grid and min/max. Center=min+(max-min)×0.5. The optional scale components are (max-center) divided by (W×0.5,127,H×0.5). At draw center X,Z at (W-1)/2,(H-1)/2 and use scales sx×(W+1)/W and sz×(H+1)/H before object rotation and translation. Signed byte Y uses sy. Unsigned mask 0x02 subtracts 128 before scaling. A fitted square spans only 1-1/W² of its target width. Small water patches show the largest difference.
 
-`src/engine/client/clientde_impl.cpp::ci_FitPolyGrid (C 0xa8e0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
+`src/engine/client/clientde_impl.cpp::ci_FitPolyGrid (C 0xa8e0)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
 
 #### G03 · Grid membership and feedback
 
 Client radius is 1+length((W>>1)×sx,128×sy,(H>>1)×sz). Leaf links use all eight transformed corners at ±(W×0.5,127,H×0.5), positive plane distance to side 1, equality to 0, straddlers to both. D3D requires data and tests a sphere with floating half counts and 128 Y, plus 1. After texture setup it sets bit 29. At nonzero integer ms, snapshot and clear bits 29 and 4. If old bit 29 or UPDATEUNSEEN (0x08) was set, set WASDRAWN (0x10) and advance any SPR. A culled grid can pause without changing its game-owned heights.
 
-`src/engine/objects/objectmgr.cpp::PGGetRadius (C 0x41d30)` · `src/engine/objects/de_objects.cpp::obj_AddPolyGridToLeaves (C 0x1c9d0)` · `src/engine/objects/de_objects.cpp::obj_RecurseAndAddObjectToLeaves (C 0x1c840)` · `src/engine/objects/de_objects.cpp::obj_RemovePolyGridFromLeaves (C 0x1cc70)` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation (C 0x272a0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/engine/client/C_Util.cpp::cm_UpdatePolyGrids (C 0x1c50)` · `src/engine/objects/de_objects.cpp::obj_AddNodeObjToBsp (C 0x1ccd0)` · `src/engine/effects/sprite.cpp::spr_UpdateTracker (C 0x63ca0)`
+`src/engine/objects/objectmgr.cpp::PGGetRadius (C 0x41d30)` · `src/engine/objects/de_objects.cpp::obj_AddPolyGridToLeaves (C 0x1c9d0)` · `src/engine/objects/de_objects.cpp::obj_RecurseAndAddObjectToLeaves (C 0x1c840)` · `src/engine/objects/de_objects.cpp::obj_RemovePolyGridFromLeaves (C 0x1cc70)` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation (C 0x272a0)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/engine/client/C_Util.cpp::cm_UpdatePolyGrids (C 0x1c50)` · `src/engine/objects/de_objects.cpp::obj_AddNodeObjToBsp (C 0x1ccd0)` · `src/engine/effects/sprite.cpp::spr_UpdateTracker (C 0x63ca0)`
 
 #### G04 · Grid texture coordinates
 
 Texture assignment loads an SPR and initializes its tracker. Pan defaults to 0 and scale to 1. Set stores floats verbatim, get requires four outputs. Missing frame or bind disables texture without suppressing geometry. Given per-texel U scale T, U=(column+T×xPan)×((T/xScale)×sx×(W/(W-1))). Use row, V scale, yPan, yScale, sz and H for V. No modulo or zero-scale guard. Panning and stretching change with texture size.
 
-`src/engine/client/clientde_impl.cpp::ci_SetPolyGridTexture (C 0xa580)` · `src/engine/client/clientde_impl.cpp::ci_SetPolyGridTextureInfo (C 0xa7e0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridTextureInfo (C 0xa700)` · `src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_SetupVertexPosU (D 0x2c850)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_SetupVertexPos (D 0x2c990)`
+`src/engine/client/clientde_impl.cpp::ci_SetPolyGridTexture (C 0xa580)` · `src/engine/client/clientde_impl.cpp::ci_SetPolyGridTextureInfo (C 0xa7e0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridTextureInfo (C 0xa700)` · `src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawpolygrid.cpp::r_SetupVertexPosU (D 0x2c850)` · `src/renderer/d3d/drawpolygrid.cpp::r_SetupVertexPos (D 0x2c990)`
 
 #### G05 · Grid palette and opacity
 
 Choose the solid list exactly at object A=255, regardless of palette opacity. Use palette index signed height+128 or raw unsigned byte. Map each RGB byte through its channel table, ignoring object RGB. Cast (object A×(1/255))×palette A to byte. When any global scale changes by >0.001 from the saved scale, rebuild all three tables from accumulator 0, storing accumulator>>16 before each addition of uint(scale×65536). The saved scale is then updated. This controls opaque water depth and the height gradient.
 
-`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_SetupVertexPosU (D 0x2c850)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_SetupVertexPos (D 0x2c990)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
+`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessPolyGrid (D 0x2a270)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawpolygrid.cpp::r_SetupVertexPosU (D 0x2c850)` · `src/renderer/d3d/drawpolygrid.cpp::r_SetupVertexPos (D 0x2c990)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
 
 #### G06 · Grid environment map
 
 Set a separate shared texture or clear it on null. Missing named map returns NOTFOUND. Skip the base draw for ENVIRONMENTMAPONLY (0x20). On successful environment bind run one additional pass, even if the base was suppressed. Interior vertices alone replace UVs with (0.5,0.5)+(a,b)/sqrt(a²+b²), a=current+left, b=current+above, using signed bytes even in unsigned mode. Border keeps base UVs. No zero-vector guard. Map-only with no map draws nothing.
 
-`src/engine/client/clientde_impl.cpp::ci_SetPolyGridEnvMap (C 0xa620)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_SetPGEnvMapCoords (D 0x2cad0)`
+`src/engine/client/clientde_impl.cpp::ci_SetPolyGridEnvMap (C 0xa620)` · `src/renderer/d3d/drawpolygrid.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawpolygrid.cpp::r_SetPGEnvMapCoords (D 0x2cad0)`
 
 ### Line systems
 
@@ -232,7 +232,7 @@ An empty circular list starts with zero min/max, center, radius and dirty bit. A
 
 Unbind stage 0 if bound and turn configured fog off for the line pass, restoring fog afterward. In list order transform endpoints by view×object. Round each endpoint RGB×255 and endpoint A×object alpha byte. Neither object RGB nor global scale enters this calculation. Clip near, left, top, right, bottom, far (inclusive Z bounds, strict -Z&lt;X,Y&lt;Z), rejecting two outside and replacing a crossing endpoint with interpolated attributes. Project both and emit an untextured line list pair. Color gradients survive clipping.
 
-`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems (D 0x24830)` · `src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystem (D 0x24930)` · `src/renderer/d3d/d3d_model_debug_bounds.cpp::ours_ClipLineSegment (D 0x26120)` · `src/renderer/d3d/d3d_line_systems.cpp::TLVertex::ClipExtra (D 0x246a0)` · `src/renderer/common/project_screen.cpp::ProjectVertexToScreen (D 0xaaf0)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
+`src/renderer/d3d/d3d_objectqueues.cpp::d3d_ProcessLineSystem (D 0x247c0)` · `src/renderer/d3d/drawlinesystem.cpp::r_DrawLineSystems (D 0x24830)` · `src/renderer/d3d/drawlinesystem.cpp::r_DrawLineSystem (D 0x24930)` · `src/renderer/d3d/d3d_model_debug_bounds.cpp::ours_ClipLineSegment (D 0x26120)` · `src/renderer/d3d/drawlinesystem.cpp::TLVertex::ClipExtra (D 0x246a0)` · `src/renderer/common/project_screen.cpp::ProjectVertexToScreen (D 0xaaf0)` · `src/renderer/common/transform.cpp::d3d_SetupTransformation (D 0xad10)`
 
 ### Lights and global color
 
@@ -246,7 +246,7 @@ A new light starts black, opaque, radius 100 world units. The RGB setter delegat
 
 Reset the object light count each D3D frame. DynamicLightWorld off or FOGLIGHT 0x80 returns before both paths. Unless ONLYLIGHTWORLD 0x20, append to the object array while count&lt;40. Still traverse the world BSP when full or world-only. Outside ±radius visit just the corresponding side. Within, reject polygon AABB gaps >radius or, with bit 0x40, plane distance &lt;0.01. Prepend the light link on success and visit side 0 before 1. This governs crowded light scenes and backfaces.
 
-`src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)` · `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (D 0x241d0)`
+`src/renderer/common/common_draw.cpp::r_InitFrame (D 0x135c0)` · `src/renderer/d3d/drawlight.cpp::r_ProcessLight (D 0x241d0)`
 
 #### L03 · Signed object falloff
 
@@ -258,7 +258,7 @@ Start at zero. With DynamicLight enabled, for each admitted light test squared d
 
 For each linked light start at lightmap origin minus light position. U,V steps are axis×(inverse length×20×inverse length). Advance squared distances by first and second differences, resetting the column step per row. For d²>=r² copy the source. Inside, FastLight or bit 0x10 overwrites with light RGB565. Otherwise index trunc((1-d²×(1/r²))×63) into a 64-entry table of int(min(1,LightSaturate×(i/63))×65536). Add the signed high 32 bits of table value times ((2×C-255)×65536) to each unpacked 565 channel (R,B shifted left 3, G left 2). Lookup at 255+sum in the bank of 256 zeros, 0…255, then 256 whites. Repack 565 before the next light. This shapes hard pools and colored shadows.
 
-`src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (D 0x241d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData (D 0x361f0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitClampTable (D 0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (D 0x369d0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
+`src/renderer/d3d/drawlight.cpp::r_ProcessLight (D 0x241d0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_LightData (D 0x361f0)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitClampTable (D 0x36970)` · `src/renderer/d3d/d3d_dynamic_lightmap.cpp::r_InitSaturateTable (D 0x369d0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (D 0x19970)`
 
 #### L05 · Global modulation
 

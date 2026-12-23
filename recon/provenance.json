@@ -6652,7 +6652,7 @@
    "phase10_note": "Binary-guided camera transform r_TransformFlatClipVertex (provisional OURS name), strict B2 D3D 0x3b010 and soft 0x12aa0; ordinary released matrix_ops.h MatVMul_InPlace body. SDK copies unproven.",
    "notes_2026_10_14": "Body moved unchanged to a shared header (lt1_project_vertex.h) and emitted out of line here; objects byte-identical in all images."
   },
-  "src/renderer/common/world_visibility.cpp": {
+  "src/renderer/common/tagnodes.cpp": {
    "origin": "mixed",
    "evidence": "Binary-guided renderer reconstruction and retained strict callbacks; TU-local queue Insert specialization adapts released StdLith source to the binary-observed renderer revision",
    "proofs": [
@@ -22373,7 +22373,7 @@
     }
    ]
   },
-  "src/renderer/d3d/d3d_world_dispatch.cpp": {
+  "src/renderer/d3d/lm_singlepass.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": null,
@@ -22941,7 +22941,7 @@
     "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images; every4751 starting row field retained, plus all protected not-linked/ignored/vtable/binding/conflict facts."
    }
   },
-  "src/renderer/d3d/d3d_worldmodel_queues.cpp": {
+  "src/renderer/d3d/drawworldmodel.cpp": {
    "origin": "binary-guided own with normal Jupiter seed-derived clipping blocks",
    "classification": "BINARY_DECOMPILED",
    "base": null,
@@ -23084,7 +23084,7 @@
    },
    "notes_2026_10_13": "Native sky-object unit recovered: ours_DrawSkyWorldPoly (from d3d_sky_world.cpp, retired) and ours_DrawSkyObjects are one -Qip object (the poly has a stub and register arguments because its one caller is in the unit; SDK 24.2a has the same pair). Compile order poly, MatVMul_H copy 0x1b940, objects follows the measured ICL rule (a callee called from a loop of the caller compiles after it, before it when the loop is in an inlined helper): the back-to-front BSP walk is an inline helper taking the object. .data1 0x10057de0..0x10057e2f in compile order: the discarded d3d_ApplyGouraudPolyLights copy (an external inline function, now d3d_gouraud_lights.h), the clipper copies, poly, MatVMul_H, objects; native has 4 more bytes between the clippers and the poly (unexplained). ours_DrawSkyObjects rewritten from the B2 body (object types compared 2, 7, 3; translucency predicate for world models; polygrid opaque test != 255; reinterpret-loaded fog floats). B2 poly rewritten (0.99 in scratch; residues: rotated d3d_ClipPolygon local slots and the count load after the lights call). SDK keeps the earlier poly; the objects body is shared (SDK comparator 0.39 -> 0.88)."
   },
-  "src/renderer/d3d/d3d_polygrid_queues.cpp": {
+  "src/renderer/d3d/drawpolygrid.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": null,
@@ -24010,7 +24010,7 @@
    },
    "notes_2026_10_14": "B2 unit is -O2 (manifest cflags corrected from the -O1 guess; native 0x28370 passes arguments through the outgoing area). 0x26120 is the out-of-line copy of the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h; manifest name updated); the edge helper 0x28370 is a static inline function whose copy calls the transform, the clipper and the projection out of line (field-wise vector copies, D3DDP_DONOTCLIP). The SDK build keeps the earlier plane-loop clipper. The bounds body 0x269b0 is unchanged and unproven."
   },
-  "src/renderer/d3d/d3d_line_systems.cpp": {
+  "src/renderer/d3d/drawlinesystem.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": {
@@ -24447,7 +24447,7 @@
     "last_publication": "recon/results/20261008T012828573593Z-worker-255b831ee9ac.json"
    }
   },
-  "src/renderer/d3d/d3d_particle_driver.cpp": {
+  "src/renderer/d3d/drawparticles.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": {
@@ -24552,7 +24552,7 @@
    ],
    "active_native_bytes_b2": 359
   },
-  "src/renderer/d3d/d3d_world_light_add.cpp": {
+  "src/renderer/d3d/drawlight.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": {

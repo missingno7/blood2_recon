@@ -463,9 +463,9 @@ Client render initialization binds r_ProcessAttachment. During visibility traver
 
 - `src/engine/rendering/render.cpp::r_InitRenderStruct C 0x44e50`
 - `src/engine/rendering/render.cpp::r_ProcessAttachment C 0x44450`
-- `src/renderer/common/world_visibility.cpp::r_ProcessObject D 0x3f370, F 0x246f0, R 0x34ec0, W 0x20f30`
-- `src/renderer/common/world_visibility.cpp::r_DrawBSP D 0x3f820, R 0x35350`
-- `src/renderer/common/world_visibility.cpp::r_VLTagPolies D 0x40340, F 0x24980, R 0x35f20, W 0x211d0`
+- `src/renderer/common/tagnodes.cpp::r_ProcessObject D 0x3f370, F 0x246f0, R 0x34ec0, W 0x20f30`
+- `src/renderer/common/tagnodes.cpp::r_DrawBSP D 0x3f820, R 0x35350`
+- `src/renderer/common/tagnodes.cpp::r_VLTagPolies D 0x40340, F 0x24980, R 0x35f20, W 0x211d0`
 
 ## Animation dimensions and collision
 

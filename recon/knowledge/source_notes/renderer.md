@@ -150,7 +150,7 @@ Lines 1–1
 // BINARY_GUIDED, B2 d3d.ren 2.1 RVA 0x0fde0 (strict in B2 and SDK 24.2a since 2026-10-09).
 ```
 
-## src/renderer/common/world_visibility.cpp
+## src/renderer/common/tagnodes.cpp
 
 Lines 8–11
 
@@ -550,7 +550,7 @@ Lines 32–33
 // argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
 ```
 
-## src/renderer/d3d/d3d_polygrid_queues.cpp
+## src/renderer/d3d/drawpolygrid.cpp
 
 Lines 366–366
 
@@ -630,7 +630,7 @@ Lines 1–5
 // Function and descriptive field labels are OURS. Names and TU boundary are OURS; algorithms measured from the oracle.
 ```
 
-## src/renderer/d3d/d3d_worldmodel_queues.cpp
+## src/renderer/d3d/drawworldmodel.cpp
 
 Lines 1–7
 

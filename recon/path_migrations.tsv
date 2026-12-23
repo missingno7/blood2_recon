@@ -334,7 +334,7 @@ recon/renderer/common/soft_bsp_segment_query.cpp	src/renderer/common/soft_bsp_se
 recon/renderer/common/transform.cpp	src/renderer/common/transform.cpp	2026-12-21
 recon/renderer/common/visit_pvs.cpp	src/renderer/common/visit_pvs.cpp	2026-12-21
 recon/renderer/common/w_get_light_val.cpp	src/renderer/common/w_get_light_val.cpp	2026-12-21
-recon/renderer/common/world_visibility.cpp	src/renderer/common/world_visibility.cpp	2026-12-21
+recon/renderer/common/world_visibility.cpp	src/renderer/common/tagnodes.cpp	2026-12-21
 recon/renderer/corrections/22de1c587bff640e4dbf9032c4903273bc8280986709dff3f4a9bb3fe4f31f6d.json	recon/corrections/renderer/22de1c587bff640e4dbf9032c4903273bc8280986709dff3f4a9bb3fe4f31f6d.json	2026-12-21
 recon/renderer/corrections/28288283e06086812f4c38a3c7189da92ec51d2c230940b639d9e03a9c0d0890.json	recon/corrections/renderer/28288283e06086812f4c38a3c7189da92ec51d2c230940b639d9e03a9c0d0890.json	2026-12-21
 recon/renderer/corrections/5dc9d7804259b99b34bd5ab4daf3b6263ddf3d509c0a8b51768e279c73dba902.json	recon/corrections/renderer/5dc9d7804259b99b34bd5ab4daf3b6263ddf3d509c0a8b51768e279c73dba902.json	2026-12-21
@@ -355,7 +355,7 @@ recon/renderer/d3d/d3d_globals.cpp	src/renderer/d3d/d3d_globals.cpp	2026-12-21
 recon/renderer/d3d/d3d_init.cpp	src/renderer/d3d/d3d_init.cpp	2026-12-21
 recon/renderer/d3d/d3d_lightadd.cpp	src/renderer/d3d/d3d_lightadd.cpp	2026-12-21
 recon/renderer/d3d/d3d_lightmap_pages.cpp	src/renderer/d3d/d3d_lightmap_pages.cpp	2026-12-21
-recon/renderer/d3d/d3d_line_systems.cpp	src/renderer/d3d/d3d_line_systems.cpp	2026-12-21
+recon/renderer/d3d/d3d_line_systems.cpp	src/renderer/d3d/drawlinesystem.cpp	2026-12-21
 recon/renderer/d3d/d3d_list_device_caps.cpp	src/renderer/d3d/d3d_list_device_caps.cpp	2026-12-21
 recon/renderer/d3d/d3d_model_backend.cpp	src/renderer/d3d/d3d_model_backend.cpp	2026-12-21
 recon/renderer/d3d/d3d_model_callbacks.cpp	src/renderer/d3d/d3d_model_callbacks.cpp	2026-12-21
@@ -371,9 +371,9 @@ recon/renderer/d3d/d3d_model_shadow_no_clip.cpp	src/renderer/d3d/d3d_model_shado
 recon/renderer/d3d/d3d_objectqueues.cpp	src/renderer/d3d/d3d_objectqueues.cpp	2026-12-21
 recon/renderer/d3d/d3d_optimizedsurface.cpp	src/renderer/d3d/d3d_optimizedsurface.cpp	2026-12-21
 recon/renderer/d3d/d3d_panning_sky.cpp	src/renderer/d3d/d3d_panning_sky.cpp	2026-12-21
-recon/renderer/d3d/d3d_particle_driver.cpp	src/renderer/d3d/d3d_particle_driver.cpp	2026-12-21
+recon/renderer/d3d/d3d_particle_driver.cpp	src/renderer/d3d/drawparticles.cpp	2026-12-21
 recon/renderer/d3d/d3d_particles.cpp	src/renderer/d3d/d3d_particles.cpp	2026-12-21
-recon/renderer/d3d/d3d_polygrid_queues.cpp	src/renderer/d3d/d3d_polygrid_queues.cpp	2026-12-21
+recon/renderer/d3d/d3d_polygrid_queues.cpp	src/renderer/d3d/drawpolygrid.cpp	2026-12-21
 recon/renderer/d3d/d3d_quat_convert.cpp	src/renderer/d3d/d3d_quat_convert.cpp	2026-12-21
 recon/renderer/d3d/d3d_renderer_tables.cpp	src/renderer/d3d/d3d_renderer_tables.cpp	2026-12-21
 recon/renderer/d3d/d3d_sky.cpp	src/renderer/d3d/d3d_sky.cpp	2026-12-21
@@ -383,13 +383,13 @@ recon/renderer/d3d/d3d_texture.cpp	src/renderer/d3d/d3d_texture.cpp	2026-12-21
 recon/renderer/d3d/d3d_texture_format_storage.cpp	src/renderer/d3d/d3d_texture_format_storage.cpp	2026-12-21
 recon/renderer/d3d/d3d_translucent_world_tree.cpp	src/renderer/d3d/d3d_translucent_world_tree.cpp	2026-12-21
 recon/renderer/d3d/d3d_world_cached.cpp	src/renderer/d3d/d3d_world_cached.cpp	2026-12-21
-recon/renderer/d3d/d3d_world_dispatch.cpp	src/renderer/d3d/d3d_world_dispatch.cpp	2026-12-21
+recon/renderer/d3d/d3d_world_dispatch.cpp	src/renderer/d3d/lm_singlepass.cpp	2026-12-21
 recon/renderer/d3d/d3d_world_gouraud.cpp	src/renderer/d3d/d3d_world_gouraud.cpp	2026-12-21
-recon/renderer/d3d/d3d_world_light_add.cpp	src/renderer/d3d/d3d_world_light_add.cpp	2026-12-21
+recon/renderer/d3d/d3d_world_light_add.cpp	src/renderer/d3d/drawlight.cpp	2026-12-21
 recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	2026-12-21
 recon/renderer/d3d/d3d_world_material.cpp	src/renderer/d3d/d3d_world_material.cpp	2026-12-21
 recon/renderer/d3d/d3d_world_visibility_storage.cpp	src/renderer/d3d/d3d_world_visibility_storage.cpp	2026-12-21
-recon/renderer/d3d/d3d_worldmodel_queues.cpp	src/renderer/d3d/d3d_worldmodel_queues.cpp	2026-12-21
+recon/renderer/d3d/d3d_worldmodel_queues.cpp	src/renderer/d3d/drawworldmodel.cpp	2026-12-21
 recon/renderer/d3d/d3d_worldpoly_singlepass.cpp	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	2026-12-21
 recon/renderer/include/bdefs.h	src/renderer/common/bdefs.h	2026-12-21
 recon/renderer/include/d3d_clipper.h	src/renderer/d3d/d3d_clipper.h	2026-12-21

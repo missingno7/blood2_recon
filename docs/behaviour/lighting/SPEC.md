@@ -86,25 +86,25 @@ For a present RGB565 source on a matching device, copy pitched rows of width WOR
 
 At device init require ZERO source and SRCCOLOR destination blend support plus an available lightmap format. Both stages start at 0. Force1Pass (0) requires successful two-stage validation and more than one simultaneous texture, else use dual pass. Special-card checks can disable lightmapping and shadows for Permedia2, or set the no-fullbrites selector and disable shadows for PowerVR. For the ordinary queued world, skip invisible 0x04, use flat without a texture, otherwise prefer 0x80 lightmap, then 0x8000 panning, else Gouraud. ShowFillInfo precedes DrawFlat, otherwise LightMap off (default on), no capability or no BSP data routes both special paths to Gouraud. Backside mode also redirects both, absent cloud redirects panning. Solid world models compose their transform into the view and run normal world passes with front plane distance >0.0001. The translucent tree uses lit Gouraud vertices. Drain panning, lightmaps, Gouraud, flat in order. This changes brightness on doors and fallback geometry.
 
-`src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)` · `src/renderer/d3d/d3d_texture.cpp::r_InitTextureManager (0x225c0)` · `src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::d3d_DrawSolidWorldModels (0x35110)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards (0x1cd60)`
+`src/renderer/d3d/d3d_init.cpp::r_PreInitializeDevice (0x1d210)` · `src/renderer/d3d/d3d_texture.cpp::r_InitTextureManager (0x225c0)` · `src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/common/tagnodes.cpp::r_VLTagPolies (0x40340)` · `src/renderer/d3d/drawworldmodel.cpp::d3d_DrawSolidWorldModels (0x35110)` · `src/renderer/d3d/drawworldmodel.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_init.cpp::d3d_CheckSpecialCards (0x1cd60)`
 
 ### W11 · Register lights once per rendered scene
 
 Reset the object light count and lit-poly head each scene. Type 4 reaches the light handler through visibility dispatch (renderer table at 0x4e9a0). With world bounds, leaf-list data and DrawAll off, use block visibility. Otherwise use the BSP prepass. Ordinary collection requires visible bit 1, a different object frame code, a handler, type other than 7 and bit 0x1000 clear. Visible, untagged attachments follow their parent. Tag code is the low WORD of frame ticks. Explicit object-list draws dispatch non-null valid entries directly. DynamicLight (1) off or light flag 0x80 rejects the entire light. Otherwise append the first 40 without 0x20 in encounter order to the model/sprite list **before** testing BSP overlap. Later lights and 0x20 still affect world polygons. Clear recorded polygon links after object draws and screen add. Light selection can change with visibility or traversal order.
 
-`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/common/world_visibility.cpp::r_TagVisibleLeaves (0x40720)` · `src/renderer/common/world_visibility.cpp::r_VLTagPolies (0x40340)` · `src/renderer/common/world_visibility.cpp::r_AddRenderObjects (0x3f3f0)` · `src/renderer/common/world_visibility.cpp::r_DrawBSP (0x3f820)` · `src/renderer/common/world_visibility.cpp::r_ProcessObject (0x3f370)` · `src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_InitLitPolyList (0x135b0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
+`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves (0x40720)` · `src/renderer/common/tagnodes.cpp::r_VLTagPolies (0x40340)` · `src/renderer/common/tagnodes.cpp::r_AddRenderObjects (0x3f3f0)` · `src/renderer/common/tagnodes.cpp::r_DrawBSP (0x3f820)` · `src/renderer/common/tagnodes.cpp::r_ProcessObject (0x3f370)` · `src/renderer/d3d/drawlight.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_InitLitPolyList (0x135b0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
 
 ### W14 · Respect light exclusion flags
 
 For the ordinary light handler, 0x80 excludes both targets, 0x20 only the object list. This classification alone determines whether a world-only light may reach a model. W11 and W13 cover the remaining conditions.
 
-`src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (0x241d0)`
+`src/renderer/d3d/drawlight.cpp::r_ProcessLight (0x241d0)`
 
 ### W13 · Link world polygons in reverse order
 
 For each accepted W11 light walk the current world draw root, skipping terminal flags &3. Compute `q=((nx*x+ny*y)+nz*z)−planeDist`. Below −r visit only side 0, above r only side 1. Otherwise test this polygon and traverse 0 then 1 (1000-entry pending stack). Form vertex bounds from ±100000 sentinels. Reject any axis gap >r or flag 0x40 with q<0.01. No ray occlusion or nearest-light sort. On first link try to prepend a cleanup record, then independently allocate and prepend a light link. Successful links therefore run newest first. Edge grazing can link a light that hits no texel. This walk does not perform a separate transformed BSP search per moving prop.
 
-`src/renderer/d3d/d3d_world_light_add.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
+`src/renderer/d3d/drawlight.cpp::r_ProcessLight (0x241d0)` · `src/renderer/common/common_draw.cpp::r_ClearLitPolyList (0x134c0)`
 
 ### W6 · Gate dynamic uploads and fall back
 
@@ -128,25 +128,25 @@ Before r_InitFrame refreshes cvars, on first render or changed LightSaturate (1)
 
 Per Gouraud draw seed the vertex RGB through the frame byte maps (P2), alpha 255 on the ordinary world path. Before projection and clipping, for each link skip absolute plane distance ≥r. Iterate the polygon’s own vertex count, ignoring the helper count argument. At d²<r² add `trunc((1−sqrt(d²)*(1/r))*(2*C−255))` and clamp each channel to 0..255 after each link. No 0.7 or hard replacement here. Panning and translucent world geometry use this family too. A small light inside a large triangle can miss every vertex.
 
-`src/renderer/d3d/drawgouraudpoly.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ApplyGouraudPolyLights (0x9000)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)` · `src/renderer/d3d/d3d_worldmodel_queues.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)`
+`src/renderer/d3d/drawgouraudpoly.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ApplyGouraudPolyLights (0x9000)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)` · `src/renderer/d3d/drawworldmodel.cpp::r_RecurseAndDrawWM (0x337a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)`
 
 ### W10 · Pan a cloud texture across lit surfaces
 
 For 0x8000 surfaces with a cloud texture, per draw use `(worldX+offsetX)*(stageUScale/scaleX)` and corresponding Z/V. Apply frame-scaled vertex light and linked Gouraud additions. Dual pass draws the cloud first then queues the base in the lightmap batches. Single pass defers panning polygons, binds cloud on the lightmap stage and uses these coordinates alongside base UVs. The moving pattern can cross otherwise static terrain.
 
-`src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/drawpanningskypoly.cpp::r_DrawPanningSkyPolies (0x9430)` · `src/renderer/d3d/drawpanningskypoly.cpp::r_DrawPanningSkyPoly (0x95a0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_InitSkyPanInfo (0xabc0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)`
+`src/renderer/d3d/d3d_draw.cpp::r_SetPolyFunctions (0x19110)` · `src/renderer/d3d/drawpanningskypoly.cpp::r_DrawPanningSkyPolies (0x9430)` · `src/renderer/d3d/drawpanningskypoly.cpp::r_DrawPanningSkyPoly (0x95a0)` · `src/renderer/d3d/lm_singlepass.cpp::r_InitSkyPanInfo (0xabc0)` · `src/renderer/d3d/lm_singlepass.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTPanningSkyPoly (0x3c3f0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_ApplyWorldPolyLights (0x378d0)`
 
 ### W5 · Composite lightmaps in the selected order
 
 Dual pass draws the lightmap fan first with packed frame scale, queues its geometry, then draws white-diffuse base texture batches. For ordinary textures the blend factors are ZERO,SRCCOLOR with Saturate=0 or DESTCOLOR,SRCCOLOR with Saturate nonzero. Thus for incoming base B and stored destination D the ideal RGB is `B*D` or `2*B*D` before target clamping. D has already passed through device fog and framebuffer precision. LightmapsOnly drops queued textures. The batch flush restores alpha enable, leaving factor state. Single pass instead modulates stage 0 base by diffuse, then stage 1 lightmap by current, or selects stage 1 alone for LightmapsOnly. No Saturate doubling here. Disable stage 1 and restore stage 0 modulation afterwards. W12 covers fullbrights.
 
-`src/renderer/d3d/lm_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/lm_dualpass.cpp::CopyLightmapVertices (0xc740)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawDualLMPolies (0xfb40)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolyList (0xe680)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_SetSinglePassLMStates (0x3e0a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawLMPoly (0x37b60)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_UnsetSinglePassLMStates (0x3e190)`
+`src/renderer/d3d/lm_dualpass.cpp::r_DrawLMDualPass (0xcb80)` · `src/renderer/d3d/lm_dualpass.cpp::CopyLightmapVertices (0xc740)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawDualLMPolies (0xfb40)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolyList (0xe680)` · `src/renderer/d3d/lm_singlepass.cpp::r_SetSinglePassLMStates (0x3e0a0)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawLMPoly (0x37b60)` · `src/renderer/d3d/lm_singlepass.cpp::r_UnsetSinglePassLMStates (0x3e190)`
 
 ### W12 · Draw world fullbrights
 
 Fullbrite comes from the bound texture (P4). Dual-pass batches defer these textures, then use SRCALPHA,SRCCOLOR instead of the ordinary W5 factors, i.e. `B*alpha + D*B`. Single pass keeps successful or deferred fullbrite queues and replays base fans with packed scale, alpha blending enabled and stage 1 disabled, then restores the stage and disables blending. In normal Gouraud draws with alpha support, set SRCALPHA,ONE, draw lit, turn enabled fog off, redraw white diffuse with blending, turn blending off and restore fog. No Gouraud replay in backside mode. InvertHack (0) selects MODULATEALPHA_ADDCOLOR around Gouraud and leaves SELECTARG1. These paths make individual texels shine in the dark.
 
-`src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_SetGouraudStates (0x240e0)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_UnsetGouraudStates (0x24130)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/d3d_world_dispatch.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTFullbrite (0x3b0a0)` · `src/renderer/d3d/d3d_texture.cpp::r_IsFullbriteTexture (0x22400)`
+`src/renderer/d3d/d3d_draw.cpp::r_StartDrawWorld (0x196e0)` · `src/renderer/d3d/d3d_draw.cpp::r_EndDrawWorld (0x19760)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_SetGouraudStates (0x240e0)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_UnsetGouraudStates (0x24130)` · `src/renderer/d3d/drawgouraudpoly.cpp::r_ReallyDrawGouraudPoly (0x22ae0)` · `src/renderer/d3d/lm_dualpass.cpp::r_DrawOverlayPolies (0xe2b0)` · `src/renderer/d3d/lm_singlepass.cpp::r_DrawLMPolies (0x3da30)` · `src/renderer/d3d/d3d_worldpoly_singlepass.cpp::r_DrawSPMTFullbrite (0x3b0a0)` · `src/renderer/d3d/d3d_texture.cpp::r_IsFullbriteTexture (0x22400)`
 
 ## Model and object light
 
@@ -240,7 +240,7 @@ At world load initialise the main +8 byte table to 255 over BSP bounds padded ±
 
 While drawing line systems, temporarily turn active fog off and back on. Tracers can remain distinct against distant haze. This comparison concerns fog only.
 
-`src/renderer/d3d/d3d_line_systems.cpp::r_DrawLineSystems (0x24830)`
+`src/renderer/d3d/drawlinesystem.cpp::r_DrawLineSystems (0x24830)`
 
 ## Sprites, particles and additive passes
 
@@ -266,7 +266,7 @@ After ordinary world drawing flush solid models, solid world models and solid po
 
 Each system draw uses `V=objectByte*(S*(1/255))`. In batches of 128 then remainder, mode 1 accepts centres strictly between near/far and within −z<x,y<z. Pack round(V×particleRGB) by shifts 16,8,0 and OR with system alpha<<24 without a per-channel saturation step. No grid or dynamic term. System flag 2 can query 200 downward and issue mode 2 with zero scales, but the batch only emits mode 1. This path does not draw a second black quad.
 
-`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (0xbd00)`
+`src/renderer/common/common_draw.cpp::r_InitFrame (0x135c0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (0xbd00)`
 
 ### S5 · Add camera colour across the viewport
 

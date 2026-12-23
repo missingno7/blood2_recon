@@ -20,7 +20,7 @@ def code(path):
 class FixedLayout(unittest.TestCase):
     def repeat(self, module):
         man = build_renderer.load_manifest()
-        tu = [t for t in man['translation_units'] if t['source'].endswith('/world_visibility.cpp') and module in t['modules']]
+        tu = [t for t in man['translation_units'] if t['source'].endswith('/tagnodes.cpp') and module in t['modules']]
         self.assertEqual(len(tu), 1)
         with tempfile.TemporaryDirectory() as tmp:
             def one(i):
@@ -51,7 +51,7 @@ class Paths(unittest.TestCase):
     """The compiler must see the same command and folders wherever the checkout is."""
     def test_folder_name_does_not_reach_the_object(self):
         man = build_renderer.load_manifest()
-        tu = [t for t in man['translation_units'] if t['source'].endswith('/world_visibility.cpp')]
+        tu = [t for t in man['translation_units'] if t['source'].endswith('/tagnodes.cpp')]
         objects = []
         with tempfile.TemporaryDirectory() as tmp:
             for name in ('a', 'another folder with a longer name'):

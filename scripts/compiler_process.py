@@ -3,7 +3,7 @@
 The Intel compilers (2.4 and 3.0) let accidental things influence the generated code: heap memory they never
 initialised, the numeric addresses of their own blocks, and the text of the folder they run in. Under Windows
 95/NT 4 the first two were the same in every run. Current Windows randomises them, so one unit
-(world_visibility.cpp) came out in two or three versions, about one build in twenty (measured 2026-12-21,
+(tagnodes.cpp) came out in two or three versions, about one build in twenty (measured 2026-12-21,
 docs/toolchain.md). With fixed addresses the folder still decided: private builds have random names, and rare
 names gave another version, every time (measured 2026-12-23).
 

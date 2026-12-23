@@ -40,14 +40,14 @@ drawobjects.obj # 0x199b0
 d3d_particles.obj # 0x19a80 batch, 0x1a410 particle pre-frame
 setupmodel.obj # 0x1ac70
 transform_s.obj # 0x1acf0
-d3d_polygrid_queues.obj # 0x1aee0
+drawpolygrid.obj # 0x1aee0
 d3d_sky_objects.obj # 0x1d770
 drawsprite.obj # 0x1dc50
 soft_objectqueues.obj # 0x21a20..0x227af world models
 soft_world_poly.obj # 0x227b0
 soft_draw.obj # 0x23ea0
 soft_extra.obj # 0x240d0..0x246ef r_PreInitializeDevice
-world_visibility.obj # 0x246f0
+tagnodes.obj # 0x246f0
 soft_texture.obj # 0x24f20
 soft_trwc.obj # 0x25f20
 soft_stipple.obj # 0x26820

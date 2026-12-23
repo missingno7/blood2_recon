@@ -17,6 +17,6 @@ typedef char OursPortParticleSystemTexture[(offsetof(ParticleSystem_t,m_pCurText
 typedef char OursPortParticleSystemCount[(offsetof(ParticleSystem_t,m_nParticles)==0x19c)?1:-1];
 typedef char OursPortParticleSystemRadius[(offsetof(ParticleSystem_t,m_ParticleRadius)==0x1c0)?1:-1];
 typedef char OursPortParticleSystemFlags[(offsetof(ParticleSystem_t,m_PSFlags)==0x1c4)?1:-1];
-// The batch helper (B2 0xbd00, SDK 0xd720) is a static function of d3d_particle_driver.cpp: -Qip gives it a
+// The batch helper (B2 0xbd00, SDK 0xd720) is a static function of drawparticles.cpp: -Qip gives it a
 // register entry (system/list/count in EAX/EDX/ECX, the radius in x87 ST0, matrix and mode on the stack).
 #endif

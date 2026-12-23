@@ -1,6 +1,7 @@
 // Line systems (LineSystem_t, LSLine): r_DrawLineSystems (d3d.ren 2.1 0x24830) draws the queued systems with no texture
 // and no fog; r_DrawLineSystem (0x24930; SDK 0x22760) transforms each line's ends, clips it (ours_ClipLineSegment),
 // projects and draws it.
+// File name: LithTech Jupiter and AVP2 have r_DrawLineSystem in drawlinesystem.cpp.
 #include "r_slots.h"
 #include "r_console_vars.h"
 #include "r_object_queues.h"

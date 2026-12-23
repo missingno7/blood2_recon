@@ -79,7 +79,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | libraries/rezmgr/rezmgr.cpp: CRezDir directory read | char buffer read as *(DWORD*) | CC, CPU, LP64 | memcpy uint32 |
 | engine/core/dhashtable.cpp: hs_GetCode_2ByteNumber | key bytes read as *(unsigned short*) | CPU alignment/byte order | memcpy |
 | engine/server/serverde_impl.cpp, server/servermgr_lt1.h: property accessors PROP_VEC/FLOAT/BOOL | char m_String[] viewed as DVector, float, DBOOL, DRotation | CC aliasing | union or memcpy |
-| renderer/common/world_visibility.cpp: view clip planes | (float*)&m_ClipPlanes[0] walks planes as floats | CC, layout | index the struct |
+| renderer/common/tagnodes.cpp: view clip planes | (float*)&m_ClipPlanes[0] walks planes as floats | CC, layout | index the struct |
 
 ## Integer shifts and fixed point
 
@@ -141,7 +141,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/physics/MoveObject.cpp: move with standing objects (two sites) | startPosInfo[32] filled while index < 32 before increment: 33rd rider writes index 32 | any: stack overrun | test index < 31 |
 | game/ObjectDLL/Script.cpp: Script constructor, destructor | loops to MAX_MOVEOBJS+1 over arrays of MAX_MOVEOBJS (original) | any: overwrites neighbours | loop to MAX_MOVEOBJS |
 | engine/client/clientde_impl_sys.cpp: InternalWarpSurfaceToSurface | two 1000-row warp tables on the stack; destination taller than 1000 overruns | high resolutions | size by destination height |
-| renderer/d3d/d3d_worldmodel_queues.cpp, d3d_world_light_add.cpp, software/soft_light.cpp: BSP traversal | 1000-entry node stacks, unchecked | large custom maps | dynamic stack |
+| renderer/d3d/drawworldmodel.cpp, drawlight.cpp, software/soft_light.cpp: BSP traversal | 1000-entry node stacks, unchecked | large custom maps | dynamic stack |
 | renderer/d3d/d3d_sky_objects.cpp: sky BSP walk | 500-entry stack | large sky worlds | same |
 | renderer/d3d (vertex arrays): world/particle drawing | fixed local vertex arrays (30, 80, 128*4) | data with larger polygons | check counts |
 | engine/console/console.cpp, concommand.cpp, core/lasm.cpp, client/clientde_impl.cpp, server/serverde_impl.cpp: print functions | vsprintf into char[256] or char[500] | any: long messages from game code or network | vsnprintf |

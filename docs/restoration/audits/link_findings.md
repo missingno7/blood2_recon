@@ -94,13 +94,13 @@ were transplanted. A MAP owner identifies our contribution only. See
   D3D 57054 is zero too (references 6d80/71e2/72de in the shadow
   geometry run), vs 1.0 at 56054 with no corresponding references there.
 * Repeated Intel initializers fold to f180 vs 7490 (soft_sky.obj)
-  and 5200 vs c220 (d3d_particle_driver.obj). The virtual .data
+  and 5200 vs c220 (drawparticles.obj). The virtual .data
   shortfalls are 4be0 and ca0, larger than the initialized changes.
   Account for the uninitialized storage before attempting section flags.
 * Four callbacks at a0b0..a0e0 precede soft_polyraster a0f0. Most of
   soft_triangles.cpp is a2d0..e29f. soft_objectqueues.cpp interleaves
   at 15e90 with its world models at 21a20..227af. D3D r_InitSkyPanInfo
-  abc0 is apart from d3d_world_dispatch.cpp lightmaps 3da30..3e1cf.
+  abc0 is apart from lm_singlepass.cpp lightmaps 3da30..3e1cf.
   Recheck original project boundaries in all three cases.
 
 * D3D 50e0 is the folded TLVertex array helper (mov eax,ecx then ret 4)
