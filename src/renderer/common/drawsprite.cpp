@@ -202,8 +202,6 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 extern int r_GetSphereClipMask(DVector *pPos, float radius, DPlane *pPlanes, DDWORD *pFlags);
 #include "r_clip_transform.h"
 
-// OURS partial view of the B2 RTexture_t (as in the world units): a bound stage copy's m_pData is the base texture.
-
 // The rotatable sprite calls the out-of-line bind at 0xae40 and its make-current step is at 0x8f60.
 #include "d3d_cached_texture.h"
 

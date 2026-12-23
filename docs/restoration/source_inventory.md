@@ -61,18 +61,22 @@ The original binaries are the only immutable evidence. Everything below is inter
 
 ## Remaining opportunities, ranked
 
-1. **Debug assertions.** 24 of 160 member and local names in the held assertions are not in `src`.
-   Next step: list the 24 with `tools/restore/asserts.py` and apply or reject each in `findings.tsv`.
-2. **Mac renderer file names.** Next step: list the functions of each missing unit, map them with `functions.tsv`, and name or
-   annotate the matching `src/renderer` files. Only one to three functions per file carry the path, so unit limits need other evidence.
+1. **Debug assertions.** Done on 2026-12-23. 36 identifiers of the assertions were not in `src` when the campaign started. 25 are
+   in it now; 11 belong to debug helpers, model editing or tools that Blood II does not contain.
+2. **Mac renderer file names.** Done as far as possible on 2026-12-23. `tagnodes.cpp`, `drawlight.cpp`, `lm_singlepass.cpp` and
+   `drawparticles.cpp` have their names, and `drawlinesystem.cpp`, `drawpolygrid.cpp`, `drawworldmodel.cpp` those of Jupiter and AVP2.
+   Open: `d3d_lightmap_pages.cpp` (`lightmap_page.cpp`) and `d3d_sky.cpp` (`drawsky.cpp`). The gate reads a rename as a deleted and a
+   new file, and refuses a new file with their Windows header or non-empty macro.
 3. **Shogo 2.2.14 as a twin for `soft.ren`.** Next step: run our built `soft.ren` in an isolated Shogo 2.2 install and capture one
    scene with both renderers.
-4. **Linux and Mac methods without a namesake** (70 and 101 on classes we have; 34 of the Linux ones on `Model`).
-   Next step: review the `Model` group against `src/engine/models`: inlined, renamed or added later.
-5. **Debug types in LT2 libraries** (NOLF and AVP2 debug `StdLith.lib`). Next step: dump the CodeView member records and compare
-   them with `types.tsv` rows of the StdLith classes.
-6. **Debug readers not yet run**: `SoftSnd.dll` of the Shogo alpha patch, `ima.dll`, `cdaudio.dll`, `DirectExport.dll` of 1998.
-   Next step: add them to `BUILDS` in `tools/restore/asserts.py`.
+4. **Linux and Mac methods without a namesake.** The 34 Linux symbols on `Model` were reviewed on 2026-12-23: only
+   `Model::NumNodes` fits, as an inline accessor of a count that our code reads directly. The others belong to model editing or to code
+   paths of Shogo. The 101 Mac methods are still to be reviewed.
+5. **Debug types in LT2 libraries** (NOLF and AVP2 debug `StdLith.lib`). Done: the types are in a separate debug file that was never
+   shipped, and every member name in the libraries is already in `src`.
+6. **Debug readers.** Done on 2026-12-23. The 252 assertions of the Shogo alpha `SoftSnd.dll` stand in our driver source with the same
+   text and number per file. `ima.dll` and `cdaudio.dll` of 1998 hold only those of the Microsoft library; `DirectExport.dll` holds
+   those of the model tools.
 7. **Third-party renderer study.** Next step: compare its `BaseObject` and camera offsets with our object views.
 8. **Version record.** Next step: write one table with the first and last build that holds each function, from the content search.
 9. **Shogo 2.1 source and tool packages** still packed. Next step: unpack in a new empty directory and diff the headers.

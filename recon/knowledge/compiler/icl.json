@@ -120,7 +120,7 @@
    "construct": "Other functions in the TU, file name, path and local names do not change ICL 3.0/2.4 code in tested cases.",
    "explanation": "No VC5-style global symbol-counter tie-breaks observed.",
    "experiment": "Treat the residue as source form or inline-context (what is inlined into the function), not as declaration count.",
-   "not_when": "Changes that alter inlining or compile order (ICL-INL-*, ICL-CTX-02) do move code.",
+   "not_when": "Changes that alter inlining or compile order (ICL-INL-*, ICL-CTX-02) do move code. A few functions sit on a decision boundary where the text of names and declarations matters too: ICL-CTX-05.",
    "evidence": {
     "examples": [],
     "refs": [
@@ -159,6 +159,45 @@
     ]
    },
    "keywords": "float literal pool .data1 packet constant unread reciprocal fld1 fldz il2floatpacket binding dword shift"
+  },
+  {
+   "id": "ICL-CTX-05",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A function on a decision boundary can change with declarations and names it never uses",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "block_reorder"
+    ]
+   },
+   "symptom": "One function of a file is lost after a change in a shared header that it does not use, while every other function stays exact.",
+   "construct": "Member lists and name lengths in shared headers; before 2026-12-23 also memory addresses and the text of the build folder.",
+   "explanation": "The compiler hashes and sorts by data whose layout depends on these inputs. Addresses and folders are now fixed by scripts/compiler_process.py (docs/toolchain.md), so a remaining change comes from the source text and is the same everywhere.",
+   "experiment": "Build the whole renderer once (scripts/build_renderer.py --root WORKSPACE). If the loss repeats, keep the old declaration, record BLOCKED_CODEGEN and do not search for a wording that happens to work.",
+   "not_when": "The lost function uses the changed member: then treat it as source form.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_ProcessLeaf",
+      "image": "d3d.ren@sdk24.2a",
+      "ref": "WorldPoint_t without m_W, 2026-12-23 (findings.tsv, canonical-types)"
+     },
+     {
+      "function": "r_DrawBSP",
+      "image": "d3d.ren",
+      "ref": "docs/toolchain.md, The folder (2026-12-23)"
+     }
+    ],
+    "refs": [
+     "docs/toolchain.md"
+    ]
+   },
+   "keywords": "boundary header names length folder path unrelated declaration lost"
   },
   {
    "id": "ICL-LOC-01",

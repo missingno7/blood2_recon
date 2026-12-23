@@ -4136,6 +4136,42 @@
    "keywords": "steering dead arm ternary interning identity diagnostic lifetime forbidden dead code"
   },
   {
+   "id": "VC5-DIA-05",
+   "section": "diagnosis",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A function that the linker drops leaves its constants and static variables in the image",
+   "symptoms": {
+    "any": []
+   },
+   "symptom": "A constant, string or static variable of the original lies between those of two known functions, and no code refers to it.",
+   "construct": "An unreferenced function of the original source. The linker removes its code, but not its share of the data sections of the object.",
+   "explanation": "The code is in a COMDAT that nothing refers to, and /OPT:REF drops it. Constants and statics are in the common data of the object, which stays whole.",
+   "experiment": "Take the values and their place in the order, look for a function in the related sources with the same constants in the same order at that place in the file, and add it. The gap must close exactly. Data that no known function explains stays listed as unexplained.",
+   "not_when": "The constant belongs to a COMDAT of its own, such as a pooled string.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Math::ATan2 (both programs), Eul_FromHMatrix (Server.dll only)",
+      "image": "Server.dll",
+      "ref": "docs/restoration/CAMPAIGN.md step 7"
+     },
+     {
+      "function": "r_RasterizePoly2",
+      "image": "soft.ren",
+      "ref": "docs/restoration/CAMPAIGN.md step 7 (Intel compiler, same effect)"
+     }
+    ],
+    "refs": [
+     "docs/restoration/audits/whole_image.md"
+    ]
+   },
+   "keywords": "unreferenced dropped function constants statics data gap opt ref"
+  },
+  {
    "id": "VC5-BSS-01",
    "section": "order",
    "tier": "PROVEN",

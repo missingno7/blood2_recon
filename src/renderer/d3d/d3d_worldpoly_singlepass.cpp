@@ -29,10 +29,6 @@
 #include <stddef.h>
 
 
-// OURS view of ViewParams_t: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
-// (+0x21c..+0x230).
-
-
 #ifndef D3D_SDK242
 // OURS name and form: truncating float-to-int for the lightmapped colour channels. It compiles to the same instructions
 // as a bare cast; only ICL's inline budget differs, and the image needs the heavier form (see the file header).
@@ -68,7 +64,6 @@ inline void LMVertex::ClipExtra(LMVertex *pPrev, LMVertex *pCur, LMVertex *pOut,
 
 #ifdef D3D_SDK242
 #include "ours_d3d_texture_queue.h"
-#else
 #endif
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.

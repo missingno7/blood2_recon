@@ -163,9 +163,6 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 }
 
 #endif
-// Runtime console names and float links measured from the RConVar table.
-
-
 
 // Back-to-front walk of a sky world model's BSP with a 500-entry node stack, drawing the visible front-facing polygons.
 // It must stay an inline function: r_DrawSkyPoly is then compiled before its caller, as in the image.

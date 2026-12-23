@@ -16,7 +16,8 @@ struct Surface;
 struct UserPortal_t;		// engine: WorldPortal_t
 struct WorldPoly_t;
 
-// A point of the world (engine/world/world_bsp_lt1.h). The renderer stamps its visit frame code into m_W.
+// A point of the world (engine/world/world_bsp_lt1.h). Only the frame code at +0x0c is used. m_W has no witness of its
+// own; without it the SDK 24.2a r_ProcessLeaf is no longer exact, so the original declaration remains open.
 struct WorldPoint_t
 {
     DVector m_Vec;                      // +0x00

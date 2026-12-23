@@ -1495,6 +1495,20 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Do not apply when:** Never in a candidate or canonical source (AGENTS.md: no dead code). Blood II screen 2026-10-20: GrowDim, Rotate_Update, obj_AddPolyGridToLeaves, ic_EncodeCompressRotation, IntersectLine, cm_Init: no tie flip or dead-arm probe reduced a residue (Encode is an expression-key decision, VC5-DIA-03).
 
+### VC5-DIA-05 — A function that the linker drops leaves its constants and static variables in the image
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** A constant, string or static variable of the original lies between those of two known functions, and no code refers to it.
+
+**Source construct:** An unreferenced function of the original source. The linker removes its code, but not its share of the data sections of the object.
+
+**Why:** The code is in a COMDAT that nothing refers to, and /OPT:REF drops it. Constants and statics are in the common data of the object, which stays whole.
+
+**Experiment:** Take the values and their place in the order, look for a function in the related sources with the same constants in the same order at that place in the file, and add it. The gap must close exactly. Data that no known function explains stays listed as unexplained.
+
+**Do not apply when:** The constant belongs to a COMDAT of its own, such as a pooled string.
+
 ## Measured sensitivity of VC5 to source spellings
 
 Each row applied one mechanical rewrite to functions that already matched the original binary exactly, recompiled the whole file and re-verified. *changed* = the function's code changed; *collateral* = some **other** function of the same file changed (translation-unit coupling). /O1 and /O2 are the same source compiled in two modes.

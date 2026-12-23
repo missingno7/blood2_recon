@@ -268,10 +268,6 @@ extern uint8 g_CoolFogExtra;                   // B2 +0x52550
 extern uint32 g_CV_DrawGuns;         // B2 +0x52cbc
 
 
-
-
-
-
 // The callbacks of r_SetupVertexLists: per model, per node transform and per vertex UV.
 typedef void (__fastcall *OursModelBeginCallback)(void);
 typedef void (__fastcall *OursModelVertexCallback)(ModelVert_t *, TLVertex *);

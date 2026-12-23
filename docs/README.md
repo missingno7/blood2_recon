@@ -12,7 +12,10 @@ These describe the repository as it is now.
 | [provenance.md](provenance.md) | The original files used for comparison, with hashes |
 | [licensing.md](licensing.md) | Where each part comes from and under which terms |
 | [STATUS.md](STATUS.md), [cleanup_status.md](cleanup_status.md) | What is proven, what is done, what is open |
-| [open_functions.md](../recon/knowledge/compiler/open_functions.md) | The functions that do not match yet, and what is known about each |
+| [historical_build.md](historical_build.md) | How to build all programs, and how close each file is to the original |
+| [whole_image.md](restoration/audits/whole_image.md), [linked_programs.md](restoration/audits/linked_programs.md) | The linked programs compared with the originals, byte by byte |
+| [CAMPAIGN.md](restoration/CAMPAIGN.md), [source_inventory.md](restoration/source_inventory.md) | The work on names, types and readability, and the evidence it uses |
+| [open_functions.md](../recon/knowledge/compiler/open_functions.md) | Record of the last functions that resisted, and what was tried on each |
 | [header_consolidation.md](header_consolidation.md), [source_tree_migration.md](source_tree_migration.md) | How the source tree and its headers were put in order |
 | [behaviour](behaviour) | Detailed descriptions of how the original game behaves |
 | [renderer_closure.md](renderer_closure.md), [renderer_modern_interface.md](renderer_modern_interface.md) | How the Direct3D renderer works, and a proposed interface for a modern one |

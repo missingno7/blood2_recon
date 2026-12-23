@@ -219,6 +219,7 @@ python scripts/agent/mkpatch.py candidates/my-lane/pkg.json --worktree DIR   # h
 python scripts/agent/promote.py --patch --tu A.cpp,B.cpp candidates/my-lane/pkg.json
 python scripts/agent/promote.py --recover
 python scripts/agent/test_agent_tools.py
+python scripts/run_tests.py          # every test file in parallel, about 25 minutes; no gate may run beside it
 ```
 
 Only the designated integrator publishes. Promotion retains the existing acceptance funnel:
@@ -419,12 +420,12 @@ Object-cache keys retain effective flags, compiler/include identities and recurs
 closures; metadata notes do not invalidate code. Failed baselines are not cached. Derived facts
 use content identities; accepted proof never depends on caches. Promotion reproducibility requires
 the same object inventory, the same status for every row, and unchanged canonical facts for strict
-and protected rows, including their status, RVA, size and object identity. ICL 2.4's
-`drawworldmodel.obj` code generation for the still-UNPROVEN
-`r_DrawWorldModelList` varies deterministically with scratch-path contents even
-when path lengths, sources, includes, flags and compiler inputs match. For UNPROVEN rows only,
-promotion therefore omits size and free-text problem descriptions from the reproducibility
-comparison; all other row and module facts remain checked. This accepts no new proof: every strict
+and protected rows, including their status, RVA, size and object identity. The Intel compiler
+once gave different code from one input, depending on memory addresses and on the text of the folder.
+Since 2026-12-23 every Intel compile runs with fixed addresses and private drive letters
+([toolchain.md](toolchain.md)), so a varying object is a defect to investigate and never a reason to
+repeat a gate. For UNPROVEN rows only, promotion still omits size and free-text problem descriptions
+from the reproducibility comparison; all other row and module facts remain checked. This accepts no new proof: every strict
 result is independently verified against the oracle in each build, with its complete strict facts
 compared, while an UNPROVEN row remains non-strict. COFF timestamp/.comment/generated-symbol
 normalizations do not normalize code, data or relocation bytes into a match.

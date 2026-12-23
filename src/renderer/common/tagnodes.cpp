@@ -46,9 +46,6 @@ extern CMoArray<WorldPoly_t *> g_VisiblePolies; // pointer table at RVA 0x54fd4.
 extern uint32 g_nVisiblePolies; // count at RVA 0x54fd0.
 extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554.
 // Binary float pool constants: 0x593fc = 0.01f; 0x593f8 = 0.0f.
-#ifdef RENDERER_SOFT
-#endif
-
 
 typedef void (*PolyFn)(WorldPoly_t *);
 

@@ -112,6 +112,17 @@ reconstruction; fixes don't destroy reasoning about original behaviour; stable o
 → portable source → (thin platform boundaries) → SDL3 implementation. The port is a modern
 continuation of a verified reconstruction, not a reimplementation inspired by Blood II.
 
+## Addendum: complete linked programs (owner, 2026-12-22)
+Every first-party function matches, so the historical reconstruction now extends the strict method to
+the complete linked programs and uses each remaining difference to improve the source.
+- Every byte range of both programs, the original and ours, has an owner and a class. Exceptions stay visible.
+- Repairs rest on existing evidence, first original symbols and related source, and leave the code
+  better and cleaner. No artificial constructs, no patched output, no altered metadata.
+- Function matching, linked code, data and references, whole-image coverage, source quality and the
+  remaining uncertainty are reported separately.
+- The SDL3 port waits until this phase is complete. The state is in
+  [CAMPAIGN.md](restoration/CAMPAIGN.md) and [CHECKLIST.md](restoration/CHECKLIST.md).
+
 ## Addendum: engine reconstruction model (owner, 2026-10)
 The no-source runtime is **not** a flat amount of blind decompilation. Assemble the closest surviving
 LithTech 1.0 implementation for each subsystem / translation unit / function and back-evolve it to

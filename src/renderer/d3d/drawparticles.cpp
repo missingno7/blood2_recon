@@ -23,15 +23,8 @@
 #include "client_de.h"      // PS_SHADOWS
 #include "lt1_segment_query.h"
 
-// Measured subset of common_draw.cpp's ViewParams_t (the view matrices named as there).
-
-// Partial views of the scene description (the Talon SceneDesc_t tick field), the bound texture (layouts from
-// d3d_texture.cpp: 2.1 RTexture_t +0x18 points to itself, the SDK one to its cache node) and the world tree root.
-#ifdef D3D_SDK242
-// Same SDK node and texture as drawpolygrid.cpp. The particle path reads
-// back the node at texture +0x18 for its width and height (node +0xc/+0xe).
-#else
-#endif
+// 2.1 RTexture_t +0x18 points to the texture itself. In the SDK build it points to the cache node, and the particle
+// path reads the width and height there (node +0xc/+0xe).
 
 typedef char OursParticleRectOffset[(offsetof(ViewParams_t,m_Rect)==0x1c)?1:-1];
 typedef char OursParticleNearOffset[(offsetof(ViewParams_t,m_NearZ)==0x88)?1:-1];

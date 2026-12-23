@@ -15,10 +15,6 @@
 #include "d3d_clipper.h"	// shared inline clippers and d3d_ClipPolygon (inlined into 0x3b0a0)
 #include <stddef.h>
 
-// Partial layouts used by these functions; sizes and offsets follow the LT1 ABI
-// and the instructions at 0x3b0a0/0x3c3f0. These labels are descriptive.
-
-
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
 typedef char MaterialSourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char MaterialPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];

@@ -3,7 +3,7 @@
 The cleanup turned the reconstruction workspace into one source tree. This page says what is done, what the original compilers still
 prevent, and what can follow. The condition for every step was that no proven function is lost.
 
-Final check on 2026-12-21, from a fresh clone: all 13 programs build without any file of the original game. Compared with the record from
+Check on 2026-12-21, from a fresh clone: all 13 programs of that day build without any file of the original game. Compared with the record from
 before the cleanup (`recon/baselines`), no byte of an original program lost its proof, and 22 more function copies match. Seven duplicate
 copies in d3d.ren moved to another file on purpose (`recon/baselines/reviewed_moves.tsv`). Two copies that the linker discards no longer
 match ([discarded_copies.tsv](../recon/discarded_copies.tsv)).
