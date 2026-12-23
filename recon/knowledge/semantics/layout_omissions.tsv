@@ -1,7 +1,7 @@
 type	file	member	reason
 <anonymous>@src/drivers/audio/softsound/sound.h:28	src/drivers/audio/softsound/sound.h		anonymous record has no standalone type name
 <anonymous>@src/engine/audio/soundmgr.h:44	src/engine/audio/soundmgr.h		anonymous record has no standalone type name
-<anonymous>@src/engine/core/lasm.cpp:48	src/engine/core/lasm.cpp		anonymous record has no standalone type name
+<anonymous>@src/engine/core/lasm.cpp:49	src/engine/core/lasm.cpp		anonymous record has no standalone type name
 <anonymous>@src/engine/public/basedefs_de.h:132	src/engine/public/basedefs_de.h		anonymous record has no standalone type name
 <anonymous>@src/engine/public/basedefs_de.h:133	src/engine/public/basedefs_de.h		anonymous record has no standalone type name
 <anonymous>@src/engine/public/basedefs_de.h:134	src/engine/public/basedefs_de.h		anonymous record has no standalone type name
