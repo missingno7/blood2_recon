@@ -3509,35 +3509,35 @@ Server.dll	0x40600	48	CBaseList::InsertFirst	src/libraries/rezmgr/baselist.cpp	C
 Server.dll	0x40630	48	CBaseList::Delete	src/libraries/rezmgr/baselist.cpp	CBaseList::Delete(CBaseListItem*) @ server.dll 0x9d9c0	CBaseList::Delete(CBaseListItem*) @ mac 0x19758c				medium	shogo_linux: args 1, content; shogo_mac: args 1	
 Server.dll	0x40660	48	CVirtBaseList::InsertFirst	src/libraries/rezmgr/virtlist.cpp	CVirtBaseList::InsertFirst(CVirtBaseListItem*) @ server.dll 0x9da10	CVirtBaseList::InsertFirst(CVirtBaseListItem*) @ mac 0x196d7c		CVirtBaseList::InsertFirst @ jupiter_jsj2008/libs/lith/virtlist.cpp:19	CVirtBaseList::InsertFirst @ src/lithshared/lith/virtlist.cpp:23	medium	shogo_linux: args 1, content; shogo_mac: args 1; jupiter: args 1; avp2r: args 1	
 Server.dll	0x40690	64	CVirtBaseList::Delete	src/libraries/rezmgr/virtlist.cpp	CVirtBaseList::Delete(CVirtBaseListItem*) @ server.dll 0x9db40	CVirtBaseList::Delete(CVirtBaseListItem*) @ mac 0x196df4				medium	shogo_linux: args 1, content; shogo_mac: args 1	
-d3d.ren	0x1000	5840	r_DrawModelTrisBiased	src/renderer/d3d/d3d_model_draw.cpp	void r_DrawModelTrisBiased<TLVertex>(int, void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*), TLVertex&) @ glx.ren 0x50dc0	r_DrawModelTrisBiased(int, int) @ mac-soft 0x10584				high	shogo_linux: calls 1/2, globals 10, args 5	shogo_mac: args 5/2
-d3d.ren	0x26d0	6608	r_DrawModelTrisClipped	src/renderer/d3d/d3d_model_draw.cpp	void r_DrawModelTrisClipped<TLVertex>(int, void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*), TLVertex&) @ glx.ren 0x52770	r_DrawModelTrisClipped(int, int) @ mac-soft 0x11260				high	shogo_linux: calls 1/1, globals 10, args 5	shogo_mac: args 5/2
+d3d.ren	0x1000	5840	r_DrawModelTrisBiased	src/renderer/d3d/drawmodel.cpp	void r_DrawModelTrisBiased<TLVertex>(int, void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*), TLVertex&) @ glx.ren 0x50dc0	r_DrawModelTrisBiased(int, int) @ mac-soft 0x10584				high	shogo_linux: calls 1/2, globals 10, args 5	shogo_mac: args 5/2
+d3d.ren	0x26d0	6608	r_DrawModelTrisClipped	src/renderer/d3d/drawmodel.cpp	void r_DrawModelTrisClipped<TLVertex>(int, void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*, UVPair_t*), void(*)(TLVertex*, TLVertex*), TLVertex&) @ glx.ren 0x52770	r_DrawModelTrisClipped(int, int) @ mac-soft 0x11260				high	shogo_linux: calls 1/1, globals 10, args 5	shogo_mac: args 5/2
 d3d.ren	0x40a0	688	DoClip	src/renderer/d3d/d3d_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 2, args 4	
-d3d.ren	0x4350	704	DoClip	src/renderer/d3d/d3d_model_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
-d3d.ren	0x4610	688	DoClip	src/renderer/d3d/d3d_model_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
-d3d.ren	0x48c0	688	DoClip	src/renderer/d3d/d3d_model_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
-d3d.ren	0x4b70	704	DoClip	src/renderer/d3d/d3d_model_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
+d3d.ren	0x4350	704	DoClip	src/renderer/d3d/drawmodel.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
+d3d.ren	0x4610	688	DoClip	src/renderer/d3d/drawmodel.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
+d3d.ren	0x48c0	688	DoClip	src/renderer/d3d/drawmodel.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
+d3d.ren	0x4b70	704	DoClip	src/renderer/d3d/drawmodel.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 1, args 4	
 d3d.ren	0x4e30	688	DoClip	src/renderer/d3d/d3d_draw.cpp	int DoClip<NearZClip, TLVertex>(NearZClip&, TLVertex*&, int&, TLVertex*&) @ soft.ren 0x44560					medium	shogo_linux: globals 2, args 4	
-d3d.ren	0x50f0	224	r_ProjectWithBias2	src/renderer/d3d/d3d_model_draw.cpp								
-d3d.ren	0x51d0	32	Normal_GetTCoords	src/renderer/d3d/d3d_model_draw.cpp	Normal_GetTCoords(TLVertex*, TLVertex*, UVPair_t*) @ glx.ren 0x204f4					low	shogo_linux: args 3	
-d3d.ren	0x51f0	16	Env_GetTCoords	src/renderer/d3d/d3d_model_draw.cpp	Env_GetTCoords(TLVertex*, TLVertex*, UVPair_t*) @ glx.ren 0x2055c					low	shogo_linux: args 3	
+d3d.ren	0x50f0	224	r_ProjectWithBias2	src/renderer/d3d/drawmodel.cpp								
+d3d.ren	0x51d0	32	Normal_GetTCoords	src/renderer/d3d/drawmodel.cpp	Normal_GetTCoords(TLVertex*, TLVertex*, UVPair_t*) @ glx.ren 0x204f4					low	shogo_linux: args 3	
+d3d.ren	0x51f0	16	Env_GetTCoords	src/renderer/d3d/drawmodel.cpp	Env_GetTCoords(TLVertex*, TLVertex*, UVPair_t*) @ glx.ren 0x2055c					low	shogo_linux: args 3	
 d3d.ren	0x5200	16	TCalcNone	src/renderer/d3d/d3d_model_core.cpp	TCalcNone(ModelVert_t*, TLVertex*) @ soft.ren 0x26d00	TCalcNone(ModelVert_t*, TLVertex*) @ mac-soft 0x7f58				low	shogo_linux: args 2; shogo_mac: args 2	
-d3d.ren	0x5210	64	GetColorShift	src/renderer/d3d/d3d_model_draw.cpp	GetColorShift(unsigned char) @ glx.ren 0x20590					low	shogo_linux: args 1	
-d3d.ren	0x5250	6848	r_DrawTheModelTris	src/renderer/d3d/d3d_model_draw.cpp	r_DrawTheModelTris(int, int, int) @ glx.ren 0x1ea6c					high	shogo_linux: calls 2/11, globals 2, args 3	
-d3d.ren	0x6d10	6160	r_DrawModelTrisSolidClipped	src/renderer/d3d/d3d_model_shadow_geometry.cpp	r_DrawModelTrisSolidClipped(unsigned long) @ glx.ren 0x1ec40					medium	shogo_linux: globals 9, args 1	
-d3d.ren	0x8520	240	ours_ModelShadowProject_08520	src/renderer/d3d/d3d_model_shadow_no_clip.cpp								
-d3d.ren	0x8610	896	r_GetTriClipStatus	src/renderer/d3d/d3d_model_shadow_no_clip.cpp		r_GetTriClipStatus(unsigned long, unsigned long*, _CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x10f40				low	shogo_mac: args 5	
-d3d.ren	0x8990	1280	r_DrawModelTrisSolidUnclipped	src/renderer/d3d/d3d_model_shadow_no_clip.cpp	r_DrawModelTrisSolidUnclipped(unsigned long) @ glx.ren 0x1fd70					medium	shogo_linux: globals 7, args 1	
-d3d.ren	0x8e90	48	r_TermModelDrawExtra	src/renderer/d3d/d3d_model_shadow_no_clip.cpp	r_TermModelDrawExtra() @ soft.ren 0x2c05c	r_TermModelDrawExtra() @ mac-soft 0x10554				low	shogo_linux: args 0; shogo_mac: args 0	
-d3d.ren	0x8ec0	64	sb_Allocate	src/renderer/d3d/d3d_panning_sky.cpp		sb_Allocate(StructBank_t*) @ mac-soft 0x3764		sb_Allocate @ jupiter_jsj2008/libs/stdlith/struct_bank.h:81		medium	shogo_mac: calls 1/1, args 1; jupiter: calls 1/2, args 1	
+d3d.ren	0x5210	64	GetColorShift	src/renderer/d3d/drawmodel.cpp	GetColorShift(unsigned char) @ glx.ren 0x20590					low	shogo_linux: args 1	
+d3d.ren	0x5250	6848	r_DrawTheModelTris	src/renderer/d3d/drawmodel.cpp	r_DrawTheModelTris(int, int, int) @ glx.ren 0x1ea6c					high	shogo_linux: calls 2/11, globals 2, args 3	
+d3d.ren	0x6d10	6160	r_DrawModelTrisSolidClipped	src/renderer/d3d/drawmodel.cpp	r_DrawModelTrisSolidClipped(unsigned long) @ glx.ren 0x1ec40					medium	shogo_linux: globals 9, args 1	
+d3d.ren	0x8520	240	ours_ModelShadowProject_08520	src/renderer/d3d/drawmodel.cpp								
+d3d.ren	0x8610	896	r_GetTriClipStatus	src/renderer/d3d/drawmodel.cpp		r_GetTriClipStatus(unsigned long, unsigned long*, _CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x10f40				low	shogo_mac: args 5	
+d3d.ren	0x8990	1280	r_DrawModelTrisSolidUnclipped	src/renderer/d3d/drawmodel.cpp	r_DrawModelTrisSolidUnclipped(unsigned long) @ glx.ren 0x1fd70					medium	shogo_linux: globals 7, args 1	
+d3d.ren	0x8e90	48	r_TermModelDrawExtra	src/renderer/d3d/drawmodel.cpp	r_TermModelDrawExtra() @ soft.ren 0x2c05c	r_TermModelDrawExtra() @ mac-soft 0x10554				low	shogo_linux: args 0; shogo_mac: args 0	
+d3d.ren	0x8ec0	64	sb_Allocate	src/renderer/d3d/drawpanningskypoly.cpp		sb_Allocate(StructBank_t*) @ mac-soft 0x3764		sb_Allocate @ jupiter_jsj2008/libs/stdlith/struct_bank.h:81		medium	shogo_mac: calls 1/1, args 1; jupiter: calls 1/2, args 1	
 d3d.ren	0x8f00	32	dl_Insert	src/renderer/common/appheaders_inl.cpp		dl_Insert(DLink*, DLink*) @ mac-soft 0x3a80		dl_Insert @ jupiter_jsj2008/sdk/inc/ltlink.h:154		low	shogo_mac: args 2; jupiter: args 2	
 d3d.ren	0x8f20	64	d3d_GetPolyVertices	src/renderer/d3d/d3d_sky_objects.cpp								
-d3d.ren	0x8f60	160	r_SetCurrentTexture	src/renderer/d3d/d3d_panning_sky.cpp								
-d3d.ren	0x9000	656	d3d_ApplyGouraudPolyLights	src/renderer/d3d/d3d_clippoly.cpp								
-d3d.ren	0x9290	416	d3d_ClipPolygon	src/renderer/d3d/d3d_panning_sky.cpp								
-d3d.ren	0x9430	368	r_DrawPanningSkyPolies	src/renderer/d3d/d3d_panning_sky.cpp	r_DrawPanningSkyPolies() @ glx.ren 0x21694					high	shogo_linux: calls 1/3, globals 6, args 0	
-d3d.ren	0x95a0	5456	r_DrawPanningSkyPoly	src/renderer/d3d/d3d_panning_sky.cpp	r_DrawPanningSkyPoly(WorldPoly_t*) @ glx.ren 0x208f0					high	shogo_linux: calls 2/7, globals 14, args 1	
+d3d.ren	0x8f60	160	r_SetCurrentTexture	src/renderer/d3d/drawpanningskypoly.cpp								
+d3d.ren	0x9000	656	d3d_ApplyGouraudPolyLights	src/renderer/d3d/drawpanningskypoly.cpp								
+d3d.ren	0x9290	416	d3d_ClipPolygon	src/renderer/d3d/drawpanningskypoly.cpp								
+d3d.ren	0x9430	368	r_DrawPanningSkyPolies	src/renderer/d3d/drawpanningskypoly.cpp	r_DrawPanningSkyPolies() @ glx.ren 0x21694					high	shogo_linux: calls 1/3, globals 6, args 0	
+d3d.ren	0x95a0	5456	r_DrawPanningSkyPoly	src/renderer/d3d/drawpanningskypoly.cpp	r_DrawPanningSkyPoly(WorldPoly_t*) @ glx.ren 0x208f0					high	shogo_linux: calls 2/7, globals 14, args 1	
 d3d.ren	0xaaf0	112	ProjectVertexToScreen	src/renderer/common/project_screen.cpp					ProjectVertexToScreen @ src/d3dren/unk/10007930.cpp:545	low	avp2r: args 2	
-d3d.ren	0xab60	96	r_QueuePanningSkyPoly	src/renderer/d3d/d3d_panning_sky.cpp	r_QueuePanningSkyPoly(WorldPoly_t*) @ glx.ren 0x217f0					high	shogo_linux: calls 1/1, globals 3, args 1	
+d3d.ren	0xab60	96	r_QueuePanningSkyPoly	src/renderer/d3d/drawpanningskypoly.cpp	r_QueuePanningSkyPoly(WorldPoly_t*) @ glx.ren 0x217f0					high	shogo_linux: calls 1/1, globals 3, args 1	
 d3d.ren	0xabc0	80	r_InitSkyPanInfo	src/renderer/d3d/d3d_world_dispatch.cpp	r_InitSkyPanInfo() @ glx.ren 0x21788					medium	shogo_linux: globals 5, args 0	
 d3d.ren	0xac10	256	quat_ConvertToMatrix	src/renderer/d3d/d3d_quat_convert.cpp		quat_ConvertToMatrix(float*, float(*)[4]) @ mac-soft 0x252c		quat_ConvertToMatrix @ jupiter_jsj2008/sdk/inc/ltquatbase.cpp:16	quat_ConvertToMatrix @ src/d3dren/sdk/ltquatbase.cpp:34	low	shogo_mac: args 2; jupiter: args 2; avp2r: args 2	
 d3d.ren	0xad10	304	d3d_SetupTransformation	src/renderer/common/transform.cpp				d3d_SetupTransformation @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/3d_ops.h:126	d3d_SetupTransformation @ include/d3dren/3d_ops.h:16	medium	jupiter: calls 1/1, args 4; avp2r: calls 1/1, args 4	
@@ -3545,18 +3545,18 @@ d3d.ren	0xae40	176	d3d_BindWorldTexture	src/renderer/d3d/d3d_polygrid_queues.cpp
 d3d.ren	0xaef0	3600	r_DrawParticleSystem	src/renderer/d3d/d3d_particle_driver.cpp	r_DrawParticleSystem(ParticleSystem_t*) @ soft.ren 0x2ee6c	r_DrawParticleSystem(ParticleSystem_t*) @ mac-soft 0x1272c				high	shogo_linux: calls 1/7, globals 3, args 1; shogo_mac: args 1	
 d3d.ren	0xbd00	1664	r_DrawParticleBatch	src/renderer/d3d/d3d_particle_driver.cpp	r_DrawParticleBatch(DObject*, PSParticle_t*, int, DMatrix*, unsigned long, float) @ soft.ren 0x2e1c0	r_DrawParticleBatch(DObject*, PSParticle_t*, int, DMatrix*, unsigned long, float) @ mac-soft 0x11e48				medium	shogo_linux: globals 3, args 6; shogo_mac: args 6	
 d3d.ren	0xc380	16	DPlane_t::DPlane_t	src/renderer/common/drawsprite.cpp		DPlane_t::DPlane_t() @ mac-soft 0x2e10				low	shogo_mac: args 0	
-d3d.ren	0xc390	704	IntersectLine	src/renderer/d3d/d3d_bsp_segment_query.cpp	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ soft.ren 0x16160	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ mac-soft 0x1e4f4		IntersectLine @ jupiter_jsj2008/runtime/world/src/intersect_line.cpp:171	IntersectLine @ src/d3dren/world/intersect_line.cpp:269	medium	shogo_linux: args 6, content; shogo_mac: args 6, content	jupiter: args 6/5; avp2r: args 6/5
-d3d.ren	0xc650	112	r_QueueTexturePoly	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xc6c0	128	r_SetLightmap	src/renderer/d3d/d3d_bsp_segment_query.cpp	r_SetLightmap(WorldPoly_t*) @ glx.ren 0x32f20					medium	shogo_linux: globals 4, args 1	
-d3d.ren	0xc740	64	CopyLightmapVertices	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xc780	192	BuildDynamicLightmapVertices	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xc840	512	TransformClipProject	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xca40	160	SetDynamicLightmapUVs	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xcae0	160	SetVertexBufferLightmapUVs	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
-d3d.ren	0xcb80	5936	r_DrawLMDualPass	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp	r_DrawLMDualPass(WorldPoly_t*) @ glx.ren 0x3c518					high	shogo_linux: calls 1/14, globals 2, args 1	
-d3d.ren	0xe2b0	976	r_DrawOverlayPolies	src/renderer/d3d/d3d_world_cached.cpp	r_DrawOverlayPolies() @ glx.ren 0x3c358					high	shogo_linux: calls 2/3, globals 7, args 0	
-d3d.ren	0xe680	5312	r_DrawOverlayPolyList	src/renderer/d3d/d3d_world_cached.cpp	r_DrawOverlayPolyList(TextureQ_t*) @ glx.ren 0x3bab4					medium	shogo_linux: globals 5, args 1	
-d3d.ren	0xfb40	32	r_DrawDualLMPolies	src/renderer/d3d/d3d_world_cached.cpp	r_DrawDualLMPolies() @ glx.ren 0x3c5a8					high	shogo_linux: calls 1/1, globals 1, args 0	
+d3d.ren	0xc390	704	IntersectLine	src/renderer/d3d/intersect_line.cpp	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ soft.ren 0x16160	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ mac-soft 0x1e4f4		IntersectLine @ jupiter_jsj2008/runtime/world/src/intersect_line.cpp:171	IntersectLine @ src/d3dren/world/intersect_line.cpp:269	medium	shogo_linux: args 6, content; shogo_mac: args 6, content	jupiter: args 6/5; avp2r: args 6/5
+d3d.ren	0xc650	112	r_QueueTexturePoly	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xc6c0	128	r_SetLightmap	src/renderer/d3d/intersect_line.cpp	r_SetLightmap(WorldPoly_t*) @ glx.ren 0x32f20					medium	shogo_linux: globals 4, args 1	
+d3d.ren	0xc740	64	CopyLightmapVertices	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xc780	192	BuildDynamicLightmapVertices	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xc840	512	TransformClipProject	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xca40	160	SetDynamicLightmapUVs	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xcae0	160	SetVertexBufferLightmapUVs	src/renderer/d3d/lm_dualpass.cpp								
+d3d.ren	0xcb80	5936	r_DrawLMDualPass	src/renderer/d3d/lm_dualpass.cpp	r_DrawLMDualPass(WorldPoly_t*) @ glx.ren 0x3c518					high	shogo_linux: calls 1/14, globals 2, args 1	
+d3d.ren	0xe2b0	976	r_DrawOverlayPolies	src/renderer/d3d/lm_dualpass.cpp	r_DrawOverlayPolies() @ glx.ren 0x3c358					high	shogo_linux: calls 2/3, globals 7, args 0	
+d3d.ren	0xe680	5312	r_DrawOverlayPolyList	src/renderer/d3d/lm_dualpass.cpp	r_DrawOverlayPolyList(TextureQ_t*) @ glx.ren 0x3bab4					medium	shogo_linux: globals 5, args 1	
+d3d.ren	0xfb40	32	r_DrawDualLMPolies	src/renderer/d3d/lm_dualpass.cpp	r_DrawDualLMPolies() @ glx.ren 0x3c5a8					high	shogo_linux: calls 1/1, globals 1, args 0	
 d3d.ren	0xfb60	544	MatMul	src/renderer/common/common_draw.cpp		MatMul(DMatrix*, DMatrix*, DMatrix*) @ mac-soft 0x20a4		MatMul @ jupiter_jsj2008/sdk/inc/ltmatrix.h:324		medium	shogo_mac: args 3, content; jupiter: args 3	
 d3d.ren	0xfd80	96	MatVMul_3x3	src/renderer/d3d/d3d_model_core.cpp		MatVMul_3x3(_CVector<float>*, DMatrix*, _CVector<float>*) @ mac-soft 0x1ec8		MatVMul_3x3 @ jupiter_jsj2008/sdk/inc/ltmatrix.h:414		low	shogo_mac: args 3; jupiter: args 3	
 d3d.ren	0xfde0	2064	w_GetLightVal	src/renderer/d3d/d3d_model_core.cpp					w_GetLightVal @ src/client/clientde_impl.cpp:858	low	avp2r: args 3	
@@ -3616,16 +3616,16 @@ d3d.ren	0x16680	16	cnt_StartCounter	src/engine/platform/win32/counter.cpp	cnt_St
 d3d.ren	0x16690	16	cnt_EndCounter	src/engine/platform/win32/counter.cpp	cnt_EndCounter(Counter*) @ soft.ren 0x1450c	cnt_EndCounter(Counter*) @ mac-soft 0x1f2cc		cnt_EndCounter @ jupiter_jsj2008/runtime/kernel/src/sys/linux/counter.cpp:110	cnt_EndCounter @ src/d3dren/kernel/sys/win/counter.cpp:113	low	shogo_linux: args 1; shogo_mac: args 1; jupiter: args 1; avp2r: args 1	
 d3d.ren	0x166a0	48	Counter::Counter	src/engine/platform/win32/counter.cpp	Counter::Counter(unsigned long) @ soft.ren 0x14258	Counter::Counter(unsigned long) @ mac-soft 0x1f0ec			ounter::Counter @ src/d3dren/kernel/sys/win/counter.cpp:71	low	shogo_linux: args 1; shogo_mac: args 1; avp2r: args 1, other class	
 d3d.ren	0x166d0	48	Counter::EndMicro	src/engine/platform/win32/counter.cpp	Counter::EndMicro() @ soft.ren 0x143ec	Counter::EndMicro() @ mac-soft 0x1f204		CounterFinal::EndMicro @ jupiter_jsj2008/runtime/kernel/src/sys/linux/counter.cpp:84	Counter::EndMicro @ src/d3dren/kernel/sys/win/counter.cpp:95	low	shogo_linux: args 0; shogo_mac: args 0; jupiter: args 0, other class; avp2r: args 0	
-d3d.ren	0x16700	80	d3d_DisableTexture	src/renderer/d3d/d3d_drawstate.cpp				d3d_DisableTexture @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_texture.cpp:937	d3d_DisableTexture @ include/d3dren/d3d_texture.h:115	low		jupiter: args 0/1; avp2r: args 0/1
-d3d.ren	0x16750	304	d3d_SetTextureStates2D	src/renderer/d3d/d3d_drawstate.cpp								
-d3d.ren	0x16880	144	d3d_SetTranslucentObjectStates	src/renderer/d3d/d3d_drawstate.cpp				d3d_SetTranslucentObjectStates @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_draw.cpp:102	d3d_SetTranslucentObjectStates @ src/d3dren/sys/d3d/d3d_draw.cpp:304	low		jupiter: args 0/1; avp2r: args 0/1
-d3d.ren	0x16910	96	d3d_UnsetTranslucentObjectStates	src/renderer/d3d/d3d_drawstate.cpp				d3d_UnsetTranslucentObjectStates @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_draw.cpp:128	d3d_UnsetTranslucentObjectStates @ src/d3dren/sys/d3d/d3d_draw.cpp:332	low	jupiter: args 1; avp2r: args 1	
-d3d.ren	0x16970	112	r_SizeVertexQ	src/renderer/d3d/d3d_drawstate.cpp	r_SizeVertexQ(int) @ glx.ren 0x30790					high	shogo_linux: calls 2/3, globals 2, args 1	
-d3d.ren	0x169e0	96	r_QueueFlatPoly	src/renderer/d3d/d3d_fill_info.cpp	r_QueueFlatPoly(WorldPoly_t*) @ glx.ren 0x30854					low	shogo_linux: args 1	
-d3d.ren	0x16a40	4928	r_CalcFillInfo	src/renderer/d3d/d3d_fill_info.cpp	r_CalcFillInfo(WorldPoly_t*) @ glx.ren 0x2e4a0					medium	shogo_linux: globals 4, args 1	
-d3d.ren	0x17d80	64	r_CalcDoubleArea	src/renderer/d3d/d3d_fill_info.cpp	r_CalcDoubleArea(_CVector<float>*, _CVector<float>*, _CVector<float>*) @ soft.ren 0x32e00	r_CalcDoubleArea(_CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x12d68				low	shogo_linux: args 3; shogo_mac: args 3	
+d3d.ren	0x16700	80	d3d_DisableTexture	src/renderer/d3d/d3d_draw.cpp				d3d_DisableTexture @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_texture.cpp:937	d3d_DisableTexture @ include/d3dren/d3d_texture.h:115	low		jupiter: args 0/1; avp2r: args 0/1
+d3d.ren	0x16750	304	d3d_SetTextureStates2D	src/renderer/d3d/d3d_draw.cpp								
+d3d.ren	0x16880	144	d3d_SetTranslucentObjectStates	src/renderer/d3d/d3d_draw.cpp				d3d_SetTranslucentObjectStates @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_draw.cpp:102	d3d_SetTranslucentObjectStates @ src/d3dren/sys/d3d/d3d_draw.cpp:304	low		jupiter: args 0/1; avp2r: args 0/1
+d3d.ren	0x16910	96	d3d_UnsetTranslucentObjectStates	src/renderer/d3d/d3d_draw.cpp				d3d_UnsetTranslucentObjectStates @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/d3d_draw.cpp:128	d3d_UnsetTranslucentObjectStates @ src/d3dren/sys/d3d/d3d_draw.cpp:332	low	jupiter: args 1; avp2r: args 1	
+d3d.ren	0x16970	112	r_SizeVertexQ	src/renderer/d3d/d3d_draw.cpp	r_SizeVertexQ(int) @ glx.ren 0x30790					high	shogo_linux: calls 2/3, globals 2, args 1	
+d3d.ren	0x169e0	96	r_QueueFlatPoly	src/renderer/d3d/d3d_draw.cpp	r_QueueFlatPoly(WorldPoly_t*) @ glx.ren 0x30854					low	shogo_linux: args 1	
+d3d.ren	0x16a40	4928	r_CalcFillInfo	src/renderer/d3d/d3d_draw.cpp	r_CalcFillInfo(WorldPoly_t*) @ glx.ren 0x2e4a0					medium	shogo_linux: globals 4, args 1	
+d3d.ren	0x17d80	64	r_CalcDoubleArea	src/renderer/d3d/d3d_draw.cpp	r_CalcDoubleArea(_CVector<float>*, _CVector<float>*, _CVector<float>*) @ soft.ren 0x32e00	r_CalcDoubleArea(_CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x12d68				low	shogo_linux: args 3; shogo_mac: args 3	
 d3d.ren	0x17dc0	4880	r_ReallyDrawFlatPoly	src/renderer/d3d/d3d_draw.cpp	r_ReallyDrawFlatPoly(WorldPoly_t*) @ glx.ren 0x2ece8					low	shogo_linux: args 1	
-d3d.ren	0x190d0	64	r_FreePolyList	src/renderer/d3d/d3d_drawstate.cpp	r_FreePolyList(PolyQ_t*) @ glx.ren 0x308bc					medium	shogo_linux: globals 1, args 1	
+d3d.ren	0x190d0	64	r_FreePolyList	src/renderer/d3d/d3d_draw.cpp	r_FreePolyList(PolyQ_t*) @ glx.ren 0x308bc					medium	shogo_linux: globals 1, args 1	
 d3d.ren	0x19110	256	r_SetPolyFunctions	src/renderer/d3d/d3d_draw.cpp	r_SetPolyFunctions(WorldDrawMode) @ glx.ren 0x2eed4					medium	shogo_linux: globals 11, args 1	
 d3d.ren	0x19210	80	r_DisableTexture	src/renderer/d3d/d3d_draw.cpp	r_DisableTexture() @ glx.ren 0x33734	r_DisableTexture() @ mac-soft 0x1a458				medium	shogo_linux: globals 2, args 0; shogo_mac: args 0	
 d3d.ren	0x19260	80	r_DrawFlatPolies	src/renderer/d3d/d3d_draw.cpp								
@@ -3641,8 +3641,8 @@ d3d.ren	0x1a3c0	128	r_DrawInit	src/renderer/d3d/d3d_draw.cpp	r_DrawInit() @ glx.
 d3d.ren	0x1a440	5376	r_DrawSkyPoly	src/renderer/d3d/d3d_sky_objects.cpp	r_DrawSkyPoly(WorldPoly_t*, DMatrix*) @ glx.ren 0x30a40					low	shogo_linux: args 2	
 d3d.ren	0x1b940	128	MatVMul_H	src/renderer/common/appheaders_inl.cpp		MatVMul_H(_CVector<float>*, DMatrix*, _CVector<float>*) @ mac-soft 0x3f3c		MatVMul_H @ jupiter_jsj2008/sdk/inc/ltmatrix.h:374		low	shogo_mac: args 3; jupiter: args 3	
 d3d.ren	0x1b9c0	816	r_DrawSkyObjects	src/renderer/d3d/d3d_sky_objects.cpp	r_DrawSkyObjects() @ glx.ren 0x31574	r_DrawSkyObjects() @ mac-soft 0x14a94				high	shogo_linux: calls 2/5, globals 4, args 0; shogo_mac: args 0	
-d3d.ren	0x1bcf0	1504	r_ReadExtraConsoleVariables	src/renderer/d3d/d3d_extra_consolevars.cpp	r_ReadExtraConsoleVariables() @ glx.ren 0x31948	r_ReadExtraConsoleVariables() @ mac-soft 0xf0b4				medium	shogo_linux: globals 2, args 0; shogo_mac: args 0	
-d3d.ren	0x1c2d0	1040	d3d_ListDeviceCaps	src/renderer/d3d/d3d_list_device_caps.cpp								
+d3d.ren	0x1bcf0	1504	r_ReadExtraConsoleVariables	src/renderer/d3d/d3d_init.cpp	r_ReadExtraConsoleVariables() @ glx.ren 0x31948	r_ReadExtraConsoleVariables() @ mac-soft 0xf0b4				medium	shogo_linux: globals 2, args 0; shogo_mac: args 0	
+d3d.ren	0x1c2d0	1040	d3d_ListDeviceCaps	src/renderer/d3d/d3d_init.cpp								
 d3d.ren	0x1c6e0	736	d3d_GetDeviceCaps	src/renderer/d3d/d3d_init.cpp								
 d3d.ren	0x1c9c0	32	d3d_EnumAttachedSurfacesCallback	src/renderer/d3d/d3d_init.cpp					d3d_EnumAttachedSurfacesCallback @ src/d3dren/sys/d3d/d3d_init.cpp:279	low	avp2r: args 3	
 d3d.ren	0x1c9e0	704	r_SetDefaultStates	src/renderer/d3d/d3d_init.cpp	r_SetDefaultStates() @ glx.ren 0x30540					low	shogo_linux: args 0	
@@ -3710,11 +3710,11 @@ d3d.ren	0x22450	224	d3d_UnbindTexture	src/renderer/d3d/d3d_texture.cpp				d3d_Un
 d3d.ren	0x22530	48	d3d_QueryDeletePalette	src/renderer/d3d/d3d_texture.cpp								
 d3d.ren	0x22560	96	d3d_SetMasterPalette	src/renderer/d3d/d3d_texture.cpp								
 d3d.ren	0x225c0	960	r_InitTextureManager	src/renderer/d3d/d3d_texture.cpp	r_InitTextureManager() @ glx.ren 0x325d0					high	shogo_linux: calls 3/11, globals 5, args 0	
-d3d.ren	0x22a20	192	r_QueueGouraudPoly	src/renderer/d3d/d3d_world_gouraud.cpp	r_QueueGouraudPoly(WorldPoly_t*) @ glx.ren 0x185bc					high	shogo_linux: calls 1/1, globals 4, args 1	
-d3d.ren	0x22ae0	5632	r_ReallyDrawGouraudPoly	src/renderer/d3d/d3d_world_gouraud.cpp	r_ReallyDrawGouraudPoly(WorldPoly_t*) @ glx.ren 0x17610					low	shogo_linux: args 1	
-d3d.ren	0x240e0	80	r_SetGouraudStates	src/renderer/d3d/d3d_lightadd.cpp	r_SetGouraudStates(WorldDrawMode) @ glx.ren 0x1867c					low	shogo_linux: args 1	
-d3d.ren	0x24130	48	r_UnsetGouraudStates	src/renderer/d3d/d3d_lightadd.cpp	r_UnsetGouraudStates() @ glx.ren 0x186ac					medium	shogo_linux: globals 1, args 0	
-d3d.ren	0x24160	112	r_DrawGouraudPolies	src/renderer/d3d/d3d_world_gouraud.cpp	r_DrawGouraudPolies() @ glx.ren 0x186e4					medium	shogo_linux: globals 4, args 0	
+d3d.ren	0x22a20	192	r_QueueGouraudPoly	src/renderer/d3d/drawgouraudpoly.cpp	r_QueueGouraudPoly(WorldPoly_t*) @ glx.ren 0x185bc					high	shogo_linux: calls 1/1, globals 4, args 1	
+d3d.ren	0x22ae0	5632	r_ReallyDrawGouraudPoly	src/renderer/d3d/drawgouraudpoly.cpp	r_ReallyDrawGouraudPoly(WorldPoly_t*) @ glx.ren 0x17610					low	shogo_linux: args 1	
+d3d.ren	0x240e0	80	r_SetGouraudStates	src/renderer/d3d/drawgouraudpoly.cpp	r_SetGouraudStates(WorldDrawMode) @ glx.ren 0x1867c					low	shogo_linux: args 1	
+d3d.ren	0x24130	48	r_UnsetGouraudStates	src/renderer/d3d/drawgouraudpoly.cpp	r_UnsetGouraudStates() @ glx.ren 0x186ac					medium	shogo_linux: globals 1, args 0	
+d3d.ren	0x24160	112	r_DrawGouraudPolies	src/renderer/d3d/drawgouraudpoly.cpp	r_DrawGouraudPolies() @ glx.ren 0x186e4					medium	shogo_linux: globals 4, args 0	
 d3d.ren	0x241d0	1232	r_ProcessLight	src/renderer/d3d/d3d_world_light_add.cpp	r_ProcessLight(DObject*) @ soft.ren 0x149f4	r_ProcessLight(DObject*) @ mac-soft 0x354c				high	shogo_linux: calls 4/4, globals 9, args 1; shogo_mac: args 1	
 d3d.ren	0x246a0	272	TLVertex::ClipExtra	src/renderer/d3d/d3d_model_debug_bounds.cpp		TLVertex::ClipExtra(TLVertex*, TLVertex*, TLVertex*, float) @ mac-soft 0x5450				low	shogo_mac: args 4	
 d3d.ren	0x247b0	16	d3d_LineSystemPreFrame	src/renderer/d3d/d3d_objectqueues.cpp								
@@ -3786,7 +3786,7 @@ d3d.ren	0x37760	208	d3d_BuildWorldLightmapVertex	src/renderer/d3d/d3d_worldpoly_
 d3d.ren	0x37830	160	d3d_UpdateWorldLightmapUVs	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
 d3d.ren	0x378d0	656	d3d_ApplyWorldPolyLights	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
 d3d.ren	0x37b60	13488	r_DrawLMPoly	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawLMPoly(WorldPoly_t*) @ glx.ren 0x3c670					high	shogo_linux: calls 3/8, globals 7, args 1	
-d3d.ren	0x3b010	144	r_TransformFlatClipVertex	src/renderer/d3d/d3d_world_lightmap_dualpass.cpp								
+d3d.ren	0x3b010	144	r_TransformFlatClipVertex	src/renderer/d3d/lm_dualpass.cpp								
 d3d.ren	0x3b0a0	4944	r_DrawSPMTFullbrite	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSPMTFullbrite(WorldPoly_t*) @ glx.ren 0x3d9a8					medium	shogo_linux: globals 5, args 1	
 d3d.ren	0x3c3f0	5696	r_DrawSPMTPanningSkyPoly	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSPMTPanningSkyPoly(WorldPoly_t*) @ glx.ren 0x3e338					medium	shogo_linux: globals 9, args 1	
 d3d.ren	0x3da30	1456	r_DrawLMPolies	src/renderer/d3d/d3d_world_dispatch.cpp	r_DrawLMPolies() @ glx.ren 0x3f090					high	shogo_linux: calls 4/8, globals 8, args 0	
@@ -3968,7 +3968,7 @@ soft.ren	0x15de0	176	r_DoModelDrawing	src/renderer/software/soft_model.cpp	r_DoM
 soft.ren	0x15e90	128	d3d_ProcessModel	src/renderer/software/soft_objectqueues.cpp				d3d_ProcessModel @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawmodel.cpp:22	d3d_ProcessModel @ src/d3dren/sys/d3d/drawmodel.cpp:420	low	jupiter: args 1; avp2r: args 1	
 soft.ren	0x15f10	96	r_DrawSolidModels	src/renderer/software/soft_objectqueues.cpp	r_DrawSolidModels() @ soft.ren 0x2c004	r_DrawSolidModels() @ mac-soft 0x104a8				high	shogo_linux: calls 1/1, globals 2, args 0; shogo_mac: calls 1/1, args 0	
 soft.ren	0x15f70	7744	r_DrawModelTrisBiased	src/renderer/software/soft_model_tris.cpp	r_DrawModelTrisBiased(int, int) @ soft.ren 0x2c060	r_DrawModelTrisBiased(int, int) @ mac-soft 0x10584				high	shogo_linux: calls 3/5, globals 15, args 2; shogo_mac: calls 3/4, args 2	
-soft.ren	0x17db0	896	r_GetTriClipStatus	src/renderer/d3d/d3d_model_shadow_no_clip.cpp		r_GetTriClipStatus(unsigned long, unsigned long*, _CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x10f40				low	shogo_mac: args 5	
+soft.ren	0x17db0	896	r_GetTriClipStatus	src/renderer/d3d/drawmodel.cpp		r_GetTriClipStatus(unsigned long, unsigned long*, _CVector<float>*, _CVector<float>*, _CVector<float>*) @ mac-soft 0x10f40				low	shogo_mac: args 5	
 soft.ren	0x18130	5888	r_DrawModelTrisClipped	src/renderer/software/soft_model_tris.cpp	r_DrawModelTrisClipped(int, int) @ soft.ren 0x2ced8	r_DrawModelTrisClipped(int, int) @ mac-soft 0x11260				high	shogo_linux: calls 3/6, globals 15, args 2; shogo_mac: calls 3/5, args 2	
 soft.ren	0x19830	384	r_DrawModelTrisUnclipped	src/renderer/software/soft_model_tris.cpp	r_DrawModelTrisUnclipped(int, int) @ soft.ren 0x2dc18	r_DrawModelTrisUnclipped(int, int) @ mac-soft 0x119d8				high	shogo_linux: calls 3/3, globals 12, args 2; shogo_mac: calls 2/3, args 2	
 soft.ren	0x199b0	64	d3d_TermObjectModules	src/renderer/common/drawobjects.cpp				d3d_TermObjectModules @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawobjects.cpp:155	d3d_TermObjectModules @ src/d3dren/sys/d3d/drawobjects.cpp:88	low	jupiter: args 0; avp2r: args 0	

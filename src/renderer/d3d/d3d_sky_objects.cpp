@@ -96,7 +96,7 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 }
 #define r_BindSkyTexture(pShared) r_BindCachedTexture(pShared,g_NormalTextureStage)
 #else
-// OURS SDK normal-stage bind, as in d3d_panning_sky.cpp.
+// OURS SDK normal-stage bind, as in drawpanningskypoly.cpp.
 inline int r_BindSkyTexture(SharedTexture *pShared)
 {
     RTextureNode *pNode;
@@ -136,7 +136,7 @@ inline int r_BindSkyTexture(SharedTexture *pShared)
 
 #include "d3d_clipper.h"
 
-// The camera transform of a clipped vertex (r_TransformPoint, d3d_world_lightmap_dualpass.cpp; its kept copy is
+// The camera transform of a clipped vertex (r_TransformPoint, lm_dualpass.cpp; its kept copy is
 // 0x3b010), expanded inline here with the sky view.
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
@@ -152,8 +152,7 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
     pSrc->z = z;
 }
 
-// The texture unbind of the world passes (d3d_DisableTexture, d3d_drawstate.cpp; B2 keeps unit-local copies, see
-// d3d_draw.cpp), expanded inline at both of its sites here.
+// The texture unbind of the world passes (d3d_DisableTexture, d3d_draw.cpp), expanded inline at both of its sites here.
 inline void r_DisableTexture()
 {
     if(g_CurTex[g_NormalTextureStage])

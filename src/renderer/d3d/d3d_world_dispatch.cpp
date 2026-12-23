@@ -68,7 +68,7 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
 
 #ifndef D3D_SDK242
 // B2 0x3da30. Its two stage binds expand the world-texture bind that the cached and panning passes also
-// expand (d3d_world_cached.cpp, d3d_panning_sky.cpp); B2's out-of-line d3d_BindWorldTexture (0xae40) is
+// expand (lm_dualpass.cpp, drawpanningskypoly.cpp); B2's out-of-line d3d_BindWorldTexture (0xae40) is
 // its own file, d3d_bind_world_texture.cpp. Helper and local names are OURS.
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {

@@ -1,11 +1,8 @@
 // Reconstructed ordinary source for B2 d3d.ren 0xc390 and SDK 24.2a 0xdde0.
-// OURS: function and local names. Node_t/DVector/DPlane layouts come from the
+// Shogo Mac IntersectLine (0x55340), Jupiter runtime/world/src/intersect_line.cpp.
+// Node_t/DVector/DPlane layouts come from the
 // verified engine header; visitor is an ordinary void(Node_t*) callback.
 #include "r_slots.h"
-#include "d3d_texture_types.h"
-#include "d3d_texture.h"
-#include "r_world_geometry.h"
-#include "r_frame.h"
 #include "lt1_segment_query.h"
 #include <stddef.h>
 
@@ -99,26 +96,4 @@ Node_t *IntersectLine(Node_t *pRoot,
             node = node->m_Sides[nearSide];
         }
     }
-}
-
-// r_SetLightmap (B2 0xc6c0) is the last function of this unit: it is called with
-// stack arguments from three other units (0xcc44, 0xe08e, 0x394dd) and has no -Qip
-// register entry.
-int r_SetLightmap(WorldPoly_t *pPoly)
-{
-    LMPage_t *pPage = pPoly->m_pLightmapPage;
-
-    if(!pPage)
-        return 0;
-    if((RTexture_t *)pPage == g_CurTex[g_LightmapTextureStage])
-        return 1;
-
-    if(pPage->m_FrameCode != g_CurFrameCode)
-    {
-        g_pStruct->m_SceneMemory[1] += pPage->m_MemoryUse;
-        pPage->m_FrameCode = g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_CurTex[g_LightmapTextureStage] = (RTexture_t *)pPage;
-    return 1;
 }

@@ -447,6 +447,9 @@ def check(args):
     for k in sorted(now - base_keys()):
         print('NEW UNIT', k)
     ok = not lost and not failed
+    if any(' '.join(map(str, r)).endswith('CODEGEN_EQUIVALENT') for r in lost):
+        print('This check sees each object alone. CODEGEN_EQUIVALENT can come from a shared inline copy that another object owns;'
+              ' the whole program decides: python -B scripts/build_renderer.py --root %s (engine: build_engine.py)' % W)
     print('RESULT', 'OK' if ok else 'NOT NEUTRAL')
     return ok
 

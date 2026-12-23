@@ -1,7 +1,7 @@
 // The six TLVertex frustum clippers (Jupiter polyclip.h body, LT1 plane tests) and the flag dispatcher d3d_ClipPolygon.
 // Retail inlines them into the draw code; the SDK builds call the plain or template forms. A unit with its own TLVertex
 // defines D3D_CLIPPER_UNIT_TLVERTEX; D3D_CLIPPER_OUT_OF_LINE and D3D_CLIPPOLYGON_OUT_OF_LINE emit the ordinary
-// functions (d3d_clip.cpp, d3d_clippoly.cpp). The header name and macros are OURS.
+// functions. The header name and macros are OURS.
 #ifndef __D3D_CLIPPER_H__
 #define __D3D_CLIPPER_H__
 

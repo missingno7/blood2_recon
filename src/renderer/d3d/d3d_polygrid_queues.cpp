@@ -200,7 +200,7 @@ void r_DrawIndexedTris(TLVertex *verts, WORD *indices, int count)
     }
 }
 #else
-// The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
+// The stage texture bind of the B2 draw passes (same helpers as lm_dualpass.cpp and drawsprite.cpp): the base
 // texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
 
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)

@@ -1,7 +1,7 @@
 // The draw unit: the world-poly routing set-up of a draw pass (g_LightmapFn and the others), flat polygons, the
 // light-add (screen flash) polygon, Clear, start/end of a world draw, the transform states, d3d_RenderScene (light
 // scale tables, cloud map, object processing, world, statistics) and the queue pools.
-// d3d.ren 2.1 0x19110..0x1a432; SDK 24.2a 0x18f70, 0x190f0, 0x191c0. Function and global names are those of Shogo's GL
+// d3d.ren 2.1 0x16700..0x1a432; SDK 24.2a 0x18f70, 0x190f0, 0x191c0. Function and global names are those of Shogo's GL
 // port of the unit where it has them, otherwise ours. The matrix conversion takes a by-value inline helper as
 // AVP2-Reconstructed does, because the image reads the whole source before writing. Flat polygons leave unused vertex
 // fields unwritten.
@@ -44,34 +44,14 @@ union TLColor
     uint32 packed;
 };
 
-struct WorldPoly_t;
-
-struct TextureData_t;
 struct DEPalette_t
 {
 	uint8		m_Unknown00[0x18];
 	uint8		m_Colors[256][4];		// +0x18 (unused, r, g, b)
 };
 
-
-
-extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
-
-struct RTexture_t;
-
-
 // Console variables (common_stuff's table; names: glx.ren)
 extern int		g_CV_LightAddPoly;			// 0x1004e120
-extern int		g_CV_DrawEnable;			// 0x1004e150
-extern int		g_CV_ShowPolyCounts;		// 0x10052b64
-extern int		g_CV_Wireframe;				// 0x10052b78
-extern int		g_CV_ShowTextureCounts;		// 0x10052b80
-extern int		g_CV_ShowSplits;			// 0x10052b8c; name inferred from AVP2 sibling behavior
-extern int		g_CV_ShowFillInfo;			// 0x10052b94
-extern float	g_CV_EnvScale;				// 0x10052c3c
-extern float	g_CV_EnvPanSpeed;			// 0x1004e100
-extern float	g_CV_WarbleSpeed;			// 0x10052c54
-extern float	g_CV_LightSaturate;			// 0x10052c68
 
 // Frame statistics (names: glx.ren)
 extern int		g_nTextureUploads;			// 0x10052930
@@ -79,8 +59,7 @@ extern int		g_nLitPolies;				// 0x10052ac8
 extern int		g_nSkyPolies;				// 0x100529ec
 extern int		g_nHardwareTriangles;		// 0x100529e8
 
-
-// The poly routing of the world draw (who draws / queues each kind of world poly).
+// ICL allocates these globals from the bottom up, starting with g_SideAccept at 0x52cd0.
 DVector		g_PrevLightScale(5.0f, 5.0f, 5.0f);	// 0x1005305c the light scale the tables were built for
 TLVertex *g_VertexQ;
 int			g_VertexQCount;					// 0x10053054
@@ -99,7 +78,7 @@ PolyFn		g_PanningSkyFn;					// 0x10052ce8
 PolyFn		g_LightmapFn;					// 0x10052ce4
 PolyFn		g_FlatFn;						// 0x10052ce0
 PolyFn		g_GouraudFn;					// 0x10052cdc
-int g_nRendersSinceClear;
+int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 static int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
 
 extern int			g_bLightSaturateInitted;
@@ -109,19 +88,19 @@ extern float		g_CurrentWarbleScale;
 extern uint32		g_CloudMapSize[2];
 extern uint32		g_CloudMapMask[2];
 extern SharedTexture	*g_pLastCloudMap;
-extern uint8		*g_pCloudMapIntensity;
 
 void	r_QueueGouraudPoly(WorldPoly_t *pPoly);		// 0x10022a20
 void	r_QueuePanningSkyPoly(WorldPoly_t *pPoly);	// 0x1000ab60
 void	r_DrawLMDualPass(WorldPoly_t *pPoly);			// 0x1000cb80
 void	r_QueueLMSinglePass(WorldPoly_t *pPoly);		// 0x1003dfe0
-void	r_CalcFillInfo(WorldPoly_t *pPoly);			// 0x10016a40
 #include "r_world_geometry.h"
 
+#include "3d_ops.h"
+#include "matrix_ops.h"
 
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
-// Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
+// Same camera and projection helpers as lm_dualpass.cpp.
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
@@ -136,28 +115,19 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
     pSrc->z = z;
 }
 
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
 #else
 #include "d3d_poly_vertices.h"
-#include "r_projection.h"
 // OURS: name for the separate B2 vertex-transform helper at 0x3b010.
 #include "r_clip_transform.h"
 #endif
 
+#include "lt1_project_vertex.h"
+
 // The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
 // with all six clippers here (g_nClipTests is incremented six times in 0x17dc0); the SDK calls its external clippers.
-#define D3D_CLIPPER_UNIT_TLVERTEX
-#include "d3d_clipper.h"
-
 #ifdef D3D_SDK242
-// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in d3d_panning_sky.cpp.
+#include "d3d_clipper.h"
+// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in drawpanningskypoly.cpp.
 // Keep both results before updating the caller. The count is read first in this spelling.
 static inline int r_ClipFlatPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
@@ -188,7 +158,7 @@ static inline int r_ClipFlatPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	*pnVerts = count;
 	return 1;
 }
-#endif
+
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     TLVertex *pVert;
@@ -212,11 +182,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
         ++pVert;
     }
 
-#ifdef D3D_SDK242
     if(!r_ClipFlatPoly(g_ClipMask, ppVertices, pnVertices))
-#else
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-#endif
         return 0;
 
     pVert = *ppVertices;
@@ -227,6 +193,191 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     }
     return 1;
 }
+
+#else
+#include "r_full_setup.h"
+#endif
+
+// Draw-state helpers (d3d.ren 2.1 0x16700..0x169d2 and 0x190d0; SDK 24.2a 0x17cf0..0x17f8f, 0x18a00, 0x18b10): texture
+// unbind, 2D texture blend states, translucent object states, the TLVertex queue growth and the poly-list release.
+void d3d_DisableTexture()
+{
+	if(g_CurTex[g_NormalTextureStage])
+	{
+		g_pD3DDevice->SetTexture(0, 0);
+		g_CurTex[g_NormalTextureStage] = 0;
+	}
+}
+
+void d3d_SetTextureStates2D()
+{
+	if(g_CV_UseDX6Commands)
+	{
+		SETTSS(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+		SETTSS(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+		SETTSS(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+		SETTSS(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+		SETTSS(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+		SETTSS(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+	}
+	else
+	{
+		SETRS(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATEALPHA);
+	}
+}
+
+void d3d_SetTranslucentObjectStates()
+{
+	SETRS(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+	SETRS(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+	SETRS(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+	SETRS(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+}
+
+void d3d_UnsetTranslucentObjectStates(int bChangeZ)
+{
+	SETRS(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+	if(bChangeZ)
+		SETRS(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+}
+
+// Grow the TLVertex scratch buffer to nVertices (the old contents are kept).
+int r_SizeVertexQ(int nVertices)
+{
+	TLVertex *pNew;
+
+	pNew = (TLVertex*)dalloc(nVertices * sizeof(TLVertex));
+	if(!pNew)
+		return 0;
+
+	memcpy(pNew, g_VertexQ, g_VertexQSize * sizeof(TLVertex));
+	if(g_VertexQ)
+		dfree(g_VertexQ);
+
+	g_VertexQ = pNew;
+	g_VertexQSize = nVertices;
+	return 1;
+}
+
+// r_QueueFlatPoly (0x169e0) and r_CalcFillInfo (d3d.ren 2.1 0x16a40): the ShowFillInfo mode sums the screen area of
+// each polygon's fan (twice for lightmapped ones) into g_TriAreaDrawn, then queues it flat. Queue allocation is not
+// checked.
+// B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
+// through its -Qip register entry (0x17d65 -> 0x169e4).
+void r_QueueFlatPoly(WorldPoly_t *poly)
+{
+ PolyQ_t *entry=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
+ entry->m_pPoly=poly;
+ entry->m_pNext=g_FlatQHead;
+ entry->m_ClipMask=g_ClipMask;
+ g_FlatQHead=entry;
+}
+
+#ifndef D3D_SDK242
+
+float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC);
+
+void r_CalcFillInfo(WorldPoly_t *pPoly)
+{
+    TLVertex localVertices[30];               // target passes 30 to its local array helper.
+    int nVertices = pPoly->m_nVertices;
+    TLVertex *pVertices = localVertices, *pOut;
+    SPolyVertex *pSource;
+    WORD n, i;
+    float doubledArea;
+
+    pSource = pPoly->m_Vertices;
+    pOut = localVertices;
+    // WORD counters (B2 masks them to 16 bits); the doubled area accumulates in a float local (spilled as qword).
+    for(n = (WORD)nVertices; n > 0; --n)
+    {
+        VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
+        ++pSource;
+        ++pOut;
+    }
+
+    if(r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0))
+    {
+        doubledArea = 0.0f;
+        for(i = 0; i < nVertices-2; ++i)
+            doubledArea += r_CalcDoubleArea(pVertices, &pVertices[i+1], &pVertices[i+2]);
+        // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
+        if(!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
+            goto Halve;
+        doubledArea += doubledArea;
+Halve:
+        g_TriAreaDrawn += doubledArea * 0.5f;
+
+        r_QueueFlatPoly(pPoly);
+    }
+}
+
+// OURS name: twice the signed screen area of a fan triangle (B2 0x17d8c, a global function: its in-unit caller uses
+// the -Qip register entry, 0x17d80 is the stack-to-register stub).
+float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+{
+    return pA->m_Vec.x*pB->m_Vec.y - pB->m_Vec.x*pA->m_Vec.y +
+           pA->m_Vec.y*pC->m_Vec.x - pA->m_Vec.x*pC->m_Vec.y +
+           pC->m_Vec.y*pB->m_Vec.x - pC->m_Vec.x*pB->m_Vec.y;
+}
+
+#else
+// The target's call at 0x17d16 passes (fan origin, next, next+1) in EAX/EDX/ECX.
+// It returns the signed doubled 2D area; winding is preserved.
+static double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+{
+    return (double)pA->m_Vec.x * (double)pB->m_Vec.y - (double)pB->m_Vec.x * (double)pA->m_Vec.y +
+           (double)pA->m_Vec.y * (double)pC->m_Vec.x - (double)pA->m_Vec.x * (double)pC->m_Vec.y +
+           (double)pC->m_Vec.y * (double)pB->m_Vec.x - (double)pC->m_Vec.x * (double)pB->m_Vec.y;
+}
+
+void r_CalcFillInfo(WorldPoly_t *pPoly)
+{
+    TLVertex localVertices[30];               // target passes 30 to its local array helper.
+    TLVertex *pVertices = localVertices;
+    TLVertex *pClipOut = g_pClipVerts;
+    TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
+    int nVertices = (int)pPoly->m_nVertices;
+    int i;
+
+    for(i=0; i<nVertices; ++i)
+        localVertices[i].m_Vec = *pPoly->m_Vertices[i].m_pPoint;
+
+    if(g_ClipMask)
+    {
+        for(i=0; i<nVertices; ++i)
+        {
+            MatVMul_InPlace(&g_ViewParams.m_mView, &pVertices[i].m_Vec);
+        }
+
+        if((g_ClipMask & 1) && !ClipNear((TLVertex *)&unusedNear,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & 4) && !ClipLeft((TLVertex *)&unusedLeft,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & 8) && !ClipTop((TLVertex *)&unusedTop,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & 0x10) && !ClipRight((TLVertex *)&unusedRight,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & 0x20) && !ClipBottom((TLVertex *)&unusedBottom,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVertices,nVertices,pClipOut)) return;
+
+        for(i=0; i<nVertices; ++i)
+            ProjectVertexToScreen(pVertices+i, &g_ViewParams);
+    }
+    else
+    {
+        for(i=0; i<nVertices; ++i)
+            pVertices[i].rhw = MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, &pVertices[i].m_Vec);
+    }
+
+    {
+        double doubledArea = 0.0;
+        for(i=0; i<nVertices-2; ++i)
+            doubledArea += r_CalcDoubleArea(pVertices,pVertices+i+1,pVertices+i+2);
+        if(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP)
+            doubledArea += doubledArea;
+        g_TriAreaDrawn = (float)((double)g_TriAreaDrawn + doubledArea * (double)0.5f);
+    }
+
+    r_QueueFlatPoly(pPoly);
+}
+#endif
 
 // Transform/clip/project and draw a flat vertex fan (inlined; its address-taken parameters are the frame
 // homes the clip writes back to).
@@ -262,15 +413,28 @@ void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
     g_nHardwareTriangles += nSource-2;
     r_FinalDrawPoly(vertices, nSource);
 }
-void	r_DrawPanningSkyPolies();					// 0x10009430
+
+// d3d.ren 2.1 0x190d0: give a queue's entries back to the bank.
+void r_FreePolyList(PolyQ_t *pEntry)
+{
+	PolyQ_t *pNext;
+
+	while(pEntry)
+	{
+		pNext = pEntry->m_pNext;
+		sb_Free(&g_PolyQBank, pEntry);
+		pEntry = pNext;
+	}
+}
+
 void	r_DrawDualLMPolies();							// 0x1000fb40
 void	r_DrawLMPolies();					// 0x1003da30
 void	r_UnsetSinglePassLMStates();				// 0x1003e190
 void	d3d_SetDualPassLMStates();					// 0x1001d170 (empty; folded with d3d_SetSoftSky)
 void	d3d_UnsetDualPassLMStates();				// 0x1001d170 (empty; folded with d3d_SetSoftSky)
-void	r_SetGouraudStates(WorldDrawMode mode);			// 0x100240e0 (d3d_lightadd.cpp; glx.ren: r_SetGouraudStates)
+void	r_SetGouraudStates(WorldDrawMode mode);			// 0x100240e0 (drawgouraudpoly.cpp; glx.ren: r_SetGouraudStates)
 void	r_DrawGouraudPolies();						// 0x10024160
-void	r_UnsetGouraudStates();					// 0x10024130 (d3d_lightadd.cpp; glx.ren: r_UnsetGouraudStates)
+void	r_UnsetGouraudStates();					// 0x10024130 (drawgouraudpoly.cpp; glx.ren: r_UnsetGouraudStates)
 void	r_InitSaturateTable(float saturate);		// 0x100369d0
 void	r_SetupWarbleTable();						// 0x10012a60
 void	r_InitLitPolyList();						// 0x100135b0
@@ -278,11 +442,6 @@ void	r_ClearLitPolyList();						// 0x100134c0
 void	r_InitSkyClipperPolies();					// 0x1002e450
 void	r_TermSkyClipperPolies();					// 0x1002cdd0
 void	r_TagVisibleLeaves();						// 0x10040720
-void	r_InitObjectQueues();						// 0x10029e10 (drawobjects.cpp)
-void	r_FlushObjectQueues();					// 0x10029d80 (drawobjects.cpp)
-void	d3d_ClearTextureUploadStats();				// 0x10021e60 (d3d_texture)
-void	d3d_ShowTextureUploadStats();				// 0x10021e80 (d3d_texture)
-void	r_DrawCommonInit();							// 0x10013560
 void	r_DrawCommonTerm();							// 0x10013520
 
 #define CLIP_TABLE_VERTS	300			// (ours) the clipper's output vertices r_InitFrame points g_pClipVerts at
@@ -676,7 +835,6 @@ int d3d_RenderScene(SceneDesc_t *pDesc)
 				*pMap++ = (uint8)(val >> 16);
 				val += step;
 			}
-
 
 			g_PrevLightScale = g_GlobalLightScale;
 		}

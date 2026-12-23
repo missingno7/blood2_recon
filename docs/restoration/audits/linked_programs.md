@@ -8,7 +8,7 @@ tables, vtables, imports, exports and resources contain. Last run: 2026-12-22, a
 
 - Every constant, string and vtable slot that has a known place in the original is equal in all six programs.
 - No first-party function differs in `Server.dll`, `d3d.ren`, `soft.ren`, `softsnd.dll` and `ima.dll`. In `Client.exe` one does: the linker
-  takes `WriteType<unsigned long>` from `ftserv.obj`, and the original has the copy of `s_client.obj`.
+  takes `WriteType<unsigned long>` from `ftserv.obj`, as in the original, and our copy there differs in four bytes.
 - The other differing functions belong to the C library.
 - "Unresolved" means that one address in a function could not be named on both sides, mostly because it points into the C library or into an
   unnamed constant pool. Nothing is known to be wrong there.
@@ -20,7 +20,7 @@ Both software versions use float mip scales and the four values `1.0, 0.5, 0.25,
 
 The switch `SOFT_SDK242` in `r_quaternion_body.h` separates the two versions for `quat_ConvertToMatrix`. Retail needs compatible COMDATs with `d3d_model_core.obj`. ICL 2.4 needs a non-inline SDK definition to keep the exact copy at `0x9730`. D3D SDK needs out-of-line projection and transposed quaternion definitions at `0x22450` and `0x33cd0`. There is no accepted standalone SDK software projection row. The SDK software light-grid sample is an out-of-line definition at `0xe510`. Retail software already has its exact sample in `d3d_model_core.obj`.
 
-Retail software `r_GetTriClipStatus` belongs to `soft_model_tris.obj`. The native biased triangle draw ends at `0x17db0`. The 896-byte clipper ends at `0x18130`, where the clipped triangle draw starts. The clipper's local Intel pool binds to `0x640b0`, including the float operand at `0x640f4`. Shogo has no standalone symbol for this helper. The software triangle unit shares the inline body in `r_triangle_clip.h`. D3D needs the ordinary definition in `d3d_model_shadow_no_clip.obj` to retain its exact clipper at `0x8610` and its unclipped triangle drawer. There is no archive for the software helper. The ledger row to transfer is `d3d_model_shadow_no_clip.obj!?r_GetTriClipStatus@@YAHKPAKPAVTLVertex@@11@Z` to the same symbol in `soft_model_tris.obj`, at the same native RVA and size.
+Retail software `r_GetTriClipStatus` belongs to `soft_model_tris.obj`. The native biased triangle draw ends at `0x17db0`. The 896-byte clipper ends at `0x18130`, where the clipped triangle draw starts. The clipper's local Intel pool binds to `0x640b0`, including the float operand at `0x640f4`. Shogo has no standalone symbol for this helper. The software triangle unit shares the inline body in `r_triangle_clip.h`. D3D needs the ordinary definition in `drawmodel.obj` to retain its exact clipper at `0x8610` and its unclipped triangle drawer. There is no archive for the software helper. The ledger row to transfer is `drawmodel.obj!?r_GetTriClipStatus@@YAHKPAKPAVTLVertex@@11@Z` to the same symbol in `soft_model_tris.obj`, at the same native RVA and size.
 
 Sprite lists and distance thresholds live with sprite drawing. Polygrid lists, the world-model queue and clip mask live with their software frame handlers. The light array lives with the code that appends lights. Texture state and tile lookup arrays live with the texture manager. The software device owns mode flags and sky texture pointers. The init and term unit owns the Z buffer and two scanline banks. The visibility walker owns its traversal state. The map shows the new data owners. The remaining shared frame and display storage has provisional Windows owners.
 
@@ -31,10 +31,10 @@ The `.order` files record each anchor beside its object. Sources are the strict 
 | Image | Recorded anchors / main objects | Descending adjacent anchors | Remaining precedence conflicts |
 |---|---:|---:|---|
 | Client.exe | 100 / 100 | 0 | `ftserv.obj` starts at `0x23730` and precedes `s_client.obj` at `0x45860`. The latter's exact `WriteType<unsigned long>` is at `0x23f70`, immediately after the native transfer functions. The relink picks `ftserv.obj`. The unsigned char and short copies pass. |
-| d3d.ren | 54 / 61 | 0 | `d3d_panning_sky.obj` at `0x9430` precedes projection at `0xaaf0`. `d3d_sky_objects.obj` at `0x1a440` precedes `MatVMul_H` at `0x1b940`. Both selected copies still have unresolved Intel pool targets. |
+| d3d.ren | 54 / 61 | 0 | `drawpanningskypoly.obj` at `0x9430` precedes projection at `0xaaf0`. `d3d_sky_objects.obj` at `0x1a440` precedes `MatVMul_H` at `0x1b940`. Both selected copies still have unresolved Intel pool targets. |
 | soft.ren | 52 / 57 | 0 | `soft_addpoly.obj` at `0x11310` precedes projection at `0x12a30`. Its selected copy has an unresolved Intel pool target. |
 
-D3D selects the exact `d3d_ClipPolygon` body from `d3d_panning_sky.obj`. Six accepted object rows contain that exact native body at `0x9290`. The four checked `DoClip` copies come from `d3d_model_draw.obj`. D3D keeps both folded constructor slots in positions 1 and 7, counting from one, and software keeps four folded slots. The current images each match the order of eight non-null C entries. Section placement, COMDAT ownership and source splits prevent deriving a full input sequence from native function addresses alone.
+D3D selects the exact `d3d_ClipPolygon` body from `drawpanningskypoly.obj`. Six accepted object rows contain that exact native body at `0x9290`. The four checked `DoClip` copies come from `drawmodel.obj`. D3D keeps both folded constructor slots in positions 1 and 7, counting from one, and software keeps four folded slots. The current images each match the order of eight non-null C entries. Section placement, COMDAT ownership and source splits prevent deriving a full input sequence from native function addresses alone.
 
 ## Linked program comparison
 

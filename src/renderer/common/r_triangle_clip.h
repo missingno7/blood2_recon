@@ -11,12 +11,13 @@
 // is mixed and *clipPlanes receives the planes still active from that block.
 // Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
 
-// Software emits this inline at 0x17db0. D3D loses its 0x8610 body if it is inline.
-#ifdef RENDERER_SOFT
-inline
+// Software emits this inline at 0x17db0. The SDK model code compares a byte.
+#if defined(RENDERER_D3D) && defined(D3D_SDK242)
+inline uint8
+#else
+inline int
 #endif
-int r_GetTriClipStatus(
-                                     uint32 active, uint32 *clipPlanes,
+r_GetTriClipStatus(uint32 active, uint32 *clipPlanes,
                                       TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {
     unsigned int inside;

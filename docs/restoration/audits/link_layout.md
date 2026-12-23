@@ -455,18 +455,13 @@ libcmt  fpinit malloc strncpy free atox vsprintf sprintf toupper llmul lldiv fop
 **d3d.ren**
 
 ```text
-direct  d3d_model_draw d3d_model_shadow_geometry d3d_model_shadow_no_clip d3d_clippoly d3d_panning_sky
-    project_screen d3d_quat_convert transform d3d_particle_driver d3d_bsp_segment_query
-    d3d_world_lightmap_dualpass d3d_world_cached d3d_model_core 3d_ops common_draw common_init
-    common_stuff d3d_renderer_tables counter d3d_drawstate d3d_fill_info d3d_draw d3d_sky_objects
-    d3d_extra_consolevars d3d_list_device_caps d3d_init d3d_optimizedsurface
-    d3d_surface d3d_texture d3d_texture_format_storage d3d_world_gouraud d3d_lightadd
-    d3d_world_light_add d3d_objectqueues d3d_line_systems d3d_model_debug_bounds d3d_model_backend
-    d3d_drawqueues drawobjects d3d_particles d3d_polygrid_queues d3d_sky drawsprite
-    d3d_worldmodel_queues d3d_device_enumeration d3d_dynamic_lightmap d3d_lightmap_pages
-    d3d_worldpoly_singlepass d3d_world_dispatch d3d_model_quat d3d_model_pose world_visibility
-    d3d_world_visibility_storage renderer_visit_pvs d3d_globals
-    d3d_model_module_lifecycle d3d_model_shadow_helpers lt1_port_abi
+direct  drawmodel drawpanningskypoly d3d_quat_convert transform d3d_particle_driver intersect_line lm_dualpass
+    d3d_model_core 3d_ops common_draw common_init common_stuff counter d3d_draw d3d_sky_objects d3d_init
+    d3d_optimizedsurface d3d_surface d3d_texture d3d_texture_format_storage drawgouraudpoly
+    d3d_world_light_add d3d_line_systems d3d_model_backend d3d_drawqueues drawobjects d3d_particles
+    d3d_polygrid_queues d3d_sky drawsprite d3d_worldmodel_queues d3d_device_enumeration d3d_dynamic_lightmap
+    d3d_lightmap_pages d3d_worldpoly_singlepass d3d_world_dispatch d3d_model_quat d3d_model_pose
+    world_visibility d3d_world_visibility_storage renderer_visit_pvs
 StdLith  struct_bank
 libmmt  nsqrt floor f_sin f_cos tr_x tr_in tr_inf modf
 libcmt  chkstk fpinit memcpy strcmp memset malloc strncpy free atox vsprintf sprintf strlen toupper
@@ -770,13 +765,38 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 | softsnd.dll | 258 | 258 | 5, dsndmgr.lib and lith.lib |
 | Server.dll | 426 | 418 | 66, StdLith.lib and rezmgr.lib |
 | Client.exe | 507 | 492 | 101, StdLith.lib and rezmgr.lib |
-| d3d.ren | 261 | 271 | 51 and StdLith.lib |
+| d3d.ren | 261 | 261 | 41 and StdLith.lib |
 | soft.ren | 276 | 275 | 52 and StdLith.lib |
 
 - ima.dll and softsnd.dll agree, with all members that only dropped code pulls in (19 of LIBCMT in softsnd.dll). This supports their file split.
-- d3d.ren: our library members are all in the original program or belong to the group that ima.dll pulls in as well. The original can have
-  had at most 41 first-party objects on the command line. At least ten of our files are parts of other original files.
+- d3d.ren: our library members are all in the original program or belong to the group that ima.dll pulls in as well. That left at most 41
+  first-party objects for the original, and we had 51. The next section joins ten of them. The count is equal now. It proves the number, not
+  each border: one wrong join and one missing split would cancel out.
 - Server.dll and Client.exe have fewer objects than the original. The rest are files or library members whose code the linker dropped.
 - Client.exe counts 60 marked imports of the Miles library against our 59, with equal import tables: one more Miles function was called
   in code that the linker dropped. No witness names it.
 - The LINK build is 7287 in the originals and 7303 here. Client.exe exports nothing and has no entry for it.
+
+## d3d.ren: joined units
+
+LINK places the code of one object in one piece, and the Intel compiler keeps one constant pool (`.data1`) and one block of `.bss` per
+object. Our earlier split broke these rules: runs of one of our files were interrupted by another one. Every function stayed exact, and the proven
+bytes of the program rose from 122,998 to 125,302.
+
+| Unit | Joined parts | Witness | Name |
+|---|---|---|---|
+| `drawmodel.cpp` | model triangles, both shadow routes, the SDK clippers | one pool 0x57000..0x5706c, shared data 0x52374, 0x523a4, 0x4e108; SDK clippers 0x97b0..0xa870 | Shogo Mac |
+| `drawpanningskypoly.cpp` | polygon lighting, panning sky, vertex projection | pool base 0x57070 used by 0x9000 and 0xaaf0; the projection lies between the sky draw and its queue | Shogo Mac |
+| `lm_dualpass.cpp` | dual pass, overlay pass, `r_SetLightmap` | 0xc6c0 lies between the sort 0xc650 and the helpers 0xc740; projection 0x5717c and overlay 0x57180 in one pool | Shogo Mac |
+| `intersect_line.cpp` | the rest of the segment query | flags and pool 0x57100 differ from both neighbours | Jupiter |
+| `d3d_draw.cpp` | draw states, fill info, scene | `r_FreePolyList` 0x190d0 between draw functions; the call at 0x17d65 enters 0x169e4 directly | ours |
+| `d3d_init.cpp` | extra console variables, capability list, device init | the init floats 0x57e54 lie in the console pool, the capability strings before `ForceMode` 0x58180 | ours |
+| `drawgouraudpoly.cpp` | Gouraud polygons and their blend states | 0x240e0 and 0x24130 lie before the queue drain 0x24160 | Shogo Mac |
+
+Open or refused:
+
+- `world_visibility` and `d3d_world_visibility_storage` are one unit: the constructor 0x40760 follows `r_TagVisibleLeaves` and the queue
+  0x54fd0 follows the unit's statics. The joined form compiles exactly. The manifest tools cannot move a generated initializer name yet.
+- `d3d_quat_convert` and `transform` can be one or two objects. The joined form needs an unusual include order, so they stay apart.
+- Refused, because a joint compile changes functions or places constants wrongly: texture and format storage, model matrix and
+  pose, model backend and draw queues, sky objects and init, light add and Gouraud, single pass and dispatch, visibility and `VisitPVS`.

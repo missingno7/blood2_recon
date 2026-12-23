@@ -49,7 +49,7 @@ PolyQ_t *g_PanningSkyPolies; // B2 +0x522e0.
 #ifndef D3D_SDK242
 void r_InitSkyPanInfo();
 // B2 0x9430 expands the whole stage bind inline (the steps of d3d_BindWorldTexture 0xae40), as the cached world body
-// 0xe2b0 does (d3d_world_cached.cpp); ours: the same local inline helpers, with this unit's RTexture_t view.
+// 0xe2b0 does (lm_dualpass.cpp); ours: the same local inline helpers, with this unit's RTexture_t view.
 #include "d3d_texture_types.h"
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
@@ -152,9 +152,9 @@ inline int r_BindSDKCloud(SharedTexture *pShared)
 #define r_BindPanningCloud(pShared, stage)	r_BindSDKCloud(pShared)
 #endif
 
-#ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
+#ifdef D3D_SDK242
 // Same SDK camera transform as d3d_worldpoly_singlepass.cpp.
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
@@ -170,22 +170,12 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
     pSrc->z = z;
 }
 #else
-#include "d3d_poly_vertices.h"
-#include "d3d_gouraud_light_api.h"
 #include "r_clip_transform.h"
 #endif
-#include "d3d_vertex_buffer.h"
 
-// Transform/clip/project and queue helpers, as in d3d_world_lightmap_dualpass.cpp. This unit's copy of
+// Transform/clip/project and queue helpers, as in lm_dualpass.cpp. This unit's copy of
 // ProjectVertexToScreen is at 2.1 0xaaf0.
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
+#include "lt1_project_vertex.h"
 
 #ifdef D3D_SDK242
 #include "d3d_clipper.h"
@@ -287,7 +277,7 @@ HaveQueue:
     return pPolyQ;
 }
 
-// Copies count dwords: the repne movsd vertex-queue copy (see d3d_world_lightmap_dualpass.cpp; OURS name).
+// Copies count dwords: the repne movsd vertex-queue copy (see lm_dualpass.cpp; OURS name).
 inline void DWordCopy(void *pDest, void *pSrc, uint32 count)
 {
     __asm
@@ -302,6 +292,45 @@ inline void DWordCopy(void *pDest, void *pSrc, uint32 count)
 #ifndef D3D_SDK242
 #include "d3d_clipper.h"
 #endif
+
+static void r_DrawPanningSkyPoly(WorldPoly_t *poly);
+
+// OURS API label; call-linked to r_DrawPanningSkyPolies at B2 RVA 0x9430.
+// The established texture binder and UV updater own their measured cache and
+// texture-load paths; the flush still drains queued polys when no cloud binds.
+void r_DrawPanningSkyPolies()
+{
+    PolyQ_t *current, *next;
+
+    if(g_PanningSkyPolies)
+    {
+        // Native nonempty queue requires the frame panning-info/cloud pointers.
+        r_BindPanningCloud(g_pPanningSkyInfo->m_pCloudMap,g_NormalTextureStage);
+#ifdef D3D_SDK242
+        // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
+        // B2 helper's null test.
+        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_ScaleX;
+        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_ScaleZ;
+        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
+        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
+        g_SkyPanScale[0]=uScale;
+        g_SkyPanScale[1]=vScale;
+#else
+        r_InitSkyPanInfo();
+#endif
+
+        current=g_PanningSkyPolies;
+        while(current)
+        {
+            next=current->m_pNext;
+            g_ClipMask=current->m_ClipMask;
+            r_DrawPanningSkyPoly(current->m_pPoly);
+            sb_Free(&g_PolyQBank,current);
+            current=next;
+        }
+        g_PanningSkyPolies=0;
+    }
+}
 
 // SDK 0xbaf0 shares this loop and the existing queue copy (repne movsd at 0xc3f5).
 // OURS: one polygon body reached from r_DrawPanningSkyPolies at RVA 0x9430 (static: -Qip register entry, no stub).
@@ -362,42 +391,6 @@ static void r_DrawPanningSkyPoly(WorldPoly_t *poly)
         DWordCopy(&g_VertexQ[g_VertexQCount],vertices,count*(sizeof(TLVertex)/4));
         g_VertexQCount+=count;
         ++g_nWorldPoliesDrawn;
-    }
-}
-// OURS API label; call-linked to r_DrawPanningSkyPolies at B2 RVA 0x9430.
-// The established texture binder and UV updater own their measured cache and
-// texture-load paths; the flush still drains queued polys when no cloud binds.
-void r_DrawPanningSkyPolies()
-{
-    PolyQ_t *current, *next;
-
-    if(g_PanningSkyPolies)
-    {
-        // Native nonempty queue requires the frame panning-info/cloud pointers.
-        r_BindPanningCloud(g_pPanningSkyInfo->m_pCloudMap,g_NormalTextureStage);
-#ifdef D3D_SDK242
-        // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
-        // B2 helper's null test.
-        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_ScaleX;
-        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_ScaleZ;
-        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
-        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
-        g_SkyPanScale[0]=uScale;
-        g_SkyPanScale[1]=vScale;
-#else
-        r_InitSkyPanInfo();
-#endif
-
-        current=g_PanningSkyPolies;
-        while(current)
-        {
-            next=current->m_pNext;
-            g_ClipMask=current->m_ClipMask;
-            r_DrawPanningSkyPoly(current->m_pPoly);
-            sb_Free(&g_PolyQBank,current);
-            current=next;
-        }
-        g_PanningSkyPolies=0;
     }
 }
 

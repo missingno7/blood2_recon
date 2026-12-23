@@ -1,5 +1,5 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU unknown: LT1 cached vertex projection, called by the sprite/model drawing paths.
+// The retail D3D projection is emitted by drawpanningskypoly.cpp.
 // OURS (BINARY_DECOMPILED): function and member names. Layout and operations from the shipping instructions.
 // The vertex declaration uses renderer_jupiter's copy-range 3d_ops.h (Jupiter descendant; licence unclear).
 // ProjectVertexToScreen, d3d.ren 2.1 0x0aaf0 and soft.ren 2.1 0x12a30.

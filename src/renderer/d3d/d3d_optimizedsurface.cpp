@@ -34,7 +34,7 @@ struct OptTiles
 typedef char OptTileSizeCheck[(sizeof(OptTile) == 0x20) ? 1 : -1];
 typedef char OptTilesHeaderCheck[(offsetof(OptTiles, m_Tiles) == 8) ? 1 : -1];
 
-// Existing g_DeviceCaps record as declared by d3d_init.cpp and d3d_extra_consolevars.cpp.
+// Existing g_DeviceCaps record from d3d_device.h.
 
 typedef char TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offsetof(D3DPRIMCAPS, dwTextureCaps) == 0x150) ? 1 : -1];
 // RConVar OptimizeSurfaces: B2 0x4e2c0 -> int0x52c2c, SDK0x442ac -> int0x48c1c; default0.

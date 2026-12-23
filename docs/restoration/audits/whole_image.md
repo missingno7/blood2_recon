@@ -37,14 +37,14 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the layout replay: all six programs were linked again in the main repository and compared from fresh build
+2026-12-23, after the layout replay and the joined `d3d.ren` units: all six programs were linked again in the main repository and compared from fresh build
 receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
 | Client.exe | 393,969 | 1,044 | 9,887 | 148,482 | 436 | 68,922 | 65,716 |
 | Server.dll | 227,696 | 12 | 21,119 | 90,362 | 104 | 923 | 116 |
-| d3d.ren | 122,998 | 8 | 23,168 | 231,357 | 100 | 1,025 | 110 |
+| d3d.ren | 125,302 | 8 | 23,160 | 229,097 | 100 | 989 | 122 |
 | soft.ren | 135,499 | 408 | 20,219 | 244,972 | 104 | 17,294 | 166 |
 | softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
 | ima.dll | 61,232 | 4 | 8,226 | 4 | 68 | 90 | 102 |

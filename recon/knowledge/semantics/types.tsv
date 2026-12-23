@@ -1662,9 +1662,9 @@ GouraudLightLink	0x0	m_pNext	4	0x8	GouraudLightLink *m_pNext	src/renderer/d3d/d3
 GouraudLightLink	0x4	m_pLight	4	0x8	void *m_pLight	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
 GouraudPlane	0x0	m_Normal	12	0x10	_CVector<float> m_Normal	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
 GouraudPlane	0xc	m_Distance	4	0x10	float m_Distance	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
-GouraudQueueGroup	0x0	m_pTexture	4	0xc	SharedTexture *m_pTexture	src/renderer/d3d/d3d_world_gouraud.cpp	d3d.ren
-GouraudQueueGroup	0x4	m_pPolies	4	0xc	PolyQ_t *m_pPolies	src/renderer/d3d/d3d_world_gouraud.cpp	d3d.ren
-GouraudQueueGroup	0x8	m_pNext	4	0xc	GouraudQueueGroup *m_pNext	src/renderer/d3d/d3d_world_gouraud.cpp	d3d.ren
+GouraudQueueGroup	0x0	m_pTexture	4	0xc	SharedTexture *m_pTexture	src/renderer/d3d/drawgouraudpoly.cpp	d3d.ren
+GouraudQueueGroup	0x4	m_pPolies	4	0xc	PolyQ_t *m_pPolies	src/renderer/d3d/drawgouraudpoly.cpp	d3d.ren
+GouraudQueueGroup	0x8	m_pNext	4	0xc	GouraudQueueGroup *m_pNext	src/renderer/d3d/drawgouraudpoly.cpp	d3d.ren
 GouraudSurfaceView	0x0	m_Unknown00	72	0x50	uint8 m_Unknown00[0x48]	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
 GouraudSurfaceView	0x48	m_pTexture	4	0x50	SharedTexture *m_pTexture	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
 GouraudSurfaceView	0x4c	m_pPlane	4	0x50	GouraudPlane *m_pPlane	src/renderer/d3d/d3d_gouraud_lights.h	d3d.ren
@@ -1765,16 +1765,16 @@ LFunction_t	0x60	parameter_count	4	0x70	unsigned long parameter_count	src/engine
 LFunction_t	0x64	m_nVars	4	0x70	unsigned long m_nVars	src/engine/core/lasm.cpp	Client.exe, Server.dll
 LFunction_t	0x68	compiled	4	0x70	char *compiled	src/engine/core/lasm.cpp	Client.exe, Server.dll
 LFunction_t	0x6c	compiled_size	4	0x70	unsigned long compiled_size	src/engine/core/lasm.cpp	Client.exe, Server.dll
-LMPage_t	0x0	m_Unknown00	8	0x18	uint32 m_Unknown00[2]	src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren
+LMPage_t	0x0	m_Unknown00	8	0x18	uint32 m_Unknown00[2]	src/renderer/d3d/intersect_line.cpp	d3d.ren
 LMPage_t	0x0	m_pOccupancy	4	0x1c	uint8 *m_pOccupancy	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
 LMPage_t	0x4	m_nUsedTexels	4	0x1c	uint32 m_nUsedTexels	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
-LMPage_t	0x8	m_MemoryBytes	4	0x18	uint32 m_MemoryBytes	src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren
+LMPage_t	0x8	m_MemoryBytes	4	0x18	uint32 m_MemoryBytes	src/renderer/d3d/intersect_line.cpp	d3d.ren
 LMPage_t	0x8	m_MemoryBytes	4	0x1c	uint32 m_MemoryBytes	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
-LMPage_t	0xc	m_FrameCode	4	0x18	uint32 m_FrameCode	src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren
+LMPage_t	0xc	m_FrameCode	4	0x18	uint32 m_FrameCode	src/renderer/d3d/intersect_line.cpp	d3d.ren
 LMPage_t	0xc	m_FrameCode	4	0x1c	uint32 m_FrameCode	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
-LMPage_t	0x10	m_Unknown10	4	0x18	uint32 m_Unknown10	src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren
+LMPage_t	0x10	m_Unknown10	4	0x18	uint32 m_Unknown10	src/renderer/d3d/intersect_line.cpp	d3d.ren
 LMPage_t	0x10	m_pSurface	4	0x1c	LPDIRECTDRAWSURFACE4 m_pSurface	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
-LMPage_t	0x14	m_pTexture	4	0x18	LPDIRECT3DTEXTURE2 m_pTexture	src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren
+LMPage_t	0x14	m_pTexture	4	0x18	LPDIRECT3DTEXTURE2 m_pTexture	src/renderer/d3d/intersect_line.cpp	d3d.ren
 LMPage_t	0x14	m_pTexture	4	0x1c	LPDIRECT3DTEXTURE2 m_pTexture	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
 LMPage_t	0x18	m_pNext	4	0x1c	LMPage_t *m_pNext	src/renderer/d3d/d3d_lightmap_pages.cpp	d3d.ren
 LMPoly	0x0	m_Unknown00	16	0x2c	uint8 m_Unknown00[0x10]	src/renderer/d3d/d3d_dynamic_lightmap.cpp	d3d.ren
@@ -3041,13 +3041,13 @@ OursLineSegment	0x1c	m_End	12	0x44	_CVector<float> m_End	src/renderer/d3d/d3d_li
 OursLineSegment	0x28	m_EndColor	16	0x44	float m_EndColor[4]	src/renderer/d3d/d3d_line_systems.cpp	d3d.ren
 OursLineSegment	0x38	m_Unknown38	8	0x44	uint32 m_Unknown38[2]	src/renderer/d3d/d3d_line_systems.cpp	d3d.ren
 OursLineSegment	0x40	m_pNext	4	0x44	OursLineSegment *m_pNext	src/renderer/d3d/d3d_line_systems.cpp	d3d.ren
-OursMeshModelData	0x0	unknown00	156	0xc8	uint8 unknown00[0x9c]	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0x9c	vertexCount	4	0xc8	uint32 vertexCount	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0xa0	faceCountA0	4	0xc8	uint32 faceCountA0	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0xa4	facesA4	4	0xc8	OursModelTri *facesA4	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0xa8	uvsA8	4	0xc8	OursModelTriUVs *uvsA8	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0xac	unknownAC	24	0xc8	uint8 unknownAC[0x18]	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursMeshModelData	0xc4	frameVertexStarts	4	0xc8	WORD *frameVertexStarts	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
+OursMeshModelData	0x0	unknown00	156	0xc8	uint8 unknown00[0x9c]	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0x9c	vertexCount	4	0xc8	uint32 vertexCount	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0xa0	faceCountA0	4	0xc8	uint32 faceCountA0	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0xa4	facesA4	4	0xc8	OursModelTri *facesA4	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0xa8	uvsA8	4	0xc8	OursModelTriUVs *uvsA8	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0xac	unknownAC	24	0xc8	uint8 unknownAC[0x18]	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursMeshModelData	0xc4	frameVertexStarts	4	0xc8	WORD *frameVertexStarts	src/renderer/d3d/drawmodel.cpp	d3d.ren
 OursModelAnimFrame	0x0	position	12	0x1c	float position[3]	src/renderer/d3d/d3d_model_pose.cpp	d3d.ren, soft.ren
 OursModelAnimFrame	0xc	quaternion	16	0x1c	float quaternion[4]	src/renderer/d3d/d3d_model_pose.cpp	d3d.ren, soft.ren
 OursModelBoundsRecord	0x0	m_Unknown00	8	0x14	uint8 m_Unknown00[8]	src/renderer/d3d/d3d_model_debug_bounds.cpp	d3d.ren
@@ -3097,10 +3097,10 @@ OursModelPlaneHit	0x0	values	16	0x10	float values[4]	src/renderer/common/lt1_seg
 OursModelSceneDescView	0x0	unknown00	28	0x34	uint8 unknown00[0x1c]	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
 OursModelSceneDescView	0x1c	m_GlobalModelLightAdd	12	0x34	_CVector<float> m_GlobalModelLightAdd	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
 OursModelSceneDescView	0x28	m_GlobalModelDirAdd	12	0x34	_CVector<float> m_GlobalModelDirAdd	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
-OursModelTri	0x0	m_Indices	6	0xa	WORD m_Indices[3]	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursModelTri	0x6	unknown06	3	0xa	uint8 unknown06[3]	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursModelTri	0x9	m_iNode	1	0xa	uint8 m_iNode	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
-OursModelTriUVs	0x0	m_UVs	24	0x18	UVPair_t m_UVs[3]	src/renderer/d3d/d3d_model_draw.cpp	d3d.ren
+OursModelTri	0x0	m_Indices	6	0xa	WORD m_Indices[3]	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursModelTri	0x6	unknown06	3	0xa	uint8 unknown06[3]	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursModelTri	0x9	m_iNode	1	0xa	uint8 m_iNode	src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursModelTriUVs	0x0	m_UVs	24	0x18	UVPair_t m_UVs[3]	src/renderer/d3d/drawmodel.cpp	d3d.ren
 OursModelVector3	0x0	x	4	0xc	float x	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
 OursModelVector3	0x4	y	4	0xc	float y	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
 OursModelVector3	0x8	z	4	0xc	float z	src/renderer/d3d/d3d_model_core.cpp	d3d.ren, soft.ren
@@ -3125,13 +3125,13 @@ OursPolyGridLink	0x0	link	12	0x10	DLink link	src/renderer/d3d/d3d_polygrid_queue
 OursPolyGridLink	0xc	object	4	0x10	PolyGrid_t *object	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, soft.ren
 OursQueueWorldData	0x0	current	4	0x8	WorldBsp_t *current	src/renderer/d3d/d3d_worldmodel_queues.cpp	d3d.ren
 OursQueueWorldData	0x4	original	4	0x8	WorldBsp_t *original	src/renderer/d3d/d3d_worldmodel_queues.cpp	d3d.ren
-OursSegmentWalkFrame	0x0	deferredSide	4	0x20	Node_t *deferredSide	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren, soft.ren
-OursSegmentWalkFrame	0x4	splitNode	4	0x20	Node_t *splitNode	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren, soft.ren
-OursSegmentWalkFrame	0x8	splitPoint	12	0x20	_CVector<float> splitPoint	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren, soft.ren
-OursSegmentWalkFrame	0x14	oldEnd	12	0x20	_CVector<float> oldEnd	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/d3d_bsp_segment_query.cpp	d3d.ren, soft.ren
-OursShadowFace	0x0	vertex	6	0xa	WORD vertex[3]	src/renderer/d3d/d3d_model_shadow_geometry.cpp, src/renderer/d3d/d3d_model_shadow_no_clip.cpp	d3d.ren
-OursShadowFace	0x6	unknown06	3	0xa	uint8 unknown06[3]	src/renderer/d3d/d3d_model_shadow_geometry.cpp, src/renderer/d3d/d3d_model_shadow_no_clip.cpp	d3d.ren
-OursShadowFace	0x9	visibilityIndex09	1	0xa	uint8 visibilityIndex09	src/renderer/d3d/d3d_model_shadow_geometry.cpp, src/renderer/d3d/d3d_model_shadow_no_clip.cpp	d3d.ren
+OursSegmentWalkFrame	0x0	deferredSide	4	0x20	Node_t *deferredSide	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/intersect_line.cpp	d3d.ren, soft.ren
+OursSegmentWalkFrame	0x4	splitNode	4	0x20	Node_t *splitNode	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/intersect_line.cpp	d3d.ren, soft.ren
+OursSegmentWalkFrame	0x8	splitPoint	12	0x20	_CVector<float> splitPoint	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/intersect_line.cpp	d3d.ren, soft.ren
+OursSegmentWalkFrame	0x14	oldEnd	12	0x20	_CVector<float> oldEnd	src/renderer/common/soft_bsp_segment_query.cpp, src/renderer/d3d/intersect_line.cpp	d3d.ren, soft.ren
+OursShadowFace	0x0	vertex	6	0xa	WORD vertex[3]	src/renderer/d3d/drawmodel.cpp, src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursShadowFace	0x6	unknown06	3	0xa	uint8 unknown06[3]	src/renderer/d3d/drawmodel.cpp, src/renderer/d3d/drawmodel.cpp	d3d.ren
+OursShadowFace	0x9	visibilityIndex09	1	0xa	uint8 visibilityIndex09	src/renderer/d3d/drawmodel.cpp, src/renderer/d3d/drawmodel.cpp	d3d.ren
 OursShadowTrackerView	0x0	unknown00	32	0x44	uint8 unknown00[0x20]	src/renderer/d3d/d3d_model_backend.cpp	d3d.ren
 OursShadowTrackerView	0x20	anim20	4	0x44	ModelAnim *anim20	src/renderer/d3d/d3d_model_backend.cpp	d3d.ren
 OursShadowTrackerView	0x24	unknown24	8	0x44	uint8 unknown24[8]	src/renderer/d3d/d3d_model_backend.cpp	d3d.ren
@@ -3318,15 +3318,15 @@ PolyGrid_t	0x174	m_Height	4	0x1178	uint32 m_Height	src/renderer/d3d/d3d_polygrid
 PolyGrid_t	0x174	m_Height	4	0x1178	unsigned long m_Height	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
 PolyGrid_t	0x178	m_ColorTable	4096	0x1178	PGColor m_ColorTable[256]	src/engine/objects/de_objects_lt1.h, src/engine/objects/objectmgr.cpp	Client.exe, Server.dll
 PolyGrid_t	0x178	m_ColorTable	4096	0x1178	PolyGridColorView m_ColorTable[256]	src/renderer/d3d/d3d_polygrid_queues.cpp	d3d.ren, soft.ren
-PolyQ_t	0x0	m_pObject	4	0x18	void *m_pObject	src/renderer/d3d/d3d_drawstate.cpp	d3d.ren
+PolyQ_t	0x0	m_pObject	4	0x18	void *m_pObject	src/renderer/d3d/d3d_draw.cpp	d3d.ren
 PolyQ_t	0x0	m_pPoly	4	0x18	WorldPoly_t *m_pPoly	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
 PolyQ_t	0x4	m_FirstTLVertex	4	0x18	unsigned long m_FirstTLVertex	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
-PolyQ_t	0x4	m_Unknown04	12	0x18	uint32 m_Unknown04[3]	src/renderer/d3d/d3d_drawstate.cpp	d3d.ren
+PolyQ_t	0x4	m_Unknown04	12	0x18	uint32 m_Unknown04[3]	src/renderer/d3d/d3d_draw.cpp	d3d.ren
 PolyQ_t	0x8	m_nTLVertices	4	0x18	unsigned long m_nTLVertices	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
 PolyQ_t	0xc	m_bRebuildFromPoly	4	0x18	unsigned long m_bRebuildFromPoly	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
-PolyQ_t	0x10	m_ClipFlags	4	0x18	uint32 m_ClipFlags	src/renderer/d3d/d3d_drawstate.cpp	d3d.ren
+PolyQ_t	0x10	m_ClipFlags	4	0x18	uint32 m_ClipFlags	src/renderer/d3d/d3d_draw.cpp	d3d.ren
 PolyQ_t	0x10	m_ClipMask	4	0x18	unsigned long m_ClipMask	src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
-PolyQ_t	0x14	m_pNext	4	0x18	PolyQ_t *m_pNext	src/renderer/d3d/d3d_drawstate.cpp, src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
+PolyQ_t	0x14	m_pNext	4	0x18	PolyQ_t *m_pNext	src/renderer/d3d/d3d_draw.cpp, src/renderer/d3d/d3d_polygon_queue.h	d3d.ren
 PredictionObjectView	0x0	m_Unk_00	56	0x11c	unsigned char m_Unk_00[0x38]	src/engine/client/predict.cpp	Client.exe
 PredictionObjectView	0x38	m_Pos	12	0x11c	_CVector<float> m_Pos	src/engine/client/predict.cpp	Client.exe
 PredictionObjectView	0x44	m_Rotation	16	0x11c	DRotation m_Rotation	src/engine/client/predict.cpp	Client.exe
@@ -4148,8 +4148,8 @@ TriggerObject	0x134	m_pDevice	4	0x144	DeviceDef *m_pDevice	src/engine/input/inpu
 TriggerObject	0x138	m_pActionHead	4	0x144	TriggerAction *m_pActionHead	src/engine/input/input.cpp	Client.exe
 TriggerObject	0x13c	m_DataMin	4	0x144	float m_DataMin	src/engine/input/input.cpp	Client.exe
 TriggerObject	0x140	m_DataMax	4	0x144	float m_DataMax	src/engine/input/input.cpp	Client.exe
-UVPair_t	0x0	u	4	0x8	float u	src/renderer/d3d/d3d_model_draw.cpp, src/renderer/software/soft_polyraster.h	d3d.ren, soft.ren
-UVPair_t	0x4	v	4	0x8	float v	src/renderer/d3d/d3d_model_draw.cpp, src/renderer/software/soft_polyraster.h	d3d.ren, soft.ren
+UVPair_t	0x0	u	4	0x8	float u	src/renderer/d3d/drawmodel.cpp, src/renderer/software/soft_polyraster.h	d3d.ren, soft.ren
+UVPair_t	0x4	v	4	0x8	float v	src/renderer/d3d/drawmodel.cpp, src/renderer/software/soft_polyraster.h	d3d.ren, soft.ren
 UsedFile_t	0x0	m_hElement	4	0x14	HHASHELEMENT m_hElement	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 UsedFile_t	0x4	m_FileSize	4	0x14	unsigned long m_FileSize	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 UsedFile_t	0x8	m_FileID	4	0x14	unsigned long m_FileID	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll

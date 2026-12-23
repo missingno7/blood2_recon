@@ -1,5 +1,5 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: device unit, complete (d3d.ren 2.1 0x1c6e0-0x1decb, LithTech SDK
-// 24.2a 0x1b1f0-0x1c991): the caps reader d3d_GetDeviceCaps (static, -Qip register entry), the device creation
+// Blood II reconstruction -- LT1 Direct3D renderer: device unit, complete (d3d.ren 2.1 0x1bcf0-0x1decb, LithTech SDK
+// 24.2a 0x1a7e0-0x1c991): the caps reader d3d_GetDeviceCaps (static, -Qip register entry), the device creation
 // r_PreInitializeDevice, the RenderStruct slots CreateContext, DeleteContext, RenderCommand, GetInfoFlags, Start3D, End3D,
 // IsIn3D, SetSoftSky; the device release and frame set-up called by common_init; the device helpers
 // EnumAttachedSurfacesCallback, SetDefaultRenderStates, EnumZBufferFormatsCallback, IsConsoleVarString and
@@ -21,6 +21,9 @@
 #include "r_object_queues.h"
 #include "d3d_texture.h"
 #include "d3d_render_context.h"
+#include <math.h>
+#include <string.h>
+#include <stddef.h>
 
 // The DirectDraw / Direct3D objects of the device, created by r_PreInitializeDevice and released in this order by
 // r_InternalTermExtra (names ours; the Talon release order with LT1's colour control, viewport and material). The colour
@@ -49,14 +52,12 @@ int g_bIn3D;
 int g_bInOptimized2D;
 
 void	d3d_ListTextureFormats();			// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)
-void	d3d_ListDeviceCaps();				// 0x1001c2d0 (this unit: LISTDEVICECAPS)
 void	d3d_ListDevices();					// common_init: LISTDEVICES
 void	r_DrawTerm();			// 0x1001a350
 
 int		r_CreateLMPages(RenderContext_t *pContext);	// 0x10036c30
 void	r_DestroyLMPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
-
 
 // One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).
 struct D3DDeviceNode
@@ -69,23 +70,201 @@ struct D3DDeviceNode
 	char		m_Description[100];		// +0x88
 };
 
-// The renderer console variables the device creation reads (linked by common_stuff's table).
+typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3DPRIMCAPS,dwRasterCaps)==0x138)?1:-1];
 
+extern int g_bGammaInitted;
+extern float g_CurrentGamma;
+extern int g_bFogInitted;
+extern int g_CurrentFogEnable;
+extern int g_CurrentFogColor[3];
+extern float g_CurrentFogNearZ;
+extern float g_CurrentFogFarZ;
+extern float g_fFogColor[3];
+extern float g_SpriteFogFactor[3];
+extern float g_FogDistance;
+extern int g_bMipmapBiasInitted;
+extern float g_CurrentMipmapBias;
+extern int g_bDitherInitted;
+extern int g_CurrentDither;
+extern int g_bBilinearInitted;
+extern int g_CurrentBilinear;
 
+// After the 95-entry console variable table walk at 0x16590 (d3d.ren 2.1 0x1bcf0).
+void r_ReadExtraConsoleVariables()
+{
+    DDCOLORCONTROL colorControl;
+    HRESULT hResult;
 
+    if (!g_pD3DDevice)
+        return;
 
+    // Gamma: the raw value 1.0 becomes 100; color-control gamma is applied when it changes.
+    if (g_CV_Gamma == 1.0f)
+        g_CV_Gamma = 100.0f;
 
-											// software rasterizers)
+    if (!g_bGammaInitted || g_CV_Gamma != g_CurrentGamma)
+    {
+        if (g_pColorControl)
+        {
+            memset(&colorControl, 0, sizeof(colorControl));
+            colorControl.dwSize = sizeof(colorControl);
+            colorControl.dwFlags = DDCOLOR_GAMMA;
+            colorControl.lGamma = (LONG)DCLAMP(g_CV_Gamma, 40.0f, 100.0f);
+            hResult = g_pColorControl->SetColorControls(&colorControl);
+            if (hResult != DD_OK)
+                g_pStruct->CPrint("Error changing gamma (0x%x)", hResult & 0xffff);
+        }
+
+        g_CurrentGamma = g_CV_Gamma;
+        g_bGammaInitted = 1;
+    }
+
+    // Fog needs table fog and a non-empty range.
+    if (!(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE))
+        g_CV_FogEnable = 0;
+
+    if (g_CV_FogNearZ == g_CV_FogFarZ)
+        g_CV_FogEnable = 0;
+
+    if (!g_bFogInitted ||
+        g_CurrentFogEnable != g_CV_FogEnable ||
+        g_CurrentFogColor[0] != g_CV_FogColor[0] ||
+        g_CurrentFogColor[1] != g_CV_FogColor[1] ||
+        g_CurrentFogColor[2] != g_CV_FogColor[2] ||
+        fabs(g_CurrentFogNearZ - g_CV_FogNearZ) > 0.001f ||
+        fabs(g_CurrentFogFarZ - g_CV_FogFarZ) > 0.001f)
+    {
+        g_fFogColor[0] = (float)g_CV_FogColor[0] * (1.0f / 255.0f);
+        g_fFogColor[1] = (float)g_CV_FogColor[1] * (1.0f / 255.0f);
+        g_fFogColor[2] = (float)g_CV_FogColor[2] * (1.0f / 255.0f);
+
+        if (g_CV_CoolFog)
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
+        else
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
+
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGCOLOR,
+            D3DRGB(g_fFogColor[0], g_fFogColor[1],
+                   g_fFogColor[2]));
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *(DWORD *)&g_CV_FogNearZ);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_FogFarZ);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
+
+        g_SpriteFogFactor[0] = (g_fFogColor[0] - 0.5f) * 2.0f * 255.0f;
+        g_SpriteFogFactor[1] = (g_fFogColor[1] - 0.5f) * 2.0f * 255.0f;
+        g_SpriteFogFactor[2] = (g_fFogColor[2] - 0.5f) * 2.0f * 255.0f;
+        g_FogDistance = g_CV_FogFarZ - g_CV_FogNearZ;
+
+        g_CurrentFogEnable = g_CV_FogEnable;
+        g_CurrentFogColor[0] = g_CV_FogColor[0];
+        g_CurrentFogColor[1] = g_CV_FogColor[1];
+        g_CurrentFogColor[2] = g_CV_FogColor[2];
+        g_CurrentFogNearZ = g_CV_FogNearZ;
+        g_CurrentFogFarZ = g_CV_FogFarZ;
+        g_bFogInitted = 1;
+    }
+
+    // MIPMAPLODBIAS, compared as the float the raw state DWORD holds.
+    if (!g_bMipmapBiasInitted || g_CurrentMipmapBias != *(float *)&g_CV_MipmapBias)
+    {
+        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, g_CV_MipmapBias);
+        g_CurrentMipmapBias = *(float *)&g_CV_MipmapBias;
+        g_bMipmapBiasInitted = 1;
+    }
+
+    if (!g_bDitherInitted || g_CurrentDither != g_CV_Dither)
+    {
+        if (g_pD3DDevice)
+        {
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE, g_CV_Dither);
+            g_CurrentDither = g_CV_Dither;
+            g_bDitherInitted = 1;
+        }
+    }
+
+    if (!g_bBilinearInitted || g_CurrentBilinear != g_CV_Bilinear)
+    {
+        if (g_pD3DDevice)
+        {
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+            g_CurrentBilinear = g_CV_Bilinear;
+            g_bBilinearInitted = 1;
+        }
+    }
+}
+
+// Print the DirectDraw adapter identity when available, followed by the cached device capabilities. d3d.ren 2.1 0x1c2d0.
+typedef char OursCapsTriCapsOffset[(offsetof(D3DDeviceCaps, m_TriCaps) == 0x130) ? 1 : -1];
+typedef char OursDeviceCapsSize[(sizeof(D3DDeviceCaps) == 0x168) ? 1 : -1];
+
+static const char *ours_YesNo(int value)
+{
+	return value ? "Yes" : "No";
+}
+
+void d3d_ListDeviceCaps()
+{
+	// The triangle caps are read through a pointer: SDK 24.2a then reloads the raster caps for each test.
+	D3DPRIMCAPS *pTriCaps = &g_DeviceCaps.m_TriCaps;
+
+	if(g_pDirectDraw)
+	{
+		DDDEVICEIDENTIFIER ident;
+		memset(&ident, 0, sizeof(ident));
+		if(g_pDirectDraw->GetDeviceIdentifier(&ident, 0) == DD_OK)
+		{
+			g_pStruct->CPrint("---------------------------------------------------------------");
+			g_pStruct->CPrint("Driver: %s", ident.szDriver);
+			g_pStruct->CPrint("Description: %s", ident.szDescription);
+			g_pStruct->CPrint("Product: 0x%x, Version: 0x%x, SubVersion: 0x%x, Build: 0x%x",
+				HIWORD(ident.liDriverVersion.HighPart), LOWORD(ident.liDriverVersion.HighPart),
+				HIWORD(ident.liDriverVersion.LowPart), LOWORD(ident.liDriverVersion.LowPart));
+			g_pStruct->CPrint("VendorID: 0x%x, DeviceID: 0x%x, SubSysID: 0x%x, Revision: 0x%x",
+				ident.dwVendorId, ident.dwDeviceId, ident.dwSubSysId, ident.dwRevision);
+			g_pStruct->CPrint("---------------------------------------------------------------");
+		}
+	}
+
+	// These are the existing values prepared by r_PreInitializeDevice; the console command
+	// observes them without querying Direct3D again.
+	g_pStruct->CPrint("Model fullbrites: %s, Gouraud fullbrites: %s",
+		ours_YesNo(g_bZBufferHSR), ours_YesNo(g_bGouraudFullbriteCapable));
+	g_pStruct->CPrint("Lightmap capable: %s, Light add poly: %s",
+		ours_YesNo(g_bLightmapCapable), ours_YesNo(g_bLightAddPolyCapable));
+	g_pStruct->CPrint("DrawPrim: %s, Dither: %s",
+		ours_YesNo(g_DeviceCaps.m_bDrawPrimTLVertex), ours_YesNo(g_DeviceCaps.m_bDither));
+	g_pStruct->CPrint("Src blend SRCCOLOR: %s, Dest blend SRCALPHA: %s",
+		ours_YesNo(g_DeviceCaps.m_bSrcBlendSrcColor),
+		ours_YesNo(g_DeviceCaps.m_bDestBlendSrcAlpha));
+	g_pStruct->CPrint("TBlend Add: %s, TBlend Modulate (gouraud): %s",
+		ours_YesNo(g_DeviceCaps.m_bTexBlendAdd),
+		ours_YesNo(g_DeviceCaps.m_bTexBlendModulate));
+	g_pStruct->CPrint("LINEARMIPNEAREST supported: %s",
+		ours_YesNo(pTriCaps->dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST));
+	g_pStruct->CPrint("Square textures only: %s, Vid mem textures: %s",
+		ours_YesNo(pTriCaps->dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY),
+		ours_YesNo(g_DeviceCaps.m_bTexVideoMemory));
+	g_pStruct->CPrint("System mem textures: %s, AGP mem textures: %s",
+		ours_YesNo(g_DeviceCaps.m_bTexSystemMemory),
+		ours_YesNo(g_DeviceCaps.m_bTexNonLocalVidMem));
+	g_pStruct->CPrint("Texture Memory: %d, Video Memory: %d",
+		g_DeviceCaps.m_TextureMemory, g_DeviceCaps.m_VideoMemory);
+	g_pStruct->CPrint("ZBuffer Depth: %d, Device Depth: %d",
+		g_DeviceCaps.m_ZBufferBitDepth, g_DeviceCaps.m_RenderBitDepth);
+	g_pStruct->CPrint("Z-test: %s, Table fog: %s, Palette alpha: %s",
+		ours_YesNo(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_ZTEST),
+		ours_YesNo(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_FOGTABLE),
+		ours_YesNo(pTriCaps->dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
+}
 
 // What d3d_GetDeviceCaps reads from the device (0x100530a4-0x1005320b; names and field meanings ours, from the
 // D3DDEVICEDESC / D3DPRIMCAPS bits tested).
 
-
-// Set by r_PreInitializeDevice from the device caps (names ours).
-
 // Read the device's capabilities into g_DeviceCaps (the HEL description for the software rasterizers).
 static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DDeviceCaps *pCaps)
-		{
+{
 	D3DDEVICEDESC hwDesc, helDesc;
 	D3DDEVICEDESC *pDesc;
 	D3DPRIMCAPS *pTriCaps;
@@ -359,6 +538,11 @@ DBOOL d3d_IsIn3D()
 void d3d_SetSoftSky(SharedTexture **ppTextures)
 {
 }
+
+#ifndef D3D_SDK242
+void d3d_SetDualPassLMStates() {}
+void d3d_UnsetDualPassLMStates() {}
+#endif
 
 int r_PostInitializeDevice()
 {
@@ -724,8 +908,3 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
 	return 1;
 }
-
-#if defined(RENDERER_D3D) && !defined(D3D_SDK242)
-void d3d_SetDualPassLMStates() {}
-void d3d_UnsetDualPassLMStates() {}
-#endif

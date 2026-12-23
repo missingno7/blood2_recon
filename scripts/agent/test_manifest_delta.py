@@ -914,17 +914,19 @@ class TemplateDefinitionTests(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_the_promoted_unit_a_instances_resolve_to_one_definition_each(self):
-        source, state = A.ROOT / A.suites.migrated_path('recon/renderer/d3d/d3d_model_draw.cpp'), A.ROOT / 'recon/state/d3d.ren.tsv'
-        if not (source.is_file() and state.is_file()):
-            self.skipTest('no canonical unit A')
-        text = source.read_bytes().decode('latin-1')
+        source, state = A.ROOT / 'src/renderer/d3d/drawmodel.cpp', A.ROOT / 'recon/state/d3d.ren.tsv'
+        self.addCleanup(A.configure, A.SUITE)
+        A.configure('renderer')
+        man = A.manifest()
+        unit = next(t for t in man['translation_units'] if t['source'] == 'src/renderer/d3d/drawmodel.cpp')
+        texts = [(A.ROOT / f).read_bytes().decode('latin-1') for f in
+                 sorted(A.include_closure(A.ROOT, source, A.tu_include_dirs(A.ROOT, man, unit)))]
         syms = [r[1] for r in (line.split('\t') for line in state.read_text(encoding='utf-8').splitlines()[1:])
-                if r[0] == 'd3d_model_draw.obj' and A.undecorate(r[1], True).startswith(('DoClip', 'ours_ModelFallback'))]
-        if len(syms) < 8:
-            self.skipTest('the unit-A template instances are not in the accepted state')
+                if r[0] == 'drawmodel.obj' and A.undecorate(r[1], True) == 'DoClip']
+        self.assertEqual(len(syms), 6)
         for sym in syms:
             with self.subTest(sym=sym):
-                self.assertEqual(len(A.function_spans(text, sym)), 1)
+                self.assertEqual(sum(len(A.function_spans(text, sym)) for text in texts), 1)
 
 
 class ModuleFilterTests(unittest.TestCase):
@@ -1815,8 +1817,7 @@ RENDERER_MANIFEST = A.suites.manifest_path('renderer', A.ROOT).relative_to(A.ROO
 class PromotionPublishTests(unittest.TestCase):
     """promote() with a manifest delta on the canonical renderer state; the three builds are stubbed with the
     accepted ledger rows (no compiler runs, --verify-only: nothing is published)."""
-    NEW = (Path(A.suites.migrated_path('recon/renderer/d3d/d3d_model_draw.cpp')).parent
-           / 'ours_unitgate_selftest.cpp').as_posix()
+    NEW = 'src/renderer/d3d/ours_unitgate_selftest.cpp'
 
     def setUp(self):
         self.suite = A.SUITE

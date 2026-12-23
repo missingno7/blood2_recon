@@ -47,7 +47,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/core/lasm.cpp: lasm VM (push/call) | pointers live in 32-bit VM stack slots | x64: VM model is 32 bit | widen slots or replace the VM |
 | renderer/common/visit_pvs.cpp: GetBacksideObjects, GetFrontsideObjects | stack overflow test compares pointers cast to int | x64: wrong result | compare pointers |
 | renderer/d3d/d3d_model_core.cpp, d3d_model_backend.cpp, d3d_model_pose.cpp: model draw and pose | engine structures read through raw byte offsets (e.g. +0x38, +0x8c, +0xb0, +0xc8) with 4-byte pointer strides | x64: every offset after a pointer moves | replace by the real engine structs (shared headers) |
-| renderer/d3d/d3d_world_gouraud.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp: world/object queues | raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0) | x64 | named fields |
+| renderer/d3d/drawgouraudpoly.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp: world/object queues | raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0) | x64 | named fields |
 | engine/objects/objectmgr.cpp: om_Init (sb_Init2 per object type) | hard-coded object sizes (0x128..0x1178) for struct banks | x64: objects larger than slots, heap overrun | sizeof of the real type |
 | engine/models/model_construct.cpp: model loader | pointer tables sized count*4 (also <<2, <<6); ModelInit dalloc(0xfc) and memory accounting; strip triangle pointer array count*4 | x64: overrun | sizeof(*p); separate file count from memory size |
 | engine/client/ClientMgr.cpp, core/lasm.cpp, effects/effects.cpp: init code | fixed allocation sizes for pointer-bearing records (FileIDInfo bank, SharedTexture 0x24, dalloc_z 0x40/0x70/0x108, packet new 0x5c) | x64 | sizeof |
@@ -69,9 +69,9 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 
 | Place | Assumption | Breaks on | Treatment |
 |---|---|---|---|
-| renderer/d3d/d3d_worldpoly_singlepass.cpp, d3d_world_lightmap_dualpass.cpp, d3d_world_material.cpp: lightmap setup | colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor) | CC: strict aliasing; CPU: byte order | memcpy or explicit packing |
-| renderer/d3d/d3d_extra_consolevars.cpp, d3d_sky_objects.cpp: fog state setup | float cvar bits passed to SetRenderState through *(DWORD*)& | CC: aliasing | bit_cast/memcpy |
-| renderer/d3d/d3d_extra_consolevars.cpp, d3d_init.cpp, renderer/common/common_stuff.cpp: g_CV_MipmapBias | integer cvar holds float bits, read as *(float*)& | CC, x64 (long) | float cvar type |
+| renderer/d3d/d3d_worldpoly_singlepass.cpp, lm_dualpass.cpp, d3d_world_material.cpp: lightmap setup | colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor) | CC: strict aliasing; CPU: byte order | memcpy or explicit packing |
+| renderer/d3d/d3d_init.cpp, d3d_sky_objects.cpp: fog state setup | float cvar bits passed to SetRenderState through *(DWORD*)& | CC: aliasing | bit_cast/memcpy |
+| renderer/d3d/d3d_init.cpp, d3d_init.cpp, renderer/common/common_stuff.cpp: g_CV_MipmapBias | integer cvar holds float bits, read as *(float*)& | CC, x64 (long) | float cvar type |
 | engine/core/lasm.cpp: lasm_PushFloat | float/unsigned long punning and union | CC, LP64 | memcpy, uint32 |
 | engine/public (DVector.h) and users of DRotation: VEC_INDEX, quat functions | vector/rotation struct used as float array ((float*)&v)[i]; quaternion = DVector + spin | CC: aliasing, padding | array union or accessors |
 | engine/core/impl_common.cpp: DMatrix indexing | m[i>>2][i&3] over the matrix | CC: optimiser may assume in-row index (already in range) | fine; keep index below 16 |
@@ -197,7 +197,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 |---|---|---|---|
 | renderer/d3d/d3d_texture.cpp: d3d_ConvertTo16Bit | __asm pixel conversion loop | x64, CC: no inline asm | C loop |
 | renderer/d3d/d3d_dynamic_lightmap.cpp: d3d_LightmapFixedMul | __asm imul, takes high dword | x64 | int64 multiply |
-| renderer/d3d/d3d_panning_sky.cpp, d3d_world_lightmap_dualpass.cpp, common/r_common.h, engine/console/console.cpp: copy/fill helpers | __asm rep movsd/stosd/stosw | x64 | memcpy/memset/fill_n |
+| renderer/d3d/drawpanningskypoly.cpp, lm_dualpass.cpp, common/r_common.h, engine/console/console.cpp: copy/fill helpers | __asm rep movsd/stosd/stosw | x64 | memcpy/memset/fill_n |
 | engine/client/client.cpp, renderer/common/common_draw.cpp: FPU control word | __asm fstcw/fldcw | x64 | remove |
 | engine/networking/LocalDriver.cpp, core/FullIntersectLine.cpp, renderer/common/common_draw.cpp: functions under #pragma optimize | optimisation switched off for matching; no volatile is used anywhere in engine code | none functionally; CC warnings | drop in the port |
 

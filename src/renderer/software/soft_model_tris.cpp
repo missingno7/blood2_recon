@@ -20,7 +20,7 @@ int g_TextureWidth, g_TextureHeight;
 // OURS names for the r_GetTriClipStatus results used by the software paths.
 enum { TRI_INSIDE = 0, TRI_CLIPPED = 2 };
 
-// Shared facing calculation and SDK bias projection from d3d_model_draw.cpp.
+// Shared facing calculation and SDK bias projection from drawmodel.cpp.
 // The two area tests reuse the same three reciprocals and vectors.
 #define CALC_TRI_FACING(pV0, pV1, pV2) \
 	rhw[0] = 1.0f / (pV0)->m_Vec.z; \

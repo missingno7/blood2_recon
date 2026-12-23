@@ -18,15 +18,15 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 
 | Origin | Files | Meaning |
 |---|---:|---|
-| `project` | 217 | Written for this project from the original programs |
-| `adapted` | 24 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
-| `avp2-reconstructed` | 76 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
-| `jupiter` | 81 | Started from, or mostly identical to, a Jupiter file |
+| `project` | 229 | Written for this project from the original programs |
+| `adapted` | 35 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
+| `avp2-reconstructed` | 88 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
+| `jupiter` | 88 | Started from, or mostly identical to, a Jupiter file |
 | `monolith-release` | 82 | Released by Monolith, nearly all of it with the Blood II source |
 | `nolf-release` | 3 | Started from the No One Lives Forever source release |
 
 The percentages in the table count equal code lines without comments. Short declarations are often equal in independent code, so
-they show where to look and prove nothing on their own. `recon/provenance.json` records the base file and its hash for each file.
+they show where to look and prove nothing on their own. `python tools/restore/origins.py` measures them. `recon/provenance.json` records the base file and its hash for each file.
 
 ## The 1999 Blood II source release
 

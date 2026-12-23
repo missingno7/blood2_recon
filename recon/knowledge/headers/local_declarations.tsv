@@ -1733,8 +1733,8 @@ renderer	g_NormalTextureStage	src/renderer/common/world_visibility.cpp	changes c
 renderer	g_NormalTextureStage	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_pMaxStackPos	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_PanningSkyFn	src/renderer/common/world_visibility.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	g_SkyPanOffsets	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
-renderer	g_SkyPanScale	src/renderer/d3d/d3d_panning_sky.cpp	refused by source check	0	
+renderer	g_SkyPanOffsets	src/renderer/d3d/drawpanningskypoly.cpp	refused by source check	0	
+renderer	g_SkyPanScale	src/renderer/d3d/drawpanningskypoly.cpp	refused by source check	0	
 renderer	g_bLightmapCapable	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_bPowerVR	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	g_nTextureUploadSaves	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	

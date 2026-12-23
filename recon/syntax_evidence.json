@@ -596,7 +596,7 @@
       }
     },
     {
-      "path": "src/renderer/d3d/d3d_world_lightmap_dualpass.cpp",
+      "path": "src/renderer/d3d/lm_dualpass.cpp",
       "owner": "DWordCopy",
       "kind": "asm",
       "images": [
@@ -651,7 +651,7 @@
       }
     },
     {
-      "path": "src/renderer/d3d/d3d_panning_sky.cpp",
+      "path": "src/renderer/d3d/drawpanningskypoly.cpp",
       "owner": "DWordCopy",
       "kind": "asm",
       "images": [
@@ -698,7 +698,7 @@
         "detail": "d3d.ren 2.1 has exactly two repne movsd (f2 a5): the vertex-queue copies of the panning sky (0xaac0) and the dual-pass unit (0xe22d); ICL's own block copies are rep movsd (f3 a5, 97 sites); both stage count/dest/src in stack temporaries before the copy, as for an __asm block; SDK 24.2a has the same pair. The dual-pass body verifies strict with the same helper (commit 789222a4)."
       },
       "negative_control": "Compare the two F2 A5 sites with 97 ICL F3 A5 block-copy sites and the dual-pass explicit memcpy control. The panning strict result is pinned separately.",
-      "reviewer": "Owner rule 2026-10-13 (code most likely originally asm is written as asm): the vertex-queue dword copy helper, as in d3d_world_lightmap_dualpass.cpp. Renamed 2026-12-22 after the Shogo Mac call sites (DWordCopy); the instructions are unchanged",
+      "reviewer": "Owner rule 2026-10-13 (code most likely originally asm is written as asm): the vertex-queue dword copy helper, as in lm_dualpass.cpp. Renamed 2026-12-22 after the Shogo Mac call sites (DWordCopy); the instructions are unchanged",
       "receipt": {
         "root": "repo",
         "path": "recon/results/20261013T152456903765Z-region-owner-e337b4fb19d5.json",

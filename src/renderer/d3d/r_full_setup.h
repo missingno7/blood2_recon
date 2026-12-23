@@ -70,7 +70,7 @@ inline int r_FullSetupPoly2(V **ppVertices, int *pnVertices, ViewParams_t *pPara
 }
 
 #else
-// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
+// The world-poly transform/clip/project helper of the dual-pass unit (lm_dualpass.cpp), inlined here.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {

@@ -379,7 +379,7 @@ extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured
 extern uint32 g_CV_TextureModels;                        // B2 +0x1004e158; nonzero test
 uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backend GetRenderState output
 
-// In d3d_model_draw.cpp.
+// In drawmodel.cpp.
 extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
 
 // Shogo names r_DisableTexture and r_SetTexture.

@@ -86,7 +86,7 @@ typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 #endif
 
 
-// The camera transform and the screen projection of a clipped vertex (d3d_world_lightmap_dualpass.cpp); the kept
+// The camera transform and the screen projection of a clipped vertex (lm_dualpass.cpp); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
@@ -154,7 +154,7 @@ static inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, LMVertex *pOut, SPoly
 #endif
 
 inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts);
-// The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp) on the lightmapped vertex. OURS name.
+// The world-poly transform/clip/project helper (lm_dualpass.cpp) on the lightmapped vertex. OURS name.
 inline int r_FullSetupPoly3(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
 {
     LMVertex *pVert;
@@ -221,7 +221,7 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
 #endif
 
 #ifndef D3D_SDK242
-// The world-poly transform/clip/project helper of the plain TLVertex passes (d3d_world_lightmap_dualpass.cpp),
+// The world-poly transform/clip/project helper of the plain TLVertex passes (lm_dualpass.cpp),
 // inlined into the fullbrite base body.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
@@ -322,7 +322,7 @@ inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 }
 
 #ifndef D3D_SDK242
-// The texture bind of the world passes (d3d_world_cached.cpp, d3d_panning_sky.cpp), expanded inline.
+// The texture bind of the world passes (lm_dualpass.cpp, drawpanningskypoly.cpp), expanded inline.
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
     RTexture_t *pCur;
@@ -540,8 +540,8 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
     return 1;
 }
 #else
-// SDK only. The queue links and normal texture bind are the same as in d3d_world_cached.cpp.
-// The cached page layout and bind follow d3d_bsp_segment_query.cpp. Both binds expand at 0x32e00.
+// SDK only. The queue links and normal texture bind are the same as in lm_dualpass.cpp.
+// The cached page layout and bind follow lm_dualpass.cpp. Both binds expand at 0x32e00.
 #ifndef ASSERT
 #define ASSERT(exp)
 #endif

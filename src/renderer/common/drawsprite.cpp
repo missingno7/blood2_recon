@@ -306,7 +306,7 @@ extern int r_GetSphereClipMask(DVector *pPos, float radius, DPlane *pPlanes, DDW
 // OURS partial view of the B2 RTexture_t (as in the world units): a bound stage copy's m_pData is the base texture.
 
 // The stage texture bind of the B2 draw passes (the steps of d3d_BindWorldTexture 0xae40 and its make-current core
-// 0x8f60; same helpers as d3d_world_cached.cpp). The rotatable body calls the out-of-line copy 0xae40.
+// 0x8f60; same helpers as lm_dualpass.cpp). The rotatable body calls the out-of-line copy 0xae40.
 inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
 {
     RTexture_t *pCur;
@@ -633,7 +633,7 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
 
 #include "lt1_project_vertex.h"
 
-// OURS: inferred active-view helper, analogous to the bias projection wrapper in d3d_model_draw.cpp.
+// OURS: inferred active-view helper, analogous to the bias projection wrapper in drawmodel.cpp.
 // B2 0x2e7b0 calls the shared projection at 0xaaf0. ICL expands this helper in the vertex loop,
 // but sees the projection call outside a loop here. The r_FullSetupPoly3 expansion below also
 // calls the shared projection. Its discarded copy leaves the reciprocal at 0x10058f98.
@@ -667,7 +667,7 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 #include "lt1_light_grid_sample.h"
 #endif
 
-// The world-poly transform/clip/project helper (as in d3d_world_cached.cpp), inlined into the rotatable body: native
+// The world-poly transform/clip/project helper (as in lm_dualpass.cpp), inlined into the rotatable body: native
 // 0x2f0fd.. (flat-clip transform loop, d3d_ClipPolygon expansion, projection loop) and 0x30430.. (no clip flags: the
 // in-place homogeneous transform).
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common

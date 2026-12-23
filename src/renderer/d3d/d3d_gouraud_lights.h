@@ -1,8 +1,7 @@
 // r_LightVerts for TLVertex polygons: add the linked dynamic lights to the vertex colours. Shared as an inline
 // function by the world units; the one kept copy is d3d.ren 2.1 0x9000, in the panning-sky unit. Its constants are
 // repeated in units that call it without keeping it (sky .data1 0x10057de0, Gouraud 0x10058d40).
-// D3D_WORLDPOLY_OUT_OF_LINE (d3d_clippoly.cpp) emits it as an ordinary function. The includer provides WorldPoly_t,
-// TLVertex and DVector. Header name and macros are OURS.
+// Header name is OURS.
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
@@ -12,17 +11,9 @@
 
 #include <math.h>
 
-#ifndef D3D_WORLDPOLY_FN
-	#ifdef D3D_WORLDPOLY_OUT_OF_LINE
-		#define D3D_WORLDPOLY_FN
-	#else
-		#define D3D_WORLDPOLY_FN inline
-	#endif
-#endif
-
 // A light adds c - (255 - c) per channel, attenuated by distance, so colours below 128 darken. unusedCount is not read:
 // the loop uses the polygon's m_nVertices. Same form as the LMVertex r_LightVerts (d3d_worldpoly_singlepass.cpp).
-D3D_WORLDPOLY_FN void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
+inline void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
     DPlane *pPlane;

@@ -78,7 +78,7 @@ uint32	g_LightingSurfaceCounts[NUM_LIGHTMAPSIZES] = {125, 72, 24};					// 0x1004
 int				g_UploadCounts[NUM_TEXTURESIZES][NUM_TEXTURESIZES];	// 0x10053580 per (width, height) size index
 TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
 PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
-RTexture_t		*g_CurTex[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
+RTexture_t		*g_CurTex[2];				// 0x10053560 the texture bound to each stage (d3d_draw.cpp)
 #ifdef D3D_SDK242
 float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture coordinate scale (u, v)
 #define LIGHTMAP_UVSCALE	g_LightmapUVScale

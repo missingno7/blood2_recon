@@ -61,7 +61,7 @@ typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 
 #ifdef D3D_SDK242
 // SDK 24.2a: the tree expands the world bind and the texture unbind inline (0x2f020..0x2f1cf), the SDK form of the bind
-// d3d_panning_sky.cpp also expands (one texture node per SharedTexture, the RTexture_t at +0x18, the normal-stage scale
+// drawpanningskypoly.cpp also expands (one texture node per SharedTexture, the RTexture_t at +0x18, the normal-stage scale
 // pair). Views and names are ours.
 inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
@@ -133,7 +133,7 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 // Shared external inline functions of the world units (see the headers).
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
-// The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp), inlined here.
+// The world-poly transform/clip/project helper (lm_dualpass.cpp), inlined here.
 #ifdef D3D_SDK242
 #include "d3d_clipper.h"
 

@@ -1,12 +1,12 @@
 // r_ProjectWithBias2 (d3d.ren 2.1 0x50f0; the name is Shogo's template instance): project a point, taking depth and rhw
-// from a copy pushed along z by fBias. The fourth argument (TCoord_NoTranslate*) is not read. For the SDK images the
+// from a copy pushed along z by fBias. The fourth argument (TCoord_NoTranslate*) is not read. For the software SDK the
 // file also emits the six plain TLVertex clippers of d3d_clipper.h (SDK 0x97b0..0xa861; 2.1 0x40a0..0x50d9).
 #include "r_common.h"
 #include "ours_lt1_view_params.h"
 #include "basetypes_de.h"
 #include "3d_ops.h"
 
-// SDK 24.2a retains the plain clippers here. Retail uses the native DoClip instances in unit A.
+// SDK 24.2a retains the plain clippers here. Retail uses the native DoClip instances in drawmodel.cpp.
 #ifdef D3D_SDK242
 #define D3D_CLIPPER_OUT_OF_LINE
 #include "d3d_clipper.h"

@@ -17,7 +17,7 @@ pointer-size	engine/effects/particlesystem.cpp	particle system texture setup	int
 pointer-size	engine/core/lasm.cpp	lasm VM (push/call)	pointers live in 32-bit VM stack slots	x64: VM model is 32 bit	widen slots or replace the VM
 pointer-size	renderer/common/visit_pvs.cpp	GetBacksideObjects, GetFrontsideObjects	stack overflow test compares pointers cast to int	x64: wrong result	compare pointers
 pointer-size	renderer/d3d/d3d_model_core.cpp, d3d_model_backend.cpp, d3d_model_pose.cpp	model draw and pose	engine structures read through raw byte offsets (e.g. +0x38, +0x8c, +0xb0, +0xc8) with 4-byte pointer strides	x64: every offset after a pointer moves	replace by the real engine structs (shared headers)
-pointer-size	renderer/d3d/d3d_world_gouraud.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp	world/object queues	raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0)	x64	named fields
+pointer-size	renderer/d3d/drawgouraudpoly.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp	world/object queues	raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0)	x64	named fields
 pointer-size	engine/objects/objectmgr.cpp	om_Init (sb_Init2 per object type)	hard-coded object sizes (0x128..0x1178) for struct banks	x64: objects larger than slots, heap overrun	sizeof of the real type
 pointer-size	engine/models/model_construct.cpp	model loader	pointer tables sized count*4 (also <<2, <<6); ModelInit dalloc(0xfc) and memory accounting; strip triangle pointer array count*4	x64: overrun	sizeof(*p); separate file count from memory size
 pointer-size	engine/client/ClientMgr.cpp, core/lasm.cpp, effects/effects.cpp	init code	fixed allocation sizes for pointer-bearing records (FileIDInfo bank, SharedTexture 0x24, dalloc_z 0x40/0x70/0x108, packet new 0x5c)	x64	sizeof
@@ -29,9 +29,9 @@ alignment-packing	engine/networking/packet.h	CPacket::ReadType/WriteType	unalign
 alignment-packing	engine/core/lasm.cpp	vm_Number	float read from an unaligned code byte stream	CPU	memcpy
 alignment-packing	engine/rendering/dtxmgr.cpp	dtx_Create (SectionHeader)	struct with char[15]+char[10]+DDWORD read with sizeof (3 padding bytes, size 32)	CC with different padding; LP64 size 40	explicit field reads
 alignment-packing	renderer/common/lt1_port_abi.h and about 250 size/offset asserts in engine and renderer	compile-time layout checks	32-bit offsets of engine/renderer shared structs are asserted (clientmgr_lt1.h, servermgr_lt1.h, netmgr_lt1.h, de_mainworld.cpp, ...)	x64: these stop the build (useful map of assumptions)	keep as a 32-bit-only check; port replaces raw views
-aliasing	renderer/d3d/d3d_worldpoly_singlepass.cpp, d3d_world_lightmap_dualpass.cpp, d3d_world_material.cpp	lightmap setup	colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor)	CC: strict aliasing; CPU: byte order	memcpy or explicit packing
-aliasing	renderer/d3d/d3d_extra_consolevars.cpp, d3d_sky_objects.cpp	fog state setup	float cvar bits passed to SetRenderState through *(DWORD*)&	CC: aliasing	bit_cast/memcpy
-aliasing	renderer/d3d/d3d_extra_consolevars.cpp, d3d_init.cpp, d3d_renderer_tables.cpp	g_CV_MipmapBias	integer cvar holds float bits, read as *(float*)&	CC, x64 (long)	float cvar type
+aliasing	renderer/d3d/d3d_worldpoly_singlepass.cpp, lm_dualpass.cpp, d3d_world_material.cpp	lightmap setup	colour struct read as uint32 (*(uint32*)&g_GlobalLightScaleColor)	CC: strict aliasing; CPU: byte order	memcpy or explicit packing
+aliasing	renderer/d3d/d3d_init.cpp, d3d_sky_objects.cpp	fog state setup	float cvar bits passed to SetRenderState through *(DWORD*)&	CC: aliasing	bit_cast/memcpy
+aliasing	renderer/d3d/d3d_init.cpp, d3d_init.cpp, d3d_renderer_tables.cpp	g_CV_MipmapBias	integer cvar holds float bits, read as *(float*)&	CC, x64 (long)	float cvar type
 aliasing	engine/core/lasm.cpp	lasm_PushFloat	float/unsigned long punning and union	CC, LP64	memcpy, uint32
 aliasing	engine/public (DVector.h) and users of DRotation	VEC_INDEX, quat functions	vector/rotation struct used as float array ((float*)&v)[i]; quaternion = DVector + spin	CC: aliasing, padding	array union or accessors
 aliasing	engine/core/impl_common.cpp	DMatrix indexing	m[i>>2][i&3] over the matrix	CC: optimiser may assume in-row index (already in range)	fine; keep index below 16
@@ -102,7 +102,7 @@ old-compiler	game/ObjectDLL, ClientShellDLL, Shared	vector temporaries, includes
 old-compiler	whole tree	headers	include names differ in case from the files (DSMStrm.h, Helpers.h, packet.h, DVector.h...)	case-sensitive file systems	rename includes
 asm-pragma-volatile	renderer/d3d/d3d_texture.cpp	d3d_ConvertTo16Bit	__asm pixel conversion loop	x64, CC: no inline asm	C loop
 asm-pragma-volatile	renderer/d3d/d3d_dynamic_lightmap.cpp	d3d_LightmapFixedMul	__asm imul, takes high dword	x64	int64 multiply
-asm-pragma-volatile	renderer/d3d/d3d_panning_sky.cpp, d3d_world_lightmap_dualpass.cpp, common/r_common.h, engine/console/console.cpp	copy/fill helpers	__asm rep movsd/stosd/stosw	x64	memcpy/memset/fill_n
+asm-pragma-volatile	renderer/d3d/drawpanningskypoly.cpp, lm_dualpass.cpp, common/r_common.h, engine/console/console.cpp	copy/fill helpers	__asm rep movsd/stosd/stosw	x64	memcpy/memset/fill_n
 asm-pragma-volatile	engine/client/client.cpp, renderer/common/common_draw.cpp	FPU control word	__asm fstcw/fldcw	x64	remove
 asm-pragma-volatile	engine/networking/LocalDriver.cpp, core/FullIntersectLine.cpp, renderer/common/common_draw.cpp	functions under #pragma optimize	optimisation switched off for matching; no volatile is used anywhere in engine code	none functionally; CC warnings	drop in the port
 threads	engine/audio/SoundMgr.cpp	StreamingThreadProc, m_bStopThread	plain flag and one critical section; thread priority highest, 10 KB stack	other OS; optimiser may cache the flag if the lock is removed	atomic + condition variable

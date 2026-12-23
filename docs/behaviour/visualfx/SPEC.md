@@ -44,7 +44,7 @@ D3D flushes solid models, solid world models and solid grids. Next come transluc
 
 The shared translucent state enables blending, disables Z writes and uses source alpha and one minus source alpha for RGB. Unset disables blending and restores writes when requested, as at flush end. Both sprite routes use object alpha. No SPR keyed/translucent metadata or object additive switch changes those blend factors here. Glow is geometric. Bright overlays use a separate pass.
 
-`src/renderer/d3d/d3d_drawstate.cpp::d3d_SetTranslucentObjectStates (D 0x16880)` · `src/renderer/d3d/d3d_drawstate.cpp::d3d_UnsetTranslucentObjectStates (D 0x16910)` · `src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)`
+`src/renderer/d3d/d3d_draw.cpp::d3d_SetTranslucentObjectStates (D 0x16880)` · `src/renderer/d3d/d3d_draw.cpp::d3d_UnsetTranslucentObjectStates (D 0x16910)` · `src/renderer/common/drawobjects.cpp::d3d_FlushObjectQueues (D 0x29d80)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_SpriteColor (D 0x2e4c0)`
 
 #### V06 · Sky objects
 
@@ -94,7 +94,7 @@ For ordinary positive scales the unmodified billboard faces the camera, with cam
 
 Require animation, frame and texture. Radius is max(sx,sy)×362.038666 (client sqrt(256²+256²)), independent of frame dimensions and glow. Start mask 0x3f, reject any distance &lt; -radius and clear that plane only above +radius. Billboard center Z&lt;=7 rejects the entire card. Rotatable cards use polygon clipping. Process active planes in near, left, top, right, bottom, far order. Polygon clipping includes the Z limits but excludes side equality. A bind failure skips either. Both use UV endpoints 2 and dimension-2 times the texture UV scale on each axis, even for tiny frames. The inset changes halos and decal borders.
 
-`src/engine/objects/objectmgr.cpp::SpriteGetRadius (C 0x41a60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_GetSphereClipMask (D 0x2a1c0)` · `src/renderer/d3d/d3d_clippoly.cpp::d3d_ClipPolygon (D 0x9290)`
+`src/engine/objects/objectmgr.cpp::SpriteGetRadius (C 0x41a60)` · `src/renderer/common/drawsprite.cpp::r_DrawSprite (D 0x307b0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_GetSphereClipMask (D 0x2a1c0)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
 
 #### S05 · Glow, bias and no-Z
 
@@ -106,7 +106,7 @@ Only billboards apply glow 0x20 before clipping. Multiply both half extents by 0
 
 ClipSprite stores a handle on a valid sprite. Only the rotated path uses it after world transformation and before view clipping. Except for the disabled sentinel, high 16 bits select a world model (ffff means main BSP), low 16 a node. Missing world, bad index, null polygon or eye-plane distance &lt;=0.01 suppresses the mark. Clip successively against normalized cross(current-previous, surface normal) through current, keeping strictly positive distances and interpolating crossings. Marks terminate at wall edges and vanish from behind. Moving surfaces can supply non-strict input (see evidence notes).
 
-`src/engine/client/clientde_impl.cpp::ci_ClipSprite (C 0xadd0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/d3d_world_lightmap_dualpass.cpp::TransformClipProject (D 0xc840)`
+`src/engine/client/clientde_impl.cpp::ci_ClipSprite (C 0xadd0)` · `src/renderer/common/drawsprite.cpp::r_DrawRotatableSprite (D 0x2e7f0)` · `src/renderer/d3d/lm_dualpass.cpp::TransformClipProject (D 0xc840)`
 
 #### S07 · Sprite light and fog
 
@@ -180,7 +180,7 @@ Walk first to next in spawn order, 128 at a time then remainder. Emit two triang
 
 PS_SHADOWS=2 triggers a second query down 200 units from the system after the normal pass. On a hit it forms a plane projection, zeros RGB scales and requests mode 2 with radius 1. The matched batch emits vertices only for mode 1, so mode 2 produces no indexed shadow draw. The normal system remains visible.
 
-`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/d3d_bsp_segment_query.cpp::IntersectLine (D 0xc390)`
+`src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/d3d_particle_driver.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (D 0xc390)`
 
 ### Poly grids
 
@@ -188,7 +188,7 @@ PS_SHADOWS=2 triggers a second query down 200 units from the system after the no
 
 Start empty. Setup frees old data and indices before rejecting width or height &lt;2 or product >65000. Allocate W×H zero bytes and 16-bit indices. For each row-major cell with upper-left i emit (i+W+1,i+1,i), then (i+W,i+W+1,i) unless half-triangles. GetInfo returns live bytes, dimensions and palette, requiring all outputs. Unclipped draw uses the stored index count. Forced/partial clipping assumes two triangles per cell, draws clipped fans immediately and batches inside indices afterward. That loop exceeds the half-grid count, so its excess output is unspecified.
 
-`src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/engine/client/clientde_impl.cpp::ci_SetupPolyGrid (C 0xa550)` · `src/engine/effects/polygrid.cpp::pg_Init (C 0x43b80)` · `src/engine/effects/polygrid.cpp::pg_Term (C 0x43cd0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridInfo (C 0xa850)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/d3d_model_shadow_no_clip.cpp::r_GetTriClipStatus (D 0x8610)` · `src/renderer/d3d/d3d_clippoly.cpp::d3d_ClipPolygon (D 0x9290)`
+`src/engine/objects/objectmgr.cpp::PGInit (C 0x41c80)` · `src/engine/client/clientde_impl.cpp::ci_SetupPolyGrid (C 0xa550)` · `src/engine/effects/polygrid.cpp::pg_Init (C 0x43b80)` · `src/engine/effects/polygrid.cpp::pg_Term (C 0x43cd0)` · `src/engine/client/clientde_impl.cpp::ci_GetPolyGridInfo (C 0xa850)` · `src/renderer/d3d/d3d_polygrid_queues.cpp::r_DrawPolyGrid (D 0x2a360)` · `src/renderer/d3d/drawmodel.cpp::r_GetTriClipStatus (D 0x8610)` · `src/renderer/d3d/drawpanningskypoly.cpp::d3d_ClipPolygon (D 0x9290)`
 
 #### G02 · Fit and vertex positions
 

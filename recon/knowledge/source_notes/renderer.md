@@ -182,7 +182,7 @@ Lines 7–11
 
 ```cpp
 // The UV/specular callbacks (0x51d0/0x51f0/0x5200) and the colour shift (0x5210) moved to the model-draw unit
-// d3d_model_draw.cpp (lane opus-fallback). Retail clipper identities now belong to that unit; SDK plain clippers
+// drawmodel.cpp (lane opus-fallback). Retail clipper identities now belong to that unit; SDK plain clippers
 // remain here. Retail 0x50f0 is the model unit's template instance, including its .data1+0x48 references.
 // This file builds for the two SDK images only.
 // Verified with scripts/build_renderer.py; SDK projection copy remains unproven.
@@ -241,7 +241,7 @@ Lines 1–5
 // the private field labels and C++ global label are OURS.
 ```
 
-## src/renderer/d3d/d3d_fill_info.cpp
+## src/renderer/d3d/d3d_draw.cpp
 
 Lines 4–6
 
@@ -279,7 +279,7 @@ Lines 587–589
 // SDK 24.2a build keeps the earlier two-argument definition here for its own (unproven) panning pass.
 ```
 
-## src/renderer/d3d/d3d_list_device_caps.cpp
+## src/renderer/d3d/d3d_init.cpp
 
 Lines 1–4
 
@@ -398,7 +398,7 @@ Lines 1421–1424
 // OURS. It resets the model shadow direction data and the two model queues.
 ```
 
-## src/renderer/d3d/d3d_model_draw.cpp
+## src/renderer/d3d/drawmodel.cpp
 
 Lines 1–1
 
@@ -533,7 +533,7 @@ Lines 64–64
 // OURS: replaces the artificial ours_Multiply4x4 identity; retained provider TU is a pool workaround.
 ```
 
-## src/renderer/d3d/d3d_model_shadow_no_clip.cpp
+## src/renderer/d3d/drawmodel.cpp
 
 Lines 1–3
 
@@ -756,9 +756,9 @@ Lines 40–41
 
 | Existing symbol | Proposed spelling | Evidence |
 |---|---|---|
-| `r_DrawModelTrisBiased` | `r_DrawModelTrisBiased` | Shogo glx.ren template symbol and matching biased triangle path in d3d_model_draw.cpp. |
-| `r_DrawModelTrisClipped` | `r_DrawModelTrisClipped` | Shogo glx.ren template symbol and matching clipped triangle path in d3d_model_draw.cpp. |
-| `r_DrawTheModelTris` | `r_DrawTheModelTris` | Shogo glx.ren call graph, dispatch order and UV callback pairing in d3d_model_draw.cpp. |
+| `r_DrawModelTrisBiased` | `r_DrawModelTrisBiased` | Shogo glx.ren template symbol and matching biased triangle path in drawmodel.cpp. |
+| `r_DrawModelTrisClipped` | `r_DrawModelTrisClipped` | Shogo glx.ren template symbol and matching clipped triangle path in drawmodel.cpp. |
+| `r_DrawTheModelTris` | `r_DrawTheModelTris` | Shogo glx.ren call graph, dispatch order and UV callback pairing in drawmodel.cpp. |
 | `r_DrawModelShadows` | `r_DrawModelShadows` | Shogo glx.ren and Mac renderer symbols, with auxiliary-pass geometry corroborated in d3d_model_backend.cpp. |
 | `r_IsAlphaBlendEnabled` | `ReadModelAlphaBlendState` | Its only state query is Direct3D's D3DRENDERSTATE_ALPHABLENDENABLE. This is a descriptive proposal. |
 | `IntersectLine` | `QueryWorldSegment` | Both renderer BSP implementations walk the segment from objectPos to queryPos and return its hit node. This is a descriptive proposal. |

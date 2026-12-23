@@ -50,10 +50,10 @@ Result: 86 files checked; 58 lack one or more required header signals.
 | src/renderer/common/appheaders_inl_o1.cpp | reconstruction marker; seed/evidence statement; OURS label |
 | src/renderer/common/common_stuff.cpp | reconstruction marker; seed/evidence statement |
 | src/renderer/common/setupmodel.cpp | reconstruction marker; seed/evidence statement |
-| src/renderer/d3d/d3d_clippoly.cpp | reconstruction marker; seed/evidence statement |
+| src/renderer/d3d/drawpanningskypoly.cpp | reconstruction marker; seed/evidence statement |
 | src/renderer/d3d/d3d_drawqueues.cpp | reconstruction marker; seed/evidence statement |
-| src/renderer/d3d/d3d_drawstate.cpp | reconstruction marker; seed/evidence statement |
-| src/renderer/d3d/d3d_lightadd.cpp | reconstruction marker; seed/evidence statement |
+| src/renderer/d3d/d3d_draw.cpp | reconstruction marker; seed/evidence statement |
+| src/renderer/d3d/drawgouraudpoly.cpp | reconstruction marker; seed/evidence statement |
 | src/renderer/d3d/d3d_objectqueues.cpp | reconstruction marker; seed/evidence statement |
 | src/renderer/d3d/d3d_particles.cpp | reconstruction marker; seed/evidence statement |
 | src/renderer/d3d/d3d_texture.cpp | reconstruction marker; seed/evidence statement |
