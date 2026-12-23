@@ -466,18 +466,18 @@ CIWorldBsp	0x10	m_Nodes	4	0x54	WorldPolyRef *m_Nodes	src/engine/client/clientde_
 CIWorldBsp	0x14	m_nNodes	4	0x54	unsigned long m_nNodes	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x18	m_FastNodes	4	0x54	FastNode_t *m_FastNodes	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x1c	m_nFastNodes	4	0x54	unsigned long m_nFastNodes	src/engine/client/clientde_impl.cpp	Client.exe
-CIWorldBsp	0x20	m_Surfaces	4	0x54	Surface *m_Surfaces	src/engine/client/clientde_impl.cpp	Client.exe
+CIWorldBsp	0x20	m_Surfaces	4	0x54	Surface_t *m_Surfaces	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x24	m_nSurfaces	4	0x54	unsigned long m_nSurfaces	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x28	m_LeafLists	4	0x54	void *m_LeafLists	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x2c	m_nLeafLists	4	0x54	unsigned long m_nLeafLists	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x30	m_Leafs	4	0x54	void *m_Leafs	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x34	m_nLeafs	4	0x54	unsigned long m_nLeafs	src/engine/client/clientde_impl.cpp	Client.exe
-CIWorldBsp	0x38	m_LeafPolies	4	0x54	WorldPoly **m_LeafPolies	src/engine/client/clientde_impl.cpp	Client.exe
+CIWorldBsp	0x38	m_LeafPolies	4	0x54	WorldPoly_t **m_LeafPolies	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x3c	m_nLeafPolies	4	0x54	unsigned long m_nLeafPolies	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x40	m_LeafListDataSize	4	0x54	unsigned long m_LeafListDataSize	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x44	m_RootNode	4	0x54	Node_t *m_RootNode	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x48	m_FastRoot	4	0x54	FastNode_t *m_FastRoot	src/engine/client/clientde_impl.cpp	Client.exe
-CIWorldBsp	0x4c	m_Polies	4	0x54	WorldPoly **m_Polies	src/engine/client/clientde_impl.cpp	Client.exe
+CIWorldBsp	0x4c	m_Polies	4	0x54	WorldPoly_t **m_Polies	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldBsp	0x50	m_nPolies	4	0x54	unsigned long m_nPolies	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldData	0x0	m_pWorldBsp	4	0x14	CIWorldBsp *m_pWorldBsp	src/engine/client/clientde_impl.cpp	Client.exe
 CIWorldData	0x4	m_pOriginalBsp	4	0x14	CIWorldBsp *m_pOriginalBsp	src/engine/client/clientde_impl.cpp	Client.exe
@@ -500,7 +500,7 @@ CJoystickEffect	0x100	m_pEffect	4	0x108	LPDIRECTINPUTEFFECT m_pEffect	src/engine
 CJoystickEffect	0x104	m_pNext	4	0x108	CJoystickEffect *m_pNext	src/engine/input/input.cpp	Client.exe
 CJukeBox	0x0	m_Head	12	0x10	DLink m_Head	src/drivers/music/ima/jukebox.h	ima.dll
 CJukeBox	0xc	m_pCurPlayList	4	0x10	CPlayList *m_pCurPlayList	src/drivers/music/ima/jukebox.h	ima.dll
-CLMessageHelper	0x4	m_pClientMgr	4	0x8	CClientMgr *m_pClientMgr	src/engine/client/clientmgr.cpp, src/engine/client/clmessagehelper.h	Client.exe
+CLMessageHelper	0x4	m_pClientMgr	4	0x8	CClientMgr *m_pClientMgr	src/engine/client/clmessagehelper.h	Client.exe
 CLithIOException	0x0	m_Code	4	0x4	LithIOExceptionType m_Code	src/libraries/stdlith/abstractio.h	Client.exe, Server.dll
 CLocalDriver	0x50	m_bPendingConnection	4	0xa0	int m_bPendingConnection	src/engine/networking/localdriver.cpp	Client.exe, Server.dll
 CLocalDriver	0x54	m_pConnection	4	0xa0	CLocalDriver *m_pConnection	src/engine/networking/localdriver.cpp	Client.exe, Server.dll
@@ -1764,13 +1764,10 @@ FTFile_t	0x10	m_FileSize	4	0x1c	unsigned long m_FileSize	src/engine/networking/f
 FTFile_t	0x14	m_Filename	4	0x1c	char *m_Filename	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTFile_t	0x18	m_Flags	2	0x1c	unsigned short m_Flags	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTInitStruct_t	0x0	m_OpenFn	4	0x14	DStream* (*m_OpenFn)(FTServ_t *hServ, char *pFilename)	src/engine/networking/ftserv.h	Client.exe, Server.dll
-FTInitStruct_t	0x0	m_OpenFn	4	0x14	FTOpenFn m_OpenFn	src/engine/server/s_client.cpp	Client.exe, Server.dll
-FTInitStruct_t	0x4	m_CloseFn	4	0x14	FTCloseFn m_CloseFn	src/engine/server/s_client.cpp	Client.exe, Server.dll
 FTInitStruct_t	0x4	m_CloseFn	4	0x14	void (*m_CloseFn)(FTServ_t *hServ, DStream *pStream)	src/engine/networking/ftserv.h	Client.exe, Server.dll
-FTInitStruct_t	0x8	m_CantOpenFileFn	4	0x14	FTCantOpenFileFn m_CantOpenFileFn	src/engine/server/s_client.cpp	Client.exe, Server.dll
 FTInitStruct_t	0x8	m_CantOpenFileFn	4	0x14	int (*m_CantOpenFileFn)(FTServ_t *hServ, char *pFilename)	src/engine/networking/ftserv.h	Client.exe, Server.dll
-FTInitStruct_t	0xc	m_pNetMgr	4	0x14	CNetMgr *m_pNetMgr	src/engine/networking/ftserv.h, src/engine/server/s_client.cpp	Client.exe, Server.dll
-FTInitStruct_t	0x10	m_ConnID	4	0x14	CBaseConn *m_ConnID	src/engine/networking/ftserv.h, src/engine/server/s_client.cpp	Client.exe, Server.dll
+FTInitStruct_t	0xc	m_pNetMgr	4	0x14	CNetMgr *m_pNetMgr	src/engine/networking/ftserv.h	Client.exe, Server.dll
+FTInitStruct_t	0x10	m_ConnID	4	0x14	CBaseConn *m_ConnID	src/engine/networking/ftserv.h	Client.exe, Server.dll
 FTServ_t	0x0	m_Strings	16	0x7c	CStringHolder m_Strings	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTServ_t	0x10	m_FTFileBank	32	0x7c	ObjectBank<FTFile_t> m_FTFileBank	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTServ_t	0x30	m_Files	12	0x7c	DLink m_Files	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
@@ -1786,9 +1783,9 @@ FTServ_t	0x6c	m_pCurFileStream	4	0x7c	DStream *m_pCurFileStream	src/engine/netwo
 FTServ_t	0x70	m_pCurFile	4	0x7c	FTFile_t *m_pCurFile	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTServ_t	0x74	m_nUnverifiedBlocks	4	0x7c	unsigned long m_nUnverifiedBlocks	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
 FTServ_t	0x78	m_nBytesLeft	4	0x7c	unsigned long m_nBytesLeft	src/engine/networking/ftserv.cpp	Client.exe, Server.dll
-FastNode_t	0x0	m_Objects	12	0x18	DLink m_Objects	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-FastNode_t	0xc	m_pNode	4	0x18	struct Node_t *m_pNode	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-FastNode_t	0x10	m_Sides	8	0x18	struct FastNode_t *m_Sides[2]	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+FastNode_t	0x0	m_Objects	12	0x18	DLink m_Objects	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+FastNode_t	0xc	m_pNode	4	0x18	struct Node_t *m_pNode	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+FastNode_t	0x10	m_Sides	8	0x18	struct FastNode_t *m_Sides[2]	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 FileDirEntryDirHeader	0x0	Pos	4	0xc	DWORD Pos	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
 FileDirEntryDirHeader	0x4	Size	4	0xc	DWORD Size	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
 FileDirEntryDirHeader	0x8	Time	4	0xc	DWORD Time	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
@@ -1843,9 +1840,9 @@ FileMainHeaderStruct	0x9b	LargestDirNameSize	4	0xa8	DWORD LargestDirNameSize	src
 FileMainHeaderStruct	0x9f	LargestRezNameSize	4	0xa8	DWORD LargestRezNameSize	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
 FileMainHeaderStruct	0xa3	LargestCommentSize	4	0xa8	DWORD LargestCommentSize	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
 FileMainHeaderStruct	0xa7	IsSorted	1	0xa8	BYTE IsSorted	src/libraries/rezmgr/rezmgr.cpp	Client.exe, Server.dll
-FileRef_t	0x0	m_FileType	4	0xc	int m_FileType	src/engine/client/shellnet.cpp, src/engine/filesystem/file_ref.h	Client.exe
-FileRef_t	0x4	m_pFilename	4	0xc	char *m_pFilename	src/engine/client/shellnet.cpp, src/engine/filesystem/file_ref.h	Client.exe
-FileRef_t	0x8	m_FileID	2	0xc	unsigned short m_FileID	src/engine/client/shellnet.cpp, src/engine/filesystem/file_ref.h	Client.exe
+FileRef_t	0x0	m_FileType	4	0xc	int m_FileType	src/engine/filesystem/file_ref.h	Client.exe
+FileRef_t	0x4	m_pFilename	4	0xc	char *m_pFilename	src/engine/filesystem/file_ref.h	Client.exe
+FileRef_t	0x8	m_FileID	2	0xc	unsigned short m_FileID	src/engine/filesystem/file_ref.h	Client.exe
 FileTree	0x0	m_TreeType	4	0x24	TreeType m_TreeType	src/engine/filesystem/de_file.cpp	Client.exe, Server.dll
 FileTree	0x4	m_pRezMgr	4	0x24	CRezMgr* m_pRezMgr	src/engine/filesystem/de_file.cpp	Client.exe, Server.dll
 FileTree	0x8	m_CriticalSection	24	0x24	CRITICAL_SECTION m_CriticalSection	src/engine/filesystem/de_file.cpp	Client.exe, Server.dll
@@ -1998,9 +1995,9 @@ InterLink	0x4	m_pOwner	4	0x14	DObject *m_pOwner	src/engine/server/servermgr_lt1.
 InterLink	0x8	m_pOther	4	0x14	void *m_pOther	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 InterLink	0xc	m_pOwnerLink	4	0x14	DLink *m_pOwnerLink	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 InterLink	0x10	m_pOtherLink	4	0x14	DLink *m_pOtherLink	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-InternalObjectSetup_t	0x0	m_Filename	12	0x1c	FileRef_t m_Filename	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h, src/engine/client/shellnet.cpp	Client.exe
-InternalObjectSetup_t	0xc	m_SkinName	12	0x1c	FileRef_t m_SkinName	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h, src/engine/client/shellnet.cpp	Client.exe
-InternalObjectSetup_t	0x18	m_pSetup	4	0x1c	ObjectCreateStruct *m_pSetup	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h, src/engine/client/shellnet.cpp	Client.exe
+InternalObjectSetup_t	0x0	m_Filename	12	0x1c	FileRef_t m_Filename	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h	Client.exe
+InternalObjectSetup_t	0xc	m_SkinName	12	0x1c	FileRef_t m_SkinName	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h	Client.exe
+InternalObjectSetup_t	0x18	m_pSetup	4	0x1c	ObjectCreateStruct *m_pSetup	src/engine/client/clientde_impl.cpp, src/engine/client/setupobject.h	Client.exe
 IntersectInfo_t	0x0	m_Point	12	0x28	_CVector<float> m_Point	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 IntersectInfo_t	0xc	m_Plane	16	0x28	DPlane m_Plane	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 IntersectInfo_t	0x1c	m_hObject	4	0x28	HOBJECT m_hObject	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
@@ -2137,11 +2134,8 @@ LightTable_t	0x20	m_XSizeTimesYSize	4	0x48	int m_XSizeTimesYSize	src/engine/clie
 LightTable_t	0x24	m_BlockSize	12	0x48	_CVector<float> m_BlockSize	src/engine/client/clientde_impl.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/de_world_lt1.h, src/renderer/common/lt1_light_grid.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 LightTable_t	0x30	m_InvBlockSize	12	0x48	_CVector<float> m_InvBlockSize	src/engine/client/clientde_impl.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/de_world_lt1.h, src/renderer/common/lt1_light_grid.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 LightTable_t	0x3c	m_LookupStart	12	0x48	_CVector<float> m_LookupStart	src/engine/client/clientde_impl.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/de_world_lt1.h, src/renderer/common/lt1_light_grid.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-LineSystem_t	0x0	m_Object	296	0x130	DObject m_Object	src/engine/client/c_util.cpp	Client.exe
 LineSystem_t	0x0	m_Object	296	0x19c	DObject m_Object	src/engine/objects/line_system_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a
-LineSystem_t	0x128	m_pLineBank	4	0x130	StructBank *m_pLineBank	src/engine/client/c_util.cpp	Client.exe
 LineSystem_t	0x128	m_pLineBank	4	0x19c	StructBank *m_pLineBank	src/engine/objects/line_system_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a
-LineSystem_t	0x12c	m_bChanged	4	0x130	int m_bChanged	src/engine/client/c_util.cpp	Client.exe
 LineSystem_t	0x12c	m_bChanged	4	0x19c	BOOL m_bChanged	src/engine/objects/line_system_lt1.h	d3d.ren, d3d.ren@sdk24.2a
 LineSystem_t	0x12c	m_bChanged	4	0x19c	int m_bChanged	src/engine/objects/line_system_lt1.h	Client.exe, Server.dll
 LineSystem_t	0x130	m_LineHead	68	0x19c	LSLine m_LineHead	src/engine/objects/line_system_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a
@@ -2396,21 +2390,19 @@ Nexus_t	0x0	m_LeechHead	8	0xc	CheapDLink m_LeechHead	src/engine/public/basetypes
 Nexus_t	0x8	m_pData	4	0xc	void *m_pData	src/engine/public/basetypes_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
 NodeKeyFrame_t	0x0	m_Translation	12	0x1c	_CVector<float> m_Translation	src/engine/models/model_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 NodeKeyFrame_t	0xc	m_Quaternion	16	0x1c	float m_Quaternion[4]	src/engine/models/model_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x0	m_Flags	4	0x34	unsigned long m_Flags	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x4	m_pPoly	4	0x34	SISurface *m_pPoly	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-Node_t	0x4	m_pPoly	4	0x34	WorldPoly *m_pPoly	src/engine/client/clientde_impl.cpp	Client.exe
+Node_t	0x0	m_Flags	4	0x34	unsigned long m_Flags	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Node_t	0x4	m_pPoly	4	0x34	struct WorldPoly_t *m_pPoly	src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Node_t	0x4	m_pPoly	4	0x34	void *m_pPoly	src/engine/physics/moveobject.cpp	Client.exe, Server.dll
-Node_t	0x8	m_pPlane	4	0x34	DPlane *m_pPlane	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0xc	m_PlaneType	2	0x34	unsigned short m_PlaneType	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0xe	m_Unknown0E	2	0x34	unsigned short m_Unknown0E	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x8	m_pPlane	4	0x34	DPlane *m_pPlane	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0xc	m_PlaneType	2	0x34	unsigned short m_PlaneType	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0xe	m_Unknown0E	2	0x34	unsigned short m_Unknown0E	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Node_t	0x10	m_pLeaf	4	0x34	struct Leaf_t *m_pLeaf	src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x10	m_pLeaf	4	0x34	void *m_pLeaf	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-Node_t	0x14	m_pWorldBsp	4	0x34	struct WorldBsp_t *m_pWorldBsp	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x18	m_Center	12	0x34	_CVector<float> m_Center	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x24	m_Radius	4	0x34	float m_Radius	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x28	m_pFastNode	4	0x34	struct FastNode_t *m_pFastNode	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Node_t	0x2c	m_Sides	8	0x34	struct Node_t *m_Sides[2]	src/engine/client/clientde_impl.cpp, src/engine/physics/moveobject.cpp, src/engine/server/serverde_impl.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x10	m_pLeaf	4	0x34	void *m_pLeaf	src/engine/physics/moveobject.cpp	Client.exe, Server.dll
+Node_t	0x14	m_pWorldBsp	4	0x34	struct WorldBsp_t *m_pWorldBsp	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x18	m_Center	12	0x34	_CVector<float> m_Center	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x24	m_Radius	4	0x34	float m_Radius	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x28	m_pFastNode	4	0x34	struct FastNode_t *m_pFastNode	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Node_t	0x2c	m_Sides	8	0x34	struct Node_t *m_Sides[2]	src/engine/physics/moveobject.cpp, src/engine/world/world_node.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 ObjInfo_t	0x0	m_ChangeFlags	2	0x4	unsigned short m_ChangeFlags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ObjInfo_t	0x2	m_nSoundFlags	1	0x4	unsigned char m_nSoundFlags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ObjectCreateStruct_t	0x0	m_ObjectType	2	0x170	unsigned short m_ObjectType	src/engine/public/basedefs_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
@@ -2499,27 +2491,26 @@ PanningSkyInfo	0x8	m_zOffset	4	0x14	float m_zOffset	src/renderer/common/r_common
 PanningSkyInfo	0xc	m_xScale	4	0x14	float m_xScale	src/renderer/common/r_common.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 PanningSkyInfo	0x10	m_zScale	4	0x14	float m_zScale	src/renderer/common/r_common.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 ParticleSystem_t	0x128	m_ParticleHead	48	0x1c8	PSParticle m_ParticleHead	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x128	m_ParticleHead	48	0x1c8	unsigned char m_ParticleHead[0x30]	src/engine/client/c_util.cpp	Client.exe
-ParticleSystem_t	0x158	m_pParticleBank	4	0x1c8	struct StructBank_t *m_pParticleBank	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x15c	m_pCurTexture	4	0x1c8	struct SharedTexture *m_pCurTexture	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x160	m_SoftwareR	1	0x1c8	unsigned char m_SoftwareR	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x161	m_SoftwareG	1	0x1c8	unsigned char m_SoftwareG	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x162	m_SoftwareB	1	0x1c8	unsigned char m_SoftwareB	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x163	m_Unknown163	1	0x1c8	unsigned char m_Unknown163	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x164	m_pSprite	4	0x1c8	struct Sprite_t *m_pSprite	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x168	m_SpriteTracker	20	0x1c8	SpriteTracker_t m_SpriteTracker	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x158	m_pParticleBank	4	0x1c8	struct StructBank_t *m_pParticleBank	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x15c	m_pCurTexture	4	0x1c8	struct SharedTexture *m_pCurTexture	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x160	m_SoftwareR	1	0x1c8	unsigned char m_SoftwareR	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x161	m_SoftwareG	1	0x1c8	unsigned char m_SoftwareG	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x162	m_SoftwareB	1	0x1c8	unsigned char m_SoftwareB	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x163	m_Unknown163	1	0x1c8	unsigned char m_Unknown163	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x164	m_pSprite	4	0x1c8	struct Sprite_t *m_pSprite	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x168	m_SpriteTracker	20	0x1c8	SpriteTracker_t m_SpriteTracker	src/engine/effects/particle_system.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 ParticleSystem_t	0x168	m_SpriteTracker	20	0x1c8	unsigned char m_SpriteTracker[0x14]	src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll
-ParticleSystem_t	0x17c	m_SystemCenter	12	0x1c8	_CVector<float> m_SystemCenter	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x188	m_SystemRadius	4	0x1c8	float m_SystemRadius	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x18c	m_OldCenter	12	0x1c8	_CVector<float> m_OldCenter	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x198	m_OldRadius	4	0x1c8	float m_OldRadius	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x19c	m_nParticles	4	0x1c8	unsigned long m_nParticles	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1a0	m_nChangedParticles	4	0x1c8	unsigned long m_nChangedParticles	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1a4	m_MinPos	12	0x1c8	_CVector<float> m_MinPos	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1b0	m_MaxPos	12	0x1c8	_CVector<float> m_MaxPos	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1bc	m_GravityAccel	4	0x1c8	float m_GravityAccel	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1c0	m_ParticleRadius	4	0x1c8	float m_ParticleRadius	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-ParticleSystem_t	0x1c4	m_PSFlags	4	0x1c8	unsigned long m_PSFlags	src/engine/client/c_util.cpp, src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x17c	m_SystemCenter	12	0x1c8	_CVector<float> m_SystemCenter	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x188	m_SystemRadius	4	0x1c8	float m_SystemRadius	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x18c	m_OldCenter	12	0x1c8	_CVector<float> m_OldCenter	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x198	m_OldRadius	4	0x1c8	float m_OldRadius	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x19c	m_nParticles	4	0x1c8	unsigned long m_nParticles	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1a0	m_nChangedParticles	4	0x1c8	unsigned long m_nChangedParticles	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1a4	m_MinPos	12	0x1c8	_CVector<float> m_MinPos	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1b0	m_MaxPos	12	0x1c8	_CVector<float> m_MaxPos	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1bc	m_GravityAccel	4	0x1c8	float m_GravityAccel	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1c0	m_ParticleRadius	4	0x1c8	float m_ParticleRadius	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+ParticleSystem_t	0x1c4	m_PSFlags	4	0x1c8	unsigned long m_PSFlags	src/engine/effects/particle_system.h, src/engine/objects/de_objects_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 PhysicsLT	0x4	m_ClientServerType	4	0x8	ClientServerType m_ClientServerType	src/engine/public/physics_lt.h	Client.exe, Server.dll
 PhysicsSphere	0x0	m_Radius	4	0x10	float m_Radius	src/engine/physics/collision_sphere_lt1.h	Client.exe, Server.dll
 PhysicsSphere	0x4	m_Center	12	0x10	_CVector<float> m_Center	src/engine/physics/collision_sphere_lt1.h	Client.exe, Server.dll
@@ -2824,49 +2815,7 @@ SEData	0x18	m_Q	12	0x40	_CVector<float> m_Q	src/engine/effects/effects.cpp	Clien
 SEData	0x24	m_Normal	12	0x40	_CVector<float> m_Normal	src/engine/effects/effects.cpp	Client.exe
 SEData	0x30	m_Speed	8	0x40	float m_Speed[2]	src/engine/effects/effects.cpp	Client.exe
 SEData	0x38	m_Offset	8	0x40	float m_Offset[2]	src/engine/effects/effects.cpp	Client.exe
-SIContainer	0x0	m_Object	296	0x1b0	DObject m_Object	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIContainer	0x128	m_pWorldData	4	0x1b0	SIWorldData *m_pWorldData	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIContainer	0x12c	m_Transform	64	0x1b0	DMatrix m_Transform	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIContainer	0x16c	m_BackTransform	64	0x1b0	DMatrix m_BackTransform	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIContainer	0x1ac	m_ContainerCode	2	0x1b0	unsigned short m_ContainerCode	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x0	m_pSurfaceEffects	4	0xa8	void *m_pSurfaceEffects	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x4	m_pWorldBsp	4	0xa8	SIWorldBsp *m_pWorldBsp	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x8	m_FogTable	36	0xa8	unsigned char m_FogTable[0x2c - 8]	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x2c	m_LightTable	72	0xa8	LightTable m_LightTable	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x74	m_ExtentsMin	12	0xa8	_CVector<float> m_ExtentsMin	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x80	m_ExtentsMax	12	0xa8	_CVector<float> m_ExtentsMax	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x8c	m_ExtentsDiffInv	12	0xa8	_CVector<float> m_ExtentsDiffInv	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x98	m_bLoaded	4	0xa8	int m_bLoaded	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0x9c	m_pWorldStream	4	0xa8	DStream *m_pWorldStream	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0xa0	m_WorldModels	4	0xa8	WorldData **m_WorldModels	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIMainWorld	0xa4	m_nWorldModels	4	0xa8	unsigned long m_nWorldModels	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SISurface	0x0	m_Unk_00	16	0x14	unsigned char m_Unk_00[0x10]	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SISurface	0x10	m_pSurface	4	0x14	SITexture *m_pSurface	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SITexture	0x0	m_Unk_00	84	0x56	unsigned char m_Unk_00[0x54]	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SITexture	0x54	m_TextureFlags	2	0x56	unsigned short m_TextureFlags	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x0	m_MemoryUse	4	0x4c	unsigned long m_MemoryUse	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x4	m_ClientDataPos	4	0x4c	unsigned long m_ClientDataPos	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x8	m_Planes	4	0x4c	DPlane *m_Planes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0xc	m_nPlanes	4	0x4c	unsigned long m_nPlanes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x10	m_Nodes	4	0x4c	Node_t *m_Nodes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x14	m_nNodes	4	0x4c	unsigned long m_nNodes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x18	m_FastNodes	4	0x4c	FastNode_t *m_FastNodes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x1c	m_nFastNodes	4	0x4c	unsigned long m_nFastNodes	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x20	m_Surfaces	4	0x4c	void *m_Surfaces	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x24	m_nSurfaces	4	0x4c	unsigned long m_nSurfaces	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x28	m_LeafLists	4	0x4c	void *m_LeafLists	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x2c	m_nLeafLists	4	0x4c	unsigned long m_nLeafLists	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x30	m_Leafs	4	0x4c	void *m_Leafs	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x34	m_nLeafs	4	0x4c	unsigned long m_nLeafs	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x38	m_LeafPolies	4	0x4c	void **m_LeafPolies	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x3c	m_nLeafPolies	4	0x4c	unsigned long m_nLeafPolies	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x40	m_LeafListDataSize	4	0x4c	unsigned long m_LeafListDataSize	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x44	m_RootNode	4	0x4c	Node_t *m_RootNode	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldBsp	0x48	m_FastRoot	4	0x4c	FastNode_t *m_FastRoot	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldData	0x0	m_pWorldBsp	4	0x14	SIWorldBsp *m_pWorldBsp	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldData	0x4	m_pOriginalBsp	4	0x14	SIWorldBsp *m_pOriginalBsp	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SIWorldData	0x8	m_Link	12	0x14	DLink m_Link	src/engine/server/serverde_impl.cpp	Client.exe, Server.dll
-SLMessageHelper	0x4	m_pServerMgr	4	0x8	CServerMgr *m_pServerMgr	src/engine/networking/lmessagehelper.h, src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
+SLMessageHelper	0x4	m_pServerMgr	4	0x8	CServerMgr *m_pServerMgr	src/engine/networking/lmessagehelper.h	Client.exe, Server.dll
 SListener	0x0	m_vPos	12	0x30	DVector m_vPos	src/drivers/audio/softsound/softsound.h	softsnd.dll
 SListener	0xc	m_vVelocity	12	0x30	DVector m_vVelocity	src/drivers/audio/softsound/softsound.h	softsnd.dll
 SListener	0x18	m_vForward	12	0x30	DVector m_vForward	src/drivers/audio/softsound/softsound.h	softsnd.dll
@@ -2916,16 +2865,14 @@ SObjData_t	0x38	m_ListNode	12	0x4c	DLink m_ListNode	src/engine/server/servermgr_
 SObjData_t	0x44	m_pChangeNext	4	0x4c	DObject *m_pChangeNext	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SObjData_t	0x48	m_ChangeFlags	2	0x4c	unsigned short m_ChangeFlags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 SObjData_t	0x4a	m_NetFlags	2	0x4c	unsigned short m_NetFlags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-SPolyVertex	0x0	m_pPoint	4	0x18	_CVector<float> *m_pPoint	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0x4	m_U	4	0x18	float m_U	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0x8	m_V	4	0x18	float m_V	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0xc	m_LMU	4	0x18	float m_LMU	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0x10	m_LMV	4	0x18	float m_LMV	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SPolyVertex	0x0	m_pPoint	4	0x18	_CVector<float> *m_pPoint	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SPolyVertex	0x4	m_U	4	0x18	float m_U	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SPolyVertex	0x8	m_V	4	0x18	float m_V	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SPolyVertex	0xc	m_LMU	4	0x18	float m_LMU	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+SPolyVertex	0x10	m_LMV	4	0x18	float m_LMV	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SPolyVertex	0x14	m_Color	3	0x18	uint8 m_Color[3]	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0x14	m_Color	3	0x18	unsigned char m_Color[3]	src/engine/client/clientde_impl.cpp	Client.exe
 SPolyVertex	0x14	ours_Color	4	0x18	anonymous_record ours_Color	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SPolyVertex	0x17	m_FogVal	1	0x18	uint8 m_FogVal	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-SPolyVertex	0x17	m_FogVal	1	0x18	unsigned char m_FogVal	src/engine/client/clientde_impl.cpp	Client.exe
 SPolyVertex_t	0x0	m_pPoint	4	0x18	_CVector<float> *m_pPoint	src/engine/world/world_poly.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SPolyVertex_t	0x4	m_U	4	0x18	float m_U	src/engine/world/world_poly.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SPolyVertex_t	0x8	m_V	4	0x18	float m_V	src/engine/world/world_poly.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
@@ -3394,25 +3341,19 @@ StructBank_t	0x10	m_nTotalObjects	4	0x1c	unsigned long m_nTotalObjects	src/libra
 StructBank_t	0x14	m_PageHead	4	0x1c	StructBankPage *m_PageHead	src/libraries/stdlith/object_bank.h, src/libraries/stdlith/stdlith.h, src/libraries/stdlith/struct_bank.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a, softsnd.dll
 StructBank_t	0x18	m_FreeListHead	4	0x1c	StructLink *m_FreeListHead	src/libraries/stdlith/object_bank.h, src/libraries/stdlith/stdlith.h, src/libraries/stdlith/struct_bank.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a, softsnd.dll
 StructLink_t	0x0	m_pSLNext	4	0x4	struct StructLink_t *m_pSLNext	src/libraries/stdlith/object_bank.h, src/libraries/stdlith/stdlith.h, src/libraries/stdlith/struct_bank.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a, softsnd.dll
-Surface	0x0	O	12	0x5c	_CVector<float> O	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0xc	P	12	0x5c	_CVector<float> P	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x18	Q	12	0x5c	_CVector<float> Q	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x24	m_LightmapP	12	0x5c	_CVector<float> m_LightmapP	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x30	m_LightmapQ	12	0x5c	_CVector<float> m_LightmapQ	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x3c	m_Unknown3C	12	0x5c	_CVector<float> m_Unknown3C	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x48	m_pTexture	4	0x5c	SharedTexture *m_pTexture	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x4c	m_pPlane	4	0x5c	DPlane *m_pPlane	src/engine/client/clientde_impl.cpp, src/renderer/common/r_world_geometry.h	Client.exe, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x0	O	12	0x5c	_CVector<float> O	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0xc	P	12	0x5c	_CVector<float> P	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x18	Q	12	0x5c	_CVector<float> Q	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x24	m_LightmapP	12	0x5c	_CVector<float> m_LightmapP	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x30	m_LightmapQ	12	0x5c	_CVector<float> m_LightmapQ	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x3c	m_Unknown3C	12	0x5c	_CVector<float> m_Unknown3C	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x48	m_pTexture	4	0x5c	SharedTexture *m_pTexture	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+Surface	0x4c	m_pPlane	4	0x5c	DPlane *m_pPlane	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 Surface	0x50	m_Flags	4	0x5c	uint32 m_Flags	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x50	m_Flags	4	0x5c	unsigned long m_Flags	src/engine/client/clientde_impl.cpp	Client.exe
 Surface	0x54	m_TextureFlags	2	0x5c	WORD m_TextureFlags	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x54	m_TextureFlags	2	0x5c	unsigned short m_TextureFlags	src/engine/client/clientde_impl.cpp	Client.exe
 Surface	0x56	m_iTexture	2	0x5c	WORD m_iTexture	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x56	m_iTexture	2	0x5c	unsigned short m_iTexture	src/engine/client/clientde_impl.cpp	Client.exe
 Surface	0x58	m_iFirstPoly	2	0x5c	WORD m_iFirstPoly	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x58	m_iFirstPoly	2	0x5c	unsigned short m_iFirstPoly	src/engine/client/clientde_impl.cpp	Client.exe
 Surface	0x5a	m_bNoFastNodes	1	0x5c	uint8 m_bNoFastNodes	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-Surface	0x5a	m_bNoFastNodes	1	0x5c	unsigned char m_bNoFastNodes	src/engine/client/clientde_impl.cpp	Client.exe
-Surface	0x5b	m_Unknown5B	1	0x5c	unsigned char m_Unknown5B	src/engine/client/clientde_impl.cpp	Client.exe
 Surface	0x5b	m_Unknown5b	1	0x5c	uint8 m_Unknown5b	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 SurfaceData_t	0x0	O	12	0x28	DVector O	src/drivers/audio/devpack/basetypes_de.h	softsnd.dll
 SurfaceData_t	0x0	O	12	0x28	_CVector<float> O	src/engine/public/basetypes_de.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, ima.dll, soft.ren, soft.ren@sdk24.2a
@@ -3623,13 +3564,13 @@ UsedFile_t	0x4	m_FileSize	4	0x14	unsigned long m_FileSize	src/engine/server/serv
 UsedFile_t	0x8	m_FileID	4	0x14	unsigned long m_FileID	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 UsedFile_t	0xc	m_Flags	2	0x14	short m_Flags	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 UsedFile_t	0x10	m_pTree	4	0x14	ServerFileTree *m_pTree	src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-UserPortal_t	0x0	m_pName	4	0x24	char *m_pName	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0x4	m_Unknown04	2	0x24	unsigned short m_Unknown04	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0x6	m_Flags	2	0x24	unsigned short m_Flags	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0x8	m_Index	2	0x24	unsigned short m_Index	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0xa	m_Unknown0A	2	0x24	unsigned short m_Unknown0A	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0xc	m_Center	12	0x24	_CVector<float> m_Center	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-UserPortal_t	0x18	m_Dims	12	0x24	_CVector<float> m_Dims	src/engine/client/shellnet.cpp, src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0x0	m_pName	4	0x24	char *m_pName	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0x4	m_Unknown04	2	0x24	unsigned short m_Unknown04	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0x6	m_Flags	2	0x24	unsigned short m_Flags	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0x8	m_Index	2	0x24	unsigned short m_Index	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0xa	m_Unknown0A	2	0x24	unsigned short m_Unknown0A	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0xc	m_Center	12	0x24	_CVector<float> m_Center	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
+UserPortal_t	0x18	m_Dims	12	0x24	_CVector<float> m_Dims	src/engine/world/world_portal.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 VideoSoundView	0x0	m_InitSoundInfo	288	0x130	InitSoundInfo m_InitSoundInfo	src/engine/platform/win32/de_video.cpp	Client.exe
 VideoSoundView	0x120	m_bValid	4	0x130	BOOL m_bValid	src/engine/platform/win32/de_video.cpp	Client.exe
 VideoSoundView	0x124	m_bEnabled	4	0x130	BOOL m_bEnabled	src/engine/platform/win32/de_video.cpp	Client.exe
@@ -3808,27 +3749,8 @@ WorldPoint_t	0xc	m_FrameCode	2	0x10	WORD m_FrameCode	src/renderer/common/r_world
 WorldPoint_t	0xc	m_FrameCode	2	0x10	unsigned short m_FrameCode	src/engine/world/world_bsp_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 WorldPoint_t	0xc	m_W	4	0x10	float m_W	src/renderer/common/r_world_bsp.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 WorldPoint_t	0xe	m_Unknown0E	2	0x10	unsigned short m_Unknown0E	src/engine/world/world_bsp_lt1.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
-WorldPoly	0x0	m_Center	12	0x8c	_CVector<float> m_Center	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0xc	m_Radius	4	0x8c	float m_Radius	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x10	m_pSurface	4	0x8c	Surface *m_pSurface	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x14	m_Unknown14	4	0x8c	unsigned long m_Unknown14	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x18	m_pLightLinks	4	0x8c	void *m_pLightLinks	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x1c	m_Unknown1C	4	0x8c	unsigned long m_Unknown1C	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x20	m_LMVec	12	0x8c	_CVector<float> m_LMVec	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x2c	m_pLightmapPage	4	0x8c	void *m_pLightmapPage	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x30	m_LMX	1	0x8c	unsigned char m_LMX	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x31	m_LMY	1	0x8c	unsigned char m_LMY	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x32	m_LMWidth	1	0x8c	unsigned char m_LMWidth	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x33	m_LMHeight	1	0x8c	unsigned char m_LMHeight	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x34	m_pLightmap	4	0x8c	unsigned char *m_pLightmap	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x38	m_iNextPoly	2	0x8c	unsigned short m_iNextPoly	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x3a	m_FrameCode	2	0x8c	unsigned short m_FrameCode	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x3c	m_LightmapProcessed	4	0x8c	unsigned long m_LightmapProcessed	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x40	m_nVertices	2	0x8c	unsigned short m_nVertices	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x42	m_nExtraVertices	2	0x8c	unsigned short m_nExtraVertices	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPoly	0x44	m_Vertices	72	0x8c	SPolyVertex m_Vertices[3]	src/engine/client/clientde_impl.cpp	Client.exe
 WorldPolyRef	0x0	m_Flags	4	0x34	unsigned long m_Flags	src/engine/client/clientde_impl.cpp	Client.exe
-WorldPolyRef	0x4	m_pPoly	4	0x34	WorldPoly *m_pPoly	src/engine/client/clientde_impl.cpp	Client.exe
+WorldPolyRef	0x4	m_pPoly	4	0x34	WorldPoly_t *m_pPoly	src/engine/client/clientde_impl.cpp	Client.exe
 WorldPolyRef	0x8	m_Unk_08	44	0x34	unsigned char m_Unk_08[0x34 - 8]	src/engine/client/clientde_impl.cpp	Client.exe
 WorldPoly_t	0x0	m_Center	12	0x5c	_CVector<float> m_Center	src/renderer/common/r_world_geometry.h	d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a
 WorldPoly_t	0x0	m_Center	12	0x8c	_CVector<float> m_Center	src/engine/world/world_poly.h	Client.exe, Server.dll, d3d.ren, d3d.ren@sdk24.2a, soft.ren, soft.ren@sdk24.2a

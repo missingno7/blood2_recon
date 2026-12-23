@@ -57,7 +57,7 @@ engine	SendServerMessage	prototype	src/engine/server/s_net.h	2	1
 engine	SharedTexture	record	src/engine/rendering/shared_texture.h	5	2
 engine	TYPECODE_DLL	macro	src/engine/filesystem/de_file.h	1	1
 engine	TYPECODE_MODEL	macro	src/engine/filesystem/de_file.h	1	1
-engine	TYPECODE_SOUND	macro	src/engine/audio/soundbuffer.h, src/engine/filesystem/de_file.h	5	2
+engine	TYPECODE_SOUND	macro	src/engine/filesystem/de_file.h	5	2
 engine	TYPECODE_WORLD	macro	src/engine/filesystem/de_file.h	2	1
 engine	UserPortal_t	record	src/engine/world/world_portal.h	6	2
 engine	bm_UnbindModule	prototype	src/engine/modules/bindmgr.h	2	1

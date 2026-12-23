@@ -1,6 +1,6 @@
 type	file	member	reason
 <anonymous>@src/drivers/audio/softsound/sound.h:28	src/drivers/audio/softsound/sound.h		anonymous record has no standalone type name
-<anonymous>@src/engine/audio/soundmgr.h:44	src/engine/audio/soundmgr.h		anonymous record has no standalone type name
+<anonymous>@src/engine/audio/soundmgr.h:46	src/engine/audio/soundmgr.h		anonymous record has no standalone type name
 <anonymous>@src/engine/core/lasm.cpp:49	src/engine/core/lasm.cpp		anonymous record has no standalone type name
 <anonymous>@src/engine/public/basedefs_de.h:132	src/engine/public/basedefs_de.h		anonymous record has no standalone type name
 <anonymous>@src/engine/public/basedefs_de.h:133	src/engine/public/basedefs_de.h		anonymous record has no standalone type name
@@ -15,7 +15,7 @@ type	file	member	reason
 <anonymous>@src/engine/public/server_de.h:16	src/engine/public/server_de.h		anonymous record has no standalone type name
 <anonymous>@src/engine/public/server_de.h:17	src/engine/public/server_de.h		anonymous record has no standalone type name
 <anonymous>@src/engine/rendering/text_mgr.cpp:244	src/engine/rendering/text_mgr.cpp		block-local record
-<anonymous>@src/engine/server/servermgr_lt1.h:217	src/engine/server/servermgr_lt1.h		anonymous record has no standalone type name
+<anonymous>@src/engine/server/servermgr_lt1.h:219	src/engine/server/servermgr_lt1.h		anonymous record has no standalone type name
 <anonymous>@src/libraries/rezmgr/rezmgr.cpp:79	src/libraries/rezmgr/rezmgr.cpp		anonymous record has no standalone type name
 <anonymous>@src/renderer/common/r_world_bsp.h:24	src/renderer/common/r_world_bsp.h		anonymous record has no standalone type name
 <anonymous>@src/renderer/common/r_world_geometry.h:38	src/renderer/common/r_world_geometry.h		anonymous record has no standalone type name
@@ -24,7 +24,7 @@ type	file	member	reason
 <anonymous>@src/renderer/common/r_world_geometry.h:59	src/renderer/common/r_world_geometry.h		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/d3d_draw.cpp:40	src/renderer/d3d/d3d_draw.cpp		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/d3d_lightmap_vertex.h:17	src/renderer/d3d/d3d_lightmap_vertex.h		anonymous record has no standalone type name
-<anonymous>@src/renderer/d3d/d3d_model_core.cpp:759	src/renderer/d3d/d3d_model_core.cpp		block-local record
+<anonymous>@src/renderer/d3d/d3d_model_core.cpp:760	src/renderer/d3d/d3d_model_core.cpp		block-local record
 <anonymous>@src/renderer/d3d/r_tl_vertex.h:16	src/renderer/d3d/r_tl_vertex.h		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/r_tl_vertex.h:47	src/renderer/d3d/r_tl_vertex.h		anonymous record has no standalone type name
 CFastLLNode@src/libraries/stdlith/stdlith.h:33	src/libraries/stdlith/stdlith.h		class template requires an instantiation
@@ -51,4 +51,4 @@ _CMatrix@src/engine/core/impl_common.cpp:423	src/engine/core/impl_common.cpp		cl
 _COrientationA@src/engine/core/impl_common.cpp:442	src/engine/core/impl_common.cpp		class template requires an instantiation
 _CVector@src/engine/public/basetypes_de.h:97	src/engine/public/basetypes_de.h		class template requires an instantiation
 _CVector@src/engine/public/dvector.h:26	src/engine/public/dvector.h		class template requires an instantiation
-ours_RGB@src/renderer/software/soft_texture.cpp:153	src/renderer/software/soft_texture.cpp		block-local record
+ours_RGB@src/renderer/software/soft_texture.cpp:42	src/renderer/software/soft_texture.cpp		block-local record

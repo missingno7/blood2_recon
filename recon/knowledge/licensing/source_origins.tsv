@@ -33,22 +33,26 @@ src/drivers/music/imamgr/ima_interfaces.h	project	GPL-2.0-or-later		0	1	0
 src/engine/audio/SoundBuffer.cpp	avp2-reconstructed	GPL-2.0-or-later	src/sound/soundbuffer.cpp	6	29	22
 src/engine/audio/SoundData.cpp	jupiter	GPL-2.0-or-later	runtime/sound/src/sounddata.cpp	2	10	10
 src/engine/audio/SoundData.h	jupiter	GPL-2.0-or-later	runtime/sound/src/sounddata.h	14	43	29
-src/engine/audio/SoundInstance.cpp	avp2-reconstructed	GPL-2.0-or-later	src/sound/soundinstance.cpp	6	34	38
+src/engine/audio/SoundInstance.cpp	avp2-reconstructed	GPL-2.0-or-later	src/sound/soundinstance.cpp	6	34	39
 src/engine/audio/SoundMgr.cpp	jupiter	GPL-2.0-or-later	src/sound/soundmgr.cpp	2	53	65
 src/engine/audio/client_music_mgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/audio/mss.h	avp2-reconstructed	GPL-2.0-or-later	include/mss.h	0	31	91
 src/engine/audio/musicdriver.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/musicdriver.cpp	5	66	68
 src/engine/audio/musicmgr.h	avp2-reconstructed	GPL-2.0-or-later		11	59	52
 src/engine/audio/sound_buffer_stats.h	project	GPL-2.0-or-later		0	0	0
-src/engine/audio/soundbuffer.h	avp2-reconstructed	GPL-2.0-or-later	include/soundbuffer.h	5	23	22
+src/engine/audio/soundbuffer.h	avp2-reconstructed	GPL-2.0-or-later	include/soundbuffer.h	5	22	20
 src/engine/audio/soundinstance.h	avp2-reconstructed	GPL-2.0-or-later	include/soundinstance.h	8	39	38
 src/engine/audio/soundmgr.h	avp2-reconstructed	GPL-2.0-or-later	include/soundmgr.h	5	37	36
-src/engine/client/C_Util.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/cutil.cpp	1	8	19
-src/engine/client/ClientMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientmgr.cpp	2	32	45
-src/engine/client/ClientShell.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientshell.cpp	1	27	45
+src/engine/client/C_Net.cpp	project	GPL-2.0-or-later		0	0	15
+src/engine/client/C_Util.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/cutil.cpp	0	8	19
+src/engine/client/ClientMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientmgr.cpp	2	33	45
+src/engine/client/ClientShell.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientshell.cpp	1	27	46
 src/engine/client/client.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/sys/win/client.cpp	0	29	45
 src/engine/client/client_interface.h	project	GPL-2.0-or-later		0	0	0
-src/engine/client/clientde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientde_impl.cpp	2	22	44
+src/engine/client/client_intersect.cpp	project	GPL-2.0-or-later		0	0	0
+src/engine/client/client_ticks.cpp	project	GPL-2.0-or-later		0	17	0
+src/engine/client/client_ticks.h	project	GPL-2.0-or-later		0	14	0
+src/engine/client/clientde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientde_impl.cpp	2	22	46
 src/engine/client/clientde_impl_sys.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/sys/win/winclientde_impl.cpp	1	38	42
 src/engine/client/clientmgr_client_deps_lt1.h	adapted	GPL-2.0-or-later		4	36	34
 src/engine/client/clientmgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/clientmgr.h	3	23	31
@@ -66,7 +70,7 @@ src/engine/client/predict.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/pre
 src/engine/client/predict.h	jupiter	GPL-2.0-or-later	runtime/client/src/predict.h	0	60	60
 src/engine/client/setupobject.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/setupobject.cpp	0	17	19
 src/engine/client/setupobject.h	project	GPL-2.0-or-later		0	17	17
-src/engine/client/shellnet.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/shellnet.cpp	2	24	35
+src/engine/client/shellnet.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/shellnet.cpp	2	25	36
 src/engine/console/client_console.h	adapted	GPL-2.0-or-later		0	50	0
 src/engine/console/concommand.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/concommand.cpp	3	68	60
 src/engine/console/concommand.h	jupiter	GPL-2.0-or-later	tools/shared/engine/concommand.h	0	36	30
@@ -102,7 +106,7 @@ src/engine/core/lasm.h	project	GPL-2.0-or-later		0	0	0
 src/engine/core/lttimer.cpp	jupiter	GPL-2.0-or-later	src/shared/lttimer.cpp	0	93	93
 src/engine/core/memorywatch.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/memorywatch.cpp	0	36	7
 src/engine/core/quat_lt1.h	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	1	74	81
-src/engine/core/stringmgr.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/toport/src/stringmgr.cpp	2	83	71
+src/engine/core/stringmgr.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/toport/src/stringmgr.cpp	2	83	74
 src/engine/core/stringmgr.h	jupiter	GPL-2.0-or-later	runtime/kernel/toport/src/stringmgr.h	0	71	59
 src/engine/effects/effects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/effects.cpp	4	5	45
 src/engine/effects/effects.h	adapted	GPL-2.0-or-later		0	33	33
@@ -114,7 +118,7 @@ src/engine/effects/polygrid.h	adapted	GPL-2.0-or-later		0	33	11
 src/engine/effects/sprite.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/sprite.cpp	0	47	49
 src/engine/effects/sprite_lt1.h	project	GPL-2.0-or-later		4	8	12
 src/engine/effects/surface_effect_lt1.h	adapted	GPL-2.0-or-later		17	17	33
-src/engine/filesystem/client_filemgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/client_filemgr.cpp	2	27	49
+src/engine/filesystem/client_filemgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/client_filemgr.cpp	2	27	50
 src/engine/filesystem/client_filemgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/filesystem/client_filemgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/client_filemgr.h	0	25	25
 src/engine/filesystem/client_resource_load.h	project	GPL-2.0-or-later		0	20	20
@@ -131,7 +135,7 @@ src/engine/input/input.cpp	jupiter	GPL-2.0-or-later	Jupiter/Engine/runtime/kerne
 src/engine/input/input_bindings.h	project	GPL-2.0-or-later		0	50	50
 src/engine/input/input_lt1.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
-src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	23	20
+src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	23	21
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_load.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	2
 src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	9	11
@@ -151,6 +155,7 @@ src/engine/networking/NetMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/
 src/engine/networking/Packet.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/net/packet.cpp	1	23	46
 src/engine/networking/PacketCompress.cpp	project	GPL-2.0-or-later		0	6	4
 src/engine/networking/PacketCompress.h	project	GPL-2.0-or-later		0	8	8
+src/engine/networking/ftbase.h	project	GPL-2.0-or-later		0	0	0
 src/engine/networking/ftclient.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/ftclient.cpp	2	15	38
 src/engine/networking/ftclient.h	avp2-reconstructed	GPL-2.0-or-later	src/shared/ftclient.cpp	0	20	40
 src/engine/networking/ftserv.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/ftserv.cpp	1	48	48
@@ -159,10 +164,10 @@ src/engine/networking/lmessage.cpp	avp2-reconstructed	GPL-2.0-or-later	src/share
 src/engine/networking/lmessagehelper.h	project	GPL-2.0-or-later		0	13	20
 src/engine/networking/netmgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/networking/netmgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/netmgr.h	2	24	29
-src/engine/networking/packet.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	2	4	16
+src/engine/networking/packet.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	2	2	15
 src/engine/networking/ratetracker.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/ratetracker.cpp	0	100	100
 src/engine/networking/ratetracker.h	jupiter	GPL-2.0-or-later	runtime/shared/src/ratetracker.h	0	100	100
-src/engine/networking/refobj.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	4	48	7
+src/engine/networking/refobj.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	4	50	8
 src/engine/networking/tcpdriver.cpp	adapted	GPL-2.0-or-later		1	16	41
 src/engine/objects/de_objects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_nodes.cpp	3	13	23
 src/engine/objects/de_objects_lt1.h	avp2-reconstructed	GPL-2.0-or-later		2	25	24
@@ -186,7 +191,7 @@ src/engine/physics/collision_sphere_lt1.h	adapted	GPL-2.0-or-later		0	33	33
 src/engine/physics/motion.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/motion.cpp	2	39	37
 src/engine/physics/motion.h	project	GPL-2.0-or-later		0	0	0
 src/engine/physics/motion_inl.h	adapted	GPL-2.0-or-later		20	40	20
-src/engine/physics/moveobject.h	project	GPL-2.0-or-later		2	23	19
+src/engine/physics/moveobject.h	project	GPL-2.0-or-later		2	21	19
 src/engine/physics/smoveabstract_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/smoveabstract.h	0	6	24
 src/engine/platform/win32/counter.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/counter.cpp	0	63	83
 src/engine/platform/win32/counter.h	jupiter	GPL-2.0-or-later		0	57	64
@@ -250,24 +255,28 @@ src/engine/resources/server/resource.h	jupiter	GPL-2.0-or-later	assets/external/
 src/engine/resources/server/server.rc	monolith-release	Monolith notices and src/game/EULA.txt		66	100	3
 src/engine/server/ClassMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/classmgr.cpp	2	48	56
 src/engine/server/ClassMgr.h	jupiter	GPL-2.0-or-later	runtime/server/src/classmgr.h	4	26	41
-src/engine/server/SMoveAbstract.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/smoveabstract.cpp	0	33	47
-src/engine/server/S_Net.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_net.cpp	0	29	46
+src/engine/server/SMoveAbstract.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/smoveabstract.cpp	0	32	45
+src/engine/server/S_Net.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_net.cpp	0	30	48
 src/engine/server/S_Object.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_object.cpp	4	32	45
 src/engine/server/ServerMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/servermgr.cpp	2	30	50
 src/engine/server/ServerMgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/SoundTrack.cpp	jupiter	GPL-2.0-or-later	src/server/soundtrack.cpp	2	61	63
-src/engine/server/s_Object.h	avp2-reconstructed	GPL-2.0-or-later	include/s_object.h	0	25	42
-src/engine/server/s_client.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_client.cpp	1	25	48
-src/engine/server/s_concommand.cpp	jupiter	GPL-2.0-or-later	src/server/s_concommand.cpp	1	52	65
+src/engine/server/game_serialize.h	project	GPL-2.0-or-later		0	0	0
+src/engine/server/s_Object.h	avp2-reconstructed	GPL-2.0-or-later	include/s_object.h	0	18	29
+src/engine/server/s_client.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_client.cpp	1	25	49
+src/engine/server/s_client.h	adapted	GPL-2.0-or-later		0	0	31
+src/engine/server/s_concommand.cpp	jupiter	GPL-2.0-or-later	src/server/s_concommand.cpp	1	54	64
 src/engine/server/s_concommand.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/s_intersect.cpp	project	GPL-2.0-or-later		0	0	0
-src/engine/server/s_net.h	project	GPL-2.0-or-later		0	25	25
+src/engine/server/s_net.h	project	GPL-2.0-or-later		0	6	29
 src/engine/server/s_record.cpp	project	GPL-2.0-or-later		2	9	11
+src/engine/server/s_record.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	0	27	25
-src/engine/server/server_extradata.h	adapted	GPL-2.0-or-later		0	38	38
+src/engine/server/server_extradata.h	adapted	GPL-2.0-or-later		0	33	33
 src/engine/server/server_interface.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/src/server_interface.cpp	2	28	4
 src/engine/server/server_interface.h	monolith-release	Monolith notices and src/game/EULA.txt		100	17	2
-src/engine/server/serverde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/serverde_impl.cpp	1	12	20
+src/engine/server/serverde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/serverde_impl.cpp	1	13	21
+src/engine/server/serverde_impl.h	project	GPL-2.0-or-later		0	19	25
 src/engine/server/serverevent.cpp	jupiter	GPL-2.0-or-later	runtime/server/src/serverevent.cpp	18	100	91
 src/engine/server/servermgr_inl.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/servermgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/servermgr.h	3	22	26
@@ -380,7 +389,7 @@ src/libraries/stdlith/released/Dynarray.h	monolith-release	Monolith notices and 
 src/libraries/stdlith/renderer/Dynarray.h	monolith-release	Monolith notices and src/game/EULA.txt		99	58	16
 src/libraries/stdlith/struct_bank.cpp	jupiter	GPL-2.0-or-later	src/lithshared/stdlith/struct_bank.cpp	0	81	99
 src/libraries/stdlith/struct_bank.h	monolith-release	Monolith notices and src/game/EULA.txt		100	71	10
-src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.cpp	0	44	44
+src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.cpp	0	39	39
 src/renderer/common/3d_ops.h	jupiter	GPL-2.0-or-later	tools/shared/engine/3d_ops.h	0	0	0
 src/renderer/common/appheaders_inl.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
@@ -388,7 +397,7 @@ src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dr
 src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	1	18	20
 src/renderer/common/common_stuff.cpp	adapted	GPL-2.0-or-later		1	5	5
 src/renderer/common/drawobjects.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/drawobjects.cpp	0	19	14
-src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		2	7	9
+src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		1	6	8
 src/renderer/common/lt1_fog_lookup.h	project	GPL-2.0-or-later		0	0	18
 src/renderer/common/lt1_light_grid.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/lt1_light_grid_sample.h	adapted	GPL-2.0-or-later		0	0	82
@@ -492,13 +501,13 @@ src/renderer/d3d/d3d_world_material.cpp	project	GPL-2.0-or-later		0	1	0
 src/renderer/d3d/d3d_world_visibility_storage.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_worldpoly_singlepass.cpp	project	GPL-2.0-or-later		0	0	2
 src/renderer/d3d/d3d_worldpoly_verts.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/drawgouraudpoly.cpp	project	GPL-2.0-or-later		0	0	4
+src/renderer/d3d/drawgouraudpoly.cpp	project	GPL-2.0-or-later		1	1	5
 src/renderer/d3d/drawlight.cpp	project	GPL-2.0-or-later		0	0	11
 src/renderer/d3d/drawlinesystem.cpp	project	GPL-2.0-or-later		0	8	10
 src/renderer/d3d/drawmodel.cpp	project	GPL-2.0-or-later		0	1	2
 src/renderer/d3d/drawpanningskypoly.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/drawparticles.cpp	project	GPL-2.0-or-later		0	1	12
-src/renderer/d3d/drawpolygrid.cpp	project	GPL-2.0-or-later		4	11	9
+src/renderer/d3d/drawpolygrid.cpp	project	GPL-2.0-or-later		3	10	9
 src/renderer/d3d/drawworldmodel.cpp	project	GPL-2.0-or-later		0	1	5
 src/renderer/d3d/dwordcopy.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/lm_dualpass.cpp	project	GPL-2.0-or-later		0	2	5

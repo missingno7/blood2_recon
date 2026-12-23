@@ -113,7 +113,7 @@ Details: [whole_image.md](docs/restoration/audits/whole_image.md) and [linked_pr
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
 - Game code: strict bytes out of the first-party function bytes in the linked maps for each edition (`scripts/measure.py`). CRes is resource-only. CRT/MFC and other third-party objects are excluded.
-- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 348 strict functions, 230,400 bytes; soft.ren@sdk24.2a 255 strict functions, 122,480 bytes.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 351 strict functions, 230,448 bytes; soft.ren@sdk24.2a 255 strict functions, 122,480 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 
