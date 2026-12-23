@@ -206,6 +206,9 @@ soft_polyraster.obj	?SetAlpha@CPolyRasterize@@QAEXE@Z	0xa290	64	EXACT_MATCH	src/
 soft_polyraster.obj	?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z	0xa200	48	EXACT_MATCH	src/renderer/software/soft_polyraster.cpp
 soft_polyraster.obj	?SetTexture@CPolyRasterize@@QAEXPAUTexInfo_t@@@Z	0xa230	96	EXACT_MATCH	src/renderer/software/soft_polyraster.cpp
 soft_rasterize_poly.obj	?r_RasterizePoly@@YAXPAVTLVertex@@HGEHP6AXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z@Z	0x14780	1904	EXACT_MATCH	src/renderer/software/soft_rasterize_poly.cpp
+soft_rasterize_poly.obj	___sti__soft_rasterize_poly_cpp_a50f668c	0x14ef0	64	EXACT_MATCH	src/renderer/software/soft_rasterize_poly.cpp
+soft_rasterize_poly.obj	__exit_callback_1	0x14f30	16	EXACT_MATCH	src/renderer/software/soft_rasterize_poly.cpp
+soft_rasterize_poly.obj	__exit_callback_2	0x14f40	16	EXACT_MATCH	src/renderer/software/soft_rasterize_poly.cpp
 soft_render_table.obj	??0CSLRenderer@@QAE@XZ	0x13650	16	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	??1CSLRenderer@@UAE@XZ	0x13660	32	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
 soft_render_table.obj	?Init@CSLRenderer@@QAEHXZ	0x141c0	16	EXACT_MATCH	src/renderer/software/soft_render_table.cpp
@@ -228,9 +231,6 @@ soft_sky.obj	?r_DrawSky@@YAXXZ	0x72c0	464	EXACT_MATCH	src/renderer/software/soft
 soft_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x7490	16	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_sky.obj	?r_QueueSkyClipperPoly@@YAXPAUWorldPoly_t@@@Z	0x5e60	112	EXACT_MATCH	src/renderer/software/soft_sky.cpp
 soft_spans.obj	?r_DrawFRW@@YAXPAUEdgeCoord_t@@HHGEHPAUScanInfo_t@@@Z	0x14f50	256	EXACT_MATCH	src/renderer/software/soft_spans.cpp
-soft_spans.obj	___sti__soft_spans_cpp_a50f668c	0x14ef0	64	EXACT_MATCH	src/renderer/software/soft_spans.cpp
-soft_spans.obj	__exit_callback_1	0x14f30	16	EXACT_MATCH	src/renderer/software/soft_spans.cpp
-soft_spans.obj	__exit_callback_2	0x14f40	16	EXACT_MATCH	src/renderer/software/soft_spans.cpp
 soft_stipple.obj	??0CSWStipple@@QAE@XZ	0x26850	784	EXACT_MATCH	src/renderer/software/soft_stipple.cpp
 soft_stipple.obj	??1CSWStipple@@UAE@XZ	0x26b60	16	EXACT_MATCH	src/renderer/software/soft_stipple.cpp
 soft_stipple.obj	??_GCSWStipple@@UAEPAXI@Z	0x26820	48	EXACT_MATCH	src/renderer/software/soft_stipple.cpp

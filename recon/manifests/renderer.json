@@ -2971,16 +2971,10 @@
    ],
    "functions": {
     "soft.ren": {
-     "___sti__soft_spans_cpp_a50f668c": "0x14ef0",
-     "r_DrawFRW": "0x14f50",
-     "__exit_callback_1": "0x14f30",
-     "__exit_callback_2": "0x14f40"
+     "r_DrawFRW": "0x14f50"
     },
     "soft.ren@sdk24.2a": {
-     "___sti__soft_spans_cpp____7DStream__6B_": "0x153e0",
-     "r_DrawFRW": "0x15440",
-     "__exit_callback_1": "0x15420",
-     "__exit_callback_2": "0x15430"
+     "r_DrawFRW": "0x15440"
     }
    },
    "cflags": {
@@ -3238,10 +3232,16 @@
    ],
    "functions": {
     "soft.ren": {
-     "r_RasterizePoly": "0x14780"
+     "r_RasterizePoly": "0x14780",
+     "___sti__soft_rasterize_poly_cpp_a50f668c": "0x14ef0",
+     "__exit_callback_1": "0x14f30",
+     "__exit_callback_2": "0x14f40"
     },
     "soft.ren@sdk24.2a": {
-     "r_RasterizePoly": "0x14c30"
+     "r_RasterizePoly": "0x14c30",
+     "___sti__soft_rasterize_poly_cpp____7DStream__6B_": "0x153e0",
+     "__exit_callback_1": "0x15420",
+     "__exit_callback_2": "0x15430"
     }
    },
    "cflags": {

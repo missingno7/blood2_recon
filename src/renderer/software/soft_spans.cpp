@@ -4,11 +4,6 @@
 #include "r_tl_vertex.h"
 #include "soft_spans.h"
 
-// Exit callbacks of the two objects: soft.ren 0x14f30 and 0x14f40.
-CSWStipple g_stipple;
-CSWStippleSkip g_stippleSkip;
-int g_nStippleShift;
-
 // Shogo Mac SW-Renderer r_DrawFRW. Edge and depth fields inferred from
 // 14f75..14fbe. The flat opaque span ignores the stipple parameters.
 void r_DrawFRW(EdgeCoord_t *edges, int y, int end, WORD color, uint8 alpha,
