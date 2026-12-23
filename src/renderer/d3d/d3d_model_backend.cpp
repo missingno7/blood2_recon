@@ -155,10 +155,6 @@ typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : 
 extern float g_DistToModel;
 extern float g_ModelBoundingRadius;
 
-extern void model_CreateTransforms2(Model *pModel, ModelAnim *animA,
-                                ModelAnim *animB, uint32 frameA,
-                                uint32 frameB, float blend,
-                                const DMatrix *parent, DMatrix *outputMatrices);
 extern int r_SetupShadowPlane(DVector *position, DPlane *pPlane, DVector *pDirection);
 extern void r_SetupShadowMatrix(DMatrix *pMat, DPlane *pPlane, DVector *pPoint, DVector *pDirection);
 extern void r_SetupShadowVertexLists(void);

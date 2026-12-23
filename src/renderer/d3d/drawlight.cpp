@@ -4,10 +4,10 @@
 #include "r_slots.h"
 #include "r_dynamic_light.h"
 #include "r_world_bsp.h"
+#include "r_bsp_node.h"
 #include "r_world_geometry.h"
 #include "r_lighting.h"
 #include "r_world.h"
-#include "lt1_segment_query.h"
 #include "counter.h"
 #include <stddef.h>
 #define ASSERT(exp)

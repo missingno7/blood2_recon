@@ -375,7 +375,7 @@ def run(jobs, root, names, acc, stop=False):
         diff = sorted({*diff, *(k.replace('.@', '@') for k in diff if '.@' in k and k.replace('.@', '@') in b)})
         res = judge(job, obj, now, acc, diff) if diff else {}
         was = {now(k): k for k in base}
-        if stop and any(is_accepted(acc, job[3], obj_name, was.get(k, k)) and res.get(k, {}).get('status') not in STRICT for k in diff):
+        if stop and any(is_accepted(acc, job[3], obj_name, was.get(k, k)) and res.get(k, {}).get('status') not in (*STRICT, UNSURE) for k in diff):
             halt.set()
         return job, (diff, b, was), None, res
     lost, changed, gained, failed = [], [], [], []
@@ -408,6 +408,30 @@ def run(jobs, root, names, acc, stop=False):
     return lost, changed, gained, failed
 
 
+UNSURE = 'CODEGEN_EQUIVALENT'                 # equal code; who owns a shared copy or a variable shows only in the whole program
+
+
+def confirmed(lost):
+    """The rows of LOST that the whole program confirms. A row judged UNSURE from its object alone is decided by a full build of its image."""
+    asked = [r for r in lost if r[3] == UNSURE]
+    if not asked:
+        return lost
+    mods = {j[3]: (j[0], suites.object_name(j[2])) for j in jobs_of_manifests()}
+    owner = {(j[3], j[2]['source']): suites.object_name(j[2]) for j in jobs_of_manifests()}
+    exact = set()
+    for suite in sorted({mods[r[0]][0] for r in asked}):
+        cmd = [sys.executable, '-B', str(W / 'scripts' / ('build_%s.py' % suite)), '--root', str(W)]
+        for m in sorted({r[0] for r in asked if mods[r[0]][0] == suite}):
+            cmd += ['--module', m]
+        status = W / 'analysis' / ('%s_recon_status.json' % suite)
+        status.unlink(missing_ok=True)
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=W)
+        if status.exists():
+            for m, v in json.loads(status.read_text()).items():
+                exact |= {(m, r['obj'], r['func']) for r in v['results'] if r['status'] in STRICT}
+    return [r for r in lost if r[3] != UNSURE or (r[0], owner[r[0], r[1]], r[2]) not in exact]
+
+
 def affected(files, root=W):
     cache, want = {}, {f.lower() for f in files}
     return [j for j in jobs_of_manifests() if includes(j, root, cache) & want]
@@ -435,6 +459,9 @@ def check(args):
         print('COMPILE FAILED', k, '\n' + ('\n'.join(l for l in err.splitlines() if 'error' in l.lower() or 'fatal' in l.lower()) or err)[:1200])
     for r in (changed if '--functions' in args else []):
         print('CHANGED', *r)
+    alone, lost = len(lost), confirmed(lost)
+    if alone > len(lost):
+        print('%d functions look lost in their object alone and are exact in the whole program.' % (alone - len(lost)))
     for r in lost:
         print('LOST   ', *r)
     for r in gained:
@@ -447,9 +474,6 @@ def check(args):
     for k in sorted(now - base_keys()):
         print('NEW UNIT', k)
     ok = not lost and not failed
-    if any(' '.join(map(str, r)).endswith('CODEGEN_EQUIVALENT') for r in lost):
-        print('This check sees each object alone. CODEGEN_EQUIVALENT can come from a shared inline copy that another object owns;'
-              ' the whole program decides: python -B scripts/build_renderer.py --root %s (engine: build_engine.py)' % W)
     print('RESULT', 'OK' if ok else 'NOT NEUTRAL')
     return ok
 
@@ -612,7 +636,7 @@ def isolate(args):
         cache, want = {}, {f.lower() for _, v in chosen for f, _, _ in v}
         lost, _, _, failed = run([j for j in jobs if includes(j, trial, cache) & want], trial, names, acc, stop=True)
         good.failed = bool(failed)
-        return not lost and not failed
+        return not [r for r in lost if r[3] != UNSURE] and not failed
 
     def grow(kept, rest):
         if not rest or good(kept + rest):
@@ -641,7 +665,8 @@ def isolate(args):
                 now = (W / f).read_bytes() if (W / f).exists() else b''
                 o.writelines(difflib.diff_bytes(difflib.unified_diff, now.splitlines(True), (n or b'').splitlines(True), f.encode(), f.encode()))
         print('rejected edits:', out)
-    print('%d of %d pieces kept, %d trials' % (len(kept), len(edit.atoms), tries[0]))
+    print('%d of %d pieces kept, %d trials. Run check: it decides the functions that only the whole program can judge.'
+          % (len(kept), len(edit.atoms), tries[0]))
 
 
 def save(args):
@@ -660,7 +685,7 @@ def patch(args):
     lost, _, _, failed = run(affected(changed_files()), W, names, accepted())      # the objects tell which accepted functions got a new name
     moved = moves()
     lost = [k for k in lost if not any(m['source'] in str(k) and m['symbol'].split('@')[0].lstrip('?') in str(k) for m in moved)]
-    if lost or failed:
+    if failed or confirmed(lost):
         sys.exit('The edit is not neutral; run check.')
     split = lambda b: [(l.rstrip(b'\r\n'), l[len(l.rstrip(b'\r\n')):]) for l in b.splitlines(True)]
     suite_of = lambda f: 'renderer' if f.startswith('src/renderer') else 'drivers' if f.startswith('src/drivers') else 'engine'

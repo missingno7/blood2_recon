@@ -6,9 +6,12 @@
 
 // The walker needs the BSP layer and its object links.
 #include "bdefs.h"
+// Both renderers compile this file too. They do not need these three headers.
+#if !defined(RENDERER_D3D) && !defined(RENDERER_SOFT)
 #include "dsys.h"
 #include "StdLith.h"
 #include "de_memory.h"
+#endif
 #include <math.h>
 #include "de_bsp_lt1.h"
 #include "dobject_lt1.h"

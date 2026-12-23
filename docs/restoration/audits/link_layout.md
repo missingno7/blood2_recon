@@ -433,7 +433,7 @@ libcmt  log pow purevirt sprintf strstr vsprintf strupr 87tran powhlp _flsbuf ou
 ```text
 direct  3d_ops common_draw common_init common_stuff d3d_renderer_tables counter d3d_surface soft_nodes
     soft_light soft_sky d3d_device_enumeration soft_gradients soft_gradients_affine
-    soft_gradients_perspective soft_bsp_segment_query d3d_model_quat d3d_model_pose transform_q
+    soft_gradients_perspective intersect_line d3d_model_quat d3d_model_pose transform_q
     soft_edges soft_edges_perspective soft_edges_perspective_init soft_polyraster soft_triangles
     d3d_model_core soft_scanline soft_addpoly project_screen soft_render_table soft_device
     soft_rasterize_poly soft_spans soft_trw soft_pass soft_model soft_model_tris

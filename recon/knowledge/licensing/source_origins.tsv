@@ -135,7 +135,7 @@ src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
 src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	24	21
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_load.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
-src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	9	12
+src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	9	11
 src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	7
 src/engine/models/model_ops.h	project	GPL-2.0-or-later		0	0	0
 src/engine/modules/bindmgr.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/bindmgr.cpp	0	63	67
@@ -381,7 +381,7 @@ src/libraries/stdlith/released/Dynarray.h	monolith-release	Monolith notices and 
 src/libraries/stdlith/renderer/Dynarray.h	monolith-release	Monolith notices and src/game/EULA.txt		99	58	16
 src/libraries/stdlith/struct_bank.cpp	jupiter	GPL-2.0-or-later	src/lithshared/stdlith/struct_bank.cpp	0	81	99
 src/libraries/stdlith/struct_bank.h	monolith-release	Monolith notices and src/game/EULA.txt		100	71	10
-src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.cpp	0	50	50
+src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.cpp	0	44	44
 src/renderer/common/3d_ops.h	jupiter	GPL-2.0-or-later	tools/shared/engine/3d_ops.h	0	0	0
 src/renderer/common/appheaders_inl.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
@@ -410,7 +410,7 @@ src/renderer/common/r_fog_sample.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_frame.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_lighting.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_lit_polys.h	project	GPL-2.0-or-later		0	0	10
-src/renderer/common/r_model.h	project	GPL-2.0-or-later		2	12	10
+src/renderer/common/r_model.h	project	GPL-2.0-or-later		2	9	6
 src/renderer/common/r_model_rotation.h	adapted	GPL-2.0-or-later		0	68	60
 src/renderer/common/r_object.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_object_queues.h	project	GPL-2.0-or-later		0	0	10
@@ -439,7 +439,6 @@ src/renderer/common/r_world_bsp.h	project	GPL-2.0-or-later		0	16	23
 src/renderer/common/r_world_geometry.h	project	GPL-2.0-or-later		0	12	16
 src/renderer/common/r_world_model.h	project	GPL-2.0-or-later		0	0	17
 src/renderer/common/setupmodel.cpp	project	GPL-2.0-or-later		12	12	25
-src/renderer/common/soft_bsp_segment_query.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/tagnodes.cpp	project	GPL-2.0-or-later		0	8	7
 src/renderer/common/transform.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.h	0	0	0
 src/renderer/common/vertextcoord.h	jupiter	GPL-2.0-or-later		0	100	0
@@ -504,7 +503,6 @@ src/renderer/d3d/drawparticles.cpp	project	GPL-2.0-or-later		0	1	12
 src/renderer/d3d/drawpolygrid.cpp	project	GPL-2.0-or-later		4	11	9
 src/renderer/d3d/drawworldmodel.cpp	project	GPL-2.0-or-later		0	1	5
 src/renderer/d3d/dwordcopy.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/intersect_line.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/lm_dualpass.cpp	project	GPL-2.0-or-later		0	2	5
 src/renderer/d3d/lm_singlepass.cpp	project	GPL-2.0-or-later		0	0	14
 src/renderer/d3d/ours_d3d_texture_queue.h	adapted	GPL-2.0-or-later		0	11	33

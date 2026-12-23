@@ -281,12 +281,12 @@ static DMatrix *model_RecurseAndCreateTransforms(
     quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
     quat_ConvertToMatrixTransposed(quat, localMatrix.m);
 
-    localMatrix.m[0][3] = pKey1->m_Translation[0] +
-        (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
-    localMatrix.m[1][3] = pKey1->m_Translation[1] +
-        (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
-    localMatrix.m[2][3] = pKey1->m_Translation[2] +
-        (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
+    localMatrix.m[0][3] = pKey1->m_Translation.x +
+        (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_CreateTransformPercent;
+    localMatrix.m[1][3] = pKey1->m_Translation.y +
+        (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_CreateTransformPercent;
+    localMatrix.m[2][3] = pKey1->m_Translation.z +
+        (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_CreateTransformPercent;
 
     pCurrentMatrix = pOutputMatrices;
     MatMul(pOutputMatrices, pParentMatrix, &localMatrix);
@@ -359,12 +359,12 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
         quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
         quat_ConvertToMatrixTransposed(quat, local.m);
-        local.m[0][3] = pKey1->m_Translation[0] +
-            (pKey2->m_Translation[0] - pKey1->m_Translation[0]) * g_CreateTransformPercent;
-        local.m[1][3] = pKey1->m_Translation[1] +
-            (pKey2->m_Translation[1] - pKey1->m_Translation[1]) * g_CreateTransformPercent;
-        local.m[2][3] = pKey1->m_Translation[2] +
-            (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
+        local.m[0][3] = pKey1->m_Translation.x +
+            (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->m_Translation.y +
+            (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->m_Translation.z +
+            (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_CreateTransformPercent;
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);

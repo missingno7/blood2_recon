@@ -96,7 +96,7 @@ void r_DrawParticleSystem(DObject *objectTag)
         vTo.y = vPos.y - 200.0f;
         vTo.z = vPos.z;
         if (IntersectLine(g_pWorldBsp->m_RootNode, &vPos, &vTo, &vHit,
-                &plane, 0))
+                &plane, NULL))
         {
             // Project along world Y onto n.p = d: (n.y * I) - (0,1,0,0) * (n.x, n.y, n.z, -d).
             MAT_SET(mProjection,

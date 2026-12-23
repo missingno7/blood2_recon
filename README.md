@@ -84,12 +84,12 @@ the original file, including data, tables, padding and headers, and asks whether
 
 | Original file | Bytes | Proven or derived | Same content, other address | Explained |
 |---|---:|---:|---:|---:|
-| Client.exe | 622,740 | 404,956 | 148,482 | 88.8% |
-| Server.dll | 340,216 | 248,883 | 90,362 | 99.7% |
-| d3d.ren | 378,656 | 148,470 | 229,097 | 99.7% |
-| soft.ren | 418,496 | 156,130 | 261,076 | 99.6% |
-| softsnd.dll | 108,856 | 100,317 | 8,293 | 99.7% |
-| ima.dll | 69,624 | 69,462 | 4 | 99.7% |
+| Client.exe | 622,740 | 427,214 | 126,449 | 88.9% |
+| Server.dll | 340,216 | 261,633 | 77,789 | 99.8% |
+| d3d.ren | 378,656 | 149,254 | 228,377 | 99.7% |
+| soft.ren | 418,496 | 157,138 | 260,212 | 99.7% |
+| softsnd.dll | 108,856 | 100,317 | 8,293 | 99.8% |
+| ima.dll | 69,624 | 69,462 | 4 | 99.8% |
 
 Most of the open bytes of `Client.exe` depend on one function: the linker keeps a copy of it that differs from the original in four bytes.
 Details: [whole_image.md](docs/restoration/audits/whole_image.md) and [linked_programs.md](docs/restoration/audits/linked_programs.md).
@@ -112,7 +112,7 @@ Details: [whole_image.md](docs/restoration/audits/whole_image.md) and [linked_pr
 - Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is excluded. A function counts when every byte of it is covered by strict rows.
 - The compiler puts some small functions into several objects, and the linker keeps one copy. Any exact copy of ours counts. `python scripts/agent/discarded.py` shows where the kept copy is not the exact one. `recon/discarded_copies.tsv` lists our discarded copies that differ; they never count.
 - Game code: strict bytes out of the first-party function bytes in the linked maps for each edition (`scripts/measure.py`). CRes is resource-only. CRT/MFC and other third-party objects are excluded.
-- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 347 strict functions, 230,368 bytes; soft.ren@sdk24.2a 251 strict functions, 122,416 bytes.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 348 strict functions, 230,400 bytes; soft.ren@sdk24.2a 255 strict functions, 122,480 bytes.
 - Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
 - Linking runnable executables, first-party resources and gameplay validation are separate closure steps; `recon/state` lists the strict functions per image.
 

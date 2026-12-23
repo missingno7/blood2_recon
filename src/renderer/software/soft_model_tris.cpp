@@ -4,6 +4,11 @@
 #include "soft_model.h"
 #include "soft_polyraster.h"
 
+// The previous and next corners of a triangle. Nothing uses them. Names from Shogo Linux, values from soft.ren 0x379b0.
+int g_Prev[3] = { 2, 0, 1 };
+int g_Next[3] = { 1, 2, 0 };
+int g_Next2[3] = { 2, 0, 1 };
+
 float g_TextureUMul, g_TextureVMul;
 uint8 *g_pTextureBytes;
 int g_TextureWidth, g_TextureHeight;

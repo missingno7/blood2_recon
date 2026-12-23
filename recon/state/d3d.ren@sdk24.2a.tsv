@@ -110,6 +110,7 @@ d3d_model_backend.obj	?r_DrawModelBox@@YAXXZ	0x24950	6720	EXACT_MATCH	src/render
 d3d_model_backend.obj	?r_DrawModelShadows@@YAXPAUDMatrix@@@Z	0x26460	3744	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_IsAlphaBlendEnabled@@YAKXZ	0x27b30	48	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_SetTexture@@YAHPAUSharedTexture@@@Z	0x248f0	96	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
+d3d_model_core.obj	??0DPlane_t@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd40	160	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
@@ -133,8 +134,8 @@ d3d_model_core.obj	?r_TermModelDraw@@YAXXZ	0x13fd0	224	EXACT_MATCH	src/renderer/
 d3d_model_core.obj	?w_GetLightVal@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z	0xfe40	2144	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	re:^___sti__d3d_model_core_cpp_.*$	0x140b0	32	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
-d3d_model_pose.obj	?model_CreateTransforms2@@YAXPAUModel@@PAUModelAnim@@1KKMPBUDMatrix@@PAU3@@Z	0x34220	2832	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
-d3d_model_pose.obj	?model_InterpolateDVertices@@YAXPAUModel@@PAUModelAnim@@1KKM@Z	0x34d30	400	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
+d3d_model_pose.obj	?model_CreateTransforms2@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMPAUDMatrix@@2@Z	0x34220	2832	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
+d3d_model_pose.obj	?model_InterpolateDVertices@@YAXPAUModel_t@@PAUModelAnim_t@@1KKM@Z	0x34d30	400	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?model_RecurseAndCreateTransforms@@YAPAUDMatrix@@PAUAnimNode_t@@0PAU1@1@Z	0x33dd0	1104	EXACT_MATCH	src/renderer/d3d/d3d_model_pose.cpp
 d3d_model_quat.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	src/renderer/d3d/d3d_model_quat.cpp
 d3d_model_quat.obj	?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z	0x33cd0	256	EXACT_MATCH	src/renderer/d3d/d3d_model_quat.cpp
@@ -310,8 +311,8 @@ drawworldmodel.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	src/render
 drawworldmodel.obj	?r_DrawWorldModelList@@YAXPAVDLink@@W4WorldDrawMode@@@Z	0x2dbb0	2928	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?r_RecurseAndDrawWM@@YAXPAUNode_t@@K@Z	0x2e720	2992	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?r_SetTexture@@YAHPAUSharedTexture@@@Z	0x248f0	96	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
-intersect_line.obj	??0OursModelPlaneHit@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/intersect_line.cpp
-intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0xdde0	816	EXACT_MATCH	src/renderer/d3d/intersect_line.cpp
+intersect_line.obj	??0DPlane_t@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/engine/world/intersect_line.cpp
+intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0xdde0	816	EXACT_MATCH	src/engine/world/intersect_line.cpp
 lm_dualpass.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp
 lm_dualpass.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0xb800	416	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp
 lm_dualpass.obj	?d3d_SetCurrentTexture@@YAXPAUSharedTexture@@H@Z	0xb750	176	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp

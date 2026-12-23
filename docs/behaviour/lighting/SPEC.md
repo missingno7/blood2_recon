@@ -190,7 +190,7 @@ Each model preframe normalises (0,−2,−1). Negate it, transform by inverse-vi
 
 After frame init on a changed cloud texture pointer, discard the old field. For a valid mip 0 use byte `floor((paletteR+G+B)/3)` per index, dimensions and masks size−1. For a lit model after headroom limiting, require CloudMapLight (1), data and world BSP. Query 200 units straight down from object position. Require a hit surface with 0x8000. Truncate `(offsetX+x)/scaleX` and `(offsetZ+z)/scaleZ`, bitwise AND each with its mask. Multiply H only by `clamp((objectY−hitY)*0.0025 + grey/255,0.2,1)`. A shadow fades as the model rises, and missing hits leave it unchanged.
 
-`src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_model_core.cpp::r_ScaleFromClouds (0x10680)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (0xc390)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)`
+`src/renderer/d3d/d3d_draw.cpp::d3d_RenderScene (0x19970)` · `src/renderer/d3d/d3d_model_core.cpp::r_ScaleFromClouds (0x10680)` · `src/engine/world/intersect_line.cpp::IntersectLine (0xc390)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupModelLight (0x10840)`
 
 ### M8 · Replay opaque model tint
 
@@ -214,7 +214,7 @@ Per scene before cvar refresh set offsets `0.5+EnvPanSpeed*(cameraX,cameraZ)` an
 
 After meshes, hook object flag 2 requests shadows. Require device shadows and positive MaxModelShadows (1), at most 3. Preframe directions are normalised (0,−1,−1), (−2,−2,−2), (2,−2,−1). Probe vertically down 3000 from object for each, regardless of direction, reject camera distance >1500 or normal.y ≤0.7. For accepted planes project via `(n·d)I−d*nᵀ`, translation d×planeDist, homogeneous denominator n·d. Add ShadowLodOffset (100) clamped to [0,limitB0]. Draw visible projected geometry with black and alpha `trunc(min(110,(1000−min(distance,1000))*.001*255))`, untextured, fog off, SRCALPHA,INVSRCALPHA, Z writes on. Restore captured states. Opacity is zero from 1000 even within probe range. The depth bias starts at −ShadowZRange (default 17 in magnitude), with step `ShadowZRange/((faceCount*3)>>2)` on emitted faces. Retain the original geometry paths for clipping.
 
-`src/renderer/d3d/d3d_model_core.cpp::r_ModelPreFrame (0x12840)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing (0x29190)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DrawModelShadows (0x28440)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupShadowPlane (0x126d0)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupShadowMatrix (0x12740)` · `src/renderer/d3d/d3d_model_pose.cpp::model_CreateTransforms2 (0x3e710)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (0xc390)` · `src/renderer/d3d/drawmodel.cpp::r_DrawModelTrisSolidClipped (0x6d10)` · `src/renderer/d3d/drawmodel.cpp::r_DrawModelTrisSolidUnclipped (0x8990)`
+`src/renderer/d3d/d3d_model_core.cpp::r_ModelPreFrame (0x12840)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DoModelDrawing (0x29190)` · `src/renderer/d3d/d3d_model_backend.cpp::r_DrawModelShadows (0x28440)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupShadowPlane (0x126d0)` · `src/renderer/d3d/d3d_model_core.cpp::r_SetupShadowMatrix (0x12740)` · `src/renderer/d3d/d3d_model_pose.cpp::model_CreateTransforms2 (0x3e710)` · `src/engine/world/intersect_line.cpp::IntersectLine (0xc390)` · `src/renderer/d3d/drawmodel.cpp::r_DrawModelTrisSolidClipped (0x6d10)` · `src/renderer/d3d/drawmodel.cpp::r_DrawModelTrisSolidUnclipped (0x8990)`
 
 ## Fog
 

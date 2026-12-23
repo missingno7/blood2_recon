@@ -114,7 +114,7 @@ inline void r_CallModelHook()
 // d3d.ren 2.1 RVA 0x10680.
 inline void r_ScaleFromClouds()
 {
-    OursModelPlaneHit hitPlane;
+    DPlane hitPlane;
     DVector query, hit;
     DObject *object;
     Node_t *node;
@@ -128,7 +128,7 @@ inline void r_ScaleFromClouds()
     VEC_COPY(query, object->m_Pos);
     query.y -= 200.0f;
     node = IntersectLine(g_pWorldBsp->m_RootNode, &object->m_Pos,
-                                      &query, &hit, &hitPlane, (OursNodeVisitCallback)0);
+                                      &query, &hit, &hitPlane, NULL);
     if(node && node->m_pPoly && node->m_pPoly->m_pSurface &&
        (node->m_pPoly->m_pSurface->m_Flags & SURF_PANNINGSKY))
     {
@@ -273,17 +273,8 @@ typedef void (__fastcall *OursModelBeginCallback)(void);
 typedef void (__fastcall *OursModelVertexCallback)(ModelVert_t *, TLVertex *);
 typedef void (__fastcall *OursModelTransformCallback)(ModelVert_t *, TLVertex *, DMatrix *);
 
-#ifdef RENDERER_SOFT
 extern void r_DoModelDrawing(DMatrix *transform);
-#else
-extern void r_DoModelDrawing(DMatrix *transform);
-#endif
-extern void model_CreateTransforms2(Model *pModel, ModelAnim *animA,
-                                ModelAnim *animB, uint32 frameA,
-                                uint32 frameB, float blend,
-                                const DMatrix *parent, DMatrix *outputMatrices);
-#ifdef D3D_SDK242
-#else
+#ifndef D3D_SDK242
 extern void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback transform,
                                OursModelVertexCallback vertexCallback);
 #endif
@@ -294,10 +285,6 @@ extern void __fastcall TransformWarble(ModelVert_t *pSrc, TLVertex *pDest, DMatr
 extern void TransformStartNormal(void);
 extern void __fastcall TCalcNone(ModelVert_t *, TLVertex *);
 extern void __fastcall TCalcEnvMap(ModelVert_t *, TLVertex *); // target function RVA +0x10de0
-
-void model_InterpolateDVertices(Model *model, ModelAnim *animA,
-                                    ModelAnim *animB, uint32 frameA,
-                                    uint32 frameB, float blend);
 
 #ifndef D3D_SDK242
 void __fastcall TCalcNone(ModelVert_t *, TLVertex *)
@@ -1029,7 +1016,7 @@ int r_SetupShadowPlane(DVector *position, DPlane *pPlane, DVector *unusedDirecti
     end.z=position->z;
     root=g_pWorldBsp->m_RootNode;
     return IntersectLine(root,position,&end,&hit,
-        pPlane,(OursNodeVisitCallback)0)!=0;
+        pPlane,NULL)!=0;
 }
 
 // Builds the matrix that projects along d onto the plane n.x = dist: (n.d) I - d n^T, translation d*dist.

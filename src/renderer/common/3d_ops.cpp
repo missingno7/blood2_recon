@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.cpp). See docs/licensing.md.
 // Dynamic light on objects and the Direct3D CoolFog sample.
-// Original file name unknown.
+// The first file of both renderers in Shogo Linux. The name follows Jupiter and the place in the link order.
 // r_CalcLightAdd: retail D3D 0x12d40, SDK D3D 0x14200, software 0x1000 in both.
 // r_GetSpecularFromPoint: retail D3D 0x12e60, SDK D3D 0x14330.
 // OURS: Blood II light record and list views. Reconstructed source, not original Monolith source.
@@ -11,6 +11,10 @@
 #include "r_lighting.h"
 #include "r_world.h"
 #include <math.h>
+
+// Nothing uses these two. Names from Shogo Linux, values from both programs (d3d.ren 0x4e0d0, soft.ren 0x370c0).
+uint32 g_MipmapTable[2] = { 0, 1 };
+float MIPMAP_DIST1 = 800.0f;
 
 
 

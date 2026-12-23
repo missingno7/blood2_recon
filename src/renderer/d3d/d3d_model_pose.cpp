@@ -1,5 +1,7 @@
 // Interpolates model node matrices and deforming vertices between key frames.
-// Original file name unknown. Names and node order follow Shogo model code.
+// Shogo's renderers contain every function of the engine's model_ops.cpp, so the original renderers compiled
+// that file. Its code for these functions gives the same machine code here. This part and d3d_model_quat.cpp
+// stay separate because the constants of the complete file also belong to functions that no Blood II program has.
 // Retail d3d.ren 0x3e2d0-0x3f36c, SDK 0x33dd0-0x34d30, soft.ren 0x84e0, 0x8920, and 0x9410.
 // Reconstructed source, not original Monolith source.
 
@@ -11,7 +13,7 @@
 #include "r_model.h"
 
 // Layout checks.
-typedef char OursAssert_FrameSize[(sizeof(NodeKeyFrame) == 0x1c) ? 1 : -1];
+typedef char OursAssert_FrameSize[(sizeof(NodeKeyFrame_t) == 0x1c) ? 1 : -1];
 typedef char OursAssert_NodeSize[(sizeof(AnimNode_t) == 0x34) ? 1 : -1];
 typedef char OursAssert_RootOffset[(offsetof(ModelAnim, m_RootNode) == 0x40) ? 1 : -1];
 typedef char OursAssert_AnimSize[(sizeof(ModelAnim) == 0x74) ? 1 : -1];
@@ -34,7 +36,7 @@ static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_
                                              DMatrix *parent, DMatrix *dest)
 {
     static DMatrix mTemp;
-    static NodeKeyFrame *pKey1, *pKey2;
+    static NodeKeyFrame_t *pKey1, *pKey2;
     static float quat[4];
     static DVector scale, shift;
     DMatrix local;
@@ -77,7 +79,7 @@ static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_
 }
 
 // Identity-parent variant. Keep it here for the SDK static layout to match.
-void model_CreateTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+DMatrix *model_CreateTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
                             uint32 iKey1, uint32 iKey2, float percent, DMatrix *pTransforms)
 {
     DMatrix mIdentity;
@@ -86,18 +88,18 @@ void model_CreateTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
     g_iCreateTransformKeys[0] = iKey1;
     g_iCreateTransformKeys[1] = iKey2;
     g_CreateTransformPercent = percent;
-    model_RecurseAndCreateTransforms(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &mIdentity, pTransforms);
+    return model_RecurseAndCreateTransforms(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &mIdentity, pTransforms);
 }
 
 // 0x3e710. Poses the whole model between two key frames; pModel is not read.
 void model_CreateTransforms2(Model *pModel, ModelAnim *animA, ModelAnim *animB,
                          uint32 frameA, uint32 frameB, float blend,
-                         const DMatrix *parent, DMatrix *outputMatrices)
+                         DMatrix *parent, DMatrix *outputMatrices)
 {
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = blend;
-    model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, (DMatrix *)parent, outputMatrices);
+    model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, parent, outputMatrices);
 }
 
 // Computes one node's matrix by walking up to the root. The engine copy is at Server.dll 0x14f57.
@@ -106,8 +108,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             uint32 nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-    static NodeKeyFrame *pKey1;
-    static NodeKeyFrame *pKey2;
+    static NodeKeyFrame_t *pKey1;
+    static NodeKeyFrame_t *pKey2;
     static float quat[4];
     DMatrix local;
     AnimNode_t *nodeA;

@@ -41,9 +41,10 @@ both. The two `@sdk24.2a` renderer configurations are comparison builds against 
 ## Other directories
 
 - `src/renderer/common` holds visibility, transforms, lighting lookups and model setup used by both renderers;
-  `d3d` and `software` hold what is specific to each.
+  `d3d` and `software` hold what is specific to each. As in the original, both renderers also compile two engine files:
+  `world/intersect_line.cpp` and `platform/win32/counter.cpp`.
 - `src/libraries`: `stdlith` (Monolith's containers, in the versions different programs used), `rezmgr` (resource archives),
-  `barelist`, `ltguimgr` (game menus), `gamespy` (headers only).
+  `barelist`, `ltguimgr` (game menus), `gamespy` (server announcement).
 
 ## Boundaries
 

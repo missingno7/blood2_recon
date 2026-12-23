@@ -11,6 +11,19 @@
 
 struct ModelNode
 {
+#ifdef D3D_SDK242
+    // The renderers of the LithTech SDK 24.2a have the children first. The members they use fix the order.
+    ModelNode *m_pChildren;
+    unsigned long m_nChildren;           // +0x04
+    char *m_pName;
+    DVector m_MinBounds, m_MaxBounds;
+    BYTE ours_unknown1c[4];
+    WORD *m_pDeformVerts;                // +0x28
+    unsigned long m_nDeformVerts;
+    BYTE ours_unknown28[4];
+    WORD m_NodeIndex;
+    BYTE m_Flags;                        // +0x36
+#else
     char *m_pName;                       // +0x00; interned by model_AddToStringList.
     DVector m_MinBounds, m_MaxBounds;    // +0x04, +0x10
     BYTE ours_unknown1c[4];              // +0x1c..+0x1f; untouched by 0x36c30.
@@ -22,6 +35,7 @@ struct ModelNode
     BYTE m_Unknown2f;                  // +0x2f; untouched by 0x36c30.
     ModelNode *m_pChildren;        // +0x30; array stride 0x38.
     unsigned long m_nChildren;          // +0x34; read as a 32-bit count.
+#endif
 
     // OURS name. The compiled code of model_RecurseAndCreateTransforms needs an accessor here.
     BYTE HasFlag(BYTE flag) const { return m_Flags & flag; }
@@ -33,7 +47,7 @@ struct ModelNode
 // One node's translation and quaternion at a key frame.
 struct NodeKeyFrame_t
 {
-    float m_Translation[3];
+    DVector m_Translation;
     float m_Quaternion[4];
 };
 
@@ -96,7 +110,12 @@ typedef struct Model_t
     ModelVert_t *m_pVerts;          // +0x98
     DDWORD      m_nBaseVerts, m_nTris;
     ModelTri    *m_pTris;           // +0xa4
+    // Three per triangle. The engine reads them as plain floats.
+#if defined(RENDERER_D3D) || defined(RENDERER_SOFT)
+    struct UVPair_t *m_pTriUVs;
+#else
     float       *m_pTriUVs;
+#endif
     float       *m_pSkinCoords;
     DDWORD      m_nLODs;            // +0xb0
     float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;

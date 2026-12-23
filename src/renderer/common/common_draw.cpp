@@ -502,6 +502,7 @@ extern int r_FramePosition(DVector *position);
 // OURS: names for the fog table fields and globals.
 int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 {
+    static BOOL bDoIt = TRUE; // Shogo Linux tests it with the CoolFog variable. The compiler removes the test here.
 #ifndef RENDERER_D3D
     SceneDesc_t *pDesc = pSceneDesc;
 #endif
@@ -560,7 +561,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     g_CurObjectFrameCode = pDesc->m_FrameCode;
 
     // Increase the fog adjustment as the camera moves into lower-valued cells.
-    if (g_CV_CoolFog)
+    if (g_CV_CoolFog && bDoIt)
     {
         g_CoolFogExtra = (uint8)((255 - w_DoFogLookup(
             &g_pMainWorld->m_FogTable, &pDesc->m_Pos)) / 4);

@@ -37,15 +37,16 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the layout replay, the joined `d3d.ren` units and the restored unused functions: all six programs were linked again in the main repository and compared from fresh build
-receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
+2026-12-23, after the restored file division of the engine, the restored unused data and the shared `intersect_line.cpp` and model types:
+all six programs were linked again in the main repository and compared from fresh build receipts. The new division put about 22,000
+bytes of Client.exe and 12,700 bytes of Server.dll at their original addresses. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
-| Client.exe | 394,025 | 1,044 | 9,887 | 148,482 | 436 | 68,866 | 65,700 |
-| Server.dll | 227,752 | 12 | 21,119 | 90,362 | 104 | 867 | 132 |
-| d3d.ren | 125,302 | 8 | 23,160 | 229,097 | 100 | 989 | 122 |
-| soft.ren | 135,511 | 408 | 20,211 | 261,076 | 104 | 1,186 | 158 |
+| Client.exe | 416,257 | 1,044 | 9,913 | 126,449 | 436 | 68,641 | 65,700 |
+| Server.dll | 240,496 | 12 | 21,125 | 77,789 | 104 | 690 | 132 |
+| d3d.ren | 126,086 | 8 | 23,160 | 228,377 | 100 | 925 | 122 |
+| soft.ren | 136,519 | 408 | 20,211 | 260,212 | 104 | 1,042 | 174 |
 | softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
 | ima.dll | 61,232 | 4 | 8,226 | 4 | 68 | 90 | 102 |
 
@@ -70,8 +71,38 @@ Bytes between the variables of two neighbouring units that no known code uses ar
 * `g_Masks` in `Huffman.cpp` has 32 entries, as in Shogo, and not the 8 that the code uses.
 
 Such a function is written from Shogo and Jupiter, declared `not_linked` in the manifest, and never counted as matched. Open: the
-constants of dropped model functions at Client.exe 0x7fb24 and Server.dll 0x425c8. Shogo's `model_InterpolateDVertices` explains their
-start, but every version tried so far changes the exact `model_RecurseAndCreateTransforms` of Client.exe.
+constants of dropped functions at the end of `model_ops.cpp`, Client.exe 0x7fb24 and Server.dll 0x425c8. Shogo's file has the same constants
+in the same order: `model_InterpolateDVertices` (16384, 1/16384), `model_GetAnimBox` (100000, -100000, -0.005), `model_CompareVerts`
+(0.001 as a double made from a float) and `model_SetAnimFramerate` (1000). -1, 0.00001 and 0.5 in between fit `model_RotateAnim`. So Blood
+II had these functions. We do not write them: the Blood II bodies are unknown, and the exact `model_RecurseAndCreateTransforms` of
+Client.exe allows only a multiple of 32 more declarations in this file. A body adjusted until the count fits would prove nothing.
+
+What else is left among the unexplained bytes, apart from fill bytes:
+
+* **Client.exe, one function.** The linker keeps the copy of `CPacket::WriteType(unsigned long)` from an object where our copy differs in
+  four bytes. Everything that reaches it stays open, among it the function tables of the client and server interfaces at 0x7f438
+  and 0x7fe00. Their entries are the right functions.
+* **Constants no code refers to.** 7, 200000 and 500 at Server.dll 0x42598 come from `model_Create`, and 120 at 0x42338. Our Server.dll has them
+  in the same place in the order. The check does not place them, because nothing points to them.
+* **Interface identifiers that occur twice.** Some GUIDs stand at two places in both programs, and nothing decides which copy is
+  which.
+
+## Traces that led back to source
+
+Bytes that no part of our programs explained have shown missing source several times:
+
+* Four DirectPlay service provider identifiers (Server.dll 0x47800, Client.exe 0x87230) are a table of `DPlayDriver2.cpp`. An
+  earlier version of this page took them for unused parts of `dxguid.lib`. That was wrong.
+* `g_MipmapTable` and `MIPMAP_DIST1` (d3d.ren 0x4e0d0, soft.ren 0x370c0) are defined in Shogo's `3d_ops.cpp`, the first file of both
+  renderers. No code uses them.
+* `g_Prev`, `g_Next` and `g_Next2` (soft.ren 0x379b0) are tables of `soft_model_tris.cpp`, also with Shogo's names.
+* The constants 1, 0, -0.1 and 0.1 after those of `IntersectLine` (d3d.ren 0x57114, soft.ren 0x63b64) belong to `IntersectLineNode`. So
+  the renderers compiled the engine's complete `intersect_line.cpp`, as AVP2's source tree also shows. We now do the same, and two
+  copies of the file are gone.
+* The renderers also compiled the engine's complete `model_ops.cpp`: Shogo's Linux renderers contain all 39 functions of it, and the
+  engine's text gives the machine code of all functions that Blood II's renderers kept. Our renderers still have these functions
+  in `d3d_model_pose.cpp` and `d3d_model_quat.cpp`. The constants at d3d.ren 0x59290 and soft.ren 0x63b80 belong to one object together
+  with those of dropped functions, whose Blood II bodies are not known (see above). Only the model types are shared.
 
 ## Layout replay and Rich record
 

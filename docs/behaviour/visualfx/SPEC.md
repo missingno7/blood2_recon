@@ -180,7 +180,7 @@ Walk first to next in spawn order, 128 at a time then remainder. Emit two triang
 
 PS_SHADOWS=2 triggers a second query down 200 units from the system after the normal pass. On a hit it forms a plane projection, zeros RGB scales and requests mode 2 with radius 1. The matched batch emits vertices only for mode 1, so mode 2 produces no indexed shadow draw. The normal system remains visible.
 
-`src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/renderer/d3d/intersect_line.cpp::IntersectLine (D 0xc390)`
+`src/renderer/d3d/drawparticles.cpp::r_DrawParticleSystem (D 0xaef0)` · `src/renderer/d3d/drawparticles.cpp::r_DrawParticleBatch (D 0xbd00)` · `src/engine/world/intersect_line.cpp::IntersectLine (D 0xc390)`
 
 ### Poly grids
 

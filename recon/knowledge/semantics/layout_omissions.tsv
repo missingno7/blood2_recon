@@ -24,7 +24,7 @@ type	file	member	reason
 <anonymous>@src/renderer/common/r_world_geometry.h:59	src/renderer/common/r_world_geometry.h		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/d3d_draw.cpp:40	src/renderer/d3d/d3d_draw.cpp		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/d3d_lightmap_vertex.h:17	src/renderer/d3d/d3d_lightmap_vertex.h		anonymous record has no standalone type name
-<anonymous>@src/renderer/d3d/d3d_model_core.cpp:773	src/renderer/d3d/d3d_model_core.cpp		block-local record
+<anonymous>@src/renderer/d3d/d3d_model_core.cpp:760	src/renderer/d3d/d3d_model_core.cpp		block-local record
 <anonymous>@src/renderer/d3d/r_tl_vertex.h:16	src/renderer/d3d/r_tl_vertex.h		anonymous record has no standalone type name
 <anonymous>@src/renderer/d3d/r_tl_vertex.h:47	src/renderer/d3d/r_tl_vertex.h		anonymous record has no standalone type name
 CFastLLNode@src/libraries/stdlith/stdlith.h:33	src/libraries/stdlith/stdlith.h		class template requires an instantiation

@@ -15,7 +15,7 @@ d3d_device_enumeration.obj # 0x74a0
 soft_gradients.obj # 0x7730
 soft_gradients_affine.obj # 0x7780
 soft_gradients_perspective.obj # 0x7b70
-soft_bsp_segment_query.obj # 0x8090
+intersect_line.obj # 0x8090
 d3d_model_quat.obj # 0x83e0
 d3d_model_pose.obj # 0x84e0
 transform_q.obj # 0x95a0

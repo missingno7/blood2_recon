@@ -10,6 +10,14 @@
 #include <dplobby.h>
 #include <string.h>
 
+// The DirectPlay service providers, with the values of DPSPGUID_* in dplay.h but in another order. Both programs have them in
+// the data of this file (Server.dll 0x47800, Client.exe 0x87230). Only the TCP/IP one is used.
+// Names are OURS. The data does not show whether these were four variables or one array.
+static GUID g_IPXProviderGuid = { 0x685bc400, 0x9d2c, 0x11cf, { 0xa9, 0xcd, 0x00, 0xaa, 0x00, 0x68, 0x86, 0xe3 } };
+static GUID g_TCPIPProviderGuid = { 0x36e95ee0, 0x8577, 0x11cf, { 0x96, 0x0c, 0x00, 0x80, 0xc7, 0x53, 0x4e, 0x82 } };
+static GUID g_ModemProviderGuid = { 0x44eaa760, 0xcb68, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };
+static GUID g_SerialProviderGuid = { 0x0f1d6860, 0x88d9, 0x11cf, { 0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e } };
+
 class CDPlayDriver2;
 class OursDPlayConn : public CBaseConn {
 public:
@@ -440,7 +448,7 @@ BOOL OursDPlayService::GetPublic(NetService *out)
 // Client.exe 0x1f280.
 BOOL OursDPlayService::IsTCP()
 {
-    return memcmp(&m_ProviderGuid, &DPSPGUID_TCPIP, sizeof(GUID)) == 0;
+    return memcmp(&m_ProviderGuid, &g_TCPIPProviderGuid, sizeof(GUID)) == 0;
 }
 
 // Client.exe 0x1f2a0.

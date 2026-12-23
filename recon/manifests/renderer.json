@@ -2579,29 +2579,57 @@
    }
   },
   {
-   "source": "src/renderer/d3d/intersect_line.cpp",
+   "source": "src/engine/world/intersect_line.cpp",
    "modules": [
     "d3d.ren",
-    "d3d.ren@sdk24.2a"
+    "d3d.ren@sdk24.2a",
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
+   "include_dirs": [
+    "src/renderer/common",
+    "src/engine/world",
+    "src/engine/objects",
+    "src/engine/public"
+   ],
+   "original": "intersect_line.cpp (Jupiter and AVP2 name). The engine file, compiled into both renderers too",
    "functions": {
     "d3d.ren": {
-     "??0OursModelPlaneHit@@QAE@XZ": "0xc380",
-     "IntersectLine": "0xc390"
+     "IntersectLine": "0xc390",
+     "??0DPlane_t@@QAE@XZ": "0xc380"
     },
     "d3d.ren@sdk24.2a": {
-     "??0OursModelPlaneHit@@QAE@XZ": "0xddd0",
-     "IntersectLine": "0xdde0"
+     "IntersectLine": "0xdde0",
+     "??0DPlane_t@@QAE@XZ": "0xddd0"
+    },
+    "soft.ren": {
+     "IntersectLine": "0x8090",
+     "??0DPlane_t@@QAE@XZ": "0x8080"
+    },
+    "soft.ren@sdk24.2a": {
+     "IntersectLine": "0x81c0",
+     "??0DPlane_t@@QAE@XZ": "0x81b0"
     }
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z"
+    ],
+    "soft.ren": [
+     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z"
+    ],
+    "soft.ren@sdk24.2a": [
+     "?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z"
+    ]
    }
   },
   {
@@ -2773,28 +2801,6 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   }
-  },
-  {
-   "source": "src/renderer/common/soft_bsp_segment_query.cpp",
-   "original": "OURS reconstructed software owner for the native callback-aware IntersectLine family; original LT1 TU path unknown",
-   "modules": [
-    "soft.ren",
-    "soft.ren@sdk24.2a"
-   ],
-   "functions": {
-    "soft.ren": {
-     "IntersectLine": "0x8090",
-     "??0OursModelPlaneHit@@QAE@XZ": "0x8080"
-    },
-    "soft.ren@sdk24.2a": {
-     "IntersectLine": "0x81c0",
-     "??0OursModelPlaneHit@@QAE@XZ": "0x81b0"
-    }
-   },
-   "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven.",
-   "cflags": {
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    }
   },
   {

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":{"__warm_fact__":"3f112a43c76e335b08647e97dffdf2a7ed6e7b3de36e2b36eb1bcd70c491c18b"},"reason":"No renderer code calls it, so the linker drops it. Its literals stay in the pool of the object."}}
