@@ -352,7 +352,7 @@ BOOL CImaMgr::InitInstruments(char *pszDLSFile, char *pszStyleFile)
 	IAAStyle *pStyle;
 	IAABand *pBand;
 	BOOL bOK;
-	int i;
+	int i, bandIndex;
 
 	ASSERT(g_pAAEngine);
 	ASSERT(pszDLSFile && strlen(pszDLSFile));
@@ -395,17 +395,17 @@ BOOL CImaMgr::InitInstruments(char *pszDLSFile, char *pszStyleFile)
 	}
 
 	bOK = TRUE;
-	i = 0;
-	while(m_pBands[i] && bOK && i < IMA_MAX_BANDS)
+	bandIndex = 0;
+	while(m_pBands[bandIndex] && bOK && bandIndex < IMA_MAX_BANDS)
 	{
-		if(FAILED(m_pBands[i]->Play(0)))
+		if(FAILED(m_pBands[bandIndex]->Play(0)))
 			bOK = FALSE;
 
 		if(bOK)
 		{
-			pBand = m_pBands[i];
-			i++;
-			m_pBands[i] = pStyle->GetNextBand(pBand);
+			pBand = m_pBands[bandIndex];
+			bandIndex++;
+			m_pBands[bandIndex] = pStyle->GetNextBand(pBand);
 		}
 	}
 

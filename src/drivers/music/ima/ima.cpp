@@ -326,6 +326,8 @@ static DBOOL ima_Pause(DWORD dwBoundaryFlags)
 
 static DBOOL ima_Resume()
 {
+	CSection *pSection;
+
 	ASSERT(g_ImaMgr.IsInitialized());
 	if(!g_ImaMgr.IsInitialized())
 		return FALSE;
@@ -333,7 +335,8 @@ static DBOOL ima_Resume()
 	if(!g_pMusicMgr || !g_pMusicMgr->m_bEnabled)
 		return FALSE;
 
-	if(!g_ImaMgr.GetCurSection())
+	pSection = g_ImaMgr.GetCurSection();
+	if(!pSection)
 		return FALSE;
 
 	g_bMusicPaused = FALSE;
@@ -345,24 +348,28 @@ static DBOOL ima_Resume()
 static DBOOL ima_PlayMotif(char *pszMotifName, DBOOL bLoop)
 {
 	ASSERT(g_ImaMgr.IsInitialized());
+	if(!g_ImaMgr.IsInitialized())
+		return FALSE;
+	if(!g_pMusicMgr)
+		return FALSE;
+
 	ASSERT(pszMotifName);
 	ASSERT(*pszMotifName);
+	if(!pszMotifName)
+		return FALSE;
+	if(!g_ImaMgr.IsSectionPlaying() || g_bMusicPaused)
+		return FALSE;
 
-	if(g_ImaMgr.IsInitialized() && g_pMusicMgr && pszMotifName && g_ImaMgr.IsSectionPlaying() && !g_bMusicPaused)
+	if(g_pMusicMgr->m_bEnabled)
 	{
-		if(g_pMusicMgr->m_bEnabled)
+		if(!g_ImaMgr.PlayMotif(pszMotifName, bLoop))
 		{
-			if(!g_ImaMgr.PlayMotif(pszMotifName, bLoop))
-			{
-				g_pMusicMgr->ConsolePrint("IMA:  Could not play motif, %s", pszMotifName);
-				return FALSE;
-			}
+			g_pMusicMgr->ConsolePrint("IMA:  Could not play motif, %s", pszMotifName);
+			return FALSE;
 		}
-
-		return TRUE;
 	}
 
-	return FALSE;
+	return TRUE;
 }
 
 

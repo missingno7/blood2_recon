@@ -121,7 +121,7 @@
 			for( i=m_nElements; i > index; i-- )
 				m_pArray[i] = m_pArray[i-1];
 
-			m_Cache.m_CacheSize = m_Cache.m_CacheSize - 1;
+			--m_Cache.m_CacheSize;
 		}
 
 		++m_nElements;
