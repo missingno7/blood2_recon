@@ -109,6 +109,13 @@ fits between its neighbours.
 The compiler numbers all declarations of a file, so a function in the wrong file can change the code of its neighbours. With the
 original division, `de_objects.cpp` and `model_ops.cpp` are exact without the private type copies they needed before.
 
+**Not every boundary of Shogo holds for Blood II.** In Shogo's `glx.ren` the functions of `lm_singlepass.cpp` and
+`d3d_worldpoly_singlepass.cpp` stand between the same two marks. We merged them on 2026-12-23 and compiled the result. In the retail
+`d3d.ren`, `r_DrawLMPolies` calls the normal start of `r_DrawLMPoly`. In one file, the interprocedural optimisation of the Intel
+compiler (`-Qip`) gives `r_DrawLMPoly` a second, private entry for this call, and both functions change. Without `-Qip`, other
+functions change as well. Four orders of the headers and helpers gave the same result. So the two files stay separate, and the
+name `d3d_worldpoly_singlepass.cpp` is ours. The SDK 24.2a renderer is exact with either division.
+
 ## Limits of this inventory
 
 * The content search compared whole code sections; it did not align function boundaries or report near matches.

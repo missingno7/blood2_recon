@@ -33,7 +33,7 @@ engine	DummyPortalTest	prototype	src/engine/world/visit_pvs.h	2	2
 engine	FILE_ANYFILE	macro	src/engine/filesystem/file_codes.h	4	2
 engine	FILE_CLIENTFILE	macro	src/engine/filesystem/file_codes.h	3	2
 engine	FILE_SERVERFILE	macro	src/engine/filesystem/file_codes.h	2	2
-engine	FastNode_t	record	src/engine/world/world_fast_node.h	7	6
+engine	FastNode_t	record	src/engine/world/world_node.h	7	6
 engine	FileIdentifier_t	record	src/engine/filesystem/file_identifier.h	7	3
 engine	FileRef	typedef	src/engine/filesystem/client_filemgr.h	7	5
 engine	FileRef_t	record	src/engine/filesystem/file_ref.h	11	4
