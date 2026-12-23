@@ -73,6 +73,13 @@ class Discarded(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'not an exact copy'):
                 self.verify(*results, result('b.obj', 'UNPROVEN', None), pick=pick)
 
+    def test_the_list_names_the_object_that_the_link_proved_last(self):
+        both = result('a.obj'), result('c.obj'), result('b.obj', 'UNPROVEN', None)
+        moved = D.current([ROW], self.verify(*both, pick='c.obj'))
+        self.assertEqual(moved, [dict(ROW, linked_object='c.obj')])
+        self.assertEqual(D.current(moved, []), moved)          # an image that was not linked keeps its entry
+        self.assertEqual(D.current([ROW], self.verify(*both)), [ROW])
+
     def test_a_copy_that_matches_again_or_is_gone_stays_listed_and_needs_no_link(self):
         self.assertEqual(self.verify(result('b.obj'), pick='nowhere'), [])
         self.assertEqual(self.verify(result('a.obj'), pick='nowhere'), [])

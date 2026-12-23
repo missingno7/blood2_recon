@@ -92,7 +92,7 @@ The gate accepts this only when all of these hold:
 * Bindings, conflicts, vtable slots and every accepted strict caller stay. Functions that match newly may call the same address.
 * Every other strict row stays, as in any other promotion. A function with a single copy can never use this rule.
 
-The copy is then `UNPROVEN`. It leaves the strict tables and is not counted. [`recon/discarded_copies.tsv`](../recon/discarded_copies.tsv) keeps it for good, with its former status, the object that the linker selected and the correction record, and the generated page `docs/STRICT_STATUS.md` shows it. Later promotions link the program again and check every listed copy that differs. If the linker ever selects one, the promotion is refused. `python scripts/agent/discarded.py` shows every linked copy that is not exact although another copy is. The tests are the `discarded` cases of `scripts/agent/test_correction.py` and `scripts/agent/test_discarded.py`.
+The copy is then `UNPROVEN`. It leaves the strict tables and is not counted. [`recon/discarded_copies.tsv`](../recon/discarded_copies.tsv) keeps it for good, with its former status, the object that the linker selected and the correction record, and the generated page `docs/STRICT_STATUS.md` shows it. Later promotions link the program again and check every listed copy that differs. If the linker ever selects one, the promotion is refused. If it selects another exact copy than before, the list names that object. `python scripts/agent/discarded.py` shows every linked copy that is not exact although another copy is. The tests are the `discarded` cases of `scripts/agent/test_correction.py` and `scripts/agent/test_discarded.py`.
 
 ## Proving a local initialized-data alias
 

@@ -128,6 +128,12 @@ def verify(built, table, section, link=None):
     return out
 
 
+def current(table, checked):
+    """TABLE with the object that VERIFY found in the linked program now: a kept copy can move to another file of the source."""
+    picks = {tuple(c['key']): c['linked_object'] for c in checked}
+    return [dict(r, linked_object=picks.get(key(r), r['linked_object'])) for r in table]
+
+
 def inexact(rows, module, table):
     """[(symbol, linked object, its status, {object: RVA} of the exact copies)] of the symbols where another copy is exact."""
     out, copies = [], {}

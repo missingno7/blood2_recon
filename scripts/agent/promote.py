@@ -392,6 +392,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
             # A listed copy that differs must still be one that the linker discards, whatever this change was.
             checked = discarded.verify(C, listed, correction_section)
+            listed = discarded.current(listed, checked)
             if checked:
                 report['discarded_copies'] = checked
             report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}

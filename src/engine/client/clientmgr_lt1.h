@@ -179,7 +179,7 @@ public:
 #if defined(__CLIENTSHELL_METHODS__) || defined(__DEMO_CLIENTMGR_API__)
     void        UpdateObjects();                                        // 0x1970 (S) [C_Util.cpp]
     void        ForwardMessagesToScript();                              // 0x1e60 (S) [C_Util.cpp]
-    void        SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo, int *pCommands, int nCommands);  // 0x1600 (S) [C_Util.cpp]
+    void        SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo, int *pCommands, int nCommands);  // 0x1600 (S) [C_Net.cpp]
                 ~CClientMgr();                                          // 0xf6d0 (S)
     DRESULT     Init(char **resTrees, DDWORD nResTrees, char *pConfigFile);    // 0xe0b0 (S)
     void        TermClientShellDE();                                    // 0xe3c0 (S)
