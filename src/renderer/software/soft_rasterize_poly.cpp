@@ -9,9 +9,9 @@
 #include <math.h>
 
 // Their initializer follows r_RasterizePoly in soft.ren (0x14ef0) and in Shogo. Exit callbacks 0x14f30 and 0x14f40.
-int g_nStippleShift;
 CSWStipple g_stipple;
 CSWStippleSkip g_stippleSkip;
+int g_nStippleShift;
 
 // Lookup tables initialized by r_PreInitializeDevice. The Shogo software
 // renderer also reserves the endpoint of each table.
