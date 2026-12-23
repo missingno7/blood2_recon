@@ -547,6 +547,7 @@ typedef struct FileIDInfo_t
 // Server-side client (0x2d8 bytes). The timer and packet references manage their lifetimes.
 typedef struct Client_t
 {
+    Client_t();
     DLink       m_Link;             // +0x00 in CServerMgr::m_Clients (sm_OnNewConnection) (A)
     char        *m_pClientData;     // +0x0c (OnHelloPacket) (A)
     DDWORD      m_ClientDataLen;    // +0x10 (OnHelloPacket) (A)

@@ -362,7 +362,35 @@ public:
     virtual DRESULT GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);
     virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);
     virtual DRESULT SetupEuler(DRotation &rot, float pitch, float yaw, float roll);
+    virtual DRESULT CreateMessage(LMessage* &pMsg);
 };
+
+inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
+{
+    DDWORD iWorld, iPoly;
+    SIWorldBsp *pBsp;
+
+    iWorld = hPoly >> 16;
+    iPoly = hPoly & 0xFFFF;
+    if(iWorld == 0xFFFF)
+    {
+        pBsp = pWorld->m_pWorldBsp;
+    }
+    else
+    {
+        if(iWorld >= pWorld->m_nWorldModels)
+            return NULL;
+
+        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp);
+    }
+
+    if(iPoly >= pBsp->m_nNodes)
+        return NULL;
+
+    return pBsp->m_Nodes[iPoly].m_pPoly;
+}
+
+DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor);
 
 class ServerCommonLT : public SharedCommonLT
 {
@@ -371,11 +399,139 @@ public:
 
     virtual DRESULT CreateMessage(LMessage* &pMsg);
     virtual DRESULT GetPointStatus(DVector *pPoint);
-    virtual DRESULT GetPointShade(DVector *pPoint, DVector *pColor);
-    virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
+    virtual DRESULT GetPointShade(DVector *pPoint, DVector *pColor)
+    {
+        return si_GetPointShade(pPoint, pColor);
+    }
+    virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
+    {
+        SISurface *pPoly;
+
+        if(!m_pServerMgr->m_pWorld)
+            RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, LT_NOTINITIALIZED);
+
+        *pFlags = 0;
+        pPoly = w_GetSurfaceFromHPoly(SIWORLD(m_pServerMgr->m_pWorld), hPoly);
+        if(pPoly)
+        {
+            *pFlags = pPoly->m_pSurface->m_TextureFlags;
+            return LT_OK;
+        }
+
+        RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, DE_ERROR);
+    }
 
     CServerMgr      *m_pServerMgr;      // +0x04
 };
+
+// ---------------------------------------------------------------------------------------------
+// Eng_SPhysicsLT. OURS: object views from Shogo debug 0x58772..0x58a70.
+// ---------------------------------------------------------------------------------------------
+
+inline DRESULT Eng_SPhysicsLT::SetVelocity(HOBJECT hObj, DVector *pVel)
+{
+    DObject *pObj = hObj;
+    if(pObj && pVel)
+    {
+        if(VEC_DISTSQR(pObj->m_Velocity, *pVel) < 0.001f)
+            return LT_OK;
+
+    pObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
+        VEC_COPY(pObj->m_Velocity, *pVel);
+        return LT_OK;
+    }
+
+    RETURN_ERROR(1, ServerDE::SetVelocity, DE_INVALIDPARAMS);
+}
+
+inline DRESULT Eng_SPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)
+{
+    if(!hObj)
+        RETURN_ERROR(1, ServerDE::SetAcceleration, DE_INVALIDPARAMS);
+
+    DObject *pObj = hObj;
+    if(VEC_DISTSQR(pObj->m_Acceleration, *pAccel) < 0.001f)
+        return LT_OK;
+
+    pObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
+    VEC_COPY(pObj->m_Acceleration, *pAccel);
+    return LT_OK;
+}
+
+inline DRESULT Eng_SPhysicsLT::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
+{
+    if(!hObj)
+        RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);
+
+    DObject *pObj = hObj;
+    FullMoveObject(m_pServerMgr, pObj, pPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
+    return LT_OK;
+}
+
+inline DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)
+{
+    DVector newDims;
+    MoveState moveState;
+
+    newDims = *pNewDims;
+    DObject *pObj = hObj;
+    if(!hObj || !pNewDims)
+        RETURN_ERROR(2, SPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);
+
+    if(pNewDims->x > g_DebugMaxDims || pNewDims->y > g_DebugMaxDims || pNewDims->z > g_DebugMaxDims)
+    {
+        dsi_PrintToConsole("ServerDE::SetObjectDims: dims larger than 'DebugMaxDims'");
+        dsi_PrintToConsole("Object class: %s, dims (%.2f, %.2f, %.2f)",
+            pObj->sd->m_pClass->m_ClassName, pNewDims->x, pNewDims->y, pNewDims->z);
+    }
+
+    if(pObj->m_ObjectType == OT_CONTAINER || pObj->m_ObjectType == OT_WORLDMODEL)
+        return DE_INVALIDPARAMS;
+
+    moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, pObj);
+    if(ChangeObjectDimensions(&moveState, newDims, (flags & SETDIMS_PUSHOBJECTS) != 0, TRUE))
+        return LT_OK;
+
+    *pNewDims = newDims;
+    return LT_ERROR;
+}
+
+inline DRESULT Eng_SPhysicsLT::GetWorldObject(HOBJECT *hObj)
+{
+    *hObj = m_pServerMgr->m_pWorldObject;
+    return LT_OK;
+}
+
+inline DRESULT Eng_SPhysicsLT::GetGlobalForce(DVector &vec)
+{
+    vec = m_pServerMgr->m_MotionInfo.m_Force;
+    return LT_OK;
+}
+
+inline DRESULT Eng_SPhysicsLT::SetGlobalForce(DVector &vec)
+{
+    m_pServerMgr->m_MotionInfo.SetForce(&vec);
+    return LT_OK;
+}
+
+// ---------------------------------------------------------------------------------------------
+// ServerCommonLT.
+// ---------------------------------------------------------------------------------------------
+
+inline DRESULT ServerCommonLT::GetPointStatus(DVector *pPoint)
+{
+    if(!m_pServerMgr->m_pWorld)
+        return DE_NOTINWORLD;
+
+    return ci_IsPointInsideBSP(SIWORLD(m_pServerMgr->m_pWorld)->m_pWorldBsp->m_RootNode, pPoint) ?
+        DE_INSIDE : DE_OUTSIDE;
+}
+
+inline DRESULT ServerCommonLT::CreateMessage(LMessage* &pMsg)
+{
+    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
+    return LT_OK;
+}
 
 class LTServerDE : public ServerDE
 {
@@ -605,6 +761,12 @@ public:
 };
 
 
+// Cone search vectors.
+static DVector      g_ConeDir;
+static DVector      g_ConePts[5];
+static DVector      g_ConeCenter;
+
+
 // ---------------------------------------------------------------------------------------------
 // Point shading.
 // ---------------------------------------------------------------------------------------------
@@ -633,165 +795,6 @@ DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor)
 ServerDE* CreateLTServerDE(CServerMgr *pServerMgr)
 {
     return LTServerDE::CreateLTServerDE(pServerMgr);
-}
-
-
-// ---------------------------------------------------------------------------------------------
-// Eng_SPhysicsLT. OURS: object views from Shogo debug 0x58772..0x58a70.
-// ---------------------------------------------------------------------------------------------
-
-DRESULT Eng_SPhysicsLT::SetVelocity(HOBJECT hObj, DVector *pVel)
-{
-    DObject *pObj = hObj;
-    if(pObj && pVel)
-{
-        if(VEC_DISTSQR(pObj->m_Velocity, *pVel) < 0.001f)
-		return LT_OK;
-
-	pObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
-        VEC_COPY(pObj->m_Velocity, *pVel);
-        return LT_OK;
-    }
-
-    RETURN_ERROR(1, ServerDE::SetVelocity, DE_INVALIDPARAMS);
-}
-
-DRESULT Eng_SPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)
-{
-    if(!hObj)
-        RETURN_ERROR(1, ServerDE::SetAcceleration, DE_INVALIDPARAMS);
-
-    DObject *pObj = hObj;
-    if(VEC_DISTSQR(pObj->m_Acceleration, *pAccel) < 0.001f)
-		return LT_OK;
-
-	pObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
-    VEC_COPY(pObj->m_Acceleration, *pAccel);
-    return LT_OK;
-}
-
-DRESULT Eng_SPhysicsLT::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
-{
-    if(!hObj)
-        RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);
-
-    DObject *pObj = hObj;
-    FullMoveObject(m_pServerMgr, pObj, pPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
-    return LT_OK;
-}
-
-DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)
-{
-    DVector newDims;
-    MoveState moveState;
-
-    newDims = *pNewDims;
-    DObject *pObj = hObj;
-    if(!hObj || !pNewDims)
-        RETURN_ERROR(2, SPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);
-
-    if(pNewDims->x > g_DebugMaxDims || pNewDims->y > g_DebugMaxDims || pNewDims->z > g_DebugMaxDims)
-    {
-        dsi_PrintToConsole("ServerDE::SetObjectDims: dims larger than 'DebugMaxDims'");
-        dsi_PrintToConsole("Object class: %s, dims (%.2f, %.2f, %.2f)",
-            pObj->sd->m_pClass->m_ClassName, pNewDims->x, pNewDims->y, pNewDims->z);
-    }
-
-    if(pObj->m_ObjectType == OT_CONTAINER || pObj->m_ObjectType == OT_WORLDMODEL)
-        return DE_INVALIDPARAMS;
-
-    moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, pObj);
-    if(ChangeObjectDimensions(&moveState, newDims, (flags & SETDIMS_PUSHOBJECTS) != 0, TRUE))
-        return LT_OK;
-
-    *pNewDims = newDims;
-    return LT_ERROR;
-}
-
-DRESULT Eng_SPhysicsLT::GetWorldObject(HOBJECT *hObj)
-{
-    *hObj = m_pServerMgr->m_pWorldObject;
-    return LT_OK;
-}
-
-DRESULT Eng_SPhysicsLT::GetGlobalForce(DVector &vec)
-{
-    vec = m_pServerMgr->m_MotionInfo.m_Force;
-    return LT_OK;
-}
-
-DRESULT Eng_SPhysicsLT::SetGlobalForce(DVector &vec)
-{
-    m_pServerMgr->m_MotionInfo.SetForce(&vec);
-	return LT_OK;
-}
-
-
-// ---------------------------------------------------------------------------------------------
-// ServerCommonLT.
-// ---------------------------------------------------------------------------------------------
-
-DRESULT ServerCommonLT::GetPointStatus(DVector *pPoint)
-{
-    if(!m_pServerMgr->m_pWorld)
-        return DE_NOTINWORLD;
-
-    return ci_IsPointInsideBSP(SIWORLD(m_pServerMgr->m_pWorld)->m_pWorldBsp->m_RootNode, pPoint) ?
-        DE_INSIDE : DE_OUTSIDE;
-	}
-
-DRESULT ServerCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
-{
-	return si_GetPointShade(pPoint, pColor);
-}
-
-inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)
-{
-    DDWORD iWorld, iPoly;
-    SIWorldBsp *pBsp;
-
-    iWorld = hPoly >> 16;
-    iPoly = hPoly & 0xFFFF;
-    if(iWorld == 0xFFFF)
-    {
-        pBsp = pWorld->m_pWorldBsp;
-    }
-    else
-    {
-        if(iWorld >= pWorld->m_nWorldModels)
-            return NULL;
-
-        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pWorldBsp);
-    }
-
-    if(iPoly >= pBsp->m_nNodes)
-        return NULL;
-
-    return pBsp->m_Nodes[iPoly].m_pPoly;
-}
-
-DRESULT ServerCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
-{
-    SISurface *pPoly;
-
-    if(!m_pServerMgr->m_pWorld)
-		RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, LT_NOTINITIALIZED);
-
-    *pFlags = 0;
-    pPoly = w_GetSurfaceFromHPoly(SIWORLD(m_pServerMgr->m_pWorld), hPoly);
-    if(pPoly)
-    {
-        *pFlags = pPoly->m_pSurface->m_TextureFlags;
-		return LT_OK;
-    }
-
-    RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, DE_ERROR);
-}
-
-DRESULT ServerCommonLT::CreateMessage(LMessage* &pMsg)
-{
-    pMsg = m_pServerMgr->GetPacket()->GetLMessage();
-	return LT_OK;
 }
 
 
@@ -1111,9 +1114,6 @@ static float        g_SphereTouchRadiusSqr;
 static float        g_SphereTouchRadiusTimes2;
 
 // OURS: declaration order follows Shogo Linux.
-static DVector      g_ConeDir;
-static DVector      g_ConePts[5];
-static DVector      g_ConeCenter;
 static DVector      *g_pConePos;
 static float        g_ConeAngle;
 static float        g_CosConeAngle;

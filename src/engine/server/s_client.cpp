@@ -11,7 +11,6 @@
 #include "impl_common.h"
 #include "counter.h"
 #include "PacketCompress.h"
-#include "world_node.h"
 
 
 // OURS: name for the part of a compression table that one packet carries.
@@ -28,39 +27,32 @@
 #define PACKETFLAG_UPDATE           (1<<3)
 #define PACKETFLAG_UNGUARANTEED     (1<<4)
 
-// Shogo Linux names FTServ_t, FTInitStruct_t, and the fts_* functions.
-typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
-typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
-typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
-// Keep these declarations local. Including ftserv.h changes the update functions' bytes.
-typedef struct FTInitStruct_t
-{
-    FTOpenFn        m_OpenFn;
-    FTCloseFn       m_CloseFn;
-    FTCantOpenFileFn m_CantOpenFileFn;
-    CNetMgr         *m_pNetMgr;
-    CBaseConn       *m_ConnID;
-} FTInitStruct;
-#define FTSFLAG_LOCAL               (1<<2)  // (sm_OnNewConnection) (A)
-#define FFLAG_SENDWAIT              (1<<1)  // (sm_OnNewConnection) (A)
+#include "ftserv.h"
 
-struct FTServ_t*    fts_Init(FTInitStruct *pStruct, DDWORD flags);                  // 0xaee4
-void        fts_Term(struct FTServ_t *hServ);                                       // 0xaf9a
-void*       fts_GetUserData1(struct FTServ_t *hServ);                               // 0xafe7
-void        fts_SetUserData1(struct FTServ_t *hServ, void *pUser);                  // 0xaff6
-DDWORD      fts_GetNumNeededFiles(struct FTServ_t *hServ);                          // 0xb006
-DDWORD      fts_GetNumTotalFiles(struct FTServ_t *hServ);                           // 0xb015
-int         fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize, DDWORD fileID, unsigned short flags);  // 0xb024
-void        fts_FlushAddedFiles(struct FTServ_t *hServ);                            // 0xb138
-void        fts_Update(struct FTServ_t *hServ, float timeDelta);                    // 0xb38e
+// Shogo Linux names Node_t.
+#include "world_node.h"
+
+// The BSP leaf containing the point (world.h inline).
+inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
+{
+    Leaf_t *pRet;
+
+    pRet = NULL;
+    while(1)
+	{
+        if(pRoot->m_Flags & (NF_IN | NF_OUT))
+            return pRet;
+
+        if(pRoot->m_pLeaf)
+            pRet = pRoot->m_pLeaf;
+
+        pRoot = pRoot->m_Sides[DIST_TO_PLANE(*pPoint, *pRoot->m_pPlane) >= -0.0001f];
+	}
+}
 
 // Shogo Linux names VisitPVSRequest and sm_IterateVisList. Member names are OURS.
-
-
 #include "visit_pvs.h"
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
-
-// Shogo Linux names Node_t. The layout here follows FindPointInTree.
 
 #include "world_portal.h"
 
@@ -91,8 +83,6 @@ BOOL        FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject 
                 CPacket *pPacket);                                              // S_Net.cpp 0x1dc35
 void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo_t *pInfo,
                 Client *pClient, CPacket *pPacket);                             // S_Net.cpp 0x1e362
-void        WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient,
-                CPacket *pPacket);                                              // S_Net.cpp 0x1e613
 DRESULT     sm_DemoRecordClientEnter(CServerMgr *pServerMgr, Client *pClient);  // s_record.cpp 0x1fa58
 DRESULT     sm_DemoRecordClientExit(CServerMgr *pServerMgr, Client *pClient);   // s_record.cpp 0x1fa8a
 #ifndef DE_SERVER_COMPILE
@@ -622,6 +612,10 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
 }
 
 
+inline Client_t::Client_t() : m_Timer(), m_ViewPos()
+{
+}
+
 void sm_OnBrokenConnection(CServerMgr *pServerMgr, CBaseConn *id)
 {
     Client *pClient;
@@ -1048,22 +1042,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, DDWORD 
 }
 
 
-// Should the clients be told about this object (now)?
-static inline BOOL ShouldSendToClients(DObject *pObj)
-{
-    // Invisible objects aren't sent, and a normal object only if it has a special effect message.
-    if(!(pObj->m_Flags & FLAG_FORCECLIENTUPDATE))
-    {
-        if(!(pObj->m_Flags & FLAG_VISIBLE) || (pObj->m_ObjectType == OT_NORMAL && !pObj->sd->m_SFXMsg))
-            return FALSE;
-    }
-
-    if(!(pObj->m_InternalFlags & IFLAG_INWORLD))
-        return FALSE;
-
-    // Not if this visit already added it.
-    return pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode;
-}
+static inline BOOL ShouldSendToClients(DObject *pObj);
 
 
 // OURS: ToModel's name and use come from Shogo Mac WriteUnguaranteedInfo.
@@ -1198,6 +1177,24 @@ void VisibleObjectCallback(DObject *pObj, void *pUser)
 }
 
 
+// Should the clients be told about this object (now)?
+static inline BOOL ShouldSendToClients(DObject *pObj)
+{
+    // Invisible objects aren't sent, and a normal object only if it has a special effect message.
+    if(!(pObj->m_Flags & FLAG_FORCECLIENTUPDATE))
+    {
+        if(!(pObj->m_Flags & FLAG_VISIBLE) || (pObj->m_ObjectType == OT_NORMAL && !pObj->sd->m_SFXMsg))
+            return FALSE;
+    }
+
+    if(!(pObj->m_InternalFlags & IFLAG_INWORLD))
+        return FALSE;
+
+    // Not if this visit already added it.
+    return pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode;
+}
+
+
 // Mark the end of the update info.
 void WriteEndUpdateInfo(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket)
 {
@@ -1305,26 +1302,34 @@ void WriteObjectRemoves(UpdateInfo *pInfo, SentList_t *pPrevList)
 }
 
 
-// The BSP leaf containing the point (world.h inline).
-inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
+// The PVS visit's node callback: collects the node's objects the client should be sent.
+static void AddVisibleObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
 {
-    Leaf_t *pRet;
-    float dot;
+    DLink *pListHead, *pCur;
+    DObject *pObj;
 
-    pRet = NULL;
-    while(1)
-	{
-        if(pRoot->m_Flags & (NF_IN | NF_OUT))
-            return pRet;
+    pListHead = &pNode->m_Objects;
+    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+    {
+        pObj = (DObject*)pCur->m_pData;
 
-        if(pRoot->m_pLeaf)
-            pRet = pRoot->m_pLeaf;
-
-        dot = DIST_TO_PLANE(*pPoint, *pRoot->m_pPlane);
-        pRoot = pRoot->m_Sides[dot >= -0.0001f];
+        if(pObj->sd)
+        {
+            if(ShouldSendToClients(pObj))
+            {
+                pObjects[nObjects] = pObj;
+                nObjects++;
+            }
+        }
+        else
+        {
+            // The client objects come after the server objects.
+            return;
+        }
 	}
 }
 
+static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket);
 
 // Is the client's connection backed up?
 inline BOOL IsClientInTrouble(Client *pClient)
@@ -1344,8 +1349,8 @@ inline BOOL IsClientInTrouble(Client *pClient)
 }
 
 
-static void AddVisibleObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
-static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket);
+void        WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient,
+                CPacket *pPacket);                                              // S_Net.cpp 0x1e613
 
 // Sends the client everything it needs to see this frame.
 void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
@@ -1508,34 +1513,6 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	{
 		pClient->m_ClientFlags &= ~CFLAG_SENDSKYDEF;
 		sm_TellClientAboutSky(pServerMgr, pClient);
-	}
-}
-
-
-// The PVS visit's node callback: collects the node's objects the client should be sent.
-static void AddVisibleObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
-	{
-    DLink *pListHead, *pCur;
-    DObject *pObj;
-
-    pListHead = &pNode->m_Objects;
-    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
-    {
-        pObj = (DObject*)pCur->m_pData;
-
-        if(pObj->sd)
-        {
-            if(ShouldSendToClients(pObj))
-            {
-                pObjects[nObjects] = pObj;
-                nObjects++;
-            }
-        }
-        else
-        {
-            // The client objects come after the server objects.
-            return;
-        }
 	}
 }
 

@@ -21,12 +21,12 @@ class DStream;
 // ----------------------------------------------------------------------- //
 
 // File flags.
-#define FFLAG_NEEDED            1       // The client must have this file.
-#define FFLAG_SENDWAIT          2       // Just an optimization for when a client gets on,
+#define FFLAG_NEEDED            (1<<0)  // The client must have this file.
+#define FFLAG_SENDWAIT          (1<<1)  // Just an optimization for when a client gets on,
                                         // doesn't send a separate packet for each file.
-#define FFLAG_CLIENTWANTS       2       // The client requested this file to be sent.
+#define FFLAG_CLIENTWANTS       (1<<1)  // The client requested this file to be sent.
                                         // (intentionally the same as FFLAG_SENDWAIT)
-#define FFLAG_TRANSFERRING      4       // This file is currently being transferred.
+#define FFLAG_TRANSFERRING      (1<<2)  // This file is currently being transferred.
 
 
 // Todo numbers.
@@ -34,9 +34,9 @@ class DStream;
 #define TODO_REMOVEFILE         1       // Forget about the error file.
 
 
-#define FTSFLAG_ONLYSENDNEEDED      1       // Only send files marked as needed.
-#define FTSFLAG_DONTSENDANYTHING    2       // Don't try to send any files right now.
-#define FTSFLAG_LOCAL               4       // This is local (so use the clienthack_ stuff).
+#define FTSFLAG_ONLYSENDNEEDED      (1<<0)  // Only send files marked as needed.
+#define FTSFLAG_DONTSENDANYTHING    (1<<1)  // Don't try to send any files right now.
+#define FTSFLAG_LOCAL               (1<<2)  // This is local (so use the clienthack_ stuff).
 
 
 // ----------------------------------------------------------------------- //
