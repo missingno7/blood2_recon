@@ -30,7 +30,7 @@ static _PNH g_OldNewHandler;
 static MemoryFailureCallback *g_pCleanupHandlers;
 
 
-int dm_NewHandler(size_t size)
+static int dm_NewHandler(size_t size)
 {
 	dsi_OnMemoryFailure();
 	return 0;

@@ -175,13 +175,6 @@ public:
     }
 #endif
     float       GetStartTime()  {return m_fStartTime;}          // Name from Shogo Linux.
-    // Some sounds require a completion message from the client. Server.dll 0x1e591.
-    void        AddRef()
-    {
-        if((m_dwFlags & (PLAYSOUND_TIME | PLAYSOUND_TIMESYNC | PLAYSOUND_ATTACHED)) && !(m_dwFlags & PLAYSOUND_LOOP))
-            m_nClientRefs++;
-    }
-
     // Inline in SoundTrack.h. The Server.dll copy is at 0x1e573.
     DObject*   GetObject()
     {
@@ -196,6 +189,13 @@ public:
 		}
 
         return NULL;
+    }
+
+    // Some sounds require a completion message from the client. Server.dll 0x1e591.
+    void        AddRef()
+    {
+        if((m_dwFlags & (PLAYSOUND_TIME | PLAYSOUND_TIMESYNC | PLAYSOUND_ATTACHED)) && !(m_dwFlags & PLAYSOUND_LOOP))
+            m_nClientRefs++;
     }
 
     // OURS: Term. Blood II attributes the Server.dll 0x26c19 copy to SoundTrack.h.

@@ -200,6 +200,103 @@
    "keywords": "boundary header names length folder path unrelated declaration lost"
   },
   {
+   "id": "ICL-CTX-06",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A function with one direct caller in the file follows that caller",
+   "symptoms": {},
+   "symptom": "A function stands right behind a function that calls it, at another place than its definition.",
+   "construct": "A separate static function, also one that the compiler inlined itself: its callee then follows the function it was inlined into.",
+   "explanation": "A callee that contains inline candidates is compiled right after its first direct caller, whatever the place of its definition.",
+   "experiment": "Compare the original order with python scripts/function_order.py; split the loop over a list into a static helper; check the order again.",
+   "not_when": "The callee is called from another object, or its copy was kept from another object.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_DrawSprite",
+      "image": "soft.ren",
+      "ref": "static r_DrawSpriteList"
+     },
+     {
+      "function": "r_ReallyDrawGouraudPoly",
+      "image": "d3d.ren",
+      "ref": "static r_DrawGouraudPolyList"
+     }
+    ],
+    "refs": [
+     "scripts/function_order.py"
+    ]
+   },
+   "keywords": "function order caller static list helper inlined"
+  },
+  {
+   "id": "ICL-CTX-07",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Cold words in a function name move it to the end of the object",
+   "symptoms": {},
+   "symptom": "A function stands behind the static initializer, or one with such a word in its reconstructed name stands in the middle.",
+   "construct": "The name itself. Words: abort, denied, err, exit, fail, fatal, fault, halt, init, interrupt, invalid, quit, rare, stop, timeout, trace, trap, warn.",
+   "explanation": "mcpcom.exe searches the decorated name for these words, ignoring case (string table at 0x3ef28f in 3.0 and 0x3ac9df in 2.4). Matching functions go to the end in reverse order. \"SetDefault\" contains \"fault\".",
+   "experiment": "python scripts/function_order.py --names lists reconstructed names that contradict the original position.",
+   "not_when": "Compiler-generated functions.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "45 of 45 functions of both renderers",
+      "image": "d3d.ren",
+      "ref": "order of the original objects"
+     },
+     {
+      "function": "r_SetBaseRenderStates",
+      "image": "d3d.ren",
+      "ref": "r_SetDefaultStates disproven at 0x1c9e0"
+     }
+    ],
+    "refs": [
+     "scripts/function_order.py"
+    ]
+   },
+   "keywords": "function order name cold word fault init end of object"
+  },
+  {
+   "id": "ICL-CTX-08",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "The order of member declarations in a class influences the order of its functions",
+   "symptoms": {},
+   "symptom": "Out-of-class members of two classes stand in another order than their definitions.",
+   "construct": "Declare the member at the place where the original class had it.",
+   "explanation": "Term of both edge table classes follows the destructor only when the class declares it directly after Init.",
+   "experiment": "Move the declaration in the class, keep the definitions.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSLEdgeTable::Term, CSLActiveEdgeTable::Term",
+      "image": "soft.ren",
+      "ref": "soft_scanline.h"
+     }
+    ],
+    "refs": [
+     "scripts/function_order.py"
+    ]
+   },
+   "keywords": "function order member declaration class"
+  },
+  {
    "id": "ICL-LOC-01",
    "section": "locals",
    "tier": "PROVEN",

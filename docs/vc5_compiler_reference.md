@@ -916,6 +916,34 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** A genuinely different file of the original tree is not a duplicate. Changing a spelling is a count lever only with original evidence (VC5-CTX-07/12), never as a probe kept in source. Windows that differ between functions of one TU with no #include between them cannot be spelling. Neither can complementary per-image windows of one TU with identical include lists: tested on 17 TUs and the 49 rows strict only in the /O1 image (first include, end of the include block, the impl_common.h include, K = 1..6): every placement lost more /O2 rows than it gained.
 
+### VC5-CTX-15 — Methods with bodies in the class: vtable users and first use decide their place
+
+*Evidence: PROVEN; scope: tu-context; flags: any.*
+
+**Symptom:** Virtual methods stand together behind the first function that needs the vtable; accessors stand in another order than their uses.
+
+**Source construct:** Virtual bodies in the class; non-virtual inline members declared in the original order.
+
+**Why:** Virtual methods with bodies in the class are emitted behind the first function that refers to the vtable, in class order. Other inline members and template instances follow the first function that uses them, in the order of the class.
+
+**Experiment:** Move the bodies into the class or reorder the members, then compare with python scripts/function_order.py.
+
+**Do not apply when:** The linker kept the copy of another object.
+
+### VC5-CTX-16 — static inline with an earlier prototype stays at its definition
+
+*Evidence: PROVEN; scope: tu-context; flags: any.*
+
+**Symptom:** A small inline function stands last in the object although its user stands before it.
+
+**Source construct:** static inline prototype at the top, definition behind the user.
+
+**Why:** The compiler places such a function at its definition. Without the prototype it follows its first user.
+
+**Experiment:** Move the definition behind the user and declare it first.
+
+**Do not apply when:** A plain static function: it follows its first user (VC5-CTX-13).
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free

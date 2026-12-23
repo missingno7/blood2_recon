@@ -28,6 +28,9 @@ void cf_OnDisconnect(ClientFileMgr_t *);
 ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *, char *);
 static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *, unsigned short);
 static int cf_OnFileDone(FTClient_t *);
+static void cf_OnFn08();
+static void cf_OnFn0C();
+static void cf_OnFn10();
 static int cf_OnNewFile(FTClient_t *, char *, unsigned long, unsigned long);
 
 void FormatFilename(const char *pFilename, char *pOut, int outLen)
@@ -111,18 +114,6 @@ void cf_ProcessPacket(ClientFileMgr_t *pMgr, CPacket *pPacket)
 {
     if(pMgr)
         ftc_ProcessPacket(pMgr->m_hFTClient, pPacket);
-}
-
-static void cf_OnFn08()
-{
-}
-
-static void cf_OnFn0C()
-{
-}
-
-static void cf_OnFn10()
-{
 }
 
 // Client.exe 0x4200.
@@ -225,6 +216,18 @@ static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fil
 static int cf_OnFileDone(FTClient_t *hClient)
 {
     return 0;
+}
+
+static void cf_OnFn08()
+{
+}
+
+static void cf_OnFn0C()
+{
+}
+
+static void cf_OnFn10()
+{
 }
 
 

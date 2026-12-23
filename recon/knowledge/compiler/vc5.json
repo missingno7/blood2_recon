@@ -2498,6 +2498,69 @@
    "compiler": "vc5"
   },
   {
+   "id": "VC5-CTX-15",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Methods with bodies in the class: vtable users and first use decide their place",
+   "symptoms": {},
+   "symptom": "Virtual methods stand together behind the first function that needs the vtable; accessors stand in another order than their uses.",
+   "construct": "Virtual bodies in the class; non-virtual inline members declared in the original order.",
+   "explanation": "Virtual methods with bodies in the class are emitted behind the first function that refers to the vtable, in class order. Other inline members and template instances follow the first function that uses them, in the order of the class.",
+   "experiment": "Move the bodies into the class or reorder the members, then compare with python scripts/function_order.py.",
+   "not_when": "The linker kept the copy of another object.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundTrack::GetObject, AddRef",
+      "image": "Server.dll",
+      "ref": "servermgr_lt1.h"
+     },
+     {
+      "function": "CPacket typed readers and writers",
+      "image": "Server.dll",
+      "ref": "Shogo Linux member order; tcpdriver blocks it"
+     }
+    ],
+    "refs": [
+     "scripts/function_order.py"
+    ]
+   },
+   "keywords": "function order class inline virtual vtable member order"
+  },
+  {
+   "id": "VC5-CTX-16",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "static inline with an earlier prototype stays at its definition",
+   "symptoms": {},
+   "symptom": "A small inline function stands last in the object although its user stands before it.",
+   "construct": "static inline prototype at the top, definition behind the user.",
+   "explanation": "The compiler places such a function at its definition. Without the prototype it follows its first user.",
+   "experiment": "Move the definition behind the user and declare it first.",
+   "not_when": "A plain static function: it follows its first user (VC5-CTX-13).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "trk_UpdatePositionInterpolant",
+      "image": "Server.dll",
+      "ref": "animtracker.cpp, both programs"
+     }
+    ],
+    "refs": [
+     "scripts/function_order.py"
+    ]
+   },
+   "keywords": "function order static inline prototype definition last"
+  },
+  {
    "id": "VC5-RA-01",
    "section": "regalloc",
    "tier": "MICRO",

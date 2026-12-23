@@ -39,8 +39,7 @@ typedef char AnimKeyFrame_size_2c[(sizeof(AnimKeyFrame)==0x2c)?1:-1];
 extern int g_CV_ModelTransitionMS;    // engine_vars "ModelTransitionMS" (Server.dll 0x47c4c, default 200).
 void trk_Reset(AnimTracker*);
 void trk_ScanToKeyFrame(AnimTracker*,DDWORD,DBOOL);
-static void trk_ProcessKey(AnimTracker*,AnimKeyFrame*,DDWORD);
-static AnimKeyFrame *trk_NextPositionFrame(AnimTracker*,DDWORD,DDWORD&);
+static inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker);
 
 void trk_Init(AnimTracker *pTracker, Model *pModel, DDWORD iAnim)
 {
@@ -143,17 +142,51 @@ void trk_Reset(AnimTracker *pTracker)
     }
 }
 
-// Sets m_Percent between the previous and current position key frames.
-static inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
+static AnimKeyFrame *trk_NextPositionFrame(AnimTracker *pTracker, DDWORD iStart, DDWORD &iNextFrame)
 {
-    if (pTracker->m_pPrevFrame == pTracker->m_pCurFrame)
+    ModelAnim *pAnim = pTracker->m_pCurAnim;
+    for(DDWORD i=iStart;i<pAnim->m_nKeyFrames;++i)
     {
-        pTracker->m_Percent = 0.0f;
+        if(pAnim->m_KeyFrames[i].m_KeyType == KEYTYPE_POSITION)
+        {
+            iNextFrame = i;
+            return &pAnim->m_KeyFrames[i];
+        }
     }
-    else
+    return 0;
+}
+
+static void trk_ProcessKey(AnimTracker *pTracker, AnimKeyFrame *pKey, DDWORD iFrame)
+{
+    DDWORD iNextFrame;
+    AnimKeyFrame *pNext;
+    if(pKey->m_KeyType == KEYTYPE_CALLBACK)
     {
-        pTracker->m_Percent = (float)(pTracker->m_CurTime - pTracker->m_pPrevFrame->m_Time) /
-            (pTracker->m_pCurFrame->m_Time - pTracker->m_pPrevFrame->m_Time);
+        if((pTracker->m_Flags & AT_DOCALLBACKS) && pKey->m_Callback)
+            pKey->m_Callback(pTracker,pKey);
+    }
+    else if(pKey->m_KeyType == KEYTYPE_POSITION)
+    {
+        // String keys call back even without AT_DOCALLBACKS.
+        if(pKey->m_pString[0] && pTracker->m_StringKeyCallback)
+            pTracker->m_StringKeyCallback(pTracker,pKey);
+        pNext = trk_NextPositionFrame(pTracker,iFrame+1,iNextFrame);
+        if(pNext)
+        {
+            if(pTracker->m_CurTime <= pNext->m_Time)
+            {
+                pTracker->m_pPrevFrame = pKey;
+                pTracker->m_pCurFrame = pNext;
+            }
+            else
+            {
+                pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pNext;
+            }
+        }
+        else
+        {
+            pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pKey;
+        }
     }
 }
 
@@ -227,51 +260,16 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
     pTracker->m_iCurFrame = pTracker->m_pCurFrame - pTracker->m_pCurAnim->m_KeyFrames;
 }
 
-
-static void trk_ProcessKey(AnimTracker *pTracker, AnimKeyFrame *pKey, DDWORD iFrame)
+// Sets m_Percent between the previous and current position key frames.
+static inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
 {
-    DDWORD iNextFrame;
-    AnimKeyFrame *pNext;
-    if(pKey->m_KeyType == KEYTYPE_CALLBACK)
+    if (pTracker->m_pPrevFrame == pTracker->m_pCurFrame)
     {
-        if((pTracker->m_Flags & AT_DOCALLBACKS) && pKey->m_Callback)
-            pKey->m_Callback(pTracker,pKey);
+        pTracker->m_Percent = 0.0f;
     }
-    else if(pKey->m_KeyType == KEYTYPE_POSITION)
+    else
     {
-        // String keys call back even without AT_DOCALLBACKS.
-        if(pKey->m_pString[0] && pTracker->m_StringKeyCallback)
-            pTracker->m_StringKeyCallback(pTracker,pKey);
-        pNext = trk_NextPositionFrame(pTracker,iFrame+1,iNextFrame);
-        if(pNext)
-        {
-            if(pTracker->m_CurTime <= pNext->m_Time)
-            {
-                pTracker->m_pPrevFrame = pKey;
-                pTracker->m_pCurFrame = pNext;
-            }
-            else
-            {
-                pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pNext;
-            }
-        }
-        else
-        {
-            pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pKey;
-        }
+        pTracker->m_Percent = (float)(pTracker->m_CurTime - pTracker->m_pPrevFrame->m_Time) /
+            (pTracker->m_pCurFrame->m_Time - pTracker->m_pPrevFrame->m_Time);
     }
-}
-
-static AnimKeyFrame *trk_NextPositionFrame(AnimTracker *pTracker, DDWORD iStart, DDWORD &iNextFrame)
-{
-    ModelAnim *pAnim = pTracker->m_pCurAnim;
-    for(DDWORD i=iStart;i<pAnim->m_nKeyFrames;++i)
-    {
-        if(pAnim->m_KeyFrames[i].m_KeyType == KEYTYPE_POSITION)
-        {
-            iNextFrame = i;
-            return &pAnim->m_KeyFrames[i];
-        }
-    }
-    return 0;
 }

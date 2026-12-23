@@ -29,7 +29,7 @@ struct SysCache_t
     DList m_List;
 };
 
-void sc_Init(SysCache_t *pCache, unsigned long maxMem)
+static void sc_Init(SysCache_t *pCache, unsigned long maxMem)
 {
     dl_InitList(&pCache->m_List);
     pCache->m_CurMem = 0;
