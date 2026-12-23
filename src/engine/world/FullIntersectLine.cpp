@@ -170,7 +170,7 @@ inline BOOL i_BoundingBoxTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
 }
 
 
-inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
+static inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
 {
     float t;
     DVector closest, vecTo;
@@ -198,7 +198,7 @@ inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
 
 // Tries everything it can think of to reject this object intersection.
 // A nearer hit replaces the current best. World models are tested separately.
-inline void i_HandlePossibleIntersection(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
+static inline void i_HandlePossibleIntersection(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
 {
     DVector testPt;
 				float distToIntersectionSqr;
@@ -345,7 +345,7 @@ static void i_FindIntersections(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr
 
 
 // Test the world models the objects pass collected.
-inline void i_TestWorldModels()
+static inline void i_TestWorldModels()
 {
     DLink *pCur;
     DObject *pServerObj;
@@ -404,7 +404,7 @@ inline void i_TestWorldModels()
 }
 
 
-inline void i_FreeLinks(DLink *pLink)
+static inline void i_FreeLinks(DLink *pLink)
 {
     DLink *pCur, *pNext;
 

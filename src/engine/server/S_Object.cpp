@@ -28,10 +28,10 @@ struct PropEntry
 void    FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pPos, DDWORD flags);   // SMoveAbstract.cpp 0x28e08 (S)
 
 BOOL    GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *pVec);
-void    UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj);
+static inline void    UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj);
 void    ServerStringKeyCallback(AnimTracker *pTracker, AnimKeyFrame *pFrame);
 void    AddObjectToRemoveList(CServerMgr *pServerMgr, DObject *pObj);
-void    UpdateObject(CServerMgr *pServerMgr, DObject *pObj);
+static inline void    UpdateObject(CServerMgr *pServerMgr, DObject *pObj);
 
 
 // Creates the object that represents the world geometry (the world class, ID INVALID_OBJECTID).
@@ -147,24 +147,8 @@ void DeleteModels(CServerMgr *pServerMgr)
 	}
 
 
-// Updates the model's animation.
-inline void UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj)
-	{
-	DDWORD nFrameTimeMS;
-	AnimTracker *pTracker;
-
-	nFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);
-	if(pObj->m_ObjectType == OT_MODEL)
-	{
-		pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
-				pTracker->m_StringKeyCallback = ServerStringKeyCallback;
-				trk_Update(pTracker, nFrameTimeMS);
-	}
-}
-
-
 // Moves the object by its physics.
-inline void UpdateObject(CServerMgr *pServerMgr, DObject *pObj)
+static inline void UpdateObject(CServerMgr *pServerMgr, DObject *pObj)
 {
 	DVector dr, P0, P1;
 	WorldBsp *pWorldBsp;
@@ -203,6 +187,22 @@ inline void UpdateObject(CServerMgr *pServerMgr, DObject *pObj)
 			if(VEC_DISTSQR(pObj->m_Pos, P0) > 0.001f)
 				SetObjectChangeFlags(pServerMgr, pObj, CF_POSITION);
 		}
+	}
+}
+
+
+// Updates the model's animation.
+static inline void UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj)
+	{
+	DDWORD nFrameTimeMS;
+	AnimTracker *pTracker;
+
+	nFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);
+	if(pObj->m_ObjectType == OT_MODEL)
+	{
+		pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
+				pTracker->m_StringKeyCallback = ServerStringKeyCallback;
+				trk_Update(pTracker, nFrameTimeMS);
 	}
 }
 

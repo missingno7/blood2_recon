@@ -2243,8 +2243,8 @@ struct SendToVisibleInfo
 	DDWORD		m_Flags;
 };
 
-void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
-void sm_SendClientInfo(DObject *pObj, void *pUser);
+static void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
+static void sm_SendClientInfo(DObject *pObj, void *pUser);
 
 
 DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, BOOL bOnlyIfVisible,
@@ -2287,7 +2287,7 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 }
 
 
-void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
+static void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
 {
 	DLink *pListHead, *pCur;
 	DObject *pObj;
@@ -2312,7 +2312,7 @@ void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObje
 }
 
 
-void sm_SendClientInfo(DObject *pObject, void *pUser)
+static void sm_SendClientInfo(DObject *pObject, void *pUser)
 			{
 	SendToVisibleInfo *pInfo;
 

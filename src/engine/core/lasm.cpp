@@ -78,7 +78,7 @@ static LVar_t *g_pStackTop;
 static LVar_t *g_pStackBottom;
 
 // Name and signature: Shogo Linux lasm_PushGeneric(int, unsigned long).
-inline void lasm_PushGeneric(int type, unsigned long value)
+static inline void lasm_PushGeneric(int type, unsigned long value)
 {
     g_pStackPos->m_Type = type;
     g_pStackPos->value.generic_value = value;
@@ -97,10 +97,10 @@ void vm_FunctionCall()
 #undef isalnum
 extern "C" int isalnum(int);
 
-static void vm_String();
+void vm_String();
 void vm_Number();
-static void vm_Variable();
-static void vm_ConsoleVariable();
+void vm_Variable();
+void vm_ConsoleVariable();
 
 static void (*g_Ops[LASM_NUM_OPS])() = {
     vm_FunctionCall,
@@ -128,14 +128,14 @@ static inline int IsNumeric(char c)
     return (c >= '0' && c <= '9') || c == '.';
 }
 
-unsigned long lasm_Process(LAsmMgr_t *, char *);
-unsigned long lasm_Update(LAsmMgr_t *);
-unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *, char *);
-unsigned long lasm_FindFunctionVar(LFunction_t *, char *, unsigned short *);
-unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
+static unsigned long lasm_Process(LAsmMgr_t *, char *);
+static unsigned long lasm_Update(LAsmMgr_t *);
+static unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *, char *);
+static unsigned long lasm_FindFunctionVar(LFunction_t *, char *, unsigned short *);
+static unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 
 // Advance past the string terminator after pushing the literal's address.
-static void vm_String()
+void vm_String()
 {
     lasm_PushGeneric(LVAR_STRING, (unsigned long)g_FnState.code);
     while (*g_FnState.code)
@@ -143,7 +143,7 @@ static void vm_String()
     g_FnState.code += 1;
 }
 
-void lasm_PushFloat(float);
+static void lasm_PushFloat(float);
 
 // Opcode 2 reads a four-byte float. Name from Shogo Linux and Mac vm_Number.
 void vm_Number()
@@ -152,13 +152,13 @@ void vm_Number()
     g_FnState.code += sizeof(float);
 }
 
-void lasm_PushFloat(float value)
+static void lasm_PushFloat(float value)
 {
     lasm_PushGeneric(LVAR_FLOAT, *(unsigned long *)&value);
 }
 
 // Bytecode stores the local's index relative to the function frame.
-static void vm_Variable()
+void vm_Variable()
 {
     unsigned short index = *(unsigned short *)g_FnState.code;
     g_FnState.code += sizeof(index);
@@ -166,14 +166,14 @@ static void vm_Variable()
     lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)(g_FnState.return_value + index));
 }
 // Shogo names the handler for opcode 4 vm_ConsoleVariable.
-static void vm_ConsoleVariable()
+void vm_ConsoleVariable()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_FnState.code;
     lasm_PushGeneric(LVAR_CONSOLE_VAR, (unsigned long)variable);
     g_FnState.code += sizeof(variable);
 }
 
-float lasm_PopFloat();
+static float lasm_PopFloat();
 
 // Callback names come from lasm_Create in Shogo Linux.
 // The right operand is popped first. Original array name unknown.
@@ -186,7 +186,7 @@ void internal_Add(LAsmMgr_t *)
 }
 extern float lasm_ReadLVarFloat(LVar_t *pVar);
 
-float lasm_PopFloat()
+static float lasm_PopFloat()
 {
     --g_pStackPos;
     return lasm_ReadLVarFloat(g_pStackPos);
@@ -238,9 +238,9 @@ void lasm_GetRVal(LVar_t *source, LVar_t *destination)
         *destination = *source;
 }
 
-LVar_t *lasm_Pop();
+static LVar_t *lasm_Pop();
 
-unsigned long lasm_Error(LAsmMgr_t *, char *, ...);
+static unsigned long lasm_Error(LAsmMgr_t *, char *, ...);
 
 // The left operand must be a function variable or console variable.
 // Shogo debug server 0x2b938 has the same assignment path.
@@ -274,7 +274,7 @@ void internal_Equals(LAsmMgr_t *mgr)
 }
 
 // Shogo suggests the name and signature of this varargs error adapter.
-unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
+static unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
 {
     if (mgr->m_DebugPrintFn)
     {
@@ -289,7 +289,7 @@ unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
 }
 
 // Shogo ELF internal_Equals calls lasm_Pop twice before resolving the right value.
-LVar_t *lasm_Pop()
+static LVar_t *lasm_Pop()
 {
     --g_pStackPos;
     return g_pStackPos;
@@ -558,7 +558,7 @@ unsigned long lasm_RunFunction(LFunction_t *function)
 
 void lasm_Destroy(LAsmMgr_t *);
 
-unsigned long lasm_AddUserFunction(LAsmMgr_t *, char *, LAsmUserFunction);
+static unsigned long lasm_AddUserFunction(LAsmMgr_t *, char *, LAsmUserFunction);
 
 // Names from Shogo Linux and Mac symbols.
 unsigned long lasm_Create(LAsmMgr_t **out)
@@ -603,9 +603,9 @@ unsigned long lasm_Create(LAsmMgr_t **out)
     return 0;
 }
 
-LFunction_t *lasm_FindFunction(LAsmMgr_t *, char *);
+static LFunction_t *lasm_FindFunction(LAsmMgr_t *, char *);
 
-LFunction_t *lasm_AllocateFunction();
+static LFunction_t *lasm_AllocateFunction();
 
 unsigned long lasm_AddUserFunction2(LAsmMgr_t *mgr, char *name, LAsmUserFunction callback, unsigned long type)
 {
@@ -627,7 +627,7 @@ unsigned long lasm_AddUserFunction2(LAsmMgr_t *mgr, char *name, LAsmUserFunction
     return 0;
 }
 
-LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
+static LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 {
     __HHASHELEMENT *element = hs_FindElement(mgr->m_pFunctionTable, name, strlen(name) + 1);
     if (element)
@@ -635,14 +635,14 @@ LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
     return 0;
 }
 
-LFunction_t *lasm_AllocateFunction()
+static LFunction_t *lasm_AllocateFunction()
 {
     LFunction_t *p = (LFunction_t *)dalloc_z(sizeof(LFunction_t));
     memset(p->labels, 0xff, sizeof(p->labels));
     return p;
 }
 
-unsigned long lasm_AddUserFunction(LAsmMgr_t *mgr, char *name, LAsmUserFunction fn)
+static unsigned long lasm_AddUserFunction(LAsmMgr_t *mgr, char *name, LAsmUserFunction fn)
 {
     return lasm_AddUserFunction2(mgr, name, fn, 0);
 }
@@ -660,15 +660,15 @@ enum TypeOfToken
     LASM_LABEL = 8
 };
 
-int lasm_StartVMachine(LAsmMgr_t *);
+static int lasm_StartVMachine(LAsmMgr_t *);
 
-int lasm_ParseToken(LAsmMgr_t *, char **, char *, TypeOfToken *);
+static int lasm_ParseToken(LAsmMgr_t *, char **, char *, TypeOfToken *);
 
-unsigned long lasm_ClearFunction(LAsmMgr_t *, LFunction_t *);
+static unsigned long lasm_ClearFunction(LAsmMgr_t *, LFunction_t *);
 
 // Shogo debug lasm_Process: 0x2c6a0.
 // Function definitions accumulate bytecode until 'end'. Other commands run as soon as the line is parsed.
-unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
+static unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
 {
     char *cursor = text;
     char token[100];
@@ -801,7 +801,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
 }
 
 // OURS: dispatch order is call, string, float, local reference, console reference.
-int lasm_StartVMachine(LAsmMgr_t *mgr)
+static int lasm_StartVMachine(LAsmMgr_t *mgr)
 {
     g_pLAsmMgr = mgr;
     g_pStackBottom = mgr->stack_buffer;
@@ -811,7 +811,7 @@ int lasm_StartVMachine(LAsmMgr_t *mgr)
     return 0;
 }
 
-unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
+static unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
 {
     hs_RemoveElement(mgr->m_pFunctionTable, function->element);
     for (unsigned long i = 0; i < function->parameter_count; ++i)
@@ -823,7 +823,7 @@ unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
     return 0;
 }
 
-unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name)
+static unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name)
 {
     char **variables = (char **)dalloc((function->m_nVars + 1) * sizeof(char *));
     memcpy(variables, function->variables, function->m_nVars * sizeof(char *));
@@ -836,7 +836,7 @@ unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name
 }
 
 // A missing local name returns the SDK result DE_NOTFOUND.
-unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned short *index)
+static unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned short *index)
 {
     for (unsigned long i = 0; i < function->m_nVars; ++i)
         if (strcmp(function->variables[i], name) == 0)
@@ -847,7 +847,7 @@ unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned s
     return DE_NOTFOUND;
 }
 
-unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, unsigned long operand_size)
+static unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, unsigned long operand_size)
 {
     LFunction_t *function = &mgr->current_function;
     char *compiled = (char *)dalloc(function->compiled_size + operand_size + 1);
@@ -862,11 +862,11 @@ unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, un
 
 // OURS: the update record holds a list link and a function to run at +0x0c.
 struct LAsmUpdate_t { DLink link; LFunction_t *function; };
-int lasm_SkipPast(char **, char);
+static int lasm_SkipPast(char **, char);
 
 // Name and signature from Shogo symbols. The corresponding debug body is
 // probably at 0x2cdb5, based on the calls and strings.
-int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
+static int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 {
     char *p = *text;
     char *out;
@@ -956,7 +956,7 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
     return 0;
 }
 
-int lasm_SkipPast(char **text, char delimiter)
+static int lasm_SkipPast(char **text, char delimiter)
 {
     char *p = *text;
     while (*p == delimiter)
@@ -967,7 +967,7 @@ int lasm_SkipPast(char **text, char delimiter)
     return 0;
 }
 
-unsigned long lasm_Update(LAsmMgr_t *mgr)
+static unsigned long lasm_Update(LAsmMgr_t *mgr)
 {
     DLink *node = mgr->update_list.m_pNext;
     while (node != &mgr->update_list)
@@ -980,7 +980,7 @@ unsigned long lasm_Update(LAsmMgr_t *mgr)
     }
     return 0;
 }
-unsigned long lasm_RemoveFunction(LAsmMgr_t *, LFunction_t *);
+static unsigned long lasm_RemoveFunction(LAsmMgr_t *, LFunction_t *);
 
 // The name is inferred from Shogo Mac and Linux symbols.
 void lasm_Destroy(LAsmMgr_t *mgr)
@@ -995,7 +995,7 @@ void lasm_Destroy(LAsmMgr_t *mgr)
     }
 }
 
-unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
+static unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
 {
     lasm_ClearFunction(mgr, function);
     dfree(function);

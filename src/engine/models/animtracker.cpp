@@ -144,7 +144,7 @@ void trk_Reset(AnimTracker *pTracker)
 }
 
 // Sets m_Percent between the previous and current position key frames.
-inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
+static inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
 {
     if (pTracker->m_pPrevFrame == pTracker->m_pCurFrame)
     {

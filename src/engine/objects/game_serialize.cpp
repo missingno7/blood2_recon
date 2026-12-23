@@ -38,8 +38,8 @@ DDWORD g_dwSaveFileVersion = 1113;
 
 
 void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, DDWORD dwParam);
-void sm_SaveAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream);
-void sm_SaveInterlinks(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream);
+static void sm_SaveAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream);
+static void sm_SaveInterlinks(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream);
 
 
 void sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList, DDWORD dwParam,
@@ -308,7 +308,7 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 }
 
 
-void sm_SaveAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream)
+static void sm_SaveAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream)
 {
 	Attachment *pCur;
 	DObject *pChild;
@@ -341,7 +341,7 @@ void sm_SaveAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream *pStre
 }
 
 
-void sm_SaveInterlinks(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream)
+static void sm_SaveInterlinks(CServerMgr *pServerMgr, DObject *pObject, DStream *pStream)
 {
 	D_WORD count;
 	DLink *pCur;

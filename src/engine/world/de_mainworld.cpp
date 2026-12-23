@@ -932,7 +932,7 @@ static void w_InitLightTableFromLightObjects(DStream *pStream, WorldBsp *pBsp, L
 }
 
 
-inline FastNode_t* w_FixNode(FastNode_t *pNode)
+static inline FastNode_t* w_FixNode(FastNode_t *pNode)
 {
 	if (pNode != FASTNODE_IN && pNode != FASTNODE_OUT)
 	{

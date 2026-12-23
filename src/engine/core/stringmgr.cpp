@@ -153,18 +153,18 @@ BOOL str_GetString(__HBINDMODULE *hModule, int stringCode,
 }
 
 
-static inline StringWrapper* AllocateStringWrapper(int nStringBytes)
+inline StringWrapper* AllocateStringWrapper(int nStringBytes)
 {
     return (StringWrapper*)malloc(sizeof(StringWrapper) + (nStringBytes-1));
 }
 
-static inline void FreeStringWrapper(StringWrapper *pString)
+inline void FreeStringWrapper(StringWrapper *pString)
 {
     free(pString);
 }
 
 
-static inline void str_CalcSize(uint8 *pString, int *pNumBytes, int *pNumChars)
+inline void str_CalcSize(uint8 *pString, int *pNumBytes, int *pNumChars)
 {
     char *pCur;
 

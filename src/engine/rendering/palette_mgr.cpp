@@ -10,7 +10,7 @@
 
 typedef void (*PaletteVisitorFn)(DEPalette_t *, void *);
 
-BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight);
+static BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight);
 
 DEPalMgr_t *pal_CreatePalMgr()
 {
@@ -81,7 +81,7 @@ DEPalette_t *pal_GetPalette(DEPalMgr_t *pMgr, DDWORD *pKeys, DEColor_t *pColors)
     return pPalette;
 }
 
-BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight)
+static BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight)
 {
     DDWORD *p = (DDWORD*)pLeft;
     DDWORD *q = (DDWORD*)pRight;

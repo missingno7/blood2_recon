@@ -1120,7 +1120,7 @@ static float        g_CosConeAngle;
 static float        g_ConeRadius;
 static float        g_ConeRadiusTimes2;
 
-inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlane)
+static inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlane)
 {
     while(nPoints--)
     {
@@ -1133,7 +1133,7 @@ inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlan
     return FALSE;
 }
 
-inline BOOL si_AnyPointsOnBackside(DVector *pPoints, int nPoints, DPlane *pPlane)
+static inline BOOL si_AnyPointsOnBackside(DVector *pPoints, int nPoints, DPlane *pPlane)
 {
     while(nPoints--)
     {

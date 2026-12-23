@@ -17,7 +17,7 @@
 // Helpers..
 // ------------------------------------------------------------------ //
 
-inline char cc_Toupper(char theChar)
+static inline char cc_Toupper(char theChar)
 {
 	if(theChar >= 'a' && theChar <= 'z')
 		return 'A' + (theChar - 'a');
@@ -25,7 +25,7 @@ inline char cc_Toupper(char theChar)
 		return theChar;
 }
 
-inline int cc_UpperStrcmp(char *pStr1, char *pStr2)
+static inline int cc_UpperStrcmp(char *pStr1, char *pStr2)
 {
 	while(1)
 	{

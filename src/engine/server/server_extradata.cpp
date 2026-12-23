@@ -129,7 +129,7 @@ DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruc
 }
 
 
-DRESULT se_InitSprite(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
+static DRESULT se_InitSprite(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 	{
 	SpriteInstance *pInstance;
 	char *pFilename, *pDefaultFilename;
@@ -153,7 +153,7 @@ DRESULT se_InitSprite(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStru
 }
 
 
-DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
+static DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {
 	WorldModelInstance_t *pInstance;
 	WorldData *pWorldData;
@@ -186,7 +186,7 @@ DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreate
 	}
 
 
-DRESULT se_InitContainer(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
+static DRESULT se_InitContainer(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {
 	return se_InitWorldModel(pServerMgr, pObject, pStruct);
 }

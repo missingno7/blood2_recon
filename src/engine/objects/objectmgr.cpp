@@ -70,7 +70,7 @@ void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 }
 
 // Client.exe 0x41940.
-void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
+static void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     ModelInstance *pInstance = ToModel(pObject);
     if (pInstance->m_HiddenNodes)
@@ -86,25 +86,25 @@ float ModelGetRadius(DObject *pObject)
 }
 
 // Client.exe 0x419d0.
-void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
+static void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ToWorldModel(pObject)->m_pWorldData = 0;
 }
 
 // Client.exe 0x419e0.
-DVector *ContainerGetCenter(DObject *pObject)
+static DVector *ContainerGetCenter(DObject *pObject)
 {
     return &ToContainer(pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
 }
 
 // World models and containers share this radius callback. Client.exe 0x41a00.
-float WorldModelGetRadius(DObject *pObject)
+static float WorldModelGetRadius(DObject *pObject)
 {
     return ToWorldModel(pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 }
 
 // Client.exe 0x41a20.
-void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
+static void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     SpriteInstance *pInstance = ToSprite(pObject);
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
@@ -114,7 +114,7 @@ void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 }
 
 // Uses the diagonal of a 256-by-256 sprite. Client.exe 0x41a60.
-float SpriteGetRadius(DObject *pObject)
+static float SpriteGetRadius(DObject *pObject)
 {
     float baseMax;
     baseMax = (float)sqrt(256*256 + 256*256);
@@ -122,7 +122,7 @@ float SpriteGetRadius(DObject *pObject)
 }
 
 // Client.exe 0x41aa0.
-void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
+static void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ToDynamicLight(pObject)->m_LightRadius = 100.0f;
 }
@@ -131,7 +131,7 @@ void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 float LightGetRadius(DObject *pObject) { return ToDynamicLight(pObject)->m_LightRadius; }
 
 // Client.exe 0x41ac0.
-void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
+static void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     CameraInstance *pCamera = ToCamera(pObject);
     pCamera->m_bFullScreen = TRUE;
@@ -141,7 +141,7 @@ void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pCamera->m_LightAdd.z = 0.0f;
 }
 
-void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
+static void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
     ParticleSystem *pSystem = ToParticleSystem(pObject);
     pSystem->m_pCurTexture = 0;
@@ -163,7 +163,7 @@ void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
     pSystem->m_nChangedParticles = 0;
 }
 
-void PSTerm(ObjectMgr *pMgr, DObject *pObject)
+static void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     ParticleSystem *pSystem = ToParticleSystem(pObject);
     VEC_SET(pSystem->m_MinPos, 1e37f, 1e37f, 1e37f);
@@ -221,7 +221,7 @@ void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 }
 
 // The radius includes one extra unit beyond the scaled half-diagonal. Client.exe 0x41d30.
-float PGGetRadius(DObject *pObject)
+static float PGGetRadius(DObject *pObject)
 {
     DVector vDims;
     PolyGrid *pGrid = ToPolyGrid(pObject);
@@ -233,7 +233,7 @@ float PGGetRadius(DObject *pObject)
 }
 
 // Client.exe 0x41db0.
-void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
+static void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
     LineSystem *pSystem = ToLineSystem(pObject);
     pSystem->m_LineHead.m_pNext = pSystem->m_LineHead.m_pPrev = &pSystem->m_LineHead;
@@ -246,7 +246,7 @@ void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 }
 
 // Client.exe 0x41e20.
-void LSTerm(ObjectMgr *pMgr, DObject *pObject)
+static void LSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     LineSystem *pSystem = (LineSystem *)pObject;
     LSLine *pCur = pSystem->m_LineHead.m_pNext;
@@ -268,7 +268,7 @@ DVector *LSGetCenter(DObject *pObject) { return &ToLineSystem(pObject)->m_System
 float LSGetRadius(DObject *pObject) { return ToLineSystem(pObject)->m_SystemRadius; }
 
 // Client.exe 0x41ea0.
-void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
+static void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 {
     ContainerInstance *pInstance = ToContainer(pObject);
     pInstance->m_pWorldData = 0;

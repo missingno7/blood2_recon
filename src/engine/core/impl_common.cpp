@@ -1048,7 +1048,7 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 
 // As in AVP2 impl_common.cpp, place each decoder before its first caller.
 // Server.dll emits the copies after those callers at 0x10095 and 0x10232.
-inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
+static inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)
 {
 	float t;
 
@@ -1130,7 +1130,7 @@ void ic_WriteCompressRotation(CPacket *pPacket, DRotation *pRot)
 	ic_ReallyWriteCompressRotation(pPacket, &compRot);
 }
 
-inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
+static inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
 	// OURS: The first byte selects the short form by sign. In that form the
 	// second byte's sign tells whether to negate the reconstructed up vector.

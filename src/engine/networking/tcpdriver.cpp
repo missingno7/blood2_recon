@@ -280,12 +280,12 @@ static TCPErrorText g_TCPErrorStrings[] =
 
 int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
                        sockaddr_in *pSender);
-int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
+static int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
 SOCKET tcp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
                       sockaddr_in *pFinalAddress);
-char *tcp_GetLastError();
+static char *tcp_GetLastError();
 static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list);
-TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress);
+static TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress);
 int tcp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
 {
     hostent *pHostName;
@@ -556,7 +556,7 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
     return DE_OK;
 }
 
-int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
+static int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
 {
     memset(pAddress, 0, sizeof(*pAddress));
     pAddress->sin_family = AF_INET;
@@ -610,7 +610,7 @@ SOCKET tcp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
     return 0;
 }
 
-char *tcp_GetLastError()
+static char *tcp_GetLastError()
 {
     int lastError = WSAGetLastError();
     unsigned int i;
@@ -1038,7 +1038,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
         }
     }
 }
-TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress)
+static TCPConn *tcp_FindConnByAddr(TCPDriver *pDriver, sockaddr_in *pAddress)
 {
     MPOS pos;
     TCPConn *pConn;

@@ -112,22 +112,22 @@ extern int  g_CV_SendBandwidth;         // 0x4ee30 "SendBandwidth"
 // List of objects sent in this update.
 SentList_t  *g_pCurSentList;
 
-BOOL        sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient);
-DRESULT     sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient);
+static BOOL        sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient);
+static DRESULT     sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient);
 #ifdef DE_CLIENT_COMPILE
 extern struct MainWorld_t *g_pServerWorld;    // Also declared in AVP2-Reconstructed s_client.h for the server.
 #endif
-void        sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient);
-void        sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient);
-DRESULT     sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient);
-void        sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient);
+static void        sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient);
+static void        sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient);
+static DRESULT     sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient);
+static void        sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient);
 void        sm_TellClientAboutSky(CServerMgr *pServerMgr, Client *pClient);
 void        sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient);  // OURS: name
 DRESULT     sm_DetachClient(CServerMgr *pServerMgr, Client *pClient);
 DRESULT     sm_DetachClientChildren(CServerMgr *pServerMgr, Client *pClient);
 void        sm_FreeClient(CServerMgr *pServerMgr, Client *pClient);
-DStream*    sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename);
-void        sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream);
+static DStream*    sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename);
+static void        sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream);
 static int  sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename);
 
 
@@ -250,7 +250,7 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pMgr, Client *pClient)
 
 
 // Tells the client about the fog lights (OT_LIGHT objects with FLAG_FOGLIGHT).
-void sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient)
+static void sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient)
 {
     CPacketRef cPacket;
     DLink *pCur, *pListHead;
@@ -277,7 +277,7 @@ void sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient)
 
 
 // Goes thru the current level and tells the client about everything it should preload.
-DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
+static DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 {
     HHASHITERATOR hIterator;
     DDWORD i;
@@ -549,14 +549,14 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
 }
 
 
-DStream* sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename)
+static DStream* sm_FTOpenFn(struct FTServ_t *hServ, char *pFilename)
 {
 	CServerMgr *pServerMgr = (CServerMgr*)fts_GetUserData1(hServ);
 	return sf_OpenFile(&pServerMgr->m_FileMgr, pFilename);
 }
 
 
-void sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream)
+static void sm_FTCloseFn(struct FTServ_t *hServ, DStream *pStream)
 {
 	CServerMgr *pServerMgr = (CServerMgr*)fts_GetUserData1(hServ);
     sf_CloseFile(&pServerMgr->m_FileMgr, pStream);
@@ -815,7 +815,7 @@ BOOL sm_SetClientState(CServerMgr *pServerMgr, Client *pClient, int state)
 }
 
 
-BOOL sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient)
+static BOOL sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient)
 {
     if(pServerMgr->m_State != SERV_RUNNINGWORLD)
 		return FALSE;
@@ -847,7 +847,7 @@ BOOL sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient)
 
 
 // Tells the client to load the world (and its console state), and gets it into the world if it's local.
-DRESULT sm_ConnectClientToWorld(CServerMgr *pMgr, Client *pClient)
+static DRESULT sm_ConnectClientToWorld(CServerMgr *pMgr, Client *pClient)
 {
 	CPacketRef cPacket;
     HHASHITERATOR hIterator;
@@ -907,7 +907,7 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pMgr, Client *pClient)
 }
 
 
-void sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient)
+static void sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient)
 {
     CPacketRef cPacket;
 
@@ -951,7 +951,7 @@ void sm_UpdateClientState(CServerMgr *pServerMgr, Client *pClient)
 }
 
 
-void sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient)
+static void sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient)
 {
 	fts_Update(pClient->m_hFTServ, pServerMgr->m_TrueFrameTime);
 }
@@ -1049,7 +1049,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, DDWORD 
 
 
 // Should the clients be told about this object (now)?
-inline BOOL ShouldSendToClients(DObject *pObj)
+static inline BOOL ShouldSendToClients(DObject *pObj)
 {
     // Invisible objects aren't sent, and a normal object only if it has a special effect message.
     if(!(pObj->m_Flags & FLAG_FORCECLIENTUPDATE))

@@ -27,7 +27,7 @@ struct RayStack
     DVector m_Point2;
 };
 
-inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
+static inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
 {
     DPlane edgePlane;
     float edgeDot;

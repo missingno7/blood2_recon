@@ -286,9 +286,9 @@ void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo
 	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
 
 // Forward declarations for the box and stair helpers called below.
-inline void SetupBoxMinMax(DVector *pMin, DVector *pMax);
-inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist);
-inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist);
+static inline void SetupBoxMinMax(DVector *pMin, DVector *pMax);
+static inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist);
+static inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist);
 static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo);
 
 // Sets up the box around the whole movement: its min and max, the sphere around it, the points
@@ -374,7 +374,7 @@ BOOL SetupBox()
 
 // Moves the end of the movement back to the front side of the plane the box went into.  A plane that
 // faces up (normal.y > 0.01) is remembered as the standing node, the most upright one winning.
-inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
+static inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP)
 {
 	if (pRoot->m_pPlane->m_Normal.y > 0.01f)
 	{
@@ -401,7 +401,7 @@ inline BOOL MoveToFrontside(Node *pRoot, CollideInfo *pInfo, ClassifyPoints *pCP
 }
 
 // Sets up the points of the top and bottom faces of the box and the box planes' distances.
-inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
+static inline void SetupBoxMinMax(DVector *pMin, DVector *pMax)
 {
 	VEC_SET(g_MovePoints[0][0], pMin->x, pMax->y, pMin->z);
 	VEC_SET(g_MovePoints[0][1], pMin->x, pMax->y, pMax->z);
@@ -677,7 +677,7 @@ static BOOL SimpleBoxBSPIntersect(Node *pRoot, PhysicsSphere *pSphere)
 }
 
 // Pushes the end of the movement away from the plane and adds the plane to the pushaway planes.
-inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
+static inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
 {
 	int i;
 	DVector move;
@@ -710,7 +710,7 @@ inline void AddAndPushAway(DPlane *pPlane, DPlane *pID, float dist)
 
 // Moves the end of the movement back along the movement to the plane and adds the plane to the
 // pushaway planes.
-inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
+static inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
 {
 	int i;
 	DVector v;
@@ -748,7 +748,7 @@ inline void AddAndMoveBack(DPlane *pPlane, DPlane *pID, float dist)
 // Stair stepping.
 // ------------------------------------------------------------------ //
 
-inline void DoStairStep(CollideInfo *pInfo)
+static inline void DoStairStep(CollideInfo *pInfo)
 {
 	DVector min, max;
 

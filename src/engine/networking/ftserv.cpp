@@ -164,13 +164,13 @@ static void fts_MaybeSendDataBlock(FTServ_t *pServ)
 }
 
 
-inline int fts_FileDescLen(FTFile_t *pFile)
+static inline int fts_FileDescLen(FTFile_t *pFile)
 {
 	return sizeof(D_WORD) + sizeof(DDWORD) + strlen(pFile->m_Filename);
 }
 
 
-inline void fts_WriteFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket)
+static inline void fts_WriteFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket)
 {
 	pPacket->SetPacketID(STC_FILEDESC);
 	pPacket->WriteWord((D_WORD)pFile->m_FileID);
@@ -179,7 +179,7 @@ inline void fts_WriteFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket
 }
 
 
-inline void fts_SendFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket)
+static inline void fts_SendFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket)
 {
 	fts_WriteFileDesc(pServ, pFile, pPacket);
 	pServ->m_InitStruct.m_pNetMgr->SendPacket(pPacket, pServ->m_InitStruct.m_ConnID, MESSAGE_GUARANTEED);

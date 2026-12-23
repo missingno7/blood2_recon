@@ -10,12 +10,12 @@
 #include "de_world_lt1.h"
 #include "visit_pvs.h"
 
-VisitPVSRequest *g_pVisitPVSRequest = NULL;
-DDWORD g_TraverseBit = 0;
-BYTE *g_TraverseData = NULL;
-DObject **g_pMaxStackPos = NULL;
+BYTE *g_TraverseData;
+DDWORD g_TraverseBit;
+VisitPVSRequest *g_pVisitPVSRequest;
+DObject **g_pMaxStackPos;
 
-static inline BYTE ReadTraverseBit()
+inline BYTE ReadTraverseBit()
 {
     BYTE bit;
     bit = g_TraverseData[g_TraverseBit >> 3] & (1 << (g_TraverseBit & 7));
@@ -24,7 +24,7 @@ static inline BYTE ReadTraverseBit()
 }
 
 // Selects the objects that reach behind the plane. With bAppend the new list starts behind the old one, which stays valid.
-static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
+inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
 {
     DObject **pOut;
     float distance;
@@ -52,7 +52,7 @@ static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, i
 }
 
 // Selects the objects that reach in front of the plane.
-static inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut)
+inline DObject **GetFrontsideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut)
 {
     DObject **pOut;
     float distance;

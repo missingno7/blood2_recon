@@ -344,6 +344,7 @@ drawworldmodel.obj	?r_DrawWorldModelList@@YAXPAVDLink@@W4WorldDrawMode@@@Z	0x32d
 drawworldmodel.obj	?r_GetPolyVertices@@YAXPAUWorldPoly_t@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?r_RecurseAndDrawWM@@YAXPAUNode_t@@K@Z	0x337a0	6512	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?r_SetTexture@@YAHPAUSharedTexture@@K@Z	0xae40	176	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
+intersect_line.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	src/engine/world/intersect_line.cpp
 intersect_line.obj	??0DPlane_t@@QAE@XZ	0xc380	16	EXACT_MATCH	src/engine/world/intersect_line.cpp
 intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0xc390	704	EXACT_MATCH	src/engine/world/intersect_line.cpp
 lm_dualpass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp

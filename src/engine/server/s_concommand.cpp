@@ -200,7 +200,7 @@ static BOOL _FindClassInList(char *pClassName, char classNames[500][50], int nCl
 	return FALSE;
 }
 
-static void con_DisableWMPhysics(int argc, char **argv)
+void con_DisableWMPhysics(int argc, char **argv)
 {
 	DLink *pCur, *pListHead;
 	DObject *pObj;
@@ -217,7 +217,7 @@ void con_ExhaustMemory(int argc, char **argv)
 {
 }
 
-static void con_SpawnObject(int argc, char **argv)
+void con_SpawnObject(int argc, char **argv)
 {
 	HCLASS hClass;
 	LPBASECLASS pRet;

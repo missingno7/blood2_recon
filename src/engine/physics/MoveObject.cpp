@@ -98,24 +98,24 @@ inline BOOL IsServerObject(DObject *pObj)		{return pObj->sd != NULL;}
 
 inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, DObject *pObj,
 	DVector &P0, DVector &P1, BOOL bSlide, BOOL bNotify);
-BOOL DoBoxesIntersect(DVector &min1, DVector &max1, DVector &min2, DVector &max2, float fTolerance);
+static BOOL DoBoxesIntersect(DVector &min1, DVector &max1, DVector &min2, DVector &max2, float fTolerance);
 inline BOOL DoObjectsIntersect(DObject *pObj1, DObject *pObj2,
 	DVector *pObj1MinBox, DVector *pObj1MaxBox, DVector *pObj2MinBox, DVector *pObj2MaxBox,
 	float boxTolerance, BOOL *bWorldModel);
-void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPos);
-inline void GetMovementBox(DVector *pvMoveMin, DVector *pvMoveMax, DVector *pvDeltaPos, DVector *pMinBox, DVector *pMaxBox);
-inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj);
-inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObject *pObj2);
-inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos, BOOL bNotify, BOOL &bCollision);
-inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos);
+static void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPos);
+static inline void GetMovementBox(DVector *pvMoveMin, DVector *pvMoveMax, DVector *pvDeltaPos, DVector *pMinBox, DVector *pMaxBox);
+static inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj);
+static inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObject *pObj2);
+static inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos, BOOL bNotify, BOOL &bCollision);
+static inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos);
 void GetSmallestPushaway(DVector &moverMin, DVector &moverMax, DVector &blockerMin, DVector &blockerMax,
 	DVector &pushAmount, int &pushPlane);
-inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj);
-inline BOOL IsWorldModel(DObject *pObj1, DObject *pObj2);
-void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList, int &nObjects);
+static inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj);
+static inline BOOL IsWorldModel(DObject *pObj1, DObject *pObj2);
+static void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList, int &nObjects);
 void GrowDim(MoveState *pState, int nDim, float &newDim);
-void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj);
-void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode);
+static void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj);
+static void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode);
 
 
 DDWORD g_MoveObjectTicks;		// Server.dll 0x4f050 (A)
@@ -196,7 +196,7 @@ void RetransformWorldModel(WorldModelInstance_t *pWorldModel)
 }
 
 
-inline void SetObjectBoundingBox(DObject *pObj, BOOL bTransformWorldModel)
+static inline void SetObjectBoundingBox(DObject *pObj, BOOL bTransformWorldModel)
 {
 	VEC_SUB(pObj->m_MinBox, pObj->m_Pos, pObj->m_Dims);
 	VEC_ADD(pObj->m_MaxBox, pObj->m_Pos, pObj->m_Dims);
@@ -519,7 +519,7 @@ inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, DObject 
 
 //---------------------------------------------------------------------------//
 // Do these boxes intersect to within the provided tolerance?
-BOOL DoBoxesIntersect(DVector &min1, DVector &max1, DVector &min2, DVector &max2, float fTolerance)
+static BOOL DoBoxesIntersect(DVector &min1, DVector &max1, DVector &min2, DVector &max2, float fTolerance)
 {
 	if(	min1.x - max2.x >= -fTolerance || max1.x - min2.x <= fTolerance ||
 	min1.y - max2.y >= -fTolerance || max1.y - min2.y <= fTolerance ||
@@ -583,7 +583,7 @@ inline BOOL DoObjectsIntersect(DObject *pObj1, DObject *pObj2,
 
 
 // Collides the moving object with the objects along its movement.
-void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPos)
+static void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPos)
 {
 	DObject *objectList[MAX_FOUND_OBJECTS];
 	DObject **pObjects;
@@ -635,7 +635,7 @@ void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPo
 }
 
 
-inline void GetMovementBox(DVector *pvMoveMin, DVector *pvMoveMax, DVector *pvDeltaPos, DVector *pMinBox, DVector *pMaxBox)
+static inline void GetMovementBox(DVector *pvMoveMin, DVector *pvMoveMax, DVector *pvDeltaPos, DVector *pMinBox, DVector *pMaxBox)
 {
 	VEC_COPY(*pvMoveMin, *pMinBox);
 	VEC_COPY(*pvMoveMax, *pMaxBox);
@@ -668,7 +668,7 @@ inline void GetMovementBox(DVector *pvMoveMin, DVector *pvMoveMax, DVector *pvDe
 
 
 // Collides the mover with one object.  Returns TRUE if the mover was stopped.
-inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj)
+static inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj)
 {
 	BOOL bWorldModel, bCollision, bRet, bPushAway;
 
@@ -721,7 +721,7 @@ inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj)
 
 
 // Process a non-solid collision.
-inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObject *pObj2)
+static inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObject *pObj2)
 {
 	DVector zeroVec;
 	CollisionInfo *pInfo;
@@ -749,7 +749,7 @@ inline void DoNonsolidCollision(SMoveAbstract *pAbstract, DObject *pObj1, DObjec
 }
 
 
-inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos, BOOL bNotify, BOOL &bCollision)
+static inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos, BOOL bNotify, BOOL &bCollision)
 {
 	DVector pos1, pos2, vecTo, vDir;
 	BOOL bWorldModel;
@@ -903,7 +903,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 }
 
 
-inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos)
+static inline BOOL DoSolidBBoxCollision(MoveState *pState, DObject *pTestObj, DVector &startPos, DVector &destPos)
 {
 	DVector pushAmount, pushDest, delta, normal;
 	MoveState moveState;
@@ -1053,7 +1053,7 @@ void GetSmallestPushaway(DVector &moverMin, DVector &moverMax, DVector &blockerM
 
 
 // Finds the first place along the movement where the mover hits the test object.
-inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
+static inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 {
 	float t1, t2, tClosest, tFarthest;
 	int i, nIterations;
@@ -1226,7 +1226,7 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 
 
 // Is either of them a WorldModel that uses full (BSP) physics?
-inline BOOL IsWorldModel(DObject *pObj1, DObject *pObj2)
+static inline BOOL IsWorldModel(DObject *pObj1, DObject *pObj2)
 {
 	if(pObj1->HasWorldModel() && !(pObj1->m_Flags & FLAG_BOXPHYSICS))
 		return TRUE;
@@ -1239,7 +1239,7 @@ inline BOOL IsWorldModel(DObject *pObj1, DObject *pObj2)
 
 
 // Finds the objects whose boxes touch the movement box.
-void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList, int &nObjects)
+static void FindObjectsInMovement(MoveState *pState, FastNode_t *pNode, DObject **pList, int &nObjects)
 {
 	FastNode_t *nodeStack[1000];
 	FastNode_t **pStackPos;
@@ -1562,7 +1562,7 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 }
 
 
-void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
+static void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 {
 	WorldData *pWorldData;
 	DVector pos1, pos2;
@@ -1649,7 +1649,7 @@ void MaybeCollideWorldModel(MoveState *pState, DObject *pTestObj)
 
 
 // Walks the FastNode tree with the WorldModel's bounding sphere (m_Pos, m_Radius) and collides the objects it touches.
-void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
+static void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 {
 	DObject *objList[MAX_WM_OBJECTS];
 	int nObjects, i;
