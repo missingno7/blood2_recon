@@ -147,10 +147,21 @@ public:
 #ifdef __LT1_PACKET_MEMBERS__
     void    ResetReadData()         { m_ReadWritePos = m_ExtraHeaderBytes; }
     void    ResetLen()              { m_Len = 1; }
-    void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
 #endif
+
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__PACKET_ACCESSORS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     void    WriteByte(DBYTE val)    {WriteType(val);}
+#endif
+
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__PACKET_ACCESSORS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
+    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
+    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
+    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
+    float   ReadFloat()             {return ReadType((float)0);}
+#endif
+
+#ifdef __LT1_PACKET_MEMBERS__
+    void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
 #endif
 #if defined(__LT1_PACKET_MEMBERS__) || defined(__SERVERMGR_IMPL__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
     // OURS: Shogo Mac sm_SetPortalFlags calls WriteWord (0x258b4) and WriteByte (0x258c8).
@@ -237,13 +248,6 @@ public:
 
 		return 0;
 	}
-
-#if defined(__LT1_PACKET_MEMBERS__) || defined(__PACKET_ACCESSORS__) || defined(__LMESSAGE_PACKET_ACCESSORS__)
-    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
-    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
-    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
-    float   ReadFloat()             {return ReadType((float)0);}
-#endif
 
 public:
 	LMessageImpl	m_Message;		// 0x08

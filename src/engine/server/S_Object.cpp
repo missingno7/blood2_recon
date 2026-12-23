@@ -191,22 +191,6 @@ static inline void UpdateObject(CServerMgr *pServerMgr, DObject *pObj)
 }
 
 
-// Updates the model's animation.
-static inline void UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj)
-	{
-	DDWORD nFrameTimeMS;
-	AnimTracker *pTracker;
-
-	nFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);
-	if(pObj->m_ObjectType == OT_MODEL)
-	{
-		pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
-				pTracker->m_StringKeyCallback = ServerStringKeyCallback;
-				trk_Update(pTracker, nFrameTimeMS);
-	}
-}
-
-
 // Updates the object (called once per frame): its models, the update countdown and its physics.
 void FullObjectUpdate(CServerMgr *pServerMgr, DObject *pObj)
 {
@@ -295,6 +279,22 @@ BOOL GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *
 	}
 
 	return bMoved;
+}
+
+
+// Updates the model's animation.
+static inline void UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj)
+	{
+	DDWORD nFrameTimeMS;
+	AnimTracker *pTracker;
+
+	nFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);
+	if(pObj->m_ObjectType == OT_MODEL)
+	{
+		pTracker = &((ModelInstance*)pObj)->m_AnimTracker;
+				pTracker->m_StringKeyCallback = ServerStringKeyCallback;
+				trk_Update(pTracker, nFrameTimeMS);
+	}
 }
 
 

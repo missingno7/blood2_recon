@@ -8,6 +8,7 @@
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
 // OURS: include order and GetLMessage call sites.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
+#include "debug_output.h"
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 // OURS: the original include for the platform render API is unknown.
@@ -49,186 +50,6 @@ void	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0
 int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 (conparse.cpp)
 void	cis_Init(ClientDE *pClientDE);			// Client.exe 0xb7e0 (clientde_impl_sys)
 void	cis_Term();								// Client.exe 0xdab0 (clientde_impl_sys)
-
-// Slot functions (types of the released client_de.h ClientDE members).
-DRESULT	ci_StartGame(StartGameRequest *pRequest);
-DRESULT	ci_GetGameMode(int *mode);
-DRESULT	ci_GetLocalClientID(DDWORD *pID);
-DBOOL	ci_IsConnected();
-void		ci_Disconnect();
-void		ci_Shutdown();
-void		ci_ShutdownWithMessage(char *pMsg, ...);
-DRESULT	ci_FlipScreen(DDWORD flags);
-DRESULT	ci_ClearScreen(DRect *pClearRect, DDWORD flags);
-DRESULT	ci_Start3D();
-DRESULT	ci_RenderCamera(HLOCALOBJ hCamera);
-DRESULT	ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);
-DRESULT	ci_StartOptimized2D();
-DRESULT	ci_EndOptimized2D();
-DRESULT	ci_End3D();
-FileEntry*	ci_GetFileList(char *pDirName);
-DRESULT	ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
-DRESULT	ci_ReadConfigFile(char *pFilename);
-DRESULT	ci_WriteConfigFile(char *pFilename);
-void	ci_GetAxisOffsets(DFLOAT *offsets);
-void		ci_PlayJoystickEffect(char *pEffectName, float x, float y);
-DBOOL	ci_InitMusic(char *szMusicDLL);
-DBOOL	ci_SetMusicDirectory(char *szMusicDirectory);
-DBOOL	ci_InitInstruments(char *szDLSFile, char *szStyleFile);
-DBOOL	ci_LoadSong(char *szSong);
-void		ci_DestroyAllSongs();
-DBOOL	ci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags);
-void	ci_StopMusic(DDWORD dwBoundaryFlags);
-DBOOL	ci_PauseMusic();
-DBOOL	ci_ResumeMusic();
-DBOOL	ci_AddSongToPlayList(char *szPlayList, char *szSong);
-void		ci_DeletePlayList(char *szPlayList);
-DBOOL	ci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags);
-DBOOL	ci_PlayMotif(char *szMotif, DBOOL bLoop);
-void		ci_StopMotif(char *szMotif);
-short		ci_GetMusicVolume();
-void		ci_SetMusicVolume(short wVolume);
-DRESULT	ci_InitSound(InitSoundInfo *pSoundInfo);
-DRESULT	ci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL bVerify);
-void		ci_ReleaseSound3DProviderList(Sound3DProvider *pSound3DProviderList);
-unsigned short	ci_GetSoundVolume();
-void		ci_SetSoundVolume(unsigned short nVolume);
-DRESULT	ci_SetReverbProperties(ReverbProperties *pReverbProperties);
-DRESULT	ci_GetReverbProperties(ReverbProperties *pReverbProperties);
-DRESULT	ci_PlaySound(PlaySoundInfo *pPlaySoundInfo);
-DRESULT	ci_SetSoundPosition(HSOUNDDE hSound, DVector *pPos);
-DRESULT	ci_GetSoundPosition(HSOUNDDE hSound, DVector *pPos);
-void		ci_PauseSounds();
-void		ci_ResumeSounds();
-DRESULT	ci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);
-DBOOL	ci_IsDone(HSOUNDDE pSoundHandle);
-void	ci_KillSound(HSOUNDDE pSoundHandle);
-void	ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot);
-DRESULT	ci_StartVideo(char *pFilename, DDWORD flags);
-DRESULT	ci_StopVideo();
-DRESULT	ci_UpdateVideo();
-DRESULT	ci_IsVideoPlaying();
-HSTRING	ci_FormatString(int messageCode, ...);
-HSTRING	ci_CopyString(HSTRING hString);
-HSTRING	ci_CreateString(char *pString);
-void		ic_FreeString(HSTRING hString);
-DBOOL	ci_CompareStrings(HSTRING hString1, HSTRING hString2);
-DBOOL	ci_CompareStringsUpper(HSTRING hString1, HSTRING hString2);
-char*	ci_GetStringData(HSTRING hString);
-DBOOL	ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);
-DBOOL	ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);
-DRESULT	ci_FindObjectsInSphere(DVector *pCenter, float radius, HLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound);
-DRESULT	ci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);
-DRESULT	ci_UnregisterConsoleProgram(char *pName);
-HCONSOLEVAR	ci_GetConsoleVar(char *pName);
-float	ci_GetVarValueFloat(HCONSOLEVAR hVar);
-char*	ci_GetVarValueString(HCONSOLEVAR hVar);
-DDWORD	ic_EndCounter(struct DCounter_t *pCounter);
-DRESULT	ci_SetGlobalPanTexture(DDWORD index, char *pFilename);
-DRESULT	ci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale);
-DRESULT	ci_AddSurfaceEffect(SurfaceEffectDesc *pDesc);
-void	ci_SetInputState(DBOOL bOn);
-DRESULT	ci_ClearInput();
-DeviceBinding*	ci_GetDeviceBindings(DDWORD nDevice);
-void	ci_FreeDeviceBindings(DeviceBinding* pBindings);
-DRESULT	ci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize);
-DRESULT	ci_TrackDevice(DeviceInput* pInputArray, DDWORD* pnInOut);
-DRESULT	ci_EndDeviceTrack();
-DeviceObject*	ci_GetDeviceObjects(DDWORD nDeviceFlags);
-void	ci_FreeDeviceObjects(DeviceObject* pList);
-DRESULT	ci_GetDeviceName(DDWORD nDeviceType, char* pStrBuffer, DDWORD nBufferSize);
-DRESULT	ci_IsDeviceEnabled(char* strDeviceName, DBOOL* pIsEnabled);
-DRESULT	ci_EnableDevice(char* strDeviceName);
-float	ci_GetTime();
-float	ci_GetFrameTime();
-float		ci_GetGameTime();
-float		ci_GetGameFrameTime();
-static void ci_CPrint(char *pMsg, ...);
-void	DebugOut(char *pMsg, ...);			// (S) Shogo name, as serverde_impl.cpp (one function for both tables)
-DBOOL	ci_IsCommandOn(int commandNum);
-void		ci_RunConsoleString(char *pString);
-LPCLIENTSHELLDE	ci_GetClientShell();
-HLOCALOBJ	ci_GetClientObject();
-void	ci_GetGlobalLightScale(DVector *pScale);
-void	ci_SetGlobalLightScale(DVector *pScale);
-void	ci_OffsetGlobalLightScale(DVector *pOffset);
-HLOCALOBJ	ci_CreateObject(ObjectCreateStruct *pStruct);
-DRESULT	ci_DeleteObject(HLOCALOBJ hObj);
-DRESULT	ci_GetAttachments(HLOCALOBJ hObj, HLOCALOBJ *inList, DDWORD inListSize, DDWORD *outListSize, DDWORD *outNumAttachments);
-DRESULT	ci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale);
-DRESULT	ci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale);
-void	ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos);
-void	ci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos);
-void	ci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);
-void	ci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);
-void	ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation);
-void		ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a);
-void		ci_SetObjectColor(HLOCALOBJ hObject, float r, float g, float b, float a);
-DDWORD	ci_GetObjectFlags(HLOCALOBJ hObj);
-void	ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags);
-DRESULT	ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags);
-DRESULT	ci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags);
-DDWORD	ci_GetObjectClientFlags(HLOCALOBJ hObj);
-void	ci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags);
-void*		ci_GetObjectUserData(HLOCALOBJ hObj);
-void		ci_SetObjectUserData(HLOCALOBJ hObj, void *pData);
-DDWORD	ci_GetObjectType(HLOCALOBJ hObj);
-DRESULT	ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut);
-void		ci_GetCameraFOV(HLOCALOBJ hObj, float *pX, float *pY);
-void		ci_SetCameraFOV(HLOCALOBJ hObj, float fovX, float fovY);
-void	ci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom);
-void	ci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom);
-DBOOL	ci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);
-DBOOL	ci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);
-DRESULT	ci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius);
-DRESULT	ci_SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float b);
-void	ci_AddParticles(HLOCALOBJ hObj, DDWORD nParticles, DVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity, DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);
-DBOOL	ci_GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle **pTail);
-void	ci_GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);
-void	ci_SetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);
-void	ci_RemoveParticle(HLOCALOBJ hSystem, DEParticle *pParticle);
-DRESULT	ci_OptimizeParticles(HLOCALOBJ hSystem);
-HDELINE	linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev);
-void	linesystem_GetLineInfo(HDELINE hLine, DELine *pLine);
-void	linesystem_SetLineInfo(HDELINE hLine, DELine *pLine);
-HDELINE	linesystem_AddLine(HLOCALOBJ hObj, DELine *pLine);
-void	linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);
-DBOOL	ci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfTrianges);
-DRESULT	ci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename);
-DRESULT	ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename);
-DRESULT	ci_GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *yPan, float *xScale, float *yScale);
-DRESULT	ci_SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yPan, float xScale, float yScale);
-DRESULT	ci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD *pHeight, PGColor **pColorTable);
-DRESULT	ci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale);
-void		ci_GetLightColor(HLOCALOBJ hObj, float *r, float *g, float *b);
-void		ci_SetLightColor(HLOCALOBJ hObj, float r, float g, float b);
-float		ci_GetLightRadius(HLOCALOBJ hObj);
-void		ci_SetLightRadius(HLOCALOBJ hObj, float radius);
-DBOOL	ci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode);
-DDWORD	ci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize);
-DRESULT	ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly);
-DDWORD	ci_GetModelAnimation(HLOCALOBJ hObj);
-void	ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);
-DRESULT	ci_ResetModelAnimation(HLOCALOBJ hObj);
-DDWORD	ci_GetModelPlaybackState(HLOCALOBJ hObj);
-DBOOL	ci_GetModelLooping(HLOCALOBJ hObj);
-void	ci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop);
-int			ci_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
-DBOOL	ci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax);
-DRESULT	ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide);
-DRESULT	ci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex);
-DRESULT	ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
-DRESULT	ci_SetModelHook(ModelHookFn fn, void *pUser);
-DRESULT	ci_InitNetworking(char *pDriver, DDWORD dwFlags);
-DRESULT	ci_GetServiceList(NetService* &pListHead);
-DRESULT	ci_FreeServiceList(NetService *pListHead);
-DRESULT	ci_SelectService(HNETSERVICE hNetService);
-DRESULT	ci_GetSessionList(NetSession* &pListHead, char *pInfo);
-DRESULT	ci_FreeSessionList(NetSession *pListHead);
-DRESULT	ci_GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData);
-DRESULT	ci_IsLobbyLaunched(char* sDriver);
-DRESULT	ci_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize);
-
 
 // ------------------------------------------------------------------------ //
 // Client.exe 0x49c0-0x4c3c contains ci_IntersectSegment and the tick counters.
@@ -361,78 +182,20 @@ struct LightTable_t
 	DVector		m_LookupStart;		// +0x3c
 };
 
-struct Surface						// (A) name: the internal surface behind SurfaceData
-{
-	DVector		O, P, Q;
-	DVector		m_LightmapP, m_LightmapQ;
-	DVector		m_Unknown3C;
-	SharedTexture	*m_pTexture;
-	DPlane		*m_pPlane;
-	DDWORD		m_Flags;			// +0x50 SURF_ [ci_SetPolyHideStatus]
-	D_WORD		m_TextureFlags;		// +0x54 [GetPolyTextureFlags]
-	D_WORD		m_iTexture;
-	D_WORD		m_iFirstPoly;		// +0x58 [ci_GetSurfaceBounds]
-	DBYTE		m_bNoFastNodes;
-	DBYTE		m_Unknown5B;
-};
+typedef struct SharedTexture_t SharedTexture_t;
+#include "world_surface.h"
+#include "world_poly.h"
+
 #define SURF_INVISIBLE		(1<<2)
-
-struct SPolyVertex					// (A) name, 0x18 bytes
-{
-	DVector		*m_pPoint;
-	float		m_U, m_V, m_LMU, m_LMV;
-	DBYTE		m_Color[3];
-	DBYTE		m_FogVal;
-};
-
-struct WorldPoly					// (A) name
-{
-	DVector		m_Center;
-	float		m_Radius;
-	Surface		*m_pSurface;		// +0x10
-	DDWORD		m_Unknown14;
-	void		*m_pLightLinks;
-	DDWORD		m_Unknown1C;
-	DVector		m_LMVec;
-	void		*m_pLightmapPage;
-	DBYTE		m_LMX, m_LMY, m_LMWidth, m_LMHeight;
-	DBYTE		*m_pLightmap;
-	D_WORD		m_iNextPoly;	// +0x38
-	D_WORD		m_FrameCode;
-	DDWORD	m_LightmapProcessed;
-	D_WORD		m_nVertices;		// +0x40
-	D_WORD		m_nExtraVertices;
-	SPolyVertex	m_Vertices[3];		// +0x44
-};
 
 struct WorldPolyRef					// OURS: BSP node view used to resolve an HPOLY
 {
 	DDWORD		m_Flags;
-	WorldPoly	*m_pPoly;			// +0x04
+	WorldPoly_t	*m_pPoly;			// +0x04
 	BYTE		m_Unk_08[0x34 - 8];
 };
 
-// The BSP nodes (as serverde_impl.cpp / s_client.cpp).
-struct Node_t
-{
-    DDWORD          m_Flags;            // +0x00 (8 after loading)
-    WorldPoly       *m_pPoly;           // +0x04
-    DPlane          *m_pPlane;          // +0x08
-    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
-    D_WORD          m_Unknown0E;
-    void            *m_pLeaf;           // +0x10 Leaf_t
-    struct WorldBsp_t *m_pWorldBsp;     // +0x14
-    DVector         m_Center;           // +0x18
-    float           m_Radius;           // +0x24
-    struct FastNode_t *m_pFastNode;     // +0x28
-    struct Node_t   *m_Sides[2];        // +0x2c
-};
-struct FastNode_t
-{
-    DLink           m_Objects;          // +0x00
-    struct Node_t   *m_pNode;           // +0x0c
-    struct FastNode_t *m_Sides[2];      // +0x10
-};
+#include "world_node.h"
 
 struct CIWorldBsp
 {
@@ -444,18 +207,18 @@ struct CIWorldBsp
 	DDWORD		m_nNodes;		// +0x14
 	FastNode_t	*m_FastNodes;
 	DDWORD		m_nFastNodes;
-	Surface		*m_Surfaces;
+	Surface_t	*m_Surfaces;
 	DDWORD		m_nSurfaces;
 	void		*m_LeafLists;
 	DDWORD		m_nLeafLists;
 	void		*m_Leafs;
 	DDWORD		m_nLeafs;
-	WorldPoly	**m_LeafPolies;
+	WorldPoly_t	**m_LeafPolies;
 	DDWORD		m_nLeafPolies;
 	DDWORD		m_LeafListDataSize;
 	Node_t		*m_RootNode;		// +0x44
 	FastNode_t	*m_FastRoot;		// +0x48
-	WorldPoly	**m_Polies;			// +0x4c
+	WorldPoly_t	**m_Polies;			// +0x4c
 	DDWORD		m_nPolies;			// +0x50
 };
 
@@ -500,6 +263,94 @@ DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pRef);			// 0x48b0 (S)
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
 
+// Shogo Linux names w_DoLightLookup (Client.exe 0x5650). It interpolates
+// each layer along Y and X before combining them along Z.
+inline void w_DoLightLookup(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
+{
+    DVector fSamplePt, inv, result;
+    int grid[3];
+    DVector samples[8], ySamples[2], xySamples[2];
+
+    VEC_SUB(fSamplePt, *pPos, pTable->m_LookupStart);
+    VEC_MUL(fSamplePt, fSamplePt, pTable->m_InvBlockSize);
+
+    grid[0] = (int)fSamplePt.x;
+    grid[1] = (int)fSamplePt.y;
+    grid[2] = (int)fSamplePt.z;
+
+    if(grid[0] < 0)
+        grid[0] = 0;
+    else if(grid[0] > pTable->m_DimsMinus1[0])
+        grid[0] = pTable->m_DimsMinus1[0];
+
+    if(grid[1] < 0)
+        grid[1] = 0;
+    else if(grid[1] > pTable->m_DimsMinus1[1])
+        grid[1] = pTable->m_DimsMinus1[1];
+
+    if(grid[2] < 0)
+        grid[2] = 0;
+    else if(grid[2] > pTable->m_DimsMinus1[2])
+        grid[2] = pTable->m_DimsMinus1[2];
+
+    fSamplePt.x -= (float)floor(fSamplePt.x);
+    fSamplePt.y -= (float)floor(fSamplePt.y);
+    fSamplePt.z -= (float)floor(fSamplePt.z);
+
+    inv.x = 1.0f - fSamplePt.x;
+    inv.y = 1.0f - fSamplePt.y;
+    inv.z = 1.0f - fSamplePt.z;
+
+    DRGBColor *pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_Dims[0] + grid[2]*pTable->m_XSizeTimesYSize];
+    samples[0].x = pBase[pTable->m_Dims[0]].r;
+    samples[0].y = pBase[pTable->m_Dims[0]].g;
+    samples[0].z = pBase[pTable->m_Dims[0]].b;
+    samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[2].x = pBase[0].r;
+    samples[2].y = pBase[0].g;
+    samples[2].z = pBase[0].b;
+    samples[3].x = pBase[1].r;
+    samples[3].y = pBase[1].g;
+    samples[3].z = pBase[1].b;
+
+    pBase += pTable->m_XSizeTimesYSize;
+    samples[4].x = pBase[pTable->m_Dims[0]].r;
+    samples[4].y = pBase[pTable->m_Dims[0]].g;
+    samples[4].z = pBase[pTable->m_Dims[0]].b;
+    samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[6].x = pBase[0].r;
+    samples[6].y = pBase[0].g;
+    samples[6].z = pBase[0].b;
+    samples[7].x = pBase[1].r;
+    samples[7].y = pBase[1].g;
+    samples[7].z = pBase[1].b;
+
+    VEC_MULSCALAR(ySamples[0], samples[2], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[0], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[3], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[1], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[0], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[0], xySamples[0], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(ySamples[0], samples[6], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[4], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[7], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[5], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[1], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[1], xySamples[1], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(result, xySamples[0], inv.z);
+    VEC_ADDSCALED(result, result, xySamples[1], fSamplePt.z);
+
+    pRGB->r = (DBYTE)result.x;
+    pRGB->g = (DBYTE)result.y;
+    pRGB->b = (DBYTE)result.z;
+}
+
 // Eng_CPhysicsLT (vtable Client.exe 0x7f3c0, 12 bytes).
 class Eng_CPhysicsLT : public CPhysicsLT
 {
@@ -543,7 +394,7 @@ public:
 class ClientCommonLT : public SharedCommonLT
 {
 public:
-					ClientCommonLT(CClientMgr *pClientMgr)	{m_pClientMgr = pClientMgr;}
+    ClientCommonLT(CClientMgr *pClientMgr);
 
 	virtual DRESULT	GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
 	virtual DRESULT	GetPointStatus(DVector *pPoint);
@@ -557,24 +408,9 @@ public:
 class LTClientDE : public ClientDE
 {
 public:
-	// Inline (Client.exe expands it into CreateLTClientDE).
-	static ClientDE*		CreateLTClientDE(CClientMgr *pClientMgr)
-	{
-		LTClientDE *pRet;
+    static ClientDE* CreateLTClientDE(CClientMgr *pClientMgr);
 
-		pRet = new LTClientDE;
-		ci_Init(pRet);
-		pRet->m_pClientMgr = pClientMgr;
-		pRet->m_pCommonLT = new ClientCommonLT(pClientMgr);
-		pRet->m_pPhysicsLT = new Eng_CPhysicsLT(pClientMgr);
-		return pRet;
-	}
-
-	virtual					~LTClientDE()
-{
-		delete m_pCommonLT;
-		delete m_pPhysicsLT;
-	}
+    virtual ~LTClientDE();
 
 	virtual HMESSAGEWRITE	StartHMessageWrite();
 
@@ -783,7 +619,7 @@ DRESULT Eng_CPhysicsLT::RotatePushObjects(HOBJECT hToMove, DRotation &newRot,
 // ------------------------------------------------------------------------ //
 
 // The high word identifies the world model (0xFFFF for the main BSP). The low word indexes its node list.
-inline WorldPoly* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
+inline WorldPoly_t* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
 {
 	CIMainWorld *pWorld;
 	CIWorldBsp *pBsp;
@@ -812,7 +648,7 @@ inline WorldPoly* cm_GetPolyFromHPoly(CClientMgr *pClientMgr, HPOLY hPoly)
 
 DRESULT ClientCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 {
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 
 	if(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)
 	{
@@ -842,94 +678,6 @@ DRESULT ClientCommonLT::GetPointStatus(DVector *pPoint)
 		DE_INSIDE : DE_OUTSIDE;
 	}
 
-// Shogo Linux names w_DoLightLookup (Client.exe 0x5650). It interpolates
-// each layer along Y and X before combining them along Z.
-inline void w_DoLightLookup(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
-{
-    DRGBColor *pBase;
-    DVector fSamplePt, inv, result;
-    int grid[3];
-    DVector samples[8], ySamples[2], xySamples[2];
-
-    VEC_SUB(fSamplePt, *pPos, pTable->m_LookupStart);
-    VEC_MUL(fSamplePt, fSamplePt, pTable->m_InvBlockSize);
-
-    grid[0] = (int)fSamplePt.x;
-    grid[1] = (int)fSamplePt.y;
-    grid[2] = (int)fSamplePt.z;
-
-    if(grid[0] < 0)
-        grid[0] = 0;
-    else if(grid[0] > pTable->m_DimsMinus1[0])
-        grid[0] = pTable->m_DimsMinus1[0];
-
-    if(grid[1] < 0)
-        grid[1] = 0;
-    else if(grid[1] > pTable->m_DimsMinus1[1])
-        grid[1] = pTable->m_DimsMinus1[1];
-
-    if(grid[2] < 0)
-        grid[2] = 0;
-    else if(grid[2] > pTable->m_DimsMinus1[2])
-        grid[2] = pTable->m_DimsMinus1[2];
-
-    fSamplePt.x -= (float)floor(fSamplePt.x);
-    fSamplePt.y -= (float)floor(fSamplePt.y);
-    fSamplePt.z -= (float)floor(fSamplePt.z);
-
-    inv.x = 1.0f - fSamplePt.x;
-    inv.y = 1.0f - fSamplePt.y;
-    inv.z = 1.0f - fSamplePt.z;
-
-    pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_Dims[0] + grid[2]*pTable->m_XSizeTimesYSize];
-    samples[0].x = pBase[pTable->m_Dims[0]].r;
-    samples[0].y = pBase[pTable->m_Dims[0]].g;
-    samples[0].z = pBase[pTable->m_Dims[0]].b;
-    samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
-    samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
-    samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
-    samples[2].x = pBase[0].r;
-    samples[2].y = pBase[0].g;
-    samples[2].z = pBase[0].b;
-    samples[3].x = pBase[1].r;
-    samples[3].y = pBase[1].g;
-    samples[3].z = pBase[1].b;
-
-    pBase += pTable->m_XSizeTimesYSize;
-    samples[4].x = pBase[pTable->m_Dims[0]].r;
-    samples[4].y = pBase[pTable->m_Dims[0]].g;
-    samples[4].z = pBase[pTable->m_Dims[0]].b;
-    samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
-    samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
-    samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
-    samples[6].x = pBase[0].r;
-    samples[6].y = pBase[0].g;
-    samples[6].z = pBase[0].b;
-    samples[7].x = pBase[1].r;
-    samples[7].y = pBase[1].g;
-    samples[7].z = pBase[1].b;
-
-    VEC_MULSCALAR(ySamples[0], samples[2], inv.y);
-    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[0], fSamplePt.y);
-    VEC_MULSCALAR(ySamples[1], samples[3], inv.y);
-    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[1], fSamplePt.y);
-    VEC_MULSCALAR(xySamples[0], ySamples[0], inv.x);
-    VEC_ADDSCALED(xySamples[0], xySamples[0], ySamples[1], fSamplePt.x);
-
-    VEC_MULSCALAR(ySamples[0], samples[6], inv.y);
-    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[4], fSamplePt.y);
-    VEC_MULSCALAR(ySamples[1], samples[7], inv.y);
-    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[5], fSamplePt.y);
-    VEC_MULSCALAR(xySamples[1], ySamples[0], inv.x);
-    VEC_ADDSCALED(xySamples[1], xySamples[1], ySamples[1], fSamplePt.x);
-
-    VEC_MULSCALAR(result, xySamples[0], inv.z);
-    VEC_ADDSCALED(result, result, xySamples[1], fSamplePt.z);
-
-    pRGB->r = (DBYTE)result.x;
-    pRGB->g = (DBYTE)result.y;
-    pRGB->b = (DBYTE)result.z;
-}
 
 DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
 	{
@@ -947,6 +695,11 @@ DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
 	pColor->y = rgb.g;
 	pColor->z = rgb.b;
 	return LT_OK;
+}
+
+inline ClientCommonLT::ClientCommonLT(CClientMgr *pClientMgr)
+{
+	m_pClientMgr = pClientMgr;
 }
 
 // ------------------------------------------------------------------------ //
@@ -1245,6 +998,24 @@ HMESSAGEWRITE LTClientDE::StartHMessageWrite()
 }
 
 
+inline ClientDE* LTClientDE::CreateLTClientDE(CClientMgr *pClientMgr)
+{
+	LTClientDE *pRet;
+
+	pRet = new LTClientDE;
+	ci_Init(pRet);
+	pRet->m_pClientMgr = pClientMgr;
+	pRet->m_pCommonLT = new ClientCommonLT(pClientMgr);
+	pRet->m_pPhysicsLT = new Eng_CPhysicsLT(pClientMgr);
+	return pRet;
+}
+
+inline LTClientDE::~LTClientDE()
+{
+	delete m_pCommonLT;
+	delete m_pPhysicsLT;
+}
+
 // ------------------------------------------------------------------------ //
 // ci_ functions defined before ci_Init.
 // ------------------------------------------------------------------------ //
@@ -1252,15 +1023,15 @@ HMESSAGEWRITE LTClientDE::StartHMessageWrite()
 DBOOL ci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax)
 {
 	CIWorldBsp *pBsp;
-	Surface *pInternalSurface;
-	WorldPoly *pPoly;
+	Surface_t *pInternalSurface;
+	WorldPoly_t *pPoly;
 	DVector *pVec;
 	D_WORD iPoly, i;
 
 	if(!g_pClientMgr->m_pCurShell || !g_pClientMgr->m_pCurShell->m_pWorld || !pSurface || !pMin || !pMax)
 		return DFALSE;
 
-	pInternalSurface = (Surface*)pSurface;
+	pInternalSurface = (Surface_t*)pSurface;
 	pBsp = CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp;
 
 	pMin->Init(100000.0f, 100000.0f, 100000.0f);
@@ -1285,7 +1056,7 @@ DBOOL ci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax)
 
 DRESULT ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide)
 {
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 
 	if(!hPoly)
 		RETURN_ERROR(1, ClientDE::SetPolyHideStatus, DE_INVALIDPARAMS);
@@ -1309,7 +1080,7 @@ DRESULT ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide)
 
 DRESULT ci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex)
 {
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 	CIWorldBsp *pBsp;
 	DDWORD i;
 
@@ -1339,7 +1110,7 @@ DRESULT ci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex)
 
 DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 {
-	WorldPoly *pPoly;
+	WorldPoly_t *pPoly;
 
 	if(!hPoly || !pFlags)
 		RETURN_ERROR(1, ClientDE::GetPolyTextureFlags, DE_INVALIDPARAMS);
@@ -1459,6 +1230,170 @@ DRESULT ci_GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData)
 
 	return LT_OK;
 }
+
+
+// Slot functions (types of the released client_de.h ClientDE members).
+DRESULT	ci_StartGame(StartGameRequest *pRequest);
+DRESULT	ci_GetGameMode(int *mode);
+DRESULT	ci_GetLocalClientID(DDWORD *pID);
+DBOOL	ci_IsConnected();
+void		ci_Disconnect();
+void		ci_Shutdown();
+void		ci_ShutdownWithMessage(char *pMsg, ...);
+DRESULT	ci_FlipScreen(DDWORD flags);
+DRESULT	ci_ClearScreen(DRect *pClearRect, DDWORD flags);
+DRESULT	ci_Start3D();
+DRESULT	ci_RenderCamera(HLOCALOBJ hCamera);
+DRESULT	ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);
+DRESULT	ci_StartOptimized2D();
+DRESULT	ci_EndOptimized2D();
+DRESULT	ci_End3D();
+FileEntry*	ci_GetFileList(char *pDirName);
+DRESULT	ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
+DRESULT	ci_ReadConfigFile(char *pFilename);
+DRESULT	ci_WriteConfigFile(char *pFilename);
+void	ci_GetAxisOffsets(DFLOAT *offsets);
+void		ci_PlayJoystickEffect(char *pEffectName, float x, float y);
+DBOOL	ci_InitMusic(char *szMusicDLL);
+DBOOL	ci_SetMusicDirectory(char *szMusicDirectory);
+DBOOL	ci_InitInstruments(char *szDLSFile, char *szStyleFile);
+DBOOL	ci_LoadSong(char *szSong);
+void		ci_DestroyAllSongs();
+DBOOL	ci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags);
+void	ci_StopMusic(DDWORD dwBoundaryFlags);
+DBOOL	ci_PauseMusic();
+DBOOL	ci_ResumeMusic();
+DBOOL	ci_AddSongToPlayList(char *szPlayList, char *szSong);
+void		ci_DeletePlayList(char *szPlayList);
+DBOOL	ci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags);
+DBOOL	ci_PlayMotif(char *szMotif, DBOOL bLoop);
+void		ci_StopMotif(char *szMotif);
+short		ci_GetMusicVolume();
+void		ci_SetMusicVolume(short wVolume);
+DRESULT	ci_InitSound(InitSoundInfo *pSoundInfo);
+DRESULT	ci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL bVerify);
+void		ci_ReleaseSound3DProviderList(Sound3DProvider *pSound3DProviderList);
+unsigned short	ci_GetSoundVolume();
+void		ci_SetSoundVolume(unsigned short nVolume);
+DRESULT	ci_SetReverbProperties(ReverbProperties *pReverbProperties);
+DRESULT	ci_GetReverbProperties(ReverbProperties *pReverbProperties);
+DRESULT	ci_PlaySound(PlaySoundInfo *pPlaySoundInfo);
+DRESULT	ci_SetSoundPosition(HSOUNDDE hSound, DVector *pPos);
+DRESULT	ci_GetSoundPosition(HSOUNDDE hSound, DVector *pPos);
+void		ci_PauseSounds();
+void		ci_ResumeSounds();
+DRESULT	ci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);
+DBOOL	ci_IsDone(HSOUNDDE pSoundHandle);
+void	ci_KillSound(HSOUNDDE pSoundHandle);
+void	ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot);
+DRESULT	ci_StartVideo(char *pFilename, DDWORD flags);
+DRESULT	ci_StopVideo();
+DRESULT	ci_UpdateVideo();
+DRESULT	ci_IsVideoPlaying();
+HSTRING	ci_FormatString(int messageCode, ...);
+HSTRING	ci_CopyString(HSTRING hString);
+HSTRING	ci_CreateString(char *pString);
+void		ic_FreeString(HSTRING hString);
+DBOOL	ci_CompareStrings(HSTRING hString1, HSTRING hString2);
+DBOOL	ci_CompareStringsUpper(HSTRING hString1, HSTRING hString2);
+char*	ci_GetStringData(HSTRING hString);
+DBOOL	ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);
+DRESULT	ci_FindObjectsInSphere(DVector *pCenter, float radius, HLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound);
+DRESULT	ci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);
+DRESULT	ci_UnregisterConsoleProgram(char *pName);
+HCONSOLEVAR	ci_GetConsoleVar(char *pName);
+float	ci_GetVarValueFloat(HCONSOLEVAR hVar);
+char*	ci_GetVarValueString(HCONSOLEVAR hVar);
+DDWORD	ic_EndCounter(struct DCounter_t *pCounter);
+DRESULT	ci_SetGlobalPanTexture(DDWORD index, char *pFilename);
+DRESULT	ci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale);
+DRESULT	ci_AddSurfaceEffect(SurfaceEffectDesc *pDesc);
+void	ci_SetInputState(DBOOL bOn);
+DRESULT	ci_ClearInput();
+DeviceBinding*	ci_GetDeviceBindings(DDWORD nDevice);
+void	ci_FreeDeviceBindings(DeviceBinding* pBindings);
+DRESULT	ci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize);
+DRESULT	ci_TrackDevice(DeviceInput* pInputArray, DDWORD* pnInOut);
+DRESULT	ci_EndDeviceTrack();
+DeviceObject*	ci_GetDeviceObjects(DDWORD nDeviceFlags);
+void	ci_FreeDeviceObjects(DeviceObject* pList);
+DRESULT	ci_GetDeviceName(DDWORD nDeviceType, char* pStrBuffer, DDWORD nBufferSize);
+DRESULT	ci_IsDeviceEnabled(char* strDeviceName, DBOOL* pIsEnabled);
+DRESULT	ci_EnableDevice(char* strDeviceName);
+float	ci_GetTime();
+float	ci_GetFrameTime();
+float		ci_GetGameTime();
+float		ci_GetGameFrameTime();
+static void ci_CPrint(char *pMsg, ...);
+DBOOL	ci_IsCommandOn(int commandNum);
+void		ci_RunConsoleString(char *pString);
+LPCLIENTSHELLDE	ci_GetClientShell();
+HLOCALOBJ	ci_GetClientObject();
+void	ci_GetGlobalLightScale(DVector *pScale);
+void	ci_SetGlobalLightScale(DVector *pScale);
+void	ci_OffsetGlobalLightScale(DVector *pOffset);
+HLOCALOBJ	ci_CreateObject(ObjectCreateStruct *pStruct);
+DRESULT	ci_DeleteObject(HLOCALOBJ hObj);
+DRESULT	ci_GetAttachments(HLOCALOBJ hObj, HLOCALOBJ *inList, DDWORD inListSize, DDWORD *outListSize, DDWORD *outNumAttachments);
+DRESULT	ci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale);
+DRESULT	ci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale);
+void	ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos);
+void	ci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos);
+void	ci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);
+void	ci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);
+void	ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation);
+void		ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a);
+void		ci_SetObjectColor(HLOCALOBJ hObject, float r, float g, float b, float a);
+DDWORD	ci_GetObjectFlags(HLOCALOBJ hObj);
+void	ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags);
+DRESULT	ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags);
+DRESULT	ci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags);
+DDWORD	ci_GetObjectClientFlags(HLOCALOBJ hObj);
+void	ci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags);
+void*		ci_GetObjectUserData(HLOCALOBJ hObj);
+void		ci_SetObjectUserData(HLOCALOBJ hObj, void *pData);
+DDWORD	ci_GetObjectType(HLOCALOBJ hObj);
+DRESULT	ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut);
+void		ci_GetCameraFOV(HLOCALOBJ hObj, float *pX, float *pY);
+void		ci_SetCameraFOV(HLOCALOBJ hObj, float fovX, float fovY);
+void	ci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom);
+void	ci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom);
+DBOOL	ci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);
+DBOOL	ci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);
+DRESULT	ci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius);
+DRESULT	ci_SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float b);
+void	ci_AddParticles(HLOCALOBJ hObj, DDWORD nParticles, DVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity, DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);
+DBOOL	ci_GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle **pTail);
+void	ci_GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);
+void	ci_SetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);
+void	ci_RemoveParticle(HLOCALOBJ hSystem, DEParticle *pParticle);
+DRESULT	ci_OptimizeParticles(HLOCALOBJ hSystem);
+HDELINE	linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev);
+void	linesystem_GetLineInfo(HDELINE hLine, DELine *pLine);
+void	linesystem_SetLineInfo(HDELINE hLine, DELine *pLine);
+HDELINE	linesystem_AddLine(HLOCALOBJ hObj, DELine *pLine);
+void	linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);
+DBOOL	ci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfTrianges);
+DRESULT	ci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename);
+DRESULT	ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename);
+DRESULT	ci_GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *yPan, float *xScale, float *yScale);
+DRESULT	ci_SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yPan, float xScale, float yScale);
+DRESULT	ci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD *pHeight, PGColor **pColorTable);
+DRESULT	ci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale);
+void		ci_GetLightColor(HLOCALOBJ hObj, float *r, float *g, float *b);
+void		ci_SetLightColor(HLOCALOBJ hObj, float r, float g, float b);
+float		ci_GetLightRadius(HLOCALOBJ hObj);
+void		ci_SetLightRadius(HLOCALOBJ hObj, float radius);
+DBOOL	ci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode);
+DDWORD	ci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize);
+DRESULT	ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly);
+DDWORD	ci_GetModelAnimation(HLOCALOBJ hObj);
+void	ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);
+DRESULT	ci_ResetModelAnimation(HLOCALOBJ hObj);
+DDWORD	ci_GetModelPlaybackState(HLOCALOBJ hObj);
+DBOOL	ci_GetModelLooping(HLOCALOBJ hObj);
+void	ci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop);
+int			ci_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
 
 
 // Client.exe 0x6e00: fills the ClientDE function table (AVP2: ci_Init(ILTClient*); store order = source order).
@@ -3538,6 +3473,8 @@ DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
 }
 
 
+#include "objectmgr.h"
+
 // _RecurseAndFindContainers (Shogo Mac, Client.exe 0xab90) walks the BSP.
 // It scans node lists backwards and stops when it reaches a server object.
 static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize)
@@ -3545,7 +3482,7 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 	DVector localPt;
 	DDWORD nFound;
 	DLink *pCur;
-	ContainerObject *pContainer;
+	ContainerInstance *pContainer;
 	DObject *pObj;
 	float distSqr, radius;
 
@@ -3563,10 +3500,10 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 
 			if(pObj->m_ObjectType == OT_CONTAINER)
 			{
-				pContainer = (ContainerObject*)pObj;
+				pContainer = ToContainer(pObj);
 				if(pContainer->m_pWorldData)
 				{
-					distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Pos);
+					distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);
 					radius = pContainer->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 					if(distSqr < (float)(radius*radius))
 					{

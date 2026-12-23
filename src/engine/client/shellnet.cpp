@@ -15,6 +15,7 @@
 #include "concommand.h"
 #include "streamsim.h"
 #include "client_console.h"
+#include "impl_common.h"
 #include "shared_texture.h"
 
 
@@ -111,8 +112,6 @@ void		pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewR
 DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x1110 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD curTime, DBOOL bAllowTransition);	// 0x10c0 (S)
 void		ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);	// 0x2a6c0 (S)
-void		ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot);					// 0x2af60 (S)
-void		ic_ReadYRotation(CPacket *pPacket, DRotation *pRot);						// 0x2b9b0 (S)
 DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
 				DVector *pOffset, DRotation *pRotationOffset, Attachment **ppAttachment);	// 0x42470 (S)
 BOOL		pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket);					// 0x42da0 (S)
@@ -143,6 +142,7 @@ inline void om_RemoveAttachments(ObjectMgr *pMgr, DObject *pObj)		// (A) objectm
 }
 
 
+static DRESULT ReadObjectRemoves(CClientShell *pShell, CPacket *pPacket);
 static DRESULT ReadSoundSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD objectID, D_WORD flags);
 
 
@@ -470,6 +470,48 @@ static DRESULT OnUnloadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
+static DRESULT OnPacketGroupPacket(CClientShell *pShell, CPacket *pPacket)
+{
+	CPacketRef pSubPacket;
+	D_WORD nLength;
+	DBYTE packetID;
+	DRESULT dResult;
+
+	pSubPacket = packet_Get();
+
+	while(pPacket->NumBytesToRead() > 0)
+	{
+		nLength = pPacket->ReadByte();
+		if((int)nLength > pPacket->NumBytesToRead())
+		{
+			pShell->m_pClientMgr->SetupError(DE_INVALIDSERVERPACKET);
+			RETURN_ERROR_PARAM(1, OnMessageGroupPacket, DE_INVALIDSERVERPACKET, "invalid packet");
+		}
+		else if(nLength == 0)
+		{
+			// (This signals the end of the grouped packets).
+			return DE_OK;
+		}
+
+		// Set up a sub-packet.
+		pSubPacket->Init(nLength, MAX_PACKET_LEN);
+		pPacket->ReadRaw(pSubPacket->m_Data.GetArray(), nLength);
+		pSubPacket->m_Len = nLength;
+		pSubPacket->m_ReadWritePos = 1;
+
+		packetID = pSubPacket->GetPacketID();
+		if(g_ShellHandlers[packetID].fn)
+		{
+			dResult = g_ShellHandlers[packetID].fn(pShell, pSubPacket);
+			if(dResult != DE_OK)
+				return dResult;
+		}
+	}
+
+	return DE_OK;
+}
+
+
 static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 {
 	PlaySoundInfo playSoundInfo;
@@ -627,40 +669,6 @@ static DRESULT ReadNewSoundInfo(CClientShell *pShell, CPacket *pPacket, PlaySoun
 }
 
 
-static DRESULT ReadObjectRemoves(CClientShell *pShell, CPacket *pPacket)
-{
-	D_WORD id;
-	DRecord *pRecord;
-	CClientMgr *pClientMgr;
-
-	pClientMgr = pShell->m_pClientMgr;
-
-	// Remove all the objects listed here.
-	while(pPacket->NumBytesToRead() > 0)
-	{
-		id = pPacket->ReadWord();
-
-		if(g_bDebugPackets == 1)
-			con_WhitePrintf("Remove id %d", id);
-
-		pRecord = cm_FindRecord(pClientMgr, id);
-		if(pRecord && pRecord->m_pRecordData)
-		{
-			if(pRecord->m_nRecordType == RECORDTYPE_LTOBJECT)
-			{
-				cm_RemoveObjectFromClientWorld(pClientMgr, (DObject*)pRecord->m_pRecordData);
-			}
-			else
-			{
-				GetSoundMgr()->RemoveInstance(*(CSoundInstance*)pRecord->m_pRecordData);
-			}
-		}
-	}
-
-	return DE_OK;
-}
-
-
 static DRESULT ReadEndPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	float newTime;
@@ -673,48 +681,6 @@ static DRESULT ReadEndPacket(CClientShell *pShell, CPacket *pPacket)
 
 	// Update our server period estimate.
 	pShell->m_ServerPeriod = 1.0f / g_CV_UpdateRate;
-
-	return DE_OK;
-}
-
-
-static DRESULT OnPacketGroupPacket(CClientShell *pShell, CPacket *pPacket)
-{
-	CPacketRef pSubPacket;
-	D_WORD nLength;
-	DBYTE packetID;
-	DRESULT dResult;
-
-	pSubPacket = packet_Get();
-
-	while(pPacket->NumBytesToRead() > 0)
-	{
-		nLength = pPacket->ReadByte();
-		if((int)nLength > pPacket->NumBytesToRead())
-		{
-			pShell->m_pClientMgr->SetupError(DE_INVALIDSERVERPACKET);
-			RETURN_ERROR_PARAM(1, OnMessageGroupPacket, DE_INVALIDSERVERPACKET, "invalid packet");
-		}
-		else if(nLength == 0)
-		{
-			// (This signals the end of the grouped packets).
-			return DE_OK;
-		}
-
-		// Set up a sub-packet.
-		pSubPacket->Init(nLength, MAX_PACKET_LEN);
-		pPacket->ReadRaw(pSubPacket->m_Data.GetArray(), nLength);
-		pSubPacket->m_Len = nLength;
-		pSubPacket->m_ReadWritePos = 1;
-
-		packetID = pSubPacket->GetPacketID();
-		if(g_ShellHandlers[packetID].fn)
-		{
-			dResult = g_ShellHandlers[packetID].fn(pShell, pSubPacket);
-			if(dResult != DE_OK)
-				return dResult;
-		}
-	}
 
 	return DE_OK;
 }
@@ -935,6 +901,40 @@ static DRESULT ReadSoundSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD
 
 	if(flags & CF_NEWOBJECT)
 		g_pClientMgr->PlaySound(&playSoundInfo, &fileRef, fOffsetTime);
+
+	return DE_OK;
+}
+
+
+static DRESULT ReadObjectRemoves(CClientShell *pShell, CPacket *pPacket)
+{
+	D_WORD id;
+	DRecord *pRecord;
+	CClientMgr *pClientMgr;
+
+	pClientMgr = pShell->m_pClientMgr;
+
+	// Remove all the objects listed here.
+	while(pPacket->NumBytesToRead() > 0)
+	{
+		id = pPacket->ReadWord();
+
+		if(g_bDebugPackets == 1)
+			con_WhitePrintf("Remove id %d", id);
+
+		pRecord = cm_FindRecord(pClientMgr, id);
+		if(pRecord && pRecord->m_pRecordData)
+		{
+			if(pRecord->m_nRecordType == RECORDTYPE_LTOBJECT)
+			{
+				cm_RemoveObjectFromClientWorld(pClientMgr, (DObject*)pRecord->m_pRecordData);
+			}
+			else
+			{
+				GetSoundMgr()->RemoveInstance(*(CSoundInstance*)pRecord->m_pRecordData);
+			}
+		}
+	}
 
 	return DE_OK;
 }

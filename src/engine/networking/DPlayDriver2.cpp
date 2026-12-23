@@ -9,6 +9,7 @@
 #include <dplay.h>
 #include <dplobby.h>
 #include <string.h>
+#include <new>
 
 // The DirectPlay service providers, with the values of DPSPGUID_* in dplay.h but in another order. Both programs have them in
 // the data of this file (Server.dll 0x47800, Client.exe 0x87230). Only the TCP/IP one is used.
@@ -56,7 +57,7 @@ public:
 };
 class OursBufferedDPlaySession : public OursDPlaySession {
 public:
-    OursBufferedDPlaySession() {}
+    OursBufferedDPlaySession();
     OursBufferedDPlaySession(CDPlayDriver2 *owner);
     virtual ~OursBufferedDPlaySession();
     void Reset();
@@ -133,96 +134,96 @@ CBaseDriver *dp2_CreateDriver()
     return new CDPlayDriver2;
 }
 
-void CBaseDriver::LocalConnect(CBaseDriver *pDriver)
+inline void CBaseDriver::LocalConnect(CBaseDriver *pDriver)
 {
 }
 
-DRESULT CBaseDriver::GetServiceList(NetService *&pListHead)
-{
-    return DE_ERROR;
-}
-
-DRESULT CBaseDriver::SelectService(BaseService *pService)
+inline DRESULT CBaseDriver::GetServiceList(NetService *&pListHead)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
+inline DRESULT CBaseDriver::SelectService(BaseService *pService)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::StartQuery(char *pInfo)
+inline DRESULT CBaseDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::UpdateQuery()
+inline DRESULT CBaseDriver::StartQuery(char *pInfo)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::GetQueryResults(NetSession *&pListHead)
+inline DRESULT CBaseDriver::UpdateQuery()
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::EndQuery()
+inline DRESULT CBaseDriver::GetQueryResults(NetSession *&pListHead)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::HostSession(NetHost *pHostInfo)
+inline DRESULT CBaseDriver::EndQuery()
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::JoinSession(NetSession *pSession)
+inline DRESULT CBaseDriver::HostSession(NetHost *pHostInfo)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::SetSessionName(const char *pName)
+inline DRESULT CBaseDriver::JoinSession(NetSession *pSession)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::GetSessionName(char *pName, DDWORD maxLen)
+inline DRESULT CBaseDriver::SetSessionName(const char *pName)
 {
     return DE_ERROR;
 }
 
-BOOL CBaseDriver::IsLobbyLaunched()
+inline DRESULT CBaseDriver::GetSessionName(char *pName, DDWORD maxLen)
+{
+    return DE_ERROR;
+}
+
+inline BOOL CBaseDriver::IsLobbyLaunched()
 {
     return FALSE;
 }
 
-DRESULT CBaseDriver::GetLobbyLaunchInfo(void **ppInfo)
+inline DRESULT CBaseDriver::GetLobbyLaunchInfo(void **ppInfo)
 {
     return DE_OK;
 }
 
-DRESULT CBaseDriver::HostLobbyLaunchSession(NetHost *pHostInfo)
+inline DRESULT CBaseDriver::HostLobbyLaunchSession(NetHost *pHostInfo)
 {
     return DE_ERROR;
 }
 
-DRESULT CBaseDriver::JoinLobbyLaunchSession()
+inline DRESULT CBaseDriver::JoinLobbyLaunchSession()
 {
     return DE_OK;
 }
 
-DRESULT CBaseDriver::GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort)
+inline DRESULT CBaseDriver::GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort)
 {
     return DE_OK;
 }
 
-DRESULT CBaseDriver::ConnectTCP(char *pAddress)
+inline DRESULT CBaseDriver::ConnectTCP(char *pAddress)
 {
     return DE_OK;
 }
 
-DRESULT CBaseDriver::SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port)
+inline DRESULT CBaseDriver::SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port)
 {
     return DE_ERROR;
 }
@@ -250,6 +251,10 @@ inline OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
     // Reset clears the embedded descriptor. SetDesc fills enumerated records.
 }
 
+inline OursBufferedDPlaySession::OursBufferedDPlaySession()
+{
+}
+
 // Server.dll 0x987c. Enumerated snapshots receive their owner at construction.
 inline OursBufferedDPlaySession::OursBufferedDPlaySession(CDPlayDriver2 *owner)
     : OursDPlaySession(owner)
@@ -262,6 +267,40 @@ inline OursBufferedDPlaySession::~OursBufferedDPlaySession()
 {
     ReleaseNames();
 }
+
+inline CDPlayDriver2::CDPlayDriver2()
+    : CBaseDriver(),
+      m_Sessions(),
+      m_CurrentSession(),
+      m_Services(),
+      m_aConns()
+{
+    InitializeFields();
+}
+
+// Client.exe 0x1ed50.
+inline CDPlayDriver2::~CDPlayDriver2()
+{
+    Term();
+}
+
+// OURS helper name. Server.dll 0x8ff3; inlined into the Client.exe factory at 0x1ea80.
+inline void CDPlayDriver2::InitializeFields()
+{
+    m_pDirectPlay=0;
+    m_pDirectPlay2=0;
+    m_pDirectPlay3=0;
+    m_pLobby=0;
+    m_pLobby3=0;
+    m_pSelectedService=0;
+    m_bSessionEstablished=0;
+    m_CurrentSession.Reset();
+    m_pLobbySettings=0;
+    m_bHostMode=FALSE;
+    strcpy(m_Name, "dplay2");
+    memset(&m_ProviderGuid, 0, sizeof(m_ProviderGuid));
+}
+
 
 // Client.exe 0x1ee00. Clears the description and releases the buffer.
 inline void OursBufferedDPlaySession::Reset()
@@ -356,56 +395,6 @@ BOOL OursDPlaySession::GetPublic(NetSession *pOutput)
     return TRUE;
 }
 
-inline CDPlayDriver2::CDPlayDriver2()
-    : CBaseDriver(),
-      m_Sessions(),
-      m_CurrentSession(),
-      m_Services(),
-      m_aConns()
-{
-    InitializeFields();
-}
-
-// OURS helper name. Server.dll 0x8ff3; inlined into the Client.exe factory at 0x1ea80.
-inline void CDPlayDriver2::InitializeFields()
-{
-    m_pDirectPlay=0;
-    m_pDirectPlay2=0;
-    m_pDirectPlay3=0;
-    m_pLobby=0;
-    m_pLobby3=0;
-    m_pSelectedService=0;
-    m_bSessionEstablished=0;
-    m_CurrentSession.Reset();
-    m_pLobbySettings=0;
-    m_bHostMode=FALSE;
-    strcpy(m_Name, "dplay2");
-    memset(&m_ProviderGuid, 0, sizeof(m_ProviderGuid));
-}
-
-// Client.exe 0x1ed50.
-inline CDPlayDriver2::~CDPlayDriver2()
-{
-    Term();
-}
-
-
-
-
-#include <new>
-
-static BOOL FAR PASCAL EnumServiceProvidersCallback(
-    LPGUID providerGuid,
-    LPSTR providerName,
-    DWORD majorVersion,
-    DWORD minorVersion,
-    LPVOID context);
-static BOOL FAR PASCAL EnumSessionsCallback(
-    LPCDPSESSIONDESC2 descriptor,
-    LPDWORD timeout,
-    DWORD flags,
-    LPVOID context);
-
 // Client.exe 0x1f110. Null leaves the old name intact. Empty names still allocate eight bytes.
 BOOL OursDPlaySession::RefreshName(char *pName)
 {
@@ -454,6 +443,18 @@ BOOL OursDPlayService::IsTCP()
         return TRUE;
     return FALSE;
 }
+
+static BOOL FAR PASCAL EnumServiceProvidersCallback(
+    LPGUID providerGuid,
+    LPSTR providerName,
+    DWORD majorVersion,
+    DWORD minorVersion,
+    LPVOID context);
+static BOOL FAR PASCAL EnumSessionsCallback(
+    LPCDPSESSIONDESC2 descriptor,
+    LPDWORD timeout,
+    DWORD flags,
+    LPVOID context);
 
 // Client.exe 0x1f2a0.
 DRESULT CDPlayDriver2::Init()
