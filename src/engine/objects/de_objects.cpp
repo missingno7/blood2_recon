@@ -1,97 +1,35 @@
-// Links BSP objects and polygrids into the leaves they touch.
-// Original file name uncertain. Shogo symbols group these object routines together.
-// Related source: AVP2-Reconstructed src/world/de_nodes.cpp and de_objects.cpp.
-// OURS: local layout views. Reconstructed source, not original Monolith source.
+// Links objects and polygrids into the leaves and nodes of the world BSP, and sets up world model transforms.
+// The Linux build of Shogo has these functions in one file, right after the file of the two leaf markers (de_nodes.cpp).
+// Jupiter and AVP2-Reconstructed name de_objects.cpp. AVP2-Reconstructed keeps part of the functions in de_nodes.cpp.
+// Reconstructed source, not original Monolith source.
 
 #include <string.h>
-#include <stdio.h>
-#include <stdarg.h>
 #include <windows.h>
-#include "StdLith.h"       // StructBank and the sb_* functions for leaf links.
+#include "StdLith.h"
 
-// Opaque types needed by the PolyGrid, node and leaf views.
+// dsys.h stands before bdefs.h: the matrix functions of the two programs show it. The original declarations before
+// it are unknown. These four are OURS, and without them the compiled matrix functions of Server.dll differ.
 class SharedTexture;
 struct Leaf_t;
 struct WorldPoly_t;
 struct LeafList_t;
 
-#include "dsys.h"          // Win32 engine interface, via the platform selector.
+#include "dsys.h"
 #include "bdefs.h"
-#include "servermgr_lt1.h"
+
+// The object types. Jupiter includes the first four headers through de_objects.h.
+#include "de_world_lt1.h"
+#include "animtracker.h"
+#include "sprite_lt1.h"
+#include "model_lt1.h"
+#include "shared_texture.h"
+#include "polygrid.h"
+#include "particle_system.h"
+#include "object_nodes.h"
+
+#include "geomroutines.h"
 // Client.exe inlines the quaternion conversion at 0x1ce10. Server.dll keeps a copy at 0x8532.
 #include "quat_lt1.h"
-
-struct FastNode_t
-{
-    DLink           m_Objects;          // +0x00
-    struct Node_t   *m_pNode;           // +0x0c
-    struct FastNode_t *m_Sides[2];      // +0x10
-};
-// The PolyGrid view uses the released client declarations.
-#include "client_de.h"
-#include "de_objects_lt1.h"
-#include "matrix_ops.h"
-
-extern FastNode_t *FASTNODE_IN;
-extern FastNode_t *FASTNODE_OUT;
-
-#define NF_IN   1
-#define NF_OUT  2
-
-// Full node view used by the object-leaf routines (0x34 bytes, Client cctors at 0x1c740/0x1c7a0).
-struct Node_t
-{
-    DDWORD          m_Flags;            // +0x00 (8 after loading)
-    struct WorldPoly_t *m_pPoly;        // +0x04
-    DPlane          *m_pPlane;          // +0x08
-    D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
-    D_WORD          m_Unknown0E;
-    struct Leaf_t   *m_pLeaf;           // +0x10
-    struct WorldBsp_t *m_pWorldBsp;     // +0x14
-    DVector         m_Center;           // +0x18
-    float           m_Radius;           // +0x24
-    struct FastNode_t *m_pFastNode;     // +0x28
-    struct Node_t   *m_Sides[2];        // +0x2c
-
-	Node_t(DDWORD flags)
-	{
-		m_Flags = flags;
-		m_pPoly = 0;
-		m_pPlane = 0;
-		m_PlaneType = 0;
-		m_pLeaf = 0;
-		m_pWorldBsp = 0;
-		VEC_INIT(m_Center)
-		m_Radius = 0.0f;
-		m_pFastNode = 0;
-		m_Sides[0] = m_Sides[1] = 0;
-	}
-};
-
-#include "world_leaf.h"
-
-struct WorldBspNodesView
-{
-	DDWORD      m_MemoryUse;
-	DDWORD      m_ClientDataPos;
-	DPlane      *m_Planes;
-	DDWORD      m_nPlanes;
-	Node_t      *m_Nodes;
-	DDWORD      m_nNodes;
-	FastNode_t  *m_FastNodes;
-	DDWORD      m_nFastNodes;
-	struct Surface_t *m_Surfaces;
-	DDWORD      m_nSurfaces;
-	LeafList_t  *m_LeafLists;
-	DDWORD      m_nLeafLists;
-	Leaf_t      *m_Leafs;
-	DDWORD      m_nLeafs;
-	WorldPoly_t **m_LeafPolies;
-	DDWORD      m_nLeafPolies;
-	DDWORD      m_LeafListDataSize;
-	Node_t      *m_RootNode;           // +0x44
-	FastNode_t  *m_FastRoot;           // +0x48
-};
 
 // One allocation is linked into both the leaf's PolyGrid list and the grid's leaf list (0x20 bytes).
 struct LeafLink
@@ -102,25 +40,12 @@ struct LeafLink
 	Leaf_t      *m_pLeaf;              // +0x1c
 };
 
-typedef char Node_t_size_is_34[(sizeof(Node_t) == 0x34) ? 1 : -1];
-typedef char FastNode_t_size_is_18[(sizeof(FastNode_t) == 0x18) ? 1 : -1];
-typedef char Leaf_t_size_is_30[(sizeof(Leaf_t) == 0x30) ? 1 : -1];
-typedef char LeafLink_size_is_20[(sizeof(LeafLink) == 0x20) ? 1 : -1];
-
-static Node_t _g_InNode(NF_IN);
-static Node_t _g_OutNode(NF_OUT);
-Node_t *NODE_IN = &_g_InNode;
-Node_t *NODE_OUT = &_g_OutNode;
-
+LT1_CHECKSIZE(Leaf_t, 0x30)
+LT1_CHECKSIZE(LeafLink, 0x20)
+LT1_CHECKSIZE(WorldModelInstance_t, 0x1ac)
 
 static DECLARE_STRUCTBANK(g_LeafLinkBank)
 static int          g_ObjInitCount = 0;
-void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat);
-
-void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
-	DObject *pObject, DLink *pObjectLeafList);
-static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius);
-
 
 void obj_Init()
 {
@@ -249,7 +174,7 @@ void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 	for (i = 0; i < 8; ++i)
 		MatVMul_InPlace_H(&mat, &pts[i]);
 
-	obj_RecurseAndAddObjectToLeaves(((WorldBspNodesView *)pWorldBsp)->m_RootNode,
+	obj_RecurseAndAddObjectToLeaves(pWorldBsp->m_RootNode,
 		pts, 8, (DObject *)pGrid, &pGrid->m_LeafLinks);
 }
 
@@ -267,15 +192,13 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 		pLink = (LeafLink *)pCur->m_pData;
 		dl_Remove(&pLink->m_LeafLink);
 		dl_Remove(&pLink->m_ObjLink);
-		((StructLink *)pLink)->m_pSLNext = g_LeafLinkBank.m_FreeListHead;
-		g_LeafLinkBank.m_FreeListHead = (StructLink *)pLink;
+		sb_Free(&g_LeafLinkBank, pLink);
 		pCur = pNext;
 	}
 }
 
 
 // Returns the containing FastNode_t or null. Server.dll 0x82f6, Client.exe 0x1cdc3.
-// The return type stays void* because sharing FastNode_t here changes other units. Original type unknown.
 void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
 {
 	FastNode_t *pNode;
@@ -303,9 +226,6 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 }
 
 
-
-
-
 void obj_RemoveNodeObjFromBsp(DObject *pObject)
 {
 	DLink *pObjectLink;
@@ -325,29 +245,14 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 // World-model transforms rotate around the original BSP translation (Server 0x838a, Client 0x1ce10).
 // Compare Jupiter's gr_SetupWMTransform in runtime/shared/src/geomroutines.cpp.
 
-struct OriginalWorldBspTransformView
-{
-	BYTE        m_Unk_00[0x11c];
-	DVector     m_WorldTranslation;     // +0x11c (de_world_lt1.h, world layout)
-};
-
-struct WorldDataTransformView
-{
-	WorldBsp    *m_pWorldBsp;           // +0x00 transformed BSP
-	OriginalWorldBspTransformView *m_pOriginalBsp; // +0x04 (target loads WorldData+4)
-	DLink       m_Link;                // +0x08 in MainWorld_t::m_WorldModelList
-};
-
-typedef char WorldModelInstance_size[(sizeof(WorldModelInstance_t) == 0x1ac) ? 1 : -1];
-
 void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 {
-	WorldDataTransformView *pWorldData;
+	WorldData *pWorldData;
 	DVector *pWorldTranslation;
 	DVector pos;
 	DMatrix mBack, mForward, mRotation, mTemp;
 
-	pWorldData = (WorldDataTransformView *)pWorldModel->m_pWorldData;
+	pWorldData = pWorldModel->m_pWorldData;
 	pWorldTranslation = &pWorldData->m_pOriginalBsp->m_WorldTranslation;
 
 	VEC_SUB(pos, pWorldModel->m_Object.m_Pos, *pWorldTranslation);
@@ -382,18 +287,4 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	MatTranspose3x3(&mRotation);
 	MatMul(&mTemp, &mBack, &mRotation);
 	MatMul(&pWorldModel->m_BackTransform, &mTemp, &mForward);
-}
-
-// DebugOut. Client.exe 0x1dba0, Server.dll 0x890b. Original owning file unknown.
-
-void DebugOut(char *pMsg, ...)
-{
-    char msg[10000];
-    va_list marker;
-
-    va_start(marker, pMsg);
-    vsprintf(msg, pMsg, marker);
-    va_end(marker);
-
-    OutputDebugString(msg);
 }

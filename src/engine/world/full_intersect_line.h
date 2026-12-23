@@ -12,4 +12,6 @@ extern DDWORD g_nIntersectCalls;  // Server.dll 0x4f598
 
 extern float g_IntersectLength;  // Server.dll 0x4f59c
 
+BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, int bServer);
+
 #endif

@@ -2746,7 +2746,6 @@
      "?AddSound@CServerMgr@@QAEDPAUPlaySoundInfo_t@@@Z": "0x27cff",
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x27859",
      "?Update@CServerMgr@@QAEHJM@Z": "0x26c3b",
-     "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x25cdc",
      "?_ServerLoadWorldPing@@YAXPAX@Z": "0x25cdb"
     },
     "Client.exe": {
@@ -2798,7 +2797,6 @@
      "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x57250",
      "?PreUpdateObjects@CServerMgr@@QAEXXZ": "0x55e40",
      "?Update@CServerMgr@@QAEHJM@Z": "0x562c0",
-     "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x55120",
      "?Listen@CServerMgr@@QAEHPAD0@Z": "0x55b50",
      "?TransferNetDriver@CServerMgr@@QAEHPAVCBaseDriver@@@Z": "0x55ba0",
      "?GetLocalDriver@CServerMgr@@QAEPAVCBaseDriver@@XZ": "0x57790",
@@ -2829,6 +2827,27 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?FindPointInTree@@YAPAULeaf_t@@PAUNode_t@@PAV?$_CVector@M@@@Z"
     ]
+   }
+  },
+  {
+   "source": "src/engine/server/serverevent.cpp",
+   "original": "serverevent.cpp (Jupiter and AVP2 name; own file in Shogo Linux)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "defines": {
+    "Server.dll": [
+     "DE_SERVER_COMPILE"
+    ]
+   },
+   "functions": {
+    "Server.dll": {
+     "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x25cdc"
+    },
+    "Client.exe": {
+     "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x55120"
+    }
    }
   },
   {
@@ -3801,7 +3820,6 @@
      "?sm_InitConsoleCommands@@YAXPAVCServerMgr@@PAUConsoleState_t@@@Z": "0x1db18",
      "?sm_TermConsoleCommands@@YAXPAUConsoleState_t@@@Z": "0x1db82",
      "?sm_HandleCommand@@YAKPAUConsoleState_t@@PAD@Z": "0x1db8d",
-     "?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x1dba9",
      "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z": "0xb523"
     },
     "Client.exe": {
@@ -3820,14 +3838,33 @@
      "?sm_InitConsoleCommands@@YAXPAVCServerMgr@@PAUConsoleState_t@@@Z": "0x49960",
      "?sm_TermConsoleCommands@@YAXPAUConsoleState_t@@@Z": "0x499d0",
      "?sm_HandleCommand@@YAKPAUConsoleState_t@@PAD@Z": "0x499e0",
-     "?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x49a10",
      "?sc_Alloc@@YAPAXK@Z": "0x1c720",
      "?sc_Free@@YAXPAX@Z": "0x17bf0",
      "?con_ExhaustMemory@@YAXHPAPAD@Z": "0x20b40"
     }
    },
-   "not_linked": {},
    "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/s_concommand.cpp). Command table g_ServerCommandStructs at 0x49288 (10 entries). SmartPointer<CPacket> copy assignment (0xb523) is emitted by several objects; this one is registered here (kept copy placement unproven). Client.exe: sc_Alloc/sc_Free are folded (ICF) with the client engine's operator new/delete (0x1c720/0x17bf0, dalloc/dfree wrappers); both names are verified there (folded)."
+  },
+  {
+   "source": "src/engine/server/s_intersect.cpp",
+   "original": "s_intersect.cpp (Jupiter and AVP2 name; own file in Shogo Linux)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "defines": {
+    "Server.dll": [
+     "DE_SERVER_COMPILE"
+    ]
+   },
+   "functions": {
+    "Server.dll": {
+     "?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x1dba9"
+    },
+    "Client.exe": {
+     "?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x49a10"
+    }
+   }
   },
   {
    "source": "src/engine/objects/interlink.cpp",
@@ -5885,6 +5922,29 @@
    "notes": "region-lead-2: newly registered unwritten motion TU. Native CalcMotion Client 2921B / Server1847B, Cross58B Server. Existing strict Server MagSqr0x15aaa remains owned by SMoveAbstract.cpp; this emitted copy is IGNORED. LT1 gravity slope logic recovered from both static oracles; node plane direct+8, preserved legacy cross convention. No flags/RVA/parent mappings changed. Client constructor0x3e600 and operator+=0x3e700 emitted copies are IGNORED: their already-strict kept copies remain MoveObject.cpp. Search3 complete algorithms are written-unproven (CalcMotion both images, Server Cross x87 operand order8B); no duplicate header-copy gains counted. 2026-10-13: with the q/slopeVel tests as VEC_MAGSQR (Shogo debug inline arithmetic) Client CalcMotion inlines the constructor and operator+= like native (no calls), so their two IGNORED emitted copies are retired."
   },
   {
+   "source": "src/engine/world/de_nodes.cpp",
+   "original": "DE_NODES.cpp (Shogo Mac __sinit_DE_NODES_cpp; own file in Shogo Linux)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "_$E2": "0x1c730",
+     "_$E1": "0x1c740",
+     "_$E5": "0x1c790",
+     "_$E4": "0x1c7a0"
+    },
+    "Server.dll": {
+     "_$E2": "0x7f30",
+     "_$E1": "0x7f35",
+     "_$E5": "0x7f7c",
+     "_$E4": "0x7f81",
+     "??0Node_t@@QAE@K@Z": "0x7f42"
+    }
+   }
+  },
+  {
    "source": "src/engine/objects/de_objects.cpp",
    "original": "de_objects.cpp (LT1 ownership hypothesis from contiguous Shogo symbol family, existing header marker attribution, Dreamcast __FILE__ correspondence; later AVP2 split not treated as boundary)",
    "modules": [
@@ -5900,13 +5960,8 @@
      "?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z": "0x1ccd0",
      "?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z": "0x1cd50",
      "?obj_RemoveNodeObjFromBsp@@YAXPAVDObject@@@Z": "0x1cdd0",
-     "_$E2": "0x1c730",
-     "_$E1": "0x1c740",
-     "_$E5": "0x1c790",
-     "_$E4": "0x1c7a0",
      "?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z": "0x1c9d0",
-     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x1ce10",
-     "?DebugOut@@YAXPADZZ": "0x1dba0"
+     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x1ce10"
     },
     "Server.dll": {
      "?obj_Init@@YAXXZ": "0x7f8e",
@@ -5916,14 +5971,8 @@
      "?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z": "0x8287",
      "?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z": "0x82fc",
      "?obj_RemoveNodeObjFromBsp@@YAXPAVDObject@@@Z": "0x835d",
-     "??0Node_t@@QAE@K@Z": "0x7f42",
-     "_$E2": "0x7f30",
-     "_$E1": "0x7f35",
-     "_$E5": "0x7f7c",
-     "_$E4": "0x7f81",
      "?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z": "0x811b",
-     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x838a",
-     "?DebugOut@@YAXPADZZ": "0x890b"
+     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x838a"
     }
    },
    "notes": "region-lead-2: complete previously source-absent LT1 object/PolyGrid BSP membership unit. Node34/FastNode18/Leaf30/LeafLink20 views verified against native accesses and existing de_world_lt1.h; no shared-header edits. Preserve protected void AddNode ABI; native incidental EAX pointer remains an explicit uncertainty. FASTNODE sentinels remain owned de_mainworld.cpp. Search3 preliminary leaf-only TU rejected: new MatVMul constant conflicts with existing strict quat copy; sentinel source chain corrected from native store order (binding addresses proved side slots reversed). Recover entire LT1 working ownership region with transform, leaving original header-helper claims protected. SOURCE-SAFE SUBSET checkpoint: AddPolyGrid/WorldModelTransform complete bodies remain private, not published or counted as source. Keep full TU source/registration handoff. New generic constructor Client1460 and Server sb_Allocate1a1c copies IGNORED because original strict keeper copies remain protected; no header-copy gains claimed. Original LT1 filename remains hypothesis. region-lead-5: missingAddPolyGridToLeaves667/282 andWorldModelTransform1206/424 sourceclosure re-entry. Native838a callsretainedgeometry8532; floatarrayquat declaredexternallyratherthanincludingits inlinebody. Existingnode/leafsource untouched; recoveredprivatefullworldinstance1ac uses bothmatrices12c/16c andworlddata+4/originalBSP11c, no sharedheaderedits. Publication requiresno strict/bindingregression. engine-converge-1 native logging57C/50S, shared API pointers/native three-argument vsprintf+OutputDebugString, 10000B buffer; source owner de_objects ancestry hypothesis despite conflicting heuristic atlasNetMgr label. Polygrid full source attempted with unchanged math headers, no repetition of falsified external-one codegen family. opus-structural-1 (2026-10-08): canonical complete unit. obj_SetupWorldModelTransform = Jupiter gr_SetupWMTransform algorithm written inline (MAT_SET matrices, VEC_SUB) with quat_lt1.h included (Client inlines quat_ConvertToMatrix; Server keeps this unit's copy 0x8532, row migrated from geomroutines_includes, whose copy is IGNORED) -> exact both images; RecurseAndAdd (no plane local, if/else sides), RemovePolyGrid (no list-head local), FindMinimumNode (DIST_TO_PLANE) exact both; Server MatVMul_InPlace_H copy 0x8884 exact. Written, not strict: AddPolyGridToLeaves (half-extent spill slots; no count shift 0..511 reaches it), AddNodeObjToBsp (native returns the node; a FastNode_t return in servermgr_lt1.h costs 4 strict functions elsewhere), Server MatMul copy 0x8670 (first-row x87 order; count-reachable N=53/57/61 mod 64 only where Client loses its MatMul copy -> no joint state). de_objects Mat_Identity row migrated to geomroutines_includes (native unit never calls it).",
@@ -5934,6 +5983,22 @@
     "Server.dll": [
      "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z"
     ]
+   }
+  },
+  {
+   "source": "src/engine/core/debugging.cpp",
+   "original": "debugging.cpp (Jupiter name; own file in Shogo Linux)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?DebugOut@@YAXPADZZ": "0x1dba0"
+    },
+    "Server.dll": {
+     "?DebugOut@@YAXPADZZ": "0x890b"
+    }
    }
   },
   {

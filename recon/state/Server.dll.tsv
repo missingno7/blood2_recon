@@ -446,7 +446,6 @@ ServerMgr.obj	?AddSound@CServerMgr@@QAEDPAUPlaySoundInfo_t@@@Z	0x27cff	442	EXACT
 ServerMgr.obj	?Allocate@?$ObjectBank@USObjData_t@@VNullCS@@@@QAEPAUSObjData_t@@XZ	0x28964	16	EXACT_MATCH	src/engine/server/ServerMgr.cpp
 ServerMgr.obj	?BPrint@@YAXPADZZ	0x27f6e	138	EXACT_MATCH	src/engine/server/ServerMgr.cpp
 ServerMgr.obj	?BootPlayer@CServerMgr@@QAEHK@Z	0x267b0	70	EXACT_MATCH	src/engine/server/ServerMgr.cpp
-ServerMgr.obj	?DecrementRefCount@CServerEvent@@QAEXXZ	0x25cdc	94	EXACT_MATCH	src/engine/server/ServerMgr.cpp
 ServerMgr.obj	?DoEndWorld@CServerMgr@@QAEXH@Z	0x27b67	241	EXACT_MATCH	src/engine/server/ServerMgr.cpp
 ServerMgr.obj	?DoRunWorld@CServerMgr@@QAEKXZ	0x27ae7	128	EXACT_MATCH	src/engine/server/ServerMgr.cpp
 ServerMgr.obj	?DoStartWorld@CServerMgr@@QAEKPADKM@Z	0x27859	654	EXACT_MATCH	src/engine/server/ServerMgr.cpp
@@ -710,8 +709,11 @@ de_memory.obj	?dm_CallCleanupHandlers@@YAXXZ	0x7ed6	24	EXACT_MATCH	src/engine/co
 de_memory.obj	?dm_Init@@YAXXZ	0x7e0c	65	EXACT_MATCH	src/engine/core/de_memory.cpp
 de_memory.obj	?dm_NewHandler@@YAHI@Z	0x7e4d	8	EXACT_MATCH	src/engine/core/de_memory.cpp
 de_memory.obj	?dm_Term@@YAXXZ	0x7e55	62	EXACT_MATCH	src/engine/core/de_memory.cpp
-de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	src/engine/objects/de_objects.cpp
-de_objects.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	src/engine/objects/de_objects.cpp
+de_nodes.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	src/engine/world/de_nodes.cpp
+de_nodes.obj	_$E1	0x7f35	13	EXACT_MATCH	src/engine/world/de_nodes.cpp
+de_nodes.obj	_$E2	0x7f30	5	EXACT_MATCH	src/engine/world/de_nodes.cpp
+de_nodes.obj	_$E4	0x7f81	13	EXACT_MATCH	src/engine/world/de_nodes.cpp
+de_nodes.obj	_$E5	0x7f7c	5	EXACT_MATCH	src/engine/world/de_nodes.cpp
 de_objects.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x8670	532	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	0x8884	135	EXACT_MATCH	src/engine/objects/de_objects.cpp
@@ -725,10 +727,7 @@ de_objects.obj	?obj_RemovePolyGridFromLeaves@@YAXPAUPolyGrid_t@@@Z	0x8235	82	EXA
 de_objects.obj	?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z	0x838a	424	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?obj_Term@@YAXXZ	0x7faf	20	EXACT_MATCH	src/engine/objects/de_objects.cpp
 de_objects.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0x8532	277	EXACT_MATCH	src/engine/objects/de_objects.cpp
-de_objects.obj	_$E1	0x7f35	13	EXACT_MATCH	src/engine/objects/de_objects.cpp
-de_objects.obj	_$E2	0x7f30	5	EXACT_MATCH	src/engine/objects/de_objects.cpp
-de_objects.obj	_$E4	0x7f81	13	EXACT_MATCH	src/engine/objects/de_objects.cpp
-de_objects.obj	_$E5	0x7f7c	5	EXACT_MATCH	src/engine/objects/de_objects.cpp
+debugging.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	src/engine/core/debugging.cpp
 dhashtable.obj	?hs_AddElement@@YAPAU__HHASHELEMENT@@PAU__HHASHTABLE@@PAXK@Z	0x8c05	139	EXACT_MATCH	src/engine/core/dhashtable.cpp
 dhashtable.obj	?hs_CompareKey_2ByteNumber@@YAHPAX0K@Z	0x8ad1	21	EXACT_MATCH	src/engine/core/dhashtable.cpp
 dhashtable.obj	?hs_CompareKey_Filename@@YAHPAX0K@Z	0x8b57	76	EXACT_MATCH	src/engine/core/dhashtable.cpp
@@ -1266,7 +1265,6 @@ s_client.obj	?sm_UpdatePuttingInWorld@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x1b46b
 s_client.obj	_$E2	0x1d36f	10	EXACT_MATCH	src/engine/server/s_client.cpp
 s_client.obj	_$E3	0x1d365	10	EXACT_MATCH	src/engine/server/s_client.cpp
 s_concommand.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	src/engine/server/s_concommand.cpp
-s_concommand.obj	?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z	0x1dba9	44	EXACT_MATCH	src/engine/server/s_concommand.cpp
 s_concommand.obj	?_FindClassInList@@YAHPADQAY0DC@DHPAH@Z	0x1d8fa	55	EXACT_MATCH	src/engine/server/s_concommand.cpp
 s_concommand.obj	?con_DisableWMPhysics@@YAXHPAPAD@Z	0x1d931	34	EXACT_MATCH	src/engine/server/s_concommand.cpp
 s_concommand.obj	?con_ExhaustMemory@@YAXHPAPAD@Z	0x25cdb	1	EXACT_MATCH	src/engine/server/s_concommand.cpp
@@ -1285,6 +1283,7 @@ s_concommand.obj	?sm_InitConsoleCommands@@YAXPAVCServerMgr@@PAUConsoleState_t@@@
 s_concommand.obj	?sm_NewVar@@YAXPAUConsoleState_t@@PAUDECommandVar_t@@@Z	0x1da66	162	EXACT_MATCH	src/engine/server/s_concommand.cpp
 s_concommand.obj	?sm_TermConsoleCommands@@YAXPAUConsoleState_t@@@Z	0x1db82	11	EXACT_MATCH	src/engine/server/s_concommand.cpp
 s_concommand.obj	?sm_VarChange@@YAXPAUConsoleState_t@@PAUDECommandVar_t@@@Z	0x1db08	16	EXACT_MATCH	src/engine/server/s_concommand.cpp
+s_intersect.obj	?ServerIntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z	0x1dba9	44	EXACT_MATCH	src/engine/server/s_intersect.cpp
 s_record.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	src/engine/server/s_record.cpp
 s_record.obj	?sm_DemoRecordClientEnter@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x1fa58	50	EXACT_MATCH	src/engine/server/s_record.cpp
 s_record.obj	?sm_DemoRecordClientExit@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x1fa8a	50	EXACT_MATCH	src/engine/server/s_record.cpp
@@ -1587,6 +1586,7 @@ serverde_impl.obj	_$E4	0x211bf	1	EXACT_MATCH	src/engine/server/serverde_impl.cpp
 serverde_impl.obj	_$E5	0x211ba	5	EXACT_MATCH	src/engine/server/serverde_impl.cpp
 serverde_impl.obj	_$E7	0x211c5	1	EXACT_MATCH	src/engine/server/serverde_impl.cpp
 serverde_impl.obj	_$E8	0x211c0	5	EXACT_MATCH	src/engine/server/serverde_impl.cpp
+serverevent.obj	?DecrementRefCount@CServerEvent@@QAEXXZ	0x25cdc	94	EXACT_MATCH	src/engine/server/serverevent.cpp
 shellbind.obj	?sb_GetBindModule@@YAPAV__HBINDMODULE@@PAU__HSCHELLMODULE@@@Z	0x28a8f	7	EXACT_MATCH	src/engine/modules/shellbind.cpp
 shellbind.obj	?sb_GetShellFunctions@@YAXPAU__HSCHELLMODULE@@PAP6APAUServerShellDE_t@@PAVServerDE@@@ZPAP6AXPAU2@@Z@Z	0x28a78	23	EXACT_MATCH	src/engine/modules/shellbind.cpp
 shellbind.obj	?sb_LoadModule@@YAHPAD0PAPAU__HSCHELLMODULE@@HPAH@Z	0x28997	203	EXACT_MATCH	src/engine/modules/shellbind.cpp

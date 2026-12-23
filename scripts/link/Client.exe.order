@@ -27,8 +27,10 @@ csbase.obj # 0x17dc0
 de_file.obj # 0x187b0
 de_mainworld.obj # 0x19560
 de_memory.obj # 0x1c520
-de_objects.obj # 0x1c730
+de_nodes.obj # 0x1c730
+de_objects.obj # 0x1c7f0
 de_video.obj # 0x1d5a0
+debugging.obj # 0x1dba0
 demomgr.obj # 0x1dbe0
 dhashtable.obj # 0x1e410
 dplaydriver2.obj # 0x1ea80
@@ -78,13 +80,15 @@ ratetracker.obj # 0x443d0
 render.obj # 0x44450
 s_client.obj # 0x45860. Its matching WriteType copy cannot place this entire unit at 0x23f70.
 s_concommand.obj # 0x49320
+s_intersect.obj # 0x49a10
 s_net.obj # 0x49a40
 s_object.obj # 0x4c120
 s_record.obj # 0x4d100
 server_extradata.obj # 0x4d7c0
 server_filemgr.obj # 0x4de70
 serverde_impl.obj # 0x4e3c0
-servermgr.obj # 0x55120
+serverevent.obj # 0x55120
+servermgr.obj # 0x55190
 setupobject.obj # 0x58970
 shellbind.obj # 0x58f20
 shellnet.obj # 0x590a0

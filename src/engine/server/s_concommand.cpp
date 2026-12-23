@@ -32,7 +32,6 @@
 extern LTEngineVar* GetEngineVars();
 
 LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
-BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, int bServer);   // FullIntersectLine.cpp (S: int bServer; returns int)
 
 #define SMSG_CONSOLEVAR					0x10
 #define IFLAG_INACTIVE_MASK				0x38
@@ -367,14 +366,4 @@ LTRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)
 	g_CommandStatus = LT_OK;
 	cc_HandleCommand(pState, pCommand);
 	return g_CommandStatus;
-}
-
-
-// ServerDE segment intersection. Shogo Linux names this ServerIntersectSegment.
-DBOOL ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)
-{
-	if (g_pServerMgr && g_pServerMgr->m_pWorld)
-		return i_IntersectSegment(pQuery, pInfo, g_pServerMgr->m_pWorld->m_pWorldBsp, TRUE);
-
-	return FALSE;
 }

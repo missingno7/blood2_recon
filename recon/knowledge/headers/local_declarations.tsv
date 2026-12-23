@@ -294,7 +294,6 @@ engine	CSoundData	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe 
 engine	CSoundData	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	CSoundData	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	CSoundData	src/engine/networking/NetMgr.cpp	changes code	2	Client.exe CNetMgr::ReallySendPacket 0x40290 (+0x2af c0->d2) | Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0x3b d4->d2)
-engine	CSoundData	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	CSoundData	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	CSoundData	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	CSoundData	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
@@ -419,7 +418,6 @@ engine	DObject	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_D
 engine	DObject	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	DObject	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	DObject	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
-engine	DObject	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	DObject	src/engine/objects/dobject_lt1.h	not tested	0	
 engine	DObject	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	DObject	src/engine/physics/collision.cpp	changes code	12	Server.dll ReallyClassifyPointsGeneric 0x1d5c (+0x1d 46->06) | Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CollideWithWorld 0x294f (+0x1c3 5c->50)
@@ -495,9 +493,7 @@ engine	DoInterObjectCollisionResponse	src/engine/physics/collision.cpp	not teste
 engine	DummyIterateLeaf	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	DummyIterateObject	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	DummyPortalTest	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	FASTNODE_IN	src/engine/objects/de_objects.cpp	not tested	0	
 engine	FASTNODE_IN	src/engine/world/de_world_lt1.h	not tested	0	
-engine	FASTNODE_OUT	src/engine/objects/de_objects.cpp	not tested	0	
 engine	FASTNODE_OUT	src/engine/world/de_world_lt1.h	not tested	0	
 engine	FFLAG_SENDWAIT	src/engine/networking/ftserv.cpp	not tested	0	
 engine	FFLAG_SENDWAIT	src/engine/server/s_client.cpp	not tested	0	
@@ -511,7 +507,6 @@ engine	FTInitStruct_t	src/engine/server/s_client.cpp	changes code	3	Client.exe s
 engine	FTSFLAG_LOCAL	src/engine/networking/ftserv.cpp	not tested	0	
 engine	FTSFLAG_LOCAL	src/engine/server/s_client.cpp	not tested	0	
 engine	FastNode_t	src/engine/client/clientde_impl.cpp	changes code	3	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08) | Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
-engine	FastNode_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	FastNode_t	src/engine/physics/MoveObject.cpp	changes code	3	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08)
 engine	FastNode_t	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
 engine	FastNode_t	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
@@ -643,7 +638,6 @@ engine	LTTRUE	src/engine/rendering/interface_helpers.h	not tested	0
 engine	LTTRUE	src/engine/server/SoundTrack.cpp	not tested	0	
 engine	LTTRUE	src/engine/server/s_concommand.cpp	not tested	0	
 engine	LTWarpPt	src/engine/rendering/interface_helpers.h	not tested	0	
-engine	Leaf_t	src/engine/objects/de_objects.cpp	not tested	0	
 engine	Leaf_t	src/engine/world/de_world_lt1.h	not tested	0	
 engine	LightTable_t	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x7f 14->10)
 engine	LightTable_t	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
@@ -735,7 +729,6 @@ engine	ModelAnim_t	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUp
 engine	ModelAnim_t	src/engine/core/impl_common.cpp	changes code	9	Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll ic_GetFileList 0x108d9 (+0x8a f0->f4)
 engine	ModelAnim_t	src/engine/models/animtracker.cpp	not tested	0	
 engine	ModelAnim_t	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
-engine	ModelAnim_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	ModelAnim_t	src/engine/physics/MoveObject.cpp	changes code	5	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c) | Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40)
 engine	ModelAnim_t	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	ModelAnim_t	src/engine/server/SMoveAbstract.cpp	changes code	1	Server.dll SMoveAbstract::MoveAttachments 0x28ca7 (+0x3e 8d->8b)
@@ -752,7 +745,6 @@ engine	Model_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdate
 engine	Model_t	src/engine/core/impl_common.cpp	changes code	9	Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll M::?$_CMatrix::Apply 0x10edb (+0x9 40->01)
 engine	Model_t	src/engine/models/animtracker.cpp	not tested	0	
 engine	Model_t	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
-engine	Model_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	Model_t	src/engine/physics/MoveObject.cpp	changes code	4	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c) | Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40)
 engine	Model_t	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x5b 20->1c)
 engine	Model_t	src/engine/server/SMoveAbstract.cpp	changes code	1	Server.dll SMoveAbstract::MoveAttachments 0x28ca7 (+0x3e 8d->8b)
@@ -766,7 +758,6 @@ engine	MotionInfo_t	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0
 engine	MotionInfo_t	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1b5 be->5e)
 engine	MotionInfo_t	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	MotionInfo_t	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
-engine	MotionInfo_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	MotionInfo_t	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	MotionInfo_t	src/engine/physics/motion.cpp	changes code	3	Server.dll CalcMotion 0x15373 (+0x3a0 b0->b4) | Server.dll M::?$_CVector::Cross 0x15ac9 (+0xa 45->01) | Client.exe CalcMotion 0x38c20 (+0x110 5f->63)
 engine	MotionInfo_t	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
@@ -776,13 +767,11 @@ engine	MotionInfo_t	src/engine/server/servermgr_lt1.h	not tested	0
 engine	MotionInfo_t::MotionInfo_t	src/engine/client/clientmgr_client_deps_lt1.h	not tested	0	
 engine	MotionInfo_t::MotionInfo_t	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	NF_IN	src/engine/core/impl_common.cpp	changes code	6	Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll M::?$_CMatrix::Apply 0x10edb (+0x9 40->01)
-engine	NF_IN	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	NF_IN	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	NF_IN	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
 engine	NF_IN	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	NF_IN	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	NF_OUT	src/engine/core/impl_common.cpp	changes code	6	Server.dll ic_GetPerpendicularVector 0xefec (+0x3e 07->06) | Server.dll ic_UncompressSuperRotation 0x10095 (+0x7c 01->00) | Server.dll M::?$_CMatrix::Apply 0x10edb (+0x9 40->01)
-engine	NF_OUT	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	NF_OUT	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	NF_OUT	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
 engine	NF_OUT	src/engine/server/ServerMgr.cpp	not tested	0	
@@ -791,7 +780,6 @@ engine	NUM_CTABLES	src/engine/client/ClientShell.cpp	not tested	0
 engine	NUM_CTABLES	src/engine/client/shellnet.cpp	not tested	0	
 engine	Node_t	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe _RecurseAndFindContainers 0xab90 (+0xc1 a4->a0)
 engine	Node_t	src/engine/effects/effects.cpp	changes code	1	Client.exe Pan_Update 0x22c50 (+0x93 59->01)
-engine	Node_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	Node_t	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	Node_t	src/engine/physics/collision.cpp	changes code	9	Server.dll ReallyClassifyPointsGeneric 0x1d5c (+0x1d 46->06) | Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Client.exe ReallyClassifyPointsGeneric 0x12440 (+0x22 41->01)
 engine	Node_t	src/engine/physics/motion.cpp	changes code	1	Client.exe CalcMotion 0x38c20 (+0x110 5f->63)
@@ -832,14 +820,12 @@ engine	PRELOADTYPE_TEXTURE	src/engine/client/shellnet.cpp	not tested	0
 engine	PRELOADTYPE_TEXTURE	src/engine/server/s_client.cpp	not tested	0	
 engine	PSParticle_t	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	PSParticle_t	src/engine/client/clientde_impl.cpp	changes code	5	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96)
-engine	PSParticle_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	PUTTINGINTOWORLD_LOADEDWORLD	src/engine/server/S_Net.cpp	not tested	0	
 engine	PUTTINGINTOWORLD_LOADEDWORLD	src/engine/server/s_client.cpp	not tested	0	
 engine	PUTTINGINTOWORLD_PRELOADED	src/engine/server/S_Net.cpp	not tested	0	
 engine	PUTTINGINTOWORLD_PRELOADED	src/engine/server/s_client.cpp	not tested	0	
 engine	ParticleSystem_t	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	ParticleSystem_t	src/engine/client/clientde_impl.cpp	changes code	5	Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x69 04->08) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0xf 98->96)
-engine	ParticleSystem_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	ParticleSystem_t	src/engine/objects/de_objects_lt1.h	not tested	0	
 engine	PolyGrid_t	src/engine/objects/de_objects_lt1.h	not tested	0	
 engine	PolyGrid_t	src/engine/objects/objectmgr.cpp	not tested	0	
@@ -1034,7 +1020,6 @@ engine	WorldBsp_t	src/engine/networking/NetMgr.cpp	changes code	3	Server.dll CNe
 engine	WorldBsp_t	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	WorldBsp_t	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	WorldBsp_t	src/engine/networking/tcpdriver.cpp	changes code	2	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	WorldBsp_t	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	WorldBsp_t	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	WorldBsp_t	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	WorldBsp_t	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
@@ -1090,7 +1075,6 @@ engine	__CLIENTSHELL_WORLD__	src/engine/networking/NetMgr.cpp	changes code	3	Ser
 engine	__CLIENTSHELL_WORLD__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__CLIENTSHELL_WORLD__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__CLIENTSHELL_WORLD__	src/engine/networking/tcpdriver.cpp	changes code	2	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__CLIENTSHELL_WORLD__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	__CLIENTSHELL_WORLD__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__CLIENTSHELL_WORLD__	src/engine/physics/MoveObject.cpp	changes code	5	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	__CLIENTSHELL_WORLD__	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
@@ -1115,7 +1099,6 @@ engine	__GAME_SERIALIZE__	src/engine/networking/ftclient.cpp	changes code	1	Clie
 engine	__GAME_SERIALIZE__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__GAME_SERIALIZE__	src/engine/networking/lmessage.cpp	changes code	3	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02) | Client.exe LMessageImpl::WriteWord 0x344d0 (+0x6e 28->05)
 engine	__GAME_SERIALIZE__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__GAME_SERIALIZE__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__GAME_SERIALIZE__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__GAME_SERIALIZE__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__GAME_SERIALIZE__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1147,7 +1130,6 @@ engine	__LMESSAGE_IMPL__	src/engine/effects/effects.cpp	changes code	1	Client.ex
 engine	__LMESSAGE_IMPL__	src/engine/networking/NetMgr.cpp	changes code	1	Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0xdd 38->34)
 engine	__LMESSAGE_IMPL__	src/engine/networking/Packet.cpp	changes code	1	Client.exe CPacket::Append 0x42950 (+0x2 33->56)
 engine	__LMESSAGE_IMPL__	src/engine/networking/lmessage.cpp	declared once	0	
-engine	__LMESSAGE_IMPL__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	__LMESSAGE_IMPL__	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__LMESSAGE_IMPL__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
 engine	__LMESSAGE_IMPL__	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
@@ -1166,7 +1148,6 @@ engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/networking/ftclient.cpp	changes 
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__LMESSAGE_PACKET_ACCESSORS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1192,7 +1173,6 @@ engine	__LT1_PACKET_MEMBERS__	src/engine/networking/ftclient.cpp	changes code	1	
 engine	__LT1_PACKET_MEMBERS__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__LT1_PACKET_MEMBERS__	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	__LT1_PACKET_MEMBERS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__LT1_PACKET_MEMBERS__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__LT1_PACKET_MEMBERS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__LT1_PACKET_MEMBERS__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__LT1_PACKET_MEMBERS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1222,7 +1202,6 @@ engine	__NETMGR_DRIVER_CALLS__	src/engine/networking/NetMgr.cpp	not tested	0
 engine	__NETMGR_DRIVER_CALLS__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__NETMGR_DRIVER_CALLS__	src/engine/objects/de_objects.cpp	changes code	3	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/physics/MoveObject.cpp	changes code	3	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__NETMGR_DRIVER_CALLS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x5b 20->1c)
@@ -1245,7 +1224,6 @@ engine	__NETMGR_PACKET_ACCESSORS__	src/engine/networking/ftclient.cpp	changes co
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__NETMGR_PACKET_ACCESSORS__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__NETMGR_PACKET_ACCESSORS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1269,7 +1247,6 @@ engine	__PACKET_ACCESSORS__	src/engine/networking/ftclient.cpp	changes code	1	Cl
 engine	__PACKET_ACCESSORS__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__PACKET_ACCESSORS__	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	__PACKET_ACCESSORS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__PACKET_ACCESSORS__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__PACKET_ACCESSORS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__PACKET_ACCESSORS__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__PACKET_ACCESSORS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1290,7 +1267,6 @@ engine	__SERVERMGR_INLINES__	src/engine/networking/NetMgr.cpp	changes code	4	Ser
 engine	__SERVERMGR_INLINES__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__SERVERMGR_INLINES__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__SERVERMGR_INLINES__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__SERVERMGR_INLINES__	src/engine/objects/de_objects.cpp	changes code	2	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x18d 50->48) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x1c5 08->04)
 engine	__SERVERMGR_INLINES__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__SERVERMGR_INLINES__	src/engine/physics/MoveObject.cpp	changes code	5	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40)
 engine	__SERVERMGR_INLINES__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->01)
@@ -1308,7 +1284,6 @@ engine	__SHELLNET_WORLD__	src/engine/networking/NetMgr.cpp	changes code	3	Server
 engine	__SHELLNET_WORLD__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__SHELLNET_WORLD__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__SHELLNET_WORLD__	src/engine/networking/tcpdriver.cpp	changes code	2	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__SHELLNET_WORLD__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	__SHELLNET_WORLD__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__SHELLNET_WORLD__	src/engine/physics/MoveObject.cpp	changes code	5	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	__SHELLNET_WORLD__	src/engine/physics/collision.cpp	changes code	6	Server.dll SimpleBoxBSPIntersect 0x2706 (+0x34 0c->08) | Server.dll CalculateCollisionResponse 0x3b55 (+0x1b 01->00) | Client.exe SimpleBoxBSPIntersect 0x13000 (+0x35 08->0c)
@@ -1330,7 +1305,6 @@ engine	__SOUNDTRACK_ISDONE__	src/engine/client/shellnet.cpp	changes code	3	Clien
 engine	__SOUNDTRACK_ISDONE__	src/engine/networking/NetMgr.cpp	changes code	3	Server.dll CNetMgr::CheckUnguaranteedInternal 0x1995a (+0xd0 34->38) | Client.exe CNetMgr::ReallySendPacket 0x40290 (+0x2af c0->d2) | Client.exe CNetMgr::CheckUnguaranteedInternal 0x40a50 (+0x3b d4->d2)
 engine	__SOUNDTRACK_ISDONE__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__SOUNDTRACK_ISDONE__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
-engine	__SOUNDTRACK_ISDONE__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	__SOUNDTRACK_ISDONE__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__SOUNDTRACK_ISDONE__	src/engine/physics/MoveObject.cpp	changes code	3	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__SOUNDTRACK_ISDONE__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->f9)
@@ -1346,7 +1320,6 @@ engine	__S_CLIENT_CPP__	src/engine/client/predict.cpp	changes code	1	Client.exe 
 engine	__S_CLIENT_CPP__	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe OnFogLightPacket 0x5be40 (+0x2 3c->40) | Client.exe RelightWorldPoints 0x5c0d0 (+0x9f 89->8b)
 engine	__S_CLIENT_CPP__	src/engine/networking/ftclient.cpp	changes code	1	Client.exe ftc_ProcessPacket 0x23360 (+0x64 34->38)
 engine	__S_CLIENT_CPP__	src/engine/networking/ftserv.cpp	changes code	1	Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
-engine	__S_CLIENT_CPP__	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x18d 50->48)
 engine	__S_CLIENT_CPP__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__S_CLIENT_CPP__	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe RotateWorldModel 0x3d570 (+0x763 b8->b0) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	__S_CLIENT_CPP__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1368,7 +1341,6 @@ engine	__TCP_DRIVER_DECLS__	src/engine/networking/ftclient.cpp	changes code	1	Cl
 engine	__TCP_DRIVER_DECLS__	src/engine/networking/ftserv.cpp	changes code	2	Server.dll CPacket::NumBytesToWrite 0xb204 (+0x2 41->51) | Server.dll fts_ProcessPacket 0xb2f2 (+0x14 38->34)
 engine	__TCP_DRIVER_DECLS__	src/engine/networking/lmessage.cpp	changes code	2	Client.exe LMessageImpl::WriteDWord 0x34630 (+0x6a 02->10) | Client.exe CPacket::WriteType 0x1820 (+0x65 10->02)
 engine	__TCP_DRIVER_DECLS__	src/engine/networking/tcpdriver.cpp	changes code	4	Server.dll udp_BuildSockaddrFromString 0x29943 (+0xa 8b->56) | Server.dll EVDefaultCache::?$CMoArray::Insert 0xb6dd (+0x33 08->01) | Client.exe udp_BuildSockaddrFromString 0x646e0 (+0x7 55->8b)
-engine	__TCP_DRIVER_DECLS__	src/engine/objects/de_objects.cpp	changes code	4	Server.dll obj_SetupWorldModelTransform 0x838a (+0x9f d8->d9) | Client.exe obj_SetupWorldModelTransform 0x1ce10 (+0x3a d9->05) | Server.dll quat_ConvertToMatrix 0x8532 (+0x39 00->c0)
 engine	__TCP_DRIVER_DECLS__	src/engine/objects/game_serialize.cpp	changes code	1	Server.dll sm_RestoreNextObject 0xdedc (+0x117 38->34)
 engine	__TCP_DRIVER_DECLS__	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll ChangeObjectDimensions 0x17a10 (+0x19d a5->d9) | Client.exe ChangeObjectDimensions 0x3cff0 (+0x224 44->5e) | Client.exe RotateWorldModel 0x3d570 (+0x758 50->54)
 engine	__TCP_DRIVER_DECLS__	src/engine/rendering/render.cpp	changes code	1	Client.exe r_ProcessAttachment 0x44450 (+0x33 05->0d)
@@ -1582,7 +1554,6 @@ engine	g_pClientMgr2	src/engine/client/demo/clientmgr_lt1.h	not tested	0
 engine	g_pVisitPVSRequest	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	g_pVisitPVSRequest	src/engine/server/s_client.cpp	not tested	0	
 engine	gr_SetupTransformation	src/engine/core/geomroutines.cpp	not tested	0	
-engine	gr_SetupTransformation	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	i_IntersectSegment	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	i_IntersectSegment	src/engine/server/s_concommand.cpp	not tested	0	
 engine	ic_BuildFrameOfReference	src/engine/server/serverde_impl.cpp	changes code	4	Server.dll si_AnyPointsOnFrontside 0x23756 (+0x16 08->04) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x16 08->04) | Client.exe si_RecurseAndFindObjectsInCone 0x50db0 (+0x106 08->04)

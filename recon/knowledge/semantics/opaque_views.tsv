@@ -107,7 +107,6 @@ SharedTexture	src/renderer/common/r_shared_texture.h@d3d.ren	m_pRenderData	0x8	4
 SharedTexture	src/renderer/common/r_shared_texture.h@d3d.ren@sdk24.2a	m_pRenderData	0x8	4	RTextureNode* => void*	The renderer owns this binding; the engine keeps it erased and the renderer declares its backend-specific type.
 SharedTexture	src/renderer/common/r_shared_texture.h@soft.ren	m_pRenderData	0x8	4	SoftTexture_t* => void*	The renderer owns this binding; the engine keeps it erased and the renderer declares its backend-specific type.
 SharedTexture	src/renderer/common/r_shared_texture.h@soft.ren@sdk24.2a	m_pRenderData	0x8	4	SoftTexture_t* => void*	The renderer owns this binding; the engine keeps it erased and the renderer declares its backend-specific type.
-WorldBspNodesView	src/engine/objects/de_objects.cpp	@tail	0x4c	284	WorldBsp_t	obj_AddNodeObjToBsp needs the BSP node roots; its WorldBsp_t pointer is an existing full allocation
 WorldBsp_t	src/engine/server/servermgr_lt1.h	m_FastNodes	0x18	4	void* => FastNode_t*	FastNode_t* is absent from the short server-manager dependencies; the loader owns the BSP table and its typed declaration.
 WorldBsp_t	src/engine/server/servermgr_lt1.h	m_FastRoot	0x48	4	void* => FastNode_t*	FastNode_t* is absent from the short server-manager dependencies; the loader owns the BSP table and its typed declaration.
 WorldBsp_t	src/engine/server/servermgr_lt1.h	m_LeafLists	0x28	4	void* => LeafList_t*	LeafList_t* is absent from the short server-manager dependencies; the loader owns the BSP table and its typed declaration.

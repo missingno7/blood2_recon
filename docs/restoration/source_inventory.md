@@ -94,7 +94,7 @@ Two symbols of the compilers give the original split into source files. Nothing 
 * **Mac (CodeWarrior).** A file with static constructors has a function `__sinit_<file name>_cpp`. It gives the original name of the file.
   141 names are in the retail program, most of them game code. Files without static constructors have no such function.
 
-Found on 2026-12-23 with these marks. The first and last row are in `src`; the others are not applied yet.
+Found on 2026-12-23 with these marks. All rows are in `src`.
 
 | Original file | Before | Evidence |
 |---|---|---|
@@ -103,8 +103,11 @@ Found on 2026-12-23 with these marks. The first and last row are in `src`; the o
 | `DebugOut`, `ServerIntersectSegment` and `CServerEvent::DecrementRefCount` each stand alone in a file | end of `de_objects.cpp`, end of `s_concommand.cpp`, start of `ServerMgr.cpp` | Linux files with one function each; Jupiter names `debugging.cpp`, `s_intersect.cpp` and `serverevent.cpp` |
 | `model_ops.cpp` starts at `model_DestroyNode` | most of it in `model_load.cpp` | Linux mark between `model_Destroy` and `model_DestroyNode`; `glx.ren` has the second file without the loader |
 
-The compiler numbers all declarations of a file, so a function in the wrong file can change the code of its neighbours. Whether this
-explains the `BLOCKED_CODEGEN` entries for `de_objects.cpp` in `findings.tsv` is still open.
+The link order of Client.exe and Server.dll confirms each of them: the original objects stand in alphabetical order, and every new file
+fits between its neighbours.
+
+The compiler numbers all declarations of a file, so a function in the wrong file can change the code of its neighbours. With the
+original division, `de_objects.cpp` and `model_ops.cpp` are exact without the private type copies they needed before.
 
 ## Limits of this inventory
 

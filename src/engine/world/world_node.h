@@ -24,9 +24,9 @@ struct Node_t
     struct FastNode_t *m_pFastNode;
     struct Node_t   *m_Sides[2];
 
-#ifdef RENDERER_SOFT
+#if defined(RENDERER_SOFT) || defined(__DE_NODES_IMPL__)
     Node_t() {}
-    // LT1 constructor of the two leaf markers (engine/objects/de_objects.cpp).
+    // LT1 constructor of the two leaf markers (engine/world/de_nodes.cpp).
     Node_t(DDWORD flags)
     {
         m_Flags = flags;

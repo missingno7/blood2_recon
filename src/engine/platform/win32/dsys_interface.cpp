@@ -19,11 +19,10 @@
 #include "dsys_interface.h"
 #include "shellbind.h"
 #include "client_console.h"
+#include "object_nodes.h"
 
 
 
-void    obj_Init();
-void    obj_Term();
 int     ld_InitLeechBank();         // OURS (name): Server.dll 0x1a2f4
 int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a
 

@@ -5,6 +5,6 @@
 
 
 
-void DebugOut(char *pMsg, ...);  // serverde_impl.cpp (Server.dll 0x890b)
+void DebugOut(char *pMsg, ...);  // debugging.cpp
 
 #endif

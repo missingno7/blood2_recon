@@ -44,30 +44,6 @@ CClassMgr *g_pClassMgr = NULL;
 // IDs.
 // ----------------------------------------------------------------------- //
 
-// Server event cleanup. Client.exe 0x55120, Server.dll 0x25cdc.
-// Based on AVP2-Reconstructed serverevent.cpp. Original file name unknown.
-void CServerEvent::DecrementRefCount()
-{
-    DLink *pCur, *pNext;
-    ClientStructNode *pNode;
-
-    --m_RefCount;
-    if(m_RefCount == 0)
-    {
-        pCur = m_ClientStructNodeList.m_Head.m_pNext;
-        while(pCur != &m_ClientStructNodeList.m_Head)
-        {
-            pNext = pCur->m_pNext;
-            pNode = (ClientStructNode *)pCur->m_pData;
-            sb_Free(&g_pServerMgr->m_ClientStructNodeBank, pNode);
-            pCur = pNext;
-        }
-
-        dl_InitList(&m_ClientStructNodeList);
-        sb_Free(&g_pServerMgr->m_ServerEventBank, this);
-    }
-}
-
 // Allocates a new ID for the object.
 DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)
 {
