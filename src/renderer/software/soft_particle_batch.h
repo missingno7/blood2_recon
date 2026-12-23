@@ -14,7 +14,7 @@ extern DVector g_GlobalLightScaleOver255;
 DVector g_ParticleColorScale;
 uint8 g_nParticleSystemR, g_nParticleSystemG, g_nParticleSystemB;
 
-static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
+static PSParticle_t *r_DrawParticleBatch(DObject *object,
     PSParticle_t *pParticle, int nCount, DMatrix *pMat, uint32 nMode, float fRadius)
 {
     DVector vColor;

@@ -36,7 +36,7 @@ LMPage_t **g_pLeafCBPage;          // 0x54ef0
 static uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};     // 0x4ea90
 
 typedef char LightmapPageSizeCheck[sizeof(LMPage_t) == 0x1c ? 1 : -1];
-typedef char WorldPolySourceOffsetCheck[offsetof(WorldPoly_t, m_pLightmapSource) == 0x34 ? 1 : -1];
+typedef char WorldPolySourceOffsetCheck[offsetof(WorldPoly_t, m_pLightmap) == 0x34 ? 1 : -1];
 typedef char WorldPolyPageOffsetCheck[offsetof(WorldPoly_t, m_pLightmapPage) == 0x2c ? 1 : -1];
 typedef char WorldPolyVerticesOffsetCheck[offsetof(WorldPoly_t, m_Vertices) == 0x44 ? 1 : -1];
 typedef char SurfacePlaneOffsetCheck[offsetof(Surface, m_pPlane) == 0x4c ? 1 : -1];
@@ -192,11 +192,11 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     pPoly->m_LightmapProcessed = 1;
 
 #ifdef D3D_SDK242
-    uint8 *pSource = pPoly->m_pLightmapSource;
+    uint8 *pSource = pPoly->m_pLightmap;
     TextureFormat *pFormat = g_TextureFormats[FORMAT_LIGHTMAP];
 #else
     TextureFormat *pFormat = g_TextureFormats[FORMAT_LIGHTMAP];
-    uint8 *pSource = pPoly->m_pLightmapSource;
+    uint8 *pSource = pPoly->m_pLightmap;
 #endif
     if (!pSource)
     {
@@ -287,7 +287,7 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     for(; pVertex != pVertexEnd; ++pVertex)
     {
         DVector relative;
-        VEC_SUB(relative, *pVertex->m_pPoint, pPoly->m_LightmapOrigin);
+        VEC_SUB(relative, *pVertex->m_pPoint, pPoly->m_LMVec);
         pVertex->m_LMU=VEC_DOT(relative,pPoly->m_pSurface->m_LightmapP)*(1.0f/LM_TEXEL_SIZE)+0.5f;
         pVertex->m_LMV=VEC_DOT(relative,pPoly->m_pSurface->m_LightmapQ)*(1.0f/LM_TEXEL_SIZE)+0.5f;
         pVertex->m_LMU+=(float)x;
@@ -299,8 +299,8 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     }
     pPoly->m_LMX = (uint8)x;
     pPoly->m_LMY = (uint8)y;
-    pPoly->m_LMWidth = pPoly->m_pLightmapSource[0];
-    pPoly->m_LMHeight = pPoly->m_pLightmapSource[1];
+    pPoly->m_LMWidth = pPoly->m_pLightmap[0];
+    pPoly->m_LMHeight = pPoly->m_pLightmap[1];
 
     g_TotalLMDataSize += pSource[0] * pSource[1] * 2;
     uint32 bucketWidth=d3d_LightmapBucketSize(pSource[0]);

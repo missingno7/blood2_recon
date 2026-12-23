@@ -1,6 +1,6 @@
 object	symbol	rva	size	status	tu
 3d_ops.obj	?r_CalcLightAdd@@YAXPAVDObject@@PAV?$_CVector@M@@@Z	0x1000	304	EXACT_MATCH	src/renderer/common/3d_ops.cpp
-3d_ops.obj	?r_GetSpecularFromPoint@@YAXPBMPAE@Z	0x1130	800	EXACT_MATCH	src/renderer/common/3d_ops.cpp
+3d_ops.obj	?r_GetSpecularFromPoint@@YAXPBV?$_CVector@M@@PAE@Z	0x1130	800	EXACT_MATCH	src/renderer/common/3d_ops.cpp
 appheaders_inl_plain.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x19c70	64	EXACT_MATCH	src/renderer/common/appheaders_inl.cpp
 common_draw.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1450	608	EXACT_MATCH	src/renderer/common/common_draw.cpp
 common_draw.obj	?r_ClearLitPolyList@@YAXXZ	0x19f0	96	EXACT_MATCH	src/renderer/common/common_draw.cpp
@@ -90,7 +90,7 @@ soft_addpoly.obj	?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLV
 soft_addpoly.obj	?Term@CSLEdgeTable@@QAEXXZ	0x12960	144	EXACT_MATCH	src/renderer/software/soft_addpoly.cpp
 soft_addpoly.obj	re:^\?\?_GCSLEdgeTable	0x128b0	64	EXACT_MATCH	src/renderer/software/soft_addpoly.cpp
 soft_bsp_segment_query.obj	??0OursModelPlaneHit@@QAE@XZ	0x81b0	16	EXACT_MATCH	src/renderer/common/soft_bsp_segment_query.cpp
-soft_bsp_segment_query.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUOursModelPlaneHit@@P6AX0@Z@Z	0x81c0	816	EXACT_MATCH	src/renderer/common/soft_bsp_segment_query.cpp
+soft_bsp_segment_query.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0x81c0	816	EXACT_MATCH	src/renderer/common/soft_bsp_segment_query.cpp
 soft_device.obj	?d3d_CreateContext@@YAPAURenderContext_t@@PAURenderContextInit_t@@@Z	0x148c0	880	EXACT_MATCH	src/renderer/software/soft_device.cpp
 soft_device.obj	?d3d_DeleteContext@@YAXPAURenderContext_t@@@Z	0x147b0	32	EXACT_MATCH	src/renderer/software/soft_device.cpp
 soft_device.obj	?d3d_End3D@@YAHXZ	0x14800	48	EXACT_MATCH	src/renderer/software/soft_device.cpp

@@ -6,7 +6,7 @@
 #include "lt1_light_grid.h"
 
 struct FastNode_t;
-struct LeafList;
+struct LeafList_t;
 struct SurfaceEffectInst_t;
 struct RenderContext_t;
 class DStream;
@@ -41,7 +41,7 @@ struct WorldBsp_t
     uint32 m_nFastNodes;                // +0x01c
     Surface *m_Surfaces;                // +0x020
     uint32 m_nSurfaces;                 // +0x024
-    LeafList *m_LeafLists;              // +0x028
+    LeafList_t *m_LeafLists;              // +0x028
     uint32 m_nLeafLists;                // +0x02c
     Leaf_t *m_Leafs;                    // +0x030
     uint32 m_nLeafs;                    // +0x034

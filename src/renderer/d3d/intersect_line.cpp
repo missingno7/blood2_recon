@@ -4,7 +4,6 @@
 // verified engine header; visitor is an ordinary void(Node_t*) callback.
 #include "r_slots.h"
 #include "lt1_segment_query.h"
-#include <stddef.h>
 
 // B2 0xc380 / SDK 24.2a 0xddd0: the hit plane's empty constructor, kept out of line in this unit (mov eax, ecx; ret).
 OursModelPlaneHit::OursModelPlaneHit()
@@ -23,7 +22,7 @@ Node_t *IntersectLine(Node_t *pRoot,
                                DVector *pPoint1,
                                DVector *pPoint2,
                                DVector *pIPos,
-                               OursModelPlaneHit *pIPlane,
+                               DPlane *pIPlane,
                                void (*visitNode)(Node_t *))
 {
     SegmentWalkFrame deferred[400];
@@ -56,17 +55,17 @@ Node_t *IntersectLine(Node_t *pRoot,
                 if (VEC_DOT(*pPoint1, lastCrossing->m_pPlane->m_Normal)
                     - lastCrossing->m_pPlane->m_Dist > 0.0f)
                 {
-                    pIPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
-                    pIPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
-                    pIPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
-                    pIPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
+                    pIPlane->m_Normal.x = lastCrossing->m_pPlane->m_Normal.x;
+                    pIPlane->m_Normal.y = lastCrossing->m_pPlane->m_Normal.y;
+                    pIPlane->m_Normal.z = lastCrossing->m_pPlane->m_Normal.z;
+                    pIPlane->m_Dist = lastCrossing->m_pPlane->m_Dist;
                 }
                 else
                 {
-                    pIPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
-                    pIPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
-                    pIPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
-                    pIPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
+                    pIPlane->m_Normal.x = -lastCrossing->m_pPlane->m_Normal.x;
+                    pIPlane->m_Normal.y = -lastCrossing->m_pPlane->m_Normal.y;
+                    pIPlane->m_Normal.z = -lastCrossing->m_pPlane->m_Normal.z;
+                    pIPlane->m_Dist = -lastCrossing->m_pPlane->m_Dist;
                 }
             }
             return lastCrossing;

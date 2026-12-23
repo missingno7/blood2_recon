@@ -59,16 +59,7 @@ int		r_CreateLMPages(RenderContext_t *pContext);	// 0x10036c30
 void	r_DestroyLMPages(RenderContext_t *pContext);	// 0x10037670
 void	d3d_FreeDDraw();					// common_init
 
-// One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).
-struct D3DDeviceNode
-{
-	DLink		m_Link;					// +0x00
-	int			m_bHardware;			// +0x0c
-	GUID		m_Guid;					// +0x10
-	GUID		*m_pGuid;				// +0x20 &m_Guid, or NULL for the primary display driver
-	char		m_Name[100];			// +0x24
-	char		m_Description[100];		// +0x88
-};
+#include "d3d_device_node.h"
 
 typedef char OursRasterCapsAt138[(offsetof(D3DDeviceCaps,m_TriCaps)+offsetof(D3DPRIMCAPS,dwRasterCaps)==0x138)?1:-1];
 
@@ -563,7 +554,7 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 	pContext->m_pMainWorld = pInit->m_pMainWorld;
 	pContext->m_CurFrameCode = 0xFFFF;
 #ifdef D3D_SDK242
-	pContext->m_Unknown10 = 1;
+	pContext->m_PositionPending = 1;
 #endif
 
 	if(g_bLightmapCapable)

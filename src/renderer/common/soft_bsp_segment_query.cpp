@@ -20,7 +20,7 @@ Node_t *IntersectLine(Node_t *rootNode,
                                DVector *objectPos,
                                DVector *queryPos,
                                DVector *hitPoint,
-                               OursModelPlaneHit *hitPlane,
+                               DPlane *hitPlane,
                                void (*visitNode)(Node_t *))
 {
     OursSegmentWalkFrame deferred[400];
@@ -54,17 +54,17 @@ Node_t *IntersectLine(Node_t *rootNode,
                 if (VEC_DOT(*objectPos, lastCrossing->m_pPlane->m_Normal)
                     - lastCrossing->m_pPlane->m_Dist > 0.0f)
                 {
-                    hitPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
-                    hitPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
-                    hitPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
-                    hitPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
+                    hitPlane->m_Normal.x = lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->m_Normal.y = lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->m_Normal.z = lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->m_Dist = lastCrossing->m_pPlane->m_Dist;
                 }
                 else
                 {
-                    hitPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
-                    hitPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
-                    hitPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
-                    hitPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
+                    hitPlane->m_Normal.x = -lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->m_Normal.y = -lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->m_Normal.z = -lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->m_Dist = -lastCrossing->m_pPlane->m_Dist;
                 }
             }
             return lastCrossing;

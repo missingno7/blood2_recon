@@ -9,7 +9,7 @@
 struct WorldPoly_t;
 // The hit plane has an out-of-line empty constructor (B2 0xc380 / SDK 0xddd0, the first function of the
 // segment-query unit): the cloud light modulation constructs its local with a call. OURS name.
-struct OursModelPlaneHit { OursModelPlaneHit(); float values[4]; };
+struct OursModelPlaneHit : DPlane { OursModelPlaneHit(); };
 typedef void (*OursNodeVisitCallback)(Node_t *);
 typedef char OursPortNodeSize[(sizeof(Node_t)==0x34)?1:-1];
 typedef char OursPortNodeChildren[(offsetof(Node_t,m_Sides)==0x2c)?1:-1];
@@ -17,5 +17,5 @@ typedef char OursPortNodeChildren[(offsetof(Node_t,m_Sides)==0x2c)?1:-1];
 // the source query preserves the native store/reread sequence. Fixed stack
 // capacity and world-tree validity remain native asset preconditions.
 Node_t *IntersectLine(Node_t *, DVector *, DVector *, DVector *,
-                              OursModelPlaneHit *, OursNodeVisitCallback);
+                              DPlane *, OursNodeVisitCallback);
 #endif

@@ -39,7 +39,7 @@ void d3d_ProcessLineSystem(DObject *pObject)
 	dl_Insert(&g_LineSystems, &pLink->m_Link);
 }
 
-// d3d_SetupTransformation and ProjectVertexToScreen come from headers; their order fixes the constants at .data1
+// d3d_SetupTransformation and r_ProjectPoint2 come from headers; their order fixes the constants at .data1
 // 0x10058da0.
 #include "lt1_object_transform.h"
 #include "lt1_project_vertex.h"
@@ -79,8 +79,8 @@ static void r_DrawLineSystem(LineSystem_t *pObject)
             pLine = pLine->m_pNext;
             continue;
         }
-        ProjectVertexToScreen(&pVerts[0], &g_ViewParams);
-        ProjectVertexToScreen(&pVerts[1], &g_ViewParams);
+        r_ProjectPoint2(&pVerts[0], &g_ViewParams);
+        r_ProjectPoint2(&pVerts[1], &g_ViewParams);
         g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, pVerts, 2, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
         pLine = pLine->m_pNext;
     }

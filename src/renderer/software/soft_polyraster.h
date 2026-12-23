@@ -8,8 +8,7 @@
 #include <math.h>
 typedef unsigned short uint16;
 #include "soft_stipple.h"
-// Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
-struct UVPair_t { float u,v; };
+#include "r_uv_pair.h"
 extern uint32 g_dwTChunkLookupY[15][256]; // OURS: same lookup identity as soft_texture.
 extern uint32 g_dwTChunkLookupX[256]; // (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
 // Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.

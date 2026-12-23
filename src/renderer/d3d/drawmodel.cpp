@@ -3,7 +3,8 @@
 // callbacks, GetColorShift, r_DrawTheModelTris and shadows. Names are those of Shogo glx.ren; Blood II passes the same UV
 // callback in both slots. Shogo Mac names the file drawmodel.cpp.
 #ifdef RENDERER_D3D
-#include "soft_polyraster.h"
+#include "r_uv_pair.h"
+#include "r_tl_vertex.h"
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -11,12 +12,11 @@
 #include "r_model.h"
 #include "d3d_clip_state.h"
 #include "matrix_ops.h"
-#include "3d_ops.h"
 #else
 #include "r_common.h"
 #include "basetypes_de.h"
-#include "3d_ops.h"
 #endif
+#include "3d_ops.h"
 
 #ifdef RENDERER_D3D
 #ifdef D3D_SDK242
@@ -1202,7 +1202,7 @@ void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse)
         ours_FlushShadowBatch(batch, pVert);
 }
 
-// B2 0x8e90, called by r_TermModelDraw.
+// B2 0x8e90, called by r_TermModelDraw. Resource names are OURS.
 IUnknown *g_pModelDrawResource;
 uint32 g_ModelDrawResourceState;
 

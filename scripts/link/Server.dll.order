@@ -1,5 +1,6 @@
 # Code RVAs in recon/state/Server.dll.tsv. Shared inline bodies do not place a unit.
 animtracker.obj # 0x1000 ?trk_Init
+eulerangles.obj # .data 0x470b0 EulSafe, EulNext
 bdefs.obj # .data 0x470d0 g_ReturnErrString
 bindmgr.obj # 0x13ab ?bm_BindModule
 classbind.obj # 0x145d ?cb_LoadModule

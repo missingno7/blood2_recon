@@ -12,7 +12,7 @@
 #include "r_model.h"
 
 // Layout checks.
-typedef char OursAssert_FrameSize[(sizeof(OursModelAnimFrame) == 0x1c) ? 1 : -1];
+typedef char OursAssert_FrameSize[(sizeof(NodeKeyFrame) == 0x1c) ? 1 : -1];
 typedef char OursAssert_NodeSize[(sizeof(AnimNode_t) == 0x34) ? 1 : -1];
 typedef char OursAssert_RootOffset[(offsetof(ModelAnim, m_RootNode) == 0x40) ? 1 : -1];
 typedef char OursAssert_AnimSize[(sizeof(ModelAnim) == 0x74) ? 1 : -1];
@@ -36,7 +36,7 @@ static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_
                                              DMatrix *parent, DMatrix *dest)
 {
     static DMatrix mTemp;
-    static OursModelAnimFrame *pKey1, *pKey2;
+    static NodeKeyFrame *pKey1, *pKey2;
     static float quat[4];
     static DVector scale, shift;
     DMatrix local;
@@ -110,8 +110,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             uint32 nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-    static OursModelAnimFrame *pKey1;
-    static OursModelAnimFrame *pKey2;
+    static NodeKeyFrame *pKey1;
+    static NodeKeyFrame *pKey2;
     static float quat[4];
     DMatrix local;
     AnimNode_t *nodeA;

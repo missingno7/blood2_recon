@@ -772,8 +772,9 @@ inline void r_TransformLightDirs(DVector *lightDir)
 // B2 0x11230. Draws one model: picks the level of detail from the camera distance, sets up the lighting, grows the
 // scratch buffers, builds the object transform (with the handedness flipped), poses the nodes, turns the light
 // direction into every node and passes the model to r_DoModelDrawing.
-static void r_DrawModelObject(DObject *object)
+static void r_DrawModelObject(ModelInstance_t *pInstance)
 {
+    DObject *object = &pInstance->m_Object;
     DMatrix transform;
     DMatrix invViewTransform;
     DMatrix finalTransform;
@@ -880,7 +881,7 @@ static void r_DrawModelObject(DObject *object)
 
     if(g_CV_CoolFog)
     {
-        r_GetSpecularFromPoint((const float *)&g_pInstance->m_Pos, g_ModelSpecular);
+        r_GetSpecularFromPoint(&g_pInstance->m_Pos, g_ModelSpecular);
         uint8 alpha = g_ModelSpecular[3], bias = g_CoolFogExtra;
         if(alpha > bias)
             g_ModelSpecular[3] = alpha - bias;
@@ -1014,12 +1015,12 @@ static int r_GetModelClipMask(ModelInstance_t *object, uint32 *clipMask)
 }
 
 // B2 0x12670.
-void r_DrawModel(DObject *object)
+void r_DrawModel(ModelInstance_t *object)
 {
     Counter counter(CSTART_NONE);
     uint32 elapsed;
 
-    if (g_CV_DrawModels && r_GetModelClipMask((ModelInstance_t *)object, &g_ClipMask))
+    if (g_CV_DrawModels && r_GetModelClipMask(object, &g_ClipMask))
     {
         cnt_StartCounter(&counter);
         r_DrawModelObject(object);
@@ -1040,7 +1041,7 @@ int r_SetupShadowPlane(DVector *position, DPlane *pPlane, DVector *unusedDirecti
     end.z=position->z;
     root=g_pWorldBsp->m_RootNode;
     return IntersectLine(root,position,&end,&hit,
-        (OursModelPlaneHit *)pPlane,(OursNodeVisitCallback)0)!=0;
+        pPlane,(OursNodeVisitCallback)0)!=0;
 }
 
 // Builds the matrix that projects along d onto the plane n.x = dist: (n.d) I - d n^T, translation d*dist.

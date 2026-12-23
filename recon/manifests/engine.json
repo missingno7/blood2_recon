@@ -5715,6 +5715,19 @@
    "notes": "Partial LT1 Render.cpp: sc_Init and r_InitRenderStruct strict. Initializer callback wiring/clear lengths measured; callback role aliases marked OURS, existing r_ProcessAttachment and ci_* declarations reused. Native filename remains hypothesis. region-lead-6 native whole render-host/cache/palette/attachment closure. Native palette iterator adapter at45840 replaces rejected speculative direct-delete adapter. ShogoMac Render.cpp strongest owner evidence; exact original root unknown. CI consolevar callback remains ClientDE ownership. Compiler stubs44e30/44e40 excluded, existing quat helper source excluded from new-source credit."
   },
   {
+   "source": "src/engine/core/eulerangles.cpp",
+   "modules": [
+    "Server.dll"
+   ],
+   "notes": "Shogo Linux and Jupiter EulerAngles unit. Its tables lie at 0x470b0 before bdefs.obj; its two functions were dropped by the linker.",
+   "not_linked": {
+    "Server.dll": [
+     "?Eul_FromHMatrix@@YAXQAY03MHQAM@Z",
+     "?Eul_FromHMatrix@@YAXQAY03MQAM@Z"
+    ]
+   }
+  },
+  {
    "source": "src/engine/core/gamemath.cpp",
    "modules": [
     "Server.dll",
@@ -5738,7 +5751,15 @@
      "??1Math@@QAE@XZ": "0x20b40"
     }
    },
-   "notes": "LT1 Math lifetime inferred from Shogo Linux __4Math 463c0, _._4Math 46404, global g_Math dcbb8 and local g_OctantLookup dcbb9, immediately before gr_* there. Jupiter runtime/shared/src/gamemath.cpp has the same eight octants and empty destructor. Server 4704c registers e261. The e26b and e281 thunks use 4ef58, e28b writes 4ef60..67, e275 registers e281 via atexit. The dtor jumps to folded 25cdb. File path inferred. Client.exe 0x27220..0x2729a carries the same unit (stubs, constructor, table 0x490390, object 0x490388) directly before gr_SetupTransformation; its empty destructor is folded into 0x20b40."
+   "notes": "LT1 Math lifetime inferred from Shogo Linux __4Math 463c0, _._4Math 46404, global g_Math dcbb8 and local g_OctantLookup dcbb9, immediately before gr_* there. Jupiter runtime/shared/src/gamemath.cpp has the same eight octants and empty destructor. Server 4704c registers e261. The e26b and e281 thunks use 4ef58, e28b writes 4ef60..67, e275 registers e281 via atexit. The dtor jumps to folded 25cdb. File path inferred. Client.exe 0x27220..0x2729a carries the same unit (stubs, constructor, table 0x490390, object 0x490388) directly before gr_SetupTransformation; its empty destructor is folded into 0x20b40.",
+   "not_linked": {
+    "Server.dll": [
+     "?ATan2@Math@@SAMMM@Z"
+    ],
+    "Client.exe": [
+     "?ATan2@Math@@SAMMM@Z"
+    ]
+   }
   },
   {
    "source": "src/engine/core/geomroutines_includes.cpp",

@@ -5,26 +5,7 @@
 #include "r_world_geometry.h"
 
 
-struct RenderContextInit_t
-{
-	MainWorld	*m_pMainWorld;
-};
-
-// The software renderer's context (0x430 bytes; LithTech SDK 24.2a: 0x434 with a member at +0x10 that CreateContext
-// sets to 1, as in d3d.ren): the six polygons of the sky box with their surfaces, planes and vertices.
-struct RenderContext_t
-{
-	uint32		m_Unknown00[2];
-	MainWorld	*m_pMainWorld;		// +0x08
-	WORD		m_CurFrameCode;		// +0x0c
-#ifdef D3D_SDK242
-	int			m_Unknown10;		// SDK 24.2a only
-#endif
-	WorldPoly_t	*m_SkyPolies[6];	// +0x10
-	Surface		m_SkySurfaces[6];	// +0x28
-	DPlane		m_SkyPlanes[6];		// +0x250
-	WorldPoint_t	m_SkyVertices[24];	// +0x2b0 (4 per polygon)
-};
+#include "d3d_render_context.h"
 
 int g_ZBPitch;
 uint32 *g_ZBuffer;
@@ -128,7 +109,7 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 	pContext->m_pMainWorld = pInit->m_pMainWorld;
 	pContext->m_CurFrameCode = 0xFFFF;
 #ifdef D3D_SDK242
-	pContext->m_Unknown10 = 1;
+	pContext->m_PositionPending = 1;
 #endif
 
 	// The sky box polygons.

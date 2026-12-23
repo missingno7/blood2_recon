@@ -95,19 +95,22 @@ def ours():
 
 
 def our_calls(table):
-    """Called names and used globals from the relocations of our own objects: the newest set that a restoration workspace compiled
-    (python tools/restore/restore.py new DIR, then check --all in it)."""
-    import hashlib, restore
+    """Called names and used globals from the relocations of our own objects, as the last link of each program (scripts/build_all.py) used them. A missing
+    object would silently weaken the evidence of its functions, so it is an error."""
+    import restore
     by = collections.defaultdict(list)
     for v in table.values():
         by[v['image'], v['object'].lower(), v['file'].lower()].append(v)
-    cache = max((ROOT / 'build' / 'restore_base').iterdir(), key=lambda p: p.stat().st_mtime)
-    todo = []
+    todo, missing = [], []
     for job in restore.jobs_of_manifests():
         vs = by.get((job[3], suites.object_name(job[2]).lower(), job[2]['source'].lower()))
-        obj = cache / hashlib.sha256(restore.job_key(job).encode()).hexdigest()[:20] / suites.object_name(job[2])
+        obj = ROOT / 'build' / 'game' / 'work' / job[3] / 'obj' / suites.object_name(job[2])
         if vs and obj.exists():
             todo.append((vs, restore.functions(obj)))
+        elif vs:
+            missing.append(obj.relative_to(ROOT).as_posix())
+    if missing:
+        sys.exit('Link the programs first (scripts/build_all.py); no object for ' + ', '.join(missing[:5]) + (' ...' if len(missing) > 5 else ''))
     syms = {n for _, fs in todo for _, refs in fs.values() for _, _, n in refs if isinstance(n, str)}
     un = undecorate(syms)
     for vs, fs in todo:

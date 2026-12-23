@@ -4,6 +4,6 @@
 class TLVertex;
 struct ViewParams_t;
 
-extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams);
+extern void r_ProjectPoint2(TLVertex *pVert, ViewParams_t *pParams);
 
 #endif

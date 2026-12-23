@@ -60,41 +60,7 @@ typedef char SPolyVertexSizeCheck[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 
 #ifdef D3D_SDK242
-// SDK 24.2a: the tree expands the world bind and the texture unbind inline (0x2f020..0x2f1cf), the SDK form of the bind
-// drawpanningskypoly.cpp also expands (one texture node per SharedTexture, the RTexture_t at +0x18, the normal-stage scale
-// pair). Views and names are ours.
-inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
-{
-    RTextureNode *pNode = (RTextureNode *)pShared->m_pRenderData;
-    RTexture_t *pTexture = &pNode->m_Tex;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-}
-
-// OURS name. SDK 0x248f0 is called by both 0x28494 and 0x2aa44. In the billboard
-// path the same test and the stage update (callee of 0x2492f) expand inline.
-inline int r_BindSDKTexture(SharedTexture *pShared)
-{
-    if(pShared->m_pRenderData)
-    {
-        if(&((RTextureNode *)pShared->m_pRenderData)->m_Tex == g_CurTex[g_NormalTextureStage])
-            return 1;
-    }
-    else if(!r_InternalSetTexture(pShared))
-        return 0;
-    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
-    return 1;
-}
+#include "d3d_cached_texture.h"
 
 inline void r_UnbindSDKTexture()
 {
@@ -104,7 +70,7 @@ inline void r_UnbindSDKTexture()
         g_CurTex[g_NormalTextureStage] = 0;
     }
 }
-#define d3d_BindWorldTexture(pShared, stage)	r_BindSDKTexture(pShared)
+#define d3d_BindWorldTexture(pShared, stage)	r_SetTexture(pShared, stage)
 #define d3d_DisableTexture	r_UnbindSDKTexture
 #else
 #endif
@@ -174,7 +140,8 @@ inline int r_ClipWorldModelPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 inline int r_SetupClippedWMPoly(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams)
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+class TCoord_NoTranslate;
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 #endif
 {
     TLVertex *pVert;
@@ -210,7 +177,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        ProjectVertexToScreen(pVert, pParams);
+        r_ProjectPoint2(pVert, pParams);
         ++pVert;
     }
     return 1;

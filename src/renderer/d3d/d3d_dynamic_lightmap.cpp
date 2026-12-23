@@ -125,7 +125,7 @@ int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch,
             lightInvColor[2] = 0xff0000 - lightColor[2];
             lightColor[2] -= lightInvColor[2];
 
-            VEC_COPY(vPos, pPoly->m_LightmapOrigin);
+            VEC_COPY(vPos, pPoly->m_LMVec);
             VEC_SUB(vPos, vPos, pLight->m_Pos);
             bFast = g_CV_FastLight || (pLight->m_Flags & FLAG_SOLIDLIGHT);
 

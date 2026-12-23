@@ -51,10 +51,10 @@ struct WorldPoly_t
     uint32 m_Unknown14;
     LightLink *m_pLightLinks;          // +0x18 (world-light pass also observes this chain).
     uint32 m_Unknown1c;
-    DVector m_LightmapOrigin;             // +0x20
+    DVector m_LMVec;             // +0x20
     LMPage_t *m_pLightmapPage;        // +0x2c
     uint8 m_LMX, m_LMY, m_LMWidth, m_LMHeight; // +0x30..+0x33
-    uint8 *m_pLightmapSource;             // +0x34: width, height, then WORD texels.
+    uint8 *m_pLightmap;             // +0x34: width, height, then WORD texels.
     WORD m_iNextPoly;
     WORD m_FrameCode;                     // +0x3a, visibility stamp.
     union                                 // +0x3c, used by the lightmap and sky passes.

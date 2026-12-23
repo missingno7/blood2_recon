@@ -121,6 +121,18 @@ inline PolyQ_t **r_SelectDeferList(PolyQ_t *p, PolyQ_t **ppPanning)
     return (PolyQ_t **)-1;
 }
 
+// Draw and release one deferred list after its texture and render state have been selected.
+static inline void r_DrawPolyList(PolyQ_t *pList, int (*draw)(WorldPoly_t *))
+{
+    PolyQ_t *p, *pn;
+    for (p=pList; p; p=pn) {
+        pn=p->m_pNext;
+        g_ClipMask=p->m_ClipMask;
+        draw(p->m_pPoly);
+        sb_Free(&g_PolyQBank,p);
+    }
+}
+
 void r_DrawLMPolies()
 {
     LMVertex scratch[512];
@@ -185,11 +197,7 @@ void r_DrawLMPolies()
         if (g_pPanningSkyInfo && g_pPanningSkyInfo->m_pCloudMap)
             r_BindCachedTexture(g_pPanningSkyInfo->m_pCloudMap,g_LightmapTextureStage);
         r_InitSkyPanInfo();
-        for (p=panning; p; p=pn) {
-            pn=p->m_pNext; g_ClipMask=p->m_ClipMask;
-            r_DrawSPMTPanningSkyPoly(p->m_pPoly);
-            sb_Free(&g_PolyQBank,p);
-        }
+        r_DrawPolyList(panning, r_DrawSPMTPanningSkyPoly);
     }
     if (fullbrites) {
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,TRUE);
@@ -201,11 +209,7 @@ void r_DrawLMPolies()
                 SharedTexture *texture=q->m_pPolies->m_pPoly->m_pSurface->m_pTexture;
                 if (texture) {
                     r_BindCachedTexture(texture,g_NormalTextureStage);
-                    for (p=q->m_pPolies; p; p=pn) {
-                        pn=p->m_pNext; g_ClipMask=p->m_ClipMask;
-                        r_DrawSPMTFullbrite(p->m_pPoly);
-                        sb_Free(&g_PolyQBank,p);
-                    }
+                    r_DrawPolyList(q->m_pPolies, r_DrawSPMTFullbrite);
                 }
             }
             sb_Free(&g_TextureQBank,q);

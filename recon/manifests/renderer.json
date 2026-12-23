@@ -1606,10 +1606,10 @@
    },
    "functions": {
     "soft.ren": {
-     "ProjectVertexToScreen": "0x12a30"
+     "r_ProjectPoint2": "0x12a30"
     },
     "d3d.ren@sdk24.2a": {
-     "ProjectVertexToScreen": "0x22450"
+     "r_ProjectPoint2": "0x22450"
     }
    }
   },
@@ -1999,7 +1999,7 @@
      "?DoClip@@YAHAAVRightClip@@AAPAULMVertex@@AAH1@Z",
      "?DoClip@@YAHAAVBottomClip@@AAPAULMVertex@@AAH1@Z",
      "?DoClip@@YAHAAVFarZClip@@AAPAULMVertex@@AAH1@Z",
-     "?r_FullSetupPoly3@@YAHPAPAULMVertex@@PAHPAUViewParams_t@@H@Z",
+     "?r_FullSetupPoly3@@YAHPAPAULMVertex@@PAHPAUViewParams_t@@PAVTCoord_NoTranslate@@@Z",
      "?DoClip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z",
      "?DoClip@@YAHAAVLeftClip@@AAPAVTLVertex@@AAH1@Z",
      "?DoClip@@YAHAAVTopClip@@AAPAVTLVertex@@AAH1@Z",
@@ -2461,7 +2461,7 @@
    "functions": {
     "d3d.ren": {
      "?r_LightVerts@@YAXPAUWorldPoly_t@@PAVTLVertex@@H@Z": "0x9000",
-     "ProjectVertexToScreen": "0xaaf0",
+     "r_ProjectPoint2": "0xaaf0",
      "d3d_ClipPolygon": "0x9290",
      "r_InitSkyPanInfo": "0xabc0",
      "dl_Insert": "0x8f00",

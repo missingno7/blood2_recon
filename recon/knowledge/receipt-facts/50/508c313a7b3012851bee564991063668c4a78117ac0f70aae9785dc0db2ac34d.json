@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":["Shogo Linux 0x7d780 and 0x7dcfc, Shogo Windows debug 0x4b10 and 0x4f13","Server.dll 0x470b0..0x470d0: EulSafe and EulNext, and 0x421e0: the double 0.016"],"reason":"Nothing calls the function, so /OPT:REF removed its body; only its data is in the image."}}

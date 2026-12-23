@@ -18,8 +18,8 @@ terms, [NOTICE](../NOTICE) has the credits. This page explains the reasons and s
 
 | Origin | Files | Meaning |
 |---|---:|---|
-| `project` | 229 | Written for this project from the original programs |
-| `adapted` | 35 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
+| `project` | 238 | Written for this project from the original programs |
+| `adapted` | 36 | Written for this project, with at least 30 % of its code lines in common with Jupiter or AVP2-Reconstructed |
 | `avp2-reconstructed` | 88 | Started from a file of AVP2-Reconstructed and changed until it matched Blood II |
 | `jupiter` | 88 | Started from, or mostly identical to, a Jupiter file |
 | `monolith-release` | 82 | Released by Monolith, nearly all of it with the Blood II source |

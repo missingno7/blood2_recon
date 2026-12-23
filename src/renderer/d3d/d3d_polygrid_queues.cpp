@@ -326,7 +326,7 @@ inline void r_ProjectPointsNoAssert(V *pVerts, int nVerts)
 template<class V>
 inline void r_ProjectPoint(V *pVert)
 {
-    ProjectVertexToScreen(pVert, &g_ViewParams);
+    r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
 template<class V, class TC>
@@ -690,7 +690,7 @@ DrawPass:
 #ifdef D3D_SDK242
                             r_ProjectPoints(pClip, nClip);
 #else
-                            uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; ProjectVertexToScreen(pProj,&g_ViewParams); ++pProj; }
+                            uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; r_ProjectPoint2(pProj,&g_ViewParams); ++pProj; }
 #endif
 #ifdef RENDERER_SOFT
                             // 0x1d1b8..0x1d32e: sum fan areas and reverse a clockwise polygon.

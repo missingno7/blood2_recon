@@ -45,15 +45,7 @@ void r_TermExtra()
 // The software version of the common InitDevice slot initializes the tables
 // from Shogo's r_InitExtra before creating the Windows display surfaces.
 // Reconstructed from soft.ren 2.1 RVA 0x240d0.
-struct D3DDeviceNode
-{
-    DLink m_Link;
-    int m_bHardware;
-    GUID m_Guid;
-    GUID *m_pGuid;
-    char m_Name[100];
-    char m_Description[100];
-};
+#include "d3d_device_node.h"
 
 extern int g_bDrawToSystemMemory;
 extern unsigned char g_nShiftTable[];

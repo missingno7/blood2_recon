@@ -103,7 +103,7 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 }
 
 #ifndef D3D_SDK242
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_ProjectPoint2(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -125,9 +125,9 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPol
         float u = pSource->m_U, v = pSource->m_V;
         pOut->m_U = u;
         pOut->m_V = v;
-        float dx = pSource->m_pPoint->x - pPoly->m_LightmapOrigin.x;
-        float dy = pSource->m_pPoint->y - pPoly->m_LightmapOrigin.y;
-        float dz = pSource->m_pPoint->z - pPoly->m_LightmapOrigin.z;
+        float dx = pSource->m_pPoint->x - pPoly->m_LMVec.x;
+        float dy = pSource->m_pPoint->y - pPoly->m_LMVec.y;
+        float dz = pSource->m_pPoint->z - pPoly->m_LMVec.z;
         pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LightmapP.x + dy * pPoly->m_pSurface->m_LightmapP.y + dz * pPoly->m_pSurface->m_LightmapP.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_U;
         pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LightmapQ.x + dy * pPoly->m_pSurface->m_LightmapQ.y + dz * pPoly->m_pSurface->m_LightmapQ.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
@@ -141,9 +141,9 @@ static inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, LMVertex *pOut, SPoly
     for (; count > 0; --count)
     {
         DVector *p = pSource->m_pPoint;
-        float dx = p->x - pPoly->m_LightmapOrigin.x;
-        float dy = p->y - pPoly->m_LightmapOrigin.y;
-        float dz = p->z - pPoly->m_LightmapOrigin.z;
+        float dx = p->x - pPoly->m_LMVec.x;
+        float dy = p->y - pPoly->m_LMVec.y;
+        float dz = p->z - pPoly->m_LMVec.z;
         pOut->m_LMU = ((dx * pPoly->m_pSurface->m_LightmapP.x + dy * pPoly->m_pSurface->m_LightmapP.y + dz * pPoly->m_pSurface->m_LightmapP.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_U;
         pOut->m_LMV = ((dx * pPoly->m_pSurface->m_LightmapQ.x + dy * pPoly->m_pSurface->m_LightmapQ.y + dz * pPoly->m_pSurface->m_LightmapQ.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
@@ -155,7 +155,8 @@ static inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, LMVertex *pOut, SPoly
 
 inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts);
 // The world-poly transform/clip/project helper (lm_dualpass.cpp) on the lightmapped vertex. OURS name.
-inline int r_FullSetupPoly3(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+class TCoord_NoTranslate;
+inline int r_FullSetupPoly3(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     LMVertex *pVert;
     int i;
@@ -210,7 +211,7 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
             pOut->m_V = pSource->m_V;
         }
         DVector delta;
-        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LMVec);
         pOut->m_LMU = ((delta.x * pPoly->m_pSurface->m_LightmapP.x + delta.y * pPoly->m_pSurface->m_LightmapP.y + delta.z * pPoly->m_pSurface->m_LightmapP.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_U;
         pOut->m_LMV = ((delta.x * pPoly->m_pSurface->m_LightmapQ.x + delta.y * pPoly->m_pSurface->m_LightmapQ.y + delta.z * pPoly->m_pSurface->m_LightmapQ.z) * (1.0f / LM_TEXEL_SIZE) + 0.5f) * LM_UV_SCALE_V;
         ++pSource;
@@ -224,7 +225,7 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
 // The world-poly transform/clip/project helper of the plain TLVertex passes (lm_dualpass.cpp),
 // inlined into the fullbrite base body.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     TLVertex *pVert;
     int i;
@@ -253,7 +254,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        ProjectVertexToScreen(pVert, pParams);
+        r_ProjectPoint2(pVert, pParams);
         ++pVert;
     }
     return 1;
@@ -546,43 +547,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
 #define ASSERT(exp)
 #endif
 #include "struct_bank.h"
-// The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
-// texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
-static inline int r_BindNormalTexture(SharedTexture *pShared)
-{
-    RTextureNode *pNode;
-    RTexture_t *pTexture;
-    int stage;
-    if(pShared->m_pRenderData)
-    {
-        pNode=pShared->m_pRenderData;
-        stage=g_NormalTextureStage;
-        pTexture=&pNode->m_Tex;
-        if(pTexture==g_CurTex[stage])
-            return 1;
-    }
-    else
-    {
-        if(!r_InternalSetTexture(pShared))
-            return 0;
-        pNode=pShared->m_pRenderData;
-        stage=g_NormalTextureStage;
-        pTexture=&pNode->m_Tex;
-    }
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-    return 1;
-}
+#include "d3d_cached_texture.h"
 static inline int r_SetLightmap(WorldPoly_t *pPoly)
 {
     LMPage_t *pPage = pPoly->m_pLightmapPage;
@@ -662,7 +627,7 @@ static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
         return 0;
     }
 
-    if(!r_BindNormalTexture(pPoly->m_pSurface->m_pTexture))
+    if(!r_SetTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
     {
         r_ReallyDrawFlatPoly(pPoly);
         return 0;

@@ -187,7 +187,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
 template<class V>
 inline void r_ProjectPoint(V *p)
 {
-    ProjectVertexToScreen(p, &g_ViewParams);
+    r_ProjectPoint2(p, &g_ViewParams);
 }
 
 template<class V, class TC>

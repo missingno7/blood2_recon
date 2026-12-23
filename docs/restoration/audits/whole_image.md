@@ -37,13 +37,13 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the layout replay, the joined `d3d.ren` units and the first restored unused function: all six programs were linked again in the main repository and compared from fresh build
+2026-12-23, after the layout replay, the joined `d3d.ren` units and the restored unused functions: all six programs were linked again in the main repository and compared from fresh build
 receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
-| Client.exe | 393,993 | 1,044 | 9,887 | 148,482 | 436 | 68,898 | 65,700 |
-| Server.dll | 227,720 | 12 | 21,119 | 90,362 | 104 | 899 | 116 |
+| Client.exe | 394,025 | 1,044 | 9,887 | 148,482 | 436 | 68,866 | 65,700 |
+| Server.dll | 227,752 | 12 | 21,119 | 90,362 | 104 | 867 | 132 |
 | d3d.ren | 125,302 | 8 | 23,160 | 229,097 | 100 | 989 | 122 |
 | soft.ren | 135,511 | 408 | 20,211 | 261,076 | 104 | 1,186 | 158 |
 | softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
@@ -63,7 +63,15 @@ Bytes between the variables of two neighbouring units that no known code uses ar
   build has the function at 0x2af3c with static `sideCoords` and `texInfo` arrays of the same total size. The body follows that
   code; Blood II has no code to compare it with, so it is not counted as a matched function. The order of the two arrays inside
   the gap cannot be seen in the image.
+* `Math::ATan2` in `gamemath.cpp`: its seven VC5 constants stand at Client.exe 0x7f96c and Server.dll 0x42440, in the order of the
+  function in Shogo.
+* Both `Eul_FromHMatrix` functions in `eulerangles.cpp`, Server.dll only: the tables `EulSafe` and `EulNext` at 0x470b0 in front of
+  `bdefs.obj`, and the constant 0.016 at 0x421e0.
 * `g_Masks` in `Huffman.cpp` has 32 entries, as in Shogo, and not the 8 that the code uses.
+
+Such a function is written from Shogo and Jupiter, declared `not_linked` in the manifest, and never counted as matched. Open: the
+constants of dropped model functions at Client.exe 0x7fb24 and Server.dll 0x425c8. Shogo's `model_InterpolateDVertices` explains their
+start, but every version tried so far changes the exact `model_RecurseAndCreateTransforms` of Client.exe.
 
 ## Layout replay and Rich record
 

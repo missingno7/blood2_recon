@@ -44,7 +44,7 @@ void d3d_DrawSolidModels()
 	{
 		pLink = (ObjectLink*)pCur->m_pData;
 		pNext = pCur->m_pNext;
-		r_DrawModel(pLink->m_pObject);
+		r_DrawModel((ModelInstance_t *)pLink->m_pObject);
 		sb_Free(&g_ObjectDrawBank, pLink);
 	}
 
@@ -63,7 +63,7 @@ void d3d_DrawTranslucentModels()
 	{
 		pLink = (ObjectLink*)pCur->m_pData;
 		pNext = pCur->m_pNext;
-		r_DrawModel(pLink->m_pObject);
+		r_DrawModel((ModelInstance_t *)pLink->m_pObject);
 		sb_Free(&g_ObjectDrawBank, pLink);
 	}
 

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":["Shogo Linux Math::ATan2 0x46430","the seven constants at Server.dll 0x42440 and Client.exe 0x7f96c"],"reason":"Nothing calls the function, so /OPT:REF removed its body; only its data is in the image."}}

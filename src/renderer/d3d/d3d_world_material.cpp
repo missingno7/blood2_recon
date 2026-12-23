@@ -204,7 +204,7 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
         pCur=vertices;
         for(i=count; i; --i)
         {
-            ProjectVertexToScreen(pCur,&g_ViewParams);
+            r_ProjectPoint2(pCur,&g_ViewParams);
             ++pCur;
         }
     }
@@ -249,7 +249,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
         LMVertex *clipOutput=g_pLMClipVerts;
         if(!r_ClipPanning(vertices,count,clipOutput)) return 0;
         for(i=0; i<count; ++i)
-            ProjectVertexToScreen((TLVertex *)&vertices[i],&g_ViewParams);
+            r_ProjectPoint2((TLVertex *)&vertices[i],&g_ViewParams);
     }
     else
     {

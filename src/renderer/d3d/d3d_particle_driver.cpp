@@ -91,7 +91,7 @@ float g_ParticleRight, g_ParticleBottom;
 // Mode 1 transforms, culls and clips up to nCount screen-aligned quads and draws them; other modes only walk the list.
 // All quads have the system radius; no per-particle size or alpha. Returns the particle after the last one walked.
 // The clips are written t * range + base to keep the x87 order.
-static PSParticle_t *r_DrawParticleBatch(ParticleSystem_t *object,
+static PSParticle_t *r_DrawParticleBatch(DObject *object,
     PSParticle_t *pParticle, int nCount, DMatrix *pMat,
     uint32 nMode, float fRadius)
 {

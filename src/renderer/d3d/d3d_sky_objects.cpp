@@ -345,23 +345,13 @@ inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 }
 
 #ifdef RENDERER_SOFT
-struct FrameRenderContext;
-extern FrameRenderContext *g_pContext;
 extern SharedTexture *g_SoftSkyTextures[6];
 #include "../software/soft_raster.h"
 #include "../software/soft_scanline.h"
 
 int d3d_SetTexture(SharedTexture *, int, int);
-struct SkyContext
-{
-    uint8 unknown00[0x10];
-#ifdef SOFT_SDK242
-    int ours_PositionPending; // SDK context, same extra word as soft_device.cpp
-#endif
-    WorldPoly_t *faces[6];
-    Surface surfaces[6];
-    DPlane planes[6];
-};
+#include "d3d_render_context.h"
+extern RenderContext_t *g_pContext;
 
 // The axis pairs at soft.ren 37ab0 are Shogo's g_Other.
 int g_Other[3][2] = { {1,2}, {0,2}, {1,0} };
@@ -389,16 +379,16 @@ void r_DrawSoftSkyBox()
     forward[4]=0;
     forward[5]=1;
     const float SKYBOX_HALF_SIZE=50.0f;	// OURS name
-    SkyContext *context=(SkyContext *)g_pContext;
+    RenderContext_t *context=g_pContext;
     VEC_COPY(center, g_SkyParams.m_Pos);
     for(int i=0; i<6; i++)
     {
         float sign=(i&1) ? -1.0f : 1.0f;
         int axis=i>>1;
         if(!g_SoftSkyTextures[i] || !d3d_SetTexture(g_SoftSkyTextures[i],0,0)) continue;
-        context->surfaces[i].m_pTexture=g_SoftSkyTextures[i];
-        context->planes[i].m_Dist=center.x-SKYBOX_HALF_SIZE*sign;
-        SPolyVertex *v=context->faces[i]->m_Vertices;
+        context->m_SkySurfaces[i].m_pTexture=g_SoftSkyTextures[i];
+        context->m_SkyPlanes[i].m_Dist=center.x-SKYBOX_HALF_SIZE*sign;
+        SPolyVertex *v=context->m_SkyPolies[i]->m_Vertices;
         float dist=-SKYBOX_HALF_SIZE*sign;
         if(forward[i])
         {
@@ -427,7 +417,7 @@ void r_DrawSoftSkyBox()
             v[1].m_U=0.0f; v[1].m_V=h;
             v[2].m_U=0.0f; v[2].m_V=0.0f;
         }
-        g_pEdgeTable->AddPolygon(context->faces[i],&g_SkyParams,0);
+        g_pEdgeTable->AddPolygon(context->m_SkyPolies[i],&g_SkyParams,0);
     }
 }
 
@@ -440,7 +430,7 @@ static inline int r_ShouldDrawSoftSkyBox()
     int missing=0;
     for(int i=0; i<6; i++)
     {
-        if(!((SkyContext *)g_pContext)->faces[i]) return 0;
+        if(!g_pContext->m_SkyPolies[i]) return 0;
         if(!g_SoftSkyTextures[i]) ++missing;
     }
     if(missing==6) return 0;

@@ -1,6 +1,7 @@
 object	symbol	rva	size	status	tu
+3d_ops.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/common/3d_ops.cpp
 3d_ops.obj	?r_CalcLightAdd@@YAXPAVDObject@@PAV?$_CVector@M@@@Z	0x12d40	288	EXACT_MATCH	src/renderer/common/3d_ops.cpp
-3d_ops.obj	?r_GetSpecularFromPoint@@YAXPBMPAE@Z	0x12e60	832	EXACT_MATCH	src/renderer/common/3d_ops.cpp
+3d_ops.obj	?r_GetSpecularFromPoint@@YAXPBV?$_CVector@M@@PAE@Z	0x12e60	832	EXACT_MATCH	src/renderer/common/3d_ops.cpp
 appheaders_inl_plain.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x2a180	64	EXACT_MATCH	src/renderer/common/appheaders_inl.cpp
 common_draw.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/common/common_draw.cpp
 common_draw.obj	??0ViewBoxDef_t@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/common/common_draw.cpp
@@ -132,8 +133,8 @@ d3d_model_core.obj	?TransformStartNormal@@YAXXZ	0x5200	16	EXACT_MATCH	src/render
 d3d_model_core.obj	?TransformStartWarble@@YAXXZ	0x10cd0	64	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?TransformWarble@@YIXPAUModelVert_t@@PAVTLVertex@@PAUDMatrix@@@Z	0x10d10	208	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_CallModelHook@@YAXXZ	0x10630	80	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
-d3d_model_core.obj	?r_DrawModel@@YAXPAVDObject@@@Z	0x12670	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
-d3d_model_core.obj	?r_DrawModelObject@@YAXPAVDObject@@@Z	0x11230	4944	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?r_DrawModel@@YAXPAUModelInstance_t@@@Z	0x12670	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?r_DrawModelObject@@YAXPAUModelInstance_t@@@Z	0x11230	4944	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_GetModelClipMask@@YAHPAUModelInstance_t@@PAK@Z	0x12580	240	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_InitModelDraw@@YAXXZ	0x12c10	304	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?r_ModelPreFrame@@YAXXZ	0x12840	544	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
@@ -160,7 +161,7 @@ d3d_optimizedsurface.obj	?d3d_OptimizeSurface@@YAHPAURSurface_t@@K@Z	0x1e3a0	110
 d3d_optimizedsurface.obj	?d3d_StartOptimized2D@@YAHXZ	0x1e7f0	208	EXACT_MATCH	src/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_UnoptimizeSurface@@YAXPAURSurface_t@@@Z	0x1e320	128	EXACT_MATCH	src/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?ours_CreateOptimizedTiles@@YAHPAURSurface_t@@PAUTextureFormat@@K@Z	0x1df40	992	EXACT_MATCH	src/renderer/d3d/d3d_optimizedsurface.cpp
-d3d_particle_driver.obj	?r_DrawParticleBatch@@YAPAUPSParticle_t@@PAUParticleSystem_t@@PAU1@HPAUDMatrix@@KM@Z	0xbd00	1664	EXACT_MATCH	src/renderer/d3d/d3d_particle_driver.cpp
+d3d_particle_driver.obj	?r_DrawParticleBatch@@YAPAUPSParticle_t@@PAVDObject@@PAU1@HPAUDMatrix@@KM@Z	0xbd00	1664	EXACT_MATCH	src/renderer/d3d/d3d_particle_driver.cpp
 d3d_particle_driver.obj	?r_DrawParticleSystem@@YAXPAVDObject@@@Z	0xaef0	3600	EXACT_MATCH	src/renderer/d3d/d3d_particle_driver.cpp
 d3d_particles.obj	?r_DrawTranslucentParticles@@YAXXZ	0x2a0b0	80	EXACT_MATCH	src/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?r_ParticlePreFrame@@YAXXZ	0x29e70	256	EXACT_MATCH	src/renderer/d3d/d3d_particles.cpp
@@ -314,7 +315,6 @@ drawobjects.obj	?r_InitObjectModules@@YAXXZ	0x29e30	64	EXACT_MATCH	src/renderer/
 drawobjects.obj	?r_InitObjectQueues@@YAXXZ	0x29e10	32	EXACT_MATCH	src/renderer/common/drawobjects.cpp
 drawobjects.obj	?r_TermObjectModules@@YAXXZ	0x29d40	64	EXACT_MATCH	src/renderer/common/drawobjects.cpp
 drawpanningskypoly.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
-drawpanningskypoly.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams_t@@@Z	0xaaf0	112	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?r_DrawPanningSkyPolies@@YAXXZ	0x9430	368	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
@@ -322,6 +322,7 @@ drawpanningskypoly.obj	?r_DrawPanningSkyPoly@@YAXPAUWorldPoly_t@@@Z	0x95a0	5456	
 drawpanningskypoly.obj	?r_GetPolyVertices@@YAXPAUWorldPoly_t@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?r_InitSkyPanInfo@@YAXXZ	0xabc0	80	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?r_LightVerts@@YAXPAUWorldPoly_t@@PAVTLVertex@@H@Z	0x9000	656	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
+drawpanningskypoly.obj	?r_ProjectPoint2@@YAXPAVTLVertex@@PAUViewParams_t@@@Z	0xaaf0	112	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly_t@@@Z	0xab60	96	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?r_SetCurrentTexture@@YAXPAURTexture_t@@@Z	0x8f60	160	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
 drawpanningskypoly.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x8ec0	64	EXACT_MATCH	src/renderer/d3d/drawpanningskypoly.cpp
@@ -340,10 +341,10 @@ drawsprite.obj	?d3d_SpritePreFrame@@YAXXZ	0x30580	48	EXACT_MATCH	src/renderer/co
 drawsprite.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z	0x2e7f0	7568	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_DrawSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@@Z	0x307b0	9392	EXACT_MATCH	src/renderer/common/drawsprite.cpp
-drawsprite.obj	?r_GetSpriteColor@@YAXPAUSpriteInstance_t@@PAUTLRGB@@PAV?$_CVector@M@@@Z	0x2e4c0	528	EXACT_MATCH	src/renderer/common/drawsprite.cpp
+drawsprite.obj	?r_GetSpriteColor@@YAXPAVDObject@@PAURGBColor@@PAV?$_CVector@M@@@Z	0x2e4c0	528	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_ProjectSpriteVerts@@YAXPAVTLVertex@@HH@Z	0x2e7b0	64	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 intersect_line.obj	??0OursModelPlaneHit@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/d3d/intersect_line.cpp
-intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUOursModelPlaneHit@@P6AX0@Z@Z	0xc390	704	EXACT_MATCH	src/renderer/d3d/intersect_line.cpp
+intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0xc390	704	EXACT_MATCH	src/renderer/d3d/intersect_line.cpp
 lm_dualpass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp
 lm_dualpass.obj	?SetDynamicLightmapUVs@@YAXPAUWorldPoly_t@@PAVTLVertex@@PAUSPolyVertex@@HH@Z	0xca40	160	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp
 lm_dualpass.obj	?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly_t@@PAVTLVertex@@PAUSPolyVertex@@HH@Z	0xcae0	160	EXACT_MATCH	src/renderer/d3d/lm_dualpass.cpp

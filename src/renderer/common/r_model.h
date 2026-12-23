@@ -9,9 +9,8 @@ struct UVPair_t;
 struct SharedTexture;
 struct Model;
 
-// OURS: a seven-float model-animation frame. The D3D bodies index these with a
-// 0x1c-byte stride, read position at +0..+8, and m_Quaternion at +0x0c..+0x18.
-struct OursModelAnimFrame
+// One node's translation and quaternion at a keyframe (0x1c bytes; Jupiter's tools call it NodeKeyFrame).
+struct NodeKeyFrame
 {
     DVector m_Translation;
     float m_Quaternion[4];
@@ -54,7 +53,7 @@ struct AnimNode_t
     uint32 m_Unknown0c;
     DVector m_Scale;                    // +0x10, with m_Translation an extra matrix of MNODE_DEFORM nodes
     DVector m_Translation;              // +0x1c
-    OursModelAnimFrame *m_pKeyFrames;   // +0x28
+    NodeKeyFrame *m_pKeyFrames;   // +0x28
     AnimNode_t *m_pParent;              // +0x2c
     AnimNode_t *m_pChildren;            // +0x30
 };

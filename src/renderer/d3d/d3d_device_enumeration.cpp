@@ -7,17 +7,7 @@
 #include <string.h>
 #include <stddef.h>
 
-// Same nominal record used by common_init.cpp and d3d_init.cpp; its node is allocated as 0xec bytes by the native
-// callback. The embedded DLink stores the record pointer in m_pData.
-struct D3DDeviceNode
-{
-    DLink   m_Link;
-    int     m_bHardware;
-    GUID    m_Guid;
-    GUID    *m_pGuid;
-    char    m_Name[100];
-    char    m_Description[100];
-};
+#include "d3d_device_node.h"
 typedef char D3DDeviceNode_size_is_0xec[(sizeof(D3DDeviceNode) == 0xec) ? 1 : -1];
 
 typedef char OursDeviceGuidOffset[(offsetof(D3DDeviceNode,m_Guid)==0x10)?1:-1];

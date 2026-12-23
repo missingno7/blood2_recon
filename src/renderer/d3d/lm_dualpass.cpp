@@ -87,31 +87,7 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts);
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
 
-// c650: put the poly on its texture's queue for the given queue slot (a new TextureQ_t goes on *ppHead). The native
-// layout keeps the TextureQ_t allocation in line, as an early skip produces (a plain if-block is laid out of line).
-inline PolyQ_t *r_SortIntoTextureLists(WorldPoly_t *pPoly, TextureQ_t **ppHead, int iQueue)
-{
-    SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;
-    TextureQ_t *pTextureQ = pTexture->m_pQueues[iQueue];
-    PolyQ_t *pPolyQ;
-
-    if(pTextureQ)
-        goto HaveQueue;
-
-    pTextureQ = (TextureQ_t *)sb_Allocate(&g_TextureQBank);
-    pTextureQ->m_pTexture = pTexture;
-    pTexture->m_pQueues[iQueue] = pTextureQ;
-    pTextureQ->m_pPolies = 0;
-    pTextureQ->m_pNext = *ppHead;
-    *ppHead = pTextureQ;
-
-HaveQueue:
-    pPolyQ = (PolyQ_t *)sb_Allocate(&g_PolyQBank);
-    pPolyQ->m_pNext = pTextureQ->m_pPolies;
-    pTextureQ->m_pPolies = pPolyQ;
-    pPolyQ->m_pPoly = pPoly;
-    return pPolyQ;
-}
+#include "d3d_texture_poly_queue.h"
 
 // B2 0xc6c0. The SDK expands the cached page bind in both fallback paths.
 // SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
@@ -159,7 +135,7 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPol
         --nVertices;
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
         pOut->color = *(uint32 *)&g_GlobalLightScaleColor;
-        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LMVec);
         pOut->SetTCoordsRaw(
             (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[1],
             (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[0]);
@@ -205,9 +181,9 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPol
         pSurface = pPoly->m_pSurface;
         uScale = LIGHTMAP_UV_SCALE(0, 0);
         vScale = LIGHTMAP_UV_SCALE(0, 1);
-        dx = pPoint->x - pPoly->m_LightmapOrigin.x;
-        dy = pPoint->y - pPoly->m_LightmapOrigin.y;
-        dz = pPoint->z - pPoly->m_LightmapOrigin.z;
+        dx = pPoint->x - pPoly->m_LMVec.x;
+        dy = pPoint->y - pPoly->m_LMVec.y;
+        dz = pPoint->z - pPoly->m_LMVec.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
         pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
@@ -232,7 +208,7 @@ struct TCoord_NoTranslate
 {
     template<class V> static void HandleTCoords(V *) {}
 };
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_Translate *)
 {
     TLVertex *pVert;
     int i;
@@ -262,7 +238,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            ProjectVertexToScreen(pVert, pParams);
+            r_ProjectPoint2(pVert, pParams);
             TCoord_Translate::HandleTCoords(pVert);
             ++pVert;
         }
@@ -300,7 +276,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        ProjectVertexToScreen(pVert, pParams);
+        r_ProjectPoint2(pVert, pParams);
         ++pVert;
     }
     return 1;
@@ -325,7 +301,7 @@ inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, TLVertex *pOut, SPolyVertex 
     while(nVertices > 0)
     {
         --nVertices;
-        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LMVec);
         pOut->SetTCoordsRaw(
             (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapP)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[1],
             (VEC_DOT(delta,pPoly->m_pSurface->m_LightmapQ)*(1.0f/LM_TEXEL_SIZE) + 0.5f) * g_LightmapUVScale[0]);
@@ -349,9 +325,9 @@ static inline void SetDynamicLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut, SPo
         pSurface = pPoly->m_pSurface;
         uScale = LIGHTMAP_UV_SCALE(iStage, 0);
         vScale = LIGHTMAP_UV_SCALE(iStage, 1);
-        dx = pPoint->x - pPoly->m_LightmapOrigin.x;
-        dy = pPoint->y - pPoly->m_LightmapOrigin.y;
-        dz = pPoint->z - pPoly->m_LightmapOrigin.z;
+        dx = pPoint->x - pPoly->m_LMVec.x;
+        dy = pPoint->y - pPoly->m_LMVec.y;
+        dz = pPoint->z - pPoly->m_LMVec.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
         pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
@@ -374,9 +350,9 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut
         pSurface = pPoly->m_pSurface;
         uScale = LIGHTMAP_UV_SCALE(iStage, 0);
         vScale = LIGHTMAP_UV_SCALE(iStage, 1);
-        dx = pPoint->x - pPoly->m_LightmapOrigin.x;
-        dy = pPoint->y - pPoly->m_LightmapOrigin.y;
-        dz = pPoint->z - pPoly->m_LightmapOrigin.z;
+        dx = pPoint->x - pPoly->m_LMVec.x;
+        dy = pPoint->y - pPoly->m_LMVec.y;
+        dz = pPoint->z - pPoly->m_LMVec.z;
         u = dx*pSurface->m_LightmapP.x + dy*pSurface->m_LightmapP.y + dz*pSurface->m_LightmapP.z;
         v = dx*pSurface->m_LightmapQ.x + dy*pSurface->m_LightmapQ.y + dz*pSurface->m_LightmapQ.z;
         pOut->tu = (u*(1.0f/LM_TEXEL_SIZE) + 0.5f) * uScale;
@@ -589,7 +565,7 @@ inline int r_FullSetupPoly2(TLVertex **ppVertices, int *pnVertices, ViewParams_t
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            ProjectVertexToScreen(pVert, pParams);
+            r_ProjectPoint2(pVert, pParams);
             ++pVert;
         }
     }
@@ -679,105 +655,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
 
 // OURS role label for the measured 0xe2b0 caller/driver body (964 mapped bytes).
 // The source name and the state-selector name are descriptive; values and order are native facts.
-#ifndef D3D_SDK242
-// B2 0xe2b0 expands the whole stage bind inline (the same steps as d3d_BindWorldTexture 0xae40 and its out-of-line
-// core 0x8f60): find the RTexture_t for the stage, load it on a miss, then make it current.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
-#else
-// SDK 24.2a 0xf2c0 expands the SDK form of the bind inline (one RTextureNode per SharedTexture).
-// The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
-// texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
-inline int r_BindNormalTexture(SharedTexture *pShared)
-{
-    RTextureNode *pNode;
-    RTexture_t *pTexture;
-    int stage;
-    if(pShared->m_pRenderData)
-    {
-        pNode=pShared->m_pRenderData;
-        stage=g_NormalTextureStage;
-        pTexture=&pNode->m_Tex;
-        if(pTexture==g_CurTex[stage])
-            return 1;
-    }
-    else
-    {
-        if(!r_InternalSetTexture(pShared))
-            return 0;
-        pNode=pShared->m_pRenderData;
-        stage=g_NormalTextureStage;
-        pTexture=&pNode->m_Tex;
-    }
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-    return 1;
-}
-#define r_BindCachedTexture(pShared, stage)	r_BindNormalTexture(pShared)
-#endif
+#include "d3d_cached_texture.h"
 
 void r_DrawOverlayPolies()
 {
@@ -802,7 +680,7 @@ void r_DrawOverlayPolies()
             r_FreePolyList(pBatch->m_pPolies);
         else if(pBatch->m_pPolies)
         {
-            int textureBound=r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
+            int textureBound=r_SetTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
             if(!textureBound)
                 r_FreePolyList(pBatch->m_pPolies);
             else if(r_CachedFullbrite(pBatch->m_pTexture,
@@ -827,7 +705,7 @@ void r_DrawOverlayPolies()
     while(pBatch)
     {
         TextureQ_t *pNextBatch=pBatch->m_pNext;
-        if(!r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
+        if(!r_SetTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
             r_FreePolyList(pBatch->m_pPolies);
         else
             r_DrawOverlayPolyList(pBatch);

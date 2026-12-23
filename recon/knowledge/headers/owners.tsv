@@ -189,7 +189,7 @@ renderer	ObjectLink	record	src/renderer/common/r_object_types.h	6	1
 renderer	PanningSkyInfo	record	src/renderer/common/r_common.h	4	3
 renderer	PolyFn	record	src/renderer/common/r_world.h	3	2
 renderer	PolyQ_t	record	src/renderer/d3d/d3d_polygon_queue.h	8	3
-renderer	ProjectVertexToScreen	prototype	src/renderer/common/r_projection.h	10	2
+renderer	r_ProjectPoint2	prototype	src/renderer/common/r_projection.h	10	2
 renderer	RGBColor	record	src/renderer/d3d/r_tl_vertex.h	1	1
 renderer	RIGHTTEST	macro	src/renderer/d3d/d3d_clip_planes.h	4	1
 renderer	RTexture_t	record	src/renderer/d3d/d3d_texture_types.h	21	6

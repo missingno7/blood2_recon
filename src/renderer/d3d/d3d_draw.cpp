@@ -44,11 +44,7 @@ union TLColor
     uint32 packed;
 };
 
-struct DEPalette_t
-{
-	uint8		m_Unknown00[0x18];
-	uint8		m_Colors[256][4];		// +0x18 (unused, r, g, b)
-};
+#include "../../engine/rendering/palette_lt1.h"
 
 // Console variables (common_stuff's table; names: glx.ren)
 extern int		g_CV_LightAddPoly;			// 0x1004e120
@@ -100,20 +96,7 @@ void	r_QueueLMSinglePass(WorldPoly_t *pPoly);		// 0x1003dfe0
 
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
-// Same camera and projection helpers as lm_dualpass.cpp.
-inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
-
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
+#include "d3d_transform_vertex.h"
 
 #else
 #include "d3d_poly_vertices.h"
@@ -125,78 +108,7 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 
 // The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
 // with all six clippers here (g_nClipTests is incremented six times in 0x17dc0); the SDK calls its external clippers.
-#ifdef D3D_SDK242
-#include "d3d_clipper.h"
-// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in drawpanningskypoly.cpp.
-// Keep both results before updating the caller. The count is read first in this spelling.
-static inline int r_ClipFlatPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
-{
-	TLVertex *pVerts, *pOut;
-	int nVerts;
-	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-
-	pOut = g_pClipVerts;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
-		return 0;
-
-	int count = nVerts;
-	TLVertex *result = pVerts;
-	*ppVerts = result;
-	*pnVerts = count;
-	return 1;
-}
-
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformPoint(pVert, pParams);
-        ++pVert;
-    }
-
-    if(!r_ClipFlatPoly(g_ClipMask, ppVertices, pnVertices))
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        ProjectVertexToScreen(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
-
-#else
 #include "r_full_setup.h"
-#endif
 
 // Draw-state helpers (d3d.ren 2.1 0x16700..0x169d2 and 0x190d0; SDK 24.2a 0x17cf0..0x17f8f, 0x18a00, 0x18b10): texture
 // unbind, 2D texture blend states, translucent object states, the TLVertex queue growth and the poly-list release.
@@ -358,7 +270,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
         if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVertices,nVertices,pClipOut)) return;
 
         for(i=0; i<nVertices; ++i)
-            ProjectVertexToScreen(pVertices+i, &g_ViewParams);
+            r_ProjectPoint2(pVertices+i, &g_ViewParams);
     }
     else
     {
@@ -736,8 +648,8 @@ static void r_UpdateCloudMapIntensity()
 			while(x--)
 			{
 				pPalette = pData->m_pPalette;
-				*pDest++ = (uint8)(((int)pPalette->m_Colors[*pSrc][1] + (int)pPalette->m_Colors[*pSrc][2] +
-					(int)pPalette->m_Colors[*pSrc][3]) / 3);
+				const Colour &color = pPalette->m_Colors[*pSrc];
+				*pDest++ = (uint8)(((int)color.r + (int)color.g + (int)color.b) / 3);
 				pSrc++;
 			}
 

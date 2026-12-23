@@ -10,11 +10,11 @@
 #include "r_world_bsp.h"
 #include "r_object.h"
 
-struct LeafList
+typedef struct LeafList_t
 {
     WORD m_iPortal, m_ListSize;
     uint8 *m_pList;
-};
+} LeafList;
 
 struct UserPortal_t
 {
@@ -25,20 +25,7 @@ struct UserPortal_t
     DVector m_Dims;                       // +0x18 half extents
 };
 
-struct Leaf_t
-{
-    DVector m_Center;
-    float m_Radius;
-    LeafList *m_LeafLists;
-    DLink m_LeafLinks;                   // +0x14, LeafLinks
-    WorldPoly_t **m_Polies;             // +0x20
-    WORD m_nPolies;                       // +0x24
-    WORD m_FrameCode;                     // +0x26
-    // Name from surviving LT descendant de_world.h; original B2 spelling unproven.
-    // Native software +0x28 supplies the maximum PVS distance; zero selects 65000.0f.
-    float m_MaxVisDist;
-    WORD m_nLeafLists, m_Unknown2e;       // +0x2c
-};
+#include "../../engine/world/world_leaf.h"
 
 // The engine's record that links one object into one leaf (engine/objects/de_objects.cpp).
 struct LeafLink

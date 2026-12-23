@@ -54,128 +54,12 @@ void r_QueueGouraudPoly(WorldPoly_t *poly)
     entry->m_ClipMask = g_ClipMask;
 }
 
-#ifndef D3D_SDK242
-// Texture bind, written out inline by the 2.1 world passes (the same steps as d3d_BindWorldTexture 0xae40 and its core
-// 0x8f60). Helper names are OURS.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
-#define r_BindGouraudTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
-#else
-// OURS SDK normal-stage bind, as in drawpanningskypoly.cpp.
-inline int r_BindGouraudTextureSDK(SharedTexture *pShared)
-{
-    RTextureNode *pNode;
-    RTexture_t *pTexture;
-    if(pShared->m_pRenderData)
-    {
-        pNode=pShared->m_pRenderData;
-        pTexture=&pNode->m_Tex;
-        if(g_CurTex[g_NormalTextureStage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        if(!r_InternalSetTexture(pShared))
-            return 0;
-        pNode=pShared->m_pRenderData;
-        pTexture=&pNode->m_Tex;
-    }
-    int stage=g_NormalTextureStage;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-    return 1;
-}
-#define r_BindGouraudTexture(pShared, stage) r_BindGouraudTextureSDK(pShared)
-#endif
+#include "d3d_cached_texture.h"
 #ifdef D3D_SDK242
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
-// Same camera and projection helpers as lm_dualpass.cpp.
-inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
-
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
-
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
+#include "d3d_transform_vertex.h"
+#include "lt1_project_vertex.h"
 #else
 #include "d3d_poly_vertices.h"
 // OURS: descriptive declaration of the distinct 32-byte Gouraud-light helper at B2 RVA 0x9000.
@@ -185,11 +69,12 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
 #endif
 // The world-poly transform/clip/project helper of the dual-pass unit (lm_dualpass.cpp), inlined here.
 #ifdef D3D_SDK242
-static inline int r_ClipGouraudPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+static inline int r_ClipWorldPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+class TCoord_NoTranslate;
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     TLVertex *pVert;
     int i;
@@ -213,7 +98,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     }
 
 #ifdef D3D_SDK242
-    if(!r_ClipGouraudPoly(g_ClipMask, ppVertices, pnVertices))
+    if(!r_ClipWorldPoly(g_ClipMask, ppVertices, pnVertices))
 #else
     if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
 #endif
@@ -222,45 +107,16 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
     {
-        ProjectVertexToScreen(pVert, pParams);
+        r_ProjectPoint2(pVert, pParams);
         ++pVert;
     }
     return 1;
 }
 
-#include "d3d_clipper.h"	// OURS: shared frustum clippers and d3d_ClipPolygon dispatcher (see the header)
 #ifdef D3D_SDK242
-// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in drawpanningskypoly.cpp.
-// Keep both results before updating the caller. The count is read first in this spelling.
-static inline int r_ClipGouraudPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
-{
-	TLVertex *pVerts, *pOut;
-	int nVerts;
-	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-
-	pOut = g_pClipVerts;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
-		return 0;
-
-	int count = nVerts;
-	TLVertex *result = pVerts;
-	*ppVerts = result;
-	*pnVerts = count;
-	return 1;
-}
+#include "d3d_world_clip_polygon.h"
+#else
+#include "d3d_clipper.h"
 #endif
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
@@ -298,7 +154,7 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
     if(r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
     {
         surface=pPoly->m_pSurface;
-        if(!r_BindGouraudTexture(surface->m_pTexture,g_NormalTextureStage))
+        if(!r_SetTexture(surface->m_pTexture,g_NormalTextureStage))
         {
             r_ReallyDrawFlatPoly(pPoly);
             return;

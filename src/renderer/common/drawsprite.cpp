@@ -201,7 +201,7 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 }
 #endif
 #ifdef D3D_SDK242
-inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams_t *pParams)
+inline void r_ProjectPoint2(TLVertex *pVert, ViewParams_t *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
@@ -390,7 +390,7 @@ static DLink g_TranslucentSprites, g_NoZSprites;
 template<class V>
 inline void r_ProjectPoint(V *pVert)
 {
-    ProjectVertexToScreen(pVert, &g_ViewParams);
+    r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
 template<class V, class TC>
@@ -426,7 +426,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #elif defined(D3D_SDK242)
 inline void r_ProjectSpriteVertex(TLVertex *pVert)
 {
-    ProjectVertexToScreen(pVert, &g_ViewParams);
+    r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
 // B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
@@ -456,10 +456,10 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 // counterpart uses normalized coordinates and stores a fog colour.
 #ifdef RENDERER_SOFT
 #define ours_SetSpriteAttributes(v, uCoord, vCoord) \
-    { (v).tu = (uCoord); (v).tv = (vCoord); (v).color = color; }
+    { (v).tu = (uCoord); (v).tv = (vCoord); (v).color = color.color; }
 #else
 #define ours_SetSpriteAttributes(v, uCoord, vCoord) \
-    { (v).SetTCoordsRaw(uCoord, vCoord); (v).color = color; (v).specular.color = fogColor.color; }
+    { (v).SetTCoordsRaw(uCoord, vCoord); (v).color = color.color; (v).specular.color = fogColor.color; }
 #endif
 
 // Shogo Linux glx.ren has this body with the view as first argument, the Mac software renderer without it. B2 D3D
@@ -491,13 +491,13 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
 #ifndef RENDERER_SOFT
     RGBColor fogColor;
 #endif
-    uint32 color;
+    RGBColor color;
     float width, height, halfX, halfY, uMin, vMin, uMax, vMax, factor, bias;
     int i;
 
     MatVMul(&vCameraPos, &pParams->m_mView, pPos);
 #ifndef RENDERER_SOFT
-    r_GetSpecularFromPoint((const float *)pPos, (uint8 *)&fogColor);
+    r_GetSpecularFromPoint(pPos, (uint8 *)&fogColor);
 #endif
     if(vCameraPos.z <= 7.0f)
         return;
@@ -551,7 +551,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
         halfY *= factor;
     }
 
-    r_GetSpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
+    r_GetSpriteColor(&pInstance->m_Object, &color, &vCameraPos);
 
     // Shogo Mac software r_DrawSpriteObjectParams stores the position components, texel coordinates
     // and colour in that order. The D3D version uses SetTCoordsRaw, colour and
@@ -639,7 +639,7 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
 // calls the shared projection. Its discarded copy leaves the reciprocal at 0x10058f98.
 inline void r_ProjectSpriteVertex(TLVertex *pVert)
 {
-    ProjectVertexToScreen(pVert, &g_ViewParams);
+    r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
 // B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
@@ -672,7 +672,8 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 // in-place homogeneous transform).
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
 // success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
+class TCoord_NoTranslate;
+inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     TLVertex *pVert;
     int i;
@@ -701,7 +702,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            ProjectVertexToScreen(pVert, pParams);
+            r_ProjectPoint2(pVert, pParams);
             ++pVert;
         }
     }
@@ -820,7 +821,7 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     DVector forward, toCamera, vCameraPos;
     float width, height, uMin, vMin, uMax, vMax;
     int *pOrder;
-    uint32 color;
+    RGBColor color;
 #ifdef RENDERER_SOFT
     if(d3d_SetTexture(pTexture, 3,
         r_GetSpriteMipmap(VEC_DIST(g_ViewParams.m_Pos, pInstance->m_Object.m_Pos))))
@@ -857,7 +858,7 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     width = (float)pRTexture->m_Width;
     height = (float)pRTexture->m_Height;
 
-    r_GetSpecularFromPoint((const float *)&pInstance->m_Object.m_Pos, (uint8 *)&fogColor);
+    r_GetSpecularFromPoint(&pInstance->m_Object.m_Pos, (uint8 *)&fogColor);
 
 #ifdef D3D_SDK242
     uMin = 2.0f * g_NormalTextureUScale;
@@ -887,7 +888,7 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #else
     MatVMul(&vCameraPos, &pParams->m_mView, &pInstance->m_Object.m_Pos);
 #endif
-    r_GetSpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
+    r_GetSpriteColor(&pInstance->m_Object, &color, &vCameraPos);
 
 #if defined(D3D_SDK242) || defined(RENDERER_SOFT)
     pVert = &verts[pOrder[0]];
@@ -909,28 +910,28 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #else
     pVert = &verts[pOrder[0]];
     pVert->m_Vec.Init(-width, height, 0.0f);
-    pVert->color = color;
+    pVert->color = color.color;
     pVert->specular = fogColor;
     pVert->tu = uMin;
     pVert->tv = vMin;
 
     pVert = &verts[pOrder[1]];
     pVert->m_Vec.Init(width, height, 0.0f);
-    pVert->color = color;
+    pVert->color = color.color;
     pVert->specular = fogColor;
     pVert->tu = uMax;
     pVert->tv = vMin;
 
     pVert = &verts[pOrder[2]];
     pVert->m_Vec.Init(width, -height, 0.0f);
-    pVert->color = color;
+    pVert->color = color.color;
     pVert->specular = fogColor;
     pVert->tu = uMax;
     pVert->tv = vMax;
 
     pVert = &verts[pOrder[3]];
     pVert->m_Vec.Init(-width, -height, 0.0f);
-    pVert->color = color;
+    pVert->color = color.color;
     pVert->specular = fogColor;
     pVert->tu = uMin;
     pVert->tv = vMax;

@@ -34,7 +34,7 @@ StructBank		g_LitPolyBank;				// d3d 0x10052a90: LitPolys (8 bytes)
 StructBank		g_DLinkBank;				// d3d 0x10052a74: 12-byte DLinks of the object queues (soft_objectqueues.cpp)
 
 PanningSkyInfo *g_pPanningSkyInfo;
-struct FrameRenderContext *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
+RenderContext_t *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
 SceneDesc_t *g_pSceneDesc;
 WorldBsp_t *g_pWorldBsp;
 MainWorld *g_pMainWorld;
@@ -63,7 +63,7 @@ int g_nHardwareTriangles;
 float g_TriAreaDrawn;
 int g_nTextureUploadSaves;
 int g_nLightTextureUploads;
-DynamicLight_t *g_VisibleLights[40];
+DynamicLight_t *g_VisibleLights[MAX_VISIBLE_LIGHTS];
 uint32 g_nVisibleLights;
 int g_nTextureChanges;
 int g_nTextureUploads;
@@ -459,20 +459,7 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 }
 #pragma optimize("", on)
 
-struct FrameRenderContext
-{
-    #ifdef RENDERER_D3D
-    LMPage_t *m_pLightmapPages;             // +0x00
-    uint32 m_nLightmapPages;                // +0x04
-#else
-    uint32 m_Unknown00[2];                 // +0x00
-#endif
-    MainWorld *m_pMainWorld;               // +0x08
-    WORD m_CurFrameCode;                    // +0x0c
-#ifdef D3D_SDK242
-    int m_PositionPending;                  // OURS. SDK +0x10, cleared after the camera-position call.
-#endif
-};
+#include "d3d_render_context.h"
 
 // ORIGINAL_JUPITER_SOURCE: copied verbatim from
 // mainassets/external/gh_jupiter/Jupiter/Engine/runtime/render_a/src/sys/d3d/common_draw.h
@@ -518,55 +505,7 @@ static void r_ResetWorldFrameCode(WorldBsp_t *pWorld)
         pWorld->m_Leafs[i].m_FrameCode = 0;
 }
 
-// Sample the eight corners of the camera's fog cell and interpolate X/Y/Z.
-// Shogo Mac common_draw.cpp names this routine w_DoFogLookup.
-static inline uint8 w_DoFogLookup(FogTable_t *pTable, DVector *position)
-{
-    DVector fSamplePt;
-    DVector vInv;
-    float samples[8];
-    float ySamples[2];
-    float xySamples[2];
-    int gridCoords[3];
-    uint8 *pBase;
-
-    fSamplePt.x = position->x - pTable->m_Min.x;
-    fSamplePt.y = position->y - pTable->m_Min.y;
-    fSamplePt.z = position->z - pTable->m_Min.z;
-    fSamplePt.x *= (1.0f / FOG_CELL_SIZE);
-    fSamplePt.y *= (1.0f / FOG_CELL_SIZE);
-    fSamplePt.z *= (1.0f / FOG_CELL_SIZE);
-
-    gridCoords[0] = (int)fSamplePt.x;
-    gridCoords[1] = (int)fSamplePt.y;
-    gridCoords[2] = (int)fSamplePt.z;
-
-    fSamplePt.x = fSamplePt.x - (float)floor(fSamplePt.x);
-    fSamplePt.y = fSamplePt.y - (float)floor(fSamplePt.y);
-    fSamplePt.z = fSamplePt.z - (float)floor(fSamplePt.z);
-    vInv.x = 1.0f - fSamplePt.x;
-    vInv.y = 1.0f - fSamplePt.y;
-    vInv.z = 1.0f - fSamplePt.z;
-
-    pBase = &pTable->m_pData[gridCoords[2]*pTable->m_XSizeTimesYSize + gridCoords[1]*pTable->m_Dims[0] + gridCoords[0]];
-    samples[0] = pBase[pTable->m_Dims[0]];
-    samples[1] = pBase[pTable->m_Dims[0] + 1];
-    samples[2] = pBase[0];
-    samples[3] = pBase[1];
-    pBase += pTable->m_XSizeTimesYSize;
-    samples[4] = pBase[pTable->m_Dims[0]];
-    samples[5] = pBase[pTable->m_Dims[0] + 1];
-    samples[6] = pBase[0];
-    samples[7] = pBase[1];
-
-    ySamples[0] = samples[2] * vInv.y + samples[0] * fSamplePt.y;
-    ySamples[1] = samples[3] * vInv.y + samples[1] * fSamplePt.y;
-    xySamples[0] = ySamples[0] * vInv.x + ySamples[1] * fSamplePt.x;
-    ySamples[0] = samples[6] * vInv.y + samples[4] * fSamplePt.y;
-    ySamples[1] = samples[7] * vInv.y + samples[5] * fSamplePt.y;
-    xySamples[1] = ySamples[0] * vInv.x + ySamples[1] * fSamplePt.x;
-    return (uint8)(int)(xySamples[0] * vInv.z + xySamples[1] * fSamplePt.z);
-}
+#include "lt1_fog_lookup.h"
 
 #ifdef D3D_SDK242
 // OURS. SDK 0x14df6 passes the scene position to the constant-return routine at 0x364f0.
@@ -584,7 +523,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 #ifndef RENDERER_D3D
     SceneDesc_t *pDesc = pSceneDesc;
 #endif
-    FrameRenderContext *pContext;
+    RenderContext_t *pContext;
     uint32 i;
 
     d3d_SetFPState();
@@ -599,7 +538,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     g_pSceneDesc = pDesc;
     g_pPanningSkyInfo = g_pStruct->m_GlobalPans;
 
-    pContext = (FrameRenderContext *)pDesc->m_hRenderContext;
+    pContext = pDesc->m_hRenderContext;
     if (pDesc->m_DrawMode == DRAWMODE_NORMAL)
     {
         if (!pContext)

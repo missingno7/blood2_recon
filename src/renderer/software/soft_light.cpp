@@ -24,7 +24,7 @@ void r_ProcessLight(DObject *pObject)
     if(!g_CV_DynamicLight || (pLight->m_Flags & FLAG_FOGLIGHT))
         return;
 
-    if(!(pLight->m_Flags & FLAG_ONLYLIGHTWORLD) && g_nVisibleLights < sizeof(g_VisibleLights) / sizeof(g_VisibleLights[0]))
+    if(!(pLight->m_Flags & FLAG_ONLYLIGHTWORLD) && g_nVisibleLights < MAX_VISIBLE_LIGHTS)
         g_VisibleLights[g_nVisibleLights++] = pLight;
 
     pPending = pending;

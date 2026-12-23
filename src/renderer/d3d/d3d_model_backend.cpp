@@ -56,8 +56,8 @@ static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVec
     MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
     if (ours_ClipLineSegment(vertices, 0x3f))
     {
-        ProjectVertexToScreen(&vertices[0], &g_ViewParams);
-        ProjectVertexToScreen(&vertices[1], &g_ViewParams);
+        r_ProjectPoint2(&vertices[0], &g_ViewParams);
+        r_ProjectPoint2(&vertices[1], &g_ViewParams);
         g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX,
                                     vertices, 2, D3DDP_DONOTCLIP);
     }
