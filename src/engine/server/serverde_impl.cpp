@@ -267,28 +267,10 @@ typedef struct PropEntry_t
 #define PROP_FLOAT(pEntry)  (*(float*)(pEntry)->m_String)
 #define PROP_BOOL(pEntry)   (*(DBOOL*)(pEntry)->m_String)
 
-#define SMSG_MESSAGE            13
-#define SMSG_CHANGEOBJECTFILENAMES	15
-#define SMSG_SFXMESSAGE		18
-
-#define CF_ROTATION		(1<<2)
-#define CF_FLAGS		(1<<3)
-#define CF_SCALE		(1<<4)
-#define CF_MODELINFO	(1<<5)
-#define CF_RENDERINFO	(1<<6)
-#define CF_ATTACHMENTS	(1<<8)
-#define CF_SNAPROTATION	(1<<10)
 #define CF_SENTINFO             (1<<12)
-
 #define IFLAG_INACTIVE			(1<<3)
 #define IFLAG_INACTIVE_TOUCH	(1<<4)
-#define IFLAG_INACTIVE_MASK     (IFLAG_INACTIVE|IFLAG_INACTIVE_TOUCH|IFLAG_AUTODEACTIVATED)
-
-#define CFLAG_VIRTUAL				(1<<6)
-
-
-#define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (as s_record.cpp)
-#define SIFLAG_CACHING          (1<<4)
+#define IFLAG_INACTIVE_MASK     0x38
 
 // Shogo Linux names ToModel. OURS: IsObjectInBsp.
 inline void trk_Loop(AnimTracker *pTracker, DBOOL bLooping)
@@ -654,7 +636,6 @@ ServerDE* CreateLTServerDE(CServerMgr *pServerMgr)
 {
     return LTServerDE::CreateLTServerDE(pServerMgr);
 }
-
 
 
 // ---------------------------------------------------------------------------------------------
@@ -1739,7 +1720,7 @@ static DDWORD si_GetServerFlags()
 
     flags = g_pServerMgr->m_ServerFlags | ((g_pServerMgr->m_InternalFlags & SIFLAG_PLAYINGDEMO) ? SS_DEMOPLAYBACK : 0);
 
-    if(g_pServerMgr->m_InternalFlags & SIFLAG_CACHING)
+    if(g_pServerMgr->m_InternalFlags & SFLAG_BUILDINGCACHELIST)
 		flags |= SS_CACHING;
 
 	return flags;
@@ -2462,7 +2443,7 @@ static DBOOL si_SetObjectColor(HOBJECT hObject, float r, float g, float b, float
 
 static void si_SetColorInfoChangeFlag(DObject *pObj)
 {
-    SetObjectChangeFlags(g_pServerMgr, pObj, CF_RENDERINFO);
+    SetObjectChangeFlags(g_pServerMgr, pObj, CF_COLORINFO);
 }
 
 static DDWORD si_GetObjectUserFlags(HOBJECT hObj)
@@ -2819,7 +2800,7 @@ static void si_SetLightRadius(HOBJECT hObj, float radius)
     if(hObj->m_ObjectType == OT_LIGHT)
 	{
 		((DynamicLight*)hObj)->m_LightRadius = radius;
-		SetObjectChangeFlags(g_pServerMgr, hObj, CF_RENDERINFO);
+		SetObjectChangeFlags(g_pServerMgr, hObj, CF_COLORINFO);
 	}
 }
 
@@ -3357,7 +3338,7 @@ inline DRESULT LTServerDE::SetObjectSFXMessage(HOBJECT hObject, LMessage &msg)
 
 inline DRESULT LTServerDE::SendSFXMessage(LMessage &msg, DVector &pos, DDWORD flags)
 {
-    sm_SendToVisibleClients(m_pServerMgr, SMSG_SFXMESSAGE, MSGPACKET(&msg), FALSE, &pos, flags);
+    sm_SendToVisibleClients(m_pServerMgr, SMSG_INSTANTSPECIALEFFECT, MSGPACKET(&msg), FALSE, &pos, flags);
 	return LT_OK;
 }
 
@@ -3375,7 +3356,6 @@ inline DRESULT LTServerDE::SendToServer(LMessage &msg, DDWORD msgID, HOBJECT hSe
 
     RETURN_ERROR(2, ServerDE::SendToServer, LT_NOTINITIALIZED);
 }
-
 
 
 // ---------------------------------------------------------------------------------------------

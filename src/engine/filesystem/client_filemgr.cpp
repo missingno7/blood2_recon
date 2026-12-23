@@ -11,7 +11,6 @@
 
 static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
-#include "file_codes.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
 

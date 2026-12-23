@@ -12,7 +12,6 @@
 #include "object_bank.h"
 #include "client_filemgr.h"
 #include "client_filemgr_lt1.h"
-#include "file_codes.h"
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "soundmgr.h"
@@ -527,6 +526,5 @@ DRESULT CStreamingSoundBuffer::Reload()
         dsi_PrintToConsole("Loaded sound file %s", m_pFileIdent->m_Filename);
     return LT_OK;
 }
-
 
 

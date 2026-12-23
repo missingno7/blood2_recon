@@ -20,6 +20,7 @@
 
 
 #include "dobject_lt1.h"
+#include "objectmgr.h"
 
 inline DBOOL HasWorldModel(DObject *pObj)
 {

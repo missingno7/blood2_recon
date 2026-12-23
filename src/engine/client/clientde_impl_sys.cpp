@@ -35,7 +35,6 @@ GenericColor g_TransparentColor, g_SolidColor;
 static CisSurface *g_pMask;				// File-local in AVP2 and Jupiter.
 static CGLinkedList<CisSurface*> g_Surfaces;	// File-local as in AVP2 and Jupiter; this lets VC5 reuse the first head load.
 #define BLIT_TRANSPARENT 1
-#define LTCLAMP(x,a,b) ((x)<(a)?(a):((x)>(b)?(b):(x)))
 
 #define SURFFLAG_OPTIMIZED	2		// (A) name; value verified (cis_UnoptimizeSurface)
 
@@ -84,58 +83,20 @@ static DRESULT	cis_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor);
 static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
-
-
-
 // Client.exe interface functions from 0xb9b0.
-
-
-
-
-
-
 
 
 // Client.exe 0xba40 (GetBorderSize) to 0xbd20 (OptimizeSurface).
 
 
-
-
-
-
-
 // Client.exe 0xbe80 (CreateSurfaceFromBitmap) and 0xbeb0.
-
-
-
-
-
-
-
-
-
 
 
 // Client.exe 0xbf90 (DrawBitmapToSurface) to 0xc680 (MaskedDraw).
 
 
-
-
-
-
-
-
-
 static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE,HSURFACE,DRect*,DRect*,int,HDECOLOR,HDECOLOR);
 static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,int,float,float,float,int,HDECOLOR);
-
-
-
-
-
-
-
-
 
 
 // Including the manager and file-manager headers here changes the compiled surface code.
@@ -208,30 +169,13 @@ public:
     unsigned long m_nResTrees;                     // +0x1098
     BYTE m_DemoMgr[0x1c];                          // +0x109c DemoMgr
 };
-DRESULT bm_GetInstanceHandle(__HBINDMODULE*,void**);
-
 
 
 static void cis_DeleteSurfaces();
 void tmgr_Term();
 
 
-
-
-
-
 static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int);
-
-
-
-
-
-
-
-
-
-
-
 
 
 // OURS: shares the file manager API and FileRef_t. Original header split unknown.
@@ -240,42 +184,11 @@ static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int
 static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Surface pitches count 16-bit pixels. The pixel helpers lock the surface
 // directly, including when the surface is the screen.
 
 static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch);
 static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
-
-
-
-
-
-
-
-
-
-
 
 
 static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
@@ -286,28 +199,6 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap);
 static void cis_DeleteSurfaceBuffer(CisSurface *pSurface);
 static void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface);
@@ -315,107 +206,17 @@ void cis_Init(ClientDE *pClientDE);
 void cis_Term();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Colours are plain values, so cis_DeleteColor is empty (Client.exe 0x4480).
 // Shogo Mac symbols place it between cis_CreateColor and cis_SetupColor1.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Client.exe 0xbf90. The temporary bitmap is destroyed after the copy.
 
 
-
-
 // Client.exe 0xc0f0. Fills pixels whose source colour differs from the key.
 
 
-
-
-
-
 // Client.exe 0xc510. Copies pixels whose source colour differs from the key.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Renderer changes (Client.exe 0xdae0-0xdf5b). Backups record 5-5-5 format
@@ -424,25 +225,7 @@ void cis_Term();
 #define SURFFLAG_BACKUP555	4		// OURS name; value [cis_BackupSurface / cis_RestoreSurface]
 
 
-
-
-
-
-
-
-
-
 // The renderer's pixel format decides the 8-bit -> 16-bit palette shifts (5-5-5 or 5-6-5).
-
-
-
-
-
-
-
-
-
-
 
 
 // Memory watch (memorywatch.cpp): the surfaces' pixels, twice for optimized ones.

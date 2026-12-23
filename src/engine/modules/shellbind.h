@@ -17,4 +17,10 @@ void sb_UnloadModule(__HSCHELLMODULE *pModule);  // 0x59050
 
 int     sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModule, int version, int *pVersion);
 
+// OURS: names of the results of sb_LoadModule.
+#define SB_NOERROR			-1
+#define SB_CANTFINDMODULE	0
+#define SB_NOTSHELLMODULE	1
+#define SB_VERSIONMISMATCH	2
+
 #endif

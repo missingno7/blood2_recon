@@ -219,7 +219,10 @@ def functions(path, places=None):
                         m = LOCAL.match(name)
                         if m and s['section'] != n + 1:
                             used[va - lo] = (s['section'], s['value'])
-                        name = ('local', m[1] if m else name, (s['value'] - lo) if s['section'] == n + 1 else None)
+                        text = None
+                        if name.startswith(('$SG', '??_C@')):              # a string literal: its text counts, not its number
+                            text = o.section_data(s['section'] - 1)[s['value']:].split(b'\0', 1)[0]
+                        name = ('local', m[1] if m else name, (s['value'] - lo) if s['section'] == n + 1 else None, text)
                     refs.append((va - lo, typ, name))
             key, k = f['name'], 2
             while key in out:
@@ -290,7 +293,11 @@ def base_object(job, cache, basetree):
             made, err = compile_job(job, basetree(), Path(t) / obj.name)
             if made is None:
                 raise RuntimeError('base source does not compile: %s %s' % (job_key(job), err))
-            os.replace(made, obj)
+            try:
+                os.replace(made, obj)
+            except PermissionError:           # another thread or workspace made the same object and somebody reads it
+                if not obj.exists():
+                    raise
     return obj
 
 

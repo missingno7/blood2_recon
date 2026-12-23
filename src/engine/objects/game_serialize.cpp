@@ -15,6 +15,7 @@
 // World portal record (0x24 bytes).
 #include "world_portal.h"
 #include "objectmgr.h"
+#include "animtracker.h"
 
 // OURS: flag name. In saved messages object references use serialize IDs.
 
@@ -29,8 +30,6 @@ D_WORD		GetWordCRC(char *pData, D_WORD len);									// 0x18518 (S)
 DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x10e1 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD time, DBOOL bAllowTransition);	// 0x1099 (S)
 void		FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);	// SMoveAbstract.cpp
-DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
-				DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);	// objectmgr.cpp 0x1addb (S)
 
 
 // Shogo Linux names the ToModel and ToWorldModel casts. Original header unknown.

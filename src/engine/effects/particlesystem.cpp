@@ -18,7 +18,6 @@
 #include "struct_bank.h"
 
 #include "file_ref.h"
-#include "file_codes.h"
 #include "particle_system.h"
 #include "clientmgr_utils.h"
 #include "client_interface.h"

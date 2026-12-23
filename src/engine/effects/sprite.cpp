@@ -19,7 +19,7 @@
 #include "dstream.h"
 #include <string.h>
 typedef FileRef_t FileRef;
-#include "file_codes.h"
+#include "de_file.h"
 
 Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 {

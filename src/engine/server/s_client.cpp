@@ -13,68 +13,16 @@
 #include "PacketCompress.h"
 #include "world_node.h"
 
-// Server-to-client packet IDs. Names follow AVP2-Reconstructed unless marked OURS.
-#define SMSG_NETPROTOCOLVERSION	4
-#define SMSG_UNLOADWORLD		5
-#define SMSG_LOADWORLD			6
-#define SMSG_CLIENTOBJECTID		7
-#define SMSG_UPDATE                 8
-#define SMSG_COMPRESSEDUPDATE       9       // OURS
-#define SMSG_UNGUARANTEEDUPDATE	10
-#define SMSG_COMPRESSEDUNGUARANTEEDUPDATE 11    // OURS
-#define SMSG_YOURID				12
-#define SMSG_PACKETGROUP		14
-#define SMSG_CONSOLEVAR				16
-#define SMSG_SKYDEF					17
-#define SMSG_PORTALFLAGS		19
-#define SMSG_FOGLIGHT               20      // OURS
-#define SMSG_PRELOADLIST		21
-#define SMSG_COMPRESSIONTABLE       22      // OURS
 
-#define LT_NET_PROTOCOL_VERSION     5       // (sm_OnNewConnection) (A name)
-
-// Preload and cache-list file types, named in AVP2-Reconstructed.
-#define PRELOADTYPE_START		0
-#define PRELOADTYPE_END			1
-#define PRELOADTYPE_MODEL		2
-#define PRELOADTYPE_TEXTURE		3
-#define PRELOADTYPE_SPRITE		4
-#define PRELOADTYPE_SOUND		5
-
-// Compression table transfer steps (SMSG_COMPRESSIONTABLE; OURS).
-#define COMPRESSIONTABLE_START      0
-#define COMPRESSIONTABLE_DATA       1
-#define COMPRESSIONTABLE_END        2
+// OURS: name for the part of a compression table that one packet carries.
 #define COMPRESSIONTABLE_CHUNKSIZE  0x300
 
-// Client states, world-entry stages, and flags. Names follow Jupiter unless marked.
-#define CLIENT_CONNECTED			0
-#define CLIENT_PUTTINGINWORLD		2
 #define PUTTINGINTOWORLD_LOADINGWORLD	0
 #define PUTTINGINTOWORLD_LOADEDWORLD	1
 #define PUTTINGINTOWORLD_PRELOADING		2
 #define PUTTINGINTOWORLD_PRELOADED		3
-#define CFLAG_WANTALLFILES			(1<<0)
-#define CFLAG_SENDCOBJROTATION		(1<<3)
-#define CFLAG_FORCENEXTUPDATE       (1<<4)  // OURS (cleared by each update; S_Net sets it)
-#define CFLAG_SENDSKYDEF		(1<<5)
-#define SIFLAG_LOCAL                (1<<1)  // CServerMgr::m_InternalFlags (A)
-
-// Object change flags (s_object.h; as S_Net.cpp).
 #define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_ATTACHMENTS		(1<<8)
 #define CF_SENTINFO                 (1<<12)
-#define OBJINFOSOUNDF_CLIENTDONE	(1<<0)
-
-// Unguaranteed update flags share a word with the object ID. Names follow AVP2-Reconstructed.
-#define UUF_ANIMINFO	0x1000
-#define UUF_ROT			0x2000
-#define UUF_POS			0x4000
-#define UUF_YROTATION	0x8000
-
-#define UPDATESUB_OBJECTREMOVES     3       // (A)
-#define ID_TIMESTAMP                0xFFFF  // (A)
 
 // OURS: flag names for finished update packets.
 #define PACKETFLAG_UPDATE           (1<<3)
@@ -639,7 +587,7 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
             pStream = pServerMgr->m_pCompressStreams[i];
 
             cPacket->ResetWrite();
-            cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_START);
+            cPacket->WriteByte((DBYTE)CTABLE_START);
             cPacket->WriteByte((DBYTE)i);
             SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
 
@@ -657,7 +605,7 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
                 pStream->Read(buf, sendSize);
 
                 cPacket->ResetWrite();
-                cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_DATA);
+                cPacket->WriteByte((DBYTE)CTABLE_UPDATE);
                 cPacket->WriteByte((DBYTE)i);
                 cPacket->WriteRaw(buf, (D_WORD)sendSize);
                 SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
@@ -666,7 +614,7 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
             }
 
             cPacket->ResetWrite();
-            cPacket->WriteByte((DBYTE)COMPRESSIONTABLE_END);
+            cPacket->WriteByte((DBYTE)CTABLE_END);
             cPacket->WriteByte((DBYTE)i);
             SendToClient(pServerMgr, pClient, SMSG_COMPRESSIONTABLE, cPacket, FALSE, MESSAGE_GUARANTEED);
         }

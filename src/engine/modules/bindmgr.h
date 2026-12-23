@@ -17,4 +17,6 @@ void    bm_UnbindModule(__HBINDMODULE *hModule);
 DRESULT bm_SetInstanceHandle(__HBINDMODULE *hModule);
 void*   bm_GetFunctionPointer(__HBINDMODULE *hModule, const char *pFunctionName);
 
+DRESULT bm_GetInstanceHandle(__HBINDMODULE*,void**);
+
 #endif  // __BINDMGR_H__

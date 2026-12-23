@@ -79,10 +79,7 @@ struct MOWorldBsp					// WorldBsp_t
 void	obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel);		// 0x838a (S)
 void	w_TransformWorldModel(WorldModelInstance_t *pWorldModel, DMatrix *pTransform);	// 0x7b5d (S)
 
-#define CF_POSITION			(1<<1)		// (A)
-#define CF_TELEPORT			(1<<9)		// (A)
 
-#define MAX_CREAL			1e37		// OURS: name
 #define MAX_CARRIED_OBJECTS			32
 #define MAX_FOUND_OBJECTS	100			// OURS: name
 #define MAX_OBJECT_COLLISIONS	10		// OURS: name

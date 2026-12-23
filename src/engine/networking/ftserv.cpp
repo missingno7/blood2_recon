@@ -14,13 +14,6 @@
 #include "StringHolder.h"
 #include "object_bank.h"
 
-#define NUM_UNVERIFIED_BLOCKS   6
-
-#define STC_FILEDESC            50
-#define STC_CANCELFILETRANSFER  52
-#define STC_FILEBLOCK           53
-#define CTS_FILESTATUS          54
-#define CTS_DATARECEIVED        56
 
 #define FTSTATE_NONE            0
 #define FTSTATE_TRANSFERRING    1

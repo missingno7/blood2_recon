@@ -9,10 +9,6 @@
 #include "musicmgr.h"
 #include "client_console.h"
 // What music_InitDriver returns (Jupiter musicdriver_status).
-#define MUSICDRIVER_OK					0
-#define MUSICDRIVER_CANTLOADLIBRARY		1
-#define MUSICDRIVER_INVALIDDLL			2
-#define MUSICDRIVER_INVALIDOPTIONS		3
 
 #define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 

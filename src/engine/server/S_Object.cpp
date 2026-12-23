@@ -6,6 +6,7 @@
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "s_Object.h"
+#include "objectmgr.h"
 #include "classbind.h"
 #include "de_memory.h"
 #include "motion.h"

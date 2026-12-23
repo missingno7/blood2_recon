@@ -19,16 +19,9 @@
 #include "predict.h"
 #include "dsys.h"
 
-#define CMSG_COMMANDSTRING	40		// Talon's plus 30 (S_Net.cpp)
-
-#include "file_codes.h"
-
 
 #define SURF_SPRITEANIMATE	(1<<14)	// (A) name
 
-#define NUM_CTABLES			2		// OURS (shellnet.cpp)
-
-#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 
 // Client-side types (LT1 layouts from this TU's code; names (S) / (A)).
 #include "file_ref.h"
@@ -111,8 +104,6 @@ void		spr_InitTracker(SpriteTracker *pTracker, Sprite_t *pSprite);								// 0x6
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);							// 0x16ca0 (S)
 void		clienthack_Ping(PingReason reason);													// (S)
 
-#define dsi_ConsolePrint dsi_PrintToConsole
-
 
 // ------------------------------------------------------------------ //
 // Globals.
@@ -165,7 +156,7 @@ static void SetWorldBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 
 			if(!pSurface->m_pTexture && (g_DebugLevel >= 1))
 		{
-			dsi_ConsolePrint("Unable to find world texture %s", ref.m_pFilename);
+			dsi_PrintToConsole("Unable to find world texture %s", ref.m_pFilename);
 }
 
 			// Give it a default texture if it's missing its texture.
@@ -566,7 +557,6 @@ void CClientShell::SendPacketToServer(CPacket *pPacket)
 }
 
 
-
 ////////////////////////////////////////////////////////
 // Main high-level functions
 ////////////////////////////////////////////////////////
@@ -897,7 +887,7 @@ void clienthack_InheritModel(Model *pModel)
 
 		if(g_DebugLevel >= 1)
 		{
-			dsi_ConsolePrint("Client inherited model %s from server!", cf_GetFilename(g_pClientMgr->m_hFileMgr, &ref));
+			dsi_PrintToConsole("Client inherited model %s from server!", cf_GetFilename(g_pClientMgr->m_hFileMgr, &ref));
 		}
 	}
 }

@@ -22,8 +22,6 @@
 
 // Client.exe 0x1600. It writes each command to the packet before saving
 // the command bytes for the next update.
-#define CMSG_UPDATE_UNGUARANTEED 0x25 // target immediate at 0x1791
-#define CMSG_SOUNDUPDATE         0x26 // target immediate at 0x17b9
 #define MAX_UPDATE_COMMANDS      64
 
 extern int g_CV_UpdateRate;       // Client.exe reads the low byte at VA 0x48776c. The name follows later source.
@@ -86,7 +84,7 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 
     if(bSend)
     {
-        cPacket->SetPacketID(CMSG_UPDATE_UNGUARANTEED);
+        cPacket->SetPacketID(CMSG_UPDATE);
 
         if(!cPacket->Append(m_SoundMgr.m_SoundUpdatePacket))
         {
@@ -147,7 +145,6 @@ void ps_StartUpdatingPositions(ParticleSystem_t *);
 void ps_UpdateParticles(ParticleSystem_t *,float);
 BOOL ps_EndUpdatingPositions(ParticleSystem_t *);
 #include "client_filemgr.h"
-#include "file_codes.h"
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);

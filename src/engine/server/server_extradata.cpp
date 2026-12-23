@@ -7,6 +7,7 @@
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "server_extradata.h"
+#include "objectmgr.h"
 #include "moveobject.h"
 #include "animtracker.h"
 #include "de_world.h"

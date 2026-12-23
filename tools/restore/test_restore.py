@@ -52,5 +52,29 @@ class SharedDifferently(unittest.TestCase):
     def test_uses_of_one_side_only_are_ignored(self):
         self.assertEqual(R.shared_differently(self.TWO, {**self.TWO, ('new', 4): 'x'}), set())
 
+class StringText(unittest.TestCase):
+    """The number in the name of a string literal means nothing; its text does."""
+    def read(self, name, text):
+        class Obj:
+            symbols = [dict(name='f', section=1, value=0, type=0x20, **{'class': 2}, index=0),
+                       dict(name=name, section=2, value=1, type=0, **{'class': 3}, index=1)]
+            sections = [dict(flags=0x20), dict(flags=0x40)]
+
+            def __init__(self, data): pass
+            def section_data(self, n): return [b'\x68\0\0\0\0\xc3', b'?' + text + b'\0tail'][n]
+            def relocs(self, n): return [(1, 1, 6)] if n == 0 else []
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            pass
+        try:
+            with mock.patch.object(R.coff, 'CoffObj', Obj):
+                return R.functions(f.name)
+        finally:
+            Path(f.name).unlink()
+
+    def test_text_decides(self):
+        self.assertEqual(self.read('$SG100', b'CF_COLORINFO'), self.read('$SG231', b'CF_COLORINFO'))
+        self.assertNotEqual(self.read('$SG100', b'CF_COLORINFO'), self.read('$SG100', b'CF_RENDERINFO'))
+
+
 if __name__ == '__main__':
     unittest.main()

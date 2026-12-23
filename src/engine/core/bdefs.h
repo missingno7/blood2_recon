@@ -74,4 +74,9 @@ extern char *g_ReturnErrString;
 }
 
 
+// Largest coordinate. Jupiter has the name in this header.
+#define MAX_CREAL		1e37
+
+#define LTCLAMP(x, lo, hi)	((x)<(lo)?(lo):((x)>(hi)?(hi):(x)))
+
 #endif  // __BDEFS_H__

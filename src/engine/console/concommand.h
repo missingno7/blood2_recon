@@ -103,4 +103,10 @@ BOOL                    cc_RunConfigFile(ConsoleState *pState, char *pFilename, 
 BOOL                    cc_SaveConfigFile(ConsoleState *pState, char *pFilename);
 void                    cc_PrintVarDescription(ConsoleState *pState, DECommandVar *pVar);
 
+// Console colours.
+#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
+
+// Command flag: the game registered the command.
+#define CMD_USERCOMMAND		(1<<0)
+
 #endif  // __CONCOMMAND_H__

@@ -44,10 +44,31 @@
 #define MAX_ERRORSTRING_LEN     300                     // (sm_SetupError) (A) name
 #define MAX_SKYOBJECTS          30                      // [INIT memset 0x3c] (A) name
 
-#define SIFLAG_REMOVINGALLOBJECTS   1                   // (sm_RemoveAllObjectsFromWorld) (A)
-#define SFLAG_BUILDINGCACHELIST     (1<<4)              // (sm_StartCachingFiles) (A) (in m_InternalFlags)
+// CServerMgr::m_InternalFlags. Names from AVP2-Reconstructed; OURS: the two demo flags.
+#define SIFLAG_REMOVINGALLOBJECTS   1              // (sm_RemoveAllObjectsFromWorld)
+#define SIFLAG_LOCAL                (1<<1)
+#define SIFLAG_PLAYINGDEMO          (1<<2)              // (s_record.cpp)
+#define SIFLAG_TIMEDEMO             (1<<3)
+#define SFLAG_BUILDINGCACHELIST     (1<<4)              // (sm_StartCachingFiles) Jupiter has the name.
 
-#define CLIENT_INWORLD          3                       // (sm_MergeClientChangeLists, SendToClientsInWorld) (A)
+// Client_t::m_State, Client_t::m_PuttingIntoWorldStage and Client_t::m_ClientFlags. Names from Jupiter s_client.h.
+#define CLIENT_CONNECTED                0
+#define CLIENT_WAITINGTOENTERWORLD      1
+#define CLIENT_PUTTINGINWORLD           2
+#define CLIENT_INWORLD                  3
+
+
+#define CFLAG_WANTALLFILES          (1<<0)
+#define CFLAG_LOCAL                 (1<<1)
+#define CFLAG_SENDCOBJROTATION      (1<<3)
+#define CFLAG_FORCENEXTUPDATE       (1<<4)              // OURS: S_Net.cpp sets it, each update clears it.
+#define CFLAG_SENDSKYDEF            (1<<5)
+#define CFLAG_VIRTUAL               (1<<6)              // A client of a demo playback.
+#define CFLAG_GOT_HELLO             (1<<8)
+
+#define OBJINFOSOUNDF_CLIENTDONE    (1<<0)              // The client is done with the sound track.
+
+
 #define DISCONNECTREASON_KICKED 6                       // (BootPlayer) (J) name
 
 inline DWORD GetLinkID(DLink *pLink)            {return (DWORD)pLink->m_pData;}    // (J)
@@ -556,8 +577,6 @@ typedef struct Client_t
     DList       m_Events;           // +0x2c4 (CreateServerEvent) (A)
     HHASHTABLE  m_hFileIDTable;     // +0x2d4 FileIDInfo by file ID (sm_GetClientFileIDInfo) (A)
 } Client;
-#define CFLAG_LOCAL         (1<<1)  //  (A)
-#define CFLAG_GOT_HELLO     (1<<8)  // (OnHelloPacket) (A)
 
 
 // ---------------------------------------------------------------------------------------------
@@ -1004,7 +1023,6 @@ ClientRef*  sm_FindClientRefFromObject(CServerMgr *pServerMgr, DObject *pObject)
 #define LINKTYPE_CONTAINER      1   //  (A)
 #define LINKTYPE_SOUND          2   //  (A)
 void        BreakInterLinks(CServerMgr *pServerMgr, DObject *pObject, DDWORD linkType, BOOL bNotify);  // 0x11197 (A)
-#define CLIENT_WAITINGTOENTERWORLD  1                   // (DoEndWorld) (A) name
 #define SERV_RUNNINGWORLD           0                   // (DoRunWorld) (A)
 #define SERV_NOSTATE                1                   // (DoEndWorld) (A)
 void       *obj_AddNodeObjToBsp(struct WorldBsp_t *pWorldBsp, DObject *pObj, DVector *pPos, float radius);  // 0x8287 (ours: name; returns the node)

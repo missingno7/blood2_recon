@@ -14,7 +14,6 @@
 
 // Minimal FileRef / FileIdentifier views used here. Do not pull in the full file-manager header:
 // its StructBank_t would collide with the server-manager layout included by clientmgr_lt1.h.
-#include "file_codes.h"
 #include "file_ref.h"
 #include "file_identifier.h"
 
@@ -39,7 +38,6 @@ extern LeechDef g_ClientModelLeechDef;
 
 
 // Client.exe 0x58970. Records the setup error before reporting it.
-
 
 
 typedef DRESULT (*SetupObjectExtraInitFn)(CClientMgr *, DObject *,

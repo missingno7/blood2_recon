@@ -44,4 +44,16 @@ DStream*    df_Open(HDEFILETREE hTree, char *pName, int openMode=DFOPEN_READ);
 int         df_FindNext(HDEFILETREE hTree, char *pDirName, DFindInfo *pInfo);
 int         df_Save(DStream *hFile, char *pName);
 
+// Where a file comes from, and what it holds. Names from Jupiter client_filemgr.h and AVP2-Reconstructed.
+#define FILE_ANYFILE        0
+#define FILE_CLIENTFILE     1
+#define FILE_SERVERFILE     2
+
+#define TYPECODE_WORLD      0
+#define TYPECODE_MODEL      1
+#define TYPECODE_SPRITE     2
+#define TYPECODE_TEXTURE    3
+#define TYPECODE_SOUND      4
+#define TYPECODE_DLL        5
+
 #endif  // __DE_FILE_H__

@@ -309,4 +309,6 @@ void        dsi_OnClientShutdown(char *pMsg);                                  /
 
 #endif
 
+#define MAX_CLIENT_COMMANDS	255
+
 #endif  // __CLIENTMGR_LT1_H__

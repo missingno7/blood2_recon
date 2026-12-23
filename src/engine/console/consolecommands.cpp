@@ -23,7 +23,6 @@
 // OURS: InputMgr_t view for the console commands.
 #include "file_ref.h"
 #include "client_filemgr.h"
-#include "file_codes.h"
 #include "client_console.h"
 #include "engine_vars.h"
 #include "input_bindings.h"
@@ -37,8 +36,6 @@ struct ConsoleInputView {
 LT1_CHECKOFFSET(ConsoleInputView,ShowDeviceObjects,0x58)
 LT1_CHECKOFFSET(ConsoleInputView,ShowInputDevices,0x5c)
 #define INPUTEX ((ConsoleInputView *)INPUTMGR)
-#define CONRGB(r,g,b) (((r)<<16)|((g)<<8)|(b))
-#define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 
 #define INPUTMGR (g_pClientMgr2->m_InputMgr)
 

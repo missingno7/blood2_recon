@@ -1,13 +1,15 @@
-"""Compare our Server.dll sources with the unoptimised Shogo 2.2 debug server, statement by statement.
+"""Compare our sources with the unoptimised builds of related Monolith programs, statement by statement.
 
   python -B tools/restore/odcompare.py build [--jobs 4]      compile every engine unit with /Od into build/od and compare
   python -B tools/restore/odcompare.py try UNIT [--all]      compile one source again and show its differences (--all: also large ones)
+  (any of them) --program softsnd.dll|ima.dll               the sound or music driver in place of Server.dll
   python -B tools/restore/odcompare.py list [REGEX]          ratio, size and debug address of each compared function
   python -B tools/restore/odcompare.py diff NAME             the differing instructions of one function
 
 Without optimization VC5 translates one statement after the other and gives every local variable its own place in the frame. So
-equal instructions mean equal statements, conditions, temporaries and calls. Shogo 2.2 is a slightly different engine and its
-debug build checks assertions, so a difference is a question, never a proof. The game's own bytes stay the only proof.
+equal instructions mean equal statements, conditions, temporaries and calls. The debug programs are the server of Shogo 2.2 (January
+1999), the sound driver of the Shogo alpha patch (October 1998) and the music driver of the DirectEngine developer pack (May 1998).
+They are other versions and check assertions, so a difference is a question, never a proof. The game's own bytes stay the only proof.
 Frame places are numbered by first use, addresses and the offsets of members are masked for the ratio.
 """
 import collections, csv, difflib, json, os, re, sys
@@ -22,9 +24,15 @@ sys.path.insert(0, str(R.W / 'scripts'))
 import debug_sibling as D
 
 MAIN = Path(os.environ.get('BLOOD2_ORACLE_ROOT', D.ROOT))          # a workspace has no analysis/ and no build/engine_evidence/
-D.DEBUG_DLL, D.FUNCTIONS = (str(MAIN / Path(p).relative_to(D.ROOT)) for p in (D.DEBUG_DLL, D.FUNCTIONS))
+D.FUNCTIONS = str(MAIN / Path(D.FUNCTIONS).relative_to(D.ROOT))
+DEBUG = {'Server.dll': Path(D.DEBUG_DLL).relative_to(D.ROOT), 'softsnd.dll': 'build/candidates/shogo_patches/shogo_ap/SoftSnd.dll',
+         'ima.dll': 'build/engine_evidence/os_ltdev/image/ima.dll'}
+PROGRAM = 'Server.dll'
+if '--program' in sys.argv:
+    PROGRAM = sys.argv.pop(sys.argv.index('--program') + 1)
+    sys.argv.remove('--program')
 OUT = R.W / 'build' / 'od'
-REPORT = OUT / 'report.json'
+REPORT = OUT / (PROGRAM + '.json')
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 PUSHES = ('push ebx', 'push esi', 'push edi', 'pop edi', 'pop esi', 'pop ebx')
 
@@ -56,8 +64,8 @@ def normal(code, masked=(), image=(OURS, OURS + 0x1000000)):
 
 
 def ours(jobs, unit=''):
-    """{symbol: (source, instructions)} of the Server.dll units compiled without optimization."""
-    todo = [j for j in R.jobs_of_manifests() if j[3] == 'Server.dll' and unit in j[2]['source']]
+    """{symbol: (source, instructions)} of the units of the program compiled without optimization."""
+    todo = [j for j in R.jobs_of_manifests() if j[3] == PROGRAM and unit in j[2]['source']]
 
     def one(job):
         obj = OUT / R.suites.object_name(job[2])
@@ -79,7 +87,7 @@ def ours(jobs, unit=''):
 
 
 def debug_bodies():
-    pe = pefile.PE(D.DEBUG_DLL, fast_load=True)
+    pe = pefile.PE(str(MAIN / DEBUG[PROGRAM]), fast_load=True)
     base, text = pe.OPTIONAL_HEADER.ImageBase, pe.sections[0]
     lo, data = text.VirtualAddress, text.get_data()
     span = (base, base + pe.OPTIONAL_HEADER.SizeOfImage)
@@ -114,9 +122,9 @@ def matched(mine):
     for a, b in debug.items():
         for t in grams(b):
             index.setdefault(t, []).append(a)
-    mapped = {int(r['rva'], 16): int(r['debug_sibling']['rva'], 16) for r in D.server_functions() if 'debug_sibling' in r}
+    mapped = {int(r['rva'], 16): int(r['debug_sibling']['rva'], 16) for r in D.server_functions() if 'debug_sibling' in r} if PROGRAM == 'Server.dll' else {}
     rva = {}
-    with (R.W / 'recon' / 'state' / 'Server.dll.tsv').open(encoding='utf-8', newline='') as f:
+    with (R.W / 'recon' / 'state' / (PROGRAM + '.tsv')).open(encoding='utf-8', newline='') as f:
         for row in csv.reader(f, delimiter='\t'):
             if len(row) > 3 and row[2].startswith('0x'):
                 rva.setdefault(row[1], int(row[2], 16))

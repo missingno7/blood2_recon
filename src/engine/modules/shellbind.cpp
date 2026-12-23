@@ -12,10 +12,6 @@
 #include "servershell_de.h"
 #include "bindmgr.h"
 
-#define SB_NOERROR          -1      // OURS (names)
-#define SB_CANTFINDMODULE	0
-#define SB_NOTSHELLMODULE	1
-#define SB_VERSIONMISMATCH	2
 
 typedef void (*GetShellFunctionsFn)(CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);
 typedef int (*GetShellVersionFn)();

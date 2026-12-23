@@ -33,7 +33,6 @@
 class CMusicMgr : public SMusicMgr {};      // GetMusicMgr() (ClientMgr.cpp) returns the embedded driver struct
 
 
-
 extern ConsoleState g_ClientConsoleState;    // Client.exe 0x8fff8 (J,A) name
 FileEntry*	cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName);	// Client.exe 0x4620 (A,S) name
 BOOL	vid_StartVideo(char *pFilename, DDWORD flags);		// Client.exe 0x1d5f0 (name ours; Smacker glue)
@@ -43,8 +42,6 @@ BOOL	vid_UpdateVideo();									// Client.exe 0x1d970 (name ours)
 DRESULT	cm_AddSurfaceEffect(CClientMgr *pClientMgr, SurfaceEffectDesc *pDesc);	// Client.exe 0x1d20 (A) name (C_Util.cpp)
 void	con_PrintString(DDWORD color, int filterLevel, char *pMsg);		// Client.exe 0x16bb0 (A) name
 void	c_CommandHandler(char *pCommand);								// Client.exe 0x17c90 (A) name
-#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))		// (A) form; value 0xffffff verified
-#define MAX_CLIENT_COMMANDS	255								// (A) name; value verified (cmp 0xff)
 void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// Client.exe 0x26b0 (A,S) name
 void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
 void	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
@@ -344,9 +341,6 @@ void ci_Init(ClientDE *pClientDE);
 	if(!(condition)) \
 	{ RETURN_ERROR(2, fnName, DE_INVALIDPARAMS); }
 
-#define CMSG_MESSAGE	41		// LT1 client->server message packet ID (S_Net.cpp: Talon + 30)
-#define FILE_ANYFILE	0		// (A) name
-#define FILE_CLIENTFILE	1		// (A) name
 
 // OURS: world layouts used here. serverde_impl.cpp has corresponding views.
 struct DRGBColor
@@ -504,7 +498,6 @@ BOOL		CalcMotion(MotionInfo *pInfo);								// 0x38c20 (S)
 void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
 DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pRef);			// 0x48b0 (S)
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
-
 
 
 // Eng_CPhysicsLT (vtable Client.exe 0x7f3c0, 12 bytes).
@@ -2565,7 +2558,6 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 	return LT_OK;
 }
 
-#define CMD_USERCOMMAND	1		// (A) name; value [ci_RegisterConsoleProgram: push 1]
 
 DRESULT ci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)
 {

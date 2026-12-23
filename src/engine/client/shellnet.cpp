@@ -17,36 +17,6 @@
 #include "client_console.h"
 #include "shared_texture.h"
 
-#define SMSG_NETPROTOCOLVERSION		4
-#define SMSG_UNLOADWORLD			5
-#define SMSG_LOADWORLD				6
-#define SMSG_CLIENTOBJECTID			7
-#define SMSG_UPDATE					8
-#define SMSG_UPDATE_C				9		// OURS (compressed update)
-#define SMSG_UNGUARANTEEDUPDATE		10
-#define SMSG_UNGUARANTEEDUPDATE_C	11		// OURS
-#define SMSG_YOURID					12
-#define SMSG_MESSAGE				13
-#define SMSG_PACKETGROUP			14
-#define SMSG_CHANGEOBJECTFILENAMES	15
-#define SMSG_CONSOLEVAR				16
-#define SMSG_SKYDEF					17
-#define SMSG_INSTANTSPECIALEFFECT	18
-#define SMSG_PORTALFLAGS			19
-#define SMSG_FOGLIGHT				20		// OURS
-#define SMSG_PRELOADLIST			21
-#define SMSG_CTABLE					22		// OURS
-
-// LT1 client-to-server packet IDs (Talon's plus 30; S_Net.cpp).
-#define CMSG_GOODBYE				36
-#define CMSG_CONNECTSTAGE			39
-
-#define DE_NETVERSION				5		// OURS: name (Talon LT_NETVERSION 6)
-
-
-#define FILE_SERVERFILE				2		// (A) name
-
-#define TYPECODE_SOUND				4		// (A) name
 
 void cs_UnloadWorld(CClientShell *pShell);		// Client.exe 0x11430 (S)
 
@@ -54,51 +24,7 @@ void cs_UnloadWorld(CClientShell *pShell);		// Client.exe 0x11430 (S)
 extern int g_bDebugPackets;
 // The server's update rate console variable (Client.exe 0x48776c; Jupiter name).
 extern int g_CV_UpdateRate;
-
-// Object change flags (CF_).
 #define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_ROTATION			(1<<2)
-#define CF_FLAGS			(1<<3)
-#define CF_SCALE			(1<<4)
-#define CF_MODELINFO		(1<<5)
-#define CF_COLORINFO		(1<<6)
-#define CF_OTHER			(1<<7)		// More change flags follow.
-#define CF_ATTACHMENTS		(1<<8)
-#define CF_TELEPORT			(1<<9)
-#define CF_SNAPROTATION		(1<<10)
-
-// Update sub-packet types.
-#define UPDATESUB_PLAYSOUND		0
-#define UPDATESUB_SOUNDTRACK	1
-#define UPDATESUB_OBJECTREMOVES	3
-
-// Unguaranteed update flags (in the object ID word).
-#define UUF_ANIMINFO		0x1000
-#define UUF_ROT				0x2000
-#define UUF_POS				0x4000
-#define UUF_YROTATION		0x8000
-#define UUF_IDMASK			0x0FFF
-#define ID_TIMESTAMP		0xFFFF
-
-// Preload list types.
-#define PRELOADTYPE_START		0
-#define PRELOADTYPE_END			1
-#define PRELOADTYPE_MODEL		2
-#define PRELOADTYPE_TEXTURE		3
-#define PRELOADTYPE_SPRITE		4
-#define PRELOADTYPE_SOUND		5
-
-// Compression table packets. CTABLE_START, CTABLE_UPDATE and CTABLE_END occur
-// in the native OnCTablePacket diagnostics. OURS: NUM_CTABLES name.
-#define CTABLE_START			0
-#define CTABLE_UPDATE			1
-#define CTABLE_END				2
-#define NUM_CTABLES				2
-
-#define RECORDTYPE_SOUND	2
-
-#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 
 
 // Client-side types (LT1 layouts from this TU's code; names (S) / (A)).
@@ -1495,10 +1421,10 @@ static DRESULT OnNetProtocolVersionPacket(CClientShell *pShell, CPacket *pPacket
 	DDWORD version;
 
 	version = pPacket->ReadDWord();
-	if(version == DE_NETVERSION)
+	if(version == LT_NET_PROTOCOL_VERSION)
 		return DE_OK;
 
-	cm_SetupError(pShell->m_pClientMgr, LT_INVALIDNETVERSION, DE_NETVERSION, version);
+	cm_SetupError(pShell->m_pClientMgr, LT_INVALIDNETVERSION, LT_NET_PROTOCOL_VERSION, version);
 	RETURN_ERROR(1, OnNetProtocolVersionPacket, LT_INVALIDNETVERSION);
 }
 
@@ -1610,9 +1536,9 @@ void CClientShell::InitHandlers()
 	g_ShellHandlers[SMSG_UNLOADWORLD].fn = OnUnloadWorldPacket;
 
 	g_ShellHandlers[SMSG_UPDATE].fn = OnUpdatePacket;
-	g_ShellHandlers[SMSG_UPDATE_C].fn = OnUpdatePacket_C;
+	g_ShellHandlers[SMSG_COMPRESSEDUPDATE].fn = OnUpdatePacket_C;
 	g_ShellHandlers[SMSG_UNGUARANTEEDUPDATE].fn = OnUnguaranteedUpdatePacket;
-	g_ShellHandlers[SMSG_UNGUARANTEEDUPDATE_C].fn = OnUnguaranteedUpdatePacket_C;
+	g_ShellHandlers[SMSG_COMPRESSEDUNGUARANTEEDUPDATE].fn = OnUnguaranteedUpdatePacket_C;
 
 	g_ShellHandlers[SMSG_MESSAGE].fn = OnMessagePacket;
 	g_ShellHandlers[SMSG_PACKETGROUP].fn = OnPacketGroupPacket;
@@ -1625,7 +1551,7 @@ void CClientShell::InitHandlers()
 	g_ShellHandlers[SMSG_FOGLIGHT].fn = OnFogLightPacket;
 	g_ShellHandlers[SMSG_PRELOADLIST].fn = OnPreloadListPacket;
 	g_ShellHandlers[SMSG_NETPROTOCOLVERSION].fn = OnNetProtocolVersionPacket;
-	g_ShellHandlers[SMSG_CTABLE].fn = OnCTablePacket;
+	g_ShellHandlers[SMSG_COMPRESSIONTABLE].fn = OnCTablePacket;
 }
 
 

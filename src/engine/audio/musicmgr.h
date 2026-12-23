@@ -52,4 +52,10 @@
 	typedef void (*MusicDLLSetupFn)(SMusicMgr *pMusicMgr);
 
 
+// Results of music_InitDriver. Names from Jupiter's musicdriver_status.
+#define MUSICDRIVER_OK				0
+#define MUSICDRIVER_CANTLOADLIBRARY	1
+#define MUSICDRIVER_INVALIDDLL		2
+#define MUSICDRIVER_INVALIDOPTIONS	3
+
 #endif  // __MUSICMGR_H__

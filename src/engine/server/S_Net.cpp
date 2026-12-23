@@ -16,37 +16,12 @@
 #include "impl_common.h"
 #include "s_concommand.h"
 
-// Client-to-server packet IDs.
-#define CMSG_HELLO              35
-#define CMSG_GOODBYE            36
-#define CMSG_UPDATE             37
-#define CMSG_SOUNDUPDATE        38
-#define CMSG_CONNECTSTAGE       39
-#define CMSG_COMMANDSTRING      40
-#define CMSG_MESSAGE            41
-
-#define SMSG_PACKETGROUP		14
 
 #define DISCONNECTREASON_VOLUNTARY_SERVERSIDE	5
-#define OBJINFOSOUNDF_CLIENTDONE	(1<<0)
 #define PUTTINGINTOWORLD_LOADEDWORLD	1
 #define PUTTINGINTOWORLD_PRELOADED		3
 
-// Object change flag names from AVP2-Reconstructed.
 #define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_ROTATION			(1<<2)
-#define CF_FLAGS			(1<<3)
-#define CF_SCALE			(1<<4)
-#define CF_MODELINFO		(1<<5)
-#define CF_RENDERINFO	(1<<6)
-#define CF_OTHER            (1<<7)
-#define CF_ATTACHMENTS		(1<<8)
-#define CF_TELEPORT			(1<<9)
-#define CF_SNAPROTATION		(1<<10)
-#define CF_OTHERFLAGMASK    (CF_ATTACHMENTS|CF_TELEPORT|CF_SNAPROTATION)
-
-#define CFLAG_SENDCOBJROTATION		(1<<3)
 
 DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance);                                     // 0x1ad8e (S)
 FileIDInfo* sm_GetClientFileIDInfo(Client *pClient, D_WORD wFileID);                         // s_client.cpp 0x1d534 (S)
@@ -160,12 +135,12 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 	}
 
 	// Only send color info for objects that will use it.
-	if(changeFlags & CF_RENDERINFO)
+	if(changeFlags & CF_COLORINFO)
 	{
 		if(pObj->m_ObjectType == OT_NORMAL || pObj->m_ObjectType == OT_WORLDMODEL ||
 			pObj->m_ObjectType == OT_CONTAINER || pObj->m_ObjectType == OT_CAMERA)
 		{
-			changeFlags &= ~CF_RENDERINFO;
+			changeFlags &= ~CF_COLORINFO;
 		}
 	}
 
@@ -266,7 +241,7 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 		pPacket->WriteDWord(pObj->m_UserFlags);
 		}
 
-	if(changeFlags & CF_RENDERINFO)
+	if(changeFlags & CF_COLORINFO)
 	{
 		color[0] = (pObj->m_ColorR >> 4) | ((pObj->m_ColorG >> 4) << 4);
 		color[1] = (pObj->m_ColorB >> 4) | ((pObj->m_ColorA >> 4) << 4);

@@ -6,21 +6,13 @@
 // Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
 
-// OURS: aliases for the Blood II types used by the adapted code.
-#define LTRESULT        DRESULT
-#define LTBOOL          BOOL
-#define LTTRUE          TRUE
-#define LTFALSE         FALSE
-#define LTNULL          NULL
-#define LTLink          DLink
-#define LTObject        DObject
 #define uint32          DDWORD
 
-static LTBOOL DoesLinkExist(LTObject *pOwner, void *pOther, uint32 linkType);
+static BOOL DoesLinkExist(DObject *pOwner, void *pOther, uint32 linkType);
 
-void DisconnectLinks(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther)
+void DisconnectLinks(CServerMgr *pServerMgr, DObject *pOwner, void *pOther)
 {
-	LTLink *pListHead, *pCur, *pNext;
+	DLink *pListHead, *pCur, *pNext;
 	InterLink *pLink;
 
 	pListHead = &pOwner->sd->m_Links;
@@ -35,7 +27,7 @@ void DisconnectLinks(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther)
 		{
 			if (pLink->m_Type == LINKTYPE_SOUND)
 			{
-				((CSoundTrack*)pLink->m_pOther)->m_pInterLink = LTNULL;
+				((CSoundTrack*)pLink->m_pOther)->m_pInterLink = NULL;
 			}
 			else
 			{
@@ -53,9 +45,9 @@ void DisconnectLinks(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther)
 }
 
 
-void BreakInterLinks(CServerMgr *pServerMgr, LTObject *pObj, uint32 linkType, LTBOOL bNotify)
+void BreakInterLinks(CServerMgr *pServerMgr, DObject *pObj, uint32 linkType, BOOL bNotify)
 {
-	LTLink *pListHead, *pCur, *pNext;
+	DLink *pListHead, *pCur, *pNext;
 	InterLink *pLink;
 	CSoundTrack *pSoundTrack;
 
@@ -75,9 +67,9 @@ void BreakInterLinks(CServerMgr *pServerMgr, LTObject *pObj, uint32 linkType, LT
 				if (!(pSoundTrack->m_dwFlags & PLAYSOUND_GETHANDLE))
 				{
 					pSoundTrack->m_fTimeLeft = 0.0f;
-					pSoundTrack->SetRemove(LTTRUE);
+					pSoundTrack->SetRemove(TRUE);
 				}
-				pSoundTrack->m_pInterLink = LTNULL;
+				pSoundTrack->m_pInterLink = NULL;
 			}
 			else
 			{
@@ -108,10 +100,10 @@ void BreakInterLinks(CServerMgr *pServerMgr, LTObject *pObj, uint32 linkType, LT
 }
 
 
-LTRESULT CreateInterLink(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther, uint32 linkType)
+DRESULT CreateInterLink(CServerMgr *pServerMgr, DObject *pOwner, void *pOther, uint32 linkType)
 {
 	InterLink *pLink;
-	LTLink *pOwnerLink, *pOtherLink;
+	DLink *pOwnerLink, *pOtherLink;
 
 	// Don't link them if they already are.
 		if (DoesLinkExist(pOwner, pOther, linkType))
@@ -139,16 +131,16 @@ LTRESULT CreateInterLink(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther,
 		pOtherLink = g_DLinkBank.Allocate();
 		pOtherLink->m_pData = pLink;
 		pLink->m_pOtherLink = pOtherLink;
-		dl_Insert(&((LTObject*)pOther)->sd->m_Links, pOtherLink);
+		dl_Insert(&((DObject*)pOther)->sd->m_Links, pOtherLink);
 	}
 
 	return LT_OK;
 }
 
 
-static LTBOOL DoesLinkExist(LTObject *pOwner, void *pOther, uint32 linkType)
+static BOOL DoesLinkExist(DObject *pOwner, void *pOther, uint32 linkType)
 {
-	LTLink *pListHead, *pCur;
+	DLink *pListHead, *pCur;
 	InterLink *pLink;
 
 	pListHead = &pOwner->sd->m_Links;
@@ -158,10 +150,10 @@ static LTBOOL DoesLinkExist(LTObject *pOwner, void *pOther, uint32 linkType)
 		pLink = (InterLink*)pCur->m_pData;
 
 		if (pLink->m_Type == linkType && pLink->m_pOwner == pOwner && pLink->m_pOther == pOther)
-			return LTTRUE;
+			return TRUE;
 
 		pCur = pCur->m_pNext;
 	}
 
-	return LTFALSE;
+	return FALSE;
 }

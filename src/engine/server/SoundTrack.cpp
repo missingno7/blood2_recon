@@ -7,13 +7,6 @@
 #include "servermgr_lt1.h"
 #include "interface_helpers.h"
 
-// OURS: aliases for the Blood II types used by the adapted code.
-#define LTBOOL      BOOL
-#define LTTRUE      TRUE
-#define LTFALSE     FALSE
-#define LTNULL      NULL
-#define LTObject    DObject
-#define CF_POSITION (1<<1)      // (ours: name; value 2 from Update, Shogo 2.2 debug build ORs 2 the same way)
 
 
 // OURS: local form of the duration getter. Shogo debug calls the member at 0x61c00.
@@ -22,15 +15,15 @@ static inline float GetDuration(CSoundData *pData)
 	return pData->m_fDuration;
 }
 
-LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
+BOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	UsedFile *pFile, CSoundData *pSoundData)
 {
-	LTObject *pObj;
+	DObject *pObj;
 	float fExtraTime;
 
 	ASSERT(pPlaySoundInfo);
 	if (!pPlaySoundInfo)
-		return LTFALSE;
+		return FALSE;
 
 	m_wChangeFlags = 0;
 	m_nClientRefs = 0;
@@ -42,13 +35,13 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	// Create link to object...
 	if (m_dwFlags & (PLAYSOUND_ATTACHED | PLAYSOUND_CLIENTLOCAL))
 	{
-		pObj = (LTObject*)pPlaySoundInfo->m_hObject;
+		pObj = (DObject*)pPlaySoundInfo->m_hObject;
 		ASSERT(pObj);
 		if (!pObj)
 		{
 			m_fTimeLeft = 0.0f;
-			SetRemove(LTTRUE);
-			return LTFALSE;
+			SetRemove(TRUE);
+			return FALSE;
 		}
 
 		// If it's an attachment, then we have to create an interlink, cuz object may go
@@ -61,7 +54,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	}
 	else
 	{
-		m_pInterLink = LTNULL;
+		m_pInterLink = NULL;
 	}
 
 	m_nPriority = pPlaySoundInfo->m_nPriority;
@@ -86,7 +79,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 		}
 	}
 
-	m_bRemove = LTFALSE;
+	m_bRemove = FALSE;
 
 	// Check if server needs to keep track of time...
 	if (pSoundData)
@@ -101,7 +94,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	}
 	else
 	{
-		m_pSoundData = LTNULL;
+		m_pSoundData = NULL;
 		m_fTimeLeft = 0.0f;
 		m_fDuration = 0.0f;
 	}
@@ -111,7 +104,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	// Get an id...
 	if (sm_AllocateID(g_pServerMgr, &m_pIDLink, INVALID_OBJECTID) != DE_OK)
 	{
-		return LTFALSE;
+		return FALSE;
 	}
 
 	// Assign the id...
@@ -120,13 +113,13 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 
 	SetSoundTrackChangeFlags(g_pServerMgr, this, 3);
 
-	return LTTRUE;
+	return TRUE;
 }
 
 
 void CSoundTrack::Update(float fDeltaTime)
 {
-	LTObject *pObj;
+	DObject *pObj;
 	WORD changeFlags;
 
 	// Update the timer...
@@ -152,7 +145,7 @@ void CSoundTrack::Update(float fDeltaTime)
 			// Can only really remove when all the clients that know about have told us they are done with it...
 			if (m_nClientRefs == 0)
 			{
-				SetRemove(LTTRUE);
+				SetRemove(TRUE);
 				return;
 			}
 		}
@@ -167,7 +160,7 @@ void CSoundTrack::Update(float fDeltaTime)
 			if (!(m_dwFlags & PLAYSOUND_GETHANDLE))
 			{
 				m_fTimeLeft = 0.0f;
-				SetRemove(LTTRUE);
+				SetRemove(TRUE);
 			}
 
 			// Someone left a sound handle without an object!

@@ -283,4 +283,111 @@ void packet_Init();
 void packet_Term();
 SmartPointer<CPacket>  packet_Get();
 
+// ---------------------------------------------------------------------- //
+// Packet identifiers and flags.
+// The released Jupiter source has these in PacketDefs.h and ftbase.h, with the same names. Here they stand in this header, which
+// all their users include: a further file changes the numbers that the compiler gives to declarations, and with them several
+// compiled functions. The values are those of Blood II. OURS marks names of packets that Jupiter no longer has.
+// ---------------------------------------------------------------------- //
+#define LT_NET_PROTOCOL_VERSION		5
+
+// Preload types, server to client.
+#define PRELOADTYPE_START			0	// Start of the preload list.
+#define PRELOADTYPE_END				1	// End of the preload list.
+#define PRELOADTYPE_MODEL			2
+#define PRELOADTYPE_TEXTURE			3
+#define PRELOADTYPE_SPRITE			4
+#define PRELOADTYPE_SOUND			5
+
+// Flags of an unguaranteed update. They share a word with the object ID.
+#define UUF_ANIMINFO				0x1000
+#define UUF_ROT						0x2000
+#define UUF_POS						0x4000
+#define UUF_YROTATION				0x8000
+#define UUF_IDMASK					0x0FFF	// OURS: name
+#define ID_TIMESTAMP				0xFFFF	// Stands in place of an object ID.
+
+
+// ---------------------------------------------------------------------- //
+// Server packets.
+// ---------------------------------------------------------------------- //
+#define SMSG_NETPROTOCOLVERSION		4
+
+#define SMSG_UNLOADWORLD			5
+#define SMSG_LOADWORLD				6
+#define SMSG_CLIENTOBJECTID			7
+#define SMSG_UPDATE					8
+#define SMSG_COMPRESSEDUPDATE		9		// OURS
+#define SMSG_UNGUARANTEEDUPDATE		10
+#define SMSG_COMPRESSEDUNGUARANTEEDUPDATE	11	// OURS
+#define SMSG_YOURID					12
+#define SMSG_MESSAGE				13
+#define SMSG_PACKETGROUP			14
+#define SMSG_CHANGEOBJECTFILENAMES	15
+#define SMSG_CONSOLEVAR				16
+#define SMSG_SKYDEF					17
+#define SMSG_INSTANTSPECIALEFFECT	18
+#define SMSG_PORTALFLAGS			19	// AVP2-Reconstructed has the name.
+#define SMSG_FOGLIGHT				20	// OURS
+#define SMSG_PRELOADLIST			21
+#define SMSG_COMPRESSIONTABLE		22	// OURS
+
+// Subpackets of SMSG_UPDATE.
+#define UPDATESUB_PLAYSOUND			0
+#define UPDATESUB_SOUNDTRACK		1
+#define UPDATESUB_OBJECTREMOVES		3
+
+// Steps of SMSG_COMPRESSIONTABLE. The messages of OnCTablePacket have CTABLE_START, CTABLE_UPDATE and CTABLE_END.
+#define CTABLE_START				0
+#define CTABLE_UPDATE				1
+#define CTABLE_END					2
+#define NUM_CTABLES					2	// OURS: name
+
+
+// ---------------------------------------------------------------------- //
+// Change flags: what is sent for an object.
+// ---------------------------------------------------------------------- //
+#define CF_POSITION					(1<<1)
+#define CF_ROTATION					(1<<2)
+#define CF_FLAGS					(1<<3)	// Flags and user flags.
+#define CF_SCALE					(1<<4)
+#define CF_MODELINFO				(1<<5)	// Model or sprite info follows.
+#define CF_COLORINFO				(1<<6)	// Colour and light radius. The client's debug output has the name.
+#define CF_OTHER					(1<<7)	// A second byte of change flags follows.
+
+// Flags of the second byte.
+#define CF_ATTACHMENTS				(1<<8)
+#define CF_TELEPORT					(1<<9)
+#define CF_SNAPROTATION				(1<<10)
+
+
+#define CF_OTHERFLAGMASK			(CF_ATTACHMENTS|CF_TELEPORT|CF_SNAPROTATION)
+
+
+// ---------------------------------------------------------------------- //
+// Client packets.
+// ---------------------------------------------------------------------- //
+#define CMSG_HELLO					35
+#define CMSG_GOODBYE				36
+#define CMSG_UPDATE					37
+#define CMSG_SOUNDUPDATE			38
+#define CMSG_CONNECTSTAGE			39
+#define CMSG_COMMANDSTRING			40
+#define CMSG_MESSAGE				41
+
+
+// ---------------------------------------------------------------------- //
+// File transfer.
+// ---------------------------------------------------------------------- //
+// Blocks that are sent before the server waits for an answer.
+#define NUM_UNVERIFIED_BLOCKS		6
+
+#define STC_FILEDESC				50
+#define STC_CANCELFILETRANSFER		52
+#define STC_FILEBLOCK				53
+
+#define CTS_FILESTATUS				54
+#define CTS_DATARECEIVED			56
+
+
 #endif

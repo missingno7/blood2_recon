@@ -50,7 +50,6 @@ struct SharedTexture;
 #define MAX_PUSHAWAY_PLANES					20		// OURS: names
 #define MAX_PUSHAWAY_ITERATIONS				10
 #define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
-#define MAX_CREAL							1e37	// (A)
 
 // A six-byte node in a physics block's BSP.
 struct PBlockNode

@@ -17,9 +17,6 @@
 #define DEMOREC_PACKET          3
 #define DEMOREC_END             4
 
-#define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (ours: names)
-#define SIFLAG_TIMEDEMO         (1<<3)
-#define CFLAG_VIRTUAL           (1<<6)  // (A) a client created by demo playback
 
 #define DEMO_MAXWORLDNAMELEN    250
 #define DEMO_MAXRECORDLEN       8U

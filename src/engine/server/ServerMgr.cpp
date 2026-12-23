@@ -11,9 +11,11 @@
 #include "s_net.h"
 #include "visit_pvs.h"
 #include "world_node.h"
-#include "objectmgr.h"
 #include "world_portal.h"
 #include "engine_vars.h"
+
+// objectmgr.h declares it; its conversions change CMoArray::Insert in this file.
+D_WORD		om_IncFrameCode(ObjectMgr *pMgr);
 
 // Server object bank element size (sb_Init in CServerMgr).
 LT1_CHECKSIZE(SObjData, 0x4c)
@@ -898,8 +900,6 @@ void CServerMgr::RemoveSounds()
 // Inline in SoundTrack.h. The Server.dll copy is at 0x26c19.
 
 
-#define SIFLAG_PLAYINGDEMO      (1<<2)  // m_InternalFlags (as in s_record.cpp; ours: names)
-#define SIFLAG_TIMEDEMO         (1<<3)
 #define SFLAG_PAUSED            1       // m_ServerFlags (A) name
 #define MIN_FRAMETIME           0.01f   // (A) values from Server.dll 0x42ba8 / 0x42bac
 #define MAX_FRAMETIME		0.2f

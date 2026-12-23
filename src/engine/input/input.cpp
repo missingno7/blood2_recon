@@ -17,6 +17,9 @@
 #include "basedefs_de.h"
 #include "concommand.h"
 #include "lasm.h"
+#include "bdefs.h"
+#include "dsys_interface.h"
+#include "interface_helpers.h"
 struct ActionDef {
     int m_ActionCode;
     char m_ActionName[32];
@@ -49,7 +52,6 @@ public:
 
 // OURS: 0x300-byte Blood II device layout. Trigger state names are OURS.
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
-#define LTNULL 0
 #define MAX_OBJECT_BINDINGS 150
 #define INPUT_BUFFER_SIZE 64
 struct TriggerAction {
@@ -112,12 +114,9 @@ struct DeviceDef {
     int IsJoystick() { return GET_DIDEVICE_TYPE(m_DeviceType) == DIDEVTYPE_JOYSTICK; }
 };
 
-void *dsi_GetInstanceHandle();
-void *dsi_GetMainWindow();
 static BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 
 // The callback name follows Jupiter. Original scope unknown.
-void dsi_PrintToConsole(char *format, ...);
 static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 
 // Device bindings use the public basedefs_de.h records.
@@ -128,9 +127,7 @@ static int input_SetupDeviceFormats(DeviceDef *pDevice);
 class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
 
 
-#define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 #define LTLERP(a,b,t) ((a)+((b)-(a))*(t))
-extern int g_DebugLevel;
 // Console variable names follow later source. InputRate at 0x90290 is inferred.
 extern long g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
 struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; CJoystickEffect *m_pNext; };
@@ -165,7 +162,6 @@ static int input_ShowDeviceObjects(char*);
 
 
 BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName);
-
 
 
 // OURS: appends to the circular list of actions, capped at 100 action codes.

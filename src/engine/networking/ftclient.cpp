@@ -13,8 +13,6 @@
 
 #include "ftclient.h"
 
-#define STC_FILEDESC  50
-#define CTS_FILESTATUS 54
 #define MAX_FILEDESCS 5000   // Spelling from AVP2-Reconstructed
 
 struct FTClient_t

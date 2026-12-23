@@ -22,15 +22,8 @@
 #include "object_nodes.h"
 
 
-
 int     ld_InitLeechBank();         // OURS (name): Server.dll 0x1a2f4
 int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a
-
-
-
-#define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects
-#define SB_NOTSHELLMODULE   1
-#define SB_VERSIONMISMATCH  2
 
 
 BOOL g_bComInitialized = FALSE;
@@ -376,11 +369,9 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 
 #include "file_identifier.h"
 #include "file_ref.h"
-#include "file_codes.h"
 #include "client_filemgr.h"
 DRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)
 
-#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE
 // shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same
 // sb_UnloadModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.
 
@@ -759,7 +750,6 @@ void dsi_OnClientShutdown( char *pMsg )
 		PostQuitMessage(0);
 	}
 }
-
 
 
 void dsi_PrintToConsole(char *pMsg, ...)

@@ -14,30 +14,14 @@
 #include "server_world.h"
 #include "s_net.h"
 
-// OURS: aliases for the Blood II types used by the adapted code.
-#define LTRESULT        DRESULT
-#define LTBOOL          BOOL
-#define LTTRUE          TRUE
-#define LTFALSE         FALSE
-#define LTNULL          NULL
-#define LTLink          DLink
-#define LTObject        DObject
-#define LTCommandVar    DECommandVar
-#define LTCommandStruct DECommandStruct
-#define LTEngineVar     DEEngineVar
-#define HHashIterator   __HHASHITERATOR
-#define HHashElement    __HHASHELEMENT
-#define dsi_ConsolePrint dsi_PrintToConsole
 
-extern LTEngineVar* GetEngineVars();
 
-LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
+DRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
 
-#define SMSG_CONSOLEVAR					0x10
 #define IFLAG_INACTIVE_MASK				0x38
 
 // Each server console command can return a status by setting this.
-static LTRESULT g_CommandStatus;
+static DRESULT g_CommandStatus;
 
 
 // ------------------------------------------------------------------ //
@@ -68,8 +52,8 @@ static void con_Portal(int argc, char *argv[])
 
 static void con_ShowUsedFiles(int argc, char *argv[])
 {
-	HHashIterator *hIterator;
-	HHashElement *hElement;
+	__HHASHITERATOR *hIterator;
+	__HHASHELEMENT *hElement;
 
 	if (g_pServerMgr)
 	{
@@ -77,23 +61,23 @@ static void con_ShowUsedFiles(int argc, char *argv[])
 		while (hIterator)
 		{
 			hElement = hs_GetNextElement(&hIterator);
-			BPrint("Used file: %s", (char*)hs_GetElementKey(hElement, LTNULL));
+			BPrint("Used file: %s", (char*)hs_GetElementKey(hElement, NULL));
 		}
 	}
 }
 
 static void con_ShowGameVars(int argc, char *argv[])
 {
-	LTCommandVar *pCurVar;
-	HHashIterator *hIterator;
-	HHashElement *hElement;
+	DECommandVar *pCurVar;
+	__HHASHITERATOR *hIterator;
+	__HHASHELEMENT *hElement;
 	ConsoleState *pState;
 
 	if (g_pServerMgr)
 	{
 		pState = &g_pServerMgr->m_ConsoleState;
 
-		dsi_ConsolePrint("Game vars --------------------");
+		dsi_PrintToConsole("Game vars --------------------");
 		hIterator = hs_GetFirstElement(pState->m_VarHash);
 		while (hIterator)
 		{
@@ -101,7 +85,7 @@ static void con_ShowGameVars(int argc, char *argv[])
 			if (!hElement)
 				continue;
 
-			pCurVar = (LTCommandVar*)hs_GetElementUserData(hElement);
+			pCurVar = (DECommandVar*)hs_GetElementUserData(hElement);
 			cc_PrintVarDescription(pState, pCurVar);
 		}
 	}
@@ -144,12 +128,12 @@ static void con_TimeDemo(int argc, char *argv[])
 	}
 }
 
-static LTBOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex);
+static BOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex);
 
 static void con_ObjectInfo(int argc, char *argv[])
 {
-	LTLink *pCur, *pListHead;
-	LTObject *pObj;
+	DLink *pCur, *pListHead;
+	DObject *pObj;
 	char classNames[500][50];
 	int classCounts[500], nActiveClassCounts[500], totalClassBytes[500];
 	int totalBytes, nClassNames, i, index;
@@ -165,7 +149,7 @@ static void con_ObjectInfo(int argc, char *argv[])
 	pListHead = &g_pServerMgr->m_Objects.m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		pObj = (LTObject*)pCur->m_pData;
+		pObj = (DObject*)pCur->m_pData;
 
 		if (!_FindClassInList(pObj->sd->m_pClass->m_ClassName, classNames, nClassNames, &index))
 		{
@@ -192,15 +176,15 @@ static void con_ObjectInfo(int argc, char *argv[])
 	for (i=0; i < nClassNames; i++)
 	{
 		totalBytes += totalClassBytes[i];
-		dsi_ConsolePrint("%d (%d) instance(s) of '%s' (%d bytes)", classCounts[i],
+		dsi_PrintToConsole("%d (%d) instance(s) of '%s' (%d bytes)", classCounts[i],
 			nActiveClassCounts[i], classNames[i], totalClassBytes[i]);
 	}
 
-	dsi_ConsolePrint("--- Total objects: %d (Active: %d) (Bytes: %d) ---",
+	dsi_PrintToConsole("--- Total objects: %d (Active: %d) (Bytes: %d) ---",
 		g_pServerMgr->m_Objects.m_nElements, dwNumActiveObjects, totalBytes);
 }
 
-static LTBOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex)
+static BOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex)
 {
 	int i;
 
@@ -209,22 +193,22 @@ static LTBOOL _FindClassInList(char *pClassName, char classNames[500][50], int n
 		if (strcmp(pClassName, classNames[i]) == 0)
 		{
 			*pIndex = i;
-			return LTTRUE;
+			return TRUE;
 		}
 	}
 
-	return LTFALSE;
+	return FALSE;
 }
 
 static void con_DisableWMPhysics(int argc, char **argv)
 {
-	LTLink *pCur, *pListHead;
-	LTObject *pObj;
+	DLink *pCur, *pListHead;
+	DObject *pObj;
 
 	pListHead = &g_pServerMgr->m_Objects.m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		pObj = (LTObject*)pCur->m_pData;
+		pObj = (DObject*)pCur->m_pData;
 		pObj->m_Flags |= FLAG_BOXPHYSICS;
 	}
 }
@@ -244,7 +228,7 @@ static void con_SpawnObject(int argc, char **argv)
 	if (argc == 0 || !g_pServerMgr || !g_pServerMgr->m_pServerInterface ||
 		g_pServerMgr->m_Clients.m_nElements == 0)
 	{
-		dsi_ConsolePrint("SpawnObject <class name> \"spawn args\"");
+		dsi_PrintToConsole("SpawnObject <class name> \"spawn args\"");
 		return;
 	}
 
@@ -256,7 +240,7 @@ static void con_SpawnObject(int argc, char **argv)
 	hClass = g_pServerMgr->m_pServerInterface->GetClass(argv[0]);
 	if (!hClass)
 	{
-		dsi_ConsolePrint("Can't find class %s", argv[0]);
+		dsi_PrintToConsole("Can't find class %s", argv[0]);
 		return;
 	}
 
@@ -270,11 +254,11 @@ static void con_SpawnObject(int argc, char **argv)
 	pRet = g_pServerMgr->m_pServerInterface->CreateObjectProps(hClass, &theStruct, pSpawnArgs);
 	if (pRet)
 	{
-		dsi_ConsolePrint("%s spawned successfully", argv[0]);
+		dsi_PrintToConsole("%s spawned successfully", argv[0]);
 	}
 	else
 	{
-		dsi_ConsolePrint("Error in CreateObjectProps");
+		dsi_PrintToConsole("Error in CreateObjectProps");
 	}
 }
 
@@ -283,7 +267,7 @@ static void con_SpawnObject(int argc, char **argv)
 // Tables.
 // ------------------------------------------------------------------ //
 
-static LTCommandStruct g_ServerCommandStructs[] =
+static DECommandStruct g_ServerCommandStructs[] =
 {
 	{ "Portal", con_Portal, 0 },
 	{ "ShowGameVars", con_ShowGameVars, 0 },
@@ -297,11 +281,11 @@ static LTCommandStruct g_ServerCommandStructs[] =
 	{ "SpawnObject", con_SpawnObject, 0 },
 };
 
-#define NUM_SERVERCOMMANDSTRUCTS	(sizeof(g_ServerCommandStructs) / sizeof(LTCommandStruct))
+#define NUM_SERVERCOMMANDSTRUCTS	(sizeof(g_ServerCommandStructs) / sizeof(DECommandStruct))
 
 
 // Console callbacks.
-void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)
+void sm_NewVar(ConsoleState *pState, DECommandVar *pVar)
 {
 	CPacketRef pPacket;
 
@@ -321,7 +305,7 @@ void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)
 	SendServerMessage(pState->m_pServerMgr, SMSG_CONSOLEVAR, pPacket, MESSAGE_GUARANTEED);
 }
 
-void sm_VarChange(ConsoleState *pState, LTCommandVar *pVar)
+void sm_VarChange(ConsoleState *pState, DECommandVar *pVar)
 {
 	sm_NewVar(pState, pVar);
 }
@@ -335,7 +319,7 @@ void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 {
 	memset(pState, 0, sizeof(ConsoleState));
 
-	pState->m_SaveFns = LTNULL;
+	pState->m_SaveFns = NULL;
 	pState->m_nSaveFns = 0;
 
 	pState->m_pEngineVars = GetEngineVars();
@@ -344,7 +328,7 @@ void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 	pState->m_pCommandStructs = g_ServerCommandStructs;
 	pState->m_nCommandStructs = NUM_SERVERCOMMANDSTRUCTS;
 
-	pState->ConsolePrint = dsi_ConsolePrint;
+	pState->ConsolePrint = dsi_PrintToConsole;
 
 	pState->Alloc = sc_Alloc;
 	pState->Free = sc_Free;
@@ -361,7 +345,7 @@ void sm_TermConsoleCommands(ConsoleState *pState)
 	cc_TermState(pState);
 }
 
-LTRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)
+DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)
 {
 	g_CommandStatus = LT_OK;
 	cc_HandleCommand(pState, pCommand);

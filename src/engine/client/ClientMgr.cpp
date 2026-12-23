@@ -105,22 +105,6 @@ public:
 ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 
-#define CMSG_HELLO			35		// Talon's plus 30 (S_Net.cpp)
-#define CMD_USERCOMMAND		(1<<0)
-#include "file_codes.h"
-
-#define MUSICDRIVER_CANTLOADLIBRARY		1	// (A) names
-#define MUSICDRIVER_INVALIDDLL			2
-#define MUSICDRIVER_INVALIDOPTIONS		3
-
-
-
-#define MAX_CLIENT_COMMANDS	255
-
-#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
-
-#define dsi_ConsolePrint dsi_PrintToConsole
-
 // The client manager's sound and music managers.
 #define SOUNDMGR(pMgr)	(&(pMgr)->m_SoundMgr)
 #define MUSICMGR(pMgr)		((SMusicMgr*)(pMgr)->m_MusicMgr)
@@ -136,7 +120,6 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 #include "clientshell_surface_sprite.h"
 
-struct CameraInstance_t;
 
 // Camera type name from Shogo. The layout here is OURS.
 typedef struct CameraInstance_t
@@ -217,8 +200,6 @@ ClientFileMgr_t* cf_Init(CClientMgr *pClientMgr);								// 0x4060 (S)
 void		cf_Term(ClientFileMgr_t *hFileMgr);									// 0x4140 (S)
 void		cf_OnConnect(ClientFileMgr_t *hFileMgr, CBaseConn *pConn);			// 0x4200 (S)
 void		cf_OnDisconnect(ClientFileMgr_t *hFileMgr);							// 0x4490 (S)
-void		c_InitConsoleCommands();											// 0x17c00 (S)
-void		c_TermConsoleCommands();											// 0x17c80 (S)
 BOOL		con_Init(DRect *pRect, void (*fn)(char *pCommand), RenderStruct_t *pRender);	// 0x16350 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);		// 0x16ca0 (S)
 #include "client_console.h"
@@ -396,7 +377,7 @@ DRESULT CClientMgr::Init(char **resTrees, DDWORD nResTrees, char *pConfigFile)
 
 	if(g_bNullRender)
 	{
-		dsi_ConsolePrint("Warning: NullRender is ON.");
+		dsi_PrintToConsole("Warning: NullRender is ON.");
 	}
 
 	// Rerun the config stuff with commands only.
@@ -1013,7 +994,7 @@ DRESULT CClientMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo, FileRef *pFileRef, 
 		pFilename = cf_GetFilename(m_hFileMgr, pFileRef);
 		if(g_DebugLevel >= 2)
 		{
-			dsi_ConsolePrint("Missing sound file %s", pFilename);
+			dsi_PrintToConsole("Missing sound file %s", pFilename);
 		}
 		return DE_ERROR;
 	}
@@ -1667,14 +1648,14 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName)
 }
 				else
 				{
-					dsi_ConsolePrint("Unable to set master palette");
+					dsi_PrintToConsole("Unable to set master palette");
 	pClientMgr->BindSharedTextures();
 }
 			}
 		}
 		else
 		{
-			dsi_ConsolePrint("Can't find texture file '%s'", pPaletteName);
+			dsi_PrintToConsole("Can't find texture file '%s'", pPaletteName);
 		}
 	}
 	else
@@ -1684,6 +1665,6 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName)
 			g_Render.SetMasterPalette(DNULL);
 	pClientMgr->BindSharedTextures();
 		pClientMgr->m_pMasterPalette = DNULL;
-		dsi_ConsolePrint("Master palette cleared");
+		dsi_PrintToConsole("Master palette cleared");
 	}
 }
