@@ -26,8 +26,7 @@
 #include "animtracker.h"
 #include "clientmgr_utils.h"
 extern Sprite_t *spr_Create(CClientMgr *, DStream *);
-extern Model *model_Load(DStream *);
-#include "model_views_lt1.h"
+#include "model_ops.h"
 
 #include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;

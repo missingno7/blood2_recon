@@ -2,12 +2,14 @@
 #ifndef ENGINE_MODEL_OPS_H
 #define ENGINE_MODEL_OPS_H
 
-
 #include "bdefs.h"
 
 class DStream;
-struct Model_t;
+typedef struct Model_t Model;
 
-void model_ParseCommandString(Model_t *pModel);
+Model *model_Load(DStream *pStream);
+char *model_AddToStringList(Model *pModel, char *pString);
+
+void model_ParseCommandString(Model *pModel);
 
 #endif

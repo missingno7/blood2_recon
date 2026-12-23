@@ -65,7 +65,7 @@ src/engine/client/demo/clientmgr_lt1.h	adapted	GPL-2.0-or-later		0	19	32
 src/engine/client/pingreason.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/predict.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/predict.cpp	2	35	40
 src/engine/client/predict.h	jupiter	GPL-2.0-or-later	runtime/client/src/predict.h	0	60	60
-src/engine/client/setupobject.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/setupobject.cpp	0	17	18
+src/engine/client/setupobject.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/setupobject.cpp	0	17	19
 src/engine/client/setupobject.h	project	GPL-2.0-or-later		0	17	17
 src/engine/client/shellnet.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/shellnet.cpp	2	24	35
 src/engine/console/client_console.h	adapted	GPL-2.0-or-later		0	50	0
@@ -130,9 +130,10 @@ src/engine/input/input.cpp	jupiter	GPL-2.0-or-later	Jupiter/Engine/runtime/kerne
 src/engine/input/input_bindings.h	project	GPL-2.0-or-later		0	50	50
 src/engine/input/input_lt1.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
-src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	20	17
+src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	24	21
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_load.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
+src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	10	13
 src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	8
 src/engine/models/model_ops.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_views_lt1.h	project	GPL-2.0-or-later		2	4	3
@@ -260,7 +261,7 @@ src/engine/server/s_concommand.cpp	jupiter	GPL-2.0-or-later	src/server/s_concomm
 src/engine/server/s_concommand.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/s_net.h	project	GPL-2.0-or-later		0	25	25
 src/engine/server/s_record.cpp	project	GPL-2.0-or-later		2	10	12
-src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	1	24	31
+src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	1	24	32
 src/engine/server/server_extradata.h	adapted	GPL-2.0-or-later		0	38	38
 src/engine/server/server_interface.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/src/server_interface.cpp	3	27	5
 src/engine/server/server_interface.h	monolith-release	Monolith notices and src/game/EULA.txt		100	17	2

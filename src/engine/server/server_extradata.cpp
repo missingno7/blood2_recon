@@ -19,8 +19,7 @@
 	} \
 	}
 
-Model*	model_Load(DStream *pStream);											// model.cpp 0x138bf (S)
-#include "model_views_lt1.h"
+#include "model_ops.h"
 #ifndef DE_SERVER_COMPILE
 void	clienthack_InheritModel(Model *pModel);									// Client.exe 0x116e0 (name: Mac Shogo symbol)
 #endif

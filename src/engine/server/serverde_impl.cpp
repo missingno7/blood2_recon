@@ -231,7 +231,7 @@ struct SIWorldData
     DLink       m_Link;            // +0x08 in MainWorld_t::m_WorldModelList
 };
 
-// OURS: use the shared loader views for key frames, nodes and model commands.
+// OURS: shared ModelNode and parser declarations.
 #include "model_views_lt1.h"
 
 // GetModelFrameBox reads the bounds of the tracker's previous frame.
@@ -244,7 +244,7 @@ struct SIModelInstance
     BYTE        m_TrkUnk_18[4];
     D_WORD      m_TrkFlags;         // +0x148 AT_
     BYTE        m_TrkUnk_1E[6];
-    ModelAnimKeyFrameView  *m_pPrevFrame;    // +0x150
+    AnimKeyFrame  *m_pPrevFrame;    // +0x150
     BYTE        m_TrkUnk_28[8];
     ModelAnim   *m_pCurAnim;        // +0x15c
 };
@@ -915,7 +915,7 @@ DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
 {
     DObject *pObj = hObj;
     ModelInstance *pInstance;
-    ModelAnimKeyFrameView *pFrame;
+    AnimKeyFrame *pFrame;
 
     if(pObj && pObj->m_ObjectType == OT_MODEL)
 	{
@@ -2845,13 +2845,13 @@ static void si_SetLightRadius(HOBJECT hObj, float radius)
 static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)
 {
     DObject *pObj = hObj;
-    // OURS: model view; retained model local follows Shogo 2.2 debug + AVP2 ancestry.
-    ModelLoadView *pModel;
+    // The model local follows Shogo 2.2 debug and AVP2.
+    Model *pModel;
 
     if(!pObj || !pStr || pObj->m_ObjectType != OT_MODEL)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
 
-    pModel = (ModelLoadView*)ToModel(pObj)->m_AnimTracker.m_pModel;
+    pModel = ToModel(pObj)->m_AnimTracker.m_pModel;
     if(!pModel->m_CommandString)
         RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
 
@@ -2983,7 +2983,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     CPacketRef cPacket;
 	ObjectCreateStruct theStruct;
     ExtraDataBackup backup;
-    ModelLoadView *pOldModel, *pNewModel;
+    Model *pOldModel, *pNewModel;
     Attachment *pCur;
     DLink *pLink, *pHead;
     Client *pClient;
@@ -2995,7 +2995,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
 
     pOldModel = NULL;
     if(hObj->m_ObjectType == OT_MODEL)
-        pOldModel = (ModelLoadView*)ToModel(hObj)->m_AnimTracker.m_pModel;
+        pOldModel = ToModel(hObj)->m_AnimTracker.m_pModel;
 
     cPacket = packet_Get();
 
@@ -3032,12 +3032,12 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     // Move the attachments to the new model's nodes.
     if(pOldModel)
     {
-        pNewModel = (ModelLoadView*)ToModel(hObj)->m_AnimTracker.m_pModel;
+        pNewModel = ToModel(hObj)->m_AnimTracker.m_pModel;
         for(pCur=hObj->m_Attachments; pCur; pCur=pCur->m_pNext)
         {
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)
             {
-                if(ic_FindModelNode((Model*)pNewModel,
+                if(ic_FindModelNode(pNewModel,
                     ((ModelNode**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
                     pCur->m_iSocket = iNode;
 			}

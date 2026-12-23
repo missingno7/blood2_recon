@@ -5,70 +5,8 @@
 #include "animtracker.h"
 #include "bdefs.h"
 
-struct AnimKeyFrame_t;
-typedef void (*StringKeyCallbackFn)(AnimTracker_t*,AnimKeyFrame_t*);
-typedef struct AnimKeyFrame_t
-{
-    DDWORD m_Time;
-    DVector m_MinBounds, m_MaxBounds; // Two loader vectors; bounds roles are inferred.
-    char *m_pString;
-    DBYTE m_KeyType;
-    BYTE        m_Pad21[3];
-    StringKeyCallbackFn m_Callback;
-    void *m_pUser;
-} AnimKeyFrame;
-// The same records as in servermgr_lt1.h (0x74 animation, 0xfc model, 0x44 tracker).
-typedef struct ModelAnim_t
-{
-    char        *m_pName;
-    DDWORD      m_AnimLength;       // Animation length in milliseconds.
-    DVector     m_vDims;
-    void        *m_pDNodes;
-    DVector     m_MinBounds, m_MaxBounds;
-    float       m_Radius;
-    struct AnimKeyFrame_t *m_KeyFrames;
-    DDWORD      m_nKeyFrames;
-    void        *m_pNodes;
-    char        m_RootNode[0x34];
-} ModelAnim;
-typedef struct Model_t
-{
-    DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
-    char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
-    DDWORD      m_GeometryMemory, m_AnimationMemory;
-    DVector     m_MinBounds, m_MaxBounds;
-    float       m_Radius;
-    Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
-    DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
-    DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
-    char        m_RootNode[0x38];
-    void        **m_FlatNodeList;   // +0x80; model nodes
-    DDWORD      m_nNodes;
-    void        *m_DNodeList;
-    DDWORD      m_nDNodes, m_nNodeDWords;
-    DDWORD      m_nVerts;
-    void        *m_pVerts;          // +0x98; ModelVert_t
-    DDWORD      m_nBaseVerts, m_nTris;
-    void        *m_pTris;           // +0xa4; ModelTri
-    void        *m_pTriUVs;
-    float       *m_pSkinCoords;
-    DDWORD      m_nLODs;
-    float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
-    WORD        *m_pLODVertStarts;
-    DMatrix     *m_pTransforms;
-    DDWORD      m_nTransforms;
-    char        *m_CommandString;
-    void        *m_StringList;
-    float       m_DrawIndexedDistance;
-    DDWORD      *m_pStripLengths;
-    DDWORD      m_nStrips;
-    WORD        *m_pStripIndices;
-    DDWORD      m_nStripIndices;
-    void        **m_pStripTris;
-    DDWORD      m_nStripTris;
-    struct ModelAnim_t *m_Anims;    // +0xf4 (FillPacketFromInfo) (ours; AVP2 m_Anims)
-    DDWORD      m_nAnims;           // +0xf8 [shellnet SwitchModelAnim] (ours; AVP2 NumAnims())
-} Model;
+#include "model_lt1.h"
+
 typedef struct AnimTracker_t
 {
     DLink       m_Link;            // +0x00 (Jupiter LTAnimTracker::m_Link)

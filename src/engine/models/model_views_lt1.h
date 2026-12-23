@@ -1,4 +1,4 @@
-// OURS: model and animation layouts shared by the loader and pose code.
+// OURS: retained model views for the pose code and server interface.
 // Original file name unknown. The includer declares Model_t and ModelAnim_t.
 // Names follow Shogo, Jupiter, and AVP2-Reconstructed where supported.
 // Reconstructed source, not original Monolith source.
@@ -169,10 +169,6 @@ struct ModelKeyBoundsView {
 typedef char ModelKeyBoundsViewSize[(sizeof(ModelKeyBoundsView)==0x2c)?1:-1];
 
 // Animation loading and cleanup.
-#include <math.h>
-#include <string.h>
-#include "bdefs.h"
-#include "dstream.h"
 
 struct AnimTracker_t;
 struct ModelAnimKeyFrameView;
@@ -180,8 +176,6 @@ struct ModelAnimKeyFrameView;
 extern void model_TermAnimationRecord(ModelAnim_t *);
 struct ModelCleanupView;
 extern void model_DestroyNode(ModelCleanupView *);
-extern unsigned long g_ModelGeometryMemory;
-extern unsigned long g_ModelAnimationMemory;
 
 // AnimKeyFrame, as the loader sees it.
 typedef void (*AnimKeyCallbackFn)(AnimTracker_t *, ModelAnimKeyFrameView *);
@@ -381,7 +375,7 @@ DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t 
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices);
 
-void *model_Create();
+Model *model_Create();
 void model_Destroy(Model *pModel);
 
 #endif // MODEL_VIEWS_LT1_H

@@ -10,8 +10,6 @@
 // Jupiter model.h includes dynarray.h.
 #include "Dynarray.h"
 #include <stdlib.h>
-#include <string.h>
-#include "bdefs.h"
 
 typedef struct Model_t Model;
 struct ModelAnim_t;
@@ -101,7 +99,7 @@ void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArra
 void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
 void model_BuildTransformList(ModelAnimArrayStorageView *p);
 void model_ParseCommandString(Model *pModel);
-Model *model_Load(DStream *pStream);
+void model_DestroyAnimNode(AnimNode_t *pNode);
 void model_DestroyNode(ModelCleanupView *p);
 ModelAnim_t *model_FindAnim(Model *pModel, char *pName);
 void model_TermAnimationRecord(ModelAnim_t *pRecord);
@@ -211,12 +209,6 @@ DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t 
 
 typedef ModelAnim_t ModelAnim;
 // The transform of one node, built by walking up its parents. Client.exe 0x382f0 / Server.dll 0x14f57.
-#include <string.h>
-#include "bdefs.h"
-#include "server_de.h"
-#include "matrix_ops.h"
-#include "quat_lt1.h"
-
 struct NodeTransformFrame
 {
     float m_Translation[3];
@@ -358,7 +350,7 @@ ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
 // Frees what an animation owns (Shogo: ModelAnim::Term; this name is ours).
 void model_TermAnimationRecord(ModelAnim_t *pRecord)
 {
-    ModelAnimRecordView *pView = (ModelAnimRecordView *)pRecord;
+    ModelLoadAnimationView *pView = (ModelLoadAnimationView *)pRecord;
     if (pView->m_KeyFrames) {
         dfree(pView->m_KeyFrames);
         pView->m_KeyFrames = 0;
@@ -371,7 +363,7 @@ void model_TermAnimationRecord(ModelAnim_t *pRecord)
         dfree(pView->m_pNodes);
         pView->m_pNodes = 0;
     }
-    model_DestroyAnimNode((ModelNodeStorageView *)pView->m_RootNode);
+    model_DestroyAnimNode((AnimNode_t *)pView->m_RootNode);
 }
 
 // Reads five LOD and drawing commands. The last command is used even when cp_Parse returns false.
