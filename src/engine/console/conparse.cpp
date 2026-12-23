@@ -61,26 +61,14 @@ DBOOL ConParse::ParseFind(char *pLookFor, DBOOL bCaseSensitive, DDWORD minTokens
 }
 
 
-static inline void cp_AddChar(char* &pTokenPos, char *pToken, char theChar)
-{
-	*pTokenPos = theChar;
-	if((pTokenPos - pToken) >= PARSE_MAXARGLEN)
-	{
-		*pTokenPos = 0; // Just truncate it.
-		--pTokenPos; // Decrement it so it doesn't overflow but it eats up the rest of the token.
-	}
-
-    ++pTokenPos;
-}
-
-
 static int cp_GetNextToken(char* &pCurPos, char* &pTokenPos)
 {
     char *pToken;
-    char curChar;
+    char curChar, quote;
     BOOL bEnd, bInQuotes;
 
     bInQuotes = FALSE;
+    quote = QUOTE_CHAR;
 
     // Skip spaces.
     while(pCurPos[0] == ' ')
@@ -90,7 +78,7 @@ static int cp_GetNextToken(char* &pCurPos, char* &pTokenPos)
     if(pCurPos[0] == 0)
         return GNT_NoToken;
 
-    if(pCurPos[0] == QUOTE_CHAR)
+    if(pCurPos[0] == quote)
 {
         bInQuotes = TRUE;
         pCurPos++;
@@ -122,7 +110,7 @@ static int cp_GetNextToken(char* &pCurPos, char* &pTokenPos)
         {
             bEnd = TRUE;
         }
-        else if(curChar == QUOTE_CHAR && bInQuotes)
+        else if(curChar == quote && bInQuotes)
         {
             pCurPos++;
             bEnd = TRUE;
@@ -132,10 +120,19 @@ static int cp_GetNextToken(char* &pCurPos, char* &pTokenPos)
         {
             *pTokenPos = 0;
             ++pTokenPos;
-            return pToken[0] != 0;      // GNT_GotToken or GNT_NoToken
+            if(pToken[0])
+                return GNT_GotToken;
+            return GNT_NoToken;
         }
 
-			cp_AddChar(pTokenPos, pToken, curChar);
+		*pTokenPos = curChar;
+		if((pTokenPos - pToken) >= PARSE_MAXARGLEN)
+		{
+			*pTokenPos = 0; // Just truncate it.
+			--pTokenPos; // Decrement it so it doesn't overflow but it eats up the rest of the token.
+		}
+
+		++pTokenPos;
 			pCurPos++;
 		}
 	}
@@ -160,7 +157,7 @@ BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **arg
 		if(status == GNT_NoToken)
 		{
 			// All done..
-            break;
+            return FALSE;
 		}
 		else if(status == GNT_GotToken)
 		{

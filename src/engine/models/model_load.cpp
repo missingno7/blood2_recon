@@ -35,7 +35,7 @@ static void model_LoadAnimNode(Model *pModel,
                                AnimNode *pParent,
                                ModelNode *pModelNode,
                                DStream *pStream);
-static int model_SeekToSection(DStream *stream, char *sectionName);
+static int model_SeekToSection(DStream *pStream, char *sectionName);
 
 // Gives every vertex the skin coordinates of a triangle corner that uses it. The vertices added for LOD
 // (from m_nBaseVerts on) copy the coordinates of the vertex they replace. Client.exe 0x36070.
@@ -45,12 +45,11 @@ void model_SetDefaultTCoords(Model *pModel)
     float *coords = pModel->m_pTriUVs;
 
     for (i = 0; i < pModel->m_nTris; ++i) {
-        WORD *indices = pModel->m_pTris[i].m_Indices;
+        ModelTri *triangle = &pModel->m_pTris[i];
         for (j = 0; j < 3; ++j) {
-            pModel->m_pVerts[*indices].m_U = coords[0];
-            pModel->m_pVerts[*indices].m_V = coords[1];
+            pModel->m_pVerts[triangle->m_Indices[j]].m_U = coords[0];
+            pModel->m_pVerts[triangle->m_Indices[j]].m_V = coords[1];
             coords += 2;
-            ++indices;
         }
     }
 
@@ -86,8 +85,8 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     pModel->m_CommandString = model_AddToStringList(pModel, command);
     model_ParseCommandString(pModel);
     if (!model_SeekToSection(pStream, "Geometry")) return 0;
-    pStream->Read(&pModel->m_MinBounds, 12);
-    pStream->Read(&pModel->m_MaxBounds, 12);
+    STREAM_READ(pModel->m_MinBounds);
+    STREAM_READ(pModel->m_MaxBounds);
     model_LoadGeometry(pModel, pStream);
     if (!model_SeekToSection(pStream, "Nodes")) return 0;
     model_LoadNode(pModel, &pModel->m_RootNode, pStream);
@@ -95,7 +94,7 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
     model_BuildDNodeList(pModel);
     model_BuildTransformList(pModel);
     if (!model_SeekToSection(pStream, "Animation")) return 0;
-    *pStream >> pModel->m_nAnims;
+    STREAM_READ(pModel->m_nAnims);
     pModel->m_Anims = (ModelAnim *)dalloc(
         pModel->m_nAnims * sizeof(ModelAnim));
     memset(pModel->m_Anims, 0,
@@ -109,8 +108,8 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
         model_BuildAnimDNodeList(pModel,
             &pModel->m_Anims[i]);
     }
-    pModel->m_pSkinCoords = (float *)dalloc(pModel->m_nTris * 24);
-    pModel->m_GeometryMemory += pModel->m_nTris * 24;
+    pModel->m_pSkinCoords = (float *)dalloc(pModel->m_nTris * sizeof(float) * 2 * 3);
+    pModel->m_GeometryMemory += pModel->m_nTris * sizeof(float) * 2 * 3;
     model_GetSkinCoordinates(pModel, 0, 0);
     // The model bounds are the union of the animation bounds.
     VEC_SET(pModel->m_MinBounds, 200.0f, 200.0f, 200.0f);
@@ -125,7 +124,7 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
         pModel->m_Radius = VEC_MAG(pModel->m_MaxBounds);
     if (model_SeekToSection(pStream, "AnimDims")) {
         for (i = 0; i < pModel->m_nAnims; ++i)
-            pStream->Read(&pModel->m_Anims[i].m_vDims, 12);
+            STREAM_READ(pModel->m_Anims[i].m_vDims);
     }
     if (model_SeekToSection(pStream, "TriStrips")) {
         *pStream >> pModel->m_nStripIndices;
@@ -141,15 +140,15 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
             pModel->m_pStripTris[i] = pModel->m_pTris + triangleIndex;
         }
         for (i = 0; i < pModel->m_nBaseVerts; ++i) {
-            pStream->Read(&pModel->m_pVerts[i].m_U, 4);
-            pStream->Read(&pModel->m_pVerts[i].m_V, 4);
+            STREAM_READ(pModel->m_pVerts[i].m_U);
+            STREAM_READ(pModel->m_pVerts[i].m_V);
         }
     }
     model_SetDefaultTCoords(pModel);
     return 1;
 }
 
-static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex,
+static void model_GetSkinCoordinates(Model *pModel, unsigned long iAnim,
                                      unsigned long iKeyFrame)
 {
     // Local order from Shogo debug 0x2f12d.
@@ -167,7 +166,9 @@ static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex
     float u, v;
     ModelTri *pCurTri;
 
-    pAnim = pModel->m_Anims + animationIndex;
+    ASSERT(iAnim < pModel->m_nAnims);
+    pAnim = pModel->m_Anims + iAnim;
+    ASSERT(iKeyFrame < pAnim->m_nKeyFrames);
     key = pAnim->m_KeyFrames + iKeyFrame;
     model_CreateTransforms(pModel, pAnim, pAnim,
                            iKeyFrame, iKeyFrame, 0.0f, pModel->m_pTransforms);
@@ -211,48 +212,49 @@ static void model_LoadGeometry(Model *pModel, DStream *pStream)
     ModelVert_t *pVertex;
     float *coords;
 
-    *pStream >> pModel->m_nLODs;
+    STREAM_READ(pModel->m_nLODs);
     bytes = pModel->m_nLODs * 2 + 2;
     pModel->m_pLODVertStarts = (WORD *)dalloc(bytes);
     pModel->m_GeometryMemory += bytes;
     pStream->Read(pModel->m_pLODVertStarts, bytes);
 
-    *pStream >> pModel->m_nTris;
+    STREAM_READ(pModel->m_nTris);
     pModel->m_pTris = (ModelTri *)dalloc(pModel->m_nTris * sizeof(ModelTri));
     pModel->m_GeometryMemory += pModel->m_nTris * sizeof(ModelTri);
-    pModel->m_pTriUVs = (float *)dalloc(pModel->m_nTris * 24);
+    bytes = pModel->m_nTris * sizeof(float) * 2 * 3;
+    pModel->m_pTriUVs = (float *)dalloc(bytes);
     pFace = pModel->m_pTris;
     coords = pModel->m_pTriUVs;
     for (i = 0; i < pModel->m_nTris; ++i) {
         for (j = 0; j < 3; ++j) {
-            *pStream >> coords[0];
-            *pStream >> coords[1];
+            STREAM_READ(coords[0]);
+            STREAM_READ(coords[1]);
             coords[0] = DCLAMP(coords[0], 0.0001f, 0.9999f);
             coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
             coords += 2;
         }
-        *pStream >> pFace->m_Indices[0];
-        *pStream >> pFace->m_Indices[1];
-        *pStream >> pFace->m_Indices[2];
-        *pStream >> pFace->m_Unknown06[0];
-        *pStream >> pFace->m_Unknown06[1];
-        *pStream >> pFace->m_Unknown06[2];
+        STREAM_READ(pFace->m_Indices[0]);
+        STREAM_READ(pFace->m_Indices[1]);
+        STREAM_READ(pFace->m_Indices[2]);
+        STREAM_READ(pFace->m_Unknown06[0]);
+        STREAM_READ(pFace->m_Unknown06[1]);
+        STREAM_READ(pFace->m_Unknown06[2]);
         ++pFace;
     }
 
-    *pStream >> pModel->m_nVerts;
-    *pStream >> pModel->m_nBaseVerts;
+    STREAM_READ(pModel->m_nVerts);
+    STREAM_READ(pModel->m_nBaseVerts);
     pModel->m_pVerts = (ModelVert_t *)dalloc(pModel->m_nVerts * sizeof(*pVertex));
     pModel->m_GeometryMemory += pModel->m_nVerts * sizeof(*pVertex);
     pVertex = pModel->m_pVerts;
     for (i = 0; i < pModel->m_nVerts; ++i) {
-        pStream->Read(&pVertex->m_Pos, 12);
-        *pStream >> pVertex->m_Normal[0];
-        *pStream >> pVertex->m_Normal[1];
-        *pStream >> pVertex->m_Normal[2];
-        *pStream >> pVertex->m_iNode;
-        *pStream >> pVertex->m_iReplaced0;
-        *pStream >> pVertex->m_iReplaced1;
+        STREAM_READ(pVertex->m_Pos);
+        STREAM_READ(pVertex->m_Normal[0]);
+        STREAM_READ(pVertex->m_Normal[1]);
+        STREAM_READ(pVertex->m_Normal[2]);
+        STREAM_READ(pVertex->m_iNode);
+        STREAM_READ(pVertex->m_iReplaced0);
+        STREAM_READ(pVertex->m_iReplaced1);
         ++pVertex;
     }
 
@@ -273,16 +275,16 @@ static void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
     unsigned long childBytes;
     unsigned long i;
 
-    *pStream >> pNode->m_MinBounds;
-    *pStream >> pNode->m_MaxBounds;
+    STREAM_READ(pNode->m_MinBounds);
+    STREAM_READ(pNode->m_MaxBounds);
     pStream->ReadString(name, sizeof(name));
     pNode->m_pName = model_AddToStringList(pModel, name);
-    *pStream >> pNode->m_NodeIndex;
-    *pStream >> pNode->m_Flags;
-    *pStream >> pNode->m_nDeformVerts;
+    STREAM_READ(pNode->m_NodeIndex);
+    STREAM_READ(pNode->m_Flags);
+    STREAM_READ(pNode->m_nDeformVerts);
     pNode->m_pDeformVerts = (WORD *)dalloc(pNode->m_nDeformVerts * 2);
     pStream->Read(pNode->m_pDeformVerts, pNode->m_nDeformVerts * 2);
-    *pStream >> pNode->m_nChildren;
+    STREAM_READ(pNode->m_nChildren);
 
     childBytes = pNode->m_nChildren * sizeof(*pNode->m_pChildren);
     pNode->m_pChildren = (ModelNode *)dalloc(childBytes);
@@ -301,9 +303,9 @@ static void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 
     pStream->ReadString(name, sizeof(name));
     pAnim->m_pName = model_AddToStringList(pModel, name);
-    pStream->Read(&pAnim->m_AnimLength, 4);
-    pStream->Read(&pAnim->m_MinBounds, 12);
-    pStream->Read(&pAnim->m_MaxBounds, 12);
+    STREAM_READ(pAnim->m_AnimLength);
+    STREAM_READ(pAnim->m_MinBounds);
+    STREAM_READ(pAnim->m_MaxBounds);
 
     // The radius is the longer of the two bound vectors.
     if (VEC_MAGSQR(pAnim->m_MinBounds) > VEC_MAGSQR(pAnim->m_MaxBounds))
@@ -311,15 +313,15 @@ static void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
     else
         pAnim->m_Radius = VEC_MAG(pAnim->m_MaxBounds);
 
-    pStream->Read(&pAnim->m_nKeyFrames, 4);
+    STREAM_READ(pAnim->m_nKeyFrames);
     keyBytes = pAnim->m_nKeyFrames * sizeof(AnimKeyFrame);
     pAnim->m_KeyFrames = (AnimKeyFrame *)dalloc(keyBytes);
     pModel->m_AnimationMemory += keyBytes;
     for (i = 0; i < pAnim->m_nKeyFrames; ++i) {
         keys = &pAnim->m_KeyFrames[i];
-        pStream->Read(&keys->m_Time, 4);
-        pStream->Read(&keys->m_MinBounds, 12);
-        pStream->Read(&keys->m_MaxBounds, 12);
+        STREAM_READ(keys->m_Time);
+        STREAM_READ(keys->m_MinBounds);
+        STREAM_READ(keys->m_MaxBounds);
         pStream->ReadString(name, sizeof(name));
         keys->m_pString = model_AddToStringList(pModel, name);
         keys->m_KeyType = 0;       // position key; the callback fields are left unset
@@ -327,10 +329,9 @@ static void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 
     if (pAnim->m_nKeyFrames) {
         // The dims are the farther extent of the first key frame on each axis.
-        keys = pAnim->m_KeyFrames;
-        pAnim->m_vDims.x = DMAX(-keys->m_MinBounds.x, keys->m_MaxBounds.x);
-        pAnim->m_vDims.y = DMAX(-keys->m_MinBounds.y, keys->m_MaxBounds.y);
-        pAnim->m_vDims.z = DMAX(-keys->m_MinBounds.z, keys->m_MaxBounds.z);
+        pAnim->m_vDims.x = DMAX(-pAnim->m_KeyFrames[0].m_MinBounds.x, pAnim->m_KeyFrames[0].m_MaxBounds.x);
+        pAnim->m_vDims.y = DMAX(-pAnim->m_KeyFrames[0].m_MinBounds.y, pAnim->m_KeyFrames[0].m_MaxBounds.y);
+        pAnim->m_vDims.z = DMAX(-pAnim->m_KeyFrames[0].m_MinBounds.z, pAnim->m_KeyFrames[0].m_MaxBounds.z);
     }
 
     model_LoadAnimNode(pModel, pAnim,
@@ -354,16 +355,17 @@ static void model_LoadAnimNode(Model *pModel,
     // Key frames, then 3 bytes per deforming vertex per key frame, then scale and translation.
     pNode->m_pKeyFrames = (NodeKeyFrame_t *)dalloc(pAnimation->m_nKeyFrames * sizeof(NodeKeyFrame_t));
     for (i = 0; i < pAnimation->m_nKeyFrames; ++i)
-        pStream->Read(&pNode->m_pKeyFrames[i], sizeof(NodeKeyFrame_t));
+        STREAM_READ(pNode->m_pKeyFrames[i]);
 
-    size = pNode->m_pNode->m_nDeformVerts * pNode->m_pAnim->m_nKeyFrames * 3;
+    size = (pNode->m_pAnim->m_nKeyFrames * 3) * pNode->m_pNode->m_nDeformVerts;
     pNode->m_pDeformVerts = (BYTE *)dalloc(size);
     pStream->Read(pNode->m_pDeformVerts, size);
-    pStream->Read(&pNode->m_Scale, 12);
-    pStream->Read(&pNode->m_Translation, 12);
+    STREAM_READ(pNode->m_Scale);
+    STREAM_READ(pNode->m_Translation);
 
     pModel->m_AnimationMemory += sizeof(AnimNode);
-    pModel->m_AnimationMemory += pAnimation->m_nKeyFrames * sizeof(NodeKeyFrame_t) + size;
+    pModel->m_AnimationMemory += pAnimation->m_nKeyFrames * sizeof(NodeKeyFrame_t);
+    pModel->m_AnimationMemory += size;
 
     if (pModelNode->m_nChildren) {
         pNode->m_pChildren = (AnimNode *)dalloc(pModelNode->m_nChildren * sizeof(AnimNode));
@@ -379,19 +381,19 @@ static void model_LoadAnimNode(Model *pModel,
 }
 
 // Seeks to a named section of the file; each section header holds the offset of the next.
-static int model_SeekToSection(DStream *stream, char *sectionName)
+static int model_SeekToSection(DStream *pStream, char *sectionName)
 {
     char name[256];
     unsigned long nextSection;
-    stream->SeekTo(0);
-    for (;;) {
-        stream->ReadString(name, sizeof(name));
-        *stream >> nextSection;
+    pStream->SeekTo(0);
+    while (1) {
+        pStream->ReadString(name, sizeof(name));
+        STREAM_READ(nextSection);
         if (strcmp(sectionName, name) == 0)
             return 1;
         if (nextSection == 0xffffffffUL)
-            break;
-        stream->SeekTo(nextSection);
+            return 0;
+        pStream->SeekTo(nextSection);
     }
     return 0;
 }
@@ -405,7 +407,7 @@ Model *model_Create()
     p->m_CommandString = "";
     p->m_Link.m_pData = p;
     VEC_SET(p->m_MinBounds, 200.0f, 200.0f, 200.0f);
-    VEC_SET(p->m_MaxBounds, -200.0f, -200.0f, -200.0f);
+    VEC_NEGATE(p->m_MaxBounds, p->m_MinBounds);
     p->m_LODStartDistance = 200.0f;
     p->m_LODIncrement = 7.0f;
     p->m_LODMaxDistance = 200000.0f;

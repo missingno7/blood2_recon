@@ -27,7 +27,7 @@ inline char cc_Toupper(char theChar)
 
 inline int cc_UpperStrcmp(char *pStr1, char *pStr2)
 {
-	for(;;)
+	while(1)
 	{
 		if(cc_Toupper(*pStr1) != cc_Toupper(*pStr2))
 			return 0;
@@ -138,7 +138,7 @@ void cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWOR
 			// Forward the command to command structs.
 			bFound = 0;
 
-			if(!(flags & CC_NOCOMMANDS))
+			if(!(flags & CC_NOCOMMANDS) && !bFound)
 			{
 					pCur = pState->m_ExtraCommands.m_pNext;
 					while(pCur != &pState->m_ExtraCommands)
@@ -489,10 +489,10 @@ DEExtraCommandStruct* cc_AddCommand(ConsoleState *pState, char *pCmdName, LTComm
 	if(!pCommand)
 		return 0;
 
+	pCommand->link.m_pData = pCommand;
 	pCommand->fn = fn;
 	pCommand->pCmdName = pCmdName;
 	pCommand->flags = flags;
-	pCommand->link.m_pData = pCommand;
 	dl_Insert(&pState->m_ExtraCommands, &pCommand->link);
 
 	return pCommand;

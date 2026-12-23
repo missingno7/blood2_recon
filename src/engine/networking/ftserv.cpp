@@ -138,10 +138,10 @@ static void fts_MaybeSendDataBlock(FTServ_t *pServ)
 		bytesPerSecond = (float)sendSize / pServ->m_TimeDelta;
 		if(bytesPerSecond <= pServ->m_BytesPerSecond)
 		{
-			bDone = FALSE;
-
 			// Ok, send out a packet!
 			packet->SetPacketID(STC_FILEBLOCK);
+
+			bDone = FALSE;
 
 			if(sendSize >= pServ->m_nBytesLeft)
 			{
@@ -408,18 +408,17 @@ void fts_StopTransfer(FTServ_t *pServ)
 
 BOOL fts_ProcessPacket(FTServ_t *pServ, CPacket *pPacket)
 {
-	DBYTE packetID;
-	D_WORD fileID;
+	D_WORD fileID, maskedFileID;
 	FTFile_t *pFile;
 
-	packetID = pPacket->GetPacketID();
-	if(packetID == CTS_FILESTATUS)
+	if(pPacket->GetPacketID() == CTS_FILESTATUS)
 	{
 		while(pPacket->NumBytesToRead() > 0)
 		{
 			fileID = pPacket->ReadWord();
 
-			pFile = fts_FindFileByID(pServ, fileID & 0x7fff);
+			maskedFileID = fileID & 0x7fff;
+			pFile = fts_FindFileByID(pServ, maskedFileID);
 			if(pFile)
 			{
 				if(fileID & 0x8000)
@@ -428,18 +427,17 @@ BOOL fts_ProcessPacket(FTServ_t *pServ, CPacket *pPacket)
 					pFile->m_Flags |= FFLAG_CLIENTWANTS;
 			}
 		}
+		return TRUE;
 	}
-	else if(packetID == CTS_DATARECEIVED)
+
+	if(pPacket->GetPacketID() == CTS_DATARECEIVED)
 	{
 		if(pServ->m_State == FTSTATE_TRANSFERRING)
 			pServ->m_nUnverifiedBlocks = 0;
-	}
-	else
-	{
-		return FALSE;
+		return TRUE;
 	}
 
-	return TRUE;
+	return FALSE;
 }
 
 

@@ -369,7 +369,7 @@ DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 			VEC_COPY(pInfo->m_Plane.m_Normal, pObj->m_pNodeStandingOn->m_pPlane->m_Normal);
 			pInfo->m_Plane.m_Dist = pObj->m_pNodeStandingOn->m_pPlane->m_Dist;
 			pInfo->m_hObject = pObj->m_pNodeStandingOn->m_pWorldBsp->m_WorldObjects[m_ClientServerType];
-			pInfo->m_hPoly = (pObj->m_pNodeStandingOn - pBsp->m_Nodes) | ((DDWORD)pBsp->m_Index << 16);
+			pInfo->m_hPoly = ((DDWORD)pBsp->m_Index << 16) | (pObj->m_pNodeStandingOn - pBsp->m_Nodes);
 		}
 		// It's an object...
 		else
@@ -781,25 +781,25 @@ inline void _CMatrix<T>::SetupRot(_CVector<T> vec, T amount)
 }
 
 template<class T>
-inline void _CMatrix<T>::Apply(_CMatrix<T> &other, _CMatrix<T> &result)
+inline void _CMatrix<T>::Apply(_CMatrix<T> &s, _CMatrix<T> &d)
 {
-	// Shogo debug Matrix.h line 330 checks &s != &d.
-	result.El(0) = El(0)*other.El(0) + El(1)*other.El(4) + El(2)*other.El(8) + El(3)*other.El(12);
-	result.El(1) = El(0)*other.El(1) + El(1)*other.El(5) + El(2)*other.El(9) + El(3)*other.El(13);
-	result.El(2) = El(0)*other.El(2) + El(1)*other.El(6) + El(2)*other.El(10) + El(3)*other.El(14);
-	result.El(3) = El(0)*other.El(3) + El(1)*other.El(7) + El(2)*other.El(11) + El(3)*other.El(15);
-	result.El(4) = El(4)*other.El(0) + El(5)*other.El(4) + El(6)*other.El(8) + El(7)*other.El(12);
-	result.El(5) = El(4)*other.El(1) + El(5)*other.El(5) + El(6)*other.El(9) + El(7)*other.El(13);
-	result.El(6) = El(4)*other.El(2) + El(5)*other.El(6) + El(6)*other.El(10) + El(7)*other.El(14);
-	result.El(7) = El(4)*other.El(3) + El(5)*other.El(7) + El(6)*other.El(11) + El(7)*other.El(15);
-	result.El(8) = El(8)*other.El(0) + El(9)*other.El(4) + El(10)*other.El(8) + El(11)*other.El(12);
-	result.El(9) = El(8)*other.El(1) + El(9)*other.El(5) + El(10)*other.El(9) + El(11)*other.El(13);
-	result.El(10) = El(8)*other.El(2) + El(9)*other.El(6) + El(10)*other.El(10) + El(11)*other.El(14);
-	result.El(11) = El(8)*other.El(3) + El(9)*other.El(7) + El(10)*other.El(11) + El(11)*other.El(15);
-	result.El(12) = El(12)*other.El(0) + El(13)*other.El(4) + El(14)*other.El(8) + El(15)*other.El(12);
-	result.El(13) = El(12)*other.El(1) + El(13)*other.El(5) + El(14)*other.El(9) + El(15)*other.El(13);
-	result.El(14) = El(12)*other.El(2) + El(13)*other.El(6) + El(14)*other.El(10) + El(15)*other.El(14);
-	result.El(15) = El(12)*other.El(3) + El(13)*other.El(7) + El(14)*other.El(11) + El(15)*other.El(15);
+	ASSERT(&s != &d);
+	d.El(0) = El(0)*s.El(0) + El(1)*s.El(4) + El(2)*s.El(8) + El(3)*s.El(12);
+	d.El(1) = El(0)*s.El(1) + El(1)*s.El(5) + El(2)*s.El(9) + El(3)*s.El(13);
+	d.El(2) = El(0)*s.El(2) + El(1)*s.El(6) + El(2)*s.El(10) + El(3)*s.El(14);
+	d.El(3) = El(0)*s.El(3) + El(1)*s.El(7) + El(2)*s.El(11) + El(3)*s.El(15);
+	d.El(4) = El(4)*s.El(0) + El(5)*s.El(4) + El(6)*s.El(8) + El(7)*s.El(12);
+	d.El(5) = El(4)*s.El(1) + El(5)*s.El(5) + El(6)*s.El(9) + El(7)*s.El(13);
+	d.El(6) = El(4)*s.El(2) + El(5)*s.El(6) + El(6)*s.El(10) + El(7)*s.El(14);
+	d.El(7) = El(4)*s.El(3) + El(5)*s.El(7) + El(6)*s.El(11) + El(7)*s.El(15);
+	d.El(8) = El(8)*s.El(0) + El(9)*s.El(4) + El(10)*s.El(8) + El(11)*s.El(12);
+	d.El(9) = El(8)*s.El(1) + El(9)*s.El(5) + El(10)*s.El(9) + El(11)*s.El(13);
+	d.El(10) = El(8)*s.El(2) + El(9)*s.El(6) + El(10)*s.El(10) + El(11)*s.El(14);
+	d.El(11) = El(8)*s.El(3) + El(9)*s.El(7) + El(10)*s.El(11) + El(11)*s.El(15);
+	d.El(12) = El(12)*s.El(0) + El(13)*s.El(4) + El(14)*s.El(8) + El(15)*s.El(12);
+	d.El(13) = El(12)*s.El(1) + El(13)*s.El(5) + El(14)*s.El(9) + El(15)*s.El(13);
+	d.El(14) = El(12)*s.El(2) + El(13)*s.El(6) + El(14)*s.El(10) + El(15)*s.El(14);
+	d.El(15) = El(12)*s.El(3) + El(13)*s.El(7) + El(14)*s.El(11) + El(15)*s.El(15);
 }
 
 
@@ -828,7 +828,7 @@ void ic_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRigh
 
 void ic_RotateAroundAxis(DRotation *pRot, DVector *pAxis, float amount)
 {
-	CMatrix mat, rotation;
+	CMatrix rotation, mat;
 
 	// Get the quaternion.
 	quat_ConvertToMatrix((float*)pRot, mat.m);
@@ -1140,7 +1140,7 @@ inline void ic_UncompressRotation(char *bytes, DRotation *pRot)
 
 	if(bytes[0] < 0)
 	{
-		// Shogo debug impl_common.cpp line 1044 checks -bytes[0] <= 127.
+		ASSERT(-bytes[0] <= 127);
 		bytes[0] = -bytes[0];
 
 		bFlip = FALSE;

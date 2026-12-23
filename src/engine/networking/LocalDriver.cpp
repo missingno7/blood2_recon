@@ -155,10 +155,12 @@ void CLocalDriver::Term()
 		CPacketHolder *pDelete = pCur;
 		pCur = pCur->m_pNextFree;
 
+		ASSERT(pDelete != &m_PacketHead);
 		m_nBytesAlloced -= pDelete->m_AllocedLen;
 		delete pDelete;
 	}
 
+	ASSERT(m_nBytesAlloced == 0);
 	m_PacketHead.m_pNextFree = &m_PacketHead;
 	m_Waiting.m_pPrev = m_Waiting.m_pNext = &m_Waiting;
 	m_nPackets = 0;
@@ -327,6 +329,8 @@ void CLocalDriver::RecvPacket(void *pData, DDWORD len)
 		}
 	}
 
+	ASSERT(pHolder->m_AllocedLen >= (int)len);
+	ASSERT(pHolder->m_Data != NULL);
 	memcpy(pHolder->m_Data, pData, len);
 	pHolder->m_Len = len;
 

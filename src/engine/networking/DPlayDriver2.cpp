@@ -27,11 +27,13 @@ public:
 // Shared service vtable: Server.dll 0x10042420.
 class OursDPlayService : public BaseService {
 public:
-    OursDPlayService() { m_Name[0]=0; }
+    OursDPlayService() { ClearName(); }
     // The destructor clears the name before BaseService teardown (Client.exe 0x1f700, Server.dll 0x95ee).
-    virtual ~OursDPlayService() { m_Name[0] = 0; }
+    virtual ~OursDPlayService() { ClearName(); }
+    void ClearName() { m_Name[0] = 0; }                // OURS: name of the accessor
     char m_Name[MAX_NETSERVICENAME_LEN];
     GUID m_ProviderGuid;
+    GUID *GetProviderGuid() { return &m_ProviderGuid; } // OURS: name of the accessor
     BOOL Set(GUID *, char *, CDPlayDriver2 *);
     BOOL GetPublic(NetService *);
     BOOL IsTCP();
@@ -44,7 +46,9 @@ public:
     virtual ~OursDPlaySession() {}
     CDPlayDriver2 *m_pDriver;
     DPSESSIONDESC2 m_Description;
+    DPSESSIONDESC2 *GetDesc() { return &m_Description; }
     BOOL SetDesc(DPSESSIONDESC2 *);
+    char *GetName() { return m_Description.lpszSessionNameA; }
     BOOL RefreshName(char *);
     BOOL RefreshNames(OursDPlaySession *);
     void ReleaseNames();
@@ -85,6 +89,7 @@ public:
     void ClearServices();
     void ClearConnections();
     OursDPlayConn *FindConnection(DPID, unsigned long *);
+    BOOL IsHost() { return m_bHostMode; }              // OURS: name of the accessor
     BOOL ReceiveHost(CPacket *);
     BOOL ReceiveClient(CPacket *);
     BOOL AddServerPlayerConnection();
@@ -262,7 +267,7 @@ inline OursBufferedDPlaySession::~OursBufferedDPlaySession()
 inline void OursBufferedDPlaySession::Reset()
 {
     memset(&m_Description, 0, sizeof(m_Description));
-    ours_buffer10f0.SetSize(0);
+    ours_buffer10f0.Term();
 }
 
 // Client.exe 0x1ee40. Allocates string length plus eight bytes and copies
@@ -298,16 +303,14 @@ BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource)
 
     const char *sourceName = pSource->m_Description.lpszSessionNameA;
     if (sourceName) {
-        unsigned long bytes = (unsigned long)strlen(sourceName) + 1;
-        m_Description.lpszSessionNameA = new char[bytes];
+        m_Description.lpszSessionNameA = new char[(unsigned long)strlen(sourceName) + 1];
         strcpy(m_Description.lpszSessionNameA, sourceName);
     }
 
-    const char *sourcePassword = pSource->m_Description.lpszPasswordA;
-    if (sourcePassword) {
-        unsigned long bytes = (unsigned long)strlen(sourcePassword) + 1;
-        m_Description.lpszPasswordA = new char[bytes];
-        strcpy(m_Description.lpszPasswordA, sourcePassword);
+    sourceName = pSource->m_Description.lpszPasswordA;
+    if (sourceName) {
+        m_Description.lpszPasswordA = new char[(unsigned long)strlen(sourceName) + 1];
+        strcpy(m_Description.lpszPasswordA, sourceName);
     }
 
     return TRUE;
@@ -414,8 +417,7 @@ BOOL OursDPlaySession::RefreshName(char *pName)
         m_Description.lpszSessionNameA = 0;
     }
 
-    unsigned long bytes = (unsigned long)strlen(pName) + 8;
-    m_Description.lpszSessionNameA = new char[bytes];
+    m_Description.lpszSessionNameA = new char[(unsigned long)strlen(pName) + 8];
     strcpy(m_Description.lpszSessionNameA, pName);
     return TRUE;
 }
@@ -448,7 +450,9 @@ BOOL OursDPlayService::GetPublic(NetService *out)
 // Client.exe 0x1f280.
 BOOL OursDPlayService::IsTCP()
 {
-    return memcmp(&m_ProviderGuid, &g_TCPIPProviderGuid, sizeof(GUID)) == 0;
+    if (memcmp(&m_ProviderGuid, &g_TCPIPProviderGuid, sizeof(GUID)) == 0)
+        return TRUE;
+    return FALSE;
 }
 
 // Client.exe 0x1f2a0.
@@ -478,7 +482,8 @@ void CDPlayDriver2::Term()
     ClearServices();
 
     if (m_pLobbySettings) {
-        delete [] (BYTE*)m_pLobbySettings;
+        BYTE *pSettings = (BYTE*)m_pLobbySettings;
+        delete [] pSettings;
         m_pLobbySettings = 0;
     }
 
@@ -510,7 +515,11 @@ void CDPlayDriver2::ClearServices()
 {
     DWORD i;
     for (i = 0; i < m_Services.GetSize(); ++i)
-        delete m_Services[i];
+    {
+        OursDPlayService *pService = m_Services[i];
+        if (pService)
+            delete pService;
+    }
     m_Services.Term();
 }
 
@@ -558,8 +567,10 @@ static BOOL FAR PASCAL EnumServiceProvidersCallback(
 // OURS helper name (Client.exe 0x1f550).
 void CDPlayDriver2::SaveProviderGuid(GUID *guid)
 {
-    if (guid != 0)
-        memcpy(&m_ProviderGuid, guid, sizeof(GUID));
+    if (!guid)
+        return;
+
+    memcpy(&m_ProviderGuid, guid, sizeof(GUID));
 }
 
 // Client.exe 0x1f580. The result of appending the provider is ignored.
@@ -624,10 +635,10 @@ DRESULT CDPlayDriver2::SelectService(BaseService *pBaseService)
     OursDPlayService *service = (OursDPlayService *)pBaseService;
     if (!HasProvider(service))
         return DE_ERROR;
-    if (service->m_pDriver != this)
+    ASSERT(pBaseService->m_pDriver == this);
+    if (pBaseService->m_pDriver != this)
         return DE_ERROR;
-    // Shogo's accessor returns the embedded GUID; retain the address test.
-    GUID *guid = &service->m_ProviderGuid;
+    GUID *guid = service->GetProviderGuid();
     if (guid == 0)
         return DE_ERROR;
     HRESULT result = DirectPlayCreate(guid, &m_pDirectPlay, 0);
@@ -719,7 +730,7 @@ DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
         session->m_pNext = head;
         head = session;
     }
-    m_Sessions.SetSize(0);
+    m_Sessions.Term();
     return DE_OK;
 }
 
@@ -786,23 +797,24 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
 }
 
 // Client.exe 0x1ffc0.
-DRESULT CDPlayDriver2::JoinSession(NetSession *pSession)
+DRESULT CDPlayDriver2::JoinSession(NetSession *pBaseSession)
 {
     HRESULT result;
 
-    if (pSession == 0)
+    if (pBaseSession == 0)
         return DE_ERROR;
     if (m_pDirectPlay3 == 0)
         return DE_ERROR;
     if (m_pNetMgr == 0)
         return DE_ERROR;
 
-    OursDPlaySession *session = (OursDPlaySession *)pSession;
-    result = m_pDirectPlay3->Open(&session->m_Description, DPOPEN_JOIN);
+    OursDPlaySession *pSession = (OursDPlaySession *)pBaseSession;
+    ASSERT(pSession->m_pDriver == this);
+    result = m_pDirectPlay3->Open(pSession->GetDesc(), DPOPEN_JOIN);
     if (result != DP_OK)
         return DE_ERROR;
 
-    m_CurrentSession.RefreshNames(session);
+    m_CurrentSession.RefreshNames(pSession);
     m_bSessionEstablished = 1;
     m_bHostMode = FALSE;
     if (!AddServerPlayerConnection())
@@ -828,13 +840,15 @@ DRESULT CDPlayDriver2::SetSessionName(const char *name)
         return DE_ERROR;
     if (m_pDirectPlay3 == 0)
         return DE_ERROR;
-    if (m_bHostMode == 0)
+    if (!IsHost())
         return DE_ERROR;
     if (!m_CurrentSession.RefreshName((char *)name))
         return DE_ERROR;
     HRESULT result = m_pDirectPlay3->SetSessionDesc(
-        &m_CurrentSession.m_Description, 0);
-    return result != DP_OK;
+        m_CurrentSession.GetDesc(), 0);
+    if (result != DP_OK)
+        return DE_ERROR;
+    return DE_OK;
 }
 
 // Client.exe 0x20150, Server.dll 0x9cb1. The buffer must include the NUL.
@@ -849,9 +863,9 @@ DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
         return DE_ERROR;
     if (maxLen == 0)
         return DE_ERROR;
-    if ((unsigned long)strlen(m_CurrentSession.m_Description.lpszSessionNameA) >= maxLen)
+    if ((unsigned long)strlen(m_CurrentSession.GetName()) >= maxLen)
         return DE_ERROR;
-    strcpy(out, m_CurrentSession.m_Description.lpszSessionNameA);
+    strcpy(out, m_CurrentSession.GetName());
     return DE_OK;
 }
 
@@ -872,10 +886,9 @@ DRESULT CDPlayDriver2::SendPacket(void *pData,
 {
     if(!m_pDirectPlay3)
         return FALSE;
-    if(!pConn)
-        return FALSE;
-
     OursDPlayConn *pDPlayConn = (OursDPlayConn *)pConn;
+    if(!pDPlayConn)
+        return FALSE;
     HRESULT sendResult = m_pDirectPlay3->Send(m_LocalPlayerID,
                                        pDPlayConn->m_PlayerID,
                                        0,
@@ -890,7 +903,7 @@ BOOL CDPlayDriver2::GetPacket(CPacket *pPacket)
     if(!m_pDirectPlay3)
         return FALSE;
 
-    if(m_bHostMode)
+    if(IsHost())
         return ReceiveHost(pPacket);
 
     return ReceiveClient(pPacket);
@@ -919,6 +932,7 @@ OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pInde
 
     for(i = 0; i < m_aConns.GetSize(); ++i)
     {
+        ASSERT(m_aConns[i]);
         if(m_aConns[i]->m_PlayerID == playerID)
         {
             if(pIndex)
@@ -936,10 +950,11 @@ void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
 {
     unsigned long i;
 
-    if(m_pDirectPlay3 && pConn)
+    if(m_pDirectPlay3)
     {
         OursDPlayConn *pDPlayConn = (OursDPlayConn *)pConn;
-        m_pDirectPlay3->DestroyPlayer(pDPlayConn->m_PlayerID);
+        if(pDPlayConn)
+            m_pDirectPlay3->DestroyPlayer(pDPlayConn->m_PlayerID);
     }
 
     DebugOut("CDPlayDriver2::Disconnect\n");
@@ -947,11 +962,9 @@ void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
 
     for(i = 0; i < m_aConns.GetSize(); ++i)
     {
-        OursDPlayConn *pConnection = m_aConns[i];
-        if(pConnection == pConn)
+        if(m_aConns[i] == pConn)
         {
-            if(pConnection)
-                delete pConnection;
+            delete m_aConns[i];
             m_aConns.Remove(i);
         }
     }
@@ -1007,20 +1020,15 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
                         }
                     }
                 }
-                else if (pMessage->dwType == DPSYS_SESSIONLOST)
-                {
-                    // The DPMSG_SESSIONLOST payload is unused here.
-                }
+                continue;
             }
-            else
+
+            pConnection = FindConnection(fromPlayer, NULL);
+            if (pConnection)
             {
-                pConnection = FindConnection(fromPlayer, NULL);
-                if (pConnection)
-                {
-                    pPacket->m_pSender = pConnection;
-                    pPacket->m_Len = (D_WORD)dataSize;
-                    return TRUE;
-                }
+                pPacket->m_pSender = pConnection;
+                pPacket->m_Len = (D_WORD)dataSize;
+                return TRUE;
             }
         }
         else
@@ -1073,6 +1081,7 @@ BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
                     pPacket->m_pSender = pConnection;
                     return TRUE;
                 }
+                continue;
             }
         }
         else
@@ -1085,7 +1094,9 @@ BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
 // the connection. A failed array append still returns success.
 BOOL CDPlayDriver2::AddServerPlayerConnection()
 {
-    if(!m_pDirectPlay3 || !m_pNetMgr)
+    if(!m_pDirectPlay3)
+        return FALSE;
+    if(!m_pNetMgr)
         return FALSE;
 
     m_ServerPlayerID = DPID_SERVERPLAYER;
@@ -1096,11 +1107,14 @@ BOOL CDPlayDriver2::AddServerPlayerConnection()
     if(m_pNetMgr->NewConnectionNotify(pConnection))
     {
         m_aConns.Add(pConnection);
-        return TRUE;
+    }
+    else
+    {
+        delete pConnection;
+        return FALSE;
     }
 
-    delete pConnection;
-    return FALSE;
+    return TRUE;
 }
 
 
@@ -1183,8 +1197,10 @@ DRESULT CDPlayDriver2::HostLobbyLaunchSession(NetHost *host)
 
 DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
 {
-    if (!m_pNetMgr || !m_pLobby3 || !m_pLobbySettings ||
-        !(m_pLobbySettings->dwFlags & DPLCONNECTION_JOINSESSION)) return FALSE;
+    if (!m_pNetMgr) return FALSE;
+    if (!m_pLobby3) return FALSE;
+    if (!m_pLobbySettings) return FALSE;
+    if (!(m_pLobbySettings->dwFlags & DPLCONNECTION_JOINSESSION)) return FALSE;
     HRESULT result;
     m_pDirectPlay2 = 0;
     result = m_pLobby3->Connect(0, &m_pDirectPlay2, 0);
@@ -1193,7 +1209,9 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
     m_pDirectPlay3 = 0;
     result = m_pDirectPlay2->QueryInterface(IID_IDirectPlay3A,
         (void **)&m_pDirectPlay3);
-    if (result != DP_OK || !m_pDirectPlay3)
+    if (result != DP_OK)
+        return FALSE;
+    if (!m_pDirectPlay3)
         return FALSE;
     DeleteAndClearArray(m_Sessions);        // Dynarray.h template; native Server out-of-line copy 0xa78e
     m_bSessionEstablished = m_CurrentSession.SetDesc(m_pLobbySettings->lpSessionDesc);
@@ -1204,7 +1222,9 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
     name.dwSize = sizeof(name);
     name.lpszShortNameA = m_pNetMgr->m_PlayerName;
     result = m_pDirectPlay3->CreatePlayer(&m_LocalPlayerID, &name, 0, 0, 0, 0);
-    return result == DP_OK;
+    if (result != DP_OK)
+        return FALSE;
+    return TRUE;
 }
 
 DRESULT CDPlayDriver2::ConnectTCP(char *address)

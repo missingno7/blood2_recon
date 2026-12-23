@@ -338,7 +338,7 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
     nodeA = pAnimA->m_pNodes[nodeIndex];
     nodeB = pAnimB->m_pNodes[nodeIndex];
 
-    if (nodeA->m_pNode->HasFlag(MNODE_DEFORM)) {
+    if (nodeA->m_pNode->m_Flags & MNODE_DEFORM) {
         MAT_SET(accumulated,
             nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->m_Translation.x,
             0.0f, nodeB->m_Scale.y, 0.0f, nodeB->m_Translation.y,
@@ -348,8 +348,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
         Mat_Identity(&accumulated);
     }
 
-    for (; nodeA && nodeB; nodeA = nodeA->m_pParent, nodeB = nodeB->m_pParent) {
-        if (nodeA->m_pNode->HasFlag(MNODE_DEFORM) && nodeA != nodeB) {
+    while (nodeA && nodeB) {
+        if ((nodeA->m_pNode->m_Flags & MNODE_DEFORM) && nodeA != nodeB) {
             pKey2 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey1 = pKey2;
         } else {
@@ -368,6 +368,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
+        nodeA = nodeA->m_pParent;
+        nodeB = nodeB->m_pParent;
     }
 
     MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
@@ -380,9 +382,11 @@ char *model_AddToStringList(Model *pModel, char *pString)
     unsigned long size, nameLen;
     ModelString *pNew;
 
-    for (pCur = pModel->m_StringList; pCur; pCur = pCur->m_pNext) {
+    pCur = pModel->m_StringList;
+    while (pCur) {
         if (strcmp(pCur->m_String, pString) == 0)
             return pCur->m_String;
+        pCur = pCur->m_pNext;
     }
 
     nameLen = strlen(pString) + 1;

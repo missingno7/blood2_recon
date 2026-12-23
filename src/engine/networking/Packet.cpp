@@ -73,7 +73,7 @@ BOOL CPacket::Append(CPacket &packet)
 {
     if(NumBytesToWrite() >= packet.NumBytesWritten())
 	{
-        WriteRaw(packet.GetData() + 1, packet.NumBytesWritten());
+        WriteRaw(packet.GetData() + 1, packet.m_Len - 1);
 		return TRUE;
 	}
 
@@ -98,9 +98,10 @@ char* CPacket::ReadString()
 
 void CPacket::ReadRaw(void *pData, D_WORD len)
 {
-    D_WORD nBytes = len;
+    D_WORD nBytes;
 
     ASSERT((m_ReadWritePos+len) <= m_wMaxPacketLen);
+    nBytes = len;
     if(m_ReadWritePos + nBytes >= m_wMaxPacketLen)
         nBytes = m_wMaxPacketLen - m_ReadWritePos;
 
@@ -172,9 +173,10 @@ template<> inline BOOL CMoArray<DBYTE>::Insert(DWORD index, const DBYTE &toInser
 
 void CPacket::WriteRaw(void *pData, D_WORD len)
 {
-    D_WORD nBytes = len;
+    D_WORD nBytes;
 
     ASSERT((m_ReadWritePos+len) <= m_wMaxPacketLen);
+    nBytes = len;
     if(m_ReadWritePos + nBytes >= m_wMaxPacketLen)
         nBytes = m_wMaxPacketLen - m_ReadWritePos;
 

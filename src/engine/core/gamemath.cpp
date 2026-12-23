@@ -49,7 +49,7 @@ float Math::ATan2(float x, float y)
             return MATH_PI;
     }
 
-    octant = g_OctantLookup[x > 0][y > 0][DABS(x) > DABS(y)];
+    octant = g_OctantLookup[x > 0][y > 0][ABS(x) > ABS(y)];
     switch(octant)
     {
         case 0:
@@ -59,10 +59,10 @@ float Math::ATan2(float x, float y)
             answer = 1 - x / y;
             break;
         case 2:
-            answer = DABS(x) / y;
+            answer = ABS(x) / y;
             break;
         case 3:
-            answer = 1 - y / DABS(x);
+            answer = 1 - y / ABS(x);
             break;
         case 4:
             answer = y / x;
@@ -71,10 +71,10 @@ float Math::ATan2(float x, float y)
             answer = 1 - x / y;
             break;
         case 6:
-            answer = x / DABS(y);
+            answer = x / ABS(y);
             break;
-        default:
-            answer = 1 - DABS(y) / x;
+        case 7:
+            answer = 1 - ABS(y) / x;
             break;
     }
 

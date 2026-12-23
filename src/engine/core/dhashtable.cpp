@@ -204,26 +204,28 @@ static int hs_CompareKey_Filename(void *pData1, void *pData2, DDWORD dataLen)
 
 
 
-// Keep the early returns. The loop in Jupiter compiles differently
-// from Server.dll 0x8e0b.
 static DLink* hs_SeekToNext(MapEntry_t *pMapEntry, DLink *pCur)
 {
 	while(1)
 	{
 		pCur = pCur->m_pNext;
 		
+		if(pCur == &pMapEntry->m_Elements)
+		{
+			// All thru?
+			if(pMapEntry->m_Index == (pMapEntry->m_pHashTable->m_MapSize-1))
+				return 0;
+
+			// Seek to the next map entry.
+			++pMapEntry;
+			pCur = &pMapEntry->m_Elements;
+			continue;
+		}
+
 		// If we're not at the end, that's the one.
-		if(pCur != &pMapEntry->m_Elements)
-			return pCur;
-
-		// All thru?
-		if(pMapEntry->m_Index == (pMapEntry->m_pHashTable->m_MapSize-1))
-			return 0;
-
-		// Seek to the next map entry.
-		++pMapEntry;
-		pCur = &pMapEntry->m_Elements;
+		break;
 	}
+	return pCur;
 }
 
 

@@ -70,7 +70,8 @@ BOOL CAbstractIO::ReadTextString(char *pStr, DWORD maxLen)
         maxLen = 4096;
 
     memset(pStr, 0, maxLen);
-    for(i=0; i < maxLen; i++)
+    i = 0;
+    while(i < maxLen)
     {
         Read(&pStr[i], 1);
         if(pStr[i] == '\n' && pStr[i-1] == '\r')
@@ -78,6 +79,7 @@ BOOL CAbstractIO::ReadTextString(char *pStr, DWORD maxLen)
             pStr[i-1] = 0;
             return TRUE;
         }
+        ++i;
     }
 
     return TRUE;

@@ -143,8 +143,8 @@ CNetMgr::~CNetMgr()
 
 BOOL CNetMgr::Init(char *pPlayerName)
 {
-	m_nGPacketBytes = 0;
 	m_PlayerName[0] = 0;
+	m_nGPacketBytes = 0;
 
 	m_LatentPacketBank.SetCacheSize(256);
 	m_nDroppedPackets = 0;
@@ -449,8 +449,8 @@ void CNetMgr::BuildAckPacket(CBaseConn *pConn, CPacket *pPacket)
 	pPacket->WriteDWord(pConn->m_OutgoingFrame);
 
 	// NAK the frames missing between the ones we have.
-	nNaks = 0;
 	lastFrame = pConn->m_IncomingCount;
+	nNaks = 0;
 	pos = pConn->m_Incoming.GetHeadPosition();
 	while(pos)
 	{
@@ -608,7 +608,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 
 		if(pDriver->GetPacket(pPacket))
 		{
-			IncRecvCounter((CBaseConn*)pPacket->GetPacketSender(), pPacket->m_Len);
+			IncRecvCounter((CBaseConn*)pPacket->m_pSender, pPacket->m_Len);
 
 			pPacket->ResetRead();
 			if(HandleReceivedPacket(pPacket, (CBaseConn*)pPacket->m_pSender, TRUE))
@@ -616,6 +616,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 
 			// Get the next packet from the same driver.
 			i--;
+			continue;
 		}
 	}
 
@@ -1264,11 +1265,15 @@ void CNetMgr::AddQueueToFreeList(CGLinkedList<CQueuedPacket*> &list, DDWORD fram
 	while(pos)
 	{
 		pPacket = list.GetNext(pos);
-		if(pPacket->m_FrameCode > frame)
-			return;
-
-		list.RemoveAt(pPacket);
-		AddPacketToFreeList(pPacket);
+		if(pPacket->m_FrameCode <= frame)
+		{
+			list.RemoveAt(pPacket);
+			AddPacketToFreeList(pPacket);
+		}
+		else
+		{
+			break;
+		}
 	}
 }
 
@@ -1296,11 +1301,9 @@ void CNetMgr::SortPacketIntoList(CGLinkedList<CQueuedPacket*> &list, CQueuedPack
 void CNetMgr::AddPacketToFreeList(CQueuedPacket *pPacket)
 {
 	GPOS pos;
-	CQueuedPacket *pCur, *pPrev;
+	CQueuedPacket *pCur, *pPrev = NULL;
 
 	pPacket->m_PacketSize = 0;
-
-	pPrev = NULL;
 	pos = m_FreeQueuedPackets.GetHeadPosition();
 	while(pos)
 	{
@@ -1453,14 +1456,14 @@ void CNetMgr::NetDebugOut(int debugLevel, char *pMsg, ...)
 	char msg[500];
 	va_list marker;
 
-	if(debugLevel > g_TransportDebug)
-		return;
+	if(debugLevel <= g_TransportDebug)
+	{
+		va_start(marker, pMsg);
+		vsprintf(msg, pMsg, marker);
+		va_end(marker);
 
-	va_start(marker, pMsg);
-	vsprintf(msg, pMsg, marker);
-	va_end(marker);
-
-	dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
+		dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
+	}
 }
 
 
@@ -1469,15 +1472,15 @@ void CNetMgr::NetDebugOut2(CBaseConn *pConn, int debugLevel, char *pMsg, ...)
 	char msg[500];
 	va_list marker;
 
-	if(debugLevel > g_TransportDebug)
-		return;
+	if(debugLevel <= g_TransportDebug)
+	{
+		if(!g_bLocalDebug && ((pConn->m_ConnFlags & CONNFLAG_LOCAL) != 0))
+			return;
 
-	if(!g_bLocalDebug && ((pConn->m_ConnFlags & CONNFLAG_LOCAL) != 0))
-		return;
+		va_start(marker, pMsg);
+		vsprintf(msg, pMsg, marker);
+		va_end(marker);
 
-	va_start(marker, pMsg);
-	vsprintf(msg, pMsg, marker);
-	va_end(marker);
-
-	dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
+		dsi_PrintToConsole("(%d) %s%s", g_TimeCounter.CountMS(), m_pCurPrefix, msg);
+	}
 }

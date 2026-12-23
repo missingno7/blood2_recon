@@ -63,18 +63,18 @@ void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,
 	for (i=0; i < nTrees; i++)
 	{
 		treeStatus = df_OpenTree(pTrees[i], &hTree);
-		if (treeStatus != 0)
-			continue;
+		if (treeStatus == 0)
+		{
+			pTree = (ServerFileTree*)dalloc(sizeof(ServerFileTree));
+			pTree->m_Link.m_pData = pTree;
+			pTree->m_hFileTree = hTree;
+			dl_Insert(&pMgr->m_ResTrees, &pTree->m_Link);
 
-		pTree = (ServerFileTree*)dalloc(sizeof(ServerFileTree));
-		pTree->m_Link.m_pData = pTree;
-		pTree->m_hFileTree = hTree;
-		dl_Insert(&pMgr->m_ResTrees, &pTree->m_Link);
+			if (pTreeTypes)
+				pTreeTypes[nTreesLoaded] = df_GetTreeType(hTree);
 
-		if (pTreeTypes)
-			pTreeTypes[nTreesLoaded] = df_GetTreeType(hTree);
-
-		++nTreesLoaded;
+			++nTreesLoaded;
+		}
 	}
 
 	*pnTreesLoaded = nTreesLoaded;
@@ -90,7 +90,7 @@ DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, sh
 	__HHASHELEMENT *hElement;
 	UsedFile *pUsedFile;
 	DLink *pCur;
-	HDEFILETREE hTree;
+	ServerFileTree *pTree;
 	DStream *pRet;
 
 	hElement = hs_FindElement(pMgr->m_hFileTable, pFilename, strlen(pFilename)+1);
@@ -101,10 +101,11 @@ DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, sh
 			return df_Open(pUsedFile->m_pTree->m_hFileTree, pFilename, DFOPEN_READ);
 	}
 
-	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
+	pCur = pMgr->m_ResTrees.m_pNext;
+	while (pCur != &pMgr->m_ResTrees)
 	{
-		hTree = ((ServerFileTree*)pCur->m_pData)->m_hFileTree;
-		pRet = df_Open(hTree, pFilename, DFOPEN_READ);
+		pTree = (ServerFileTree*)pCur->m_pData;
+		pRet = df_Open(pTree->m_hFileTree, pFilename, DFOPEN_READ);
 		if (pRet)
 		{
 			if (bAddUsedFile)
@@ -112,6 +113,7 @@ DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, sh
 
 			return pRet;
 		}
+		pCur = pCur->m_pNext;
 	}
 
 	return NULL;
@@ -126,20 +128,20 @@ void sf_CloseFile(ServerFileMgr *pMgr, DStream *pStream)
 DRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest)
 {
 	DLink *pCur;
-	HDEFILETREE hTree;
+	ServerFileTree *pTree;
 	DStream *pStream;
 	int status;
 
 	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
 	{
-		hTree = ((ServerFileTree*)pCur->m_pData)->m_hFileTree;
-		pStream = df_Open(hTree, pSrc, DFOPEN_READ);
-		if (!pStream)
-			continue;
-
-		status = df_Save(pStream, pDest);
-		pStream->Release();
-		return status ? LT_OK : LT_ERROR;
+		pTree = (ServerFileTree*)pCur->m_pData;
+		pStream = df_Open(pTree->m_hFileTree, pSrc, DFOPEN_READ);
+		if (pStream)
+		{
+			status = df_Save(pStream, pDest);
+			pStream->Release();
+			return status ? LT_OK : LT_ERROR;
+		}
 	}
 
 	return DE_NOTFOUND;
@@ -150,20 +152,25 @@ BOOL sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ServerFileTree **ppT
 	DLink *pCur;
 	ServerFileTree *pTree;
 	DFindInfo info;
+	BOOL found;
 
-	for (pCur=pMgr->m_ResTrees.m_pNext; pCur != &pMgr->m_ResTrees; pCur=pCur->m_pNext)
+	pCur = pMgr->m_ResTrees.m_pNext;
+	while (pCur != &pMgr->m_ResTrees)
 	{
 		pTree = (ServerFileTree*)pCur->m_pData;
-		if (!df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))
-			continue;
+		found = df_GetFileInfo(pTree->m_hFileTree, pFilename, &info);
+		if (found)
+		{
+			if (ppTree)
+				*ppTree = pTree;
 
-		if (ppTree)
-			*ppTree = pTree;
+			if (pFileSize)
+				*pFileSize = info.m_Size;
 
-		if (pFileSize)
-			*pFileSize = info.m_Size;
+			return TRUE;
+		}
 
-		return TRUE;
+		pCur = pCur->m_pNext;
 	}
 
 	return FALSE;

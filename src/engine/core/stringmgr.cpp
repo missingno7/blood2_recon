@@ -239,6 +239,7 @@ HSTRING str_CreateStringAnsi(char *pStringData)
 HSTRING str_CopyString(HSTRING hString)
 {
 	StringWrapper *pString = (StringWrapper*)hString;
+	ASSERT(pString);
 
     if(!pString)
         return (HSTRING)NULL;
@@ -255,6 +256,8 @@ void str_FreeString(HSTRING hString)
 	// Don't free this one!
 	if(pString == &g_ZeroLengthStringWrapper)
 		return;
+
+	ASSERT(pString);
 
     if(!pString)
 		return;

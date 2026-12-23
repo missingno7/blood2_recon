@@ -33,6 +33,7 @@ int bm_BindModule(const char *pModuleName, __HBINDMODULE **ppModule)
 void bm_UnbindModule(__HBINDMODULE *hModule)
 {
 	WinBind *pBind = (WinBind*)hModule;
+	ASSERT(pBind);
 
 	if(pBind->m_Type == BINDTYPE_DLL)
 		FreeLibrary(pBind->m_hInstance);
@@ -80,6 +81,7 @@ DRESULT bm_GetInstanceHandle(__HBINDMODULE *hModule, void **pHandle)
 void* bm_GetFunctionPointer(__HBINDMODULE *hModule, const char *pFunctionName)
 {
 	WinBind *pBind = (WinBind*)hModule;
+	ASSERT(pBind);
 
 	return (void*)GetProcAddress(pBind->m_hInstance, pFunctionName);
 }

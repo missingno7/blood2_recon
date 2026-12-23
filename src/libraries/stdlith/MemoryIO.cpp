@@ -18,7 +18,7 @@ CMemoryIO::CMemoryIO()
     m_bRanOutOfMemory = FALSE;
     m_Pos = 0;
     // Cache extra capacity for writes that extend the stream.
-    SetCacheSize(200);
+    m_Data.SetCacheSize(200);
 }
 
 
@@ -40,7 +40,7 @@ BOOL CMemoryIO::Write(void *pBlock, DWORD blockSize)
         }
     }
 
-    memcpy(&m_Data[m_Pos], pBlock, blockSize);
+    memcpy(m_Data.GetArray() + m_Pos, pBlock, blockSize);
     m_Pos += blockSize;
     return TRUE;
 }
@@ -54,8 +54,8 @@ BOOL CMemoryIO::Read(void *pBlock, DWORD blockSize)
         return FALSE;
     }
 
-    memcpy(pBlock, &m_Data[m_Pos], blockSize);
-    m_Pos += blockSize;
+    memcpy(pBlock, m_Data.GetArray() + m_Pos, blockSize);
+    m_Pos = m_Pos + blockSize;
     return TRUE;
 }
 

@@ -69,11 +69,11 @@ void trk_Update(AnimTracker *pTracker, DDWORD msDelta)
 
 DBOOL trk_IsStopped(AnimTracker *pTracker)
 {
-    ModelAnim *pAnim = pTracker->m_pCurAnim;
-
-    if (pAnim && !(pTracker->m_Flags & AT_LOOPING))
+    if (pTracker->m_pCurAnim && !(pTracker->m_Flags & AT_LOOPING))
     {
-        if (pTracker->m_CurTime == pAnim->m_KeyFrames[pAnim->m_nKeyFrames - 1].m_Time + 1)
+        DDWORD lastFrame = pTracker->m_pCurAnim->m_nKeyFrames - 1;
+        DDWORD endTime = pTracker->m_pCurAnim->m_KeyFrames[lastFrame].m_Time;
+        if (pTracker->m_CurTime == endTime + 1)
             return TRUE;
     }
 
@@ -134,8 +134,8 @@ void trk_Reset(AnimTracker *pTracker)
         pTracker->m_pPrevAnim = pTracker->m_pCurAnim;
         pTracker->m_CurKey = 0;
         pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
-        pTracker->m_iCurFrame = 0;
         pTracker->m_pPrevFrame = pTracker->m_pCurFrame;
+        pTracker->m_iCurFrame = 0;
         pTracker->m_iPrevFrame = 0;
         pTracker->m_CurTime = 0;
         pTracker->m_PrevTime = 0;
@@ -159,7 +159,6 @@ inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
 
 void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKeys)
 {
-    ModelAnim *pCurAnim;
     DDWORD iEndKey;
     DDWORD endTime;
 
@@ -180,8 +179,7 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
         }
     }
 
-    pCurAnim = pTracker->m_pCurAnim;
-    if (pCurAnim->m_nKeyFrames <= 1)
+    if (pTracker->m_pCurAnim->m_nKeyFrames <= 1)
     {
         pTracker->m_CurKey = 0;
         pTracker->m_Percent = 0.0f;
@@ -189,18 +187,19 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
         return;
     }
 
-    iEndKey = pCurAnim->m_nKeyFrames - 1;
-    endTime = pCurAnim->m_KeyFrames[iEndKey].m_Time;
+    iEndKey = pTracker->m_pCurAnim->m_nKeyFrames - 1;
+    endTime = pTracker->m_pCurAnim->m_KeyFrames[iEndKey].m_Time;
     pTracker->m_PrevTime = pTracker->m_CurTime;
     pTracker->m_CurTime += msDelta;
 
     if (!(pTracker->m_Flags & AT_LOOPING))
         pTracker->m_CurTime = DMIN(pTracker->m_CurTime, endTime + 1);
 
-    AnimKeyFrame *pKey = &pCurAnim->m_KeyFrames[pTracker->m_CurKey];
+    AnimKeyFrame *pKey = &pTracker->m_pCurAnim->m_KeyFrames[pTracker->m_CurKey];
     while (pTracker->m_CurKey <= iEndKey)
     {
-        if (pTracker->m_CurTime <= pKey->m_Time)
+        DDWORD keyTime = pKey->m_Time;
+        if (pTracker->m_CurTime <= keyTime)
             break;
 
         if (bProcessKeys)
@@ -217,7 +216,10 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
     }
 
     if (!bProcessKeys)
-        pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pKey;
+    {
+        pTracker->m_pCurFrame = pKey;
+        pTracker->m_pPrevFrame = pKey;
+    }
 
     trk_UpdatePositionInterpolant(pTracker);
 

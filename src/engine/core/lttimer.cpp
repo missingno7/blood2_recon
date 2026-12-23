@@ -39,7 +39,7 @@ BOOL LTTimer::Update()
 
 	invUpdateRate = 1.0f / m_UpdateRate;
 
-	secondsElapsed = (m_Counter.CountMS() * 0.001f) + m_Adjust;
+	secondsElapsed = (m_Counter.CountMS() / 1000.0f) + m_Adjust;
 	if(secondsElapsed > invUpdateRate)
 	{
 		m_Adjust = (float)fmod(secondsElapsed, invUpdateRate);

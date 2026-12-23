@@ -85,26 +85,28 @@ void PacketMeasure::Save()
 BOOL pc_CompressPacket(Huffman *pHuffman, CPacket *pPacket)
 {
     DBYTE cData[COMPRESS_BUFFER_SIZE];
+    DDWORD cDataLen;
     DBYTE *pData;
-    DDWORD dataLen, cDataLen;
+    DDWORD dataLen;
 
-    if(pPacket->m_Len > 1)
+    if(pPacket->m_Len <= 1)
+        return FALSE;
+
+    pData = pPacket->GetData() + 1;
+    dataLen = pPacket->m_Len - 1;
+    cDataLen = sizeof(cData);
+
+    if(!pHuffman->Encode(pData, dataLen, cData, cDataLen))
+        return FALSE;
+
+    // From a slightly later debug build (Shogo 2.2).
+    ASSERT(cDataLen < sizeof(cData));
+    if(cDataLen < dataLen)
     {
-        pData = &pPacket->m_Data.GetArray()[1];
-        dataLen = pPacket->m_Len - 1;
-        cDataLen = sizeof(cData);
-
-        if(!pHuffman->Encode(pData, dataLen, cData, cDataLen))
-            return FALSE;
-
-        // From a slightly later debug build (Shogo 2.2).
-        ASSERT(cDataLen < sizeof(cData));
-        if(cDataLen < dataLen)
-        {
-            memcpy(pData, cData, cDataLen);
-            pPacket->m_ReadWritePos = pPacket->m_Len = (D_WORD)(cDataLen + 1);
-            return TRUE;
-        }
+        memcpy(pData, cData, cDataLen);
+        pPacket->m_Len = (D_WORD)(cDataLen + 1);
+        pPacket->m_ReadWritePos = pPacket->m_Len;
+        return TRUE;
     }
 
     return FALSE;

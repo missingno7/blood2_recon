@@ -349,8 +349,7 @@ int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
 
     readSet.fd_count = 1;
     readSet.fd_array[0] = (SOCKET)theSocket;
-    timeout.tv_usec = 0;
-    timeout.tv_sec = 0;
+    timeout.tv_sec = timeout.tv_usec = 0;
     status = select(0, &readSet, 0, 0, &timeout);
     if (!status || status == SOCKET_ERROR)
         return -1;
@@ -374,8 +373,7 @@ TCPDriver::TCPDriver()
     m_pSessionName = 0;
     m_MaxConnections = 0;
     m_QuerySocket = 0;
-    strncpy(m_Name, "internet", sizeof(m_Name) - 1);
-    m_Name[sizeof(m_Name) - 1] = 0;
+    SAFE_STRCPY(m_Name, "internet");
     m_DriverFlags = NETDRIVER_TCPIP;
 }
 
@@ -386,11 +384,13 @@ TCPDriver::~TCPDriver()
 
 DRESULT TCPDriver::Init()
 {
+	WORD version;
 	int status;
 	WSADATA wsaData;
 
 	ASSERT(!m_bWSAInitted);
-	status = WSAStartup(MAKEWORD(1, 1), &wsaData);
+	version = MAKEWORD(1, 1);
+	status = WSAStartup(version, &wsaData);
 	if(status == 0)
 	{
 		m_bWSAInitted = TRUE;
@@ -444,7 +444,8 @@ void TCPDriver::Term()
 	
 	for(pos=m_Connections; pos; )
 	{
-		SendDisconnectMessage(m_Connections.GetNext(pos));
+		TCPConn *pConn = m_Connections.GetNext(pos);
+		SendDisconnectMessage(pConn);
 	}
 
 	Term2(TRUE);
@@ -500,8 +501,7 @@ DRESULT TCPDriver::GetServiceList(NetService* &pListHead)
 	pRet->m_handle = (HNETSERVICE)&m_Service;
 	pRet->m_dwFlags = NETSERVICE_TCPIP;
 	memset(&pRet->m_guidService, 0, sizeof(pRet->m_guidService));
-	strncpy(pRet->m_sName, "Internet TCP/IP", sizeof(pRet->m_sName) - 1);
-	pRet->m_sName[sizeof(pRet->m_sName) - 1] = 0;
+	SAFE_STRCPY(pRet->m_sName, "Internet TCP/IP");
 
 	pRet->m_pNext = pListHead;
 	pListHead = pRet;
@@ -636,7 +636,6 @@ DRESULT TCPDriver::UpdateQuery()
     int nBytes;
     int index;
 
-    queryIndex = 0;
     if (!m_QuerySocket)
         RETURN_ERROR(1, UpdateQuery, LT_NOTINITIALIZED);
 
@@ -659,7 +658,7 @@ DRESULT TCPDriver::UpdateQuery()
             }
             else
             {
-                queryIndex = (DBYTE)(pQuery->m_iTime & (NUM_QUERY_TIMES - 1));
+                queryIndex = (DBYTE)(pQuery->m_iTime % NUM_QUERY_TIMES);
                 ++pQuery->m_iTime;
                 pQuery->m_SendTimes[queryIndex] = time_GetTime();
             }
@@ -756,8 +755,7 @@ DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
             if (pSession)
             {
                 pSession->m_Addr = pQuery->m_Addr;
-                strncpy(pSession->m_sName, pQuery->m_pName, MAX_NETSESSIONNAME_LEN - 1);
-                pSession->m_sName[MAX_NETSESSIONNAME_LEN - 1] = 0;
+                SAFE_STRCPY(pSession->m_sName, pQuery->m_pName);
                 pSession->m_Ping = (DDWORD)(pQuery->m_Ping * 1000.0f);
                 memset(&pSession->m_guidInst, 0, sizeof(pSession->m_guidInst));
                 pSession->m_guidInst.a = (DDWORD)pQuery;
@@ -840,10 +838,10 @@ void TCPDriver::Update()
 
 void TCPDriver::Disconnect(CBaseConn *id, int reason)
 {
-	TCPConn *pConn = (TCPConn*)id;
-
-	if(!pConn)
+	if(!id)
 		return;
+
+	TCPConn *pConn = (TCPConn*)id;
 
 	if(g_CV_IPDebug)
 	{
@@ -855,7 +853,7 @@ void TCPDriver::Disconnect(CBaseConn *id, int reason)
 			ntohs(pConn->m_Addr.sin_port));
 	}
 
-	m_pNetMgr->DisconnectNotify(pConn);
+	m_pNetMgr->DisconnectNotify(id);
 	SendDisconnectMessage(pConn);
 
 	m_Connections.RemoveAt(&pConn->link);
@@ -915,7 +913,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
     TCPConn *pConn;
     SmartPointer<CPacket> cReply;
     BOOL bWrongGUID, bAccepted;
-    int i;
+    DDWORD i;
 
     pPacket->ResetRead();
     subPacketID = pPacket->ReadByte();
@@ -1067,7 +1065,7 @@ BOOL TCPDriver::GetPacket(CPacket *pPacket)
 	{
 		nBytes = tcp_RecvFromSocket(this, m_socket, pPacket->GetData(), pPacket->m_Data.GetSize(), &addr);
 		if(nBytes == -1 || nBytes == 0)
-			break;
+			return FALSE;
 
 		pPacket->m_Len = (D_WORD)nBytes;
 		if(pPacket->GetFullPacketID() == 0)
@@ -1266,111 +1264,111 @@ DRESULT TCPDriver::ReallyJoinSession(sockaddr_in *pAddr)
 		}
 
 		nBytes = tcp_RecvFromSocket(this, theSocket, cReply->GetData(), cReply->m_Data.GetSize(), &fromAddr);
-		if(nBytes == -1 || nBytes == 0)
-			continue;
-
-		if(g_CV_IPDebug)
-			dsi_PrintToConsole("IP: Got PacketID %d (len %d) while connecting", cReply->GetFullPacketID(), nBytes);
-
-		cReply->m_Len = (D_WORD)nBytes;
-		cReply->ResetRead();
-		if(cReply->GetFullPacketID() != 0)
-			continue;
-
-		subID = cReply->ReadByte();
-		if(cReply->m_Flags & PACKETERR_READOVERFLOW)
-			continue;
-
-		if(subID == TCPSUB_CONNECTACCEPTED)
+		if(nBytes != -1 && nBytes != 0)
 		{
 			if(g_CV_IPDebug)
-			{
-				dsi_PrintToConsole("IP: Connection to %d.%d.%d.%d:%d accepted",
-					addr.sin_addr.S_un.S_un_b.s_b1,
-					addr.sin_addr.S_un.S_un_b.s_b2,
-					addr.sin_addr.S_un.S_un_b.s_b3,
-					addr.sin_addr.S_un.S_un_b.s_b4,
-					ntohs(addr.sin_port));
+				dsi_PrintToConsole("IP: Got PacketID %d (len %d) while connecting", cReply->GetFullPacketID(), nBytes);
 
-				dsi_PrintToConsole("recvfrom addr: %d.%d.%d.%d:%d",
-					fromAddr.sin_addr.S_un.S_un_b.s_b1,
-					fromAddr.sin_addr.S_un.S_un_b.s_b2,
-					fromAddr.sin_addr.S_un.S_un_b.s_b3,
-					fromAddr.sin_addr.S_un.S_un_b.s_b4,
-					ntohs(fromAddr.sin_port));
-			}
+			cReply->m_Len = (D_WORD)nBytes;
+			cReply->ResetRead();
+			if(cReply->GetFullPacketID() != 0)
+				continue;
 
+			subID = cReply->ReadByte();
 			if(cReply->m_Flags & PACKETERR_READOVERFLOW)
 				continue;
 
-			pConn = new TCPConn;
-			if(!pConn)
-				continue;
-
-			pConn->m_Addr = fromAddr;
-			pConn->connected = TRUE;
-			pConn->m_pDriver = this;
-			if(!m_pNetMgr->NewConnectionNotify(pConn))
+			if(subID == TCPSUB_CONNECTACCEPTED)
 			{
-				delete pConn;
-				continue;
-			}
-
-			m_Connections.AddHead(pConn, &pConn->link);
-			m_socket = theSocket;
-
-			if(g_CV_IPDebug)
-			{
-				nameLen = sizeof(sockName);
-				status = getsockname(theSocket, (sockaddr*)&sockName, &nameLen);
-				if(status == 0)
+				if(g_CV_IPDebug)
 				{
-					dsi_PrintToConsole("getsockname() returned %d.%d.%d.%d:%d",
-						sockName.sin_addr.S_un.S_un_b.s_b1,
-						sockName.sin_addr.S_un.S_un_b.s_b2,
-						sockName.sin_addr.S_un.S_un_b.s_b3,
-						sockName.sin_addr.S_un.S_un_b.s_b4,
-						ntohs(sockName.sin_port));
+					dsi_PrintToConsole("IP: Connection to %d.%d.%d.%d:%d accepted",
+						addr.sin_addr.S_un.S_un_b.s_b1,
+						addr.sin_addr.S_un.S_un_b.s_b2,
+						addr.sin_addr.S_un.S_un_b.s_b3,
+						addr.sin_addr.S_un.S_un_b.s_b4,
+						ntohs(addr.sin_port));
+
+					dsi_PrintToConsole("recvfrom addr: %d.%d.%d.%d:%d",
+						fromAddr.sin_addr.S_un.S_un_b.s_b1,
+						fromAddr.sin_addr.S_un.S_un_b.s_b2,
+						fromAddr.sin_addr.S_un.S_un_b.s_b3,
+						fromAddr.sin_addr.S_un.S_un_b.s_b4,
+						ntohs(fromAddr.sin_port));
 				}
-				else
+
+				if(cReply->m_Flags & PACKETERR_READOVERFLOW)
+					continue;
+
+				pConn = new TCPConn;
+				if(!pConn)
+					continue;
+
+				pConn->m_Addr = fromAddr;
+				pConn->connected = TRUE;
+				pConn->m_pDriver = this;
+				if(!m_pNetMgr->NewConnectionNotify(pConn))
 				{
-					dsi_PrintToConsole("getsockname() returned error %d", status);
+					delete pConn;
+					continue;
 				}
-			}
 
-			return LT_OK;
-		}
-		else if(subID == TCPSUB_CONNECTREJECTED)
-		{
-			if(g_CV_IPDebug)
+				m_Connections.AddHead(pConn, &pConn->link);
+				m_socket = theSocket;
+
+				if(g_CV_IPDebug)
+				{
+					nameLen = sizeof(sockName);
+					status = getsockname(theSocket, (sockaddr*)&sockName, &nameLen);
+					if(status == 0)
+					{
+						dsi_PrintToConsole("getsockname() returned %d.%d.%d.%d:%d",
+							sockName.sin_addr.S_un.S_un_b.s_b1,
+							sockName.sin_addr.S_un.S_un_b.s_b2,
+							sockName.sin_addr.S_un.S_un_b.s_b3,
+							sockName.sin_addr.S_un.S_un_b.s_b4,
+							ntohs(sockName.sin_port));
+					}
+					else
+					{
+						dsi_PrintToConsole("getsockname() returned error %d", status);
+					}
+				}
+
+				return LT_OK;
+			}
+			else if(subID == TCPSUB_CONNECTREJECTED)
 			{
-				dsi_PrintToConsole("IP: Connection to %d.%d.%d.%d:%d rejected",
-					addr.sin_addr.S_un.S_un_b.s_b1,
-					addr.sin_addr.S_un.S_un_b.s_b2,
-					addr.sin_addr.S_un.S_un_b.s_b3,
-					addr.sin_addr.S_un.S_un_b.s_b4,
-					ntohs(addr.sin_port));
-			}
+				if(g_CV_IPDebug)
+				{
+					dsi_PrintToConsole("IP: Connection to %d.%d.%d.%d:%d rejected",
+						addr.sin_addr.S_un.S_un_b.s_b1,
+						addr.sin_addr.S_un.S_un_b.s_b2,
+						addr.sin_addr.S_un.S_un_b.s_b3,
+						addr.sin_addr.S_un.S_un_b.s_b4,
+						ntohs(addr.sin_port));
+				}
 
-			closesocket(theSocket);
-			GENERATE_ERROR(2, TCPDriver::JoinSession, LT_REJECTED, addrStr);
-			return LT_REJECTED;
-		}
-		else if(subID == TCPSUB_NOTSAMEGUID)
-		{
-			if(g_CV_IPDebug)
+				closesocket(theSocket);
+				GENERATE_ERROR(2, TCPDriver::JoinSession, LT_REJECTED, addrStr);
+				return LT_REJECTED;
+			}
+			else if(subID == TCPSUB_NOTSAMEGUID)
 			{
-				dsi_PrintToConsole("IP: %d.%d.%d.%d:%d not using same app DGUID",
-					addr.sin_addr.S_un.S_un_b.s_b1,
-					addr.sin_addr.S_un.S_un_b.s_b2,
-					addr.sin_addr.S_un.S_un_b.s_b3,
-					addr.sin_addr.S_un.S_un_b.s_b4,
-					ntohs(addr.sin_port));
-			}
+				if(g_CV_IPDebug)
+				{
+					dsi_PrintToConsole("IP: %d.%d.%d.%d:%d not using same app DGUID",
+						addr.sin_addr.S_un.S_un_b.s_b1,
+						addr.sin_addr.S_un.S_un_b.s_b2,
+						addr.sin_addr.S_un.S_un_b.s_b3,
+						addr.sin_addr.S_un.S_un_b.s_b4,
+						ntohs(addr.sin_port));
+				}
 
-			closesocket(theSocket);
-			GENERATE_ERROR(2, TCPDriver::JoinSession, LT_NOTSAMEGUID, addrStr);
-			return LT_NOTSAMEGUID;
+				closesocket(theSocket);
+				GENERATE_ERROR(2, TCPDriver::JoinSession, LT_NOTSAMEGUID, addrStr);
+				return LT_NOTSAMEGUID;
+			}
 		}
 	}
 	while(curTime - startTime < 10000);

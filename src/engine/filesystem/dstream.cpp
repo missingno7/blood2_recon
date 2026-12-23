@@ -33,14 +33,14 @@ DRESULT DStream::ReadString(char *pStr, unsigned long maxBytes)
         return LT_OK;
     }
 
-    i = maxBytes - 1;
-    if(len > i)
+    DDWORD bytesToRead = maxBytes - 1;
+    if(len > bytesToRead)
     {
         // Read what fits and skip the rest.
-        dResult = Read(pStr, i);
-        pStr[i] = 0;
+        dResult = Read(pStr, bytesToRead);
+        pStr[bytesToRead] = 0;
 
-        len -= i;
+        len -= bytesToRead;
         while(len--)
             *this >> tempChar;
     }

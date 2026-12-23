@@ -38,7 +38,8 @@ int sb_LoadModule(char *pModuleName, char *pShellName, __HSCHELLMODULE **ppModul
     DeleteServerShellFn deleteFn;
 	__HSCHELLMODULE *pModule;
 
-    if(bm_BindModule(pModuleName, &hModule) == BIND_CANTFINDMODULE)
+    int result = bm_BindModule(pModuleName, &hModule);
+    if(result == BIND_CANTFINDMODULE)
 		return SB_CANTFINDMODULE;
 
 	bm_SetInstanceHandle(hModule);

@@ -81,12 +81,13 @@ void HNode::BuildHRep(Huffman *pMain, HRep cur)
         m_Children[0]->BuildHRep(pMain, newRep);
 
         newRep = cur;
-        newRep.m_Bits[cur.m_nBits >> 3] |= (1 << (cur.m_nBits & 7));
+        newRep.m_Bits[newRep.m_nBits >> 3] |= (1 << (newRep.m_nBits & 7));
         newRep.m_nBits++;
         m_Children[1]->BuildHRep(pMain, newRep);
     }
     else
     {
+        ASSERT(cur.m_nBits <= (sizeof(cur.m_Bits) << 3));
         pMain->m_Reps[m_Value] = cur;
     }
 }
@@ -144,6 +145,7 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
         pRep = &m_Reps[*pIn];
         if(curOutBit + pRep->m_nBits >= maxOutBits)
             return FALSE;
+        ASSERT(pRep->m_nBits < sizeof(g_Masks));
         for(i=0; i < pRep->m_nBits; i++)
         {
             pOut[curOutBit >> 3] = (((pRep->m_Bits[i >> 3] >> (i & 7)) & 1) << (curOutBit & 7)) |

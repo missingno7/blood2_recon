@@ -147,9 +147,11 @@ static void dm_CallCleanupHandlers()
 {
 	MemoryFailureCallback *pCur;
 
-	for(pCur=g_pCleanupHandlers; pCur; pCur=pCur->m_pNext)
+	pCur = g_pCleanupHandlers;
+	while(pCur)
 	{
 		pCur->m_Fn(pCur->m_pUser);
+		pCur = pCur->m_pNext;
 	}
 }
 

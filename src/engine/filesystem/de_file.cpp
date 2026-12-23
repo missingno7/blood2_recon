@@ -4,7 +4,6 @@
 // DOS and rez file trees with read-only DStream implementations.
 // Shogo Linux symbols support de_file.cpp and the file and stream names.
 // OURS: HDEFILETREE handle name. FileTree and its members follow AVP2.
-// The dot-skipping loop in df_FindNext keeps the compiled instruction order.
 #include <windows.h>
 #include <string.h>
 #include <io.h>
@@ -118,7 +117,8 @@ public:
 
 	DRESULT	SeekTo(unsigned long offset)
 	{
-		if(fseek(m_pFile, m_SeekOffset + offset, SEEK_SET) == 0)
+		int result = fseek(m_pFile, offset + m_SeekOffset, SEEK_SET);
+		if(result == 0)
 		{
 			return LT_OK;
 		}
@@ -149,6 +149,7 @@ public:
 			{
 				m_nReads++;
 				m_nBytesRead += sizeRead;
+				return LT_OK;
 			}
 			else
 			{
@@ -202,19 +203,16 @@ public:
 		{
 			EnterCriticalSection(&m_pTree->m_CriticalSection);
 
-			uint32 seekOffset;
 			if (g_pDeFileLastRezItm == m_pRezItm)
 			{
-				seekOffset = m_SeekOffset;
-				if (g_nDeFileLastRezPos == seekOffset)
+				if (g_nDeFileLastRezPos == m_SeekOffset)
 					sizeRead = m_pRezItm->Read((BYTE*)pData, size);
 				else
-					sizeRead = m_pRezItm->Read((BYTE*)pData, size, seekOffset);
+					sizeRead = m_pRezItm->Read((BYTE*)pData, size, m_SeekOffset);
 			}
 			else
 			{
-				seekOffset = m_SeekOffset;
-				sizeRead = m_pRezItm->Read((BYTE*)pData, size, seekOffset);
+				sizeRead = m_pRezItm->Read((BYTE*)pData, size, m_SeekOffset);
 			}
 
 			LeaveCriticalSection(&m_pTree->m_CriticalSection);
@@ -450,6 +448,7 @@ int df_GetFullFilename(HDEFILETREE hTree, char *pName, char *pOutName, int maxLe
 
 DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 {
+	uint32 fileLen, seekOffset;
 	FileTree *pTree = (FileTree*)hTree;
 	if(!pTree)
 		return NULL;
@@ -464,15 +463,16 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 			return NULL;
 
 		fseek(fp, 0, SEEK_END);
-		uint32 fileLen = ftell(fp);
+		fileLen = ftell(fp);
 		fseek(fp, 0, SEEK_SET);
+		seekOffset = 0;
 
 		// Use fp to setup the stream.
 		DosFileStream *pDosStream = g_DosFileStreamBank.Allocate();
 		pDosStream->m_pFile = fp;
 		pDosStream->m_pTree = pTree;
 		pDosStream->m_FileLen = fileLen;
-		pDosStream->m_SeekOffset = 0;
+		pDosStream->m_SeekOffset = seekOffset;
 
 		if (g_CV_ShowFileAccess >= 1)
 		{
@@ -486,14 +486,15 @@ DStream* df_Open(HDEFILETREE hTree, char *pName, int openMode)
 		CRezItm* pRezItm = pTree->m_pRezMgr->GetRezFromDosPath(pName);
 		if (pRezItm == NULL) return NULL;
 
-		uint32 fileLen = pRezItm->GetSize();
+		seekOffset = 0;
+		fileLen = pRezItm->GetSize();
 
 		// Use fp to setup the stream.
 		RezFileStream *pRezStream = g_RezFileStreamBank.Allocate();
 		pRezStream->m_pRezItm = pRezItm;
 		pRezStream->m_pTree = pTree;
 		pRezStream->m_FileLen = fileLen;
-		pRezStream->m_SeekOffset = 0;
+		pRezStream->m_SeekOffset = seekOffset;
 
 		if (g_CV_ShowFileAccess >= 1)
 		{
@@ -557,10 +558,11 @@ int df_FindNext(HDEFILETREE hTree, char *pDirName, DFindInfo *pInfo)
 			if(pFindData->m_Data.name[0] == '.')
 			{
 				curRet = _findnext(pFindData->m_Handle, &pFindData->m_Data);
-				continue;
 			}
-
-			break;
+			else
+			{
+				break;
+			}
 		}
 
 		// Ok, found a valid one.

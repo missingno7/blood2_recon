@@ -9,6 +9,7 @@
 #include "de_codes.h"
 #include "concommand.h"
 #include "lasm.h"
+#include "bdefs.h"
 
 // LVar_t::m_Type. OURS: names.
 #define LVAR_CONSOLE_VAR    0
@@ -136,8 +137,7 @@ unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 // Advance past the string terminator after pushing the literal's address.
 static void vm_String()
 {
-    char *text = g_FnState.code;
-    lasm_PushGeneric(LVAR_STRING, (unsigned long)text);
+    lasm_PushGeneric(LVAR_STRING, (unsigned long)g_FnState.code);
     while (*g_FnState.code)
         g_FnState.code += 1;
     g_FnState.code += 1;
@@ -162,8 +162,8 @@ static void vm_Variable()
 {
     unsigned short index = *(unsigned short *)g_FnState.code;
     g_FnState.code += sizeof(index);
-    LVar_t *variable = g_FnState.return_value + index;
-    lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)variable);
+    ASSERT(index < g_FnState.m_pFunction->m_nVars);
+    lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)(g_FnState.return_value + index));
 }
 // Shogo names the handler for opcode 4 vm_ConsoleVariable.
 static void vm_ConsoleVariable()
@@ -202,7 +202,7 @@ float lasm_ReadLVarFloat(LVar_t *pVar)
         return (float)atof(pVar->value.string_value);
     if (pVar->m_Type == LVAR_REFERENCE)
         return lasm_ReadLVarFloat(pVar->value.lvalue_target);
-    // Debug builds of the engine assert pVar->m_Type == LVAR_FUNCTION here.
+    ASSERT(pVar->m_Type == LVAR_FUNCTION);
     lasm_RunFunction(pVar->value.function);
     return lasm_PopFloat();
 }
@@ -311,18 +311,15 @@ void internal_jnz(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value != 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -332,18 +329,15 @@ void internal_jz(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value == 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -353,18 +347,15 @@ void internal_jg(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value > 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -374,18 +365,15 @@ void internal_jge(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value >= 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -395,18 +383,15 @@ void internal_jl(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value < 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -416,18 +401,15 @@ void internal_jle(LAsmMgr_t *mgr)
     float value = lasm_PopFloat();
     if (value <= 0.0f)
     {
-        long offset;
-        if (label < LASM_MAX_LABELS)
+        if (label >= LASM_MAX_LABELS || g_FnState.m_pFunction->labels[label] == -1)
         {
-            offset = g_FnState.m_pFunction->labels[label];
-            if (offset != -1)
-            {
-                g_FnState.code = g_FnState.m_pFunction->compiled + offset;
-                return;
-            }
+            lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
+            g_FnState.code = g_FnState.code_end;
         }
-        lasm_Error(g_pLAsmMgr, "Error: invalid jump label (%d)", label);
-        g_FnState.code = g_FnState.code_end;
+        else
+        {
+            g_FnState.code = g_FnState.m_pFunction->compiled + g_FnState.m_pFunction->labels[label];
+        }
     }
 }
 
@@ -447,10 +429,12 @@ void internal_Printf(LAsmMgr_t *mgr)
     if (pVar->m_Type == LVAR_STRING)
     {
         nArgs = 0;
-        for (pStr = pVar->value.string_value; *pStr; pStr++)
+        pStr = pVar->value.string_value;
+        while (*pStr)
         {
             if (*pStr == '%' && (pStr[1] == 'd' || pStr[1] == 'f' || pStr[1] == 's'))
                 nArgs++;
+            pStr++;
         }
 
         g_pStackPos -= nArgs + 1;
@@ -559,9 +543,13 @@ unsigned long lasm_RunFunction(LFunction_t *function)
     {
         unsigned char opcode = *(unsigned char *)g_FnState.code;
         g_FnState.code += 1;
-        if (opcode >= LASM_NUM_OPS)
+        if (opcode < sizeof(g_Ops) / sizeof(g_Ops[0]))
+            g_Ops[opcode]();
+        else
+        {
+            ASSERT(FALSE);
             return 1;
-        g_Ops[opcode]();
+        }
     }
 
     g_FnState = saved;
@@ -641,8 +629,7 @@ unsigned long lasm_AddUserFunction2(LAsmMgr_t *mgr, char *name, LAsmUserFunction
 
 LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 {
-    unsigned long length = strlen(name) + 1;
-    __HHASHELEMENT *element = hs_FindElement(mgr->m_pFunctionTable, name, length);
+    __HHASHELEMENT *element = hs_FindElement(mgr->m_pFunctionTable, name, strlen(name) + 1);
     if (element)
         return (LFunction_t *)hs_GetElementUserData(element);
     return 0;
@@ -704,22 +691,24 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 lasm_Error(mgr, "Error: Can't have more than %d labels", LASM_MAX_LABELS);
                 return 1;
             }
-            if (mgr->current_function.labels[label] != -1)
+            if (mgr->current_function.labels[label] == -1)
+                mgr->current_function.labels[label] = (long)mgr->current_function.compiled_size;
+            else
             {
                 lasm_Error(mgr, "Error: Label redefinition (%d)", label);
                 return 1;
             }
-            mgr->current_function.labels[label] = (long)mgr->current_function.compiled_size;
             break;
         }
         case LASM_CALL:
             function = lasm_FindFunction(mgr, token);
-            if (!function)
+            if (function)
+                lasm_AddOp(mgr, LASM_OP_CALL, &function, sizeof(function));
+            else
             {
                 lasm_Error(mgr, "Error: Function %s does not exist", token);
                 return 1;
             }
-            lasm_AddOp(mgr, LASM_OP_CALL, &function, sizeof(function));
             break;
         case LASM_STRING:
             lasm_AddOp(mgr, LASM_OP_STRING, token, strlen(token) + 1);
@@ -787,15 +776,17 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                     function = lasm_AllocateFunction();
                 memcpy(function, &mgr->current_function, sizeof(mgr->current_function));
                 memset(&mgr->current_function, 0, sizeof(mgr->current_function));
-                unsigned long name_size = strlen(mgr->function_name) + 1;
-                function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
+                function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, strlen(mgr->function_name) + 1);
                 hs_SetElementUserData(function->element, function);
                 function->type = LFUNCTION_SCRIPT;
                 mgr->state = 0;
-                return 0;
             }
-            lasm_Error(mgr, "Error: no current function to 'end'");
-            return 1;
+            else
+            {
+                lasm_Error(mgr, "Error: no current function to 'end'");
+                return 1;
+            }
+            return 0;
         }
         }
     }
@@ -984,8 +975,7 @@ unsigned long lasm_Update(LAsmMgr_t *mgr)
         DLink *next = node->m_pNext;
         LAsmUpdate_t *record = (LAsmUpdate_t *)node->m_pData;
         lasm_StartVMachine(mgr);
-        LFunction_t *function = record->function;
-        lasm_RunFunction(function);
+        lasm_RunFunction(record->function);
         node = next;
     }
     return 0;
@@ -1001,8 +991,7 @@ void lasm_Destroy(LAsmMgr_t *mgr)
     while (iterator)
     {
         __HHASHELEMENT *element = hs_GetNextElement(&iterator);
-        LFunction_t *function = (LFunction_t *)hs_GetElementUserData(element);
-        lasm_RemoveFunction(mgr, function);
+        lasm_RemoveFunction(mgr, (LFunction_t *)hs_GetElementUserData(element));
     }
 }
 
