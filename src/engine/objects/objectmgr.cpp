@@ -57,12 +57,6 @@ DVector *BaseGetCenter(DObject *pObject) { return &pObject->m_Pos; }
 // Client.exe 0x418e0.
 float BaseGetRadius(DObject *) { return 1.0f; }
 
-inline ModelInstance *ToModel(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_MODEL);
-    return (ModelInstance *)pObject;
-}
-
 // Client.exe 0x418f0.
 void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
@@ -91,27 +85,10 @@ float ModelGetRadius(DObject *pObject)
     return scale * pModel->m_Radius;
 }
 
-inline DBOOL HasWorldModel(DObject *pObject)
-{
-    return pObject->m_ObjectType == OT_WORLDMODEL || pObject->m_ObjectType == OT_CONTAINER;
-}
-
-inline WorldModelInstance_t *ToWorldModel(DObject *pObject)
-{
-    ASSERT(HasWorldModel(pObject));
-    return (WorldModelInstance_t *)pObject;
-}
-
 // Client.exe 0x419d0.
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ToWorldModel(pObject)->m_pWorldData = 0;
-}
-
-inline ContainerInstance *ToContainer(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_CONTAINER);
-    return (ContainerInstance *)pObject;
 }
 
 // Client.exe 0x419e0.
@@ -124,12 +101,6 @@ DVector *ContainerGetCenter(DObject *pObject)
 float WorldModelGetRadius(DObject *pObject)
 {
     return ToWorldModel(pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
-}
-
-inline SpriteInstance *ToSprite(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_SPRITE);
-    return (SpriteInstance *)pObject;
 }
 
 // Client.exe 0x41a20.
@@ -150,12 +121,6 @@ float SpriteGetRadius(DObject *pObject)
     return baseMax * DMAX(pObject->m_Scale.x, pObject->m_Scale.y);
 }
 
-inline DynamicLight *ToDynamicLight(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_LIGHT);
-    return (DynamicLight *)pObject;
-}
-
 // Client.exe 0x41aa0.
 void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
@@ -164,12 +129,6 @@ void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 
 // Client.exe 0x41ab0.
 float LightGetRadius(DObject *pObject) { return ToDynamicLight(pObject)->m_LightRadius; }
-
-inline CameraInstance *ToCamera(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_CAMERA);
-    return (CameraInstance *)pObject;
-}
 
 // Client.exe 0x41ac0.
 void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
@@ -180,12 +139,6 @@ void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pCamera->m_LightAdd.x = 0.0f;
     pCamera->m_LightAdd.y = 0.0f;
     pCamera->m_LightAdd.z = 0.0f;
-}
-
-inline ParticleSystem *ToParticleSystem(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_PARTICLESYSTEM);
-    return (ParticleSystem *)pObject;
 }
 
 void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
@@ -234,12 +187,6 @@ DVector *PSGetCenter(DObject *pObject) { return &ToParticleSystem(pObject)->m_Sy
 // Client.exe 0x41c70.
 float PSGetRadius(DObject *pObject) { return ToParticleSystem(pObject)->m_SystemRadius; }
 
-inline PolyGrid *ToPolyGrid(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_POLYGRID);
-    return (PolyGrid *)pObject;
-}
-
 // Client.exe 0x41c80.
 void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
@@ -283,12 +230,6 @@ float PGGetRadius(DObject *pObject)
     vDims.y = 128.0f * pGrid->m_Scale.y;
     vDims.z = (float)(pGrid->m_Height >> 1) * pGrid->m_Scale.z;
     return VEC_MAG(vDims) + 1.0f;
-}
-
-inline LineSystem *ToLineSystem(DObject *pObject)
-{
-    ASSERT(pObject->m_ObjectType == OT_LINESYSTEM);
-    return (LineSystem *)pObject;
 }
 
 // Client.exe 0x41db0.

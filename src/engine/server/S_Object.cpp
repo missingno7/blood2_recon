@@ -14,21 +14,7 @@
 #include "moveobject.h"
 
 #define IFLAG_INACTIVE_MASK 0x38        // name: Shogo 2.2 debug ASSERT text; value (sm_SetObjectStateFlags)
-#define IFLAG_FROMCLIENTREF (1<<7)      // (A)
-
 #define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_FLAGS		(1<<3)
-#define CF_SCALE		(1<<4)
-#define CF_MODELINFO	(1<<5)
-#define CF_RENDERINFO	(1<<6)
-#define CF_ATTACHMENTS	(1<<8)
-#define CF_TELEPORT			(1<<9)
-#define CF_SNAPROTATION		(1<<10)
-
-
-#define INVALID_OBJECTID		0xFFFF
-#define PT_STRING_LOAD      0
 
 // LoadObjects builds this property list. The server's GetProp functions read it.
 struct PropEntry
@@ -96,13 +82,6 @@ DRESULT sm_UpdateInBspStatus(CServerMgr *pServerMgr, DObject *pObject)
 }
 
 
-inline ModelInstance *ToModel(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_MODEL);
-	return (ModelInstance*)pObject;
-}
-
-
 DDWORD sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObject)
 {
 	DDWORD changeFlags;
@@ -129,12 +108,12 @@ DDWORD sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObject)
 		if(pObject->m_ObjectType == OT_SPRITE)
 	{
 		if(pObject->m_ColorR != 255 || pObject->m_ColorG != 255 || pObject->m_ColorB != 255 || pObject->m_ColorA != 255)
-			changeFlags |= CF_RENDERINFO;
+			changeFlags |= CF_COLORINFO;
 	}
 	else
 	{
 		if(pObject->m_ColorR != 0 || pObject->m_ColorG != 0 || pObject->m_ColorB != 0 || pObject->m_ColorA != 255)
-			changeFlags |= CF_RENDERINFO;
+			changeFlags |= CF_COLORINFO;
 	}
 
 					if(pObject->m_ObjectType == OT_MODEL)
@@ -427,7 +406,7 @@ DRESULT LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, 
 			pProp->m_Type = propCode;
 			strncpy(pProp->m_Name, propName, sizeof(pProp->m_Name) - 1);
 
-			if(propCode == PT_STRING_LOAD)
+			if(propCode == PT_STRING)
 			{
 				pStream->ReadString(propString, sizeof(propString));
 				strncpy((char*)pProp->m_Data, propString, propLen - 1);
@@ -640,7 +619,7 @@ void sm_RemoveOldClientRefObjects(CServerMgr *pServerMgr)
 		pNext = pCur->m_pNext;
 		pObj = (DObject*)pCur->m_pData;
 
-		if(pObj->m_InternalFlags & IFLAG_FROMCLIENTREF)
+		if(pObj->m_InternalFlags & IFLAG_HASCLIENTREF)
 			sm_RemoveObjectFromWorld(pServerMgr, pObj->sd->m_pObject);
 
 		pCur = pNext;

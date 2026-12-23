@@ -72,7 +72,6 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 template<class T>
 inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts);
 #else
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
 
 #include "d3d_texture_poly_queue.h"

@@ -265,7 +265,6 @@ typedef char OursAssert_ViewPosition[(offsetof(ViewParams_t, m_Pos) == 0x3b4) ? 
 typedef char OursAssert_ViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 extern uint8 g_CoolFogExtra;
-extern uint32 g_CV_DrawGuns;
 
 
 // The callbacks of r_SetupVertexLists: per model, per node transform and per vertex UV.

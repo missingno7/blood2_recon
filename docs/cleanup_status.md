@@ -25,7 +25,8 @@ match ([discarded_copies.tsv](../recon/discarded_copies.tsv)).
 ## What the original compilers prevent
 
 - **Some declarations stay local.** Visual C++ 5 chooses registers and instruction order partly by how many names a file declares
-  before a function. 763 local engine declarations were tried with the shared header, and the change altered a proven function.
+  before a function. With 62 declarations, using the shared header alters a proven function. The others that are still local have no
+  shared header yet, or need another form there. [header_consolidation.md](header_consolidation.md) has the counts.
 - **A few macros still select declarations per file**, for the same reason. [context_switches.tsv](../recon/knowledge/headers/context_switches.tsv)
   lists each one and the functions lost without it.
 - **Some include orders and repeated includes look odd.** They are left where a change alters the compiled code.

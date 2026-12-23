@@ -21,6 +21,66 @@ struct PolyGrid_t;
 struct LineSystem_t;
 struct ContainerInstance_t;
 
+// Checked conversions from an object to its own type. Monolith's debug build has them in this header, in this order.
+inline DBOOL HasWorldModel(DObject *pObject)
+{
+	return pObject->HasWorldModel();
+}
+
+inline ModelInstance_t *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance_t*)pObject;
+}
+
+inline SpriteInstance_t *ToSprite(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_SPRITE);
+	return (SpriteInstance_t*)pObject;
+}
+
+inline WorldModelInstance_t *ToWorldModel(DObject *pObject)
+{
+	ASSERT(HasWorldModel(pObject));
+	return (WorldModelInstance_t*)pObject;
+}
+
+inline DynamicLight_t *ToDynamicLight(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_LIGHT);
+	return (DynamicLight_t*)pObject;
+}
+
+inline CameraInstance_t *ToCamera(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_CAMERA);
+	return (CameraInstance_t*)pObject;
+}
+
+inline ParticleSystem_t *ToParticleSystem(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_PARTICLESYSTEM);
+	return (ParticleSystem_t*)pObject;
+}
+
+inline PolyGrid_t *ToPolyGrid(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_POLYGRID);
+	return (PolyGrid_t*)pObject;
+}
+
+inline LineSystem_t *ToLineSystem(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_LINESYSTEM);
+	return (LineSystem_t*)pObject;
+}
+
+inline ContainerInstance_t *ToContainer(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_CONTAINER);
+	return (ContainerInstance_t*)pObject;
+}
+
 extern ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES];
 
 DRESULT		om_Init(ObjectMgr_t *pMgr, BOOL bClient);

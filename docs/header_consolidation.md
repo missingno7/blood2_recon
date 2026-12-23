@@ -28,18 +28,25 @@ lists the rest with what each selects and the strict rows lost without it.
 
 | `why_local` | Engine | Renderer | Meaning |
 |---|---:|---:|---|
-| changes code | 763 | 31 | Trying the shared declaration changed accepted functions. The first lost rows are listed. |
-| refused by source check | 0 | 20 | The unit holds asm or pragma code, and the source gate could not show that new includes leave it alone. |
-| other record layout, or a different declaration | 3 | 5 | The owner's record lacks a member this unit uses. |
-| declared once | 6 | 0 | Only one unit declares it, so there is nothing to share. |
-| not tested | 956 | 0 | Found by the survey; nobody has tried it yet. |
+| no eligible defining header | 245 | 170 | The file that defines the thing has no header that this unit could include. |
+| different declaration | 118 | 48 | The header declares it in another way, for example with another record type. |
+| no shared owner | 104 | 35 | Nobody defines it in our source, or several files do. |
+| changes code | 60 | 2 | Using the header's declaration changed an accepted function. The first lost rows are listed. |
+| does not compile | 34 | 13 | The header's version needs types that this unit lacks. |
+| owner is outside include paths | 11 | 26 | The unit does not look for headers in that directory. |
+| file-specific preprocessor switch | 9 | 4 | The declaration belongs to a macro that the file sets for itself. |
+| incompatible with selected set | 2 | 0 | Neutral alone, but not together with the others that were taken. |
 
-"Changes code" is the result of trying one declaration, or a few, at a time. It does not prove that the original had a local copy. In
-`clientde_impl_sys.cpp` every single step lost accepted functions, but replacing all its copies together lost none and gave a new
-exact match.
+Measured on 2026-12-23 with `python tools/restore/localdecl.py try all`, one declaration at a time and then all neutral ones together.
+The rows are places, not types: one type in ten units gives ten rows. "Changes code" does not prove that the original had a local copy.
+In `clientde_impl_sys.cpp` every single step once lost accepted functions, but replacing all its copies together lost none and gave a
+new exact match.
 
-These are rows of the survey, not types: one type tried in ten units gives ten rows. "Not tested" is open work, not a proven limit.
-The "refused" group predates [the measured check](WORKFLOW.md) (`scripts/agent/expansion.py`) and can be tried again.
+Packet identifiers, change flags and file transfer codes stand in `packet.h`. Jupiter has them in `PacketDefs.h` and `ftbase.h`, but a
+further include file changes the numbers that the compiler gives to declarations, and seven units lost functions that way. Four constants
+that are used inside functions with an `ASSERT` stay in their files (`CF_NEWOBJECT`, `CF_SENTINFO`, `IFLAG_INACTIVE_MASK` and
+`PUTTINGINTOWORLD_PRELOADED`, the last with its group), and so does the macro `MSGINFO`: the source gate does not let a header take over a
+name there.
 
 Visual C++ 5 makes this hard: its register and scheduling choices depend on how many names a unit has declared before a function.
 `FileRef_t`, `Node_t` and the client manager are the main cases. `clientmgr_lt1.h` exists twice for that reason (client and demo).

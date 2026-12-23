@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["intersect_line.obj!?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z","visit_pvs.obj!?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z","visit_pvs.obj!?DummyIterateObject@@YAXPAVDObject@@PAX@Z","visit_pvs.obj!?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z"]}

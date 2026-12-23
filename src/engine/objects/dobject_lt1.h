@@ -68,13 +68,19 @@ public:
     SObjData_t    *sd;
 };
 
-#define IFLAG_OBJECTGOINGAWAY       (1<<0)              // (sm_RemoveObjectFromWorld) (A) name
-#define IFLAG_MOVING                (1<<1)              // (MoveObject.cpp) (A)
-#define IFLAG_INWORLD               (1<<2)              // (sm_AddObjectToWorld: = 0x44) (A) name
-#define IFLAG_APPLYPHYSICS          (1<<6)              // (sm_AddObjectToWorld) (A) name
-#define IFLAG_INSKY                 (1<<8)              // (sm_RemoveObjectFromWorld) (A) name
-#define IFLAG_AUTODEACTIVATED       (1<<5)              //  (A) name
-#define IFLAG_HASCLIENTREF          (1<<7)              // (sm_DestroyServerData) (A) name
-#define IFLAG_INACTIVE_TICK_MASK    0x18                //  (A) name
+// DObject::m_InternalFlags. Names and meanings: Jupiter de_objects.h; Shogo's assertions have IFLAG_INACTIVE_MASK.
+#define IFLAG_OBJECTGOINGAWAY       (1<<0)
+#define IFLAG_MOVING                (1<<1)      // Set while the object moves, so that pushed objects do not push back.
+#define IFLAG_INWORLD               (1<<2)      // Set by sm_AddObjectToWorld, cleared by sm_RemoveObjectFromWorld.
+#define IFLAG_INACTIVE              (1<<3)      // No physics, no updates and no touch notifies.
+#define IFLAG_INACTIVE_TOUCH        (1<<4)      // Inactive, but gets touch notifies.
+#define IFLAG_AUTODEACTIVATED       (1<<5)      // Name from AVP2-Reconstructed.
+#define IFLAG_APPLYPHYSICS          (1<<6)
+#define IFLAG_HASCLIENTREF          (1<<7)
+#define IFLAG_INSKY                 (1<<8)
+
+#define IFLAG_INACTIVE_TICK_MASK    0x18       // Name from AVP2-Reconstructed.
+
+#define INVALID_SERIALIZEID         0xFFFF
 
 #endif

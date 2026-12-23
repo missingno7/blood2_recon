@@ -47,7 +47,6 @@ void r_TermExtra()
 #include "d3d_device_node.h"
 
 extern int g_bDrawToSystemMemory;
-extern unsigned char g_nShiftTable[];
 extern float g_fRecipTable[], g_fRecipTableFixedPoint[];
 
 void d3d_FreeDDraw();

@@ -59,5 +59,7 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | 15 | Data that no code uses, found in the unexplained bytes: the DirectPlay identifiers, the unused variables of `3d_ops.cpp`, the triangle index tables of the software renderer |
 | 16 | The renderers compile the engine's own `intersect_line.cpp`, as the original did, and use the engine's model types; three private copies are gone |
 | 17 | One `visit_pvs.cpp` for the server, the client and both renderers. The statements and locals of Shogo's unoptimized Linux server made the exact form possible that earlier attempts missed |
+| 18 | Every server and driver function compiled without optimization and compared with Monolith's own debug builds, statement by statement (`tools/restore/odcompare.py`). 1,526 of 2,097 functions of Server.dll have the same statements as the debug server of Shogo 2.2, 218 of 341 in softsnd.dll and 93 of 149 in ima.dll. The rest differ by the version of the engine, or a change there would lose a match |
+| 19 | Shared headers: packet and change flag constants, file codes, internal object flags and the checked conversions of `objectmgr.h` stand once. One name for each packet, where files had several. The reason why each remaining declaration is local was measured again |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

@@ -268,8 +268,6 @@ typedef struct PropEntry_t
 #define PROP_BOOL(pEntry)   (*(DBOOL*)(pEntry)->m_String)
 
 #define CF_SENTINFO             (1<<12)
-#define IFLAG_INACTIVE			(1<<3)
-#define IFLAG_INACTIVE_TOUCH	(1<<4)
 #define IFLAG_INACTIVE_MASK     0x38
 
 // Shogo Linux names ToModel. OURS: IsObjectInBsp.

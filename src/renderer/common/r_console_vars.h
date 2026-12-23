@@ -72,4 +72,8 @@ extern int g_CV_RenderDebug;  // AddDebugMessage threshold.
 extern int		g_CV_ShowPolyCounts;
 extern int		g_CV_GroupOffsets[10];
 
+extern uint32 g_CV_DrawGuns;
+extern float		g_CV_OldLightSaturate;
+extern int		g_CV_LightAddPoly;
+
 #endif

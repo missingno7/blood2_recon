@@ -472,9 +472,7 @@
         ],
         "end of file",
         [
-          "HasWorldModel",
           "IsServerObject",
-          "ToWorldModel",
           "i_BoundingBoxTest",
           "i_QuickSphereTest",
           "i_HandlePossibleIntersection",
@@ -487,7 +485,7 @@
           "i_IntersectSegment"
         ]
       ],
-      "range_sha256": "0e449c9263dcc9b9ecf5a406cbf689b8c023ac212c17ec4bd106ccbfc625cc9a",
+      "range_sha256": "38dd9a4dc871a5e255ba887199d9e2fbcf204f4b49cedc3f060a11a422480ee9",
       "multiplicity": 1,
       "witness": {
         "kind": "ancestry",
@@ -515,9 +513,7 @@
               "i_IntersectSegment": "0xb7bb"
             },
             "expanded": {
-              "HasWorldModel": "Small inline helper, expanded in every caller; no code of its own",
-              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own",
-              "ToWorldModel": "Small inline helper, expanded in every caller; no code of its own"
+              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own"
             },
             "control": {
               "?ReadFromLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAPAVDObject@@@Z": "0x4fa9",
@@ -541,9 +537,7 @@
               "i_IntersectSegment": "0x240fc"
             },
             "expanded": {
-              "HasWorldModel": "Small inline helper, expanded in every caller; no code of its own",
-              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own",
-              "ToWorldModel": "Small inline helper, expanded in every caller; no code of its own"
+              "IsServerObject": "Small inline helper, expanded in every caller; no code of its own"
             },
             "control": {
               "?EndHMessageRead@CSBase@@UAEXPAVLMessage@@@Z": "0x186c0",

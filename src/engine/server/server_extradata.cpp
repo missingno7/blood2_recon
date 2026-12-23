@@ -83,12 +83,6 @@ DRESULT se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 	}
 
 
-inline ModelInstance *ToModel(DObject *pObject)
-{
-	ASSERT(pObject->m_ObjectType == OT_MODEL);
-	return (ModelInstance*)pObject;
-}
-
 // Sets up the model file, skin, and tracker.
 DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {

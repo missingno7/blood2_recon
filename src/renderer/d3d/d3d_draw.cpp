@@ -43,7 +43,6 @@ union TLColor
 #include "../../engine/rendering/palette_lt1.h"
 
 // Console variables (common_stuff's table; names: glx.ren)
-extern int		g_CV_LightAddPoly;
 
 // Frame statistics (names: glx.ren)
 extern int		g_nTextureUploads;
@@ -74,7 +73,6 @@ int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the sc
 static int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
 
 extern int			g_bLightSaturateInitted;
-extern float		g_CV_OldLightSaturate;
 extern int			g_bWarbleScaleInitted;
 extern float		g_CurrentWarbleScale;
 extern uint32		g_CloudMapSize[2];
@@ -104,6 +102,7 @@ void	r_QueueLMSinglePass(WorldPoly_t *pPoly);		// 0x1003dfe0
 
 // Retail expands the six shared clippers here. The SDK calls them out of line.
 #include "r_full_setup.h"
+#include "r_lit_polys.h"
 
 // Draw-state and queue helpers. Retail d3d.ren 0x16700-0x169d2 and 0x190d0.
 void d3d_DisableTexture()
@@ -337,8 +336,8 @@ void	r_DrawGouraudPolies();						// 0x10024160
 void	r_UnsetGouraudStates();					// 0x10024130 (drawgouraudpoly.cpp; glx.ren: r_UnsetGouraudStates)
 void	r_InitSaturateTable(float saturate);		// 0x100369d0
 void	r_SetupWarbleTable();						// 0x10012a60
-void	r_InitLitPolyList();						// 0x100135b0
-void	r_ClearLitPolyList();						// 0x100134c0
+// 0x100135b0
+// 0x100134c0
 void	r_InitSkyClipperPolies();					// 0x1002e450
 void	r_TermSkyClipperPolies();					// 0x1002cdd0
 void	r_TagVisibleLeaves();						// 0x10040720

@@ -22,20 +22,9 @@
 #include "dobject_lt1.h"
 #include "objectmgr.h"
 
-inline DBOOL HasWorldModel(DObject *pObj)
-{
-    return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
-}
-
 inline BOOL IsServerObject(DObject *pObj)
 {
     return pObj->sd != NULL;
-}
-
-inline WorldModelInstance_t* ToWorldModel(DObject *pObject)
-{
-    ASSERT(HasWorldModel(pObject));
-    return (WorldModelInstance_t*)pObject;
 }
 
 

@@ -22,7 +22,6 @@
 // OURS: name for the object message size limit.
 #define SERIALIZE_PACKET_LEN    0x2000
 
-#define INVALID_SERIALIZEID	0xFFFF
 
 #define IFLAG_INACTIVE_MASK     0x38    // name: Shogo 2.2 debug ASSERT text (S_Object.cpp)
 
@@ -32,9 +31,6 @@ void		trk_SetCurTime(AnimTracker *pTracker, DDWORD time, DBOOL bAllowTransition)
 void		FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);	// SMoveAbstract.cpp
 
 
-// Shogo Linux names the ToModel and ToWorldModel casts. Original header unknown.
-inline ModelInstance* ToModel(DObject *pObj)				{return (ModelInstance*)pObj;}
-inline WorldModelInstance_t* ToWorldModel(DObject *pObj)	{return (WorldModelInstance_t*)pObj;}
 
 
 // The save file version.
