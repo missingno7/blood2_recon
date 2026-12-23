@@ -25,17 +25,19 @@ typedef char RConVarSize[(sizeof(RConVar) == 20) ? 1 : -1];
 #define NUM_RCONVARS 95
 #endif
 
-// Renderer callbacks, display settings and console variable storage.
+// Renderer callbacks, display settings and console variable storage. One list in the order of the original addresses:
+// the initialised variables stand in .data and the others backwards in .bss. Shogo Linux has the same order and shows
+// which of them had an explicit zero. Nothing uses the two g_OldCV_ variables, whose places in .bss are empty.
 RenderStruct *g_pStruct = NULL;
 float g_CV_ColorScale;
 #if defined(RENDERER_D3D) || !defined(D3D_SDK242)
 uint32 g_CV_DrawGuns;
 #endif
 int g_BufferFormat; // Set if device initialization selects RGB 5-5-5.
-uint8		*g_pCloudMapIntensity;			// Cloud intensity bytes, one per texel.
+uint8		*g_pCloudMapIntensity = NULL;			// Cloud intensity bytes, one per texel.
 uint32		g_CloudMapSize[2];
 uint32		g_CloudMapMask[2];
-SharedTexture	*g_pLastCloudMap;				// Texture used to build the cloud intensity table.
+SharedTexture	*g_pLastCloudMap = NULL;				// Texture used to build the cloud intensity table.
 
 HWND g_hWnd;
 int g_bRunWindowed;
@@ -53,7 +55,7 @@ int g_bDrawToSystemMemory;
 uint32 g_CV_Saturate;
 float g_CV_LightSaturate;
 float		g_CV_OldLightSaturate;
-int			g_bLightSaturateInitted;
+int			g_bLightSaturateInitted = 0;
 int g_CV_FilterOptimized;
 int g_CV_FixTJunc;
 float g_CV_WarbleSpeed;
@@ -70,63 +72,6 @@ int g_CV_MasterPaletteMode;
 int g_CV_OptimizeSurfaces;
 int g_CV_ShowSkySplits;
 int g_CV_GroupOffsets[10];
-int g_CV_TripleBuffer;
-int g_CV_InvertHack;
-int g_CV_Force1Pass;
-uint32 g_CV_ModelWarble;
-int g_CV_CoolFog;
-int g_CV_RGBRast;
-int g_CV_RefRast;
-int g_CV_MMXRast;
-int g_CV_Force2Pass;
-
-int g_CV_FogEnable;
-float g_CV_FogNearZ;
-float g_CV_SkyFogNearZ;
-float g_CV_SkyFogFarZ;
-float g_fFogColor[3];
-float g_FogDistance;
-float g_SpriteFogFactor[3];
-
-int g_CV_LockPVS;
-int g_CV_Texture4444;
-uint32 g_CV_ShowFullbriteModels;
-int g_CV_MipmapOffset;
-int g_CV_ShowTextureUpload;
-int g_CV_BumpMap;
-int g_CV_ShowFillInfo;
-int g_CV_DrawAll;
-int g_CV_ShowSplits;
-int g_CV_ShadowLight;
-int g_CV_FastLight;
-int g_CV_ShowTextureCounts;
-uint32 g_CV_LodOffset;
-int g_CV_Wireframe;
-uint32 g_CV_ModelBoxes;
-DWORD g_CV_MipmapBias;
-int g_CV_RenderDebug;
-int g_CV_ShowPolyCounts;
-int g_CV_DrawFlat;
-int g_CV_LightmapsOnly;
-int g_CV_Bilinear;
-
-int			g_bWarbleScaleInitted;
-float		g_CurrentWarbleScale;
-int g_bGammaInitted;
-float g_CurrentGamma;
-int g_bFogInitted;
-int g_CurrentFogEnable;
-int g_CurrentFogColor[3];    // red, green, blue
-float g_CurrentFogNearZ;
-float g_CurrentFogFarZ;
-int g_bMipmapBiasInitted;
-float g_CurrentMipmapBias;
-int g_bDitherInitted;
-int g_CurrentDither;
-int g_bBilinearInitted;
-int g_CurrentBilinear;
-
-// Initial settings before the first console update.
 float g_CV_EnvPanSpeed = 0.0005f;
 int g_CV_DrawWorld = 1;
 float g_CV_ShadowZRange = 17.0f;
@@ -134,31 +79,87 @@ int g_CV_CloudMapLight = 1;
 float g_CV_SkyScale = 1.0f;
 float g_CV_Gamma = 100.0f;
 float g_CV_MipmapDist = 390.0f;
+int g_CV_TripleBuffer = 0;
 int g_CV_UseDX6Commands = 1;
+int g_CV_InvertHack = 0;
+int g_CV_Force1Pass = 0;
 int g_CV_LightAddPoly = 1;
+uint32 g_CV_ModelWarble = 0;
+int g_CV_CoolFog = 0;
+int g_CV_RGBRast = 0;
+int g_CV_RefRast = 0;
+int g_CV_MMXRast = 0;
+int g_CV_Force2Pass = 0;
+
+int g_CV_FogEnable = 0;
 int g_CV_FogColor[3] = { 255, 255, 255 }; // red, green, blue (FogR, FogG, FogB)
+float g_CV_FogNearZ = 0.0f;
 float g_CV_FogFarZ = 2000.0f;
+float g_CV_SkyFogNearZ;
+float g_CV_SkyFogFarZ;
+float g_fFogColor[3];
+float g_FogDistance;
+float g_SpriteFogFactor[3];
+
 float g_ModelDists[3] = { 150.0f, 250.0f, 350.0f };
 float g_SpriteDists[3] = {800.0f, 1300.0f, 1800.0f};
-
 int g_CV_ClearScreen = 1;
+int g_CV_LockPVS = 0;
+int g_CV_Texture4444 = 0;
 int g_CV_DrawEnable = 1;
+uint32 g_CV_ShowFullbriteModels = 0;
+int g_CV_MipmapOffset = 0;
+int g_CV_ShowTextureUpload = 0;
+int g_CV_BumpMap = 0;
 int g_CV_DrawSky = 1;
 uint32 g_CV_TextureModels = 1;
+int g_CV_ShowFillInfo = 0;
+int g_CV_DrawAll = 0;
 int g_CV_DrawSprites = 1;
 int g_CV_DrawPolyGrids = 1;
+int g_CV_ShowSplits = 0;
+int g_CV_ShadowLight = 0;
 int g_CV_DynamicLight = 1;
+int g_CV_FastLight = 0;
 int g_CV_LightModels = 1;
 uint32 g_CV_ModelFullbrite = 1;
+int g_CV_ShowTextureCounts = 0;
 int g_CV_ShadowLodOffset = 100;
 int g_CV_MaxModelShadows = 1;
 float g_CV_LodScale = 1.0f;
+uint32 g_CV_LodOffset = 0;
 int g_CV_DrawParticles = 1;
+int g_CV_Wireframe = 0;
+uint32 g_CV_ModelBoxes = 0;
 int g_CV_DrawModels = 1;
 int g_CV_DrawLineSystems = 1;
+DWORD g_CV_MipmapBias = 0;
+DWORD g_OldCV_MipmapBias;
+int g_CV_RenderDebug = 0;
+int g_CV_ShowPolyCounts = 0;
 int g_CV_LightMap = 1;
+int g_CV_DrawFlat = 0;
 int g_CV_Dither = 1;
+int g_OldCV_Dither;
+int g_CV_LightmapsOnly = 0;
 uint32 g_CV_TintModels = 1;
+int g_CV_Bilinear;
+
+int			g_bWarbleScaleInitted = 0;
+float		g_CurrentWarbleScale;
+int g_bGammaInitted = 0;
+float g_CurrentGamma;
+int g_bFogInitted = 0;
+int g_CurrentFogEnable;
+int g_CurrentFogColor[3];    // red, green, blue
+float g_CurrentFogNearZ;
+float g_CurrentFogFarZ;
+int g_bMipmapBiasInitted = 0;
+float g_CurrentMipmapBias;
+int g_bDitherInitted = 0;
+int g_CurrentDither;
+int g_bBilinearInitted = 0;
+int g_CurrentBilinear;
 
 #define CV_I(name, value, defval) { (char *)(name), &(value), 0, (defval), 0 }
 #define CV_F(name, value, defval) { (char *)(name), 0, &(value), (defval), 0 }

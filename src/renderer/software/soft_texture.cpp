@@ -25,6 +25,7 @@ float g_LastBrightScale = 1.0f;
 
 // Native soft.ren tables at 0x5c654 and 0x60254.
 uint32 g_dwTChunkLookupX[256], g_dwTChunkLookupY[15][256];
+uint32 *g_pdwTChunkLookupCurY = NULL;	// Unused, as in Shogo Linux. The type is OURS.
 float g_uMul, g_vMul;		// texture coordinate scales of the current mip level
 static TexInfo_t g_CurrentTexture;
 TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;

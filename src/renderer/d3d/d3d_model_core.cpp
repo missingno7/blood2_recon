@@ -88,6 +88,7 @@ static DMatrix *g_pDirTransforms;
 uint8 g_ModelAlpha;
 DVector g_ModelLightAdd(0.0f, 0.0f, 0.0f);
 DVector g_ModelLightScale;
+int g_ModelLodOffset = 0;	// Unused, as in Shogo Linux. The type is OURS.
 
 // The last field is initialised to the light vector; r_CallModelHook sets the others.
 ModelHookData g_ModelHookData = { 0, 0, 0, &g_ModelLightAdd };
