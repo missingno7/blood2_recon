@@ -74,7 +74,23 @@ struct Node_t
 
 struct WorldBspNodesView
 {
-	BYTE        m_Unk_00[0x44];
+	DDWORD      m_MemoryUse;
+	DDWORD      m_ClientDataPos;
+	DPlane      *m_Planes;
+	DDWORD      m_nPlanes;
+	Node_t      *m_Nodes;
+	DDWORD      m_nNodes;
+	FastNode_t  *m_FastNodes;
+	DDWORD      m_nFastNodes;
+	struct Surface_t *m_Surfaces;
+	DDWORD      m_nSurfaces;
+	LeafList_t  *m_LeafLists;
+	DDWORD      m_nLeafLists;
+	Leaf_t      *m_Leafs;
+	DDWORD      m_nLeafs;
+	WorldPoly_t **m_LeafPolies;
+	DDWORD      m_nLeafPolies;
+	DDWORD      m_LeafListDataSize;
 	Node_t      *m_RootNode;           // +0x44
 	FastNode_t  *m_FastRoot;           // +0x48
 };
@@ -270,7 +286,7 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 
 	obj_RemoveNodeObjFromBsp(pObject);
 
-	pNode = obj_FindMinimumNode(((WorldBspNodesView *)pWorldBsp)->m_FastRoot, pPos, radius);
+	pNode = obj_FindMinimumNode((FastNode_t *)pWorldBsp->m_FastRoot, pPos, radius);
 	if (pNode)
 	{
 		if (pObject->sd)
@@ -346,7 +362,7 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	pInstance = (WorldModelTransformView *)pWorldModel;
 	pWorldTranslation = &pInstance->m_pWorldData->m_pOriginalBsp->m_WorldTranslation;
 
-	VEC_SUB(pos, pInstance->m_Object.m_Pos, *pWorldTranslation);
+	VEC_SUB(pos, pWorldModel->m_Object.m_Pos, *pWorldTranslation);
 
 	// Setup the matrices we'll be using.
 	MAT_SET(mBack,
@@ -361,7 +377,7 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 		0.0f, 0.0f, 1.0f, pWorldTranslation->z + pos.z,
 		0.0f, 0.0f, 0.0f, 1.0f);
 
-	quat_ConvertToMatrix((float *)&pInstance->m_Object.m_Rotation, mRotation.m);
+	quat_ConvertToMatrix((float *)&pWorldModel->m_Object.m_Rotation, mRotation.m);
 
 	// Transform order = tBack, Rotate, tForward
 	// So multiply matrices as tForward*Rotate*tBack

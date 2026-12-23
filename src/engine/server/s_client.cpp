@@ -102,8 +102,8 @@
 typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
 typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
 typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
-// ftserv.cpp declares the same 0x14 FTInitStruct_t; moving both into ftserv.h changes s_client
-// and fts_ProcessPacket.
+// ftserv.h declares all of this. Including it here changes sm_FlushUpdate, sm_UpdateClientInWorld
+// and three other functions.
 typedef struct FTInitStruct_t
 {
     FTOpenFn        m_OpenFn;

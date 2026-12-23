@@ -32,6 +32,7 @@
 #include "clientshell_de.h"
 #include "concommand.h"
 #include "pingreason.h"
+#include "predict.h"
 #include "dsys.h"
 
 #define CMSG_COMMANDSTRING	40		// Talon's plus 30 (S_Net.cpp)
@@ -125,8 +126,6 @@ void		cm_BindUnboundTextures(CClientMgr *pClientMgr);											// 0x2300 (S)
 void		cm_FreeUnusedSharedTextures(CClientMgr *pClientMgr);									// 0x2340 (S)
 void		r_DeletePalettes(CClientMgr *pClientMgr);												// 0x45840 (S)
 void		spr_InitTracker(SpriteTracker *pTracker, Sprite_t *pSprite);								// 0x63c60 (S)
-void		pd_Update(CClientShell *pShell);														// 0x44040 (S)
-void		pd_InitialServerUpdate(CClientShell *pShell, float gameTime);							// 0x43d20 (S)
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);							// 0x16ca0 (S)
 void		clienthack_Ping(PingReason reason);													// (S)
 

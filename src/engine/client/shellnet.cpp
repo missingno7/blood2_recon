@@ -135,23 +135,23 @@ struct WorldPortal_t
 
 typedef struct Sprite_t Sprite;
 
-// The client sound manager / sound instances (SoundMgr.cpp; (S) names). Slot order OURS.
+// Client audio calls use the CSoundInstance virtual prefix in soundinstance.h.
 class CSoundInstance
 {
 public:
 	virtual void		Slot0();		// OURS (stand-ins for the vtable up to SetPosition)
 	virtual void		Slot1();
-	virtual void		Slot2();
+	virtual void Term();
 	virtual void		Slot3();
 	virtual void		Slot4();
-	virtual void		Slot5();
+	virtual DRESULT UpdateStreamingOutput();
 	virtual void		Slot6();
-	virtual void		Slot7();
-	virtual void		Slot8();
-	virtual void		Slot9();
-	virtual void		Slot10();
-	virtual void		Slot11();
-	virtual DRESULT		SetPosition(DVector &vPos, BOOL bTeleport);		// +0x30 (S)
+	virtual BOOL CanPlay();
+	virtual DRESULT Stop();
+	virtual DRESULT Silence();
+	virtual DRESULT Pause();
+	virtual DRESULT Resume();
+	virtual DRESULT		SetPosition(const DVector &vPos, BOOL bTeleport);		// +0x30 (S)
 };
 
 class CSoundMgr

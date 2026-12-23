@@ -147,13 +147,13 @@ typedef struct AnimTracker_t
 } AnimTracker;
 
 // servermgr_lt1.h has the manager definition of this 0x180 ModelInstance_t.
-// Naming the fields from ModelInit changed exact geometry and common-interface code here.
+// ModelInit initializes the light direction and animation state.
 typedef struct ModelInstance_t
 {
 	DObject		m_Object;
 	void		*m_pSkin;
 	AnimTracker	m_AnimTracker;		// +0x12c
-	BYTE		m_Unk_170[0x17c - 0x170];
+	DVector		m_LightDirection_OURS; // +0x170, initialized by ModelInit
 	DBYTE		*m_HiddenNodes;		// +0x17c
 } ModelInstance;
 

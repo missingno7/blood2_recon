@@ -11,7 +11,11 @@
 // unreferenced, not linked. FTServ_t / FTFile_t layouts and the local CPacketRef names are OURS.
 #include <string.h>
 #include "servermgr_lt1.h"
+#include "ftserv.h"
+#include "dstream.h"
+#include "de_world.h"
 #include "Packet.h"
+#include "de_memory.h"
 #include "StringHolder.h"
 #include "object_bank.h"
 
@@ -26,30 +30,6 @@
 #define FTSTATE_NONE            0
 #define FTSTATE_TRANSFERRING    1
 
-#define FFLAG_NEEDED            1
-#define FFLAG_SENDWAIT          2
-#define FFLAG_CLIENTWANTS       2
-#define FFLAG_TRANSFERRING      4
-
-#define FTSFLAG_ONLYSENDNEEDED      1
-#define FTSFLAG_DONTSENDANYTHING    2
-#define FTSFLAG_LOCAL               4
-
-#define TODO_RETURN             0
-#define TODO_REMOVEFILE         1
-
-
-typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
-typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
-typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
-typedef struct FTInitStruct_t
-{
-    FTOpenFn        m_OpenFn;
-    FTCloseFn       m_CloseFn;
-    FTCantOpenFileFn m_CantOpenFileFn;
-    CNetMgr         *m_pNetMgr;
-    CBaseConn       *m_ConnID;
-} FTInitStruct;
 
 struct FTFile_t
 {
@@ -80,8 +60,6 @@ struct FTServ_t
 };
 
 
-void fts_ClearFiles(FTServ_t *pServ);
-void fts_StopTransfer(FTServ_t *pServ);
 void clienthack_NewFile(D_WORD fileID, DDWORD fileSize, char *pFilename);
 
 #ifndef DE_CLIENT_COMPILE

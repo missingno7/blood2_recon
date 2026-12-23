@@ -41,7 +41,7 @@ public:
 	DRESULT		Pause();											// 0x63360
 	DRESULT		Resume();											// 0x633b0
 
-	BYTE m_InitSoundInfo[0x120];                           // +0x000 InitSoundInfo
+	InitSoundInfo m_InitSoundInfo;                           // +0x000
 	BOOL m_bValid;                                         // +0x120
 	BOOL m_bEnabled;                                       // +0x124
 	void *m_p3DProviderList;                               // +0x128 CProvider *
@@ -66,21 +66,21 @@ public:
 	void *m_SoundInstanceList[128];                        // +0x330 CSoundInstance *
 	DDWORD m_dwNumSoundInstances;                          // +0x530
 	void *m_h3DListener;                                   // +0x534 H3DPOBJECT
-	float m_vListenerPosition[3];                          // +0x538 DVector
-	float m_vLastListenerPosition[3];                      // +0x544 DVector
-	float m_vListenerVelocity[3];                          // +0x550 DVector
-	float m_vListenerForward[3];                           // +0x55c DVector
-	float m_vListenerRight[3];                             // +0x568 DVector
-	float m_vListenerUp[3];                                // +0x574 DVector
+	DVector m_vListenerPosition;                          // +0x538
+	DVector m_vLastListenerPosition;                      // +0x544
+	DVector m_vListenerVelocity;                          // +0x550
+	DVector m_vListenerForward;                           // +0x55c
+	DVector m_vListenerRight;                             // +0x568
+	DVector m_vListenerUp;                                // +0x574
 	BOOL m_bListenerInClient;                              // +0x580
 	float m_fDistanceFactor;                               // +0x584
 	DBYTE m_nNumSoundsHeard;                               // +0x588
 	float m_fMinStreamTime;                                // +0x58c
-	void *m_hThread;                                       // +0x590 HANDLE
+	HANDLE m_hThread;                                      // +0x590
 	BOOL m_bStopThread;                                    // +0x594
 	unsigned long m_dwThreadSleepTime;                     // +0x598
 	unsigned long m_dwThreadExitTimeout;                   // +0x59c
-	BYTE m_CriticalSection[0x5b8 - 0x5a0];                 // +0x5a0 CRITICAL_SECTION
+	CRITICAL_SECTION m_CriticalSection;                    // +0x5a0
 	unsigned long m_dwThreadID;                            // +0x5b8
 	BYTE m_SoundUpdatePacket[0x618 - 0x5bc];               // +0x5bc CPacket
 	BOOL m_bConvert16to8;                                  // +0x618

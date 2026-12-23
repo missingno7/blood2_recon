@@ -149,18 +149,18 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*
 
 
 // The engine's client manager (clientmgr_lt1.h, 0x10b8 bytes), complete in place: including the manager and file-manager
-// headers here changes the client surface code. Types that this file does not declare are bytes or void pointers.
+// headers here changes the client surface code. Embedded records with private layouts use sized storage.
 class CClientMgr
 {
 public:
     void *m_pMessageHelper;                        // +0x000
     void *m_pClientDE;                             // +0x004
     BYTE m_MotionInfo[0x40];                       // +0x008 MotionInfo
-    void *m_pCollisionInfo;                        // +0x048
+    struct CollisionInfo *m_pCollisionInfo;       // +0x048
     void *m_MoveAbstract;                          // +0x04c
     BYTE m_NetMgr[0xd4];                           // +0x050 CNetMgr
     __HBINDMODULE *m_hClientResourceModule;        // +0x124
-    void *m_hShellModule;                          // +0x128
+    struct __HSCHELLMODULE *m_hShellModule;       // +0x128
     void *m_pClientShell;                          // +0x12c ClientShellDE *
     char m_ErrorString[300+1];                     // +0x130
     BYTE m_Unk_25D[3];                             // +0x25d
@@ -207,7 +207,7 @@ public:
     int m_bCanSaveConfigFile;                      // +0x100c
     int m_bInputState;                             // +0x1010
     int m_bTrackingInputDevices;                   // +0x1014
-    void *m_pMasterPalette;                        // +0x1018 SharedTexture *
+    struct SharedTexture *m_pMasterPalette;       // +0x1018
     unsigned long m_SoftSkyTextures[6];            // +0x101c
     void *m_ModelHookFn;                           // +0x1034
     void *m_ModelHookUser;                         // +0x1038

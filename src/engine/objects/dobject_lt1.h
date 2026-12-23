@@ -52,7 +52,7 @@ public:
     DLink       m_ObjectsStandingOn; // +0xc4 (MoveObject.cpp DetachObjectsStandingOn) (A)
     DLink       m_StandingOnLink;   // +0xd0 (MoveObject.cpp SetObjectStanding) (A)
     DDWORD      m_InternalFlags;    // +0xdc (sm_ClearAutoDeactivate, sm_ActivateObject) IFLAG_ (A)
-#ifdef __OBJECTMGR_IMPL__
+#if defined(__OBJECTMGR_IMPL__) || defined(__PREDICT_IMPL__)
     struct ClientPredictionData
     {
         float     m_fMoveAccumulatedTime;

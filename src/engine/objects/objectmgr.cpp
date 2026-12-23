@@ -40,7 +40,7 @@ typedef struct PolyGrid_t : public DObject
     char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
     unsigned short *m_Indices;      // +0x12c (PGTerm)
     struct Sprite_t *m_pSprite;     // +0x130 [ci_SetPolyGridTexture] (A)
-    BYTE        m_SpriteTracker[0x148 - 0x134];  // +0x134 SpriteTracker (A)
+    SpriteTracker_t m_SpriteTracker; // +0x134 (A)
     SharedTexture *m_pEnvMap;       // +0x148 [ci_SetPolyGridEnvMap] (A)
     float       m_xPan;             // +0x14c [ci_Get/SetPolyGridTextureInfo] (A)
     float       m_yPan;             // +0x150 (A)
@@ -311,11 +311,6 @@ ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
 
 typedef void (*OMTypeInitFn)(ObjectMgr *, ObjectCreateStruct *, DObject *);
 typedef void (*OMTypeTermFn)(ObjectMgr *, DObject *);
-static OMTypeInitFn om_TypeInitAt(int type)
-{
-    return (OMTypeInitFn)g_ObjectInfos[type].m_InitFn;
-}
-
 
 // Original Shogo obj_InitializeObjectNode(DObject*) weak helper: clear BSP links,
 // set node-link data (+0x14)=self and tie off the WT link; original factory uses it.

@@ -235,7 +235,6 @@ static int cf_OnFileDone(FTClient_t *hClient)
     return 0;
 }
 
-extern void ftc_Term(FTClient_t *);
 
 void cf_OnDisconnect(ClientFileMgr_t *pMgr)
 {

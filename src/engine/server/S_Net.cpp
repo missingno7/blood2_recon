@@ -105,7 +105,7 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 
 // OURS: inline views from objectmgr.h inferred from Shogo 2.2 debug. ToModel at 0x225d0
 // is called at 0x48b66, 0x49068 and 0x490d2. The other checks follow 0x1fac0, 0x41aa0,
-// 0x41920 and 0x41960. ToContainer, ToSprite and ToLight names are inferred.
+// 0x41920 and 0x41960. Shogo Linux names ToContainer, ToSprite and ToDynamicLight.
 inline ModelInstance *ToModel(DObject *pObject)
 {
 	ASSERT(pObject->m_ObjectType == OT_MODEL);
@@ -130,7 +130,7 @@ inline SpriteInstance *ToSprite(DObject *pObject)
 	return (SpriteInstance*)pObject;
 }
 
-inline DynamicLight *ToLight(DObject *pObject)
+inline DynamicLight *ToDynamicLight(DObject *pObject)
 {
 	ASSERT(pObject->m_ObjectType == OT_LIGHT);
 	return (DynamicLight*)pObject;
@@ -294,7 +294,7 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 
 		if(pObj->m_ObjectType == OT_LIGHT)
 	{
-			fRadius = ToLight(pObj)->m_LightRadius;
+			fRadius = ToDynamicLight(pObj)->m_LightRadius;
 			if(fRadius < 0.0f)
 				pPacket->WriteWord((D_WORD)0);
 				else

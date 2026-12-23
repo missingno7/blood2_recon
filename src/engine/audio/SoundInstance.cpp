@@ -34,9 +34,6 @@ public:
 };
 static ObjectBank<CStreamingData> g_StreamingDataBank(8,8);
 
-// The object map record of a server-named sound.
-#define RECORDTYPE_SOUND	2
-
 static void AILCALL SoundInstanceEndOfSample(HSAMPLE hSample)
 {
     CSoundInstance *pInstance = GetSoundMgr()->GetLinkSampleSoundInstance(hSample);
