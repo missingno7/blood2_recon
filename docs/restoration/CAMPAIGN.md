@@ -43,5 +43,9 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | 2 | Direct3D textures and lightmaps: four private copies of structures replaced by shared headers, `LMPoly` was the known `WorldPoly_t`, a console variable has its original name again |
 | 3 | Core, audio, world, server, models and networking (second round): member names from the assertions of debug builds, one description per model field, packet and world structures explained, swapped world pointers and a wrong angle constant of the software sound driver corrected; `LocalDriver.cpp` under the reviewed whole-file optimization rule |
 | 4 | `GameSpyMgr.lib` is built from source, so no program links a prebuilt Monolith library; inventory of all related sources (`source_inventory.md`) and of portability assumptions (`docs/portability.md`) |
+| 5 | Whole images: `scripts/imageproof.py` accounts for every byte of the six linked programs; mutation tests show that it notices changes |
+| 6 | Original file split and order: variables show the owner and order of definitions, 17 Direct3D units joined into seven original files; `d3d.ren` has the original number of objects |
+| 7 | Functions that nothing calls, found by the constants and variables they left behind: `r_RasterizePoly2`, `Math::ATan2`, `Eul_FromHMatrix` |
+| 8 | All 64 open renderer findings decided again; the shared renderer helpers stand once, under Shogo's names; 54 more engine members named |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

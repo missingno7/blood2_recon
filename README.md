@@ -76,10 +76,23 @@ the closest version that the surviving evidence supports. The method and its dat
 - All programs link from this source. The linked `Client.exe`, `Server.dll` and Direct3D renderer run in the original game.
 
 **What "identical" covers.** The comparison is made function by function: every instruction, and what every address in it points to. The game
-modules are linked first, so there the finished program is what gets compared. The files of the engine, renderers and drivers are not
-identical as a whole, because nobody knows the exact list and order of files that Monolith gave to the linker, so the same functions end up
-at other addresses. What a comparison of functions cannot see is checked separately in the linked programs: global data, tables, imports,
-resources and start-up order ([linked_programs.md](docs/restoration/audits/linked_programs.md)).
+modules are linked first, so there the finished program is what gets compared.
+
+**The complete files.** The engine, renderer and driver files are not identical as a whole yet: the exact list and order of files that
+Monolith gave to the linker is lost, and we recover it from the evidence step by step. A second comparison therefore looks at every byte of
+the original file, including data, tables, padding and headers, and asks whether our linked program explains it:
+
+| Original file | Bytes | Proven or derived | Same content, other address | Explained |
+|---|---:|---:|---:|---:|
+| Client.exe | 622,740 | 404,956 | 148,482 | 88.8% |
+| Server.dll | 340,216 | 248,883 | 90,362 | 99.7% |
+| d3d.ren | 378,656 | 148,470 | 229,097 | 99.7% |
+| soft.ren | 418,496 | 156,130 | 261,076 | 99.6% |
+| softsnd.dll | 108,856 | 100,317 | 8,293 | 99.7% |
+| ima.dll | 69,624 | 69,462 | 4 | 99.7% |
+
+Most of the open bytes of `Client.exe` depend on one function: the linker keeps a copy of it that differs from the original in four bytes.
+Details: [whole_image.md](docs/restoration/audits/whole_image.md) and [linked_programs.md](docs/restoration/audits/linked_programs.md).
 
 <!-- progress:begin -->
 

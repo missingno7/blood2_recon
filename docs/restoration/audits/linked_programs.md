@@ -13,6 +13,7 @@ tables, vtables, imports, exports and resources contain. Last run: 2026-12-22, a
 - "Unresolved" means that one address in a function could not be named on both sides, mostly because it points into the C library or into an
   unnamed constant pool. Nothing is known to be wrong there.
 - The complete link command of the original (all objects and libraries in order) is unknown. So the programs are not equal as whole files.
+  [link_layout.md](link_layout.md) recovers the order, [whole_image.md](whole_image.md) accounts for every byte.
 
 ## Renderer source
 
@@ -30,9 +31,9 @@ The `.order` files record each anchor beside its object. Sources are the strict 
 
 | Image | Recorded anchors / main objects | Descending adjacent anchors | Remaining precedence conflicts |
 |---|---:|---:|---|
-| Client.exe | 100 / 100 | 0 | `ftserv.obj` starts at `0x23730` and precedes `s_client.obj` at `0x45860`. The latter's exact `WriteType<unsigned long>` is at `0x23f70`, immediately after the native transfer functions. The relink picks `ftserv.obj`. The unsigned char and short copies pass. |
-| d3d.ren | 54 / 61 | 0 | `drawpanningskypoly.obj` at `0x9430` precedes projection at `0xaaf0`. `d3d_sky_objects.obj` at `0x1a440` precedes `MatVMul_H` at `0x1b940`. Both selected copies still have unresolved Intel pool targets. |
-| soft.ren | 52 / 57 | 0 | `soft_addpoly.obj` at `0x11310` precedes projection at `0x12a30`. Its selected copy has an unresolved Intel pool target. |
+| Client.exe | 101 / 101 | 0 | `ftserv.obj` starts at `0x23730` and precedes `s_client.obj` at `0x45860`. The latter's exact `WriteType<unsigned long>` is at `0x23f70`, immediately after the native transfer functions. The relink picks `ftserv.obj`. The unsigned char and short copies pass. |
+| d3d.ren | 41 / 43 | 0 | `drawpanningskypoly.obj` at `0x9430` precedes projection at `0xaaf0`. `d3d_sky_objects.obj` at `0x1a440` precedes `MatVMul_H` at `0x1b940`. Both selected copies still have unresolved Intel pool targets. |
+| soft.ren | 52 / 55 | 0 | `soft_addpoly.obj` at `0x11310` precedes projection at `0x12a30`. Its selected copy has an unresolved Intel pool target. |
 
 D3D selects the exact `d3d_ClipPolygon` body from `drawpanningskypoly.obj`. Six accepted object rows contain that exact native body at `0x9290`. The four checked `DoClip` copies come from `drawmodel.obj`. D3D keeps both folded constructor slots in positions 1 and 7, counting from one, and software keeps four folded slots. The current images each match the order of eight non-null C entries. Section placement, COMDAT ownership and source splits prevent deriving a full input sequence from native function addresses alone.
 
