@@ -95,6 +95,13 @@ DRESULT sm_UpdateInBspStatus(CServerMgr *pServerMgr, DObject *pObject)
 }
 
 
+inline ModelInstance *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance*)pObject;
+}
+
+
 DDWORD sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObject)
 {
 	DDWORD changeFlags;
@@ -135,7 +142,7 @@ DDWORD sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObject)
 	}
 
 	if(pObject->m_Attachments ||
-		(pObject->m_ObjectType == OT_MODEL && ((ModelInstance*)pObject)->m_HiddenNodes))
+		(pObject->m_ObjectType == OT_MODEL && ToModel(pObject)->m_HiddenNodes))
 	{
 		changeFlags |= CF_ATTACHMENTS;
 	}
@@ -179,38 +186,42 @@ inline void UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj)
 // Moves the object by its physics.
 inline void UpdateObject(CServerMgr *pServerMgr, DObject *pObj)
 {
-	DVector P0, dr, P1;
+	DVector dr, P0, P1;
+	WorldBsp *pWorldBsp;
 
 	VEC_COPY(P0, pObj->m_Pos);
-	if(GetPhysicsVector(pServerMgr, pObj, pServerMgr->m_FrameTime, &dr))
-	{
-		VEC_SET(pObj->m_Acceleration, 0.0f, 0.0f, 0.0f);
+	if(!GetPhysicsVector(pServerMgr, pObj, pServerMgr->m_FrameTime, &dr))
+		return;
+
+	VEC_SET(pObj->m_Acceleration, 0.0f, 0.0f, 0.0f);
 
 	// Call MoveObject() for it automatically if tried to move at all.
-		if(VEC_MAGSQR(dr) > 0.001f)
+	if(VEC_MAGSQR(dr) > 0.001f)
 	{
-			VEC_ADD(P1, pObj->m_Pos, dr);
+		VEC_ADD(P1, pObj->m_Pos, dr);
 		FullMoveObject(pServerMgr, pObj, &P1, MO_DETACHSTANDING | MO_MOVESTANDINGONS);
 
 		// Remove it if it's outside.
-			if((pObj->m_Flags & FLAG_REMOVEIFOUTSIDE) && pServerMgr->m_pWorld &&
-				(pObj->m_Pos.x < pServerMgr->m_pWorld->m_pWorldBsp->m_PosMin.x ||
-				pObj->m_Pos.y < pServerMgr->m_pWorld->m_pWorldBsp->m_PosMin.y ||
-				pObj->m_Pos.z < pServerMgr->m_pWorld->m_pWorldBsp->m_PosMin.z ||
-				pObj->m_Pos.x > pServerMgr->m_pWorld->m_pWorldBsp->m_PosMax.x ||
-				pObj->m_Pos.y > pServerMgr->m_pWorld->m_pWorldBsp->m_PosMax.y ||
-				pObj->m_Pos.z > pServerMgr->m_pWorld->m_pWorldBsp->m_PosMax.z))
+		if((pObj->m_Flags & FLAG_REMOVEIFOUTSIDE) && pServerMgr->m_pWorld)
 		{
-			AddObjectToRemoveList(pServerMgr, pObj);
-			return;
+			pWorldBsp = pServerMgr->m_pWorld->m_pWorldBsp;
+			if(pObj->m_Pos.x < pWorldBsp->m_PosMin.x ||
+				pObj->m_Pos.y < pWorldBsp->m_PosMin.y ||
+				pObj->m_Pos.z < pWorldBsp->m_PosMin.z ||
+				pObj->m_Pos.x > pWorldBsp->m_PosMax.x ||
+				pObj->m_Pos.y > pWorldBsp->m_PosMax.y ||
+				pObj->m_Pos.z > pWorldBsp->m_PosMax.z)
+			{
+				AddObjectToRemoveList(pServerMgr, pObj);
+				return;
+			}
 		}
 
 		// If it's still in the world, set its change flags..
-			if(pObj->m_InternalFlags & IFLAG_INWORLD)
+		if(pObj->m_InternalFlags & IFLAG_INWORLD)
 		{
-				if(VEC_DISTSQR(pObj->m_Pos, P0) > 0.001f)
+			if(VEC_DISTSQR(pObj->m_Pos, P0) > 0.001f)
 				SetObjectChangeFlags(pServerMgr, pObj, CF_POSITION);
-			}
 		}
 	}
 }
@@ -248,6 +259,7 @@ BOOL GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *
 	MotionInfo *pInfo;
 	DLink *pCur, *pListHead;
 	InterLink *pLink;
+	DObject *pContainer;
 	BOOL bMoved;
 	int nActualContainers;
 
@@ -262,12 +274,12 @@ BOOL GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *
 	// If the object isn't a container but is in contact with containers, let them affect its physics.
 	if(pObj->m_ObjectType != OT_CONTAINER && pObj->sd->m_Links.m_pNext != &pObj->sd->m_Links)
 	{
-		nActualContainers = 0;
 		VEC_COPY(cPhysics.m_Acceleration, pObj->m_Acceleration);
 		VEC_COPY(cPhysics.m_Velocity, pObj->m_Velocity);
 		cPhysics.m_Flags = pObj->m_Flags;
 		cPhysics.m_hObject = (HOBJECT)pObj;
 
+		nActualContainers = 0;
 		pListHead = &pObj->sd->m_Links;
 		for(pCur=pListHead->m_pNext; pCur != pListHead; )
 		{
@@ -276,7 +288,8 @@ BOOL GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *
 
 			if(pLink->m_Type == LINKTYPE_CONTAINER && pLink->m_pOwner->m_ObjectType == OT_CONTAINER)
 			{
-				pLink->m_pOwner->sd->m_pClass->m_EngineMessageFn(pLink->m_pOwner->sd->m_pObject,
+				pContainer = pLink->m_pOwner;
+				pContainer->sd->m_pClass->m_EngineMessageFn(pContainer->sd->m_pObject,
 					MID_AFFECTPHYSICS, &cPhysics, 0.0f);
 				nActualContainers++;
 			}
@@ -337,6 +350,7 @@ DRESULT LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, 
 	D_WORD propLen, objDataLen;
 	DBYTE propCode;
 	char typeName[256], propName[256], propString[600];
+	CClassMgr *pClassMgr;
 	ClassDef *pClass;
 	LPBASECLASS pObject;
 	DObject *pObj;
@@ -344,6 +358,7 @@ DRESULT LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, 
 	PropEntry *pProp, *pNext;
 	DDWORD objStartPos, dwPropFlags;
 
+	pClassMgr = &pServerMgr->m_ClassMgr;
 	pStream->SeekTo(0);
 	*pStream >> dwDummy;
 	*pStream >> nObjectDataOffset;
@@ -356,7 +371,7 @@ DRESULT LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, 
 	for(i=0; i < nObjects; i++)
 	{
 		*pStream >> objDataLen;
-		pStream->GetPos(&objStartPos);
+		objStartPos = pStream->GetPos();
 
 		pStream->ReadString(typeName, sizeof(typeName));
 		if(pStream->ErrorStatus() != DE_OK)
@@ -366,7 +381,7 @@ DRESULT LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, 
 		}
 
 		// Get the class.
-		pClass = cb_FindClass(pServerMgr->m_ClassMgr.m_ClassModule, typeName);
+		pClass = cb_FindClass(pClassMgr->m_ClassModule, typeName);
 		if(pClass)
 		{
 			// If it's not supposed to be created at runtime, ignore it.
@@ -548,17 +563,22 @@ void sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPa
 
 void sm_SetObjectStateFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags)
 {
-	if(flags == (pObj->m_InternalFlags & IFLAG_INACTIVE_MASK))
-		return;
+	DDWORD oldFlags;
 
-	pObj->m_InternalFlags = (pObj->m_InternalFlags & ~IFLAG_INACTIVE_MASK) | flags;
+	ASSERT((flags & ~IFLAG_INACTIVE_MASK) == 0);
 
-	// Inactive objects live at the end of the list.
-	dl_RemoveAt(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode);
-	if(flags)
-		dl_AddTail(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode, pObj);
-	else
-		dl_AddHead(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode, pObj);
+	oldFlags = pObj->m_InternalFlags & IFLAG_INACTIVE_MASK;
+	if(flags != oldFlags)
+	{
+		pObj->m_InternalFlags = (pObj->m_InternalFlags & ~IFLAG_INACTIVE_MASK) | flags;
+
+		// Inactive objects live at the end of the list.
+		dl_RemoveAt(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode);
+		if(flags)
+			dl_AddTail(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode, pObj);
+		else
+			dl_AddHead(&g_pServerMgr->m_Objects, &pObj->sd->m_ListNode, pObj);
+	}
 }
 
 

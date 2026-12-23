@@ -75,10 +75,8 @@ void sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList,
 		pObj = (DObject*)pLink->m_hObject;
 
 		// Skip the always load objects.
-		if (cb_IsClassFlagSet(pServerMgr->m_ClassMgr.m_ClassModule, pObj->sd->m_pClass, CF_ALWAYSLOAD))
-			continue;
-
-		pObjects[nObjects++] = pObj;
+		if (!cb_IsClassFlagSet(pServerMgr->m_ClassMgr.m_ClassModule, pObj->sd->m_pClass, CF_ALWAYSLOAD))
+			pObjects[nObjects++] = pObj;
 	}
 
 	// Setup the serialize IDs.
@@ -779,6 +777,7 @@ DRESULT sm_RestoreAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream 
 	DDWORD nodeIndex;
 	DVector offset;
 	DRotation rotationOffset;
+	DObject *pChild;
 
 	STREAM_READ(count);
 	for (i=0; i < count; i++)
@@ -793,7 +792,8 @@ DRESULT sm_RestoreAttachments(CServerMgr *pServerMgr, DObject *pObject, DStream 
 			RETURN_ERROR(1, RestoreAttachments, LT_ERROR);
 		}
 
-		om_CreateAttachment(&pServerMgr->m_ObjectMgr, pObject, pObjects[serializeID]->m_ObjectID, nodeIndex,
+		pChild = pObjects[serializeID];
+		om_CreateAttachment(&pServerMgr->m_ObjectMgr, pObject, pChild->m_ObjectID, nodeIndex,
 			&offset, &rotationOffset, NULL);
 	}
 

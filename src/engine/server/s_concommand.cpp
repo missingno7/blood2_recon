@@ -60,10 +60,10 @@ void sc_Free(void *ptr)
 
 static void con_Portal(int argc, char *argv[])
 {
-	if (argc >= 2)
-	{
-		sm_SetPortalFlags(g_pServerMgr, argv[0], atoi(argv[1]));
-	}
+	if (argc < 2)
+		return;
+
+	sm_SetPortalFlags(g_pServerMgr, argv[0], atoi(argv[1]));
 }
 
 static void con_ShowUsedFiles(int argc, char *argv[])
@@ -152,7 +152,7 @@ static void con_ObjectInfo(int argc, char *argv[])
 	LTObject *pObj;
 	char classNames[500][50];
 	int classCounts[500], nActiveClassCounts[500], totalClassBytes[500];
-	int totalBytes, nClassNames, index, i;
+	int totalBytes, nClassNames, i, index;
 	DDWORD dwNumActiveObjects;
 
 	// Count them up.

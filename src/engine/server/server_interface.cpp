@@ -123,14 +123,14 @@ DRESULT MyServerInterface::GetVarValueFloat(HCONSOLEVAR hVar, float *val)
 {
     DECommandVar *pVar;
 
-    if(hVar && val)
+    if(!hVar || !val)
     {
-        pVar = (DECommandVar*)hVar;
+        RETURN_ERROR(1, ServerInterface::GetVarValueFloat, DE_INVALIDPARAMS);
+    }
+
+    pVar = (DECommandVar*)hVar;
     *val = pVar->floatVal;
     return LT_OK;
-}
-
-    RETURN_ERROR(1, ServerInterface::GetVarValueFloat, DE_INVALIDPARAMS);
     }
 
 
@@ -138,15 +138,15 @@ DRESULT MyServerInterface::GetVarValueString(HCONSOLEVAR hVar, char *pStr, DDWOR
 {
     DECommandVar *pVar;
 
-    if(hVar && pStr && maxLen)
+    if(!hVar || !pStr || !maxLen)
     {
-        pVar = (DECommandVar*)hVar;
-        strncpy(pStr, pVar->pStringVal, maxLen-1);
-        pStr[maxLen-1] = 0;
-    return LT_OK;
-}
+        RETURN_ERROR(1, ServerInterface::GetVarValueString, DE_INVALIDPARAMS);
+    }
 
-    RETURN_ERROR(1, ServerInterface::GetVarValueString, DE_INVALIDPARAMS);
+    pVar = (DECommandVar*)hVar;
+    strncpy(pStr, pVar->pStringVal, maxLen-1);
+    pStr[maxLen-1] = 0;
+    return LT_OK;
 }
 
 
@@ -157,10 +157,7 @@ DRESULT MyServerInterface::LoadConfigFile(char *pFilename)
         RETURN_ERROR(1, ServerInterface::LoadConfigFile, LT_NOTINITIALIZED);
     }
 
-    if(cc_RunConfigFile(&m_pServerMgr->m_ConsoleState, pFilename, 0, VARFLAG_SAVE))
-        return LT_OK;
-    else
-        return LT_ERROR;
+    return !cc_RunConfigFile(&m_pServerMgr->m_ConsoleState, pFilename, 0, VARFLAG_SAVE);
 }
 
 
@@ -171,10 +168,7 @@ DRESULT MyServerInterface::SaveConfigFile(char *pFilename)
         RETURN_ERROR(1, ServerInterface::SaveConfigFile, LT_NOTINITIALIZED);
     }
 
-    if(cc_SaveConfigFile(&m_pServerMgr->m_ConsoleState, pFilename))
-        return LT_OK;
-    else
-        return LT_ERROR;
+    return !cc_SaveConfigFile(&m_pServerMgr->m_ConsoleState, pFilename);
 }
 
 
@@ -253,10 +247,11 @@ DBOOL MyServerInterface::HostGame(NetHost* pHostInfo)
     if(!pHostInfo)
         return FALSE;
 
-    if(!m_pServerMgr->m_NetMgr.m_pMainDriver)
+    CBaseDriver *pDriver = m_pServerMgr->m_NetMgr.m_pMainDriver;
+    if(!pDriver)
         return FALSE;
 
-    if(m_pServerMgr->m_NetMgr.m_pMainDriver->HostSession(pHostInfo) != LT_OK)
+    if(pDriver->HostSession(pHostInfo) != LT_OK)
         return FALSE;
 
     return TRUE;
@@ -430,24 +425,24 @@ SI_CREATESTATUS CreateServer(int version, DGUID &appGuid, ServerInterface **ppSe
     }
 
     g_ServerInterface.m_pServerMgr = new CServerMgr;
-    if(g_ServerInterface.m_pServerMgr)
+    if(!g_ServerInterface.m_pServerMgr)
     {
-        if(g_ServerInterface.m_pServerMgr->Init())
-        {
-            g_ServerInterface.m_pServerMgr->m_NetMgr.m_guidApp = appGuid;
-            *ppServer = &g_ServerInterface;
-            return SI_OK;
-        }
-
-        if(g_ServerInterface.m_pServerMgr)
-            delete g_ServerInterface.m_pServerMgr;
-
-        g_ServerInterface.m_pServerMgr = NULL;
-    }
-
         dsi_Term();
         return SI_ERRORINITTING;
     }
+
+    if(g_ServerInterface.m_pServerMgr->Init())
+    {
+        g_ServerInterface.m_pServerMgr->m_NetMgr.m_guidApp = appGuid;
+        *ppServer = &g_ServerInterface;
+        return SI_OK;
+    }
+
+    delete g_ServerInterface.m_pServerMgr;
+    g_ServerInterface.m_pServerMgr = NULL;
+    dsi_Term();
+    return SI_ERRORINITTING;
+}
 
 
 void DeleteServer()

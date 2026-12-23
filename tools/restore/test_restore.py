@@ -38,5 +38,19 @@ class Confirmed(unittest.TestCase):
         self.assertEqual(self.decide([row], {'f': 'EXACT_MATCH'}), ([row], False))
 
 
+class SharedDifferently(unittest.TestCase):
+    """Two functions that divide by the same number share one constant; the original can have two."""
+    ONE, TWO = {('get', 4): 'x', ('get', 9): 'x', ('set', 4): 'x'}, {('get', 4): 'x', ('get', 9): 'x', ('set', 4): 'y'}
+
+    def test_a_merged_or_split_constant_is_seen(self):
+        self.assertEqual(R.shared_differently(self.ONE, self.TWO), {'get', 'set'})
+        self.assertEqual(R.shared_differently(self.TWO, self.ONE), {'get', 'set'})
+
+    def test_other_places_with_the_same_sharing_are_equal(self):
+        self.assertEqual(R.shared_differently(self.TWO, {k: v + '2' for k, v in self.TWO.items()}), set())
+
+    def test_uses_of_one_side_only_are_ignored(self):
+        self.assertEqual(R.shared_differently(self.TWO, {**self.TWO, ('new', 4): 'x'}), set())
+
 if __name__ == '__main__':
     unittest.main()

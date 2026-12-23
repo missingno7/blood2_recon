@@ -165,7 +165,9 @@ int ReallyClassifyPointsGeneric(ClassifyPoints *pClassify)
 
 	// Changed this so that if the min is zero, the points are flush, and it is
 	// considered to be on front side rather than backside...
-	return (pClassify->min < -0.001f && pClassify->max > -0.001f) ? Intersect : (int)(pClassify->min > -0.001f);
+	// Monolith's debug build converts the first test to an int as well.
+	return (int)(pClassify->min < -0.001f && pClassify->max > -0.001f) ? Intersect :
+		(pClassify->min > -0.001f ? FrontSide : BackSide);
 }
 
 int ClassifyPointsGeneric(ClassifyPoints *pClassify)
@@ -1095,7 +1097,7 @@ inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVect
 	DVector frictionZone;
 
 	// *pVelAdd = -N * (V * N)
-	vDotN = VEC_DOT(*pObjectVel, *pStopPlane);
+	vDotN = VEC_DOT(*pStopPlane, *pObjectVel);
 
 	if (vDotN < 0.0f)
 	{

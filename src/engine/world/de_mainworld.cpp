@@ -163,6 +163,7 @@ static void w_BuildSurfacePolyLists(WorldBsp *pBsp)
 {
 	DDWORD i;
 	WorldPoly *pPoly;
+	Surface_t *pSurface;
 
 	for (i=0; i < pBsp->m_nSurfaces; i++)
 		pBsp->m_Surfaces[i].m_iFirstPoly = 0xFFFF;
@@ -170,10 +171,11 @@ static void w_BuildSurfacePolyLists(WorldBsp *pBsp)
 	for (i=0; i < pBsp->m_nPolies; i++)
 	{
 		pPoly = pBsp->m_Polies[i];
-		if (pPoly->m_pSurface)
+		pSurface = pPoly->m_pSurface;
+		if (pSurface)
 		{
-			pPoly->m_iNextPoly = pPoly->m_pSurface->m_iFirstPoly;
-			pPoly->m_pSurface->m_iFirstPoly = (D_WORD)i;
+			pPoly->m_iNextPoly = pSurface->m_iFirstPoly;
+			pSurface->m_iFirstPoly = (D_WORD)i;
 		}
 	}
 }
@@ -248,12 +250,11 @@ static void w_DestroyWorldBsp(WorldBsp *pBsp)
 
 static SurfaceEffectReg* w_FindEffect(SurfaceEffectReg *pList, char *pName)
 {
-	SurfaceEffectReg *pCur;
-
-	for (pCur=pList; pCur; pCur=pCur->m_pNext)
+	while (pList)
 	{
-		if (du_UpperStrcmp(pCur->m_Name, pName))
-			return pCur;
+		if (du_UpperStrcmp(pList->m_Name, pName))
+			return pList;
+		pList = pList->m_pNext;
 	}
 
 	return NULL;
@@ -361,8 +362,8 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 		STREAM_READ(nBaseVerts);
 		STREAM_READ(nExtraVerts);
 		polyDataSize += WORLDPOLY_SIZE(nBaseVerts + nExtraVerts);
-		if (polyDataSize & 3)
-			polyDataSize += 4 - (polyDataSize & 3);
+		if (polyDataSize % 4)
+			polyDataSize += 4 - (polyDataSize % 4);
 	}
 	pStream->SeekTo(startPos);
 
@@ -409,8 +410,8 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 
 		totalVerts += nBaseVerts;
 		curNamePos += WORLDPOLY_SIZE(nBaseVerts + nExtraVerts);
-		if (curNamePos & 3)
-			curNamePos += 4 - (curNamePos & 3);
+		if (curNamePos % 4)
+			curNamePos += 4 - (curNamePos % 4);
 	}
 
 	// Leaves.
@@ -796,11 +797,10 @@ static void w_CreateLightTable(LightTable *pTable, WorldBsp *pBsp, DVector *pAmb
 
 static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, LightTable *pTable)
 	{
+	DVector pt, newColor;
 	int ranges[3][2];
 	int x, y, z, i;
-	DVector pt;
 	float radiusSqr, distSqr, scale;
-	DVector newColor;
 	DRGBColor color;
 	DDWORD *pData;
 
@@ -868,7 +868,7 @@ static void w_InitLightTableFromLightObjects(DStream *pStream, WorldBsp *pBsp, L
 	DBYTE propType;
 	char name[256];
 	char propData[100];
-	DVector pos, color;
+	DVector color, pos;
 	float radius;
 	BOOL bLightObjects;
 
@@ -992,15 +992,16 @@ static DDWORD w_CountFastNodes(Node *pNode)
 }
 
 
-static void w_SetupFastNodes(WorldBsp *pBsp)
+static void w_SetupFastNodes(WorldBsp *pWorldBsp)
 {
-	FastNode_t *pCurNode;
+	FastNode_t *pCur;
 
-	pBsp->m_nFastNodes = w_CountFastNodes(pBsp->m_RootNode);
-	pBsp->m_FastNodes = (FastNode_t*)dalloc(pBsp->m_nFastNodes * sizeof(FastNode_t));
+	pWorldBsp->m_nFastNodes = w_CountFastNodes(pWorldBsp->m_RootNode);
+	pWorldBsp->m_FastNodes = (FastNode_t*)dalloc(pWorldBsp->m_nFastNodes * sizeof(FastNode_t));
 
-	pCurNode = pBsp->m_FastNodes;
-	pBsp->m_FastRoot = w_FixNode(w_RecurseAndSetupFastNodes(pBsp->m_RootNode, &pCurNode, FASTNODE_OUT));
+	pCur = pWorldBsp->m_FastNodes;
+	pWorldBsp->m_FastRoot = w_FixNode(w_RecurseAndSetupFastNodes(pWorldBsp->m_RootNode, &pCur, FASTNODE_OUT));
+	ASSERT((pCur - pWorldBsp->m_FastNodes) == (int)pWorldBsp->m_nFastNodes);
 }
 
 
@@ -1021,8 +1022,9 @@ DRESULT w_LoadWorld(LoadWorldRequest_t *pRequest)
 	DRESULT dResult;
 	DDWORD version, objectDataPos, bspDataPos, infoLen, nextPos, curPos, nWorldModels, i;
 	DDWORD loadTicks, precalcTicks;
-	DVector ambient, adder;
+	DVector adder;
 	Counter counter;
+	DVector ambient;
 
 	pStream = pRequest->m_pFile;
 	*pRequest->m_ppWorld = NULL;
@@ -1362,6 +1364,7 @@ void w_TransformWorldModel(WorldModelInstance_t *pInst, DMatrix *pMat)
 	pData = pInst->m_pWorldData;
 	pSrc = pData->m_pOriginalBsp;
 	pDest = pData->m_pWorldBsp;
+	ASSERT(pSrc && pDest);
 	if (!pSrc || !pDest)
 		return;
 

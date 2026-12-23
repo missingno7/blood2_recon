@@ -57,10 +57,16 @@ DVector *BaseGetCenter(DObject *pObject) { return &pObject->m_Pos; }
 // Client.exe 0x418e0.
 float BaseGetRadius(DObject *) { return 1.0f; }
 
+inline ModelInstance *ToModel(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_MODEL);
+    return (ModelInstance *)pObject;
+}
+
 // Client.exe 0x418f0.
 void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ModelInstance *pInstance = (ModelInstance *)pObject;
+    ModelInstance *pInstance = ToModel(pObject);
     pInstance->m_LightDirection_OURS.x = 0.0f;
     pInstance->m_LightDirection_OURS.y = -0.707000017f;
     pInstance->m_LightDirection_OURS.z = 0.707000017f;
@@ -72,40 +78,64 @@ void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // Client.exe 0x41940.
 void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    if (((ModelInstance *)pObject)->m_HiddenNodes)
-        dfree(((ModelInstance *)pObject)->m_HiddenNodes);
+    ModelInstance *pInstance = ToModel(pObject);
+    if (pInstance->m_HiddenNodes)
+        dfree(pInstance->m_HiddenNodes);
     BaseTerm(pMgr, pObject);
 }
 
 float ModelGetRadius(DObject *pObject)
 {
     float scale = DMAX(pObject->m_Scale.x, DMAX(pObject->m_Scale.y, pObject->m_Scale.z));
-    Model_t *pModel = ((ModelInstance *)pObject)->m_AnimTracker.m_pModel;
+    Model_t *pModel = ToModel(pObject)->m_AnimTracker.m_pModel;
     return scale * pModel->m_Radius;
+}
+
+inline DBOOL HasWorldModel(DObject *pObject)
+{
+    return pObject->m_ObjectType == OT_WORLDMODEL || pObject->m_ObjectType == OT_CONTAINER;
+}
+
+inline WorldModelInstance_t *ToWorldModel(DObject *pObject)
+{
+    ASSERT(HasWorldModel(pObject));
+    return (WorldModelInstance_t *)pObject;
 }
 
 // Client.exe 0x419d0.
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ((WorldModelInstance_t *)pObject)->m_pWorldData = 0;
+    ToWorldModel(pObject)->m_pWorldData = 0;
+}
+
+inline ContainerInstance *ToContainer(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_CONTAINER);
+    return (ContainerInstance *)pObject;
 }
 
 // Client.exe 0x419e0.
 DVector *ContainerGetCenter(DObject *pObject)
 {
-    return &((ContainerInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
+    return &ToContainer(pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
 }
 
 // World models and containers share this radius callback. Client.exe 0x41a00.
 float WorldModelGetRadius(DObject *pObject)
 {
-    return ((WorldModelInstance_t *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
+    return ToWorldModel(pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
+}
+
+inline SpriteInstance *ToSprite(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_SPRITE);
+    return (SpriteInstance *)pObject;
 }
 
 // Client.exe 0x41a20.
 void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    SpriteInstance *pInstance = (SpriteInstance *)pObject;
+    SpriteInstance *pInstance = ToSprite(pObject);
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
     memset(&pInstance->m_SpriteTracker, 0, sizeof(pInstance->m_SpriteTracker));
     pInstance->m_ClipperPoly = INVALID_HPOLY;
@@ -120,19 +150,31 @@ float SpriteGetRadius(DObject *pObject)
     return baseMax * DMAX(pObject->m_Scale.x, pObject->m_Scale.y);
 }
 
+inline DynamicLight *ToDynamicLight(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_LIGHT);
+    return (DynamicLight *)pObject;
+}
+
 // Client.exe 0x41aa0.
 void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    ((DynamicLight *)pObject)->m_LightRadius = 100.0f;
+    ToDynamicLight(pObject)->m_LightRadius = 100.0f;
 }
 
 // Client.exe 0x41ab0.
-float LightGetRadius(DObject *pObject) { return ((DynamicLight *)pObject)->m_LightRadius; }
+float LightGetRadius(DObject *pObject) { return ToDynamicLight(pObject)->m_LightRadius; }
+
+inline CameraInstance *ToCamera(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_CAMERA);
+    return (CameraInstance *)pObject;
+}
 
 // Client.exe 0x41ac0.
 void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    CameraInstance *pCamera = (CameraInstance *)pObject;
+    CameraInstance *pCamera = ToCamera(pObject);
     pCamera->m_bFullScreen = TRUE;
     pCamera->m_xFov = pCamera->m_yFov = 1.57079637f;
     pCamera->m_LightAdd.x = 0.0f;
@@ -140,9 +182,15 @@ void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pCamera->m_LightAdd.z = 0.0f;
 }
 
+inline ParticleSystem *ToParticleSystem(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_PARTICLESYSTEM);
+    return (ParticleSystem *)pObject;
+}
+
 void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
-    ParticleSystem *pSystem = (ParticleSystem *)pObject;
+    ParticleSystem *pSystem = ToParticleSystem(pObject);
     pSystem->m_pCurTexture = 0;
     VEC_INIT(pSystem->m_MinPos);
     VEC_INIT(pSystem->m_MaxPos);
@@ -164,7 +212,7 @@ void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 
 void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    ParticleSystem *pSystem = (ParticleSystem *)pObject;
+    ParticleSystem *pSystem = ToParticleSystem(pObject);
     VEC_SET(pSystem->m_MinPos, 1e37f, 1e37f, 1e37f);
     VEC_SET(pSystem->m_MaxPos, -1e37f, -1e37f, -1e37f);
     pSystem->m_pCurTexture = 0;
@@ -181,15 +229,21 @@ void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 }
 
 // Client.exe 0x41c60.
-DVector *PSGetCenter(DObject *pObject) { return &((ParticleSystem *)pObject)->m_SystemCenter; }
+DVector *PSGetCenter(DObject *pObject) { return &ToParticleSystem(pObject)->m_SystemCenter; }
 
 // Client.exe 0x41c70.
-float PSGetRadius(DObject *pObject) { return ((ParticleSystem *)pObject)->m_SystemRadius; }
+float PSGetRadius(DObject *pObject) { return ToParticleSystem(pObject)->m_SystemRadius; }
+
+inline PolyGrid *ToPolyGrid(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_POLYGRID);
+    return (PolyGrid *)pObject;
+}
 
 // Client.exe 0x41c80.
 void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    PolyGrid *pGrid = (PolyGrid *)pObject;
+    PolyGrid *pGrid = ToPolyGrid(pObject);
     dl_TieOff(&pGrid->m_LeafLinks);
     pGrid->m_Data = 0;
     pGrid->m_Indices = 0;
@@ -205,8 +259,17 @@ void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // Client.exe 0x41ce0.
 void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    if (((PolyGrid *)pObject)->m_Data) { dfree(((PolyGrid *)pObject)->m_Data); ((PolyGrid *)pObject)->m_Data = 0; }
-    if (((PolyGrid *)pObject)->m_Indices) { dfree(((PolyGrid *)pObject)->m_Indices); ((PolyGrid *)pObject)->m_Indices = 0; }
+    PolyGrid *pGrid = ToPolyGrid(pObject);
+    if (pGrid->m_Data)
+    {
+        dfree(pGrid->m_Data);
+        pGrid->m_Data = 0;
+    }
+    if (pGrid->m_Indices)
+    {
+        dfree(pGrid->m_Indices);
+        pGrid->m_Indices = 0;
+    }
     BaseTerm(pMgr, pObject);
 }
 
@@ -214,17 +277,24 @@ void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 float PGGetRadius(DObject *pObject)
 {
     DVector vDims;
+    PolyGrid *pGrid = ToPolyGrid(pObject);
 
-    vDims.x = (float)(((PolyGrid *)pObject)->m_Width >> 1) * pObject->m_Scale.x;
-    vDims.y = pObject->m_Scale.y * 128.0f;
-    vDims.z = (float)(((PolyGrid *)pObject)->m_Height >> 1) * pObject->m_Scale.z;
+    vDims.x = (float)(pGrid->m_Width >> 1) * pGrid->m_Scale.x;
+    vDims.y = 128.0f * pGrid->m_Scale.y;
+    vDims.z = (float)(pGrid->m_Height >> 1) * pGrid->m_Scale.z;
     return VEC_MAG(vDims) + 1.0f;
+}
+
+inline LineSystem *ToLineSystem(DObject *pObject)
+{
+    ASSERT(pObject->m_ObjectType == OT_LINESYSTEM);
+    return (LineSystem *)pObject;
 }
 
 // Client.exe 0x41db0.
 void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
-    LineSystem *pSystem = (LineSystem *)pObject;
+    LineSystem *pSystem = ToLineSystem(pObject);
     pSystem->m_LineHead.m_pNext = pSystem->m_LineHead.m_pPrev = &pSystem->m_LineHead;
     pSystem->m_pLineBank = &pMgr->m_LineBank;
     pSystem->m_SystemRadius = 0.0f;
@@ -251,16 +321,17 @@ void LSTerm(ObjectMgr *pMgr, DObject *pObject)
 }
 
 // Client.exe 0x41e80.
-DVector *LSGetCenter(DObject *pObject) { return &((LineSystem *)pObject)->m_SystemCenter; }
+DVector *LSGetCenter(DObject *pObject) { return &ToLineSystem(pObject)->m_SystemCenter; }
 
 // Client.exe 0x41e90.
-float LSGetRadius(DObject *pObject) { return ((LineSystem *)pObject)->m_SystemRadius; }
+float LSGetRadius(DObject *pObject) { return ToLineSystem(pObject)->m_SystemRadius; }
 
 // Client.exe 0x41ea0.
 void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 {
-    ((ContainerInstance *)pObject)->m_pWorldData = 0;
-    ((ContainerInstance *)pObject)->m_ContainerCode = pStruct->m_ContainerCode;
+    ContainerInstance *pInstance = ToContainer(pObject);
+    pInstance->m_pWorldData = 0;
+    pInstance->m_ContainerCode = pStruct->m_ContainerCode;
 }
 
 
@@ -317,18 +388,16 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
         dl_InitList(&pMgr->m_ObjectLists[i]);
     }
 
-    DLink *pNode = &pMgr->m_InternalLink;
-    pNode->m_pData = pMgr;
-    dl_Insert(&g_ObjectMgrs, pNode);
+    pMgr->m_InternalLink.m_pData = pMgr;
+    dl_Insert(&g_ObjectMgrs, &pMgr->m_InternalLink);
     return DE_OK;
 }
 
 DRESULT om_Term(ObjectMgr *pMgr)
 {
-    StructBank *pBank = pMgr->m_ObjectBanks;
     for (int i = 0; i < NUM_OBJECTTYPES; ++i) {
-        sb_Term(pBank);
-        ++pBank;
+        ASSERT(pMgr->m_ObjectLists[i].m_Head.m_pNext == &pMgr->m_ObjectLists[i].m_Head);
+        sb_Term(&pMgr->m_ObjectBanks[i]);
 	}
     sb_Term(&pMgr->m_ParticleBank);
     sb_Term(&pMgr->m_LineBank);
@@ -512,13 +581,12 @@ D_WORD om_IncFrameCode(ObjectMgr *pMgr)
             ObjectMgr *pCurMgr = (ObjectMgr *)pMgrLink->m_pData;
             for (int type = 0; type < NUM_OBJECTTYPES; ++type)
             {
-                DList *pList = &pCurMgr->m_ObjectLists[type];
-                for (DLink *pObjectLink = pList->m_Head.m_pNext;
-                     pObjectLink != &pList->m_Head;
+                DLink *pHead = &pCurMgr->m_ObjectLists[type].m_Head;
+                for (DLink *pObjectLink = pHead->m_pNext;
+                     pObjectLink != pHead;
                      pObjectLink = pObjectLink->m_pNext)
                 {
-                    DObject *pObject = (DObject *)pObjectLink->m_pData;
-                    pObject->m_WTFrameCode = 0;
+                    ((DObject *)pObjectLink->m_pData)->m_WTFrameCode = 0;
                 }
             }
         }
@@ -532,8 +600,8 @@ void om_ClearSerializeIDs(ObjectMgr *pMgr)
 {
     for (int type = 0; type < NUM_OBJECTTYPES; ++type)
     {
-        DList *pList = &pMgr->m_ObjectLists[type];
-        for (DLink *pLink = pList->m_Head.m_pNext; pLink != &pList->m_Head; pLink = pLink->m_pNext)
+        DLink *pHead = &pMgr->m_ObjectLists[type].m_Head;
+        for (DLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
             ((DObject *)pLink->m_pData)->m_SerializeID = 0xFFFF;
     }
 }

@@ -55,10 +55,11 @@ void SMoveAbstract::MoveAttachments(MoveState *pState)
 {
 	Attachment *pAttachment;
 	DObject *pAttachedObj;
-	DVector newPos;
 	MoveState moveState;
+	DVector newPos;
 
-	for(pAttachment=pState->m_pObj->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)
+	pAttachment = pState->m_pObj->m_Attachments;
+	while(pAttachment)
 	{
 		pAttachedObj = sm_FindObject(m_pServerMgr, pAttachment->m_nChildID);
 		if(pAttachedObj)
@@ -67,6 +68,8 @@ void SMoveAbstract::MoveAttachments(MoveState *pState)
 			moveState.SetupBP(pState->m_pWorldBsp, pState->m_pAbstract, pAttachedObj);
 			MoveObject(&moveState, newPos, MO_DETACHSTANDING|MO_MOVESTANDINGONS|MO_TELEPORT);
 		}
+
+		pAttachment = pAttachment->m_pNext;
 	}
 }
 
@@ -105,9 +108,9 @@ void FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pP1, DDWORD 
 {
 	MoveState moveState;
 
-	if(pServerMgr->m_pWorld)
-	{
-		moveState.SetupBP(pServerMgr->m_pWorld->m_pWorldBsp, pServerMgr->m_pMoveAbstract, pObj);
-		MoveObject(&moveState, *pP1, flags);
-	}
+	if(!pServerMgr->m_pWorld)
+		return;
+
+	moveState.SetupBP(pServerMgr->m_pWorld->m_pWorldBsp, pServerMgr->m_pMoveAbstract, pObj);
+	MoveObject(&moveState, *pP1, flags);
 }

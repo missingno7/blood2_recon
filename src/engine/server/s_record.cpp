@@ -22,7 +22,7 @@
 #define CFLAG_VIRTUAL           (1<<6)  // (A) a client created by demo playback
 
 #define DEMO_MAXWORLDNAMELEN    250
-#define DEMO_MAXRECORDLEN       8
+#define DEMO_MAXRECORDLEN       8U
 
 extern ServerPacketHandlerFn g_ServerHandlers[256];             // S_Net.cpp
 Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id);   // OURS: name. Server.dll 0x1d3f3.
@@ -43,12 +43,12 @@ DRESULT sm_ReadDemoData(CServerMgr *pServerMgr, void *pData, int len)
 
 DRESULT sm_WriteDemoRecord(CServerMgr *pServerMgr, DBYTE type, void *pData, D_WORD len)
 {
-	if(pServerMgr->m_pDemoFile)
-	{
-		fwrite(&type, sizeof(type), 1, pServerMgr->m_pDemoFile);
-		fwrite(&len, sizeof(len), 1, pServerMgr->m_pDemoFile);
-		fwrite(pData, len, 1, pServerMgr->m_pDemoFile);
-	}
+	if(!pServerMgr->m_pDemoFile)
+		return DE_OK;
+
+	fwrite(&type, sizeof(type), 1, pServerMgr->m_pDemoFile);
+	fwrite(&len, sizeof(len), 1, pServerMgr->m_pDemoFile);
+	fwrite(pData, len, 1, pServerMgr->m_pDemoFile);
 
 	return DE_OK;
 }
@@ -56,12 +56,12 @@ DRESULT sm_WriteDemoRecord(CServerMgr *pServerMgr, DBYTE type, void *pData, D_WO
 
 DRESULT sm_StopDemoRecord(CServerMgr *pServerMgr)
 {
-	if(pServerMgr->m_pDemoFile)
-	{
-		sm_WriteDemoRecord(pServerMgr, DEMOREC_END, NULL, 0);
-		fclose(pServerMgr->m_pDemoFile);
-		pServerMgr->m_pDemoFile = NULL;
-	}
+	if(!pServerMgr->m_pDemoFile)
+		return DE_OK;
+
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_END, NULL, 0);
+	fclose(pServerMgr->m_pDemoFile);
+	pServerMgr->m_pDemoFile = NULL;
 
 	return DE_OK;
 }
@@ -71,11 +71,11 @@ DRESULT sm_DemoRecordClientEnter(CServerMgr *pServerMgr, Client *pClient)
 {
 	D_WORD id[1];
 
-	if(pServerMgr->m_pDemoFile)
-	{
-		id[0] = pClient->m_ClientID;
-		sm_WriteDemoRecord(pServerMgr, DEMOREC_CLIENTENTER, id, sizeof(id));
-	}
+	if(!pServerMgr->m_pDemoFile)
+		return DE_OK;
+
+	id[0] = pClient->m_ClientID;
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_CLIENTENTER, id, sizeof(id));
 
 	return DE_OK;
 }
@@ -85,11 +85,11 @@ DRESULT sm_DemoRecordClientExit(CServerMgr *pServerMgr, Client *pClient)
 {
 	D_WORD id[1];
 
-	if(pServerMgr->m_pDemoFile)
-	{
-		id[0] = pClient->m_ClientID;
-		sm_WriteDemoRecord(pServerMgr, DEMOREC_CLIENTEXIT, id, sizeof(id));
-	}
+	if(!pServerMgr->m_pDemoFile)
+		return DE_OK;
+
+	id[0] = pClient->m_ClientID;
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_CLIENTEXIT, id, sizeof(id));
 
 	return DE_OK;
 }
@@ -124,11 +124,11 @@ DRESULT sm_DemoRecordFrame(CServerMgr *pServerMgr, DDWORD frameTime)
 {
 	D_WORD data[1];
 
-	if(pServerMgr->m_pDemoFile)
-	{
-		data[0] = frameTime;
-		sm_WriteDemoRecord(pServerMgr, DEMOREC_FRAME, data, sizeof(data));
-	}
+	if(!pServerMgr->m_pDemoFile)
+		return DE_OK;
+
+	data[0] = frameTime;
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_FRAME, data, sizeof(data));
 
 	return DE_OK;
 }
@@ -208,13 +208,15 @@ DRESULT sm_StopDemoPlayback(CServerMgr *pServerMgr)
 	}
 
 	// Remove the clients the demo created.
-	for(pCur=pServerMgr->m_Clients.m_Head.m_pNext; pCur != &pServerMgr->m_Clients.m_Head; pCur=pNext)
+	pCur = pServerMgr->m_Clients.m_Head.m_pNext;
+	while(pCur != &pServerMgr->m_Clients.m_Head)
 	{
 		pNext = pCur->m_pNext;
 		pClient = (Client*)pCur->m_pData;
 
 		if(pClient->m_ClientFlags & CFLAG_VIRTUAL)
 			sm_RemoveClient(pServerMgr, pClient);
+		pCur = pNext;
 	}
 
 	sm_FreeDemoBuffer(pServerMgr);
@@ -222,25 +224,40 @@ DRESULT sm_StopDemoPlayback(CServerMgr *pServerMgr)
 }
 
 
+// OURS: name. Shogo has a call here too.
+static inline DDWORD DemoBytesRemaining(CServerMgr *pServerMgr)
+{
+	return pServerMgr->m_pDemoEnd - pServerMgr->m_pDemoPos;
+}
+
 // Reads the next record (frees the demo and returns 1 if it is broken).
 DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen)
 {
 	DBYTE type;
 	D_WORD len;
 
-	if(sm_ReadDemoData(pServerMgr, &type, sizeof(type)) == DE_OK &&
-		sm_ReadDemoData(pServerMgr, &len, sizeof(len)) == DE_OK &&
-		len <= DEMO_MAXRECORDLEN && type <= DEMOREC_END &&
-		(DDWORD)(pServerMgr->m_pDemoEnd - pServerMgr->m_pDemoPos) >= len &&
-		sm_ReadDemoData(pServerMgr, pData, len) == DE_OK)
+	if(sm_ReadDemoData(pServerMgr, &type, sizeof(type)) != DE_OK ||
+		sm_ReadDemoData(pServerMgr, &len, sizeof(len)) != DE_OK)
 	{
-		*pType = type;
-		*pLen = len;
-		return DE_OK;
+		sm_FreeDemoBuffer(pServerMgr);
+		return DE_ERROR;
 	}
 
-	sm_FreeDemoBuffer(pServerMgr);
-	return DE_ERROR;
+	if(len > DEMO_MAXRECORDLEN || type > DEMOREC_END || DemoBytesRemaining(pServerMgr) < len)
+	{
+		sm_FreeDemoBuffer(pServerMgr);
+		return DE_ERROR;
+	}
+
+	if(sm_ReadDemoData(pServerMgr, pData, len) != DE_OK)
+	{
+		sm_FreeDemoBuffer(pServerMgr);
+		return DE_ERROR;
+	}
+
+	*pType = type;
+	*pLen = len;
+	return DE_OK;
 }
 
 

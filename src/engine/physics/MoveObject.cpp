@@ -599,7 +599,7 @@ void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPo
 	pState->m_vDestPos = destPos;
 	pState->m_vDeltaPos = destPos - startPos;
 	pState->m_vMoveCenter = startPos + pState->m_vDeltaPos * 0.5f;
-	pState->m_fMoveRadius = VEC_MAG(pState->m_pObj->m_Dims) + (0.5f * VEC_MAG(pState->m_vDeltaPos));
+	pState->m_fMoveRadius = (0.5f * VEC_MAG(pState->m_vDeltaPos)) + VEC_MAG(pState->m_pObj->m_Dims);
 
 	GetMovementBox(&pState->m_vMoveMin, &pState->m_vMoveMax, &pState->m_vDeltaPos,
 		&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox);
@@ -1372,8 +1372,8 @@ DRESULT ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushOb
 // then centring it in that range.
 void GrowDim(MoveState *pState, int nDim, float &newDim)
 {
-	MoveState moveState;
 	DVector vNewPos, vTemp;
+	MoveState moveState;
 	float fDiff, fOldPos, fLow, fHigh, fHalfFreeRange;     // OURS: fHalfFreeRange. Shogo debug 0x38943 uses a separate local.
 	DObject *pObj;
 
@@ -1397,7 +1397,7 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 
 	// Move the object in positive dir...
 	VEC_COPY(vNewPos, pObj->m_Pos);
-	vNewPos[nDim] += fDiff * 2.0f;
+	vNewPos[nDim] += 2.0f * fDiff;
 	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
 
 	// Remember where we ended up
@@ -1409,27 +1409,27 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 		if(fOldPos - fDiff < fLow)
 		{
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fHalfFreeRange = (fHigh - fLow) * 0.5f;
+			fHalfFreeRange = (fHigh - fLow) / 2.0f;
 			vNewPos[nDim] -= fHalfFreeRange;
 		}
 		else
 		{
 			// Move it back down and see where it stops.
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			vNewPos[nDim] -= fDiff * 2.0f;
+			vNewPos[nDim] -= 2.0f * fDiff;
 			MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
 
 			VEC_COPY(vTemp, pObj->m_Pos);
 			fLow = vTemp[nDim];
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fHalfFreeRange = (fHigh - fLow) * 0.5f;
+			fHalfFreeRange = (fHigh - fLow) / 2.0f;
 			vNewPos[nDim] += fHalfFreeRange;
 		}
 	}
 	else
 	{
 		VEC_COPY(vNewPos, pObj->m_Pos);
-		fHalfFreeRange = (fHigh - fLow) * 0.5f;
+		fHalfFreeRange = (fHigh - fLow) / 2.0f;
 		vNewPos[nDim] -= fHalfFreeRange;
 	}
 
@@ -1459,7 +1459,7 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 
 	pState->SetupCall();
 
-	pObj = (WorldModelInstance_t*)pState->m_pObj;
+	pObj = ToWorldModel(pState->m_pObj);
 
 	// Build the rotation transformation for objects.
 
@@ -1667,9 +1667,9 @@ void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 
 		// Copy the list first: moving the objects relinks them.
 		nObjects = 0;
-		for(pCur=pNode->m_Objects[pState->m_bServer]; pCur != &pNode->m_Objects && nObjects < MAX_WM_OBJECTS;
-		pCur=(*pCur)[pState->m_bServer])
-	{
+		pCur = pNode->m_Objects[pState->m_bServer];
+		while(pCur != &pNode->m_Objects && nObjects < MAX_WM_OBJECTS)
+		{
 			pObj = (DObject*)pCur->m_pData;
 			if(IsServerObject(pObj) != pState->m_bServer)
 				break;
@@ -1679,6 +1679,8 @@ void RecurseAndCollideWorldModel(MoveState *pState, FastNode_t *pNode)
 				objList[nObjects] = pObj;
 				nObjects++;
 			}
+
+			pCur = (*pCur)[pState->m_bServer];
 		}
 
 		for(i=0; i < nObjects; i += 1)

@@ -223,11 +223,13 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 			}
 		else if(pObj->m_ObjectType == OT_MODEL)
 		{
+			ASSERT(pObj->sd->m_pFile);
 			pPacket->WriteWord((D_WORD)pObj->sd->m_pFile->m_FileID);
 			pPacket->WriteWord(pObj->sd->m_pSkin ? (D_WORD)pObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
 		}
 		else if(pObj->m_ObjectType == OT_SPRITE)
 		{
+			ASSERT(pObj->sd->m_pFile);
 			pPacket->WriteWord((D_WORD)pObj->sd->m_pFile->m_FileID);
 			}
 		}
@@ -464,7 +466,7 @@ void SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket)
 // Creates an event of the specified type and adds it to the client's structures.
 CServerEvent* CreateServerEvent(CServerMgr *pServerMgr, int type)
 {
-	CServerEvent *pRet;
+	CServerEvent *pRet = NULL;
     DLink *pCur, *pListHead;
 	Client *pClient;
 	ClientStructNode *pNode;
@@ -502,6 +504,9 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
 	FileIDInfo *pFileIDInfo, fileIDInfoCurrent;
 	D_WORD wFlags;
 	DDWORD nOuter, nInner, dwOffsetTime;
+
+	ASSERT(pPacket);
+	ASSERT(g_pServerMgr->m_pWorld);
 
 	if(!pPacket || !g_pServerMgr->m_pWorld)
 		return;
@@ -632,7 +637,11 @@ void GetSoundFileIDInfoFlags(FileIDInfo *pFileIDInfo, FileIDInfo *pCurrent)
 void WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient, CPacket *pPacket)
 {
     if(pEvent->m_EventType == EVENT_PLAYSOUND)
-		FillInPlaysoundMessage(pEvent, pClient, pPacket);
+        FillInPlaysoundMessage(pEvent, pClient, pPacket);
+    else
+    {
+        ASSERT(FALSE);
+    }
 }
 
 
@@ -644,6 +653,11 @@ void FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPac
 	D_WORD wFlags;
 	DDWORD nOuter, nInner;
 	BOOL bLocalOverride;
+
+	ASSERT(pEvent);
+	ASSERT(pPacket);
+	ASSERT(pEvent->m_pUsedFile);
+	ASSERT(g_pServerMgr->m_pWorld);
 
 	if(!pEvent || !pPacket || !pEvent->m_pUsedFile || !g_pServerMgr->m_pWorld)
 		return;
@@ -823,18 +837,16 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
         // Pull the sound track info out of the message...
         objectID = pPacket->ReadWord();
 		pRecord = sm_FindRecord(pServerMgr, objectID);
-        if(!pRecord || pRecord->m_nRecordType != RECORDTYPE_SOUND)
-			continue;
-
-		pSoundTrack = (CSoundTrack*)pRecord->m_pRecordData;
-        if(!pSoundTrack)
-            continue;
-
-        // Skip it if the sound isn't done yet
-        if(pClient->m_ObjInfos[objectID].m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE)
-			continue;
-
-		pSoundTrack->Release(&pClient->m_ObjInfos[objectID].m_nSoundFlags);
+        if(pRecord && pRecord->m_nRecordType == RECORDTYPE_SOUND)
+        {
+            pSoundTrack = (CSoundTrack*)pRecord->m_pRecordData;
+            if(pSoundTrack)
+            {
+                // Skip it if the sound isn't done yet
+                if(!(pClient->m_ObjInfos[objectID].m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE))
+                    pSoundTrack->Release(&pClient->m_ObjInfos[objectID].m_nSoundFlags);
+            }
+        }
 	}
 
     return DE_OK;

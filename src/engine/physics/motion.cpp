@@ -39,20 +39,16 @@ BOOL CalcMotion(MotionInfo *pInfo)
     float fExp;
     float timeIntegral;
     float velocityMagSqr, accelMagSqr;
-    BOOL bFriction;
+    BOOL bFriction = FALSE;
     DObject *pObj = pInfo->m_pObj;
 #define v (*pInfo->m_pVelocity)
 #define a (*pInfo->m_pAcceleration)
 #define dr (pInfo->m_Offset)
-// OURS: alias for the two displacement terms.
-    const float &dt = pInfo->m_dt;
 
-    bFriction = FALSE;
     timeIntegral = pInfo->m_dt * pInfo->m_dt * 0.5f;
-    accelDelta.Init();
+    VEC_SET(accelDelta, 0.0f, 0.0f, 0.0f);
     velocityMagSqr = v.MagSqr();
     accelMagSqr = a.MagSqr();
-    n = NULL;
     if(velocityMagSqr < 0.1f)
     {
         VEC_INIT(v);
@@ -177,7 +173,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 		vel = vTemp2 + vTemp;
 
 		// Position delta...
-		dr = vTemp * dt;
+		dr = vTemp * pInfo->m_dt;
 		vTemp = v * pObj->m_FrictionCoefficient;
 		vTemp -= a;
 		vTemp *= ((1.0f - fExp) / pObj->m_FrictionCoefficient / pObj->m_FrictionCoefficient);
@@ -193,7 +189,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 		velocityDelta = a * pInfo->m_dt;
 
 		// Position delta...
-		dr = v * dt;
+		dr = v * pInfo->m_dt;
 
 		vTemp = a * (timeIntegral * 0.5f);
 		dr += vTemp;

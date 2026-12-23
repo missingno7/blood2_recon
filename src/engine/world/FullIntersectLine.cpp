@@ -31,9 +31,10 @@ inline BOOL IsServerObject(DObject *pObj)
     return pObj->sd != NULL;
 }
 
-inline WorldModelInstance_t* ToWorldModel(DObject *pObj)
+inline WorldModelInstance_t* ToWorldModel(DObject *pObject)
 {
-    return (WorldModelInstance_t*)pObj;
+    ASSERT(HasWorldModel(pObject));
+    return (WorldModelInstance_t*)pObject;
 }
 
 
@@ -182,7 +183,7 @@ inline BOOL i_BoundingBoxTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
 inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
 {
     float t;
-    DVector vecTo, closest;
+    DVector closest, vecTo;
 
     // Find the closest point to the line.
     // Here's the equation for t:
@@ -222,43 +223,42 @@ inline void i_HandlePossibleIntersection(DVector *pPoint1, DVector *pPoint2, DOb
             !g_pCurQuery->m_FilterFn((HOBJECT)pServerObj, g_pCurQuery->m_pUserData))
         {
             // They said to ignore it..
+            return;
         }
-        else
-		{
-            // Bounding box test...
-            if (i_BoundingBoxTest(pPoint1, pPoint2, pServerObj, &testPt, &testPlane))
-			{
+
+        // Bounding box test...
+        if (i_BoundingBoxTest(pPoint1, pPoint2, pServerObj, &testPt, &testPlane))
+        {
             // If it's a WorldModel, add it to the list to be tested later.
             // You can't treat it like a solid box here because a ray could go
             // right through all its geometry.
             if (HasWorldModel(pServerObj))
-			{
-                    pLink = g_DLinkBank.Allocate();
-                    pLink->m_pData = pServerObj;
-                    pLink->m_pNext = g_pPostWorldModelTests;
-                    g_pPostWorldModelTests = pLink;
+            {
+                pLink = g_DLinkBank.Allocate();
+                pLink->m_pData = pServerObj;
+                pLink->m_pNext = g_pPostWorldModelTests;
+                g_pPostWorldModelTests = pLink;
             }
             else
-			{
-                    // Is this intersection closer than the current best?
-                    distToIntersectionSqr = VEC_DISTSQR(testPt, g_pCurQuery->m_From);
+            {
+                // Is this intersection closer than the current best?
+                distToIntersectionSqr = VEC_DISTSQR(testPt, g_pCurQuery->m_From);
 
-                    if (g_pObjectIntersection)
-				{
-                        if (distToIntersectionSqr < g_ObjectIntersectionBestDistSqr)
-						{
-                            USE_THIS_OBJECT(pServerObj, distToIntersectionSqr, testPlane, testPt, INVALID_HPOLY);
-                        }
-                    }
-                    else
-					{
+                if (g_pObjectIntersection)
+                {
+                    if (distToIntersectionSqr < g_ObjectIntersectionBestDistSqr)
+                    {
                         USE_THIS_OBJECT(pServerObj, distToIntersectionSqr, testPlane, testPt, INVALID_HPOLY);
                     }
-                    }
+                }
+                else
+                {
+                    USE_THIS_OBJECT(pServerObj, distToIntersectionSqr, testPlane, testPt, INVALID_HPOLY);
                 }
             }
         }
     }
+}
 
 
 // Test the objects in the node's FastNode (server objects are at the head of the list).
@@ -323,6 +323,7 @@ static void i_FindIntersectionsHPoly(WorldBsp *pWorldBsp, Node **pNodeIntersecti
 
     if (IntersectLineNode(pWorldBsp->m_RootNode, &req))
 	{
+        ASSERT(req.m_pNodeHit);
         *hWorldPoly = ((DDWORD)pWorldBsp->m_Index << 16) | (req.m_pNodeHit - pWorldBsp->m_Nodes);
         *pNodeIntersectionPtr = req.m_pNodeHit;
         *pDistSqrPtr = VEC_DISTSQR(g_pCurQuery->m_From, *req.m_pIPos);
@@ -357,7 +358,7 @@ static void i_FindIntersections(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr
 inline void i_TestWorldModels()
 {
     DLink *pCur;
-    DObject *pObj;
+    DObject *pServerObj;
     WorldModelInstance_t *pInstance;
     Node *pNodeIntersection;
     DVector intersectionPt;
@@ -370,14 +371,15 @@ inline void i_TestWorldModels()
     pCur = g_pPostWorldModelTests;
     while (pCur)
 	{
-        pObj = (DObject*)pCur->m_pData;
-        pInstance = ToWorldModel(pObj);
+        pServerObj = (DObject*)pCur->m_pData;
+        ASSERT(HasWorldModel(pServerObj));
+        pInstance = ToWorldModel(pServerObj);
 
         // Pre-rotate the endpoints for the worldmodel.
         MatVMul_H(&points[0], &pInstance->m_BackTransform, &g_pCurQuery->m_From);
         MatVMul_H(&points[1], &pInstance->m_BackTransform, &g_pCurQuery->m_To);
 
-        g_FindIntersectionsFn(ToWorldModel(pObj)->m_pWorldData->m_pOriginalBsp,
+        g_FindIntersectionsFn(ToWorldModel(pServerObj)->m_pWorldData->m_pOriginalBsp,
         &pNodeIntersection, &intersectionPt, &distToIntersectionSqr, &hWorldPoly,
             &points[0], &points[1], TRUE);
 
@@ -394,7 +396,7 @@ inline void i_TestWorldModels()
                     MatVMul_3x3(&tempPlane.m_Normal, &pInstance->m_Transform, &pNodeIntersection->m_pPlane->m_Normal);
                     tempPlane.m_Dist = VEC_DOT(tempPlane.m_Normal, planePt);
 
-        USE_THIS_OBJECT(pObj, distToIntersectionSqr, tempPlane, intersectionPt, hWorldPoly);
+        USE_THIS_OBJECT(pServerObj, distToIntersectionSqr, tempPlane, intersectionPt, hWorldPoly);
                 }
             }
             else
@@ -403,7 +405,7 @@ inline void i_TestWorldModels()
                 MatVMul_3x3(&tempPlane.m_Normal, &pInstance->m_Transform, &pNodeIntersection->m_pPlane->m_Normal);
                 tempPlane.m_Dist = VEC_DOT(tempPlane.m_Normal, planePt);
 
-        USE_THIS_OBJECT(pObj, distToIntersectionSqr, tempPlane, intersectionPt, hWorldPoly);
+        USE_THIS_OBJECT(pServerObj, distToIntersectionSqr, tempPlane, intersectionPt, hWorldPoly);
             }
         }
 
@@ -482,17 +484,15 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
     g_IntersectTicks += cnt_EndCounter(&counter);
 
     // Use the world if it's closer.
-        if (g_pWorldIntersection)
-		{
-        if (!g_pObjectIntersection || g_WorldIntersectionDistSqr < g_ObjectIntersectionBestDistSqr)
-        {
-            VEC_COPY(pInfo->m_Point, g_WorldIntersectionPos);
-            PLANE_COPY(pInfo->m_Plane, *g_pWorldIntersection->m_pPlane);
-            pInfo->m_hObject = pWorldBsp->m_WorldObjects[bServer];
-            pInfo->m_SurfaceFlags = g_pWorldIntersection->m_Flags;
-            pInfo->m_hPoly = worldHPoly;
-            return TRUE;
-        }
+    if (g_pWorldIntersection &&
+        (!g_pObjectIntersection || g_WorldIntersectionDistSqr < g_ObjectIntersectionBestDistSqr))
+    {
+        VEC_COPY(pInfo->m_Point, g_WorldIntersectionPos);
+        PLANE_COPY(pInfo->m_Plane, *g_pWorldIntersection->m_pPlane);
+        pInfo->m_hObject = pWorldBsp->m_WorldObjects[bServer];
+        pInfo->m_SurfaceFlags = g_pWorldIntersection->m_Flags;
+        pInfo->m_hPoly = worldHPoly;
+        return TRUE;
     }
 
     // If an object was hit, use it!
@@ -504,11 +504,9 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
             pInfo->m_SurfaceFlags = 0;
         pInfo->m_hPoly = g_hWorldPoly;
         return TRUE;
-        }
-        else
-		{
-        return FALSE;
     }
-        }
+
+    return FALSE;
+}
 
 

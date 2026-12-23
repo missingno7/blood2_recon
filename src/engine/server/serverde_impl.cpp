@@ -284,7 +284,6 @@ typedef struct PropEntry_t
 #define IFLAG_INACTIVE_TOUCH	(1<<4)
 #define IFLAG_INACTIVE_MASK     (IFLAG_INACTIVE|IFLAG_INACTIVE_TOUCH|IFLAG_AUTODEACTIVATED)
 
-#define CFLAG_CLIENTINFOMASK    (CIF_FULLRES|CIF_SENDCOBJROTATION|CIF_FORCENEXTUPDATE)
 #define CFLAG_VIRTUAL				(1<<6)
 
 
@@ -680,10 +679,10 @@ DRESULT Eng_SPhysicsLT::SetVelocity(HOBJECT hObj, DVector *pVel)
 
 DRESULT Eng_SPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)
 {
-    DObject *pObj = hObj;
-    if(!pObj)
+    if(!hObj)
         RETURN_ERROR(1, ServerDE::SetAcceleration, DE_INVALIDPARAMS);
 
+    DObject *pObj = hObj;
     if(VEC_DISTSQR(pObj->m_Acceleration, *pAccel) < 0.001f)
 		return LT_OK;
 
@@ -694,22 +693,22 @@ DRESULT Eng_SPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)
 
 DRESULT Eng_SPhysicsLT::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
 {
-    DObject *pObj = hObj;
-    if(!pObj)
+    if(!hObj)
         RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);
 
+    DObject *pObj = hObj;
     FullMoveObject(m_pServerMgr, pObj, pPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
     return LT_OK;
 }
 
 DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)
 {
-    DObject *pObj = hObj;
-    MoveState moveState;
     DVector newDims;
+    MoveState moveState;
 
     newDims = *pNewDims;
-    if(!pObj || !pNewDims)
+    DObject *pObj = hObj;
+    if(!hObj || !pNewDims)
         RETURN_ERROR(2, SPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);
 
     if(pNewDims->x > g_DebugMaxDims || pNewDims->y > g_DebugMaxDims || pNewDims->z > g_DebugMaxDims)
@@ -723,7 +722,7 @@ DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD fl
         return DE_INVALIDPARAMS;
 
     moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, pObj);
-    if(ChangeObjectDimensions(&moveState, newDims, flags & SETDIMS_PUSHOBJECTS, TRUE))
+    if(ChangeObjectDimensions(&moveState, newDims, (flags & SETDIMS_PUSHOBJECTS) != 0, TRUE))
         return LT_OK;
 
     *pNewDims = newDims;
@@ -1004,10 +1003,10 @@ static DRESULT si_GetStaticObject(HCLASS hClass, HOBJECT *obj)
     CClassData *pClassData;
 
     *obj = NULL;
-    pClassData = (CClassData*)hClass;
-    if(!pClassData)
+    if(!hClass)
         RETURN_ERROR(1, ServerDE::GetStaticObject, DE_INVALIDPARAMS);
 
+    pClassData = (CClassData*)hClass;
     if(pClassData->m_pStaticObject)
 	{
 		*obj = pClassData->m_pStaticObject;
@@ -1077,9 +1076,8 @@ static DBOOL si_CastRay(IntersectQuery *pQuery, IntersectInfo *pInfo)
         return FALSE;
 
     scale = 10000.0f / mag;
-    pQuery->m_To.x = pQuery->m_From.x + pQuery->m_Direction.x * scale;
-    pQuery->m_To.y = pQuery->m_From.y + pQuery->m_Direction.y * scale;
-    pQuery->m_To.z = pQuery->m_From.z + pQuery->m_Direction.z * scale;
+    VEC_MULSCALAR(pQuery->m_To, pQuery->m_Direction, scale);
+    VEC_ADD(pQuery->m_To, pQuery->m_To, pQuery->m_From);
 	return ServerIntersectSegment(pQuery, pInfo);
 }
 
@@ -1305,9 +1303,9 @@ static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius
     g_pSphereTouchList->m_nInList = 0;
     g_pSphereTouchList->m_pFirstLink = NULL;
 
-    g_SphereTouchRadiusSqr = radius * radius;
     g_pSphereTouchPos = pPosition;
     g_SphereTouchRadius = radius;
+    g_SphereTouchRadiusSqr = radius * radius;
     g_SphereTouchRadiusTimes2 = radius + radius;
 
     cnt_StartCounter(&cnt);
@@ -1408,10 +1406,12 @@ static PropEntry* _FindProp(char *pName)
 {
 	PropEntry *pCur;
 
-    for(pCur=(PropEntry*)g_pServerMgr->m_pCurProps; pCur; pCur=pCur->m_pNext)
+    pCur = (PropEntry*)g_pServerMgr->m_pCurProps;
+    while(pCur)
 	{
         if(strcmp(pCur->m_Name, pName) == 0)
 			return pCur;
+        pCur = pCur->m_pNext;
 	}
 
     return NULL;
@@ -1434,13 +1434,11 @@ static DRESULT si_GetPropVector(char *pPropName, DVector *pRet)
 static DRESULT si_GetPropReal(char *pPropName, float *pRet)
 {
     PropEntry *pEntry;
-    float *pValue;
 
     pEntry = _FindProp(pPropName);
     if(pEntry && pEntry->m_Type == PT_REAL)
 	{
-        pValue = &PROP_FLOAT(pEntry);
-        *pRet = *pValue;
+        *pRet = *(float*)pEntry->m_String;
 		return LT_OK;
 	}
 
@@ -1530,72 +1528,74 @@ static DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp)
     DRotation rot;
 
     pEntry = _FindProp(pPropName);
-    if(!pEntry)
-        return DE_NOTFOUND;
+    if(pEntry)
+    {
+        VEC_INIT(pProp->m_Vec);
+        ROT_INIT(pProp->m_Rotation);
+        pProp->m_String[0] = 0;
+        pProp->m_Long = 0;
+        pProp->m_Float = 0.0f;
+        pProp->m_Bool = FALSE;
 
-    VEC_INIT(pProp->m_Vec);
-    ROT_INIT(pProp->m_Rotation);
-    pProp->m_String[0] = 0;
-    pProp->m_Long = 0;
-    pProp->m_Float = 0.0f;
-    pProp->m_Bool = FALSE;
+        switch(pEntry->m_Type)
+        {
+            case PT_STRING:
+            {
+                _SetNumProp(pProp, (float)atof(pEntry->m_String));
+                sscanf(pEntry->m_String, "%f %f %f", &pProp->m_Vec.x, &pProp->m_Vec.y, &pProp->m_Vec.z);
+                if(du_UpperStrcmp(pEntry->m_String, "true"))
+                    _SetNumProp(pProp, 1.0f);
+                else if(du_UpperStrcmp(pEntry->m_String, "false"))
+                    _SetNumProp(pProp, 0.0f);
 
-    switch(pEntry->m_Type)
-	{
-		case PT_STRING:
-		{
-            _SetNumProp(pProp, (float)atof(pEntry->m_String));
-            sscanf(pEntry->m_String, "%f %f %f", &pProp->m_Vec.x, &pProp->m_Vec.y, &pProp->m_Vec.z);
-            if(du_UpperStrcmp(pEntry->m_String, "true"))
-                _SetNumProp(pProp, 1.0f);
-            else if(du_UpperStrcmp(pEntry->m_String, "false"))
-                _SetNumProp(pProp, 0.0f);
+                strncpy(pProp->m_String, pEntry->m_String, MAX_GP_STRING_LEN);
+            }
+            break;
 
-            strncpy(pProp->m_String, pEntry->m_String, MAX_GP_STRING_LEN);
-		}
-        break;
+            case PT_VECTOR:
+            case PT_COLOR:
+            {
+                pVec = (DVector*)&PROP_VEC(pEntry);
+                sprintf(pProp->m_String, "%f %f %f", pVec->x, pVec->y, pVec->z);
+                pProp->m_Vec = *pVec;
+                pProp->m_Color = *pVec;
+            }
+            break;
 
-		case PT_VECTOR:
-		case PT_COLOR:
-		{
-            pVec = (DVector*)&PROP_VEC(pEntry);
-            sprintf(pProp->m_String, "%f %f %f", pVec->x, pVec->y, pVec->z);
-            pProp->m_Vec = *pVec;
-            pProp->m_Color = *pVec;
-		}
-        break;
-
-		case PT_REAL:
-		case PT_FLAGS:
-		case PT_LONGINT:
-		{
+            case PT_REAL:
+            case PT_FLAGS:
+            case PT_LONGINT:
+            {
 // OURS: keep the direct float read for the Client.exe build to match.
-            _SetNumProp(pProp, *(float*)pEntry->m_String);
-        }
-        break;
+                _SetNumProp(pProp, *(float*)pEntry->m_String);
+            }
+            break;
 
-        case PT_BOOL:
-        {
-            _SetNumProp(pProp, (float)PROP_BOOL(pEntry));
-        }
-        break;
+            case PT_BOOL:
+            {
+                _SetNumProp(pProp, (float)PROP_BOOL(pEntry));
+            }
+            break;
 
-        case PT_ROTATION:
-        {
-            ROT_COPY(rot, *(DRotation*)pEntry->m_String);
-            VEC_COPY(pProp->m_Vec, rot.m_Vec);
-            ic_SetupEuler(&pProp->m_Rotation, pProp->m_Vec.x, pProp->m_Vec.y, pProp->m_Vec.z);
-        }
-        break;
+            case PT_ROTATION:
+            {
+                ROT_COPY(rot, *(DRotation*)pEntry->m_String);
+                VEC_COPY(pProp->m_Vec, rot.m_Vec);
+                ic_SetupEuler(&pProp->m_Rotation, pProp->m_Vec.x, pProp->m_Vec.y, pProp->m_Vec.z);
+            }
+            break;
 
-        default:
-        {
-            return DE_NOTFOUND;
+            default:
+            {
+                return DE_NOTFOUND;
+            }
         }
+
+        return LT_OK;
     }
 
-			return LT_OK;
-		}
+    return DE_NOTFOUND;
+}
 
 static void _SetNumProp(GenericProp *pProp, float val)
 		{
@@ -1950,15 +1950,13 @@ static DRESULT si_DetachClient(HCLIENT hClient)
 
 static HCLIENT si_GetNextClient(HCLIENT hPrev)
 {
-    DLink *pLink;
-
     if(hPrev)
     {
-        pLink = ((Client*)hPrev)->m_Link.m_pNext;
-        if(pLink == &g_pServerMgr->m_Clients.m_Head)
+        Client *pClient = (Client*)hPrev;
+        if(pClient->m_Link.m_pNext == &g_pServerMgr->m_Clients.m_Head)
             return NULL;
 
-        return (HCLIENT)pLink->m_pData;
+        return (HCLIENT)pClient->m_Link.m_pNext->m_pData;
 	}
 	else
 	{
@@ -1976,11 +1974,10 @@ static HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef)
     ClientRef *pRef = (ClientRef*)hRef;
 
     pLink = pRef ? &pRef->m_Link : &pList->m_Head;
-    pLink = pLink->m_pNext;
-    if(pLink == &pList->m_Head)
+    if(pLink->m_pNext == &pList->m_Head)
         return NULL;
 
-    return (HCLIENTREF)pLink->m_pData;
+    return (HCLIENTREF)pLink->m_pNext->m_pData;
 	}
 
 // Maps the internal local-client flag to CIF_LOCAL (Server.dll 0x242be, Client.exe 0x51f10).
@@ -2015,7 +2012,8 @@ static HOBJECT si_GetClientRefObject(HCLIENTREF hClient)
         return NULL;
 
     ClientRef *pRef = (ClientRef*)hClient;
-    return sm_FindObject(g_pServerMgr, pRef->m_ObjectID);
+    DObject *pObj = sm_FindObject(g_pServerMgr, pRef->m_ObjectID);
+    return pObj;
 }
 
 static DDWORD si_GetClientID(HCLIENT hClient)
@@ -2039,11 +2037,13 @@ static void si_SetClientInfoFlags(HCLIENT hClient, DDWORD dwClientFlags)
 {
     Client *pClient;
 
-    pClient = (Client*)hClient;
-    if(!pClient)
+    if(!hClient)
 		return;
 
-    pClient->m_ClientFlags &= ~CFLAG_CLIENTINFOMASK;
+    pClient = (Client*)hClient;
+    pClient->m_ClientFlags &= ~CIF_FULLRES;
+    pClient->m_ClientFlags &= ~CIF_SENDCOBJROTATION;
+    pClient->m_ClientFlags &= ~CIF_FORCENEXTUPDATE;
     if(dwClientFlags & CIF_FULLRES)
         pClient->m_ClientFlags |= CIF_FULLRES;
 
@@ -2059,10 +2059,10 @@ static DDWORD si_GetClientInfoFlags(HCLIENT hClient)
     Client *pClient;
     DDWORD flags;
 
-    pClient = (Client*)hClient;
-    if(!pClient)
+    if(!hClient)
         return 0;
 
+    pClient = (Client*)hClient;
     flags = 0;
     if(pClient->m_ClientFlags & CFLAG_LOCAL)
         flags |= CIF_LOCAL;
@@ -2098,8 +2098,10 @@ static void* si_GetClientUserData(HCLIENT hClient)
 
 static void si_KickClient(HCLIENT hClient)
 {
-    if(hClient)
-        sm_RemoveClient(g_pServerMgr, (Client*)hClient);
+    if(!hClient)
+        return;
+
+    sm_RemoveClient(g_pServerMgr, (Client*)hClient);
 }
 
 static DRESULT si_SetClientViewPos(HCLIENT hClient, DVector *pPos)
@@ -2146,8 +2148,11 @@ static DBOOL si_IsCommandOn(HCLIENT hClient, int command)
 {
     Client *pClient;
 
+    if(!hClient)
+        return FALSE;
+
     pClient = (Client*)hClient;
-    if(pClient && command < 255)
+    if(command < 255)
 	return pClient->m_Commands[pClient->m_iCurCommands][command];
 
     return FALSE;
@@ -2194,14 +2199,14 @@ static DRESULT si_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration)
     float duration;
 
 	pSoundTrack = (CSoundTrack*)hSound;
-    if(pSoundTrack && pSoundTrack->IsTrackTime())
-{
-        duration = pSoundTrack->m_fDuration;
-        *fDuration = duration;
-	return LT_OK;
-}
+    if(!pSoundTrack || !pSoundTrack->IsTrackTime())
+    {
+        RETURN_ERROR(1, ServerDE::GetSoundDuration, DE_INVALIDPARAMS);
+    }
 
-    RETURN_ERROR(1, ServerDE::GetSoundDuration, DE_INVALIDPARAMS);
+    duration = pSoundTrack->m_fDuration;
+    *fDuration = duration;
+    return LT_OK;
 }
 
 static DRESULT si_IsSoundDone(HSOUNDDE hSound, DBOOL *bDone)
@@ -2292,13 +2297,17 @@ static DRESULT si_RemoveAttachment(HATTACHMENT hAttachment)
     if(!pParent)
         RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_ERROR);
 
-    if(om_RemoveAttachment(&g_pServerMgr->m_ObjectMgr, pParent, pAttach) == LT_OK)
+    DRESULT result = om_RemoveAttachment(&g_pServerMgr->m_ObjectMgr, pParent, pAttach);
+    if(result == LT_OK)
 	{
 		SetObjectChangeFlags(g_pServerMgr, pParent, CF_ATTACHMENTS);
-        return LT_OK;
+    }
+    else
+    {
+        RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_NOTFOUND);
     }
 
-    RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_NOTFOUND);
+    return result;
 }
 
 static DRESULT si_FindAttachment(HOBJECT hParent, HOBJECT hChild, HATTACHMENT *hAttachment)
@@ -2540,23 +2549,28 @@ static char* si_GetObjectName(HOBJECT hObject)
 
 static void si_SetNextUpdate(HOBJECT hObj, DFLOAT nextUpdate)
 {
-    if(hObj)
-	hObj->sd->m_NextUpdate = nextUpdate;
+    if(!hObj)
+        return;
+
+    hObj->sd->m_NextUpdate = nextUpdate;
 }
 
-static void si_SetDeactivationTime(HOBJECT hObj, DFLOAT fDeactivationTime)
+static void si_SetDeactivationTime(HOBJECT pObject, DFLOAT fDeactivationTime)
 {
-    if(!hObj)
+    if(!pObject)
 		return;
 
-	hObj->sd->m_fDeactivationTime = fDeactivationTime;
-	hObj->sd->m_fDeactivateTimer = fDeactivationTime;
-    if(hObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)
-        sm_SetObjectStateFlags(g_pServerMgr, hObj, hObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
-
-    if(g_bAutoDeactivate && !IsObjectInBsp(hObj))
+	pObject->sd->m_fDeactivationTime = fDeactivationTime;
+	pObject->sd->m_fDeactivateTimer = fDeactivationTime;
+    if(pObject->m_InternalFlags & IFLAG_AUTODEACTIVATED)
     {
-        obj_AddNodeObjToBsp(g_pServerMgr->m_pWorld->m_pWorldBsp, hObj, &hObj->m_Pos, hObj->m_Radius);
+        ASSERT(pObject->m_ObjectType >= 0 && pObject->m_ObjectType < NUM_OBJECTTYPES);
+        sm_SetObjectStateFlags(g_pServerMgr, pObject, pObject->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
+    }
+
+    if(g_bAutoDeactivate && !IsObjectInBsp(pObject))
+    {
+        obj_AddNodeObjToBsp(g_pServerMgr->m_pWorld->m_pWorldBsp, pObject, &pObject->m_Pos, pObject->m_Radius);
     }
 }
 
@@ -2643,9 +2657,10 @@ static int si_GetObjectState(HOBJECT hObj)
     if(!hObj)
 		return OBJSTATE_INACTIVE;
 
-    if(hObj->m_InternalFlags & IFLAG_INACTIVE)
+    DObject *pObj = hObj;
+    if(pObj->m_InternalFlags & IFLAG_INACTIVE)
 		return OBJSTATE_INACTIVE;
-    else if(hObj->m_InternalFlags & IFLAG_INACTIVE_TOUCH)
+    else if(pObj->m_InternalFlags & IFLAG_INACTIVE_TOUCH)
 		return OBJSTATE_INACTIVE_TOUCH;
 	else
 		return OBJSTATE_ACTIVE;
@@ -2708,13 +2723,14 @@ static void si_ScaleObject(HOBJECT hObj, DVector *pNewScale)
 
 static DRESULT si_GetObjectScale(HOBJECT hObj, DVector *pScale)
 {
-    if(hObj && pScale)
+    DObject *pObj = hObj;
+    if(!pObj || !pScale)
     {
-	VEC_COPY(*pScale, hObj->m_Scale);
-	return LT_OK;
-}
+        RETURN_ERROR(1, ServerDE::GetObjectScale, DE_ERROR);
+    }
 
-    RETURN_ERROR(1, ServerDE::GetObjectScale, DE_ERROR);
+    VEC_COPY(*pScale, pObj->m_Scale);
+    return LT_OK;
 }
 
 static DRESULT si_TeleportObject(HOBJECT hObj, DVector *pNewPos)
@@ -2774,8 +2790,10 @@ static void si_TiltToPlane(HOBJECT hObj, DVector *pNormal)
 
 static void si_GetLightColor(HOBJECT hObj, float *r, float *g, float *b)
 {
-    if(hObj)
-        si_GetObjectColor(hObj, r, g, b, NULL);
+    if(!hObj)
+        return;
+
+    si_GetObjectColor(hObj, r, g, b, NULL);
 }
 
 static void si_SetLightColor(HOBJECT hObj, float r, float g, float b)
@@ -2783,6 +2801,7 @@ static void si_SetLightColor(HOBJECT hObj, float r, float g, float b)
     if(!hObj)
         return;
 
+    // Multiplied, unlike the divisions in si_GetObjectColor: the original has a second constant for it.
     DObject *pObj = hObj;
     si_SetObjectColor(hObj, r, g, b, (float)pObj->m_ColorA * (1.0f / 255.0f));
 }
@@ -2946,7 +2965,7 @@ static DBOOL si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen,
     return TRUE;
 }
 
-static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
+static DRESULT si_SetObjectFilenames(HOBJECT pObj, char *pFilename, char *pSkinName)
 	{
     CPacketRef cPacket;
 	ObjectCreateStruct theStruct;
@@ -2958,12 +2977,12 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     DDWORD iNode;
     DRESULT dResult;
 
-    if(!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE) || !pFilename)
+    if(!pObj || (pObj->m_ObjectType != OT_MODEL && pObj->m_ObjectType != OT_SPRITE) || !pFilename)
         RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);
 
     pOldModel = NULL;
-    if(hObj->m_ObjectType == OT_MODEL)
-        pOldModel = ToModel(hObj)->m_AnimTracker.m_pModel;
+    if(pObj->m_ObjectType == OT_MODEL)
+        pOldModel = ToModel(pObj)->m_AnimTracker.m_pModel;
 
     cPacket = packet_Get();
 
@@ -2975,33 +2994,34 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
     strncpy(theStruct.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
     strncpy(theStruct.m_SkinName, pSkinName ? pSkinName : "", MAX_CS_FILENAME_LEN);
 
-    BackupExtraData(hObj, &backup);
-    sm_TermExtraData(g_pServerMgr, hObj);
-    dResult = sm_InitExtraData(g_pServerMgr, hObj, &theStruct);
+    BackupExtraData(pObj, &backup);
+    sm_TermExtraData(g_pServerMgr, pObj);
+    dResult = sm_InitExtraData(g_pServerMgr, pObj, &theStruct);
     if(dResult != LT_OK)
 		{
-        RestoreExtraData(hObj, &backup);
+        RestoreExtraData(pObj, &backup);
         return dResult;
     }
 
     // Tell the clients that know about the object.
     cPacket->ResetWrite();
-    cPacket->WriteWord((D_WORD)hObj->m_ObjectID);
-    cPacket->WriteWord((D_WORD)hObj->sd->m_pFile->m_FileID);
-    cPacket->WriteWord(hObj->sd->m_pSkin ? (D_WORD)hObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
+    cPacket->WriteWord((D_WORD)pObj->m_ObjectID);
+    ASSERT(pObj->sd->m_pFile);
+    cPacket->WriteWord((D_WORD)pObj->sd->m_pFile->m_FileID);
+    cPacket->WriteWord(pObj->sd->m_pSkin ? (D_WORD)pObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
     pHead = &g_pServerMgr->m_Clients.m_Head;
     for(pLink=pHead->m_pNext; pLink != pHead; pLink=pLink->m_pNext)
 			{
         pClient = (Client*)pLink->m_pData;
-        if(pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & CF_SENTINFO)
+        if(pClient->m_ObjInfos[pObj->m_ObjectID].m_ChangeFlags & CF_SENTINFO)
             SendToClient(g_pServerMgr, pClient, SMSG_CHANGEOBJECTFILENAMES, cPacket, FALSE, MESSAGE_GUARANTEED);
     }
 
     // Move the attachments to the new model's nodes.
     if(pOldModel)
     {
-        pNewModel = ToModel(hObj)->m_AnimTracker.m_pModel;
-        for(pCur=hObj->m_Attachments; pCur; pCur=pCur->m_pNext)
+        pNewModel = ToModel(pObj)->m_AnimTracker.m_pModel;
+        for(pCur=pObj->m_Attachments; pCur; pCur=pCur->m_pNext)
         {
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)
             {
@@ -3030,10 +3050,11 @@ static DBOOL si_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
     if(!hObj)
         return FALSE;
 
-    if(hObj->m_ObjectType != OT_CONTAINER)
+    DObject *pObj = hObj;
+    if(pObj->m_ObjectType != OT_CONTAINER)
         return FALSE;
 
-    *pCode = ((ContainerInstance*)hObj)->m_ContainerCode;
+    *pCode = ((ContainerInstance*)pObj)->m_ContainerCode;
     return TRUE;
 }
 
@@ -3286,6 +3307,7 @@ inline DRESULT LTServerDE::EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags)
 
 		default:
 		{
+            ASSERT(FALSE);
 			RETURN_ERROR(1, EndMessage, LT_ERROR);
 		}
 	}

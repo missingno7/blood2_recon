@@ -1036,6 +1036,7 @@ inline DRESULT SetObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObj, DDWOR
 	}
 
 	pObj->sd->m_ChangeFlags |= flags;
+	ASSERT(pObj->sd->m_ChangeFlags);
     return DE_OK;
 }
 
@@ -1075,6 +1076,7 @@ inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSo
 }
 
 	pSoundTrack->m_wChangeFlags |= flags;
+	ASSERT(pSoundTrack->m_wChangeFlags);
     return DE_OK;
 }
 

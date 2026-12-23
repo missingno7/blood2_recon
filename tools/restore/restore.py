@@ -192,8 +192,9 @@ def _renamer(names):
 LOCAL = re.compile(r'^(\$[A-Za-z]+|_\$[A-Z]+|__sti__|___sti__\w*?_cpp_|\?\?_C@)[\w@?$]*$')
 
 
-def functions(path):
-    """{symbol: (code, relocations)} of every code symbol of an object, compiler-numbered local names reduced to their kind."""
+def functions(path, places=None):
+    """{symbol: (code, relocations)} of every code symbol of an object, compiler-numbered local names reduced to their kind.
+    PLACES, a dictionary, receives {(symbol, offset): place of the compiler-numbered constant or variable used there}."""
     o = coff.CoffObj(open(path, 'rb').read())
     for s in o.symbols:                          # one exit callback of the Intel compiler: its name is a memory address
         if s['class'] == 3 and s['type'] == 0x20 and re.match(r'__[0-9a-f]{7,8}$', s['name']):
@@ -209,19 +210,37 @@ def functions(path):
         data, rel = o.section_data(n), o.relocs(n)
         for i, f in enumerate(fs):
             lo, hi = f['value'], fs[i + 1]['value'] if i + 1 < len(fs) else len(data)
-            refs = []
+            refs, used = [], {}
             for va, sym, typ in rel:
                 if lo <= va < hi:
                     s = by_index[sym]
                     name = s['name']
                     if name.startswith('.') or (LOCAL.match(name) and s['section'] > 0):
                         m = LOCAL.match(name)
+                        if m and s['section'] != n + 1:
+                            used[va - lo] = (s['section'], s['value'])
                         name = ('local', m[1] if m else name, (s['value'] - lo) if s['section'] == n + 1 else None)
                     refs.append((va - lo, typ, name))
             key, k = f['name'], 2
             while key in out:
                 key, k = '%s#%d' % (f['name'], k), k + 1
             out[key] = (data[lo:hi], refs)
+            if places is not None:
+                places.update({(key, at): where for at, where in used.items()})
+    return out
+
+
+def shared_differently(before, after):
+    """The functions whose anonymous constants are shared with other functions in one object and not in the other. Equal code and
+    equal values hide this: the original can have the same value twice, and then each function needs its own copy."""
+    common = sorted(before.keys() & after.keys())
+    out = set()
+    for one, two in ((before, after), (after, before)):
+        first = {}                                # place in ONE -> its first use; every later use must agree with it in TWO
+        for use in common:
+            lead = first.setdefault(one[use], use)
+            if two[lead] != two[use]:
+                out |= {lead[0], use[0]}
     return out
 
 
@@ -365,12 +384,14 @@ def run(jobs, root, names, acc, stop=False):
             if stop:
                 halt.set()
             return job, None, err, None
-        b = functions(obj)
+        there, here = {}, {}
+        b = functions(obj, here)
         have = {*b, *(n for _, r in b.values() for _, _, n in r if isinstance(n, str))}
         now = unit_renamer(names, job, root, have)
-        base = functions(base_object(job, cache, basetree)) if job_key(job) in known else {}      # a unit that the edit adds
+        base = functions(base_object(job, cache, basetree), there) if job_key(job) in known else {}      # a unit that the edit adds
         a = {now(k): (c, [(o, t, now(n) if isinstance(n, str) else n) for o, t, n in r]) for k, (c, r) in base.items()}
-        diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+        diff = sorted({k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} |
+                      shared_differently({(now(k), at): where for (k, at), where in there.items()}, here))
         # Intel's compiler can put the body into 'name.' and leave a stub in 'name'; the accepted function is both together
         diff = sorted({*diff, *(k.replace('.@', '@') for k in diff if '.@' in k and k.replace('.@', '@') in b)})
         res = judge(job, obj, now, acc, diff) if diff else {}

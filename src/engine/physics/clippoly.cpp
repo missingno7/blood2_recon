@@ -60,13 +60,17 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
             bCurInside = curDist > 0.001f;
 
             if (bPrevInside)
-                *pOut++ = pIn[iPrev];
+            {
+                *pOut = pIn[iPrev];
+                pOut++;
+            }
 
             if (bPrevInside != bCurInside)
             {
                 t = prevDist / (prevDist - curDist);
                 VEC_LERP(newVerts[nNewVerts], *pIn[iPrev], *pIn[j], t);
-                *pOut++ = &newVerts[nNewVerts];
+                *pOut = &newVerts[nNewVerts];
+                pOut++;
                 nNewVerts++;
             }
             iPrev = j;

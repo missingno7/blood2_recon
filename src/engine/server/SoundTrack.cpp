@@ -28,6 +28,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	LTObject *pObj;
 	float fExtraTime;
 
+	ASSERT(pPlaySoundInfo);
 	if (!pPlaySoundInfo)
 		return LTFALSE;
 
@@ -42,6 +43,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	if (m_dwFlags & (PLAYSOUND_ATTACHED | PLAYSOUND_CLIENTLOCAL))
 	{
 		pObj = (LTObject*)pPlaySoundInfo->m_hObject;
+		ASSERT(pObj);
 		if (!pObj)
 		{
 			m_fTimeLeft = 0.0f;

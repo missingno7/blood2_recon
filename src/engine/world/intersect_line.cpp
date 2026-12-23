@@ -44,7 +44,8 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
     pEnd = pPoly->m_Vertices + pPoly->m_nVertices;
     pPrev = pEnd - 1;
 
-    for (pCur = pPoly->m_Vertices; pCur != pEnd; pPrev = pCur, ++pCur)
+    pCur = pPoly->m_Vertices;
+    while (pCur != pEnd)
     {
         VEC_SUB(vTemp, *pPrev->m_pPoint, *pCur->m_pPoint);
         VEC_CROSS(edgePlane.m_Normal, *pNormal, vTemp);
@@ -53,6 +54,9 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
         edgeDot = DIST_TO_PLANE(*pPoint, edgePlane);
         if (edgeDot < 0.0f)
             return FALSE;
+
+        pPrev = pCur;
+        ++pCur;
     }
 
     return TRUE;

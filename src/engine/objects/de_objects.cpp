@@ -68,7 +68,7 @@ static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float r
 {
 	float dist;
 
-	for (;;)
+	while (1)
 	{
 		dist = DIST_TO_PLANE(*pPos, *pRoot->m_pNode->m_pPlane);
 
@@ -80,9 +80,9 @@ static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float r
 		}
 		else if (dist < -radius)
 		{
-			pRoot = pRoot->m_Sides[0];
-			if (pRoot == FASTNODE_OUT)
+			if (pRoot->m_Sides[0] == FASTNODE_OUT)
 				return 0;
+			pRoot = pRoot->m_Sides[0];
 		}
 		else
 		{
@@ -100,8 +100,11 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 	static int i;
 	static int testSide;
 
-	while (!(pRoot->m_Flags & (NF_IN | NF_OUT)))
+	for (;;)
 	{
+		if (pRoot->m_Flags & (NF_IN | NF_OUT))
+			return;
+
 		if (pRoot->m_pLeaf)
 		{
 			pLeafLink = (LeafLink *)sb_Allocate(&g_LeafLinkBank);
@@ -115,17 +118,11 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 			return;
 		}
 
-		if (DIST_TO_PLANE(pPoints[0], *pRoot->m_pPlane) > 0.0f)
-			side = 1;
-		else
-			side = 0;
+		side = (DIST_TO_PLANE(pPoints[0], *pRoot->m_pPlane) > 0.0f);
 
 		for (i = 1; i < nPoints; i++)
 		{
-			if (DIST_TO_PLANE(pPoints[i], *pRoot->m_pPlane) > 0.0f)
-				testSide = 1;
-			else
-				testSide = 0;
+			testSide = (DIST_TO_PLANE(pPoints[i], *pRoot->m_pPlane) > 0.0f);
 
 			if (testSide != side)
 			{
@@ -154,11 +151,11 @@ void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 	DVector pts[8];
 	DVector ext;
 	DMatrix mat;
-	int i;
+	DDWORD i;
 
 	ext.x = (float)pGrid->m_Width * 0.5f;
-	ext.y = 127.0f;
 	ext.z = (float)pGrid->m_Height * 0.5f;
+	ext.y = 127.0f;
 
 	VEC_SET(pts[0], -ext.x, -ext.y, -ext.z);
 	VEC_SET(pts[1], ext.x, -ext.y, -ext.z);
@@ -228,12 +225,9 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 
 void obj_RemoveNodeObjFromBsp(DObject *pObject)
 {
-	DLink *pObjectLink;
-
 	if (pObject->m_pBspLinks)
 	{
-		pObjectLink = &pObject->m_NodeLink;
-		dl_Remove(pObjectLink);
+		dl_Remove(&pObject->m_NodeLink);
 		pObject->m_pBspLinks = 0;
 	}
 
@@ -247,13 +241,11 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 
 void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 {
-	WorldData *pWorldData;
 	DVector *pWorldTranslation;
 	DVector pos;
 	DMatrix mBack, mForward, mRotation, mTemp;
 
-	pWorldData = pWorldModel->m_pWorldData;
-	pWorldTranslation = &pWorldData->m_pOriginalBsp->m_WorldTranslation;
+	pWorldTranslation = &pWorldModel->m_pWorldData->m_pOriginalBsp->m_WorldTranslation;
 
 	VEC_SUB(pos, pWorldModel->m_Object.m_Pos, *pWorldTranslation);
 

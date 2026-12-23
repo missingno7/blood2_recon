@@ -43,15 +43,12 @@ BOOL CSoundData::GetWaveInfo(DStream *pStream, void *pFmt, DDWORD *pSize)
 {
     // Both Blood II and Shogo reuse the chunk header variables for the RIFF header.
     DDWORD riffID, chunkID, chunkSize, endPos;
-    BOOL bGotFormat, bGotData;
+    BOOL bGotFormat = FALSE, bGotData = FALSE;
     DDWORD fmtSize, fmtEnd;
 
     ASSERT(pStream);
     ASSERT(pFmt);
     ASSERT(pSize);
-
-    bGotFormat = FALSE;
-    bGotData = FALSE;
 
     pStream->SeekTo(0);
     pStream->Read(&riffID, 4);

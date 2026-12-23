@@ -24,22 +24,20 @@
 DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 {
 	UsedFile *pUsedFile;
-	ServerFileMgr *pFileMgr;
 	DStream *pStream;
-	Model *pModel;
+	Model *pModel = NULL;
 	HHASHELEMENT hElement;
 
-	*ppModel = NULL;
-	pFileMgr = &pServerMgr->m_FileMgr;
+	*ppModel = pModel;
 
-	if(!sf_AddUsedFile(pFileMgr, pFilename, 0, &pUsedFile))
+	if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pUsedFile))
 	{
 		RETURN_ERROR_PARAM(1, se_LoadModel, DE_MISSINGFILE, pFilename);
 	}
 
 	DEBUG_PRINT(2, ("(Server) loading model: %s", pFilename));
 
-	pStream = sf_OpenFile(pFileMgr, pFilename);
+	pStream = sf_OpenFile(&pServerMgr->m_FileMgr, pFilename);
 	if(!pStream)
 {
 		DEBUG_PRINT(1, ("Couldn't open model file %s", pFilename));
@@ -84,15 +82,20 @@ DRESULT se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 	}
 
 
-// Sets up the model file, skin, and tracker. Keep the file manager expression inline to match.
+inline ModelInstance *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance*)pObject;
+}
+
+// Sets up the model file, skin, and tracker.
 DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {
 	ModelInstance *pInstance;
-	char *pFilename, *pSkinName;
+	char *pFilename, *pSkinName, *pDefaultFilename;
 	Model *pModel;
 	DRESULT dResult;
 
-	pInstance = (ModelInstance*)pObject;
 	pFilename = pStruct->m_Filename;
 	pSkinName = pStruct->m_SkinName;
 
@@ -100,12 +103,13 @@ DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruc
 	{
 		DEBUG_PRINT(1, ("Couldn't find model file %s.  Trying models/default.abc", pFilename));
 
-		if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, "models\\default.abc", 0, &pObject->sd->m_pFile))
+		pDefaultFilename = "models\\default.abc";
+		if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, pDefaultFilename, 0, &pObject->sd->m_pFile))
 		{
 			RETURN_ERROR_PARAM(1, se_InitModel, DE_MISSINGFILE, pFilename);
 		}
 
-		pFilename = "models\\default.abc";
+		pFilename = pDefaultFilename;
 	}
 
 	if(pSkinName[0] != 0)
@@ -113,7 +117,8 @@ DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruc
 		if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, pSkinName, 0, &pObject->sd->m_pSkin))
 		{
 			dsi_PrintToConsole("Couldn't find model skin %s.", pSkinName);
-			sf_AddUsedFile(&pServerMgr->m_FileMgr, "skins\\default.dtx", 0, &pObject->sd->m_pSkin);
+			pDefaultFilename = "skins\\default.dtx";
+			sf_AddUsedFile(&pServerMgr->m_FileMgr, pDefaultFilename, 0, &pObject->sd->m_pSkin);
 		}
 	}
 
@@ -121,9 +126,10 @@ DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruc
 	if(dResult != DE_OK)
 		return dResult;
 
+	pInstance = ToModel(pObject);
 	trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+	pInstance->m_AnimTracker.m_pUserData = pObject;
 	pInstance->m_AnimTracker.m_Flags |= AT_DOCALLBACKS;
-	pInstance->m_AnimTracker.m_pUserData = pInstance;
 	return DE_OK;
 }
 
@@ -131,22 +137,20 @@ DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruc
 DRESULT se_InitSprite(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 	{
 	SpriteInstance *pInstance;
-	char *pFilename;
-	ServerFileMgr *pFileMgr;
+	char *pFilename, *pDefaultFilename;
 
-	pInstance = (SpriteInstance*)pObject;
 	pFilename = pStruct->m_Filename;
+	pInstance = (SpriteInstance*)pObject;
 	pInstance->m_ClipperPoly = INVALID_HPOLY;
-	pFileMgr = &pServerMgr->m_FileMgr;
 
-	if(!sf_AddUsedFile(pFileMgr, pFilename, 0, &pObject->sd->m_pFile))
+	if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pObject->sd->m_pFile))
 		{
 		DEBUG_PRINT(1, ("Couldn't find sprite file %s, using sprites/default.spr.", pFilename));
 
-		pFilename = "sprites\\default.spr";
-		if(!sf_AddUsedFile(pFileMgr, pFilename, 0, &pObject->sd->m_pFile))
+		pDefaultFilename = "sprites\\default.spr";
+		if(!sf_AddUsedFile(&pServerMgr->m_FileMgr, pDefaultFilename, 0, &pObject->sd->m_pFile))
 	{
-			RETURN_ERROR_PARAM(1, se_InitSprite, DE_MISSINGFILE, pFilename);
+			RETURN_ERROR_PARAM(1, se_InitSprite, DE_MISSINGFILE, pDefaultFilename);
 			}
 		}
 
@@ -168,7 +172,7 @@ DRESULT se_InitWorldModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreate
 	{
 		pModelBsp = pWorldData->m_pWorldBsp;
 		pInstance->m_pWorldData = pWorldData;
-		pWorldData->m_pWorldBsp->m_WorldObjects[1] = pObject;
+		pInstance->m_pWorldData->m_pWorldBsp->m_WorldObjects[1] = pObject;
 
 		// Move the OBJECT to the center of the world model geometry.
 		VEC_COPY(pObject->m_Pos, pModelBsp->m_WorldTranslation);
@@ -243,7 +247,7 @@ DRESULT BackupExtraData(DObject *pObject, ExtraDataBackup *pBackup)
 	pBackup->m_pSkin = pObject->sd->m_pSkin;
 
 	if(pObject->m_ObjectType == OT_MODEL)
-		pBackup->m_AnimTracker = ((ModelInstance*)pObject)->m_AnimTracker;
+		pBackup->m_AnimTracker = ToModel(pObject)->m_AnimTracker;
 
 	return DE_OK;
 	}
@@ -260,7 +264,7 @@ DRESULT RestoreExtraData(DObject *pObject, ExtraDataBackup *pBackup)
 	pObject->sd->m_pSkin = pBackup->m_pSkin;
 
 	if(pObject->m_ObjectType == OT_MODEL)
-		((ModelInstance*)pObject)->m_AnimTracker = pBackup->m_AnimTracker;
+		ToModel(pObject)->m_AnimTracker = pBackup->m_AnimTracker;
 
 	return DE_OK;
 	}

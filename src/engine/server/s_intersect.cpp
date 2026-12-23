@@ -9,8 +9,8 @@
 // Client.exe 0x49a10, Server.dll 0x1dba9.
 DBOOL ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)
 {
-	if (g_pServerMgr && g_pServerMgr->m_pWorld)
-		return i_IntersectSegment(pQuery, pInfo, g_pServerMgr->m_pWorld->m_pWorldBsp, TRUE);
+	if (!g_pServerMgr || !g_pServerMgr->m_pWorld)
+		return FALSE;
 
-	return FALSE;
+	return i_IntersectSegment(pQuery, pInfo, g_pServerMgr->m_pWorld->m_pWorldBsp, TRUE);
 }

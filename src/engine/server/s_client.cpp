@@ -188,7 +188,7 @@ static int  sm_FTCantOpenFileFn(struct FTServ_t *hServ, char *pFilename);
 // its files).
 // ----------------------------------------------------------------------- //
 
-DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
+DRESULT sm_UpdatePuttingInWorld(CServerMgr *pMgr, Client *pClient)
 {
 	CPacketRef cPacket;
     DDWORD iPortal;
@@ -206,9 +206,9 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
         cPacket = packet_Get();
 
 		// Tell them the state of the portals.
-        if(pServerMgr->m_pWorld)
+        if(pMgr->m_pWorld)
 		{
-            pBsp = pServerMgr->m_pWorld->m_pWorldBsp;
+            pBsp = pMgr->m_pWorld->m_pWorldBsp;
             for(iPortal=0; iPortal < pBsp->m_nUserPortals; iPortal++)
 			{
                 if(pBsp->m_UserPortals[iPortal].m_Flags)
@@ -216,15 +216,15 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 					cPacket->ResetWrite();
                     cPacket->WriteWord((D_WORD)iPortal);
                     cPacket->WriteByte((DBYTE)pBsp->m_UserPortals[iPortal].m_Flags);
-					SendToClient(pServerMgr, pClient, SMSG_PORTALFLAGS, cPacket, FALSE, MESSAGE_GUARANTEED);
+					SendToClient(pMgr, pClient, SMSG_PORTALFLAGS, cPacket, FALSE, MESSAGE_GUARANTEED);
 				}
 			}
 		}
 
         // Tell them all the stuff they need to preload, the fog lights and the sky.
-		sm_TellClientToPreloadStuff(pServerMgr, pClient);
-        sm_TellClientAboutFogLights(pServerMgr, pClient);
-		sm_TellClientAboutSky(pServerMgr, pClient);
+		sm_TellClientToPreloadStuff(pMgr, pClient);
+        sm_TellClientAboutFogLights(pMgr, pClient);
+		sm_TellClientAboutSky(pMgr, pClient);
 
 		pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_PRELOADING;
 	}
@@ -235,7 +235,7 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
         cPacket = packet_Get();
 
 		// Call OnClientEnterWorld and setup the client's object.
-        pObject = pServerMgr->m_ClassMgr.m_pServerShell->OnClientEnterWorld(pServerMgr->m_ClassMgr.m_pServerShell,
+        pObject = pMgr->m_ClassMgr.m_pServerShell->OnClientEnterWorld(pMgr->m_ClassMgr.m_pServerShell,
             (HCLIENT)pClient, pClient->m_pClientData, pClient->m_ClientDataLen);
 
         if(!pObject)
@@ -247,8 +247,10 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
         pClient->m_pObject = (DObject*)pObject->m_hObject;
 		pClient->m_pObject->sd->m_pClient = pClient;
 
+		ASSERT(pMgr->m_pWorldFile);
+
 		// If they used a ClientRef's object, remove the ClientRef.
-		pListHead = &pServerMgr->m_ClientReferences.m_Head;
+		pListHead = &pMgr->m_ClientReferences.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			pRef = (ClientRef*)pCur->m_pData;
@@ -256,7 +258,7 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
             if(pRef->m_ObjectID == pClient->m_pObject->m_ObjectID)
 			{
 				pClient->m_pObject->m_InternalFlags &= ~IFLAG_HASCLIENTREF;
-				dl_RemoveAt(&pServerMgr->m_ClientReferences, &pRef->m_Link);
+				dl_RemoveAt(&pMgr->m_ClientReferences, &pRef->m_Link);
 				dfree(pRef);
 				break;
 			}
@@ -267,23 +269,23 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 		{
 			cPacket->ResetWrite();
 			cPacket->WriteWord(pClient->m_pObject->m_ObjectID);
-			SendToClient(pServerMgr, pClient, SMSG_CLIENTOBJECTID, cPacket, TRUE, MESSAGE_GUARANTEED);
+			SendToClient(pMgr, pClient, SMSG_CLIENTOBJECTID, cPacket, TRUE, MESSAGE_GUARANTEED);
 		}
 
 		// Reset their sent lists.
 		pClient->m_SentLists[0].m_nObjectIDs = pClient->m_SentLists[1].m_nObjectIDs = 0;
 
         // Mark all the objects as new.
-		pListHead = &pServerMgr->m_Objects.m_Head;
+		pListHead = &pMgr->m_Objects.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
             pObj = (DObject*)pCur->m_pData;
             pInfo = &pClient->m_ObjInfos[pObj->m_ObjectID];
-            pInfo->m_ChangeFlags = (D_WORD)sm_GetNewObjectChangeFlags(pServerMgr, pObj);
+            pInfo->m_ChangeFlags = (D_WORD)sm_GetNewObjectChangeFlags(pMgr, pObj);
 		}
 
         // Mark all the sound tracks as new.
-        for(pCur=pServerMgr->m_SoundTrackList.m_Head.m_pNext; pCur != &pServerMgr->m_SoundTrackList.m_Head;
+        for(pCur=pMgr->m_SoundTrackList.m_Head.m_pNext; pCur != &pMgr->m_SoundTrackList.m_Head;
 			pCur=pCur->m_pNext)
 		{
 			pSoundTrack = (CSoundTrack*)pCur->m_pData;
@@ -503,7 +505,7 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal)
 	// Setup their file transfer.
 	flags = 0;
     if(bIsLocal)
-        flags = FTSFLAG_LOCAL;
+        flags |= FTSFLAG_LOCAL;
 
 	initStruct.m_OpenFn = sm_FTOpenFn;
 	initStruct.m_CloseFn = sm_FTCloseFn;
@@ -626,6 +628,7 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
     DDWORD i, iChunk, nChunks, fileLen, pos, sendSize;
     DStream *pStream;
     char buf[COMPRESSIONTABLE_CHUNKSIZE];
+    DDWORD chunkSize = sizeof(buf);
 
     cPacket = packet_Get();
 
@@ -642,14 +645,14 @@ void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
 
             fileLen = pStream->GetLen();
             pos = 0;
-            nChunks = fileLen / COMPRESSIONTABLE_CHUNKSIZE + 1;
+            nChunks = fileLen / chunkSize + 1;
             pStream->SeekTo(0);
 
             for(iChunk=0; iChunk < nChunks; iChunk++)
             {
                 sendSize = fileLen - pos;
-                if(sendSize > COMPRESSIONTABLE_CHUNKSIZE)
-                    sendSize = COMPRESSIONTABLE_CHUNKSIZE;
+                if(sendSize > chunkSize)
+                    sendSize = chunkSize;
 
                 pStream->Read(buf, sendSize);
 
@@ -896,7 +899,7 @@ BOOL sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient)
 
 
 // Tells the client to load the world (and its console state), and gets it into the world if it's local.
-DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
+DRESULT sm_ConnectClientToWorld(CServerMgr *pMgr, Client *pClient)
 {
 	CPacketRef cPacket;
     HHASHITERATOR hIterator;
@@ -905,20 +908,22 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 
     cPacket = packet_Get();
 
-    if(pServerMgr->m_State == SERV_RUNNINGWORLD)
+    ASSERT(pClient->m_State != CLIENT_INWORLD);
+    if(pMgr->m_State == SERV_RUNNINGWORLD)
 	{
+		ASSERT(pMgr->m_ClassMgr.m_pServerShell);
 		// Tell them to get rid of what they have.
 		cPacket->ResetWrite();
-		SendToClient(pServerMgr, pClient, SMSG_UNLOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
+		SendToClient(pMgr, pClient, SMSG_UNLOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 #ifdef DE_CLIENT_COMPILE
         // The local client inherits the server's world in the Client.exe build.
 		if(pClient->m_ClientFlags & CFLAG_LOCAL)
-			g_pServerWorld = pServerMgr->m_pWorld;
+			g_pServerWorld = pMgr->m_pWorld;
 #endif
 
 		// Send the client the console state...
-		hIterator = hs_GetFirstElement(pServerMgr->m_ConsoleState.m_VarHash);
+		hIterator = hs_GetFirstElement(pMgr->m_ConsoleState.m_VarHash);
         while(hIterator)
 		{
             hElement = hs_GetNextElement(&hIterator);
@@ -930,13 +935,13 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 			cPacket->ResetWrite();
 			cPacket->WriteString(pCurVar->pVarName);
 			cPacket->WriteString(pCurVar->pStringVal);
-			SendToClient(pServerMgr, pClient, SMSG_CONSOLEVAR, cPacket, FALSE, MESSAGE_GUARANTEED);
+			SendToClient(pMgr, pClient, SMSG_CONSOLEVAR, cPacket, FALSE, MESSAGE_GUARANTEED);
 		}
 
 		cPacket->ResetWrite();
-		cPacket->WriteFloat(pServerMgr->m_GameTime);
-        cPacket->WriteWord((D_WORD)pServerMgr->m_pWorldFile->m_FileID);
-		SendToClient(pServerMgr, pClient, SMSG_LOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
+		cPacket->WriteFloat(pMgr->m_GameTime);
+        cPacket->WriteWord((D_WORD)pMgr->m_pWorldFile->m_FileID);
+		SendToClient(pMgr, pClient, SMSG_LOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 		// Alrighty.. wait till we get the acknowledgement back.
             // OURS: this transition order is also present in Shogo.
@@ -946,7 +951,7 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		// Get them in right away if they're local.
         if(pClient->m_ClientFlags & CFLAG_LOCAL)
 		{
-			sm_UpdatePuttingInWorld(pServerMgr, pClient);
+			sm_UpdatePuttingInWorld(pMgr, pClient);
 		}
 	}
 
@@ -1009,25 +1014,25 @@ void sm_TracePacket(CServerMgr *pServerMgr, CPacket *pPacket)
 {
     DDWORD i;
 
-    if(!g_CV_STracePackets)
-		return;
+    if(g_CV_STracePackets)
+    {
+		if(!pServerMgr->m_pTracePacketFile)
+		{
+			pServerMgr->m_pTracePacketFile = streamsim_Open("packet.trc", "wb");
+			if(!pServerMgr->m_pTracePacketFile)
+				return;
+		}
 
-    if(!pServerMgr->m_pTracePacketFile)
-	{
-		pServerMgr->m_pTracePacketFile = streamsim_Open("packet.trc", "wb");
-        if(!pServerMgr->m_pTracePacketFile)
-			return;
-	}
+		for(i=0; i < pPacket->m_Len; i++)
+		{
+			*pServerMgr->m_pTracePacketFile << pPacket->GetData()[i];
+		}
 
-    for(i=0; i < pPacket->m_Len; i++)
-	{
-        *pServerMgr->m_pTracePacketFile << pPacket->GetData()[i];
-	}
-
-    if(g_CV_DelimitPackets)
-	{
-		*pServerMgr->m_pTracePacketFile << '*' << 'E' << 'N' << 'D' << '*';
-	}
+		if(g_CV_DelimitPackets)
+		{
+			*pServerMgr->m_pTracePacketFile << '*' << 'E' << 'N' << 'D' << '*';
+		}
+    }
 }
 
 
@@ -1061,36 +1066,37 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, DDWORD 
     DDWORD iMeasure;
 
     int room = nRoomNeeded;
-    if(room != -1 && pPacket->NumBytesToWrite() >= room)
-        return FALSE;
-
-    bCompressed = FALSE;
-    if(packetID == SMSG_UPDATE)
+    if(room == -1 || pPacket->NumBytesToWrite() < room)
     {
-        iMeasure = 0;
-        compressedID = SMSG_COMPRESSEDUPDATE;
-        if(pInfo->m_pServerMgr->m_pCompressors[0] && !(pInfo->m_pClient->m_ClientFlags & CFLAG_LOCAL) && g_CV_SCompressPackets)
+
+        bCompressed = FALSE;
+        if(packetID == SMSG_UPDATE)
         {
-            if(pc_CompressPacket(pInfo->m_pServerMgr->m_pCompressors[0], pPacket))
+            iMeasure = 0;
+            compressedID = SMSG_COMPRESSEDUPDATE;
+            if(pInfo->m_pServerMgr->m_pCompressors[iMeasure] && !(pInfo->m_pClient->m_ClientFlags & CFLAG_LOCAL) &&
+                g_CV_SCompressPackets && pc_CompressPacket(pInfo->m_pServerMgr->m_pCompressors[iMeasure], pPacket))
                 bCompressed = TRUE;
         }
+        else
+        {
+            iMeasure = 1;
+            compressedID = SMSG_COMPRESSEDUNGUARANTEEDUPDATE;
+        }
+
+        UpdateMeasure(pInfo->m_pMeasures[iMeasure], pPacket);
+        sm_TracePacket(pInfo->m_pServerMgr, pPacket);
+
+        SendToClient(pInfo->m_pServerMgr, pInfo->m_pClient, bCompressed ? compressedID : packetID, pPacket, FALSE,
+            MESSAGE_GUARANTEED);
+
+        pPacket->ResetWrite();
+        pPacket->WriteByte((DBYTE)0);
+        pInfo->m_nPacketsSent++;
+        return TRUE;
     }
-    else
-    {
-        iMeasure = 1;
-        compressedID = SMSG_COMPRESSEDUNGUARANTEEDUPDATE;
-    }
 
-    UpdateMeasure(pInfo->m_pMeasures[iMeasure], pPacket);
-		sm_TracePacket(pInfo->m_pServerMgr, pPacket);
-
-    SendToClient(pInfo->m_pServerMgr, pInfo->m_pClient, bCompressed ? compressedID : packetID, pPacket, FALSE,
-        MESSAGE_GUARANTEED);
-
-    pPacket->ResetWrite();
-    pPacket->WriteByte((DBYTE)0);
-    pInfo->m_nPacketsSent++;
-    return TRUE;
+    return FALSE;
 }
 
 
@@ -1113,16 +1119,20 @@ inline BOOL ShouldSendToClients(DObject *pObj)
 
 
 // OURS: ToModel's name and use come from Shogo Mac WriteUnguaranteedInfo.
-inline ModelInstance *ToModel(DObject *pObj) { return (ModelInstance*)pObj; }
+inline ModelInstance *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance*)pObject;
+}
 
 // Writes the position, rotation and animation of an object that sends them unguaranteed.
-inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *pObjInfo)
+inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObject, ObjInfo_t *pObjInfo)
 	{
     D_WORD netFlags, flags;
     DBYTE animInfo;
     AnimTracker *pTracker;
 
-	netFlags = pObj->sd->m_NetFlags;
+	netFlags = pObject->sd->m_NetFlags;
     if(!(netFlags & (NETFLAG_ANIMUNGUARANTEED | NETFLAG_POSUNGUARANTEED | NETFLAG_ROTUNGUARANTEED)))
         return;
 
@@ -1132,30 +1142,33 @@ inline void WriteUnguaranteedInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *p
 
     if(netFlags & NETFLAG_ROTUNGUARANTEED)
     {
-        if(pObj->m_Flags & FLAG_YROTATION)
+        if(pObject->m_Flags & FLAG_YROTATION)
             flags |= UUF_YROTATION;
         else
             flags |= UUF_ROT;
     }
 
     if(netFlags & NETFLAG_ANIMUNGUARANTEED)
+    {
+        ASSERT(pObject->m_ObjectType == OT_MODEL);
         flags |= UUF_ANIMINFO;
+    }
 
     sm_FlushUpdate(pInfo, pInfo->m_cUnguaranteed, SMSG_UNGUARANTEEDUPDATE, 17);
 
-    pInfo->m_cUnguaranteed->WriteWord((D_WORD)(pObj->m_ObjectID | flags));
+    pInfo->m_cUnguaranteed->WriteWord((D_WORD)(pObject->m_ObjectID | flags));
 
     if(flags & UUF_POS)
-        ic_WriteCompressWorldPosition(pInfo->m_cUnguaranteed, &pObj->m_Pos, pInfo->m_pServerMgr->m_pWorld);
+        ic_WriteCompressWorldPosition(pInfo->m_cUnguaranteed, &pObject->m_Pos, pInfo->m_pServerMgr->m_pWorld);
 
     if(flags & UUF_YROTATION)
-        ic_WriteYRotation(pInfo->m_cUnguaranteed, &pObj->m_Rotation);
+        ic_WriteYRotation(pInfo->m_cUnguaranteed, &pObject->m_Rotation);
     else if(flags & UUF_ROT)
-        ic_WriteCompressRotation(pInfo->m_cUnguaranteed, &pObj->m_Rotation);
+        ic_WriteCompressRotation(pInfo->m_cUnguaranteed, &pObject->m_Rotation);
 
     if(flags & UUF_ANIMINFO)
     {
-        pTracker = &ToModel(pObj)->m_AnimTracker;
+        pTracker = &ToModel(pObject)->m_AnimTracker;
 
         animInfo = (DBYTE)(pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims);
         if(pTracker->m_Flags & AT_LOOPING)
@@ -1193,12 +1206,16 @@ inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *
     // Make sure the update packet has room for it.
     size = 100;
     if((pObjInfo->m_ChangeFlags & CF_NEWOBJECT) && pObj->sd->m_SFXMsg)
-        size = (D_WORD)(pObj->sd->m_SFXMsg->m_Len + 100);
+        size += pObj->sd->m_SFXMsg->m_Len;
 
     if(pObjInfo->m_ChangeFlags & CF_ATTACHMENTS)
     {
-        for(pAttachment=pObj->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)
+        pAttachment = pObj->m_Attachments;
+        while(pAttachment)
+        {
             size += 25;
+            pAttachment = pAttachment->m_pNext;
+        }
     }
 
 	sm_FlushUpdate(pInfo, pInfo->m_cPacket, SMSG_UPDATE, size);
@@ -1206,6 +1223,7 @@ inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, DObject *pObj, ObjInfo_t *
     WriteUnguaranteedInfo(pInfo, pObj, pObjInfo);
 
 		// Clear 'em.
+		ASSERT(!(pObjInfo->m_ChangeFlags & CF_SENTINFO));
 		pObjInfo->m_ChangeFlags = CF_SENTINFO;
 }
 
@@ -1257,7 +1275,7 @@ void sm_ProcessNagledPackets(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client *
 			{
                 if(pBuf->m_pPacket->NumBytesWritten() < pDest->NumBytesToWrite())
 				{
-                    pDest->WriteRaw(&pBuf->m_pPacket->GetData()[1], (D_WORD)(pBuf->m_pPacket->NumBytesWritten()));
+                    pDest->WriteRaw(&pBuf->m_pPacket->GetData()[1], (D_WORD)(pBuf->m_pPacket->m_Len - 1));
 				}
 				else
 				{
@@ -1270,6 +1288,12 @@ void sm_ProcessNagledPackets(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client *
 
         pDest->WriteByte((DBYTE)0);
 	}
+}
+
+
+inline D_WORD sm_GetNewSoundTrackChangeFlags(CServerMgr *, CSoundTrack *)
+{
+    return CF_NEWOBJECT | CF_POSITION;
 }
 
 
@@ -1322,7 +1346,8 @@ void WriteObjectRemoves(UpdateInfo *pInfo, SentList_t *pPrevList)
 						pSoundTrack->Release(&pInfo->m_pClient->m_ObjInfos[*pCurID].m_nSoundFlags);
 					}
 
-					pInfo->m_pClient->m_ObjInfos[*pCurID].m_ChangeFlags = CF_NEWOBJECT | CF_POSITION;
+					pInfo->m_pClient->m_ObjInfos[*pCurID].m_ChangeFlags =
+						sm_GetNewSoundTrackChangeFlags(pInfo->m_pServerMgr, pSoundTrack);
 				}
 			}
 		}
@@ -1356,15 +1381,12 @@ inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
 // Is the client's connection backed up?
 inline BOOL IsClientInTrouble(Client *pClient)
 {
-    CBaseConn *pConn;
-
-    pConn = pClient->m_ConnectionID;
-    if(pConn)
+    if(pClient->m_ConnectionID)
 	{
-        if(pConn->m_Incoming.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
-            pConn->m_SendQueue.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
-            (g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > g_CV_SendBandwidth) ||
-            pConn->IsInTrouble())
+        if(pClient->m_ConnectionID->m_Incoming.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
+            pClient->m_ConnectionID->m_SendQueue.GetCount() > (DDWORD)g_CV_ConnTroubleCount ||
+            (g_CV_SendBandwidth && pClient->m_ConnectionID->m_SendBPS.GetRate() > g_CV_SendBandwidth) ||
+            pClient->m_ConnectionID->IsInTrouble())
 		{
             return TRUE;
 		}
@@ -1403,11 +1425,9 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
     if(pClient->m_State != CLIENT_INWORLD)
 		return;
 
-    if(!(pClient->m_ClientFlags & (CFLAG_LOCAL | CFLAG_FORCENEXTUPDATE)))
-	{
-        if(!pClient->m_Timer.Update())
-			return;
-	}
+    if(!(pClient->m_ClientFlags & CFLAG_FORCENEXTUPDATE) &&
+        !(pClient->m_ClientFlags & CFLAG_LOCAL) && !pClient->m_Timer.Update())
+        return;
 
 	pClient->m_ClientFlags &= ~CFLAG_FORCENEXTUPDATE;
 
@@ -1547,21 +1567,26 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 // The PVS visit's node callback: collects the node's objects the client should be sent.
 static void AddVisibleObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
 	{
-    DLink *pCur;
+    DLink *pListHead, *pCur;
     DObject *pObj;
 
-    for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
+    pListHead = &pNode->m_Objects;
+    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
     {
         pObj = (DObject*)pCur->m_pData;
 
-        // The client objects come after the server objects.
-        if(!pObj->sd)
-            return;
-
-        if(ShouldSendToClients(pObj))
+        if(pObj->sd)
         {
-            pObjects[nObjects] = pObj;
-            nObjects++;
+            if(ShouldSendToClients(pObj))
+            {
+                pObjects[nObjects] = pObj;
+                nObjects++;
+            }
+        }
+        else
+        {
+            // The client objects come after the server objects.
+            return;
         }
 	}
 }
@@ -1622,6 +1647,7 @@ static void sm_SendSoundTracks(UpdateInfo *pInfo, CPacket *pPacket)
 		}
 
 		// Clear 'em.
+		ASSERT(!(pObjInfo->m_ChangeFlags & CF_SENTINFO));
 		pObjInfo->m_ChangeFlags = CF_SENTINFO;
 	}
 }
@@ -1722,7 +1748,7 @@ DRESULT sm_RemoveObjectFromSky(CServerMgr *pServerMgr, DObject *pObject)
 FileIDInfo* sm_GetClientFileIDInfo(Client *pClient, D_WORD wFileID)
 {
     HHASHELEMENT hElement;
-	FileIDInfo *pFileIDInfo;
+	FileIDInfo *pFileIDInfo = NULL;
 
 	hElement = hs_FindElement(pClient->m_hFileIDTable, &wFileID, 2);
     if(hElement)

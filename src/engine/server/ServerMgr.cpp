@@ -280,7 +280,7 @@ BOOL CServerMgr::Init()
 void CServerMgr::Term()
 {
     DLink *pListHead, *pCur, *pNext;
-    int i;
+    DDWORD i;
     Huffman *pHuffman;
 
 	SetupGlobals();
@@ -312,6 +312,7 @@ void CServerMgr::Term()
 
     // Delete the sound data and instances.
 	sm_RemoveAllSounds(this);
+	ASSERT(m_Objects.m_Head.m_pNext == &m_Objects.m_Head);
 
 	// Free all the IDs.
     for(pCur=m_FreeIDs.m_pNext; pCur != &m_FreeIDs; pCur=pNext)
@@ -627,9 +628,11 @@ void sm_ClearChangedObjectList(CServerMgr *pServerMgr)
 {
     DObject *pObj;
 
-    for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)
+    pObj = pServerMgr->m_pChangeListHead;
+    while(pObj)
 	{
 		pObj->sd->m_ChangeFlags = 0;
+		pObj = pObj->sd->m_pChangeNext;
 	}
 
     pServerMgr->m_pChangeListHead = NULL;
@@ -641,9 +644,11 @@ void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)
 {
 	CSoundTrack *pSoundTrack;
 
-    for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)
+    pSoundTrack = pServerMgr->m_ChangedSoundTrackHead;
+    while(pSoundTrack)
 	{
 		pSoundTrack->m_wChangeFlags = 0;
+		pSoundTrack = pSoundTrack->m_pChangedNext;
 	}
 
     pServerMgr->m_ChangedSoundTrackHead = NULL;
@@ -686,31 +691,31 @@ void CServerMgr::PreUpdateObjects()
 		if(pObj->m_InternalFlags & IFLAG_INACTIVE_MASK)
 			break;
 
-		if(!(pObj->m_InternalFlags & IFLAG_INWORLD))
-			continue;
-
-		// Count down to auto-deactivation.
-		if(g_bAutoDeactivate && m_pWorld->m_pWorldBsp->m_LeafListDataSize > 0 && pObj->sd->m_fDeactivateTimer > 0.0f)
+		if(pObj->m_InternalFlags & IFLAG_INWORLD)
 		{
-			pObj->sd->m_fDeactivateTimer -= m_FrameTime;
-			if(pObj->sd->m_fDeactivateTimer <= 0.0f)
+			// Count down to auto-deactivation.
+			if(g_bAutoDeactivate && m_pWorld->m_pWorldBsp->m_LeafListDataSize > 0 && pObj->sd->m_fDeactivateTimer > 0.0f)
 			{
-				sm_SetObjectStateFlags(this, pObj, (pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK) | IFLAG_AUTODEACTIVATED);
-				continue;
+				pObj->sd->m_fDeactivateTimer -= m_FrameTime;
+				if(pObj->sd->m_fDeactivateTimer <= 0.0f)
+				{
+					sm_SetObjectStateFlags(this, pObj, (pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK) | IFLAG_AUTODEACTIVATED);
+					continue;
+				}
 			}
-		}
 
-		if(g_CV_ShowClassTicks)
-		{
-		pClassData = (CClassData*)pObj->sd->m_pClass->m_pInternal[m_ClassMgr.m_ClassIndex];
-			cnt_StartCounter(&cnt);
-			FullObjectUpdate(this, pObj);
-			pClassData->m_nTicksThisUpdate += cnt_EndCounter(&cnt);
-		pClassData->m_nUpdated++;
-	}
-		else
-		{
-			FullObjectUpdate(this, pObj);
+			if(g_CV_ShowClassTicks)
+			{
+				pClassData = (CClassData*)pObj->sd->m_pClass->m_pInternal[m_ClassMgr.m_ClassIndex];
+				cnt_StartCounter(&cnt);
+				FullObjectUpdate(this, pObj);
+				pClassData->m_nTicksThisUpdate += cnt_EndCounter(&cnt);
+				pClassData->m_nUpdated++;
+			}
+			else
+			{
+				FullObjectUpdate(this, pObj);
+			}
 		}
 	}
 
@@ -725,8 +730,7 @@ void CServerMgr::PreUpdateObjects()
 			nTotalObjects++;
 		}
 
-		nTotalUpdated = 0;
-		nTotalTicks = 0;
+		nTotalTicks = nTotalUpdated = 0;
 		dsi_PrintToConsole("-------- Class Ticks --------");
 		for(i=0; i < m_ClassMgr.m_nClassDatas; i++)
 		{
@@ -748,15 +752,12 @@ void CServerMgr::PreUpdateObjects()
 
 void sm_FinishUpdateFrame(CServerMgr *pServerMgr)
 {
-    DLink **ppNext;
-
 	sm_UpdateClientStates(pServerMgr);
 
 	// Merge the change lists into the client lists.
 	sm_MergeClientChangeLists(pServerMgr);
 	// Keep draining the removal queue while callbacks can add objects.
-	ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;
-	while(*ppNext != &pServerMgr->m_RemovedObjectHead)
+	while(pServerMgr->m_RemovedObjectHead.m_pNext != &pServerMgr->m_RemovedObjectHead)
 		sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);
 
 	sm_UpdateClientsInWorld(pServerMgr);
@@ -768,11 +769,13 @@ void sm_FinishUpdateFrame(CServerMgr *pServerMgr)
 void sm_UpdateClientStates(CServerMgr *pServerMgr)
 {
     DLink *pCur, *pListHead;
+	Client *pClient;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		sm_UpdateClientState(pServerMgr, (Client*)pCur->m_pData);
+		pClient = (Client*)pCur->m_pData;
+		sm_UpdateClientState(pServerMgr, pClient);
 	}
 }
 
@@ -781,11 +784,13 @@ void sm_UpdateClientStates(CServerMgr *pServerMgr)
 void sm_UpdateClientsInWorld(CServerMgr *pServerMgr)
 {
     DLink *pCur, *pListHead;
+	Client *pClient;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		sm_UpdateClientInWorld(pServerMgr, (Client*)pCur->m_pData);
+		pClient = (Client*)pCur->m_pData;
+		sm_UpdateClientInWorld(pServerMgr, pClient);
 	}
 }
 
@@ -796,6 +801,8 @@ void sm_MergeClientChangeLists(CServerMgr *pServerMgr)
 	Client *pClient;
     DObject *pObj;
 	CSoundTrack *pSoundTrack;
+	WORD id;
+	ObjInfo_t *pInfo;
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
@@ -804,14 +811,24 @@ void sm_MergeClientChangeLists(CServerMgr *pServerMgr)
 
         if(pClient->m_State == CLIENT_INWORLD)
 		{
-            for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)
+            pObj = pServerMgr->m_pChangeListHead;
+            while(pObj)
 			{
-				pClient->m_ObjInfos[pObj->m_ObjectID].m_ChangeFlags |= pObj->sd->m_ChangeFlags;
+				id = pObj->m_ObjectID;
+				pInfo = &pClient->m_ObjInfos[id];
+				pInfo->m_ChangeFlags |= pObj->sd->m_ChangeFlags;
+				ASSERT(pInfo->m_ChangeFlags);
+				pObj = pObj->sd->m_pChangeNext;
 			}
 
-            for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)
+            pSoundTrack = pServerMgr->m_ChangedSoundTrackHead;
+            while(pSoundTrack)
 			{
-                pClient->m_ObjInfos[(WORD)GetLinkID(pSoundTrack->m_pIDLink)].m_ChangeFlags |= pSoundTrack->m_wChangeFlags;
+				id = (WORD)GetLinkID(pSoundTrack->m_pIDLink);
+				pInfo = &pClient->m_ObjInfos[id];
+				pInfo->m_ChangeFlags |= pSoundTrack->m_wChangeFlags;
+				ASSERT(pInfo->m_ChangeFlags);
+				pSoundTrack = pSoundTrack->m_pChangedNext;
 			}
 		}
 	}
@@ -826,8 +843,7 @@ void CServerMgr::UpdateSounds(float fDeltaTime)
     DLink *pCur, *pNext;
 	CSoundTrack *pSoundTrack;
 
-	pCur = m_SoundTrackList.m_Head.m_pNext;
-    while(pCur != &m_SoundTrackList.m_Head)
+    for(pCur=m_SoundTrackList.m_Head.m_pNext; pCur != &m_SoundTrackList.m_Head; pCur=pNext)
 	{
 		pSoundTrack = (CSoundTrack*)pCur->m_pData;
         if(!pSoundTrack)
@@ -835,10 +851,10 @@ void CServerMgr::UpdateSounds(float fDeltaTime)
 
 		pNext = pCur->m_pNext;
 
-        if(!pSoundTrack->GetRemove() || pSoundTrack->m_nClientRefs)
-			pSoundTrack->Update(fDeltaTime);
+        if(pSoundTrack->GetRemove() && pSoundTrack->m_nClientRefs == 0)
+            continue;
 
-		pCur = pNext;
+        pSoundTrack->Update(fDeltaTime);
 	}
 }
 
@@ -849,8 +865,7 @@ void CServerMgr::RemoveSounds()
 	CSoundTrack *pSoundTrack;
     DObject *pObj;
 
-	pCur = m_SoundTrackList.m_Head.m_pNext;
-    while(pCur != &m_SoundTrackList.m_Head)
+    for(pCur=m_SoundTrackList.m_Head.m_pNext; pCur != &m_SoundTrackList.m_Head; pCur=pNext)
 	{
 		pSoundTrack = (CSoundTrack*)pCur->m_pData;
         if(!pSoundTrack)
@@ -876,7 +891,6 @@ void CServerMgr::RemoveSounds()
 			sb_Free(&m_SoundTrackBank, pSoundTrack);
 		}
 
-		pCur = pNext;
 	}
 }
 
@@ -1232,7 +1246,6 @@ void sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject)
 DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, ClassDef *pClass,
     ObjectCreateStruct *pStruct, WORD objectID, float initialUpdateReason, DObject **ppOut)
 {
-    ObjectMgr *pObjectMgr;
     DObject *pObject;
     DLink *pIDLink;
     DRESULT dResult;
@@ -1245,8 +1258,7 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
 	}
 
 	// Create the object.
-	pObjectMgr = &pServerMgr->m_ObjectMgr;
-	dResult = om_CreateObject(pObjectMgr, pStruct, &pObject);
+	dResult = om_CreateObject(&pServerMgr->m_ObjectMgr, pStruct, &pObject);
     if(dResult != DE_OK)
 		return dResult;
 
@@ -1255,7 +1267,7 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
 	dResult = sm_CreateServerData(pServerMgr, pStruct, pClass, pObject, pBaseClass, &pObject->sd);
     if(dResult != DE_OK)
 	{
-		om_DestroyObject(pObjectMgr, pObject);
+		om_DestroyObject(&pServerMgr->m_ObjectMgr, pObject);
 		return dResult;
 	}
 
@@ -1264,7 +1276,7 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
     if(dResult != DE_OK)
 	{
 		sm_DestroyServerData(pServerMgr, pObject);
-		om_DestroyObject(pObjectMgr, pObject);
+		om_DestroyObject(&pServerMgr->m_ObjectMgr, pObject);
 		return dResult;
 	}
 
@@ -1273,7 +1285,7 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
     if(dResult != DE_OK)
 	{
 		sm_DestroyServerData(pServerMgr, pObject);
-		om_DestroyObject(pObjectMgr, pObject);
+		om_DestroyObject(&pServerMgr->m_ObjectMgr, pObject);
 		return dResult;
 	}
 
@@ -1328,13 +1340,16 @@ DRESULT sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass)
 		// Send a detach message to the child attachments.
         if(~pServerMgr->m_InternalFlags & SIFLAG_REMOVINGALLOBJECTS)
         {
-            for(pAttachment=pObject->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)
+            pAttachment = pObject->m_Attachments;
+            while(pAttachment)
 			{
 				pChild = sm_FindObject(pServerMgr, pAttachment->m_nChildID);
                 if(pChild)
                 {
                     pChild->sd->m_pClass->m_EngineMessageFn(pChild->sd->m_pObject, MID_PARENTATTACHMENTREMOVED, NULL, 0.0f);
                 }
+
+                pAttachment = pAttachment->m_pNext;
             }
         }
 
@@ -1527,6 +1542,7 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 	m_GameTime = 0.0f;
 	m_pChangeListHead = NULL;
 	m_ChangedSoundTrackHead = NULL;
+	ASSERT(m_RemovedObjectHead.m_pNext == &m_RemovedObjectHead);
 	dl_TieOff(&m_RemovedObjectHead);
 
 	// Open the world file.
@@ -1619,8 +1635,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 {
     DLink *pCur, *pHead;
 	Client *pClient;
-    CPacket *pPacket;
-    int i, j;
+    DDWORD i, j;
 
     // Reset the clients' outgoing packets.
     for(pCur = m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur = pCur->m_pNext)
@@ -1630,8 +1645,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 		{
             for(j=0; j < 2; j++)
 			{
-				pPacket = pClient->m_PacketBufs[i][j].m_pPacket;
-                pPacket->ResetWrite();
+                pClient->m_PacketBufs[i][j].m_pPacket->ResetWrite();
 		}
 	}
 }
@@ -1646,7 +1660,8 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 	pHead = &m_Clients.m_Head;
     for(pCur = pHead->m_pNext; pCur != pHead; pCur = pCur->m_pNext)
 {
-		sm_SetClientState(this, (Client*)pCur->m_pData, CLIENT_WAITINGTOENTERWORLD);
+		pClient = (Client*)pCur->m_pData;
+		sm_SetClientState(this, pClient, CLIENT_WAITINGTOENTERWORLD);
 	}
 
 	// Disassociate clients from their objects.
@@ -1703,6 +1718,7 @@ void CServerMgr::HandleCommandChanges(Client *pClient, BYTE *pCommands, int nCom
     int i;
     int command;
 
+    ASSERT(m_ClassMgr.m_pServerShell);
     for(i=0; i < nCommands; i++)
     {
         command = pCommands[i];
@@ -1748,6 +1764,7 @@ DBOOL CServerMgr::AddSound(PlaySoundInfo *pPlaySoundInfo)
 
 	pSoundData = NULL;
 
+	ASSERT(pPlaySoundInfo);
 	if(!pPlaySoundInfo)
 		return FALSE;
 
@@ -1793,6 +1810,7 @@ DBOOL CServerMgr::AddSound(PlaySoundInfo *pPlaySoundInfo)
 
 		// Create the instance of the sound on the server...
 		pSoundTrack = (CSoundTrack*)sb_Allocate(&m_SoundTrackBank);
+		ASSERT(pSoundTrack);
 		if(!pSoundTrack)
 			return FALSE;
 
@@ -2031,17 +2049,12 @@ void sm_RemoveAllUnusedSoundTracks(CServerMgr *pServerMgr)
 		pCurInstance = pCurInstance->m_pNext;
 
 		// Report instances that still have handles on them.
-        if(pSoundInstance->m_dwFlags & PLAYSOUND_GETHANDLE)
-		{
-            if(g_DebugLevel >= 3)
-			{
-                if(pSoundInstance->m_pFile)
-				{
-                    dsi_PrintToConsole("Unfreed sound file (server) %s",
-						sf_GetUsedFilename(&pServerMgr->m_FileMgr, pSoundInstance->m_pFile));
-				}
-			}
-		}
+        if((pSoundInstance->m_dwFlags & PLAYSOUND_GETHANDLE) &&
+            g_DebugLevel >= 3 && pSoundInstance->m_pFile)
+        {
+            dsi_PrintToConsole("Unfreed sound file (server) %s",
+                sf_GetUsedFilename(&pServerMgr->m_FileMgr, pSoundInstance->m_pFile));
+        }
 
 		// Remove the instance...
 		dl_RemoveAt(&pServerMgr->m_SoundTrackList, &pSoundInstance->m_Link);
@@ -2074,24 +2087,27 @@ void sm_RemoveAllSoundInstances(CServerMgr *pServerMgr)
 void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)
 {
     DLink *pCur;
-    DObject *pObj;
+    DObject *pObject;
 
     pCur = pServerMgr->m_Objects.m_Head.m_pNext;
     while(pCur != &pServerMgr->m_Objects.m_Head)
 	{
-        pObj = (DObject*)pCur->m_pData;
+        pObject = (DObject*)pCur->m_pData;
 		pCur = pCur->m_pNext;
 
-        if(pObj->sd)
+        if(!pObject->sd)
+			continue;
+
+		pObject->sd->m_fDeactivateTimer = pObject->sd->m_fDeactivationTime;
+
+		if(pObject->m_InternalFlags & IFLAG_AUTODEACTIVATED)
 		{
-			pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;
-
-            if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)
-				sm_SetObjectStateFlags(pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
-
-            if(g_bAutoDeactivate && pObj->m_WTLink.m_pNext == &pObj->m_WTLink)
-                obj_AddNodeObjToBsp(pServerMgr->m_pWorld->m_pWorldBsp, pObj, &pObj->m_Pos, pObj->m_Radius);
+			ASSERT(pObject->m_ObjectType >= 0 && pObject->m_ObjectType < NUM_OBJECTTYPES);
+			sm_SetObjectStateFlags(pServerMgr, pObject, pObject->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
 		}
+
+		if(g_bAutoDeactivate && pObject->m_WTLink.m_pNext == &pObject->m_WTLink)
+			obj_AddNodeObjToBsp(pServerMgr->m_pWorld->m_pWorldBsp, pObject, &pObject->m_Pos, pObject->m_Radius);
 	}
 }
 
@@ -2133,31 +2149,36 @@ void sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj)
 {
 	VisitPVSRequest request;
 	Leaf_t *pNode;
+	WorldBsp *pBsp;
 
-	if(g_bAutoDeactivate && pServerMgr->m_pWorld)
-	{
-		pNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, &pObj->m_Pos);
-		if(pNode)
-		{
-			request.m_pViewLeaf = pNode;
-			request.m_ObjectCB = sm_ActivateObject;
-			request.m_AddObjects = AddServerObjects;
-			sm_IterateVisList(pServerMgr, &request);
-		}
-	}
+	if(!g_bAutoDeactivate || !pServerMgr->m_pWorld)
+		return;
+
+	pBsp = pServerMgr->m_pWorld->m_pWorldBsp;
+	pNode = FindPointInTree(pBsp->m_RootNode, &pObj->m_Pos);
+	if(!pNode)
+		return;
+
+	request.m_pViewLeaf = pNode;
+	request.m_ObjectCB = sm_ActivateObject;
+	request.m_AddObjects = AddServerObjects;
+	sm_IterateVisList(pServerMgr, &request);
 }
 
 
 // Resets the object's deactivation timer when the visibility query finds it.
-void sm_ActivateObject(DObject *pObj, void *pUser)
+void sm_ActivateObject(DObject *pObject, void *pUser)
 {
-    if(pObj->sd->m_fDeactivationTime > 0.0f)
-		pObj->sd->m_fDeactivateTimer = g_pServerMgr->m_FrameTime + pObj->sd->m_fDeactivationTime;
+    if(pObject->sd->m_fDeactivationTime > 0.0f)
+		pObject->sd->m_fDeactivateTimer = pObject->sd->m_fDeactivationTime + g_pServerMgr->m_FrameTime;
 	else
-		pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;
+		pObject->sd->m_fDeactivateTimer = pObject->sd->m_fDeactivationTime;
 
-    if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)
-		sm_SetObjectStateFlags(g_pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
+    if(pObject->m_InternalFlags & IFLAG_AUTODEACTIVATED)
+	{
+		ASSERT(pObject->m_ObjectType >= 0 && pObject->m_ObjectType < NUM_OBJECTTYPES);
+		sm_SetObjectStateFlags(g_pServerMgr, pObject, pObject->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);
+	}
 }
 
 
@@ -2234,33 +2255,33 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 	Client *pClient;
 	Leaf_t *pNode; // OURS: name. Shogo ELF saves the FindPointInTree result here.
 
-	if(pServerMgr->m_Clients.m_nElements)
+	if(!pServerMgr->m_Clients.m_nElements)
+		return DE_OK;
+
+	// Don't bother with a vis query if the only client is local.
+	if(pServerMgr->m_Clients.m_nElements == 1)
 	{
-		// Don't bother with a vis query if the only client is local.
-		if(pServerMgr->m_Clients.m_nElements == 1)
+		pClient = (Client*)pServerMgr->m_Clients.m_Head.m_pNext->m_pData;
+		if(pClient->m_ClientFlags & CFLAG_LOCAL)
 		{
-			pClient = (Client*)pServerMgr->m_Clients.m_Head.m_pNext->m_pData;
-			if(pClient->m_ClientFlags & CFLAG_LOCAL)
-			{
-				sm_AddOrQueueClientMessage(pServerMgr, pClient, msgID, pPacket, flags);
-				return DE_OK;
-			}
+			sm_AddOrQueueClientMessage(pServerMgr, pClient, msgID, pPacket, flags);
+			return DE_OK;
 		}
-
-		pNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, pPos);
-
-		info.m_pServerMgr = pServerMgr;
-		info.m_pPacket = pPacket;
-		info.m_bOnlyIfVisible = bOnlyIfVisible;
-		info.m_MsgID = msgID;
-		info.m_Flags = flags;
-
-		request.m_AddObjects = sm_AddObjectsWithClients;
-		request.m_ObjectCB = sm_SendClientInfo;
-		request.m_pUserData = &info;
-		request.m_pViewLeaf = pNode;
-		sm_IterateVisList(pServerMgr, &request);
 	}
+
+	pNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, pPos);
+
+	info.m_pServerMgr = pServerMgr;
+	info.m_pPacket = pPacket;
+	info.m_bOnlyIfVisible = bOnlyIfVisible;
+	info.m_MsgID = msgID;
+	info.m_Flags = flags;
+
+	request.m_AddObjects = sm_AddObjectsWithClients;
+	request.m_ObjectCB = sm_SendClientInfo;
+	request.m_pUserData = &info;
+	request.m_pViewLeaf = pNode;
+	sm_IterateVisList(pServerMgr, &request);
 
 	return DE_OK;
 }
@@ -2268,30 +2289,36 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 
 void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects)
 {
-	DLink *pCur;
+	DLink *pListHead, *pCur;
 	DObject *pObj;
 
-	for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
+	pListHead = &pNode->m_Objects;
+	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pObj = (DObject*)pCur->m_pData;
-		if(!pObj->sd)
+		if(pObj->sd)
+		{
+			if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
+			{
+				pObjects[nObjects] = pObj;
+				nObjects++;
+			}
+		}
+		else
+		{
 			return;
-
-		if(pObj->sd->m_pClient && pObj->m_WTFrameCode != g_pVisitPVSRequest->m_FrameCode)
-{
-			pObjects[nObjects] = pObj;
-			nObjects++;
-						}
-					}
-				}
+		}
+	}
+}
 
 
-void sm_SendClientInfo(DObject *pObj, void *pUser)
+void sm_SendClientInfo(DObject *pObject, void *pUser)
 			{
 	SendToVisibleInfo *pInfo;
 
+	ASSERT(pObject->sd->m_pClient);
 	pInfo = (SendToVisibleInfo*)pUser;
-	sm_AddOrQueueClientMessage(pInfo->m_pServerMgr, pObj->sd->m_pClient, pInfo->m_MsgID, pInfo->m_pPacket, pInfo->m_Flags);
+	sm_AddOrQueueClientMessage(pInfo->m_pServerMgr, pObject->sd->m_pClient, pInfo->m_MsgID, pInfo->m_pPacket, pInfo->m_Flags);
 }
 
 
