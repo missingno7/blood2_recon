@@ -22,6 +22,8 @@ question to the source, and the answer comes from the evidence: original symbols
 | `recon/knowledge/semantics/functions.tsv` | counterpart of each function in Shogo (Linux, Mac, debug), Jupiter and AVP2-Reconstructed, with evidence and conflicts | `scripts/correspondence.py build` |
 | `recon/knowledge/semantics/types.tsv` | offset, size and declaration of every member in every view, measured with the original compilers | `scripts/type_layouts.py build` |
 | `recon/knowledge/semantics/views.tsv` | which view describes which native type | reviewed by hand |
+| `recon/knowledge/semantics/canonical.tsv` | the reviewed name, type, offset and size of the members of the main types, and the views that show them | reviewed by hand, checked by `scripts/type_layouts.py canonical --check` |
+| `recon/knowledge/semantics/opaque_views.tsv` | members that a view leaves untyped or incomplete, with the reason | the same |
 | `recon/knowledge/semantics/findings.tsv` | what was learned, its evidence, and whether the source has it | workers, reviewed |
 | `recon/knowledge/semantics/original_assertions.txt` | assertions of debug builds: original members, locals, files, lines | `tools/restore/asserts.py` |
 | `recon/knowledge/source_inventory.tsv` | every related source and binary: relation, strengths, limits, what is still open | reviewed by hand |
@@ -47,5 +49,6 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | 6 | Original file split and order: variables show the owner and order of definitions, 17 Direct3D units joined into seven original files; `d3d.ren` has the original number of objects |
 | 7 | Functions that nothing calls, found by the constants and variables they left behind: `r_RasterizePoly2`, `Math::ATan2`, `Eul_FromHMatrix` |
 | 8 | All 64 open renderer findings decided again; the shared renderer helpers stand once, under Shogo's names; 54 more engine members named |
+| 9 | All types compared with the reviewed list, no difference left; Intel compiles no longer depend on the folder (`docs/toolchain.md`) |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

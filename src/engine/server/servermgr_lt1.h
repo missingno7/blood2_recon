@@ -281,10 +281,12 @@ typedef struct Model_t
     void        *m_pVerts;          // +0x98; ModelVert_t
     DDWORD      m_nBaseVerts, m_nTris;
     void        *m_pTris;           // +0xa4; ModelTri
-    void        *m_pTriUVs, *m_pSkinCoords;
+    void        *m_pTriUVs;
+    float       *m_pSkinCoords;
     DDWORD      m_nLODs;            // +0xb0
     float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
-    void        *m_pLODVertStarts, *m_pTransforms;
+    WORD        *m_pLODVertStarts;
+    DMatrix     *m_pTransforms;
     DDWORD      m_nTransforms;      // +0xcc
     char        *m_CommandString;  // +0xd0
     void        *m_StringList;      // +0xd4

@@ -152,8 +152,8 @@ void r_DrawLMPolies()
         q=next;
     }
     if (panning) {
-        if (g_pPanningSkyInfo && g_pPanningSkyInfo->m_pCloudMap)
-            r_SetTexture(g_pPanningSkyInfo->m_pCloudMap,g_LightmapTextureStage);
+        if (g_pPanningSkyInfo && g_pPanningSkyInfo->m_pTexture)
+            r_SetTexture(g_pPanningSkyInfo->m_pTexture,g_LightmapTextureStage);
         r_InitSkyPanInfo();
         r_DrawPolyList(panning, r_DrawSPMTPanningSkyPoly);
     }

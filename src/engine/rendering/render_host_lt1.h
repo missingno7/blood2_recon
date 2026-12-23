@@ -48,10 +48,10 @@ struct RenderStruct_t {
     void *(*CreateContext)(RenderContextInit_t *);  // +0x6c
     void (*DeleteContext)(void *);                  // +0x70
     void (*Clear)(DRect *, DDWORD);                 // +0x74
-    void (*Start3D)();                              // +0x78
-    void (*End3D)();                                // +0x7c
+    int (*Start3D)();                              // +0x78
+    int (*End3D)();                                // +0x7c
     DBOOL (*IsIn3D)();                              // +0x80
-    void (*StartOptimized2D)();                     // +0x84
+    int (*StartOptimized2D)();                     // +0x84
     void (*EndOptimized2D)();                       // +0x88
     DBOOL (*IsInOptimized2D)();                     // +0x8c
     int (*RenderScene)(SceneDesc_t *);              // +0x90
@@ -70,7 +70,7 @@ struct RenderStruct_t {
     DBOOL (*LockScreen)(int,int,int,int,void **,long *);
     void (*UnlockScreen)();
     void (*BlitToScreen)(BlitRequest *);            // +0xcc
-    void (*MakeScreenShot)(char *);                 // +0xd0 (d3d 0x1f140 / soft 0x5380)
+    void (*MakeScreenShot)(const char *);                 // +0xd0 (d3d 0x1f140 / soft 0x5380)
     void (*ReadConsoleVariables)();                 // +0xd4
     DDWORD m_UnknownD8;                             // +0xd8 (not cleared by the soft reset)
     SharedTexture *m_pEnvMapTexture;                // +0xdc (console command EnvMap)

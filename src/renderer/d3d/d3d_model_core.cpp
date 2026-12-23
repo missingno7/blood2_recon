@@ -132,8 +132,8 @@ inline void r_ScaleFromClouds()
     if(node && node->m_pPoly && node->m_pPoly->m_pSurface &&
        (node->m_pPoly->m_pSurface->m_Flags & SURF_PANNINGSKY))
     {
-    cloudU = (g_pPanningSkyInfo->m_OffsetX + object->m_Pos.x) / g_pPanningSkyInfo->m_ScaleX;
-    cloudV = (g_pPanningSkyInfo->m_OffsetZ + object->m_Pos.z) / g_pPanningSkyInfo->m_ScaleZ;
+    cloudU = (g_pPanningSkyInfo->m_xOffset + object->m_Pos.x) / g_pPanningSkyInfo->m_xScale;
+    cloudV = (g_pPanningSkyInfo->m_zOffset + object->m_Pos.z) / g_pPanningSkyInfo->m_zScale;
     x = (int)cloudU & (int)g_CloudMapMask[0];
     y = (int)cloudV & (int)g_CloudMapMask[1];
 

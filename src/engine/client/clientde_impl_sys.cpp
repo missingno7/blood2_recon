@@ -161,7 +161,7 @@ public:
     BYTE m_NetMgr[0xd4];                           // +0x050 CNetMgr
     __HBINDMODULE *m_hClientResourceModule;        // +0x124
     struct __HSCHELLMODULE *m_hShellModule;       // +0x128
-    void *m_pClientShell;                          // +0x12c ClientShellDE *
+    struct ClientShellDE_t *m_pClientShell;        // +0x12c
     char m_ErrorString[300+1];                     // +0x130
     BYTE m_Unk_25D[3];                             // +0x25d
     DVector m_GlobalLightDir;                      // +0x260
@@ -170,17 +170,17 @@ public:
     BYTE m_SoundMgr[0x644];                        // +0x284 CSoundMgr
     BYTE m_MusicMgr[0x6c];                         // +0x8c8 CMusicMgr
     char m_MusicDLLName[256];                      // +0x934
-    BYTE m_Models[0xc];                            // +0xa34 DLink
-    BYTE m_Sprites[0x10];                          // +0xa40 DList
-    BYTE m_SharedTextures[0x10];                   // +0xa50 DList
+    DLink m_Models;                                // +0xa34
+    DList m_Sprites;                               // +0xa40
+    DList m_SharedTextures;                        // +0xa50
     BYTE m_ObjectMgr[0x218];                       // +0xa60 ObjectMgr
     BYTE m_FileIDInfoBank[0x1c];                   // +0xc78 StructBank
     BYTE m_SharedTextureBank[0x20];                // +0xc94 ObjectBank<SharedTexture>
     unsigned short m_SkyObjects[30];               // +0xcb4
     unsigned short m_nSkyObjects;                  // +0xcf0
     unsigned short m_Unk_CF2;                      // +0xcf2
-    BYTE m_SkyDef[0x30];                           // +0xcf4 SkyDef
-    void *m_pWorldObject;                          // +0xd24 DObject *
+    SkyDef m_SkyDef;                               // +0xcf4
+    DObject *m_pWorldObject;                       // +0xd24
     void *m_pSurfaceEffects;                       // +0xd28
     void *m_ObjectMap;                             // +0xd2c DRecord *
     unsigned long m_ObjectMapSize;                 // +0xd30
@@ -209,7 +209,7 @@ public:
     int m_bTrackingInputDevices;                   // +0x1014
     struct SharedTexture *m_pMasterPalette;       // +0x1018
     unsigned long m_SoftSkyTextures[6];            // +0x101c
-    void *m_ModelHookFn;                           // +0x1034
+    ModelHookFn m_ModelHookFn;                     // +0x1034
     void *m_ModelHookUser;                         // +0x1038
     int m_bRendering;                              // +0x103c
     int m_bNotifyRemoves;                          // +0x1040

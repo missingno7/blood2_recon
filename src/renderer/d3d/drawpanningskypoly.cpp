@@ -82,14 +82,14 @@ void r_DrawPanningSkyPolies()
     if(g_PanningSkyPolies)
     {
         // Native nonempty queue requires the frame panning-info/cloud pointers.
-        r_SetTexture(g_pPanningSkyInfo->m_pCloudMap,g_NormalTextureStage);
+        r_SetTexture(g_pPanningSkyInfo->m_pTexture,g_NormalTextureStage);
 #ifdef D3D_SDK242
         // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
         // B2 helper's null test.
-        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_ScaleX;
-        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_ScaleZ;
-        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
-        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
+        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_xScale;
+        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_zScale;
+        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_xOffset;
+        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_zOffset;
         g_SkyPanScale[0]=uScale;
         g_SkyPanScale[1]=vScale;
 #else
@@ -190,10 +190,10 @@ void r_QueuePanningSkyPoly(WorldPoly_t *poly)
 void r_InitSkyPanInfo()
 {
     if (g_pPanningSkyInfo) {
-        g_SkyPanScale[0]=g_TMul[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_ScaleX;
-        g_SkyPanScale[1]=g_TMul[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_ScaleZ;
-        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_OffsetX;
-        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_OffsetZ;
+        g_SkyPanScale[0]=g_TMul[g_LightmapTextureStage][0]/g_pPanningSkyInfo->m_xScale;
+        g_SkyPanScale[1]=g_TMul[g_LightmapTextureStage][1]/g_pPanningSkyInfo->m_zScale;
+        g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_xOffset;
+        g_SkyPanOffsets[1]=g_pPanningSkyInfo->m_zOffset;
     }
 }
 #endif

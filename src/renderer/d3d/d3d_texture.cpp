@@ -44,13 +44,13 @@ struct RTextureInfo
 #define TEX(pNode)		(pNode)
 #endif
 
-// A palette entry as the engine's DEPalette_t holds it (RenderStruct GetPaletteColours; name ours).
+// A palette entry as the engine's DEPalette_t holds it (RenderStruct GetPaletteColors; name ours).
 struct RPaletteColor
 {
 	uint8		a, r, g, b;
 };
 
-// The renderer's per-palette data (RenderStruct GetPaletteUnknown / SetPaletteUnknown; dalloc(0x414); names ours).
+// The renderer's per-palette data (RenderStruct GetPaletteUserData / SetPaletteUserData; dalloc(0x414); names ours).
 struct PaletteData
 {
 	WORD				m_Colors[2][256];		// +0x000 the palette in the alpha and the normal texture format
@@ -361,10 +361,10 @@ PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
 	WORD rRound, gRound, bRound, r, g, b, rPart, gPart, bPart, alphaMask;
 	PALETTEENTRY entries[256];
 
-	pData = (PaletteData*)g_pStruct->GetPaletteUnknown(pPalette);
+	pData = (PaletteData*)g_pStruct->GetPaletteUserData(pPalette);
 	if(!pData)
 	{
-		pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pPalette);
+		pColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pPalette);
 		if(!pColors)
 			return 0;
 
@@ -416,12 +416,12 @@ PaletteData *d3d_GetPaletteData(DEPalette_t *pPalette, int bDDPalette)
 				pData->m_Colors[i][k] |= alphaMask;
 		}
 
-		g_pStruct->SetPaletteUnknown(pPalette, pData);
+		g_pStruct->SetPaletteUserData(pPalette, pData);
 	}
 
 	if(bDDPalette && !pData->m_pDDPalette)
 	{
-		pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pPalette);
+		pColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pPalette);
 		if(!pColors)
 			return 0;
 
@@ -450,7 +450,7 @@ static void d3d_FreePaletteData(PaletteData *pData)
 		pData->m_pDDPalette->Release();
 
 	if(pData->m_pPalette)
-		g_pStruct->SetPaletteUnknown(pData->m_pPalette, 0);
+		g_pStruct->SetPaletteUserData(pData->m_pPalette, 0);
 
 	dfree(pData);
 }
@@ -827,10 +827,10 @@ static RTexture_t *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData_
 			}
 			else if(g_CV_MasterPaletteMode == 1)
 			{
-				pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pData->m_pPalette);
+				pColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pData->m_pPalette);
 				if(pColors)
 				{
-					pMasterColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pMasterPalette);
+					pMasterColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pMasterPalette);
 					if(pMasterColors)
 					{
 						for(i=0; i < 256; i++)
@@ -1457,7 +1457,7 @@ int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 {
 	PaletteData *pData;
 
-	pData = (PaletteData*)g_pStruct->GetPaletteUnknown(pPalette);
+	pData = (PaletteData*)g_pStruct->GetPaletteUserData(pPalette);
 	if(pData)
 	{
 		if(pData == g_pMasterPaletteData)

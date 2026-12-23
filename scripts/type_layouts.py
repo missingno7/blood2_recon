@@ -2,7 +2,7 @@
 
   build [--batch START STOP | --finish]  fresh measurements, with an optional bounded batch
   odr [--check]                         compare measured views within and across programs
-  canonical [--check]                   compare recorded views with canonical.tsv
+  canonical [--check]                   compare recorded views with canonical.tsv and opaque_views.tsv
   lifetime                             list opaque storage with evidence of a nontrivial type
   gaps [TYPE] / show TYPE                inspect views and their measured offsets
 """
@@ -170,7 +170,12 @@ def probe(job, defs, tmp, tree):
     # Intel's gate helper derives the temporary object name from this source, even
     # when the production manifest uses an explicit object name shared by variants.
     t2 = dict(tu, source=name.relative_to(tree).as_posix(), obj=name.stem + '.obj')
-    lines = ['', '#undef offsetof', 'extern const unsigned long RST_PROBE[];', 'const unsigned long RST_PROBE[] = {']
+    # Probe the identifiers seen in the declaration, even if an include later
+    # in the TU defines a macro with the same name (e.g. Win32's PlaySound).
+    identifiers = {part for t, m in asks for part in t.split('::') if part.isidentifier()}
+    identifiers.update(m for _, m in asks if m)
+    lines = ['', *(f'#undef {name}' for name in sorted(identifiers)),
+             'extern const unsigned long RST_PROBE[];', 'const unsigned long RST_PROBE[] = {']
     first = raw.count(b'\n') + len(lines) + 1
     try:
         while live:
@@ -417,8 +422,8 @@ BUILTIN_WORDS = set('void bool char short int long signed unsigned float double 
 def plain(decl):
     """Normalize spelling without equating unrelated storage-compatible C++ types."""
     decl = re.sub(r'\b(struct|class|union)\s+', '', decl)
-    decl = re.sub(r'\b(unsigned|signed)\s+(char|short|int|long)\b', r'\1_\2', decl)
     decl = re.sub(r'\b(short|long)\s+int\b', r'\1', decl)
+    decl = re.sub(r'\b(unsigned|signed)\s+(char|short|int|long)\b', r'\1_\2', decl)
     decl = re.sub(r'\b\w+\b', lambda m: SCALARS.get(m[0], m[0]), decl)
     return re.sub(r'\s*([^\w\s])\s*', r'\1', ' '.join(decl.split()))
 
@@ -557,14 +562,66 @@ CANONICAL_FIELDS = ['type', 'native_owner', 'total_size', 'member', 'offset', 's
 
 
 def canonical_type(text, names):
-    return re.sub(r'(?:\w+::)*\w+', lambda m: native_type(m[0], names), plain(text))
+    text = re.sub(r'(?:\w+::)*\w+', lambda m: native_type(m[0], names), plain(text))
+    # The compiler supplies the byte size separately. Literal array counts can
+    # also be compared when the source spells the extent as two offsets.
+    number = r'(?:0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*)'
+
+    def extent(match):
+        values = [int(value, 16 if value.lower().startswith('0x') else 8 if value.startswith('0') else 10) if value else 0
+                  for value in match.groups()]
+        return f'[{values[0] - values[1]}]'
+
+    return re.sub(r'\[(' + number + r')(?:-(' + number + r'))?\]', extent, text)
 
 
-def canonical_errors(database, rows, expected):
-    """Every measured view of a listed type must agree or carry an explicit, evidenced unknown."""
+# A selector can end in @IMAGE or @IMAGE|SOURCE for a measured build variant.
+# A qualified selector takes precedence over an unqualified definition of the view.
+def view_selectors(t, file, image, source):
+    return (t, f'{file}@{image}|{source.lower()}'), (t, f'{file}@{image}'), (t, file)
+
+
+OPAQUE_FIELDS = ['type', 'view_file', 'member', 'offset', 'size', 'stands_for', 'reason']
+
+
+def opaque_members(rows):
+    """Read exact substitutions and explicitly sized omissions.
+
+    A member spells its measured type and canonical type as 'local => native'.
+    '@span Owner' is the target of an array covering several whole fields.
+    '@vptr' is a compiler-generated spelling for a leading pointer. '@tail'
+    names an omitted suffix, and '@record' names a declaration-only stand-in.
+    Both of those use the native owner alone in the stands_for column.
+    """
+    entries = {}
+    for row in rows:
+        t, file, name, offset, width, stands_for, reason = (row.get(c) or '' for c in OPAQUE_FIELDS)
+        if not all(s.strip() for s in (t, file, name, offset, width, stands_for, reason)):
+            raise ValueError(f'blank opaque field: {row}')
+        offset, width = int(offset, 0), int(width, 0)
+        if offset < 0 or width <= 0:
+            raise ValueError(f'invalid opaque extent: {row}')
+        storage, sep, target = stands_for.partition(' => ')
+        if (name in {'@tail', '@record'}) == bool(sep) or (sep and not all((storage, target))):
+            raise ValueError(f'invalid opaque substitution: {row}')
+        key = (t, file, name)
+        if key in entries:
+            raise ValueError(f'duplicate opaque member: {row}')
+        entries[key] = (offset, width, storage, target)
+    return entries
+
+
+def canonical_errors(database, rows, expected, opaque_rows=()):
+    """Check every listed view and require each reviewed substitution to be used."""
     yield from coverage_errors(database, expected)
-    by_owner, owners, declared, checked = collections.defaultdict(dict), {}, set(), set()
+    by_view, owners, declared, checked = collections.defaultdict(dict), {}, set(), set()
     names = reviewed_views()
+    try:
+        opaque = opaque_members(opaque_rows)
+    except (TypeError, ValueError) as e:
+        yield f'invalid opaque table: {e}'
+        opaque = {}
+    used = set()
     for row in rows:
         try:
             t, owner, total, name, offset, width, ty, evidence, files = (row[c] for c in CANONICAL_FIELDS)
@@ -577,55 +634,129 @@ def canonical_errors(database, rows, expected):
                 raise ValueError('inconsistent total size')
             owners[owner] = total
             for file in files.split(', '):
-                key = (t, file)
-                if key in by_owner and any(owner != item[0] for item in by_owner[key].values()):
+                selector = (t, file)
+                fields = by_view[selector]
+                if any(owner != item[0] for item in fields.values()):
                     raise ValueError('view has multiple native owners')
-                if (offset, name) in by_owner[key]:
+                if (offset, name) in fields:
                     raise ValueError('duplicate canonical member')
-                by_owner[key][offset, name] = (owner, width, ty, evidence)
-                declared.add(key)
+                fields[offset, name] = (owner, width, canonical_type(ty, names), ty)
+                declared.add(selector)
         except (KeyError, TypeError, ValueError) as e:
             yield f'invalid canonical row {row}: {e}'
-    # Unknown fields do not define a canonical identity for their offset.
-    canonical_members = collections.defaultdict(set)
-    for fields in by_owner.values():
+
+    # An explicitly listed union may expose several names at an offset.
+    identities = collections.defaultdict(set)
+    aliases = collections.defaultdict(set)
+    terminal_arrays = collections.defaultdict(set)
+    for fields in by_view.values():
         for (off, name), (owner, width, ty, _) in fields.items():
-            if ty != '?':
-                canonical_members[owner, off].add((name, width, canonical_type(ty, names)))
-    for (owner, off), options in sorted(canonical_members.items()):
-        if len(options) > 1:
+            array = re.fullmatch(r'(.+)\[(\d+)\]', ty)
+            if array and off + width == owners[owner]:
+                terminal_arrays[owner, off, name, array[1]].add((width, int(array[2])))
+    array_prefixes = set()
+    for selector, fields in by_view.items():
+        offsets = collections.defaultdict(set)
+        for (off, name), (owner, width, ty, _) in fields.items():
+            if ty == '?':
+                continue
+            array = re.fullmatch(r'(.+)\[(\d+)\]', ty)
+            tail = opaque.get((*selector, '@tail'))
+            end = off + width
+            if array and tail == (end, owners[owner] - end, owner, ''):
+                for full_width, count in terminal_arrays[owner, off, name, array[1]]:
+                    if 0 < int(array[2]) < count and width * count == full_width * int(array[2]):
+                        array_prefixes.add((selector, off, full_width, name))
+                        width, ty = full_width, f'{array[1]}[{count}]'
+                        break
+            offsets[owner, off].add((name, width, ty))
+        for key, members_at_offset in offsets.items():
+            identities[key].update(members_at_offset)
+            if len(members_at_offset) > 1:
+                aliases[key].add(frozenset(members_at_offset))
+    for (owner, off), options in sorted(identities.items()):
+        if len(options) > 1 and frozenset(options) not in aliases[owner, off]:
             yield f'{owner}+{off:#x}: conflicting canonical identities {sorted(options)}'
+    extents = collections.defaultdict(set)
+    for (owner, off), options in identities.items():
+        extents[owner].update((off, off + width, name) for name, width, _ in options)
+
     listed_types = {t for t, _ in declared}
-    for key, _, _, t, size, file, members, _ in variants(database):
-        if t not in listed_types and native_type(t, names) not in owners:
+    for key, source, image, t, size, file, members, lifetime in variants(database):
+        native = native_type(t, names)
+        if t not in listed_types and native not in owners:
             continue
         label = f'{key}: {file} {t}'
-        fields = by_owner.get((t, file))
+        selectors = view_selectors(t, file, image, source)
+        selector = next((s for s in selectors if s in by_view), None)
+        fields = by_view[selector] if selector else {}
+        owner = next(iter(fields.values()))[0] if fields else native
+
+        def review(member):
+            return next(((*s, member) for s in selectors if (*s, member) in opaque), None)
+
+        total = owners.get(owner)
         if not fields:
-            yield f'{label}: unlisted view'
+            record = review('@record')
+            if record and not members and total and size < total and opaque[record] == (0, size, owner, ''):
+                used.add(record)
+            else:
+                yield f'{label}: unlisted view'
             continue
-        checked.add((t, file))
-        owner = next(iter(fields.values()))[0]
-        if size != owners[owner]:
-            yield f'{label}: size {size:#x}, expected {owners[owner]:#x}'
+        checked.add(selector)
+        tail = review('@tail')
+        prefix = (tail and size < total and opaque[tail] == (size, total - size, owner, '')
+                  and all((selector, lo, hi - lo, name) in array_prefixes
+                          for lo, hi, name in extents[owner] if lo < size < hi)
+                  and all(off + field[1] <= size for (off, _), field in fields.items()))
+        if prefix:
+            used.add(tail)
+        if size != total and not prefix:
+            yield f'{label}: size {size:#x}, expected {total:#x}'
         seen = set()
         for off, width, name, decl, ty in members:
+            observed = canonical_type(ty, names)
             field = fields.get((off, name))
+            entry = review(name)
             if field is None:
-                yield f'{label}+{off:#x}: unexplained member {decl}'
+                # A bulk array can represent whole fields, never part of a field
+                # or a single known field under a different name.
+                covered = [(lo, hi, n) for lo, hi, n in extents[owner] if lo < off + width and off < hi]
+                if (entry and opaque[entry][0:2] == (off, width) and opaque[entry][3] == f'@span {owner}'
+                        and canonical_type(opaque[entry][2], names) == observed and observed.endswith(']')
+                        and covered and all(off <= lo and hi <= off + width for lo, hi, _ in covered)
+                        and all((lo, hi) != (off, off + width) for lo, hi, _ in covered)
+                        and all((lo, n) not in fields for lo, _, n in covered)
+                        and not any(n == name for _, _, n in extents[owner])):
+                    used.add(entry)
+                else:
+                    yield f'{label}+{off:#x}: unexplained member {decl}'
                 continue
             seen.add((off, name))
-            _, canonical_width, expected_type, _ = field
-            if width != canonical_width or (expected_type != '?' and canonical_type(ty, names) != canonical_type(expected_type, names)):
-                yield f'{label}+{off:#x}: {decl} ({width}), expected {expected_type} ({canonical_width})'
+            _, canonical_width, expected_type, display_type = field
+            if width == canonical_width and expected_type in ('?', observed):
+                continue
+            if (width == canonical_width and entry and opaque[entry][:2] == (off, width)
+                    and canonical_type(opaque[entry][2], names) == observed
+                    and canonical_type(opaque[entry][3], names) == expected_type):
+                used.add(entry)
+            else:
+                yield f'{label}+{off:#x}: {decl} ({width}), expected {display_type} ({canonical_width})'
         for off, name in sorted(fields.keys() - seen):
             _, width, expected_type, _ = fields[off, name]
-            alternate = [fields[item] for item in seen if item[0] == off]
-            if any(w == width and ('?' in (ty, expected_type)) for _, w, ty, _ in alternate):
-                continue
-            yield f'{label}+{off:#x}: expected member {name} has no measurement'
+            entry = review(name)
+            # In a polymorphic BaseService view the vptr occupies the leading
+            # bytes before the first measured data member.
+            if (entry and opaque[entry][:2] == (off, width) and opaque[entry][2] == '@vptr'
+                    and canonical_type(opaque[entry][3], names) == expected_type and off == 0
+                    and 'virtual' in lifetime and min((m[0] for m in members), default=0) == width):
+                used.add(entry)
+            else:
+                yield f'{label}+{off:#x}: expected member {name} has no measurement'
     for t, f in sorted(declared - checked):
         yield f'{f} {t}: canonical view has no measurement'
+    for t, f, name in sorted(opaque.keys() - used):
+        yield f'{f} {t}.{name}: unused opaque entry or its measured offset, size or type changed'
     if not declared:
         yield 'canonical table does not list any views'
 
@@ -634,8 +765,13 @@ def canonical(check):
     database = read_database()
     with (OUT / 'canonical.tsv').open(encoding='utf-8', newline='') as f:
         rows = list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+    path = OUT / 'opaque_views.tsv'
+    opaque = []
+    if path.is_file():
+        with path.open(encoding='utf-8', newline='') as f:
+            opaque = list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     errors = collections.defaultdict(set)
-    for error in canonical_errors(database, rows, list(map(job_key, inventory()))):
+    for error in canonical_errors(database, rows, list(map(job_key, inventory())), opaque):
         context, _, issue = error.partition(': ')
         if '|' in context and issue:
             errors[issue].add(context)
@@ -647,7 +783,8 @@ def canonical(check):
         else:
             example = min(contexts)
             print(f'{issue} [{len(contexts)} configuration(s), e.g. {example}]')
-    print(f'{len(rows)} canonical rows, {len(errors)} differences in {sum(map(len, errors.values()))} occurrences')
+    print(f'{len(rows)} canonical rows, {len(opaque)} opaque entries, '
+          f'{len(errors)} differences in {sum(map(len, errors.values()))} occurrences')
     return int(bool(check and errors))
 
 

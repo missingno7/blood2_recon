@@ -130,7 +130,7 @@ src/engine/input/input.cpp	jupiter	GPL-2.0-or-later	Jupiter/Engine/runtime/kerne
 src/engine/input/input_bindings.h	project	GPL-2.0-or-later		0	50	50
 src/engine/input/input_lt1.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
-src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	21	17
+src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	20	17
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_construct.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
 src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	8
@@ -380,7 +380,7 @@ src/renderer/common/3d_ops.h	jupiter	GPL-2.0-or-later	tools/shared/engine/3d_ops
 src/renderer/common/appheaders_inl.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_draw.cpp	2	19	24
-src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	1	17	20
+src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	1	18	20
 src/renderer/common/common_stuff.cpp	adapted	GPL-2.0-or-later		1	5	5
 src/renderer/common/drawobjects.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/drawobjects.cpp	0	19	14
 src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		2	7	9
@@ -397,7 +397,7 @@ src/renderer/common/polyclip.h	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys
 src/renderer/common/project_screen.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_bsp_node.h	adapted	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_clip_transform.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/r_common.h	project	GPL-2.0-or-later		3	19	18
+src/renderer/common/r_common.h	project	GPL-2.0-or-later		3	20	20
 src/renderer/common/r_console_vars.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_dynamic_light.h	project	GPL-2.0-or-later		0	50	50
 src/renderer/common/r_fog_sample.h	project	GPL-2.0-or-later		0	0	0
@@ -430,7 +430,7 @@ src/renderer/common/r_triangle_clip.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_uv_pair.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_world.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_world_bsp.h	project	GPL-2.0-or-later		0	16	23
-src/renderer/common/r_world_geometry.h	project	GPL-2.0-or-later		0	12	19
+src/renderer/common/r_world_geometry.h	project	GPL-2.0-or-later		0	12	16
 src/renderer/common/r_world_model.h	project	GPL-2.0-or-later		0	0	17
 src/renderer/common/setupmodel.cpp	project	GPL-2.0-or-later		12	12	25
 src/renderer/common/soft_bsp_segment_query.cpp	project	GPL-2.0-or-later		0	0	0

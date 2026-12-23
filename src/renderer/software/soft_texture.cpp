@@ -10,7 +10,7 @@
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter
 #include "r_console_vars.h"
 
-// A palette as the engine's DEPalette_t hands it out (GetPaletteColours).
+// A palette as the engine's DEPalette_t hands it out (GetPaletteColors).
 struct RPaletteColor
 {
 	uint8			m_Unused, r, g, b;
@@ -61,7 +61,7 @@ int d3d_QueryDeletePalette(DEPalette_t *pPalette)
 	DLink *pCur, *pNext;
 	SoftTexture_t *pTexture;
 
-	pConverted = (PaletteTable_t*)g_pStruct->GetPaletteUnknown(pPalette);
+	pConverted = (PaletteTable_t*)g_pStruct->GetPaletteUserData(pPalette);
 	if(pConverted)
 	{
 		pCur = g_Textures.m_pNext;
@@ -133,7 +133,7 @@ void d3d_FreePaletteTables()
 	{
 		pNext = pCur->m_pNext;
 		pTable = (PaletteTable_t*)pCur->m_pData;
-		g_pStruct->SetPaletteUnknown(pTable->m_pPalette, 0);
+		g_pStruct->SetPaletteUserData(pTable->m_pPalette, 0);
 		dfree(pTable);
 		pCur = pNext;
 	}
@@ -245,10 +245,10 @@ static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 	PaletteTable_t *pTable;
 	RPaletteColor *pColors;
 
-	pTable = (PaletteTable_t*)g_pStruct->GetPaletteUnknown(pPalette);
+	pTable = (PaletteTable_t*)g_pStruct->GetPaletteUserData(pPalette);
 	if(!pTable)
 	{
-		pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pPalette);
+		pColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pPalette);
 		if(!pColors)
 			return 0;
 
@@ -257,7 +257,7 @@ static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 			return 0;
 
 		r_CalcRamps(pTable, pColors);
-		g_pStruct->SetPaletteUnknown(pPalette, pTable);
+		g_pStruct->SetPaletteUserData(pPalette, pTable);
 		dl_AddHead(&g_PaletteTables, &pTable->m_Link, pTable);
 		pTable->m_pPalette = pPalette;
 	}
@@ -417,7 +417,7 @@ void r_UpdateBrightScale()
 		for(pCur=g_PaletteTables.m_Head.m_pNext; pCur != &g_PaletteTables.m_Head; pCur=pCur->m_pNext)
 		{
 			pTable = (PaletteTable_t*)pCur->m_pData;
-			pColors = (RPaletteColor*)g_pStruct->GetPaletteColours(pTable->m_pPalette);
+			pColors = (RPaletteColor*)g_pStruct->GetPaletteColors(pTable->m_pPalette);
 			if(pColors)
 				r_CalcRamps(pTable, pColors);
 		}

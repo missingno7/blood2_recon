@@ -99,25 +99,25 @@ void r_FlushObjectQueues()
 	r_DrawTranslucentParticles();
 	r_DrawTranslucentPolyGrids();
 #else
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	d3d_DrawSolidModels();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	d3d_DrawSolidWorldModels();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	r_DrawSolidPolyGrids();
 
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	d3d_SetTranslucentObjectStates();
 	d3d_DrawTranslucentModels();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	r_DrawTranslucentParticles();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	r_DrawTranslucentPolyGrids();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	r_DrawLineSystems();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	d3d_DrawTranslucentWorldModels();
-	g_pStruct->UnknownFunc_5();
+	g_pStruct->BlastServer();
 	d3d_DrawSprites();
 	d3d_UnsetTranslucentObjectStates(true);
 #endif

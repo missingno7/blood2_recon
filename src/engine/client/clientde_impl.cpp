@@ -444,7 +444,7 @@ struct WorldPolyRef					// OURS: BSP node view used to resolve an HPOLY
 struct Node_t
 {
     DDWORD          m_Flags;            // +0x00 (8 after loading)
-    void            *m_pPoly;           // +0x04 WorldPoly_t
+    WorldPoly       *m_pPoly;           // +0x04
     DPlane          *m_pPlane;          // +0x08
     D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
     D_WORD          m_Unknown0E;

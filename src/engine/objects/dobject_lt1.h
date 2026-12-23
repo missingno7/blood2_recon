@@ -63,7 +63,7 @@ public:
         DLink     m_RotatingLink;
     } cd;                         // +0xe0 client prediction state
 #else
-    BYTE        m_Unk_0E0[0x11c - 0xe0];
+    BYTE        cd[0x11c - 0xe0];
 #endif
     WORD        m_ClientFlags;      // +0x11c [clientde_impl ci_Get/SetObjectClientFlags] (A)
     BYTE        m_Unk_11E[0x124 - 0x11e];

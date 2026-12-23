@@ -395,7 +395,7 @@ static void r_SetPolyFunctions(WorldDrawMode mode)
 	if(mode == WORLDDRAW_BACKSIDE)
 		g_PanningSkyFn = g_LightmapFn = r_QueueGouraudPoly;
 
-	if(!g_pPanningSkyInfo->m_pCloudMap)
+	if(!g_pPanningSkyInfo->m_pTexture)
 		g_PanningSkyFn = r_QueueGouraudPoly;
 }
 
@@ -615,7 +615,7 @@ static void r_UpdateCloudMapIntensity()
 	uint8 *pSrcLine, *pDestLine, *pSrc, *pDest;
 	DEPalette_t *pPalette;
 
-	if(g_pLastCloudMap == g_pPanningSkyInfo->m_pCloudMap)
+	if(g_pLastCloudMap == g_pPanningSkyInfo->m_pTexture)
 		return;
 
 	g_pLastCloudMap = 0;
@@ -625,7 +625,7 @@ static void r_UpdateCloudMapIntensity()
 		g_pCloudMapIntensity = 0;
 	}
 
-	pCloudMap = g_pPanningSkyInfo->m_pCloudMap;
+	pCloudMap = g_pPanningSkyInfo->m_pTexture;
 	if(!pCloudMap)
 		return;
 
@@ -662,8 +662,8 @@ static void r_UpdateCloudMapIntensity()
 	g_CloudMapSize[1] = (*pMip)[0].m_Height;
 	g_CloudMapMask[0] = (*pMip)[0].m_Width - 1;
 	g_CloudMapMask[1] = (*pMip)[0].m_Height - 1;
-	g_pLastCloudMap = g_pPanningSkyInfo->m_pCloudMap;
-	g_pStruct->FreeTexture(g_pPanningSkyInfo->m_pCloudMap);
+	g_pLastCloudMap = g_pPanningSkyInfo->m_pTexture;
+	g_pStruct->FreeTexture(g_pPanningSkyInfo->m_pTexture);
 	}
 
 #define LTDIFF(a, b)	((a) < (b) ? (b) - (a) : (a) - (b))		// (ours)

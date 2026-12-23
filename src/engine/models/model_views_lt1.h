@@ -14,6 +14,26 @@ extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
 #include "matrix_ops.h"
 #include <math.h>
 
+// A model vertex. The last two words are the vertices an added LOD vertex replaces.
+struct ModelVert_t
+{
+    float m_Pos[3]; // +0x00
+    float m_U;                  // +0x0c
+    float m_V;                  // +0x10
+    signed char m_Normal[3];        // +0x14..+0x16
+    BYTE m_iNode;                   // +0x17; selects the node matrix.
+    WORD m_iReplaced0;              // +0x18
+    WORD m_iReplaced1;              // +0x1a
+};
+
+// A triangle: three vertex indices; m_iNode is copied from the first vertex.
+struct ModelTri
+{
+    WORD m_Indices[3];
+    BYTE m_Unknown06[3];
+    BYTE m_iNode;
+};
+
 struct ModelAnimKeyFrameView;
 struct ModelLoadAnimationView {
     char *m_pName;
@@ -41,13 +61,15 @@ struct ModelLoadView {
     void *m_DNodeList;
     unsigned long m_nDNodes, m_nNodeDWords;
     unsigned long m_nVerts;
-    char *m_pVerts;
+    ModelVert_t *m_pVerts;
     unsigned long m_nBaseVerts, m_nTris;
-    unsigned short *m_pTris;
-    void *m_pTriUVs, *m_pSkinCoords;
+    ModelTri *m_pTris;
+    float *m_pTriUVs;
+    float *m_pSkinCoords;
     unsigned long m_nLODs;
     float m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
-    void *m_pLODVertStarts, *m_pTransforms;
+    WORD *m_pLODVertStarts;
+    DMatrix *m_pTransforms;
     unsigned long m_nTransforms;
     char *m_CommandString;
     void *m_StringList;
@@ -56,7 +78,7 @@ struct ModelLoadView {
     unsigned long m_nStrips;
     unsigned short *m_pStripIndices;
     unsigned long m_nStripIndices;
-    void **m_pStripTris;
+    ModelTri **m_pStripTris;
     unsigned long m_nStripTris;
     ModelLoadAnimationView *m_Anims;
     unsigned long m_nAnims;
@@ -79,26 +101,6 @@ extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbo
 
 #define MNODE_DEFORM 4 // OURS name: the node has deforming vertices and its own scale/translation
 
-// A model vertex. The last two words are the vertices an added LOD vertex replaces.
-struct ModelVert_t
-{
-    float m_Pos[3]; // +0x00
-    float m_U;                  // +0x0c
-    float m_V;                  // +0x10
-    signed char m_Normal[3];        // +0x14..+0x16
-    BYTE m_iNode;                   // +0x17; selects the node matrix.
-    WORD m_iReplaced0;              // +0x18
-    WORD m_iReplaced1;              // +0x1a
-};
-
-// A triangle: three vertex indices; m_iNode is copied from the first vertex.
-struct ModelTri
-{
-    WORD m_Indices[3];
-    BYTE m_Unknown06[3];
-    BYTE m_iNode;
-};
-
 // Model, as model_LoadGeometry and model_SetDefaultTCoords see it.
 struct ModelGeometryView
 {
@@ -112,7 +114,7 @@ struct ModelGeometryView
     unsigned long m_nTris;       // +0xa0; count read before face/UV arrays.
     ModelTri *m_pTris;           // +0xa4; 10 bytes per count entry.
     float *m_pTriUVs;                   // +0xa8; 6 floats (24 bytes) per count entry.
-    BYTE ours_padac[0x04];
+    float *m_pSkinCoords;
     unsigned long m_nLODs;    // +0xb0; count for +0xc4 WORD table.
     BYTE ours_padb4[0x10];
     WORD *m_pLODVertStarts;           // +0xc4; allocation size is count*2 + 2.
@@ -147,13 +149,13 @@ struct ModelGeometryTablesView {
     ModelVert_t *m_pVerts;
     unsigned long m_nBaseVerts;
     unsigned long m_nTris;
-    unsigned short *m_pTris;
-    unsigned char *m_pTriUVs;
+    ModelTri *m_pTris;
+    float *m_pTriUVs;
     float *m_pSkinCoords;
     char ours_padb0[0x18];
-    float *m_pTransforms;
+    DMatrix *m_pTransforms;
     char ours_padcc[0x28];
-    unsigned char *m_Anims;
+    ModelLoadAnimationView *m_Anims;
 };
 
 // AnimKeyFrame, as model_GetSkinCoordinates sees it.
@@ -248,9 +250,9 @@ struct ModelFlaggedNodeOwnerView {
     unsigned long m_GeometryMemory;
     char ours_pad14[0x34];
     ModelFlaggedNodeView m_RootNode;
-    void *m_FlatNodeList;
+    ModelFlaggedNodeView **m_FlatNodeList;
     unsigned long m_nNodes;
-    void *m_DNodeList;
+    ModelFlaggedNodeView **m_DNodeList;
     unsigned long m_nDNodes;
 };
 
@@ -261,7 +263,7 @@ struct ModelAnimArrayStorageView {
     char ours_pad18[0x6c];
     unsigned long m_nNodes;
     char ours_pad88[0x40];
-    void *m_pTransforms;
+    DMatrix *m_pTransforms;
     unsigned long m_nTransforms;
 };
 
@@ -372,7 +374,7 @@ struct ModelCommandView {
     float m_MipmapDistanceAdd;
     char ours_padc4[0x0c];
     char *m_CommandString;
-    void *m_StringList;
+    ModelString_t *m_StringList;
     float m_DrawIndexedDistance;
 };
 

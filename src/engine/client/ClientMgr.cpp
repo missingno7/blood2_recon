@@ -52,14 +52,14 @@ public:
 	BYTE m_nNum3DSamples;                                  // +0x250
 	BYTE m_nMax3DSamples;                                  // +0x251
 	void *m_p3DSampleList;                                 // +0x254 CSample *
-	BYTE m_3DFreeSampleList[0x268 - 0x258];                // +0x258 DList
+	DList m_3DFreeSampleList;                             // +0x258
 	BYTE m_nNumSWSamples;                                  // +0x268
 	BYTE m_nMaxSWSamples;                                  // +0x269
 	void *m_pSWSampleList;                                 // +0x26c CSample *
-	BYTE m_SWFreeSampleList[0x280 - 0x270];                // +0x270 DList
+	DList m_SWFreeSampleList;                             // +0x270
 	BYTE m_SoundBufferBank[0x2a0 - 0x280];                 // +0x280 ObjectBank<CSoundBuffer>
 	BYTE m_StreamingSoundBufferBank[0x2c0 - 0x2a0];        // +0x2a0 ObjectBank<CStreamingSoundBuffer>
-	BYTE m_SoundBufferList[0x2d0 - 0x2c0];                 // +0x2c0 DList
+	DList m_SoundBufferList;                              // +0x2c0
 	BYTE m_LocalSoundInstanceBank[0x2f0 - 0x2d0];          // +0x2d0 ObjectBank<CLocalSoundInstance>
 	BYTE m_AmbientSoundInstanceBank[0x310 - 0x2f0];        // +0x2f0 ObjectBank<CAmbientSoundInstance>
 	BYTE m_3DSoundInstanceBank[0x330 - 0x310];             // +0x310 ObjectBank<C3DSoundInstance>

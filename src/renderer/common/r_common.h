@@ -47,9 +47,9 @@ struct RenderStructInit_t;
 // OURS: the cloud texture and X/Z panning inputs read by the D3D sky pass.
 struct PanningSkyInfo
 {
-    SharedTexture *m_pCloudMap;
-    float m_OffsetX, m_OffsetZ;
-    float m_ScaleX, m_ScaleZ;
+    SharedTexture *m_pTexture;
+    float m_xOffset, m_zOffset;
+    float m_xScale, m_zScale;
 };
 
 // The interface struct (verified layout, docs/seed_pass/renderer.md A04): 13 engine callbacks, data members, 34
@@ -60,15 +60,15 @@ struct RenderStruct
 	void		*(*GetTexture)(SharedTexture *pTexture, void *pOut);	// +0x04
 	void		(*FreeTexture)(SharedTexture *pTexture);				// +0x08
 	DEPalette_t	*(*DLinkToPalette)(DLink *pLink);					// +0x0c
-	void		*(*GetPaletteColours)(DEPalette_t *pPalette);			// +0x10
-	void		*(*GetPaletteUnknown)(DEPalette_t *pPalette);			// +0x14 the renderer's per-palette data
-	void		(*SetPaletteUnknown)(DEPalette_t *pPalette, void *pData);	// +0x18
+	void		*(*GetPaletteColors)(DEPalette_t *pPalette);			// +0x10
+	void		*(*GetPaletteUserData)(DEPalette_t *pPalette);			// +0x14 the renderer's per-palette data
+	void		(*SetPaletteUserData)(DEPalette_t *pPalette, void *pData);	// +0x18
 	void		(*RunConsoleString)(char *pStr);			// +0x1c
 	void		(*CPrint)(char *pMsg, ...);					// +0x20
 	HCONSOLEVAR	(*GetConsoleVar)(char *pName);				// +0x24
 	float		(*GetVarValueFloat)(HCONSOLEVAR hVar);		// +0x28
 	char		*(*GetVarValueString)(HCONSOLEVAR hVar);	// +0x2c
-	void		(*UnknownFunc_5)();							// +0x30
+	void		(*BlastServer)();							// +0x30
 
 	uint32		m_Width;									// +0x34 screen width (the renderer divides it by its scale)
 	uint32		m_Height;									// +0x38
@@ -105,7 +105,7 @@ struct RenderStruct
 	void		*(*LockSurface)(RSurface_t *pSurface);							// +0xb4
 	void		(*UnlockSurface)(RSurface_t *pSurface);							// +0xb8
 	int			(*OptimizeSurface)(RSurface_t *pSurface, uint32 transparentColor);	// +0xbc
-	void		(*DeoptimizeSurface)(RSurface_t *pSurface);						// +0xc0
+	void		(*UnoptimizeSurface)(RSurface_t *pSurface);						// +0xc0
 	int			(*LockScreen)(int left, int top, int right, int bottom, void **pData, long *pPitch);	// +0xc4
 	void		(*UnlockScreen)();												// +0xc8
 	void		(*BlitToScreen)(BlitRequest *pRequest);							// +0xcc

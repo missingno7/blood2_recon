@@ -92,10 +92,28 @@ class Parser(unittest.TestCase):
                     T.probe_values(obj, [0, 1])
 
 
+    def test_probe_uses_declaration_spelling_after_a_late_macro(self):
+        with tempfile.TemporaryDirectory() as d:
+            tree = Path(d)
+            (tree / 'a.cpp').write_bytes(b'struct S { int PlaySound; };\n#define PlaySound PlaySoundA\n')
+            job = ('engine', {}, {'source': 'a.cpp'}, 'Client.exe')
+            defs = {'S': dict(reason='', members=[('PlaySound', 'int PlaySound')], c_tag=False)}
+
+            def compile_probe(manifest, unit, module, root, obj, **kwargs):
+                raw = (Path(root) / unit['source']).read_bytes()
+                self.assertLess(raw.index(b'#define PlaySound'), raw.index(b'#undef PlaySound'))
+                self.assertLess(raw.index(b'#undef PlaySound'), raw.index(b'->PlaySound'))
+                return obj, None
+
+            with patch.object(T.restore.vc5phase, '_compile_tu', side_effect=compile_probe), \
+                 patch.object(T, 'probe_values', return_value=[(0, 4, 0), (1, 0x1000, 4)]):
+                self.assertEqual(T.probe(job, defs, tree, tree), ({'S': [4, {'PlaySound': [0, 4]}]}, {}))
+
+
 class Compare(unittest.TestCase):
     def test_equal_compatible_spellings(self):
         for a, b in [('BYTE a[3]', 'unsigned char a[3]'), ('struct Node_t *a', 'Node_t* a'),
-                     ('DWORD a', 'unsigned long a'), ('BOOL a', 'int a')]:
+                     ('DWORD a', 'unsigned long int a'), ('BOOL a', 'int a')]:
             db = database(**{P1: view(4, (0, 4, 'a', a)), P2: view(4, (0, 4, 'a', b))})
             self.assertEqual(report(db)[0], 0)
 
@@ -161,6 +179,114 @@ class Canonical(unittest.TestCase):
         self.assertEqual(list(T.canonical_errors(db, [self.row(), self.row(ty='?', files='q.h')], [P1, Q1])), [])
         db['units'][Q1]['types']['S'][2][0][2] = 'renamed'
         self.assertIn('unexplained member', '\\n'.join(T.canonical_errors(db, [self.row(), self.row(ty='?', files='q.h')], [P1, Q1])))
+
+    def opaque(self, member='x', offset='0', size='4', stands_for='void* => Node*', file='q.h'):
+        return dict(zip(T.OPAQUE_FIELDS, ('S', file, member, offset, size, stands_for,
+                                          'q.cpp does not declare Node')))
+
+    def compare(self, db, rows, opaque):
+        return '\n'.join(T.canonical_errors(db, rows, db['units'], opaque))
+
+    def test_literal_array_extent_spellings(self):
+        row = dict(self.row(ty='char[0xa-2]'), total_size='8', size='8')
+        db = database(**{P1: view(8, (0, 8, 'x', 'char x[010]'))})
+        self.assertEqual(self.compare(db, [row], []), '')
+        self.assertTrue(self.compare(db, [dict(row, type_declaration='char[10]')], []))
+
+    def test_opaque_member_is_an_exact_storage_substitution(self):
+        rows = [self.row(ty='Node*', files='s.h, q.h')]
+        native = view(4, (0, 4, 'x', 'Node *x'))
+        opaque = [self.opaque()]
+        valid = view(4, (0, 4, 'x', 'void *x'), file='q.h')
+        self.assertEqual(self.compare(database(**{P1: native, Q1: valid}), rows, opaque), '')
+        for variant in (view(4, (0, 2, 'x', 'void *x'), file='q.h'),
+                        view(4, (1, 4, 'x', 'void *x'), file='q.h'),
+                        view(4, (0, 4, 'renamed', 'void *renamed'), file='q.h'),
+                        view(4, (0, 4, 'x', 'Other *x'), file='q.h'),
+                        view(5, (0, 4, 'x', 'void *x'), file='q.h')):
+            with self.subTest(variant=variant):
+                self.assertTrue(self.compare(database(**{P1: native, Q1: variant}), rows, opaque))
+        db = database(**{P1: native, Q1: valid})
+        for altered in (self.opaque(offset='1'), self.opaque(size='3'),
+                        self.opaque(member='renamed'), self.opaque(stands_for='void* => Other*')):
+            with self.subTest(altered=altered):
+                self.assertIn('unused opaque entry', self.compare(db, rows, [altered]))
+        self.assertIn('duplicate opaque member', self.compare(db, rows, [*opaque, *opaque]))
+        self.assertIn('unused opaque entry', self.compare(db, rows, [self.opaque(file='absent.h')]))
+
+    def test_opaque_entry_can_be_used_in_only_one_configuration(self):
+        rows = [self.row(ty='Node*', files='q.h')]
+        typed = view(4, (0, 4, 'x', 'Node *x'), file='q.h')
+        opaque = view(4, (0, 4, 'x', 'void *x'), file='q.h')
+        self.assertEqual(self.compare(database(**{P1: typed, Q1: opaque}), rows, [self.opaque()]), '')
+        self.assertIn('unused opaque entry', self.compare(database(**{P1: typed}), rows, [self.opaque()]))
+
+    def test_reviewed_prefix_validates_extent_and_does_not_skip_fields(self):
+        x = dict(self.row(files='s.h, q.h'), total_size='8')
+        y = dict(self.row(member='y'), offset='4', total_size='8')
+        rows = [x, y]
+        native = view(8, (0, 4, 'x', 'int x'), (4, 4, 'y', 'int y'))
+        prefix = view(4, (0, 4, 'x', 'int x'), file='q.h')
+        tail = self.opaque(member='@tail', offset='4', size='4', stands_for='Native')
+        db = database(**{P1: native, Q1: prefix})
+        self.assertEqual(self.compare(db, rows, [tail]), '')
+        self.assertIn('size 0x4, expected 0x8', self.compare(db, rows, []))
+        self.assertIn('unused opaque entry', self.compare(db, rows, [dict(tail, size='3')]))
+        self.assertIn('expected member x has no measurement',
+                      self.compare(database(**{P1: native, Q1: view(4, file='q.h')}), rows, [tail]))
+        self.assertTrue(self.compare(database(**{P1: native, Q1: view(8, (0, 4, 'x', 'int x'),
+                                                                      file='q.h')}), rows, [tail]))
+
+    def test_reviewed_trailing_array_prefix_keeps_exact_width(self):
+        full = dict(self.row(ty='int[2]'), total_size='8', size='8')
+        short = dict(self.row(ty='int[1]', files='q.h'), total_size='8')
+        tail = self.opaque(member='@tail', offset='4', size='4', stands_for='Native')
+        native = view(8, (0, 8, 'x', 'int x[2]'))
+        prefix = view(4, (0, 4, 'x', 'int x[1]'), file='q.h')
+        self.assertEqual(self.compare(database(**{P1: native, Q1: prefix}), [full, short], [tail]), '')
+        incorrect = view(4, (0, 2, 'x', 'int x[1]'), file='q.h')
+        self.assertIn('expected int[1] (4)',
+                      self.compare(database(**{P1: native, Q1: incorrect}), [full, short], [tail]))
+        self.assertIn('conflicting canonical identities',
+                      self.compare(database(**{P1: native, Q1: prefix}), [full, short], []))
+
+    def test_reviewed_span_cannot_rename_or_split_a_known_field(self):
+        x = dict(self.row(), total_size='12')
+        y = dict(self.row(member='y'), offset='4', total_size='12')
+        z = dict(self.row(member='z', files='s.h, q.h'), offset='8', total_size='12')
+        native = view(12, (0, 4, 'x', 'int x'), (4, 4, 'y', 'int y'), (8, 4, 'z', 'int z'))
+        rows = [x, y, z]
+        for width, allowed in ((8, True), (4, False), (6, False)):
+            with self.subTest(width=width):
+                placeholder = view(12, (0, width, 'padding', f'char padding[{width}]'),
+                                   (8, 4, 'z', 'int z'), file='q.h')
+                review = self.opaque(member='padding', size=str(width), stands_for=f'char[{width}] => @span Native')
+                errors = self.compare(database(**{P1: native, Q1: placeholder}), rows, [review])
+                self.assertEqual(not errors, allowed)
+
+    def test_implicit_vptr_and_declaration_only_view(self):
+        x = dict(self.row(ty='void*'), total_size='8')
+        y = dict(self.row(member='y'), offset='4', total_size='8')
+        rows = [x, y]
+        db = database(**{P1: view(8, (4, 4, 'y', 'int y'), lifetime=['virtual']),
+                         Q1: view(1, file='q.h')})
+        # S is the C++ name of the record and Native its canonical owner.
+        with patch.object(T, 'reviewed_views', return_value={'S': 'Native'}):
+            vptr = self.opaque(stands_for='@vptr => void*', file='s.h')
+            empty = self.opaque(member='@record', size='1', stands_for='Native')
+            self.assertEqual(self.compare(db, rows, [vptr, empty]), '')
+            self.assertIn('unused opaque entry', self.compare(db, rows, [vptr, dict(empty, size='4')]))
+            db['units'][P1]['types']['S'][3] = []
+            self.assertIn('expected member x has no measurement', self.compare(db, rows, [vptr, empty]))
+
+    def test_image_and_translation_unit_selectors(self):
+        standard = self.row()
+        renderer = dict(self.row(member='renderer', ty='float', files='s.h@soft.ren|c.cpp'),
+                        native_owner='NativeRenderer')
+        db = database(**{P1: view(4, (0, 4, 'x', 'int x')), Q1: view(4, (0, 4, 'renderer', 'float renderer'))})
+        self.assertEqual(self.compare(db, [standard, renderer], []), '')
+        self.assertIn('canonical view has no measurement',
+                      self.compare(db, [standard, dict(renderer, view_files='s.h@soft.ren|d.cpp')], []))
 
 
 if __name__ == '__main__':

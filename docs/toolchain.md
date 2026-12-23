@@ -253,6 +253,17 @@ reservation at a fixed address. It changes no compiler file, code, option or sys
 rows of the eight images hold. The layout is one fixed choice for all units; the original machines' layout is unknown.
 `scripts/test_compiler_process.py` guards this. Never retry a gate build to get past a varying object.
 
+**The folder (2026-12-23).** With fixed addresses the text of the folder still reached the code. A gate refused
+`r_DrawBSP` in d3d.ren although only a member name in a header had changed. In the folder of that private build
+the unit gave the refused version in 100 of 100 runs, in 91 other folders of the same length never. The names in
+the source count in the same way: they lie in the same uncleared memory. So a checkout in an unlucky folder, or
+a gate build with an unlucky random name, could differ from the same source elsewhere.
+The compiler processes therefore get their own drive letters, which no other process sees: `B:` is the source
+tree, `O:` the folder of the object, `T:` the temporary folder. Commands, paths and environment are now equal in
+every checkout, and two folders give the same object, byte for byte apart from the time stamp. All accepted rows
+of the four renderer images hold with it. What remains is a real property of the source: a longer or shorter
+name in a shared header can change `world_visibility.cpp`, and then it does so everywhere.
+
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated
   export object and appears exactly when a module has exports (test: same object linked by SP3 link

@@ -330,7 +330,7 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
         model_BuildAnimDNodeList((ModelAnimNodeOwnerView *)pModel,
             (ModelAnimNodeTableView *)&((ModelLoadView *)pModel)->m_Anims[i]);
     }
-    ((ModelLoadView *)pModel)->m_pSkinCoords = dalloc(((ModelLoadView *)pModel)->m_nTris * 24);
+    ((ModelLoadView *)pModel)->m_pSkinCoords = (float *)dalloc(((ModelLoadView *)pModel)->m_nTris * 24);
     ((ModelLoadView *)pModel)->m_GeometryMemory += ((ModelLoadView *)pModel)->m_nTris * 24;
     model_GetSkinCoordinates(pModel, 0, 0);
     // The model bounds are the union of the animation bounds.
@@ -356,14 +356,14 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
         ((ModelLoadView *)pModel)->m_pStripLengths = (unsigned long *)dalloc(((ModelLoadView *)pModel)->m_nStrips * 4);
         pStream->Read(((ModelLoadView *)pModel)->m_pStripLengths, ((ModelLoadView *)pModel)->m_nStrips * 4);
         *pStream >> ((ModelLoadView *)pModel)->m_nStripTris;
-        ((ModelLoadView *)pModel)->m_pStripTris = (void **)dalloc(((ModelLoadView *)pModel)->m_nStripTris * 4);
+        ((ModelLoadView *)pModel)->m_pStripTris = (ModelTri **)dalloc(((ModelLoadView *)pModel)->m_nStripTris * 4);
         for (i=0; i < ((ModelLoadView *)pModel)->m_nStripTris; ++i) {
             *pStream >> triangleIndex;
-            ((ModelLoadView *)pModel)->m_pStripTris[i] = ((ModelLoadView *)pModel)->m_pTris + triangleIndex * 5;
+            ((ModelLoadView *)pModel)->m_pStripTris[i] = ((ModelLoadView *)pModel)->m_pTris + triangleIndex;
         }
         for (i=0; i < ((ModelLoadView *)pModel)->m_nBaseVerts; ++i) {
-            pStream->Read(&((ModelVert_t *)((ModelLoadView *)pModel)->m_pVerts)[i].m_U, 4);
-            pStream->Read(&((ModelVert_t *)((ModelLoadView *)pModel)->m_pVerts)[i].m_V, 4);
+            pStream->Read(&((ModelLoadView *)pModel)->m_pVerts[i].m_U, 4);
+            pStream->Read(&((ModelLoadView *)pModel)->m_pVerts[i].m_V, 4);
         }
     }
     model_SetDefaultTCoords(pModel);
@@ -519,7 +519,7 @@ static void model_FillNodeList(ModelFlaggedNodeOwnerView *owner,
 {
     unsigned long i;
     node->m_NodeIndex = (unsigned short)*index;
-    ((ModelFlaggedNodeView **)owner->m_FlatNodeList)[*index] = node;
+    owner->m_FlatNodeList[*index] = node;
     ++*index;
 
     i = 0;
@@ -536,7 +536,7 @@ static void model_FillDNodeList(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNo
 {
     unsigned long i;
     if (node->m_Flags & MNODE_DEFORM) {
-        ((void **)owner->m_DNodeList)[*index] = node;
+        owner->m_DNodeList[*index] = node;
         ++*index;
     }
     i = 0;
@@ -593,7 +593,7 @@ void model_BuildFlatNodeList(Model *pModel)
     owner->m_nNodes =
         model_CalcNumNodes(&owner->m_RootNode, 0);
     size = owner->m_nNodes * 4;
-    owner->m_FlatNodeList = dalloc(size);
+    owner->m_FlatNodeList = (ModelFlaggedNodeView **)dalloc(size);
     owner->m_GeometryMemory += size;
     index = 0;
     model_FillNodeList(owner, &owner->m_RootNode, &index);
@@ -613,7 +613,7 @@ void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner)
     }
     owner->m_nDNodes = model_CalcNumNodes(&owner->m_RootNode, 1);
     size = owner->m_nNodes << 2;
-    owner->m_DNodeList = dalloc(size);
+    owner->m_DNodeList = (ModelFlaggedNodeView **)dalloc(size);
     owner->m_GeometryMemory += size;
     index = 0;
     model_FillDNodeList(owner, &owner->m_RootNode, &index);
@@ -658,7 +658,7 @@ void model_BuildTransformList(ModelAnimArrayStorageView *p)
     }
     p->m_nTransforms = p->m_nNodes;
     size = p->m_nNodes << 6;
-    p->m_pTransforms = dalloc(size);
+    p->m_pTransforms = (DMatrix *)dalloc(size);
     p->m_AnimationMemory += size;
 }
 

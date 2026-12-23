@@ -100,7 +100,7 @@ inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectInfos[pObj->m_Objec
 // The renderer's context functions (OURS: names; AVP2 g_Render.CreateContext / DeleteContext).
 typedef struct RenderContextInit_t
 {
-	MainWorld	*m_pWorld;
+	MainWorld	*m_pMainWorld;
 } RenderContextInit;
 
 // The local server's world (the client shares it in a local game).
@@ -837,7 +837,7 @@ BOOL CClientShell::BindWorlds()
 				if(pWorld->m_pWorldStream)
 					w_ReadLightmapData(pWorld, pWorld->m_pWorldStream);
 
-			contextInit.m_pWorld = pWorld;
+			contextInit.m_pMainWorld = pWorld;
 				pWorld->m_hRenderContext = g_Render.CreateContext(&contextInit);
 				if(!pWorld->m_hRenderContext)
 					return FALSE;

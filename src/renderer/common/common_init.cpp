@@ -417,7 +417,7 @@ extern "C" __declspec(dllexport) void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->EndOptimized2D = d3d_EndOptimized2D;
 	pStruct->IsInOptimized2D = d3d_IsInOptimized2D;
 	pStruct->OptimizeSurface = d3d_OptimizeSurface;
-	pStruct->DeoptimizeSurface = d3d_UnoptimizeSurface;
+	pStruct->UnoptimizeSurface = d3d_UnoptimizeSurface;
 	pStruct->RenderScene = d3d_RenderScene;
 	pStruct->RenderCommand = d3d_RenderCommand;
 	pStruct->GetHook = d3d_GetHook;
