@@ -71,7 +71,7 @@ only. Anyone who wants to distribute compiled programs should look at this quest
 
 ## Names taken from other sources
 
-Some names, a few macros and one short clipping template follow a later LithTech game, Sudden Attack, whose source became public
+Some names, a few macros, one short clipping template and an eight-line memory fill (`DWordClear`) follow a later LithTech game, Sudden Attack, whose source became public
 without an official release. They were compared with the original Blood II programs and mark the places in comments. No file is based on
 that source.
 

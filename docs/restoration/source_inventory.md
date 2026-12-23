@@ -53,7 +53,7 @@ The original binaries are the only immutable evidence. Everything below is inter
 ## Excluded, and why
 
 * Sudden Attack tree: leaked commercial source. Measured as adding nothing beyond Jupiter and AVP2. Evidence only, no file is
-  based on it. Its row stays so that it is not mined again.
+  based on it. The few names, macros and short pieces that follow it are disclosed in [licensing.md](../licensing.md). Its row stays so that it is not mined again.
 * Developer dumps of later titles, warez images, unlicensed re-uploads: not downloaded.
 * The private Hyperion port tree: not held. Asking for it is an owner decision.
 * Jupiter is not excluded, but its licence statement is uncertain (`docs/licensing.md`).
