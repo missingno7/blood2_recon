@@ -73,7 +73,7 @@ the closest version that the surviving evidence supports. The method and its dat
 - The game code matches the original 2.1 programs and the expansion completely.
 - The engine, both renderers and the sound drivers are complete as source, and all of their own functions are proven identical.
 - Work on names, types and readability continues. Every such change has to keep all matches.
-- All programs link from this source. The linked `Client.exe`, `Server.dll` and Direct3D renderer run in the original game.
+- All programs link from this source. The linked `Client.exe`, `Server.dll` and both renderers run in the original game.
 
 **What "identical" covers.** The comparison is made function by function: every instruction, and what every address in it points to. The game
 modules are linked first, so there the finished program is what gets compared.

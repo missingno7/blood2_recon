@@ -252,7 +252,7 @@ class Diagnostics(unittest.TestCase):
         ledger=A.ledgercheck.load()
         cases=[('r_ClearLitPolyList','d3d.ren','common_draw.obj'),
                ('r_IsAlphaBlendEnabled','d3d.ren','d3d_model_backend.obj'),
-               ('renderer_visit_pvs.obj!VisitPVS','d3d.ren','renderer_visit_pvs.obj'),
+               ('visit_pvs.obj!VisitPVS','d3d.ren','visit_pvs.obj'),
                ('r_ClearLitPolyList','soft.ren','common_draw.obj'),
                ('r_ClearLitPolyList','d3d.ren@sdk24.2a','common_draw.obj'),
                ('r_ClearLitPolyList','soft.ren@sdk24.2a','common_draw.obj'),
