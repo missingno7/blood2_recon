@@ -8,7 +8,6 @@
 #include "struct_bank.h"
 #include "soft_polyraster.h"
 
-extern uint32 g_dwScreenWidthFixed;
 
 CSLRenderer::CSLRenderer() { initted=0; }
 CSLRenderer::~CSLRenderer() { Term(); }

@@ -5,11 +5,11 @@ struct TexInfo_t;
 
 extern TexInfo_t *g_pCurrentTexture;
 extern unsigned char *g_pScreenBytes;
-extern unsigned long g_dwScreenWidth, g_dwScreenHeight;
+extern unsigned long g_dwScreenWidth, g_dwScreenHeight, g_dwScreenWidthFixed;
 extern unsigned long *g_pZbuffer;
 // The tile lookup uses the stride of four texel rows.
 extern unsigned char g_nShiftTable[];
-extern int g_ScreenPitch, g_ScreenPitchWords, g_ZBPitchDWords;
+extern int g_ScreenPitch, g_ScreenPitchWords, g_ZBPitch, g_ZBPitchDWords;
 
 #include "r_common.h"
 

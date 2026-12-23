@@ -8,7 +8,7 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-extern int g_ZBPitch;
+extern int g_ZPitch;
 extern uint32 *g_ZBuffer;
 extern StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
 void d3d_FreePaletteTables();
@@ -22,7 +22,7 @@ void r_InternalTermExtra()
         free(g_ZBuffer);
         g_ZBuffer = 0;
     }
-    g_ZBPitch = 0;
+    g_ZPitch = 0;
     d3d_FreePaletteTables();
 }
 
@@ -170,7 +170,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
     }
 
     g_ZBuffer = (uint32 *)malloc(pInit->m_Mode.m_Width * sizeof(*g_ZBuffer) * pInit->m_Mode.m_Height);
-    g_ZBPitch = pInit->m_Mode.m_Width * sizeof(*g_ZBuffer);
+    g_ZPitch = pInit->m_Mode.m_Width * sizeof(*g_ZBuffer);
     if(!r_InitSoftTMan())
     {
         d3d_FreeDDraw();

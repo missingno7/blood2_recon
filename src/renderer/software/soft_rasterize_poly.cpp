@@ -8,6 +8,13 @@
 #include "matrix_ops.h"
 #include <math.h>
 
+// Destination surface and depth buffer. Shogo Linux has these variables beside g_stipple, and the .bss of soft.ren agrees.
+int g_ScreenPitch, g_ScreenPitchWords;
+uint8 *g_pScreenBytes;
+uint32 g_dwScreenHeight, g_dwScreenWidth, g_dwScreenWidthFixed;
+int g_ZBPitch, g_ZBPitchDWords;
+uint32 *g_pZbuffer;
+
 // Their initializer follows r_RasterizePoly in soft.ren (0x14ef0) and in Shogo. Exit callbacks 0x14f30 and 0x14f40.
 CSWStipple g_stipple;
 CSWStippleSkip g_stippleSkip;

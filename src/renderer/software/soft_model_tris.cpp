@@ -12,6 +12,10 @@ int g_Next2[3] = { 2, 0, 1 };
 float g_TextureUMul, g_TextureVMul;
 uint8 *g_pTextureBytes;
 int g_TextureWidth, g_TextureHeight;
+// Nothing uses these three in Shogo or in soft.ren, which keeps 12 bytes for them at 0x5bec0. Types are OURS.
+uint32 g_dwChunkRowShift;
+uint8 *g_pRasterScreenOut;
+uint32 *g_pRasterZOut;
 
 
 #define R_CLIPPOLY_TEMPLATE

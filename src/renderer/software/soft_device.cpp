@@ -7,7 +7,7 @@
 
 #include "d3d_render_context.h"
 
-int g_ZBPitch;
+int g_ZPitch;
 uint32 *g_ZBuffer;
 int g_bIn3D, g_bInOptimized2D;
 SharedTexture *g_SoftSkyTextures[6];

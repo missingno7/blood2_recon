@@ -15,9 +15,8 @@ void d3d_BlitToScreen3D(BlitRequest *pRequest)
 // Blood II soft.ren 0x23ec0. Shogo calls this slot r_RenderScene.
 // The framebuffer lock supplies the colour pitch. The depth buffer has its own pitch.
 void r_SoftwareDraw();
-extern uint32 g_dwScreenWidthFixed;
 extern uint32 *g_ZBuffer;
-extern int g_ZBPitch, g_ZPitch; // g_ZBPitch is the device pitch source.
+extern int g_ZPitch;
 int d3d_RenderScene(SceneDesc_t *scene)
 {
  TLVertex vertices[300];
@@ -37,8 +36,8 @@ int d3d_RenderScene(SceneDesc_t *scene)
   g_dwScreenWidthFixed=g_dwScreenWidth<<16;
   g_dwScreenHeight=surface.dwHeight;
   g_pZbuffer=g_ZBuffer;
-  g_ZPitch=g_ZBPitch;
-  g_ZBPitchDWords=g_ZPitch/4;
+  g_ZBPitch=g_ZPitch;
+  g_ZBPitchDWords=g_ZBPitch/4;
   r_SoftwareDraw();
   g_pOffscreen->Unlock(0);
  }
