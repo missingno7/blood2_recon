@@ -313,6 +313,20 @@ void r_ReallyDrawFlatPoly(WorldPoly_t *pPoly)
     r_FinalDrawPoly(vertices, nSource);
 }
 
+// Shogo Mac names r_DrawFlatPolies and r_DrawFlatPolyList.
+static void r_DrawFlatPolyList(PolyQ_t *pList)
+{
+	PolyQ_t *pCur, *pNext;
+
+	for(pCur=pList; pCur; pCur=pNext)
+	{
+		pNext = pCur->m_pNext;
+		g_ClipMask = pCur->m_ClipMask;
+		r_ReallyDrawFlatPoly(pCur->m_pPoly);
+		sb_Free(&g_PolyQBank, pCur);
+	}
+}
+
 // d3d.ren 2.1 0x190d0: give a queue's entries back to the bank.
 void r_FreePolyList(PolyQ_t *pEntry)
 {
@@ -398,21 +412,6 @@ static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, loc
 	}
 }
 #endif
-
-// Shogo Mac names r_DrawFlatPolies and r_DrawFlatPolyList.
-static void r_DrawFlatPolyList(PolyQ_t *pList)
-	{
-	PolyQ_t *pCur, *pNext;
-
-	for(pCur=pList; pCur; pCur=pNext)
-	{
-		pNext = pCur->m_pNext;
-		g_ClipMask = pCur->m_ClipMask;
-		r_ReallyDrawFlatPoly(pCur->m_pPoly);
-		sb_Free(&g_PolyQBank, pCur);
-}
-
-	}
 
 void r_DrawFlatPolies()
 {

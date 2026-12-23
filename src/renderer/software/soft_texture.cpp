@@ -29,118 +29,6 @@ float g_uMul, g_vMul;		// texture coordinate scales of the current mip level
 static TexInfo_t g_CurrentTexture;
 TexInfo_t *g_pCurrentTexture = &g_CurrentTexture;
 
-void r_FreeTexture(SoftTexture_t *pTexture)
-{
-	if(pTexture)
-	{
-		if(pTexture->m_Link.m_pData)
-			dl_Remove(&pTexture->m_Link);
-
-		if(g_pCurrentTexture && g_pCurrentTexture->m_pTexture == pTexture)
-		{
-			g_pCurrentTexture->m_pTexture = 0;
-			g_pCurrentTexture = 0;
-		}
-
-		if(pTexture->m_pShared)
-			pTexture->m_pShared->m_pRenderData = 0;
-
-		dfree(pTexture);
-	}
-}
-
-void d3d_UnbindTexture(SharedTexture *pTexture)
-{
-	if(pTexture->m_pRenderData)
-		r_FreeTexture(pTexture->m_pRenderData);
-}
-
-int d3d_QueryDeletePalette(DEPalette_t *pPalette)
-{
-	PaletteTable_t *pConverted;
-	DLink *pCur, *pNext;
-	SoftTexture_t *pTexture;
-
-	pConverted = (PaletteTable_t*)g_pStruct->GetPaletteUserData(pPalette);
-	if(pConverted)
-	{
-		pCur = g_Textures.m_pNext;
-		while(pCur != &g_Textures)
-		{
-			pNext = pCur->m_pNext;
-			pTexture = (SoftTexture_t*)pCur->m_pData;
-			if(pTexture->m_pPalette && pConverted == pTexture->m_pPalette)
-				r_FreeTexture(pTexture);
-			pCur = pNext;
-		}
-
-		dl_RemoveAt(&g_PaletteTables, &pConverted->m_Link);
-		dfree(pConverted);
-	}
-
-	return 1;
-}
-
-
-int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
-{
-	g_pCurrentTexture = 0;
-	if(!pTexture)
-		return 0;
-
-	g_CurrentTexture.m_pTexture = pTexture->m_pRenderData;
-	if(!g_CurrentTexture.m_pTexture)
-		return 0;
-
-	if(iMipmap >= g_CurrentTexture.m_pTexture->m_nMipmaps)
-		iMipmap = g_CurrentTexture.m_pTexture->m_nMipmaps - 1;
-
-	g_CurrentTexture.m_MipLevel = iMipmap;
-	g_pCurrentTexture = &g_CurrentTexture;
-	g_uMul = g_vMul = g_MipmapMuls[iMipmap];
-	return 1;
-}
-
-int d3d_SetTexturePolygon(_SLPolygon *pPoly, SharedTexture *pTexture, int nUnused, int iMipmap)
-{
-	int iLevel;
-
-	if(!pPoly || !pTexture)
-		return 0;
-
-	pPoly->texInfo.m_pTexture = pTexture->m_pRenderData;
-	iLevel = DMIN(iMipmap, pPoly->texInfo.m_pTexture->m_nMipmaps - 1);
-	if(!pPoly->texInfo.m_pTexture)
-		return 0;
-
-	g_uMul = g_vMul = g_MipmapMuls[iLevel];
-	pPoly->texInfo.m_MipLevel = iLevel;
-	return 1;
-}
-
-void d3d_DisableTexture()
-{
-	g_pCurrentTexture = 0;
-}
-
-void d3d_FreePaletteTables()
-{
-	DLink *pCur, *pNext;
-	PaletteTable_t *pTable;
-
-	pCur = g_PaletteTables.m_Head.m_pNext;
-	while(pCur != &g_PaletteTables.m_Head)
-	{
-		pNext = pCur->m_pNext;
-		pTable = (PaletteTable_t*)pCur->m_pData;
-		g_pStruct->SetPaletteUserData(pTable->m_pPalette, 0);
-		dfree(pTable);
-		pCur = pNext;
-	}
-
-	dl_InitList(&g_PaletteTables);
-}
-
 // Shogo names r_CalcRamps. BrightRamps uses full colour at every level.
 // Original bug: this path reads the blue byte for green.
 static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
@@ -400,6 +288,118 @@ void d3d_BindTexture(SharedTexture *pShared)
 		r_CreateSoftTexture(pShared, pData);
 		g_pStruct->FreeTexture(pShared);
 	}
+}
+
+void r_FreeTexture(SoftTexture_t *pTexture)
+{
+	if(pTexture)
+	{
+		if(pTexture->m_Link.m_pData)
+			dl_Remove(&pTexture->m_Link);
+
+		if(g_pCurrentTexture && g_pCurrentTexture->m_pTexture == pTexture)
+		{
+			g_pCurrentTexture->m_pTexture = 0;
+			g_pCurrentTexture = 0;
+		}
+
+		if(pTexture->m_pShared)
+			pTexture->m_pShared->m_pRenderData = 0;
+
+		dfree(pTexture);
+	}
+}
+
+void d3d_UnbindTexture(SharedTexture *pTexture)
+{
+	if(pTexture->m_pRenderData)
+		r_FreeTexture(pTexture->m_pRenderData);
+}
+
+int d3d_QueryDeletePalette(DEPalette_t *pPalette)
+{
+	PaletteTable_t *pConverted;
+	DLink *pCur, *pNext;
+	SoftTexture_t *pTexture;
+
+	pConverted = (PaletteTable_t*)g_pStruct->GetPaletteUserData(pPalette);
+	if(pConverted)
+	{
+		pCur = g_Textures.m_pNext;
+		while(pCur != &g_Textures)
+		{
+			pNext = pCur->m_pNext;
+			pTexture = (SoftTexture_t*)pCur->m_pData;
+			if(pTexture->m_pPalette && pConverted == pTexture->m_pPalette)
+				r_FreeTexture(pTexture);
+			pCur = pNext;
+		}
+
+		dl_RemoveAt(&g_PaletteTables, &pConverted->m_Link);
+		dfree(pConverted);
+	}
+
+	return 1;
+}
+
+
+int d3d_SetTexture(SharedTexture *pTexture, int nUnused, int iMipmap)
+{
+	g_pCurrentTexture = 0;
+	if(!pTexture)
+		return 0;
+
+	g_CurrentTexture.m_pTexture = pTexture->m_pRenderData;
+	if(!g_CurrentTexture.m_pTexture)
+		return 0;
+
+	if(iMipmap >= g_CurrentTexture.m_pTexture->m_nMipmaps)
+		iMipmap = g_CurrentTexture.m_pTexture->m_nMipmaps - 1;
+
+	g_CurrentTexture.m_MipLevel = iMipmap;
+	g_pCurrentTexture = &g_CurrentTexture;
+	g_uMul = g_vMul = g_MipmapMuls[iMipmap];
+	return 1;
+}
+
+int d3d_SetTexturePolygon(_SLPolygon *pPoly, SharedTexture *pTexture, int nUnused, int iMipmap)
+{
+	int iLevel;
+
+	if(!pPoly || !pTexture)
+		return 0;
+
+	pPoly->texInfo.m_pTexture = pTexture->m_pRenderData;
+	iLevel = DMIN(iMipmap, pPoly->texInfo.m_pTexture->m_nMipmaps - 1);
+	if(!pPoly->texInfo.m_pTexture)
+		return 0;
+
+	g_uMul = g_vMul = g_MipmapMuls[iLevel];
+	pPoly->texInfo.m_MipLevel = iLevel;
+	return 1;
+}
+
+void d3d_DisableTexture()
+{
+	g_pCurrentTexture = 0;
+}
+
+void d3d_FreePaletteTables()
+{
+	DLink *pCur, *pNext;
+	PaletteTable_t *pTable;
+
+	pCur = g_PaletteTables.m_Head.m_pNext;
+	while(pCur != &g_PaletteTables.m_Head)
+	{
+		pNext = pCur->m_pNext;
+		pTable = (PaletteTable_t*)pCur->m_pData;
+		g_pStruct->SetPaletteUserData(pTable->m_pPalette, 0);
+		dfree(pTable);
+		pCur = pNext;
+	}
+
+	dl_InitList(&g_PaletteTables);
 }
 
 // Rebuilds the ramps of every converted palette when SoftBrightScale changed.

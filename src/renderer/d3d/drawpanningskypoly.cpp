@@ -48,10 +48,11 @@ PolyQ_t *g_PanningSkyPolies; // B2 +0x522e0.
 #ifndef D3D_SDK242
 void r_InitSkyPanInfo();
 #endif
+#include "d3d_worldpoly_verts.h"
+
 // Every pass that binds a texture expands r_SetTexture (0x9430 here).
 #include "d3d_cached_texture.h"
 
-#include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
 #ifdef D3D_SDK242
 #include "d3d_transform_vertex.h"

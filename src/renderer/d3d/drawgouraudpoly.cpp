@@ -173,6 +173,21 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
     }
 }
 
+// OURS: the name follows r_DrawFlatPolyList. The compiler places r_ReallyDrawGouraudPoly right after its first caller,
+// so the original called it here and not in r_DrawGouraudPolies.
+static void r_DrawGouraudPolyList(PolyQ_t *pList)
+{
+    PolyQ_t *pCur, *pNext;
+
+    for(pCur=pList; pCur; pCur=pNext)
+    {
+        pNext=pCur->m_pNext;
+        g_ClipMask=pCur->m_ClipMask;
+        r_ReallyDrawGouraudPoly(pCur->m_pPoly);
+        sb_Free(&g_PolyQBank,pCur);
+    }
+}
+
 #ifndef D3D_SDK242
 // Retail entry 0x240e0, exit 0x24130. The back-side pass keeps its blend state.
 // InvertHack changes the stage 0 colour operation for affected drivers.
@@ -202,15 +217,7 @@ void r_DrawGouraudPolies()
     while(pGroup)
     {
         TextureQ_t *pNextGroup=pGroup->m_pNext;
-        PolyQ_t *pItem=pGroup->m_pPolies;
-        while(pItem)
-        {
-            PolyQ_t *pNext=pItem->m_pNext;
-            g_ClipMask=pItem->m_ClipMask;
-            r_ReallyDrawGouraudPoly(pItem->m_pPoly);
-            sb_Free(&g_PolyQBank,pItem);
-            pItem=pNext;
-        }
+        r_DrawGouraudPolyList(pGroup->m_pPolies);
         pGroup->m_pTexture->m_pQueues[1]=0;
         sb_Free(&g_TextureQBank,pGroup);
         pGroup=pNextGroup;

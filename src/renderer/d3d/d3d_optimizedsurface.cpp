@@ -58,63 +58,6 @@ void d3d_DestroyTiles(RSurface_t *pSurface)
 	}
 }
 
-void d3d_UnoptimizeSurface(RSurface_t *pSurface)
-{
-	if(pSurface)
-					d3d_DestroyTiles(pSurface);
-		}
-
-int d3d_StartOptimized2D()
-{
-	if(!g_pD3DDevice || !g_bIn3D)
-		return 0;
-
-	if(g_bInOptimized2D)
-		return 1;
-
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-
-	if(!g_CV_FilterOptimized && g_CV_Bilinear)
-	{
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
-	}
-
-	d3d_SetTextureStates2D();
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-	g_bInOptimized2D = 1;
-	return 1;
-}
-
-void d3d_EndOptimized2D()
-{
-	if(!g_pD3DDevice || !g_bIn3D)
-		return;
-
-	if(!g_bInOptimized2D)
-		return;
-
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
-
-	if(!g_CV_FilterOptimized && g_CV_Bilinear)
-	{
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
-	}
-
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-	g_bInOptimized2D = 0;
-}
-
-DBOOL d3d_IsInOptimized2D()
-{
-	return g_bInOptimized2D;
-}
-
 // Locks the source, then converts each tile using the 16-bit layout of the screen.
 // OURS: mask and loop forms. Keep the WORD fields and iterator order for the build to match.
 int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
@@ -231,6 +174,12 @@ int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, 
 	return 1;
 }
 
+void d3d_UnoptimizeSurface(RSurface_t *pSurface)
+{
+	if(pSurface)
+					d3d_DestroyTiles(pSurface);
+		}
+
 // Blood II adds 128-pixel tiles to Jupiter's 2-through-64 size table.
 static uint32 g_ValidTileSizes[] = {2, 4, 8, 16, 32, 64, 128};
 #define NUM_VALIDTILESIZES (sizeof(g_ValidTileSizes) / sizeof(g_ValidTileSizes[0]))
@@ -345,6 +294,57 @@ int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 // Draws one triangle fan per 128-pixel tile.
 // OURS: texture-coordinate helper, kept separate for the renderer to match. Original name unknown.
 inline void OURS_BlitUV(TLVertex *p,float u,float v) { p->tu=u;p->tv=v; }
+
+int d3d_StartOptimized2D()
+{
+	if(!g_pD3DDevice || !g_bIn3D)
+		return 0;
+
+	if(g_bInOptimized2D)
+		return 1;
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+
+	if(!g_CV_FilterOptimized && g_CV_Bilinear)
+	{
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+	}
+
+	d3d_SetTextureStates2D();
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+	g_bInOptimized2D = 1;
+	return 1;
+}
+
+void d3d_EndOptimized2D()
+{
+	if(!g_pD3DDevice || !g_bIn3D)
+		return;
+
+	if(!g_bInOptimized2D)
+		return;
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+
+	if(!g_CV_FilterOptimized && g_CV_Bilinear)
+	{
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+	}
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+	g_bInOptimized2D = 0;
+}
+
+DBOOL d3d_IsInOptimized2D()
+{
+	return g_bInOptimized2D;
+}
 
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
 {

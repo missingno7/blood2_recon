@@ -90,7 +90,7 @@ d3d_init.obj	?r_InternalTermExtra@@YAXXZ	0x1b9a0	192	EXACT_MATCH	src/renderer/d3
 d3d_init.obj	?r_PostInitializeDevice@@YAHXZ	0x1bc40	32	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?r_PreInitializeDevice@@YAHPAUD3DDeviceNode@@PAURenderStructInit_t@@@Z	0x1bcd0	3280	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?r_ReadExtraConsoleVariables@@YAXXZ	0x1a7e0	1552	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
-d3d_init.obj	?r_SetDefaultStates@@YAXXZ	0x1b4e0	672	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
+d3d_init.obj	?r_SetBaseRenderStates@@YAXXZ	0x1b4e0	672	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?r_TermExtra@@YAXXZ	0x1ba60	32	EXACT_MATCH	src/renderer/d3d/d3d_init.cpp
 d3d_lightmap_pages.obj	?r_AddToLMPage@@YAHPAURenderContext_t@@PAPAULMPage_t@@PAUWorldPoly_t@@@Z	0x312d0	1664	EXACT_MATCH	src/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?r_CreateLMPages@@YAHPAURenderContext_t@@@Z	0x30e80	1104	EXACT_MATCH	src/renderer/d3d/d3d_lightmap_pages.cpp

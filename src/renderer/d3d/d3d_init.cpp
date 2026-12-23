@@ -307,7 +307,9 @@ HRESULT WINAPI d3d_EnumAttachedSurfacesCallback(LPDIRECTDRAWSURFACE4 pSurface, L
 // OURS: device expression. The original reloads the device for each call.
 #include "d3d_render_states.h"
 
-void r_SetDefaultStates()
+// OURS: the name. Shogo's glx.ren has r_SetDefaultStates here, but ICL would emit a function with "fault" in its name at the
+// end of the object. The original stands in place, at d3d.ren 0x1c9e0, so Blood II used another name.
+void r_SetBaseRenderStates()
 			{
 #ifndef D3D_SDK242
 	SETTSS(0, D3DTSS_TEXCOORDINDEX, 0);
@@ -400,157 +402,6 @@ void d3d_CheckSpecialCards()
 		g_bLightmapCapable = 0;
 		g_bShadowCapable = 0;
 	}
-}
-
-void d3d_DeleteContext(RenderContext_t *pContext)
-{
-	if(pContext)
-{
-		r_DestroyLMPages(pContext);
-		dfree(pContext);
-	}
-}
-
-void r_InternalTermExtra()
-{
-	r_TermTextureManager();
-
-	if(g_pColorControl)
-	{
-		g_pColorControl->Release();
-		g_pColorControl = 0;
-}
-
-	if(g_pD3DViewport)
-{
-		g_pD3DViewport->Release();
-		g_pD3DViewport = 0;
-	}
-
-	if(g_pD3DMaterial)
-	{
-		g_pD3DMaterial->Release();
-		g_pD3DMaterial = 0;
-	}
-
-	if(g_pD3DDevice)
-	{
-		g_pD3DDevice->Release();
-		g_pD3DDevice = 0;
-	}
-
-	if(g_pZBuffer)
-	{
-		g_pZBuffer->Release();
-		g_pZBuffer = 0;
-	}
-
-	if(g_pDirect3D)
-	{
-		g_pDirect3D->Release();
-		g_pDirect3D = 0;
-	}
-}
-
-void r_TermExtra()
-{
-	r_DrawTerm();
-	d3d_NullPreFrameCallback();
-	r_TermObjectModules();
-}
-
-void d3d_RenderCommand(int nArgs, char **ppArgs)
-{
-	if(nArgs > 0)
-	{
-		r_Toupper(ppArgs[0]);
-
-		if(strcmp(ppArgs[0], "LISTDEVICES") == 0)
-			d3d_ListDevices();
-		else if(strcmp(ppArgs[0], "LISTTEXTUREFORMATS") == 0)
-			d3d_ListTextureFormats();
-		else if(strcmp(ppArgs[0], "LISTDEVICECAPS") == 0)
-			d3d_ListDeviceCaps();
-		else if(strcmp(ppArgs[0], "FREETEXTURES") == 0)
-			d3d_FreeAllTextures();
-	}
-}
-
-int d3d_GetInfoFlags()
-{
-	return 0;
-}
-
-int d3d_Start3D()
-{
-	if(g_bIn3D || !g_pD3DDevice)
-		return 0;
-
-	if(g_pD3DDevice->BeginScene() == D3D_OK)
-		{
-			g_bIn3D = 1;
-			return 1;
-		}
-
-	return 0;
-}
-
-int d3d_End3D()
-{
-	if(!g_bIn3D || !g_pD3DDevice)
-		return 0;
-
-		g_bIn3D = 0;
-	g_pD3DDevice->EndScene();
-		return 1;
-	}
-
-DBOOL d3d_IsIn3D()
-{
-	return g_bIn3D;
-}
-
-void d3d_SetSoftSky(SharedTexture **ppTextures)
-{
-}
-
-#ifndef D3D_SDK242
-void d3d_SetDualPassLMStates() {}
-void d3d_UnsetDualPassLMStates() {}
-#endif
-
-int r_PostInitializeDevice()
-{
-	r_DrawInit();
-	d3d_NullPreFrameCallback();
-	r_InitObjectModules();
-	return 1;
-}
-
-RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
-{
-	RenderContext_t *pContext;
-
-	pContext = (RenderContext_t*)dalloc_z(sizeof(RenderContext_t));
-	if(!pContext)
-		return 0;
-
-	pContext->m_pMainWorld = pInit->m_pMainWorld;
-	pContext->m_CurFrameCode = 0xFFFF;
-#ifdef D3D_SDK242
-	pContext->m_PositionPending = 1;
-#endif
-
-	if(g_bLightmapCapable)
-	{
-		if(!r_CreateLMPages(pContext))
-		{
-			AddDebugMessage(0, "Warning: unable to create lightmap pages.  Lightmapping disabled.");
-			g_bLightmapCapable = 0;
-	}
-	}
-
-	return pContext;
 }
 
 // Tries the requested adapter and sets up its primary surface, target, Z buffer, and viewport.
@@ -814,7 +665,7 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	g_pD3DViewport->SetBackground(hMaterial);
 
 	d3d_GetDeviceCaps(g_pD3DDevice, &g_DeviceCaps);
-	r_SetDefaultStates();
+	r_SetBaseRenderStates();
 
 	// What the blending caps allow.
 	g_bZBufferHSR = !(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);
@@ -879,3 +730,155 @@ int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 
 	return 1;
 }
+
+RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
+{
+	RenderContext_t *pContext;
+
+	pContext = (RenderContext_t*)dalloc_z(sizeof(RenderContext_t));
+	if(!pContext)
+		return 0;
+
+	pContext->m_pMainWorld = pInit->m_pMainWorld;
+	pContext->m_CurFrameCode = 0xFFFF;
+#ifdef D3D_SDK242
+	pContext->m_PositionPending = 1;
+#endif
+
+	if(g_bLightmapCapable)
+	{
+		if(!r_CreateLMPages(pContext))
+		{
+			AddDebugMessage(0, "Warning: unable to create lightmap pages.  Lightmapping disabled.");
+			g_bLightmapCapable = 0;
+	}
+	}
+
+	return pContext;
+}
+
+void d3d_DeleteContext(RenderContext_t *pContext)
+{
+	if(pContext)
+{
+		r_DestroyLMPages(pContext);
+		dfree(pContext);
+	}
+}
+
+void r_InternalTermExtra()
+{
+	r_TermTextureManager();
+
+	if(g_pColorControl)
+	{
+		g_pColorControl->Release();
+		g_pColorControl = 0;
+}
+
+	if(g_pD3DViewport)
+{
+		g_pD3DViewport->Release();
+		g_pD3DViewport = 0;
+	}
+
+	if(g_pD3DMaterial)
+	{
+		g_pD3DMaterial->Release();
+		g_pD3DMaterial = 0;
+	}
+
+	if(g_pD3DDevice)
+	{
+		g_pD3DDevice->Release();
+		g_pD3DDevice = 0;
+	}
+
+	if(g_pZBuffer)
+	{
+		g_pZBuffer->Release();
+		g_pZBuffer = 0;
+	}
+
+	if(g_pDirect3D)
+	{
+		g_pDirect3D->Release();
+		g_pDirect3D = 0;
+	}
+}
+
+void r_TermExtra()
+{
+	r_DrawTerm();
+	d3d_NullPreFrameCallback();
+	r_TermObjectModules();
+}
+
+int r_PostInitializeDevice()
+{
+	r_DrawInit();
+	d3d_NullPreFrameCallback();
+	r_InitObjectModules();
+	return 1;
+}
+
+void d3d_RenderCommand(int nArgs, char **ppArgs)
+{
+	if(nArgs > 0)
+	{
+		r_Toupper(ppArgs[0]);
+
+		if(strcmp(ppArgs[0], "LISTDEVICES") == 0)
+			d3d_ListDevices();
+		else if(strcmp(ppArgs[0], "LISTTEXTUREFORMATS") == 0)
+			d3d_ListTextureFormats();
+		else if(strcmp(ppArgs[0], "LISTDEVICECAPS") == 0)
+			d3d_ListDeviceCaps();
+		else if(strcmp(ppArgs[0], "FREETEXTURES") == 0)
+			d3d_FreeAllTextures();
+	}
+}
+
+int d3d_GetInfoFlags()
+{
+	return 0;
+}
+
+int d3d_Start3D()
+{
+	if(g_bIn3D || !g_pD3DDevice)
+		return 0;
+
+	if(g_pD3DDevice->BeginScene() == D3D_OK)
+		{
+			g_bIn3D = 1;
+			return 1;
+		}
+
+	return 0;
+}
+
+int d3d_End3D()
+{
+	if(!g_bIn3D || !g_pD3DDevice)
+		return 0;
+
+		g_bIn3D = 0;
+	g_pD3DDevice->EndScene();
+		return 1;
+	}
+
+DBOOL d3d_IsIn3D()
+{
+	return g_bIn3D;
+}
+
+void d3d_SetSoftSky(SharedTexture **ppTextures)
+{
+}
+
+#ifndef D3D_SDK242
+void d3d_SetDualPassLMStates() {}
+void d3d_UnsetDualPassLMStates() {}
+#endif
+

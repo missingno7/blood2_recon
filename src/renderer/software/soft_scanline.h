@@ -19,11 +19,11 @@ public:
  virtual ~CSLEdgeTable() { if(initted) Term(); }
  _SLEdgeLink *GetEdgeList(int y) { return &edges[y]; }
  int Init(int);
+ void Term();
  void Clear();
  int AddPolygon(WorldPoly_t *, ViewParams_t *, int);
  int AddEdge(TLVertex *, TLVertex *, _SLPolygon *, float, float, float);
  void SetupTextureIncrements(_SLPolygon *, TLVertex *, int, ViewParams_t *, float, float *, float *, float *);
- void Term();
  int initted,height;
  _SLEdgeLink *edges;
  uint32 nextPolyOrder;
@@ -39,6 +39,8 @@ class CSLActiveEdgeTable {
 public:
  CSLActiveEdgeTable();
  virtual ~CSLActiveEdgeTable();
+ int Init();
+ void Term();
  int Update(CSLEdgeTable *, int, int);
  void RemoveExpired(int);
  void Interpolate();
@@ -46,8 +48,6 @@ public:
  void AddNewEdges(CSLEdgeTable *, int);
  void AddEdge(_SLEdgeLink *);
  static _SLEdgeLink *m_linkArray[3000];
- int Init();
- void Term();
  int initted;
  _SLEdgeLink root, end;
 };

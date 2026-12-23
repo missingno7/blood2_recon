@@ -243,26 +243,22 @@ void d3d_ProcessPolyGrid(DObject *pObject)
 }
 
 #ifndef SOFT_SDK242
-static void r_DrawPolyGridList(DLink *head)
+void r_DrawSolidPolyGrids()
 {
     DLink *link, *next;
     ObjectLink *entry;
 
-    for(link=head->m_pNext; link!=head; link=next)
+    if(g_SolidPolyGrids.m_pNext==&g_SolidPolyGrids)
+        return;
+
+    for(link=g_SolidPolyGrids.m_pNext; link!=&g_SolidPolyGrids; link=next)
     {
         entry=(ObjectLink *)link->m_pData;
         next=link->m_pNext;
         r_DrawPolyGrid((PolyGrid_t *)entry->m_pObject,&g_ViewParams,0);
         sb_Free(&g_ObjectDrawBank,entry);
     }
-    dl_TieOff(head);
-}
-
-void r_DrawSolidPolyGrids()
-{
-    if(g_SolidPolyGrids.m_pNext==&g_SolidPolyGrids)
-        return;
-    r_DrawPolyGridList(&g_SolidPolyGrids);
+    dl_TieOff(&g_SolidPolyGrids);
 }
 
 void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
@@ -685,9 +681,20 @@ float r_CalcDoubleArea(DVector *a, DVector *b, DVector *c)
 #endif
 void r_DrawTranslucentPolyGrids()
 {
+    DLink *link, *next;
+    ObjectLink *entry;
+
     if(g_TranslucentPolyGrids.m_pNext==&g_TranslucentPolyGrids)
         return;
-    r_DrawPolyGridList(&g_TranslucentPolyGrids);
+
+    for(link=g_TranslucentPolyGrids.m_pNext; link!=&g_TranslucentPolyGrids; link=next)
+    {
+        entry=(ObjectLink *)link->m_pData;
+        next=link->m_pNext;
+        r_DrawPolyGrid((PolyGrid_t *)entry->m_pObject,&g_ViewParams,0);
+        sb_Free(&g_ObjectDrawBank,entry);
+    }
+    dl_TieOff(&g_TranslucentPolyGrids);
 }
 
 // OURS: handler names. d3d.ren 2.1 Init 0x2cd40, Term 0x2cd00.

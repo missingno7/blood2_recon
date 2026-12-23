@@ -753,6 +753,81 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
     }
 }
 
+// Chooses the rotatable or billboard body after the sphere test. d3d.ren 2.1 RVA 0x307b0.
+#ifdef RENDERER_SOFT
+static void r_DrawSprite(SpriteInstance_t *pInstance)
+{
+    ViewParams_t *pParams = &g_ViewParams;
+#else
+void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance)
+{
+#endif
+    SpriteEntry_t *pFrame;
+    SpriteAnim_t *pAnim;
+    float radius;
+
+    pFrame = pInstance->m_SpriteTracker.m_pCurFrame;
+    pAnim = pInstance->m_SpriteTracker.m_pCurAnim;
+    if(pAnim && pFrame && pFrame->m_pTex)
+    {
+        radius = DMAX(pInstance->m_Object.m_Scale.x, pInstance->m_Object.m_Scale.y) * 362.038666f;
+        if(r_GetSphereClipMask(&pInstance->m_Object.m_Pos, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))
+        {
+#ifdef RENDERER_SOFT
+            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
+                r_DrawRotateableSprite(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
+            else
+                r_DrawSpriteObjectParams(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
+#else
+            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
+                r_DrawRotateableSprite(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
+            else
+                r_DrawSpriteObjectParams(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
+                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
+#endif
+        }
+    }
+}
+
+#undef ours_SetSpriteAttributes
+#undef RSP_CLIP_BLOCK
+#undef RSP_NEARTEST
+#undef RSP_FARTEST
+#undef RSP_LEFTTEST
+#undef RSP_TOPTEST
+#undef RSP_RIGHTTEST
+#undef RSP_BOTTOMTEST
+#undef RSP_DONEAR
+#undef RSP_DOFAR
+#undef RSP_DOLEFT
+#undef RSP_DOTOP
+#undef RSP_DORIGHT
+#undef RSP_DOBOTTOM
+
+#ifdef RENDERER_SOFT
+// OURS: the name. r_DrawSprite follows its first caller in soft.ren, so both queues are drawn by one function defined here.
+static void r_DrawSpriteList(DLink *pList)
+{
+    DLink *pCur, *pNext;
+    ObjectLink *pLink;
+    Counter counter(0);
+
+    cnt_StartCounter(&counter);
+    for(pCur=pList->m_pNext; pCur!=pList; pCur=pNext)
+    {
+        pLink=(ObjectLink *)pCur->m_pData;
+        pNext=pCur->m_pNext;
+        r_DrawSprite((SpriteInstance_t *)pLink->m_pObject);
+        sb_Free(&g_ObjectDrawBank,pLink);
+    }
+    dl_TieOff(pList);
+    *g_pSceneDesc->m_pTicks_Render_Sprites+=cnt_EndCounter(&counter);
+}
+#endif
+
 void d3d_SpritePreFrame()
 {
 #ifdef RENDERER_SOFT
@@ -814,103 +889,18 @@ void d3d_DrawSprites()
 }
 
 #endif
-// Chooses the rotatable or billboard body after the sphere test. d3d.ren 2.1 RVA 0x307b0.
-#ifdef RENDERER_SOFT
-static void r_DrawSprite(SpriteInstance_t *pInstance)
-{
-    ViewParams_t *pParams = &g_ViewParams;
-#else
-void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance)
-{
-#endif
-    SpriteEntry_t *pFrame;
-    SpriteAnim_t *pAnim;
-    float radius;
-
-    pFrame = pInstance->m_SpriteTracker.m_pCurFrame;
-    pAnim = pInstance->m_SpriteTracker.m_pCurAnim;
-    if(pAnim && pFrame && pFrame->m_pTex)
-    {
-        radius = DMAX(pInstance->m_Object.m_Scale.x, pInstance->m_Object.m_Scale.y) * 362.038666f;
-        if(r_GetSphereClipMask(&pInstance->m_Object.m_Pos, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))
-        {
-#ifdef RENDERER_SOFT
-            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
-                r_DrawRotateableSprite(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
-                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
-            else
-                r_DrawSpriteObjectParams(pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
-                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
-#else
-            if(pInstance->m_Object.m_Flags & FLAG_ROTATEABLESPRITE)
-                r_DrawRotateableSprite(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
-                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
-            else
-                r_DrawSpriteObjectParams(pParams, pInstance, &pInstance->m_Object.m_Pos, pInstance->m_Object.m_Scale.x,
-                    pInstance->m_Object.m_Scale.y, pFrame->m_pTex);
-#endif
-        }
-    }
-}
-
-#undef ours_SetSpriteAttributes
-#undef RSP_CLIP_BLOCK
-#undef RSP_NEARTEST
-#undef RSP_FARTEST
-#undef RSP_LEFTTEST
-#undef RSP_TOPTEST
-#undef RSP_RIGHTTEST
-#undef RSP_BOTTOMTEST
-#undef RSP_DONEAR
-#undef RSP_DOFAR
-#undef RSP_DOLEFT
-#undef RSP_DOTOP
-#undef RSP_DORIGHT
-#undef RSP_DOBOTTOM
-
 #ifdef RENDERER_SOFT
 // OURS: sprite queue handler names.
 class DObject;
 void r_DrawSolidSprites()
 {
     g_bChromakeyedSprite=1;
-    DLink *pCur, *pNext;
-    ObjectLink *pLink;
-    Counter counter(0);
-    cnt_StartCounter(&counter);
-    for(pCur=g_SolidSprites.m_pNext; pCur!=&g_SolidSprites; pCur=pNext)
-    {
-        pLink=(ObjectLink *)pCur->m_pData;
-        pNext=pCur->m_pNext;
-        r_DrawSprite((SpriteInstance_t *)pLink->m_pObject);
-        sb_Free(&g_ObjectDrawBank,pLink);
-    }
-    dl_TieOff(&g_SolidSprites);
-    {
-        uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=g_pSceneDesc->m_pTicks_Render_Sprites;
-        *pTicks+=elapsed;
-    }
+    r_DrawSpriteList(&g_SolidSprites);
 }
+
 void r_DrawTranslucentSprites()
 {
     g_bChromakeyedSprite=0;
-    DLink *pCur, *pNext;
-    ObjectLink *pLink;
-    Counter counter(0);
-    cnt_StartCounter(&counter);
-    for(pCur=g_TranslucentSprites.m_pNext; pCur!=&g_TranslucentSprites; pCur=pNext)
-    {
-        pLink=(ObjectLink *)pCur->m_pData;
-        pNext=pCur->m_pNext;
-        r_DrawSprite((SpriteInstance_t *)pLink->m_pObject);
-        sb_Free(&g_ObjectDrawBank,pLink);
-    }
-    dl_TieOff(&g_TranslucentSprites);
-    {
-        uint32 elapsed=cnt_EndCounter(&counter);
-        uint32 *pTicks=g_pSceneDesc->m_pTicks_Render_Sprites;
-        *pTicks+=elapsed;
-    }
+    r_DrawSpriteList(&g_TranslucentSprites);
 }
 #endif

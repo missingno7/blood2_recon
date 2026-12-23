@@ -186,6 +186,8 @@ static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2
 
 #include "r_sphere_clip.h"
 
+uint32 r_IsAlphaBlendEnabled();
+
 // B2 0x28440. Casts the shadows of the current model onto the surfaces below it.
 void r_DrawModelShadows(DMatrix *objectTransform)
 {
@@ -349,14 +351,6 @@ extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
 
 #include "d3d_cached_texture.h"
 
-// Shogo Mac r_IsAlphaBlendEnabled (B2 0x29b50).
-uint32 r_IsAlphaBlendEnabled()
-{
-    uint32 value;
-    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
-    return value;
-}
-
 // Shogo names: bind the model skin and fill mode; tell whether a fullbright pass is needed.
 static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass)
 {
@@ -428,3 +422,12 @@ void r_DoModelDrawing(DMatrix *objectTransform)
     if (g_CV_ModelBoxes) r_DrawModelBox();
     if (g_ModelHookData.m_ObjectFlags & 0x40) g_ViewParams.m_NearZ = 7.0f;
 }
+
+// Shogo Mac r_IsAlphaBlendEnabled (B2 0x29b50).
+uint32 r_IsAlphaBlendEnabled()
+{
+    uint32 value;
+    g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
+    return value;
+}
+
