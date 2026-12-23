@@ -569,7 +569,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
 // OURS: pass name and state selector. d3d.ren 2.1 RVA 0xe2b0.
 #include "d3d_cached_texture.h"
 
-void r_DrawOverlayPolies()
+static void r_DrawOverlayPolies()
 {
     DWORD oldAlphaBlend;
     TextureQ_t *pBatch;

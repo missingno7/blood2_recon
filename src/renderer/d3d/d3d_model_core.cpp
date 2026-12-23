@@ -112,7 +112,7 @@ inline void r_CallModelHook()
 
 // CloudMapLight darkens the directional light under clouds. The cloud map implies valid panning info.
 // d3d.ren 2.1 RVA 0x10680.
-inline void r_ScaleFromClouds()
+static inline void r_ScaleFromClouds()
 {
     DPlane hitPlane;
     DVector query, hit;
@@ -148,7 +148,7 @@ inline void r_ScaleFromClouds()
 }
 
 // d3d.ren 2.1 0x10840
-inline void r_SetupModelLight()
+static inline void r_SetupModelLight()
 {
     DVector dynamicAdd;
     DVector maxLight;
@@ -658,7 +658,7 @@ static inline void r_TransformLightDirs()
     }
 }
 #else
-inline void r_TransformLightDirs()
+static inline void r_TransformLightDirs()
 {
     DVector nodeDir, lightDir;
     DMatrix *pPose;
@@ -711,7 +711,7 @@ inline void r_SetupVisibleNodes()
 }
 #else
 // Retail: the caller negates the direction first, so that this function is expanded inline.
-inline void r_TransformLightDirs(DVector *lightDir)
+static inline void r_TransformLightDirs(DVector *lightDir)
 {
     DVector nodeDir;
     DVector *pNodeDir = &nodeDir;   // OURS: keep this early reference for the model-lighting function to match.

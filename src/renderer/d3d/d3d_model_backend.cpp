@@ -92,7 +92,7 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
 }
 
 // B2 0x269b0: draws the box of the current model's animation dimensions, with the Z buffer off.
-void r_DrawModelBox()
+static void r_DrawModelBox()
 {
     ModelInstance_t *object;
     ModelAnim *pAnim;
@@ -350,7 +350,7 @@ extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
 #include "d3d_cached_texture.h"
 
 // Shogo Mac r_IsAlphaBlendEnabled (B2 0x29b50).
-static uint32 r_IsAlphaBlendEnabled()
+uint32 r_IsAlphaBlendEnabled()
 {
     uint32 value;
     g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
@@ -389,7 +389,7 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
     *fullbritePass = fullbrite;
 }
 
-static inline void r_UnsetModelTextureInfo()
+void r_UnsetModelTextureInfo()
 {
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_OldModelFillMode);
 }

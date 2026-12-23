@@ -21,7 +21,7 @@ inline uint32 r_CalcShade(TLRGB *rgb)
 }
 
 // Winding determines the side of each span. Horizontal edges do not contribute.
-inline void r_CalcSpans(TLVertex *verts,int count,EdgeCoord_t *sideCoords,int *pMinY,int *pMaxY)
+static inline void r_CalcSpans(TLVertex *verts,int count,EdgeCoord_t *sideCoords,int *pMinY,int *pMaxY)
 {
     *pMinY=300000;
     *pMaxY=-300000;

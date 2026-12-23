@@ -57,7 +57,7 @@ int CSLActiveEdgeTable::Init() {
 #include "soft_raster.h"
 _SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
 
-inline void CSLActiveEdgeTable::RemoveExpired(int y)
+void CSLActiveEdgeTable::RemoveExpired(int y)
 {
  _SLEdgeLink *p, *next;
  p=root.next;
@@ -91,7 +91,7 @@ inline void CSLActiveEdgeTable::UpdateSortOrder(_SLEdgeLink *p)
  }
 }
 
-inline void CSLActiveEdgeTable::Interpolate()
+void CSLActiveEdgeTable::Interpolate()
 {
  int n=0;
  _SLEdgeLink *p;
@@ -112,7 +112,7 @@ inline void CSLActiveEdgeTable::Interpolate()
  }
 }
 
-inline void CSLActiveEdgeTable::AddEdge(_SLEdgeLink *p)
+void CSLActiveEdgeTable::AddEdge(_SLEdgeLink *p)
 {
  p->polygon->edges[p->side]=p;
  for(_SLEdgeLink *other=root.next; other!=&end; other=other->next) {
@@ -124,7 +124,7 @@ inline void CSLActiveEdgeTable::AddEdge(_SLEdgeLink *p)
  slEdgeInsert(end.prev,p);
 }
 
-inline void CSLActiveEdgeTable::AddNewEdges(CSLEdgeTable *table,int y)
+void CSLActiveEdgeTable::AddNewEdges(CSLEdgeTable *table,int y)
 {
  _SLEdgeLink *head=table->GetEdgeList(y);
  for(_SLEdgeLink *p=head->next; p!=head; p=head->next) {

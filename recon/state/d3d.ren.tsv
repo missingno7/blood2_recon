@@ -117,6 +117,7 @@ d3d_model_backend.obj	?r_DrawModelBox@@YAXXZ	0x269b0	6592	EXACT_MATCH	src/render
 d3d_model_backend.obj	?r_DrawModelShadows@@YAXPAUDMatrix@@@Z	0x28440	3408	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_IsAlphaBlendEnabled@@YAKXZ	0x29b50	48	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_SetTexture@@YAHPAUSharedTexture@@K@Z	0xae40	176	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
+d3d_model_core.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	??0DPlane_t@@QAE@XZ	0xc380	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd80	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp

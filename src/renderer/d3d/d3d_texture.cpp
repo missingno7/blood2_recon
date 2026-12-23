@@ -1033,7 +1033,7 @@ inline void d3d_AddToPage(uint32 i, RTextureNode *pTex)
 	dl_Insert(&g_LightingSurfaces[i], &pTex->m_Link);
 }
 
-static void r_CreateLightingSurfaces()
+void r_CreateLightingSurfaces()
 {
 	uint32 i, j;
 	RTextureNode *pTex;

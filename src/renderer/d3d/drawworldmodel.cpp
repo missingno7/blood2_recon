@@ -139,7 +139,7 @@ inline int r_SetupClippedWMPoly(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 // Draws one translucent world-model polygon. Keep it separate for the tree pass to match.
 // The original uses vertex scratch storage without constructing a TLVertex array.
-inline void r_DrawWMPoly(WorldPoly_t *pPoly)
+static inline void r_DrawWMPoly(WorldPoly_t *pPoly)
 {
 #ifdef D3D_SDK242
     // Shogo Mac r_DrawWMPoly constructs 40 TLVertex instances at 0x157f6c.

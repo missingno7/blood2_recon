@@ -110,6 +110,7 @@ d3d_model_backend.obj	?r_DrawModelBox@@YAXXZ	0x24950	6720	EXACT_MATCH	src/render
 d3d_model_backend.obj	?r_DrawModelShadows@@YAXPAUDMatrix@@@Z	0x26460	3744	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_IsAlphaBlendEnabled@@YAKXZ	0x27b30	48	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?r_SetTexture@@YAHPAUSharedTexture@@@Z	0x248f0	96	EXACT_MATCH	src/renderer/d3d/d3d_model_backend.cpp
+d3d_model_core.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	??0DPlane_t@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT_MATCH	src/renderer/d3d/d3d_model_core.cpp
@@ -302,6 +303,7 @@ drawsprite.obj	?r_DrawRotateableSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@
 drawsprite.obj	?r_DrawSprite@@YAXPAUViewParams_t@@PAUSpriteInstance_t@@@Z	0x2c590	5440	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_SetTexture@@YAHPAUSharedTexture@@@Z	0x248f0	96	EXACT_MATCH	src/renderer/common/drawsprite.cpp
 drawworldmodel.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
+drawworldmodel.obj	??_HTLVertex@@QAEPAV0@H@Z	0x224c0	16	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?d3d_DrawSolidWorldModels@@YAXXZ	0x2f2d0	3808	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp
 drawworldmodel.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x301b0	32	EXACT_MATCH	src/renderer/d3d/drawworldmodel.cpp

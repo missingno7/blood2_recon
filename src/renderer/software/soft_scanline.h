@@ -40,11 +40,11 @@ public:
  CSLActiveEdgeTable();
  virtual ~CSLActiveEdgeTable();
  int Update(CSLEdgeTable *, int, int);
- inline void RemoveExpired(int);
- inline void Interpolate();
+ void RemoveExpired(int);
+ void Interpolate();
  inline void UpdateSortOrder(_SLEdgeLink *);
- inline void AddNewEdges(CSLEdgeTable *, int);
- inline void AddEdge(_SLEdgeLink *);
+ void AddNewEdges(CSLEdgeTable *, int);
+ void AddEdge(_SLEdgeLink *);
  static _SLEdgeLink *m_linkArray[3000];
  int Init();
  void Term();

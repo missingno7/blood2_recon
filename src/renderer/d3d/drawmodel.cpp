@@ -130,7 +130,7 @@ typedef int OursModelClassification;
 
 // Shogo r_MaskVertColors: darkens the colour channels of the vertices by the tint of the model.
 template<class V>
-inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
+void r_MaskVertColors(V *pVerts, uint32 nVerts)
 {
 	uint32 rShift, gShift, bShift;
 
@@ -750,7 +750,7 @@ typedef void (__fastcall *GetTCoordsFn)(TLVertex *pOut, TLVertex *pIn, UVPair_t 
 typedef void (__fastcall *GetSpecularFn)(TLVertex *pOut, TLVertex *pIn);
 
 // B2 0x51d0: UVs from the face.
-void __fastcall Normal_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
+static void __fastcall Normal_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pUV->u;
  float v=pUV->v;
@@ -759,7 +759,7 @@ void __fastcall Normal_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 }
 
 // B2 0x51f0: UVs from the source vertex (environment mapping).
-void __fastcall Env_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
+static void __fastcall Env_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pIn->tu;
  float v=pIn->tv;
@@ -768,7 +768,7 @@ void __fastcall Env_GetTCoords(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 }
 
 // The variants for the second callback slot (clipped, camera-space vertices). Each call passes both.
-void __fastcall Normal_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
+static void __fastcall Normal_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pUV->u;
  float v=pUV->v;
@@ -776,7 +776,7 @@ void __fastcall Normal_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pU
  pOut->tv=v;
 }
 
-void __fastcall Env_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
+static void __fastcall Env_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 {
  float u=pIn->tu;
  float v=pIn->tv;
@@ -787,7 +787,7 @@ void __fastcall Env_GetTCoordsRaw(TLVertex *pOut, TLVertex *pIn, UVPair_t *pUV)
 #endif
 
 // B2 0x5200. Models have no specular colour. Kept in the SDK build too, where the model core takes its address.
-void __fastcall Null_GetSpecular(TLVertex *pDest, TLVertex *pSource)
+static void __fastcall Null_GetSpecular(TLVertex *pDest, TLVertex *pSource)
 {
 }
 #endif

@@ -225,7 +225,7 @@ void r_TransformPoints(TLVertex *pVerts, int nVerts, DMatrix *pMat);
 #include "r_project_points.h"
 
 // The retail build still constructs the scratch array used by the Shogo Mac path.
-inline int r_ClipSprite(SpriteInstance_t *, uint32, TLVertex **, int *, TLVertex *)
+static inline int r_ClipSprite(SpriteInstance_t *, uint32, TLVertex **, int *, TLVertex *)
 {
     return 0;
 }

@@ -82,7 +82,7 @@ static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
         0, 0, 1, 0);
 }
 
-void r_SetupSkyStuff()
+static void r_SetupSkyStuff()
 {
     DVector fractions, skyRange;
     if (g_pSceneDesc->m_DrawMode == DRAWMODE_NORMAL)

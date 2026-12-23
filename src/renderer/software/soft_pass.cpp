@@ -39,7 +39,7 @@ void r_RouteWorldPoly(WorldPoly_t *poly)
         g_pEdgeTable->AddPolygon(poly, &g_ViewParams, 1);
 }
 
-static inline void r_ProcessObjectList(DObject **list, int count)
+void r_ProcessObjectList(DObject **list, int count)
 {
     for(int i=0; i<count; ++i)
     {

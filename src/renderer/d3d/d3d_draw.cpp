@@ -224,7 +224,7 @@ float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 
 #else
 // Twice the signed 2D triangle area, with the original winding.
-static double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 {
     return (double)pA->m_Vec.x * (double)pB->m_Vec.y - (double)pB->m_Vec.x * (double)pA->m_Vec.y +
            (double)pA->m_Vec.y * (double)pC->m_Vec.x - (double)pA->m_Vec.x * (double)pC->m_Vec.y +
@@ -280,7 +280,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
 #endif
 
 // Transforms, clips, and projects a flat fan. Clipping updates the vertex pointer and count.
-inline void r_FinalDrawPoly(TLVertex *pVerts, int nVerts)
+static inline void r_FinalDrawPoly(TLVertex *pVerts, int nVerts)
 {
     if(r_FullSetupPoly3(&pVerts, &nVerts, &g_ViewParams, 0))
     {

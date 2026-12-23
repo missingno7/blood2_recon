@@ -309,7 +309,7 @@ int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPo
     return 1;
 }
 
-static void r_ClearLMPageInfo(WorldBsp_t *pBsp)
+void r_ClearLMPageInfo(WorldBsp_t *pBsp)
 {
     for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         pBsp->m_Leafs[i].m_FrameCode = 0;
@@ -394,7 +394,7 @@ int r_CreateLMPages(RenderContext_t *pContext)
     return 1;
 }
 
-static void r_ClearLMRenderData(WorldBsp_t *pBsp)
+void r_ClearLMRenderData(WorldBsp_t *pBsp)
 {
     for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
         pBsp->m_Polies[i]->m_pLightmapPage = 0;

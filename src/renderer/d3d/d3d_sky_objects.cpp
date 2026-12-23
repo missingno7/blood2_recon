@@ -163,8 +163,7 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 #endif
 
 // Walks a sky world model's BSP back to front using 500 stack entries.
-// Keep this inline so r_DrawSkyPoly is emitted before the walk.
-inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
+void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 {
     WorldBsp_t *pBsp;
     Node_t *stack[500], **pStack;
@@ -300,7 +299,7 @@ void r_DrawSoftSkyBox()
 
 // Soft 1da90. Prefer the sky box if all six faces are available in
 // the context and at least one sky texture has been supplied.
-static inline int r_ShouldDrawSoftSkyBox()
+int r_ShouldDrawSoftSkyBox()
 {
     if(!g_pContext) return 0;
     int missing=0;
@@ -329,7 +328,7 @@ void r_DrawSkyObjects()
 }
 #else
 // A sky world model is drawn translucent when its first polygon's surface is (Shogo glx.ren r_ShouldDrawTranslucent).
-inline int r_ShouldDrawTranslucent(WorldModelInstance_t *pWorldModel)
+int r_ShouldDrawTranslucent(WorldModelInstance_t *pWorldModel)
 {
     WorldBsp_t *pBsp = pWorldModel->m_pWorldData->m_pWorldBsp;
     if(pBsp->m_nPolies > 0)

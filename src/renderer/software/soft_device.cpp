@@ -70,7 +70,7 @@ void d3d_SetSoftSky(SharedTexture **ppTextures)
 // The software renderer draws the world with one intensity per vertex: the red channel gets the vertex colour's
 // brightness with the native weights 0.2968 / 0.585 / 0.109. Shogo calls this helper r_ConvertBSPLight.
 // Retail inlines it into CreateContext for the main BSP and every world model.
-static void r_ConvertBSPLight(WorldBsp_t *pBsp)
+void r_ConvertBSPLight(WorldBsp_t *pBsp)
 {
 	uint32 i, j;
 	WorldPoly_t *pPoly;
