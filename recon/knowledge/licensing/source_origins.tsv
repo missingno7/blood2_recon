@@ -140,7 +140,7 @@ src/engine/modules/classbind.h	jupiter	GPL-2.0-or-later		0	57	0
 src/engine/modules/shellbind.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/shellbind.cpp	0	16	47
 src/engine/modules/shellbind.h	adapted	GPL-2.0-or-later		0	0	0
 src/engine/networking/DPlayDriver2.cpp	project	GPL-2.0-or-later		0	1	1
-src/engine/networking/Huffman.cpp	project	GPL-2.0-or-later		1	7	4
+src/engine/networking/Huffman.cpp	project	GPL-2.0-or-later		1	6	4
 src/engine/networking/Huffman.h	project	GPL-2.0-or-later		0	0	0
 src/engine/networking/LocalDriver.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/net/localdriver.cpp	1	30	51
 src/engine/networking/NetMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/net/netmgr.cpp	1	18	37
@@ -510,7 +510,7 @@ src/renderer/software/soft_pass.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_polyraster.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_polyraster.h	project	GPL-2.0-or-later		0	2	0
 src/renderer/software/soft_raster.h	project	GPL-2.0-or-later		0	6	6
-src/renderer/software/soft_rasterize_poly.cpp	project	GPL-2.0-or-later		0	6	0
+src/renderer/software/soft_rasterize_poly.cpp	project	GPL-2.0-or-later		0	4	0
 src/renderer/software/soft_render_table.cpp	project	GPL-2.0-or-later		0	1	0
 src/renderer/software/soft_scanline.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_scanline.h	project	GPL-2.0-or-later		0	0	0

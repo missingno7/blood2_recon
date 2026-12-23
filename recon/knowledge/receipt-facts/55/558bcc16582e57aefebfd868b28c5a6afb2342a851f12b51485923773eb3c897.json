@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["src/renderer/common/drawsprite.cpp","src/renderer/d3d/d3d_polygrid_queues.cpp","src/renderer/software/soft_spans.cpp","src/renderer/software/soft_model.cpp","src/renderer/software/soft_world_poly.cpp","src/renderer/software/soft_trwc.cpp","src/renderer/software/soft_rasterize_poly.cpp","src/renderer/software/soft_trw.cpp"]}

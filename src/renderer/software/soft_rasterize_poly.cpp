@@ -3,6 +3,8 @@
 #include "soft_raster.h"
 #include "r_tl_vertex.h"
 #include "soft_spans.h"
+#include "r_world_geometry.h"
+#include "matrix_ops.h"
 #include <math.h>
 
 // Lookup tables initialized by r_PreInitializeDevice. The Shogo software
@@ -128,6 +130,62 @@ void r_RasterizePoly(TLVertex *verts,int count,WORD color,uint8 alpha,int shift,
     static ScanInfo_t texInfo;
     int minY,maxY;
     r_SetupTexInfo(verts,count,&texInfo);
+    r_CalcSpans(verts,count,sideCoords,&minY,&maxY);
+    if(maxY>minY) draw(sideCoords,minY,maxY,color,alpha,shift,&texInfo);
+}
+
+// OURS helper and parameter names. Evaluate a texture axis over the projected plane.
+inline void r_SetupTextureAxis(DVector &axis,DVector &origin,DVector &normal,float dist,
+                               ViewParams_t &params,float invScale,float &dx,float &dy,float &atZero)
+{
+    float offset=-VEC_DOT(axis,origin);
+    dx=(axis.x*dist+normal.x*offset)*params.m_fProjectionScaleY*invScale;
+    dy=-(axis.y*dist+normal.y*offset)*params.m_fProjectionScaleX*invScale;
+    atZero=(axis.z*dist+normal.z*offset)*params.m_fProjectionScaleProduct*invScale
+           -dx*params.m_fScreenCenterX-dy*params.m_fScreenCenterY;
+}
+
+// Reconstructed from Shogo Linux 0x2af3c. Blood II never calls it: the linker dropped the code, but its two static
+// buffers (16,064 bytes at 0x43f10) and its constants are in the image.
+void r_RasterizePoly2(WorldPoly_t *poly,TLVertex *verts,int count,WORD color,uint8 alpha,int shift,ScanFunc draw)
+{
+    static EdgeCoord_t sideCoords[2000];
+    static ScanInfo_t texInfo;
+    // OURS descriptive names for the plane and texture-axis temporaries.
+    DVector screenEdges[2],screenNormal;
+    VEC_SUB(screenEdges[0],verts[1].m_Vec,verts[0].m_Vec);
+    VEC_SUB(screenEdges[1],verts[2].m_Vec,verts[0].m_Vec);
+    VEC_CROSS(screenNormal,screenEdges[0],screenEdges[1]);
+    VEC_NORM(screenNormal);
+    texInfo.dzdx=-screenNormal.x/screenNormal.z;
+    texInfo.dzdy=-screenNormal.y/screenNormal.z;
+    texInfo.z0=verts[0].m_Vec.z-texInfo.dzdx*verts[0].m_Vec.x-texInfo.dzdy*verts[0].m_Vec.y;
+    texInfo.depthStep=(uint32)(texInfo.dzdx*65536.0f*65535.0f);
+
+    ViewParams_t &params=g_ViewParams;
+    Surface *surface=poly->m_pSurface;
+    DVector normal,point;
+    MatVMul_3x3(&normal,&params.m_mInvView,&surface->m_pPlane->m_Normal);
+    MatVMul_H(&point,&params.m_mInvView,poly->m_Vertices[0].m_pPoint);
+    float dist=VEC_DOT(normal,point);
+    float invDist=1.0f/dist;
+    texInfo.dOneOverZdx=normal.x*invDist*params.m_fInvProjectionScaleX;
+    texInfo.dOneOverZdy=-normal.y*invDist*params.m_fInvProjectionScaleY;
+    texInfo.oneOverZ0=normal.z*invDist-texInfo.dOneOverZdx*params.m_fScreenCenterX
+                                     -texInfo.dOneOverZdy*params.m_fScreenCenterY;
+    texInfo.dOneOverZdx16=texInfo.dOneOverZdx*16;
+
+    DVector origin,P,Q;
+    MatVMul_H(&origin,&params.m_mInvView,&surface->O);
+    MatVMul_3x3(&P,&params.m_mInvView,&surface->P);
+    MatVMul_3x3(&Q,&params.m_mInvView,&surface->Q);
+    float invScale=1.0f/(dist*params.m_fProjectionScaleProduct);
+    r_SetupTextureAxis(P,origin,normal,dist,params,invScale,texInfo.dUOverZdx,texInfo.dUOverZdy,texInfo.uOverZ0);
+    r_SetupTextureAxis(Q,origin,normal,dist,params,invScale,texInfo.dVOverZdx,texInfo.dVOverZdy,texInfo.vOverZ0);
+    texInfo.dUOverZdx16=texInfo.dUOverZdx*16;
+    texInfo.dVOverZdx16=texInfo.dVOverZdx*16;
+
+    int minY,maxY;
     r_CalcSpans(verts,count,sideCoords,&minY,&maxY);
     if(maxY>minY) draw(sideCoords,minY,maxY,color,alpha,shift,&texInfo);
 }

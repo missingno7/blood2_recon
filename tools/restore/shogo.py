@@ -1,6 +1,7 @@
 """Read the original functions of the Linux build of Shogo, which kept its symbols (names and parameter types).
 
   python tools/restore/shogo.py glx|soft|server NAME[,NAME...] [MAXLEN]   calls, data symbols, constants and compares of a function
+  python tools/restore/shogo.py glx|soft|server --asm NAME[,NAME...]     annotated address and instruction listing
   python tools/restore/shogo.py glx|soft|server --find REGEX              every symbol (function or data) that matches
   python tools/restore/shogo.py glx|soft|server --data NAME [COUNT]       the variables around NAME in address order, which is the source order
 
@@ -74,10 +75,13 @@ if sys.argv[2]=='--data':
         if x[2]==sys.argv[3]:
             for y in data[max(0,i-count//4):i+count]: print('%#x %5d %s%s'%(y[0],y[1],dm(y[2]),' (.bss)' if y[3] else ''))
     sys.exit()
-for w in sys.argv[2].split(','):
+listing = sys.argv[2] == "--asm"
+if listing and len(sys.argv) < 4: sys.exit(__doc__)
+for w in sys.argv[3 if listing else 2].split(','):
     for x in syms:
         if x[3]==2 and not x[0].startswith('_GLOBAL_.') and dm(x[0]).split('(')[0].split(' ')[-1]==w:
             out=[]; code=b[off(x[1]):off(x[1])+x[2]]
+            if listing: print("##", dm(x[0]), x[2])
             for i in md.disasm(code,x[1]):
                 t=i.op_str; r=None
                 for k in range(i.size):
@@ -90,8 +94,13 @@ for w in sys.argv[2].split(','):
                     v=got+(1 if m[1]=='+' else -1)*int(m[2],16)
                     if v in rel and rel[v][1]: r=dm(rel[v][1][0]).split('(')[0]
                     else: r=name(v)
+                if listing:
+                    line = f"{i.address:8x}  {i.mnemonic:8} {t:35}"
+                    print(line + f"  {r}" if r else line.rstrip())
+                    continue
                 if i.mnemonic=='call': out.append('CALL '+(r or t))
                 elif r: out.append(i.mnemonic+' '+r)
                 elif i.mnemonic in('cmp','test','and','or','shl','shr','sar','imul') and re.search(r'0x|, \d',t) and 'esp' not in t: out.append(i.mnemonic+' '+t.replace('dword ptr ','').replace('byte ptr ','b'))
                 elif i.mnemonic[0]=='j' or i.mnemonic=='ret': out.append(i.mnemonic)
+            if listing: continue
             print('##',dm(x[0]),x[2]); print('; '.join(y for y in out if y!='CALL PC')[:int(sys.argv[3]) if len(sys.argv)>3 else 1200])

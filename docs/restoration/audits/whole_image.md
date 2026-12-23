@@ -37,21 +37,33 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the layout replay and the joined `d3d.ren` units: all six programs were linked again in the main repository and compared from fresh build
+2026-12-23, after the layout replay, the joined `d3d.ren` units and the first restored unused function: all six programs were linked again in the main repository and compared from fresh build
 receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
-| Client.exe | 393,969 | 1,044 | 9,887 | 148,482 | 436 | 68,922 | 65,716 |
-| Server.dll | 227,696 | 12 | 21,119 | 90,362 | 104 | 923 | 116 |
+| Client.exe | 393,993 | 1,044 | 9,887 | 148,482 | 436 | 68,898 | 65,700 |
+| Server.dll | 227,720 | 12 | 21,119 | 90,362 | 104 | 899 | 116 |
 | d3d.ren | 125,302 | 8 | 23,160 | 229,097 | 100 | 989 | 122 |
-| soft.ren | 135,499 | 408 | 20,219 | 244,972 | 104 | 17,294 | 166 |
+| soft.ren | 135,511 | 408 | 20,211 | 261,076 | 104 | 1,186 | 158 |
 | softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
 | ima.dll | 61,232 | 4 | 8,226 | 4 | 68 | 90 | 102 |
 
 The mutation test ran there with five runs of eight places for each program: 240 altered places, all noticed, and in every run at least
 23,979 bytes stayed settled. The open causes are listed in
 findings.tsv.
+
+## Functions the linker dropped
+
+A function that nothing calls is not in the image, but its data can be. The linker removes the unused code (`/OPT:REF` works
+on the separate sections of functions), while static variables and the literal pool of the object belong to sections that stay.
+Bytes between the variables of two neighbouring units that no known code uses are therefore a trace of a missing function.
+
+* `soft.ren` 0x43f10..0x47dd0 (16,064 zero bytes) and 24 literal bytes at 0x6400c come from `r_RasterizePoly2`. Shogo's Linux
+  build has the function at 0x2af3c with static `sideCoords` and `texInfo` arrays of the same total size. The body follows that
+  code; Blood II has no code to compare it with, so it is not counted as a matched function. The order of the two arrays inside
+  the gap cannot be seen in the image.
+* `g_Masks` in `Huffman.cpp` has 32 entries, as in Shogo, and not the 8 that the code uses.
 
 ## Layout replay and Rich record
 
