@@ -4,9 +4,11 @@
 
 `python scripts/build_all.py NAME` links every program, and `scripts/linkcheck.py` compares the result with the shipped one. It asks more
 than the function proofs do: which copy of a shared function the linker took, what each address in it points to, and what the global data,
-tables, vtables, imports, exports and resources contain. Last run: 2026-12-22, all six engine programs.
+tables, vtables, imports, exports and resources contain. Last run: 2026-12-23, all six engine programs.
 
-- Every constant, string and vtable slot that has a known place in the original is equal in all six programs.
+- Every constant, string and vtable slot that has a known place in the original is equal in all six programs. In `soft.ren` the constant
+  pools of two files differ behind the last known constant: the original has 65535 at 0x63df8, where ours has fill bytes, and the pool of the
+  sky file starts four bytes earlier. Both are traces of functions that the linker dropped.
 - No first-party function differs in `Server.dll`, `d3d.ren`, `soft.ren`, `softsnd.dll` and `ima.dll`. In `Client.exe` one does: the linker
   takes `WriteType<unsigned long>` from `ftserv.obj`, as in the original, and our copy there differs in four bytes.
 - The other differing functions belong to the C library.

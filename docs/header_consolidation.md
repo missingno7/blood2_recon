@@ -37,7 +37,7 @@ lists the rest with what each selects and the strict rows lost without it.
 | file-specific preprocessor switch | 9 | 4 | The declaration belongs to a macro that the file sets for itself. |
 | incompatible with selected set | 2 | 0 | Neutral alone, but not together with the others that were taken. |
 
-Measured on 2026-12-23 with `python tools/restore/localdecl.py try all`, one declaration at a time and then all neutral ones together.
+The drivers have four such places: three with a different declaration, one that changes code. Measured on 2026-12-23 with `python tools/restore/localdecl.py try all`, one declaration at a time and then all neutral ones together.
 The rows are places, not types: one type in ten units gives ten rows. "Changes code" does not prove that the original had a local copy.
 In `clientde_impl_sys.cpp` every single step once lost accepted functions, but replacing all its copies together lost none and gave a
 new exact match.

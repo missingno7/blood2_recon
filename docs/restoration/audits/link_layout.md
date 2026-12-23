@@ -763,8 +763,8 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 |---|---|---|---|
 | ima.dll | 189 | 189 | 1 and ImaMgr.lib |
 | softsnd.dll | 258 | 258 | 5, dsndmgr.lib and lith.lib |
-| Server.dll | 426 | 419 | 67, StdLith.lib and rezmgr.lib |
-| Client.exe | 507 | 492 | 101, StdLith.lib and rezmgr.lib |
+| Server.dll | 426 | 423 | 67, StdLith.lib and rezmgr.lib |
+| Client.exe | 507 | 495 | 101, StdLith.lib and rezmgr.lib |
 | d3d.ren | 261 | 261 | 41 and StdLith.lib |
 | soft.ren | 276 | 275 | 52 and StdLith.lib |
 

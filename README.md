@@ -55,7 +55,8 @@ whether all of it fits: this source compiles to exactly its bytes.
 A relative is only ever a clue. Blood II often differs from its relatives, and then Blood II is right. A few rules keep the result honest:
 
 - A function counts only when the match is exact. "Nearly the same" is not done.
-- No tricks: no original machine code pasted into the source, and code that only serves to steer the compiler is not accepted. Assembly
+- No tricks: no original machine code pasted into the source, and new code that only serves to steer the compiler is not accepted. Nineteen older
+  switches that choose a file's declarations are still there and are [listed](recon/knowledge/headers/context_switches.tsv). Assembly
   appears only where the original was most likely assembly too.
 - A name we had to invent is marked as ours. We do not present a guess as original.
 - Evidence and failed ideas are recorded, so that anyone can check or challenge a decision.
@@ -82,7 +83,7 @@ modules are linked first, so there the finished program is what gets compared.
 Monolith gave to the linker is lost, and we recover it from the evidence step by step. A second comparison therefore looks at every byte of
 the original file, including data, tables, padding and headers, and asks whether our linked program explains it:
 
-| Original file | Bytes | Proven or derived | Same content, other address | Explained |
+| Original file | Bytes | Proven, derived or placed by one reference | Same content, other address | Explained |
 |---|---:|---:|---:|---:|
 | Client.exe | 622,740 | 427,214 | 126,449 | 88.9% |
 | Server.dll | 340,216 | 261,633 | 77,789 | 99.8% |

@@ -84,14 +84,17 @@ and 139, and string-table blocks 1, 2, 3, 5 and 6, all in language 1033.
 Both editions ship the same DE_Msg binary with SHA-256
 `9e3635d7320d1e732d741658a3eb6e6d11facedc42c2a255623f69c602a684a5`.
 
+The hashes of the six engine programs belong to the source of commit `f6b988621` (2026-12-23). They change with every
+change of the source that moves a function.
+
 | Program | Original comparison | Rebuilt comparison SHA-256 |
 |---|---|---|
-| Client.exe | Layout and resource metadata differ. 27 of 28 resource payloads agree. | `5a7939106b7446a99e540773808ee1560024d272a8d3bff9801ecd3e332669c3` |
-| Server.dll | Layout differs. Both resource payloads agree. | `e03c6538eaf6ec1cb5e52153bf836986822411bc79427784008195ba22ae9677` |
-| d3d.ren | Layout differs. Resource payload agrees. | `619342dc4d210cddc19deb325d807ddcc01d6415614b77266007a7c70d04cb8f` |
-| soft.ren | Layout differs. Resource payload agrees. | `c57d2b1c20972e03950f6284c1a0a235aa675256dfdc7a798e7dd4f3ae7b7f7d` |
-| softsnd.dll | Linked image differs. | `89b6a9099790bad76b62605b5286d3d6d5c69e159b4d8dbd3f571785e2c64c01` |
-| ima.dll | Linked image differs. | `236a78a5cbc3f174a4f8901db231585cdc362719d043803a6ab951f82695bb95` |
+| Client.exe | Layout and resource metadata differ. 27 of 28 resource payloads agree. | `0c12d777e0ccfc298bf2122399a73bc75f6cf413889cfa29499a9ae744955edb` |
+| Server.dll | Layout differs. Both resource payloads agree. | `e70a15e3c5c721a91b92a6167cdc1fd9439e8774a1b56ea0da62a78eac03f42a` |
+| d3d.ren | Layout differs. Resource payload agrees. | `7ad1ec8276efa26e0680f1ecd87bc1dde304083eb4ea12e5f39d6421f01c824c` |
+| soft.ren | Layout differs. Resource payload agrees. | `9b852e19e621279d78ce9aa8672791d1bbe2a74cc350cc167949326a0e50f2e4` |
+| softsnd.dll | Linked image differs. | `b3306ac27d6b7c9f5ce352814d7b592de3cebeb83bbd5da9fefee6f7d91e1b19` |
+| ima.dll | Linked image differs. | `430bb398fb7d001edfe26d502943f9b9a463f8baee56b75394b0222cad941ec9` |
 | DE_Msg.dll | Timestamp only. | `bb85715ef1a821ddb6886ad9201dddb3941adeb07ea908b24ebba8369f8cbf5f` |
 | CRes.dll, 2.1 | Timestamp only. | `7036a9149b572eff1bfcd942077f618f0ee6ed67db9d29c4fcb4e84811f3127a` |
 | CRes.dll, Nightmare Levels | Timestamp only. | `6dce1584fb9f7753b7fbc8ce5e9863b183a9d1837084e80b011f1a29a888c7b6` |
