@@ -51,5 +51,9 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | 7 | Functions that nothing calls, found by the constants and variables they left behind: `r_RasterizePoly2`, `Math::ATan2`, `Eul_FromHMatrix` |
 | 8 | All 64 open renderer findings decided again; the shared renderer helpers stand once, under Shogo's names; 54 more engine members named |
 | 9 | All types compared with the reviewed list, no difference left; Intel compiles no longer depend on the folder (`docs/toolchain.md`) |
+| 10 | Original file names: a table with the evidence for all 226 files (`file_names.tsv`); nine units renamed, among them `tagnodes.cpp` and `model_load.cpp`, both named by the Shogo Mac build |
+| 11 | Accessors: the call lists of the Mac build show which small member functions the original called; 38 places use them again |
+| 12 | Comments say what a reader needs, in 334 files; the research history is in `recon/knowledge/source_notes`. Clip planes have the names of the released Jupiter source |
+| 13 | Faults of the original programs that the source keeps, 25 places (`recon/knowledge/original_defects.md`) |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

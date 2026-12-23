@@ -25,7 +25,7 @@ ftserv.obj # 0xaee4 ?fts_Init
 FullIntersectLine.obj # 0xb77f _$E2
 game_serialize.obj # 0xcc07 ?sm_SaveObjects
 gamemath.obj # 0xe261 _$E4
-geomroutines_includes.obj # 0xe2c6 ?gr_SetupTransformation
+geomroutines.obj # 0xe2c6 ?gr_SetupTransformation
 Huffman.obj # 0xe3a7 ??0HNode
 impl_common.obj # 0xea5c ?Parse
 interlink.obj # 0x110ed ?DisconnectLinks
@@ -34,7 +34,7 @@ lasm.obj # 0x11830 ?vm_FunctionCall
 lmessage.obj # 0x12a5b ?OLD_ReadString
 LocalDriver.obj # 0x13048 ?CreateLocalDriver
 lttimer.obj # 0x13762 ??0LTTimer
-model_construct.obj # 0x13800 ?model_SetDefaultTCoords
+model_load.obj # 0x13800 ?model_SetDefaultTCoords
 model_ops.obj # 0x14b68 ?model_CreateTransforms
 motion.obj # 0x15373 ?CalcMotion
 MoveObject.obj # 0x15b03 _$E2

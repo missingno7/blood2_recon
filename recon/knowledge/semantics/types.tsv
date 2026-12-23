@@ -2338,18 +2338,18 @@ ModelAnim_t	0x34	m_KeyFrames	4	0x74	void *m_KeyFrames	src/engine/core/impl_commo
 ModelAnim_t	0x38	m_nKeyFrames	4	0x74	unsigned long m_nKeyFrames	src/engine/core/impl_common.cpp, src/engine/models/animtracker.cpp, src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ModelAnim_t	0x3c	m_pNodes	4	0x74	void *m_pNodes	src/engine/core/impl_common.cpp, src/engine/models/animtracker.cpp, src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
 ModelAnim_t	0x40	m_RootNode	52	0x74	char m_RootNode[0x34]	src/engine/core/impl_common.cpp, src/engine/models/animtracker.cpp, src/engine/server/servermgr_lt1.h	Client.exe, Server.dll
-ModelCleanupView	0x0	m_pName	4	0x38	char *m_pName	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x4	m_MinBounds	12	0x38	_CVector<float> m_MinBounds	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x10	m_MaxBounds	12	0x38	_CVector<float> m_MaxBounds	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x1c	ours_unknown1c	4	0x38	BYTE ours_unknown1c[4]	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x20	m_pDeformVerts	4	0x38	void *m_pDeformVerts	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x24	m_nDeformVerts	4	0x38	unsigned long m_nDeformVerts	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x28	ours_unknown28	4	0x38	BYTE ours_unknown28[4]	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x2c	m_NodeIndex	2	0x38	WORD m_NodeIndex	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x2e	m_Flags	1	0x38	BYTE m_Flags	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x2f	m_Unknown2f	1	0x38	BYTE m_Unknown2f	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x30	m_pChildren	4	0x38	ModelCleanupView *m_pChildren	src/engine/models/model_construct.cpp	Client.exe, Server.dll
-ModelCleanupView	0x34	m_nChildren	4	0x38	unsigned long m_nChildren	src/engine/models/model_construct.cpp	Client.exe, Server.dll
+ModelCleanupView	0x0	m_pName	4	0x38	char *m_pName	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x4	m_MinBounds	12	0x38	_CVector<float> m_MinBounds	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x10	m_MaxBounds	12	0x38	_CVector<float> m_MaxBounds	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x1c	ours_unknown1c	4	0x38	BYTE ours_unknown1c[4]	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x20	m_pDeformVerts	4	0x38	void *m_pDeformVerts	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x24	m_nDeformVerts	4	0x38	unsigned long m_nDeformVerts	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x28	ours_unknown28	4	0x38	BYTE ours_unknown28[4]	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x2c	m_NodeIndex	2	0x38	WORD m_NodeIndex	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x2e	m_Flags	1	0x38	BYTE m_Flags	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x2f	m_Unknown2f	1	0x38	BYTE m_Unknown2f	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x30	m_pChildren	4	0x38	ModelCleanupView *m_pChildren	src/engine/models/model_load.cpp	Client.exe, Server.dll
+ModelCleanupView	0x34	m_nChildren	4	0x38	unsigned long m_nChildren	src/engine/models/model_load.cpp	Client.exe, Server.dll
 ModelCommandView	0x0	ours_pad00	180	0xdc	char ours_pad00[0xb4]	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelCommandView	0xb4	m_LODStartDistance	4	0xdc	float m_LODStartDistance	src/engine/models/model_views_lt1.h	Client.exe, Server.dll
 ModelCommandView	0xb8	m_LODIncrement	4	0xdc	float m_LODIncrement	src/engine/models/model_views_lt1.h	Client.exe, Server.dll

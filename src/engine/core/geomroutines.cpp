@@ -1,5 +1,5 @@
 // Reconstructed source, not original Monolith source.
-// Geometry helper include context. Original file name unknown.
+// Object transformation helper. The file name follows Jupiter and AVP2-Reconstructed, which keep it in geomroutines.cpp.
 // Related source is AVP2-Reconstructed src/shared/geomroutines.cpp.
 #include "dsys.h"
 #include <math.h>

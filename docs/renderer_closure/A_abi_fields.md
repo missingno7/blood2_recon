@@ -250,7 +250,7 @@ Loader: STRICT Server `w_LoadWorldBsp` 0x5f3c, Client 0x19a20; `w_DestroyWorldBs
   - LineSystem: +0x128 StructBank*; +0x12c u32 changed; +0x130 circular head (first = +0x170 = head.next; empty when it equals +0x130); +0x174 min; +0x180 max; +0x18c centre; +0x198 radius.
 
 ### Model data (loader now STRICT in Client.exe)
-STRICT Client `model_InternalLoad` 0x361e0, `model_LoadGeometry` 0x36960, `model_LoadNode` 0x36c30, `model_LoadAnimation` 0x36d60, `model_LoadAnimNode_36f60`, `model_ParseCommandString` 0x38ad0, `model_MakeTransforms` 0x37870, `model_Destroy`, `model_FindAnim`. The views are in `recon/engine/DE/Shared/model_construct.cpp:510-640,767-804,956-969`.
+STRICT Client `model_InternalLoad` 0x361e0, `model_LoadGeometry` 0x36960, `model_LoadNode` 0x36c30, `model_LoadAnimation` 0x36d60, `model_LoadAnimNode_36f60`, `model_ParseCommandString` 0x38ad0, `model_MakeTransforms` 0x37870, `model_Destroy`, `model_FindAnim`. The views are in `recon/engine/DE/Shared/model_load.cpp:510-640,767-804,956-969`.
 
 - **Model_t (0xfc).**
   - +0x00 DLink (data +0x08 = self); +0x0c filename; +0x10 geometry bytes; +0x14 animation bytes.

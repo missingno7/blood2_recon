@@ -1587,7 +1587,7 @@ engine	g_pClientMgr2	src/engine/client/clientmgr_lt1.h	not tested	0
 engine	g_pClientMgr2	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	g_pVisitPVSRequest	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	g_pVisitPVSRequest	src/engine/server/s_client.cpp	not tested	0	
-engine	gr_SetupTransformation	src/engine/core/geomroutines_includes.cpp	not tested	0	
+engine	gr_SetupTransformation	src/engine/core/geomroutines.cpp	not tested	0	
 engine	gr_SetupTransformation	src/engine/objects/de_objects.cpp	changes code	1	Client.exe obj_AddPolyGridToLeaves 0x1c9d0 (+0x172 b0->ac)
 engine	i_IntersectSegment	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	i_IntersectSegment	src/engine/server/s_concommand.cpp	not tested	0	
@@ -1608,13 +1608,13 @@ engine	ic_ReadYRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe
 engine	ic_ReadYRotation	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	ic_ReadYRotation	src/engine/client/shellnet.cpp	changes code	3	Client.exe OnPacketGroupPacket 0x59440 (+0x39 34->38) | Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe OnPreloadListPacket 0x5c360 ($L38600: binding not bijective, $L38594: binding not bijective)
 engine	ic_ReadYRotation	src/engine/core/impl_common.h	not tested	0	
-engine	model_BuildFlatNodeList	src/engine/models/model_construct.cpp	not tested	0	
+engine	model_BuildFlatNodeList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildFlatNodeList	src/engine/models/model_ops.cpp	not tested	0	
-engine	model_BuildAnimDNodeList	src/engine/models/model_construct.cpp	not tested	0	
+engine	model_BuildAnimDNodeList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildAnimDNodeList	src/engine/models/model_ops.cpp	not tested	0	
-engine	model_BuildDNodeList	src/engine/models/model_construct.cpp	not tested	0	
+engine	model_BuildDNodeList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildDNodeList	src/engine/models/model_ops.cpp	not tested	0	
-engine	model_BuildAnimNodeList	src/engine/models/model_construct.cpp	not tested	0	
+engine	model_BuildAnimNodeList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildAnimNodeList	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_Destroy	src/engine/client/shellnet.cpp	changes code	1	Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
 engine	model_Destroy	src/engine/models/model_views_lt1.h	not tested	0	
@@ -1628,7 +1628,7 @@ engine	model_Load	src/engine/models/model_ops.cpp	not tested	0
 engine	model_Load	src/engine/server/server_extradata.cpp	not tested	0	
 engine	model_DestroyNode	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
 engine	model_DestroyNode	src/engine/models/model_views_lt1.h	not tested	0	
-engine	model_BuildTransformList	src/engine/models/model_construct.cpp	not tested	0	
+engine	model_BuildTransformList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildTransformList	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
 engine	model_TermAnimationRecord	src/engine/models/model_views_lt1.h	not tested	0	

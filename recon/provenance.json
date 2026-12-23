@@ -6188,7 +6188,7 @@
     "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images, all4762 starting row fields and protected not-linked/ignored/vtable/binding/conflict facts retained."
    }
   },
-  "src/engine/models/model_construct.cpp": {
+  "src/engine/models/model_load.cpp": {
    "origin": "binary-guided own; AVP2-Reconstructed structural ancestry for section scan",
    "evidence": "Original storage helpers are binary-guided own; appended section scan independently adapted from AVP2 FindSection structure and Shogo symbols. InternalLoad +0x30 radius observation and constructor +0xb4 view are conflicting function-local hypotheses, not a verified global Model declaration.",
    "proofs": [
@@ -22045,7 +22045,7 @@
     }
    ]
   },
-  "src/engine/core/geomroutines_includes.cpp": {
+  "src/engine/core/geomroutines.cpp": {
    "origin": "AVP2-Reconstructed; LT1 adaptation",
    "base_repo": "assets/external/gh_avp2_recon",
    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",

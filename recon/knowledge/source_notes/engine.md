@@ -1512,7 +1512,7 @@ Moved reconstruction history (verbatim):
 - In Client.exe, CBaseDriver and BaseService have deleting destructors at 0x1ecb0 and 0x1f730, as in DPlayDriver2. The TCPNetSession deleting destructor at 0x1ecd0 is also the first slot of the replacement NetSession table.
 - The override in slot 6 (Server.dll table 0x42c78, Client.exe 0x802a8) returns zero. The base LT_ERROR implementation would stop the server. TCPDriver::Update shares its empty body with CDPlayDriver2::Update.
 
-## src/engine/models/model_construct.cpp
+## src/engine/models/model_load.cpp
 
 ### Initial evidence
 
@@ -5719,7 +5719,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-## src/engine/core/geomroutines_includes.cpp
+## src/engine/core/geomroutines.cpp
 
 ### provenance/history separation
 

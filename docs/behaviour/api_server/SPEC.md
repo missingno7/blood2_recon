@@ -1003,7 +1003,7 @@ Any NULL INVALID. Otherwise Q matrix, write columns 0,1,2 to right, up, forward 
 
 Write affine Q matrix without translation or scaling. NULL quaternion selects identity, output required.
 
-`src/engine/core/impl_common.cpp::ic_SetupRotationMatrix 0xf8c5` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532`
+`src/engine/core/impl_common.cpp::ic_SetupRotationMatrix 0xf8c5` · `src/engine/core/geomroutines.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/objects/de_objects.cpp::quat_ConvertToMatrix 0x8532`
 
 <a id="api-setupeuler"></a>
 
@@ -1193,7 +1193,7 @@ Same node checks. Boolean equality returns NC. Hide appends byte index to newly 
 
 NULL/nonmodel, no current animation or missing name match returns false. Use scaled object transform with negated third column, evaluate node at previous/current frames and percent, negate third column again. Read translation. For nonunit scale normalize right and up separately and rebuild forward by right × up. Convert to quaternion. True. [matrix]
 
-`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform 0xf7a8` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c` · `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform 0xf3df` · `src/engine/models/model_ops.cpp::model_GetNodeTransform 0x14f57` · `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
+`src/engine/core/impl_common.cpp::ic_GetModelNodeTransform 0xf7a8` · `src/engine/core/impl_common.cpp::ic_FindModelNode 0xf39c` · `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform 0xf3df` · `src/engine/models/model_ops.cpp::model_GetNodeTransform 0x14f57` · `src/engine/core/geomroutines.cpp::gr_SetupTransformation 0xe2c6` · `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix 0xf670`
 
 <a id="api-getanimindex"></a>
 

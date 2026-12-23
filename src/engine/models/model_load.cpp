@@ -1,4 +1,4 @@
-// Loads, initializes, and frees models. Original file name unknown.
+// Loads, initializes, and frees models. The Shogo Mac build names model_load.cpp in model_GetSkinCoordinates.
 // The section scan follows AVP2-Reconstructed src/model/model_load.cpp. Names follow Shogo symbols.
 // Reconstructed source, not original Monolith source.
 #include <string.h>

@@ -63,13 +63,13 @@ recon/engine/DE/Shared/engine_vars.cpp	src/engine/core/engine_vars.cpp	2026-12-2
 recon/engine/DE/Shared/ftclient.cpp	src/engine/networking/ftclient.cpp	2026-12-21
 recon/engine/DE/Shared/ftserv.cpp	src/engine/networking/ftserv.cpp	2026-12-21
 recon/engine/DE/Shared/gamemath.cpp	src/engine/core/gamemath.cpp	2026-12-21
-recon/engine/DE/Shared/geomroutines_includes.cpp	src/engine/core/geomroutines_includes.cpp	2026-12-21
+recon/engine/DE/Shared/geomroutines_includes.cpp	src/engine/core/geomroutines.cpp	2026-12-21
 recon/engine/DE/Shared/impl_common.cpp	src/engine/core/impl_common.cpp	2026-12-21
 recon/engine/DE/Shared/impl_common.h	src/engine/core/impl_common.h	2026-12-21
 recon/engine/DE/Shared/lasm.cpp	src/engine/core/lasm.cpp	2026-12-21
 recon/engine/DE/Shared/leech.cpp	src/engine/objects/leech.cpp	2026-12-21
 recon/engine/DE/Shared/leech_lt1.h	src/engine/objects/leech_lt1.h	2026-12-21
-recon/engine/DE/Shared/model_construct.cpp	src/engine/models/model_construct.cpp	2026-12-21
+recon/engine/DE/Shared/model_construct.cpp	src/engine/models/model_load.cpp	2026-12-21
 recon/engine/DE/Shared/model_ops.cpp	src/engine/models/model_ops.cpp	2026-12-21
 recon/engine/DE/Shared/model_views_lt1.h	src/engine/models/model_views_lt1.h	2026-12-21
 recon/engine/DE/Shared/moveobject.h	src/engine/physics/moveobject.h	2026-12-21

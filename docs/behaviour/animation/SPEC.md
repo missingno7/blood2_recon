@@ -140,7 +140,7 @@ With a current shell, packets and active prediction precede PreUpdate and Update
 After transition handling, count ≤1 forces cursor, fraction and current time to zero and returns without processing any string. A normal one-key non-loop never completes. For count ≥2 use the last key timestamp E, independent of the stored length L used on the wire. Save previous time and add delta as uint32. A held pose can stay indefinitely.
 
 - `src/engine/models/animtracker.cpp::trk_ScanToKeyFrame S 0x118b, C 0x11e0`
-- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
+- `src/engine/models/model_load.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
 
 <a id="t12"></a>
 
@@ -199,7 +199,7 @@ SetCurTime without transition first zeroes both times and indices and points bot
 
 The loader makes each file key type 0. For type 0, call the tracker string function only for nonempty text and a non-null function, independently of DOCALLBACKS. This happens after updating the clock but before choosing the new pair, advancing the cursor, wrapping or calculating the new fraction. Type 1 only invokes its own non-null callback if bit 4 is set. Other types do nothing. A node query in a callback can see the previous pose.
 
-- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d`
+- `src/engine/models/model_load.cpp::model_LoadAnim S 0x1424d`
 - `src/engine/models/animtracker.cpp::trk_ProcessKey S 0x12b2, C 0x1380`
 - `src/engine/models/animtracker.cpp::trk_ScanToKeyFrame S 0x118b`
 
@@ -306,7 +306,7 @@ GetNextModelNode starts from INVALID_MODEL_NODE (unsigned −1), increments to 0
 
 Read each 0x1c position/quaternion record raw. Use a + (b−a) × t componentwise. Compute raw quaternion dot, negate the second quaternion and dot when negative. If 1−dot > 0.00001f use weights sin((1−t)ω)/sin ω and sin(tω)/sin ω with ω=acos(dot), otherwise 1−t and t. Convert the result with the transposed formula using 2 / squared norm. Different input magnitudes affect in-between angles and muzzle arcs.
 
-- `src/engine/models/model_construct.cpp::model_LoadAnimNode S 0x14417`
+- `src/engine/models/model_load.cpp::model_LoadAnimNode S 0x14417`
 - `src/engine/models/model_ops.cpp::model_GetNodeTransform S 0x14f57, C 0x382f0`
 - `src/engine/core/impl_common.cpp::quat_Slerp S 0xf939`
 - `src/engine/models/model_ops.cpp::quat_ConvertToMatrixTransposed S 0x14e40`
@@ -335,7 +335,7 @@ model_CreateTransforms starts at identity and the two embedded roots. Write pare
 
 For a named world node form T × R × diagonal object scale. Negate column 2 before the hierarchy and again on the result, i.e. instance × F × chain × F where F flips Z. Extract translation column 3 first. If any scale component differs exactly from 1, normalize right and up independently, rebuild forward via VEC_CROSS(forward,up,right), meaning conventional right × up. No further orthogonalization or zero-length guard. Convert matrix to quaternion. Nonuniform scales affect the socket axis. [M, non-strict S MatMul 0x8670] [Q, non-strict C 0x28a40]
 
-- `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation S 0xe2c6, C 0x272a0`
+- `src/engine/core/geomroutines.cpp::gr_SetupTransformation S 0xe2c6, C 0x272a0`
 - `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform S 0xf3df`
 - `src/engine/core/impl_common.cpp::ic_GetModelNodeTransform S 0xf7a8, C 0x28e40`
 - `src/engine/core/impl_common.cpp::quat_ConvertFromMatrix S 0xf670`
@@ -418,7 +418,7 @@ On demand require a relation, resolvable endpoints, animated model child and mat
 - `src/engine/server/serverde_impl.cpp::si_GetAttachedModelNodeTransform S 0x249e6`
 - `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform S 0xf3df`
 - `src/engine/core/impl_common.cpp::ic_SetupModelNodeTransform2 S 0xf7f7`
-- `src/engine/core/geomroutines_includes.cpp::gr_SetupTransformation S 0xe2c6`
+- `src/engine/core/geomroutines.cpp::gr_SetupTransformation S 0xe2c6`
 - `src/engine/core/impl_common.cpp::ic_SetupTranslationFromMatrix S 0xf8da`
 - `src/engine/core/impl_common.cpp::ic_SetupRotationFromMatrix S 0xf8f4`
 - `src/engine/core/impl_common.cpp::quat_GetVectors S 0xeb82`
@@ -475,8 +475,8 @@ Client render initialization binds r_ProcessAttachment. During visibility traver
 
 Animation records are zeroed before load. With at least one key set each half-extent to max(−first.min, first.max) on that axis. Optional AnimDims overrides with one 12-byte vector per animation in order. Other key boxes do not resize a running body. Animation radius separately uses the larger length of animation min and max. A clip lacking AnimDims can still supply usable bounds.
 
-- `src/engine/models/model_construct.cpp::model_InternalLoad S 0x13906, C 0x361e0`
-- `src/engine/models/model_construct.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
+- `src/engine/models/model_load.cpp::model_InternalLoad S 0x13906, C 0x361e0`
+- `src/engine/models/model_load.cpp::model_LoadAnim S 0x1424d, C 0x36d60`
 
 <a id="d02"></a>
 

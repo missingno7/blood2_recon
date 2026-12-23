@@ -376,7 +376,7 @@ struct ModelCommandView {
     float m_DrawIndexedDistance;
 };
 
-// From model_ops.cpp and model_construct.cpp.
+// From model_ops.cpp and model_load.cpp.
 DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
                               unsigned long frameA, unsigned long frameB,
                               float fraction, DMatrix *pOutputMatrices);

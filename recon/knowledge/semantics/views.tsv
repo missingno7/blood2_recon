@@ -4,21 +4,21 @@ GlobalPanInfo_t	PanningSkyInfo	RenderStruct::m_GlobalPans and RenderStruct_t::m_
 SPolyVertex_t	SPolyVertex	WorldPoly_t::m_Vertices points into the same Blood II polygon allocation at +0x44 with 0x18-byte vertex stride in both views.
 Surface_t	Surface	WorldPoly_t::m_pSurface points into the same BSP surface table at +0x10 in both views.
 WorldPoly	WorldPoly_t	clientde_impl.cpp's native polygon stores equivalent BSP surface, lightmap and vertex fields at the same offsets.
-Model_t	Model	Renderer r_model.h identifies the engine's 0xfc-byte Model_t; model_construct.cpp allocates sizeof(ModelLoadView) in model_Load.
-ModelLoadView	Model	model_construct.cpp model_Load allocates this 0xfc-byte view and returns it as Model*.
-ModelGeometryView	Model	model_construct.cpp uses this view for the model's vertex and triangle tables.
-ModelGeometryTablesView	Model	model_construct.cpp uses this view for the model's geometry tables.
-ModelNodeOwnerView	Model	model_construct.cpp walks Model's root and flat node table through this view.
-ModelFlaggedNodeOwnerView	Model	model_construct.cpp builds Model's deformation-node table through this view.
-ModelNodeArrayCountView	Model	model_construct.cpp passes pModel as the node-count owner to model_BuildAnimNodeList.
-ModelAnimNodeOwnerView	Model	model_construct.cpp casts Model* when building animation node mappings.
+Model_t	Model	Renderer r_model.h identifies the engine's 0xfc-byte Model_t; model_load.cpp allocates sizeof(ModelLoadView) in model_Load.
+ModelLoadView	Model	model_load.cpp model_Load allocates this 0xfc-byte view and returns it as Model*.
+ModelGeometryView	Model	model_load.cpp uses this view for the model's vertex and triangle tables.
+ModelGeometryTablesView	Model	model_load.cpp uses this view for the model's geometry tables.
+ModelNodeOwnerView	Model	model_load.cpp walks Model's root and flat node table through this view.
+ModelFlaggedNodeOwnerView	Model	model_load.cpp builds Model's deformation-node table through this view.
+ModelNodeArrayCountView	Model	model_load.cpp passes pModel as the node-count owner to model_BuildAnimNodeList.
+ModelAnimNodeOwnerView	Model	model_load.cpp casts Model* when building animation node mappings.
 ModelAnimArrayStorageView	Model	model_ops.cpp uses this view for Model's m_Anims storage.
 ModelCommandView	Model	model_ops.cpp accesses Model's command string through this view.
 ModelStringOwnerView	Model	model_ops.cpp accesses Model's string list through this view.
 DObject::ClientPredictionData	ClientPredictionData	The +0xe0 member used in objectmgr.cpp and predict.cpp has the same 0x3c-byte prediction state.
 GlobalPanInfo	PanningSkyInfo	render_host_lt1.h typedefs GlobalPanInfo_t as GlobalPanInfo.
 ModelAnim_t	ModelAnim	r_model.h identifies the engine's 0x74-byte ModelAnim_t; Model::m_Anims points to it.
-ModelLoadAnimationView	ModelAnim	model_construct.cpp uses this 0x74-byte type to initialize the m_Anims table returned by model_Load.
+ModelLoadAnimationView	ModelAnim	model_load.cpp uses this 0x74-byte type to initialize the m_Anims table returned by model_Load.
 ModelAnimRecordView	ModelAnim	model_ops.cpp casts ModelAnim_t to this view to destroy its animation root node.
 OursModelNode	ModelNode	r_model.h uses OursModelNode in the Model flat node table at +0x80; impl_common.cpp uses ModelNode for that table.
 WorldBspNodesView	WorldBsp_t	de_objects.cpp casts the WorldBsp_t allocation to reach the root at +0x44.

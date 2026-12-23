@@ -1,5 +1,5 @@
 // Model node transforms, string storage, animation cleanup, and command parsing.
-// Original file name unknown. OURS: split between this file and model_construct.cpp.
+// Original file name unknown. OURS: split between this file and model_load.cpp.
 // Parser and string list follow AVP2-Reconstructed src/model/model.cpp. Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "bdefs.h"
@@ -93,7 +93,7 @@ __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 
 #include "quat_lt1.h"
 
-// Model functions of model_construct.cpp and this file.
+// Model functions of model_load.cpp and this file.
 void model_SetDefaultTCoords(Model *pModel);
 void model_BuildFlatNodeList(Model *pModel);
 void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);

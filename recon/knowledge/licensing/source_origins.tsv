@@ -46,7 +46,7 @@ src/engine/audio/soundmgr.h	avp2-reconstructed	GPL-2.0-or-later	include/soundmgr
 src/engine/client/C_Util.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/cutil.cpp	1	8	17
 src/engine/client/ClientMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientmgr.cpp	2	33	45
 src/engine/client/ClientShell.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientshell.cpp	1	27	46
-src/engine/client/client.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/sys/win/client.cpp	0	29	46
+src/engine/client/client.cpp	avp2-reconstructed	GPL-2.0-or-later	src/kernel/sys/win/client.cpp	0	29	45
 src/engine/client/client_interface.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/clientde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/clientde_impl.cpp	2	22	44
 src/engine/client/clientde_impl_sys.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/sys/win/winclientde_impl.cpp	1	38	42
@@ -76,7 +76,7 @@ src/engine/console/console.cpp	project	GPL-2.0-or-later		1	3	1
 src/engine/console/consolecommands.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/consolecommands.cpp	1	33	60
 src/engine/console/consolecommands.h	project	GPL-2.0-or-later		0	0	0
 src/engine/console/engine_vars.h	project	GPL-2.0-or-later		0	21	14
-src/engine/core/CSBase.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/csbase.cpp	2	4	40
+src/engine/core/CSBase.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/csbase.cpp	1	3	34
 src/engine/core/bdefs.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/bdefs.cpp	0	0	0
 src/engine/core/bdefs.h	jupiter	GPL-2.0-or-later	runtime/shared/src/bdefs.h	0	76	33
 src/engine/core/client_time_data.h	project	GPL-2.0-or-later		0	0	0
@@ -93,7 +93,7 @@ src/engine/core/eulerangles.cpp	project	GPL-2.0-or-later		0	0	0
 src/engine/core/eulerangles.h	project	GPL-2.0-or-later		0	0	0
 src/engine/core/gamemath.cpp	project	GPL-2.0-or-later		0	26	0
 src/engine/core/gamemath.h	project	GPL-2.0-or-later		0	0	0
-src/engine/core/geomroutines_includes.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/geomroutines.cpp	0	75	75
+src/engine/core/geomroutines.cpp	avp2-reconstructed	GPL-2.0-or-later	src/shared/geomroutines.cpp	0	75	75
 src/engine/core/impl_common.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/mathlt_impl.cpp	2	21	20
 src/engine/core/impl_common.h	project	GPL-2.0-or-later		0	4	7
 src/engine/core/lasm.cpp	project	GPL-2.0-or-later		0	0	0
@@ -132,7 +132,7 @@ src/engine/input/input_lt1.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
 src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	20	17
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
-src/engine/models/model_construct.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
+src/engine/models/model_load.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
 src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	8
 src/engine/models/model_ops.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_views_lt1.h	project	GPL-2.0-or-later		2	4	3
@@ -162,7 +162,7 @@ src/engine/networking/packet.h	avp2-reconstructed	GPL-2.0-or-later	include/packe
 src/engine/networking/ratetracker.cpp	jupiter	GPL-2.0-or-later	runtime/shared/src/ratetracker.cpp	0	100	100
 src/engine/networking/ratetracker.h	jupiter	GPL-2.0-or-later	runtime/shared/src/ratetracker.h	0	100	100
 src/engine/networking/refobj.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	4	48	7
-src/engine/networking/tcpdriver.cpp	adapted	GPL-2.0-or-later		1	16	42
+src/engine/networking/tcpdriver.cpp	adapted	GPL-2.0-or-later		1	16	41
 src/engine/objects/de_objects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_nodes.cpp	3	11	19
 src/engine/objects/de_objects_lt1.h	avp2-reconstructed	GPL-2.0-or-later		2	25	24
 src/engine/objects/dobject_lt1.h	project	GPL-2.0-or-later		14	22	14
@@ -268,7 +268,7 @@ src/engine/server/serverde_impl.cpp	avp2-reconstructed	GPL-2.0-or-later	src/serv
 src/engine/server/servermgr_inl.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/servermgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/servermgr.h	3	22	26
 src/engine/server/slmessagehelper.cpp	project	GPL-2.0-or-later		0	10	14
-src/engine/world/FullIntersectLine.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/fullintersectline.cpp	1	21	27
+src/engine/world/FullIntersectLine.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/fullintersectline.cpp	1	21	28
 src/engine/world/de_bsp_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	0	33	33
 src/engine/world/de_mainworld.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_mainworld.cpp	1	8	31
 src/engine/world/de_world.h	project	GPL-2.0-or-later		0	0	0
@@ -379,7 +379,7 @@ src/renderer/common/3d_ops.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys
 src/renderer/common/3d_ops.h	jupiter	GPL-2.0-or-later	tools/shared/engine/3d_ops.h	0	0	0
 src/renderer/common/appheaders_inl.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/bdefs.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_draw.cpp	2	19	24
+src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_draw.cpp	2	19	23
 src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	1	18	20
 src/renderer/common/common_stuff.cpp	adapted	GPL-2.0-or-later		1	5	5
 src/renderer/common/drawobjects.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/drawobjects.cpp	0	19	14
