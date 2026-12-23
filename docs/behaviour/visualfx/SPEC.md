@@ -32,7 +32,7 @@ A non-null scale call copies XYZ verbatim, even unchanged, then in a world recom
 
 Per world draw use the visibility traversal when world bounds exist, leaf-list data is present and DrawWorld is off, otherwise the BSP prepass. Ordinary roots need mask 0x01, a handler, a fresh frame tag, type other than 7 and no sky bit 0x1000. Both scan ordinary object links backwards until the stop marker. Dispatch the parent then resolved visible untagged children once, without reapplying root sky/type filters. Grids come separately through sphere-visible leaves or all leaves in the full pass. Their type 7, visible and fresh tests omit the sky check. This prevents most duplicate drawing across leaves.
 
-`src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves (D 0x40720)` · `src/renderer/common/tagnodes.cpp::r_VLTagPolies (D 0x40340)` · `src/renderer/common/tagnodes.cpp::r_DrawBSP (D 0x3f820)` · `src/renderer/common/tagnodes.cpp::r_AddRenderObjects (D 0x3f3f0)` · `src/renderer/common/tagnodes.cpp::r_ProcessObject (D 0x3f370)` · `src/renderer/common/tagnodes.cpp::r_ProcessLeaf (D 0x3f490)` · `src/renderer/common/visit_pvs.cpp::VisitPVS (D 0x40860)`
+`src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves (D 0x40720)` · `src/renderer/common/tagnodes.cpp::r_VLTagPolies (D 0x40340)` · `src/renderer/common/tagnodes.cpp::r_DrawBSP (D 0x3f820)` · `src/renderer/common/tagnodes.cpp::r_AddRenderObjects (D 0x3f3f0)` · `src/renderer/common/tagnodes.cpp::r_ProcessObject (D 0x3f370)` · `src/renderer/common/tagnodes.cpp::r_ProcessLeaf (D 0x3f490)` · `src/engine/world/visit_pvs.cpp::VisitPVS (D 0x40860)`
 
 #### V04 · Transparency pass order
 

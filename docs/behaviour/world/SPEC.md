@@ -326,8 +326,8 @@ For a listed leaf start fast root with no candidates and bit index zero. Bits ar
 `S src/engine/world/visit_pvs.cpp::ReadTraverseBit 0x2bb31`  
 `S src/engine/world/visit_pvs.cpp::GetBacksideObjects 0x2bb57`  
 `S src/engine/world/visit_pvs.cpp::GetFrontsideObjects 0x2bbd9`  
-`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
-`D src/renderer/common/visit_pvs.cpp::RecurseAndCallback 0x40d20`
+`D src/engine/world/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/engine/world/visit_pvs.cpp::RecurseAndCallback 0x40d20`
 
 ### V03 · Visit identity and limits
 
@@ -356,7 +356,7 @@ Read portals in order with name, discarded dword, separate word at +4, center an
 `C src/engine/client/shellnet.cpp::OnPortalFlagsPacket 0x5bcb0`  
 `S src/engine/world/visit_pvs.cpp::VisitPVS 0x2b91f`  
 `S src/engine/world/visit_pvs.cpp::DummyPortalTest 0x28de5`  
-`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/engine/world/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/common/common_draw.cpp::r_IsPortalVisible 0x13310`
 
 ### V05 · No leaf versus no lists
@@ -368,7 +368,7 @@ VisitPVS itself on null leaf or zero lists iterates all fast nodes in array orde
 `S src/engine/server/ServerMgr.cpp::sm_PingObjectsFromObject 0x2830a`  
 `S src/engine/server/s_client.cpp::sm_UpdateClientInWorld 0x1ccea`  
 `S src/engine/server/ServerMgr.cpp::sm_SendToVisibleClients 0x28536`  
-`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/engine/world/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x40720`  
 `R src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x24c00`
 
@@ -427,10 +427,10 @@ Per view use PVS only with remembered leaf, main list byte size >0 and DrawWorld
 `D src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x40720`  
 `D src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x40340`  
 `D src/renderer/common/tagnodes.cpp::r_DrawBSP 0x3f820`  
-`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/engine/world/visit_pvs.cpp::VisitPVS 0x40860`  
 `R src/renderer/common/tagnodes.cpp::r_TagVisibleLeaves 0x24c00`  
 `R src/renderer/common/tagnodes.cpp::r_VLTagPolies 0x24980`  
-`R src/renderer/common/visit_pvs.cpp::VisitPVS 0x27c20`
+`R src/engine/world/visit_pvs.cpp::VisitPVS 0x27c20`
 
 ### R02 · Leaf tags and final surface tests
 
@@ -453,7 +453,7 @@ Walk client suffix backwards. Require visible bit 1, fresh frame, handler and no
 `D src/renderer/common/tagnodes.cpp::r_ProcessObject 0x3f370`  
 `D src/renderer/common/tagnodes.cpp::r_ProcessLeaf 0x3f490`  
 `R src/renderer/common/tagnodes.cpp::r_AddRenderObjects 0x24790`  
-`D src/renderer/common/visit_pvs.cpp::RecurseAndCallback 0x40d20`  
+`D src/engine/world/visit_pvs.cpp::RecurseAndCallback 0x40d20`  
 `C src/engine/objects/de_objects.cpp::obj_AddNodeObjToBsp 0x1ccd0`  
 `C src/engine/objects/de_objects.cpp::obj_AddPolyGridToLeaves 0x1c9d0`  
 `C src/engine/objects/de_objects.cpp::obj_RecurseAndAddObjectToLeaves 0x1c840`
@@ -506,7 +506,7 @@ At D3D page-in clear paging tags. If main total list count >0, visit from every 
 `D src/renderer/d3d/d3d_lightmap_pages.cpp::r_CreateLMPages 0x36c30`  
 `D src/renderer/d3d/d3d_lightmap_pages.cpp::r_LeafCB 0x36be0`  
 `D src/renderer/d3d/d3d_lightmap_pages.cpp::r_AddToLMPage 0x37050`  
-`D src/renderer/common/visit_pvs.cpp::VisitPVS 0x40860`  
+`D src/engine/world/visit_pvs.cpp::VisitPVS 0x40860`  
 `D src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_BuildWorldLightmapVertex 0x37760`  
 `D src/renderer/d3d/d3d_worldpoly_singlepass.cpp::d3d_UpdateWorldLightmapUVs 0x37830`
 

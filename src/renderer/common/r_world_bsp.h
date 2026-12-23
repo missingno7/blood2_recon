@@ -13,7 +13,7 @@ class DStream;
 struct Leaf_t;
 struct Node_t;
 struct Surface;
-struct UserPortal_t;		// engine: WorldPortal_t
+struct UserPortal_t;
 struct WorldPoly_t;
 
 // Keep the otherwise unused m_W for SDK r_ProcessLeaf to match. Original member unknown.

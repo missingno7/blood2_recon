@@ -13,7 +13,7 @@ struct WorldBsp_t;
 struct WorldData_t;
 struct WorldModelInstance_t;
 struct WorldPoly_t;
-struct WorldPortal_t;
+struct UserPortal_t;
 
 WorldData_t* w_FindWorldModel(DLink *pListHead, char *pName);  // world 0x7b28 (S)
 void w_FreeLightmapData(MainWorld_t *pWorld);  // 0x1c010 (S)

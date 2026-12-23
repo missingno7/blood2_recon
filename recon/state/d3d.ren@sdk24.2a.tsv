@@ -327,12 +327,6 @@ lm_singlepass.obj	?r_SetSinglePassLMStates@@YAXXZ	0x33b60	304	EXACT_MATCH	src/re
 lm_singlepass.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x33c90	64	EXACT_MATCH	src/renderer/d3d/lm_singlepass.cpp
 project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	src/renderer/common/project_screen.cpp
 project_screen.obj	?r_ProjectPoint2@@YAXPAVTLVertex@@PAUViewParams_t@@@Z	0x22450	112	EXACT_MATCH	src/renderer/common/project_screen.cpp
-renderer_visit_pvs.obj	?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x36490	96	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
-renderer_visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x36360	16	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
-renderer_visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x36360	16	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
-renderer_visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x364f0	16	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
-renderer_visit_pvs.obj	?RecurseAndCallback@@YAXPAUFastNode_t@@PAPAVDObject@@H@Z	0x369c0	864	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
-renderer_visit_pvs.obj	?VisitPVS@@YAXPAUVisitPVSRequest@@@Z	0x36500	1216	EXACT_MATCH	src/renderer/common/visit_pvs.cpp
 struct_bank.obj	?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z	0x36e00	96	EXACT_MATCH	src/libraries/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Init2@@YAHPAUStructBank_t@@KKK@Z	0x36d80	48	EXACT_MATCH	src/libraries/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Init@@YAXPAUStructBank_t@@KK@Z	0x36d30	80	EXACT_MATCH	src/libraries/stdlith/struct_bank.cpp
@@ -347,3 +341,9 @@ tagnodes.obj	?r_TagVisibleLeaves@@YAXXZ	0x36320	64	EXACT_MATCH	src/renderer/comm
 tagnodes.obj	?r_VLTagPolies@@YAXH@Z	0x35f20	1024	EXACT_MATCH	src/renderer/common/tagnodes.cpp
 transform.obj	?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0xc580	320	EXACT_MATCH	src/renderer/common/transform.cpp
 transform.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0xc480	256	EXACT_MATCH	src/renderer/common/transform.cpp
+visit_pvs.obj	?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x36490	96	EXACT_MATCH	src/engine/world/visit_pvs.cpp
+visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x36360	16	EXACT_MATCH	src/engine/world/visit_pvs.cpp
+visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x36360	16	EXACT_MATCH	src/engine/world/visit_pvs.cpp
+visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x364f0	16	EXACT_MATCH	src/engine/world/visit_pvs.cpp
+visit_pvs.obj	?RecurseAndCallback@@YAXPAUFastNode_t@@PAPAVDObject@@H@Z	0x369c0	864	EXACT_MATCH	src/engine/world/visit_pvs.cpp
+visit_pvs.obj	?VisitPVS@@YAXPAUVisitPVSRequest@@@Z	0x36500	1216	EXACT_MATCH	src/engine/world/visit_pvs.cpp

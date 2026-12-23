@@ -125,7 +125,7 @@ typedef struct InternalObjectSetup_t	// (S) type name
 
 #include "world_poly.h"
 
-struct WorldPortal_t
+struct UserPortal_t
 {
     char            *m_pName;           // +0x00
     D_WORD          m_Unknown04;        // +0x04 (read from the file)

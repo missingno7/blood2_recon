@@ -490,9 +490,6 @@ engine	DemoMgr::~DemoMgr	src/engine/client/clientmgr_lt1.h	not tested	0
 engine	DemoMgr::~DemoMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	DoInterObjectCollisionResponse	src/engine/physics/MoveObject.cpp	changes code	2	Client.exe ChangeObjectDimensions 0x3cff0 (+0x22e 04->08) | Client.exe MaybeCollideWorldModel 0x3de60 (+0xa6 40->3c)
 engine	DoInterObjectCollisionResponse	src/engine/physics/collision.cpp	not tested	0	
-engine	DummyIterateLeaf	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	DummyIterateObject	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	DummyPortalTest	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
 engine	FASTNODE_IN	src/engine/world/de_world_lt1.h	not tested	0	
 engine	FASTNODE_OUT	src/engine/world/de_world_lt1.h	not tested	0	
 engine	FFLAG_SENDWAIT	src/engine/networking/ftserv.cpp	not tested	0	
@@ -1007,7 +1004,6 @@ engine	VisitObjectFn	src/engine/server/ServerMgr.cpp	not tested	0
 engine	VisitObjectFn	src/engine/server/s_client.cpp	not tested	0	
 engine	VisitPVSRequest	src/engine/server/ServerMgr.cpp	not tested	0	
 engine	VisitPVSRequest	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	VisitPVSRequest	src/engine/world/visit_pvs.cpp	changes code	2	Server.dll pv_ClipBack 0x2bb57 (+0x4d 04->08) | Client.exe VisitPVS 0x67c90 (+0x318 04->08)
 engine	WarpCoords	src/engine/rendering/interface_helpers.h	not tested	0	
 engine	WorldBsp_t	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	WorldBsp_t	src/engine/audio/SoundMgr.cpp	changes code	1	Client.exe CSoundMgr::Update 0x621a0 (+0x6c3 28->05)
@@ -1041,10 +1037,7 @@ engine	WorldPingFn	src/engine/world/de_world_lt1.h	not tested	0
 engine	WorldPoly_t	src/engine/client/ClientShell.cpp	not tested	0	
 engine	WorldPoly_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
 engine	WorldPoly_t	src/engine/world/de_world_lt1.h	not tested	0	
-engine	WorldPortal_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
-engine	WorldPortal_t	src/engine/server/s_client.cpp	changes code	2	Client.exe WriteEndUpdateInfo 0x47d60 (+0x128 28->05) | Client.exe sm_ProcessNagledPackets 0x47f60 (+0x3c d2->c0)
-engine	WorldPortal_t	src/engine/server/serverde_impl.cpp	changes code	6	Server.dll si_RecurseAndFindObjectsInCone 0x23581 (+0xc2 04->08) | Server.dll si_AnyPointsOnFrontside 0x23756 (+0x23 02->01) | Server.dll si_AnyPointsOnBackside 0x2379f (+0x23 02->01)
-engine	WorldPortal_t	src/engine/world/de_world_lt1.h	not tested	0	
+engine	UserPortal_t	src/engine/client/shellnet.cpp	changes code	1	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38)
 engine	__CLIENTDE_IMPL_CPP__	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x3c 6c->6d)
 engine	__CLIENTDE_IMPL_CPP__	src/engine/client/clientde_impl.cpp	declared once	0	
 engine	__CLIENTDE_IMPL_CPP__	src/engine/client/predict.cpp	changes code	1	Client.exe pd_Update 0x44040 (+0x1c1 47->43)
@@ -1551,8 +1544,6 @@ engine	g_pClientMgr	src/engine/client/clientmgr_lt1.h	not tested	0
 engine	g_pClientMgr	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	g_pClientMgr2	src/engine/client/clientmgr_lt1.h	not tested	0	
 engine	g_pClientMgr2	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
-engine	g_pVisitPVSRequest	src/engine/server/ServerMgr.cpp	not tested	0	
-engine	g_pVisitPVSRequest	src/engine/server/s_client.cpp	not tested	0	
 engine	gr_SetupTransformation	src/engine/core/geomroutines.cpp	not tested	0	
 engine	i_IntersectSegment	src/engine/client/clientde_impl.cpp	not tested	0	
 engine	i_IntersectSegment	src/engine/server/s_concommand.cpp	not tested	0	
@@ -1657,8 +1648,6 @@ engine	w_GetInfoString	src/engine/client/clientde_impl.cpp	changes code	3	Client
 engine	w_GetInfoString	src/engine/world/de_mainworld.cpp	not tested	0	
 engine	w_TransformWorldModel	src/engine/physics/MoveObject.cpp	changes code	4	Server.dll FindObjectsInMovement 0x178d6 (+0xe6 3c->40) | Client.exe FindObjectsInMovement 0x3ce80 (+0xf5 3c->40) | Client.exe RotateWorldModel 0x3d570 (+0x1ac 14->18)
 engine	w_TransformWorldModel	src/engine/world/de_mainworld.cpp	not tested	0	
-renderer	DummyIterateLeaf	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	DummyIterateObject	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	Include-context refusal	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
 renderer	LMSceneDesc	src/renderer/d3d/d3d_model_core.cpp	r_scene.h lacks the modelTicks member used by this unit; including the owner header fails compilation.	0	
 renderer	LMSceneDesc	src/renderer/d3d/d3d_texture.cpp	r_scene.h lacks m_pTicks_LightmapUpload used by this unit; including the owner header fails compilation.	0	
@@ -1667,7 +1656,6 @@ renderer	DObject	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawB
 renderer	DObject	src/renderer/d3d/d3d_model_core.cpp	r_dynamic_light.h is layout-incompatible: this unit accesses LTObject position, rotation and scale members absent from the owner view.	0	
 renderer	Node_t	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	ObjectHandler	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	Plane	src/renderer/common/visit_pvs.cpp	Recorded owner r_world_geometry.h does not define Plane (it defines LightmapPlane); retain the unit-local view pending owner correction.	0	
 renderer	Plane	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	PolyFn	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	RTexture_t	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
@@ -1706,8 +1694,6 @@ renderer	g_CurTex	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_Draw
 renderer	g_pD3DDevice	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pMainWorld	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pSceneDesc	src/renderer/d3d/d3d_texture.cpp	refused by source check	0	
-renderer	g_pVisitPVSRequest	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	g_pWorldBsp	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	AddClientObjects	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
 renderer	r_ReallyDrawFlatPoly	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)
-renderer	VisitPVS	src/renderer/common/tagnodes.cpp	changes code	2	d3d.ren r_DrawBspPrepass 0x3f820 (1456→1472 B, +0x279) | SDK r_DrawBspPrepass 0x35350 (1488 B, +0x388)

@@ -315,7 +315,7 @@ float       ic_Random(float min, float max);                             // 0x10
 void        ic_FreeString(HSTRING hString);                              // 0x108c7 (S)
 void        ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp,
                                      DVector *pForward);                 // 0xf1c7 (S)
-WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)
+UserPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)
 void        trk_Reset(AnimTracker *pTracker);                            // 0x115d (S)
 DBOOL       trk_IsStopped(AnimTracker *pTracker);                        // 0x106f (S)
 DBOOL       trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);  // 0x10e1 (S)
@@ -1050,7 +1050,7 @@ static DBOOL si_IsKindOf(HCLASS hClass, HCLASS hTest)
 
 static DRESULT si_GetPortalFlags(char *pPortalName, DDWORD *pFlags)
 {
-    WorldPortal_t *pPortal;
+    UserPortal_t *pPortal;
 
     if(!g_pServerMgr->m_pWorld)
         RETURN_ERROR(1, ServerDE::GetPortalFlags, DE_NOTINWORLD);

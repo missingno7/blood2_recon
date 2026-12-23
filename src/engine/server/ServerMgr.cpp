@@ -2103,8 +2103,6 @@ void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)
 void        AddServerObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b8cf (S)
 
 
-extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
-void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 
 // Shogo Linux names Node_t. Layout from FindPointInTree.
 
@@ -2163,7 +2161,7 @@ void sm_ActivateObject(DObject *pObj, void *pUser)
 }
 
 
-WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_mainworld.cpp 0x7dcd (S)
+UserPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_mainworld.cpp 0x7dcd (S)
 void        SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket);    // S_Net.cpp
 DRESULT     se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // server_extradata.cpp
 
@@ -2177,7 +2175,7 @@ struct CachedFile
 
 DRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags)
 {
-	WorldPortal_t *pPortal;
+	UserPortal_t *pPortal;
 	CPacketRef cPacket;
 
 	if(!g_pServerMgr->m_pWorld)

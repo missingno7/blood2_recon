@@ -42,4 +42,4 @@ d3d_model_quat.obj # 0x3e1d0
 d3d_model_pose.obj # 0x3e2d0
 tagnodes.obj # 0x3f370
 d3d_world_visibility_storage.obj # 0x40760
-renderer_visit_pvs.obj # 0x407e0 AddClientObjects, 0x40850 DummyPortalTest, 0x40860 VisitPVS
+visit_pvs.obj # 0x407e0 AddClientObjects, 0x40850 DummyPortalTest, 0x40860 VisitPVS

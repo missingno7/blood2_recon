@@ -2,6 +2,14 @@
 #ifndef ENGINE_WORLD_LEAF_H
 #define ENGINE_WORLD_LEAF_H
 
+// A visibility list of a leaf (8 bytes).
+typedef struct LeafList_t
+{
+    D_WORD          m_iPortal;
+    D_WORD          m_ListSize;
+    DBYTE           *m_pList;           // +0x04 into WorldBsp_t::m_LeafListData
+} LeafList;
+
 // w_LoadWorldBsp allocates 0x30 per leaf. PolyGrid links start at +0x14.
 struct Leaf_t
 {

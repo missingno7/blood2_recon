@@ -58,5 +58,6 @@ match hidden in a compiler copy (`restore.py check`). Both models work on the ca
 | 14 | Original engine files restored as in Shogo: `model_load.cpp`, `model_ops.cpp`, `C_Util.cpp`, `de_nodes.cpp`, `debugging.cpp`, `s_intersect.cpp` and `serverevent.cpp`, with the shared types in place of private copies |
 | 15 | Data that no code uses, found in the unexplained bytes: the DirectPlay identifiers, the unused variables of `3d_ops.cpp`, the triangle index tables of the software renderer |
 | 16 | The renderers compile the engine's own `intersect_line.cpp`, as the original did, and use the engine's model types; three private copies are gone |
+| 17 | One `visit_pvs.cpp` for the server, the client and both renderers. The statements and locals of Shogo's unoptimized Linux server made the exact form possible that earlier attempts missed |
 
 `python scripts/semantic_debt.py --since e9e842c46` shows the counts before and now, `python tools/restore/findings.py summary` the findings.

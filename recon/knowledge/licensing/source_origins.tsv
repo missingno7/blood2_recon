@@ -286,7 +286,7 @@ src/engine/world/load_world_request.h	avp2-reconstructed	GPL-2.0-or-later	includ
 src/engine/world/parse_world_info.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/parse_world_info.cpp	0	62	62
 src/engine/world/server_world.h	project	GPL-2.0-or-later		0	25	25
 src/engine/world/visit_pvs.cpp	project	GPL-2.0-or-later		0	2	5
-src/engine/world/visit_pvs.h	project	GPL-2.0-or-later		0	8	0
+src/engine/world/visit_pvs.h	project	GPL-2.0-or-later		0	7	0
 src/engine/world/visit_pvs_request.h	project	GPL-2.0-or-later		8	15	15
 src/engine/world/world_bsp_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	0	3	5
 src/engine/world/world_fast_node.h	project	GPL-2.0-or-later		0	0	0
@@ -442,8 +442,7 @@ src/renderer/common/setupmodel.cpp	project	GPL-2.0-or-later		12	12	25
 src/renderer/common/tagnodes.cpp	project	GPL-2.0-or-later		0	8	7
 src/renderer/common/transform.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/3d_ops.h	0	0	0
 src/renderer/common/vertextcoord.h	jupiter	GPL-2.0-or-later		0	100	0
-src/renderer/common/visit_pvs.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/visit_pvs.h	project	GPL-2.0-or-later		4	4	4
+src/renderer/common/visit_pvs.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/w_get_light_val.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_cached_lightmap.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_cached_texture.h	project	GPL-2.0-or-later		0	4	4

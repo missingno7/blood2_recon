@@ -43,7 +43,7 @@ void        w_TermSurfaceEffects(MainWorld *pWorld);
 WorldData*  w_FindWorldModel(DLink *pListHead, char *pName);
 void        w_TransformWorldModel(WorldModelInstance_t *pInst, DMatrix *pMat);
 void        w_GenerateTextureCoordinates(WorldPoly *pPoly);
-WorldPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName);
+UserPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName);
 #ifdef DE_CLIENT_COMPILE
 DRESULT     w_GetInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
 DRESULT     w_ReadLightmapData(MainWorld *pWorld, DStream *pStream);
@@ -270,7 +270,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 	Leaf_t *pLeaf;
 	LeafList *pCurList;
 	Node *pNode;
-	WorldPortal_t *pPortal;
+	UserPortal_t *pPortal;
 	PBlockTable *pTable;
 	SurfaceEffectReg *pEffect;
 	SurfaceEffectInst *pInst;
@@ -377,7 +377,7 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 	pBsp->m_LeafListData = (DBYTE*)dalloc_z(leafListDataSize);
 	pBsp->m_LeafPolies = (WorldPoly**)dalloc_z(pBsp->m_nLeafPolies * sizeof(WorldPoly*));
 	pBsp->m_LeafLists = (LeafList*)dalloc_z(pBsp->m_nLeafLists * sizeof(LeafList));
-	pBsp->m_UserPortals = (WorldPortal_t*)dalloc_z(pBsp->m_nUserPortals * sizeof(WorldPortal_t));
+	pBsp->m_UserPortals = (UserPortal_t*)dalloc_z(pBsp->m_nUserPortals * sizeof(UserPortal_t));
 
 	pBsp->m_MemoryUse = polyDataSize + nPoints*sizeof(WorldPoint) + pBsp->m_nNodes*sizeof(Node) +
 		nPolies*sizeof(WorldPoly*) + nLeafs*sizeof(Leaf_t) + nPlanes*sizeof(DPlane) + leafListDataSize +
@@ -1413,7 +1413,7 @@ void w_GenerateTextureCoordinates(WorldPoly *pPoly)
 }
 
 
-WorldPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName)
+UserPortal_t* w_FindPortal(WorldBsp *pBsp, char *pName)
 {
 	DDWORD i;
 

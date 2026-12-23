@@ -48,7 +48,10 @@ replacement has better evidence, and a removed original comment always goes back
 2. **Original symbols of Shogo**, the same engine a few months later: `asserts.py` first (it has members and locals, the symbols do not), then
    `python -B MAIN/tools/restore/shogo.py server|glx|soft --find REGEX` and `... server NAME` (Linux: names, parameter
    types, calls, constants); `python -B MAIN/scripts/vc5phase.py maccalls NAME` (Mac);
-   `python -B MAIN/scripts/debug_sibling.py NAME` (unoptimised debug server: statement order, locals, macros).
+   `python -B MAIN/scripts/debug_sibling.py NAME` (unoptimised debug server: statement order, locals, macros);
+   `python -B tools/restore/odcompare.py try FILE.cpp` compiles our file without optimization too and shows which statements differ from the
+   debug server, or with `--program softsnd.dll|ima.dll` from the debug drivers. Adopt the complete original form of a unit at once: single
+   changes can lose a match that all of them together keep.
 3. **Released later engine source**: Jupiter in `MAIN/assets/external/gh_jupiter` and `jupiter_jsj2008`.
 4. **AVP2-Reconstructed** (`MAIN/assets/external/gh_avp2_recon_2026-12-22`, `src` and `include`): a reconstruction of
    the 2001 engine, not original source. Its names may be its authors' inventions unless Jupiter or Shogo has them too. Say which.

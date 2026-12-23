@@ -53,4 +53,4 @@ soft_trwc.obj # 0x25f20
 soft_stipple.obj # 0x26820
 soft_stipple_skip.obj # 0x26b70
 soft_stubs.obj # 0x27c00
-renderer_visit_pvs.obj # 0x27b90 AddClientObjects, 0x27c10 DummyPortalTest, 0x27c20 VisitPVS
+visit_pvs.obj # 0x27b90 AddClientObjects, 0x27c10 DummyPortalTest, 0x27c20 VisitPVS

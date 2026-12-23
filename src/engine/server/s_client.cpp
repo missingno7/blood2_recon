@@ -111,7 +111,6 @@ void        fts_Update(struct FTServ_t *hServ, float timeDelta);                
 
 #include "visit_pvs.h"
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
-extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 
 // Shogo Linux names Node_t. The layout here follows FindPointInTree.
 

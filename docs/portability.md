@@ -36,7 +36,6 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/networking/packet.h: CPacket::ReadPointer/WritePointer | a pointer travels as DDWORD (used in-process, not real network data) | x64 | replace by handle table or uintptr_t; keep the wire form 32 bit |
 | engine/networking/lmessage.cpp: LMessageImpl::GetHelper (m_pHelper) | LMessageHelper* kept in a DDWORD; set in ClientMgr.cpp and ServerMgr.cpp, used by every message | x64: crash on first message | real pointer type |
 | engine/server/servermgr_lt1.h: GetLinkID, SetLinkID | a DWORD id lives in DLink::m_pData; allocated ids are kept as pointers (ServerMgr.cpp) | x64: casts need care | uintptr_t wrapper; never dereference |
-| engine/server/ServerMgr.cpp: sm_IterateVisList | world BSP pointer stored in VisitPVSRequest DDWORD; the struct is declared three times (ServerMgr.cpp, s_client.cpp, world/visit_pvs.cpp) | x64: truncated; layout/ODR drift | one shared struct with a pointer member |
 | engine/server/s_concommand.cpp: server console command state | CServerMgr* stored in a DDWORD field | x64 | pointer field |
 | engine/world/de_mainworld.cpp: world BSP loader (leaf polygon lists) | 32-bit disk polygon index is stored in a pointer slot, then replaced by the pointer | x64: disk record is 4 bytes, slot 8 | read into uint32, then assign |
 | engine/networking/tcpdriver.cpp: TCPDriver::GetQueryResults | query pointer stored in DGUID field a | x64 | side table |
@@ -45,7 +44,6 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 | engine/console/consolecommands.cpp: sky texture console command | SharedTexture* stored in m_SoftSkyTextures DDWORD | x64 | pointer array |
 | engine/effects/particlesystem.cpp: particle system texture setup | integer to pointer conversion of a 32-bit field | x64 | typed field |
 | engine/core/lasm.cpp: lasm VM (push/call) | pointers live in 32-bit VM stack slots | x64: VM model is 32 bit | widen slots or replace the VM |
-| renderer/common/visit_pvs.cpp: GetBacksideObjects, GetFrontsideObjects | stack overflow test compares pointers cast to int | x64: wrong result | compare pointers |
 | renderer/d3d/d3d_model_core.cpp, d3d_model_backend.cpp, d3d_model_pose.cpp: model draw and pose | engine structures read through raw byte offsets (e.g. +0x38, +0x8c, +0xb0, +0xc8) with 4-byte pointer strides | x64: every offset after a pointer moves | replace by the real engine structs (shared headers) |
 | renderer/d3d/drawgouraudpoly.cpp, d3d_objectqueues.cpp, software/soft_objectqueues.cpp, common/common_draw.cpp: world/object queues | raw offsets into poly, object and RenderStruct (+0x10, +0x128, +0x140, +0xe0) | x64 | named fields |
 | engine/objects/objectmgr.cpp: om_Init (sb_Init2 per object type) | hard-coded object sizes (0x128..0x1178) for struct banks | x64: objects larger than slots, heap overrun | sizeof of the real type |

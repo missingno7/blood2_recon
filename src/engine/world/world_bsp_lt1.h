@@ -32,14 +32,6 @@ typedef WorldPoly_t WorldPoly;
 // Size of a poly with nVerts vertices (the Shogo 2.2 debug build computes sizeof + (n-3) vertices).
 #define WORLDPOLY_SIZE(nVerts) (sizeof(WorldPoly) + ((nVerts) - 3) * sizeof(SPolyVertex_t))
 
-// A visibility list of a leaf (8 bytes).
-typedef struct LeafList_t
-{
-    D_WORD          m_iPortal;
-    D_WORD          m_ListSize;
-    DBYTE           *m_pList;           // +0x04 into WorldBsp_t::m_LeafListData
-} LeafList;
-
 // A BSP leaf (0x30 bytes).
 #include "world_leaf.h"
 
@@ -47,7 +39,6 @@ typedef struct LeafList_t
 
 typedef Node_t Node;
 
-// Portal (0x24 bytes). Shogo calls it UserPortal_t (VisitPVSRequest::m_PortalTest).
 #include "world_portal.h"
 
 // Physics block table (PBlockTable; 0x30 bytes at WorldBsp_t +0x138).
@@ -94,7 +85,7 @@ typedef struct WorldBsp_t
     DDWORD               m_nPolies;
     struct WorldPoint_t  *m_Points;
     DDWORD               m_nPoints;
-    struct WorldPortal_t *m_UserPortals;
+    struct UserPortal_t *m_UserPortals;
     DDWORD               m_nUserPortals;
     char                 *m_TextureNameData;
     char                 **m_TextureNames;

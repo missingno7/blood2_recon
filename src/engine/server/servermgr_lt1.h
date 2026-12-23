@@ -378,7 +378,7 @@ typedef struct WorldBsp_t
     DDWORD               m_nPolies;           // +0x050
     void                 *m_Points;           // +0x054 WorldPoint_t
     DDWORD               m_nPoints;           // +0x058
-    struct WorldPortal_t *m_UserPortals;      // +0x05c
+    struct UserPortal_t *m_UserPortals;      // +0x05c
     DDWORD               m_nUserPortals;      // +0x060
     char                 *m_TextureNameData;  // +0x064
     char                 **m_TextureNames;    // +0x068

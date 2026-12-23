@@ -8,7 +8,7 @@
 class DObject;
 struct FastNode_t;
 struct Node_t;
-struct WorldPortal_t;
+struct UserPortal_t;
 
 void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects);  // Server.dll 0x2b881.
 void DummyIterateLeaf(struct Leaf_t *pLeaf, void *pUser);  // Empty body shared at Server.dll 0x25cdb.
@@ -16,6 +16,10 @@ void DummyIterateObject(DObject *pObject, void *pUser);  // Empty body shared at
 BOOL DummyPortalTest(struct UserPortal_t *pPortal);  // Shares the TRUE return at Server.dll 0x28de5.
 
 #include "visit_pvs_request.h"
+
+extern VisitPVSRequest *g_pVisitPVSRequest;
+
+void VisitPVS(VisitPVSRequest *pRequest);
 
 inline VisitPVSRequest::VisitPVSRequest()
 {

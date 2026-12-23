@@ -810,7 +810,7 @@
      "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x7caf",
      "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x7d0b",
      "?w_GenerateTextureCoordinates@@YAXPAUWorldPoly_t@@@Z": "0x7d5e",
-     "?w_FindPortal@@YAPAUWorldPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x7dcd"
+     "?w_FindPortal@@YAPAUUserPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x7dcd"
     },
     "Client.exe": {
      "_$E2": "0x19560",
@@ -837,7 +837,7 @@
      "?w_FindWorldModel@@YAPAUWorldData_t@@PAVDLink@@PAD@Z": "0x1c090",
      "?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z": "0x1c100",
      "?w_GenerateTextureCoordinates@@YAXPAUWorldPoly_t@@@Z": "0x1c410",
-     "?w_FindPortal@@YAPAUWorldPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x1c4a0",
+     "?w_FindPortal@@YAPAUUserPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x1c4a0",
      "?w_GetInfoString@@YAKPAVDStream@@PADKPAK@Z": "0x1bd80",
      "?w_ReadLightmapData@@YAKPAUMainWorld_t@@PAVDStream@@@Z": "0x1be20",
      "?w_ReadClientData@@YAXPAVDStream@@PAUWorldBsp_t@@@Z": "0x1be90",
