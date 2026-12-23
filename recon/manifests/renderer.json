@@ -526,9 +526,6 @@
    "modules": [
     "d3d.ren"
    ],
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 /MT"
-   },
    "functions": {
     "d3d.ren": {
      "quat_ConvertToMatrix": "0xac10"

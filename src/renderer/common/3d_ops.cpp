@@ -12,9 +12,12 @@
 #include "r_world.h"
 #include <math.h>
 
-// Nothing uses these two. Names from Shogo Linux, values from both programs (d3d.ren 0x4e0d0, soft.ren 0x370c0).
+// Nothing uses these four. Names from Shogo Linux, values from both programs (d3d.ren 0x4e0d0, soft.ren 0x370c0).
+// The types of the last two are OURS.
 uint32 g_MipmapTable[2] = { 0, 1 };
 float MIPMAP_DIST1 = 800.0f;
+float g_TCoord_Translate = 0.0f;
+float g_TCoord_NoTranslate = 0.0f;
 
 
 
