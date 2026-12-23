@@ -1,7 +1,6 @@
 // LT1 model loading, setup and destruction (Client.exe and Server.dll). Reconstructed source, not original
 // Monolith; names from Shogo symbols where they exist. Section-scan ancestry: AVP2-Reconstructed
-// src/model/model_load.cpp. The "View" structures each declare only the fields their functions touch;
-// all views of one record use the same field names.
+// src/model/model_load.cpp. The loader and pose code share layouts in model_views_lt1.h.
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
@@ -392,7 +391,7 @@ void *model_Create()
     p->m_GeometryMemory += sizeof(ModelLoadView);
     p->m_pFilename = "";
     p->m_CommandString = "";
-    p->m_pLinkData = p;
+    p->m_Link.m_pData = p;
     VEC_SET(p->m_MinBounds, 200.0f, 200.0f, 200.0f);
     VEC_SET(p->m_MaxBounds, -200.0f, -200.0f, -200.0f);
     p->m_LODStartDistance = 200.0f;

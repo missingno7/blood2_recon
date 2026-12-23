@@ -3534,15 +3534,15 @@ d3d.ren	0x8f20	64	r_GetPolyVertices	src/renderer/d3d/d3d_sky_objects.cpp
 d3d.ren	0x8f60	160	r_SetCurrentTexture	src/renderer/d3d/d3d_sky_objects.cpp								
 d3d.ren	0x9000	656	r_LightVerts	src/renderer/d3d/drawpanningskypoly.cpp								
 d3d.ren	0x9290	416	d3d_ClipPolygon	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
-d3d.ren	0x9430	368	r_DrawPanningSkyPolies	src/renderer/d3d/drawpanningskypoly.cpp	r_DrawPanningSkyPolies() @ glx.ren 0x21694					high	shogo_linux: calls 1/3, globals 6, args 0	
+d3d.ren	0x9430	368	r_DrawPanningSkyPolies	src/renderer/d3d/drawpanningskypoly.cpp	r_DrawPanningSkyPolies() @ glx.ren 0x21694					high	shogo_linux: calls 1/4, globals 6, args 0	
 d3d.ren	0x95a0	5456	r_DrawPanningSkyPoly	src/renderer/d3d/drawpanningskypoly.cpp	r_DrawPanningSkyPoly(WorldPoly_t*) @ glx.ren 0x208f0					high	shogo_linux: calls 2/7, globals 14, args 1	
 d3d.ren	0xaaf0	112	r_ProjectPoint2	src/renderer/d3d/drawpanningskypoly.cpp								
 d3d.ren	0xab60	96	r_QueuePanningSkyPoly	src/renderer/d3d/drawpanningskypoly.cpp	r_QueuePanningSkyPoly(WorldPoly_t*) @ glx.ren 0x217f0					high	shogo_linux: calls 1/1, globals 3, args 1	
 d3d.ren	0xabc0	80	r_InitSkyPanInfo	src/renderer/d3d/drawpanningskypoly.cpp	r_InitSkyPanInfo() @ glx.ren 0x21788					medium	shogo_linux: globals 5, args 0	
 d3d.ren	0xac10	256	quat_ConvertToMatrix	src/renderer/d3d/d3d_quat_convert.cpp		quat_ConvertToMatrix(float*, float(*)[4]) @ mac-soft 0x252c		quat_ConvertToMatrix @ jupiter_jsj2008/sdk/inc/ltquatbase.cpp:16	quat_ConvertToMatrix @ src/d3dren/sdk/ltquatbase.cpp:34	low	shogo_mac: args 2; jupiter: args 2; avp2r: args 2	
 d3d.ren	0xad10	304	d3d_SetupTransformation	src/renderer/common/transform.cpp				d3d_SetupTransformation @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/3d_ops.h:126	d3d_SetupTransformation @ include/d3dren/3d_ops.h:16	medium	jupiter: calls 1/1, args 4; avp2r: calls 1/1, args 4	
-d3d.ren	0xae40	176	d3d_BindWorldTexture	src/renderer/d3d/d3d_polygrid_queues.cpp								
-d3d.ren	0xaef0	3600	r_DrawParticleSystem	src/renderer/d3d/d3d_particle_driver.cpp	r_DrawParticleSystem(ParticleSystem_t*) @ soft.ren 0x2ee6c	r_DrawParticleSystem(ParticleSystem_t*) @ mac-soft 0x1272c				high	shogo_linux: calls 1/7, globals 3, args 1; shogo_mac: args 1	
+d3d.ren	0xae40	176	r_SetTexture	src/renderer/d3d/d3d_model_backend.cpp	r_SetTexture(SharedTexture*, unsigned long) @ glx.ren 0x33070	r_SetTexture(SharedTexture*, int, int) @ mac-soft 0x1a1fc				medium	shogo_linux: globals 1, args 2	shogo_mac: args 2/3
+d3d.ren	0xaef0	3600	r_DrawParticleSystem	src/renderer/d3d/d3d_particle_driver.cpp	r_DrawParticleSystem(ParticleSystem_t*) @ soft.ren 0x2ee6c	r_DrawParticleSystem(ParticleSystem_t*) @ mac-soft 0x1272c				high	shogo_linux: calls 2/7, globals 3, args 1; shogo_mac: calls 1/8, args 1	
 d3d.ren	0xbd00	1664	r_DrawParticleBatch	src/renderer/d3d/d3d_particle_driver.cpp	r_DrawParticleBatch(DObject*, PSParticle_t*, int, DMatrix*, unsigned long, float) @ soft.ren 0x2e1c0	r_DrawParticleBatch(DObject*, PSParticle_t*, int, DMatrix*, unsigned long, float) @ mac-soft 0x11e48				medium	shogo_linux: globals 3, args 6; shogo_mac: args 6	
 d3d.ren	0xc380	16	OursModelPlaneHit::OursModelPlaneHit	src/renderer/d3d/intersect_line.cpp								
 d3d.ren	0xc390	704	IntersectLine	src/renderer/d3d/intersect_line.cpp	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ soft.ren 0x16160	IntersectLine(Node_t*, _CVector<float>*, _CVector<float>*, _CVector<float>*, DPlane_t*, void(*)(Node_t*)) @ mac-soft 0x1e4f4		IntersectLine @ jupiter_jsj2008/runtime/world/src/intersect_line.cpp:171	IntersectLine @ src/d3dren/world/intersect_line.cpp:269	medium	shogo_linux: args 6, content; shogo_mac: args 6, content	jupiter: args 6/5; avp2r: args 6/5
@@ -3554,7 +3554,7 @@ d3d.ren	0xc840	512	r_FullSetupPoly3	src/renderer/d3d/lm_dualpass.cpp
 d3d.ren	0xca40	160	SetDynamicLightmapUVs	src/renderer/d3d/lm_dualpass.cpp								
 d3d.ren	0xcae0	160	SetVertexBufferLightmapUVs	src/renderer/d3d/lm_dualpass.cpp								
 d3d.ren	0xcb80	5936	r_DrawLMDualPass	src/renderer/d3d/lm_dualpass.cpp	r_DrawLMDualPass(WorldPoly_t*) @ glx.ren 0x3c518					high	shogo_linux: calls 1/14, globals 2, args 1	
-d3d.ren	0xe2b0	976	r_DrawOverlayPolies	src/renderer/d3d/lm_dualpass.cpp	r_DrawOverlayPolies() @ glx.ren 0x3c358					high	shogo_linux: calls 2/3, globals 7, args 0	
+d3d.ren	0xe2b0	976	r_DrawOverlayPolies	src/renderer/d3d/lm_dualpass.cpp	r_DrawOverlayPolies() @ glx.ren 0x3c358					high	shogo_linux: calls 2/4, globals 7, args 0	
 d3d.ren	0xe680	5312	r_DrawOverlayPolyList	src/renderer/d3d/lm_dualpass.cpp	r_DrawOverlayPolyList(TextureQ_t*) @ glx.ren 0x3bab4					medium	shogo_linux: globals 5, args 1	
 d3d.ren	0xfb40	32	r_DrawDualLMPolies	src/renderer/d3d/lm_dualpass.cpp	r_DrawDualLMPolies() @ glx.ren 0x3c5a8					high	shogo_linux: calls 1/1, globals 1, args 0	
 d3d.ren	0xfb60	544	MatMul	src/renderer/common/common_draw.cpp		MatMul(DMatrix*, DMatrix*, DMatrix*) @ mac-soft 0x20a4		MatMul @ jupiter_jsj2008/sdk/inc/ltmatrix.h:324		medium	shogo_mac: args 3, content; jupiter: args 3	
@@ -3726,7 +3726,7 @@ d3d.ren	0x26120	2192	ours_ClipLineSegment	src/renderer/d3d/d3d_model_backend.cpp
 d3d.ren	0x269b0	6592	r_DrawModelBox	src/renderer/d3d/d3d_model_backend.cpp	r_DrawModelBox() @ glx.ren 0x1cee4					medium	shogo_linux: globals 1, args 0	
 d3d.ren	0x28370	208	ours_DrawModelDebugPerimeterEdge	src/renderer/d3d/d3d_model_backend.cpp								
 d3d.ren	0x28440	3408	r_DrawModelShadows	src/renderer/d3d/d3d_model_backend.cpp	r_DrawModelShadows(DMatrix*) @ glx.ren 0x1d208					low	shogo_linux: args 1	
-d3d.ren	0x29190	2496	r_DoModelDrawing	src/renderer/d3d/d3d_model_backend.cpp	r_DoModelDrawing(DMatrix*) @ glx.ren 0x1e168	r_DoModelDrawing(DMatrix*) @ mac-soft 0x10300				high	shogo_linux: calls 3/6, globals 9, args 1; shogo_mac: args 1	shogo_mac: no common call
+d3d.ren	0x29190	2496	r_DoModelDrawing	src/renderer/d3d/d3d_model_backend.cpp	r_DoModelDrawing(DMatrix*) @ glx.ren 0x1e168	r_DoModelDrawing(DMatrix*) @ mac-soft 0x10300				high	shogo_linux: calls 3/7, globals 9, args 1; shogo_mac: args 1	shogo_mac: no common call
 d3d.ren	0x29b50	48	r_IsAlphaBlendEnabled	src/renderer/d3d/d3d_model_backend.cpp	r_IsAlphaBlendEnabled() @ soft.ren 0x2bf7c					low	shogo_linux: args 0	
 d3d.ren	0x29b80	144	d3d_ProcessModel	src/renderer/d3d/d3d_drawqueues.cpp				d3d_ProcessModel @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawmodel.cpp:22	d3d_ProcessModel @ src/d3dren/sys/d3d/drawmodel.cpp:420	low	jupiter: args 1; avp2r: args 1	
 d3d.ren	0x29c10	192	d3d_DrawSolidModels	src/renderer/d3d/d3d_drawqueues.cpp				d3d_DrawSolidModels @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawmodel.cpp:64	d3d_DrawSolidModels @ src/d3dren/sys/d3d/drawmodel.cpp:442	low	avp2r: args 0	jupiter: args 0/1
@@ -3760,7 +3760,7 @@ d3d.ren	0x2e460	96	MatVMul	src/renderer/common/drawsprite.cpp		MatVMul(_CVector<
 d3d.ren	0x2e4c0	528	r_GetSpriteColor	src/renderer/common/drawsprite.cpp	r_GetSpriteColor(DObject*, RGBColor*, _CVector<float>*) @ glx.ren 0x278e0	r_GetSpriteColor(DObject*, RGBColor_MAC*, _CVector<float>*) @ mac-soft 0x15668				high	shogo_linux: calls 1/2, globals 2, args 3; shogo_mac: calls 1/3, args 3	
 d3d.ren	0x2e6d0	224	OURS_D3D_BiasProjectSpriteVertex	src/renderer/common/drawsprite.cpp								
 d3d.ren	0x2e7b0	64	r_ProjectSpriteVerts	src/renderer/common/drawsprite.cpp								
-d3d.ren	0x2e7f0	7568	r_DrawRotateableSprite	src/renderer/common/drawsprite.cpp	r_DrawRotateableSprite(ViewParams_t*, SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ glx.ren 0x28eb4	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ mac-soft 0x14b58				high	shogo_linux: calls 2/10, globals 8, args 6; shogo_mac: calls 1/10	shogo_mac: args 6/5
+d3d.ren	0x2e7f0	7568	r_DrawRotateableSprite	src/renderer/common/drawsprite.cpp	r_DrawRotateableSprite(ViewParams_t*, SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ glx.ren 0x28eb4	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ mac-soft 0x14b58				high	shogo_linux: calls 3/10, globals 8, args 6; shogo_mac: calls 2/10	shogo_mac: args 6/5
 d3d.ren	0x30580	48	d3d_SpritePreFrame	src/renderer/common/drawsprite.cpp								
 d3d.ren	0x305b0	128	d3d_ProcessSprite	src/renderer/common/drawsprite.cpp				d3d_ProcessSprite @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawsprite.cpp:576	d3d_ProcessSprite @ src/d3dren/sys/d3d/drawsprite.cpp:538	low	jupiter: args 1; avp2r: args 1	
 d3d.ren	0x30630	384	d3d_DrawSprites	src/renderer/common/drawsprite.cpp								
@@ -3785,11 +3785,11 @@ d3d.ren	0x37670	240	r_DestroyLMPages	src/renderer/d3d/d3d_lightmap_pages.cpp	r_D
 d3d.ren	0x37760	208	r_SetupLitLMVertices	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
 d3d.ren	0x37830	160	r_SetupLitLMTCoords	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
 d3d.ren	0x378d0	656	r_LightVerts	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
-d3d.ren	0x37b60	13488	r_DrawLMPoly	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawLMPoly(WorldPoly_t*) @ glx.ren 0x3c670					high	shogo_linux: calls 3/8, globals 7, args 1	
+d3d.ren	0x37b60	13488	r_DrawLMPoly	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawLMPoly(WorldPoly_t*) @ glx.ren 0x3c670					high	shogo_linux: calls 3/9, globals 7, args 1	
 d3d.ren	0x3b010	144	r_TransformPoint	src/renderer/d3d/d3d_worldpoly_singlepass.cpp								
 d3d.ren	0x3b0a0	4944	r_DrawSPMTFullbrite	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSPMTFullbrite(WorldPoly_t*) @ glx.ren 0x3d9a8					medium	shogo_linux: globals 5, args 1	
 d3d.ren	0x3c3f0	5696	r_DrawSPMTPanningSkyPoly	src/renderer/d3d/d3d_worldpoly_singlepass.cpp	r_DrawSPMTPanningSkyPoly(WorldPoly_t*) @ glx.ren 0x3e338					medium	shogo_linux: globals 9, args 1	
-d3d.ren	0x3da30	1456	r_DrawLMPolies	src/renderer/d3d/d3d_world_dispatch.cpp	r_DrawLMPolies() @ glx.ren 0x3f090					high	shogo_linux: calls 4/8, globals 8, args 0	
+d3d.ren	0x3da30	1456	r_DrawLMPolies	src/renderer/d3d/d3d_world_dispatch.cpp	r_DrawLMPolies() @ glx.ren 0x3f090					high	shogo_linux: calls 4/9, globals 8, args 0	
 d3d.ren	0x3dfe0	192	r_QueueLMSinglePass	src/renderer/d3d/d3d_world_dispatch.cpp	r_QueueLMSinglePass(WorldPoly_t*) @ glx.ren 0x3f48c					high	shogo_linux: calls 1/1, globals 4, args 1	
 d3d.ren	0x3e0a0	240	r_SetSinglePassLMStates	src/renderer/d3d/d3d_world_dispatch.cpp	r_SetSinglePassLMStates() @ glx.ren 0x3f54c					medium	shogo_linux: globals 1, args 0	
 d3d.ren	0x3e190	64	r_UnsetSinglePassLMStates	src/renderer/d3d/d3d_world_dispatch.cpp	r_UnsetSinglePassLMStates() @ glx.ren 0x3f5e8					low	shogo_linux: args 0	
@@ -3964,7 +3964,7 @@ soft.ren	0x15050	2608	r_DrawTRW	src/renderer/software/soft_trw.cpp	r_DrawTRW(Edg
 soft.ren	0x15a80	64	r_RouteWorldPoly	src/renderer/software/soft_pass.cpp	r_RouteWorldPoly(WorldPoly_t*) @ soft.ren 0x2bb1c	r_RouteWorldPoly(WorldPoly_t*) @ mac-soft 0xfe18				high	shogo_linux: calls 1/1, globals 2, args 1; shogo_mac: calls 1/1, args 1	
 soft.ren	0x15ac0	528	r_SoftwareDraw	src/renderer/software/soft_pass.cpp	r_SoftwareDraw() @ soft.ren 0x2b6c0	r_SoftwareDraw() @ mac-soft 0xff6c				high	shogo_linux: calls 14/20, globals 11, args 0; shogo_mac: calls 14/17, args 0	
 soft.ren	0x15d30	176	r_SetModelTextureInfo	src/renderer/software/soft_model.cpp	r_SetModelTextureInfo(float, int*) @ soft.ren 0x2beb4	r_SetModelTextureInfo(float, int*) @ mac-soft 0x101a0				low	shogo_linux: args 2; shogo_mac: args 2	
-soft.ren	0x15de0	176	r_DoModelDrawing	src/renderer/software/soft_model.cpp	r_DoModelDrawing(DMatrix*) @ soft.ren 0x2bd70	r_DoModelDrawing(DMatrix*) @ mac-soft 0x10300				high	shogo_linux: calls 3/4, globals 5, args 1; shogo_mac: calls 4/4, args 1	
+soft.ren	0x15de0	176	r_DoModelDrawing	src/renderer/software/soft_model.cpp	r_DoModelDrawing(DMatrix*) @ soft.ren 0x2bd70	r_DoModelDrawing(DMatrix*) @ mac-soft 0x10300				high	shogo_linux: calls 3/5, globals 5, args 1; shogo_mac: calls 4/4, args 1	
 soft.ren	0x15e90	128	d3d_ProcessModel	src/renderer/software/soft_objectqueues.cpp				d3d_ProcessModel @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawmodel.cpp:22	d3d_ProcessModel @ src/d3dren/sys/d3d/drawmodel.cpp:420	low	jupiter: args 1; avp2r: args 1	
 soft.ren	0x15f10	96	r_DrawSolidModels	src/renderer/software/soft_objectqueues.cpp	r_DrawSolidModels() @ soft.ren 0x2c004	r_DrawSolidModels() @ mac-soft 0x104a8				high	shogo_linux: calls 1/1, globals 2, args 0; shogo_mac: calls 1/1, args 0	
 soft.ren	0x15f70	7744	r_DrawModelTrisBiased	src/renderer/software/soft_model_tris.cpp	r_DrawModelTrisBiased(int, int) @ soft.ren 0x2c060	r_DrawModelTrisBiased(int, int) @ mac-soft 0x10584				high	shogo_linux: calls 3/5, globals 15, args 2; shogo_mac: calls 3/4, args 2	
@@ -3979,7 +3979,7 @@ soft.ren	0x19a80	2448	r_DrawParticleBatch	src/renderer/d3d/d3d_particles.cpp	r_D
 soft.ren	0x1a410	16	r_ParticlePreFrame	src/renderer/d3d/d3d_particles.cpp	r_ParticlePreFrame() @ soft.ren 0x2f888	r_ParticlePreFrame() @ mac-soft 0x12834				medium	shogo_linux: globals 1, args 0; shogo_mac: args 0	
 soft.ren	0x1a420	304	r_ProcessParticles	src/renderer/d3d/d3d_particles.cpp	r_ProcessParticles(DObject*) @ soft.ren 0x2f678	r_ProcessParticles(DObject*) @ mac-soft 0x12884				high	shogo_linux: calls 1/1, globals 4, args 1; shogo_mac: args 1	
 soft.ren	0x1a550	80	r_DrawTranslucentParticles	src/renderer/d3d/d3d_particles.cpp	r_DrawTranslucentParticles() @ soft.ren 0x2f8a4	r_DrawTranslucentParticles() @ mac-soft 0x1297c				high	shogo_linux: calls 1/1, globals 2, args 0; shogo_mac: calls 1/1, args 0	
-soft.ren	0x1a5a0	1680	r_DrawParticleSystem	src/renderer/d3d/d3d_particles.cpp	r_DrawParticleSystem(ParticleSystem_t*) @ soft.ren 0x2ee6c	r_DrawParticleSystem(ParticleSystem_t*) @ mac-soft 0x1272c				high	shogo_linux: calls 1/2, globals 6, args 1, content; shogo_mac: args 1	
+soft.ren	0x1a5a0	1680	r_DrawParticleSystem	src/renderer/d3d/d3d_particles.cpp	r_DrawParticleSystem(ParticleSystem_t*) @ soft.ren 0x2ee6c	r_DrawParticleSystem(ParticleSystem_t*) @ mac-soft 0x1272c				high	shogo_linux: calls 1/3, globals 6, args 1, content; shogo_mac: args 1	
 soft.ren	0x1ac30	64	Mat_Identity	src/renderer/common/appheaders_inl.cpp		Mat_Identity(DMatrix*) @ mac-soft 0x980		Mat_Identity @ jupiter_jsj2008/sdk/inc/ltmatrix.h:299		low	shogo_mac: args 1; jupiter: args 1	
 soft.ren	0x1ac70	128	r_GetSphereClipMask	src/renderer/common/setupmodel.cpp		r_GetSphereClipMask(_CVector<float>*, float, DPlane_t*, unsigned long*) @ mac-soft 0xa7ec				medium	shogo_mac: args 4, content	
 soft.ren	0x1acf0	304	d3d_SetupTransformation	src/renderer/common/transform.cpp				d3d_SetupTransformation @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/3d_ops.h:126	d3d_SetupTransformation @ include/d3dren/3d_ops.h:16	medium	jupiter: calls 1/1, args 4; avp2r: calls 1/1, args 4	
@@ -3995,13 +3995,13 @@ soft.ren	0x1d660	64	r_CalcDoubleArea	src/renderer/d3d/d3d_polygrid_queues.cpp	r_
 soft.ren	0x1d6a0	112	r_DrawTranslucentPolyGrids	src/renderer/d3d/d3d_polygrid_queues.cpp	r_DrawTranslucentPolyGrids() @ soft.ren 0x32f54	r_DrawTranslucentPolyGrids() @ mac-soft 0x14368				high	shogo_linux: calls 1/1, globals 2, args 0; shogo_mac: calls 1/1, args 0	
 soft.ren	0x1d710	64	r_TermPolyGridDraw	src/renderer/d3d/d3d_polygrid_queues.cpp	r_TermPolyGridDraw() @ soft.ren 0x32ff0	r_TermPolyGridDraw() @ mac-soft 0x14460				medium	shogo_linux: calls 1/1, args 0; shogo_mac: calls 1/1, args 0	
 soft.ren	0x1d750	32	r_InitPolyGridDraw	src/renderer/d3d/d3d_polygrid_queues.cpp	r_InitPolyGridDraw() @ soft.ren 0x32fb8	r_InitPolyGridDraw() @ mac-soft 0x1441c				low	shogo_linux: args 0; shogo_mac: args 0	
-soft.ren	0x1d770	800	r_DrawSoftSkyBox	src/renderer/d3d/d3d_sky_objects.cpp	r_DrawSoftSkyBox() @ soft.ren 0x33100	r_DrawSoftSkyBox() @ mac-soft 0x14720				high	shogo_linux: calls 1/2, globals 6, args 0, content; shogo_mac: calls 1/2, args 0	
+soft.ren	0x1d770	800	r_DrawSoftSkyBox	src/renderer/d3d/d3d_sky_objects.cpp	r_DrawSoftSkyBox() @ soft.ren 0x33100	r_DrawSoftSkyBox() @ mac-soft 0x14720				high	shogo_linux: calls 1/3, globals 6, args 0, content; shogo_mac: calls 1/3, args 0	
 soft.ren	0x1da90	352	r_DrawSkyObjects	src/renderer/d3d/d3d_sky_objects.cpp	r_DrawSkyObjects() @ soft.ren 0x334c8	r_DrawSkyObjects() @ mac-soft 0x14a94				high	shogo_linux: calls 1/1, globals 3, args 0, content; shogo_mac: calls 1/1, args 0	
 soft.ren	0x1dbf0	96	MatVMul	src/renderer/common/drawsprite.cpp		MatVMul(_CVector<float>*, DMatrix*, _CVector<float>*) @ mac-soft 0x1595c		MatVMul @ jupiter_jsj2008/sdk/inc/ltmatrix.h:354		low	shogo_mac: args 3; jupiter: args 3	
 soft.ren	0x1dc50	64	r_GetSpriteMipmap	src/renderer/common/drawsprite.cpp		r_GetSpriteMipmap(float) @ mac-soft 0x15a34				low	shogo_mac: args 1	
 soft.ren	0x1dc90	496	r_GetSpriteColor	src/renderer/common/drawsprite.cpp	r_GetSpriteColor(DObject*, RGBColor*, _CVector<float>*) @ glx.ren 0x278e0	r_GetSpriteColor(DObject*, RGBColor_MAC*, _CVector<float>*) @ mac-soft 0x15668				high	shogo_linux: calls 1/2, globals 2, args 3; shogo_mac: calls 1/3, args 3	
-soft.ren	0x1de80	5824	r_DrawRotateableSprite	src/renderer/common/drawsprite.cpp	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ soft.ren 0x33740	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ mac-soft 0x14b58				high	shogo_linux: globals 5, args 5, content; shogo_mac: calls 2/10, args 5	
-soft.ren	0x1f540	8976	r_DrawSprite	src/renderer/common/drawsprite.cpp	r_DrawSprite(SpriteInstance_t*) @ soft.ren 0x35588	r_DrawSprite(SpriteInstance_t*) @ mac-soft 0x15aa4				high	shogo_linux: calls 3/6, globals 8, args 1, content; shogo_mac: args 1	
+soft.ren	0x1de80	5824	r_DrawRotateableSprite	src/renderer/common/drawsprite.cpp	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ soft.ren 0x33740	r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*) @ mac-soft 0x14b58				high	shogo_linux: globals 5, args 5, content; shogo_mac: calls 2/11, args 5	
+soft.ren	0x1f540	8976	r_DrawSprite	src/renderer/common/drawsprite.cpp	r_DrawSprite(SpriteInstance_t*) @ soft.ren 0x35588	r_DrawSprite(SpriteInstance_t*) @ mac-soft 0x15aa4				high	shogo_linux: calls 3/7, globals 8, args 1, content; shogo_mac: args 1	
 soft.ren	0x21850	48	d3d_SpritePreFrame	src/renderer/common/drawsprite.cpp								
 soft.ren	0x21880	128	d3d_ProcessSprite	src/renderer/common/drawsprite.cpp				d3d_ProcessSprite @ jupiter_jsj2008/runtime/render_a/src/sys/d3d/drawsprite.cpp:576	d3d_ProcessSprite @ src/d3dren/sys/d3d/drawsprite.cpp:538	low	jupiter: args 1; avp2r: args 1	
 soft.ren	0x21900	144	r_DrawSolidSprites	src/renderer/common/drawsprite.cpp	r_DrawSolidSprites() @ soft.ren 0x36e30	r_DrawSolidSprites() @ mac-soft 0x16540				high	shogo_linux: calls 4/4, globals 2, args 0; shogo_mac: args 0	

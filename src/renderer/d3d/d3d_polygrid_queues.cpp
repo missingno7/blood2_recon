@@ -88,75 +88,16 @@ static float g_PolyGridAlpha;                    // 0x10053728
 #include "r_object_transform.h"
 int r_GetSphereClipMask(DVector *, float, DPlane *, DDWORD *);
 #else
-inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
-{
-	int i;
-	float dot;
-	DPlane *pPlane;
-
-	*pFlags = ALL_CLIP_FLAGS;
-	pPlane = pPlanes;
-	for(i=0; i < 6; i++)
-	{
-		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-		if(dot < -fRadius)
-			return 0;
-		else if(dot > fRadius)
-			*pFlags &= ~(1 << i);
-		++pPlane;
-	}
-	return 1;
-}
+#include "r_sphere_clip.h"
 
 #include "lt1_object_transform.h"
 #endif
 
 #ifdef D3D_SDK242
-// Same SDK binding code as the sprite and model units. SDK 0x28494 calls 0x248f0,
-// 0x2849d calls the unbind at 0x248a0. The pass-loop bind expands at 0x29f98.
-// OURS name for the SDK stage update.
-inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
-{
-    RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture_t *pTexture = &pNode->m_Tex;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-}
+// SDK 0x28494 calls the bind at 0x248f0. The pass-loop bind expands at 0x29f98.
+#include "d3d_cached_texture.h"
 
-// OURS name. SDK 0x248f0 is called by both 0x28494 and 0x2aa44. In the billboard
-// path the same test and the stage update (callee of 0x2492f) expand inline.
-inline int r_BindSpriteTexture(SharedTexture *pShared)
-{
-    if(pShared->m_pRenderData)
-    {
-        if(&pShared->m_pRenderData->m_Tex == g_CurTex[g_NormalTextureStage])
-            return 1;
-    }
-    else if(!r_InternalSetTexture(pShared))
-        return 0;
-    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
-    return 1;
-}
-
-// SDK 0x2849d and debug bounds at 0x2497c share the 0x248a0 unbind.
-inline void r_DisableTexture()
-{
-    if (g_CurTex[g_NormalTextureStage])
-    {
-        g_pD3DDevice->SetTexture(0, 0);
-        g_CurTex[g_NormalTextureStage] = 0;
-    }
-}
+#include "d3d_disable_texture.h"
 
 #define D3D_CLIPPER_SDK_TEMPLATES
 #endif
@@ -200,64 +141,8 @@ void r_DrawIndexedTris(TLVertex *verts, WORD *indices, int count)
     }
 }
 #else
-// The stage texture bind of the B2 draw passes (same helpers as lm_dualpass.cpp and drawsprite.cpp): the base
-// texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
-
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
+// The base texture site calls 0xae40. The environment-map bind expands at 0x2c68d..0x2c7e6.
+#include "d3d_cached_texture.h"
 
 #endif
 #endif
@@ -267,42 +152,11 @@ inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
 #ifdef D3D_SDK242
 #include "d3d_clip_planes.h"
 
-// Genuine LT 3d_ops.h triangle classification (TEST_TRICLIP / r_GetTriClipStatus), with the LT1 plane tests above.
-// 0 = fully inside, 1 = fully outside, 2 = clipped (outClipMask = remaining planes).
-
-// SDK 0x28330+0x16b2 compares AL, like the model triangles.
-inline uint8 r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *pV1, DVector *pV2, DVector *pV3)
-{
-	int added;
-
-	if(clipMask & 1)
-		TEST_TRICLIP(NEARTEST, 1|4|8|16|32|2)
-
-	if(clipMask & 4)
-		TEST_TRICLIP(LEFTTEST, 4|8|16|32|2)
-
-	if(clipMask & 8)
-		TEST_TRICLIP(TOPTEST, 8|16|32|2)
-
-	if(clipMask & 16)
-		TEST_TRICLIP(RIGHTTEST, 16|32|2)
-
-	if(clipMask & 32)
-		TEST_TRICLIP(BOTTOMTEST, 32|2)
-
-	if(clipMask & 2)
-		TEST_TRICLIP(FARTEST, 2)
-
-	return 0;
-}
+#include "r_triangle_clip.h"
 
 // Projection helpers named by the Shogo Mac r_DrawPolyGrid (0x12dec): r_ProjectPoints for crossing triangles,
 // r_ProjectPointsNoAssert (matrix at view +0x15c) for the indexed batch.
-class TCoord_NoTranslate
-{
-public:
-    template<class V> static void HandleTCoords(V *) {}
-};
+#include "r_texcoord_policy.h"
 
 template<class V, class TC>
 inline void r_ProjectPointsNoAssert2(V *pVerts, int nVerts, TC *coords)
@@ -323,29 +177,7 @@ inline void r_ProjectPointsNoAssert(V *pVerts, int nVerts)
     r_ProjectPointsNoAssert2(pVerts, nVerts, (TCoord_NoTranslate *)NULL);
 }
 
-template<class V>
-inline void r_ProjectPoint(V *pVert)
-{
-    r_ProjectPoint2(pVert, &g_ViewParams);
-}
-
-template<class V, class TC>
-inline void r_ProjectPoints3(V *pVerts, int nVerts, TC *coords)
-{
-    while(nVerts)
-    {
-        --nVerts;
-        r_ProjectPoint(pVerts);
-        TC::HandleTCoords(pVerts);
-        ++pVerts;
-    }
-}
-
-template<class V>
-inline void r_ProjectPoints(V *pVerts, int nVerts)
-{
-    r_ProjectPoints3(pVerts, nVerts, (TCoord_NoTranslate *)NULL);
-}
+#include "r_project_points.h"
 
 #endif
 // Shogo Mac r_SetupVertexPosU takes the height sample as unsigned char, r_SetupVertexPos as char.
@@ -477,10 +309,10 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
         !d3d_SetTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, 0, 0))
         d3d_DisableTexture();
 #elif defined(D3D_SDK242)
-        !r_BindSpriteTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex))
+        !r_SetTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_NormalTextureStage))
         r_DisableTexture();
 #else
-        !d3d_BindWorldTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_NormalTextureStage))
+        !r_SetTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_NormalTextureStage))
         d3d_DisableTexture();
 #endif
 
@@ -765,14 +597,14 @@ DrawPass:
 
 #ifndef RENDERER_SOFT
 #ifdef D3D_SDK242
-        if(!pGrid->m_pEnvMap || bEnvMap || !r_BindSpriteTexture(pGrid->m_pEnvMap))
+        if(!pGrid->m_pEnvMap || bEnvMap || !r_SetTexture(pGrid->m_pEnvMap, g_NormalTextureStage))
             break;
         bEnvMap = 1;
     }
 #else
     if(pGrid->m_pEnvMap && !bEnvMap)
     {
-        if(d3d_BindWorldTexture(pGrid->m_pEnvMap, g_NormalTextureStage))
+        if(r_SetTexture(pGrid->m_pEnvMap, g_NormalTextureStage))
         {
             bEnvMap = 1;
             goto DrawPass;
@@ -857,19 +689,6 @@ static void r_SetPGEnvMapCoords(PolyGrid_t *pGrid)
     }
 }
 
-#ifndef D3D_SDK242
-// B2 0x2cbd0, called by the grid and sprite units. Declared without inline in the header, defined inline here:
-// the grid pass keeps its call, and the copy follows the environment-map helper as native.
-inline void r_TransformPoints(TLVertex *pVerts, int nVerts, DMatrix *pMat)
-{
-    while(nVerts)
-    {
-        MatVMul_InPlace_H(pMat, &pVerts->m_Vec);
-        --nVerts;
-        ++pVerts;
-    }
-}
-#endif
 
 #else
 // Soft 0x1d660. Signed double area for winding in screen space.

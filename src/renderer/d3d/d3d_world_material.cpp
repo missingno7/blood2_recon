@@ -27,7 +27,6 @@ typedef char MaterialPlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
 #include "r_clip_transform.h"
 #include "r_projection.h"
-#define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
 extern void r_LightVerts(WorldPoly_t *, LMVertex *);
 
 enum WorldClipPlane
@@ -258,7 +257,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     }
 
     Surface *surface=pPoly->m_pSurface;
-    r_BindPanningTexture(surface->m_pTexture,g_NormalTextureStage);
+    d3d_BindWorldTexture(surface->m_pTexture,g_NormalTextureStage);
     float uScale=g_CurTex[g_NormalTextureStage]->m_UScale;
     float vScale=g_CurTex[g_NormalTextureStage]->m_VScale;
     for(i=0; i<count; ++i)

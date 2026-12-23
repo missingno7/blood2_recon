@@ -69,7 +69,7 @@ typedef struct Model_t
 } Model;
 typedef struct AnimTracker_t
 {
-    BYTE        m_Unk_00[0xc];
+    DLink       m_Link;            // +0x00 (Jupiter LTAnimTracker::m_Link)
     StringKeyCallbackFn m_StringKeyCallback;    // +0x0c (UpdateServerObjectStuff) (A)
     void        *m_pUserData;       // +0x10 (ServerStringKeyCallback) the instance
     Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)

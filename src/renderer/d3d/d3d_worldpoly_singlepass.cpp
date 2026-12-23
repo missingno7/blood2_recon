@@ -86,31 +86,10 @@ typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 #endif
 
 
-// The camera transform and the screen projection of a clipped vertex (lm_dualpass.cpp); the kept
-// out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
-inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
-
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
+#include "d3d_transform_vertex.h"
 
 #ifndef D3D_SDK242
-inline void r_ProjectPoint2(TLVertex *pVert, ViewParams_t *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
+#include "lt1_project_vertex.h"
 
 // B2 0x37760: copy position, frame light colour and texture UVs, and compute the lightmap UVs from the surface's
 // lightmap vectors relative to the polygon's lightmap origin.
@@ -155,7 +134,7 @@ static inline void r_SetupLitLMTCoords(WorldPoly_t *pPoly, LMVertex *pOut, SPoly
 
 inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts);
 // The world-poly transform/clip/project helper (lm_dualpass.cpp) on the lightmapped vertex. OURS name.
-class TCoord_NoTranslate;
+#include "r_texcoord_policy.h"
 inline int r_FullSetupPoly3(LMVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     LMVertex *pVert;
@@ -222,46 +201,10 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
 #endif
 
 #ifndef D3D_SDK242
-// The world-poly transform/clip/project helper of the plain TLVertex passes (lm_dualpass.cpp),
-// inlined into the fullbrite base body.
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformPoint(pVert, pParams);
-        ++pVert;
-    }
-
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_ProjectPoint2(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
+#include "r_full_setup.h"
+#else
+#include "d3d_clipper.h"
 #endif
-
-#include "d3d_clipper.h"	// shared TLVertex frustum clippers and d3d_ClipPolygon dispatcher
 
 // The SDK instantiates the same plane templates on LMVertex as the sky pass does on TLVertex.
 // The retail out-of-line instances are compiler-emitted COMDAT copies, not located native bodies: their only
@@ -322,64 +265,9 @@ inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 	return 1;
 }
 
+#include "d3d_cached_texture.h"
+
 #ifndef D3D_SDK242
-// The texture bind of the world passes (lm_dualpass.cpp, drawpanningskypoly.cpp), expanded inline.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
-#define r_BindPolyTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
 #define POLY_USCALE g_TMul[0][0]
 #define POLY_VSCALE g_TMul[0][1]
 #else
@@ -449,6 +337,7 @@ inline void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
         }
     }
 }
+
 #endif
 
 #ifndef D3D_SDK242
@@ -521,7 +410,7 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
         return 0;
     }
 
-    r_BindPolyTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
+    r_SetTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
     {
         LMVertex *pVert=vertices;
         i=count;
@@ -541,31 +430,12 @@ int r_DrawLMPoly(WorldPoly_t *pPoly)
     return 1;
 }
 #else
-// SDK only. The queue links and normal texture bind are the same as in lm_dualpass.cpp.
-// The cached page layout and bind follow lm_dualpass.cpp. Both binds expand at 0x32e00.
+// The SDK dispatcher at 0x32e00 expands both the normal texture and the cached lightmap binds.
 #ifndef ASSERT
 #define ASSERT(exp)
 #endif
 #include "struct_bank.h"
-#include "d3d_cached_texture.h"
-static inline int r_SetLightmap(WorldPoly_t *pPoly)
-{
-    LMPage_t *pPage = pPoly->m_pLightmapPage;
-
-    if(!pPage)
-        return 0;
-    if((RTexture_t *)pPage == g_CurTex[g_LightmapTextureStage])
-        return 1;
-
-    if(pPage->m_FrameCode != g_CurFrameCode)
-    {
-        g_pStruct->m_SceneMemory[1] += pPage->m_MemoryUse;
-        pPage->m_FrameCode = g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_CurTex[g_LightmapTextureStage] = (RTexture_t *)pPage;
-    return 1;
-}
+#include "d3d_cached_lightmap.h"
 
 static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
 {
@@ -753,7 +623,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     if(!r_FullSetupPoly3(&vertices,&count,&g_ViewParams,0))
         return 0;
 
-    r_BindPolyTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
+    r_SetTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
     pCur=vertices;
     for(i=count; i; --i)
     {

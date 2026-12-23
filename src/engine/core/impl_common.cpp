@@ -128,7 +128,7 @@ typedef struct Model_t
 // The model instance's animation tracker (embedded at +0x12c).
 typedef struct AnimTracker_t
 {
-    BYTE        m_Unk_00[0xc];
+    DLink       m_Link;            // +0x00 (Jupiter LTAnimTracker::m_Link)
     void        *m_StringKeyCallback; // +0x0c (UpdateServerObjectStuff) (A); StringKeyCallbackFn
     void        *m_pUserData;       // +0x10 (ServerStringKeyCallback) the instance
     Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)

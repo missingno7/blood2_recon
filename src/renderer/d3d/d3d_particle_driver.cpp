@@ -44,42 +44,8 @@ typedef char OursParticleRootOffset[(offsetof(WorldBsp_t,m_RootNode)==0x44)?1:-1
 extern DVector g_GlobalLightScaleOver255;
 extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
 
-#ifdef D3D_SDK242
-// OURS name for the SDK stage update.
-inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
-{
-    RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture_t *pTexture = &pNode->m_Tex;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-}
-
-// OURS name, same bind as 0x248f0. Here the node comparison, load on cache
-// miss (0xc733) and stage update all expand into r_DrawParticleSystem.
-inline int r_BindSpriteTexture(SharedTexture *pShared)
-{
-    if(pShared->m_pRenderData)
-    {
-        if(&pShared->m_pRenderData->m_Tex == g_CurTex[g_NormalTextureStage])
-            return 1;
-    }
-    else if(!r_InternalSetTexture(pShared))
-        return 0;
-    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
-    return 1;
-}
-#else
-#endif
+// SDK: the texture-load miss at 0xc733 expands from r_SetTexture.
+#include "d3d_cached_texture.h"
 #include "r_object_transform.h"
 
 // OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).

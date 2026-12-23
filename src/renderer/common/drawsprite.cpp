@@ -125,67 +125,16 @@ struct SpriteInstance_t
 // The sprite clip polygon is looked up by handle; the handle encoding and exact original BSP selection remain uncertain.
 
 #ifdef D3D_SDK242
-// OURS SDK reconstruction. 0x2a9d0 and 0x2c590 share the retail object, lighting,
-// fog, sphere and draw paths below. The SDK texture layout and light-grid access
-// follow d3d_sky_objects.cpp. Both pass through the SDK stage cache and use
-// the dimensions at +0xc/+0xe of the node reached via RTexture_t+0x18.
-// OURS name for the SDK stage update.
-inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
-{
-    RTextureNode *pNode = pShared->m_pRenderData;
-    RTexture_t *pTexture = &pNode->m_Tex;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-}
-
-// OURS name. SDK 0x248f0 is called by both 0x28494 and 0x2aa44. In the billboard
-// path the same test and the stage update (callee of 0x2492f) expand inline.
-inline int r_BindSpriteTexture(SharedTexture *pShared)
-{
-    if(pShared->m_pRenderData)
-    {
-        if(&pShared->m_pRenderData->m_Tex == g_CurTex[g_NormalTextureStage])
-            return 1;
-    }
-    else if(!r_InternalSetTexture(pShared))
-        return 0;
-    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
-    return 1;
-}
+// SDK 0x2a9d0 and 0x2c590 read the texture dimensions at node offsets +0xc and +0xe.
+// The node is reached through RTexture_t+0x18. The call at 0x2aa44 binds through 0x248f0.
+#include "d3d_cached_texture.h"
 
 #endif
 
 // Both SDK software bodies expand the same helpers as SDK D3D.
 #if defined(D3D_SDK242) || defined(SOFT_SDK242)
-inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
-{
-	int i;
-	float dot;
-	DPlane *pPlane;
-
-	*pFlags = 0x3f;
-	pPlane = pPlanes;
-	for(i=0; i < 6; i++)
-	{
-		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-		if(dot < -fRadius)
-			return 0;
-		else if(dot > fRadius)
-			*pFlags &= ~(1 << i);
-		++pPlane;
-	}
-	return 1;
-}
+#include "r_sphere_clip.h"
+#ifdef SOFT_SDK242
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
@@ -199,66 +148,17 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
     pSrc->y = y;
     pSrc->z = z;
 }
+#else
+#include "d3d_transform_vertex.h"
+#endif
 #endif
 #ifdef D3D_SDK242
-inline void r_ProjectPoint2(TLVertex *pVert, ViewParams_t *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
+#include "lt1_project_vertex.h"
 #endif
 #if defined(D3D_SDK242) || defined(RENDERER_SOFT)
 // Shogo Mac SW-Renderer 0x10cb4 -> 0x10d24 -> 0x10ef0. As in the SDK model path,
 // the final Z and reciprocal W use the bias. Local names are OURS.
-class TCoord_NoTranslate
-{
-public:
-    template<class V> static void HandleTCoords(V *) {}
-};
-template<class V, class TC>
-inline void r_ProjectWithBias2(V *dest, DVector *source, float bias, TC *coords)
-{
-    float w, z;
-    DVector v;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.x = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[0][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[0][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[0][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[0][3]);
-    v.y = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[1][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[1][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[1][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[1][3]);
-    z = source->z + bias;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.z = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[2][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[2][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[2][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[2][3]);
-    dest->rhw = w;
-    VEC_COPY(dest->m_Vec, v);
-    TC::HandleTCoords(dest);
-}
-
-template<class V>
-void r_ProjectWithBias(V *dest, DVector *source, float bias)
-{
-    r_ProjectWithBias2(dest, source, bias, (TCoord_NoTranslate*)NULL);
-}
+#include "r_project_bias.h"
 
 #endif
 #ifdef D3D_SDK242
@@ -300,68 +200,13 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 // clippers (d3d_clipper.h), the stage texture bind and the light-grid sample are expanded inline.
 // ---------------------------------------------------------------------------------------------------------------
 extern int r_GetSphereClipMask(DVector *pPos, float radius, DPlane *pPlanes, DDWORD *pFlags);
-#include "r_object_transform.h"
 #include "r_clip_transform.h"
 
 // OURS partial view of the B2 RTexture_t (as in the world units): a bound stage copy's m_pData is the base texture.
 
-// The stage texture bind of the B2 draw passes (the steps of d3d_BindWorldTexture 0xae40 and its make-current core
-// 0x8f60; same helpers as lm_dualpass.cpp). The rotatable body calls the out-of-line copy 0xae40.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
+// The rotatable sprite calls the out-of-line bind at 0xae40 and its make-current step is at 0x8f60.
+#include "d3d_cached_texture.h"
+
 #endif
 
 
@@ -383,33 +228,15 @@ static DLink g_TranslucentSprites, g_NoZSprites;
 #endif
 
 #include "r_sprite_color.h"
+#if defined(RENDERER_SOFT) || defined(D3D_SDK242)
 #include "r_sprite_transform.h"
+#else
+void r_TransformPoints(TLVertex *pVerts, int nVerts, DMatrix *pMat);
+#endif
 
 #ifdef RENDERER_SOFT
 // Mac 15f4c, 15fac and 1606c. No coordinate translation for sprites.
-template<class V>
-inline void r_ProjectPoint(V *pVert)
-{
-    r_ProjectPoint2(pVert, &g_ViewParams);
-}
-
-template<class V, class TC>
-inline void r_ProjectPoints3(V *pVert, int nVerts, TC *coords)
-{
-    while(nVerts)
-    {
-        --nVerts;
-        r_ProjectPoint(pVert);
-        TC::HandleTCoords(pVert);
-        ++pVert;
-    }
-}
-
-template<class V>
-inline void r_ProjectPoints(V *pVert, int nVerts)
-{
-    r_ProjectPoints3(pVert, nVerts, (TCoord_NoTranslate *)NULL);
-}
+#include "r_project_points.h"
 
 // Mac 16308 returns zero. The scratch array is still constructed in retail.
 inline int r_ClipSprite(SpriteInstance_t *, uint32, TLVertex **, int *, TLVertex *)
@@ -515,12 +342,12 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
     halfY = height * fScaleY;
 #else
 #ifdef D3D_SDK242
-    if(!r_BindSpriteTexture(pTexture))
+    if(!r_SetTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTextureNode *)g_CurTex[g_NormalTextureStage]->m_pData;
 #else
-    if(!d3d_BindWorldTexture(pTexture, g_NormalTextureStage))
+    if(!r_SetTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTexture_t *)g_CurTex[g_NormalTextureStage]->m_pData;
@@ -610,9 +437,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
 }
 #ifndef D3D_SDK242
 
-#ifdef RENDERER_SOFT
-#include "lt1_project_vertex.h"
-#else
+#ifndef RENDERER_SOFT
 // B2 0x2e6d0 (inline: r_DrawSprite calls its out-of-line copy with a plain stack call). Depth-biased projection of one
 // camera-space vertex; the trailing argument is not read (native passes 0).
 inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias, int unused)
@@ -630,9 +455,11 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
     pDest->m_Vec.x = vProjected.x;
     pDest->m_Vec.y = vProjected.y;
 }
+#endif
 
 #include "lt1_project_vertex.h"
 
+#ifndef RENDERER_SOFT
 // OURS: inferred active-view helper, analogous to the bias projection wrapper in drawmodel.cpp.
 // B2 0x2e7b0 calls the shared projection at 0xaaf0. ICL expands this helper in the vertex loop,
 // but sees the projection call outside a loop here. The r_FullSetupPoly3 expansion below also
@@ -667,12 +494,13 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 #include "lt1_light_grid_sample.h"
 #endif
 
-// The world-poly transform/clip/project helper (as in lm_dualpass.cpp), inlined into the rotatable body: native
-// 0x2f0fd.. (flat-clip transform loop, d3d_ClipPolygon expansion, projection loop) and 0x30430.. (no clip flags: the
-// in-place homogeneous transform).
+// Polygon setup in the retail rotatable sprite expands at
+// 0x2f0fd for transform, clip and projection, and 0x30430 for the homogeneous transform.
 // Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
 // success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
-class TCoord_NoTranslate;
+#if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
+#include "r_full_setup.h"
+#else
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     TLVertex *pVert;
@@ -708,6 +536,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     }
     return 1;
 }
+#endif
 
 // Linux 0x4c6d8 / 0x4c6e8: the corner orders of a rotatable sprite (B2 .data 0x1004ea70 / 0x1004ea80). Seen from behind, the
 // reversed order keeps the fan's winding.
@@ -845,12 +674,12 @@ static void r_DrawRotateableSprite(ViewParams_t *pParams, SpriteInstance_t *pIns
 #endif
 
 #ifdef D3D_SDK242
-    if(!r_BindSpriteTexture(pTexture))
+    if(!r_SetTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTextureNode *)g_CurTex[g_NormalTextureStage]->m_pData;
 #else
-    if(!d3d_BindWorldTexture(pTexture, g_NormalTextureStage))
+    if(!r_SetTexture(pTexture, g_NormalTextureStage))
         return;
 
     pRTexture = (RTexture_t *)g_CurTex[g_NormalTextureStage]->m_pData;

@@ -9,8 +9,8 @@
 // Original TU of the functions using it: C_Util.cpp ((S): Mac Shogo traceback TU name; Blood II link
 //   order puts it between bindmgr.cpp and classbind.cpp, which "C_Util" sorts into).
 
-#ifndef __CLIENTMGR_LT1_H__
-#define __CLIENTMGR_LT1_H__
+#if !defined(__DEMO_CLIENTMGR_LT1_H__) && !defined(__CLIENTMGR_LT1_H__)
+#define __DEMO_CLIENTMGR_LT1_H__
 
 #include "servermgr_lt1.h"       // DRecord, DObject, RECORDTYPE_LTOBJECT, shared engine types
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
@@ -128,116 +128,10 @@ struct ConsoleState_t;
 #include "input_mgr.h"
 
 DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); keep declaration order for historical compiler output.
-// ../clientmgr_lt1.h defines the full CClientMgr. The shared-header trial leaves
-// DemoMgr.cpp without required members including HandleDone and DemoSerialize.
-class CClientMgr
-{
-public:
-    DRESULT     ClearInput();                                           // 0xf160 (A) name [clientde_impl ci_ClearInput]
-    DRESULT     StartShell(StartGameRequest *pRequest);                 // 0xe4c0 (A,S) name [clientde_impl ci_StartGame]
-    void        ForwardCommandChanges(int *pChanges, int nChanges);    // 0x1f00  (S) name
-    void        OnEnterWorld(CClientShell *pShell);                     // 0xe480  (S)
-    void        OnExitWorld(CClientShell *pShell);                      // 0xe4a0  (S)
-    void        EndShell();                                             // 0xea60  (S)
-    DRESULT     AppInitMusic(char *pMusicDLL);                          // 0xea90 (A) name; DRESULT [ClientMgr.cpp: 32-bit returns]; ci_InitMusic tests al
-    void        AppTermMusic();                                         // 0xec00  (S)
-    BOOL        BindClientShellWorlds();                                // 0xec10  (S)
-    void        UnbindClientShellWorlds();                              // 0xec30  (S)
-    void        BindSharedTextures();                                   // 0xec40  (S)
-    void        UnbindSharedTextures();                                 // 0xec90  (S)
-    void        TermConsole();                                          // 0xed10  (S)
-    void        ClientMgrEntry();                                     // 0xed20  (Shogo Mac)
-    DRESULT     SetupError(DRESULT theError)    {return cm_SetupError(this, theError);}   // (A) name
-    void        SetupPacket(CPacket *pPacket);                          // 0xf980 (S) [shellnet: LMessageHelper into the packet's message]
-    DRESULT     PlaySound(PlaySoundInfo *pPlaySoundInfo, struct FileRef_t *pFileRef, float fOffsetTime);   // 0xf1e0 (S)
-    void        UpdateFrameRate();
-    void        UpdateObjects();                                        // 0x1970 (S) [C_Util.cpp]
-    void        ForwardMessagesToScript();                              // 0x1e60 (S) [C_Util.cpp]
-    void        SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo, int *pCommands, int nCommands);  // 0x1600 (S) [C_Util.cpp]
-                ~CClientMgr();                                          // 0xf6d0 (S)
-    DRESULT     Init(char **resTrees, DDWORD nResTrees, char *pConfigFile);    // 0xe0b0 (S)
-    void        TermClientShellDE();                                    // 0xe3c0 (S)
-    void        InitConsole();                                          // 0xecc0 (S)
-    DRESULT     Update();                                               // 0xee20 (S)
-    void        ProcessAllInput(BOOL bForceClear);                      // 0xf0c0 (S)
-    void        ShowDrawSurface(int bDrawConsole);                      // 0xf190 (S)
-    void        UpdateAllSounds(float fFrameTime);                      // 0xf2a0 (S)
-
-    CPacket*    GetPacket();                                            // 0xf930 (S) [clientde_impl StartMessage, StartHMessageWrite]
-
-    void            *m_pMessageHelper;          // +0x000 CLMessageHelper* [ClientMgr.cpp cm_Init, GetPacket] (S type name)
-    void            *m_pClientDE;               // +0x004 ClientDE* (dsi_InitClientShellDE: CreateClientShell arg) (A)
-    MotionInfo      m_MotionInfo;               // +0x008 [ClientMgr.cpp cm_Init: inline MotionInfo ctor; clientde_impl Eng_CPhysicsLT::UpdateMovement, Get/SetGlobalForce] (A m_MotionState; S MotionInfo)
-    CollisionInfo   *m_pCollisionInfo;          // +0x048 [ClientMgr.cpp Init = NULL] (A)
-    SMoveAbstract   *m_MoveAbstract;            // +0x04c [ClientMgr.cpp cm_Init: new(8); clientde_impl Eng_CPhysicsLT::MoveObject] (A); (S) type CMoveAbstract* (moveobject.h's MoveState takes SMoveAbstract*)
-    CNetMgr         m_NetMgr;                   // +0x050 [shellnet ProcessPackets, SendGoodbye] (A,J)
-    __HBINDMODULE *m_hClientResourceModule;   // +0x124 (dsi_InitClientShellDE: cres.dll; ci_FormatString) (A,J)
-    struct __HSCHELLMODULE *m_hShellModule;     // +0x128 (dsi_InitClientShellDE: cshell.dll) (A,J)
-    ClientShellDE   *m_pClientShell;            // +0x12c (cm_ProcessError, ForwardCommandChanges) (A)
-    char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 (cm_SetupError) (A)
-    BYTE            m_Unk_25D[0x260 - 0x25d];
-    DVector         m_GlobalLightDir;                 // +0x260 copied to the render scene
-    DVector         m_GlobalLightColor;               // +0x26c copied to the render scene
-    DVector         m_GlobalLightScale;         // +0x278 [clientde_impl ci_GetGlobalLightScale] (A)
-#ifdef __CLIENTMGR_IMPL__           // OURS: TU-context guard (ClientMgr.cpp): the members with constructors
-    CSoundMgr       m_SoundMgr;                 // +0x284 [ClientMgr.cpp cm_Init: CSoundMgr ctor 0x60760]
-#else
-    BYTE            m_SoundMgr[0x8c8 - 0x284];  // +0x284 (GetSoundMgr) CSoundMgr (S type name)
-#endif
-    BYTE            m_MusicMgr[0x934 - 0x8c8];  // +0x8c8 (GetMusicMgr) (A) m_MusicMgr: SMusicMgr (musicmgr.h, 0x6c bytes)
-    char            m_MusicDLLName[256];        // +0x934 [ClientMgr.cpp AppInitMusic, cm_Init] (A)
-    DLink           m_Models;                   // +0xa34 [ClientMgr.cpp cm_Init: dl_TieOff; ~CClientMgr: FreeModelList] (J)
-    DList           m_Sprites;                  // +0xa40 [ClientMgr.cpp cm_Init, ~CClientMgr: FreeSpriteList] (A)
-    DList           m_SharedTextures;           // +0xa50 (BindSharedTextures) (A)
-    ObjectMgr       m_ObjectMgr;                // +0xa60 [shellnet: attachments, model list] (A)
-    StructBank      m_FileIDInfoBank;           // +0xc78 [ClientShell.cpp Term, GetClientFileIDInfo] (A)
-#ifdef __CLIENTMGR_IMPL__
-    ObjectBank<SharedTexture> m_SharedTextureBank;  // +0xc94 [ClientMgr.cpp cm_Init: sb_Init(.., 0x24, 32), Init(64, 64)] (A)
-#else
-    BYTE            m_SharedTextureBank[0xcb4 - 0xc94];   // +0xc94 ObjectBank<SharedTexture>
-#endif
-    WORD            m_SkyObjects[MAX_SKYOBJECTS];   // +0xcb4 [shellnet OnSkyDef] (A)
-    D_WORD          m_nSkyObjects;              // +0xcf0 [ClientMgr.cpp cm_Init = 0] (A)
-    D_WORD          m_Unk_CF2;
-    SkyDef          m_SkyDef;                   // +0xcf4 [shellnet OnSkyDef] (A)
-    DObject         *m_pWorldObject;            // +0xd24 [ClientMgr.cpp cm_Init: om_CreateObject; ClientShell.cpp DoLoadWorld: WorldBsp +0xd8; clientde_impl Eng_CPhysicsLT::GetWorldObject] (ours)
-    void            *m_pSurfaceEffects;         // +0xd28 [ClientShell.cpp clienthack_GetEffects, DoLoadWorld] SurfaceEffectReg list (A)
-    DRecord         *m_ObjectMap;               // +0xd2c (cm_AddToObjectMap .. cm_FindRecord) (A)
-    DDWORD          m_ObjectMapSize;            // +0xd30 (A)
-    RateTracker     m_FPSTracker;               // +0xd34 [ClientMgr.cpp Update: "FPS: %.2f" GetRate()] (ours: name)
-    float           m_LastTime;                 // +0xd40 [ClientMgr.cpp cm_Init = 0] (A)
-    float           m_FrameTime;                // +0xd44 [clientde_impl ci_GetFrameTime] (A)
-    float           m_CurTime;                  // +0xd48 [clientde_impl ci_GetTime] (A)
-    DDWORD          m_Unk_D4C;                  // +0xd4c [ClientMgr.cpp cm_Init = 0]
-    void            *m_SurfaceSprites;          // +0xd50 [ClientShell.cpp SetWorldBspTexturePointers] SurfaceSprite list (A)
-    ConsoleState    m_ConsoleState;             // +0xd54 [shellnet OnConsoleVar] (A)
-    BYTE            m_Commands[2][255];         // +0xda0 (ForwardCommandChanges) (A)
-    BYTE            m_Unk_F9E[2];
-    DDWORD          m_iCurInputSlot;            // +0xfa0 (ForwardCommandChanges) (A)
-    BYTE            m_LastCommands[0xfe4 - 0xfa4];
-    DDWORD          m_nLastCommands;            // +0xfe4 [ClientMgr.cpp cm_OnEnterServer = 0] (A)
-    float           m_TimeSinceUpdate;          // +0xfe8 [ClientMgr.cpp cm_Init = 0] (A)
-    DBYTE           m_LastUpdateRate;           // +0xfec [ClientMgr.cpp Init = 10] (A)
-    BYTE            m_Unk_FED[3];
-    float           m_AxisOffsets[3];           // +0xff0 [clientde_impl ci_GetAxisOffsets] (A)
-    InputMgr_t        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)
-    CClientShell    *m_pCurShell;               // +0x1000 (cm_ProcessError) (A)
-    DDWORD          m_Unk_1004;
-    DDWORD          m_Unk_1008;                 // +0x1008 [ClientMgr.cpp cm_Init = 0]
-    BOOL            m_bCanSaveConfigFile;       // +0x100c [ClientMgr.cpp Init, cm_SaveAutoConfig] (A)
-    BOOL            m_bInputState;              // +0x1010 [clientde_impl ci_SetInputState] (A)
-    BOOL            m_bTrackingInputDevices;    // +0x1014 [clientde_impl ci_StartDeviceTrack] (A)
-    SharedTexture   *m_pMasterPalette;          // +0x1018 [ClientMgr.cpp cm_SetMasterPalette] (ours: name)
-    DDWORD          m_SoftSkyTextures[6];       // +0x101c [ClientMgr.cpp cm_Init: zeroed]
-    void            *m_ModelHookFn;             // +0x1034 [ClientMgr.cpp TermClientShellDE, cm_Render] ModelHookFn (A)
-    void            *m_ModelHookUser;           // +0x1038 (A)
-    BOOL            m_bRendering;               // +0x103c [ClientMgr.cpp cm_Render] (A)
-    BOOL            m_bNotifyRemoves;           // +0x1040 [ClientMgr.cpp cm_Init, ~CClientMgr] (A)
-    struct ClientFileMgr_t *m_hFileMgr;         // +0x1044 (_GetOrCopyClientFile; ci_GetFileList) (A,J); type name (S)
-    char            *m_ResTrees[20];            // +0x1048 [ClientShell.cpp StartupLocal: AddResources] (A)
-    DDWORD          m_nResTrees;                // +0x1098 [ClientShell.cpp StartupLocal] (A)
-    DemoMgr         m_DemoMgr;                  // +0x109c (EndShell) (A)
-};
+// The demo and C_Util provide their own shell, demo manager and input declarations.
+#define __DEMO_CLIENTMGR_API__
+#include "../clientmgr_lt1.h"
+#undef __DEMO_CLIENTMGR_API__
 
 LT1_CHECKOFFSET(CClientMgr, m_pClientShell, 0x12c)
 LT1_CHECKOFFSET(CClientMgr, m_ObjectMap, 0xd2c)
@@ -270,4 +164,4 @@ DRESULT     r_TermRender(CClientMgr *pClientMgr, int bFull);                   /
 DRESULT     dsi_DoErrorMessage(char *pMsg);                                    // 0x224c0 (S)
 void        dsi_OnClientShutdown(char *pMsg);                                  // 0x22410 (S)
 
-#endif  // __CLIENTMGR_LT1_H__
+#endif  // __DEMO_CLIENTMGR_LT1_H__

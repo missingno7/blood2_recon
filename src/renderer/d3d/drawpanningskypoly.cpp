@@ -61,25 +61,14 @@ void r_InitSkyPanInfo();
 #include "r_clip_transform.h"
 #endif
 
-// Transform/clip/project and queue helpers, as in lm_dualpass.cpp. This unit's copy of
-// r_ProjectPoint2 is at 2.1 0xaaf0.
+// The retail r_ProjectPoint2 copy is at 0xaaf0.
 #include "lt1_project_vertex.h"
 
 #include "r_full_setup.h"
 
 #include "d3d_texture_poly_queue.h"
 
-// Copies count dwords: the repne movsd vertex-queue copy (see lm_dualpass.cpp; OURS name).
-inline void DWordCopy(void *pDest, void *pSrc, uint32 count)
-{
-    __asm
-    {
-        mov ecx, count
-        mov edi, pDest
-        mov esi, pSrc
-        repne movsd
-    }
-}
+#include "dwordcopy.h"
 
 static void r_DrawPanningSkyPoly(WorldPoly_t *poly);
 

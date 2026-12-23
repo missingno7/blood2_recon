@@ -28,8 +28,7 @@ struct ModelLoadAnimationView {
     char m_RootNode[0x34];
 };
 struct ModelLoadView {
-    void *m_pLinkNext, *m_pLinkPrev;    // DLink m_Link
-    void *m_pLinkData;
+    DLink m_Link;
     char *m_pFilename;
     unsigned long m_GeometryMemory, m_AnimationMemory;
     DVector m_MinBounds, m_MaxBounds;
@@ -66,10 +65,8 @@ struct ModelLoadView {
 // Reconstructed model memory accounting globals; native defining TU remains uncertain.
 extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
 
-// The LT1 model records as the model loader and its users read them. Each view declares only the fields its
-// functions touch; one field has one name in every view. Names are from Shogo symbols, Jupiter and AVP2
-// where those agree with the code, else ours. One merged declaration of each record changes the compiled
-// code (VC5 counts declarations), so the views stay.
+// LT1 layouts for the loader and pose code. Member names follow Shogo symbols, Jupiter and AVP2
+// where those agree with the Blood II layouts.
 // Sizes: Model 0xfc, ModelAnim 0x74, AnimNode 0x34, ModelNode 0x38, AnimKeyFrame 0x2c, ModelVert 0x1c.
 #include <string.h>
 #include "bdefs.h"
@@ -163,7 +160,11 @@ struct ModelGeometryTablesView {
 struct ModelKeyBoundsView {
     unsigned long m_Time;
     DVector m_MinBounds, m_MaxBounds;
-    char m_Unknown1c[0x10];
+    char *m_pString;
+    unsigned char m_KeyType;
+    unsigned char m_Pad21[3];
+    void *m_Callback;
+    void *m_pUser;
 };
 typedef char ModelKeyBoundsViewSize[(sizeof(ModelKeyBoundsView)==0x2c)?1:-1];
 
@@ -189,7 +190,7 @@ struct ModelAnimKeyFrameView {
     DVector m_MinBounds, m_MaxBounds;
     char *m_pString;
     unsigned char m_KeyType;
-    unsigned char m_Unknown21[3];
+    unsigned char m_Pad21[3];
     AnimKeyCallbackFn m_Callback;
     void *m_pUser;
 };

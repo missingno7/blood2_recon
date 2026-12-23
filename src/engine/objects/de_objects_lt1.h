@@ -35,7 +35,7 @@ class ContainerObject : public DObject // name ours (AVP2 ContainerInstance; rel
 {
 public:
     struct CIWorldData *m_pWorldData;   // +0x128 [_RecurseAndFindContainers] (A WorldModelInstance; view in clientde_impl.cpp)
-    BYTE        m_Unk_12C[0x16c - 0x12c];
+    DMatrix     m_Transform;        // +0x12c container -> world space
     DMatrix     m_BackTransform;    // +0x16c world -> container space [_RecurseAndFindContainers] (A)
     WORD        m_ContainerCode;    // +0x1ac [ci_GetContainerCode]
 };
@@ -101,7 +101,8 @@ typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGri
 class SpriteObject : public DObject    // name ours (A SpriteInstance; that tag is servermgr_lt1.h's server view)
 {
 public:
-    BYTE        m_Unk_128[0x140 - 0x128];
+    BYTE        m_SpriteTracker[0x13c - 0x128]; // +0x128 SpriteTracker_t
+    HPOLY       m_ClipperPoly;       // +0x13c
     DDWORD      m_SCImpl;           // +0x140 the embedded SpriteControl implementation (A m_SCImpl) [LTClientDE::GetSpriteControl]
 };
 

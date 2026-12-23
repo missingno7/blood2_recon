@@ -2,7 +2,7 @@ suite	name	kind	owner	sites_before	sites_after
 engine	AddClientObjects	prototype	src/engine/world/visit_pvs.h	2	2
 engine	BPrint	prototype	src/engine/world/server_world.h	2	2
 engine	CClientMgr	record	src/engine/client/clientmgr_lt1.h, src/engine/client/demo/clientmgr_lt1.h	4	3
-engine	CClientMgr::GetPacket	member	src/engine/client/clientmgr_lt1.h, src/engine/client/demo/clientmgr_lt1.h	6	2
+engine	CClientMgr::GetPacket	member	src/engine/client/clientmgr_lt1.h	6	2
 engine	CLIENT_INWORLD	macro	src/engine/server/servermgr_lt1.h	2	1
 engine	CMusicMgr	record	src/engine/audio/client_music_mgr.h	4	2
 engine	CNetMgr::FreeSessionList	member	src/engine/networking/netmgr_lt1.h	2	1

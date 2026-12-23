@@ -25,18 +25,7 @@
 typedef char OursViewParams_ViewOffset[(offsetof(ViewParams_t, m_mView) == 0x11c) ? 1 : -1];
 typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXScale) == 0x21c) ? 1 : -1];
 
-// The SDK build shares this inline copy with r_DrawPolyGrid (0x248a0).
-#ifndef D3D_SDK242
-static
-#endif
-inline void r_DisableTexture()
-{
-    if (g_CurTex[g_NormalTextureStage])
-    {
-        g_pD3DDevice->SetTexture(0, 0);
-        g_CurTex[g_NormalTextureStage] = 0;
-    }
-}
+#include "d3d_disable_texture.h"
 
 // OURS: B2 0x28370. Transforms two points to camera space, clips and projects them and draws one line. The
 // compiler also keeps it out of line.
@@ -202,21 +191,7 @@ static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2
     pDest->m[3][3] = pMat1->m[3][0] * pMat2->m[0][3] + pMat1->m[3][1] * pMat2->m[1][3] + pMat2->m[2][3] * pMat1->m[3][2] + pMat1->m[3][3] * pMat2->m[3][3];
 }
 
-// Shogo Mac r_GetSphereClipMask: sets the planes the sphere crosses; returns 0 when it is outside one.
-static inline int r_GetSphereClipMask(DVector *center, float radius,
-                                     DPlane *planes, uint32 *clipMask)
-{
-    *clipMask = 0x3f;
-    for (int plane = 0; plane < 6; ++planes, ++plane)
-    {
-        float distance = planes->m_Normal.x * center->x
-                       + planes->m_Normal.y * center->y
-                       + planes->m_Normal.z * center->z - planes->m_Dist;
-        if (distance < -radius) return 0;
-        if (distance > radius) *clipMask &= ~(1u << plane);
-    }
-    return 1;
-}
+#include "r_sphere_clip.h"
 
 // B2 0x28440. Casts the shadows of the current model onto the surfaces below it.
 void r_DrawModelShadows(DMatrix *objectTransform)
@@ -382,95 +357,7 @@ uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backe
 // In drawmodel.cpp.
 extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
 
-// Shogo names r_DisableTexture and r_SetTexture.
-#ifndef D3D_SDK242
-// OURS: the texture of the chain that was made for this stage.
-static inline RTexture_t *ours_FindTextureStage(RTexture_t *texture, uint8 stage)
-{
-    do
-    {
-        if (texture->m_Stage == stage) return texture;
-        texture = texture->m_pNext;
-    } while (texture);
-    return 0;
-}
-#endif
-
-static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
-{
-#ifndef D3D_SDK242
-    RTexture_t *texture, *created;
-    texture = shared->m_pRenderData;
-    if (texture && (texture = ours_FindTextureStage(texture, (uint8)stage)))
-    {
-        if (g_CurTex[stage] == texture) return 1;
-    }
-    else
-    {
-        texture = shared->m_pRenderData;
-        if (texture)
-        {
-            created = r_InternalSetTexture(shared, stage, 1);
-            if (!created) return 0;
-            created->m_pNext = texture->m_pNext;
-            texture->m_pNext = created;
-            texture = created;
-        }
-        else
-        {
-            texture = r_InternalSetTexture(shared, stage, 0);
-            if (!texture) return 0;
-        }
-    }
-
-    g_CurTex[texture->m_Stage] = texture;
-    if (texture->m_FrameCode != g_CurFrameCode)
-    {
-        dl_Remove(&texture->m_Link);
-        dl_Insert(g_Textures.m_pPrev, &texture->m_Link);
-        g_pStruct->m_SceneMemory[0] += texture->m_MemoryUse;
-        texture->m_FrameCode = g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(texture->m_Stage, texture->m_pD3DTexture);
-    float *uvScale = g_TMul[texture->m_Stage];
-    float uScale = texture->m_UScale, vScale = texture->m_VScale;
-    uvScale[0] = uScale;
-    uvScale[1] = vScale;
-    ++g_nTextureChanges;
-#else
-    // The SDK has one normal stage.
-    RTextureNode *node;
-    RTexture_t *texture;
-    uint32 normalStage;
-    if (shared->m_pRenderData)
-    {
-        node = shared->m_pRenderData;
-        normalStage = g_NormalTextureStage;
-        texture = &node->m_Tex;
-        if (g_CurTex[normalStage] == texture) return 1;
-    }
-    else
-    {
-        if (!r_InternalSetTexture(shared)) return 0;
-        node = shared->m_pRenderData;
-        normalStage = g_NormalTextureStage;
-        texture = &node->m_Tex;
-    }
-    g_CurTex[normalStage] = texture;
-    if (node->m_Tex.m_FrameCode != g_CurFrameCode)
-    {
-        dl_Remove(&node->m_Link);
-        dl_Insert(g_Textures.m_pPrev, &node->m_Link);
-        g_pStruct->m_SceneMemory[0] += node->m_Tex.m_MemoryUse;
-        node->m_Tex.m_FrameCode = g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(normalStage, node->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale = node->m_Tex.m_UScale;
-    g_NormalTextureVScale = node->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-#endif
-    return 1;
-}
+#include "d3d_cached_texture.h"
 
 // Shogo Mac r_IsAlphaBlendEnabled (B2 0x29b50).
 static uint32 r_IsAlphaBlendEnabled()

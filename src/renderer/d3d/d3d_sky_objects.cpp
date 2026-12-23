@@ -21,11 +21,7 @@
 #include "matrix_ops.h"
 #include <stddef.h>
 
-#ifdef D3D_SDK242
 #include "dlink.h"
-#else
-#include "dlink.h"
-#endif
 
 typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char SkyPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
@@ -37,130 +33,16 @@ typedef char SkyViewPositionOffset[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 extern int g_CV_ShowSkySplits;
 #include "d3d_worldpoly_verts.h"
 
-#ifndef D3D_SDK242
-// Texture bind, written out inline by the 2.1 world passes (as d3d_BindWorldTexture 0xae40 / 0x8f60). Names are OURS.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *pTexture)
-{
-    g_CurTex[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TMul[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
-{
-    RTexture_t *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_CurTex[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture_t *pNew=r_InternalSetTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=r_InternalSetTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
-#define r_BindSkyTexture(pShared) r_BindCachedTexture(pShared,g_NormalTextureStage)
-#else
-// OURS SDK normal-stage bind, as in drawpanningskypoly.cpp.
-inline int r_BindSkyTexture(SharedTexture *pShared)
-{
-    RTextureNode *pNode;
-    RTexture_t *pTexture;
-    if(pShared->m_pRenderData)
-    {
-        pNode=pShared->m_pRenderData;
-        pTexture=&pNode->m_Tex;
-        if(g_CurTex[g_NormalTextureStage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        if(!r_InternalSetTexture(pShared))
-            return 0;
-        pNode=pShared->m_pRenderData;
-        pTexture=&pNode->m_Tex;
-    }
-    int stage=g_NormalTextureStage;
-    g_CurTex[stage]=pTexture;
-    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_SceneMemory[0]+=pNode->m_Tex.m_MemoryUse;
-        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
-    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
-    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
-    ++g_nTextureChanges;
-    return 1;
-}
-#endif
+// The retail stage bind and make-current step are at 0xae40 and 0x8f60.
+#include "d3d_cached_texture.h"
 
 #include "d3d_gouraud_lights.h"
 
 #include "d3d_clipper.h"
 
-// The camera transform of a clipped vertex (r_TransformPoint, lm_dualpass.cpp; its kept copy is
-// 0x3b010), expanded inline here with the sky view.
-inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
+#include "d3d_transform_vertex.h"
 
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
-
-// The texture unbind of the world passes (d3d_DisableTexture, d3d_draw.cpp), expanded inline at both of its sites here.
-inline void r_DisableTexture()
-{
-    if(g_CurTex[g_NormalTextureStage])
-    {
-        g_pD3DDevice->SetTexture(0, 0);
-        g_CurTex[g_NormalTextureStage] = 0;
-    }
-}
+#include "d3d_disable_texture.h"
 
 #ifndef D3D_SDK242
 // This unit's own spelling of the d3d_clipper.h dispatcher: the two pointer aliases at the end give the image's order
@@ -247,7 +129,7 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 
     if(g_CV_ShowSkySplits || !pPoly->m_pSurface->m_pTexture)
         r_DisableTexture();
-    else if(!r_BindSkyTexture(pPoly->m_pSurface->m_pTexture))
+    else if(!r_SetTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
         r_DisableTexture();
 
     pVert=vertices;

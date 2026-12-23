@@ -506,9 +506,9 @@ static DRESULT w_LoadWorldBsp(LoadWorldRequest_t *pRequest, MainWorld *pWorld, B
 		STREAM_READ(pSurface->O);
 		STREAM_READ(pSurface->P);
 		STREAM_READ(pSurface->Q);
-		STREAM_READ(pSurface->m_LMVecs[0]);
-		STREAM_READ(pSurface->m_LMVecs[1]);
-		STREAM_READ(pSurface->m_LMVecs[2]);
+		STREAM_READ(pSurface->m_LightmapP);
+		STREAM_READ(pSurface->m_LightmapQ);
+		STREAM_READ(pSurface->m_Unknown3C);
 		STREAM_READ(pSurface->m_iTexture);
 
 		STREAM_READ(planeIndex);

@@ -6,7 +6,8 @@
 struct Surface_t
 {
     DVector              O, P, Q;             // +0x00 texture vectors
-    DVector              m_LMVecs[3];         // +0x24 (read from the file; renderer)
+    DVector              m_LightmapP, m_LightmapQ; // +0x24, +0x30 lightmap axes
+    DVector              m_Unknown3C;        // third serialized lightmap vector
     SharedTexture_t      *m_pTexture;         // +0x48 (renderer)
     DPlane               *m_pPlane;           // +0x4c
     DDWORD               m_Flags;             // +0x50 SURF_

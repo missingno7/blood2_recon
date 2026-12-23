@@ -12,6 +12,7 @@
 #ifndef __CLIENTMGR_LT1_H__
 #define __CLIENTMGR_LT1_H__
 
+#ifndef __DEMO_CLIENTMGR_API__
 #include "clientshell_de.h"      // (R) ClientShellDE (C function-pointer interface)
 
 class __HBINDMODULE;             // bindmgr.h
@@ -154,6 +155,8 @@ struct InputMgr_t                     // (J,A) name: LT1 input driver interface 
 };
 
 DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); keep declaration order for historical compiler output.
+#endif
+
 class CClientMgr
 {
 public:
@@ -174,7 +177,10 @@ public:
     DRESULT     SetupError(DRESULT theError)    {return cm_SetupError(this, theError);}   // (A) name
     void        SetupPacket(CPacket *pPacket);                          // 0xf980 (S) [shellnet: LMessageHelper into the packet's message]
     DRESULT     PlaySound(PlaySoundInfo *pPlaySoundInfo, struct FileRef_t *pFileRef, float fOffsetTime);   // 0xf1e0 (S)
-#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)
+#ifdef __DEMO_CLIENTMGR_API__
+    void        UpdateFrameRate();
+#endif
+#if defined(__CLIENTSHELL_METHODS__) || defined(__DEMO_CLIENTMGR_API__)
     void        UpdateObjects();                                        // 0x1970 (S) [C_Util.cpp]
     void        ForwardMessagesToScript();                              // 0x1e60 (S) [C_Util.cpp]
     void        SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo, int *pCommands, int nCommands);  // 0x1600 (S) [C_Util.cpp]
@@ -258,7 +264,11 @@ public:
     BOOL            m_bTrackingInputDevices;    // +0x1014 [clientde_impl ci_StartDeviceTrack] (A)
     SharedTexture   *m_pMasterPalette;          // +0x1018 [ClientMgr.cpp cm_SetMasterPalette] (ours: name)
     DDWORD          m_SoftSkyTextures[6];       // +0x101c [ClientMgr.cpp cm_Init: zeroed]
+#ifdef __DEMO_CLIENTMGR_API__
+    void            *m_ModelHookFn;
+#else
     ModelHookFn      m_ModelHookFn;             // +0x1034 [ClientMgr.cpp TermClientShellDE, cm_Render]
+#endif
     void            *m_ModelHookUser;           // +0x1038 (A)
     BOOL            m_bRendering;               // +0x103c [ClientMgr.cpp cm_Render] (A)
     BOOL            m_bNotifyRemoves;           // +0x1040 [ClientMgr.cpp cm_Init, ~CClientMgr] (A)
@@ -267,6 +277,8 @@ public:
     DDWORD          m_nResTrees;                // +0x1098 [ClientShell.cpp StartupLocal] (A)
     DemoMgr         m_DemoMgr;                  // +0x109c (EndShell) (A)
 };
+
+#ifndef __DEMO_CLIENTMGR_API__
 
 LT1_CHECKOFFSET(CClientMgr, m_pClientShell, 0x12c)
 LT1_CHECKOFFSET(CClientMgr, m_ObjectMap, 0xd2c)
@@ -298,5 +310,7 @@ void        con_Term(BOOL bFull);                           // 0x16120 (A) name
 DRESULT     r_TermRender(CClientMgr *pClientMgr, int bFull);                   // 0x45650 (S name; arg ours)
 DRESULT     dsi_DoErrorMessage(char *pMsg);                                    // 0x224c0 (S)
 void        dsi_OnClientShutdown(char *pMsg);                                  // 0x22410 (S)
+
+#endif
 
 #endif  // __CLIENTMGR_LT1_H__

@@ -333,11 +333,7 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 #ifdef R_CLIPPOLY_TEMPLATE
 // r_ClipPoly<TLVertex>, Shogo Mac 0x3d3c and 0x17534. The software renderer's sky, polygon set-up and model units
 // instantiate it. It takes its output buffer from the vertex class before it copies the inputs.
-class TCoord_NoTranslate
-{
-public:
-	template<class V> static void HandleTCoords(V *) {}
-};
+#include "r_texcoord_policy.h"
 template<class T>
 inline int r_ClipPoly(uint32 flags, T **ppVerts, int *pnVerts)
 #elif defined(D3D_CLIPPOLYGON_OUT_OF_LINE)

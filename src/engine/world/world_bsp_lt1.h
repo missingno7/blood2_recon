@@ -8,11 +8,12 @@ struct FastNode_t;
 struct WorldBsp_t;
 struct Leaf_t;
 
-// A point (0x10 bytes; the renderer uses the 4th float).
+// A point and the renderer's visibility stamp (0x10 bytes).
 typedef struct WorldPoint_t
 {
     DVector         m_Vec;              // +0x00
-    float           m_W;                // +0x0c
+    D_WORD          m_FrameCode;        // +0x0c renderer visit stamp
+    D_WORD          m_Unknown0E;
 } WorldPoint;
 
 #define SURF_SOLID      (1<<0)  // (Jupiter de_world.h)

@@ -82,52 +82,7 @@ int g_nCurrentModelTris;
 
 // SDK 0x1150 and 0x2bb0 inline the projection: x and y are projected before z is biased, and the whole vector is
 // copied from a temporary (the template of drawsprite.cpp, as Shogo Mac 0x10d24).
-class TCoord_NoTranslate
-{
-public:
-    template<class V> static void HandleTCoords(V *) {}
-};
-template<class V, class TC>
-inline void r_ProjectWithBias2(V *dest, DVector *source, float bias, TC *coords)
-{
-    float w, z;
-    DVector v;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.x = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[0][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[0][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[0][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[0][3]);
-    v.y = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[1][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[1][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[1][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[1][3]);
-    z = source->z + bias;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.z = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[2][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[2][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[2][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[2][3]);
-    dest->rhw = w;
-    VEC_COPY(dest->m_Vec, v);
-    TC::HandleTCoords(dest);
-}
-
-template<class V>
-void r_ProjectWithBias(V *dest, DVector *source, float bias)
-{
-    r_ProjectWithBias2(dest, source, bias, (TCoord_NoTranslate*)NULL);
-}
+#include "r_project_bias.h"
 
 #else
 // The retail clipper templates; the projection template and its wrapper have Shogo Mac names.
@@ -159,30 +114,7 @@ typedef uint8 OursModelClassification;
 #else
 typedef int OursModelClassification;
 #endif
-inline OursModelClassification r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *pV1, DVector *pV2, DVector *pV3)
-{
-	int added;
-
-	if(clipMask & 1)
-		TEST_TRICLIP(NEARTEST, 1|4|8|16|32|2)
-
-	if(clipMask & 4)
-		TEST_TRICLIP(LEFTTEST, 4|8|16|32|2)
-
-	if(clipMask & 8)
-		TEST_TRICLIP(TOPTEST, 8|16|32|2)
-
-	if(clipMask & 16)
-		TEST_TRICLIP(RIGHTTEST, 16|32|2)
-
-	if(clipMask & 32)
-		TEST_TRICLIP(BOTTOMTEST, 32|2)
-
-	if(clipMask & 2)
-		TEST_TRICLIP(FARTEST, 2)
-
-	return 0;
-}
+#include "r_triangle_clip.h"
 
 // OURS: facing test of a camera-space triangle (x/z, y/z winding). The locals belong to the function and both sites
 // share them.
@@ -798,8 +730,7 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 }
 
 #ifndef D3D_SDK242
-// B2 0x50f0 (Shogo Mac name). The same body as the plain function in d3d_clip.cpp. Its place before
-// r_DrawTheModelTris gives the instance order of the image.
+// B2 0x50f0 (Shogo Mac name). Its position before r_DrawTheModelTris preserves the order of the instances.
 template<class T, class TC>
 void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords)
 {
@@ -959,7 +890,6 @@ inline void ours_ModelShadowProject_08520(DVector *, TLVertex *, float);
 // B2 0x8610: tests a triangle against the planes of `active` in the order near, left, top, right, bottom, far.
 // Returns 1 when it is outside one plane, 2 when it crosses one (*clipPlanes: the planes still to clip), else 0.
 
-inline OursModelClassification r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
 
 static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, uint32 alphaDiffuse)
 {
@@ -1129,7 +1059,6 @@ inline void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float
     dest->m_Vec.z = (source->x*m->m[2][0] + source->y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
-#include "r_triangle_clip.h"
 
 // OURS: the same projection from a transformed vertex; the body below expands it three times.
 static inline void ours_ShadowNoClipProject(TLVertex *source, TLVertex *dest, float bias)

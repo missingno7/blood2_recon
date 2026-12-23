@@ -4,8 +4,13 @@
 #include "r_tl_vertex.h"
 #include "ours_lt1_view_params.h"
 
-// Transform into camera space before clipping. Projection follows clipping.
+// Transform into camera space before clipping. The retail D3D copy is at 0x3b010.
+#ifdef RENDERER_SOFT
+template<class V>
+inline void r_TransformPoint(V *pVert, ViewParams_t *pParams)
+#else
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
+#endif
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;

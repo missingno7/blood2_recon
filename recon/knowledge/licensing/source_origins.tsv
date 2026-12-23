@@ -61,7 +61,7 @@ src/engine/client/cmoveabstract.h	project	GPL-2.0-or-later		0	7	20
 src/engine/client/cobject_wave.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/cobject.cpp	0	8	54
 src/engine/client/cutil_clientmgr_lt1.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/demo/DemoMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/demomgr.cpp	6	12	59
-src/engine/client/demo/clientmgr_lt1.h	adapted	GPL-2.0-or-later		0	22	33
+src/engine/client/demo/clientmgr_lt1.h	adapted	GPL-2.0-or-later		0	19	32
 src/engine/client/pingreason.h	project	GPL-2.0-or-later		0	0	0
 src/engine/client/predict.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/predict.cpp	2	35	40
 src/engine/client/predict.h	jupiter	GPL-2.0-or-later	runtime/client/src/predict.h	0	60	60
@@ -133,9 +133,9 @@ src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
 src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	21	17
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_construct.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
-src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	10	8
+src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	8
 src/engine/models/model_ops.h	project	GPL-2.0-or-later		0	0	0
-src/engine/models/model_views_lt1.h	project	GPL-2.0-or-later		2	4	2
+src/engine/models/model_views_lt1.h	project	GPL-2.0-or-later		2	4	3
 src/engine/modules/bindmgr.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/bindmgr.cpp	0	63	67
 src/engine/modules/bindmgr.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/modules/classbind.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/classbind.cpp	0	79	58
@@ -163,8 +163,8 @@ src/engine/networking/ratetracker.cpp	jupiter	GPL-2.0-or-later	runtime/shared/sr
 src/engine/networking/ratetracker.h	jupiter	GPL-2.0-or-later	runtime/shared/src/ratetracker.h	0	100	100
 src/engine/networking/refobj.h	avp2-reconstructed	GPL-2.0-or-later	include/packet.h	4	48	7
 src/engine/networking/tcpdriver.cpp	adapted	GPL-2.0-or-later		1	16	42
-src/engine/objects/de_objects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_nodes.cpp	3	10	18
-src/engine/objects/de_objects_lt1.h	avp2-reconstructed	GPL-2.0-or-later		2	24	22
+src/engine/objects/de_objects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_nodes.cpp	3	11	19
+src/engine/objects/de_objects_lt1.h	avp2-reconstructed	GPL-2.0-or-later		2	25	24
 src/engine/objects/dobject_lt1.h	project	GPL-2.0-or-later		14	22	14
 src/engine/objects/game_serialize.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/game_serialize.cpp	1	26	60
 src/engine/objects/interlink.cpp	jupiter	GPL-2.0-or-later	src/server/interlink.cpp	6	80	96
@@ -270,7 +270,7 @@ src/engine/server/servermgr_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/se
 src/engine/server/slmessagehelper.cpp	project	GPL-2.0-or-later		0	10	14
 src/engine/world/FullIntersectLine.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/fullintersectline.cpp	1	21	27
 src/engine/world/de_bsp_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_world.h	0	33	33
-src/engine/world/de_mainworld.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_mainworld.cpp	1	8	30
+src/engine/world/de_mainworld.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_mainworld.cpp	1	8	31
 src/engine/world/de_world.h	project	GPL-2.0-or-later		0	0	0
 src/engine/world/de_world_lt1.h	avp2-reconstructed	GPL-2.0-or-later	include/de_mainworld.h	3	11	11
 src/engine/world/full_intersect_line.h	project	GPL-2.0-or-later		0	0	0
@@ -383,7 +383,7 @@ src/renderer/common/common_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dr
 src/renderer/common/common_init.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/common_init.cpp	1	17	20
 src/renderer/common/common_stuff.cpp	adapted	GPL-2.0-or-later		1	5	5
 src/renderer/common/drawobjects.cpp	jupiter	GPL-2.0-or-later	runtime/render_a/src/sys/d3d/drawobjects.cpp	0	19	14
-src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		1	7	8
+src/renderer/common/drawsprite.cpp	project	GPL-2.0-or-later		2	7	9
 src/renderer/common/lt1_fog_lookup.h	project	GPL-2.0-or-later		0	0	18
 src/renderer/common/lt1_light_grid.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/lt1_light_grid_sample.h	adapted	GPL-2.0-or-later		0	0	82
@@ -411,16 +411,20 @@ src/renderer/common/r_object_queues.h	project	GPL-2.0-or-later		0	0	10
 src/renderer/common/r_object_transform.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_object_types.h	jupiter	GPL-2.0-or-later		0	67	56
 src/renderer/common/r_particle_draw.h	project	GPL-2.0-or-later		0	2	5
+src/renderer/common/r_project_bias.h	project	GPL-2.0-or-later		0	4	0
+src/renderer/common/r_project_points.h	project	GPL-2.0-or-later		0	20	0
 src/renderer/common/r_projection.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_quaternion.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_quaternion_body.h	adapted	GPL-2.0-or-later		0	96	88
 src/renderer/common/r_scene.h	adapted	GPL-2.0-or-later		8	48	40
 src/renderer/common/r_shared_texture.h	project	GPL-2.0-or-later		0	0	8
 src/renderer/common/r_slots.h	adapted	GPL-2.0-or-later		0	12	22
+src/renderer/common/r_sphere_clip.h	project	GPL-2.0-or-later		12	12	25
 src/renderer/common/r_sprite_color.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_sprite_mip.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/r_sprite_transform.h	adapted	GPL-2.0-or-later		0	0	33
+src/renderer/common/r_sprite_transform.h	adapted	GPL-2.0-or-later		0	0	50
 src/renderer/common/r_strupper.h	adapted	GPL-2.0-or-later		0	0	67
+src/renderer/common/r_texcoord_policy.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_texture_data.h	adapted	GPL-2.0-or-later		0	23	32
 src/renderer/common/r_triangle_clip.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/r_uv_pair.h	project	GPL-2.0-or-later		0	0	0
@@ -435,16 +439,18 @@ src/renderer/common/vertextcoord.h	jupiter	GPL-2.0-or-later		0	100	0
 src/renderer/common/visit_pvs.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/common/visit_pvs.h	project	GPL-2.0-or-later		4	4	4
 src/renderer/common/w_get_light_val.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/common/world_visibility.cpp	project	GPL-2.0-or-later		1	8	8
+src/renderer/common/world_visibility.cpp	project	GPL-2.0-or-later		0	8	7
+src/renderer/d3d/d3d_cached_lightmap.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_cached_texture.h	project	GPL-2.0-or-later		0	4	4
 src/renderer/d3d/d3d_clip.cpp	jupiter	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_clip_api.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_clip_planes.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_clip_state.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_clipper.h	project	GPL-2.0-or-later		2	15	22
+src/renderer/d3d/d3d_clipper.h	project	GPL-2.0-or-later		2	15	23
 src/renderer/d3d/d3d_device.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_device_enumeration.cpp	project	GPL-2.0-or-later		0	9	19
 src/renderer/d3d/d3d_device_node.h	adapted	GPL-2.0-or-later		25	50	0
+src/renderer/d3d/d3d_disable_texture.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_draw.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_draw.cpp	0	2	5
 src/renderer/d3d/d3d_drawqueues.cpp	project	GPL-2.0-or-later		13	23	20
 src/renderer/d3d/d3d_dynamic_lightmap.cpp	project	GPL-2.0-or-later		1	1	1
@@ -455,47 +461,48 @@ src/renderer/d3d/d3d_lightmap_pages.cpp	project	GPL-2.0-or-later		0	5	5
 src/renderer/d3d/d3d_lightmap_vertex.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_line_clipper.h	project	GPL-2.0-or-later		0	0	12
 src/renderer/d3d/d3d_line_systems.cpp	project	GPL-2.0-or-later		0	8	10
-src/renderer/d3d/d3d_model_backend.cpp	project	GPL-2.0-or-later		0	5	5
+src/renderer/d3d/d3d_model_backend.cpp	project	GPL-2.0-or-later		0	7	6
 src/renderer/d3d/d3d_model_core.cpp	project	GPL-2.0-or-later		0	0	1
 src/renderer/d3d/d3d_model_pose.cpp	project	GPL-2.0-or-later		2	3	2
 src/renderer/d3d/d3d_model_quat.cpp	adapted	GPL-2.0-or-later		89	89	0
 src/renderer/d3d/d3d_model_shadow_geometry.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_optimizedsurface.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_optimizedsurface.cpp	0	20	37
 src/renderer/d3d/d3d_panning_sky.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_particle_driver.cpp	project	GPL-2.0-or-later		0	1	9
-src/renderer/d3d/d3d_particles.cpp	project	GPL-2.0-or-later		6	12	12
+src/renderer/d3d/d3d_particle_driver.cpp	project	GPL-2.0-or-later		0	1	12
+src/renderer/d3d/d3d_particles.cpp	project	GPL-2.0-or-later		5	12	10
 src/renderer/d3d/d3d_poly_vertices.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_polygon_queue.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/d3d_polygrid_queues.cpp	project	GPL-2.0-or-later		3	10	8
+src/renderer/d3d/d3d_polygrid_queues.cpp	project	GPL-2.0-or-later		4	11	9
 src/renderer/d3d/d3d_quat_convert.cpp	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	0	0	0
 src/renderer/d3d/d3d_render_context.h	project	GPL-2.0-or-later		0	0	6
 src/renderer/d3d/d3d_render_states.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_sky.cpp	project	GPL-2.0-or-later		0	5	3
-src/renderer/d3d/d3d_sky_objects.cpp	project	GPL-2.0-or-later		1	3	8
+src/renderer/d3d/d3d_sky_objects.cpp	project	GPL-2.0-or-later		1	3	10
 src/renderer/d3d/d3d_surface.cpp	avp2-reconstructed	GPL-2.0-or-later	src/d3dren/sys/d3d/d3d_surface.cpp	0	30	51
 src/renderer/d3d/d3d_texture.cpp	project	GPL-2.0-or-later		2	7	7
 src/renderer/d3d/d3d_texture.h	project	GPL-2.0-or-later		0	0	9
 src/renderer/d3d/d3d_texture_format_storage.cpp	project	GPL-2.0-or-later		0	0	11
 src/renderer/d3d/d3d_texture_poly_queue.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_texture_types.h	adapted	GPL-2.0-or-later		0	24	31
-src/renderer/d3d/d3d_transform_vertex.h	project	GPL-2.0-or-later		0	0	0
+src/renderer/d3d/d3d_transform_vertex.h	project	GPL-2.0-or-later		0	12	0
 src/renderer/d3d/d3d_vertex_buffer.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_world_clip_polygon.h	project	GPL-2.0-or-later		0	0	12
-src/renderer/d3d/d3d_world_dispatch.cpp	project	GPL-2.0-or-later		0	0	12
+src/renderer/d3d/d3d_world_dispatch.cpp	project	GPL-2.0-or-later		0	0	14
 src/renderer/d3d/d3d_world_draw_mode.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_world_light_add.cpp	project	GPL-2.0-or-later		0	0	11
 src/renderer/d3d/d3d_world_material.cpp	project	GPL-2.0-or-later		0	1	0
 src/renderer/d3d/d3d_world_visibility_storage.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/d3d_worldmodel_queues.cpp	project	GPL-2.0-or-later		0	1	5
-src/renderer/d3d/d3d_worldpoly_singlepass.cpp	project	GPL-2.0-or-later		0	1	3
+src/renderer/d3d/d3d_worldpoly_singlepass.cpp	project	GPL-2.0-or-later		0	0	2
 src/renderer/d3d/d3d_worldpoly_verts.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/drawgouraudpoly.cpp	project	GPL-2.0-or-later		0	0	6
+src/renderer/d3d/drawgouraudpoly.cpp	project	GPL-2.0-or-later		0	0	4
 src/renderer/d3d/drawmodel.cpp	project	GPL-2.0-or-later		0	1	2
 src/renderer/d3d/drawpanningskypoly.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/d3d/dwordcopy.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/d3d/intersect_line.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/d3d/lm_dualpass.cpp	project	GPL-2.0-or-later		0	1	6
+src/renderer/d3d/lm_dualpass.cpp	project	GPL-2.0-or-later		0	2	5
 src/renderer/d3d/ours_d3d_texture_queue.h	adapted	GPL-2.0-or-later		0	11	33
-src/renderer/d3d/r_full_setup.h	project	GPL-2.0-or-later		0	5	7
+src/renderer/d3d/r_full_setup.h	project	GPL-2.0-or-later		0	3	9
 src/renderer/d3d/r_tl_vertex.h	jupiter	GPL-2.0-or-later		0	73	0
 src/renderer/software/soft_addpoly.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_device.cpp	project	GPL-2.0-or-later		2	10	22
@@ -512,7 +519,7 @@ src/renderer/software/soft_gradients_perspective.cpp	project	GPL-2.0-or-later		3
 src/renderer/software/soft_light.cpp	project	GPL-2.0-or-later		0	0	11
 src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_model.h	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_model_tris.cpp	project	GPL-2.0-or-later		0	1	0
+src/renderer/software/soft_model_tris.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_nodes.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_objectqueues.cpp	project	GPL-2.0-or-later		3	6	5
 src/renderer/software/soft_particle_batch.h	project	GPL-2.0-or-later		0	1	1

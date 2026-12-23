@@ -24,9 +24,17 @@ void model_GetNodeTransform(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAn
 
 // ModelNode and AnimNode, as the pose functions see them.
 struct ModelNodeOpsView {
- char m_Unknown00[0x2e]; unsigned char m_Flags, m_Unknown2f;
- ModelNodeOpsView *m_pChildren; unsigned long m_nChildren;
- unsigned char HasFlag(unsigned char flag) const { return m_Flags & flag; }
+    char *m_pName;
+    DVector m_MinBounds, m_MaxBounds;
+    BYTE ours_unknown1c[4];
+    WORD *m_pDeformVerts;
+    unsigned long m_nDeformVerts;
+    BYTE ours_unknown28[4];
+    WORD m_NodeIndex;
+    BYTE m_Flags, m_Unknown2f;
+    ModelNodeOpsView *m_pChildren;
+    unsigned long m_nChildren;
+    unsigned char HasFlag(unsigned char flag) const { return m_Flags & flag; }
 };
 struct NodeKeyFrame_t { float m_Translation[3]; float m_Quaternion[4]; };
 struct AnimNode_t {

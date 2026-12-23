@@ -31,7 +31,9 @@ RTextureNode *r_InternalSetTexture(SharedTexture *pShared);
 RTexture_t *r_InternalSetTexture(SharedTexture *pShared, unsigned long stage, unsigned long flags);
 #endif
 
+#ifdef D3D_SDK242
 int d3d_BindWorldTexture(SharedTexture *pTexture, int stage);
+#endif
 int r_SetupLitLightmap(WorldPoly_t *pPoly);
 void d3d_DisableTexture();
 void d3d_FreeAllTextures(); // d3d.ren 2.1 RVA 0x21a50.

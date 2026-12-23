@@ -67,27 +67,7 @@ void r_ParticlePreFrame()
 #endif
 
 #ifndef SOFT_SDK242
-// The shared sphere clip test, expanded inline in r_ProcessParticles (this unit emits no copy: the
-// image's out-of-line copy at B2 0x2a1c0 and its constant belong to the polygrid unit, d3d_polygrid_queues.cpp).
-inline int r_GetSphereClipMask(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
-{
-	int i;
-	float dot;
-	DPlane *pPlane;
-
-	*pFlags = ALL_CLIP_FLAGS;
-	pPlane = pPlanes;
-	for(i=0; i < 6; i++)
-	{
-		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-		if(dot < -fRadius)
-			return 0;
-		else if(dot > fRadius)
-			*pFlags &= ~(1 << i);
-		++pPlane;
-	}
-	return 1;
-}
+#include "r_sphere_clip.h"
 
 void r_ProcessParticles(DObject *pObject)
 {

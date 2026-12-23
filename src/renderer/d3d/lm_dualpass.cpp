@@ -52,31 +52,23 @@ typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams_t,m_FullTran
 #include "d3d_poly_vertices.h"
 #endif
 
-// The camera transform and the screen projection of a clipped vertex. Inline here (c840 expands both); the kept
-// out-of-line copies are d3d.ren 0x3b010 and 0xaaf0, which these bodies reproduce.
+#ifdef D3D_SDK242
 inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 {
     DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
     float x, y;
-#ifndef D3D_SDK242
-    float z;
-#endif
 
     x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
     y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
     // Shogo Mac r_TransformPoint at 0x15c04c..54 stores Z before X and Y.
-#ifdef D3D_SDK242
     pSrc->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-#else
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-#endif
     pSrc->x = x;
     pSrc->y = y;
-#ifndef D3D_SDK242
-    pSrc->z = z;
-#endif
 }
+#else
+#include "d3d_transform_vertex.h"
+#endif
 
 #include "lt1_project_vertex.h"
 
@@ -91,24 +83,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
 // B2 0xc6c0. The SDK expands the cached page bind in both fallback paths.
 // SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
-inline int r_SetLightmap(WorldPoly_t *pPoly)
-{
-    LMPage_t *pPage = pPoly->m_pLightmapPage;
-
-    if(!pPage)
-        return 0;
-    if((RTexture_t *)pPage == g_CurTex[g_LightmapTextureStage])
-        return 1;
-
-    if(pPage->m_FrameCode != g_CurFrameCode)
-    {
-        g_pStruct->m_SceneMemory[1] += pPage->m_MemoryUse;
-        pPage->m_FrameCode = g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
-    g_CurTex[g_LightmapTextureStage] = (RTexture_t *)pPage;
-    return 1;
-}
+#include "d3d_cached_lightmap.h"
 
 #ifdef D3D_SDK242
 // c740: the lightmap pass vertices (position, frame light colour, lightmap UVs). RHW and specular are not written.
@@ -193,8 +168,7 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPol
     }
 }
 
-// c840 (out-of-line copy): camera-transform, clip and project the polygon, or put it through the full matrix when
-// no clip planes are set. OURS: every caller passes 0 as the fourth argument and the copy does not read it.
+// The retail out-of-line copy of r_FullSetupPoly3 is at 0xc840.
 #endif
 #ifdef D3D_SDK242
 // Mac 0x15bbd8 and 0x15bc88 call the translate policy on both paths.
@@ -204,10 +178,8 @@ struct TCoord_Translate
 {
     template<class V> static void HandleTCoords(V *v) { v->TranslateTCoords(); }
 };
-struct TCoord_NoTranslate
-{
-    template<class V> static void HandleTCoords(V *) {}
-};
+#include "r_texcoord_policy.h"
+
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_Translate *)
 {
     TLVertex *pVert;
@@ -247,46 +219,15 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
 }
 
 #else
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, int unused)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformPoint(pVert, pParams);
-        ++pVert;
-    }
-
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_ProjectPoint2(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
+#include "r_full_setup.h"
 
 #endif
 #ifdef D3D_SDK242
 #define D3D_CLIPPER_SDK_TEMPLATES
 #endif
+#ifdef D3D_SDK242
 #include "d3d_clipper.h"
+#endif
 
 // ca40 / cae0: the dynamic lightmap UVs of placed vertices. Both callers pass stage 0, which -Qip propagates into
 // the bodies (absolute g_TMul[0] operands). Native has two identical copies with their own constant
@@ -366,16 +307,7 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut
 // Copies count dwords (Shogo Mac DWordCopy). Written as asm because the image has `repne movsd` (f2 a5) here and in the
 // panning sky (0xaac0), with the operands staged as for an __asm block, while ICL's own block copies are `rep movsd`.
 // Strongly supported, not proven source.
-inline void DWordCopy(void *pDest, void *pSrc, uint32 count)
-{
-    __asm
-    {
-        mov ecx, count
-        mov edi, pDest
-        mov esi, pSrc
-        repne movsd
-    }
-}
+#include "dwordcopy.h"
 
 void r_DrawLMDualPass(WorldPoly_t *pPoly)
 {

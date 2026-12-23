@@ -62,62 +62,12 @@ void r_QueueGouraudPoly(WorldPoly_t *poly)
 #include "lt1_project_vertex.h"
 #else
 #include "d3d_poly_vertices.h"
-// OURS: descriptive declaration of the distinct 32-byte Gouraud-light helper at B2 RVA 0x9000.
+// The 32-byte Gouraud-light vertex helper is at B2 RVA 0x9000.
 #include "d3d_gouraud_light_api.h"
 #include "r_clip_transform.h"
 #include "r_projection.h"
 #endif
-// The world-poly transform/clip/project helper of the dual-pass unit (lm_dualpass.cpp), inlined here.
-#ifdef D3D_SDK242
-static inline int r_ClipWorldPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-#else
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-#endif
-class TCoord_NoTranslate;
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformPoint(pVert, pParams);
-        ++pVert;
-    }
-
-#ifdef D3D_SDK242
-    if(!r_ClipWorldPoly(g_ClipMask, ppVertices, pnVertices))
-#else
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-#endif
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_ProjectPoint2(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
-
-#ifdef D3D_SDK242
-#include "d3d_world_clip_polygon.h"
-#else
-#include "d3d_clipper.h"
-#endif
+#include "r_full_setup.h"
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
 void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)

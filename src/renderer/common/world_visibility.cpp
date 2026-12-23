@@ -156,29 +156,7 @@ void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
     }
 }
 
-// Frustum normals face inward: retain intersecting planes, reject only an outside sphere.
-// Use the world-space plane block rather than the sky-tagging plane block.
-// BINARY_DECOMPILED: shared sphere-clip source form, with the plane-array argument
-// supported by r_GetSphereClipMask in the reconstructed setupmodel/particle units.
-// VEC_DOT is released AppHeaders source.
-static inline int r_GetSphereClipMask(DVector *pPos, float radius, DPlane *pPlanes, uint32 *pFlags)
-{
-    int i;
-    float dot;
-    DPlane *pPlane;
-    *pFlags = 0x3f;
-    pPlane = pPlanes;
-    for(i=0; i < 6; i++)
-    {
-        dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-        if(dot < -radius)
-            return 0;
-        else if(dot > radius)
-            *pFlags &= ~(1 << i);
-        ++pPlane;
-    }
-    return 1;
-}
+#include "r_sphere_clip.h"
 
 #ifdef RENDERER_SOFT
 // BINARY_DECOMPILED: software leaf callback; native request pointers prove retail0x24840 / SDK0x21090.

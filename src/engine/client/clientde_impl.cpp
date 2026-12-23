@@ -392,7 +392,8 @@ struct LightTable_t
 struct Surface						// (A) name: the internal surface behind SurfaceData
 {
 	DVector		O, P, Q;
-	DVector		m_LMVecs[3];
+	DVector		m_LightmapP, m_LightmapQ;
+	DVector		m_Unknown3C;
 	SharedTexture	*m_pTexture;
 	DPlane		*m_pPlane;
 	DDWORD		m_Flags;			// +0x50 SURF_ [ci_SetPolyHideStatus]
@@ -417,12 +418,16 @@ struct WorldPoly					// (A) name
 	DVector		m_Center;
 	float		m_Radius;
 	Surface		*m_pSurface;		// +0x10
-	DBYTE		m_Unknown14[0x20 - 0x14];
+	DDWORD		m_Unknown14;
+	void		*m_pLightLinks;
+	DDWORD		m_Unknown1C;
 	DVector		m_LMVec;
-	DBYTE		m_Unknown2C[0x34 - 0x2c];
+	void		*m_pLightmapPage;
+	DBYTE		m_LMX, m_LMY, m_LMWidth, m_LMHeight;
 	DBYTE		*m_pLightmap;
 	D_WORD		m_iNextPoly;	// +0x38
-	DBYTE		m_Unknown3A[0x40 - 0x3a];
+	D_WORD		m_FrameCode;
+	DDWORD	m_LightmapProcessed;
 	D_WORD		m_nVertices;		// +0x40
 	D_WORD		m_nExtraVertices;
 	SPolyVertex	m_Vertices[3];		// +0x44

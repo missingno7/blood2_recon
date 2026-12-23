@@ -205,21 +205,36 @@ struct WorldPortal_t
 
 struct SIWorldBsp
 {
-    BYTE        m_Unk_00[0x10];
+    DDWORD      m_MemoryUse;        // +0x00
+    DDWORD      m_ClientDataPos;    // +0x04
+    DPlane      *m_Planes;          // +0x08
+    DDWORD      m_nPlanes;          // +0x0c
     Node_t      *m_Nodes;          // +0x10
     DDWORD      m_nNodes;          // +0x14
-    BYTE        m_Unk_18[0x44 - 0x18];
+    FastNode_t  *m_FastNodes;       // +0x18
+    DDWORD      m_nFastNodes;       // +0x1c
+    void        *m_Surfaces;        // +0x20 Surface_t
+    DDWORD      m_nSurfaces;        // +0x24
+    void        *m_LeafLists;       // +0x28 LeafList_t
+    DDWORD      m_nLeafLists;       // +0x2c
+    void        *m_Leafs;           // +0x30 Leaf_t
+    DDWORD      m_nLeafs;           // +0x34
+    void        **m_LeafPolies;     // +0x38 WorldPoly_t
+    DDWORD      m_nLeafPolies;      // +0x3c
+    DDWORD      m_LeafListDataSize; // +0x40
     Node_t      *m_RootNode;        // +0x44
     FastNode_t  *m_FastRoot;        // +0x48
 };
 
 struct SIMainWorld
 {
-    DDWORD      m_Unk_00;
+    void        *m_pSurfaceEffects; // +0x00 SurfaceEffectInst_t
     SIWorldBsp  *m_pWorldBsp;       // +0x04
-    BYTE        m_Unk_08[0x2c - 8];
+    BYTE        m_FogTable[0x2c - 8]; // +0x08 FogTable_t
     LightTable  m_LightTable;       // +0x2c
-    BYTE        m_Unk_74[0xa0 - 0x74];
+    DVector     m_ExtentsMin, m_ExtentsMax, m_ExtentsDiffInv; // +0x74
+    BOOL        m_bLoaded;         // +0x98
+    DStream     *m_pWorldStream;   // +0x9c
     WorldData   **m_WorldModels;    // +0xa0
     DDWORD      m_nWorldModels;     // +0xa4
 };
@@ -242,7 +257,7 @@ struct SIWorldData
 struct SIModelInstance
 {
     DObject     m_Object;
-    BYTE        m_Unk_128[4];
+    void        *m_pSkin;            // +0x128
     BYTE        m_TrkUnk_00[0x14];  // +0x12c AnimTracker
     Model       *m_pModel;          // +0x140
     BYTE        m_TrkUnk_18[4];

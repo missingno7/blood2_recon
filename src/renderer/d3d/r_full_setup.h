@@ -5,20 +5,7 @@
 #include "d3d_clipper.h"
 #undef R_CLIPPOLY_TEMPLATE
 
-template<class V>
-inline void r_TransformPoint(V *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
-
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
+#include "d3d_transform_vertex.h"
 
 // The 2.1 callers share the 0x12a30 projection with other render paths.
 #include "lt1_project_vertex.h"
@@ -70,13 +57,13 @@ inline int r_FullSetupPoly2(V **ppVertices, int *pnVertices, ViewParams_t *pPara
 }
 
 #else
-// The world-poly transform/clip/project helper of the dual-pass unit (lm_dualpass.cpp), inlined here.
+// Transform, clip and project a plain world polygon. The retail dual-pass copy is at 0xc840.
 #ifdef D3D_SDK242
 #include "d3d_world_clip_polygon.h"
 #else
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 #endif
-class TCoord_NoTranslate;
+#include "r_texcoord_policy.h"
 inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
 {
     TLVertex *pVert;

@@ -334,9 +334,9 @@ class SyntaxControls(SyntaxFixture):
             with self.assertRaisesRegex(gate.Review, 'replacement of asm'):
                 search.prepare_candidate(self.root, {}, scope, patch_path, True)
 
-    def test_migrated_records_bind_one_optimize_island_and_seven_asm_blocks(self):
+    def test_migrated_records_bind_one_optimize_island_and_six_asm_blocks(self):
         records = gate.load_register(A.ROOT / gate.REGISTER)
-        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 7 + ['declspec', 'optimize-island'] + ['optimize-unit'] * 2)
+        self.assertEqual(sorted(c.kind for _, c in records), ['asm'] * 6 + ['declspec', 'optimize-island'] + ['optimize-unit'] * 2)
         for (_, item), row in records.items():
             with self.subTest(owner=item.owner, path=row['path']):
                 before = (A.ROOT / row['path']).read_bytes().decode('latin-1')

@@ -34,6 +34,7 @@ extern void r_InitSkyPanInfo();
 #endif
 
 #ifdef D3D_SDK242
+// OURS: the SDK bind that also accepts the lightmap stage.
 int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 {
     RTextureNode *node=shared->m_pRenderData;
@@ -67,51 +68,8 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
 #endif
 
 #ifndef D3D_SDK242
-// B2 0x3da30. Its two stage binds expand the world-texture bind that the cached and panning passes also
-// expand (lm_dualpass.cpp, drawpanningskypoly.cpp); B2's out-of-line d3d_BindWorldTexture (0xae40) is
-// its own file, d3d_bind_world_texture.cpp. Helper and local names are OURS.
-inline RTexture_t *r_FindStageTexture(RTexture_t *pList, int stage)
-{
-    RTexture_t *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(BYTE)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture_t *tex)
-{
-    g_CurTex[tex->m_Stage]=tex;
-    if (tex->m_FrameCode!=g_CurFrameCode) {
-        dl_Remove(&tex->m_Link); dl_Insert(g_Textures.m_pPrev,&tex->m_Link);
-        g_pStruct->m_SceneMemory[0]+=tex->m_MemoryUse;
-        tex->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(tex->m_Stage,tex->m_pD3DTexture);
-    float uScale=tex->m_UScale, vScale=tex->m_VScale;
-    float *pUVScale=g_TMul[tex->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *shared, int stage)
-{
-    RTexture_t *tex, *head=shared->m_pRenderData;
-    if (head && (tex=r_FindStageTexture(head,stage))) {
-        if (g_CurTex[stage]==tex) return 1;
-    } else {
-        tex=shared->m_pRenderData;
-        if (tex) {
-            RTexture_t *added=r_InternalSetTexture(shared,stage,1);
-            if (!added) return 0;
-            added->m_pNext=tex->m_pNext; tex->m_pNext=added; tex=added;
-        } else {
-            tex=r_InternalSetTexture(shared,stage,0);
-            if (!tex) return 0;
-        }
-    }
-    r_SetCurrentTexture(tex);
-    return 1;
-}
+#include "d3d_cached_texture.h"
+
 // OURS: native compares the panning list's address with -1 after the SURF_PANNINGSKY test, so the
 // destination list is selected first (-1 meaning "draw now"). Each loop takes the list address in its
 // initialiser, ahead of the loop's entry test.
@@ -195,7 +153,7 @@ void r_DrawLMPolies()
     }
     if (panning) {
         if (g_pPanningSkyInfo && g_pPanningSkyInfo->m_pCloudMap)
-            r_BindCachedTexture(g_pPanningSkyInfo->m_pCloudMap,g_LightmapTextureStage);
+            r_SetTexture(g_pPanningSkyInfo->m_pCloudMap,g_LightmapTextureStage);
         r_InitSkyPanInfo();
         r_DrawPolyList(panning, r_DrawSPMTPanningSkyPoly);
     }
@@ -208,7 +166,7 @@ void r_DrawLMPolies()
             if (q->m_pPolies) {
                 SharedTexture *texture=q->m_pPolies->m_pPoly->m_pSurface->m_pTexture;
                 if (texture) {
-                    r_BindCachedTexture(texture,g_NormalTextureStage);
+                    r_SetTexture(texture,g_NormalTextureStage);
                     r_DrawPolyList(q->m_pPolies, r_DrawSPMTFullbrite);
                 }
             }

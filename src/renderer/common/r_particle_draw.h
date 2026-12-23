@@ -28,8 +28,8 @@ static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode,
         r_DrawParticleBatch(pSystem, pParticle, nRest, pMat, nMode, fRadius);
 }
 
-// B2 d3d.ren 0x0aef0. Binds the system texture (the texture-inset UVs), or unbinds the stage (the d3d_DisableTexture
-// body, inline here as in the other draw units) and zeroes them; draws the particles lit by the frame light scale;
+// B2 d3d.ren 0x0aef0. Sets the system texture and inset UVs, or unbinds the stage and zeroes the UVs.
+// Draws the particles lit by the frame light scale.
 // with flag 2 also projects them along world Y onto the polygon plane found up to 200 units below the system and
 // draws that shadow in mode 2 (radius 1, black). The texture pointer is held in a local (native reads it once).
 #ifdef RENDERER_SOFT
@@ -56,11 +56,7 @@ void r_DrawParticleSystem(DObject *objectTag)
     DMatrix mFull;
 
     pSharedTexture = pSystem->m_pCurTexture;
-#ifdef D3D_SDK242
-    if (pSharedTexture && r_BindSpriteTexture(pSharedTexture))
-#else
-    if (pSharedTexture && d3d_BindWorldTexture(pSharedTexture, g_NormalTextureStage))
-#endif
+    if (pSharedTexture && r_SetTexture(pSharedTexture, g_NormalTextureStage))
     {
 #ifdef D3D_SDK242
         g_ParticleLeft = g_NormalTextureUScale * 2.0f;

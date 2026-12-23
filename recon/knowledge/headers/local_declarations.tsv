@@ -65,7 +65,6 @@ engine	CClientMgr::ForwardCommandChanges	src/engine/client/demo/clientmgr_lt1.h	
 engine	CClientMgr::ForwardMessagesToScript	src/engine/client/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::ForwardMessagesToScript	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::GetPacket	src/engine/client/clientmgr_lt1.h	not tested	0	
-engine	CClientMgr::GetPacket	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Init	src/engine/client/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::Init	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
 engine	CClientMgr::InitConsole	src/engine/client/clientmgr_lt1.h	not tested	0	

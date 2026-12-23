@@ -713,7 +713,7 @@ void CServerMgr::PreUpdateObjects()
 	{
 		for(i=0; i < m_ClassMgr.m_nClassDatas; i++)
 		{
-			m_ClassMgr.m_ClassDatas[i].m_nTicks = 0;
+			m_ClassMgr.m_ClassDatas[i].m_nTicksThisUpdate = 0;
 		m_ClassMgr.m_ClassDatas[i].m_nUpdated = 0;
 		m_ClassMgr.m_ClassDatas[i].m_nTotal = 0;
 		}
@@ -749,7 +749,7 @@ void CServerMgr::PreUpdateObjects()
 		pClassData = (CClassData*)pObj->sd->m_pClass->m_pInternal[m_ClassMgr.m_ClassIndex];
 			cnt_StartCounter(&cnt);
 			FullObjectUpdate(this, pObj);
-			pClassData->m_nTicks += cnt_EndCounter(&cnt);
+			pClassData->m_nTicksThisUpdate += cnt_EndCounter(&cnt);
 		pClassData->m_nUpdated++;
 	}
 		else
@@ -774,12 +774,12 @@ void CServerMgr::PreUpdateObjects()
 		dsi_PrintToConsole("-------- Class Ticks --------");
 		for(i=0; i < m_ClassMgr.m_nClassDatas; i++)
 		{
-			if(m_ClassMgr.m_ClassDatas[i].m_nTicks)
+			if(m_ClassMgr.m_ClassDatas[i].m_nTicksThisUpdate)
 		{
 			pClassData = &m_ClassMgr.m_ClassDatas[i];
 				dsi_PrintToConsole("Class '%s' (%d updated / %d total): %d ticks", pClassData->m_pClass->m_ClassName,
-					pClassData->m_nUpdated, pClassData->m_nTotal, pClassData->m_nTicks);
-				nTotalTicks += pClassData->m_nTicks;
+					pClassData->m_nUpdated, pClassData->m_nTotal, pClassData->m_nTicksThisUpdate);
+				nTotalTicks += pClassData->m_nTicksThisUpdate;
 				nTotalUpdated += pClassData->m_nUpdated;
 				}
 			}

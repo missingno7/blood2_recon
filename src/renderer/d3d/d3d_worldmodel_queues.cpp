@@ -52,27 +52,15 @@ void d3d_ProcessWorldModel(DObject *pObject)
 typedef char OursAssert_Full[(offsetof(ViewParams_t,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams_t,m_Pos)==0x3b4)?1:-1];
 
-// SDK texture data is embedded in the node below, as in the panning-sky unit.
-
 typedef char NodeSizeCheck[(sizeof(Node_t)==0x34)?1:-1];
 typedef char WorldPolyVerticesCheck[(offsetof(WorldPoly_t,m_Vertices)==0x44)?1:-1];
 typedef char SPolyVertexSizeCheck[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 
-#ifdef D3D_SDK242
 #include "d3d_cached_texture.h"
 
-inline void r_UnbindSDKTexture()
-{
-    if(g_CurTex[g_NormalTextureStage])
-    {
-        g_pD3DDevice->SetTexture(0, 0);
-        g_CurTex[g_NormalTextureStage] = 0;
-    }
-}
-#define d3d_BindWorldTexture(pShared, stage)	r_SetTexture(pShared, stage)
-#define d3d_DisableTexture	r_UnbindSDKTexture
-#else
+#ifdef D3D_SDK242
+#include "d3d_disable_texture.h"
 #endif
 #include "r_clip_transform.h"
 #include "d3d_world_draw_mode.h"
@@ -81,19 +69,7 @@ inline void r_UnbindSDKTexture()
 // The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree; the SDK image
 // calls the clippers.
 #ifdef D3D_SDK242
-inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
-{
-    DMatrix *pMat = &pParams->m_mView;
-    DVector *pSrc = &pVert->m_Vec;
-    float x, y, z;
-
-    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-    pSrc->x = x;
-    pSrc->y = y;
-    pSrc->z = z;
-}
+#include "d3d_transform_vertex.h"
 #include "lt1_project_vertex.h"
 #endif
 // Shared external inline functions of the world units (see the headers).
@@ -138,27 +114,9 @@ inline int r_ClipWorldModelPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 // OURS name. This SDK path always sets all six flags before transforming
 // the vertices. The two outputs remain addressable through projection.
 inline int r_SetupClippedWMPoly(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams)
-#else
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
-class TCoord_NoTranslate;
-inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams, TCoord_NoTranslate *)
-#endif
 {
     TLVertex *pVert;
     int i;
-
-#ifndef D3D_SDK242
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-#endif
 
     pVert = *ppVertices;
     for(i=*pnVertices; i; --i)
@@ -167,11 +125,7 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
         ++pVert;
     }
 
-#ifdef D3D_SDK242
     if(!r_ClipWorldModelPoly(g_ClipMask, ppVertices, pnVertices))
-#else
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-#endif
         return 0;
 
     pVert = *ppVertices;
@@ -182,8 +136,8 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
     }
     return 1;
 }
-#ifndef D3D_SDK242
-#include "d3d_clipper.h"
+#else
+#include "r_full_setup.h"
 #endif
 
 // r_DrawWMPoly: one translucent world-model polygon: copy, light, clip, project, draw. It must stay a separate inline
@@ -236,14 +190,18 @@ inline void r_DrawWMPoly(WorldPoly_t *pPoly)
     {
         if(pPoly->m_pSurface->m_pTexture)
         {
-            if(!d3d_BindWorldTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
+            if(!r_SetTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
             {
                 r_ReallyDrawFlatPoly(pPoly);
                 return;
             }
         }
         else
+#ifdef D3D_SDK242
+            r_DisableTexture();
+#else
             d3d_DisableTexture();
+#endif
 
         pCur = pVertices;
         i = nVertices;

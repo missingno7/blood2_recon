@@ -409,7 +409,7 @@
      "r_GetSpriteColor": "0x2e4c0",
      "d3d_DrawSprites": "0x30630",
      "r_DrawSprite": "0x307b0",
-     "d3d_BindWorldTexture": "0xae40",
+     "?r_SetTexture@@YAHPAUSharedTexture@@K@Z": "0xae40",
      "d3d_SpritePreFrame": "0x30580",
      "d3d_ProcessSprite": "0x305b0",
      "MatVMul": "0x2e460",

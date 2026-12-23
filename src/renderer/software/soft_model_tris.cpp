@@ -35,47 +35,7 @@ enum { TRI_INSIDE = 0, TRI_CLIPPED = 2 };
 
 #define TRI_FACING() (vec1.y * vec2.x - vec1.x * vec2.y)
 
-template<class V, class TC>
-inline void r_ProjectWithBias2(V *dest, DVector *source, float bias, TC *coords)
-{
-    float w, z;
-    DVector v;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.x = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[0][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[0][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[0][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[0][3]);
-    v.y = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[1][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[1][1] +
-        source->z * g_ViewParams.m_DeviceTimesProjection.m[1][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[1][3]);
-    z = source->z + bias;
-    w = 1.0f / (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[3][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[3][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[3][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[3][3]);
-    v.z = w * (
-        source->x * g_ViewParams.m_DeviceTimesProjection.m[2][0] +
-        source->y * g_ViewParams.m_DeviceTimesProjection.m[2][1] +
-        z * g_ViewParams.m_DeviceTimesProjection.m[2][2] +
-        g_ViewParams.m_DeviceTimesProjection.m[2][3]);
-    dest->rhw = w;
-    VEC_COPY(dest->m_Vec, v);
-    TC::HandleTCoords(dest);
-}
-
-template<class V>
-inline void r_ProjectWithBias(V *dest, DVector *source, float bias)
-{
-    r_ProjectWithBias2(dest, source, bias, (TCoord_NoTranslate*)NULL);
-}
+#include "r_project_bias.h"
 
 void r_DrawModelTrisBiased(int mode, int flags)
 {
@@ -184,27 +144,7 @@ void r_DrawModelTrisBiased(int mode, int flags)
 }
 
 // Mac 0x1169c calls r_ProjectPoints, then 0x117a4 forwards to the TC specialization.
-template<class V>
-inline void r_ProjectPoint(V *p)
-{
-    r_ProjectPoint2(p, &g_ViewParams);
-}
-
-template<class V, class TC>
-inline void r_ProjectPoints3(V *p, int n, TC *coords)
-{
-    for(; n; --n, ++p)
-    {
-        r_ProjectPoint(p);
-        TC::HandleTCoords(p);
-    }
-}
-
-template<class V>
-inline void r_ProjectPoints(V *p, int n)
-{
-    r_ProjectPoints3(p, n, (TCoord_NoTranslate *)NULL);
-}
+#include "r_project_points.h"
 
 void r_DrawModelTrisClipped(int mode, int flags)
 {

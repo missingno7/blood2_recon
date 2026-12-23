@@ -42,8 +42,8 @@ public:
     StructBank  m_ObjectBank;
     ClassDef    *m_pClass;
     D_WORD      m_ClassID;          // Unique ID for the class.
-    DDWORD      m_nTicks;           // +0x2c (CServerMgr::PreUpdateObjects) ticks this update (OURS: names;
-    DDWORD      m_nUpdated;         // +0x30   AVP2 m_nTicksThisUpdate, m_nUpdated, m_nTotal)
+    DDWORD      m_nTicksThisUpdate; // +0x2c (Jupiter CClassData)
+    DDWORD      m_nUpdated;          // +0x30 (AVP2-Reconstructed CClassData)
     DDWORD      m_nTotal;           // +0x34
     DObject     *m_pStaticObject;   // Static object for this class, if any.
 };

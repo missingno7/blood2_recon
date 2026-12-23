@@ -342,25 +342,17 @@ struct WorldDataTransformView
 	DLink       m_Link;                // +0x08 in MainWorld_t::m_WorldModelList
 };
 
-struct WorldModelTransformView
-{
-	DObject     m_Object;               // +0x000..+0x127
-	WorldDataTransformView *m_pWorldData; // +0x128
-	DMatrix     m_Transform;            // +0x12c
-	DMatrix     m_BackTransform;        // +0x16c
-};
-
-typedef char WorldModelTransformView_size[(sizeof(WorldModelTransformView) == 0x1ac) ? 1 : -1];
+typedef char WorldModelInstance_size[(sizeof(WorldModelInstance_t) == 0x1ac) ? 1 : -1];
 
 void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 {
-	WorldModelTransformView *pInstance;
+	WorldDataTransformView *pWorldData;
 	DVector *pWorldTranslation;
 	DVector pos;
 	DMatrix mBack, mForward, mRotation, mTemp;
 
-	pInstance = (WorldModelTransformView *)pWorldModel;
-	pWorldTranslation = &pInstance->m_pWorldData->m_pOriginalBsp->m_WorldTranslation;
+	pWorldData = (WorldDataTransformView *)pWorldModel->m_pWorldData;
+	pWorldTranslation = &pWorldData->m_pOriginalBsp->m_WorldTranslation;
 
 	VEC_SUB(pos, pWorldModel->m_Object.m_Pos, *pWorldTranslation);
 
@@ -382,7 +374,7 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	// Transform order = tBack, Rotate, tForward
 	// So multiply matrices as tForward*Rotate*tBack
 	MatMul(&mTemp, &mForward, &mRotation);
-	MatMul(&pInstance->m_Transform, &mTemp, &mBack);
+	MatMul(&pWorldModel->m_Transform, &mTemp, &mBack);
 
 	// Inverse: negate the translations, transpose the rotation, multiply in reverse order.
 	mForward.m[0][3] = -mForward.m[0][3];
@@ -393,7 +385,7 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	mBack.m[2][3] = -mBack.m[2][3];
 	MatTranspose3x3(&mRotation);
 	MatMul(&mTemp, &mBack, &mRotation);
-	MatMul(&pInstance->m_BackTransform, &mTemp, &mForward);
+	MatMul(&pWorldModel->m_BackTransform, &mTemp, &mForward);
 }
 
 // Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.
