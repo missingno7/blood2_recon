@@ -86,10 +86,7 @@ typedef struct RenderContextInit_t
 MainWorld *g_pServerWorld;
 extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (Shogo Linux name)
 
-// Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
-extern DDWORD g_Ticks_ServerUpdate;				// Client.exe 0x48f6e0
-extern DDWORD g_Ticks_NetUpdate;			// Client.exe 0x48f6c8
-extern DDWORD g_Ticks_ClientShell;				// Client.exe 0x48f6f0
+#include "client_ticks.h"
 
 // Other TUs.
 void		cm_OnExitServer(CClientMgr *pClientMgr, CClientShell *pShell);							// 0xf9f0 (S)

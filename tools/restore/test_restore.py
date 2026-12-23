@@ -76,5 +76,19 @@ class StringText(unittest.TestCase):
         self.assertNotEqual(self.read('$SG100', b'CF_COLORINFO'), self.read('$SG100', b'CF_RENDERINFO'))
 
 
+class NewUnits(unittest.TestCase):
+    """A unit that the edit adds has no accepted rows, so its open functions and its link position are told here."""
+    def test_open_functions_and_link_position(self):
+        job = lambda name: ('engine', {}, dict(source='src/%s.cpp' % name), 'Client.exe')
+        changed = [('Client.exe', 'src/a.cpp', 'good', 'EXACT_MATCH'), ('Client.exe', 'src/a.cpp', 'copy', 'UNPROVEN'),
+                   ('Server.dll', 'src/a.cpp', 'other', 'UNPROVEN'), ('Client.exe', 'src/old.cpp', 'f', 'UNPROVEN')]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'scripts/link').mkdir(parents=True)
+            (Path(d) / 'scripts/link/Client.exe.order').write_text('# order\nA.obj # 0x1000\n')
+            out = R.new_units([job('a'), job('b')], changed, d)
+        self.assertEqual([l for l in out if 'NOT EXACT' in l], ['  NOT EXACT copy UNPROVEN'])
+        self.assertEqual([l for l in out if 'NO LINK' in l], ['  NO LINK POSITION: add b.obj to scripts/link/Client.exe.order'])
+
+
 if __name__ == '__main__':
     unittest.main()

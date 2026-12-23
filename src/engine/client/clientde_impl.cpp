@@ -1,9 +1,9 @@
 // Reconstructed source, not original Monolith source.
-// ClientDE function table, client physics and common interfaces, and tick counters.
+// ClientDE function table, client physics and common interfaces.
 // Shogo Mac tracebacks name the original file clientde_impl.cpp.
 // Based on AVP2-Reconstructed src/client/clientde_impl.cpp and src/sound/soundmgr.cpp.
-// Jupiter clientde_impl.cpp and client_ticks.cpp also supply names.
-// CI world views, g_Ticks_Lighting and renderer member global names are OURS.
+// Jupiter clientde_impl.cpp also supplies names.
+// CI world views and renderer member global names are OURS.
 
 #define __NETMGR_DRIVER_CALLS__   // Exposes the client session-list and driver API.
 // OURS: include order and GetLMessage call sites.
@@ -20,6 +20,12 @@
 #include "soundmgr.h"
 #include "quat_lt1.h"
 #include "cpp_client_de.h"
+#include "client_interface.h"
+#include "client_filemgr.h"
+#include "conparse.h"
+#include "render.h"
+#include "motion.h"
+#include "clientmgr_utils.h"
 #include "concommand.h"
 #include "stringmgr.h"
 #include "file_ref.h"
@@ -45,113 +51,9 @@ BOOL	vid_UpdateVideo();									// Client.exe 0x1d970 (name ours)
 DRESULT	cm_AddSurfaceEffect(CClientMgr *pClientMgr, SurfaceEffectDesc *pDesc);	// Client.exe 0x1d20 (A) name (C_Util.cpp)
 void	con_PrintString(DDWORD color, int filterLevel, char *pMsg);		// Client.exe 0x16bb0 (A) name
 void	c_CommandHandler(char *pCommand);								// Client.exe 0x17c90 (A) name
-void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// Client.exe 0x26b0 (A,S) name
-void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
-void	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
 void	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
-#include "conparse.h"
 void	cis_Init(ClientDE *pClientDE);			// Client.exe 0xb7e0 (clientde_impl_sys)
 void	cis_Term();								// Client.exe 0xdab0 (clientde_impl_sys)
-
-// ------------------------------------------------------------------------ //
-// Client.exe 0x49c0-0x4c3c contains ci_IntersectSegment and the tick counters.
-// Jupiter puts the counters in client_ticks.cpp.
-// ------------------------------------------------------------------------ //
-
-BOOL		i_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo,
-				struct WorldBsp_t *pWorldBsp, int bServer);		// FullIntersectLine.cpp, Client.exe 0x240fc (S: int bServer; returns int)
-
-DBOOL ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)
-{
-	if(g_pClientMgr && g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld &&
-		g_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp)
-	{
-		return i_IntersectSegment(pQuery, pInfo, g_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, DFALSE);
-	}
-
-	return DFALSE;
-}
-
-
-// The client tick counters (Jupiter client_ticks.cpp names; OURS: g_Ticks_Lighting).
-DDWORD	g_Ticks_NetUpdate = 0;
-DDWORD	g_Ticks_Render_WorldModels = 0;
-DDWORD	g_Ticks_Render_Models = 0;
-DDWORD	g_Ticks_Total = 0;
-DDWORD	g_Ticks_Sound = 0;
-DDWORD	g_Ticks_Lighting = 0;
-DDWORD	g_Ticks_ServerUpdate = 0;
-DDWORD	g_Ticks_Render_ParticleSystems = 0;
-DDWORD	g_Ticks_Render_Sprites = 0;
-DDWORD	g_Ticks_Render = 0;
-DDWORD	g_Ticks_ClientShell = 0;
-DDWORD	g_Ticks_Render_Objects = 0;
-
-extern int		g_ShowTickCounts;		// Client.exe 0x902c0 (J) name (console variable)
-extern DDWORD	g_MoveObjectTicks;		// MoveObject.cpp (A)
-extern DDWORD	g_nMoveObjectCalls;		// MoveObject.cpp (A)
-extern DDWORD	g_IntersectTicks;		// (A) names, as ServerMgr.cpp
-extern DDWORD	g_nIntersectCalls;
-extern float g_IntersectLength;
-void		con_WhitePrintf(char *pMsg, ...);	// Client.exe 0x16d00 (S)
-DDWORD		cnt_NumTicksPerSecond();			// Client.exe 0x17cb0 (J) name (counter.cpp: QueryPerformanceFrequency)
-
-void ctik_ResetCounters()
-{
-	g_Ticks_Total = 0;
-	g_Ticks_ServerUpdate = 0UL;
-	g_Ticks_ClientShell = 0;
-	g_Ticks_NetUpdate = 0;
-	g_Ticks_Render = 0;
-	g_Ticks_Render_Objects = 0UL;
-	g_Ticks_Render_ParticleSystems = 0UL;
-	g_Ticks_Render_Sprites = 0UL;
-	g_Ticks_Render_WorldModels = 0UL;
-	g_Ticks_Render_Models = 0UL;
-	g_Ticks_Lighting = 0;
-	g_Ticks_Sound = 0;
-}
-
-#define TICK_PERCENT(ticks)		((ticks) * 100 / g_Ticks_Total)		// OURS: macro name
-
-void ctik_ShowTickStatus()
-{
-	if(g_ShowTickCounts <= 0)
-		return;
-
-	con_WhitePrintf("--------- Tick Counts (percent / ticks) (%lu ticks per second) ----------", cnt_NumTicksPerSecond());
-	con_WhitePrintf("- Render: (%d%% / %lu)  Net: (%d%% / %lu)",
-		TICK_PERCENT(g_Ticks_Render), g_Ticks_Render, TICK_PERCENT(g_Ticks_NetUpdate), g_Ticks_NetUpdate);
-	con_WhitePrintf("- Client Shell: (%d%% / %lu)  Server: (%d%% / %lu)",
-		TICK_PERCENT(g_Ticks_ClientShell), g_Ticks_ClientShell, TICK_PERCENT(g_Ticks_ServerUpdate), g_Ticks_ServerUpdate);
-	con_WhitePrintf("- Sound: %d%%, %lu ticks  Object Render: (%d%% / %lu)",
-		TICK_PERCENT(g_Ticks_Sound), g_Ticks_Sound, TICK_PERCENT(g_Ticks_Render_Objects), g_Ticks_Render_Objects);
-
-	if(g_ShowTickCounts > 2)
-	{
-		con_WhitePrintf("- Model Render: (%d%% / %lu)  Sprite Render: (%d%% / %lu)",
-			TICK_PERCENT(g_Ticks_Render_Models), g_Ticks_Render_Models, TICK_PERCENT(g_Ticks_Render_Sprites), g_Ticks_Render_Sprites);
-		con_WhitePrintf("- Particle Render: (%d%% / %lu)  WorldModel Render: (%d%% / %lu)",
-			TICK_PERCENT(g_Ticks_Render_ParticleSystems), g_Ticks_Render_ParticleSystems,
-			TICK_PERCENT(g_Ticks_Render_WorldModels), g_Ticks_Render_WorldModels);
-	}
-
-	if(g_ShowTickCounts > 3)
-	{
-		con_WhitePrintf("- Lighting: (%d%% / %lu)", TICK_PERCENT(g_Ticks_Lighting), g_Ticks_Lighting);
-	}
-
-	if(g_ShowTickCounts > 4)
-{
-		con_WhitePrintf("- MoveObject: (%d%% / %lu) (%d calls)",
-			TICK_PERCENT(g_MoveObjectTicks), g_MoveObjectTicks, g_nMoveObjectCalls);
-		con_WhitePrintf("- Intersect: ticks=%d, calls=%d, avg. length=%.2f",
-			g_IntersectTicks, g_nIntersectCalls, g_IntersectLength / (float)g_nIntersectCalls);
-	}
-
-		con_WhitePrintf("");
-	}
-
 
 // ------------------------------------------------------------------------ //
 // Client.exe 0x4c40-0x6e00. Shogo symbols name LTClientDE and its helpers.
@@ -259,9 +161,7 @@ struct LMessageInfo
 #define MSGINFO(pMsg)	((LMessageInfo*)((LMessageImpl*)(pMsg))->m_MsgInfo)
 
 int			ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);		// Client.exe 0x28980 (S)
-BOOL		CalcMotion(MotionInfo *pInfo);								// 0x38c20 (S)
 void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
-#include "client_filemgr.h"
 DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
 
@@ -1663,8 +1563,6 @@ void ci_Shutdown()
 }
 
 
-// The camera uses r_GetRenderStruct twice in Shogo Mac at 0x94fd8 and 0x94fe0.
-#include "render.h"
 extern int		g_CV_ForceClear;						// 0x90284 (A) name
 
 #define DRAWMODE_NORMAL		1		// (A)

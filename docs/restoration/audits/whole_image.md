@@ -37,22 +37,42 @@ Run `python -B scripts/imageproof.py --build ima.dll` with `BLOOD2_ORACLE_ROOT` 
 
 ## Result in the main repository
 
-2026-12-23, after the restored file division of the engine, the restored unused data and the shared `intersect_line.cpp` and model types:
-all six programs were linked again in the main repository and compared from fresh build receipts. The new division put about 22,000
-bytes of Client.exe and 12,700 bytes of Server.dll at their original addresses. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
+2026-12-24, after the original function order of the server files, the quaternion header in every unit that had it, and the split of
+two client files: all six programs were linked again in the main repository and compared from fresh build receipts. Every program has the level FUNCTION_STRICT. Bytes of the original by class, and the unexplained bytes of our file:
 
 | Program | proven | one reference | derived | displaced | different | unexplained | unexplained in ours |
 |---|---|---|---|---|---|---|---|
-| Client.exe | 416,257 | 1,044 | 9,913 | 126,449 | 436 | 68,641 | 65,700 |
-| Server.dll | 240,496 | 12 | 21,125 | 77,789 | 104 | 690 | 132 |
-| d3d.ren | 126,106 | 8 | 23,160 | 228,365 | 100 | 917 | 126 |
-| soft.ren | 136,547 | 408 | 20,203 | 260,200 | 104 | 1,034 | 178 |
+| Client.exe | 448,284 | 1,044 | 10,129 | 94,670 | 436 | 68,177 | 65,569 |
+| Server.dll | 242,739 | 12 | 21,189 | 75,802 | 96 | 378 | 115 |
+| d3d.ren | 188,846 | 8 | 23,176 | 165,708 | 100 | 818 | 158 |
+| soft.ren | 338,139 | 8 | 20,227 | 59,288 | 100 | 734 | 170 |
 | softsnd.dll | 90,619 | 4 | 9,694 | 8,293 | 86 | 160 | 169 |
 | ima.dll | 61,232 | 4 | 8,226 | 4 | 68 | 90 | 102 |
 
 The mutation test ran there with five runs of eight places for each program: 240 altered places, all noticed, and in every run at least
 23,979 bytes stayed settled. The open causes are listed in
 findings.tsv.
+
+## File borders and headers seen in the data
+
+`quat_lt1.h` has a static table of three numbers (1, 2, 0). Every unit that includes the header keeps its own copy, also if nothing uses
+it. The compiler writes this table before all string literals of the object. So the copies in the original show two things:
+
+* **Which files include the header.** The copies lie in the order of the objects. Server.dll had copies for `S_Net.cpp`, `ServerMgr.cpp`,
+  `SMoveAbstract.cpp` and `SoundData.cpp`, among others, where ours had none. They have the header again, and the data between now lies at its
+  original address or 16 bytes off.
+* **Where a file ends.** Strings before a table belong to an earlier object. The strings of `ctik_ShowTickStatus` stand before the table of
+  `clientde_impl.cpp`, and the strings of `CClientMgr::SendUpdateUnGuaranteed` before the table of `C_Util.cpp`. Later versions of the engine
+  have these functions in `client_ticks.cpp` and `cnet.cpp`, and so has this source now. `ci_IntersectSegment` stands between
+  `client_filemgr.cpp` and `client_ticks.cpp`, in Shogo's Mac build too, and got its own file under an invented name.
+
+Open: `collision.cpp` and `SoundInstance.cpp` have a table in our programs and none in the original, but without the header some of their
+functions change. Client.exe has two more tables, one after `bdefs.cpp` and one before `SMoveAbstract.cpp`. They belong to
+objects of which no function is in the program, and no source names them.
+
+Two tools came out of this work. `scripts/function_order.py` compares the order of the functions in a file with their addresses in the
+original. `tools/restore/headerfit.py` finds the numbers of extra declarations, or the headers, with which a file is exact. A hit alone is no
+reason for an include; the header needs a witness of its own.
 
 ## Functions the linker dropped
 

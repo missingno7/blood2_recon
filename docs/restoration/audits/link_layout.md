@@ -764,7 +764,7 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 | ima.dll | 189 | 189 | 1 and ImaMgr.lib |
 | softsnd.dll | 258 | 258 | 5, dsndmgr.lib and lith.lib |
 | Server.dll | 426 | 423 | 67, StdLith.lib and rezmgr.lib |
-| Client.exe | 507 | 495 | 101, StdLith.lib and rezmgr.lib |
+| Client.exe | 507 | 498 | 104, StdLith.lib and rezmgr.lib |
 | d3d.ren | 261 | 261 | 41 and StdLith.lib |
 | soft.ren | 276 | 275 | 52 and StdLith.lib |
 
@@ -772,6 +772,9 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 - d3d.ren: our library members are all in the original program or belong to the group that ima.dll pulls in as well. That left at most 41
   first-party objects for the original, and we had 51. The next section joins ten of them. The count is equal now. It proves the number, not
   each border: one wrong join and one missing split would cancel out.
+- Client.exe had 495 until 2026-12-24. The three files that the data of the program showed (`C_Net.cpp`, `client_intersect.cpp`, `client_ticks.cpp`,
+  see [whole_image.md](whole_image.md)) raise it to 498. The data shows two more objects without a name, one after `bdefs.cpp` and one before
+  `SMoveAbstract.cpp`.
 - Server.dll and Client.exe have fewer objects than the original. The rest are files or library members whose code the linker dropped.
 - Client.exe counts 60 marked imports of the Miles library against our 59, with equal import tables: one more Miles function was called
   in code that the linker dropped. No witness names it.

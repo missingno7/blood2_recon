@@ -166,16 +166,7 @@ extern int		g_ScreenHeight;					// Client.exe 0x48779c "ScreenHeight" (A) name
 #include "engine_vars.h"
 extern float	g_FarZ;						// Client.exe 0x487790 "FarZ" (A) name
 
-// Frame profile counters (ctik_ShowTickStatus; OURS: names after AVP2).
-extern DDWORD g_Ticks_Total;					// Client.exe 0x48f6d4
-extern DDWORD g_Ticks_Sound;					// Client.exe 0x48f6d8
-extern DDWORD g_Ticks_Render;					// Client.exe 0x48f6ec
-extern DDWORD g_Ticks_Render_Objects;			// Client.exe 0x48f6f4
-extern DDWORD g_Ticks_Render_Models;			// Client.exe 0x48f6d0
-extern DDWORD g_Ticks_Render_Sprites;			// Client.exe 0x48f6e8
-extern DDWORD g_Ticks_Render_WorldModels;		// Client.exe 0x48f6cc
-extern DDWORD g_Ticks_Render_ParticleSystems;	// Client.exe 0x48f6e4
-extern DDWORD g_Ticks_Lighting;				// Client.exe 0x48f6dc (printed as "Lighting" by ctik_ShowTickStatus; cm_Render times the poly grids with it)
+#include "client_ticks.h"
 
 extern int __argc;
 extern char **__argv;
@@ -186,8 +177,6 @@ void		mw_ResetWatches();													// 0x35eb0 (S)
 void		mw_ShowMemoryWatches();												// 0x35ed0 (S)
 ClientDE*	CreateLTClientDE(CClientMgr *pClientMgr);							// 0x4c40 (S)
 void		ci_Term();															// 0xaf90 (A,S)
-void		ctik_ResetCounters();												// 0x4a00 (S)
-void		ctik_ShowTickStatus();												// 0x4a40 (S)
 void		cf_AddResourceTrees(ClientFileMgr_t *hFileMgr, char **pTreeNames, int nTrees, TreeType *pTypes, int *nLoaded);	// 0x4530 (S)
 ClientFileMgr_t* cf_Init(CClientMgr *pClientMgr);								// 0x4060 (S)
 void		cf_Term(ClientFileMgr_t *hFileMgr);									// 0x4140 (S)

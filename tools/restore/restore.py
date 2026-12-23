@@ -469,6 +469,20 @@ def current_names(against='base'):
     return renames_of([(base_text(f, against), (W / f).read_bytes() if (W / f).exists() else None) for f in changed_files(against)])
 
 
+def new_units(jobs, changed, root=W):
+    """What to know about units that the edit adds: functions without a strict match (no accepted row can report them as lost, but
+    the linker may select their copies), and objects that the recorded link order does not name yet."""
+    out = []
+    for job in jobs:
+        out.append('NEW UNIT ' + job_key(job))
+        out += ['  NOT EXACT %s %s' % (k, status) for mod, source, k, status in changed
+                if (mod, source) == (job[3], job[2]['source']) and status not in STRICT]
+        order, obj = Path(root) / 'scripts' / 'link' / (job[3] + '.order'), suites.object_name(job[2]).lower()
+        if order.is_file() and obj not in {l.partition('#')[0].strip().lower() for l in order.read_text().splitlines()}:
+            out.append('  NO LINK POSITION: add %s to scripts/link/%s.order' % (obj, job[3]))
+    return out
+
+
 def check(args):
     t0 = time.time()
     keys = [a.lower() for a in args if not a.startswith('--')]
@@ -499,8 +513,8 @@ def check(args):
     now = {job_key(j) for j in jobs_of_manifests()}
     for k in sorted(base_keys() - now):
         print('NO LONGER BUILT', k, '(its accepted functions need another owner)')
-    for k in sorted(now - base_keys()):
-        print('NEW UNIT', k)
+    for line in new_units([j for j in jobs_of_manifests() if job_key(j) not in base_keys()], changed):
+        print(line)
     ok = not lost and not failed
     print('RESULT', 'OK' if ok else 'NOT NEUTRAL')
     return ok

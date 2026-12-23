@@ -2851,6 +2851,18 @@
    }
   },
   {
+   "source": "src/engine/client/C_Net.cpp",
+   "original": "cnet.cpp (AVP2-Reconstructed name; between BindMgr and C_Util in Client.exe)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?SendUpdateUnGuaranteed@CClientMgr@@QAEXPAVCNetMgr@@PAVCBaseConn@@PAHH@Z": "0x1600"
+    }
+   }
+  },
+  {
    "source": "src/engine/client/C_Util.cpp",
    "original": "C_Util.cpp (slice; name SIBLING_SYMBOL Mac Shogo)",
    "modules": [
@@ -2891,11 +2903,35 @@
      "?cm_MoveObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@H@Z": "0x26b0",
      "?cm_RotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAUDRotation_t@@@Z": "0x2860",
      "?cm_MoveAndRotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@PAUDRotation_t@@@Z": "0x28c0",
-     "?SendUpdateUnGuaranteed@CClientMgr@@QAEXPAVCNetMgr@@PAVCBaseConn@@PAHH@Z": "0x1600",
      "?cm_UpdateSpriteSurfaces@@YAXPAVCClientMgr@@@Z": "0x1bf0"
     }
    },
    "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file. region-lead-5: real155B keyboard-message forwarding bodyhole recovered in existingCUtil native/Shogo-order slot; correct ClientShellDE OnKeyDown14/OnKeyUp18 ABI and dsi count/get/clear hooks. Genuine method/context declarations reused; parentstrict functions protected. region-lead-6 full25missingbody C_Util recovery3053nativeB, ShogoMac C_Util ownership/nativecallorder and AVP2 cutil/cobject ancestry. TUprivate LT1 views plus real frame-rate method and native movement caller ABI closure; no donorworldtree/multiskin/textureusers behavior. Native cm_MoveObject void/BOOL32 and rotate void, corrected speculative earlier declarations coherently. Candidate remains PRIVATE and REJECTED: first region compile16 exploratory gains but table/constant binding conflicts downgrade3 existing whole-image strict claims; no new bodies published. New function maps are ownership evidence, not source coverage or accepted proof. Current region-lead-7 publication supersedes the historical region-lead-6 PRIVATE_REJECTED candidate: complete25body3053B source promoted by 20261008T042047025695Z-worker-c0502423d933.json, true g_ObjectTypeFns/shared1000 data identity, zero parent strict loss. Historical residue note retained as history, not current source status. engine-converge-1 adds confirmed native541B command/sound update member; native typed callers and AVP2 cnet.cpp ancestry, measured float timer/native packet840 view. Publication requires the unchanged gate."
+  },
+  {
+   "source": "src/engine/client/client_intersect.cpp",
+   "original": "UNKNOWN (own object between client_filemgr and client_ticks; name after s_intersect.cpp)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?ci_IntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x49c0"
+    }
+   }
+  },
+  {
+   "source": "src/engine/client/client_ticks.cpp",
+   "original": "client_ticks.cpp (Jupiter name)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?ctik_ResetCounters@@YAXXZ": "0x4a00",
+     "?ctik_ShowTickStatus@@YAXXZ": "0x4a40"
+    }
+   }
   },
   {
    "source": "src/engine/client/clientde_impl.cpp",
@@ -3099,9 +3135,6 @@
      "?ci_GetModelPlaybackState@@YAKPAVDObject@@@Z": "0xaee0",
      "?ci_GetModelLooping@@YADPAVDObject@@@Z": "0xaf10",
      "?ci_SetModelLooping@@YAXPAVDObject@@D@Z": "0xaf30",
-     "?ci_IntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x49c0",
-     "?ctik_ResetCounters@@YAXXZ": "0x4a00",
-     "?ctik_ShowTickStatus@@YAXXZ": "0x4a40",
      "?ci_GetSound3DProviderLists@@YAKAAPAUSound3DProvider@@D@Z": "0x81c0",
      "?ci_ReleaseSound3DProviderList@@YAXPAUSound3DProvider@@@Z": "0x8250",
      "?ci_InitSound@@YAKPAUInitSoundInfo_t@@@Z": "0x8270",

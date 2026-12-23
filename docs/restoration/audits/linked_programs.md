@@ -56,8 +56,8 @@ Software preserves import membership for 72 entries and D3D for 68. Import order
 
 | Image | Confirmed differences and scope of open rows |
 |---|---|
-| Client.exe | Wrong selected `WriteType<unsigned long>` body and cursor-group metadata. The two individual cursor payloads, hotspots and IDs agree. Two `g_QNext` copies lack a native binding (`quat_lt1.h:31`), as do 333 CRT data units. |
-| Server.dll | Five first-party data names lack a native binding, including two `g_QNext` copies, `g_bUpdateServer`, `g_SSFile` and `g_BaseLeechDef` (`leech.cpp:57`). The 333 remaining unlocated data units are CRT. |
+| Client.exe | Wrong selected `WriteType<unsigned long>` body and cursor-group metadata. The two individual cursor payloads, hotspots and IDs agree. The two copies of the quaternion table that had no binding are explained in whole_image.md; 333 CRT data units still lack one. |
+| Server.dll | Three first-party data names lack a native binding: `g_bUpdateServer`, `g_SSFile` and `g_BaseLeechDef` (`leech.cpp:57`). The 333 remaining unlocated data units are CRT. |
 | d3d.ren | Selected projection and matrix copies above. All 95 console variable names and defaults agree since `DynamicLight` has its original name again. AppHeaders emission arrays and the native identity of `g_OURS_D3DFormatPayloadsByObservedTag` remain open. |
 | soft.ren | Selected projection above. Three additional code differences are in the CRT `__fsopen`, `_fclose` and `__fassign` target checks. Native locations for `NODE_IN`, `NODE_OUT`, AppHeaders emission arrays and 264 CRT data units remain open. |
 | softsnd.dll | No difference. The angle constant that this audit found wrong is corrected (`180.0f / 3.14159f`, `sound.cpp:45`). The 318 unlocated data units are CRT. |

@@ -4,6 +4,7 @@
 // Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
+#include "quat_lt1.h"
 #include "SoundData.h"
 
 

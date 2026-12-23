@@ -85,10 +85,10 @@ the original file, including data, tables, padding and headers, and asks whether
 
 | Original file | Bytes | Proven, derived or placed by one reference | Same content, other address | Explained |
 |---|---:|---:|---:|---:|
-| Client.exe | 622,740 | 427,214 | 126,449 | 88.9% |
-| Server.dll | 340,216 | 261,633 | 77,789 | 99.8% |
-| d3d.ren | 378,656 | 149,274 | 228,365 | 99.7% |
-| soft.ren | 418,496 | 157,158 | 260,200 | 99.7% |
+| Client.exe | 622,740 | 459,457 | 94,670 | 89.0% |
+| Server.dll | 340,216 | 263,940 | 75,802 | 99.9% |
+| d3d.ren | 378,656 | 212,030 | 165,708 | 99.8% |
+| soft.ren | 418,496 | 358,374 | 59,288 | 99.8% |
 | softsnd.dll | 108,856 | 100,317 | 8,293 | 99.8% |
 | ima.dll | 69,624 | 69,462 | 4 | 99.8% |
 

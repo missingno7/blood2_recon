@@ -5,12 +5,15 @@
 animtracker.obj # 0x1000
 bdefs.obj # .data 0x850d0 g_ReturnErrString
 bindmgr.obj # 0x14d0
-c_util.obj # 0x1600
+c_net.obj # 0x1600
+c_util.obj # 0x1970
 classbind.obj # 0x2980
 classmgr.obj # 0x2b90
 client.obj # 0x3130
 client_filemgr.obj # 0x4020
-clientde_impl.obj # 0x49c0
+client_intersect.obj # 0x49c0
+client_ticks.obj # 0x4a00
+clientde_impl.obj # 0x4c40
 clientde_impl_sys.obj # 0xb020
 clientmgr.obj # 0xdf60
 clientshell.obj # 0x10380
