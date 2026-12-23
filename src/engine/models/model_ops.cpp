@@ -1,57 +1,22 @@
-// Model node transforms, string storage, animation cleanup, and command parsing.
-// Original file name unknown. OURS: split between this file and model_load.cpp.
+// Model node lists, transforms, string storage, animation cleanup, and command parsing.
+// The Linux build of Shogo ends model_load.cpp after model_Destroy and has these functions in one file.
+// Its debug build names model_ops.cpp in a later function of that file.
 // Parser and string list follow AVP2-Reconstructed src/model/model.cpp. Reconstructed source, not original Monolith source.
 #include <string.h>
-#include "bdefs.h"
-#include "de_memory.h"
-#include "dstream.h"
-#include "server_de.h"
-#include "impl_common.h"
-// Jupiter model.h includes dynarray.h.
-#include "Dynarray.h"
 #include <stdlib.h>
-
-typedef struct Model_t Model;
-struct ModelAnim_t;
-void model_GetNodeTransform(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
-                            DDWORD frameA, DDWORD frameB, float fraction,
-                            DDWORD nodeIndex, DMatrix *pInstanceMatrix,
-                            DMatrix *pOutputMatrix);
-
-#include "model_views_lt1.h"
-
-// ModelNode and AnimNode, as the pose functions see them.
-struct ModelNodeOpsView {
-    char *m_pName;
-    DVector m_MinBounds, m_MaxBounds;
-    BYTE ours_unknown1c[4];
-    WORD *m_pDeformVerts;
-    unsigned long m_nDeformVerts;
-    BYTE ours_unknown28[4];
-    WORD m_NodeIndex;
-    BYTE m_Flags, m_Unknown2f;
-    ModelNodeOpsView *m_pChildren;
-    unsigned long m_nChildren;
-    unsigned char HasFlag(unsigned char flag) const { return m_Flags & flag; }
-};
-struct NodeKeyFrame_t { float m_Translation[3]; float m_Quaternion[4]; };
-struct AnimNode_t {
- ModelNodeOpsView *m_pNode; void *m_pAnim, *m_pDeformVerts;
- unsigned long m_Unknown0c; DVector m_Scale, m_Translation;
- NodeKeyFrame_t *m_pKeyFrames; AnimNode_t *m_pParent, *m_pChildren;
-};
-typedef char ModelLoadView_size_fc[(sizeof(ModelLoadView)==0xfc)?1:-1];
-typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x74)?1:-1];
-typedef char AnimNode_size_34[(sizeof(AnimNode_t)==0x34)?1:-1];
-typedef char ModelNodeOpsView_size_38[(sizeof(ModelNodeOpsView)==0x38)?1:-1];
+#include "bdefs.h"
+#include "conparse.h"
+#include "struct_bank.h"
+#include "model_lt1.h"
+#include "quat_lt1.h"
 
 // Name from Shogo Linux. Matrix conversion adapted from NOLF. Server.dll 0x14e40.
-// Keep this above quat_lt1.h for the build to match.
+// The Server.dll inline copy follows model_RecurseAndCreateTransforms.
 __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
-	// get the values for matrix calcuation...
+	// Compute the matrix terms.
 	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
 		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
 
@@ -89,51 +54,231 @@ __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
-#include "quat_lt1.h"
+static unsigned long model_CalcNumNodes(ModelNode *node, unsigned long flagsOnly);
+static void model_FillNodeList(Model *owner, ModelNode *node, unsigned long *index);
+static void model_FillDNodeList(Model *owner, ModelNode *node, unsigned long *index);
+static void model_FillAnimNodeList(ModelAnim *owner, AnimNode *node, unsigned long *index);
+static void model_FillAnimDNodeList(ModelAnim *animation, AnimNode *node, unsigned long *index);
 
-// Model functions of model_load.cpp and this file.
-void model_SetDefaultTCoords(Model *pModel);
-void model_BuildFlatNodeList(Model *pModel);
-void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);
-void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
-void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
-void model_BuildTransformList(ModelAnimArrayStorageView *p);
-void model_ParseCommandString(Model *pModel);
-void model_DestroyAnimNode(AnimNode_t *pNode);
-void model_DestroyNode(ModelCleanupView *p);
-ModelAnim_t *model_FindAnim(Model *pModel, char *pName);
-void model_TermAnimationRecord(ModelAnim_t *pRecord);
+static DMatrix *model_RecurseAndCreateTransforms(AnimNode *nodeA, AnimNode *nodeB,
+    DMatrix *pParentMatrix, DMatrix *pOutputMatrices);
 
 // The key frame pair and blend fraction of the pose being built (Shogo Linux file statics).
 // Server 0x4efd8/0x4efe8; Client 0x490e90/0x490ea0.
 static int g_iCreateTransformKeys[2];
 static float g_CreateTransformPercent;
 
+void model_DestroyNode(ModelNode *p)
+{
+    unsigned long i;
+    if (p->m_pDeformVerts) {
+        dfree(p->m_pDeformVerts);
+        p->m_pDeformVerts = 0;
+    }
+    p->m_nDeformVerts = 0;
+    if (p->m_pChildren) {
+        for (i = 0; i < p->NumChildren(); ++i) {
+            model_DestroyNode(&p->m_pChildren[i]);
+        }
+        dfree(p->m_pChildren);
+    }
+}
+
+void model_DestroyAnimNode(AnimNode *p)
+{
+    unsigned long i;
+    if (p->m_pKeyFrames) {
+        dfree(p->m_pKeyFrames);
+        p->m_pKeyFrames = 0;
+    }
+    if (p->m_pDeformVerts) {
+        dfree(p->m_pDeformVerts);
+        p->m_pDeformVerts = 0;
+    }
+    if (p->m_pChildren) {
+        for (i = 0; i < p->m_pNode->m_nChildren; ++i) {
+            model_DestroyAnimNode(&p->m_pChildren[i]);
+        }
+        dfree(p->m_pChildren);
+        p->m_pChildren = 0;
+    }
+}
+
+// Builds the flat node list; m_nNodeDWords is the size in DWORDs of one byte per node.
+void model_BuildFlatNodeList(Model *pModel)
+{
+    unsigned long index, size;
+
+    if (pModel->m_FlatNodeList) {
+        dfree(pModel->m_FlatNodeList);
+        pModel->m_FlatNodeList = 0;
+    }
+    pModel->m_nNodes = model_CalcNumNodes(&pModel->m_RootNode, 0);
+    size = pModel->m_nNodes * 4;
+    pModel->m_FlatNodeList = (ModelNode **)dalloc(size);
+    pModel->m_GeometryMemory += size;
+    index = 0;
+    model_FillNodeList(pModel, &pModel->m_RootNode, &index);
+    pModel->m_nNodeDWords = pModel->m_nNodes >> 2;
+    if (pModel->m_nNodes & 3)
+        ++pModel->m_nNodeDWords;
+}
+
+static unsigned long model_CalcNumNodes(ModelNode *node, unsigned long flagsOnly)
+{
+    unsigned long count;
+    unsigned long i;
+    count = 1;
+    if (flagsOnly && !node->HasFlag(MNODE_DEFORM))
+        count = 0;
+    for (i = 0; i < node->NumChildren(); ++i) {
+        count += model_CalcNumNodes(&node->m_pChildren[i], flagsOnly);
+    }
+    return count;
+}
+
+// Fills the flat node list and numbers the nodes in traversal order.
+static void model_FillNodeList(Model *owner, ModelNode *node, unsigned long *index)
+{
+    unsigned long i;
+    node->m_NodeIndex = (unsigned short)*index;
+    owner->m_FlatNodeList[*index] = node;
+    ++*index;
+
+    for (i = 0; i < node->NumChildren(); ++i) {
+        model_FillNodeList(owner, &node->m_pChildren[i], index);
+    }
+}
+
+void model_BuildDNodeList(Model *owner)
+{
+    unsigned long index, size;
+    if (owner->m_DNodeList) {
+        dfree(owner->m_DNodeList);
+        owner->m_DNodeList = 0;
+    }
+    owner->m_nDNodes = model_CalcNumNodes(&owner->m_RootNode, 1);
+    size = owner->m_nNodes << 2;
+    owner->m_DNodeList = (ModelNode **)dalloc(size);
+    owner->m_GeometryMemory += size;
+    index = 0;
+    model_FillDNodeList(owner, &owner->m_RootNode, &index);
+}
+
+static void model_FillDNodeList(Model *owner, ModelNode *node, unsigned long *index)
+{
+    unsigned long i;
+    if (node->HasFlag(MNODE_DEFORM)) {
+        owner->m_DNodeList[*index] = node;
+        ++*index;
+    }
+    for (i = 0; i < node->NumChildren(); ++i) {
+        model_FillDNodeList(owner, &node->m_pChildren[i], index);
+    }
+}
+
+void model_BuildAnimNodeList(Model *pModel, ModelAnim *pAnim)
+{
+    unsigned long index, size;
+    if (pAnim->m_pNodes) {
+        dfree(pAnim->m_pNodes);
+        pAnim->m_pNodes = 0;
+    }
+    size = pModel->m_nNodes << 2;
+    pAnim->m_pNodes = (AnimNode **)dalloc(size);
+    pModel->m_AnimationMemory += size;
+    index = 0;
+    model_FillAnimNodeList(pAnim, &pAnim->m_RootNode, &index);
+}
+
+// Fills an animation's flat node list, in the order of the model's. Server.dll 0x14a3e; Client.exe 0x37700.
+static void model_FillAnimNodeList(ModelAnim *owner, AnimNode *node, unsigned long *index)
+{
+    unsigned long i;
+    owner->m_pNodes[*index] = node;
+    ++*index;
+    for (i = 0; i < node->m_pNode->m_nChildren; ++i) {
+        model_FillAnimNodeList(owner, &node->m_pChildren[i], index);
+    }
+}
+
+void model_BuildAnimDNodeList(Model *model, ModelAnim *animation)
+{
+    unsigned long index, size;
+    if (animation->m_pDNodes) {
+        dfree(animation->m_pDNodes);
+        animation->m_pDNodes = 0;
+    }
+    size = model->m_nDNodes << 2;
+    animation->m_pDNodes = (AnimNode **)dalloc(size);
+    model->m_AnimationMemory += size;
+    index = 0;
+    model_FillAnimDNodeList(animation, &animation->m_RootNode, &index);
+}
+
+static void model_FillAnimDNodeList(ModelAnim *animation, AnimNode *node, unsigned long *index)
+{
+    unsigned long i;
+    if (node->m_pNode->HasFlag(MNODE_DEFORM)) {
+        animation->m_pDNodes[*index] = node;
+        ++*index;
+    }
+    for (i = 0; i < node->m_pNode->m_nChildren; ++i) {
+        model_FillAnimDNodeList(animation, &node->m_pChildren[i], index);
+    }
+}
+
+void model_BuildTransformList(Model *p)
+{
+    unsigned long size;
+    if (p->m_pTransforms) {
+        dfree(p->m_pTransforms);
+        p->m_pTransforms = 0;
+    }
+    p->m_nTransforms = p->m_nNodes;
+    size = p->m_nNodes << 6;
+    p->m_pTransforms = (DMatrix *)dalloc(size);
+    p->m_AnimationMemory += size;
+}
+
+// Poses the model between two key frames. Client.exe 0x37870 / Server.dll 0x14b68.
+DMatrix *model_CreateTransforms(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
+                              unsigned long frameA, unsigned long frameB,
+                              float fraction, DMatrix *pOutputMatrices)
+{
+    DMatrix identity;
+    Mat_Identity(&identity);
+
+    g_iCreateTransformKeys[0] = frameA;
+    g_iCreateTransformKeys[1] = frameB;
+    g_CreateTransformPercent = fraction;
+
+    return model_RecurseAndCreateTransforms(&pAnimA->m_RootNode, &pAnimB->m_RootNode,
+                                             &identity, pOutputMatrices);
+}
+
 // Builds the matrix of each node in traversal order. Client.exe 0x37940 / Server.dll 0x14baf.
 static DMatrix *model_RecurseAndCreateTransforms(
-    AnimNode_t *nodeA,
-    AnimNode_t *nodeB,
+    AnimNode *nodeA,
+    AnimNode *nodeB,
     DMatrix *pParentMatrix,
     DMatrix *pOutputMatrices)
 {
-// Static names from Shogo Linux and layout from the Shogo debug pose builder.
+    // Shogo Linux puts the child index first and names the statics.
+    unsigned int childIndex;
     DMatrix localMatrix;
     static DMatrix mTemp;                               // Server 0x4f010
-    static NodeKeyFrame_t *pKey1;                  // Server 0x4efe0
-    static NodeKeyFrame_t *pKey2;                  // Server 0x4efc4
+    static NodeKeyFrame_t *pKey1;                       // Server 0x4efe0
+    static NodeKeyFrame_t *pKey2;                       // Server 0x4efc4
     static float quat[4];                               // Server 0x4f000
     static DVector scale;                               // Server 0x4efc8
     static DVector shift;                               // Server 0x4eff0
     DMatrix *pCurrentMatrix;
-    unsigned int childIndex;
 
     pKey1 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
     pKey2 = nodeB->m_pKeyFrames + g_iCreateTransformKeys[1];
 
-    quat_Slerp(quat,
-               pKey1->m_Quaternion,
-               pKey2->m_Quaternion,
-               g_CreateTransformPercent);
+    quat_Slerp(quat, pKey1->m_Quaternion, pKey2->m_Quaternion, g_CreateTransformPercent);
     quat_ConvertToMatrixTransposed(quat, localMatrix.m);
 
     localMatrix.m[0][3] = pKey1->m_Translation[0] +
@@ -143,15 +288,11 @@ static DMatrix *model_RecurseAndCreateTransforms(
     localMatrix.m[2][3] = pKey1->m_Translation[2] +
         (pKey2->m_Translation[2] - pKey1->m_Translation[2]) * g_CreateTransformPercent;
 
-    // parent * interpolated local transform
     pCurrentMatrix = pOutputMatrices;
     MatMul(pOutputMatrices, pParentMatrix, &localMatrix);
     pOutputMatrices++;
 
-    for (childIndex = 0;
-         childIndex < nodeA->m_pNode->m_nChildren;
-         childIndex++)
-    {
+    for (childIndex = 0; childIndex < nodeA->m_pNode->m_nChildren; ++childIndex) {
         pOutputMatrices = model_RecurseAndCreateTransforms(
             &nodeA->m_pChildren[childIndex],
             &nodeB->m_pChildren[childIndex],
@@ -159,22 +300,10 @@ static DMatrix *model_RecurseAndCreateTransforms(
             pOutputMatrices);
     }
 
-    // A deforming node's own scale and translation apply to its matrix only, not to its children's.
-    if (nodeA->m_pNode->HasFlag(MNODE_DEFORM))
-    {
-        scale.x = nodeA->m_Scale.x +
-            (nodeB->m_Scale.x - nodeA->m_Scale.x) * g_CreateTransformPercent;
-        scale.y = nodeA->m_Scale.y +
-            (nodeB->m_Scale.y - nodeA->m_Scale.y) * g_CreateTransformPercent;
-        scale.z = nodeA->m_Scale.z +
-            (nodeB->m_Scale.z - nodeA->m_Scale.z) * g_CreateTransformPercent;
-
-        shift.x = nodeA->m_Translation.x +
-            (nodeB->m_Translation.x - nodeA->m_Translation.x) * g_CreateTransformPercent;
-        shift.y = nodeA->m_Translation.y +
-            (nodeB->m_Translation.y - nodeA->m_Translation.y) * g_CreateTransformPercent;
-        shift.z = nodeA->m_Translation.z +
-            (nodeB->m_Translation.z - nodeA->m_Translation.z) * g_CreateTransformPercent;
+    // The children inherit the pose before deformation.
+    if (nodeA->m_pNode->HasFlag(MNODE_DEFORM)) {
+        VEC_LERP(scale, nodeA->m_Scale, nodeB->m_Scale, g_CreateTransformPercent);
+        VEC_LERP(shift, nodeA->m_Translation, nodeB->m_Translation, g_CreateTransformPercent);
 
         MAT_SET(localMatrix,
             scale.x, 0.0f, 0.0f, shift.x,
@@ -189,105 +318,41 @@ static DMatrix *model_RecurseAndCreateTransforms(
     return pOutputMatrices;
 }
 
-// Poses the whole model between two key frames; pModel is not used. Client.exe 0x37870.
-DMatrix *model_CreateTransforms(Model *pModel, ModelAnim_t *pAnimA, ModelAnim_t *pAnimB,
-                              unsigned long frameA, unsigned long frameB,
-                              float fraction, DMatrix *pOutputMatrices)
-{
-    DMatrix identity;
-    Mat_Identity(&identity);
-
-    g_iCreateTransformKeys[0] = frameA;
-    g_iCreateTransformKeys[1] = frameB;
-    g_CreateTransformPercent = fraction;
-
-    return model_RecurseAndCreateTransforms(
-        (AnimNode_t *)((ModelLoadAnimationView *)pAnimA)->m_RootNode,
-        (AnimNode_t *)((ModelLoadAnimationView *)pAnimB)->m_RootNode,
-        &identity, pOutputMatrices);
-}
-
-typedef ModelAnim_t ModelAnim;
 // The transform of one node, built by walking up its parents. Client.exe 0x382f0 / Server.dll 0x14f57.
-struct NodeTransformFrame
-{
-    float m_Translation[3];
-    float m_Quaternion[4];
-};
-
-struct NodeTransformAnimNode
-{
-    void *m_pNode;
-    void *m_pAnim, *m_pDeformVerts;
-    unsigned long m_Unknown0c;
-    DVector m_Scale, m_Translation;                  // OURS: as in AnimNode_t.
-    NodeTransformFrame *m_pKeyFrames;
-    NodeTransformAnimNode *m_pParent;
-    unsigned char m_pChildren[4];
-};
-
-struct NodeTransformAnimTable
-{
-    unsigned char m_Unknown00[0x3c];
-    NodeTransformAnimNode **m_pNodes;
-    // Jupiter TransformMaker indexes the current and previous animations with GetAnimNode.
-    NodeTransformAnimNode *GetAnimNode(unsigned long i) const { return m_pNodes[i]; }
-};
-
-struct NodeTransformModelNode
-{
-    unsigned char m_Unknown00[0x2e];
-    unsigned char m_Flags;
-};
-
-
-// pModel is not used.
 void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             DDWORD frameA, DDWORD frameB, float fraction,
                             DDWORD nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-// Pose calculation follows Shogo debug 0x31556. Static names from Shogo Linux.
-    static NodeTransformFrame *pKey1;
-    static NodeTransformFrame *pKey2;
-    static float quat[4];
+    // Locals follow Shogo debug 0x31556. Static names from Shogo Linux.
     DMatrix local;
-    NodeTransformModelNode *pModelNode;
-    NodeTransformAnimNode *nodeA;
-    NodeTransformAnimNode *nodeB;
-    DMatrix accumulated;
-    DMatrix composed;
+    AnimNode *nodeA, *nodeB;
+    DMatrix accumulated, composed;
+    static NodeKeyFrame_t *pKey1, *pKey2;
+    static float quat[4];
 
     g_iCreateTransformKeys[0] = frameA;
     g_iCreateTransformKeys[1] = frameB;
     g_CreateTransformPercent = fraction;
 
-    nodeA = ((NodeTransformAnimTable *)pAnimA)->GetAnimNode(nodeIndex);
-    nodeB = ((NodeTransformAnimTable *)pAnimB)->GetAnimNode(nodeIndex);
+    nodeA = pAnimA->m_pNodes[nodeIndex];
+    nodeB = pAnimB->m_pNodes[nodeIndex];
 
-    pModelNode = (NodeTransformModelNode *)nodeA->m_pNode;
-    if (pModelNode->m_Flags & MNODE_DEFORM)
-    {
+    if (nodeA->m_pNode->HasFlag(MNODE_DEFORM)) {
         MAT_SET(accumulated,
             nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->m_Translation.x,
             0.0f, nodeB->m_Scale.y, 0.0f, nodeB->m_Translation.y,
             0.0f, 0.0f, nodeB->m_Scale.z, nodeB->m_Translation.z,
             0.0f, 0.0f, 0.0f, 1.0f);
-    }
-    else
-    {
+    } else {
         Mat_Identity(&accumulated);
     }
 
-    while (nodeA && nodeB)
-    {
-        if ((((NodeTransformModelNode *)nodeA->m_pNode)->m_Flags & MNODE_DEFORM) && nodeA != nodeB)
-        {
+    for (; nodeA && nodeB; nodeA = nodeA->m_pParent, nodeB = nodeB->m_pParent) {
+        if (nodeA->m_pNode->HasFlag(MNODE_DEFORM) && nodeA != nodeB) {
             pKey2 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey1 = pKey2;
-        }
-        else
-        {
+        } else {
             pKey1 = nodeA->m_pKeyFrames + g_iCreateTransformKeys[0];
             pKey2 = nodeB->m_pKeyFrames + g_iCreateTransformKeys[1];
         }
@@ -303,9 +368,6 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
         MatMul(&composed, &local, &accumulated);
         MAT_COPY(accumulated, composed);
-
-        nodeA = nodeA->m_pParent;
-        nodeB = nodeB->m_pParent;
     }
 
     MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
@@ -314,56 +376,53 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 // Shogo name: model_AddToStringList(Model *, char *).
 char *model_AddToStringList(Model *pModel, char *pString)
 {
-    ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
-    ModelString_t *pCur;
+    ModelString *pCur;
     unsigned long size, nameLen;
-    ModelString_t *pNew;
+    ModelString *pNew;
 
-    for (pCur = pOwner->m_StringList; pCur; pCur = pCur->m_pNext) {
+    for (pCur = pModel->m_StringList; pCur; pCur = pCur->m_pNext) {
         if (strcmp(pCur->m_String, pString) == 0)
             return pCur->m_String;
     }
 
     nameLen = strlen(pString) + 1;
-    size = sizeof(ModelString_t) - 1 + nameLen;
-    pNew = (ModelString_t *)dalloc(size);
-    pOwner->m_AnimationMemory += size;
-    pNew->m_pNext = pOwner->m_StringList;
-    pOwner->m_StringList = pNew;
+    size = sizeof(ModelString) - 1 + nameLen;
+    pNew = (ModelString *)dalloc(size);
+    pModel->m_AnimationMemory += size;
+    pNew->m_pNext = pModel->m_StringList;
+    pModel->m_StringList = pNew;
     strcpy(pNew->m_String, pString);
     return pNew->m_String;
 }
 
 // Finds an animation by name, ignoring case (Shogo has a third argument here).
-ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
+ModelAnim *model_FindAnim(Model *pModel, char *pName)
 {
-    ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
     unsigned long i;
 
-    for (i = 0; i < pModelView->m_nAnims; ++i) {
-        if (stricmp(pModelView->m_Anims[i].m_pName, pName) == 0)
-            return (ModelAnim_t *)&pModelView->m_Anims[i];
+    for (i = 0; i < pModel->m_nAnims; ++i) {
+        if (stricmp(pModel->m_Anims[i].m_pName, pName) == 0)
+            return &pModel->m_Anims[i];
     }
     return 0;
 }
 
-// Frees what an animation owns (Shogo: ModelAnim::Term; this name is ours).
-void model_TermAnimationRecord(ModelAnim_t *pRecord)
+// Frees the animation data. Shogo ModelAnim::Term. Name OURS.
+void model_TermAnimationRecord(ModelAnim *pRecord)
 {
-    ModelLoadAnimationView *pView = (ModelLoadAnimationView *)pRecord;
-    if (pView->m_KeyFrames) {
-        dfree(pView->m_KeyFrames);
-        pView->m_KeyFrames = 0;
+    if (pRecord->m_KeyFrames) {
+        dfree(pRecord->m_KeyFrames);
+        pRecord->m_KeyFrames = 0;
     }
-    if (pView->m_pDNodes) {
-        dfree(pView->m_pDNodes);
-        pView->m_pDNodes = 0;
+    if (pRecord->m_pDNodes) {
+        dfree(pRecord->m_pDNodes);
+        pRecord->m_pDNodes = 0;
     }
-    if (pView->m_pNodes) {
-        dfree(pView->m_pNodes);
-        pView->m_pNodes = 0;
+    if (pRecord->m_pNodes) {
+        dfree(pRecord->m_pNodes);
+        pRecord->m_pNodes = 0;
     }
-    model_DestroyAnimNode((AnimNode_t *)pView->m_RootNode);
+    model_DestroyAnimNode(&pRecord->m_RootNode);
 }
 
 // Reads five LOD and drawing commands. The last command is used even when cp_Parse returns false.
@@ -372,32 +431,28 @@ void model_ParseCommandString(Model *pModel)
 {
     char *commandPos;
     int nArgs;
-    char *args[30];
-    char argBuffer[0x960];
-    ModelCommandView *pView;
+    char *args[PARSE_MAXARGS];
+    char argBuffer[PARSE_MAXARGS * PARSE_MAXARGLEN];
     BOOL moreCommands;
 
-    if (!pModel)
-        return;
-    pView = (ModelCommandView *)pModel;
-    if (!pView->m_CommandString)
+    if (!pModel || !pModel->m_CommandString)
         return;
 
-    commandPos = pView->m_CommandString;
+    commandPos = pModel->m_CommandString;
     do {
         moreCommands = cp_Parse(commandPos, &commandPos,
                                 argBuffer, args, &nArgs);
         if (nArgs == 2) {
             if (stricmp("LODSTARTDIST", args[0]) == 0)
-                pView->m_LODStartDistance = (float)atof(args[1]);
+                pModel->m_LODStartDistance = (float)atof(args[1]);
             else if (stricmp("LODINCREMENT", args[0]) == 0)
-                pView->m_LODIncrement = (float)atof(args[1]);
+                pModel->m_LODIncrement = (float)atof(args[1]);
             else if (stricmp("LODMAXDIST", args[0]) == 0)
-                pView->m_LODMaxDistance = (float)atof(args[1]);
+                pModel->m_LODMaxDistance = (float)atof(args[1]);
             else if (stricmp("MIPMAPDISTADD", args[0]) == 0)
-                pView->m_MipmapDistanceAdd = (float)atof(args[1]);
+                pModel->m_MipmapDistanceAdd = (float)atof(args[1]);
             else if (stricmp("DrawIndexedDist", args[0]) == 0)
-                pView->m_DrawIndexedDistance = (float)atof(args[1]);
+                pModel->m_DrawIndexedDistance = (float)atof(args[1]);
         }
     } while (moreCommands);
 }

@@ -94,7 +94,7 @@ Two symbols of the compilers give the original split into source files. Nothing 
 * **Mac (CodeWarrior).** A file with static constructors has a function `__sinit_<file name>_cpp`. It gives the original name of the file.
   141 names are in the retail program, most of them game code. Files without static constructors have no such function.
 
-Found on 2026-12-23 with these marks. The first row is in `src`; the others are not applied yet.
+Found on 2026-12-23 with these marks. The first and last row are in `src`; the others are not applied yet.
 
 | Original file | Before | Evidence |
 |---|---|---|

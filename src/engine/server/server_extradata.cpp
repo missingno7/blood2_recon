@@ -10,6 +10,7 @@
 #include "moveobject.h"
 #include "animtracker.h"
 #include "de_world.h"
+#include "model_ops.h"
 
 #define DEBUG_PRINT(level, args) \
 { \
@@ -18,12 +19,6 @@
 		dsi_PrintToConsole args; \
 	} \
 	}
-
-#include "model_ops.h"
-#ifndef DE_SERVER_COMPILE
-void	clienthack_InheritModel(Model *pModel);									// Client.exe 0x116e0 (name: Mac Shogo symbol)
-#endif
-
 
 // Loads a model synchronously and adds it to the server's model table.
 DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)

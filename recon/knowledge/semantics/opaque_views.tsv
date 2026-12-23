@@ -38,17 +38,6 @@ DObject	src/engine/objects/dobject_lt1.h	cd	0xe0	60	unsigned_char[0x11c-0xe0] =>
 LatentPacket	src/engine/networking/netmgr_lt1.h	m_Packet	0xc	92	unsigned_char[0x68-0xc] => CPacket	Embedding CPacket introduces its constructor and destructor through ObjectBank in the non-driver CNetMgr views.
 Model	src/renderer/common/r_model.h	m_StringList	0xd4	4	void* => ModelString_t*	ModelString_t* is absent in the renderer view; the renderer never dereferences m_StringList here.
 ModelAnim	src/renderer/common/r_model.h	m_KeyFrames	0x34	4	void* => AnimKeyFrame_t*	AnimKeyFrame_t* is absent in the renderer view; the renderer never dereferences m_KeyFrames here.
-ModelAnimArrayStorageView	src/engine/models/model_views_lt1.h	@tail	0xd0	44	Model	model_BuildTransformList reads m_nNodes and writes only the transform table and count
-ModelAnimArrayStorageView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	20	char[0x14] => @span Model	model_BuildTransformList reads m_nNodes and writes only the transform table and count
-ModelAnimArrayStorageView	src/engine/models/model_views_lt1.h	ours_pad18	0x18	108	char[0x6c] => @span Model	model_BuildTransformList reads m_nNodes and writes only the transform table and count
-ModelAnimArrayStorageView	src/engine/models/model_views_lt1.h	ours_pad88	0x88	64	char[0x40] => @span Model	model_BuildTransformList reads m_nNodes and writes only the transform table and count
-ModelAnimNodeOwnerView	src/engine/models/model_views_lt1.h	@tail	0x90	108	Model	model_BuildAnimDNodeList reads m_nDNodes and accounts for its allocation
-ModelAnimNodeOwnerView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	20	char[0x14] => @span Model	model_BuildAnimDNodeList reads m_nDNodes and accounts for its allocation
-ModelAnimNodeOwnerView	src/engine/models/model_views_lt1.h	ours_pad18	0x18	116	char[0x74] => @span Model	model_BuildAnimDNodeList reads m_nDNodes and accounts for its allocation
-ModelAnimRecordView	src/engine/models/model_views_lt1.h	m_KeyFrames	0x34	4	void* => AnimKeyFrame_t*	AnimKeyFrame_t* is absent at this declaration; the complete loader or renderer model view supplies the type for m_KeyFrames.
-ModelAnimRecordView	src/engine/models/model_views_lt1.h	m_RootNode	0x40	52	char[0x34] => AnimNode_t	AnimNode_t is not available at this declaration; the loader accesses the embedded root through the node views used by model_LoadNode or model_LoadAnim.
-ModelAnimRecordView	src/engine/models/model_views_lt1.h	m_pDNodes	0x14	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pDNodes.
-ModelAnimRecordView	src/engine/models/model_views_lt1.h	m_pNodes	0x3c	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pNodes.
 ModelAnim_t	src/engine/core/impl_common.cpp	m_KeyFrames	0x34	4	void* => AnimKeyFrame_t*	AnimKeyFrame_t* is absent at this declaration; the complete loader or renderer model view supplies the type for m_KeyFrames.
 ModelAnim_t	src/engine/core/impl_common.cpp	m_RootNode	0x40	52	char[0x34] => AnimNode_t	AnimNode_t is not available at this declaration; the loader accesses the embedded root through the node views used by model_LoadNode or model_LoadAnim.
 ModelAnim_t	src/engine/core/impl_common.cpp	m_pDNodes	0x14	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pDNodes.
@@ -56,44 +45,8 @@ ModelAnim_t	src/engine/core/impl_common.cpp	m_pNodes	0x3c	4	void* => AnimNode_t*
 ModelAnim_t	src/engine/server/servermgr_lt1.h	m_RootNode	0x40	52	char[0x34] => AnimNode_t	AnimNode_t is not available at this declaration; the loader accesses the embedded root through the node views used by model_LoadNode or model_LoadAnim.
 ModelAnim_t	src/engine/server/servermgr_lt1.h	m_pDNodes	0x14	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pDNodes.
 ModelAnim_t	src/engine/server/servermgr_lt1.h	m_pNodes	0x3c	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pNodes.
-ModelCommandView	src/engine/models/model_views_lt1.h	@tail	0xdc	32	Model	model_ParseCommandString updates only the LOD parameters and draw distance
-ModelCommandView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	180	char[0xb4] => @span Model	model_ParseCommandString updates only the LOD parameters and draw distance
-ModelCommandView	src/engine/models/model_views_lt1.h	ours_padc4	0xc4	12	char[0x0c] => @span Model	model_ParseCommandString updates only the LOD parameters and draw distance
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	@tail	0x90	108	Model	model_BuildNodeList and model_BuildDNodeList use the root and node tables
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	m_DNodeList	0x88	4	ModelFlaggedNodeView** => ModelNode**	The node-list builders use the ModelFlaggedNodeView recursion declarations; the root and pointer tables refer to the ModelNode storage.
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	m_FlatNodeList	0x80	4	ModelFlaggedNodeView** => ModelNode**	The node-list builders use the ModelFlaggedNodeView recursion declarations; the root and pointer tables refer to the ModelNode storage.
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	m_RootNode	0x48	56	ModelFlaggedNodeView => ModelNode	The node-list builders use the ModelFlaggedNodeView recursion declarations; the root and pointer tables refer to the ModelNode storage.
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	16	char[0x10] => @span Model	model_BuildNodeList and model_BuildDNodeList use the root and node tables
-ModelFlaggedNodeOwnerView	src/engine/models/model_views_lt1.h	ours_pad14	0x14	52	char[0x34] => @span Model	model_BuildNodeList and model_BuildDNodeList use the root and node tables
-ModelGeometryTablesView	src/engine/models/model_views_lt1.h	@tail	0xf8	4	Model	model_GetSkinCoordinates uses geometry, matrix and animation tables
-ModelGeometryTablesView	src/engine/models/model_views_lt1.h	m_pTriUVs	0xa8	4	float* => UVPair_t*	The loader views a linear float stream, as read by model_LoadGeometry and model_SetDefaultTCoords. The renderer declares each pair as UVPair_t.
-ModelGeometryTablesView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	152	char[0x98] => @span Model	model_GetSkinCoordinates uses geometry, matrix and animation tables
-ModelGeometryTablesView	src/engine/models/model_views_lt1.h	ours_padb0	0xb0	24	char[0x18] => @span Model	model_GetSkinCoordinates uses geometry, matrix and animation tables
-ModelGeometryTablesView	src/engine/models/model_views_lt1.h	ours_padcc	0xcc	40	char[0x28] => @span Model	model_GetSkinCoordinates uses geometry, matrix and animation tables
-ModelGeometryView	src/engine/models/model_views_lt1.h	@tail	0xc8	52	Model	model_LoadGeometry and model_SetDefaultTCoords use geometry counts and pointers
-ModelGeometryView	src/engine/models/model_views_lt1.h	m_pTriUVs	0xa8	4	float* => UVPair_t*	The loader views a linear float stream, as read by model_LoadGeometry and model_SetDefaultTCoords. The renderer declares each pair as UVPair_t.
-ModelGeometryView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	16	unsigned_char[0x10] => @span Model	model_LoadGeometry and model_SetDefaultTCoords use geometry counts and pointers
-ModelGeometryView	src/engine/models/model_views_lt1.h	ours_pad14	0x14	124	unsigned_char[0x7c] => @span Model	model_LoadGeometry and model_SetDefaultTCoords use geometry counts and pointers
-ModelGeometryView	src/engine/models/model_views_lt1.h	ours_padb4	0xb4	16	unsigned_char[0x10] => @span Model	model_LoadGeometry and model_SetDefaultTCoords use geometry counts and pointers
-ModelLoadAnimationView	src/engine/models/model_views_lt1.h	m_KeyFrames	0x34	4	ModelAnimKeyFrameView* => AnimKeyFrame_t*	model_LoadAnim streams the keys through ModelAnimKeyFrameView; the AnimKeyFrame_t declaration used by animtracker.cpp is absent.
-ModelLoadAnimationView	src/engine/models/model_views_lt1.h	m_RootNode	0x40	52	char[0x34] => AnimNode_t	AnimNode_t is not available at this declaration; the loader accesses the embedded root through the node views used by model_LoadNode or model_LoadAnim.
-ModelLoadAnimationView	src/engine/models/model_views_lt1.h	m_pDNodes	0x14	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pDNodes.
-ModelLoadAnimationView	src/engine/models/model_views_lt1.h	m_pNodes	0x3c	4	void* => AnimNode_t**	AnimNode_t** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pNodes.
-ModelLoadView	src/engine/models/model_views_lt1.h	m_DNodeList	0x88	4	void* => ModelNode**	Moving ModelLoadView after the node and string declarations to type these fields loses model_GetSkinCoordinates in Client.exe.
-ModelLoadView	src/engine/models/model_views_lt1.h	m_FlatNodeList	0x80	4	void* => ModelNode**	Moving ModelLoadView after the node and string declarations to type these fields loses model_GetSkinCoordinates in Client.exe.
-ModelLoadView	src/engine/models/model_views_lt1.h	m_RootNode	0x48	56	char[0x38] => ModelNode	Moving ModelLoadView after the node and string declarations to type these fields loses model_GetSkinCoordinates in Client.exe.
-ModelLoadView	src/engine/models/model_views_lt1.h	m_StringList	0xd4	4	void* => ModelString_t*	Moving ModelLoadView after the node and string declarations to type these fields loses model_GetSkinCoordinates in Client.exe.
-ModelLoadView	src/engine/models/model_views_lt1.h	m_pTriUVs	0xa8	4	float* => UVPair_t*	The loader views a linear float stream, as read by model_LoadGeometry and model_SetDefaultTCoords. The renderer declares each pair as UVPair_t.
 ModelNode	src/renderer/common/r_model.h	m_Unknown00	0x0	32	unsigned_char[0x20] => @span ModelNode	The renderer only reads the used pose fields; model_LoadNode owns the name, bounds and traversal index.
 ModelNode	src/renderer/common/r_model.h	m_Unknown28	0x28	6	unsigned_char[0x2e-0x28] => @span ModelNode	The renderer only reads the used pose fields; model_LoadNode owns the name, bounds and traversal index.
-ModelNodeArrayCountView	src/engine/models/model_views_lt1.h	@tail	0x88	116	Model	model_BuildAnimNodeList uses only allocation accounting and m_nNodes
-ModelNodeArrayCountView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	20	char[0x14] => @span Model	model_BuildAnimNodeList uses only allocation accounting and m_nNodes
-ModelNodeArrayCountView	src/engine/models/model_views_lt1.h	ours_pad18	0x18	108	char[0x6c] => @span Model	model_BuildAnimNodeList uses only allocation accounting and m_nNodes
-ModelNodeOwnerView	src/engine/models/model_views_lt1.h	@tail	0x14	232	Model	model_LoadNode updates m_GeometryMemory; this parameter is not a standalone Model allocation
-ModelNodeOwnerView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	16	unsigned_char[0x10] => @span Model	model_LoadNode updates m_GeometryMemory; this parameter is not a standalone Model allocation
-ModelStringOwnerView	src/engine/models/model_views_lt1.h	@tail	0xd8	36	Model	model_AddToStringList uses only m_AnimationMemory and m_StringList
-ModelStringOwnerView	src/engine/models/model_views_lt1.h	ours_pad00	0x0	20	char[0x14] => @span Model	model_AddToStringList uses only m_AnimationMemory and m_StringList
-ModelStringOwnerView	src/engine/models/model_views_lt1.h	ours_pad18	0x18	188	char[0xbc] => @span Model	model_AddToStringList uses only m_AnimationMemory and m_StringList
 Model_t	src/engine/core/impl_common.cpp	m_RootNode	0x48	56	char[0x38] => ModelNode	ModelNode is not available at this declaration; the loader accesses the embedded root through the node views used by model_LoadNode or model_LoadAnim.
 Model_t	src/engine/core/impl_common.cpp	m_StringList	0xd4	4	void* => ModelString_t*	ModelString_t* is absent at this declaration; the complete loader or renderer model view supplies the type for m_StringList.
 Model_t	src/engine/core/impl_common.cpp	m_pStripTris	0xec	4	void** => ModelTri**	ModelTri** is absent at this declaration; the complete loader or renderer model view supplies the type for m_pStripTris.

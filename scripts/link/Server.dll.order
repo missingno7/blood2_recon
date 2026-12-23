@@ -35,7 +35,7 @@ lmessage.obj # 0x12a5b ?OLD_ReadString
 LocalDriver.obj # 0x13048 ?CreateLocalDriver
 lttimer.obj # 0x13762 ??0LTTimer
 model_load.obj # 0x13800 ?model_SetDefaultTCoords
-model_ops.obj # 0x14b68 ?model_CreateTransforms
+model_ops.obj # 0x14779 ?model_DestroyNode
 motion.obj # 0x15373 ?CalcMotion
 MoveObject.obj # 0x15b03 _$E2
 NetMgr.obj # 0x18506 _$E2

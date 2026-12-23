@@ -6,6 +6,7 @@
 #include "render_host_lt1.h"
 #include "engine_vars.h"
 #include "sound_buffer_stats.h"
+#include "model_ops.h"
 #include "de_world_lt1.h"
 #include "client_console.h"
 
@@ -13,8 +14,6 @@ extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/l
 
 extern DDWORD g_nTotalAllocations, g_nTotalFrees;
 extern DDWORD g_ObjectMemory;      // Client.exe VA 0x491710.
-extern DDWORD g_ModelGeometryMemory;// Shogo Linux name, Client.exe 0x490e60
-extern DDWORD g_ModelAnimationMemory;// Shogo Linux name, Client.exe 0x490e64
 
 DDWORD cis_GetSurfaceMemory();     // OURS. Client.exe 0xdf20 counts active and backup surface pixels.
 DDWORD r_GetInternalTextureMemory();// OURS. Client.exe 0x44e30 reads the counter at 0x490f9c.

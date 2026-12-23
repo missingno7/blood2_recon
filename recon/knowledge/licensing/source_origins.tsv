@@ -70,7 +70,8 @@ src/engine/client/shellnet.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/sh
 src/engine/console/client_console.h	adapted	GPL-2.0-or-later		0	50	0
 src/engine/console/concommand.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/concommand.cpp	3	68	61
 src/engine/console/concommand.h	jupiter	GPL-2.0-or-later	tools/shared/engine/concommand.h	0	36	30
-src/engine/console/conparse.cpp	jupiter	GPL-2.0-or-later	src/shared/conparse.cpp	0	60	64
+src/engine/console/conparse.cpp	jupiter	GPL-2.0-or-later	src/shared/conparse.cpp	0	61	66
+src/engine/console/conparse.h	project	GPL-2.0-or-later		0	0	0
 src/engine/console/console.cpp	project	GPL-2.0-or-later		1	3	1
 src/engine/console/consolecommands.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/consolecommands.cpp	1	33	60
 src/engine/console/consolecommands.h	project	GPL-2.0-or-later		0	0	0
@@ -97,7 +98,7 @@ src/engine/core/impl_common.h	project	GPL-2.0-or-later		0	4	7
 src/engine/core/lasm.cpp	project	GPL-2.0-or-later		0	0	0
 src/engine/core/lasm.h	project	GPL-2.0-or-later		0	0	0
 src/engine/core/lttimer.cpp	jupiter	GPL-2.0-or-later	src/shared/lttimer.cpp	0	87	87
-src/engine/core/memorywatch.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/memorywatch.cpp	0	33	7
+src/engine/core/memorywatch.cpp	avp2-reconstructed	GPL-2.0-or-later	src/client/memorywatch.cpp	0	36	7
 src/engine/core/quat_lt1.h	nolf-release	Monolith notices and src/game/EULA.txt	LT2/sdk/inc/ltquatbase.cpp	1	74	81
 src/engine/core/stringmgr.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/toport/src/stringmgr.cpp	2	84	72
 src/engine/core/stringmgr.h	jupiter	GPL-2.0-or-later	runtime/kernel/toport/src/stringmgr.h	0	71	59
@@ -132,10 +133,9 @@ src/engine/input/input_mgr.h	project	GPL-2.0-or-later		21	21	12
 src/engine/models/animtracker.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/animtracker.cpp	1	24	21
 src/engine/models/animtracker.h	project	GPL-2.0-or-later		0	0	0
 src/engine/models/model_load.cpp	avp2-reconstructed	GPL-2.0-or-later	src/model/model_load.cpp	0	2	1
-src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	10	13
-src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	8
+src/engine/models/model_lt1.h	project	GPL-2.0-or-later		1	9	12
+src/engine/models/model_ops.cpp	project	GPL-2.0-or-later		1	9	7
 src/engine/models/model_ops.h	project	GPL-2.0-or-later		0	0	0
-src/engine/models/model_views_lt1.h	project	GPL-2.0-or-later		2	4	3
 src/engine/modules/bindmgr.cpp	jupiter	GPL-2.0-or-later	src/kernel/sys/win/bindmgr.cpp	0	63	67
 src/engine/modules/bindmgr.h	jupiter	GPL-2.0-or-later		0	0	0
 src/engine/modules/classbind.cpp	jupiter	GPL-2.0-or-later	tools/shared/engine/classbind.cpp	0	79	58
@@ -260,7 +260,7 @@ src/engine/server/s_concommand.cpp	jupiter	GPL-2.0-or-later	src/server/s_concomm
 src/engine/server/s_concommand.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/s_net.h	project	GPL-2.0-or-later		0	25	25
 src/engine/server/s_record.cpp	project	GPL-2.0-or-later		2	10	12
-src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	1	24	32
+src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	1	25	32
 src/engine/server/server_extradata.h	adapted	GPL-2.0-or-later		0	38	38
 src/engine/server/server_interface.cpp	jupiter	GPL-2.0-or-later	runtime/kernel/src/server_interface.cpp	3	27	5
 src/engine/server/server_interface.h	monolith-release	Monolith notices and src/game/EULA.txt		100	17	2

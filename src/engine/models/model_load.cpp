@@ -3,31 +3,22 @@
 // Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "bdefs.h"
-#include "de_memory.h"
+#include "StdLith.h"
 #include "dstream.h"
-#include "model_ops.h"
 
 #include "model_lt1.h"
 #include "matrix_ops.h"
 #include <math.h>
 #include "nexus.h"
 
-#define MNODE_DEFORM 4 // OURS name. The node has deforming vertices and its own transform.
-
-DMatrix *model_CreateTransforms(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
-                              unsigned long frameA, unsigned long frameB,
-                              float fraction, DMatrix *pOutputMatrices);
-Model *model_Create();
-void model_Destroy(Model *pModel);
-void model_DestroyNode(ModelNode *pNode);
-void model_TermAnimationRecord(ModelAnim *pAnim);
-
-// OURS: declarations for calls made before the definitions below.
+// OURS: model list builders and loader declarations.
 void model_BuildFlatNodeList(Model *pModel);
 void model_BuildDNodeList(Model *owner);
 void model_BuildAnimNodeList(Model *pModel, ModelAnim *pAnim);
 void model_BuildAnimDNodeList(Model *model, ModelAnim *animation);
-void model_BuildTransformList(Model *p);
+void model_BuildTransformList(Model *pModel);
+Model *model_Create();
+void model_Destroy(Model *pModel);
 
 // Memory totals of all loaded models.
 unsigned long g_ModelGeometryMemory=0, g_ModelAnimationMemory=0;
@@ -45,12 +36,6 @@ static void model_LoadAnimNode(Model *pModel,
                                ModelNode *pModelNode,
                                DStream *pStream);
 static int model_SeekToSection(DStream *stream, char *sectionName);
-static unsigned long model_CalcNumNodes(ModelNode *node, unsigned long flagsOnly);
-static void model_FillNodeList(Model *owner,
-                        ModelNode *node, unsigned long *index);
-static void model_FillDNodeList(Model *owner, ModelNode *node, unsigned long *index);
-static void model_FillAnimNodeList(ModelAnim *owner, AnimNode *node, unsigned long *index);
-static void model_FillAnimDNodeList(ModelAnim *animation, AnimNode *node, unsigned long *index);
 
 // Gives every vertex the skin coordinates of a triangle corner that uses it. The vertices added for LOD
 // (from m_nBaseVerts on) copy the coordinates of the vertex they replace. Client.exe 0x36070.
@@ -167,33 +152,45 @@ static int model_InternalLoad(Model *pModel, DStream *pStream)
 static void model_GetSkinCoordinates(Model *pModel, unsigned long animationIndex,
                                      unsigned long iKeyFrame)
 {
-    ModelAnim *pAnim = pModel->m_Anims + animationIndex;
-    AnimKeyFrame *key = pAnim->m_KeyFrames + iKeyFrame;
-    model_CreateTransforms(pModel, pAnim, pAnim,
-                         iKeyFrame, iKeyFrame, 0.0f, pModel->m_pTransforms);
-
-    float *coords = pModel->m_pSkinCoords;
-    ModelTri *pCurTri = pModel->m_pTris;
-    ModelTri *pEndTri = pCurTri + pModel->m_nTris;
-    DVector points[3];
+    // Local order from Shogo debug 0x2f12d.
+    DVector edge1, edge2;
+    ModelAnim *pAnim;
+    ModelTri *pEndTri;
+    ModelVert_t *vertex;
+    DMatrix *pMatrix;
+    float *coords;
     unsigned long corner;
-    DVector cross, edge1, edge2;
+    DVector cross;
+    DVector points[3];
+    AnimKeyFrame *key;
+    int positiveArea;
+    float u, v;
+    ModelTri *pCurTri;
+
+    pAnim = pModel->m_Anims + animationIndex;
+    key = pAnim->m_KeyFrames + iKeyFrame;
+    model_CreateTransforms(pModel, pAnim, pAnim,
+                           iKeyFrame, iKeyFrame, 0.0f, pModel->m_pTransforms);
+
+    coords = pModel->m_pSkinCoords;
+    pCurTri = pModel->m_pTris;
+    pEndTri = pCurTri + pModel->m_nTris;
     for (; pCurTri < pEndTri; ++pCurTri) {
         for (corner = 0; corner < 3; ++corner) {
-            ModelVert_t *vertex =
+            vertex =
                 pModel->m_pVerts + pCurTri->m_Indices[corner];
             // The vertex follows the transform of its node.
-            DMatrix *pMatrix = &pModel->m_pTransforms[vertex->m_iNode];
+            pMatrix = &pModel->m_pTransforms[vertex->m_iNode];
             MatVMul(&points[corner], pMatrix, &vertex->m_Pos);
         }
         VEC_SUB(edge1, points[2], points[0]);
         VEC_SUB(edge2, points[1], points[0]);
         VEC_CROSS(cross, edge1, edge2);
-        int positiveArea = cross.z > 0.0f;
+        positiveArea = cross.z > 0.0f;
         for (corner = 0; corner < 3; ++corner) {
-            float u = (points[corner].x - key->m_MinBounds.x) /
+            u = (points[corner].x - key->m_MinBounds.x) /
                       (key->m_MaxBounds.x - key->m_MinBounds.x);
-            float v = (points[corner].y - key->m_MinBounds.y) /
+            v = (points[corner].y - key->m_MinBounds.y) /
                       (key->m_MaxBounds.y - key->m_MinBounds.y);
             u *= 0.5f;
             if (!positiveArea) u += 0.5f;
@@ -453,188 +450,4 @@ void model_Destroy(Model *pModel)
     g_ModelGeometryMemory -= pModel->m_GeometryMemory;
     g_ModelAnimationMemory -= pModel->m_AnimationMemory;
     dfree(pModel);
-}
-
-void model_DestroyNode(ModelNode *p)
-{
-    unsigned long i;
-    if (p->m_pDeformVerts) {
-        dfree(p->m_pDeformVerts);
-        p->m_pDeformVerts = 0;
-    }
-    p->m_nDeformVerts = 0;
-    if (p->m_pChildren) {
-        for (i = 0; i < p->m_nChildren; ++i) {
-            model_DestroyNode(&p->m_pChildren[i]);
-        }
-        dfree(p->m_pChildren);
-    }
-}
-
-void model_DestroyAnimNode(AnimNode *p)
-{
-    unsigned long i;
-    if (p->m_pKeyFrames) {
-        dfree(p->m_pKeyFrames);
-        p->m_pKeyFrames = 0;
-    }
-    if (p->m_pDeformVerts) {
-        dfree(p->m_pDeformVerts);
-        p->m_pDeformVerts = 0;
-    }
-    if (p->m_pChildren) {
-        for (i = 0; i < p->m_pNode->m_nChildren; ++i) {
-            model_DestroyAnimNode(&p->m_pChildren[i]);
-        }
-        dfree(p->m_pChildren);
-        p->m_pChildren = 0;
-    }
-}
-
-// Builds the flat node list; m_nNodeDWords is the size in DWORDs of one byte per node.
-void model_BuildFlatNodeList(Model *pModel)
-{
-    unsigned long size;
-    unsigned long index;
-
-    if (pModel->m_FlatNodeList) {
-        dfree(pModel->m_FlatNodeList);
-        pModel->m_FlatNodeList = 0;
-    }
-    pModel->m_nNodes =
-        model_CalcNumNodes(&pModel->m_RootNode, 0);
-    size = pModel->m_nNodes * 4;
-    pModel->m_FlatNodeList = (ModelNode **)dalloc(size);
-    pModel->m_GeometryMemory += size;
-    index = 0;
-    model_FillNodeList(pModel, &pModel->m_RootNode, &index);
-    pModel->m_nNodeDWords =
-        pModel->m_nNodes >> 2;
-    if (pModel->m_nNodes & 3)
-        ++pModel->m_nNodeDWords;
-}
-
-static unsigned long model_CalcNumNodes(ModelNode *node, unsigned long flagsOnly)
-{
-    unsigned long count;
-    unsigned long i;
-    count = 1;
-    if (flagsOnly && !(node->m_Flags & MNODE_DEFORM))
-        count = 0;
-    for (i = 0; i < node->m_nChildren; ++i) {
-            count += model_CalcNumNodes(
-                &node->m_pChildren[i], flagsOnly);
-    }
-    return count;
-}
-
-// Fills the flat node list and numbers the nodes in traversal order.
-static void model_FillNodeList(Model *owner,
-                        ModelNode *node, unsigned long *index)
-{
-    unsigned long i;
-    node->m_NodeIndex = (unsigned short)*index;
-    owner->m_FlatNodeList[*index] = node;
-    ++*index;
-
-    for (i = 0; i < node->m_nChildren; ++i) {
-        ModelNode *child = &node->m_pChildren[i];
-        model_FillNodeList(owner, child, index);
-    }
-}
-
-void model_BuildDNodeList(Model *owner)
-{
-    unsigned long size;
-    unsigned long index;
-    if (owner->m_DNodeList) {
-        dfree(owner->m_DNodeList);
-        owner->m_DNodeList = 0;
-    }
-    owner->m_nDNodes = model_CalcNumNodes(&owner->m_RootNode, 1);
-    size = owner->m_nNodes << 2;
-    owner->m_DNodeList = (ModelNode **)dalloc(size);
-    owner->m_GeometryMemory += size;
-    index = 0;
-    model_FillDNodeList(owner, &owner->m_RootNode, &index);
-}
-
-static void model_FillDNodeList(Model *owner, ModelNode *node, unsigned long *index)
-{
-    unsigned long i;
-    if (node->m_Flags & MNODE_DEFORM) {
-        owner->m_DNodeList[*index] = node;
-        ++*index;
-    }
-    for (i = 0; i < node->m_nChildren; ++i) {
-        model_FillDNodeList(owner,
-            &node->m_pChildren[i], index);
-    }
-}
-
-void model_BuildAnimNodeList(Model *pModel, ModelAnim *pAnim)
-{
-    unsigned long size;
-    unsigned long index;
-    if (pAnim->m_pNodes) {
-        dfree(pAnim->m_pNodes);
-        pAnim->m_pNodes = 0;
-    }
-    size = pModel->m_nNodes << 2;
-    pAnim->m_pNodes = (AnimNode **)dalloc(size);
-    pModel->m_AnimationMemory += size;
-    index = 0;
-    model_FillAnimNodeList(pAnim, &pAnim->m_RootNode, &index);
-}
-
-// Fills an animation's flat node list, in the order of the model's. Server.dll 0x14a3e; Client.exe 0x37700.
-static void model_FillAnimNodeList(ModelAnim *owner, AnimNode *node, unsigned long *index)
-{
-    unsigned long i;
-    owner->m_pNodes[*index] = node;
-    ++*index;
-    for (i = 0; i < node->m_pNode->m_nChildren; ++i) {
-        model_FillAnimNodeList(owner, &node->m_pChildren[i], index);
-    }
-}
-
-void model_BuildAnimDNodeList(Model *model, ModelAnim *animation)
-{
-    unsigned long size;
-    unsigned long index;
-    if (animation->m_pDNodes) {
-        dfree(animation->m_pDNodes);
-        animation->m_pDNodes = 0;
-    }
-    size = model->m_nDNodes << 2;
-    animation->m_pDNodes = (AnimNode **)dalloc(size);
-    model->m_AnimationMemory += size;
-    index = 0;
-    model_FillAnimDNodeList(animation, &animation->m_RootNode, &index);
-}
-
-static void model_FillAnimDNodeList(ModelAnim *animation, AnimNode *node, unsigned long *index)
-{
-    unsigned long i;
-    if (node->m_pNode->m_Flags & MNODE_DEFORM) {
-        animation->m_pDNodes[*index] = node;
-        ++*index;
-    }
-    for (i = 0; i < node->m_pNode->m_nChildren; ++i) {
-        model_FillAnimDNodeList(animation,
-            &node->m_pChildren[i], index);
-    }
-}
-
-void model_BuildTransformList(Model *p)
-{
-    unsigned long size;
-    if (p->m_pTransforms) {
-        dfree(p->m_pTransforms);
-        p->m_pTransforms = 0;
-    }
-    p->m_nTransforms = p->m_nNodes;
-    size = p->m_nNodes << 6;
-    p->m_pTransforms = (DMatrix *)dalloc(size);
-    p->m_AnimationMemory += size;
 }

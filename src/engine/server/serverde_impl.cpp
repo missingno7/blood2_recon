@@ -11,7 +11,7 @@
 // OURS: include order and GetLMessage call sites. Original spelling uncertain.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "bdefs.h"
-#include "StdLith.h"
+#include "struct_bank.h"
 #include "dsys.h"
 #include "ServerMgr.h"
 #include "physics_lt.h"
@@ -24,6 +24,13 @@
 #include "moveobject.h"
 #include "matrix_ops.h"
 #include "quat_lt1.h"
+#include "model_lt1.h"
+#include "world_portal.h"
+#include "server_filemgr.h"   // sf_GetFileList 0x206ed (S)
+#include "conparse.h"
+#include "s_net.h"
+#include "debug_output.h"     // DebugOut 0x890b (S)
+#include "dutil.h"            // du_UpperStrcmp 0xae5d (S). TRUE when equal.
 
 // ---------------------------------------------------------------------------------------------
 // OURS: local views of the engine structures used by the server interface.
@@ -174,17 +181,6 @@ struct FastNode_t
     struct FastNode_t *m_Sides[2];      // +0x10
 };
 
-struct WorldPortal_t
-{
-    char            *m_pName;           // +0x00
-    D_WORD          m_Unknown04;        // +0x04 (read from the file)
-    D_WORD          m_Flags;            // +0x06 PORTAL_ (sm_SetPortalFlags)
-    D_WORD          m_Index;            // +0x08
-    D_WORD          m_Unknown0A;
-    DVector         m_Center;           // +0x0c
-    DVector         m_Dims;             // +0x18
-};
-
 struct SIWorldBsp
 {
     DDWORD      m_MemoryUse;        // +0x00
@@ -231,24 +227,6 @@ struct SIWorldData
     DLink       m_Link;            // +0x08 in MainWorld_t::m_WorldModelList
 };
 
-// OURS: shared ModelNode and parser declarations.
-#include "model_views_lt1.h"
-
-// GetModelFrameBox reads the bounds of the tracker's previous frame.
-struct SIModelInstance
-{
-    DObject     m_Object;
-    void        *m_pSkin;            // +0x128
-    BYTE        m_TrkUnk_00[0x14];  // +0x12c AnimTracker
-    Model       *m_pModel;          // +0x140
-    BYTE        m_TrkUnk_18[4];
-    D_WORD      m_TrkFlags;         // +0x148 AT_
-    BYTE        m_TrkUnk_1E[6];
-    AnimKeyFrame  *m_pPrevFrame;    // +0x150
-    BYTE        m_TrkUnk_28[8];
-    ModelAnim   *m_pCurAnim;        // +0x15c
-};
-
 struct SIContainer                  // ContainerInstance_t
 {
     DObject     m_Object;
@@ -256,12 +234,6 @@ struct SIContainer                  // ContainerInstance_t
     DMatrix     m_Transform;        // +0x12c container -> world space
     DMatrix     m_BackTransform;    // +0x16c world -> container space
     D_WORD      m_ContainerCode;    // +0x1ac
-};
-
-struct SIClient                     // Client_t: the user data the game stores
-{
-    BYTE        m_Unk_00[0x2a8];
-    void        *m_pUserData;       // +0x2a8
 };
 
 // Message state as used by the server. Direct LMessageImpl fields change compiled callers.
@@ -343,8 +315,6 @@ float       ic_Random(float min, float max);                             // 0x10
 void        ic_FreeString(HSTRING hString);                              // 0x108c7 (S)
 void        ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp,
                                      DVector *pForward);                 // 0xf1c7 (S)
-void        DebugOut(char *pMsg, ...);                                   // 0x890b (S)
-int         du_UpperStrcmp(const char *pStr1, const char *pStr2);       // 0xae5d (S name; TRUE when equal)
 WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)
 void        trk_Reset(AnimTracker *pTracker);                            // 0x115d (S)
 DBOOL       trk_IsStopped(AnimTracker *pTracker);                        // 0x106f (S)
@@ -358,8 +328,6 @@ DBOOL       ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)
 void        FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);  // SMoveAbstract.cpp
 void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CPacket *pPacket,
                          BOOL bOnlyIfVisible, DDWORD flags);             // S_Net.cpp 0x1e0f2
-DDWORD      sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID,
-                                       CPacket *pPacket, DDWORD flags);  // S_Net.cpp 0x1e15d
 DRESULT     sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE packetID, CPacket *pPacket,
                                     BOOL bOnlyIfVisible, DVector *pPos, DDWORD flags);  // 0x28536 (S)
 void        sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPacket *pPacket);  // 0x1f79d
@@ -920,7 +888,7 @@ DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
     if(pObj && pObj->m_ObjectType == OT_MODEL)
 	{
         pInstance = ToModel(pObj);
-        pFrame = ((SIModelInstance*)pInstance)->m_pPrevFrame;
+        pFrame = pInstance->m_AnimTracker.m_pPrevFrame;
         if(pFrame)
         {
             VEC_ADD(*pMin, pFrame->m_MinBounds, pObj->m_Pos);
@@ -2117,7 +2085,7 @@ static DDWORD si_GetClientInfoFlags(HCLIENT hClient)
 static void si_SetClientUserData(HCLIENT hClient, void *pData)
 {
     if(hClient)
-        ((SIClient*)hClient)->m_pUserData = pData;
+        ((Client*)hClient)->m_pUserData = pData;
 }
 
 static void* si_GetClientUserData(HCLIENT hClient)
@@ -2125,7 +2093,7 @@ static void* si_GetClientUserData(HCLIENT hClient)
     if(!hClient)
         return NULL;
 
-    return ((SIClient*)hClient)->m_pUserData;
+    return ((Client*)hClient)->m_pUserData;
 }
 
 static void si_KickClient(HCLIENT hClient)
@@ -2362,7 +2330,7 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
 {
     Attachment *pAttach;
     DObject *pParent, *pChild;
-    Model_t *pModel;
+    Model *pModel;
     AnimTracker *pTracker;
     DDWORD iNode;
     // OURS: names; child node result lifetime and constructor order follow Shogo debug.
@@ -3037,8 +3005,8 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
         {
             if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)
             {
-                if(ic_FindModelNode(pNewModel,
-                    ((ModelNode**)pOldModel->m_FlatNodeList)[pCur->m_iSocket]->m_pName, &iNode))
+                ModelNode *pNode = (ModelNode*)pOldModel->m_FlatNodeList[pCur->m_iSocket];
+                if(ic_FindModelNode(pNewModel, pNode->m_pName, &iNode))
                     pCur->m_iSocket = iNode;
 			}
 		}

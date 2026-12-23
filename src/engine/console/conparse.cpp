@@ -6,6 +6,7 @@
 // Layout and token limits come from the released engine headers.
 
 #include "bdefs.h"
+#include "conparse.h"
 #include <ctype.h>
 
 
@@ -17,10 +18,6 @@ enum GNTResult
     GNT_GotToken,
     GNT_GotSemicolon
 };
-
-
-BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
-
 
 DBOOL ConParse::Parse()
 {

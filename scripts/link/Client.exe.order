@@ -59,7 +59,7 @@ localdriver.obj # 0x35570
 lttimer.obj # 0x35de0
 memorywatch.obj # 0x35eb0
 model_load.obj # 0x36070
-model_ops.obj # 0x37870
+model_ops.obj # 0x373a0
 motion.obj # 0x38c20
 moveobject.obj # 0x39790
 musicdriver.obj # 0x3e7a0

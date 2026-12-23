@@ -46,7 +46,6 @@ engine	LT_ERROR	macro	src/engine/public/de_codes.h	1	0
 engine	LT_OK	macro	src/engine/public/de_codes.h	2	1
 engine	LoadSprite	prototype	src/engine/filesystem/client_resource_load.h	4	4
 engine	MainWorld_t	record	src/engine/world/de_world_lt1.h	6	5
-engine	Model	typedef	src/engine/models/model_views_lt1.h	6	5
 engine	MotionInfo_t::MotionInfo_t	inline	src/engine/physics/motion_inl.h	2	1
 engine	Node_t	record	src/engine/world/world_node.h	8	7
 engine	ObjectTypeFns_t	record	src/engine/objects/object_type_fns.h	4	1
@@ -122,7 +121,6 @@ engine	g_nIntersectCalls	extern	src/engine/world/full_intersect_line.h	2	2
 engine	ic_FreeFileList	prototype	src/engine/core/impl_common.h	2	1
 engine	ic_GetFileList	prototype	src/engine/core/impl_common.h	2	1
 engine	input_SaveBindings	prototype	src/engine/input/input_bindings.h	2	2
-engine	model_AddToStringList	prototype	src/engine/models/model_views_lt1.h	3	1
 engine	model_ParseCommandString	prototype	src/engine/models/model_ops.h	2	2
 engine	obj_AddNodeObjToBsp	prototype	src/engine/server/servermgr_lt1.h	2	1
 engine	obj_RemoveNodeObjFromBsp	prototype	src/engine/server/servermgr_lt1.h	2	1

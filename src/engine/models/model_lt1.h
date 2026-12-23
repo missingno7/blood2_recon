@@ -5,7 +5,9 @@
 #ifndef ENGINE_MODEL_LT1_H
 #define ENGINE_MODEL_LT1_H
 
-#include "bdefs.h"
+#include "model_ops.h"
+
+#define MNODE_DEFORM 4 // OURS name. The node has deforming vertices and its own transform.
 
 struct ModelNode
 {
@@ -20,6 +22,12 @@ struct ModelNode
     BYTE m_Unknown2f;                  // +0x2f; untouched by 0x36c30.
     ModelNode *m_pChildren;        // +0x30; array stride 0x38.
     unsigned long m_nChildren;          // +0x34; read as a 32-bit count.
+
+    // OURS name. The compiled code of model_RecurseAndCreateTransforms needs an accessor here.
+    BYTE HasFlag(BYTE flag) const { return m_Flags & flag; }
+
+    // Jupiter uses this accessor in the functions that walk the nodes. The animation nodes have no counterpart there.
+    DDWORD NumChildren() const { return m_nChildren; }
 };
 
 // One node's translation and quaternion at a key frame.
@@ -66,6 +74,8 @@ struct ModelString
     char m_String[1];
 };
 
+// servermgr_lt1.h already defines Model, ModelAnim and AnimKeyFrame.
+#ifndef __SERVERMGR_LT1_H__
 // Model (0xfc bytes).
 typedef struct Model_t
 {
@@ -132,5 +142,12 @@ typedef struct AnimKeyFrame_t
     StringKeyCallbackFn m_Callback; // +0x24
     void        *m_pUser;           // +0x28
 } AnimKeyFrame;
+#endif
+
+DMatrix *model_CreateTransforms(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
+                              unsigned long frameA, unsigned long frameB,
+                              float fraction, DMatrix *pOutputMatrices);
+void model_DestroyNode(ModelNode *pNode);
+void model_TermAnimationRecord(ModelAnim *pAnim);
 
 #endif

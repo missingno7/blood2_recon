@@ -727,7 +727,6 @@ engine	MainWorld_t	src/engine/world/intersect_line.cpp	changes code	1	Client.exe
 engine	Math	src/engine/core/gamemath.cpp	not tested	0	
 engine	Math	src/engine/core/impl_common.cpp	not tested	0	
 engine	Model	src/engine/models/model_ops.cpp	not tested	0	
-engine	Model	src/engine/models/model_views_lt1.h	not tested	0	
 engine	ModelAnim_t	src/engine/audio/SoundInstance.cpp	changes code	1	Client.exe CAmbientSoundInstance::UpdateOutput 0x5fc20 (+0x239 43->45)
 engine	ModelAnim_t	src/engine/client/C_Util.cpp	changes code	1	Client.exe cm_MoveObject 0x26b0 (+0xc7 d9->89)
 engine	ModelAnim_t	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x7d 28->05) | Client.exe ci_SetListener 0x86f0 (+0x74 63->65)
@@ -1500,7 +1499,6 @@ engine	cp_Parse	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_
 engine	cp_Parse	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x79 01->08) | Client.exe ci_FitPolyGrid 0xa8e0 (+0x6 14->0c)
 engine	cp_Parse	src/engine/client/clientde_impl.cpp	changes code	4	Client.exe w_DoLightLookup 0x5650 (+0x5f e8->f8) | Client.exe LTClientDE::SendToServer 0x60e0 (+0x79 01->08) | Client.exe ci_Get3DCameraPt 0x9ba0 (+0x6 38->34)
 engine	cp_Parse	src/engine/console/conparse.cpp	not tested	0	
-engine	cp_Parse	src/engine/models/model_views_lt1.h	not tested	0	
 engine	cp_Parse	src/engine/world/de_mainworld.cpp	changes code	3	Client.exe w_LoadWorldBsp 0x19a20 (+0x345 44->3c) | Client.exe w_ReadClientData 0x1be90 (+0xaa 1c->20) | Client.exe w_GenerateTextureCoordinates 0x1c410 (+0xc 40->42)
 engine	cs_UnloadWorld	src/engine/client/ClientShell.cpp	not tested	0	
 engine	cs_UnloadWorld	src/engine/client/shellnet.cpp	changes code	2	Client.exe OnUpdatePacket 0x59620 (+0x5a 34->38) | Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->69)
@@ -1555,9 +1553,7 @@ engine	g_DebugLevel	src/engine/input/input.cpp	not tested	0
 engine	g_IntersectLength	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_IntersectTicks	src/engine/client/clientde_impl.cpp	changes code	1	Client.exe w_DoLightLookup 0x5650 (+0x30d 48->3c)
 engine	g_ModelAnimationMemory	src/engine/core/memorywatch.cpp	not tested	0	
-engine	g_ModelAnimationMemory	src/engine/models/model_views_lt1.h	not tested	0	
 engine	g_ModelGeometryMemory	src/engine/core/memorywatch.cpp	not tested	0	
-engine	g_ModelGeometryMemory	src/engine/models/model_views_lt1.h	not tested	0	
 engine	g_ObjectMemory	src/engine/core/memorywatch.cpp	not tested	0	
 engine	g_ObjectMemory	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	g_Render	src/engine/client/clientde_impl_sys.cpp	not tested	0	
@@ -1615,7 +1611,6 @@ engine	model_BuildDNodeList	src/engine/models/model_ops.cpp	not tested	0
 engine	model_BuildAnimNodeList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildAnimNodeList	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_Destroy	src/engine/client/shellnet.cpp	changes code	1	Client.exe RelightWorldPoints 0x5c0d0 (+0x1c 61->67)
-engine	model_Destroy	src/engine/models/model_views_lt1.h	not tested	0	
 engine	model_Destroy	src/engine/server/servermgr_lt1.h	not tested	0	
 engine	model_FindAnim	src/engine/core/impl_common.cpp	not tested	0	
 engine	model_FindAnim	src/engine/models/model_ops.cpp	not tested	0	
@@ -1625,11 +1620,9 @@ engine	model_Load	src/engine/client/setupobject.cpp	not tested	0
 engine	model_Load	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_Load	src/engine/server/server_extradata.cpp	not tested	0	
 engine	model_DestroyNode	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
-engine	model_DestroyNode	src/engine/models/model_views_lt1.h	not tested	0	
 engine	model_BuildTransformList	src/engine/models/model_load.cpp	not tested	0	
 engine	model_BuildTransformList	src/engine/models/model_ops.cpp	not tested	0	
 engine	model_TermAnimationRecord	src/engine/models/model_ops.cpp	changes code	2	Client.exe model_RecurseAndCreateTransforms 0x37940 (+0x8f 46->43) | Client.exe model_GetNodeTransform 0x382f0 (+0x1ad 46->47)
-engine	model_TermAnimationRecord	src/engine/models/model_views_lt1.h	not tested	0	
 engine	music_TermDriver	src/engine/audio/musicdriver.cpp	not tested	0	
 engine	music_TermDriver	src/engine/client/clientmgr_lt1.h	not tested	0	
 engine	music_TermDriver	src/engine/client/demo/clientmgr_lt1.h	not tested	0	
