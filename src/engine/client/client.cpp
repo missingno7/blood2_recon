@@ -1,5 +1,7 @@
-// Reconstructed startup ABI. CmdLineArgs is the seed's pointer/count record,
-// independently recovered from both native entry paths. No shared header edits.
+// Reconstructed source, not original Monolith source.
+// Win32 client startup, command line and window messages.
+// Original file name unknown. Based on AVP2-Reconstructed src/kernel/sys/win/client.cpp.
+// Related source is Jupiter runtime/kernel/src/sys/win/client.cpp.
 #define __CLIENTSHELL_METHODS__
 #include "bdefs.h"
 #include "servermgr_lt1.h"
@@ -25,12 +27,12 @@ public:
     char *FindArg(const char *pArgName) { return cl_FindArg(pArgName, m_Argc, m_Argv); }
     char **m_Argv;
     int m_Argc;
-    char *m_pArgBuffer; // native SetupArgs +8; seed name
+    char *m_pArgBuffer; // +0x08. Name from AVP2.
 };
 typedef char StartupGlob924[(sizeof(ClientGlob)==0x924)?1:-1];
 typedef char StartupArgs12[(sizeof(CmdLineArgs)==12)?1:-1];
 extern int g_CV_HighPriority, g_bShowRunningTime, g_bNullRender;
-// Startup globals (AVP2/Jupiter kernel/sys/win/client.cpp define both; g_ClientGlob: Client .data 0x8eda0, 0x924 bytes).
+// Startup globals from the later source. Client.exe g_ClientGlob is at 0x8eda0.
 ClientGlob g_ClientGlob;
 DWORD g_EngineStartMS;
 BOOL StartClient(ClientGlob *, CmdLineArgs *);
@@ -38,8 +40,6 @@ CClientMgr *cm_Init();
 LRESULT CALLBACK MainWndProc(HWND, UINT, WPARAM, LPARAM);
 
 
-// OURS: partial private reconstruction of the client startup TU from the AVP2/Jupiter
-// runtime/kernel/src/sys/win/client.cpp helper sequence. LT1 source path remains a hypothesis.
 #include <stdio.h>
 #include <stdlib.h>
 #include "helpers.h"
@@ -217,24 +217,11 @@ END_MAINLOOP:
 }
 
 
-// Reconstructed Client startup body at RVA 0x3200.
-// Primary source ancestry: pinned AVP2 src/kernel/sys/win/client.cpp at
-// 589e337b99e89de37529e1d7cc41999ea90f3528, source SHA-256
-// 64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b.
-// This is back-evolved from that seed to the observed Blood II Client flow.
-// Native deltas from the seed body: window class style is only CS_HREDRAW |
-// CS_VREDRAW; the init message names de_msg.dll; cursor centering runs only
-// when null rendering is off and focus is held, using the freshly-read main
-// window width/height without its left/top origin; elapsed milliseconds are
-// widened to unsigned 64-bit then multiplied as double by 0.001f; cleanup does
-// not destroy the HWND or null the manager pointer.
+// Client.exe 0x3200. Frame time converts milliseconds to seconds by widening
+// to unsigned 64-bit before multiplying by 0.001f.
 
-// Form: Jupiter runtime/kernel/src/sys/win/client.cpp StartClient: the original FPU control-word
-// _asm block (single precision), the -rez resource-tree scan and the noinput/workingdir/config
-// handling, back-evolved to LT1 cl_FindArg and CClientMgr::Init [Client.exe 0x3590].
-// The _asm block is the original LithTech source block (Jupiter client.cpp, identical text); the native
-// prologue has the same wait/fnstcw/and/fldcw sequence on the [ebp-2] control word and no _controlfp call.
-// The host test goes through a pointer local (OURS name): VC5 emits the native xor/test/setne only then.
+// StartClient is at Client.exe 0x3590. The FPU control block is from Jupiter.
+// OURS host pointer local keeps VC5's original test.
 BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
 {
 	DDWORD initStartTime;
@@ -287,15 +274,13 @@ BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
 	return TRUE;
 }
 
-// OURS: local boundary declarations/prefix view, all measured in native3700.
-// Reuse genuine/recovered shared layouts, never alter shared headers.
+// OURS: layout views for the window procedure.
 #include "musicmgr.h"
 #include "soundmgr.h"
 #include "client_console.h"
 #define CLIENT_SOUNDMGR() ((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)
 
-// AVP2/Jupiter callback back-evolved to native LT1 3700. No original source
-// claim; key/console/focus paths below follow the shipping oracle.
+// Client.exe 0x3700.
 LRESULT CALLBACK MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char messageString[256], fileName[200];
@@ -312,9 +297,6 @@ LRESULT CALLBACK MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
         case WM_DESTROY:
             dsi_OnClientShutdown(0);
             return 0;
-// OURS: bounded WM_KEYDOWN / WM_KEYUP / WM_CHAR cases for Client.exe
-// MainWndProc at RVA 0x3700. Control flow is read from the native asm;
-// AVP2 client.cpp supplies source ancestry for the screenshot filename pattern.
 
 case WM_KEYDOWN:
 {
@@ -348,7 +330,6 @@ case WM_KEYDOWN:
 		return 0;
 	}
 
-	// The native handler performs these as separate calls in this order.
 	if (dsi_IsConsoleUp() && wParam == VK_UP)
 	{
 		con_CycleCommandsBack();
@@ -372,7 +353,7 @@ case WM_KEYUP:
 {
 	if (wParam == VK_F8)
 	{
-		// OURS pRender. Native +0x222 tests the result of the render accessor.
+            // OURS name for the renderer pointer.
 		RenderStruct_t *pRender = &g_Render;
 		if (pRender)
 		{
@@ -411,7 +392,6 @@ case WM_CHAR:
 	return 0;
 }
 
-// Native message-table has no WM_ERASEBKGND or null-render focus event paths.
 case WM_ACTIVATEAPP:
     if(!g_bNullRender && !g_ClientGlob.m_bDialogUp) {
         if(wParam) {
@@ -459,8 +439,7 @@ case WM_SYSCOMMAND:
     return DefWindowProc(hwnd,message,wParam,lParam);
 }
 
-// Native Client.exe 0x3d50. Back-evolved from AVP2 kernel/sys/win/client.cpp.
-// LT1 has no command-file expansion here; the native CRT allocations are retained.
+// Client.exe 0x3d50.
 BOOL SetupArgs(CmdLineArgs *pArgs)
 {
     enum { MAX_NUM_ARGS = 150, MAX_ARG_LENGTH = 200 };
@@ -526,12 +505,8 @@ BOOL SetupArgs(CmdLineArgs *pArgs)
     return TRUE;
 }
 
-// Native Client.exe 0x3f30 (228 bytes; same body in B1.0, B2.0, the B2 demo and the Shogo demo).
-// AVP2 kernel/sys/win/client.cpp ClientWinMain without the PlayDemoReps loop and the __try wrapper.
-// The two hInstance hooks: their bodies are proven by the call targets (0x6bdc0 `return TRUE`, 0x20b40 empty),
-// which the linker folded with other identical bodies (DummyPortalTest / SMoveAbstract::IsServer, cm_Ping / df_Term
-// ...). No sibling WinMain has them (B1.0/B2.0/Shogo demo call the same); their original names and units are
-// unknown -- OURS names, defined here.
+// WinMain is at Client.exe 0x3f30. The startup hooks are at 0x6bdc0 and 0x20b40.
+// Their original names and units are unknown. Both hook names are OURS.
 BOOL ours_StartupCheck(HINSTANCE hInstance)
 {
     return TRUE;

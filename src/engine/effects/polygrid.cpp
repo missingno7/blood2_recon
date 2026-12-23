@@ -1,8 +1,7 @@
-// PolyGrid client object helpers.
-// RECONSTRUCTED SOURCE -- not original Monolith source.
-// Seed: AVP2-Reconstructed src/client/polygrid.cpp (Jupiter/Talon); adapted to the
-// smaller Blood II PolyGrid view using Client.exe offsets and the pg_Init call shape.
-// Shogo Mac symbols identify pg_Init and pg_Term.
+// Reconstructed source, not original Monolith source.
+// PolyGrid initialization and mesh triangles.
+// The original name polygrid.cpp follows later source. Shogo Mac names pg_Init and pg_Term.
+// Based on AVP2-Reconstructed src/client/polygrid.cpp.
 
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"

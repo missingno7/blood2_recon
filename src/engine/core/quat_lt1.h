@@ -1,22 +1,7 @@
-// quat_lt1.h -- quaternion routines as INLINE header functions (LT1 form hypothesis).
-// RECONSTRUCTED HEADER (Blood II reconstruction, math strand) -- NOT original Monolith source.
-// Source: NOLF 1.003 official SDK LT2/sdk/inc/ltquatbase.cpp/.h (function bodies verbatim, Monolith).
-// Back-evolution (ours, from Blood II 2.1 evidence):
-//  - functions are __inline header functions: Client.exe (/O2) inlines quat_Slerp, quat_ConvertFromMatrix
-//    and quat_GetVectors into their callers (only __inline functions are expanded under /Ob1) and keeps
-//    an out-of-line quat_ConvertToMatrix (0x44ca0); Server.dll (/O1) has one out-of-line copy of each,
-//    each placed directly after its first referencing engine function (COMDAT emission order), e.g.
-//    quat_GetVectors 0xeb82 after CommonLT::GetRotationVectors 0xeb65, quat_Slerp 0xf939 after
-//    ServerDE::InterpolateRotation 0xf91a -- not as one quaternion TU;
-//  - parameters without const (release-neutral; LT1 has no const-correct math API).
-// LT1 inventory (unstripped Shogo Linux server.dll, GCC 2.95.2): quat_ConvertToMatrix(float*, ...),
-//   quat_ConvertFromMatrix(float*, ...), quat_GetVectors(float*, float*, float*, float*), quat_Slerp(float*, float*,
-//   float*, float) -- non-const, as here -- plus DRotation&/DMatrix& overloads, quat_Identity and
-//   quat_ConvertToMatrixTransposed (not reconstructed here; the overloads' bodies compile to the same bytes, so
-//   which overload a Blood II copy instantiates is not decidable from the bytes alone).
-// Unknown: the LT1 header name and location (the debug build names C:\proj\DE\Common\Matrix.h, an ASSERT
-//   '&s != &d' at line 330 -- possibly this header); Qnxt's storage (one copy in Server.dll .data 0x487b0).
-// LT2/NOLF moved these routines into ltquatbase.cpp.
+// Reconstructed source, not original Monolith source.
+// Inline quaternion helpers. Original header name unknown.
+// Function bodies follow Monolith's NOLF 1.003 SDK LT2/sdk/inc/ltquatbase.cpp.
+// Shogo Linux symbols give the non-const Blood II-era signatures.
 
 #ifndef __QUAT_LT1_H__
 #define __QUAT_LT1_H__

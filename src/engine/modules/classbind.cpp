@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/classbind.cpp). See docs/licensing.md.
-// classbind.cpp -- binds the object module (object.lto) and fetches its ClassDefs.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS. In the Shogo 2.2 debug server.dll these functions (0x5d80..0x5f17,
-//   string "ObjectDLLSetup") lie between bindmgr.cpp and ClassMgr.cpp; Blood II 2.1 links sources in
-//   alphabetical order, consistent with Jupiter's file name classbind.cpp.
-// Seeds: Jupiter Tools/shared/engine/classbind.cpp (gh_jupiter) -- names, ClassBindModule members,
-//   cb_VerifyClassDefProperties; Shogo 2.2 debug build -- LT1 order of operations and the extra empty
-//   call. Back-evolved to the 2.1 code: the module record is allocated after ObjectDLLSetup is found,
-//   it is 0x14 bytes (two leading dwords not touched by this file), and cb_LoadModule calls an empty
-//   function with the new record before returning (debug build 0x5ede, a 'ret' only).
+// Reconstructed source, not original Monolith source.
+// Loads object.lto and reads its class definitions.
+// Original classbind.cpp name inferred from Jupiter and Shogo link order.
 
 #include "bdefs.h"
 #include "bindmgr.h"

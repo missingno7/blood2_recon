@@ -1,6 +1,6 @@
-// LT1 model loading, setup and destruction (Client.exe and Server.dll). Reconstructed source, not original
-// Monolith; names from Shogo symbols where they exist. Section-scan ancestry: AVP2-Reconstructed
-// src/model/model_load.cpp. The loader and pose code share layouts in model_views_lt1.h.
+// Loads, initializes, and frees models. Original file name unknown.
+// The section scan follows AVP2-Reconstructed src/model/model_load.cpp. Names follow Shogo symbols.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
@@ -218,7 +218,7 @@ static void model_LoadAnim(Model *pModel, ModelAnim_t *pAnim, DStream *pStream)
     animation->m_KeyFrames = (ModelAnimKeyFrameView *)dalloc(keyBytes);
     modelView->m_AnimationMemory += keyBytes;
     for (i = 0; i < animation->m_nKeyFrames; ++i) {
-        // Read through pAnim, not animation: the code depends on it.
+// Keep the pAnim view for the load to match.
         keys = &((ModelLoadAnimationView *)pAnim)->m_KeyFrames[i];
         pStream->Read(&keys->m_Time, 4);
         pStream->Read(&keys->m_MinBounds, 12);
@@ -268,7 +268,7 @@ void model_SetDefaultTCoords(Model *pModel)
     float *coords = pView->m_pTriUVs;
 
     for (i = 0; i < pView->m_nTris; ++i) {
-        // Read through pModel, not pView: the code depends on it.
+// Keep the pModel view for the code to match.
         WORD *indices = ((ModelGeometryView *)pModel)->m_pTris[i].m_Indices;
         for (j = 0; j < 3; ++j) {
             pView->m_pVerts[*indices].m_U = coords[0];
@@ -286,20 +286,20 @@ void model_SetDefaultTCoords(Model *pModel)
     }
 }
 
-// OURS: forward declarations of this TU's own extern functions called before their definition.
+// OURS: declarations for calls made before the definitions below.
 void model_BuildFlatNodeList(Model *pModel);
 void model_BuildDNodeList(ModelFlaggedNodeOwnerView *owner);
 void model_BuildAnimNodeList(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
 void model_BuildAnimDNodeList(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
 void model_BuildTransformList(ModelAnimArrayStorageView *p);
 
-// Loads a "MonolithExport Model File v6" file. AVP2 reads later versions (v9-v12) of the format.
+// Loads the MonolithExport Model File v6 format.
 static int model_InternalLoad(Model *pModel, DStream *pStream)
 {
     char header[100], command[500];
     unsigned long i;
     unsigned short triangleIndex;
-    // Server.dll 0x13906; Client.exe 0x361e0. Fields must be reached through pModel.
+// Server.dll 0x13906, Client.exe 0x361e0. Keep the pModel view for the load to match.
     if (!model_SeekToSection(pStream, "Header")) return 0;
     pStream->ReadString(header, sizeof(header));
     if (strcmp(header, "MonolithExport Model File v6")) return 0;
@@ -412,7 +412,7 @@ void model_Destroy(Model *pModel)
 
     nexus_Term(&p->m_Nexus);
     for (i = 0; i < p->m_nAnims; ++i)
-        // Read through pModel, not p: the code depends on it.
+// Keep the pModel view for the code to match.
         model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->m_Anims[i]);
     model_DestroyNode((ModelCleanupView *)((ModelLoadView *)pModel)->m_RootNode);
 

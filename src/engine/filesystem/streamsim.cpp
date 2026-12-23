@@ -1,23 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/streamsim.cpp). See docs/licensing.md.
-// streamsim.cpp -- DStream implementations over stdio files (SSFile) and growable memory (SSMemStream).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/streamsim): AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp with our
-//   back-evolution edits. Original file name: streamsim.cpp (seed; Blood II 2.1 Server.dll 0x292ef..0x2966f
-//   between SoundTrack.cpp and stringmgr.cpp in link order). Names: streamsim_*, SSMemStream (Shogo Linux
-//   symbols); SSFile (seed).
-// Back-evolved to 2.1 (Server.dll code): the streams derive from DStream (released dstream.h); no
-//   SSBufStream / streamsim_MemStreamFromBuffer; SSMemStream has a parameterless constructor (cache 256),
-//   reads/writes without the zero-length shortcut, and grows by appending zero bytes; the Release()s are
-//   `delete this` (identical-code folded with RefObj::ShutdownRefObj at 0x2956c), SSMemStream::ErrorStatus
-//   and GetLen are folded with BaseFileStream::ErrorStatus / RezFileStream::GetPos.
-// Ours: the edits and comments.
+// Reconstructed source, not original Monolith source.
+// DStream implementations for files and growable memory.
+// The original file name streamsim.cpp is inferred from later source and link order.
+// Shogo Linux names SSMemStream and the streamsim functions. SSFile follows AVP2.
 #include <stdio.h>
 #include <string.h>
 #include "bdefs.h"
-// OURS: inferred LT1 system header as in Jupiter kernel/sys/linux/streamsim.cpp.
-// The Win32 path through dsys.h supplies the system interface in this build.
+// OURS: system header split. dsys.h supplies the Win32 interface.
 #include "dsys.h"
 #include "dstream.h"
 #include "Dynarray.h"

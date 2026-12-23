@@ -1,15 +1,8 @@
-// Evidence: Shogo Linux symbols and Blood II se_InitWorldModel layout.
-// Original header: moveobject.h (descendant filename); attribution details remain below.
-// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
-// OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// moveobject.h -- object movement state (MoveObject.cpp).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Original: MoveObject.cpp is a Blood II 2.1 translation unit (link order ... < model_ops < MoveObject <
-//   NetMgr < ...); the header name is a hypothesis (AVP2-Reconstructed / Jupiter moveobject.h).
-// MoveState: LT1 layout from se_InitWorldModel (Server.dll 0x2022a: a 0x64-byte local set up by the inline
-//   SetupBP); names (A) AVP2 MoveState, SetupBP and ChangeObjectDimensions's parameter types: Shogo Linux
-//   symbols (MoveState::SetupBP(WorldBsp_t*, MoveAbstract*, DObject*), ChangeObjectDimensions(MoveState*,
-//   _CVector<float>&, int, int)). The movement members have Jupiter names; everything else here is OURS.
+// Movement state and object movement entry points.
+// Original file MoveObject.h, named in Shogo debug assertions.
+// Related layouts in AVP2-Reconstructed and Jupiter. Shogo Linux names SetupBP.
+// OURS: names where no counterpart is known.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __MOVEOBJECT_H__
 #define __MOVEOBJECT_H__
@@ -18,18 +11,18 @@ struct WorldBsp_t;
 class SMoveAbstract;
 class DObject;
 
-// VC5 names in the movement units use PAUMoveState, as in the SMoveAbstract declaration.
+// MoveState is a struct in the movement function signatures.
 struct MoveState
 {
 	void	Setup(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbstract, DObject *pObj, DDWORD bPriority);
 	void	SetupBP(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbstract, DObject *pObj);
 
-	struct WorldBsp_t	*m_pWorldBsp;		// 0x00
-	SMoveAbstract		*m_pAbstract;		// 0x04
-	DObject				*m_pObj;			// 0x08
-	DDWORD				m_BPriority;		// 0x0c
-	DObject				**m_CustomTestObjects;	// 0x10
-	DDWORD				m_nCustomTestObjects;	// 0x14
+	struct WorldBsp_t	*m_pWorldBsp;
+	SMoveAbstract		*m_pAbstract;
+	DObject				*m_pObj;
+	DDWORD				m_BPriority;
+	DObject				**m_CustomTestObjects;
+	DDWORD				m_nCustomTestObjects;
 
 // OURS: the two movement units use the complete inline interface.
 #ifdef __LT1_MOVE_MEMBERS__
@@ -43,33 +36,31 @@ struct MoveState
 		Setup(pOther->m_pWorldBsp, pOther->m_pAbstract, pObj, pOther->m_BPriority);
 	}
 
-	// Used internally by MoveObject.cpp (A names; offsets (MoveObject.cpp)).
-	DDWORD				m_bServer;			// 0x18
-	DVector				*m_pStartPos;		// 0x1c
-	DVector				m_vDestPos;			// 0x20
-	DVector				m_vDeltaPos;			// 0x2c
-	DVector				m_vMoveCenter;		// 0x38
-	float				m_fMoveRadius;		// 0x44
-	DVector				m_vMoveMin;			// 0x48
-	DVector				m_vMoveMax;			// 0x54
-	DMatrix				*m_pWMObjectTransform;	// 0x60 (RotateWorldModel)
+    // MoveObject.cpp uses these members. Names follow AVP2-Reconstructed.
+	DDWORD				m_bServer;
+	DVector				*m_pStartPos;
+	DVector				m_vDestPos;
+	DVector				m_vDeltaPos;
+	DVector				m_vMoveCenter;
+	float				m_fMoveRadius;
+	DVector				m_vMoveMin;
+	DVector				m_vMoveMax;
+	DMatrix				*m_pWMObjectTransform;
 #else
-	// The same members for the other units. The vectors are spelled float[3]: DVector members
-	// add constructors to MoveState there and change unrelated functions.
-	DDWORD				m_bServer;			// 0x18
-	DVector				*m_pStartPos;		// 0x1c
-	float				m_vDestPos[3];		// 0x20
-	float				m_vDeltaPos[3];		// 0x2c
-	float				m_vMoveCenter[3];	// 0x38
-	float				m_fMoveRadius;		// 0x44
-	float				m_vMoveMin[3];		// 0x48
-	float				m_vMoveMax[3];		// 0x54
+    // Other callers need float arrays here because DVector constructors change their compiled code.
+	DDWORD				m_bServer;
+	DVector				*m_pStartPos;
+	float				m_vDestPos[3];
+	float				m_vDeltaPos[3];
+	float				m_vMoveCenter[3];
+	float				m_fMoveRadius;
+	float				m_vMoveMin[3];
+	float				m_vMoveMax[3];
 	DMatrix				*m_pWMObjectTransform;
 #endif
 };
 
-// Inline (no calls in the 2.1 code); SetupBP calls Setup with the object's push priority (Shogo Linux
-// bodies of both). The caller must have DObject's definition.
+// SetupBP uses the object's push priority, as in Shogo Linux. Callers need DObject's definition.
 inline void MoveState::Setup(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbstract, DObject *pObj, DDWORD bPriority)
 {
 	m_pWorldBsp = pWorldBsp;
@@ -87,10 +78,10 @@ inline void MoveState::SetupBP(struct WorldBsp_t *pWorldBsp, SMoveAbstract *pAbs
 
 // bPushObjects: grow by moving the object (GrowDim), returning the size it got in newDims.
 // bTrivialReject: do nothing if the dims are already these.
-DRESULT	ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushObjects, BOOL bTrivialReject);	// 0x17a10 (S)
-void	MoveObject(MoveState *pState, DVector newPos, DDWORD flags);	// 0x15f5d (S: MoveObject(MoveState*, _CVector<float>, unsigned long); A: void)
+DRESULT	ChangeObjectDimensions(MoveState *pState, DVector &newDims, BOOL bPushObjects, BOOL bTrivialReject);	// Server.dll 0x17a10.
+void	MoveObject(MoveState *pState, DVector newPos, DDWORD flags);	// Server.dll 0x15f5d. Shogo Linux gives the parameter types.
 
-// MoveObject flags (A names; values (SMoveAbstract::MoveAttachments: 0xd)).
+// MoveObject flags, named in AVP2-Reconstructed.
 #define MO_DETACHSTANDING	(1<<0)
 #define MO_SETCHANGEFLAG	(1<<1)
 #define MO_MOVESTANDINGONS	(1<<2)

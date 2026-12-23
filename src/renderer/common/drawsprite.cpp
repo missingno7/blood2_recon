@@ -1,10 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file family: drawsprite.cpp. The Shogo Mac software build groups
-// r_DrawSprite, r_GetSpriteColor and the two sprite passes in soft_tagnodes.cpp.
-// Sprite drawing adapts the AVP2/Jupiter renderer. Vertex projection uses released AppHeaders MatVMul_InPlace_H.
-// r_ProjectSpriteVerts, d3d.ren 2.1 0x2e7b0
-// One unit in every renderer. d3d.ren 2.1: 0x2e460..0x32c5a, .data1 0x58f48..; soft.ren 2.1: 0x1dc50..0x21a1f, .data1
-// 0x64238... Names: Shogo Linux glx.ren and soft.ren, except where marked OURS.
+// Draws billboard and rotatable sprites and clips them to the frustum or a world polygon.
+// Related file drawsprite.cpp in Jupiter and AVP2-Reconstructed.
+// Shogo Mac groups the software sprite functions in soft_tagnodes.cpp.
+// Based on Jupiter and AVP2-Reconstructed. Names follow Shogo unless marked OURS.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_object_types.h"
@@ -28,7 +26,7 @@
 #include "struct_bank.h"
 #include "counter.h"
 
-// OURS: projection pass helper (name ours), software and SDK builds; the B2 form is in the B2 section below.
+// OURS: projection helper for the software and SDK builds.
 #include "r_projection.h"
 
 #include "matrix_ops.h"
@@ -36,9 +34,7 @@
 
 #include "r_object.h"
 #include "../../engine/effects/sprite_lt1.h"
-// OURS: plane expressions/layout adapted from d3d_clip.cpp; this ordinary-source
-// expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
-// in the camera-facing callback's source body, as the B2 call graph suggests.
+// OURS: plane tests adapted from d3d_clip.cpp and Jupiter polyclip.h.
 #ifdef D3D_SDK242
 #include "d3d_clip_api.h"
 #endif
@@ -71,31 +67,30 @@
         nVerts = (int)(pOut - pOldOut); pVerts = pOldOut; pOut += nVerts; } \
 }
 
-// SDK 24.2a keeps the six plane clippers as calls; the B2.1 source expands the
-// same sequence in the sprite TU. This follows the released Jupiter source pattern.
+// SDK 24.2a calls the six plane clippers. Retail expands them in the sprite functions.
 static inline int r_ClipSpriteFrustum(TLVertex *&pVerts, uint32 &nVerts)
 {
 #ifdef D3D_SDK242
     TLVertex *pOut = g_pClipVerts;
     int n = (int)nVerts;
     TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
-    if((g_ClipMask & 1) && !ClipNear((TLVertex *)&unusedNear,pVerts,n,pOut)) return 0;
-    if((g_ClipMask & 4) && !ClipLeft((TLVertex *)&unusedLeft,pVerts,n,pOut)) return 0;
-    if((g_ClipMask & 8) && !ClipTop((TLVertex *)&unusedTop,pVerts,n,pOut)) return 0;
-    if((g_ClipMask & 0x10) && !ClipRight((TLVertex *)&unusedRight,pVerts,n,pOut)) return 0;
-    if((g_ClipMask & 0x20) && !ClipBottom((TLVertex *)&unusedBottom,pVerts,n,pOut)) return 0;
-    if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((TLVertex *)&unusedNear,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((TLVertex *)&unusedLeft,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_TOP_INDEX)) && !ClipTop((TLVertex *)&unusedTop,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((TLVertex *)&unusedRight,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((TLVertex *)&unusedBottom,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & (1 << CPLANE_FAR_INDEX)) && !ClipFar((TLVertex *)&unusedFar,pVerts,n,pOut)) return 0;
     nVerts = (uint32)n;
     return 1;
 #else
     int clipped = 1;
     TLVertex *pOut = g_pClipVerts;
-    if(g_ClipMask & 1) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_NEARTEST, RSP_DONEAR); }
-    if(clipped && (g_ClipMask & 4)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_LEFTTEST, RSP_DOLEFT); }
-    if(clipped && (g_ClipMask & 8)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_TOPTEST, RSP_DOTOP); }
-    if(clipped && (g_ClipMask & 0x10)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_RIGHTTEST, RSP_DORIGHT); }
-    if(clipped && (g_ClipMask & 0x20)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_BOTTOMTEST, RSP_DOBOTTOM); }
-    if(clipped && (g_ClipMask & 2)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_FARTEST, RSP_DOFAR); }
+    if(g_ClipMask & (1 << CPLANE_NEAR_INDEX)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_NEARTEST, RSP_DONEAR); }
+    if(clipped && (g_ClipMask & (1 << CPLANE_LEFT_INDEX))) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_LEFTTEST, RSP_DOLEFT); }
+    if(clipped && (g_ClipMask & (1 << CPLANE_TOP_INDEX))) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_TOPTEST, RSP_DOTOP); }
+    if(clipped && (g_ClipMask & (1 << CPLANE_RIGHT_INDEX))) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_RIGHTTEST, RSP_DORIGHT); }
+    if(clipped && (g_ClipMask & (1 << CPLANE_BOTTOM_INDEX))) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_BOTTOMTEST, RSP_DOBOTTOM); }
+    if(clipped && (g_ClipMask & (1 << CPLANE_FAR_INDEX))) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_FARTEST, RSP_DOFAR); }
     if(!clipped) return 0;
     return 1;
 #endif
@@ -108,8 +103,7 @@ struct SpriteInstance_t
     SpriteTracker_t m_SpriteTracker;
     HPOLY m_ClipperPoly;
 };
-// Names/values follow the released Jupiter ltbasdefs.h assignments. The LT1 B2
-// private build headers omit these SDK flag definitions.
+// Sprite flag names and values from Jupiter ltbasdefs.h.
 #ifndef FLAG_FOGDISABLE
 #define FLAG_FOGDISABLE (1u << 7)
 #endif
@@ -122,16 +116,14 @@ struct SpriteInstance_t
 #include "r_object_transform.h"
 
 
-// The sprite clip polygon is looked up by handle; the handle encoding and exact original BSP selection remain uncertain.
+// The original sprite clipper's BSP selection is uncertain.
 
 #ifdef D3D_SDK242
-// SDK 0x2a9d0 and 0x2c590 read the texture dimensions at node offsets +0xc and +0xe.
-// The node is reached through RTexture_t+0x18. The call at 0x2aa44 binds through 0x248f0.
+// SDK texture nodes store the dimensions at +0xc and +0xe.
 #include "d3d_cached_texture.h"
 
 #endif
 
-// Both SDK software bodies expand the same helpers as SDK D3D.
 #if defined(D3D_SDK242) || defined(SOFT_SDK242)
 #include "r_sphere_clip.h"
 #ifdef SOFT_SDK242
@@ -156,14 +148,12 @@ inline void r_TransformPoint(TLVertex *pVert, ViewParams_t *pParams)
 #include "lt1_project_vertex.h"
 #endif
 #if defined(D3D_SDK242) || defined(RENDERER_SOFT)
-// Shogo Mac SW-Renderer 0x10cb4 -> 0x10d24 -> 0x10ef0. As in the SDK model path,
-// the final Z and reciprocal W use the bias. Local names are OURS.
+// The bias affects final Z and reciprocal W, as in the SDK model path. Local names are OURS.
 #include "r_project_bias.h"
 
 #endif
 #ifdef D3D_SDK242
-// Same SDK dispatcher as the model path, using the TLVertex accessor (Shogo Mac
-// GetClipVerts__8TLVertexFv and the shared d3d_clipper.h template).
+// Uses the shared clipping dispatcher and the TLVertex accessor named by Shogo Mac.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
@@ -174,17 +164,17 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
 	*ppVerts = pVerts;
@@ -195,14 +185,12 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 #include "lt1_light_grid_sample.h"
 #elif !defined(RENDERER_SOFT)
 // ---------------------------------------------------------------------------------------------------------------
-// B2 2.1 (d3d.ren 0x2e460..0x32c5a): one unit holds the colour helper, the bias/projection helpers, the rotatable
-// body, the list pass and the billboard body r_DrawSprite. The world-poly transform/clip/project helper, the shared
-// clippers (d3d_clipper.h), the stage texture bind and the light-grid sample are expanded inline.
+// Retail sprite drawing, d3d.ren 2.1 0x2e460-0x32c5a.
 // ---------------------------------------------------------------------------------------------------------------
 extern int r_GetSphereClipMask(DVector *pPos, float radius, DPlane *pPlanes, DDWORD *pFlags);
 #include "r_clip_transform.h"
 
-// The rotatable sprite calls the out-of-line bind at 0xae40 and its make-current step is at 0x8f60.
+// d3d.ren 2.1 binds at 0xae40 and makes the texture current at 0x8f60.
 #include "d3d_cached_texture.h"
 
 #endif
@@ -233,10 +221,10 @@ void r_TransformPoints(TLVertex *pVerts, int nVerts, DMatrix *pMat);
 #endif
 
 #ifdef RENDERER_SOFT
-// Mac 15f4c, 15fac and 1606c. No coordinate translation for sprites.
+// Sprites use these view rotations without translation.
 #include "r_project_points.h"
 
-// Mac 16308 returns zero. The scratch array is still constructed in retail.
+// The retail build still constructs the scratch array used by the Shogo Mac path.
 inline int r_ClipSprite(SpriteInstance_t *, uint32, TLVertex **, int *, TLVertex *)
 {
     return 0;
@@ -254,8 +242,7 @@ inline void r_ProjectSpriteVertex(TLVertex *pVert)
     r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
-// B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
-// not read (native passes 0).
+// Projects camera-space vertices. d3d.ren 2.1 RVA 0x2e7b0. The last argument is unused.
 inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 {
     if(nVerts)
@@ -270,8 +257,7 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
     }
 }
 #else
-// The camera-facing body is defined right after the colour helper: the bias/projection copies it leaves out of line
-// are compiled right after their owning routine, which puts the bias packet after the colour packet (0x10058f50).
+// Keep the camera-facing body immediately after the colour helper for the build to match.
 inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias, int unused);
 inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused);
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
@@ -287,13 +273,8 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
     { (v).SetTCoordsRaw(uCoord, vCoord); (v).color = color.color; (v).specular.color = fogColor.color; }
 #endif
 
-// Shogo Linux glx.ren has this body with the view as first argument, the Mac software renderer without it. B2 D3D
-// 0x30870..0x32c31 (inline, expanded into r_DrawSprite): a camera-facing sprite, the sibling of the rotatable body with
-// the same arguments. The quad is built around the camera-space position (texture size times the
-// FOV scale and the object's scale; glow sprites shrink near the camera), lit and fogged, frustum-clipped in camera
-// space and projected (with a depth bias for FLAG_SPRITEBIAS). Expanded inline, its call sites are decided in source
-// order: the bind, the colour (with the light-grid sample) and the clip expansion fit the budget, after which the
-// bias/projection helpers are called out of line.
+// Camera-facing quad, scaled by the texture, field of view, and object scale. Glow sprites shrink near the camera.
+// d3d.ren 2.1 expands this at 0x30870-0x32c31 in r_DrawSprite.
 #ifdef RENDERER_SOFT
 static inline void r_DrawSpriteObjectParams(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
@@ -378,13 +359,8 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
 
     r_GetSpriteColor(&pInstance->m_Object, &color, &vCameraPos);
 
-    // Shogo Mac software r_DrawSpriteObjectParams stores the position components, texel coordinates
-    // and colour in that order. The D3D version uses SetTCoordsRaw, colour and
-    // specular as a 32-bit copy. Binary evidence (B2 d3d.ren 0x316d8..0x31893): the texture-coordinate stores through the
-    // member's `this` are scheduled first and keep the camera position re-read per corner, while the direct component,
-    // colour and specular stores do not hold back the clip dispatcher's g_ClipMask/g_pClipVerts loads. Init and a
-    // whole-RGBColor specular copy (the earlier forms) both pin those loads behind the fill. OURS: the specular spelling
-    // through the union member.
+// OURS: union member spelling for specular colour. Keep these stores in this form to match.
+// Shogo software uses texel coordinates. D3D uses normalized coordinates.
     VEC_SET(verts[0].m_Vec, vCameraPos.x - halfX, vCameraPos.y + halfY, vCameraPos.z);
     ours_SetSpriteAttributes(verts[0], uMin, vMin);
 
@@ -436,8 +412,7 @@ static inline void r_DrawSpriteObjectParams(ViewParams_t *pParams, SpriteInstanc
 #ifndef D3D_SDK242
 
 #ifndef RENDERER_SOFT
-// B2 0x2e6d0 (inline: r_DrawSprite calls its out-of-line copy with a plain stack call). Depth-biased projection of one
-// camera-space vertex; the trailing argument is not read (native passes 0).
+// Depth-biased projection. d3d.ren 2.1 RVA 0x2e6d0. The last argument is unused.
 inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias, int unused)
 {
     DMatrix *pMatrix = &g_ViewParams.m_DeviceTimesProjection;
@@ -458,17 +433,13 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
 #include "lt1_project_vertex.h"
 
 #ifndef RENDERER_SOFT
-// OURS: inferred active-view helper, analogous to the bias projection wrapper in drawmodel.cpp.
-// B2 0x2e7b0 calls the shared projection at 0xaaf0. ICL expands this helper in the vertex loop,
-// but sees the projection call outside a loop here. The r_FullSetupPoly3 expansion below also
-// calls the shared projection. Its discarded copy leaves the reciprocal at 0x10058f98.
+// OURS: active-view wrapper follows the corresponding model projection.
 inline void r_ProjectSpriteVertex(TLVertex *pVert)
 {
     r_ProjectPoint2(pVert, &g_ViewParams);
 }
 
-// B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
-// not read (native passes 0).
+// Projects camera-space vertices. d3d.ren 2.1 RVA 0x2e7b0. The last argument is unused.
 inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 {
     if(nVerts)
@@ -487,15 +458,11 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
 // The shared clippers and their dispatcher (d3d_clipper.h), expanded inline in both draw bodies.
 #include "d3d_clipper.h"
 
-// The light-grid sample, expanded inline in r_DrawSprite. Included after the clippers: its discarded copy's packet
-// follows theirs (0x10058f7c).
+// Keep the light-grid include after the clippers for r_DrawSprite to match.
 #include "lt1_light_grid_sample.h"
 #endif
 
-// Polygon setup in the retail rotatable sprite expands at
-// 0x2f0fd for transform, clip and projection, and 0x30430 for the homogeneous transform.
-// Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
-// success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
+// Inlined polygon setup for retail rotatable sprites. Shogo Mac r_FullSetupPoly3 is at 0x15bb74.
 #if !defined(D3D_SDK242) && !defined(RENDERER_SOFT)
 #include "r_full_setup.h"
 #else
@@ -536,12 +503,9 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
 }
 #endif
 
-// Linux 0x4c6d8 / 0x4c6e8: the corner orders of a rotatable sprite (B2 .data 0x1004ea70 / 0x1004ea80). Seen from behind, the
-// reversed order keeps the fan's winding.
+// Reverse the vertex order when seen from behind to keep the fan's winding.
 #ifdef SOFT_SDK242
-// SDK 0x1c465 and 0x1c473 address these arrays in Linux order at
-// 0x33ac0 and 0x33ad0. External linkage here is inferred. ICL 2.4
-// emits the static pair in order of use, as seen in retail instead.
+// The SDK shares these tables. Their original linkage is unknown.
 int g_ForwardIndices[4] = {0, 1, 2, 3};
 int g_BackwardIndices[4] = {3, 2, 1, 0};
 #else
@@ -550,11 +514,8 @@ static int g_ForwardIndices[4] = {0, 1, 2, 3};
 #endif
 
 #ifndef RENDERER_SOFT
-// The sprite's world-polygon clip (LT1 form of the Jupiter d3d_ClipSprite; native 0x2ebb2..0x2f0f7, inline): the quad
-// is clipped against the planes through the edges of the polygon the sprite is attached to (HPOLY: world-model index
-// in the high word, 0xffff for the main world BSP; node index in the low word), with polyclip.h. Nothing is drawn
-// when the camera is behind that polygon. The edge plane is a DPlane local (native keeps its distance in memory
-// after the normal and tests DIST_TO_PLANE).
+// Clips to the attached polygon's edges and rejects a camera behind that polygon.
+// HPOLY uses the high word for the world model (0xffff for the main BSP) and the low word for the node.
 #define PLANETEST(pt) (DIST_TO_PLANE(pt, edgePlane) > 0.0f)
 #define DOPLANECLIP(pt1, pt2) \
     { \
@@ -630,9 +591,8 @@ inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVe
 }
 
 #endif
-// B2 0x2e7f0 (static: -Qip register arguments, no stub): a sprite drawn in its own plane. The texture-sized quad is
-// transformed by the object's rotation and scale, clipped to its world polygon if it has one, then transformed,
-// frustum-clipped and projected like a world polygon. The scale arguments are not read.
+// Draws a sprite in its own plane, clipped to its world polygon when present. d3d.ren 2.1 RVA 0x2e7f0.
+// The scale arguments are unused.
 #ifdef RENDERER_SOFT
 static void r_DrawRotateableSprite(SpriteInstance_t *pInstance, DVector *pPos, float fScaleX, float fScaleY, SharedTexture *pTexture)
 {
@@ -825,7 +785,7 @@ void d3d_ProcessSprite(DObject *pObject)
 }
 
 #ifndef RENDERER_SOFT
-// OURS: queue pass name and scene tick field are assigned from B2/SDK caller evidence.
+// OURS: queue pass name and scene tick member name.
 static void d3d_DrawSpriteList(DLink *pList)
 {
     DLink *pCur, *pNext;
@@ -854,8 +814,7 @@ void d3d_DrawSprites()
 }
 
 #endif
-// B2 0x307b8 (stub 0x307b0: d3d_DrawSprites calls it in-unit): one sprite: frustum flags from its bounding sphere,
-// then the rotatable or the camera-facing body.
+// Chooses the rotatable or billboard body after the sphere test. d3d.ren 2.1 RVA 0x307b0.
 #ifdef RENDERER_SOFT
 static void r_DrawSprite(SpriteInstance_t *pInstance)
 {
@@ -910,7 +869,7 @@ void r_DrawSprite(ViewParams_t *pParams, SpriteInstance_t *pInstance)
 #undef RSP_DOBOTTOM
 
 #ifdef RENDERER_SOFT
-// OURS: names follow the protected handler driver; list identity follows B2/SDK static callers.
+// OURS: sprite queue handler names.
 class DObject;
 void r_DrawSolidSprites()
 {

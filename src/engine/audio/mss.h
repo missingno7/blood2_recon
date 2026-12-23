@@ -1,15 +1,8 @@
-// Miles Sound System (MSS32.DLL) declarations used by the Blood II 2.1 client sound code.
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT the RAD Game Tools mss.h and NOT original
-// Monolith source. Third-party API (Miles is out of scope as source: docs/GOALS.md section 8); only the
-// declarations the LT1 sound manager calls are listed.
-// Seed: AVP2-Reconstructed include/mss.h (the Talon subset of the Miles 6 mss.h).
-// Blood II evidence: the Client.exe import table (mss32.dll, decorated __stdcall names such as
-//   _AIL_waveOutOpen@16, _AIL_set_3D_provider_preference@12) fixes every parameter-block size below;
-//   preference numbers are the values the image passes to AIL_set_preference / AIL_get_preference.
-// LT1-vs-seed: no MSS_auto_cleanup (Blood II calls AIL_startup directly); AIL_set_3D_provider_preference,
-//   AIL_set_3D_sample_offset and the streaming-buffer calls are Blood II imports; the Talon filter / stream
-//   API is not imported by Blood II.
+// Declarations for the Miles Sound System calls used by Blood II.
+// Original file name unknown. The related Miles header is mss.h.
+// Based on AVP2-Reconstructed include/mss.h and the Client.exe MSS32.DLL imports.
+// Parameter sizes follow the decorated import names. Preference IDs come from the calls.
+// Reconstructed source, not original Monolith source.
 #ifndef __MSS_H__
 #define __MSS_H__
 

@@ -1,23 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/stringmgr.cpp). See docs/licensing.md.
 // Notice of the original file: lithtech (c) 1999
-// stringmgr.cpp -- engine string manager: reference-counted HSTRINGs and strings formatted from a
-// bound module's string table.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\win\stringmgr.cpp (path from the ASSERTs of the Shogo 2.2 debug server.dll,
-//   whose stringmgr functions sit at 0x626e0..0x62c00 in the same order as below).
-// Seeds: Jupiter runtime/kernel/toport/src/stringmgr.cpp (later generation) --
-//   names, StringWrapper layout, statement structure of the HSTRING functions; the Shogo 2.2 debug
-//   build (1999-01) -- the LT1 str_FormatString (LoadString + FormatMessage, 5000-byte buffer,
-//   bytes = n*3+1) and the str_CalcSize/AllocateStringWrapper helpers and the use of the <tchar.h>
-//   MBCS wrappers (_tcsinc/_tcscmp/_tcsicmp are emitted out of line there, calling _mbsinc/_mbscmp/
-//   _mbsicmp). Back-evolution to 2.1: the NULL checks of the Jupiter form are present in Blood II
-//   2.1 (CreateString/CreateStringAnsi/CopyString/Compare*/GetStringBytes), not yet in the Shogo
-//   debug build (which ASSERTs instead).
-//   str_GetString and str_GetNumStringCharacters exist in the debug build but are not linked into
-//   2.1 (unreferenced; /O1 implies /Gy, link /OPT:REF).
-// Ours: comments, local variable names, g_bDebugStrings (Jupiter name of the global at 0x4eea0),
-//   the declaration order of the statics.
+// Reconstructed source, not original Monolith source.
+// Reference-counted HSTRINGs and formatting from module string tables.
+// Shogo 2.2 debug asserts in C:\proj\DE\win\stringmgr.cpp.
+// Local names and static declaration order are OURS.
 
 #include "bdefs.h"
 #include <tchar.h>
@@ -27,8 +14,8 @@
 #include "stringmgr.h"
 
 
-// StringWrapper: sizeof 0x18; offsets verified by str_CreateString (malloc(nBytes + 0x17),
-//   m_RefCount +0xC, m_StringLen +0x10, m_DataLen +0x12, m_Bytes +0x14, m_GLink.m_pData +8).
+// StringWrapper headers are 0x18 bytes including the inline string start.
+// str_CreateString allocates 0x17 bytes plus the string data length.
 struct StringWrapper
 {
 	GLink m_GLink;

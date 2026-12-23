@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.cpp). See docs/licensing.md.
-// Blood II reconstruction -- LT1 renderer 3d_ops: the dynamic-light colour added to an object (sprites, models).
-// D3D builds also hold the CoolFog table sample (r_GetSpecularFromPoint, B2 0x12e60 / SDK 24.2a 0x14330; its .data1
-// constants continue r_CalcLightAdd's pool in both images).
-// d3d.ren 2.1 0x12d40, soft.ren 2.1 0x1000 (ICL 3.0 -O2 -Qip); LithTech SDK 24.2a d3d.ren 0x14200, soft.ren 0x1000
-// (ICL 2.4 -O2 -Qip). SEEDED unit renderer_jupiter (base Jupiter jsj2008 runtime/render_a/src/sys/d3d/3d_ops.cpp):
-// r_CalcLightAdd is Jupiter's, back-evolved (ours): LT1 types, the AppHeaders VEC_DISTSQR (the binaries compute
-// the squared distance inline, without Jupiter's DistSqr temporary), the dynamic-light switch tested once before the
-// loop (no FLAG_ONLYLIGHTWORLD in LT1). Object layout: the verified header offsets (docs/seed_pass/renderer.md A10);
-// the light radius at +0x128 and the light list globals are ours.
+// Dynamic light on objects and the Direct3D CoolFog sample.
+// Original file name unknown.
+// r_CalcLightAdd: retail D3D 0x12d40, SDK D3D 0x14200, software 0x1000 in both.
+// r_GetSpecularFromPoint: retail D3D 0x12e60, SDK D3D 0x14330.
+// OURS: Blood II light record and list views. Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "r_dynamic_light.h"
 #include "r_console_vars.h"
@@ -46,7 +42,7 @@ void r_CalcLightAdd(DObject *pObject, DVector *pLightAdd)
 			pLightAdd->y += (float)((long)pLight->m_ColorG - (255 - (long)pLight->m_ColorG)) * percent;
 			pLightAdd->z += (float)((long)pLight->m_ColorB - (255 - (long)pLight->m_ColorB)) * percent;
 
-			// (LT1: a store of the light's flags word back to itself; its source form is not known)
+// The original writes the light flag word back to itself. Source spelling unknown.
 			pLight->m_Flags = pLight->m_Flags;
 		}
 	}

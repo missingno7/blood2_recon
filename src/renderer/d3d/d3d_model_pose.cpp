@@ -1,8 +1,7 @@
-// Model posing (d3d.ren 0x3e2d0..0x3f36c, SDK 0x33dd0..0x34d30; soft.ren 0x84e0, 0x8920, 0x9410): the node matrices
-// between two key frames and the deforming vertices. Function names and order are those of the Shogo model code; the
-// node routine's statement form follows the Shogo 2.2 debug server (as the engine copy, models/model_construct.cpp).
-// quat_ConvertToMatrixTransposed is out of line in d3d_model_quat.cpp. The soft.ren build scalarises the packed point
-// array of model_InterpolateDVertices (-Qmem). Record layouts are in common/r_model.h.
+// Interpolates model node matrices and deforming vertices between key frames.
+// Original file name unknown. Names and node order follow Shogo model code.
+// Retail d3d.ren 0x3e2d0-0x3f36c, SDK 0x33dd0-0x34d30, soft.ren 0x84e0, 0x8920, and 0x9410.
+// Reconstructed source, not original Monolith source.
 
 #include <math.h>
 #include <stddef.h>
@@ -29,9 +28,8 @@ static float g_CreateTransformPercent;
 // routine calls the copy in d3d_model_quat.cpp (0x3e1d0 / SDK 0x33cd0).
 #include "r_model_rotation.h"
 
-// 0x3e2d0 (static recursive, OURS name). Writes parent * local matrix of this node and, after it, those of its
-// descendants; returns the next free matrix. Nodes flagged MNODE_DEFORM then get their interpolated scale and
-// translation applied. The function-local statics are those of Shogo; quat has no guard bit, unlike the DVectors.
+// OURS: recursive helper name. Writes parent times local matrix, then processes the children.
+// Applies scale and translation only to deforming nodes. d3d.ren 2.1 RVA 0x3e2d0.
 static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_t *b,
                                              DMatrix *parent, DMatrix *dest)
 {
@@ -78,8 +76,7 @@ static inline DMatrix *model_RecurseAndCreateTransforms(AnimNode_t *a, AnimNode_
     return dest;
 }
 
-// The variant with an identity parent. Nothing calls it and the linker dropped it, but its constants are in the
-// image (0x592b0, SDK 0x4f190) and it sets the order of the statics in SDK .bss.
+// Identity-parent variant. Keep it here for the SDK static layout to match.
 void model_CreateTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
                             uint32 iKey1, uint32 iKey2, float percent, DMatrix *pTransforms)
 {
@@ -103,8 +100,7 @@ void model_CreateTransforms2(Model *pModel, ModelAnim *animA, ModelAnim *animB,
     model_RecurseAndCreateTransforms(&animA->m_RootNode, &animB->m_RootNode, (DMatrix *)parent, outputMatrices);
 }
 
-// The matrix of one node only, walking up to the root. Nothing calls it in the renderer (the linker dropped it, its
-// constants are at 0x59320, SDK 0x4f200); the engine's copy is Server.dll 0x14f57.
+// Computes one node's matrix by walking up to the root. The engine copy is at Server.dll 0x14f57.
 void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             uint32 frameA, uint32 frameB, float fraction,
                             uint32 nodeIndex, DMatrix *pInstanceMatrix,
@@ -169,9 +165,8 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 }
 
 
-// 0x3f200. Moves the deforming vertices of each deforming node to the point between their positions in the two key
-// frames. A key frame holds three bytes per vertex; the node's vertex list names the model vertex of each.
-// It must stay in this unit: its constants (0x59344) are in this unit's pool.
+// Interpolates three bytes per deforming vertex between key frames. d3d.ren 2.1 RVA 0x3f200.
+// Keep it in this unit for the constant layout to match.
 void model_InterpolateDVertices(Model *model, ModelAnim *animA,
                                     ModelAnim *animB, uint32 frameA,
                                     uint32 frameB, float blend)

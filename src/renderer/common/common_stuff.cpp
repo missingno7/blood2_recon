@@ -1,11 +1,7 @@
-// Blood II reconstruction -- LT1 renderer common helpers: allocation wrappers, debug print, the renderer's console
-// variable table. One source for both renderers: d3d.ren 0x16430-0x1667b (ICL -O1 -Qip) and soft.ren
-// 0x4b40-0x4e0f (ICL -O2 -Qip). OURS: written from the binary, SIBLING_SOURCE_GUIDED by the LT2.2 Talon
-// sys/d3d/common_stuff unit (AVP2-Reconstructed: dalloc / dfree / dsi_ConsolePrint-AddDebugMessage /
-// r_CreateConsoleVariables / r_ReadConsoleVariables / string helpers in this order) back-evolved to the LT1
-// form: a static table of console variables (the Talon unit uses ConVar objects with constructors) and the LT1
-// RenderStruct callbacks (verified ABI, docs/seed_pass/renderer.md). Names are Talon's where the function exists
-// there, else ours. See docs/seed_pass/renderer_avp2.md.
+// Renderer allocation wrappers, debug printing, and console variables.
+// Original file name unknown. Related source: AVP2-Reconstructed sys/d3d/common_stuff.cpp.
+// Function names follow AVP2-Reconstructed where available. Other names are OURS.
+// Reconstructed source, not original Monolith source.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,8 +10,7 @@
 #include "r_common.h"
 #include "r_console_vars.h"
 
-// One renderer console variable: created with its default by r_CreateConsoleVariables, copied into the int or
-// float it is linked to by r_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).
+// A console variable and its default. Each refresh copies the value to its linked int or float.
 struct RConVar
 {
 	char		*m_pName;
@@ -36,11 +31,11 @@ float g_CV_ColorScale;
 #if defined(RENDERER_D3D) || !defined(D3D_SDK242)
 uint32 g_CV_DrawGuns;
 #endif
-int g_BufferFormat; // native DWORD 5-5-5 format result, initial0, set by common_init.
-uint8		*g_pCloudMapIntensity;			// 0x10052cb4 its grey levels (CloudMapSize[0] x [1] bytes)
-uint32		g_CloudMapSize[2];				// 0x10052cac
-uint32		g_CloudMapMask[2];				// 0x10052ca4
-SharedTexture	*g_pLastCloudMap;				// 0x10052ca0 the cloud map g_pCloudMapIntensity was made from
+int g_BufferFormat; // Set if device initialization selects RGB 5-5-5.
+uint8		*g_pCloudMapIntensity;			// Cloud intensity bytes, one per texel.
+uint32		g_CloudMapSize[2];
+uint32		g_CloudMapMask[2];
+SharedTexture	*g_pLastCloudMap;				// Texture used to build the cloud intensity table.
 
 HWND g_hWnd;
 int g_bRunWindowed;
@@ -50,15 +45,15 @@ int g_MemoryMask; // soft 0x3bb2c, d3d 0x52c8c
 uint32 g_ScreenWidth;
 uint32 g_ScreenHeight;
 int g_nFramesDrawn;
-int g_bSoftware; // native software-mode flag (original Linux g_bSoftware), initial0.
+int g_bSoftware; // Software-mode flag. Name from Shogo Linux.
 int g_bSoftwareMMX;
 int g_bSoftwareRGB;
 int g_bDrawToSystemMemory;
 
 uint32 g_CV_Saturate;
 float g_CV_LightSaturate;
-float		g_CV_OldLightSaturate;			// 0x10052c64
-int			g_bLightSaturateInitted;		// 0x10052c60
+float		g_CV_OldLightSaturate;
+int			g_bLightSaturateInitted;
 int g_CV_FilterOptimized;
 int g_CV_FixTJunc;
 float g_CV_WarbleSpeed;
@@ -70,7 +65,7 @@ int g_CV_BrightRamps;
 int g_CV_ShowPVS;
 float g_CV_EnvScale;
 int g_CV_EnvMapAll;
-int g_CV_EnvMapEnable; // d3d.ren 2.1 RVA 0x52c34.
+int g_CV_EnvMapEnable;
 int g_CV_MasterPaletteMode;
 int g_CV_OptimizeSurfaces;
 int g_CV_ShowSkySplits;
@@ -89,7 +84,7 @@ int g_CV_FogEnable;
 float g_CV_FogNearZ;
 float g_CV_SkyFogNearZ;
 float g_CV_SkyFogFarZ;
-float g_fFogColor[3];   // stores at +0,+4,+8
+float g_fFogColor[3];
 float g_FogDistance;
 float g_SpriteFogFactor[3];
 
@@ -115,8 +110,8 @@ int g_CV_DrawFlat;
 int g_CV_LightmapsOnly;
 int g_CV_Bilinear;
 
-int			g_bWarbleScaleInitted;			// 0x10052b50
-float		g_CurrentWarbleScale;			// 0x10052b4c
+int			g_bWarbleScaleInitted;
+float		g_CurrentWarbleScale;
 int g_bGammaInitted;
 float g_CurrentGamma;
 int g_bFogInitted;
@@ -276,7 +271,7 @@ RConVar g_ConVars[NUM_RCONVARS] =
 #undef CV_IP
 #undef CV_FP
 
-void r_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
+void r_ReadExtraConsoleVariables();	// Updates fog and filter states in d3d.ren (0x1bcf0). Empty in soft.ren.
 
 void *dalloc(unsigned long size)
 {

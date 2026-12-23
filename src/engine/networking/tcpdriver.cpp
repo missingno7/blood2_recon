@@ -1,11 +1,9 @@
-// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: C:\proj\DE\NewNet\tcpdriver.cpp.
-// Body text is own; later Jupiter session flow is supporting ancestry (provenance.json).
-// Preserve the WinSock2 import declaration for the historical compiler.
-// Own-text binary-guided partial reconstruction. SendTo's signature is supported by Shogo Linux
-// symbols; the call arguments, address length, and full-length success test follow retail 2.1
-// Server.dll and Client.exe disassembly at Server 0x29cba / Client 0x64b60.
+// Reconstructed source, not original Monolith source.
+// WinSock driver for connections and session queries.
+// The original path is C:\proj\DE\NewNet\tcpdriver.cpp.
+// Later Jupiter and AVP2-Reconstructed UDP drivers provide related code.
+// OURS: layout views and field names without sibling witnesses.
+// The historical compiler needs the WinSock2 import declaration below.
 #define __TCP_DRIVER_DECLS__ // OURS context for ResendConnQueues and CPacket::ResetRead.
 #include <winsock2.h>
 #include <mmsystem.h>
@@ -30,7 +28,7 @@ public:
         m_Ping = 0.0f;
         m_LastResponseTime = 0.0f;
     }
-    // Shogo Mac 0x3f2cc copies 0xa4 bytes. OURS argument name and inferred void return.
+// Shogo Mac 0x3f2cc copies 0xa4 bytes. OURS argument name and inferred void return.
     void operator=(const TCPQuery &other) { memcpy(this, &other, sizeof(*this)); }
     ~TCPQuery() { if (m_pName) delete m_pName; }
     float m_SendTimes[32];
@@ -43,15 +41,13 @@ public:
 };
 
 
-// OURS binary-guided helper; Client retail code zeroes the sockaddr, sets AF_INET,
-// htons(port), and optionally inet_addr(g_CV_BindIP). Jupiter UDP is later evidence
-// for the same setup semantics, while the target addresses and operations are measured.
+// OURS helper name. The bind address can come from the BindIP console variable.
 
 
 
 
 
-// OURS: retail TCP connection ABI; names agree with Shogo except field names (descendant hypotheses).
+// Connection class names follow Shogo. The field names are inferred.
 class TCPConn : public CBaseConn
 {
 public:
@@ -75,11 +71,8 @@ extern int32 g_CV_IPDebug;
 inline CBaseDriver::CBaseDriver() { m_RecvTimeout=120.0f; m_DriverFlags=0; }
 inline CBaseDriver::~CBaseDriver() {}
 
-// OURS: Client TCPDriver construction and destruction install the CBaseDriver
-// and BaseService tables at RVAs 0x7f8d0 and 0x7f93c. Their deleting
-// destructors share the DPlayDriver2 addresses 0x1ecb0 and 0x1f730.
-// TCPNetSession teardown installs the NetSession table at 0x7f8c8, whose
-// first slot also points to the TCPNetSession deleting destructor at 0x1ecd0.
+// OURS: service layout. The Client.exe CBaseDriver and BaseService tables
+// are at 0x7f8d0 and 0x7f93c; the NetSession table is at 0x7f8c8.
 class TCPDriver : public CBaseDriver
 {
 public:
@@ -88,8 +81,7 @@ public:
     DRESULT Init();
     void Term();
     DRESULT GetServiceList(NetService *&);
-    // Jupiter runtime udpdriver.h has this override inline. Both native tables (Server 0x42c78, Client 0x802a8)
-    // hold the folded `return 0` body in slot 6; without it CBaseDriver's LT_ERROR default stops the server.
+// The server needs a successful no-op. Jupiter's UDP driver has the same override.
     DRESULT SelectService(BaseService *pService) { return LT_OK; }
     DRESULT UpdateQuery();
     void Update();
@@ -115,14 +107,14 @@ public:
     DRESULT EndQuery();
 
     CMoArray<TCPQuery> m_Queries; // +0x50, Jupiter UDP spelling
-    SOCKET m_QuerySocket;          // +0x5c by target accesses
+    SOCKET m_QuerySocket;          // +0x5c
     float m_LastQueryTime; // +0x60, Talon reconstruction spelling
-    sockaddr_in m_QueryAddr; // target uses +0x64
+    sockaddr_in m_QueryAddr; // +0x64
     BOOL m_bHosting; // 74
     sockaddr_in m_HostAddr; // 78
     SOCKET m_socket; // 88
     DDWORD m_MaxConnections; // +0x8c, OURS: spelling follows the Talon reconstruction.
-    char *m_pSessionName;          // +0x90 observed
+    char *m_pSessionName;          // +0x90
     CMultiLinkList<TCPConn*> m_Connections; // 94
     BOOL m_bWSAInitted; // 9C
     BaseService m_Service; // A0
@@ -134,16 +126,13 @@ public:
 
 
 
-// OURS body; Shogo Linux and Mac symbols agree on method name/signature.
-// The +0x90 pointer and bounded-copy behavior are measured in retail Client.exe.
+// Shogo Linux and Mac symbols supply the name and signature.
 
 
-// OURS body; Shogo Linux and Mac symbols agree on method name/signature.
-// Current-name reuse and allocation behavior are a source-guided hypothesis.
+// Shogo Linux and Mac symbols supply the name and signature.
 
 
-// OURS body; Shogo Linux/Mac agree on the method/signature. Query timeout and
-// call order follow the retail 3.5-second interval and virtual call sequence.
+// Shogo Linux and Mac symbols supply the name and signature.
 
 
 // OURS: TCPNetSession class name. Shogo debug names m_pDriver in JoinSession;
@@ -156,23 +145,20 @@ public:
     sockaddr_in m_Addr;
 };
 
-// OURS body; Shogo symbols identify TCPDriver::EndQuery in both images.
+// Shogo symbols identify TCPDriver::EndQuery.
 
 
 
 
 
 
-// OURS: follows retail field accesses and sibling GetQueryResults data flow.
 
 
 
 
 
 
-// OURS helper reconstruction.  Shogo Linux/Mac identify the target entry as
-// tcp_GetLastError; the strings and WSA-code ordering below are recovered from
-// the Client.exe/Server.dll table and corroborated by the AVP2 UDP-driver seed.
+// Shogo Linux and Mac call this tcp_GetLastError.
 struct TCPErrorText
 {
     int m_ErrorCode;
@@ -233,88 +219,58 @@ static TCPErrorText g_TCPErrorStrings[] =
 
 
 
-// OURS helper name follows the already-declared Jupiter-compatible call site;
-// the binary/sibling identity is Shogo tcp_BuildSockaddrFromString.
+// OURS helper name. Shogo calls it tcp_BuildSockaddrFromString.
 
 
 
 
 
 
-// OURS name/signature preserve the existing StartQuery declaration and symbol
-// bindings.  The body follows Client/Server socket calls and the AVP2 helper.
-
-
-// OURS: completes the driver's original LT1 ownership region. Native addresses,
-// ancestry and residual diagnostics accompany the immutable region receipts.
+// OURS declaration for StartQuery.
 
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// OURS: AVP2 descendant algorithm back-evolved against retail LT1.
 
 
-// Bounded Client.exe 2.1 packet-path reconstruction fragment.
-// Based on the AVP2 UDP driver ancestry and compared with both
-// Blood II 2.1 Client.exe and Server.dll disassembly. Names marked below are
-// reconstruction names where no Shogo symbol is available.
-// The class ABI is reconstructed from the native callers.
 
-// AVP2 include/udpdriver.h names; values are confirmed by Blood II 2.1 packet
-// comparisons/writes at Client 0x65bf0 and Server 0x2a8bd.
+
+
+// Query codes use AVP2 udpdriver.h names (Client.exe 0x65bf0, Server.dll 0x2a8bd).
 #define NUM_QUERY_TIMES 32
 
-// OURS name: Client 0x66130 / Server 0x2ac34 scans the driver's connection
-// list and compares the complete 16-byte sockaddr_in. This differs from the
-// separate FindConnByAddr member used for disconnects (IP address + port only).
+// OURS name. Compares all 16 address bytes (Client.exe 0x66130, Server.dll 0x2ac34).
+// FindConnByAddr compares the IP address and port for disconnects.
 
 
-// Existing Shogo symbol: ?FindConnByAddr@TCPDriver@@...; body follows Client
-// 0x64bd0 and Server 0x29d1c. The implementation uses the recovered connection layout;
-// Requires TCPQuery fields: float m_SendTimes[32] at +0; DDWORD m_iTime at
-// +0x80; float m_LastResponseTime at +0x84; sockaddr_in m_Addr at +0x88;
-// char *m_pName at +0x98; float m_Ping at +0xa0 (0x9c is opaque).
+// FindConnByAddr is named in Shogo (Client.exe 0x64bd0, Server.dll 0x29d1c).
 
 
 
 
-// Reconstructed implementation for the two Client TCPDriver wrappers.
-// Names use the existing reconstruction's TCPDriver/helper declarations.
 
 
 
@@ -322,7 +278,6 @@ static TCPErrorText g_TCPErrorStrings[] =
 // Factory: Shogo Linux CreateInternetDriver.
 
 
-// OURS ordering hypothesis: retail and descendant ordinary-source function family order.
 int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
                        sockaddr_in *pSender);
 int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
@@ -878,8 +833,7 @@ DRESULT TCPDriver::SetSessionName(const char *pName)
     return DE_ERROR;
 }
 
-// Empty in LT1 (Shogo Linux TCPDriver::Update, defined after SetSessionName); B2.1 folds it with
-// CDPlayDriver2::Update (TCPDriver vtable slot 3).
+// Empty in Blood II. Shogo Linux names it TCPDriver::Update.
 void TCPDriver::Update()
 {
 }
@@ -953,9 +907,8 @@ DRESULT TCPDriver::JoinSession(NetSession *pSession)
 
 void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 {
-    // Statement form follows the Shogo 2.2 debug server body (debug 0x64649):
-    // the hosting branches fall through to the disconnect test, and the connect
-    // request decides through bAccepted / bWrongGUID before one reject reply.
+// Shogo 2.2 debug server 0x64649 also falls through to the disconnect test
+// and shares one reject reply between the two connect rejection paths.
     DBYTE subPacketID;
     DBYTE queryIndex;
     DGUID guid;
@@ -976,8 +929,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
         if (subPacketID == TCPSUB_QUERY)
         {
-            // Client and Server read the GUID here without a subsequent overflow
-            // test; preserve that target behavior, then compare the full GUID.
+// The GUID is compared even if the read overflows.
             pPacket->ReadRaw(&guid, sizeof(guid));
             if (memcmp(&guid, &m_pNetMgr->m_guidApp, sizeof(guid)) != 0)
                 return;

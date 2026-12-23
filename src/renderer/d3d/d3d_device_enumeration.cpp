@@ -1,7 +1,6 @@
-// B2.1 DirectDraw device-list population, RVA 0x35fc0..0x361ee.
-// OURS: binary-decompiled control flow and field semantics. The D3DDeviceNode tag/layout is copied exactly from
-// common_init.cpp (0xec bytes); g_DeviceList and d3d_FreeDeviceList remain owned by common_init.cpp. SDK 24.2a has
-// a call-linked enumerator/callback cluster with the same observed record and fallback roles at different RVAs.
+// Builds the DirectDraw device list. d3d.ren 2.1 RVA 0x35fc0-0x361ee.
+// Original file name unknown. OURS: device enumeration views and field names.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include <string.h>
@@ -16,10 +15,9 @@ typedef char OursDeviceNameOffset[(offsetof(D3DDeviceNode,m_Name)==0x24)?1:-1];
 typedef char OursDeviceDescriptionOffset[(offsetof(D3DDeviceNode,m_Description)==0x88)?1:-1];
 typedef char OursDeviceCapsSize[(sizeof(DDCAPS)==0x17c)?1:-1];
 
-extern void d3d_FreeDeviceList();                // canonical provider: common_init.cpp
+extern void d3d_FreeDeviceList();
 
-// DirectDrawEnumerateA callback. Native control returns DDENUMRET_OK even when creation, caps query or allocation
-// fails, so one bad device does not stop enumeration.
+// A failed creation, capability query, or allocation still lets enumeration continue.
 static BOOL CALLBACK ours_DDDeviceCallbackA(GUID *pGuid, LPSTR pDescription, LPSTR pName, LPVOID pContext)
 {
     LPDIRECTDRAW pDirectDraw;
@@ -68,8 +66,7 @@ typedef BOOL (CALLBACK *DDENUMCALLBACKEXA)(GUID *pGuid, LPSTR pDescription, LPST
                                                 LPVOID pContext, HMONITOR hMonitor);
 typedef HRESULT (WINAPI *DDENUMERATEEXA)(DDENUMCALLBACKEXA pCallback, LPVOID pContext, DWORD flags);
 
-// DirectDrawEnumerateExA has one additional HMONITOR argument. Native adapter 0x36130 drops it and forwards the
-// first four arguments to the common callback; no monitor data affects the device node.
+// d3d.ren 2.1 RVA 0x36130. The extended callback discards the monitor argument.
 static BOOL CALLBACK ours_DDDeviceCallbackExA(GUID *pGuid, LPSTR pDescription, LPSTR pName,
                                                LPVOID pContext, HMONITOR hMonitor)
 {

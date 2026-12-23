@@ -1,17 +1,8 @@
-// SoundData.h -- server-side sound file data (duration of a wave file).
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: Jupiter runtime/sound/src/sounddata.h (class CSoundData; later generation).
-// Layout verified by Blood II 2.1 Server.dll CSoundData::Init 0x28e5f / Term 0x28ed0:
-//   +0x00 m_Link (12 bytes; DLink, AppHeaders dlink.h -- type is a hypothesis, not referenced here)
-//   +0x0C m_pFile        (name: Jupiter)
-//   +0x10 m_fDuration    (name: Jupiter; float)
-//   +0x14 m_dwFlags      (name: Jupiter, same offset; a flags DWORD, bit 0 = touched: the managers seed pass
-//                         proves 'and [x+0x14], ~1' / 'test byte [x+0x14], 1' in ServerMgr.cpp; Init sets it
-//                         to SOUNDDATAFLAG_TOUCHED in 2.1, Term clears it; Jupiter's m_bTouched +0x18 is later)
-// Names: CSoundData::Init/Term/GetWaveInfo(DStream*, void*, unsigned long*) agree with the symbolised Shogo
-//   Linux server.dll (SIBLING_SYMBOL); the Shogo 2.2 debug build has the ASSERTs 'pStream','pFmt','pSize'.
-// Ours: UsedFile_t is only forward-declared; the name SOUNDDATAFLAG_TOUCHED.
+// Server sound file data and WAVE duration.
+// Original file name unknown. Shogo debug names the related SoundData.cpp.
+// Based on Jupiter runtime/sound/src/sounddata.h. Method names also follow Shogo Linux.
+// Server.dll Init 0x28e5f, Term 0x28ed0. Bit 0 of m_dwFlags marks a touched file.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __SOUNDDATA_H__
 #define __SOUNDDATA_H__

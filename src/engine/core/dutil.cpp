@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/dutil.cpp). See docs/licensing.md.
-// dutil.cpp -- engine string helpers (du_*).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (proposed, Jupiter legacy seed pass docs/seed_pass/jupiter_legacy.md): Jupiter
-//   runtime/kernel/toport/src/dutil.cpp -- the port-template copy keeps the older text (while(1) loop,
-//   __D_UTIL_H__ guard of the LT1 'd_util' name) of the live runtime/kernel/src/sys/win/dutil.cpp.
-// Placement: Blood II 2.1 Client.exe du_UpperStrcmp 0x22a50 (name: atlas/Shogo symbol), between dtxmgr.cpp
-//   (dtx_Create 0x22680) and the next TU in link order; du_strupr is not linked (/Gy, unreferenced).
-//   Server.dll has no dutil.cpp (its identical 65-byte bodies 0x4125 / 0xae5d are other TUs' copies).
-// Ours: these comments.
+// Reconstructed source, not original Monolith source.
+// Engine string helpers. Original file name unknown.
+// Shogo symbols name du_UpperStrcmp (Client.exe 0x22a50).
 
 
 #include "dutil.h"

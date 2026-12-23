@@ -1,16 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/lithshared/stdlith/stringholder.cpp). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Monolith 1996 All Rights Reserved
-// StringHolder.cpp -- StdLith CStringHolder: pooled string storage.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\StdLith\StringHolder.cpp (path in the Shogo 2.2 debug server.dll); linked
-//   into Blood II 2.1 Server.dll from StdLith.lib (0x2bda0..).
-// Seeds: AVP2-Reconstructed lithshared/stdlith/stringholder.cpp (Jupiter text, original 1996 file
-//   header) and the released Misc/StdLith.lib member .\Release\StringHolder.obj (VC6, 1999-03).
-//   Header: released Misc/StringHolder.h, DynArray.h.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// Ours: nothing beyond the seed text unless noted.
+// StdLith pooled string storage.
+// Original file C:\proj\StdLith\StringHolder.cpp, named in Shogo debug strings.
+// Related binary: StringHolder.obj from the released StdLith.lib.
+// Reconstructed source, not original Monolith source.
 
 // Includes....
 #include <string.h>

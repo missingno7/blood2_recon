@@ -1,18 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (libs/stdlith/memoryio.cpp). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
-// MemoryIO.cpp -- StdLith CMemoryIO: a CAbstractIO stream over a growable byte array.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: StdLith MemoryIO.cpp; linked into Blood II 2.1 Server.dll from StdLith.lib.
-// Seed: decompiled from the released Misc/StdLith.lib member .\Release\MemoryIO.obj (VC6 build of
-//   the same library, 1999-03) against the released headers Misc/MemoryIO.h, DynArray.h.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// Ours: all statement text (decompiled), local variable names.
+// StdLith stream over a growable byte array.
+// Original file MemoryIO.cpp, identified by MemoryIO.obj in the released StdLith.lib.
+// Uses the released MemoryIO.h and DynArray.h. Local names are OURS.
+// Reconstructed source, not original Monolith source.
 
-// <windows.h>: OURS, a TU-context hypothesis. VC5's [base+index] operand order in Write depends on how
-// much precedes it in the TU (docs/seed_pass/util.md section 2); with the released headers alone 3 bytes
-// of Write differ, with <windows.h> first the whole object is byte-identical. The original's exact
+// OURS: Write needs <windows.h> here to match. The original
 // include list is unknown.
 #include <windows.h>
 #include <string.h>

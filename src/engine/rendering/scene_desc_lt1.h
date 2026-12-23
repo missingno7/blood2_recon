@@ -1,8 +1,8 @@
 #ifndef ENGINE_SCENE_DESC_LT1_H
 #define ENGINE_SCENE_DESC_LT1_H
 
-// What cm_Render hands the renderer (RenderStruct::RenderScene; OURS: LT1 layout from cm_Render, names
-// after AVP2 / Jupiter SceneDesc).
+// OURS: cm_Render passes this scene layout to RenderStruct::RenderScene.
+// Field names follow AVP2 and Jupiter SceneDesc.
 typedef struct SceneDesc_t
 {
 	int			m_DrawMode;						// 0x00 DRAWMODE_

@@ -1,4 +1,5 @@
-// LT1 matrix-to-Euler declarations, identified in Shogo Linux.
+// Reconstructed source, not original Monolith source.
+// Matrix-to-Euler declarations from Shogo Linux symbols. Original header name unknown.
 #ifndef ENGINE_EULERANGLES_H
 #define ENGINE_EULERANGLES_H
 

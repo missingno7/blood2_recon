@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS client command declarations. Original header name unknown.
+// A and J mark names from AVP2 and Jupiter.
 #ifndef ENGINE_CONSOLECOMMANDS_H
 #define ENGINE_CONSOLECOMMANDS_H
 
-// Engine declarations for consolecommands.cpp.
 
 #include "bdefs.h"
 

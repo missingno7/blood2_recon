@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/src/server_interface.cpp). See docs/licensing.md.
-// server_interface.cpp -- the ServerInterface given to the server application (CreateServer/DeleteServer).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\win\server_interface.cpp (ASSERT path "!m_bUpdating" in the Shogo 2.2
-//   debug server.dll). Interface: the released Blood II Misc/server_interface.h.
-// Names: class MyServerInterface, global g_ServerInterface and every method/callee name agree with the
-//   symbolised Shogo Linux server.dll (SIBLING_SYMBOL); RETURN_ERROR names are the original strings of
-//   Blood II 2.1 Server.dll (they print "ServerInterface::..." and mix LT_ and DE_ code names).
-// Seed: Jupiter runtime/kernel/src/server_interface.cpp (later generation: CLTServerInterface with a
-//   global server manager and critical-section guard) -- statement shapes only. Back-evolved to 2.1:
-//   the interface object owns the CServerMgr pointer (m_pServerMgr, +4) and an m_bUpdating flag (+8);
-//   console calls go to the server's own ConsoleState; drivers come from the server's CNetMgr.
-// Ours: comments; member names m_pServerMgr/m_bUpdating (the ASSERT confirms m_bUpdating).
+// Interface used by the server application through CreateServer and DeleteServer.
+// Original file C:\proj\DE\win\server_interface.cpp, named in Shogo debug assertions.
+// Names follow Shogo Linux symbols and Blood II error strings.
+// Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
 #include "ServerMgr.h"

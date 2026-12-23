@@ -1,7 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: shared views for model_construct.cpp and model_ops.cpp from the LT1
-// model reconstruction. Model_t and ModelAnim_t are declared by the includer.
-// Reconstructed names, file boundary and include order are hypotheses.
+// OURS: model and animation layouts shared by the loader and pose code.
+// Original file name unknown. The includer declares Model_t and ModelAnim_t.
+// Names follow Shogo, Jupiter, and AVP2-Reconstructed where supported.
+// Reconstructed source, not original Monolith source.
 #ifndef MODEL_VIEWS_LT1_H
 #define MODEL_VIEWS_LT1_H
 
@@ -17,13 +17,13 @@ extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
 // A model vertex. The last two words are the vertices an added LOD vertex replaces.
 struct ModelVert_t
 {
-    float m_Pos[3]; // +0x00
-    float m_U;                  // +0x0c
-    float m_V;                  // +0x10
-    signed char m_Normal[3];        // +0x14..+0x16
-    BYTE m_iNode;                   // +0x17; selects the node matrix.
-    WORD m_iReplaced0;              // +0x18
-    WORD m_iReplaced1;              // +0x1a
+    float m_Pos[3];
+    float m_U;
+    float m_V;
+    signed char m_Normal[3];
+    BYTE m_iNode;                   // Selects the node matrix.
+    WORD m_iReplaced0;
+    WORD m_iReplaced1;
 };
 
 // A triangle: three vertex indices; m_iNode is copied from the first vertex.
@@ -84,11 +84,9 @@ struct ModelLoadView {
     unsigned long m_nAnims;
 };
 
-// Reconstructed model memory accounting globals; native defining TU remains uncertain.
+// Model memory counters. Original defining file unknown.
 extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
 
-// LT1 layouts for the loader and pose code. Member names follow Shogo symbols, Jupiter and AVP2
-// where those agree with the Blood II layouts.
 // Sizes: Model 0xfc, ModelAnim 0x74, AnimNode 0x34, ModelNode 0x38, AnimKeyFrame 0x2c, ModelVert 0x1c.
 #include <string.h>
 #include "bdefs.h"

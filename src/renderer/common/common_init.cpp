@@ -1,17 +1,8 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: DLL interface and device bring-up (exports GetSupportedModes,
-// FreeModeList, RenderDLLSetup; slots Init, Term, GetHook). d3d.ren 2.1 0x159d0-0x1642b, LithTech SDK 24.2a
-// 0x16f00-0x17990.
-// OURS: written from the binary. The unit's shape (device list helpers, ListDevices, GetHook, FreeDDraw, Term, Init,
-// mode enumeration callback, the three exports, RenderDLLSetup) is that of the Talon/Jupiter sys/d3d/common_init.cpp
-// (AVP2-Reconstructed is its LT2.2 form: SIBLING_SOURCE_GUIDED); the LT1 differences are measured: DirectDraw4 /
-// Direct3D3 objects, a DLink device list with dalloc'ed nodes, 16-bit modes only, 99-character name copies, the
-// 5-5-5 / 5-6-5 screen format test instead of a PFormat, the StructBank set up in Init and freed in FreeDDraw, no
-// renderer version word, no window clamping. Names: the Talon/Jupiter ones where the function exists there
-// (d3d_Init, d3d_Term, d3d_GetHook, d3d_IsNullRenderOn, d3d_ListDevices, d3d_FreeDDraw), else ours.
-// Compiled -O1 -Qip (both builds). Order from both images (see link_layout.md). FreeDeviceList and FindDevice
-// are inlined into Term / GetSupportedModes / Init, Init calls IsNullRenderOn; IsNullRenderOn is Jupiter's
-// `return !!...` (the `!= 0.0f` form gets inlined into Init, unlike the binary); GetSurfaceFormat gets -Qip's register
-// entry; Intel emits the independent global stores at the top of Init in reverse statement order.
+// Renderer exports, display mode enumeration, and device startup and shutdown.
+// Original file name unknown. Jupiter and AVP2-Reconstructed use common_init.cpp.
+// Based on AVP2-Reconstructed src/d3dren/sys/d3d/common_init.cpp and Jupiter.
+// Keep the double negation in IsNullRenderOn for the device initializer to match.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include "d3d_panning_sky.h"
@@ -31,12 +22,12 @@ LPDIRECTDRAWSURFACE4 g_pOffscreen;
 LPDIRECTDRAWSURFACE4 g_pZBuffer;
 LPDIRECTDRAWCOLORCONTROL g_pColorControl;
 
-DECLARE_STRUCTBANK(g_ObjectDrawBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
+DECLARE_STRUCTBANK(g_ObjectDrawBank) // OURS: object-link bank name. Shogo Linux calls it g_ObjectDrawBank.
 RMode *g_pModeList;
-D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
-extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
-extern int				g_bDrawToSystemMemory;				// 0x10052c70: the "SysMem" console variable
-extern int				g_bSoftwareMMX, g_bSoftwareRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
+D3DDeviceNode		*g_pEnumDevice;			// OURS: device borrowed from the enumeration callback.
+extern SharedTexture	*g_pLastCloudMap;		// Shogo glx.ren names the cloud map used to make the grey levels.
+extern int				g_bDrawToSystemMemory;				// The SysMem console variable.
+extern int				g_bSoftwareMMX, g_bSoftwareRGB;	// OURS: the d3dmmx and d3drgb console flags.
 // The console variable caches are reset on device initialization.
 extern int g_bBilinearInitted, g_bDitherInitted;
 extern int g_bMipmapBiasInitted, g_bFogInitted, g_bGammaInitted;
@@ -193,10 +184,8 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 	return 0;
 }
 
-// The empty name jumps straight to the fallback scan. SDK software
-// 0x4811 and 0x4883 read the same candidate slot before and after
-// InitDevice. D3D retains the assignment in the search condition.
-// Both software builds match only without -Qmem.
+// An empty name goes straight to the fallback scan.
+// Both software builds need -Qmem disabled for this lookup to match.
 int d3d_Init(RenderStructInit_t *pInit)
 {
 	char *pWindowed;
@@ -293,7 +282,6 @@ Found:
 	strncpy(pInit->m_Mode.m_Description, pDevice->m_Description, 99);
 	AddDebugMessage(0, "Using Direct3D Device %s", pDevice->m_Name);
 
-	// The same seven variables in both renderers, equally spaced: d3d.ren 0x52b14..0x52b50, soft.ren 0x3b9b4..0x3b9f0.
 	g_bBilinearInitted = g_bDitherInitted = g_bMipmapBiasInitted =
 		g_bFogInitted = g_bGammaInitted = g_bWarbleScaleInitted = g_nFramesDrawn = 0;
 

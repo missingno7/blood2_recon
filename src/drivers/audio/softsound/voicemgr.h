@@ -1,18 +1,7 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\voicemgr.h -- the voice manager: the list of started sounds and a fixed set
-// of voice slots (static slots reserved for one voice type each, dynamic slots for any type)
-// that decides which sounds get a DirectSound voice.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   recovered : MAX_VOICES (64, from the assert 'iStaticSlots + iDynamicSlots <= MAX_VOICES' and
-//               its constant), the parameter names iStaticSlots / iDynamicSlots, pSound, pSlot,
-//               pListener (voicemgr.cpp asserts); the class layouts (CVoiceMgr 0x48 bytes at
-//               release 0x18eb0, slots of 8 bytes allocated with new[]), the inline members
-//               (debug SoftSnd.dll 1998-10-16: constructor 0x28f0, destructor 0x2950, getters
-//               0x2970/0x2990/0x29b0/0x5740, SetVolume 0x29e0, slot members 0x6e50..0x6f50).
-//   ours      : class/member/method names other than the above, the header name.
-//   class     : DEBUG_BUILD_GUIDED
-// ---------------------------------------------------------------------------------------------
+// Manages fixed slots for static voices and a shared pool for dynamic voices.
+// Original file name unknown. Debug SoftSnd.dll assertions name MAX_VOICES and several arguments.
+// OURS: class and member names outside the assertions.
+// Reconstructed source, not original Monolith source.
 #ifndef __VOICEMGR_H__
 #define __VOICEMGR_H__
 
@@ -24,8 +13,7 @@
 #define MAX_VOICES		64
 
 
-// Local copy of the listener position given to the range checks (debug build: out-of-line empty
-// constructor and an Init returning 1).
+// Local listener position passed to the range checks.
 class CSndVector : public DVector
 {
 public:
@@ -49,7 +37,7 @@ public:
 
 public:
 	DWORD			m_nVoiceType;			// +0x00 static slots: the voice type it is reserved for
-	SoundInstance	*m_pSound;				// +0x04
+	SoundInstance	*m_pSound;
 };
 
 
@@ -100,11 +88,11 @@ public:
 public:
 	DList			m_SoundList;			// +0x00 SoundInstance::m_Link
 	CVoiceSlot		*m_pSlots;				// +0x10 static slots first, then the dynamic slots
-	DWORD			m_nStaticSlots;			// +0x14
-	DWORD			m_nDynamicSlots;		// +0x18
-	DWORD			m_nTotalSlots;			// +0x1C
-	unsigned char	*m_pTypePriorities;		// +0x20
-	unsigned char	m_nNumTypes;			// +0x24
+	DWORD			m_nStaticSlots;
+	DWORD			m_nDynamicSlots;
+	DWORD			m_nTotalSlots;
+	unsigned char	*m_pTypePriorities;
+	unsigned char	m_nNumTypes;
 	unsigned short	m_nNumPlaying;			// +0x26 voices playing after the last Update
 	float			m_fVolume;				// +0x28 master volume 0..1
 	StructBank		m_SoundBank;			// +0x2C SoundInstance

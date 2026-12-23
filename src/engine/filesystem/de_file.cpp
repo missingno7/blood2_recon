@@ -1,26 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/io/sys/win/de_file.cpp). See docs/licensing.md.
-// de_file.cpp -- engine file trees (df_*): a tree is a DOS directory or a rez file; files are read
-// through DStream implementations (DosFileStream / RezFileStream) allocated from object banks.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/defile): AVP2-Reconstructed src/kernel/io/sys/win/de_file.cpp (Talon,
-//   byte-matching for AVP2) with our back-evolution edits; the seed text itself is not stored here.
-// Original file: de_file.cpp of the LT1 engine (C:\proj\DE\win\, hypothesis); Blood II 2.1 Server.dll
-//   0x5105..0x5b6e (between CSBase.cpp and de_mainworld.cpp), Client.exe 0x187b0..0x1955f.
-// Names: function, class and global names (DosFileStream, RezFileStream, BaseFileStream,
-//   g_DosFileStreamBank, g_RezFileStreamBank, df_*, DFindInfo_t) from the symbolised Shogo Linux
-//   server.dll; g_CV_ShowFileAccess ("ShowFileAccess"), g_pDeFileLastRezItm, g_nDeFileLastRezPos,
-//   FileTree and the members are the seed's (Talon) names.
-// Back-evolved to 2.1 (each step proven by Blood II code):
-//   - DStream (released AppHeaders dstream.h) is the stream interface (Talon: CGenLTStream / ILTStream);
-//   - tree handles are void* (HDEFILETREE, de_file.h; Linux: void*), names are char*;
-//   - full DOS names are always "%s\%s" (no '/' variant), no CountAdder/g_PD_FOpen, no df_GetRawInfo;
-//   - the stream banks are ObjectBank<T> with the released StdLith object_bank.h and its NullCS;
-//   - df_FindNext's dot-skipping loop is a while(1) with continue (the for(;;)/break form hoists an lea);
-//   - the Linux build also has df_BuildName, df_GetDirInfo and df_FindClose; Blood II 2.1 has none of
-//     them, so they are left out.
-// Ours: these edits, the comments added, the local name FindData (Talon: FindData).
+// Reconstructed source, not original Monolith source.
+// DOS and rez file trees with read-only DStream implementations.
+// Shogo Linux symbols support de_file.cpp and the file and stream names.
+// OURS: HDEFILETREE handle name. FileTree and its members follow AVP2.
+// The dot-skipping loop in df_FindNext keeps the compiled instruction order.
 #include <windows.h>
 #include <string.h>
 #include <io.h>

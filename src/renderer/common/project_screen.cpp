@@ -1,14 +1,14 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// The retail D3D projection is emitted by drawpanningskypoly.cpp.
-// Shogo Mac supplies r_ProjectPoint2; the layout and operations follow the shipping instructions.
-// The vertex declaration uses renderer_jupiter's copy-range 3d_ops.h (Jupiter descendant; licence unclear).
-// r_ProjectPoint2, d3d.ren 2.1 0x0aaf0 and soft.ren 2.1 0x12a30.
+// Projects camera-space vertices and transforms them without the perspective divide.
+// Original file name unknown. Shogo Mac names r_ProjectPoint2.
+// The vertex declaration follows Jupiter 3d_ops.h.
+// r_ProjectPoint2 is at retail D3D 0x0aaf0 and retail software 0x12a30.
+// Reconstructed source, not original Monolith source.
 #include "r_common.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 
 
-// ICL 2.4 drops this unreferenced inline, including the accepted SDK D3D copy.
+// A referenced definition is needed to retain the SDK D3D projection routine.
 #ifdef D3D_SDK242
 #define PROJECTVERTEX_OUT_OF_LINE
 #endif

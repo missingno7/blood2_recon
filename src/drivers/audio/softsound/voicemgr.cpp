@@ -1,28 +1,7 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\voicemgr.cpp -- the voice manager: starts sounds (local / ambient / 3D), keeps
-// them in a list, and every frame decides which sounds in range own one of the voice slots
-// (static slots per voice type, then dynamic slots, then stealing by voice type priority and
-// sound priority), updates the voiced sounds and retires the finished ones.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   original path : D:\proj\DE\Build\SoftSound\voicemgr.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : every function, statement order, locals and asserts from the unoptimised
-//                   debug SoftSnd.dll of 1998-10-16 (assert expressions original text, lines
-//                   original, kept with #line).
-//   ours          : names except those in assert expressions, comments, the source layout
-//                   between the recovered line numbers.
-//   class         : DEBUG_BUILD_GUIDED
-//   note          : the listener position copy is a local CSndVector (voicemgr.h) initialised by
-//                   Init(x, y, z) -- debug build: constructor + Init call; release build: the float
-//                   argument copy (fld/fstp) that only such an inline produces.
-//   release delta : the two slot stealing tests of Update are simpler in the release build: a sound
-//                   takes a slot from a lower voice type priority (dynamic slots) or a lower sound
-//                   priority (static slots); the debug build of 1998-10-16 also let a sound that
-//                   had never played take a slot from an equal priority.
-//   original bugs : kept on purpose (docs/GOALS.md section 15): in the static slot search of
-//                   Update a better victim is stored into pLowSlot instead of pTypeSlot (both
-//                   builds), so the first matching static slot is always the one considered.
-// ---------------------------------------------------------------------------------------------
+// Assigns DirectSound voices to audible sounds and retires finished sounds.
+// Original file D:\proj\DE\Build\SoftSound\voicemgr.cpp, named by debug SoftSnd.dll __FILE__.
+// OURS: names outside debug assertions. The #line directives preserve assertion lines.
+// Reconstructed source, not original Monolith source.
 #include <assert.h>
 #include "dsndmgr.h"
 #include "dsmstrm.h"
@@ -434,7 +413,7 @@ void CVoiceMgr::Update(SListener *pListener, DWORD nFrameTime)
 			}
 		}
 
-		// the static slot of its voice type with the lowest sound priority (farther first)
+// Static voice of the same type. The original updates pLowSlot instead of pTypeSlot on a better match.
 		pTypeSlot = NULL;
 		for(i=0; i < m_nStaticSlots; i++)
 		{

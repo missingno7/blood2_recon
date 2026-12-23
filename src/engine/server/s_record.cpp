@@ -1,19 +1,10 @@
-// s_record.cpp -- server demo recording / playback (LT1 only).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name and location OURS. Blood II 2.1 Server.dll 0x1f995..0x1feeb, between S_Object.cpp
-//   and server_extradata.cpp; the link order is alphabetical, so the original name sorts between
-//   "S_Object" and "server_extradata" (e.g. s_r*, s_t*, sd*). The Shogo 2.2 debug server.dll has the same
-//   code after S_Object.cpp's inline COMDATs (strings "Couldn't load demo file: %s.", "%s is an invalid
-//   demo file.", "Played back in %.2f seconds." and an sm_StartDemoRecord that 2.1 no longer has).
-// Seed: none (no later generation keeps a server-side demo; AVP2 has a client CDemoMgr). Provenance:
-//   BINARY_DECOMPILED from Server.dll (verified in Server.dll and Client.exe); every function name
-//   except sm_PlayDemo's console use is OURS, as are the record type names.
-// Demo files start with a DWORD world-name length (<= 250) and the name. Each record
-// contains a byte type, a word length, and its payload (<= 8 bytes). Client IDs and
-// frame values are words. The native recorder passes them as two-byte stack slots.
-// 2.1 as shipped: nothing opens CServerMgr::m_pDemoFile (the recorders are no-ops), the packet record
-//   writes m_Len - 0x3f8 bytes from the shared record object, and playback of a packet record uses an empty
-//   CPacketRef -- kept as in the binary.
+// Server demo recording and playback. Original file name unknown.
+// OURS: file, record types, and helper names. The PlayDemo command names sm_PlayDemo.
+// Reconstructed source, not original Monolith source.
+// Demo files start with a DWORD world-name length (at most 250) and the name.
+// Records carry a byte type, a word length, and a payload (at most eight bytes on read).
+// Client IDs and frame values in the file are words.
+// The shipped build never opens m_pDemoFile for recording.
 #include <stdio.h>
 #include <string.h>
 #include "servermgr_lt1.h"
@@ -34,11 +25,11 @@
 #define DEMO_MAXRECORDLEN       8
 
 extern ServerPacketHandlerFn g_ServerHandlers[256];             // S_Net.cpp
-Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id);   // s_client.cpp 0x1d3f3 (ours: name)
+Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id);   // OURS: name. Server.dll 0x1d3f3.
 DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen);
 
 
-// Reads len bytes of the demo being played; 1 if there are not enough left.
+// Reads len bytes. Returns DE_ERROR if the demo ends first.
 DRESULT sm_ReadDemoData(CServerMgr *pServerMgr, void *pData, int len)
 {
 	if((int)(pServerMgr->m_pDemoEnd - pServerMgr->m_pDemoPos) < len)
@@ -104,8 +95,7 @@ DRESULT sm_DemoRecordClientExit(CServerMgr *pServerMgr, Client *pClient)
 }
 
 
-// OURS: type and member names. The original Shogo debug record and playback share
-// an eight-byte aggregate, with a word ID at +0 and a packet reference at +4.
+// OURS: names. Shogo debug shares this layout between recording and playback.
 struct DemoRecord
 {
 	D_WORD		m_Data;
@@ -113,7 +103,7 @@ struct DemoRecord
 };
 
 
-// Records a packet from a client (called by S_Net.cpp's update and message handlers).
+// Original packet recording writes m_Len minus 0x3f8 bytes of the record wrapper.
 DRESULT sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket)
 {
 	DemoRecord rec;

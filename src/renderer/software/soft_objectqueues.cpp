@@ -1,6 +1,6 @@
-// The software renderer's model and world-model queues. soft_model.cpp follows the model functions in the original
-// (soft.ren 0x15e90, 0x15f10; Shogo Mac soft_drawparticles.cpp contains r_DrawSolidModels).
-// Software world models use bare links. Shogo Mac soft_tagnodes.cpp contains the world-model queue and draw pass.
+// Software model and world model queues.
+// Shogo Mac soft_drawparticles.cpp names r_DrawSolidModels. Its soft_tagnodes.cpp has the world model pass.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "r_console_vars.h"
 #include "r_object_types.h"
@@ -30,8 +30,7 @@ void d3d_ProcessModel(DObject *pObject)
 	}
 }
 
-// The draw pass of the model queue (r_FlushObjectQueues, drawobjects.cpp; soft.ren 2.1 0x15f10): the software
-// renderer draws every queued model and gives the links back to the bank.
+// Draws each queued model and frees its link. soft.ren 2.1 RVA 0x15f10.
 void r_DrawSolidModels()
 {
 	DLink *pCur, *pNext;
@@ -65,9 +64,7 @@ void d3d_ProcessWorldModel(DObject *pObject)
 // The native polygon loop uses different plane tolerances for the two modes.
 void r_DrawWorldPoly(WorldPoly_t *pPoly, int mode, int reverse);
 
-// As in d3d_DrawSolidWorldModels, restore both camera matrices after each model.
-// Linux 0x37005..0x37032 and 0x37afc..0x37b18 use the matrix addresses for
-// the two pairs of copies. The helper boundary and local names are inferred.
+// Restore both camera matrices after each model, as in Shogo Linux. Helper and local names are OURS.
 static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform,
                                        const DMatrix *pSavedView, const DMatrix *pSavedFull)
 {
@@ -92,8 +89,7 @@ void r_RenderWorldModelList()
         savedView = *pView;
         savedFull = *pFullTransform;
 
-        // Mac 0x167bc..0x167e8 uses one ViewParams_t base for both MatMul
-        // calls and MatVMul_H. The second product consumes the new view.
+// Both products use the same ViewParams_t. The second uses the updated view.
         ViewParams_t *pParams = &g_ViewParams;
         MatMul(&pParams->m_mView, &savedView, &pModel->m_Transform);
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);

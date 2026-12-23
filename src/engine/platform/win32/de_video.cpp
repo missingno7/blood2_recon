@@ -1,9 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS TU/name hypothesis: LT1 Smacker video cluster, Client 0x1d5a0..0x1dba0.
-// AVP2 smackvideomgrimpl.cpp algorithm/API ancestry; measured LT1 global form.
-// OURS: header paths, local names and exact HRESULT syntax are inferred.
-// Talon smackvideomgrimpl.cpp supplies the dependency order and two-RECT
-// clipping logic. LT1 accesses the Miles driver at +0x12c (soundmgr.h).
+// Reconstructed source, not original Monolith source.
+// Smacker video playback (Client.exe 0x1d5a0-0x1dba0). Original file name unknown.
+// Related source is AVP2-Reconstructed src/kernel/sys/win/smackvideomgrimpl.cpp.
+// Header paths and unwitnessed names are OURS.
 #include <windows.h>
 #include <ddraw.h>
 #include "bdefs.h"
@@ -37,7 +35,7 @@ static Smack *g_pSmack = NULL;
 extern RenderStruct_t g_Render;        // Client 0x91158; GetHook is renderer slot +0x98
 class CSoundMgr;
 CSoundMgr *GetSoundMgr();
-// OURS: partial view of CSoundMgr in soundmgr.h.
+// OURS: view of the sound manager's Miles driver at +0x12c.
 struct VideoSoundView
 {
     InitSoundInfo m_InitSoundInfo;
@@ -175,10 +173,8 @@ BOOL vid_IsVideoPlaying()
     return g_pSmack != NULL;
 }
 
-// Client.exe 0x1d970 (555 bytes; OURS name): one video frame. When Smacker says it is time, decode into the
-// system-memory surface (5-5-5 or 5-6-5 after the renderer's GetBufferFormat), then blit it to the back buffer --
-// stretched over the screen (flag 1) or at the centred position, clipped to the screen -- and advance, stopping
-// after the last frame. Returns TRUE when no video is playing.
+// Client.exe 0x1d970 (OURS name). Decodes due frames into a 5-5-5 or 5-6-5 surface,
+// then blits centred or stretched. Returns TRUE when playback is idle.
 BOOL vid_UpdateVideo()
 {
     DDSURFACEDESC2 desc;

@@ -1,8 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: unknown. UpdateAnimations is at Client.exe RVA 0x1bf0, outside the main
-// ClientMgr body; the nearby client-manager relationship is evidence, not TU attribution.
-// Seed: AVP2 cobject.cpp and mss.h (licence unclear); generic signature/type lines use copy ranges.
-// Client.exe 0x1bf0.
+// Reconstructed source, not original Monolith source.
+// Animated sprite textures on BSP surfaces. Original file name unknown.
+// Related source is AVP2-Reconstructed src/client/cobject.cpp.
+// UpdateAnimations is at Client.exe 0x1bf0.
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "clientshell_surface_sprite.h"

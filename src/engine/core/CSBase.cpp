@@ -1,17 +1,8 @@
-// CSBase.cpp -- the obsolete HMESSAGE helpers of CSBase (base of ClientDE and ServerDE), forwarding to
-// the LMessage interface.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS. Released interface: AppHeaders CSBase.h / lmessage.h. Original
-//   function names: the RETURN_ERROR strings of Blood II 2.1 Server.dll (0x485f..0x5104); in link
-//   order the file lies between counter.cpp and the file manager (df_*), consistent with "CSBase".
-// Seed: AVP2-Reconstructed src/shared/csbase.cpp (ILTCSBase, later generation) -- statement shapes
-//   (CHECK_PARAMS / GENERATE_ERROR + default return).
-// Back-evolved to 2.1: LMessage vtable of the released lmessage.h; RETURN_ERROR level 2;
-//   WriteToLoadSaveMessageObject is a copy of WriteToMessageObject (folded; see there).
-// ReadFromMessageString: its RETURN_ERROR prints "CSBase::ReadFromMessageWord" (original copy-paste,
-//   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly
-//   (LMessageImpl::OLD_ReadString of packet.h, a Shogo Linux symbol; Server.dll 0x12a5b: forwards to the packet).
-// Ours: comments, local names.
+// Reconstructed source, not original Monolith source.
+// Legacy HMESSAGE helpers for ClientDE and ServerDE.
+// Original CSBase.cpp name inferred from the released CSBase.h and link order.
+// Based on AVP2-Reconstructed src/shared/csbase.cpp.
+// The method names appear in the released interface and Blood II error strings.
 
 #define __LMESSAGE_IMPL__        // packet.h: OLD_ReadString
 #include "bdefs.h"
@@ -126,9 +117,8 @@ DRESULT CSBase::WriteToMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)
 	return hMessage->WriteObject(hObj);
 }
 
-// Vtable slot of the ServerDE/ClientDE tables: Server 0x4c26 / Client 0x18220, the WriteToMessageObject body. No
-// "CSBase::WriteToLoadSaveMessageObject" string exists in either image and Shogo Linux has both at 116 bytes: the
-// original is a copy of WriteToMessageObject (its RETURN_ERROR name included), folded by the linker.
+// Shares the WriteToMessageObject body (Server.dll 0x4c26, Client.exe 0x18220),
+// including its error name. Shogo Linux has same-size copies of both methods.
 DRESULT CSBase::WriteToLoadSaveMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)
 {
     CHECK_PARAMS(hMessage, CSBase::WriteToMessageObject);
@@ -184,7 +174,7 @@ char* CSBase::ReadFromMessageString(HMESSAGEREAD hMessage)
 {
     if(!hMessage)
     {
-        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageWord);    // sic (original)
+        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageWord);    // The original error names ReadFromMessageWord.
         return NULL;
     }
 

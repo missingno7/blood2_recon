@@ -1,4 +1,4 @@
-// OURS (file): the values of the interface identifiers. The original keeps this block of 32 between the vtables of
-// CSection and CImaNotifySink (ima.dll 0xb110), so an object of its own supplied it.
+// OURS: separate file for the interface IDs. Original file name unknown.
+// ima.dll stores them at 0xb110 between the CSection and CImaNotifySink vtables.
 #define INITGUID
 #include "ima_interfaces.h"

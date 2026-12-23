@@ -47,14 +47,13 @@ int CSLActiveEdgeTable::Init() {
  root.x=-10000;
  root.polygon=0;
  end.prev=end.next=&end;
- end.x=0x270fd900; // measured fixed-point sentinel
+ end.x=0x270fd900; // Fixed-point sentinel.
  slEdgeInsert(&root,&end);
  initted=1;
  return 1;
 }
 
-// Function boundaries and link array from Shogo ELF. Native m_linkArray
-// runs from 3d120 to the span state at 40000 (3000 pointers).
+// Shogo ELF names the edge list. The array holds 3,000 pointers before the span state.
 #include "soft_raster.h"
 _SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
 

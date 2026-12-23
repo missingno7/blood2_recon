@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS client manager utility declarations. Original header name unknown.
+// A and S mark names from AVP2 and Shogo.
 #ifndef ENGINE_CLIENTMGR_UTILS_H
 #define ENGINE_CLIENTMGR_UTILS_H
 
-// Engine declarations for C_Util.cpp.
 
 #include "basedefs_de.h"
 

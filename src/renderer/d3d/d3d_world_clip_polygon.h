@@ -14,17 +14,17 @@ static inline int r_ClipWorldPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
 	int count = nVerts;

@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// OURS: world loading and transformation entry points. Original file name unknown.
 #ifndef ENGINE_DE_WORLD_H
 #define ENGINE_DE_WORLD_H
 
-// Engine declarations for de_mainworld.cpp.
 
 #include "basedefs_de.h"
 

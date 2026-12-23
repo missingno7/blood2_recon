@@ -1,20 +1,8 @@
-//------------------------------------------------------------------------------------------------
-// JukeBox.h -- play lists of the LithTech music drivers (CJukeBox / CPlayList)
-//
-// RECOVERED: original file C:\proj\de\build\ima\JukeBox.h (ASSERT __FILE__ of the May-1998 DEBUG
-// ima.dll, inline functions 0x2960 AddPlayList line 117, 0x2ae0 RemovePlayList line 138, 0x2b70
-// GetPlayList line 155). Class and method names CJukeBox, CPlayList, Init, Term, AddPlayList,
-// GetPlayList, RemovePlayList, SetCurPlayList, GetName, AddSong, GetSong, GetNumSongs, GetCurSong,
-// SetCurSong, SetLooping are ORIGINAL (symbols of the same header compiled into the Shogo Linux
-// cdaudio.dll and the Shogo Mac binary, Shogo symbols); parameter
-// types from their manglings (AddSong(void*, unsigned long), GetSong(unsigned long, void*)).
-// OURS: member variable names, GetCurPlayList / GetCurSongData / GetLooping names, comments.
-// Release layout (Oct 1998, assets/b2.1/ima.dll): CPlayList 0x124 bytes, the debug build's MFC
-// CString name became char[256]; the list links use the released AppHeaders dlink.h (DLink
-// {m_pPrev, m_pNext, m_pData}); Blood II 1.0's ima.dll was built against a DLink with the two link
-// fields swapped (see LOG_ima.md).
-// Provenance: DEBUG_BUILD_GUIDED + SIBLING_SOURCE_GUIDED (names) + BINARY_DECOMPILED (release layout).
-//------------------------------------------------------------------------------------------------
+// Playlists and the current playlist for the LithTech music drivers.
+// Original file C:\proj\de\build\ima\JukeBox.h, named by debug ima.dll assertions.
+// Shogo Linux and Mac supply the class and method names. Members are named here.
+// OURS: GetCurPlayList, GetCurSongData, and GetLooping.
+// Reconstructed source, not original Monolith source.
 #ifndef __JUKEBOX_H__
 #define __JUKEBOX_H__
 
@@ -91,11 +79,11 @@
 	public:
 
 		DLink			m_Link;				// +0x00 (m_pData = this)
-		char			m_szName[256];		// +0x0c
-		CMoArray<void*>	m_Songs;			// +0x10c
-		DWORD			m_dwCurSong;		// +0x118
-		BOOL			m_bLooping;			// +0x11c
-		DWORD			m_dwReserved;		// +0x120 (zeroed, never read)
+		char			m_szName[256];
+		CMoArray<void*>	m_Songs;
+		DWORD			m_dwCurSong;
+		BOOL			m_bLooping;
+		DWORD			m_dwReserved;		// Cleared on initialization. Its role is unknown.
 	};
 
 
@@ -188,8 +176,8 @@
 
 	public:
 
-		DLink			m_Head;				// +0x00
-		CPlayList		*m_pCurPlayList;	// +0x0c
+		DLink			m_Head;
+		CPlayList		*m_pCurPlayList;
 	};
 
 

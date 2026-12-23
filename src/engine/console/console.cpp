@@ -1,10 +1,7 @@
-// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file hypothesis: Console.cpp, from the Client.exe console-function cluster.
-// Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).
-// Names/signatures: Shogo Mac/Linux sibling symbols and Blood II caller/disassembly evidence.
-// Shogo Mac names CConsole and CCommandBox. TextLine (CTextLine there), its list and the field names are OURS.
-// con_PrintString inserts at the tail of the circular line list.
+// Reconstructed source, not original Monolith source.
+// Client console input, history, layout and drawing.
+// Original file name unknown. Shogo Mac names CConsole and CCommandBox.
+// TextLine, its list and the field names are OURS. Shogo calls it CTextLine.
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -31,8 +28,7 @@ struct RenderStruct_t;
 #include "de_memory.h"
 #include "nexus.h"
 #include "render_host_lt1.h"
-// OURS: the client manager embeds CSoundMgr. Use the LT1 file manager's
-// FileIdentifier_t in soundbuffer.h as in C_Util.cpp.
+// OURS: reuse FileIdentifier_t so the embedded sound manager has the correct layout.
 #include "client_filemgr_lt1.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
@@ -135,8 +131,8 @@ struct CConsole {
     WORD *fontPixels;
     int fontPitch;
     HSURFACE background;
-    // 127 positions, 127 widths, line height and bitmap height. The flat
-    // storage also preserves native char127's access into the adjacent height.
+// 127 positions, 127 widths and two heights. Character 127 reads
+// into the next part of the table, as in the original.
     WORD metrics[256];
     ErrorLogFn errorLog;
     DRect rect;
@@ -171,8 +167,7 @@ static void con_BorderedRectangle(RenderStruct_t *,DWORD,DWORD,DRect);
 
 static CConsole g_Console;
 
-// Shared by the text and border paths (Shogo Mac 76e74, 76c64 and 76c74).
-// OURS: COLORREF channel masks inferred from Client 15f10 and 16870.
+// Text and borders share these COLORREF masks. The names are OURS.
 static inline WORD con_ColorrefToWord(DWORD color,RenderStruct_t *pRender)
 {
     if(pRender->GetBufferFormat()==1)
@@ -180,8 +175,8 @@ static inline WORD con_ColorrefToWord(DWORD color,RenderStruct_t *pRender)
     return (WORD)(((color&0xf8)<<8)|((color&0xfc00)>>5)|((color&0xf80000)>>19));
 }
 
-// Shogo Mac 76ba8 fills the spans in C++. Client 16870 has three inlined copies
-// of `repne stosd` and `repne stosw`, which VC5 never emits: inline assembly.
+// Shogo Mac 0x76ba8 fills spans in C++. Client.exe 0x16870 uses string
+// stores that VC5 needs inline assembly to reproduce.
 static inline void con_WordFill(WORD *dest,WORD color,uint32 count)
 {
     if((count&3)==0)
@@ -236,8 +231,8 @@ static unsigned long con_CalcStringOffset(char *text, WORD *widths)
     return width;
 }
 
-// OURS: Client 15f10 and Shogo Mac 76f38-76ff8 skip clipped glyphs
-// without advancing x. Source and destination step independently per row.
+// Client.exe 0x15f10 and Shogo Mac 0x76f38-0x76ff8 skip clipped glyphs
+// without advancing x. Each surface uses its own pitch.
 static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRect,
                       DWORD color, WORD *fontPixels, int fontPitch,
                       WORD *glyphOffsets, WORD *glyphWidths, WORD fontHeight)

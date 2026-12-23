@@ -1,6 +1,6 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: texture formats, palettes, texture surfaces and lightmap upload
-// (d3d.ren 2.1 0x1f5b0-0x22a00; LithTech SDK 24.2a d3d.ren 0x1e100-0x21470). Written from the binary, not original text;
-// function names follow Shogo's symbols and the later Jupiter / LithTech d3d_texture.cpp where those have them.
+// Direct3D texture formats, palette conversion, surfaces, and lightmap uploads.
+// Original file d3d_texture.cpp is supported by Shogo symbols and the later Jupiter file.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "d3d_texture.h"
@@ -16,7 +16,7 @@
 #include "r_world.h"
 #include "r_console_vars.h"
 
-// A wanted texture format (the search tables of the format selection; layout from the binary, names ours).
+// OURS: format table names. The format selector compares the fields below.
 struct TextureFormatSpec
 {
 	uint32		m_RBits, m_GBits, m_BBits, m_ABits;	// m_ABits is not compared
@@ -25,13 +25,11 @@ struct TextureFormatSpec
 };
 
 #ifdef D3D_SDK242
-// LithTech SDK 24.2a build (Dec 1998): the texture is a 0x34-byte StructBank node whose last 0x1c bytes are the part
-// the draw code binds (d3d_texture_types.h). LoadTexture takes only the SharedTexture, and the texture release is an
-// inline function.
+// The SDK texture is a 0x34-byte bank node. Its last 0x1c bytes are the bound texture.
 typedef RTexture_t RTextureInfo;		// what d3d_CreateTextureSurface fills in
 #define TEX(pNode)		(&(pNode)->m_Tex)		// (ours) the bound part of a texture node
 #else
-// What d3d_CreateTextureSurface fills in (the first fields of an RTexture_t; 0x1c bytes; names ours).
+// OURS: 0x1c-byte prefix filled by d3d_CreateTextureSurface.
 struct RTextureInfo
 {
 	float					m_UScale, m_VScale;
@@ -44,40 +42,40 @@ struct RTextureInfo
 #define TEX(pNode)		(pNode)
 #endif
 
-// A palette entry as the engine's DEPalette_t holds it (RenderStruct GetPaletteColors; name ours).
+// OURS: engine palette entry view used by GetPaletteColors.
 struct RPaletteColor
 {
 	uint8		a, r, g, b;
 };
 
-// The renderer's per-palette data (RenderStruct GetPaletteUserData / SetPaletteUserData; dalloc(0x414); names ours).
+// OURS: 0x414-byte per-palette record attached through the engine callbacks.
 struct PaletteData
 {
 	WORD				m_Colors[2][256];		// +0x000 the palette in the alpha and the normal texture format
 	LPDIRECTDRAWPALETTE	m_pDDPalette;			// +0x400 for 8-bit surfaces
 	DLink				m_Link;					// +0x404 in g_PaletteList
-	DEPalette_t			*m_pPalette;			// +0x410
+	DEPalette_t			*m_pPalette;
 };
 
 #define NUM_TEXTURESIZES	7
 #define NUM_LIGHTMAPSIZES	3
 
 
-int		g_TextureSizes[NUM_TEXTURESIZES] = {4, 8, 16, 32, 64, 128, 256};		// 0x1004e920
+int		g_TextureSizes[NUM_TEXTURESIZES] = {4, 8, 16, 32, 64, 128, 256};
 
 
 DECLARE_DLINK(g_TextureFormatList);		// 0x1004e93c the enumerated formats
 DECLARE_DLIST(g_PaletteList);			// 0x1004e948 the PaletteDatas
 DECLARE_DLINK(g_Textures);				// 0x1004e958 the RTextures of SharedTextures
-uint32	g_LightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {4, 8, 16};					// 0x1004e964
-float	g_InvLightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {0.25f, 0.125f, 0.0625f};	// 0x1004e970
-uint32	g_LightingSurfaceCounts[NUM_LIGHTMAPSIZES] = {125, 72, 24};					// 0x1004e97c
+uint32	g_LightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {4, 8, 16};
+float	g_InvLightingSurfaceSizes[NUM_LIGHTMAPSIZES] = {0.25f, 0.125f, 0.0625f};
+uint32	g_LightingSurfaceCounts[NUM_LIGHTMAPSIZES] = {125, 72, 24};
 
-// The rest of the unit's globals (bss; names ours).
+// OURS: other texture storage names.
 // ------------------------------------------------------------------------------------------------------------------
 int				g_UploadCounts[NUM_TEXTURESIZES][NUM_TEXTURESIZES];	// 0x10053580 per (width, height) size index
-TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
-PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
+TextureFormat	*g_TextureFormats[NUM_FORMATS];
+PaletteData		*g_pMasterPaletteData;
 RTexture_t		*g_CurTex[2];				// 0x10053560 the texture bound to each stage (d3d_draw.cpp)
 #ifdef D3D_SDK242
 float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture coordinate scale (u, v)
@@ -86,14 +84,14 @@ float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture 
 float			g_TMul[2][2];				// 0x10053550 texture coordinate scale per stage (u, v)
 #define LIGHTMAP_UVSCALE	g_TMul[g_LightmapTextureStage]
 #endif
-StructBank		g_RTextureBank;						// 0x10053534 RTextures
-DLink			g_LightingSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053510 the video memory lightmap pages per size
-RTextureNode	*g_LightingUploadSurfaces[NUM_LIGHTMAPSIZES];	// 0x10053504 system memory copy source per page size
+StructBank		g_RTextureBank;
+DLink			g_LightingSurfaces[NUM_LIGHTMAPSIZES];	// Video memory lightmap pages by size.
+RTextureNode	*g_LightingUploadSurfaces[NUM_LIGHTMAPSIZES];	// System memory copy source by page size.
 
 // DirectDraw pixel format diagnostics.
 char g_PFFlagString[128];
 static uint32	g_HDToSysTicks;						// 0x10053474 "HD to system ticks: %d"
-static int		g_bTexMgrInitted;					// 0x10053470
+static int		g_bTexMgrInitted;
 static uint32	g_SysToVidTicks;					// 0x1005346c "Sys to vid mem ticks: %d"
 
 static uint8	g_PaletteRemap[256];				// 0x1005336c texture palette index -> master palette index
@@ -455,8 +453,7 @@ static void d3d_FreePaletteData(PaletteData *pData)
 	dfree(pData);
 }
 
-// Converts an 8-bit palettized image into a 16-bit surface through a palette table (pitch in pixels). The loops were
-// written in assembly (loopnz / stosw / stosd), taken to include the choice between the 1 and 4 pixel loops.
+// Converts 8-bit palette indices to 16-bit pixels. Pitch is measured in pixels.
 inline void d3d_ConvertTo16Bit(uint32 width, uint32 height, void *pDest, uint32 pitch, void *pSrc, WORD *pTable)
 {
 	uint32 skip;
@@ -580,7 +577,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 	width = ddsd.dwWidth;
 	height = ddsd.dwHeight;
 	{
-		// Copies for the statistics (needed for the match).
+// Keep the statistics copies for the upload to match.
 		uint32 w = width, h = height;
 		AddDebugMessage(4, "Uploading a (%dx%d) texture", w, h);
 		g_UploadCounts[g_TextureSizeIndex[w]][g_TextureSizeIndex[h]]++;
@@ -617,7 +614,7 @@ static int d3d_TransferTexture(TextureData_t *pData, LPDIRECTDRAWSURFACE4 pSurfa
 					pRemapDest = pDestLine;
 					pRemapSrc = pSrc;
 					x = mipWidth;
-					// The source cursor steps in its own statement (needed for the match).
+// Keep the source cursor step separate for this upload to match.
 					while(x--)
 					{
 						*pRemapDest++ = g_PaletteRemap[*pRemapSrc];
@@ -1323,8 +1320,7 @@ RTexture_t *r_InternalSetTexture(SharedTexture *pShared, uint32 stage, uint32 fl
 // Builds the polygon's lightmap with its dynamic lights into the upload surface (0x100361f0).
 int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch, uint32 width, uint32 height, void *pData2, long pitch2);
 
-// Copies a polygon's lightmap into the least recently used video memory page of its size and binds it to the
-// lightmap texture stage.
+// Copies the lightmap into the least recently used video memory page of its size and binds it.
 int r_SetupLitLightmap(WorldPoly_t *pPoly)
 {
 	uint32 i, width;

@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS render control declarations. Original header name unknown.
+// A and J mark names from AVP2 and Jupiter.
 #ifndef ENGINE_RENDER_HOOKS_H
 #define ENGINE_RENDER_HOOKS_H
 
-// Engine declarations for render.cpp.
 
 #include "bdefs.h"
 

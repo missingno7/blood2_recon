@@ -1,18 +1,8 @@
-// S_Object.cpp -- server objects: the world object, BSP status, new-object change flags, per-frame object
-// update and physics, world-file object loading, removal lists, object-ID lookups, special-effect
-// messages, active/inactive state, client references.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_object.cpp with our
-//   back-evolution edits. Original: C:\proj\DE\MiniServ\S_Object.cpp (Shogo 2.2 debug build path);
-//   Blood II 2.1 Server.dll 0x1ec6f..0x1f994 (after S_Net.cpp; the demo record/playback functions that
-//   follow, 0x1f995.., are another translation unit).
-// Names: CreateTheWorldObject, DeleteTheWorldObject, FullObjectUpdate, UpdateObject, GetPhysicsVector,
-//   UpdateServerObjectStuff, ServerStringKeyCallback, LoadObjects, DeleteModels (Shogo Linux symbols with
-//   parameter types; Blood II function order); the rest from the seed. sm_Fn1F935: ours.
-// Back-evolved to 2.1 (Server.dll code): explicit CServerMgr*; C-style ClassDef engine messages
-//   (sd->m_pClass->m_EngineMessageFn(sd->m_pObject, ...)); containers by object type; one animation
-//   tracker per model; no remove-on-model-unload; property list on g_pServerMgr->m_pCurProps.
-// Ours: the edits and comments.
+// Server object creation, updates, physics, and removal.
+// Original file C:\proj\DE\MiniServ\S_Object.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/server/s_object.cpp. Names also follow Shogo Linux.
+// OURS: sm_Fn1F935.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "s_Object.h"
@@ -39,14 +29,13 @@
 #define INVALID_OBJECTID		0xFFFF
 #define PT_STRING_LOAD      0
 
-// Object-creation property: the list on CServerMgr::m_pCurProps, built by LoadObjects and read by the
-// GetProp* functions of serverde_impl (AVP2 layout; dalloc(propLen + 0x5b)).
+// LoadObjects builds this property list. The server's GetProp functions read it.
 struct PropEntry
 {
-	DDWORD		m_Type;			// 0x00 PT_
-	char		m_Name[0x50];	// 0x04
-	PropEntry	*m_pNext;		// 0x54
-	DBYTE		m_Data[1];		// 0x58 value (propLen bytes)
+	DDWORD		m_Type;			// PT_ property type.
+	char		m_Name[0x50];
+	PropEntry	*m_pNext;
+	DBYTE		m_Data[1];		// Variable-length value of propLen bytes.
 };
 
 void    FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pPos, DDWORD flags);   // SMoveAbstract.cpp 0x28e08 (S)

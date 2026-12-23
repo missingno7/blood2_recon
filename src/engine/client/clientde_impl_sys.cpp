@@ -1,15 +1,8 @@
-// clientde_impl_sys.cpp -- the system-dependent (Win32) part of the ClientDE implementation (partial LT1 surface interface),
-// Blood II 2.1 Client.exe.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.
-// Original file name: Shogo Mac __sinit_clientde_impl_sys_cpp names clientde_impl_sys.cpp; Blood II ownership is inferred; "clientde_impl_sys.cpp" (atlas TU label) sorts between clientde_impl.cpp
-//   and ClientMgr.cpp as Blood II's alphabetical link order requires (Jupiter/AVP2: winclientde_impl.cpp,
-//   which would sort elsewhere). Client.exe ~0xafa0..0xdab0.
-// Seeds: AVP2-Reconstructed src/client/sys/win/winclientde_impl.cpp (cis_Init: same slot order, same
-//   surface bank / mask lookup setup); Jupiter runtime/client/src/sys/win/winclientde_impl.cpp.
-// Back-evolution: ClientDE (released client_de.h) instead of ILTClient; no CreateSurfaceFromString /
-//   GetSurfaceAlpha slots; CisSurface is 0x28 bytes (no m_Alpha; sb_Init size); LT1 builds a 32-entry
-//   5-bit -> 8-bit colour table first (no seed has it; binary-derived); text manager init via tmgr_Init.
-// Ours: comments and the name g_ColorScale5To8.
+// Reconstructed source, not original Monolith source.
+// Win32 ClientDE surfaces, colour conversion and drawing.
+// Original file name inferred from Shogo Mac __sinit_clientde_impl_sys_cpp.
+// Based on AVP2-Reconstructed src/client/sys/win/winclientde_impl.cpp.
+// Jupiter's winclientde_impl.cpp is also related. Colour table names are OURS.
 
 // OURS: Win32 types precede the used StdLith list/bank umbrella; keep its CRT ASSERT policy before the engine fallback.
 #include <windows.h>
@@ -26,13 +19,12 @@
 #define SURFFLAG_SCREEN		1		// (A) name; value verified (g_ScreenSurface.m_Flags = 1)
 
 DDWORD		g_ColorScale5To8[32];			// Client.exe 0x8f700 (name ours)
-// The 8-bit -> 16-bit palette conversion shifts (set by cis_RendererIsHere). OURS names; red 0x8f8e4/0x8f6f8,
-// green 0x8f788/0x8f8e0, blue 0x8f78c/0x8f780 (right/left) [cis_InternalBitmapToSurface].
+// OURS names for the shifts that pack each 8-bit channel into a 16-bit pixel.
 DDWORD		g_CisRedRightShift, g_CisRedLeftShift, g_CisGreenRightShift, g_CisGreenLeftShift,
 			g_CisBlueRightShift, g_CisBlueLeftShift;
-static StructBank	g_SurfaceBank;			// Client.exe 0x8f790 (A) name; file-local (static) in AVP2/Jupiter
-CisSurface	g_ScreenSurface;				// Client.exe 0x8f7b0 (A) name (m_Flags at 0x8f7cc)
-static DBYTE	g_MaskLookup[257];			// Client.exe 0x8f7d8 (A) name; size from the memset; file-local (static) in AVP2/Jupiter
+static StructBank	g_SurfaceBank;			// Client.exe 0x8f790. File-local name from AVP2 and Jupiter.
+CisSurface	g_ScreenSurface;				// Client.exe 0x8f7b0. Name from AVP2.
+static DBYTE	g_MaskLookup[257];			// Client.exe 0x8f7d8. File-local name from AVP2 and Jupiter.
 
 void	tmgr_Init(ClientDE *pClientDE);		// Client.exe 0x670d0 (Shogo Mac tmgr_Init(ClientDE *))
 
@@ -40,22 +32,22 @@ extern RenderStruct_t g_Render;
 // Shogo Mac calls r_GetRenderStruct for both screen blits (0x86608/58, 0x8746c/b8).
 #include "render.h"
 GenericColor g_TransparentColor, g_SolidColor;
-static CisSurface *g_pMask;				// file-local (static) in AVP2/Jupiter winclientde_impl.cpp
-static CGLinkedList<CisSurface*> g_Surfaces;	// file-local (static) as in AVP2/Jupiter: VC5 then reuses the head load for the first iteration of the list walks
+static CisSurface *g_pMask;				// File-local in AVP2 and Jupiter.
+static CGLinkedList<CisSurface*> g_Surfaces;	// File-local as in AVP2 and Jupiter; this lets VC5 reuse the first head load.
 #define BLIT_TRANSPARENT 1
 #define LTCLAMP(x,a,b) ((x)<(a)?(a):((x)>(b)?(b):(x)))
 
 #define SURFFLAG_OPTIMIZED	2		// (A) name; value verified (cis_UnoptimizeSurface)
 
-typedef DDWORD (*DrawFn)(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// (A) name ours
-typedef DRESULT (*WarpDrawFn)(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);		// cis_DrawWarp (Client.exe 0x30770); signature not needed here
+typedef DDWORD (*DrawFn)(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// OURS name.
+typedef DRESULT (*WarpDrawFn)(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);		// cis_DrawWarp (Client.exe 0x30770).
 
-RenderStruct	*g_pCisRenderStruct = 0;		// Client.exe 0x8f8f0 (A) name
+RenderStruct	*g_pCisRenderStruct = 0;		// Client.exe 0x8f8f0. Name from AVP2.
 
-CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080 (A) name
-static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190 (A,S)
-static DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480 (A) name
-static DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80 (A,J) name
+CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080. Name from AVP2.
+static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190.
+static DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480. Name from AVP2.
+static DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80. Name from AVP2 and Jupiter.
 
 inline void cis_SetTransparentColor(HDECOLOR color) { g_TransparentColor.wVal=ColorToWord(color); }
 inline void cis_SetSolidColor(HDECOLOR color) { g_SolidColor.wVal=ColorToWord(color); }
@@ -95,7 +87,7 @@ static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 
-// 0xb9b0..: interface functions (Blood II order: the colour functions follow cis_Init).
+// Client.exe interface functions from 0xb9b0.
 
 
 
@@ -104,7 +96,7 @@ static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 
-// 0xba40 GetBorderSize .. 0xbd20 OptimizeSurface -- not reconstructed yet.
+// Client.exe 0xba40 (GetBorderSize) to 0xbd20 (OptimizeSurface).
 
 
 
@@ -112,7 +104,7 @@ static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 
-// 0xbe80 CreateSurfaceFromBitmap, 0xbeb0 -- not reconstructed yet.
+// Client.exe 0xbe80 (CreateSurfaceFromBitmap) and 0xbeb0.
 
 
 
@@ -124,18 +116,16 @@ static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 
-// 0xbf90 DrawBitmapToSurface .. 0xc680 MaskedDraw -- not reconstructed yet.
+// Client.exe 0xbf90 (DrawBitmapToSurface) to 0xc680 (MaskedDraw).
 
 
 
 
 
-// Transparent scale/blit bodies remain unreconstructed; three non-transparent entrypoints follow below.
 
 
 
 
-// Source-absent LT1 scale/transform entrypoints, AVP2 source ancestry with released LT1 types.
 static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE,HSURFACE,DRect*,DRect*,int,HDECOLOR,HDECOLOR);
 static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,int,float,float,float,int,HDECOLOR);
 
@@ -148,8 +138,8 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*
 
 
 
-// The engine's client manager (clientmgr_lt1.h, 0x10b8 bytes), complete in place: including the manager and file-manager
-// headers here changes the client surface code. Embedded records with private layouts use sized storage.
+// Including the manager and file-manager headers here changes the compiled surface code.
+// Embedded records with private layouts use sized storage.
 class CClientMgr
 {
 public:
@@ -228,7 +218,6 @@ void tmgr_Term();
 
 
 
-// Recovered LT1 remainder: AVP2 ancestry; retail code decides the deltas.
 
 
 static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int);
@@ -245,8 +234,7 @@ static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int
 
 
 
-// OURS: use the same API and FileRef_t definitions as client_filemgr.cpp.
-// The original LT1 header split is uncertain.
+// OURS: shares the file manager API and FileRef_t. Original header split unknown.
 #include "client_filemgr.h"
 #include "client_filemgr_lt1.h"
 static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
@@ -273,14 +261,8 @@ static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 
 
-// Reconstructed implementation for clientde_impl_sys.cpp.
-// AVP2-Reconstructed seed: src/client/sys/win/winclientde_impl.cpp, functions below.
-// Back-evolution labels: the 16-bit packing/table paths and scan helpers are confirmed by
-// Blood II Client.exe disassembly; the exact original local names remain uncertain.
-// Renderer ABI: RenderStruct slots GetBufferFormat +0xa4, LockSurface +0xb4,
-// UnlockSurface +0xb8. CisSurface fields used here: m_hBuffer +0x0c,
-// m_Width/+m_Height +0x10/+0x14, m_Pitch +0x18 (WORD pixels per row).
-// Use direct LockSurface/UnlockSurface calls: retail pixel helpers do not branch to LockScreen.
+// Surface pitches count 16-bit pixels. The pixel helpers lock the surface
+// directly, including when the surface is the screen.
 
 static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch);
 static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
@@ -295,20 +277,6 @@ static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
 
 
 
-// Reconstructed implementation for the Blood II 2.1 LT1 ClientDE blit routines.
-// Seed ancestry: AVP2-Reconstructed src/client/sys/win/winclientde_impl.cpp.
-// This is a source-guided back-evolution, not a verbatim AVP2 copy: the target is fixed
-// 16-bit, uses WORD-pixel pitches, and has no same-surface callback argument or alpha field.
-// The target function names below follow the AVP2 seed where the LT1 binary has no symbols.
-// Parent TU declarations required (owned by the integrator):
-//   DrawFn = DDWORD (*)(WORD *src, WORD *dest, DDWORD srcPitchPixels,
-//                      DDWORD destPitchPixels, DRect *srcRect, DRect *destRect)
-//   CisSurface, g_ScreenSurface, g_pCisRenderStruct, g_pMask, g_MaskLookup[257]
-//   GenericColor g_TransparentColor, g_SolidColor; WORD ColorToWord(HDECOLOR)
-//   WORD *cis_LockSurface(CisSurface *, DDWORD &pixelPitch)
-//   void cis_UnlockSurface(CisSurface *)
-//   cis_ClipRectsNonScaled(..., LTRect *srcRect, LTRect *destRect)
-//   RenderStruct g_Render; BlitRequest (five 32-bit fields, 0x14 bytes)
 
 static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
@@ -340,7 +308,6 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 
 
 
-// Additional forward declarations for the surface helpers.
 HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap);
 static void cis_DeleteSurfaceBuffer(CisSurface *pSurface);
 static void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface);
@@ -367,8 +334,8 @@ void cis_Term();
 
 
 
-// Shogo Mac order cis_CreateColor < cis_DeleteColor < cis_SetupColor1; colors are plain values in LT1, so the
-// body is empty (Client.exe call/table target 0x4480, folded with the other empty functions).
+// Colours are plain values, so cis_DeleteColor is empty (Client.exe 0x4480).
+// Shogo Mac symbols place it between cis_CreateColor and cis_SetupColor1.
 
 
 
@@ -399,22 +366,19 @@ void cis_Term();
 
 
 
-// Form: AVP2 winclientde_impl.cpp cis_DrawBitmapToSurface (NULL-surface check first); LT1 cis_LoadPcx
-// returns the bitmap, which is destroyed after the copy (Client.exe 0xbf90).
+// Client.exe 0xbf90. The temporary bitmap is destroyed after the copy.
 
 
 
 
-// Form: AVP2 winclientde_impl.cpp cis_SolidColorDrawLine (pointer walk, dest = fill colour unless transparent);
-// native 0xc0f0 inner loop shares the end-pointer / row-delta shape of cis_TransparentDraw.
+// Client.exe 0xc0f0. Fills pixels whose source colour differs from the key.
 
 
 
 
 
 
-// Form: AVP2 winclientde_impl.cpp cis_TransparentDrawLine (pointer walk, dest = src unless transparent); native
-// 0xc510 inner loop: end-pointer compare, dest addressed as src + (pDest - pSrc) row delta.
+// Client.exe 0xc510. Copies pixels whose source colour differs from the key.
 
 
 
@@ -454,12 +418,8 @@ void cis_Term();
 
 
 
-// ----------------------------------------------------------------- //
-// Renderer changes. Client.exe 0xdae0..0xdf5b (after cis_Term; the static helpers are emitted after
-// their first user). Seed: AVP2-Reconstructed winclientde_impl.cpp (same names and structure);
-// back-evolved to LT1's fixed 16-bit surfaces: the backup records whether it was taken in 5-5-5
-// (flag 4, OURS name) and a 5-5-5 / 5-6-5 change is converted in place on restore.
-// ----------------------------------------------------------------- //
+// Renderer changes (Client.exe 0xdae0-0xdf5b). Backups record 5-5-5 format
+// so they can be converted in place when the renderer changes format.
 
 #define SURFFLAG_BACKUP555	4		// OURS name; value [cis_BackupSurface / cis_RestoreSurface]
 
@@ -488,10 +448,9 @@ void cis_Term();
 // Memory watch (memorywatch.cpp): the surfaces' pixels, twice for optimized ones.
 
 
-// OURS name for the measured shared read-only native255.0 color scale.
+// OURS name for the 255.0 colour scale.
 extern const float g_SurfaceFloatColorScale_OURS = 255.0f;
 
-// SIBLING_SOURCE_GUIDED: definition order/private visibility from Jupiter winclientde_impl.cpp; bodies remain LT1 reconstructions.
 static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
@@ -604,7 +563,6 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 		{
 			WORD *pMaskLine = pMaskData + maskPitch * ((pSrcRect->top + y) & maskMaskY);
 			maskX = (DDWORD)pSrcRect->left;
-			// OURS: pointer names follow the adjacent transparent draw loop.
 			WORD *pSrcPos = pSrc;
 			WORD *pDestPos = pDest;
 			WORD *pSrcEnd = pSrcPos + width;
@@ -633,10 +591,10 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	CisSurface *pDest = (CisSurface*)hDest;
 	WORD *pSrcData, *pDestData;
 	DRect srcRect, destRect;
-	int bIsInside;			// int, not DBOOL: cis_ClipRectsNonScaled returns int; native tests eax and keeps a dword slot (as cis_InternalScaleSurfaceToSurface)
+	int bIsInside;			// Matches the int result of cis_ClipRectsNonScaled.
 	DDWORD srcPitch, destPitch;
 	BlitRequest blitRequest;
-	int bOk;				// dword stack slot in the native frame
+	int bOk;				
 
 	if(!pSrc || !pDest)
 		RETURN_ERROR(1, DrawSurfaceToSurface, DE_INVALIDPARAMS);
@@ -669,7 +627,7 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 			blitRequest.m_TransparentColor = g_TransparentColor.dwVal & 0xffff;
 			blitRequest.m_pSrcRect = &srcRect;
 			blitRequest.m_pDestRect = &destRect;
-			blitRequest.m_BlitOptions = (fn == cis_TransparentDraw) ? BLIT_TRANSPARENT : 0;	// Jupiter/AVP2 statement order (native stores the options last)
+			blitRequest.m_BlitOptions = (fn == cis_TransparentDraw) ? BLIT_TRANSPARENT : 0;	
 			r_GetRenderStruct()->BlitToScreen(&blitRequest);
 			return LT_OK;
 		}
@@ -703,11 +661,11 @@ static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRe
  else cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,0,0,pSrc->m_Width,pSrc->m_Height,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
  pDestBuffer=cis_LockSurface(pDest,pitch);
  if(!pDestBuffer) return;
- DBYTE *pSrcLine; WORD *pDestLine; DDWORD width, height;	// OURS declaration order: the line pointers precede width/height (decides the key order of the end-pointer LEA)
- width=srcRect.right-srcRect.left; height=srcRect.bottom-srcRect.top;	// statement order: width/height before the line pointers (native)
+ DBYTE *pSrcLine; WORD *pDestLine; DDWORD width, height;	// The declaration order preserves the compiled pointer calculation.
+ width=srcRect.right-srcRect.left; height=srcRect.bottom-srcRect.top;	
  pSrcLine=pSrc->m_Data+srcRect.top*pSrc->m_Pitch+srcRect.left;
  pDestLine=pDestBuffer+destRect.top*pitch+destRect.left;
- // OURS shift names. Values are the globals used by the retail palette conversion.
+ // OURS names for the palette conversion shifts.
  extern DDWORD g_CisRedRightShift,g_CisRedLeftShift,g_CisGreenRightShift,g_CisGreenLeftShift,g_CisBlueRightShift,g_CisBlueLeftShift;
  for(DDWORD y=0;y<height;y++) {
   DBYTE *pSrcPos=pSrcLine; WORD *pDestPos=pDestLine;
@@ -716,7 +674,7 @@ static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRe
    DBYTE *pColor=&pSrc->m_Palette[*pSrcPos++*3];
    *pDestPos++=(WORD)(((WORD)(pColor[0]>>g_CisRedRightShift)<<g_CisRedLeftShift)|((WORD)(pColor[1]>>g_CisGreenRightShift)<<g_CisGreenLeftShift)|((WORD)(pColor[2]>>g_CisBlueRightShift)<<g_CisBlueLeftShift));
   }
-  pDestLine+=pitch; pSrcLine+=pSrc->m_Pitch;	// destination first (native row epilogue)
+  pDestLine+=pitch; pSrcLine+=pSrc->m_Pitch;	
  }
  cis_UnlockSurface(pDest);
 }
@@ -727,7 +685,7 @@ static DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	CisSurface *pSrc, *pDest;
 	int i;
 	int bIsVisible;
-	WarpCoords leftCoords[1000], rightCoords[1000];	// LT1 retail: two 1000-entry tables, 12-byte stride.
+	WarpCoords leftCoords[1000], rightCoords[1000];	// Two 1000-entry tables with 12-byte entries.
 	DDWORD minY, maxY;
 
 
@@ -779,7 +737,6 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hS
 	if(!pSrc || !pDest)
 		RETURN_ERROR(1, InternalTransformSurfaceToSurface, DE_INVALIDPARAMS);
 
-	// OURS: Jupiter runtime precomputes these dimensions before selecting the supplied/default origin.
 	halfSrcWidth = (float)pSrc->m_Width * 0.5f;
 	halfSrcHeight = (float)pSrc->m_Height * 0.5f;
 
@@ -1046,7 +1003,7 @@ static BOOL cis_RestoreSurface(CisSurface *pSurface)
 	if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
 	{
 		color = ColorToWord(pSurface->m_OptimizedTransparentColor);
-		DBOOL bTransparent = GETT(pSurface->m_OptimizedTransparentColor);	// OURS name; byte-sized flag (native: shr 31 / test cl,1)
+		DBOOL bTransparent = GETT(pSurface->m_OptimizedTransparentColor);	// OURS name for the one-bit transparency flag.
 		if(!bTransparent)
 			color = 0xFFFFFFFF;
 		g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer, color);
@@ -1203,9 +1160,8 @@ static DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRec
     if(!pBuffer)
         RETURN_ERROR(1, GetBorderSize, DE_ERROR);
 
-    // Retail zeroes the output only for an empty surface. For nonempty surfaces, the
-    // caller's four values are the scan starting counts; AVP2's unconditional clear
-    // is contradicted by Client.exe at 0xbb04.
+    // A nonempty surface uses the caller's counts to start the scan.
+    // An empty surface clears them (Client.exe 0xbb04).
     if(!pSurface->m_Width || !pSurface->m_Height)
         pRect->left = pRect->top = pRect->right = pRect->bottom = 0;
 
@@ -1367,7 +1323,7 @@ static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
 	}
 }
 
-// OURS: body reconstructed from cis_GetPixel's LT1 conversion; Shogo Mac calls WordToColor here.
+// Shogo Mac calls WordToColor here.
 static inline HDECOLOR WordToColor(WORD pixel)
 {
  if(!g_pCisRenderStruct->GetBufferFormat())

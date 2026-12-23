@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
-// AbstractIO.cpp -- StdLith CAbstractIO: base class of the StdLith streams.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: StdLith AbstractIO.cpp; linked into Blood II 2.1 Server.dll from StdLith.lib.
-// Seed: decompiled from the released Misc/StdLith.lib member .\Release\AbstractIO.obj (VC6 build of
-//   the same library, 1999-03) against the released header Misc/AbstractIO.h. No source seed.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// Ours: all statement text (decompiled), local variable names.
+// StdLith base class for streams.
+// Original file AbstractIO.cpp, identified by AbstractIO.obj in the released StdLith.lib.
+// Uses the released AbstractIO.h. Implementation and local names are OURS.
+// Reconstructed source, not original Monolith source.
 
 #include <string.h>
 #include "AbstractIO.h"

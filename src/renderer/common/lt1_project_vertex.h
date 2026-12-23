@@ -1,7 +1,6 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// r_ProjectPoint2 derives from project_screen.cpp. Its prior extern declaration preserves an out-of-line copy.
-// Requires a ViewParams_t declaration with the projection terms at +0x21c (m_fProjXScale .. m_fProjZOffset).
-// Packaging (OURS): PROJECTVERTEX_OUT_OF_LINE (project_screen.cpp) emits the ordinary function.
+// Shared r_ProjectPoint2 definition for vertex projection. Original file name unknown.
+// The prior extern declaration preserves an out-of-line copy. Projection terms start at ViewParams_t +0x21c.
+// OURS: PROJECTVERTEX_OUT_OF_LINE. Reconstructed source, not original Monolith source.
 #ifndef LT1_PROJECT_VERTEX_H
 #define LT1_PROJECT_VERTEX_H
 

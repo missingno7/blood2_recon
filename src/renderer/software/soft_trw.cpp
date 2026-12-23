@@ -8,7 +8,7 @@
 extern CSWStipple g_stipple;
 
 // 2.1 0x15050. Each 16-pixel interval shares a reciprocal at either end.
-// SDK 0x15540 is UNPROVEN. The spill of X at 0x15e0e is scheduled later.
+// SDK 24.2a entry at soft.ren 0x15540.
 // Stippled spans advance the shade per pixel. Solid spans use two
 // eight-pixel palette runs, then a single palette for the tail.
 void r_DrawTRW(EdgeCoord_t *edges,int start,int end,WORD color,uint8 alpha,int shift,ScanInfo_t *info)

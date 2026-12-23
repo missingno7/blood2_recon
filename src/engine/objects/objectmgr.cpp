@@ -1,7 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: objectmgr.cpp. Seed: AVP2-Reconstructed/Jupiter object manager, used for structural comparison only.
-// Seed licence status: unclear; this file is our independently written LT1 hypothesis.
-// Names/signatures: Shogo sibling symbols and Blood II return-error names. Layouts: recon/engine/LOG.md and servermgr_lt1.h.
+// Object allocation, type callbacks, and visit codes.
+// Original file objectmgr.cpp, identified by Shogo symbols.
+// Related source: AVP2-Reconstructed src/shared/objectmgr.cpp.
+// Reconstructed source, not original Monolith source.
 #define __OBJECTMGR_IMPL__ // OURS: exposes the prediction and model fields used by the object factory.
 #include "servermgr_lt1.h"
 #include "objectmgr.h"
@@ -20,10 +20,9 @@ DLink g_ObjectMgrs = { &g_ObjectMgrs, &g_ObjectMgrs, 0 };
 
 void BaseTerm(ObjectMgr *,DObject *);
 
-// The camera and grid layouts used by the object callbacks.
 #include "sprite_lt1.h"
 #include "de_memory.h"
-// Original CameraInstance_t name: Shogo and the existing ClientMgr source view.
+// Shogo names this type CameraInstance_t.
 typedef struct CameraInstance_t
 {
     DObject m_Object;
@@ -32,32 +31,29 @@ typedef struct CameraInstance_t
     BOOL m_bFullScreen;
     DVector m_LightAdd;
 } CameraInstance;
-// PSParticle_t / ParticleSystem_t names: Shogo; DEParticle's released prefix.
-// PolyGrid_t name: Shogo. Fields follow the same native layout as clientde_impl.
-// The layout of objects/de_objects_lt1.h; the tracker is SpriteTracker_t (0x14).
+// Shogo names this type PolyGrid_t.
 typedef struct PolyGrid_t : public DObject
 {
-    char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
-    unsigned short *m_Indices;      // +0x12c (PGTerm)
-    struct Sprite_t *m_pSprite;     // +0x130 [ci_SetPolyGridTexture] (A)
-    SpriteTracker_t m_SpriteTracker; // +0x134 (A)
-    SharedTexture *m_pEnvMap;       // +0x148 [ci_SetPolyGridEnvMap] (A)
-    float       m_xPan;             // +0x14c [ci_Get/SetPolyGridTextureInfo] (A)
-    float       m_yPan;             // +0x150 (A)
-    float       m_xScale;           // +0x154 (A)
-    float       m_yScale;           // +0x158 (A)
-    DDWORD      m_nTris, m_nIndices; // +0x15c, +0x160 (PGInit)
-    DLink       m_LeafLinks;        // +0x164 (PGInit, obj_RemovePolyGridFromLeaves)
-    DDWORD      m_Width;            // +0x170 [ci_GetPolyGridInfo, ci_FitPolyGrid] (A)
-    DDWORD      m_Height;           // +0x174 (A)
-    PGColor     m_ColorTable[256];  // +0x178 native allocation size 0x1178; untouched by PGInit
+    char        *m_Data;
+    unsigned short *m_Indices;
+    struct Sprite_t *m_pSprite;
+    SpriteTracker_t m_SpriteTracker;
+    SharedTexture *m_pEnvMap;
+    float       m_xPan;
+    float       m_yPan;
+    float       m_xScale;
+    float       m_yScale;
+    DDWORD      m_nTris, m_nIndices;
+    DLink       m_LeafLinks;
+    DDWORD      m_Width;
+    DDWORD      m_Height;
+    PGColor     m_ColorTable[256];  // PGInit leaves the color table untouched.
 } PolyGrid;
 #include "line_system_lt1.h"
 
 
-// Original helper name/API: Shogo ELF om_RemoveAttachments(ObjectMgr_t*, DObject*).
-// Released sb_Free and the native Attachment/StructBank fields recover the same loop.
-// Server native helper is RVA 0x1a367; Client inlines it into BaseTerm at 0x418a0.
+// Shogo names this helper om_RemoveAttachments. Server.dll 0x1a367.
+// Client.exe inlines it in BaseTerm at 0x418a0.
 inline void om_RemoveAttachments(ObjectMgr *pMgr, DObject *pObject)
 {
     Attachment *pAttachment = pObject->m_Attachments;
@@ -72,13 +68,13 @@ inline void om_RemoveAttachments(ObjectMgr *pMgr, DObject *pObject)
 
 void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
 
-// RVA 0x418d0, 8 bytes. Returns DObject::m_Pos at +0x38.
+// Client.exe 0x418d0.
 DVector *BaseGetCenter(DObject *pObject) { return &pObject->m_Pos; }
 
-// RVA 0x418e0, 7 bytes. Read-only native constant at VA 0x47fc80 is 1.0f.
+// Client.exe 0x418e0.
 float BaseGetRadius(DObject *) { return 1.0f; }
 
-// RVA 0x418f0, 76 bytes. OCS and manager are unused by the native body.
+// Client.exe 0x418f0.
 void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ModelInstance *pInstance = (ModelInstance *)pObject;
@@ -90,7 +86,7 @@ void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pInstance->m_HiddenNodes = 0;
 }
 
-// RVA 0x41940, 40 bytes. Frees ModelInstance+0x17c when non-null, then BaseTerm.
+// Client.exe 0x41940.
 void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     if (((ModelInstance *)pObject)->m_HiddenNodes)
@@ -98,9 +94,6 @@ void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
     BaseTerm(pMgr, pObject);
 }
 
-// Native selects max of scale xyz and multiplies Model+0x30.
-// Released DMAX evaluates the nested scale expression again on its false branch;
-// Shogo ELF and the AVP2 descendant corroborate that source form. Model radius is read from the measured +0x30 field.
 float ModelGetRadius(DObject *pObject)
 {
     float scale = DMAX(pObject->m_Scale.x, DMAX(pObject->m_Scale.y, pObject->m_Scale.z));
@@ -108,25 +101,25 @@ float ModelGetRadius(DObject *pObject)
     return scale * pModel->m_Radius;
 }
 
-// RVA 0x419d0, 15 bytes.
+// Client.exe 0x419d0.
 void WorldModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ((WorldModelInstance_t *)pObject)->m_pWorldData = 0;
 }
 
-// RVA 0x419e0, 19 bytes. Native follows +0x128 -> first pointer -> +0x44 -> +0x18.
+// Client.exe 0x419e0.
 DVector *ContainerGetCenter(DObject *pObject)
 {
     return &((ContainerInstance *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Center;
 }
 
-// RVA 0x41a00, 19 bytes. Table shares this body for WorldModel and Container radius.
+// World models and containers share this radius callback. Client.exe 0x41a00.
 float WorldModelGetRadius(DObject *pObject)
 {
     return ((WorldModelInstance_t *)pObject)->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
 }
 
-// RVA 0x41a20, 54 bytes.
+// Client.exe 0x41a20.
 void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     SpriteInstance *pInstance = (SpriteInstance *)pObject;
@@ -136,7 +129,7 @@ void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pInstance->m_SCImpl.m_pSprite = pInstance;
 }
 
-// RVA 0x41a60, 51 bytes. Native uses sqrt(131072.0) times max(scale.x, scale.y).
+// Uses the diagonal of a 256-by-256 sprite. Client.exe 0x41a60.
 float SpriteGetRadius(DObject *pObject)
 {
     float baseMax;
@@ -144,16 +137,16 @@ float SpriteGetRadius(DObject *pObject)
     return baseMax * DMAX(pObject->m_Scale.x, pObject->m_Scale.y);
 }
 
-// RVA 0x41aa0, 15 bytes. The native stores IEEE-754 100.0f at +0x128.
+// Client.exe 0x41aa0.
 void LightInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     ((DynamicLight *)pObject)->m_LightRadius = 100.0f;
 }
 
-// RVA 0x41ab0, 11 bytes.
+// Client.exe 0x41ab0.
 float LightGetRadius(DObject *pObject) { return ((DynamicLight *)pObject)->m_LightRadius; }
 
-// RVA 0x41ac0, 52 bytes. Two half-pi values, unit zoom, remaining words zero.
+// Client.exe 0x41ac0.
 void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     CameraInstance *pCamera = (CameraInstance *)pObject;
@@ -164,9 +157,6 @@ void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pCamera->m_LightAdd.z = 0.0f;
 }
 
-// Original Shogo PSInit source groups recovered from its ELF instructions:
-// bounds/center/radii, resource/bank fields, colors, then particle sentinel/counts.
-// Names follow the descendant; LT1 names remain hypotheses where not corroborated.
 void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
     ParticleSystem *pSystem = (ParticleSystem *)pObject;
@@ -189,8 +179,6 @@ void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
     pSystem->m_nChangedParticles = 0;
 }
 
-// Original Shogo PSTerm calls sb_Free on the particle bank, VEC_SET initializes
-// independent bounds components, and the particle sentinel is tied off afterward.
 void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     ParticleSystem *pSystem = (ParticleSystem *)pObject;
@@ -209,13 +197,13 @@ void PSTerm(ObjectMgr *pMgr, DObject *pObject)
     BaseTerm(pMgr, pObject);
 }
 
-// RVA 0x41c60, 10 bytes.
+// Client.exe 0x41c60.
 DVector *PSGetCenter(DObject *pObject) { return &((ParticleSystem *)pObject)->m_SystemCenter; }
 
-// RVA 0x41c70, 11 bytes.
+// Client.exe 0x41c70.
 float PSGetRadius(DObject *pObject) { return ((ParticleSystem *)pObject)->m_SystemRadius; }
 
-// RVA 0x41c80, 95 bytes. The +0x164 list head is self-linked in both directions.
+// Client.exe 0x41c80.
 void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
     PolyGrid *pGrid = (PolyGrid *)pObject;
@@ -231,7 +219,7 @@ void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
     pGrid->m_Width = pGrid->m_Height = 0;
 }
 
-// RVA 0x41ce0, 79 bytes. Native frees both auxiliary pointers and then BaseTerm.
+// Client.exe 0x41ce0.
 void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     if (((PolyGrid *)pObject)->m_Data) { dfree(((PolyGrid *)pObject)->m_Data); ((PolyGrid *)pObject)->m_Data = 0; }
@@ -239,7 +227,7 @@ void PGTerm(ObjectMgr *pMgr, DObject *pObject)
     BaseTerm(pMgr, pObject);
 }
 
-// RVA 0x41d30, 114 bytes. Native computes the scaled half-diagonal and adds one unit.
+// The radius includes one extra unit beyond the scaled half-diagonal. Client.exe 0x41d30.
 float PGGetRadius(DObject *pObject)
 {
     DVector vDims;
@@ -250,7 +238,7 @@ float PGGetRadius(DObject *pObject)
     return VEC_MAG(vDims) + 1.0f;
 }
 
-// RVA 0x41db0, 104 bytes. pMgr+0x28 is stored as the line-system bank pointer.
+// Client.exe 0x41db0.
 void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
     LineSystem *pSystem = (LineSystem *)pObject;
@@ -263,7 +251,7 @@ void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
     VEC_INIT(pSystem->m_MaxPos);
 }
 
-// RVA 0x41e20, 86 bytes.
+// Client.exe 0x41e20.
 void LSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
     LineSystem *pSystem = (LineSystem *)pObject;
@@ -279,13 +267,13 @@ void LSTerm(ObjectMgr *pMgr, DObject *pObject)
     BaseTerm(pMgr, pObject);
 }
 
-// RVA 0x41e80, 10 bytes.
+// Client.exe 0x41e80.
 DVector *LSGetCenter(DObject *pObject) { return &((LineSystem *)pObject)->m_SystemCenter; }
 
-// RVA 0x41e90, 11 bytes.
+// Client.exe 0x41e90.
 float LSGetRadius(DObject *pObject) { return ((LineSystem *)pObject)->m_SystemRadius; }
 
-// RVA 0x41ea0, 30 bytes. Copies OCS word +0x30 to object word +0x1ac.
+// Client.exe 0x41ea0.
 void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 {
     ((ContainerInstance *)pObject)->m_pWorldData = 0;
@@ -293,7 +281,7 @@ void ContainerInit(ObjectMgr *, ObjectCreateStruct *pStruct, DObject *pObject)
 }
 
 
-// Shogo ELF om_CreateObject references g_ObjectInfos for the type callbacks.
+// Shogo names this callback table g_ObjectInfos.
 static void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
 ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
  {BaseInit,BaseTerm,BaseGetCenter,BaseGetRadius},
@@ -312,8 +300,7 @@ ObjectTypeFns g_ObjectInfos[NUM_OBJECTTYPES] = {
 typedef void (*OMTypeInitFn)(ObjectMgr *, ObjectCreateStruct *, DObject *);
 typedef void (*OMTypeTermFn)(ObjectMgr *, DObject *);
 
-// Original Shogo obj_InitializeObjectNode(DObject*) weak helper: clear BSP links,
-// set node-link data (+0x14)=self and tie off the WT link; original factory uses it.
+// Shogo names this helper obj_InitializeObjectNode.
 inline void obj_InitializeObjectNode(DObject *pObject)
 {
     pObject->m_pBspLinks = 0;
@@ -446,10 +433,9 @@ DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 
 
 
-// Native frame-code globals are Client VA 0x4890d8 and Server VA 0x10049098.
-// Shogo ELF om_IncFrameCode names the global g_OMCurFrameCode.
+// Shogo names this global g_OMCurFrameCode.
 
-// Client.exe RVA 0x42400 / 36 bytes; Server.dll RVA 0x1ad8e / 30 bytes.
+// Client.exe 0x42400, Server.dll 0x1ad8e.
 DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance)
 {
     if (!pInstance->m_HiddenNodes)
@@ -460,7 +446,7 @@ DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance)
     return (DDWORD)(pCur - pInstance->m_HiddenNodes);
 }
 
-// Client.exe RVA 0x42430 / 62 bytes; Server.dll RVA 0x1adac / 47 bytes.
+// Client.exe 0x42430, Server.dll 0x1adac.
 BOOL om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex)
 {
     if (!pInstance->m_HiddenNodes)
@@ -510,7 +496,7 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
     return DE_OK;
 	}
 
-// Client.exe RVA 0x42530 / 108 bytes; Server.dll RVA 0x1ae6e / 101 bytes.
+// Client.exe 0x42530, Server.dll 0x1ae6e.
 DRESULT om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment)
 {
     Attachment **ppPrev = &pParent->m_Attachments;
@@ -529,8 +515,8 @@ DRESULT om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAtta
     RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_ERROR);
 }
 
-// Client.exe RVA 0x425a0 / 99 bytes; Server.dll RVA 0x1aed3 / 90 bytes.
-// Native ignores pMgr and uses the global ObjectMgr registry to clear stale visit codes on wrap.
+// Client.exe 0x425a0, Server.dll 0x1aed3.
+// When the visit code wraps, clear it across all object managers.
 D_WORD om_IncFrameCode(ObjectMgr *pMgr)
 {
     if (++g_OMCurFrameCode == 0)
@@ -557,8 +543,8 @@ D_WORD om_IncFrameCode(ObjectMgr *pMgr)
     return g_OMCurFrameCode;
 }
 
-// Native Server.dll 0x1af2d; Shogo Linux om_ClearSerializeIDs__FP11ObjectMgr_t follows om_IncFrameCode.
-// Called by game_serialize.cpp before numbering the objects; 0xFFFF is its INVALID_SERIALIZEID.
+// Server.dll 0x1af2d. Shogo names this helper om_ClearSerializeIDs.
+// Called before the save code assigns fresh object IDs.
 void om_ClearSerializeIDs(ObjectMgr *pMgr)
 {
     for (int type = 0; type < NUM_OBJECTTYPES; ++type)

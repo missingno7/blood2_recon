@@ -1,20 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\sound.h -- loaded sounds (SoundBuffer) and playing sounds (SoundInstance):
-// layouts, the si_ functions of sound.cpp, inline accessors, and the per-type check / update
+// Sound buffers, playback instances, and per-type check and update
 // function tables.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   recovered : both layouts (SoundBuffer 0x18 bytes from the ObjectBank in softsound.cpp,
-//               SoundInstance 0xB0 bytes from the voice manager's StructBank), every accessor
-//               (the debug SoftSnd.dll of 1998-10-16 has them as out-of-line cdecl functions at
-//               0x53c0..0x5720 and 0x6d50..0x7090), the function tables (indexed by the sound type,
-//               release .data 0x15050/0x15060 (softsound.obj), 0x15070/0x15080 (sound.obj),
-//               0x15090/0x150a0 (voicemgr.obj): three copies, i.e. static arrays of a header
-//               included by three of the four TUs; the debug build has a single copy) and the
-//               member name m_pSoundStream (sound.cpp assert 'pSoundBuffer->m_pSoundStream').
-//   ours      : all other names, the header name and its split.
-//   class     : DEBUG_BUILD_GUIDED
-// ---------------------------------------------------------------------------------------------
+// Original file name unknown. Debug SoftSnd.dll names m_pSoundStream in an assertion.
+// OURS: the header split and other names. Each including unit keeps its own tables.
+// Reconstructed source, not original Monolith source.
 #ifndef __SOUND_H__
 #define __SOUND_H__
 
@@ -51,16 +39,16 @@ struct SoundInstance
 	DLink				m_BufferLink;		// +0x0C SoundBuffer::m_Instances
 	BOOL				m_bPlaying;			// +0x18 the voice has been started
 	BOOL				m_bInRange;			// +0x1C result of the last range check
-	BOOL				m_bPaused;			// +0x20
+	BOOL				m_bPaused;
 	float				m_fDistSqr;			// +0x24 squared distance to the listener
 	CSoundStream		m_Stream;			// +0x28 streamed sounds: copy of the buffer's stream
 	unsigned char		m_nFlags;			// +0x94 SIFLAG_
 	DWORD				m_nRetries;			// +0x98 starts deferred because a twin was playing
-	SSoundInfo			*m_pSoundInfo;		// +0x9C
+	SSoundInfo			*m_pSoundInfo;
 	DWORD				m_nType;			// +0xA0 SOUNDTYPE_
 	DWORD				m_nTimeLeft;		// +0xA4 ms
-	CVoiceSlot			*m_pSlot;			// +0xA8
-	DWORD				m_nPausedTimeLeft;	// +0xAC
+	CVoiceSlot			*m_pSlot;
+	DWORD				m_nPausedTimeLeft;
 };
 
 #define SIFLAG_NEW		1	// not yet updated with a voice

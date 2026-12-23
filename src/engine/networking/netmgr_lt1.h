@@ -1,10 +1,8 @@
-// netmgr_lt1.h -- CNetMgr / CBaseDriver / CBaseConn layout (LithTech 1.0 "NewNet",
-// C:\proj\DE\NewNet\NetMgr.cpp; Blood II 2.1 Server.dll 0x1872a..0x1a0d0, also in Client.exe).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original
-// Monolith source. Tags as in servermgr_lt1.h; (W) = the reconstructed Server.dll
-// recon/engine/DE/NewNet/netmgr.h (CBaseDriver vtable order from the Shogo Linux __vt symbols).
-// CNetMgr occupies 0xd4 bytes at CServerMgr +0x220; m_Clients starts at +0x2f4.
-// The last member, m_pMainDriver, is at +0xd0.
+// Reconstructed source, not original Monolith source.
+// Network manager, driver and connection layouts for the NetMgr.cpp unit.
+// Original header name unknown. Based on AVP2-Reconstructed include/netmgr.h.
+// Shogo Linux vtables give driver slot order. CNetMgr is 0xd4 bytes.
+// Layout names marked A or J are from AVP2 or Jupiter; S denotes Shogo.
 
 #ifndef __NETMGR_LT1_H__
 #define __NETMGR_LT1_H__
@@ -17,15 +15,15 @@ class CNetHandler;
 class NetSession;
 struct BaseService;
 
-class CBaseDriver                   // (W) virtual interface, declaration (= vtable) order
+class CBaseDriver                   // Virtual order follows Shogo Linux.
 {
 public:
-                        CBaseDriver();      // inline, defined in LocalDriver.cpp (A body) (CLocalDriver::CLocalDriver)
-    virtual             ~CBaseDriver();                                   // +0x00 (RemoveDriver; inline: ~CLocalDriver)
-    virtual DRESULT     Init()=0;                                         // +0x04 (AddDriver); pure: B2.1 vtable slot = _purecall
+                        CBaseDriver();      // Inline definition in LocalDriver.cpp.
+    virtual             ~CBaseDriver();                                   // Slot +0x00.
+    virtual DRESULT     Init()=0;                                         // Slot +0x04, _purecall in Blood II 2.1.
     virtual void        Term()=0;
     virtual void        Update()=0;
-    virtual void        LocalConnect(CBaseDriver *pDriver);           // void (default 0x8ec1 `ret 4`)
+    virtual void        LocalConnect(CBaseDriver *pDriver);           // Default stub at Server.dll 0x8ec1.
     virtual DRESULT     GetServiceList(NetService* &pListHead);           // +0x14
     virtual DRESULT     SelectService(BaseService *pService);             // +0x18
     virtual DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);
@@ -37,19 +35,19 @@ public:
     virtual DRESULT     JoinSession(NetSession *pSession);
     virtual DRESULT     SetSessionName(const char *pName);                // +0x38
     virtual DRESULT     GetSessionName(char *pName, DDWORD maxLen);       // +0x3c
-    virtual BOOL        IsLobbyLaunched();                                // BOOL [clientde_impl ci_IsLobbyLaunched: neg eax]
+    virtual BOOL        IsLobbyLaunched();                                
     virtual DRESULT     GetLobbyLaunchInfo(void **ppInfo);
     virtual DRESULT     HostLobbyLaunchSession(NetHost *pHostInfo);
     virtual DRESULT     JoinLobbyLaunchSession();
-    virtual DRESULT     GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort);  // +0x50 [returns DRESULT, not DBOOL as in (W)]
+    virtual DRESULT     GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort);  // Slot +0x50.
     virtual DRESULT     ConnectTCP(char *pAddress);
     virtual DRESULT     SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port);
-    virtual void        Disconnect(CBaseConn *pConn, int reason)=0;       // +0x5c (CNetMgr::Disconnect; void: CLocalDriver::Disconnect)
-    virtual DRESULT     SendPacket(void *pData, DDWORD len, DDWORD flags, CBaseConn *pConn)=0;  // (engine strand: W order)
-    virtual BOOL        GetPacket(CPacket *pPacket)=0;                    // BOOL (CLocalDriver::GetPacket `push 1; pop eax`)
+    virtual void        Disconnect(CBaseConn *pConn, int reason)=0;       // Slot +0x5c.
+    virtual DRESULT     SendPacket(void *pData, DDWORD len, DDWORD flags, CBaseConn *pConn)=0;  
+    virtual BOOL        GetPacket(CPacket *pPacket)=0;                    
 
     char                m_Name[0x40];   // +0x04 (CLocalDriver::Init strcpy "local") (A)
-    DDWORD              m_DriverFlags;  // +0x44 (engine strand MyServerInterface::SendTo) NETDRIVER_ (ours)
+    DDWORD              m_DriverFlags;  // +0x44 NETDRIVER_ flags. Name is OURS.
     CNetMgr             *m_pNetMgr;     // +0x48 (AddDriver) (A,J)
     float               m_RecvTimeout;    // +0x4c Seconds without a packet before Update drops the connection (name inferred from that use).
 };
@@ -64,7 +62,7 @@ struct BaseService                  // (A) name; HNETSERVICE points at it
     CBaseDriver         *m_pDriver;     // +0x04 (SelectService) (A)
 };
 
-// RateTracker (LT1: Add() only accumulates; 0xc bytes, total first) (A,J) name.
+// LT1 RateTracker::Add only accumulates. Name from AVP2 and Jupiter.
 class RateTracker
 {
 public:
@@ -96,8 +94,8 @@ public:
 #ifdef __NETMGR_DRIVER_CALLS__
     CGLinkedList<struct LatentPacket*> m_Latent;    // +0x44 (~CBaseConn: GDeleteAndRemoveElementsOB) (A)
 #else
-    // The list holds LatentPacket (the branch above). The same 8 bytes: instantiating the
-    // LatentPacket list here changes CheckUnguaranteedInternal and other code.
+    // The eight-byte list uses opaque storage here. Instantiating it as a
+    // LatentPacket list changes CheckUnguaranteedInternal and other routines.
     CGLinkedList<struct CQueuedPacket*> m_Latent;    // +0x44
 #endif
     CGLinkedList<struct CQueuedPacket*> m_ReadyQueue;   // +0x4c subpackets of a group, not yet handed out
@@ -139,16 +137,16 @@ struct CQueuedPacket : public CGLLNode
     DDWORD              m_bResend;       // +0x1c send with the next group packet; sizeof 0x20
 };
 #ifdef __NETMGR_DRIVER_CALLS__
-// (S) name: a packet held back by the latency simulation; 0x68 bytes [CNetMgr::CNetMgr sb_Init(bank,
-// 0x68, 0x20)]; the CPacket at +0xc (ObjectBank<LatentPacket>::Allocate / ~LatentPacket).
+// A packet held for latency simulation (Shogo name). The record is 0x68 bytes.
+// Its CPacket starts at +0x0c.
 struct LatentPacket : public CGLLNode       // (A) (CBaseConn::m_Latent list node at +0)
 {
     float               m_SendTimeCounter;  // +0x08 (LagOrSend = 0.0f) (A)
     CPacket             m_Packet;       // +0x0c
 };
 #else
-// The layout of the branch above with the CPacket as bytes: the CPacket member changes
-// exact non-driver routines through ObjectBank and the enclosing manager declarations.
+// This view keeps the packet as bytes. A CPacket member changes the compiled
+// ObjectBank and network manager code.
 struct LatentPacket : public CGLLNode
 {
     float               m_SendTimeCounter;  // +0x08
@@ -190,7 +188,7 @@ public:
     void        Disconnect(CBaseConn *id, int reason);              // 0x18ea6  (S)
 #if defined(__NETMGR_DRIVER_CALLS__) || defined(__TCP_DRIVER_DECLS__)
     void        ResendConnQueues(CBaseConn *pConn);                 // 0x190b0 (S) (TCPDriver)
-    BOOL        NewConnectionNotify(CBaseConn *id);                 // 0x1921e (S) (CLocalDriver::Update test eax)
+    BOOL        NewConnectionNotify(CBaseConn *id);                 // Server.dll 0x1921e.
     void        DisconnectNotify(CBaseConn *id);                    // 0x192de (S)
 #endif
 #if defined(__NETMGR_DRIVER_CALLS__) || defined(__SERVERMGR_IMPL__) || defined(__CLIENTSHELL_METHODS__)
@@ -212,8 +210,8 @@ public:
     DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
 #endif
     void        StartGettingPackets();                              // 0x18f2f  (S)
-    BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // 0x18ed1 (S) (engine strand)
-    BOOL        GetPacket(CPacket *pPacket);                        // 0x18f37 (S) (engine strand)
+    BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // Server.dll 0x18ed1.
+    BOOL        GetPacket(CPacket *pPacket);                        // Server.dll 0x18f37.
     void        EndGettingPackets();                                // 0x18f33  (S)
     void        IncRecvCounter(CBaseConn *id, DDWORD packetLen);    // 0x191a6  (S)
     void        IncSendCounter(CBaseConn *id, DDWORD packetLen);    // 0x191d5  (S)

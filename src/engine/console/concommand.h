@@ -1,18 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/concommand.h). See docs/licensing.md.
-// concommand.h -- console variables and commands (ConsoleState).
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seeds: AVP2-Reconstructed include/concommand.h (Talon layout, Jupiter names).
-// LT1 layout verified by Blood II 2.1 Server.dll concommand code (0x3e13..0x4607):
-//   ConsoleState is 0x4C bytes (cc_TermState memsets 0x4C); +0x00..+0x40 as in the seed
-//   (+0x38 the server manager used to send console variable updates); +0x44 the LASM manager (created on demand by
-//   cc_HandleCommand3), +0x48 the LASM-mode flag ('$' toggles it) -- both names OURS.
-//   DECommandVar 0x24, DEEngineVar 0x14, DECommandStruct 0xC, DEExtraCommandStruct 0x18: as the seed.
-// The engine's DLink (AppHeaders dlink.h) stands where the seed has LTLink.
-// Type names ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t: SIBLING_SYMBOL (mangled
-//   parameter types in the symbolised Shogo Linux server.dll, Shogo symbols); DEEngineVar
-//   and DECommandStruct are OURS by analogy (the seed's LT* names).
+// Reconstructed source, not original Monolith source.
+// Console state, commands and variables. Original file name unknown.
+// Shogo Linux names ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t and LAsmMgr_t.
+// DEEngineVar and DECommandStruct are OURS.
 
 #ifndef __CONCOMMAND_H__
 #define __CONCOMMAND_H__
@@ -94,8 +85,8 @@ struct ConsoleState_t
     CServerMgr      *m_pServerMgr;          // OURS: context for the server variable callback
     HHASHTABLE      m_VarHash;
     HHASHTABLE      m_StringHash;
-    LAsmMgr         *m_pLAsmMgr;            // OURS (name)
-    BOOL            m_bLASMMode;            // OURS (name)
+    LAsmMgr         *m_pLAsmMgr;            // OURS name. Created on the first LASM command.
+    BOOL            m_bLASMMode;            // OURS name. A dollar sign toggles LASM mode.
 	};
 
 	void cc_InitState(ConsoleState *pState);

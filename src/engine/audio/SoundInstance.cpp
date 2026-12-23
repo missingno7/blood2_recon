@@ -1,6 +1,6 @@
-// SoundInstance.cpp -- reconstructed LT1 Client sound instances and stream ring.
-// Original TU/name support: Shogo Mac methods/traceback and SoundMgr.cpp ancestry.
-// AVP2 src/sound/soundinstance.cpp is the algorithm seed, back-evolved against Client.
+// Client playback and streaming. Based on AVP2-Reconstructed src/sound/soundinstance.cpp.
+// Original SoundInstance.cpp is supported by Shogo Mac traceback information.
+// Reconstructed source, not original Monolith source.
 #define __SOUND_IMPL__
 #include "bdefs.h"
 #include "dlink.h"
@@ -14,8 +14,8 @@
 #include <math.h>
 extern DDWORD g_dwSoundMemory;
 
-// The two half-buffers of a streaming sound and the read position in its file. Name and methods: Shogo Mac
-// CStreamingData (Init, Term, ReadFile, ReadData; 24 bytes here, from a bank of 8). OURS: member names.
+// The two half-buffers and the file read cursor. Shogo Mac names CStreamingData and its methods.
+// Member names are OURS.
 class CStreamingData
 {
 public:
@@ -48,8 +48,7 @@ CStreamingData::CStreamingData()
     m_pSoundBuffer = 0;
 }
 
-// Sizes and allocates the two buffers. Shogo Mac gets the size from CSoundMgr::GetStreamingBufferSize,
-// which is written out here [Client.exe 0x5ea70].
+// Allocates both half-buffers using Shogo's GetStreamingBufferSize formula. Client.exe 0x5ea70.
 DRESULT CStreamingData::Init(CSoundBuffer *pBuffer, CSoundInstance *pInstance)
 {
 	CSoundMgr *pSoundMgr;
@@ -354,7 +353,7 @@ DRESULT CSoundInstance::Resume()
 BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 {
     DDWORD currentTime;
-    DDWORD duration, nextTime; // OURS: nextTime holds the Mac r28 result before SetTimer.
+    DDWORD duration, nextTime; // OURS: nextTime.
 
     if (m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PAUSED)
         return TRUE;
@@ -423,7 +422,7 @@ namespace
     }
 }
 
-// Declared above already; taking this out changes the code of CAmbientSoundInstance::UpdateOutput.
+// Keep the repeated declaration for CAmbientSoundInstance::UpdateOutput to match.
 extern void __stdcall SoundInstanceEndOfSample(void *pSample);
 
 DRESULT CSoundInstance::SetSample(void *hSample)
@@ -840,8 +839,7 @@ DRESULT CAmbientSoundInstance::Preupdate(DVector &vListenerPos)
     return LT_OK;
 }
 
-// The order of the locals and the unused vUp cross product (its six GetSoundMgr() calls are in the
-// original) are needed for the match.
+    // Keep the declaration order and unused vUp calculation for this function to match.
 DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD)
 {
 	ReverbProperties reverbProperties;
@@ -982,7 +980,7 @@ DRESULT C3DSoundInstance::Preupdate(DVector &vListenerPos)
 	return LT_OK;
 }
 
-// The declaration order of the locals is needed for the match.
+    // Keep the declaration order for this function to match.
 DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 {
 	ReverbProperties reverbProperties;

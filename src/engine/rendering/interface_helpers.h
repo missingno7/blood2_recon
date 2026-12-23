@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (include/interface_helpers.h). See docs/licensing.md.
-// RECONSTRUCTED LT1 client surface and clipping interface. OURS header layout.
-// The declaration order follows Talon interface_helpers.h. Signatures follow
-// interface_helpers.cpp and clientde_impl_sys.cpp. LT1 locks return 16-bit pixels.
-// The LT1 surface bank in cis_Init allocates 0x28 bytes per surface. The last
-// field is user data at +0x24. The LT2 alpha member is absent.
+// Reconstructed source, not original Monolith source.
+// Client surface layouts and clipping helpers. Original header name unknown.
+// Header layout is OURS. The surface bank allocates 0x28 bytes per surface.
 #ifndef __INTERFACE_HELPERS_H__
 #define __INTERFACE_HELPERS_H__
 
@@ -49,8 +47,7 @@ public:
     void *m_pUserData;
 };
 
-// The LT1 host RenderStruct (Client cis_DrawWarp 0x30770 calls LockScreen +0xc4 / LockSurface +0xb4; the former
-// private view here had the LT2 offsets, LockSurface at +0xdc).
+// Client.exe 0x30770 uses RenderStruct LockScreen +0xc4 and LockSurface +0xb4.
 #include "render_host_lt1.h"
 typedef RenderStruct_t RenderStruct;
 

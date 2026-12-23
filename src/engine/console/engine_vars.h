@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS engine console variable declarations. Original header name unknown.
+// A marks names from AVP2.
 #ifndef ENGINE_ENGINE_VARS_H
 #define ENGINE_ENGINE_VARS_H
 
-// Engine declarations for engine_vars.cpp.
 
 #include "concommand.h"
 
@@ -26,8 +27,8 @@ extern float	g_CV_MaxFPS;  // Client.exe 0x490268 "MaxFPS"
 extern int		g_bDebugNumSounds;  // Client.exe 0x4902d4 "DebugNumSounds" (A) name
 extern int g_CV_TraceConsole;
 extern DEEngineVar *GetEngineVars();
-extern int g_bErrorLog;  // Native data 0x4902dc; source-derived name.
-extern int g_bAlwaysFlushLog;  // Native data 0x4902e0; source-derived name.
+extern int g_bErrorLog;  // Client.exe VA 0x4902dc. Name from related source.
+extern int g_bAlwaysFlushLog;  // Client.exe VA 0x4902e0. Name from related source.
 extern int  g_CV_ShowClassTicks;  // Server.dll 0x4eed4 (A name; console variable)
 extern int      g_CV_ShowCompressionRatio;  // Server.dll 0x4ee24 (OURS: name)
 extern int      g_CV_ShowGameTime;  // Server.dll 0x4eed0 (A name)

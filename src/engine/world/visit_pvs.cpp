@@ -1,11 +1,8 @@
-// RECONSTRUCTED SOURCE -- Blood II 2.1 visit_pvs.cpp; NOT original Monolith source.
-// Provenance: BINARY_DECOMPILED from the read-only Blood II Server.dll / Client.exe oracles,
-// using Shogo Linux symbol names and the AVP2 visquery traversal as structural evidence.
-// Seed licence: AVP2-Reconstructed unclear; comparison only, body text authored here.
-// Names of request members and traversal locals are OURS unless cited as existing engine names.
-// OURS: object and world definitions follow the dependencies of Talon visquery.cpp.
-// The request fields retain ServerMgr.cpp's layout. Mac VisitPVS at 0x55f50 reads
-// the leaf lists, then indexes the world portal array at 0x55f94.
+// Visits the leaves and objects in the potentially visible set.
+// Original file name unknown. Function names follow Shogo Linux symbols.
+// Related traversal: AVP2-Reconstructed visquery.cpp.
+// OURS: request member and traversal local names unless attributed.
+// Reconstructed source, not original Monolith source.
 #include "bdefs.h"
 #include "dlink.h"
 #include "dobject_lt1.h"
@@ -32,8 +29,7 @@ BOOL DummyPortalTest(UserPortal_t *pPortal)
 
 
 
-// OURS: keep the existing private recursive interface. FastNode_t in world_node.h
-// has the same links, Node pointer and two children at +0, +0xc and +0x10.
+// OURS: traversal helpers use this view of the fast-node links and child pointers.
 struct VisitFastNodeView
 {
     DLink m_Objects;
@@ -49,8 +45,7 @@ static inline BYTE ReadTraverseBit()
     return bit;
 }
 
-// Names pNewList, pTempObjects, and nNewList are attested by Shogo Linux ELF
-// local symbols in RecurseAndCallback; the pv_ helper names remain OURS.
+// Shogo Linux names pNewList, pTempObjects, and nNewList. The pv_ helper names are OURS.
 static inline DObject **GetBacksideObjects(DPlane *pPlane, DObject **pObjects, int nObjects, int *pnOut, BOOL bAppend)
 {
     DObject **pOut;

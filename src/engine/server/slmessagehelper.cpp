@@ -1,19 +1,13 @@
-// slmessagehelper.cpp -- SLMessageHelper, the server's LMessageHelper: reads / writes object references
-// (object ID, or serialize ID for save games) and formatted HSTRINGs for LMessageImpl.
-// Blood II 2.1 Server.dll 0x28a96..0x28be5 (the whole TU; vtable 0x42bf0).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Provenance: BINARY_DECOMPILED from Server.dll; statement structure cross-checked against the Shogo Linux
-//   server.dll (GCC, unoptimized) bodies of the same methods. No seed text.
-// Names: Shogo Linux symbols (class, methods, parameter types, sb_GetBindModule, str_FormatString,
-//   str_FreeStringBuffer). File name: OURS (link order puts the TU between the sb_* shell binding
-//   functions and SMoveAbstract.cpp, i.e. "sh..." < name < "SMoveAbstract").
+// Writes and reads object references and formats HSTRINGs for server messages.
+// Original file name unknown. OURS: file name.
+// Class and method names follow Shogo Linux symbols. Server.dll vtable 0x42bf0.
+// Reconstructed source, not original Monolith source.
 #include <stdarg.h>
 #include "lmessagehelper.h"
 #include "servermgr_lt1.h"
 #include "shellbind.h"
 
-// CPacket::m_Flags bit 0: the message is being saved / loaded (object references go by
-// serialize ID instead of object ID). Name ours.
+// OURS: flag name. Saved messages use serialize IDs in place of live object IDs.
 
 #include "stringmgr.h"
 

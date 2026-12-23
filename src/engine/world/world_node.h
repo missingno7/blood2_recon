@@ -1,4 +1,4 @@
-// OURS: reconstructed declarations.
+// OURS: BSP node and fast-node declarations. Original file name unknown.
 #ifndef ENGINE_WORLD_NODE_H
 #define ENGINE_WORLD_NODE_H
 
@@ -13,16 +13,16 @@
 struct Node_t
 {
     DDWORD          m_Flags;            // +0x00 (8 after loading)
-    struct WorldPoly_t *m_pPoly;        // +0x04
-    DPlane          *m_pPlane;          // +0x08
+    struct WorldPoly_t *m_pPoly;
+    DPlane          *m_pPlane;
     D_WORD          m_PlaneType;        // +0x0c 0..5 = +x, -x, +y, -y, +z, -z; 6 = any
     D_WORD          m_Unknown0E;
-    struct Leaf_t   *m_pLeaf;           // +0x10
-    struct WorldBsp_t *m_pWorldBsp;     // +0x14
-    DVector         m_Center;           // +0x18
-    float           m_Radius;           // +0x24
-    struct FastNode_t *m_pFastNode;     // +0x28
-    struct Node_t   *m_Sides[2];        // +0x2c
+    struct Leaf_t   *m_pLeaf;
+    struct WorldBsp_t *m_pWorldBsp;
+    DVector         m_Center;
+    float           m_Radius;
+    struct FastNode_t *m_pFastNode;
+    struct Node_t   *m_Sides[2];
 
 #ifdef RENDERER_SOFT
     Node_t() {}
@@ -43,13 +43,12 @@ struct Node_t
 #endif
 };
 
-// obj_FindMinimumNode confirms the object list at +0, the BSP node pointer
-// at +0x0c and the children at +0x10.
+// The fast tree links objects to BSP nodes and branches to two child nodes.
 struct FastNode_t
 {
-    DLink           m_Objects;          // +0x00
-    struct Node_t   *m_pNode;           // +0x0c
-    struct FastNode_t *m_Sides[2];      // +0x10
+    DLink           m_Objects;
+    struct Node_t   *m_pNode;
+    struct FastNode_t *m_Sides[2];
 };
 
 #endif

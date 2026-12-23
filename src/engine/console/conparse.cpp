@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/shared/conparse.cpp). See docs/licensing.md.
-// conparse.cpp -- console command tokenizer (cp_Parse) and the ConParse helper class.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS (Jupiter: runtime/shared/src/conparse.cpp). In Blood II 2.1 the
-//   code (0x4608..0x47ba) lies between the console command code and counter.cpp, consistent with
-//   alphabetical link order (concommand < conparse < counter).
-// Seed: AVP2-Reconstructed src/shared/conparse.cpp (Jupiter text) -- ConParse::Parse/ParseFind and
-//   cp_Parse taken over; class layout and limits from the released AppHeaders (basedefs_de.h ConParse,
-//   basetypes_de.h PARSE_MAXARGS/PARSE_MAXARGLEN).
-// Back-evolved to 2.1: cp_GetNextToken is the older, simpler tokenizer -- one optional quoted token
-//   (bInQuotes), no '%' escapes, no parenthesised tokens, no recursive helpers; cp_AddChar is inline.
-// Ours: the LT1 cp_GetNextToken text (binary-guided), comments.
+// Reconstructed source, not original Monolith source.
+// Console tokenizer and ConParse methods.
+// The original name conparse.cpp is inferred from later source and link order.
+// Layout and token limits come from the released engine headers.
 
 #include "bdefs.h"
 #include <ctype.h>

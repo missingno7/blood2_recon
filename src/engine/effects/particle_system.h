@@ -1,14 +1,14 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// Client particle layouts. Original header name unknown.
+// A marks names from AVP2-Reconstructed.
 #ifndef ENGINE_PARTICLE_SYSTEM_H
 #define ENGINE_PARTICLE_SYSTEM_H
 
 #include "client_de.h"
 #include "sprite_lt1.h"
 
-// The released DEParticle prefix carries velocity, color and the next link.
-// LTClientDE::AddParticle verifies the extension and the particle head at +0x128.
-// PSInit and the particle bank allocations verify the complete system size 0x1c8.
-// Include after the DObject definition used by the object manager.
+// DEParticle supplies the velocity, colour and next link. The particle head
+// is at +0x128 and the system is 0x1c8 bytes. Include after DObject is defined.
 typedef struct PSParticle_t : public DEParticle
 {
     DVector m_Pos;

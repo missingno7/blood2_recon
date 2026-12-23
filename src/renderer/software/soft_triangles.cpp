@@ -1,5 +1,5 @@
-// Shogo Mac setupmodel.cpp contains the affine triangle and scanline loops.
-// The perspective dispatch and the affine register entry require separate units here.
+// Affine triangle and scanline loops. Shogo Mac groups them in setupmodel.cpp.
+// OURS: the split from perspective dispatch preserves the affine entry point.
 #include "soft_polyraster.h"
 
 uint32 CPolyRasterize::m_dwTexXMask;
@@ -38,8 +38,7 @@ void CPolyRasterize::DrawTriangle(TLVertex **ppVerts,UVPair_t *pUVs) {
  }
 }
 
-// The a650 exception table follows the DrawTriangle literals at 63da0.
-// First stippled loop calls c140, the other three expand inline.
+// The first stippled loop calls the scanline helper at 0xc140.
 inline long FloatToFixed16_16(float value) { return (long)(value*65536.0f); }
 
 inline void CPolyEdgePerspective::Step()
@@ -82,8 +81,7 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
   --Subdivisions;
   WidthMod=16;
  }
- // In a one-pixel span the native final adds have no initialized delta.
- // No subsequent pixel samples their results.
+// Original one-pixel span reads unset deltas in the final adds. No pixel uses those results.
  long DeltaU, DeltaV;
  while(Subdivisions-- > 0) {
   Z=1.0f/OneOverZ;
@@ -118,7 +116,7 @@ inline void CPolyRasterize::DrawScanLinePerspective(CGradientsPerspective const 
    DeltaV=FloatToFixed16_16(VRight-VLeft)/WidthMod;
   }
   for(int i=0;i<=WidthMod;++i) {
-   // Native tail compares and writes just the high half (af64..afb5).
+// The tail compares and writes only the high half.
    uint16 depth=(uint16)(ZBuffer>>16);
    if(depth<*pZ) {
     *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
@@ -155,8 +153,7 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
   --Subdivisions;
   WidthMod=16;
  }
- // In a one-pixel span the native final adds have no initialized delta.
- // No subsequent pixel samples their results.
+// Original one-pixel span reads unset deltas in the final adds. No pixel uses those results.
  long DeltaU, DeltaV;
  while(Subdivisions-- > 0) {
   Z=1.0f/OneOverZ;
@@ -191,7 +188,7 @@ inline void CPolyRasterize::DrawScanLinePerspectiveStipple(CGradientsPerspective
    DeltaV=FloatToFixed16_16(VRight-VLeft)/WidthMod;
   }
   for(int i=0;i<=WidthMod;++i) {
-   // Native tail compares and writes just the high half (c569..c60c).
+// The tail compares and writes only the high half.
    uint16 depth=(uint16)(ZBuffer>>16);
    if(depth<*pZ && stipple.IsPointOn(x)) {
     *pDest=lightPalette[texture[g_dwTChunkLookupX[(U>>16)&m_dwTexXMask]+lookupY[(V>>16)&m_dwTexYMask]]];
@@ -293,7 +290,7 @@ void CPolyRasterize::DrawTrianglePerspective(_SWPOINT *pVerts)
  }
 }
 
-// Retail also keeps copies of these two after the triangle code (e050, e0d0).
+// Retail out-of-line copies at soft.ren 0xe050 and 0xe0d0.
 inline void CPolyEdgeAffine::Step() {
  X+=XStep; Y++; Height--;
  U+=UStep; V+=VStep; Z+=ZStep;
@@ -389,9 +386,7 @@ inline void CPolyEdgeAffine::StepEdgeOnly()
  }
 }
 
-// Soft 2.1 c680. The sort indices and the Y values are named statics
-// in the Shogo ELF. Native c7e3..c89d constructs one gradient and three
-// persistent edges, registering a separate destructor for each.
+// soft.ren 2.1 RVA 0xc680. Shogo ELF names the sort index and Y statics.
 void CPolyRasterize::DrawTriangleAffine(_SWPOINT *pVerts)
 {
  static int nTop, nMiddle, nBottom, nMiddleForCompare, nBottomForCompare;

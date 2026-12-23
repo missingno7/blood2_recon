@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: COPYRIGHT : MONOLITH Inc 1996 All Rights Reserved
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: sprite.cpp (Shogo Mac symbol evidence; LT1 directory unconfirmed).
-// Seed: AVP2-Reconstructed src/client/sprite.cpp, licence unclear; copied lines are stored only as pinned copy ranges.
-// Evidence: Blood II 2.1 sprite loader, destroy and tracker bodies; Shogo sprite names.
-// OURS: LT1 layout adaptation, Sprite_t view spelling, declarations and guard reconstruction.
-// Verified: Create/Destroy/InitTracker/UpdateTracker are EXACT_MATCH in Client.exe under the unchanged full-module verifier.
-// The cm_AddSharedTexture dependency is bound by call evidence; its implementation is outside this TU.
+// Reconstructed source, not original Monolith source.
+// Sprite loading, destruction and frame tracking.
+// Shogo Mac symbols support the original file name sprite.cpp.
+// Based on AVP2-Reconstructed src/client/sprite.cpp.
+// Sprite_t and the Blood II layout views are OURS.
 
-// SIBLING_SOURCE_GUIDED: base declarations precede the sprite implementation.
 #include "bdefs.h"
 #include "de_memory.h"
 #include "sprite_lt1.h"
@@ -17,7 +14,7 @@
 #include "SpriteControl.h"
 
 
-// OURS: LT1 loader declarations; FileRef_t is the sibling native type, measured 12-byte layout.
+// OURS: loader declarations. FileRef_t is a 12-byte record named in sibling symbols.
 #include "bdefs.h"
 #include "dstream.h"
 #include <string.h>

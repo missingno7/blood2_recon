@@ -1,13 +1,11 @@
-// Shared particle submission. 0x1ab1b and 0x1abda give the soft batch size.
-// Linux retains the soft driver and batch names.
+// Shared particle submission. Shogo Linux names the software pass and batch routines.
 #ifdef RENDERER_SOFT
 #define PARTICLES_PER_BATCH 700
 #else
 #define PARTICLES_PER_BATCH 128
 #endif
 
-// Draws a system's particles through the batch helper, one batch at a time (the remainder last). Inlined into both
-// driver passes (Jupiter d3d_DrawParticles shape).
+// Submits full batches, then the remaining particles. Follows Jupiter d3d_DrawParticles.
 static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode, float fRadius)
 {
     PSParticle_t *pParticle;
@@ -28,10 +26,8 @@ static void r_DrawParticles(ParticleSystem_t *pSystem, DMatrix *pMat, int nMode,
         r_DrawParticleBatch(pSystem, pParticle, nRest, pMat, nMode, fRadius);
 }
 
-// B2 d3d.ren 0x0aef0. Sets the system texture and inset UVs, or unbinds the stage and zeroes the UVs.
-// Draws the particles lit by the frame light scale.
-// with flag 2 also projects them along world Y onto the polygon plane found up to 200 units below the system and
-// draws that shadow in mode 2 (radius 1, black). The texture pointer is held in a local (native reads it once).
+// Retail d3d.ren 0x0aef0. Draws the system with its texture, inset UVs, and frame light scale.
+// Flag 2 also draws a black shadow projected along world Y onto a plane up to 200 units below.
 #ifdef RENDERER_SOFT
 static void r_DrawParticleSystem(ParticleSystem_t *pSystem)
 {

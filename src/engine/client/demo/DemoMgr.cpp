@@ -1,6 +1,6 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// AVP2 demomgr.cpp back-evolution, Shogo sibling names, measured LT1 fields.
-// OURS: StartPlayback follows AVP2-Reconstructed CDemoMgr::PlayDemo.
+// Reconstructed source, not original Monolith source.
+// Demo recording and playback. Shogo and later source support DemoMgr.cpp.
+// Based on AVP2-Reconstructed src/client/demomgr.cpp.
 #include "clientmgr_lt1.h"
 #include "streamsim.h"
 #include "dstream.h"
@@ -12,7 +12,7 @@
 #define LT_INVALIDVERSION 0x45
 
 
-// OURS source spelling StopDemo retains the existing engine interface; Shogo Term is a sibling-name hypothesis.
+// StopDemo is OURS. Shogo's corresponding name may be Term.
 DemoMgr::DemoMgr()
 {
     m_pClientMgr = NULL;

@@ -1,5 +1,7 @@
-// RECONSTRUCTED ordinary LT1 renderer-host source. Names marked OURS are descriptive.
-// AVP2 render.cpp supplies ancestry; native LT1 cache/palette/attachment/DLL ABI is authoritative.
+// Reconstructed source, not original Monolith source.
+// Renderer loading, scene interface and texture cache.
+// Original render.cpp name inferred from Shogo and later source.
+// Based on AVP2-Reconstructed src/kernel/sys/win/render.cpp. Unwitnessed names are OURS.
 #define __CLIENTSHELL_METHODS__ // CClientMgr::InitConsole is used by this TU.
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <string.h>
@@ -34,8 +36,7 @@ void sc_Init(SysCache_t *pCache, unsigned long maxMem)
     pCache->m_MaxMem = maxMem;
 }
 
-// LT1 renderer-facing callbacks are declared as unresolved native dependencies only where
-// the verified RenderStruct ABI and r_InitRenderStruct wiring identify their slots.
+// RenderStruct callbacks installed by r_InitRenderStruct.
 struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
 #include "render_host_lt1.h"
 #include "render.h"
@@ -53,7 +54,7 @@ extern void r_ConsolePrint(char *, ...);
 extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
 extern float r_GetParameterValueFloat(HCONSOLEVAR_t *);
 extern char *ci_GetVarValueString(HCONSOLEVAR_t *);
-// Native LT1 texture and palette views. Members are measured in Client and both renderer oracles.
+// Blood II texture and palette layouts used by the renderer.
 struct TextureData {
     unsigned long m_ResType;
     unsigned char m_Header[0x24];
@@ -73,8 +74,7 @@ DEPalMgr_t *pal_CreatePalMgr();
 void pal_DestroyPalMgr(DEPalMgr_t *);
 void pal_DeletePalette(DEPalMgr_t *,DEPalette_t *);
 
-// OURS. Pair the node-transform and quaternion headers as in impl_common.cpp.
-// LT1 include order is inferred.
+// OURS: the node transform and quaternion includes follow impl_common.cpp.
 #include "impl_common.h"
 #include "quat_lt1.h"
 
@@ -104,7 +104,6 @@ unsigned long r_GetRendererTextureMemory()
 }
 
 // Client.exe 0x44e50. The partial clear keeps the renderer's settings from m_UnknownD8 on.
-// Callback-role aliases follow docs/seed_pass/renderer.md; r_ProcessAttachment and ci_* use canonical Client binding names, while remaining helper names are OURS/source-guided hypotheses.
 void r_InitRenderStruct(int bFullClear)
 {
     if (bFullClear)
@@ -229,7 +228,6 @@ void r_ConsolePrint(char *pFormat,...)
 }
 float r_GetParameterValueFloat(HCONSOLEVAR_t *pVar) { return pVar?((DECommandVar_t *)pVar)->floatVal:0.0f; }
 
-// AVP2 seed macro back-evolved to the original DE codes, diagnostic names and ClientGlob flag.
 #define RETURN_INITRENDER_ERROR(err,param) { \
     dsi_OnReturnError(err); \
     if(g_DebugLevel>=1) dsi_PrintToConsole(g_ReturnErrString,"r_InitRender",#err,param); \

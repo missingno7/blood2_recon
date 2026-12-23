@@ -1,13 +1,8 @@
-// clientmgr_lt1.h -- CClientMgr layout (LithTech 1.0, Blood II 2.1 Client.exe).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original
-// Monolith source. Provenance tags follow servermgr_lt1.h:
-//   (fn) offset used by a reconstructed function compiled from this header (Client.exe /O2)
-//   [TRACK]     offset seen through a g_pClientMgr-typed register (scripts/seed_mgr_fields.py)
-//   (A) AVP2-Reconstructed include/clientmgr.h name, (J) Jupiter clientmgr.h name,
-//   (S) original symbol of the Shogo Mac (PEF, 2000-11) / Linux (ELF) sibling builds -- name/type only,
-//   (R) released AppHeaders / RETURN_ERROR string, (ours) placeholder.
-// Original TU of the functions using it: C_Util.cpp ((S): Mac Shogo traceback TU name; Blood II link
-//   order puts it between bindmgr.cpp and classbind.cpp, which "C_Util" sorts into).
+// Reconstructed source, not original Monolith source.
+// Private client manager and shell view for DemoMgr. Original header name unknown.
+// Derived from the reconstructed clientmgr_lt1.h and its AVP2/Jupiter layouts.
+// A, J and S denote names from AVP2, Jupiter and Shogo. R denotes a released
+// header or retail error string.
 
 #if !defined(__DEMO_CLIENTMGR_LT1_H__) && !defined(__CLIENTMGR_LT1_H__)
 #define __DEMO_CLIENTMGR_LT1_H__
@@ -23,8 +18,7 @@ struct MainWorld_t;                 // (S) type name (ic_ReadCompressWorldPositi
 
 // CClientShell (vtable Client.exe 0x7f6c0 = {~CClientShell 0x10440, NewConnectionNotify 0x590a0,
 // DisconnectNotify 0x590c0, HandleUnknownPacket 0x59100}: the CNetHandler interface, as CServerMgr).
-// The shared CClientShell is in ../clientmgr_lt1.h.
-// Including it here also changes the DemoMgr member interface required by DemoMgr.cpp.
+// Including the shared client manager header here changes the DemoMgr interface.
 class CClientShell : public CNetHandler     // (S) name (ClientShell.cpp)
 {
 public:
@@ -127,7 +121,7 @@ struct SharedTexture;
 struct ConsoleState_t;
 #include "input_mgr.h"
 
-DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); keep declaration order for historical compiler output.
+DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // Client.exe 0x1d90 (Shogo name). Declaration order affects compilation.
 // The demo and C_Util provide their own shell, demo manager and input declarations.
 #define __DEMO_CLIENTMGR_API__
 #include "../clientmgr_lt1.h"

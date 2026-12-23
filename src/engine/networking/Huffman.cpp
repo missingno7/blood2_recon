@@ -1,16 +1,8 @@
-// Huffman.cpp -- static Huffman coder: tree loading, code table, encoding; and the builder that
-// counts byte frequencies and saves a tree.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\Shared\Huffman.cpp (Shogo 2.2 debug build); Blood II 2.1 Server.dll
-//   0xe3a7..0xea5c (between FullIntersectLine.cpp and impl_common.cpp in link order).
-// Names: from the symbolised Shogo Linux server.dll (see Huffman.h). The Linux build also has
-//   HNode::GetIndex, HNode::TracePath, Huffman::Decode and ShowBytes; Blood II 2.1 Server.dll has no
-//   copy of them (not referenced in the server). Client.exe has Huffman::Decode at 0x27920 (called by
-//   pc_UncompressPacket): it is written below under DE_CLIENT_COMPILE, binary-guided;
-//   the other three have no Blood II copy and stay out (LT1 bodies unknown).
-// Seed: none (binary-guided decompilation).
-// Keep the static helper definition order for historical compiler output.
-// Ours: all statement text and local names. g_Masks: Shogo Linux.
+// Reconstructed source, not original Monolith source.
+// Packet Huffman coder and a builder that saves byte-frequency trees.
+// Shogo 2.2 debug records C:\proj\DE\Shared\Huffman.cpp.
+// Shogo Linux supplies names, including g_Masks. Local names are OURS.
+// Definition order of file-local helpers affects the compiled body.
 
 #include "bdefs.h"
 #include <string.h>
@@ -291,7 +283,7 @@ DRESULT HuffmanBuilder::FeedData(void *pData, DWORD len)
 }
 
 
-// Preserve the native statement and declaration order for historical compiler output.
+// Statement and declaration order affect the compiled body.
 static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
 {
     DWORD i, iSmallest;
@@ -312,8 +304,8 @@ static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
 
 BOOL HuffmanBuilder::Save(DStream *pStream)
 {
-    // Source-order hypothesis from Shogo Linux's unoptimized local allocation; names remain OURS.
-    // Both sibling builds store the node count in a 16-bit local.
+// The sibling builds store the count in a 16-bit local.
+// The order follows Shogo Linux's local layout. Names are OURS.
     CMoArray<HBNode*> nodes;
     DWORD i;
     HBNode *pNode, *pSmallest2, *pSmallest1;

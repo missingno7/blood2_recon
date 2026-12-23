@@ -1,29 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/dsys_interface.cpp). See docs/licensing.md.
-// dsys_interface.cpp -- the server engine's system interface (dsi_*): startup/shutdown of the engine
-// subsystems, error messages from the message DLL, loading of the object module and server shell.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\win\dsys_interface.cpp (ASSERT path in the Shogo 2.2 debug server.dll).
-// Names: every function name and the globals g_StringMap/g_hResourceModule agree with the symbolised
-//   Shogo Linux server.dll (SIBLING_SYMBOL), whose dsi_LoadServerObjects has the same call sequence;
-//   RETURN_ERROR names are the original strings of Blood II 2.1 (note "LoadObjectsInDirectory").
-// Seed: Jupiter Tools/shared/engine/dsys_interface.cpp and runtime/kernel/src/sys/win/dsys_interface.cpp
-//   (later generation) -- dsi_SetupMessage, _GetOrCopyFile, dsi_LoadServerObjects statement shapes.
-// Back-evolved to 2.1 (binary-guided): de_msg.dll; the object module and the server shell come from
-//   object.lto (cb_LoadModule, then sb_LoadModule on the same file); sres.dll is bound as the server
-//   resource module; dsi_Init also initializes an extra subsystem (0x1a2f4/0x1a30a, not in the Linux
-//   build: names OURS); dsi_PrintToConsole/dsi_OnMemoryFailure report through the server
-//   application's ServerAppHandler; dsi_OnReturnError is empty (its body is folded with other empty
-//   functions at 0x25cdb, among them df_Term).
-// Ours: comments, local names, the names of the extra init/term pair.
-// Client.exe (DE_CLIENT_COMPILE; legacy seed pass, docs/seed_pass/jupiter_legacy.md): the same file is
-//   compiled into Client.exe (0x21490..0x22519, between DStream and dtxmgr in link order); the server part
-//   above compiles unchanged, the client part is back-evolved from the DE_CLIENT_COMPILE branch of Jupiter
-//   tools/shared/engine/dsys_interface.cpp (same functions in the same order as the image). LT1 deltas
-//   (binary-guided): r_TermRender(mgr, 1) / r_InitRender(mgr, mode); no localized cresl.dll; no
-//   GetDefaultWorld / GetVersionInfo; dsi_ClientSleep without the ms>0 test; dsi_PrintToConsole formats
-//   with vsprintf; dsi_DoErrorMessage tests the renderer's m_bInitted global.
-// Ours (client part): the CClientMgr fields used (clientmgr_lt1.h), the extern declarations below.
+// Reconstructed source, not original Monolith source.
+// Win32 engine startup, messages, resources and game module loading.
+// Shogo 2.2 debug records C:\proj\DE\win\dsys_interface.cpp.
+// Adapted from LithTech Jupiter tools/shared/engine/dsys_interface.cpp and
+// runtime/kernel/src/sys/win/dsys_interface.cpp.
+// Shogo Linux supplies function names; extra leech-bank names are OURS.
 
 #include "bdefs.h"
 #include <stdio.h>
@@ -388,7 +370,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
 
-// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
+// Declarations for the client build. A means AVP2, J Jupiter and S Shogo.
 #define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
 #include "render_hooks.h"
 #include "effects.h"

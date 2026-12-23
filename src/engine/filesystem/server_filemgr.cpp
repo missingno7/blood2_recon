@@ -1,13 +1,8 @@
-// server_filemgr.cpp -- the server's file manager: resource trees and the used-file table (sf_*).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/server_filemgr.cpp with our
-//   back-evolution edits. Original file name: server_filemgr.cpp is the seed's (Blood II 2.1 Server.dll
-//   0x20486..0x2089a, before server_interface.cpp in link order). Names: sf_* and the struct names
-//   ServerFileMgr_t / ServerFileTree_t / UsedFile_t from the Shogo Linux symbols.
-// Back-evolved to 2.1 (Server.dll code): no sf_OpenFile3; sf_CloseFile (name ours) releases a stream;
-//   UsedFile file names come straight from the hash key.
-// Ours: the edits, sf_CloseFile's name, comments.
+// Reconstructed source, not original Monolith source.
+// Server resource trees and used-file tracking.
+// The original name server_filemgr.cpp is inferred from later source and link order.
+// Based on AVP2-Reconstructed src/server/server_filemgr.cpp.
+// Shogo Linux names the sf_* routines and records. sf_CloseFile is OURS.
 #include <windows.h>
 #include <string.h>
 #include "servermgr_lt1.h"

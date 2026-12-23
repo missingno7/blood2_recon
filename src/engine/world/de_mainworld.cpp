@@ -1,27 +1,8 @@
-// de_mainworld.cpp -- world loading: the main world, its BSPs and world models, the light and fog
-// tables, the fast (object) tree, world model transforms.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\Common\World\de_mainworld.cpp (Shogo 2.2 debug server.dll paths). Link
-//   position: Server.dll de_file.cpp < de_mainworld.cpp (0x5b6f..0x7e0b) < de_memory.cpp (dm_Init
-//   0x7e0c); Client.exe 0x19560..0x1c513.
-// Seed: AVP2-Reconstructed src/world/de_mainworld.cpp (LT2.2 Talon decompilation; a later generation
-//   of this file) -- statement shapes of the BSP reader (STREAM_READ, the poly size alignment, the
-//   error block), w_TermSurfaceEffects, w_TransformWorldModel. Back-evolved to the LT1 C-style world
-//   (MainWorld_t / WorldBsp_t structs, dalloc'd arrays, the LT1 file layout).
-// Statement order: the Shogo 2.2 debug server.dll (unoptimized) where it has the function (w_LoadWorld,
-//   w_LoadWorldBsp, w_InitFogTable, ...); Blood II 2.1 Server.dll (/O1) and Client.exe (/O2) code.
-// Names: Shogo Linux server.dll symbols (w_* functions with their parameter types, NODE_IN/OUT,
-//   FASTNODE_IN/OUT, _g_FastNode_In/Out, g_WorldGeometryMemory, g_CV_LightTableRes); local names and
-//   comments are OURS. Static functions: everything defined before w_LoadWorld (VC5 emits them after
-//   their first user, which is the order in both images).
-// Client-only parts (hypothesis, OURS): the lightmap reader (w_ReadClientData, w_GetInfoString,
-//   w_ReadLightmapData, w_FreeWorldLightmapData, w_FreeLightmapData) is compiled only with
-//   DE_CLIENT_COMPILE. Server.dll 2.1 has none of them; the Shogo Linux server.dll (a later build)
-//   does. Their absence from the server compile is also what both images' code generation needs.
-// OURS: w_CountFastNodes follows Shogo debug 1241f. The lightmap reader uses the Linux
-// 4f590 byte pair and the debug 126f6 vector read. The WorldData and polygon locals are
-// visible in both siblings (Linux 54308/54573). Using the polygon for its center is inferred.
-// The original header set remains uncertain.
+// Loads the world BSPs, world models, light and fog tables, and fast object tree.
+// Original file C:\proj\DE\Common\World\de_mainworld.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/world/de_mainworld.cpp and Shogo Linux symbols.
+// OURS: local names, header selection, and the client-only lightmap build guard.
+// Reconstructed source, not original Monolith source.
 
 #include "counter.h"
 #include "bdefs.h"
@@ -29,7 +10,7 @@
 #include "de_memory.h"
 #include "de_world_lt1.h"
 
-// Layout check (OURS; TU context, see the header comment).
+// OURS: keep this layout check here for the world loader to match.
 LT1_CHECKOFFSET(MainWorld, m_pWorldBsp, 0x4)
 
 // Internal functions.
@@ -1311,7 +1292,7 @@ void w_FreeLightmapData(MainWorld *pWorld)
 {
 	DDWORD i;
 
-	// sic: a world model's lightmaps are read into m_pOriginalBsp (w_ReadLightmapData), not into m_pWorldBsp.
+        // A world model's lightmaps belong to its untransformed BSP.
 	w_FreeWorldLightmapData(pWorld->m_pWorldBsp);
 	for (i=0; i < pWorld->m_nWorldModels; i++)
 	{
@@ -1355,7 +1336,7 @@ WorldData* w_FindWorldModel(DLink *pListHead, char *pName)
 }
 
 
-// Layout checks of the BSP (OURS; TU context for w_TransformWorldModel / w_GenerateTextureCoordinates).
+// OURS: keep these layout checks here for the transform and texture coordinate code to match.
 LT1_CHECKOFFSET(WorldBsp, m_Planes, 0x8)
 LT1_CHECKOFFSET(WorldBsp, m_nPlanes, 0xc)
 LT1_CHECKOFFSET(WorldBsp, m_Nodes, 0x10)

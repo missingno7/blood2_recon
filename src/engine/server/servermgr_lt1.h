@@ -1,17 +1,8 @@
-// servermgr_lt1.h -- server-side manager layouts (LithTech 1.0, Blood II 2.1 Server.dll / Client.exe):
-// CServerMgr, Client, ObjInfo_t, DRecord, SObjData, DObject (server view), CSoundTrack, CSoundData.
-// RECONSTRUCTED HEADER -- NOT original Monolith source.
-// Provenance per field:
-//   (fn)        corresponding function using the annotated offset or size
-//   [TRACK]      layout observed through a CServerMgr pointer
-//   [INIT]       accessed by CServerMgr::Init (Server.dll 0x25ee3) or Term (0x2631a)
-//   (A) name     AVP2-Reconstructed include/*.h (LT2.2, byte-matched, VC6) -- same member order as LT1
-//                wherever both are known; hypothesis for LT1
-//   (J) name     Jupiter runtime/server/src/*.h -- hypothesis
-//   (R) name     original (Blood II RETURN_ERROR string, released AppHeaders/Misc headers)
-//   (ours)       placeholder
-// LT1 vs later generations: sm_* functions take CServerMgr* explicitly (as AVP2; Jupiter uses
-// g_pServerMgr); DLink/DList (AppHeaders dlink.h) instead of LTLink/LTList; DRESULT.
+// Shared server manager layouts for objects, clients, sound, and networking.
+// OURS: combined header. Original server manager header ServerMgr.h, named in Shogo debug assertions.
+// (A) marks names from AVP2-Reconstructed, (J) from Jupiter, and (R) from Blood II.
+// (S) marks Shogo names. [INIT] refers to CServerMgr initialization or teardown.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __SERVERMGR_LT1_H__
 #define __SERVERMGR_LT1_H__
@@ -63,8 +54,7 @@ inline DWORD GetLinkID(DLink *pLink)            {return (DWORD)pLink->m_pData;} 
 inline void  SetLinkID(DLink *pLink, DWORD id)  {pLink->m_pData = (void*)id;}      // (J)
 
 
-// (CMoArray<DRecord>::Insert, sm_CreateNewID, sm_FindObject) 8 bytes. (J) DRecord;
-// AVP2 calls it ObjectMapEntry.
+// Jupiter calls this DRecord. AVP2-Reconstructed calls it ObjectMapEntry.
 typedef struct DRecord_t
 {
     BYTE    m_nRecordType;      // +0x0 (sm_CreateNewID, sm_FindObject, cm_FindObject) (J,A)
@@ -88,16 +78,11 @@ class  DObject;
 
 
 // ---------------------------------------------------------------------------------------------
-// CSoundData (C:\proj\DE\win\SoundData.cpp).
-// 0x18 bytes [INIT sb_Init2(&m_SoundDataBank, 0x18, ..)].
-// NOTE for the +0x14 is a flags DWORD (bit 0 = touched): UntouchAllSoundData does
-// 'and [x+0x14], ~1', sm_RemoveAllUnusedSoundData 'test byte [x+0x14], 1' . Jupiter has
-// m_dwFlags exactly at +0x14 (m_bTouched follows at +0x18, absent in LT1).
+// CSoundData (C:\proj\DE\win\SoundData.cpp). Bit 0 of m_dwFlags marks a touched sound.
 // ---------------------------------------------------------------------------------------------
 #define SOUNDDATAFLAG_TOUCHED   1                       // (ours)
 
-// audio/SoundData.h owns the complete CSoundData declaration.
-// Importing it changed exact manager and ServerDE routines.
+// Using the full CSoundData definition here changes the manager and ServerDE code.
 class CSoundData
 {
 public:
@@ -125,9 +110,7 @@ struct InterLink                    // 0x14 bytes [INIT sb_Init2(&m_InterLinkBan
 
 
 // ---------------------------------------------------------------------------------------------
-// CSoundTrack (C:\proj\DE\MiniServ\SoundTrack.cpp/.h). 0x58 bytes [INIT sb_Init2(.., 0x58, ..)].
-// Order and offsets equal AVP2's up to +0x48 (AVP2 adds m_fPitchShift; LT1 has the position at
-// +0x4c) -- CSoundTrack::Init 0x29038 [TRACK].
+// CSoundTrack (C:\proj\DE\MiniServ\SoundTrack.cpp/.h). Members follow AVP2-Reconstructed through +0x48.
 // ---------------------------------------------------------------------------------------------
 class CSoundTrack
 {
@@ -136,8 +119,7 @@ public:
                     CSoundData *pSoundData);        // Server.dll 0x29038 (SoundTrack.cpp)
     void        Update(float fDeltaTime);           // Server.dll 0x2922d (SoundTrack.cpp)
     BOOL        GetRemove()     {return m_bRemove;}  // (A) inline
-    // Inline in SoundTrack.h: Client.exe inlines it (OnSoundUpdatePacket 0x4bb20); the Server.dll
-    // out-of-line copy is 0x1c2a7 (s_client.cpp's COMDAT) .
+    // Inline in SoundTrack.h. The Server.dll copy is at 0x1c2a7.
 	void			Release(BYTE *pnClientSoundFlags)
 	{
 		// Some sounds the client has to tell us when it's done...
@@ -157,12 +139,12 @@ public:
 				m_fTimeLeft = 0.0f;
 		}
 	}
-    void        SetRemove(BOOL bRemove) {m_bRemove = bRemove;}  // (A) inline (Linux: SetRemove__11CSoundTracki)
-    float       GetTimeLeft()   {return m_fTimeLeft;}           // (A) inline (Linux: GetTimeLeft__11CSoundTrack)
+    void        SetRemove(BOOL bRemove) {m_bRemove = bRemove;}  // Name from Shogo Linux.
+    float       GetTimeLeft()   {return m_fTimeLeft;}           // Name from Shogo Linux.
 #ifdef __SOUNDTRACK_ISDONE__     // OURS: TU-context guard (serverde_impl.cpp only): these genuine inlines, declared for
-                                 //   every TU, shift functions in C_Util, MoveObject, NetMgr, S_Net, s_client, shellnet
-    BOOL        IsTrackTime()   {return m_pSoundData != NULL;}  // (S) inline (Linux: IsTrackTime__11CSoundTrack); body OURS
-    BOOL        IsDone()        // (S) inline (Linux: IsDone__11CSoundTrack); Jupiter form without the later client refs
+                                 //   every TU, would change the bytes in other functions.
+    BOOL        IsTrackTime()   {return m_pSoundData != NULL;}  // (S) name, OURS body.
+    BOOL        IsDone()        // (S) name. Based on Jupiter.
     {
         if(!IsTrackTime())
             return FALSE;
@@ -171,16 +153,15 @@ public:
         return TRUE;
     }
 #endif
-    float       GetStartTime()  {return m_fStartTime;}          // (A) inline (Linux: GetStartTime__11CSoundTrack)
-    // Some sounds the client has to tell us when it's done (A; mask 0x228 [Server.dll 0x1e591,
-    // out-of-line COMDAT of S_Net.cpp]; the Shogo 2.2 debug build tests 0x828).
+    float       GetStartTime()  {return m_fStartTime;}          // Name from Shogo Linux.
+    // Some sounds require a completion message from the client. Server.dll 0x1e591.
     void        AddRef()
     {
         if((m_dwFlags & (PLAYSOUND_TIME | PLAYSOUND_TIMESYNC | PLAYSOUND_ATTACHED)) && !(m_dwFlags & PLAYSOUND_LOOP))
             m_nClientRefs++;
     }
 
-    // Inline in SoundTrack.h; out-of-line COMDAT in S_Net.cpp at Server.dll 0x1e573.
+    // Inline in SoundTrack.h. The Server.dll copy is at 0x1e573.
     DObject*   GetObject()
     {
         if(m_dwFlags & PLAYSOUND_ATTACHED)
@@ -196,10 +177,8 @@ public:
         return NULL;
     }
 
-    // Inline in SoundTrack.h (the Blood II inventory attributes Server.dll 0x26c19 to
-    // C:\proj\DE\MiniServ\SoundTrack.h); out-of-line COMDAT with the ServerMgr.cpp object.
-    // Name (ours): the AVP2/Jupiter callers spell these three statements out.
-    inline void Term();             // defined below (needs sm_FreeID / g_pServerMgr)
+    // OURS: Term. Blood II attributes the Server.dll 0x26c19 copy to SoundTrack.h.
+    inline void Term();
 
     DLink       m_Link;             // +0x00 (A)
     DLink       *m_pIDLink;         // +0x0c (A)
@@ -226,16 +205,13 @@ public:
 };
 
 
-// CPacket / SmartPointer<CPacket>: the packet strand's Packet.h / refobj.h (seeded unit "packet",
-// verified EXACT there). Engine strand integration: the former stub class here (vtable slots, +0x34
-// m_Len, +0x38 m_Pos) is the real CPacket (m_Pos = m_ReadWritePos); CPacketRef (AVP2 name) is LT1's
-// SmartPointer<CPacket> (Shogo Linux symbols), whose operator=(CPacket*) is Server.dll 0xe1c2 .
+// CPacketRef is the AVP2-Reconstructed name for Shogo's SmartPointer<CPacket>.
+// The assignment from CPacket* is at Server.dll 0xe1c2.
 #include "packet.h"
 typedef SmartPointer<CPacket> CPacketRef;
 
 // ---------------------------------------------------------------------------------------------
-// Server object data (AVP2 ServerData / Jupiter SObjData). 0x4c bytes [INIT ObjectBank Term:
-// sb_Init(&m_SObjBank.m_Bank, 0x4c, 32)].
+// Server object data (0x4c bytes). Jupiter calls it SObjData.
 // ---------------------------------------------------------------------------------------------
 typedef struct SObjData_t
 {
@@ -259,9 +235,7 @@ typedef struct SObjData_t
 
 #include "dobject_lt1.h"
 
-// Model (model.cpp), 0xfc bytes.
-// servermgr_lt1.h, core/impl_common.cpp and models/animtracker.cpp each declare this layout;
-// one shared header changes unrelated functions (VC5 numbers every declaration of a unit).
+// Model (0xfc bytes). Keep this view local because a shared definition changes other functions' bytes.
 typedef struct Model_t
 {
     DLink       m_Link;             // +0x00 [shellnet OnPreloadListPacket: CClientMgr::m_Models] (A)
@@ -318,8 +292,8 @@ typedef struct ModelAnim_t
     char        m_RootNode[0x34];   // +0x40
 } ModelAnim;
 
-// Animation tracker (LT1 animtracker; name: Shogo Linux AnimTracker / trk_*; one per model instance,
-// embedded at ModelInstance+0x12c); names ours unless (A). AnimKeyFrame_t is 0x2c bytes.
+// Each model instance embeds a 0x44-byte animation tracker. Shogo names AnimTracker and trk_*.
+// Member names are OURS unless marked (A).
 typedef void (*StringKeyCallbackFn)(struct AnimTracker_t *pTracker, struct AnimKeyFrame_t *pFrame);
 typedef struct AnimKeyFrame_t
 {
@@ -352,8 +326,7 @@ typedef struct AnimTracker_t
 } AnimTracker;
 #define AT_DOCALLBACKS      (1<<2)  // (se_InitModel) (A)
 
-// ModelInstance_t: (S) name; a DObject of type OT_MODEL. The Mac Shogo ASSERT text
-// 'pInstance->m_Object.m_ObjectType == OT_MODEL' shows the DObject is the member m_Object (C-style).
+// Shogo Mac assertions identify the embedded DObject as m_Object.
 typedef struct ModelInstance_t
 {
     DObject     m_Object;           // +0x000 (S) name; sizeof(DObject) = 0x128
@@ -364,9 +337,7 @@ typedef struct ModelInstance_t
 } ModelInstance;
 #define AT_LOOPING          (1<<1)  // (FillPacketFromInfo) (A)
 
-// Other object types, C-style like ModelInstance_t (names: Shogo Linux ToWorldModel/ToContainer/
-// ToSprite/ToDynamicLight casts and AVP2 members; layouts: Blood II FillPacketFromInfo).
-// The loader in world_bsp_lt1.h owns the 0x168 BSP including its block table.
+// Object type names follow Shogo Linux casts. Members follow AVP2-Reconstructed.
 typedef struct WorldBsp_t
 {
     DDWORD               m_MemoryUse;         // +0x000
@@ -431,8 +402,7 @@ typedef struct WorldBsp_t
     DBYTE                *m_LeafListData;     // +0x134
     DBYTE                m_PBlockTable[0x30]; // +0x138 PBlockTable_t (world_bsp_lt1.h)
 } WorldBsp;
-// de_bsp_lt1.h owns the allocated 0x14 WorldData_t.
-// The shared narrow header changed NetMgr and ServerDE code; this declaration includes the same link at +0x08.
+// This view of WorldData_t is needed for NetMgr and ServerDE to match.
 typedef struct WorldData_t
 {
     WorldBsp    *m_pWorldBsp;       // +0x00 world-space copy (FillPacketFromInfo)
@@ -484,19 +454,17 @@ struct ObjInfo_t                      // (ResizeUpdateInfos, sm_AllocateID) 4 by
     BYTE    m_nSoundFlags;          // +2 (J)
 };
 
-// A client's naggled packet group. m_pPacket is a CPacketRef: Client_t's implicit constructor clears
-// it and its implicit destructor releases it (Server.dll 0x1c02d / 0x1c39d, s_client.cpp COMDATs)
-// (s_client.cpp).
+// A client's buffered packets. Client_t's constructor and destructor manage the references.
+// The Server.dll copies are at 0x1c02d and 0x1c39d.
 struct ClientPacketBuf              // 0xc bytes (DoEndWorld)
 {
     CPacketRef  m_pPacket;          // +0x00 (A)
-    float       m_fNagleTime;       // +0x04 (sm_OnNewConnection: 5.0 / 15.0) (ours: name; A m_Unknown4)
-    DDWORD      m_PacketFlags;      // +0x08 (sm_AddOrQueueClientMessage) (A m_Unknown8) (engine strand)
+    float       m_fNagleTime;       // OURS: name. Initialized to 5 or 15 on connect.
+    DDWORD      m_PacketFlags;      // Packet flags used when sending or queuing the packet.
 };
 
-// Client update-rate timer (Client_t +0x14). Class and method names: Shogo Linux LTTimer symbols;
-// methods out of line in their own TU (Server.dll 0x13762 ctor, 0x1377a SetUpdateRate, 0x1378e
-// GetUpdateRate, 0x13792 Update); layout AVP2 lttimer.h (0x10 bytes; the ctor sets +8 / +0xc).
+// Client update-rate timer. Names from Shogo Linux and layout from AVP2-Reconstructed.
+// Server.dll constructor 0x13762, SetUpdateRate 0x1377a, GetUpdateRate 0x1378e, Update 0x13792.
 #include "counter.h"             // Counter (LTTimer::m_Counter); also included by netmgr_lt1.h
 class LTTimer
 {
@@ -519,7 +487,7 @@ struct SentList_t
     D_WORD      *m_ObjectIDs;       // +0x4
 };
 
-// Server events (engine strand; (A) names, LT1 layout from CreateServerEvent 0x1e291).
+// Server events. Names from AVP2-Reconstructed and layout from Server.dll CreateServerEvent (0x1e291).
 #define EVENT_PLAYSOUND		0
 typedef struct ClientStructNode_t   // 0x18 [sb_Init2(&m_ClientStructNodeBank, 0x18, ..)]
 {
@@ -536,11 +504,11 @@ public:
     DList       m_ClientStructNodeList; // +0x138
     DDWORD      m_RefCount;         // +0x148 (= number of clients when created)
 
-    void        DecrementRefCount();    // Server.dll 0x25cdc (S); not reconstructed
+    void        DecrementRefCount();    // (S) Server.dll 0x25cdc.
     BYTE        m_Unk_14C[0x158 - 0x14c];
 };
 
-// Per-client file ID info (sound parameters last sent); LT1 layout from GetSoundFileIDInfoFlags 0x1e5a2.
+// Sound parameters last sent for this file ID. Server.dll GetSoundFileIDInfoFlags is at 0x1e5a2.
 #define FILEIDINFOF_SOUNDPLAYSOUNDFLAGS		(1<<0)
 #define FILEIDINFOF_SOUNDPRIORITY			(1<<1)
 #define FILEIDINFOF_RADIUS					(1<<2)
@@ -553,8 +521,7 @@ typedef struct FileIDInfo_t
     BYTE        m_nSoundInnerRadius;    // +0x8
 } FileIDInfo;
 
-// Server-side client; 0x2d8 bytes (sm_OnNewConnection: new + memset(0x2d8)). No user-declared
-// constructor or destructor: the compiler-generated ones construct m_Timer and the packet refs.
+// Server-side client (0x2d8 bytes). The timer and packet references manage their lifetimes.
 typedef struct Client_t
 {
     DLink       m_Link;             // +0x00 in CServerMgr::m_Clients (sm_OnNewConnection) (A)
@@ -599,13 +566,11 @@ typedef struct Client_t
 
 
 // ---------------------------------------------------------------------------------------------
-// Embedded subsystem objects whose layout is outside this draft (sizes from CServerMgr offsets).
+// Subsystems stored in CServerMgr.
 // ---------------------------------------------------------------------------------------------
-// CClassMgr / CClassData: the engine strand's ClassMgr.h (recon/engine/DE/MiniServ, ClassMgr.cpp EXACT):
-// m_pServerShell +0x14, m_ClassIndex +0x2c, CClassData::m_ObjectBank +0x08 as this draft had them.
 #include "ClassMgr.h"
 
-// ObjectMgr_t (objectmgr.cpp, om_*; (S) name ObjectMgr_t). 0x218 bytes at CServerMgr+0x548.
+// Shogo names ObjectMgr_t and the om_* functions.
 typedef struct ObjectMgr_t
 {
     DLink       m_InternalLink;
@@ -615,9 +580,8 @@ typedef struct ObjectMgr_t
     DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;
-// Server file manager (server_filemgr.cpp; names: Shogo Linux ServerFileMgr_t / ServerFileTree_t /
-// UsedFile_t, members (A)); every offset (server_filemgr.cpp).
-typedef struct ServerFileTree_t     // a resource tree (dir or rez file); 0x10 bytes (dalloc(0x10))
+// Shogo Linux names ServerFileMgr_t, ServerFileTree_t, and UsedFile_t.
+typedef struct ServerFileTree_t     // Directory or REZ archive.
 {
     DLink       m_Link;             // +0x00 in ServerFileMgr::m_ResTrees, m_pData = this
     void        *m_hFileTree;       // +0x0c df_* tree handle (also dsi _GetOrCopyFile)
@@ -638,8 +602,7 @@ struct ServerFileMgr_t                                      // +0x770 in CServer
 // UsedFile (server file manager entry).
 typedef struct UsedFile_t
 {
-    // (A) inline: the file name is the hash key (sf_AddUsedFile evaluates it before the other
-    // fts_AddFile arguments, as an inline call does) .
+    // The file name is the hash key. (A)
     char*       GetFilename()   {return (char*)hs_GetElementKey(m_hElement, NULL);}
 
     HHASHELEMENT m_hElement;        // +0x00 (sf_AddUsedFile) (A)
@@ -657,7 +620,7 @@ void    sf_AddResources(ServerFileMgr *pMgr, char **pResources, int nResources, 
 char*   sf_GetUsedFilename(ServerFileMgr *pMgr, UsedFile *pFile);         // Server.dll 0x20881
 class DStream;
 DStream* sf_OpenFile(ServerFileMgr *pMgr, char *pFilename);              // Server.dll 0x2059d
-void    sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr);            // 0x20486 (engine strand)
+void    sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr);            // Server.dll 0x20486.
 void    sf_Term(ServerFileMgr *pMgr);                                     // 0x204d6
 DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags);  // 0x205b2
 void    sf_CloseFile(ServerFileMgr *pMgr, DStream *pStream);             // 0x2063a (ours: name)
@@ -670,11 +633,8 @@ DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list mar
 
 
 // ---------------------------------------------------------------------------------------------
-// CServerMgr (Blood II 2.1: g_pServerMgr at Server.dll 0x4f5c0, Client.exe 0x91728).
-// Size >= 0x820 ([TRACK] max offset 0x81c). The vtable at +0 is CNetHandler's (Init stores 'this'
-// unadjusted into m_NetMgr.m_pHandler); LT1 has no ILTSoundMgr second vtable (AVP2 +0x04).
+// CServerMgr embeds CNetHandler at offset zero, where Init passes it to the network manager.
 // ---------------------------------------------------------------------------------------------
-// Engine strand: classes CServerMgr owns (Init/Term).
 #include "MemoryIO.h"               // released StdLith CMemoryIO
 #include "Huffman.h"                // engine strand Huffman.cpp
 #include "streamsim.h"              // engine strand streamsim.h
@@ -693,9 +653,7 @@ public:
 };
 #endif
 
-// Engine strand: vtable order dtor, NewConnectionNotify, DisconnectNotify, HandleUnknownPacket (Shogo Linux
-// __vt_10CServerMgr / __vt_11CNetHandler; Blood II 2.1 CServerMgr vtable at Server.dll 0x42868 =
-// {0x21052, 0x1dbd5, 0x1dbf5, 0x1dc0d}).
+// Shogo Linux gives the handler vtable order. Blood II Server.dll uses vtable 0x42868.
 class CNetHandler
 {
 public:
@@ -719,11 +677,9 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-    // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
-    // out-of-line SetForce copy, Client.exe 0xf620).
+    // Sets the default gravity. Client.exe SetForce is at 0xf620.
     MotionInfo_t();
-    // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an
-    // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) (both).
+    // (S) name. Server.dll 0x20fef. Inlined into Client.exe Eng_SPhysicsLT::SetGlobalForce.
     void        SetForce(DVector *pForce)
 	{
 		m_Force = *pForce;
@@ -751,9 +707,7 @@ public:
 class CServerMgr : public CNetHandler
 {
 public:
-    // Server app interface (server_interface.cpp wraps these; (R) ServerInterface method names
-    // GetNumClients/GetClientName/GetClientInfo/BootClient/GetErrorCode/GetErrorString; the
-    // CServerMgr member names are (J)).
+    // Jupiter names for the server manager behind the released server application interface.
                 CServerMgr();       // defined in servermgr_inl.h (Server.dll 0x20f30)
     virtual     ~CServerMgr();      // defined in servermgr_inl.h (Server.dll 0x2106e)
 
@@ -761,9 +715,9 @@ public:
     virtual void    DisconnectNotify(CBaseConn *id);                       // 0x1dbf5
     virtual void    HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WORD senderPort);  // 0x1dc0d
 
-    BOOL        Init();                                                     // 0x25ee3 (engine strand)
+    BOOL        Init();                                                     // Server.dll 0x25ee3.
     void        Term();                                                     // 0x2631a
-    BOOL        Update(long flags, float curTime);                          // 0x26c3b (engine strand: server_interface) BOOL [32-bit returns]
+    BOOL        Update(long flags, float curTime);                          // Server.dll 0x26c3b.
     BOOL        AddResources(char **pResources, DDWORD nResources);         // 0x2663d
     void        SetGameInfo(void *pData, DDWORD dataLen);                   // 0x266b5
     int         GetNumClients();                                            // 0x266f7
@@ -777,9 +731,9 @@ public:
     void        GetErrorString(char *pStr, int maxLen);                     // 0x26fb5
     void        ResizeUpdateInfos(DWORD nAllocatedIDs);                     // 0x270b8
     DRESULT     DoRunWorld();                                               // 0x27ae7  (R) name
-    DRESULT     DoStartWorld(char *pWorldName, DDWORD flags, float curTime);  // 0x27859 (A) (engine strand)
+    DRESULT     DoStartWorld(char *pWorldName, DDWORD flags, float curTime);  // Server.dll 0x27859. (A)
 #ifdef __SERVERMGR_IMPL__ // OURS: TU-context guard -- ServerMgr.cpp's own methods; declared here they cost
-// Keep these declarations local to preserve historical compiler context.
+// too many declarations in some units for their functions to match.
     DRESULT     LoadWorld(DStream *pStream, char *pWorldName);              // 0x26fcc (A)
     void        PreUpdateObjects();                                         // 0x26845 (S)
 #endif
@@ -788,7 +742,7 @@ public:
     BOOL        TransferNetDriver(CBaseDriver *pDriver);                    // Client.exe 0x55ba0 (A)
     CBaseDriver* GetLocalDriver();                                          // Client.exe 0x57790 (A)
 #endif
-    void        SetupPacket(CPacket *pPacket);                              // 0x2886c (engine strand: name from the managers note)
+    void        SetupPacket(CPacket *pPacket);                              // Server.dll 0x2886c.
     void        DoEndWorld(BOOL bKeepGeometryAround);                       // 0x27b67  (A) name
     void        InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen);  // 0x27ce2
     void        UntouchAllSoundData();                                      // 0x2813d
@@ -809,17 +763,17 @@ public:
     DDWORD      m_State;            // +0x190 [INIT =1] SERV_ (A)
     DDWORD      m_ServerFlags;      // +0x194 [TRACK] (A)
     DDWORD      m_InternalFlags;    // +0x198 (sm_RemoveAllObjectsFromWorld) SIFLAG_ (A)
-    struct MainWorld_t *m_pWorld; // +0x19c [TRACK 29 fns; Term: if(x) fn_7a5c(x), x=0] (ours; AVP2 MainWorld m_World)
-    BOOL        m_bTrackChanges;     // +0x1a0 (DoEndWorld; LoadWorld sets 1) (A) (AVP2 0x664: "changed objects go on m_pChangeListHead")
-    UsedFile    *m_pWorldFile;      // +0x1a4 (Init; sm_ConnectClientToWorld: m_FileID) (A) (engine strand)
+    struct MainWorld_t *m_pWorld; // OURS: name for the loaded main world.
+    BOOL        m_bTrackChanges;     // When set, changed objects are added to the change list. (A)
+    UsedFile    *m_pWorldFile;      // File ID sent to clients entering the world. (A)
     MotionInfo  m_MotionInfo;       // +0x1a8 (GetPhysicsVector) (S MotionInfo; AVP2 GetMotionState())
     SMoveAbstract *m_pMoveAbstract; // +0x1e8 (Init: new(8){vtable 0x42bc0, this}; Term: delete) (A)
     CollisionInfo *m_pCollisionInfo;   // +0x1ec [INIT =0 last; SMoveAbstract::GetCollisionInfo, DoTouchNotify] (A)
     float       m_FrameTime;        // +0x1f0 [INIT 0.0] (A) (timing block, AVP2 0xabc..0xae4)
     float       m_LastServerFPS;    // +0x1f4 (DoRunWorld) (A)
-    float       m_TimeOffset;       // +0x1f8 (Init) (A) (engine strand: the timing block in the
-    float       m_TargetTimeBase;   // +0x1fc                     Shogo 2.2 debug Init's statement order,
-    float       m_TargetTime;       // +0x200                     names in AVP2's order)
+    float       m_TimeOffset;       // (A) names for these timing fields. Shogo debug Init gives their order.
+    float       m_TargetTimeBase;
+    float       m_TargetTime;
     DDWORD      m_nTargetTimeSteps; // +0x204
     float       m_LastTargetTimeBase;   // +0x208
     float       m_GameTime;         // +0x20c
@@ -832,8 +786,7 @@ public:
     CMemoryIO   m_MemoryIO;         // +0x304 (Init: SetCacheSize(5000) = word +0x31e) (ours: name)
     DDWORD      m_Unk_324;          // +0x324 (Init = 0)
     DDWORD      m_Unk_328;          // +0x328 (Init = 0)
-    SLMessageHelper *m_pMessageHelper;  // +0x32c (Init/Term) new(8) + ctor 0x28a96 (ours: name;
-                                    //   class name from the Mac order; SetupPacket 0x2886c copies it into CPacket+0xc)
+    SLMessageHelper *m_pMessageHelper;  // OURS: member name. SetupPacket passes the helper into each packet.
     DStream     *m_pCompressStreams[NUM_COMPRESSION_TABLES];    // +0x330 (Init/Term) (ours: name)
     Huffman     *m_pCompressors[NUM_COMPRESSION_TABLES];        // +0x338 (Init/Term) (ours: name)
     DStream     *m_pTracePacketFile;    // +0x340 (Init/Term) (A)
@@ -872,8 +825,7 @@ public:
     void        *m_pCurProps;       // +0x7a8 [INIT =0; LoadObjects] (A) PropEntry list
     void        *m_pGameInfo;       // +0x7ac (SetGameInfo) (J,A)
     DDWORD      m_GameInfoLen;      // +0x7b0 (SetGameInfo) (J,A)
-    ConsoleState m_ConsoleState;    // +0x7b4 [INIT sm_InitConsoleCommands(this, &m_ConsoleState)] (A)
-                                    //   (engine strand: the real ConsoleState_t, 0x4c bytes)
+    ConsoleState m_ConsoleState;    // (A) The console state occupies 0x4c bytes.
     BYTE        m_Unk_800[8];
     FILE        *m_pDemoFile;       // +0x808 demo recording
     DBYTE       *m_pDemoBuffer;     // +0x80c (Init = 0; sm_PlayDemo) the demo file being played (ours)
@@ -899,7 +851,7 @@ LT1_CHECKOFFSET(CServerMgr, m_ObjectMgr, 0x548)
 LT1_CHECKOFFSET(CServerMgr, m_FileMgr, 0x770)
 LT1_CHECKOFFSET(CServerMgr, m_ConsoleState, 0x7b4)
 LT1_CHECKOFFSET(CServerMgr, m_pServerAppHandler, 0x81c)
-// Keep these layout checks in place to preserve historical compiler context.
+// Keep the layout checks here for the compiler output to match.
 
 
 // Globals.
@@ -947,9 +899,8 @@ public:
 };
 #endif
 #if defined(__SHELLNET_WORLD__) || defined(__CLIENTSHELL_WORLD__)  // OURS: TU-context guard (shellnet.cpp, ClientShell.cpp; see WorldBsp_t)
-// The world's fog table (OURS: layout from shellnet OnFogLightPacket / RelightWorldPoints; (S) type name).
-// de_world_lt1.h has the fog-grid dimensions as an array in FogTable_t.
-// Moving both grid declarations to a common header changed exact world and network routines.
+// OURS: fog grid layout from the client fog-light update. Type name from Shogo.
+// A shared declaration changes the compiled world and network routines.
 typedef struct FogTable_t
 {
     DBYTE       *m_pData;           // +0x00
@@ -1000,8 +951,7 @@ BOOL        sm_SetClientState(CServerMgr *pServerMgr, Client *pClient, int state
 void        DeleteTheWorldObject(CServerMgr *pServerMgr);               // S_Object.cpp 0x1ed3b (S)
 DRESULT     sm_StopDemoRecord(CServerMgr *pServerMgr);                  // s_record.cpp 0x1fa24 (ours: name)
 DRESULT     sm_StopDemoPlayback(CServerMgr *pServerMgr);                // s_record.cpp 0x1fce7 (ours: name)
-// Destroys and frees a game object. Inline (header; AVP2 has it inline in servermgr.cpp): out-of-line
-// COMDAT at Server.dll 0x23c27 (first user's TU), inlined into Client.exe's sm_FreeObjectScript.
+// Destroys and frees a game object. Server.dll 0x23c27, inlined into Client.exe sm_FreeObjectScript.
 inline void sm_DeleteObjectOfClass(CServerMgr *pServerMgr, ClassDef *pClass, LPBASECLASS pObject);
 void        sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject);
 DRESULT     sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, ClassDef *pClass,
@@ -1061,10 +1011,7 @@ void        sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient);   /
 void        sm_RemoveObjectsThatNeedToGetRemoved(CServerMgr *pServerMgr);      // S_Object.cpp 0x1f6d4
 void        DisconnectLinks(CServerMgr *pServerMgr, DObject *pObj, void *pOther); // interlink 0x110ed (ours: types)
 
-// s_Object.h (the inventory attributes Server.dll 0x1f0ad to C:\proj\DE\MiniServ\s_Object.h): inline,
-// out-of-line COMDAT in Server.dll, inlined into Client.exe's sm_AddObjectToWorld (both).
-// LT1 vs AVP2: no IFLAG_OBJECTGOINGAWAY test; the change list is only fed while a world is loaded
-// (m_bTrackChanges and m_pWorld).
+// Originally in s_Object.h (Server.dll 0x1f0ad). Updates the change list only while a world is loaded.
 inline DRESULT SetObjectChangeFlags(CServerMgr *pServerMgr, DObject *pObj, DDWORD flags)
 {
     // This object should be in the world..
@@ -1109,10 +1056,8 @@ inline void CSoundTrack::Term()
     m_pIDLink = NULL;
 }
 
-// SoundTrack.h (Linux: weak SetSoundTrackChangeFlags__FP10CServerMgrP11CSoundTrackUl): inline, out-of-line
-// COMDAT with SoundTrack.cpp at Server.dll 0x291b1 . The Linux build splits the change-list add
-// into sm_GetNewSoundTrackChangeFlags / AddSoundTrackToChangeList inlines (later form); LT1 adds the
-// track when its change flags were 0, like SetObjectChangeFlags.
+// Adds the track to the change list when its previous flags were zero.
+// Name from Shogo Linux. SoundTrack.h, Server.dll 0x291b1.
 inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, DDWORD flags)
 {
     if(pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_nRecordType != RECORDTYPE_SOUND ||
@@ -1134,7 +1079,7 @@ inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSo
 // interlink.cpp (Server.dll 0x11269; name and parameter types: Shogo Linux symbols).
 DRESULT     CreateInterLink(CServerMgr *pServerMgr, DObject *pOwner, void *pOther, DDWORD linkType);
 
-// Engine strand (Init/Term callees).
+// Helpers used by Init and Term.
 DRESULT     om_Init(ObjectMgr *pMgr, BOOL bClient);                     // objectmgr.cpp 0x1a8c9 (A)
 DRESULT        om_Term(ObjectMgr *pMgr);                                   // objectmgr.cpp 0x1aa46 (A)
 ServerDE*   CreateLTServerDE(CServerMgr *pServerMgr);                   // serverde_impl.cpp 0x215a7 (S)
@@ -1148,7 +1093,7 @@ void        str_ShowAllStringsAllocated(void (*fn)(char *pString, void *pUser), 
 void        _ServerStringWhine(char *pString, void *pUser);             // ServerMgr.cpp 0x2662c (S)
 extern char *g_CFilenames[NUM_COMPRESSION_TABLES];          // Server.dll 0x49ef8 (Shogo Linux name)
 
-// S_Net.cpp neighbours (engine strand).
+// Network handlers and reporting.
 typedef DRESULT (*ServerPacketHandlerFn)(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);
 struct FTServ_t;
 Client*     sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal);  // s_client.cpp 0x1babc (S)

@@ -1,26 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\sound.cpp -- one started sound (SoundInstance): binding to its loaded sound,
-// getting a DirectSound voice (a free duplicate of a static buffer, or a new streaming buffer),
-// play time bookkeeping, pause/resume, and the per-frame updates of local, ambient and 3D sounds
-// (range check, distance/rolloff volume, cone, rear attenuation, pan, doppler, start position).
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   original path : D:\proj\DE\Build\SoftSound\sound.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : every function, statement order, locals and asserts from the unoptimised
-//                   debug SoftSnd.dll of 1998-10-16 (assert expressions original text, assert
-//                   lines original, kept with #line). The VEC_ and
-//                   DMIN/DCLAMP macros are LithTech's (LithTech 1.0 AppHeaders basetypes_de.h);
-//                   their use is recovered from the debug code shape (one accessor call per vector
-//                   component, the 1.0f / (float)sqrt() normaliser, ternary temporaries).
-//   ours          : function/variable names except those in assert expressions, comments,
-//                   the source layout between the recovered line numbers, the names of the three
-//                   const float variables (their existence is evidenced: see below).
-//   class         : DEBUG_BUILD_GUIDED
-//   release delta : si_CalcStreamBufSize clamps the stream buffer to at least 0x2800 bytes in the
-//                   release build only (the debug build of two weeks earlier has no lower bound);
-//                   the range checks compare 'distance <= radius' (debug: '!(radius < distance)').
-// Keep floating-point casts, parentheses, named constants and declaration order for historical compiler output.
-// ---------------------------------------------------------------------------------------------
+// Playback instances, DirectSound voice assignment, and local, ambient, and 3D updates.
+// Original file D:\proj\DE\Build\SoftSound\sound.cpp, named by debug SoftSnd.dll __FILE__.
+// Uses vector and clamp macros from the LithTech 1.0 headers.
+// OURS: names outside assertions. Keep casts, parentheses, constants, and declaration order to match.
+// Reconstructed source, not original Monolith source.
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -37,8 +19,7 @@
 
 
 
-// Constants kept as const variables (the release build divides by the frequency range instead of
-// multiplying by a folded reciprocal, and emits the three ahead of all literal constants).
+// Keep the named constants for the release frequency conversion to match.
 const float g_fSpeedOfSound = 343.0f;		// m/s
 const float g_fFreqRange = DSBFREQUENCY_MAX - DSBFREQUENCY_MIN;
 const float g_fRadToDeg = 180.0f / 3.14159f;

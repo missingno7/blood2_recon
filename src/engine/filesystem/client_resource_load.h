@@ -1,8 +1,8 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS resource loader declarations. Original header name unknown.
 #ifndef ENGINE_CLIENT_RESOURCE_LOAD_H
 #define ENGINE_CLIENT_RESOURCE_LOAD_H
 
-// Engine declarations for setupobject.cpp.
 
 #include "basedefs_de.h"
 

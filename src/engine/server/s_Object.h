@@ -1,12 +1,7 @@
-// Evidence: Shogo Linux symbols and the S_Object.cpp retail region.
-// Original header: s_Object.h (descendant filename); attribution details remain below.
-// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
-// OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// s_Object.h -- server object helpers.  PARTIAL.
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\MiniServ\s_Object.h (path in the Shogo 2.2 debug server.dll).
-// Seed: AVP2-Reconstructed include/s_object.h (inline sm_AllocateObjectOfClass).
-//   to inline it, like the header's sb_Allocate at 0x1a1c) next to its first user, ClassMgr.cpp.
+// Shared server object helpers.
+// Original file C:\proj\DE\MiniServ\s_Object.h, named in Shogo debug assertions.
+// Based in part on AVP2-Reconstructed include/s_object.h.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __S_OBJECT_H__
 #define __S_OBJECT_H__
@@ -28,14 +23,12 @@ inline LPBASECLASS sm_AllocateObjectOfClass(CServerMgr *pServerMgr, ClassDef *pC
     return pObject;
 }
 
-// The flags that keep an object in the world tree (LT1 value (CanOptimizeObject); later released
-// Blood II AppHeaders define it with this name).
+// The released Blood II headers give this name to the flags that keep an object in the tree.
 #define FLAG_OPTIMIZEMASK   ((FLAG_VISIBLE)|(FLAG_SOLID)|(FLAG_TOUCH_NOTIFY)|\
                             (FLAG_RAYHIT)|(FLAG_FORCECLIENTUPDATE)|(FLAG_GOTHRUWORLD))
 
-// Can the object be left out of the BSP? Inline here: Client.exe (/O2) inlines it into
-// SMoveAbstract::CanOptimizeObject (0x5d810); Server.dll keeps an out-of-line COMDAT (0x1ed95) after its
-// first user, sm_UpdateInBspStatus in S_Object.cpp . AVP2 has it in s_object.h.
+// Can the object be left out of the BSP? Server.dll 0x1ed95.
+// Inlined into Client.exe SMoveAbstract::CanOptimizeObject at 0x5d810.
 inline BOOL CanOptimizeObject(DObject *pObj)
 {
     return !pObj->sd->m_SFXMsg &&

@@ -1,15 +1,14 @@
-// RECONSTRUCTED PARTIAL SOURCE -- NOT original Monolith source.
-// AVP2 effects.cpp ancestry and Shogo Mac InitPan name; native TU and linkage scope unknown.
-// InitPan has external linkage, unlike the other callbacks.
-// se_CreateData: Client.exe 0x22af0.
-// OURS/native SEData view: vector offsets0/c/18/24, speed30, offset38, size40.
+// Reconstructed source, not original Monolith source.
+// Client surface pan, rotation and warble. Original file name unknown.
+// Based on AVP2-Reconstructed src/client/effects.cpp. SEData layout is OURS.
+// Shogo Mac names InitPan. se_CreateData is at Client.exe 0x22af0.
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "bdefs.h"
 #include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
-// OURS: restore the memory interface included by the AVP2 effects.cpp ancestor.
+// This include supplies the allocator used by the effects.
 #include "de_memory.h"
 #include "matrix_ops.h"
 #include <ctype.h>
@@ -78,7 +77,6 @@ SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char 
     return pData;
 }
 
-// The callbacks and their table follow AVP2 effects.cpp.
 // Pan_Update, Client.exe 0x22c50. Translate the surface along its P and Q axes.
 static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
@@ -103,8 +101,7 @@ static void Pan_Term(void *pData)
     se_FreeData(pData);
 }
 
-// se_FreeData, native Client.exe RVA 0x22d20. Pan/Rotate/Warble term callbacks
-// call this shared null-safe release helper.
+// se_FreeData, Client.exe 0x22d20. All three effects share this null-safe release.
 static void se_FreeData(void *pData)
 {
     if (pData)
@@ -188,16 +185,14 @@ static void Warble_Term(void *pData)
     se_FreeData(pData);
 }
 
-// The native table at VA 0x487710 contains exactly these three 16-byte records.
-// AVP2 registers the same three.
+// Three 16-byte registrations at Client.exe VA 0x487710, as in AVP2.
 static SurfaceEffectDesc g_SurfaceEffects[] = {
     {"Pan",    InitPan,     Pan_Update,    Pan_Term},
     {"Rotate", Rotate_Init, Rotate_Update, Rotate_Term},
     {"Warble", Warble_Init, Warble_Update, Warble_Term}
 };
 
-// ee_InitSurfaceEffects (Shogo Mac ee_InitSurfaceEffects__FP10CClientMgr; AVP2 se_AddSurfaceEffects), native Client.exe RVA 0x23120; native iterates [0x487710,0x487740)
-// in 16-byte steps and calls cm_AddSurfaceEffect for each table row.
+// Client.exe 0x23120. Shogo Mac names this ee_InitSurfaceEffects.
 void ee_InitSurfaceEffects(CClientMgr *pClientMgr)
 {
     unsigned int i;
@@ -205,8 +200,8 @@ void ee_InitSurfaceEffects(CClientMgr *pClientMgr)
         cm_AddSurfaceEffect(pClientMgr, &g_SurfaceEffects[i]);
 }
 
-// ee_TermSurfaceEffects (Shogo Mac ee_TermSurfaceEffects__FP10CClientMgr; AVP2 se_RemoveSurfaceEffects), native Client.exe RVA 0x23150; traverses m_pSurfaceEffects (+0xd28)
-// and releases each linked registration record without rewriting the manager's head field.
+// Client.exe 0x23150. Shogo Mac names this ee_TermSurfaceEffects.
+// Frees the registrations without clearing the manager's list head.
 void ee_TermSurfaceEffects(CClientMgr *pClientMgr)
 {
     SurfaceEffectReg *pCur, *pNext;

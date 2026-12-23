@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/lithshared/stdlith/helpers.cpp). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
-// Helpers.cpp -- StdLith CHelpers: string and path helpers.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: StdLith Helpers.cpp (1996 file header from the seed); linked into Blood II 2.1
-//   Server.dll from StdLith.lib (0x2bf00..).
-// Seeds: AVP2-Reconstructed lithshared/stdlith/helpers.cpp (Jupiter text) and the released
-//   Misc/StdLith.lib member .\Release\Helpers.obj (VC6). Header: released Misc/Helpers.h.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// Ours: nothing beyond the seed text unless noted.
+// StdLith string and path helpers.
+// Original file Helpers.cpp, named by the 1996 header and Helpers.obj in the released StdLith.lib.
+// Reconstructed source, not original Monolith source.
 
 // Includes....
 #ifdef _WINDOWS

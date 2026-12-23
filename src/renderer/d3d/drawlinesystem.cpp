@@ -1,7 +1,7 @@
-// Line systems (LineSystem_t, LSLine): r_DrawLineSystems (d3d.ren 2.1 0x24830) draws the queued systems with no texture
-// and no fog; r_DrawLineSystem (0x24930; SDK 0x22760) transforms each line's ends, clips it (ours_ClipLineSegment),
-// projects and draws it.
-// File name: LithTech Jupiter and AVP2 have r_DrawLineSystem in drawlinesystem.cpp.
+// Transforms, clips, and draws queued line systems without texture or fog.
+// Related file drawlinesystem.cpp in Jupiter and AVP2-Reconstructed. Original file name uncertain.
+// d3d.ren 2.1: queue draw 0x24830, line draw 0x24930. SDK line draw 0x22760.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "r_console_vars.h"
 #include "r_object_queues.h"
@@ -40,17 +40,15 @@ void d3d_ProcessLineSystem(DObject *pObject)
 	dl_Insert(&g_LineSystems, &pLink->m_Link);
 }
 
-// d3d_SetupTransformation and r_ProjectPoint2 come from headers; their order fixes the constants at .data1
-// 0x10058da0.
+// Keep the transform and projection headers in this order for the line renderer to match.
 #include "lt1_object_transform.h"
 #include "lt1_project_vertex.h"
 
 
-// The segment clip is the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h) with the full plane
-// mask: native expands it here (ClipExtra 0x246a0 is this unit's copy, called where the inline budget is spent).
+// Clips against all six planes. The retail ClipExtra copy is at 0x246a0.
 
-// d3d.ren 2.1 0x24930: object transform, then per line: both ends to camera space, colour (alpha scaled by the object's
-// alpha), clip against all planes, project, draw. The vertex pair is used through a pointer local for the match.
+// d3d.ren 2.1 RVA 0x24930. The object alpha scales both endpoint colours.
+// Keep the pointer to the vertex pair for the build to match.
 static void r_DrawLineSystem(LineSystem_t *pObject)
 {
     TLVertex verts[2], *pVerts;

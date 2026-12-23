@@ -1,17 +1,7 @@
-//------------------------------------------------------------------------------------------------
-// ImaMgr.h -- Monolith IMA manager (wrapper of the Microsoft Interactive Music Architecture engine)
-//
-// RECOVERED: original file C:\proj\imamgr\ImaMgr.h (ASSERT __FILE__ of the May-1998 DirectEngine dev
-// pack DEBUG ima.dll, build/engine_evidence/os_ltdev/image/ima.dll; inline CMotif methods carry the
-// header's line numbers 265/283/289/295). The ImaMgr sources were a separate project linked into
-// ima.dll (C:\proj\imamgr\ImaMgr.cpp, Section.cpp; debug: after MFC, release: before LIBCMT).
-// OURS: every name except CSection, CImaMgr's file names and the Windows/IMA types; the class
-// layouts are recovered from the shipping assets/b2.1/ima.dll (Oct 1998) and cross-checked with
-// the debug build (which still used MFC CString / CPtrList members; the release replaced them by
-// char arrays and StdLith CGLinkedList, see recon/drivers/LOG_ima.md).
-// Provenance: DEBUG_BUILD_GUIDED (statement order, inline split) + BINARY_DECOMPILED (release
-// layout, release-only deltas).
-//------------------------------------------------------------------------------------------------
+// LithTech wrapper for the AudioActive music engine.
+// Original file C:\proj\imamgr\ImaMgr.h, named by May 1998 debug ima.dll assertions.
+// OURS: names other than CSection and the Windows and IMA types.
+// Reconstructed source, not original Monolith source.
 #ifndef __IMAMGR_H__
 #define __IMAMGR_H__
 
@@ -27,14 +17,13 @@
 	#include "GoodLinkList.h"
 
 
-	// Play boundaries understood by the manager (ima.cpp maps the LithTech MUSIC_IMMEDIATE /
-	// MUSIC_NEXTMEASURE / MUSIC_NEXTSONG / MUSIC_QUEUE values 0..3 onto these 1:1). Names ours.
+// OURS: names. These values map directly to the four LithTech music boundaries.
 	#define IMA_BOUNDARY_IMMEDIATE		0
 	#define IMA_BOUNDARY_MEASURE		1
 	#define IMA_BOUNDARY_SECTION		2
 	#define IMA_BOUNDARY_QUEUE			3
 
-	// IMA engine play / stop flags as passed by the shipping code. Values recovered, names ours.
+// IMA engine play and stop flags. Names are OURS.
 	#define AAF_MEASURE					0
 	#define AAF_IMMEDIATE				3
 	#define AAF_SECTION					4
@@ -84,10 +73,10 @@
 
 	public:
 
-		IAASection		*m_pSection;		// +0x0c
-		char			m_szName[MAX_PATH];	// +0x10 (full path: data dir + file name)
-		BOOL			m_bLooping;			// +0x114
-		DWORD			m_dwReserved;		// +0x118 (zeroed, never read)
+		IAASection		*m_pSection;
+		char			m_szName[MAX_PATH];	// Full path: data directory and file name.
+		BOOL			m_bLooping;
+		DWORD			m_dwReserved;		// Cleared on initialization. Its role is unknown.
 	};
 
 
@@ -147,8 +136,8 @@
 
 	public:
 
-		IAAMotif		*m_pMotif;			// +0x08
-		BOOL			m_bLooping;			// +0x0c
+		IAAMotif		*m_pMotif;
+		BOOL			m_bLooping;
 	};
 
 
@@ -183,8 +172,8 @@
 
 	public:
 
-		ULONG			m_cRef;				// +0x04
-		CImaMgr			*m_pImaMgr;			// +0x08
+		ULONG			m_cRef;
+		CImaMgr			*m_pImaMgr;
 	};
 
 
@@ -238,17 +227,17 @@
 
 	public:
 
-		CGLinkedList<CSection*>	m_Sections;		// +0x00
-		CSection		*m_pCurSection;			// +0x08
-		CGLinkedList<CMotif*>	m_Motifs;		// +0x0c
-		CMotif			*m_pCurMotif;			// +0x14
-		void			*m_hWnd;				// +0x18
-		void			*m_pDLSCollection;		// +0x1c
-		CImaNotifySink	*m_pNotifySink;			// +0x20
-		char			m_szDataDir[256];		// +0x24
-		IAABand			*m_pBands[IMA_MAX_BANDS];			// +0x124
-		ImaNotifyFn		m_pfnSectionEnded;		// +0x144
-		ImaNotifyFn		m_pfnMotifEnded;		// +0x148
+		CGLinkedList<CSection*>	m_Sections;
+		CSection		*m_pCurSection;
+		CGLinkedList<CMotif*>	m_Motifs;
+		CMotif			*m_pCurMotif;
+		void			*m_hWnd;
+		void			*m_pDLSCollection;
+		CImaNotifySink	*m_pNotifySink;
+		char			m_szDataDir[256];
+		IAABand			*m_pBands[IMA_MAX_BANDS];
+		ImaNotifyFn		m_pfnSectionEnded;
+		ImaNotifyFn		m_pfnMotifEnded;
 	};
 
 

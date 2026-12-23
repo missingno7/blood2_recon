@@ -1,8 +1,8 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS server file manager declarations. Original header name unknown.
 #ifndef ENGINE_SERVER_FILEMGR_H
 #define ENGINE_SERVER_FILEMGR_H
 
-// Engine declarations for server_filemgr.cpp.
 
 class DStream;
 struct FileEntry_t;

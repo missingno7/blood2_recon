@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/interface_helpers.cpp). See docs/licensing.md.
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// AVP2 source ancestry; reconstructed Client engine helper bodies.
-// RECONSTRUCTED SOURCE -- sibling-source-guided interface helper TU.
-// Donor text: AVP2-Reconstructed src/kernel/sys/win/interface_helpers.cpp; source SHA-256 b52d3be8a1a0612fcb86d09bde617c775f9e0785367467b50a74400ee9f3b2d9.
-// Shogo Mac INTERFACE_HELPERS.CPP contains the rectangle, warp coordinate and clipped warp drawing routines.
-// Local interface_helpers.h contains ordinary measured LT1 views; it does not import Jupiter SDK inline assembler.
-// Jupiter runtime/kernel/src/sys/win/interface_helpers.cpp
-// The unit runs 00442130-00443c60: the out-of-line Pixel32 cis_DrawWarp_T instantiations and the
-// bottom WarpPolyClip<> sit after cis_DrawWarpSolidColor (00443080-00443c60).
+// Reconstructed source, not original Monolith source.
+// Surface clipping and warp drawing.
+// Shogo Mac INTERFACE_HELPERS.CPP supports the original file name.
 #include <windows.h>
 #include "bdefs.h"
 #include "interface_helpers.h"
@@ -54,7 +48,6 @@ public:
 // Functions.
 // ---------------------------------------------------------------------------------------- //
 
-// FUNCTION: LITHTECH 0x00442130
 LTBOOL cis_RectIntersection(LTRect *pDest, LTRect *pRect1, LTRect *pRect2)
 {
 	pDest->left = LTMAX(pRect1->left, pRect2->left);
@@ -63,14 +56,13 @@ LTBOOL cis_RectIntersection(LTRect *pDest, LTRect *pRect1, LTRect *pRect2)
 	pDest->bottom = LTMIN(pRect1->bottom, pRect2->bottom);
 
 	// Test for rejection..
-	// Keep the separate rejection branches for historical compiler output.
+// Merging these rejection branches changes the compiled body.
 	if(pDest->left >= pDest->right)
 		return LTFALSE;
 	return pDest->top < pDest->bottom;
 }
 
 
-// FUNCTION: LITHTECH 0x00442190
 LTBOOL cis_ClipRectsScaled(
 	int srcWidth, int srcHeight, int sLeft, int sTop, int sRight, int sBottom,
 	int destWidth, int destHeight, int dLeft, int dTop, int dRight, int dBottom,
@@ -142,7 +134,6 @@ LTBOOL cis_ClipRectsScaled(
 }
 
 
-// FUNCTION: LITHTECH 0x00442340
 LTBOOL cis_ClipRectsNonScaled(
 	int srcWidth, int srcHeight, int sLeft, int sTop, int sRight, int sBottom,
 	int destWidth, int destHeight, int dLeft, int dTop, LTRect *pSrcRect, LTRect *pDestRect)
@@ -211,7 +202,6 @@ LTBOOL cis_ClipRectsNonScaled(
 }
 
 
-// FUNCTION: LITHTECH 0x00442430
 void cis_GetWarpCoordinates(WarpCoords *pLeftCoords, WarpCoords *pRightCoords,
 	LTWarpPt *pCoords, int nCoords, uint32 &outputMinY, uint32 &outputMaxY)
 {
@@ -295,17 +285,11 @@ void cis_GetWarpCoordinates(WarpCoords *pLeftCoords, WarpCoords *pRightCoords,
 
 // All the clipping macros and data..
 
-// GLOBAL: LITHTECH 0x004e3b30
 static LTWarpPt g_WPClipBuckets[2][MAX_WARP_POINTS+50];
-// GLOBAL: LITHTECH 0x004e42b0
 static float g_RectLeft;
-// GLOBAL: LITHTECH 0x004e3b28
 static float g_RectTop;
-// GLOBAL: LITHTECH 0x004e42b4
 static float g_RectRight;
-// GLOBAL: LITHTECH 0x004e42bc
 static float g_RectBottom;
-// GLOBAL: LITHTECH 0x004e42b8
 static int g_CurClipBucket;
 
 class CLeftWarpTest	{ public: LTBOOL operator()(LTWarpPt &pt) {return pt.dest_x >= g_RectLeft;} };
@@ -328,7 +312,6 @@ class CLeftWarpClip {
 		}
 };
 
-// FUNCTION: LITHTECH 0x00442a00 ??RCRightWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z
 class CRightWarpClip {
 	public:
 		void operator()(LTWarpPt &pPt1, LTWarpPt &pPt2, LTWarpPt *pOut)
@@ -337,7 +320,6 @@ class CRightWarpClip {
 		}
 };
 
-// FUNCTION: LITHTECH 0x00442a60 ??RCTopWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z
 class CTopWarpClip {
 	public:
 		void operator()(LTWarpPt &pPt1, LTWarpPt &pPt2, LTWarpPt *pOut)
@@ -356,7 +338,6 @@ class CBottomWarpClip {
 
 
 // Only the last (bottom) clip is left out of line.
-// FUNCTION: LITHTECH 0x00443300 ?WarpPolyClip@@YAIVCBottomWarpTest@@VCBottomWarpClip@@AAPAULTWarpPt@@AAH@Z
 template<class test, class clip>
 inline LTBOOL WarpPolyClip(test tester, clip clipper, LTWarpPt* &pVerts, int &nVerts)
 {
@@ -408,7 +389,6 @@ inline LTBOOL WarpPolyClip(test tester, clip clipper, LTWarpPt* &pVerts, int &nV
 }
 
 
-// FUNCTION: LITHTECH 0x00442590
 LTBOOL cis_Clip2dPoly(LTWarpPt* &pVerts, int &nVerts, float rectLeft, float rectTop,
 	float rectRight, float rectBottom)
 {
@@ -428,8 +408,8 @@ LTBOOL cis_Clip2dPoly(LTWarpPt* &pVerts, int &nVerts, float rectLeft, float rect
 }
 
 
-// Blood II 2.1 Client.exe 0x30770 / 0x30a20 / 0x30ce0: the 16-bit warp drawer, expanded (inline) into each of
-// the three entry points, which report errors under their own names. The span loop runs to an end pointer.
+// Client.exe 0x30770, 0x30a20 and 0x30ce0 share this 16-bit drawing loop.
+// Each entry point uses its own name in error messages.
 template<class Drawer>
 inline LTBOOL cis_DrawWarp_T(CisSurface *pDest, CisSurface *pSrc,
 	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY, Drawer *drawerType)

@@ -1,18 +1,7 @@
-//------------------------------------------------------------------------------------------------
-// ima_interfaces.h -- OURS: third-party interface declarations reconstructed from call sites.
-//
-// Microsoft Interactive Music Architecture 2.5 (IMUSIC25.DLL / IMRT25.DLL / MSYNTH25.DLL, the
-// "AudioActive" engine) is third-party middleware and out of scope (docs/GOALS.md section 8): its
-// SDK header (presumably aaapi.h) is not available. This file declares only what the Monolith glue
-// in ima.dll uses, laid out so that the calls compile to the shipping code:
-//   - vtable slots are fixed by the call sites in assets/b2.1/ima.dll (offset / 4 = slot number,
-//     given per method); unused slots are placeholders (_SlotNN), NOT the real IMA methods;
-//   - method / parameter NAMES are ours, chosen from observed use (provenance: BINARY_DECOMPILED,
-//     names OURS); return types follow the code (HRESULT tested with jl/jge = signed, 16-bit results
-//     sign-extended with movsx = short);
-//   - exported function names are the real DLL export names (_LoadStyleFile@12 etc. in the import
-//     table / IMRT25 GetProcAddress strings); parameter names ours.
-//------------------------------------------------------------------------------------------------
+// OURS: declarations for the Microsoft AudioActive 2.5 interfaces used by ima.dll.
+// Original SDK header name unknown. Export names come from DLL imports and lookup strings.
+// Method and parameter names are OURS. Numbered entries stand in for unused vtable slots.
+// Reconstructed source, not original Monolith source.
 #ifndef __IMA_INTERFACES_H__
 #define __IMA_INTERFACES_H__
 
@@ -136,9 +125,8 @@
 	{
 	};
 
-	// Notification interface implemented by the client (ImaMgr's CImaNotifySink). 15 methods after
-	// IUnknown; argument counts from the callee-pops sizes of the shipping stubs. Which ones are
-	// "section ended", "section started" and "motif ended" is our reading of the handlers.
+// Notification sink with 15 methods after IUnknown.
+// OURS: names for section and motif notifications inferred from their handlers.
 	DECLARE_INTERFACE_(IAANotifySink, IUnknown)
 	{
 		STDMETHOD(Notify03)(DWORD a, DWORD b, DWORD c) PURE;
@@ -158,10 +146,8 @@
 		STDMETHOD(Notify17)(DWORD a) PURE;
 	};
 
-	// The interface identifiers of the SDK header, in its order: ima.dll 0xb110..0xb30f, and the same 31 values in
-	// IMUSIC25.DLL, IMRT25.DLL and MSYNTH25.DLL. Names are OURS except IID_IReferenceClock (DirectShow) and
-	// IID_IAANotifySink (the one that the notify sink answers); a name with a number stands for an interface that
-	// ima.dll never asks for. ImaGuids.cpp defines INITGUID and so holds the values.
+// The 31 interface IDs have the same order in ima.dll and the three AudioActive libraries.
+// Names are OURS except IID_IReferenceClock and IID_IAANotifySink. ImaGuids.cpp defines the values.
 	DEFINE_GUID(IID_IAAInterface3F,	0xbce4cc3f, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);
 	DEFINE_GUID(IID_IAAInterface4E,	0xbce4cc4e, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);
 	DEFINE_GUID(IID_IAAMIDIOut,	0xbce4cc43, 0x2f1a, 0x11cf, 0xbf, 0x16, 0x00, 0xaa, 0x00, 0xc0, 0x81, 0x46);	// asked of the real-time object
@@ -199,7 +185,7 @@
 	extern "C" __declspec(dllimport) HRESULT __stdcall AllocAAEngine2(IAAEngine **ppEngine, IAALoader *pLoader);
 	extern "C" __declspec(dllimport) HRESULT __stdcall LoadStyleFile(IAAEngine *pEngine, char *pszFile, IAAStyle **ppStyle);
 	extern "C" __declspec(dllimport) HRESULT __stdcall LoadSectionFile(IAAEngine *pEngine, char *pszFile, IAASection **ppSection);
-	extern "C" __declspec(dllimport) HRESULT __stdcall SynthesizerSimpleInit(IAAEngine *pEngine, IAASynth **ppSynth, void *hWnd);	// callee pops (no add esp)
+	extern "C" __declspec(dllimport) HRESULT __stdcall SynthesizerSimpleInit(IAAEngine *pEngine, IAASynth **ppSynth, void *hWnd);
 
 	// IMRT25.DLL exports, resolved with GetProcAddress.
 	typedef HRESULT (__stdcall *AllocAARealTimeFn)(IAARealTime **ppRealTime);

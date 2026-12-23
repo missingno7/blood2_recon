@@ -1,12 +1,7 @@
-// SoundData.cpp -- CSoundData: duration of a wave file used by the server's sound tracking.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\win\SoundData.cpp (ASSERT path in the Shogo 2.2 debug server.dll,
-//   functions at 0x610a0 Init, 0x61136 Term, 0x6114b wave parser).
-// Seeds: Jupiter runtime/sound/src/sounddata.cpp (CSoundData::Init/Term) and wave.cpp (GetWaveInfo:
-//   RIFF/WAVE chunk walk) -- names and outline; the Shogo 2.2 debug build -- LT1 shape (member parser
-//   with ASSERTs, DStream reads of 4-byte ids, word alignment of chunks, 0.5 s added to the duration).
-// Back-evolution to 2.1: Init sets m_dwFlags (+0x14) to SOUNDDATAFLAG_TOUCHED and Term clears it (not in the Shogo debug build).
-// Ours: local variable names, the parser's member name (Jupiter), comments.
+// Reads WAVE data for server sound duration and lifetime tracking.
+// Original file C:\proj\DE\win\SoundData.cpp, named in Shogo debug assertions.
+// Based on Jupiter runtime/sound/src/sounddata.cpp and wave.cpp.
+// Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
 #include "SoundData.h"
@@ -32,7 +27,6 @@ BOOL CSoundData::Init(UsedFile_t *pFile, DStream *pStream, DDWORD dwFileSize)
     // Inflate it a little so we don't tell the client to stop a sound prematurely due to lag.
     m_fDuration += 0.5f;
 
-    // Mark this file as needed.
     m_dwFlags = SOUNDDATAFLAG_TOUCHED;
     return TRUE;
 }
@@ -47,8 +41,7 @@ void CSoundData::Term()
 
 BOOL CSoundData::GetWaveInfo(DStream *pStream, void *pFmt, DDWORD *pSize)
 {
-    // The RIFF header's size and form type are read into the same variables as the chunk
-    // headers (shared stack slots in both the Shogo 2.2 debug build and Blood II 2.1).
+    // Both Blood II and Shogo reuse the chunk header variables for the RIFF header.
     DDWORD riffID, chunkID, chunkSize, endPos;
     BOOL bGotFormat, bGotData;
     DDWORD fmtSize, fmtEnd;

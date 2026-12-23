@@ -1,6 +1,6 @@
-// Sky objects: r_DrawSkyObjects (d3d.ren 2.1 0x1b9c0) draws the scene's sky world models, poly grids and sprites with
-// the sky fog range and no Z; r_DrawSkyPoly (0x1a440) draws one world polygon through the object's transform and the
-// sky view. For soft.ren the same file draws the six-face sky box. File and private field names are OURS.
+// Draws sky objects without depth testing and draws the software sky box.
+// Original file name unknown. File and private field names are OURS.
+// Retail r_DrawSkyObjects 0x1b9c0 and r_DrawSkyPoly 0x1a440.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_scene.h"
@@ -45,8 +45,7 @@ extern int g_CV_ShowSkySplits;
 #include "d3d_disable_texture.h"
 
 #ifndef D3D_SDK242
-// This unit's own spelling of the d3d_clipper.h dispatcher: the two pointer aliases at the end give the image's order
-// of the result copies, which the shared form does not. Original name and packaging unknown.
+// Keep the two output aliases for the clip dispatcher to match. Original name and header unknown.
 inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
@@ -57,17 +56,17 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !DoClip(nearZ, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !DoClip(left, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !DoClip(top, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !DoClip(right, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !DoClip(bottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 
 	TLVertex **pVertexResult=&pVerts;
@@ -79,9 +78,8 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 
 #endif
 
-// d3d.ren 2.1 0x1a440 / 0x1a448: one world polygon of a sky world model: transform by the instance, light, move into
-// sky view space, clip, bind the texture (or none), project with the texture scale, draw. The loop forms are needed
-// for the match.
+// d3d.ren 2.1 RVA 0x1a440. Transforms, lights, clips, and draws one sky world polygon.
+// Keep the loop forms for the renderer to match.
 void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
@@ -164,8 +162,8 @@ void r_DrawSkyPoly(WorldPoly_t *pPoly, DMatrix *pInstanceTransform)
 
 #endif
 
-// Back-to-front walk of a sky world model's BSP with a 500-entry node stack, drawing the visible front-facing polygons.
-// It must stay an inline function: r_DrawSkyPoly is then compiled before its caller, as in the image.
+// Walks a sky world model's BSP back to front using 500 stack entries.
+// Keep this inline so r_DrawSkyPoly is emitted before the walk.
 inline void r_DrawSkyWorldModel(WorldModelInstance_t *pObject)
 {
     WorldBsp_t *pBsp;
@@ -248,8 +246,7 @@ static inline void r_SetVec(DVector *point, int axis, DVector *center,
 void r_DrawSoftSkyBox()
 {
     DVector center;
-    // Mac 0x14754..0x14790 constructs center, stores the six winding
-    // flags in face order, then copies the three view coordinates.
+// Stores the winding flags in face order before copying view coordinates, as in Shogo Mac.
     int forward[6];
     forward[0]=1;
     forward[1]=0;

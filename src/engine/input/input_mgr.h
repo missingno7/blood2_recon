@@ -1,12 +1,14 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// Input driver function table. Original header name unknown.
+// Jupiter and AVP2 name InputMgr_t. Slot names marked A are from AVP2.
 #ifndef ENGINE_INPUT_MGR_H
 #define ENGINE_INPUT_MGR_H
 
 #include <windows.h>
 #include "basedefs_de.h"
 
-struct InputMgr_t                     // (J,A) name: LT1 input driver interface (C function table); slot
-{                                   //   offsets = AVP2 include/input.h, verified by clientde_impl users
+struct InputMgr_t                     
+{                                   
     BOOL            (*Init)(InputMgr_t *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)
     void            (*Term)(InputMgr_t *pMgr);                                                        // 0x04 (A)
     BOOL            (*IsInitted)(InputMgr_t *pMgr);                                                   // 0x08 (A)

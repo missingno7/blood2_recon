@@ -1,11 +1,8 @@
-// Ordinary renderer-source-5 recovery source for optimized tiled surfaces.
-// B2.1 d3d.ren: DestroyTiles 0x1ded0, CreateTiles adapter/body 0x1df40/0x1df4c,
-// OptimizeSurface 0x1e3a0, BlitToScreen3D 0x1e990.
-// OURS: written from the binary; the slot names are the Talon/Jupiter ones (sys/d3d/d3d_optimizedsurface.cpp, whose
-// LT2 form draws through Direct3D7 textures: SIBLING_SOURCE_GUIDED for the shape only). LT1: an RSurface_t's optimized copy
-// is a grid of tiles, each holding a DirectDraw surface and its IDirect3DTexture2 interface; optimized 2D turns off the
-// Z buffer, switches the texture filters to point sampling when the filtering variables allow it and enables alpha
-// blending (IDirect3DDevice3 render states / texture stage states).
+// Optimizes 2D surfaces into DirectDraw texture tiles and draws them as triangle fans.
+// Original file name unknown. Related source: AVP2-Reconstructed sys/d3d/d3d_optimizedsurface.cpp and Jupiter.
+// Retail DestroyTiles 0x1ded0, CreateTiles 0x1df40/0x1df4c, OptimizeSurface 0x1e3a0, BlitToScreen3D 0x1e990.
+// OURS: Blood II tile layout and names without a later counterpart.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_texture.h"
 #include "d3d_texture_types.h"
@@ -118,12 +115,8 @@ DBOOL d3d_IsInOptimized2D()
 	return g_bInOptimized2D;
 }
 
-// Back-evolved from the Talon d3d_FillSurfaceTiles (SIBLING_SOURCE_GUIDED: lock the source, then per tile (x outer,
-// y inner) lock, set the source rectangle and convert). LT1 converts the 16-bit source itself with the destination
-// format's shift/mask set for the screen layout instead of FormatMgr, and one surface description serves both locks.
-// OURS: both pixel-loop postdecrement conditions and the keyed iterator order are supported by the SDK native
-// instructions. OURS mask names. Separate WORD fields let ICL 3.0 advance both pixel pointers before
-// decrementing the opaque loop counter. Shift pairs load second-first as in native.
+// Locks the source, then converts each tile using the 16-bit layout of the screen.
+// OURS: mask and loop forms. Keep the WORD fields and iterator order for the build to match.
 int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
 	TextureFormat *pFormat = pDestFormat;
@@ -238,12 +231,11 @@ int ours_CreateOptimizedTiles(RSurface_t *pSurface, TextureFormat *pDestFormat, 
 	return 1;
 }
 
-// LT1 tile sizes: the Jupiter table (static uint32 g_ValidTileSizes[] = {2..64}) with 128 added (0x1004e900,
-// 7 entries; 128-pixel tiles).
+// Blood II adds 128-pixel tiles to Jupiter's 2-through-64 size table.
 static uint32 g_ValidTileSizes[] = {2, 4, 8, 16, 32, 64, 128};
 #define NUM_VALIDTILESIZES (sizeof(g_ValidTileSizes) / sizeof(g_ValidTileSizes[0]))
 
-// Jupiter d3d_GetValidTileSize; static here (inlined by both loops, no out-of-line copy in d3d.ren).
+// Name from Jupiter. Inlined in retail d3d.ren.
 static uint32 d3d_GetValidTileSize(uint32 size)
 {
 	for (uint32 i=0; i < NUM_VALIDTILESIZES; ++i) {
@@ -252,8 +244,7 @@ static uint32 d3d_GetValidTileSize(uint32 size)
 	return g_ValidTileSizes[NUM_VALIDTILESIZES-1];
 }
 
-// Back-evolved from the Jupiter/Talon d3d_OptimizeSurface (SIBLING_SOURCE_GUIDED): LT1 has 128-pixel tiles, a
-// DirectDraw surface plus its IDirect3DTexture2 interface per tile, and no last-transparent-colour field.
+// Each tile holds a DirectDraw surface and its IDirect3DTexture2 interface.
 int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 {
 	uint32 x, y, tileXSize, tileYSize;
@@ -351,12 +342,8 @@ int d3d_OptimizeSurface(RSurface_t *pSurface, uint32 transparentColor)
 	return 1;
 }
 
-// Back-evolved from the Talon d3d_BlitToScreen3D (SIBLING_SOURCE_GUIDED: x in tile steps with a do/while, a
-// triangle fan per tile). LT1 steps 128 pixels, has no surface alpha, colour state, transparent-colour re-optimize,
-// fill-convention bias or InvalidateRect, and draws through IDirect3DDevice3::DrawPrimitive.
-// OURS: direct XYZ fields plus the unit-local UV helper reproduce the observed device/depth load order.
-// The original helper name and exact source spelling are unknown; this is an ordinary C++ representation.
-// OURS: unit-local texture-coordinate output boundary.
+// Draws one triangle fan per 128-pixel tile.
+// OURS: texture-coordinate helper, kept separate for the renderer to match. Original name unknown.
 inline void OURS_BlitUV(TLVertex *p,float u,float v) { p->tu=u;p->tv=v; }
 
 void d3d_BlitToScreen3D(BlitRequest *pRequest)

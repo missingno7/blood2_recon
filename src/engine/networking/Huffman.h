@@ -1,23 +1,8 @@
-// Evidence: Shogo Linux symbols and Blood II Server.dll 0xe3a7..0xea5c.
-// Original header: Huffman.h (paired debug source path); attribution details remain below.
-// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
-// OURS: header text, comments and uncertain names are reconstruction work, not original source.
-// Huffman.h -- static Huffman coder used for packet compression (Huffman tables are built offline by
-// HuffmanBuilder and loaded from a file by the server; see CServerMgr::Init).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Original: C:\proj\DE\Shared\Huffman.cpp / Huffman.h (Shogo 2.2 debug build source path of the .cpp).
-// Names: classes HNode, Huffman, HBNode, HuffmanBuilder, struct HRep and every method name/parameter list
-//   from the symbolised Shogo Linux server.dll (HNode::Load(Huffman*, DStream*, unsigned long&),
-//   HNode::BuildHRep(Huffman*, HRep) by value, Huffman::Encode(void*, unsigned long, void*,
-//   unsigned long&), HBNode::HBNode(unsigned long, unsigned char), HuffmanBuilder::Save(DStream*), ...).
-// Layout (all offsets from Blood II 2.1 Server.dll code, 0xe3a7..0xea5c):
-//   HNode 0x10: value byte +0, parent +4, children +8/+0xC (HNode::Load, BuildHRep);
-//   HRep 8 bytes: code bits +0 (LSB first), bit count byte +6 (Encode, BuildHRep);
-//   Huffman 0x814 (CServerMgr::Init allocates 0x814): two statistics counters +0/+4 (Encode),
-//     HRep table [256] +8, CMoArray<HNode> node array +0x808 (Load);
-//   HBNode 0x10: count +0, value byte +4, children +8/+0xC; HuffmanBuilder: counts [256].
-// m_Sides, pMain, cur: debug ASSERTs (Shogo 2.2).
-// Ours: the other member names, the return types DRESULT of Begin/FeedData (they return 0 = DE_OK).
+// Reconstructed source, not original Monolith source.
+// Huffman trees and tables loaded by the network server.
+// Original header name unknown. Shogo 2.2 debug records the companion Huffman.cpp.
+// Shogo Linux symbols give the types and methods; Shogo debug names m_Sides.
+// The other member names and Begin/FeedData return types are OURS.
 
 #ifndef __HUFFMAN_H__
 #define __HUFFMAN_H__
@@ -67,7 +52,7 @@ public:
     BOOL        Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen);
 
 #if defined(__HUFFMAN_DECODE_API__) && defined(DE_CLIENT_COMPILE)
-    // Native Client decoder API, measured thiscall ret16/output reference/EAX=1.
+// Client.exe decoder at 0x27920.
     BOOL        Decode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen);
 #endif
 

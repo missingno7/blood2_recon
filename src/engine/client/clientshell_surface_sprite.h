@@ -1,4 +1,6 @@
-// OURS: reconstructed LT1 declaration.
+// Reconstructed source, not original Monolith source.
+// Client shell surface sprite layout. Original header name unknown.
+// Names follow AVP2-Reconstructed.
 #ifndef ENGINE_CLIENTSHELL_SURFACE_SPRITE_H
 #define ENGINE_CLIENTSHELL_SURFACE_SPRITE_H
 

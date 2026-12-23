@@ -1,8 +1,6 @@
-// SoftSound diagnostics. OURS: file name and grouping inferred from the
-// Shogo debug DLL (1530, 1547, 155f, 15a0) and the release link inputs.
-// The driver uses the simple Win32 counters, with no Counter constructor.
-// Names and local casts follow counter.cpp. The void * parameters are
-// inferred from the pointer copies at 154e and 1568. DebugOut also
+// SoftSound diagnostics and simple Win32 counters.
+// Original file name unknown. OURS: grouping follows Shogo debug DLL and retail link order.
+// Names and casts follow counter.cpp. The void* parameter types are inferred. DebugOut
 // survives in Client and Server.
 #include <windows.h>
 #include <stdio.h>

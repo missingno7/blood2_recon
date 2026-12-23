@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/lithshared/stdlith/struct_bank.cpp). See docs/licensing.md.
-// struct_bank.cpp -- StdLith StructBank: fixed-size structure allocator (pages + free list).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\StdLith\struct_bank.cpp (path in the Shogo 2.2 debug server.dll); linked into
-//   Blood II 2.1 Server.dll as a library object (StdLith.lib, 0x2bc70..0x2bd9f).
-// Seeds: the released Blood II Misc/StdLith.lib member .\Release\struct_bank.obj (VC6 build of
-//   1999-03-18 -- same functions, dalloc/dfree page allocation) and AVP2-Reconstructed
-//   lithshared/stdlith/struct_bank.cpp (Jupiter text; g_DefAlloc replaced by dalloc/dfree as the VC6
-//   object shows). Header: the released Misc/struct_bank.h.
-// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
-// Ours: nothing beyond the seed text; comments.
+// StdLith fixed-size structure allocator using pages and a free list.
+// Original file C:\proj\StdLith\struct_bank.cpp, named in Shogo debug strings.
+// The page allocator follows struct_bank.obj from the released StdLith.lib.
+// Reconstructed source, not original Monolith source.
 
 #include "StdLithDefs.h"
 #include "struct_bank.h"

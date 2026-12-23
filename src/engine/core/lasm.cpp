@@ -1,9 +1,7 @@
-// lasm.cpp -- LASM, the engine's small stack machine for console scripts.
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: DE/Shared/lasm.cpp (source reconstructed from the binary).
-// Seed: none; licence n/a. Evidence: Shogo Linux/Mac symbols and call graph, and read-only B2.1 bodies.
-// Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
-// OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
+// Reconstructed source, not original Monolith source.
+// LASM, the stack machine for console scripts.
+// Original file name lasm.cpp is supported by Shogo debug assertions.
+// OURS: the manager and function layout views.
 
 #include <windows.h>
 #include "de_memory.h"
@@ -48,18 +46,18 @@ struct LVar_t
     unsigned long m_Type;
     union
     {
-        unsigned long generic_value; // OURS: name for the untyped payload that lasm_PushGeneric stores at +4
-        float float_value; // OURS: name for observed float payload at +4
-        char *string_value; // OURS: name for observed string payload at +4
-        LVar_t *lvalue_target; // OURS: name for observed l-value target payload at +4
-        LFunction_t *function; // OURS: name for observed function payload at +4
-        DECommandVar_t *command_var; // OURS: name for observed command-variable payload at +4
-    } value; // OURS: name for the payload union
+        unsigned long generic_value; // OURS: untyped stack payload.
+        float float_value; // OURS name.
+        char *string_value; // OURS name.
+        LVar_t *lvalue_target; // OURS name.
+        LFunction_t *function; // OURS name.
+        DECommandVar_t *command_var; // OURS name.
+    } value; // OURS name.
 };
 // Shogo ELF lasm_Pop and lasm_PushGeneric both reference g_pStackPos.
 static LVar_t *g_pStackPos;
-// OURS: VM frame block. Server 0x1004ef90..0x1004ef9f holds, in order, the active function, the return-value base,
-// the bytecode cursor and the bytecode end; RunFunction saves and restores the block as one 16-byte copy.
+// OURS: the VM saves and restores this 16-byte frame as a block.
+// The frame starts at Server.dll VA 0x1004ef90.
 struct LAsmFrame_t
 {
     LFunction_t *m_pFunction;
@@ -72,7 +70,7 @@ static LAsmFrame_t g_FnState;
 // Shogo ELF lasm_StartVMachine and lasm_RunFunction identify the active manager.
 static LAsmMgr_t *g_pLAsmMgr;
 
-// OURS: measured VM views for globals referenced by B2.1 dispatch and RunFunction.
+// OURS: VM layout views.
 static LVar_t *g_pStackTop;
 
 // Shogo ELF lasm_StartVMachine identifies the stack bounds globals.
@@ -147,7 +145,7 @@ static void vm_String()
 
 void lasm_PushFloat(float);
 
-// Opcode 2: push the four-byte float at the current bytecode cursor (name and signature: Shogo Linux and Mac vm_Number()).
+// Opcode 2 reads a four-byte float. Name from Shogo Linux and Mac vm_Number.
 void vm_Number()
 {
     lasm_PushFloat(*(float *)g_FnState.code);
@@ -167,7 +165,7 @@ static void vm_Variable()
     LVar_t *variable = g_FnState.return_value + index;
     lasm_PushGeneric(LVAR_REFERENCE, (unsigned long)variable);
 }
-// Shogo vm_ConsoleVariable handles opcode 4. The cursor advances after the push.
+// Shogo names the handler for opcode 4 vm_ConsoleVariable.
 static void vm_ConsoleVariable()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_FnState.code;
@@ -177,9 +175,8 @@ static void vm_ConsoleVariable()
 
 float lasm_PopFloat();
 
-// Arithmetic callback names follow the Shogo ELF lasm_Create registrations. Shogo Windows debug 0x2b7ae,
-// 0x2b88b, 0x2b8b4 and 0x2b8dd store both pops at -4 then -8. As in Pow,
-// the right operand is the higher float. Original array spelling unknown.
+// Callback names come from lasm_Create in Shogo Linux.
+// The right operand is popped first. Original array name unknown.
 void internal_Add(LAsmMgr_t *)
 {
     float operands[2];
@@ -245,9 +242,8 @@ LVar_t *lasm_Pop();
 
 unsigned long lasm_Error(LAsmMgr_t *, char *, ...);
 
-// OURS reconstructed from B2.1: the l-value must be a function variable or console variable. Source form from the
-// Shogo debug body 0x2b938 (EXACT in Server): pop right then left; the type-3 and type-0 paths each push *left,
-// while the error path pushes 1 and 0 through lasm_PushGeneric and returns.
+// The left operand must be a function variable or console variable.
+// Shogo debug server 0x2b938 has the same assignment path.
 void internal_Equals(LAsmMgr_t *mgr)
 {
     LVar_t *left;
@@ -277,7 +273,7 @@ void internal_Equals(LAsmMgr_t *mgr)
     }
 }
 
-// OURS reconstructed varargs error adapter; name/signature have medium-confidence Shogo evidence.
+// Shogo suggests the name and signature of this varargs error adapter.
 unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
 {
     if (mgr->m_DebugPrintFn)
@@ -299,12 +295,10 @@ LVar_t *lasm_Pop()
     return g_pStackPos;
 }
 
-// OURS reconstructed callback; the name/signature are high-confidence Shogo Linux/Mac evidence,
-// while the body is independently reconstructed from the uniquely identical Blood II 1.0 function.
+// Name and signature from Shogo Linux and Mac. Blood II 1.0 uses the same body.
 void internal_Pow(LAsmMgr_t *mgr)
 {
-    // OURS: operands and array spelling inferred. Shogo debug 0x2baab and Linux
-    // 0x6991c store the exponent one float above the base, popping it first.
+// OURS operand names. Shogo debug 0x2baab and Linux 0x6991c pop the exponent first.
     float operands[2];
     operands[1] = lasm_PopFloat();
     operands[0] = lasm_PopFloat();
@@ -437,9 +431,8 @@ void internal_jle(LAsmMgr_t *mgr)
     }
 }
 
-// Statement form follows the Shogo 2.2 debug server body (debug 0x2bea8): count the %d/%f/%s
-// conversions, pop them with the format LVar, then format into one buffer (sprintf + strlen per
-// conversion; %% copies one '%') and hand it to the print callback. Local names are OURS.
+// Shogo 2.2 debug server 0x2bea8 has the same formatter and supports %d, %f, %s and %%.
+// Local names are OURS.
 void internal_Printf(LAsmMgr_t *mgr)
 {
     char str[256];
@@ -579,7 +572,7 @@ void lasm_Destroy(LAsmMgr_t *);
 
 unsigned long lasm_AddUserFunction(LAsmMgr_t *, char *, LAsmUserFunction);
 
-// OURS: symbol labels follow Shogo Linux/Mac; creation details follow static B2.1 manager accesses.
+// Names from Shogo Linux and Mac symbols.
 unsigned long lasm_Create(LAsmMgr_t **out)
 {
     LAsmMgr_t *mgr = (LAsmMgr_t *)dalloc_z(sizeof(LAsmMgr_t));
@@ -816,9 +809,7 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
     return 0;
 }
 
-// OURS measured VM entry: the dispatch table is opcode 0..4 (call, string, float, local ref, console ref).
-// Native evidence (both images) and Shogo debug body: the stack limit is formed from the stack base first,
-// then return and stack slots are set from the same base; the cursor global is not written here.
+// OURS: dispatch order is call, string, float, local reference, console reference.
 int lasm_StartVMachine(LAsmMgr_t *mgr)
 {
     g_pLAsmMgr = mgr;
@@ -841,7 +832,6 @@ unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
     return 0;
 }
 
-// OURS recovered allocator/copy behavior. The existing LFunction_t view separates parameter and total counts.
 unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name)
 {
     char **variables = (char **)dalloc((function->m_nVars + 1) * sizeof(char *));
@@ -866,7 +856,6 @@ unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned s
     return DE_NOTFOUND;
 }
 
-// OURS recovered append/copy/free body for the current inline function's bytecode.
 unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, unsigned long operand_size)
 {
     LFunction_t *function = &mgr->current_function;
@@ -880,13 +869,12 @@ unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, un
     return 0;
 }
 
-// OURS: the update record holds its list link and the function to run (+0x0c).
+// OURS: the update record holds a list link and a function to run at +0x0c.
 struct LAsmUpdate_t { DLink link; LFunction_t *function; };
 int lasm_SkipPast(char **, char);
 
-// OURS binary-decompiled tokenizer; name/signature supported by high-confidence Shogo sibling symbols.
-// Source form: Shogo debug body 0x2cdb5 (low-confidence mapping, confirmed by its 14 calls and string constants):
-// statement order, one shared `out` cursor for every branch, returns placed per branch.
+// Name and signature from Shogo symbols. The corresponding debug body is
+// probably at 0x2cdb5, based on the calls and strings.
 int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 {
     char *p = *text;
@@ -1004,7 +992,7 @@ unsigned long lasm_Update(LAsmMgr_t *mgr)
 }
 unsigned long lasm_RemoveFunction(LAsmMgr_t *, LFunction_t *);
 
-// OURS reconstructed table-drain body; the Shogo Mac/Linux name has medium confidence.
+// The name is inferred from Shogo Mac and Linux symbols.
 void lasm_Destroy(LAsmMgr_t *mgr)
 {
     if (!mgr)

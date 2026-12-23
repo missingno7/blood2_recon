@@ -1,6 +1,6 @@
-// r_ProcessLight (d3d.ren 2.1 0x241d0..0x24692): walk the world BSP with an explicit stack of 1000 nodes and link a
-// dynamic light (LightLink) to every polygon whose plane and bounds it reaches; a polygon that gets its first light is
-// also put on the frame's lit list (LitPoly_t). The name is Shogo's. Shogo Mac build: drawlight.cpp (assertion file name).
+// Links dynamic lights to the polygons they reach. d3d.ren 2.1 RVA 0x241d0.
+// Original file drawlight.cpp, named in Shogo Mac assertions. Shogo names r_ProcessLight.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "r_dynamic_light.h"
 #include "r_world_bsp.h"
@@ -25,8 +25,7 @@ typedef char LightAddLitPolySize[(sizeof(LitPoly_t)==8)?1:-1];
 
 #include "ours_light_poly_bounds.h"
 
-// Genuine sibling identity: r_ProcessLight(DObject *); existing OURS B2 ABI/locator retained.
-// Shogo Linux's pending range [ebp-0xfa0,ebp) is 1000 node pointers, independent of bounds storage.
+// Shogo Linux signature: r_ProcessLight(DObject*). The pending stack holds 1,000 node pointers.
 void r_ProcessLight(DObject *pObject)
 {
     CountAdder profile(g_pSceneDesc->m_pTicks_Lighting);

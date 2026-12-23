@@ -1,5 +1,5 @@
-// 2.1 9da0. Original file: the one with the constructor and destructor (their exception tables at 63ce0 and these 1/16
-// literals at 63d30 are one .data1 block). Kept apart for the reason given in soft_triangles.cpp.
+// Initializes perspective edge steps. soft.ren 2.1 RVA 0x9da0. Original file name unknown.
+// The edge constructor and destructor share its constant pool in the original.
 #include "soft_edges.h"
 
 void CPolyEdgePerspective::Init(const CGradientsPerspective &Gradients,

@@ -1,4 +1,4 @@
-// OURS: reconstructed declarations.
+// OURS: inline server manager construction and teardown. Original file name unknown.
 #ifndef ENGINE_SERVERMGR_INL_H
 #define ENGINE_SERVERMGR_INL_H
 

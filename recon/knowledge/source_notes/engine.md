@@ -2,33 +2,18 @@
 
 Comments moved out of the sources on 2026-12-21, one section per file. Line numbers refer to revision `1ef5e2cfc`. The renames
 with their evidence are in engine_renames.tsv, named constants in engine_constants.tsv, proposals for function names (not
-applied, because a function's name is its identity) in engine_function_name_proposals.tsv.
+applied, because a function's name is its identity) in engine_function_name_proposals.tsv. A second pass on
+2026-12-23 shortened the comments again; what it took out is under that date in each section.
 
 ## src/engine/client/clientmgr_lt1.h
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -102,28 +87,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
                                     //   declarations move the declaration-count windows of the other TUs
 
-
-
-
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -133,12 +105,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -148,25 +115,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
                                                                                // inline SetupError (the declaration below is
 
-
                                                                                // kept: shellnet OnPacketGroupPacket's operand
 
-
                                                                                // order follows the declaration count)
-
-
-
 
 // RECONSTRUCTED HEADER -- Blood II reconstruction project, seed pass "managers"; NOT original
 
@@ -174,35 +131,19 @@ DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      /
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- In the older field annotations TRACK denotes an offset seen via g_pClientMgr. C_Util.cpp is named in Shogo Mac tracebacks and sorts between bindmgr.cpp and classbind.cpp, consistent with the unit that uses much of this layout.
 
 ## src/engine/client/demo/clientmgr_lt1.h
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -276,12 +217,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -291,12 +227,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -306,25 +237,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
                                                                                // inline SetupError (the declaration below is
 
-
                                                                                // kept: shellnet OnPacketGroupPacket's operand
 
-
                                                                                // order follows the declaration count)
-
-
-
 
 // RECONSTRUCTED HEADER -- Blood II reconstruction project, seed pass "managers"; NOT original
 
@@ -332,31 +253,13 @@ DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      /
 
 ```
 
-
-
-
-
 ## src/engine/client/ClientMgr.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -364,31 +267,18 @@ No history removed.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe 0xdf60-0x1037f. The g_DLinkBank(64, 1024) initializer at the start agrees with Jupiter clientmgr.cpp. Client console variable names follow its engine variable table at 0x878xx. Shogo Mac corroborates function order and names.
+- Static functions occur before their first users in the Shogo order; VC5 emits them after the first user. cm_OnTextureBound is declared but not defined by the AVP2 equivalent. Its folded body does not establish a file location; cm_ supports the client manager placement.
 
 ## src/engine/client/C_Util.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -396,12 +286,7 @@ No history removed.
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -409,31 +294,18 @@ No history removed.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe 0x1600-0x2970 lies between bindmgr.cpp and classbind.cpp. Jupiter clientmgr.cpp and cutil.cpp have related structure; AVP2 cnet.cpp supports the command send path.
+- Blood II cm_SetupError takes the manager explicitly and does not store the code. The C ClientShellDE call passes the shell first; the object map uses DRecord. The sound update field is at CClientMgr +0x840 and is not reset here.
 
 ## src/engine/console/consolecommands.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -441,12 +313,7 @@ No history removed.
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -454,31 +321,19 @@ No history removed.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe command table is at 0x86600. Entry zero, BlastServer, shares the empty body at 0x4480 with renderer callback slot 12. The AVP2, Jupiter and NOLF2 files put con_BlastServer first and guard its body with _DEBUG.
+- g_pClientMgr2 is at Client.exe RVA 0x90044, after g_ClientConsoleState at 0x8fff8 (size 0x4c) and before de_file data. The renderer callback used by the command at 0x179b0 is at VA 0x4911b0.
+- AVP2-Reconstructed con_Scale is at LITHTECH 0x4229d0. Its later world-not-found branch has no counterpart in Blood II c_DoWorldCommand.
 
 ## src/engine/rendering/render.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -486,12 +341,7 @@ No history removed.
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -499,35 +349,19 @@ No history removed.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The callback aliases follow RenderDLLSetup and the Client binding names r_ProcessAttachment and ci_*. Shogo routine order and the matching later source support the render.cpp name, but the original path is uncertain.
 
 ## src/engine/networking/netmgr_lt1.h
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -735,36 +569,21 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
                                                     // CGLinkedList<LatentPacket*> here costs Server.dll serverde_impl
 
-
                                                     // si_AnyPointsOn* and Client.exe S_Net CMoArray<BYTE>::Insert
-
 
                                                     // (declaration-count windows; LOG.md wave 4); only NetMgr.cpp uses it
 
-
-
-
                                 // (LocalDriver.cpp): two more member declarations here cost Server.dll
-
 
                                 // serverde_impl si_AnyPointsOn* or Client.exe S_Net CMoArray<BYTE>::Insert
 
-
                                 // (declaration-count windows; recon/engine/LOG.md wave 4)
-
-
-
 
 // +0x50 [STRICT: returns DRESULT, not DBOOL as in (W)]
 
@@ -772,12 +591,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -791,12 +605,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -806,25 +615,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
 // CNetMgr is 0xd4 bytes: it is embedded in CServerMgr at +0x220 and CServerMgr::m_Clients follows at
 
-
 // +0x2f4 (GetNumClients etc.) -- the reconstructed draft pads CNetMgr to 0xe4, which would overlap
 
-
 // m_Clients; +0xd0 m_pMainDriver is its last member.
-
-
-
 
 // RECONSTRUCTED HEADER -- Blood II reconstruction project, seed pass "managers"; NOT original
 
@@ -832,35 +631,20 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The shared CNetMgr occupies CServerMgr +0x220 to +0x2f4, where m_Clients starts. The last member m_pMainDriver is at +0xd0. In older annotations W refers to the previous reconstructed Server.dll header.
+- LatentPacket's allocation stride comes from CNetMgr::CNetMgr calling sb_Init with size 0x68 and cache 0x20. The packet view is supported by ObjectBank<LatentPacket>::Allocate and the destructor.
 
 ## src/engine/networking/NetMgr.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -876,12 +660,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -889,56 +668,29 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll covers the unit at 0x1872a-0x1a0d0; Client.exe compiles its copy with /O2. AVP2 supplies the packet ID names and the m_ReadyQueue and m_bResend names.
 
 ## src/engine/server/ServerMgr.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
-No history removed.
-
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
-
-
-
 	// Remove the objects that were waiting to go away.
-
 
     // Codegen form (ours): only a pointer to m_pNext held across the loop reproduces 2.1's register
 
-
     // assignment (edi = &head.m_pNext, ebx = &head); five plainer spellings differ (seed_mgr_try.py).
-
-
-
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -946,12 +698,7 @@ No history removed.
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -959,26 +706,18 @@ No history removed.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The server bank constructor and destructor occupy Server.dll 0x25d3a–0x25d70 (12-byte links, 32 per page). ClientMgr's bank at Client.exe 0xdf60–0xdfaf uses 12-byte links, a cache size of 64, and 1,024 preallocations.
+- Shogo Mac TransferNetDriver at 0x2140c calls CNetMgr::SetMainDriver at 0x2147c. AVP2-Reconstructed has the same call.
 
 ## src/engine/input/input.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -990,12 +729,7 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -1003,26 +737,19 @@ Moved reconstruction history (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo Mac names input_Init and input_IsInitted (Client.exe 0x2c940 and 0x2ca70). The original input_Init return type is uncertain; the reconstruction uses int because the binary returns the full register. The DirectInput EnumDevices pointer supports the callback identification.
+- Client.exe VAs 0x47fa3c and 0x47fa08 hold 0.5f and 0.0001f. Blood II converts its fixed-point samples with a float constant and accumulates elapsed time. AVP2 uses a three-sample floating-point average.
+- Client.exe 0x2eeb0 uses the register assignment produced by the inert post-loop check in the AVP2 source. The compiler drops the branch but retains its effect on register allocation.
 
 ## src/engine/networking/DPlayDriver2.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -1034,46 +761,25 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
-
-
-
 // Native NetSession-derived record. NetSession::NetSession calls its released
-
 
 // Clear() implementation; the extension fields have no additional state here.
 
-
 // OURS: the constructors, destructors, Reset and InitializeFields below are inline members, as the
-
 
 // native code shows: Client /O2 expands them in dp2_CreateDriver (0x1ea80, where the per-caller inline
 
-
 // budget leaves Reset a call), AddSession, Init and two scalar deleting destructors, while Server /O1
-
 
 // keeps out-of-line copies (compiler_kb VC5-INL-05).
 
-
-
-
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -1081,12 +787,7 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### ours_playerIDa0 evidence
-
-
 
 ```cpp
 
@@ -1104,12 +805,7 @@ pConnection->ours_playerIDa0 = ours_serverPlayer11b8;
 
 ```
 
-
-
-
 ### ours_name08 evidence
-
-
 
 ```cpp
 
@@ -1125,12 +821,7 @@ strcpy(out->m_sName, ours_name08);
 
 ```
 
-
-
-
 ### ours_guid88 evidence
-
-
 
 ```cpp
 
@@ -1148,12 +839,7 @@ GUID *guid = &service->ours_guid88;
 
 ```
 
-
-
-
 ### ours_owner109c evidence
-
-
 
 ```cpp
 
@@ -1163,12 +849,7 @@ ours_owner109c = owner;
 
 ```
 
-
-
-
 ### ours_desc10a0 evidence
-
-
 
 ```cpp
 
@@ -1254,12 +935,7 @@ strcpy(out, ours_currentSession5c.ours_desc10a0.lpszSessionNameA);
 
 ```
 
-
-
-
 ### ours_sessions50 evidence
-
-
 
 ```cpp
 
@@ -1287,12 +963,7 @@ OursDPlaySession *pSession = ours_sessions50[0];
 
 ```
 
-
-
-
 ### ours_currentSession5c evidence
-
-
 
 ```cpp
 
@@ -1320,12 +991,7 @@ ours_state1158 = ours_currentSession5c.SetDesc(ours_lobbySettings1188->lpSession
 
 ```
 
-
-
-
 ### ours_services115c evidence
-
-
 
 ```cpp
 
@@ -1359,12 +1025,7 @@ ours_services115c.Term();
 
 ```
 
-
-
-
 ### ours_connections1168 evidence
-
-
 
 ```cpp
 
@@ -1402,12 +1063,7 @@ ours_connections1168.Add(pConnection);
 
 ```
 
-
-
-
 ### ours_directPlay1174 evidence
-
-
 
 ```cpp
 
@@ -1435,12 +1091,7 @@ result = ours_directPlay1174->QueryInterface(IID_IDirectPlay3A, (void **)&ours_d
 
 ```
 
-
-
-
 ### ours_directPlay2_1178 evidence
-
-
 
 ```cpp
 
@@ -1472,12 +1123,7 @@ result = ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
 
 ```
 
-
-
-
 ### ours_directPlay3_117c evidence
-
-
 
 ```cpp
 
@@ -1563,12 +1209,7 @@ result = ours_directPlay3_117c->InitializeConnection(address, 0);
 
 ```
 
-
-
-
 ### ours_lobby_1180 evidence
-
-
 
 ```cpp
 
@@ -1592,12 +1233,7 @@ HRESULT qiResult = ours_lobby_1180->QueryInterface(IID_IDirectPlayLobby3A,
 
 ```
 
-
-
-
 ### ours_lobby3_1184 evidence
-
-
 
 ```cpp
 
@@ -1645,12 +1281,7 @@ result = ours_lobby3_1184->Connect(0, &m_pDirectPlay2, 0);
 
 ```
 
-
-
-
 ### ours_lobbySettings1188 evidence
-
-
 
 ```cpp
 
@@ -1692,12 +1323,7 @@ ours_state1158 = m_CurrentSession.SetDesc(ours_lobbySettings1188->lpSessionDesc)
 
 ```
 
-
-
-
 ### ours_selectedService11ac evidence
-
-
 
 ```cpp
 
@@ -1717,12 +1343,7 @@ if (ours_selectedService11ac == 0 && m_pLobbySettings == 0)
 
 ```
 
-
-
-
 ### ours_hostMode11b0 evidence
-
-
 
 ```cpp
 
@@ -1742,12 +1363,7 @@ ours_hostMode11b0 = FALSE;
 
 ```
 
-
-
-
 ### ours_localPlayer11b4 evidence
-
-
 
 ```cpp
 
@@ -1773,12 +1389,7 @@ result = m_pDirectPlay3->CreatePlayer(&ours_localPlayer11b4, &name, 0, 0, 0, 0);
 
 ```
 
-
-
-
 ### ours_serverPlayer11b8 evidence
-
-
 
 ```cpp
 
@@ -1796,12 +1407,7 @@ pConnection->m_PlayerID = ours_serverPlayer11b8;
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -1815,12 +1421,7 @@ pConnection->m_PlayerID = ours_serverPlayer11b8;
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -1842,9 +1443,6 @@ pConnection->m_PlayerID = ours_serverPlayer11b8;
 
 ```
 
-
-
-
 ### Function identity left unchanged
 
 Proposal only: `ours_DPlay_EnumerateProvider_1f4c0` → `EnumerateProviderCallback`. DirectPlayEnumerateA callback.
@@ -1853,7 +1451,6 @@ Proposal only: `ours_DPlay_EnumerateProvider_1f4c0` → `EnumerateProviderCallba
 
 Proposal only: `ours_DPlay_EnumerateSession_1f9e0` → `EnumerateSessionCallback`. EnumSessions callback.
 
-
 ### Function identity left unchanged
 
 Proposal only: `ours_DPlay_EnumerateProvider_1f4c0` → `EnumerateProviderCallback`. DirectPlayEnumerateA callback.
@@ -1861,10 +1458,6 @@ Proposal only: `ours_DPlay_EnumerateProvider_1f4c0` → `EnumerateProviderCallba
 ### Function identity left unchanged
 
 Proposal only: `ours_DPlay_EnumerateSession_1f9e0` → `EnumerateSessionCallback`. EnumSessions callback.
-
-
-### final workflow labels
-
 
 ### Initial evidence
 
@@ -1872,23 +1465,19 @@ Proposal only: `ours_DPlay_EnumerateSession_1f9e0` → `EnumerateSessionCallback
 // OURS: the per-iteration element local reproduces the Server 0x9df3 register order.
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- Blood II Server.dll CLocalDriver vtable 0x424f8 and Shogo Linux vtables establish the CBaseDriver default slots and signatures.
+- The constructor vtable phases correspond to NetSession, the description extension and the buffered extension. The two base vtables share the released empty destructor. Client.exe 0x211f0 and Server.dll 0xe9cd show a four-byte allocation stride for the opaque array elements.
+- The embedded default snapshot has a separate default constructor. Client.exe inlines the server-connection append at VA 0x420b18, where the insertion failure joins the success return.
 
 ## src/engine/networking/tcpdriver.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -1898,12 +1487,7 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -1915,14 +1499,6 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
-
-
-### final workflow labels
-
-
 ### Initial evidence
 
 ```text
@@ -1930,22 +1506,19 @@ Moved reconstruction history (verbatim):
 // the integrator has not yet supplied this manifest-listed member.
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- SendTo has the Shogo Linux signature. Blood II Client.exe 0x64b60 and Server.dll 0x29cba pass a full sockaddr_in and require the send to return the full length.
+- In Client.exe, CBaseDriver and BaseService have deleting destructors at 0x1ecb0 and 0x1f730, as in DPlayDriver2. The TCPNetSession deleting destructor at 0x1ecd0 is also the first slot of the replacement NetSession table.
+- The override in slot 6 (Server.dll table 0x42c78, Client.exe 0x802a8) returns zero. The base LT_ERROR implementation would stop the server. TCPDriver::Update shares its empty body with CDPlayDriver2::Update.
+
 ## src/engine/models/model_construct.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -1957,16 +1530,9 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -1974,12 +1540,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### ours_flags2e evidence
-
-
 
 ```cpp
 
@@ -1993,12 +1554,7 @@ if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_flags2e & 4) 
 
 ```
 
-
-
-
 ### ours_name00 evidence
-
-
 
 ```cpp
 
@@ -2008,12 +1564,7 @@ animation->ours_name00 = model_AddToStringList(pModel, name);
 
 ```
 
-
-
-
 ### ours_keyCount38 evidence
-
-
 
 ```cpp
 
@@ -2035,12 +1586,7 @@ if (animation->ours_keyCount38) {
 
 ```
 
-
-
-
 ### ours_keyFrames34 evidence
-
-
 
 ```cpp
 
@@ -2054,12 +1600,7 @@ keys = animation->ours_keyFrames34;
 
 ```
 
-
-
-
 ### ours_dimensions08 evidence
-
-
 
 ```cpp
 
@@ -2073,12 +1614,7 @@ pStream->Read(&((ModelLoadView *)pModel)->ours_animationsf4[i].ours_dimensions08
 
 ```
 
-
-
-
 ### ours_min18 evidence
-
-
 
 ```cpp
 
@@ -2102,12 +1638,7 @@ if (VEC_MAGSQR(((ModelLoadView *)pModel)->ours_min18) > VEC_MAGSQR(((ModelLoadVi
 
 ```
 
-
-
-
 ### ours_max24 evidence
-
-
 
 ```cpp
 
@@ -2129,12 +1660,7 @@ if (VEC_MAGSQR(((ModelLoadView *)pModel)->m_MinBounds) > VEC_MAGSQR(((ModelLoadV
 
 ```
 
-
-
-
 ### ours_radius30 evidence
-
-
 
 ```cpp
 
@@ -2148,12 +1674,7 @@ animation->ours_radius30 = VEC_MAG(animation->m_MaxBounds);
 
 ```
 
-
-
-
 ### ours_min04 evidence
-
-
 
 ```cpp
 
@@ -2175,12 +1696,7 @@ animation->m_Dimensions.z = DMAX(-keys->ours_min04.z, keys->ours_max10.z);
 
 ```
 
-
-
-
 ### ours_max10 evidence
-
-
 
 ```cpp
 
@@ -2198,12 +1714,7 @@ animation->m_Dimensions.z = DMAX(-keys->m_MinBounds.z, keys->ours_max10.z);
 
 ```
 
-
-
-
 ### ours_childCount34 evidence
-
-
 
 ```cpp
 
@@ -2223,12 +1734,7 @@ for (i = 0; i < pModelNode->ours_childCount34; ++i) {
 
 ```
 
-
-
-
 ### ours_child_count34 evidence
-
-
 
 ```cpp
 
@@ -2262,12 +1768,7 @@ if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_cou
 
 ```
 
-
-
-
 ### ours_children30 evidence
-
-
 
 ```cpp
 
@@ -2313,12 +1814,7 @@ model_FillNodePointerArray(owner, (ModelNodeStorageView *)((char *)node->ours_ch
 
 ```
 
-
-
-
 ### ours_vertexIndex evidence
-
-
 
 ```cpp
 
@@ -2336,12 +1832,7 @@ WORD *indices = ((OursModelGeometryView *)pModel)->ours_facesa4[i].ours_vertexIn
 
 ```
 
-
-
-
 ### ours_vertexCount94 evidence
-
-
 
 ```cpp
 
@@ -2357,12 +1848,7 @@ for (i = pView->ours_relatedCount9c; i < pView->ours_vertexCount94; ++i) {
 
 ```
 
-
-
-
 ### ours_vertices98 evidence
-
-
 
 ```cpp
 
@@ -2392,12 +1878,7 @@ if (p->ours_vertices98) dfree(p->ours_vertices98);
 
 ```
 
-
-
-
 ### ours_triangleCounta0 evidence
-
-
 
 ```cpp
 
@@ -2423,12 +1904,7 @@ for (i = 0; i < pView->ours_triangleCounta0; ++i) {
 
 ```
 
-
-
-
 ### ours_facesa4 evidence
-
-
 
 ```cpp
 
@@ -2442,12 +1918,7 @@ WORD *indices = ((OursModelGeometryView *)pModel)->ours_facesa4[i].m_VertexIndic
 
 ```
 
-
-
-
 ### ours_faceUVsa8 evidence
-
-
 
 ```cpp
 
@@ -2459,12 +1930,7 @@ float *coords = pView->ours_faceUVsa8;
 
 ```
 
-
-
-
 ### ours_geometryMemory10 evidence
-
-
 
 ```cpp
 
@@ -2476,12 +1942,7 @@ g_ModelGeometryMemory -= p->ours_geometryMemory10;
 
 ```
 
-
-
-
 ### ours_animationMemory14 evidence
-
-
 
 ```cpp
 
@@ -2499,12 +1960,7 @@ g_ModelAnimationMemory -= p->ours_animationMemory14;
 
 ```
 
-
-
-
 ### ours_allocatedBytes10 evidence
-
-
 
 ```cpp
 
@@ -2518,12 +1974,7 @@ pOwner->ours_allocatedBytes10 += childBytes;
 
 ```
 
-
-
-
 ### ours_animation04 evidence
-
-
 
 ```cpp
 
@@ -2533,12 +1984,7 @@ size = pNode->ours_modelNode00->ours_word24 * pNode->ours_animation04->m_KeyCoun
 
 ```
 
-
-
-
 ### ours_modelNode00 evidence
-
-
 
 ```cpp
 
@@ -2548,12 +1994,7 @@ size = pNode->ours_modelNode00->ours_word24 * pNode->m_pAnimation->m_KeyCount * 
 
 ```
 
-
-
-
 ### ours_parent2c evidence
-
-
 
 ```cpp
 
@@ -2561,12 +2002,7 @@ pNode->ours_parent2c = pParent;
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -2580,16 +2016,9 @@ pNode->ours_parent2c = pParent;
 
     // OURS label for the cast spelling; no seed text.
 
-
-
 ```
 
-
-
-
 ### ours_animationsf4 evidence
-
-
 
 ```cpp
 
@@ -2617,12 +2046,7 @@ if (p->ours_animationsf4) dfree(p->ours_animationsf4);
 
 ```
 
-
-
-
 ### ours_animationCountf8 evidence
-
-
 
 ```cpp
 
@@ -2644,12 +2068,7 @@ for (i = 0; i < p->ours_animationCountf8; ++i)
 
 ```
 
-
-
-
 ### ours_all_nodes80 evidence
-
-
 
 ```cpp
 
@@ -2665,12 +2084,7 @@ owner->ours_all_nodes80 = dalloc(size);
 
 ```
 
-
-
-
 ### ours_all_node_count84 evidence
-
-
 
 ```cpp
 
@@ -2686,12 +2100,7 @@ size = owner->ours_all_node_count84 << 2;
 
 ```
 
-
-
-
 ### ours_flagged_nodes88 evidence
-
-
 
 ```cpp
 
@@ -2707,12 +2116,7 @@ owner->ours_flagged_nodes88 = dalloc(size);
 
 ```
 
-
-
-
 ### ours_flagged_count8c evidence
-
-
 
 ```cpp
 
@@ -2720,12 +2124,7 @@ owner->ours_flagged_count8c = model_CountFlaggedNodes(&owner->ours_root48, 1);
 
 ```
 
-
-
-
 ### ours_node_array3c evidence
-
-
 
 ```cpp
 
@@ -2741,12 +2140,7 @@ pOwner->ours_node_array3c = (ModelNodeStorageView **)dalloc(size);
 
 ```
 
-
-
-
 ### ours_root48 evidence
-
-
 
 ```cpp
 
@@ -2762,12 +2156,7 @@ model_FillFlaggedNodeArray(owner, &owner->ours_root48, &index);
 
 ```
 
-
-
-
 ### ours_matricesc8 evidence
-
-
 
 ```cpp
 
@@ -2779,12 +2168,7 @@ if (p->ours_matricesc8) dfree(p->ours_matricesc8);
 
 ```
 
-
-
-
 ### ours_commandsd0 evidence
-
-
 
 ```cpp
 
@@ -2792,12 +2176,7 @@ if (p->ours_matricesc8) dfree(p->ours_matricesc8);
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -2807,14 +2186,6 @@ if (p->ours_matricesc8) dfree(p->ours_matricesc8);
 
 ```
 
-
-
-
-
-
-### final workflow labels
-
-
 ### Initial evidence
 
 ```text
@@ -2822,23 +2193,13 @@ if (p->ours_matricesc8) dfree(p->ours_matricesc8);
         // array indices each read was an invented rendition of this loop.
 ```
 
-
 ## src/engine/core/lasm.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -2846,12 +2207,7 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -2861,12 +2217,7 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -2874,45 +2225,28 @@ Moved reconstruction history (verbatim):
 
 // state (the original declared them through headers; internal_Printf codegen depends on their position).
 
-
-
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
 // OURS: char command[112] is the largest size that fits the release frame (0xe4) beside token[100].
 
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The previous unit attribution was DE/Shared/lasm.cpp. Shogo identifies lasm.cpp, but the original Blood II directory remains uncertain.
+- Shogo Windows debug arithmetic handlers at 0x2b7ae, 0x2b88b, 0x2b8b4 and 0x2b8dd put the right operand at stack offset -4 and the left at -8. The original source array spelling is unknown.
 
 ## src/engine/models/model_views_lt1.h
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -2924,16 +2258,9 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -2941,12 +2268,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -2954,12 +2276,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### ours_flags2e evidence
-
-
 
 ```cpp
 
@@ -2971,12 +2288,7 @@ unsigned char ours_flags2e;
 
 ```
 
-
-
-
 ### ours_name00 evidence
-
-
 
 ```cpp
 
@@ -2988,12 +2300,7 @@ char *ours_name00;
 
 ```
 
-
-
-
 ### ours_keyCount38 evidence
-
-
 
 ```cpp
 
@@ -3001,12 +2308,7 @@ unsigned long ours_keyCount38;
 
 ```
 
-
-
-
 ### ours_keyFrames34 evidence
-
-
 
 ```cpp
 
@@ -3014,12 +2316,7 @@ ModelAnimKeyFrameView *ours_keyFrames34;
 
 ```
 
-
-
-
 ### ours_dimensions08 evidence
-
-
 
 ```cpp
 
@@ -3027,12 +2324,7 @@ DVector ours_dimensions08;
 
 ```
 
-
-
-
 ### ours_min18 evidence
-
-
 
 ```cpp
 
@@ -3041,14 +2333,9 @@ DVector ours_min18, ours_max24;
 DVector ours_min18, ours_max24;
 
 ```
-
-
-
 
 ### ours_max24 evidence
 
-
-
 ```cpp
 
 DVector m_MinBounds, ours_max24;
@@ -3056,14 +2343,9 @@ DVector m_MinBounds, ours_max24;
 DVector m_MinBounds, ours_max24;
 
 ```
-
-
-
 
 ### ours_radius30 evidence
 
-
-
 ```cpp
 
 float ours_radius30;
@@ -3072,12 +2354,7 @@ float ours_radius30;
 
 ```
 
-
-
-
 ### ours_min04 evidence
-
-
 
 ```cpp
 
@@ -3087,12 +2364,7 @@ DVector ours_min04, ours_max10; // OURS bound names; authentic twelve-byte vecto
 
 ```
 
-
-
-
 ### ours_max10 evidence
-
-
 
 ```cpp
 
@@ -3102,12 +2374,7 @@ DVector m_MinBounds, ours_max10; // OURS bound names; authentic twelve-byte vect
 
 ```
 
-
-
-
 ### ours_childCount34 evidence
-
-
 
 ```cpp
 
@@ -3117,12 +2384,7 @@ unsigned long ours_childCount34;
 
 ```
 
-
-
-
 ### ours_child_count34 evidence
-
-
 
 ```cpp
 
@@ -3136,12 +2398,7 @@ unsigned long ours_child_count34;
 
 ```
 
-
-
-
 ### ours_children30 evidence
-
-
 
 ```cpp
 
@@ -3159,12 +2416,7 @@ ModelAnimNodeView *ours_children30;
 
 ```
 
-
-
-
 ### ours_vertexIndex evidence
-
-
 
 ```cpp
 
@@ -3172,12 +2424,7 @@ WORD ours_vertexIndex[3];
 
 ```
 
-
-
-
 ### ours_vertexCount94 evidence
-
-
 
 ```cpp
 
@@ -3187,12 +2434,7 @@ unsigned long ours_vertexCount94;    // +0x94; drives ModelVertex allocation and
 
 ```
 
-
-
-
 ### ours_vertices98 evidence
-
-
 
 ```cpp
 
@@ -3202,12 +2444,7 @@ OursModelVertex28 *ours_vertices98;  // +0x98; 0x1c-byte records.
 
 ```
 
-
-
-
 ### ours_triangleCounta0 evidence
-
-
 
 ```cpp
 
@@ -3219,12 +2456,7 @@ unsigned long ours_triangleCounta0;
 
 ```
 
-
-
-
 ### ours_facesa4 evidence
-
-
 
 ```cpp
 
@@ -3232,12 +2464,7 @@ OursModelFace10 *ours_facesa4;       // +0xa4; 10 bytes per count entry.
 
 ```
 
-
-
-
 ### ours_faceUVsa8 evidence
-
-
 
 ```cpp
 
@@ -3245,12 +2472,7 @@ float *ours_faceUVsa8;               // +0xa8; 6 floats (24 bytes) per count ent
 
 ```
 
-
-
-
 ### ours_geometryMemory10 evidence
-
-
 
 ```cpp
 
@@ -3258,12 +2480,7 @@ unsigned long ours_geometryMemory10, ours_animationMemory14;
 
 ```
 
-
-
-
 ### ours_animationMemory14 evidence
-
-
 
 ```cpp
 
@@ -3271,12 +2488,7 @@ unsigned long m_GeometryMemory, ours_animationMemory14;
 
 ```
 
-
-
-
 ### ours_allocatedBytes10 evidence
-
-
 
 ```cpp
 
@@ -3286,12 +2498,7 @@ unsigned long ours_allocatedBytes10;
 
 ```
 
-
-
-
 ### ours_animation04 evidence
-
-
 
 ```cpp
 
@@ -3299,12 +2506,7 @@ struct ModelLoadAnimationView *ours_animation04;
 
 ```
 
-
-
-
 ### ours_modelNode00 evidence
-
-
 
 ```cpp
 
@@ -3312,12 +2514,7 @@ ModelNodeAnimationView *ours_modelNode00;
 
 ```
 
-
-
-
 ### ours_parent2c evidence
-
-
 
 ```cpp
 
@@ -3325,12 +2522,7 @@ AnimNodeAnimationView *ours_parent2c;
 
 ```
 
-
-
-
 ### ours_animationsf4 evidence
-
-
 
 ```cpp
 
@@ -3340,12 +2532,7 @@ unsigned char *ours_animationsf4;
 
 ```
 
-
-
-
 ### ours_animRecordsf4 evidence
-
-
 
 ```cpp
 
@@ -3353,12 +2540,7 @@ ModelAnimRecordView *ours_animRecordsf4;
 
 ```
 
-
-
-
 ### ours_animationCountf8 evidence
-
-
 
 ```cpp
 
@@ -3366,12 +2548,7 @@ unsigned long ours_animationCountf8;
 
 ```
 
-
-
-
 ### ours_animCountf8 evidence
-
-
 
 ```cpp
 
@@ -3379,12 +2556,7 @@ unsigned long ours_animCountf8;
 
 ```
 
-
-
-
 ### ours_all_nodes80 evidence
-
-
 
 ```cpp
 
@@ -3392,12 +2564,7 @@ void *ours_all_nodes80;
 
 ```
 
-
-
-
 ### ours_all_node_count84 evidence
-
-
 
 ```cpp
 
@@ -3405,12 +2572,7 @@ unsigned long ours_all_node_count84;
 
 ```
 
-
-
-
 ### ours_flagged_nodes88 evidence
-
-
 
 ```cpp
 
@@ -3418,12 +2580,7 @@ void *ours_flagged_nodes88;
 
 ```
 
-
-
-
 ### ours_flagged_count8c evidence
-
-
 
 ```cpp
 
@@ -3431,12 +2588,7 @@ unsigned long ours_flagged_count8c;
 
 ```
 
-
-
-
 ### ours_node_array3c evidence
-
-
 
 ```cpp
 
@@ -3444,12 +2596,7 @@ ModelNodeStorageView **ours_node_array3c;
 
 ```
 
-
-
-
 ### ours_root48 evidence
-
-
 
 ```cpp
 
@@ -3459,12 +2606,7 @@ ModelFlaggedNodeView ours_root48;
 
 ```
 
-
-
-
 ### ours_matricesc8 evidence
-
-
 
 ```cpp
 
@@ -3474,12 +2616,7 @@ float *ours_matricesc8;
 
 ```
 
-
-
-
 ### ours_commandStringd0 evidence
-
-
 
 ```cpp
 
@@ -3487,12 +2624,7 @@ char *ours_commandStringd0;
 
 ```
 
-
-
-
 ### ours_commandsd0 evidence
-
-
 
 ```cpp
 
@@ -3500,12 +2632,7 @@ char *ours_commandsd0;
 
 ```
 
-
-
-
 ### ours_lodStartDistb4 evidence
-
-
 
 ```cpp
 
@@ -3513,12 +2640,7 @@ float ours_lodStartDistb4;
 
 ```
 
-
-
-
 ### ours_lodStartb4 evidence
-
-
 
 ```cpp
 
@@ -3526,12 +2648,7 @@ float ours_lodStartb4, ours_lodIncrementb8, ours_lodMaxbc, ours_mipmapAddc0;
 
 ```
 
-
-
-
 ### ours_lodIncrementb8 evidence
-
-
 
 ```cpp
 
@@ -3541,12 +2658,7 @@ float ours_lodIncrementb8;
 
 ```
 
-
-
-
 ### ours_lodMaxDistbc evidence
-
-
 
 ```cpp
 
@@ -3554,12 +2666,7 @@ float ours_lodMaxDistbc;
 
 ```
 
-
-
-
 ### ours_lodMaxbc evidence
-
-
 
 ```cpp
 
@@ -3567,12 +2674,7 @@ float m_LODStartDistance, m_LODIncrement, ours_lodMaxbc, ours_mipmapAddc0;
 
 ```
 
-
-
-
 ### ours_mipmapDistAddc0 evidence
-
-
 
 ```cpp
 
@@ -3580,12 +2682,7 @@ float ours_mipmapDistAddc0;
 
 ```
 
-
-
-
 ### ours_mipmapAddc0 evidence
-
-
 
 ```cpp
 
@@ -3593,12 +2690,7 @@ float m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, ours_mipmapAddc0;
 
 ```
 
-
-
-
 ### ours_drawIndexedDistd8 evidence
-
-
 
 ```cpp
 
@@ -3606,12 +2698,7 @@ float ours_drawIndexedDistd8;
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -3619,30 +2706,15 @@ float ours_drawIndexedDistd8;
 
 // is not established by the recovered names; both images bind through manifest.
 
-
-
 ```
-
-
-
-
 
 ## src/engine/audio/SoundBuffer.cpp
 
-
 ### Initial evidence
-
-### Initial evidence
-
-
 
 Member spelling, where changed, is reconstructed from the uses recorded in renames.tsv.
 
-
-
 Moved reconstruction history (verbatim):
-
-
 
 ```text
 
@@ -3652,16 +2724,9 @@ Moved reconstruction history (verbatim):
 
 ```
 
-
-
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3681,49 +2746,25 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
             // OURS: statement order chosen by measured native match (permutation search);
 
-
             // the seed has no equivalent sequence.
 
-
-
-
     // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
-
-
-
 
             // OURS: statement order chosen by measured native match (permutation search);
 
-
             // the seed has no equivalent sequence.
-
-
-
 
     // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
 
-
-
-
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -3731,43 +2772,25 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
 // OURS: stand-in for the header-inline CSoundMgr::GetStreamingBufferSize(CStreamingSoundBuffer &) (Shogo Mac name:
 
-
 // a 256-byte member that calls CSoundBuffer::GetWaveFormat; CStreamingSoundBuffer::Init/Reload and CStreamingData::Init
-
 
 // call GetSoundMgr()->GetStreamingBufferSize). Client.exe expands it in Init 0x5e170 and Reload 0x5e4c0 (the same block
 
-
 // as CSoundStream::Init) with a separate return temporary (return 0 / return size), the manager fetched before the null
-
 
 // test. It is a static function here because CSoundMgr declares no member for it (a header declaration costs front-end
 
-
 // ids in every includer of soundmgr.h); the body is binary-guided.
-
-
-
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -3775,12 +2798,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -3788,22 +2806,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/serverde_impl.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3811,12 +2818,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -3826,16 +2828,9 @@ Moved history and original evidence annotations (verbatim):
 
 //   header's declaration count shifts S_Net.cpp's code, recon/engine/LOG.md).
 
-
-
 ```
 
-
-
-
 ### ours_commandsd0 evidence
-
-
 
 ```cpp
 
@@ -3845,22 +2840,11 @@ strncpy(pStr, pModel->ours_commandsd0, maxLen);
 
 ```
 
-
-
-
-
 ## src/engine/server/s_client.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3878,22 +2862,17 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The PVS request is 0x20 bytes. The inline constructor fills offsets 0x00–0x18 and VisitPVS uses offset 0x1c.
+- Client.exe 0x4718b assigns the local client's world in the load-world transition. The Server.dll copy omits the assignment.
+- The retail Server.dll console table begins at 0x47d24. ForceRemote, STracePackets, DelimitPackets, SCompressPackets, MeasurePackets, ConnTroubleCount and SendBandwidth use RVAs 0x4ee6c, 0x4ee1c, 0x47c24, 0x47c2c, 0x4ee20, 0x47c38 and 0x4ee30, respectively.
 
 ## src/drivers/audio/softsound/softsound.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3901,22 +2880,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The October 1998 debug driver used a DLink with prev before next. Retail uses the older May 1998 header with next before prev. The copied InitSoundInfo settings begin at offset +0x50.
 
 ## src/engine/audio/SoundData.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3924,22 +2896,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo debug Server.dll locates CSoundData::Init, Term, and the wave parser at 0x610a0, 0x61136, and 0x6114b. The byte counts and form IDs reuse the RIFF chunk header locals.
 
 ## src/engine/audio/SoundInstance.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -3989,12 +2954,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -4002,19 +2962,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
 // back-evolved against reconstructions/region-lead-3/sound-instance-named.asm.
-
-
-
 
 // Generated stream-bank initialization and all bodies remain subject to the unchanged gate.
 
@@ -4022,22 +2974,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/audio/SoundMgr.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4045,22 +2986,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/audio/musicdriver.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4068,22 +2998,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/audio/soundbuffer.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4105,22 +3024,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- CSoundBuffer is 0x74 bytes with a five-slot vtable at Client.exe VA 0x4800b0. The 0x80-byte CStreamingSoundBuffer uses the vtable at 0x4800d0.
 
 ## src/engine/audio/soundinstance.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4146,22 +3058,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe vtables are at VAs 0x480128 (base, 15 slots with pure virtuals at 4 and 6) and 0x480210 (local instance). The local inline constructor is emitted in SoundMgr.cpp at RVA 0x63690.
 
 ## src/engine/client/clientde_impl.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4175,22 +3080,18 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe 0x49c0-0xaf94 follows client_filemgr.cpp (cf_CopyFile ends at 0x49b7) and precedes clientde_impl_sys.cpp. ci_IntersectSegment and the ctik_ functions occur first, as in the AVP2 object.
+- The released headers supply the ClientDE, CommonLT and PhysicsLT member names. Shogo supplies LTClientDE, ClientCommonLT : SharedCommonLT, Eng_CPhysicsLT and names of engine callees. Error strings preserve original copy errors, including SPhysicsLT::SetObjectDims and ClientDE::OpenFile in ClientCommonLT::GetPointShade.
+- Shogo Mac 0x9247c-0x92490 constructs forward, up and right for listener orientation. At 0x92590 and 0x925b0 it passes the second column as the fourth argument.
+- Blood II diagnostic names also preserve CPhysicsLT::MovePushObjects in RotatePushObjects and ClientDE::GetServiceList in FreeServiceList.
 
 ## src/engine/client/clientde_impl_sys.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4200,12 +3101,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -4215,22 +3111,18 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe places the surface unit after clientde_impl.cpp and before ClientMgr.cpp, consistent with the Shogo initializer name. The original Blood II path remains inferred.
+- CisSurface is 0x28 bytes in Blood II. The fixed 16-bit surface interface lacks the later alpha field and callbacks. cis_Init first builds a 32-entry table for expanding 5-bit channels to 8 bits, then sets up the surface bank, mask lookup and text manager.
+- Palette-shift Client.exe RVAs by channel, right then left: red 0x8f8e4/0x8f6f8, green 0x8f788/0x8f8e0, blue 0x8f78c/0x8f780. RenderStruct slot offsets for GetBufferFormat, LockSurface and UnlockSurface are +0xa4, +0xb4 and +0xb8.
+- Jupiter winclientde_impl.cpp supports the helper order and file-local visibility. For the bitmap conversion pointer calculation, the line pointer declarations precede width and height, but the code initializes the dimensions first.
 
 ## src/engine/client/clientmgr_client_deps_lt1.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4254,12 +3146,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -4267,22 +3154,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/console/concommand.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4290,22 +3166,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x3e13-0x4607 lies before conparse.cpp. The client macro DE_CLIENT_COMPILE comes from Jupiter. Client.exe inlines cc_UpperStrcmp; Server.dll leaves a body out of line.
+- A leading # forces a console command. A leading $ toggles LASM and creates the LASM manager on demand (lasm_Create, Server.dll 0x12005). cc_SetConsoleVariable clears LASM mode, and only new variables reach the callbacks on that path. cc_FindCommand links only in Client.exe.
 
 ## src/engine/console/conparse.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4313,22 +3183,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x4608-0x47ba is between the console command unit and counter.cpp. Unlike later source, Blood II supports only ordinary quotes, with no percent escapes or parenthesized tokens.
 
 ## src/engine/console/console.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4344,12 +3207,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -4357,22 +3215,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Console.cpp is an inferred unit name. Later Jupiter and AVP2 console layouts differ from Blood II.
+- Shogo Mac glyph and border routines at 0x76e74, 0x76c64 and 0x76c74 share the channel masks inferred from Client.exe 0x15f10 and 0x16870.
 
 ## src/engine/core/CSBase.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4380,22 +3232,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x485f-0x5104 is between counter.cpp and the file manager. ReadFromMessageString calls the nonvirtual LMessageImpl::OLD_ReadString (Shogo Linux name, Server.dll 0x12a5b) instead of the virtual interface.
 
 ## src/engine/core/de_memory.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4403,12 +3248,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -4416,22 +3256,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- In Server.dll 2.1 the allocator lies between de_mainworld.cpp and dhashtable.cpp. The globals are g_MemoryUsage 0x4ece8, g_OldNewHandler 0x4ecec, g_nTotalFrees 0x4ecf0, g_pCleanupHandlers 0x4ecf4, g_nTotalAllocations 0x4ecf8, g_nAllocations 0x4ecfc and g_MemRefCount 0x4ed00. The global names follow later source.
+- dm_HeapCompact at Client.exe 0x1c520 and dm_AddCleanupHandler at 0x1c610 are absent from Server.dll 2.1. Later source calls the latter dm_AddMemoryFailureCallback.
 
 ## src/engine/core/dhashtable.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4439,22 +3273,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The unit lies between de_mainworld.cpp and DPlayDriver2.cpp. Blood II uses DLink, DDWORD and the released StdLith ObjectBank<HashElement> with block and cache sizes 32 and 64.
 
 ## src/engine/core/impl_common.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4462,12 +3289,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -4475,22 +3297,18 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0xea5c-0x110ec lies between Huffman.cpp and interlink.cpp; Client.exe 0x27d80-0x2c65f contains the same unit.
+- Jupiter donor files under runtime/shared/src are mathlt_impl.cpp for transforms, impl_common.cpp for file lists, animation index, string free and random, compress.cpp for packet formats, geomroutines.cpp for perpendicular vectors, and shared_iltcommon.cpp and shared_iltphysics.cpp for interface methods.
+- Shogo Linux -O0 stack layout supports declaration order in ic_SetupModelNodeTransform, ic_AlignRotation and ic_WriteYRotation. Client.exe ic_ReallyWriteCompressRotation leaves its first WriteType<DBYTE> out of line. The typed wrappers affect that cutoff.
+- Separate Shogo debug object locals appear at 0x24cdc, 0x24d3e, 0x24e70, 0x2504e and 0x251e3. SetupRot at 0x29430 uses El(row, col), GetRotation at 0x29780 uses operator[], and Apply at 0x29a20 uses the flat El overload.
 
 ## src/engine/core/impl_common.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4504,12 +3322,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -4565,26 +3378,13 @@ Moved history and original evidence annotations (verbatim):
 
 //   at the same sizes. Parameter names: ours.
 
-
-
 ```
-
-
-
-
 
 ## src/engine/core/lttimer.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4592,22 +3392,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll places LTTimer between LocalDriver.cpp and model_load.cpp. Its milliseconds-to-seconds scale is the float at Server.dll 0x42574.
 
 ## src/engine/core/stringmgr.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4615,22 +3408,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo 2.2 server debug routines at 0x626e0-0x62c00 follow the same order. They show str_FormatString using LoadString and FormatMessage, a 5000-byte buffer and a 3*n+1 estimate, as well as _tcsinc/_tcscmp/_tcsicmp wrappers that call the MBCS routines.
+- Blood II checks for null in CreateString, CreateStringAnsi, CopyString, Compare and GetStringBytes where Shogo debug asserts. str_GetString and str_GetNumStringCharacters are not linked in 2.1. g_bDebugStrings at Server.dll 0x4eea0 is named in Jupiter.
 
 ## src/engine/effects/sprite_lt1.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4638,22 +3425,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The Blood II sprite layout is used by Client.exe 0x63c00-0x63ca0.
 
 ## src/engine/filesystem/client_filemgr_lt1.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4661,12 +3441,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -4674,22 +3449,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/filesystem/de_file.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4697,22 +3461,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The directory C:\proj\DE\win\ comes from Shogo 2.2 debug paths. It is an inferred location for this Blood II header. Server.dll df_GetFileInfo at 0x5304 and df_FindNext at 0x5538 establish the 0x110-byte DFindInfo_t layout.
 
 ## src/engine/filesystem/streamsim.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4722,22 +3479,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/input/input_lt1.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4745,22 +3491,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The former header also credited Jupiter runtime/server/src/server_consolestate.h. This is a private DirectInput include view; the SDK declarations are included by reference.
 
 ## src/engine/modules/bindmgr.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4768,22 +3507,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Jupiter's legacy copy at runtime/kernel/toport/src/bindmgr.h supports the BIND_* names and values. Server.dll 0x13ab returns 0 when LoadLibrary fails and -1 on success. Its output is a pointer and its signature lacks the later temporary-file flag.
 
 ## src/engine/modules/classbind.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4791,22 +3523,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo 2.2 debug Server.dll functions at 0x5d80-0x5f17 sit between bindmgr.cpp and ClassMgr.cpp, as the Jupiter classbind.cpp name predicts. The 0x14-byte module record has two leading words that these functions do not use. Shogo calls an empty load hook at 0x5ede, comparable to Blood II Server.dll 0x1a356.
 
 ## src/engine/modules/shellbind.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4818,22 +3543,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The unit sits between ServerMgr.cpp and slmessagehelper.cpp in the linked image, supporting the shellbind.cpp name. AVP2-Reconstructed uses sb_LoadShellModule and sb_GetModule where Blood II has sb_LoadModule and sb_GetBindModule.
+- The Server.dll caller recognizes SB_* results 0, 1 and 2, with -1 meaning success.
 
 ## src/engine/networking/Huffman.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4841,12 +3560,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -4864,16 +3578,9 @@ Moved history and original evidence annotations (verbatim):
 
 // are strict.
 
-
-
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -4883,12 +3590,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -4904,26 +3606,17 @@ Moved history and original evidence annotations (verbatim):
 
 //   position below (directly before its user Save) is OURS, measured (see the definition).
 
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0xe3a7-0xea5c lies between FullIntersectLine.cpp and impl_common.cpp. Client.exe includes Huffman::Decode at 0x27920. Shogo Linux also names HNode::GetIndex, HNode::TracePath and ShowBytes, which have no Blood II 2.1 copies.
 
 ## src/engine/networking/Huffman.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4931,22 +3624,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0xe3a7-0xea5c establishes the layouts. HNode and HBNode are 0x10 bytes, HRep is eight bytes with bit count at +6 and Huffman is 0x814 bytes including 256 code entries and its node array. Shogo debug assertions also name pMain and cur. Blood II Begin and FeedData return zero; their declarations use DRESULT.
 
 ## src/engine/networking/LocalDriver.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4956,12 +3642,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -4969,22 +3650,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x13048-0x1375f and Client.exe 0x35570-0x35dcb. Shogo's debug assertions name m_PacketHead, m_nBytesAlloced, m_AllocedLen, m_Data, pDelete and len at lines 87, 93, 286 and 287. The remaining fields follow AVP2-Reconstructed.
+- Both retail images have a frame pointer throughout the unit but optimize the CMoArray::GetArray header template. The optimization pragma spelling is reconstructed.
 
 ## src/engine/networking/PacketCompress.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -4992,12 +3667,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -5005,22 +3675,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x1b201-0x1b321 lies between Packet.cpp and the world-info parser.
 
 ## src/engine/networking/PacketCompress.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5028,22 +3691,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo 2.2 debug records C:\proj\DE\Shared\PacketCompress.cpp. Its Linux sibling emits IsMeasuring as a weak inline. The eight-byte PacketMeasure layout and the return types come from Server.dll 0x1b201-0x1b2ac.
 
 ## src/engine/networking/lmessagehelper.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5053,22 +3709,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll SLMessageHelper vtable 0x42bf0 contains 0x28aa8, 0x28b38, 0x28b6d and 0x28bd2 in order. Shogo Linux names ReadObjectFL, WriteObject, WriteHStringArgList and GetWorld and gives their parameter types.
 
 ## src/engine/networking/netmgr.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5076,22 +3725,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/networking/ratetracker.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5099,22 +3737,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll places this unit between parse_world_info.cpp and s_client.cpp. RateTracker::Init(float) is absent from the linked server. The AVP2-Reconstructed bodies agree with Jupiter.
 
 ## src/engine/objects/dobject_lt1.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5180,12 +3811,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -5193,22 +3819,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/objects/game_serialize.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5218,22 +3833,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/objects/objectmgr.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5241,12 +3845,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -5254,22 +3853,17 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The retail Client.exe float at VA 0x47fc80 is the default radius, 1.0.
+- Shogo ELF corroborates the nested DMAX in ModelGetRadius and the particle lifecycle: PSInit initializes bounds, resources, colors and the particle sentinel. PSTerm frees the bank entries before tying off the sentinel.
+- The visit-code globals are at Client.exe VA 0x4890d8 and Server.dll VA 0x10049098.
 
 ## src/engine/physics/MoveObject.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5279,22 +3873,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo debug line 423 and Mac 0x6b20c witness the assertion in DoSolidWMCollision. Shogo Mac 0x6b464 and 0x6b46c witness the separate successful returns, also present in Jupiter.
 
 ## src/engine/physics/motion.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5308,12 +3895,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -5321,22 +3903,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/physics/moveobject.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5348,12 +3919,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -5363,26 +3929,13 @@ Moved history and original evidence annotations (verbatim):
 
 	// MoveObject (0x1641c, 0x1642c).
 
-
-
 ```
-
-
-
-
 
 ## src/engine/platform/win32/counter.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5390,22 +3943,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x47bb-0x485e appears between the console code and CSBase. Its first function is the constructor. The client unit starts with cnt_NumTicksPerSecond at 0x17cb0. Blood II lacks the later g_CountDiv, CountDivSetter and CountPercent.
 
 ## src/engine/platform/win32/dsys_interface.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5413,22 +3959,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server startup obtains the object module and server shell from object.lto; sres.dll is the resource module. The leech-bank pair at Server.dll 0x1a2f4/0x1a30a is absent in Shogo Linux. Server.dll folds dsi_OnReturnError with df_Term at 0x25cdb.
+- Client.exe 0x21490-0x22519 sits between dstream.cpp and dtxmgr.cpp. The client calls r_TermRender(mgr, 1) and r_InitRender(mgr, mode); dsi_ClientSleep passes through zero milliseconds, and dsi_DoErrorMessage checks the renderer's initialized state.
 
 ## src/engine/platform/win32/dsys_interface.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5436,22 +3976,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The original header may have sat beside C:\proj\DE\win\dsys_interface.cpp. Client.exe ClientGlob is at VA 0x48eda0. The accessed offsets include main HWND +0x44, instance +0x48, caption +0x50, break-on-error +0x5c, active +0x60, renderer shutdown +0x70, key arrays +0x274/+0x404/+0x594, key count +0x724, console +0x728, input enabled +0x72c and exit text +0x730. Intervening fields follow Jupiter.
 
 ## src/engine/rendering/interface_helpers.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5459,12 +3992,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -5472,12 +4000,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -5485,32 +4008,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
 	// OURS (sonnet-missing): statement form measured against Client.exe 0x2fda0 (VC5 SP3 /O2, 100 B byte-identical in a
 
-
 	// scratch compile); the AVP2 ternary form compiles to 112 B and does not match.
 
-
-
-
 ```
-
-
-
-
-
-
-### final workflow labels
-
 
 ### Initial evidence
 
@@ -5519,19 +4025,16 @@ Moved history and original evidence annotations (verbatim):
 // RECONSTRUCTION CANDIDATE -- sibling-source-guided interface helper TU.
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- The AVP2 source hash is b52d3be8a1a0612fcb86d09bde617c775f9e0785367467b50a74400ee9f3b2d9. AVP2 source locations run 0x442130-0x443c60. The out-of-line Pixel32 cis_DrawWarp_T instances and bottom WarpPolyClip follow cis_DrawWarpSolidColor there at 0x443080-0x443c60.
+- The donor's clip helpers are at AVP2 LITHTECH 0x442a00 (RCRightWarpClip), 0x442a60 (RCTopWarpClip) and 0x443300 (bottom WarpPolyClip). The LT1 helper header uses C++ layout views in place of Jupiter assembly.
 
 ## src/engine/rendering/load_pcx.h
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5539,22 +4042,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The PCX rectangle fields span +0x04?+0x0b, plane count is at +0x41 and bytes per line at +0x42. The loaded bitmap allocates 0x30f plus width times height bytes, including the 768-byte palette.
 
 ## src/engine/rendering/text_mgr.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5562,22 +4058,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe 0x67090-0x67b72. Its position between the vis/PVS code and timemgr.cpp supports assigning it to text_mgr.cpp. cis_Init calls tmgr_Init at 0x670d0.
+- The surface format comes from RenderStruct::GetBufferFormat (+0xa4). Blood II uses 16-bit 5-6-5 or 5-5-5 colours and lacks the later font spacing methods.
 
 ## src/engine/server/ClassMgr.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5585,22 +4075,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/ClassMgr.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5608,22 +4087,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The Shogo debug assertions `!pInfo->m_hServerResourceModule` and `m_ClassMgr.m_pServerShell` give the two member spellings. Blood II Server.dll ClassMgr.cpp 0x15c1–0x19e9 zeros 0x34 bytes for CClassMgr and allocates 0x3c bytes per CClassData.
+- Jupiter uses a CGLLNode base in the first eight bytes of CClassData. Those bytes still have an unknown role in Blood II.
 
 ## src/engine/server/S_Net.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5631,22 +4104,16 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo debug ToModel at 0x225d0 is called at 0x48b66, 0x49068, and 0x490d2. The related type checks follow debug 0x1fac0, 0x41aa0, 0x41920, and 0x41960.
+- Shogo debug 0x49276 and 0x49285 use DWORD indices in packet grouping. Debug 0x4a535 compares the current and previous command buffers with separate loop indices.
 
 ## src/engine/server/S_Object.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5658,22 +4125,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/ServerMgr.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5681,22 +4137,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/s_Object.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5708,12 +4153,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -5721,22 +4161,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/server_extradata.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5744,22 +4173,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/server_interface.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -5767,22 +4185,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/server/servermgr_lt1.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -6324,36 +4731,19 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### history paragraphs
-
-
 
 ```text
 
-
-
-
 // SLMessageHelper (Shogo Linux name): 8 bytes, out-of-line constructor 0x28a96 {vtable 0x42bf0,
-
 
 // CServerMgr*}; no virtual destructor (Term: plain delete). The full declaration (LMessageHelper base,
 
-
 // the 4 virtuals) is lmessagehelper.h, included by slmessagehelper.cpp only: this TU-context-neutral
-
 
 // stand-in keeps the declaration count S_Net.cpp was matched with (recon/engine/LOG.md).
 
-
-
-
                           // serverde_impl si_AnyPointsOn* / S_Net / s_client declaration-count windows
-
-
-
 
 // worker's reconstruction (recon/engine/DE/Shared), hs_* API
 
@@ -6389,12 +4779,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -6406,76 +4791,43 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
 // RECONSTRUCTED HEADER -- Blood II reconstruction project, seed pass "managers"; NOT original
 
-
 // Monolith source. Staging only (build/seedpass/managers); adoption into recon/engine is the Server.dll
-
 
 // reconstructed decision. Compiled into every staging TU, so every  offset below is re-proven by
 
-
 // each build (scripts/seed_mgr_build.py) -- a wrong offset breaks an EXACT match.
-
-
-
 
 //   (fn)  offset/size used by the reconstructed (EXACT_MATCH) function fn, compiled from this
 
-
 //                header with the Blood II toolchain (Server.dll /O1 and Client.exe /O2)
-
-
-
 
 // TU-context note: every typedef here shifts the symbol context of all TUs including this header (one
 
-
 // check = 3 units); the set is chosen so S_Net.cpp keeps the context its reconstructed functions need
-
 
 // (Server OnSoundUpdatePacket: a window of 8 mod 16; Client CMoArray<BYTE>::Insert: a ~256-wide window) after
 
-
 // the s_client.cpp and serverde_impl.cpp additions (recon/engine/LOG.md 2026-10).
-
-
-
 
 // OURS: TU-context guard. Two member-function declarations that the earlier draft carried here (as a
 
-
 // stand-in for the world stream at MainWorld+0x9c); serverde_impl.cpp (si_AnyPointsOn*) and
-
 
 // game_serialize.cpp (sm_RestoreNextObject) only match with them in the declaration count, NetMgr.cpp
 
-
 // (CheckUnguaranteedInternal, Server) and s_client.cpp (sm_ProcessNagledPackets, sm_UpdateClientInWorld,
-
 
 // Client) only without them.
 
-
-
-
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -6483,13 +4835,9 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### Additional member evidence
 
 m_DemoFramesRemaining receives DEMOREC_FRAME counts through sm_UpdateDemoPlayback and is decremented once per simulation frame. m_TestRadiusSqr is the squared-distance comparison bound; ordinary objects intentionally omit the padding added to m_Radius. The unrelated WorldBsp DDWORD m_Unk_64 remains opaque.
-
 
 ### Additional member evidence
 
@@ -6497,16 +4845,9 @@ m_DemoFramesRemaining receives DEMOREC_FRAME counts through sm_UpdateDemoPlaybac
 
 ## src/engine/server/slmessagehelper.cpp
 
-
-### Initial evidence
-
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -6516,22 +4857,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/world/de_world_lt1.h
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -6539,22 +4869,11 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/world/parse_world_info.cpp
-
-
-### Initial evidence
 
 ### comment audit
 
-
-
 Moved history and original evidence annotations (verbatim):
-
-
 
 ```text
 
@@ -6562,18 +4881,9 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/client/setupobject.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6581,12 +4891,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -6596,12 +4901,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -6609,18 +4909,15 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo Mac symbol and translation-unit evidence, AVP2-Reconstructed setupobject.cpp, and retail code adjacency support the unit attribution. The original directory is unknown. The native table and call graph establish the callbacks' roles; the labels follow AVP2.
+- Blood II's world-model setup omits the dimensions work in the AVP2 equivalent. AVP2 loads models through a loader thread. Blood II 2.1 loads them synchronously.
+- The model-list sentinel is at CClientMgr +0xa34. The Model Nexus head is at +0x34. Shogo Mac cm_LoadModelData has separate Nexus create and add boundaries. Blood II guards the definition, user data and link separately.
 
 ## src/engine/client/shellnet.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6708,16 +5005,9 @@ Moved history and original evidence annotations (verbatim):
 
 // Ours: the edits, the comments, names marked OURS.
 
-
-
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -6725,18 +5015,13 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The fog table header split is inferred. Shogo Mac emits the sampler at 0xab358 immediately after RelightWorldPoints at 0xab28c.
 
 ## src/engine/core/quat_lt1.h
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6744,12 +5029,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -6757,18 +5037,14 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe inlines quat_Slerp, quat_ConvertFromMatrix and quat_GetVectors and keeps quat_ConvertToMatrix at 0x44ca0. Server.dll emits the bodies after the first caller: quat_GetVectors at 0xeb82 after 0xeb65 and quat_Slerp at 0xf939 after 0xf91a. This supports an inline header.
+- Shogo Linux also has DRotation/DMatrix overloads, quat_Identity and quat_ConvertToMatrixTransposed. Identical bodies do not distinguish overloads in Blood II. Shogo debug C:\proj\DE\Common\Matrix.h line 330 may refer to this header. Original Qnxt storage is uncertain; Server.dll .data has one copy at 0x487b0.
 
 ## src/engine/effects/linesystem.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6776,12 +5052,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -6799,18 +5070,14 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo Mac reports DemoMgr.cpp or setupobject.cpp as the owning unit with low confidence. Later source groups the routines in linesystem.cpp.
+- Client.exe uses the DObject prefix through +0x128, the bank at +0x128, the change flag at +0x12c, the head at +0x130, endpoints at +0x174 and +0x180, center at +0x18c and radius at +0x198. It allocates 0x19c-byte systems and 0x44-byte lines.
 
 ## src/engine/effects/polygrid.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6818,18 +5085,9 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
-
 ## src/engine/models/model_ops.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -6837,12 +5095,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -6850,12 +5103,7 @@ Moved history and original evidence annotations (verbatim):
 
 ```
 
-
-
-
 ### ours_node_scale evidence
-
-
 
 ```cpp
 
@@ -6883,12 +5131,7 @@ nodeB->ours_node_scale.x, 0.0f, 0.0f, nodeB->ours_node_translation.x,
 
 ```
 
-
-
-
 ### ours_node_translation evidence
-
-
 
 ```cpp
 
@@ -6916,12 +5159,7 @@ nodeB->m_Scale.x, 0.0f, 0.0f, nodeB->ours_node_translation.x,
 
 ```
 
-
-
-
 ### ours_translation evidence
-
-
 
 ```cpp
 
@@ -6941,12 +5179,7 @@ ours_local_matrix.m[2][3] = pKey1->ours_translation[2] +
 
 ```
 
-
-
-
 ### ours_quaternion evidence
-
-
 
 ```cpp
 
@@ -6958,12 +5191,7 @@ pKey2->ours_quaternion,
 
 ```
 
-
-
-
 ### ours_rotation evidence
-
-
 
 ```cpp
 
@@ -6973,12 +5201,7 @@ quat_Slerp(quat, pKey1->ours_rotation, pKey2->ours_rotation, g_CreateTransformPe
 
 ```
 
-
-
-
 ### ours_position evidence
-
-
 
 ```cpp
 
@@ -6998,12 +5221,7 @@ local.m[2][3] = pKey1->ours_position[2] +
 
 ```
 
-
-
-
 ### ours_children evidence
-
-
 
 ```cpp
 
@@ -7017,12 +5235,7 @@ ours_AnimKeyFrame1c *ours_keyframes; AnimNode_t *ours_parent2c, *ours_children;
 
 ```
 
-
-
-
 ### ours_model_node evidence
-
-
 
 ```cpp
 
@@ -7034,12 +5247,7 @@ if (ours_node_a->ours_model_node->ours_HasFlag(4))
 
 ```
 
-
-
-
 ### ours_keyframes evidence
-
-
 
 ```cpp
 
@@ -7051,12 +5259,7 @@ pKey2 = ours_node_b->ours_keyframes + g_iCreateTransformKeys[1];
 
 ```
 
-
-
-
 ### ours_frames28 evidence
-
-
 
 ```cpp
 
@@ -7070,12 +5273,7 @@ pKey2 = nodeB->ours_frames28 + g_iCreateTransformKeys[1];
 
 ```
 
-
-
-
 ### ours_flags_2e evidence
-
-
 
 ```cpp
 
@@ -7085,12 +5283,7 @@ unsigned char ours_HasFlag(unsigned char flag) const { return ours_flags_2e & fl
 
 ```
 
-
-
-
 ### ours_flags2e evidence
-
-
 
 ```cpp
 
@@ -7102,12 +5295,7 @@ if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e &
 
 ```
 
-
-
-
 ### ours_child_count_34 evidence
-
-
 
 ```cpp
 
@@ -7117,12 +5305,7 @@ ours_child_index < ours_node_a->m_pModelNode->ours_child_count_34;
 
 ```
 
-
-
-
 ### ours_name00 evidence
-
-
 
 ```cpp
 
@@ -7130,12 +5313,7 @@ if (stricmp(pModelView->ours_animRecordsf4[i].ours_name00, pName) == 0)
 
 ```
 
-
-
-
 ### ours_animation04 evidence
-
-
 
 ```cpp
 
@@ -7143,12 +5321,7 @@ ours_ModelNode38 *m_pModelNode; void *ours_animation04, *ours_vertexData08;
 
 ```
 
-
-
-
 ### ours_modelNode00 evidence
-
-
 
 ```cpp
 
@@ -7160,12 +5333,7 @@ if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->m_Flags & 4) &
 
 ```
 
-
-
-
 ### ours_parent2c evidence
-
-
 
 ```cpp
 
@@ -7179,12 +5347,7 @@ nodeB = nodeB->ours_parent2c;
 
 ```
 
-
-
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -7196,20 +5359,13 @@ nodeB = nodeB->ours_parent2c;
 
 // -4), where commandPos lives in the dead pModel parameter slot.
 
-
-
 // Private ordinary-source fragment for Client.exe 0x37940 / Server.dll 0x14baf.
 
 // Include the lead-owned common model-layout header before this fragment. Its
 
 ```
 
-
-
-
 ### ours_animRecordsf4 evidence
-
-
 
 ```cpp
 
@@ -7219,12 +5375,7 @@ return (ModelAnim_t *)&pModelView->ours_animRecordsf4[i];
 
 ```
 
-
-
-
 ### ours_animCountf8 evidence
-
-
 
 ```cpp
 
@@ -7232,12 +5383,7 @@ for (i = 0; i < pModelView->ours_animCountf8; ++i) {
 
 ```
 
-
-
-
 ### ours_commandStringd0 evidence
-
-
 
 ```cpp
 
@@ -7247,12 +5393,7 @@ commandPos = pView->ours_commandStringd0;
 
 ```
 
-
-
-
 ### ours_lodStartDistb4 evidence
-
-
 
 ```cpp
 
@@ -7260,12 +5401,7 @@ pView->ours_lodStartDistb4 = (float)atof(args[1]);
 
 ```
 
-
-
-
 ### ours_lodIncrementb8 evidence
-
-
 
 ```cpp
 
@@ -7273,12 +5409,7 @@ pView->ours_lodIncrementb8 = (float)atof(args[1]);
 
 ```
 
-
-
-
 ### ours_lodMaxDistbc evidence
-
-
 
 ```cpp
 
@@ -7286,12 +5417,7 @@ pView->ours_lodMaxDistbc = (float)atof(args[1]);
 
 ```
 
-
-
-
 ### ours_mipmapDistAddc0 evidence
-
-
 
 ```cpp
 
@@ -7299,21 +5425,13 @@ pView->ours_mipmapDistAddc0 = (float)atof(args[1]);
 
 ```
 
-
-
-
 ### ours_drawIndexedDistd8 evidence
-
-
 
 ```cpp
 
 pView->ours_drawIndexedDistd8 = (float)atof(args[1]);
 
 ```
-
-
-
 
 ### Function identity left unchanged
 
@@ -7326,7 +5444,6 @@ Proposal only: `ours_HasFlag` → `HasFlag`. Returns flags & supplied flag.
 ### Function identity left unchanged
 
 Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
-
 
 ### Function identity left unchanged
 
@@ -7342,12 +5459,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ## src/engine/networking/Packet.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7355,12 +5467,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -7368,18 +5475,14 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Server.dll 0x1af58-0x1b1fe sits between objectmgr.cpp and PacketCompress.cpp. Shogo Packet.cpp assertions name the free packet list and count (line 36) and test the cursor against capacity (lines 113 and 146).
+- The constructor and pool pass 0x400 as both size arguments (constructor at Server.dll 0x1a156). AVP2 uses 1100. WriteRaw follows StdLith's Push, Append and Insert path.
 
 ## src/engine/objects/de_objects.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7389,12 +5492,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
 ### header review
-
-
 
 ```text
 
@@ -7402,12 +5500,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -7415,18 +5508,9 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
-
 ## src/engine/objects/de_objects_lt1.h
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7434,12 +5518,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -7449,18 +5528,9 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
-
 ## src/engine/objects/leech.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7468,97 +5538,57 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
-
 ## src/engine/objects/nexus.h
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
 // nexus.h -- the LT1 nexus: leeches attached to an engine object are told about its events.
 
-
 //
-
 
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
 
-
 // Location: the Shogo 2.2 beta debug server.dll asserts in "\Proj\De\Shared\nexus.h" (nexus_Term, line 0x78); the engine
-
 
 //   source directory DE\Shared is where nexus.cpp / leech.cpp live.
 
-
 // Evidence for the inline set (the -Od debug build keeps inlines out of line, so they show as functions):
-
 
 //   nexus_Init  debug 0x30c20, called by model_Construct with (p+0x34, p): dl_TieOff((DLink*)&pNexus->m_LeechHead);
 
-
 //               pNexus->m_pData = pData; return 0.
-
 
 //   nexus_Term  debug 0x30c50, called by model_Destroy with (p+0x34): nexus_SendMessage(pNexus, 0, 0); assert that the
 
-
 //               list is empty again (string "pNexus->m_LeechHead.m_pNext == (DLink*)&pNexus->m_LeechHead"); return 0.
-
 
 //   Release: both expand inline in model_Construct / model_Destroy (Client.exe 0x37190 / 0x37220, Server.dll 0x145a5 /
 
-
 //   0x1462f); nexus_SendMessage is the only out-of-line function (nexus.cpp: Client 0x41850, Server 0x1a318).
-
 
 //   The Nexus structure is the released basetypes_de.h one (CheapDLink head + user data, "set in nexus_Init").
 
-
 //   Jupiter / Shogo Linux / Shogo Mac nexus.h are the later class form (singly linked leeches) and are not copied.
-
 
 // Ours: the Leech / LeechDef types, the leech bank, the g_BaseLeechDef extern and the Client leech inlines
 
-
 //   nexus_CreateLeech / nexus_AddLeech live in leech_lt1.h, not here. Measured (candidates/sonnet-nexus/REPORT.txt), in
-
 
 //   model_construct.cpp: the struct_bank.h part (+80 front-end ids) loses Server quat_ConvertToMatrixTransposed, the
 
-
 //   g_BaseLeechDef extern loses Client model_GenerateGeometry, and the Leech types (+20) move Client
-
 
 //   model_GetNodeTransform's front-end key comparisons out of the native window; this part alone (Init, Term) is
 
-
 //   strict-neutral in both images.
-
-
-
 
 ```
 
-
-
-
-
 ## src/engine/platform/win32/timemgr.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7566,18 +5596,13 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Blood II's static initializer stores timeGetTime() in a four-byte base. The g_TimeBase, TimeInit and _g_TimeInit names come from later source.
 
 ## src/engine/rendering/palette_mgr.cpp
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7585,12 +5610,7 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
 ### final comment history
-
-
 
 ```text
 
@@ -7598,18 +5618,13 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Renderer and DTX consumers use DEPalette_t for the shared layout; its original tag is unknown. The last palette function at Client.exe 0x43010 precedes the world-info parser. Evidence came from Client.exe SHA-256 EDF7442F26DCBEF72C3B69B4560D0FA41D6C9DAFA45E603FB12BD32FE6EB2DD7.
 
 ## src/engine/rendering/render.h
 
-
-### Initial evidence
-
 ### history paragraphs
-
-
 
 ```text
 
@@ -7617,18 +5632,9 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
-
-
-
-
 ## src/engine/server/s_record.cpp
 
-
-### Initial evidence
-
 ### final comment history
-
-
 
 ```text
 
@@ -7636,39 +5642,28 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Shogo 2.2 debug has the same server demo code after S_Object.cpp's inline functions, including an sm_StartDemoRecord absent from Blood II 2.1. The retail Server.dll unit spans 0x1f995–0x1feeb.
+- Shogo debug shares an eight-byte packet record with a word at offset zero and a packet reference at +4. Blood II playback starts with an empty CPacketRef for packet records.
 
 ## src/drivers/music/ima/JukeBox.h
 
-
-### Initial evidence
-
 ### remaining compiler history
-
-
 
 ```text
 
 		// Residue: instruction scheduling inside the inlined CMoArray ctor (LOG_ima.md).
 
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The debug assertion paths and line numbers for AddPlayList, RemovePlayList, and GetPlayList are at 0x2960 (117), 0x2ae0 (138), and 0x2b70 (155). Retail replaces the debug CString with a 256-byte array. Blood II 1.0 uses the older DLink field order.
 
 ## src/engine/world/FullIntersectLine.cpp
 
-
-### Initial evidence
-
 ### remaining compiler history
-
-
 
 ```text
 
@@ -7678,16 +5673,9 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //   testMag -0x1c).
 
-
-
 ```
 
-
-
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -7701,47 +5689,27 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //   i_IntersectSegment too.
 
-
-
 ```
-
-
-
-
 
 ## src/engine/client/cobject_wave.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // Names are hypotheses except where independently shared with the private sprite candidate.
 
-
 // Verified: Client.exe strict exact at RVA 0x1bf0 in a private full-module build.
-
-
-
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- UpdateAnimations is near client manager helpers but outside the main ClientMgr unit. AVP2 cobject.cpp and the Miles header mss.h were used as source and type references.
 
 ## src/engine/client/demo/DemoMgr.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -7749,134 +5717,78 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 // OURS candidate: DemoMgr::StartPlayback, guided by AVP2-Reconstructed CDemoMgr::PlayDemo.
 
-
-
-
 ```
-
-
-
-
 
 ## src/engine/core/geomroutines_includes.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // Candidate include-context hypothesis for the source-absent LT1 geometry TU.
 
-
-
-
 ```
-
-
-
-
 
 ## src/engine/effects/effects.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // Native se_CreateData Client0x22af0 is reconstructed below; strict status requires the gate.
 
-
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The callback table spans Client.exe VA 0x487710-0x487740. AVP2 calls the initialization and teardown routines se_AddSurfaceEffects and se_RemoveSurfaceEffects. InitPan has external linkage here; its original linkage is unknown. The callback pointer list is at CClientMgr +0xd28.
 
 ## src/engine/filesystem/client_filemgr.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // OURS: the LT1 bodies are our reconstructions; offsets and control flow are recorded in the wave-5 report.
 
-
 // Verified: private Client.exe strict build; only exact entries listed in the ten-function manifest count.
-
-
-
 
 // Seeds: AVP2-Reconstructed/Jupiter used as structural evidence; source licence is unclear, so any
 
-
 // integrated seed-backed material must remain in copy-range seed.json/edits.json form.
-
-
-
 
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- The 0x1c-byte file-transfer init record has callbacks at +0x00 through +0x10, the manager at +0x14 and the connection at +0x18. Callback field names after m_NewFile follow siblings.
+- Client.exe 0x4060 constructs its object banks with cache size 32. Reinitializing each bank calls sb_Term2 with bCheckObjects set, then sb_Init2.
 
 ## src/engine/networking/ftclient.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // 2026-10-14 (evidence, docs/vc5_phase_model.md section 4): ftc_ProcessPacket reads and writes through the LT1
 
-
 //   typed wrappers; native calls ReadType<WORD>, ReadType<DWORD> and WriteType<WORD> out of line at every site
-
 
 //   (the VC5 per-caller inline budget signature of wrapper calls). Its packet-ID test guards a block instead of
 
-
 //   returning: native sends that path to the shared CPacketRef destructor test (0x23489, keeping the entry
-
 
 //   xor edi,edi alive), which a return statement would fold past.
 
-
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Client.exe 0x232c0-0x23730 sits after ErrorLog and before FTServ. The 0x28-byte object stores the current file at +0, the ID at +4, seven init words at +8 and user data at +0x24; the pointer is at VA 0x490308.
 
 ## src/drivers/audio/softsound/softsound.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -7886,30 +5798,17 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //                   recon/drivers/manifest.json). The four globals and their constructor arguments
 
-
-
 ```
-
-
-
-
 
 ## src/drivers/audio/softsound/sound.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 //                   lines original, kept with #line); the release softsnd.dll proves the code
 
 //                   strictly (scripts/build_drivers.py, recon/drivers/manifest.json). The VEC_ and
-
-
 
 //   matching notes (VC5 /O2, recon/drivers/LOG_softsound.md):
 
@@ -7933,22 +5832,11 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //       scripts/build_drivers.py after any non-comment edit of this file.
 
-
-
 ```
-
-
-
-
 
 ## src/drivers/audio/softsound/soundbuffer.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -7956,30 +5844,17 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //                   softsnd.dll proves the code strictly (scripts/build_drivers.py).
 
-
-
 //   matching note : softsound.h is part of the TU context on purpose: without it VC5 loads the two
 
 //                   operands of 'm_nDataSize + m_nDataStart' in the other order (operand order of
 
 //                   commutative operations depends on the compiler's symbol heap).
 
-
-
 ```
-
-
-
-
 
 ## src/drivers/audio/softsound/voicemgr.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -7987,22 +5862,15 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //                   (scripts/build_drivers.py, recon/drivers/manifest.json).
 
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- Debug SoftSnd.dll allowed a sound that had never played to steal a slot of equal priority. Retail requires a lower voice-type priority for dynamic slots and a lower sound priority for static slots.
 
 ## src/drivers/audio/dsndmgr/dsndmgr.h
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -8010,22 +5878,11 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //               the functions that use them, scripts/build_drivers.py).
 
-
-
 ```
-
-
-
-
 
 ## src/engine/world/de_mainworld.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -8043,22 +5900,11 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //   Client.exe 29 of 30 EXACT (w_TransformWorldModel open).
 
-
-
 ```
-
-
-
-
 
 ## src/engine/filesystem/dstream.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -8072,72 +5918,35 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 
 //   hypothesis -- the original include list is unknown; it stands for "the real, larger context".
 
-
-
 ```
 
+### Notes from the comment pass of 2026-12-23
 
-
-
+- ReadString is at Server.dll 0xa7bc and Client.exe 0x21350; WriteString is at Server.dll 0xa870 and Client.exe 0x21450. The methods lie between DPlayDriver2.cpp and dsys_interface.cpp in Server.dll; Shogo Linux places them after the hash table code. dstream.cpp and its original directory are conjectural.
 
 ## src/engine/world/intersect_line.cpp
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
 // Original translation-unit attribution remains unresolved; proof is per image in the ledger.
 
-
-
-
 // Private source evidence/falsifiers: converge-engine-line-1011 and continue-line-1011.
 
-
-
-
 ```
-
-
-
-
 
 ## src/engine/core/bdefs.h
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
-
-
-
 // OURS: sized integer names as used by the Jupiter seeds. Whether the LT1 engine spelled them this way
-
 
 // (or DBYTE/D_WORD/DDWORD from basetypes_de.h) is unknown; codegen-neutral (they only appear in
 
-
-
-
 ```
-
-
-
-
-
-
-### final workflow labels
-
 
 ### Initial evidence
 
@@ -8145,15 +5954,13 @@ Proposal only: `ours_GetNode` → `GetNode`. Indexes node pointer table.
 // build it expands to nothing. Expansion of the release form is ours (codegen-neutral).
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll bm_SetInstanceHandle at 0x13f6 calls dsi_OnReturnError, reports through dsi_PrintToConsole only at the requested debug level and returns the original error code. Jupiter forwards through another macro, which would stringify the expanded numeric value.
 
 ## src/engine/server/s_net.h
 
-
-### Initial evidence
-
 ### provenance/history separation
-
-
 
 ```text
 
@@ -8161,18 +5968,9 @@ void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DD
 
 ```
 
-
-
-
-
 ## src/engine/resources/de_msg/Lang/EN/ltmsg.rc
 
-
-### Initial evidence
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -8180,18 +5978,9 @@ void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DD
 
 ```
 
-
-
-
-
 ## src/drivers/audio/dsndmgr/DSNDMGR.CPP
 
-
-### Initial evidence
-
 ### size/history annotations
-
-
 
 ```text
 
@@ -8199,381 +5988,293 @@ void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DD
 
 //                   strictly (scripts/build_drivers.py, recon/drivers/manifest.json).
 
-
-
 ```
-
-
 
 ## src/engine/audio/client_music_mgr.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/audio/sound_buffer_stats.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/client/clientmgr_utils.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/client/client_interface.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/client/setupobject.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/console/client_console.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/console/consolecommands.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/console/engine_vars.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/core/client_time_data.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
 
+### Notes from the comment pass of 2026-12-23
+
+- C_Util updates and UpdateAnimations both reference the same read-only time constant.
 
 ## src/engine/core/debug_output.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/effects/effects.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/effects/particle_system.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/effects/surface_effect_lt1.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/filesystem/client_filemgr.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/filesystem/client_resource_load.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/filesystem/file_codes.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/filesystem/file_identifier.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
 
+### Notes from the comment pass of 2026-12-23
+
+- Client.exe CSoundMgr::CreateBuffer reads +0x00 and +0x18, CSoundMgr::Term reads +0x1c and _GetOrCopyClientFile reads the tree at +0x10.
 
 ## src/engine/filesystem/file_ref.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/filesystem/server_filemgr.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/input/input_bindings.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/input/input_mgr.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/models/animtracker.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/models/model_ops.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/modules/shellbind.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/networking/ftserv.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/objects/leech_lt1.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/objects/objectmgr.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/objects/object_type_fns.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/physics/motion.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/physics/motion_inl.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/rendering/palette_lt1.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/rendering/render_hooks.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/rendering/render_host_lt1.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
 
+### Notes from the comment pass of 2026-12-23
+
+- RenderDLLSetup stores the same 34 slots in Blood II 1.0-2.1 and SDK d3d/soft.ren. Slots +0x6c through +0xa0 and +0xd0 through +0xe0 correspond to Client.exe addresses in 0x4911c0-0x491238. Client call sites give the signatures.
 
 ## src/engine/rendering/shared_texture.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/rendering/surface_color_data.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/server/servermgr_inl.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/server/s_concommand.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/de_world.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/full_intersect_line.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/server_world.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/visit_pvs.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/world_fast_node.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/world_node.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
-
 
 ## src/engine/world/world_portal.h
 
-
 ### Initial evidence
 
 Rename and constant evidence: renames.tsv and constants.tsv.
 
-
 ## src/engine/client/client.cpp
 
-
-### Initial evidence
-
 ### Unresolved function names
 
 ours_StartupCheck and ours_StartupInit remain unchanged: one returns TRUE and the other is empty; their native purpose and names remain unknown.
 
-
 ### Unresolved function names
 
 ours_StartupCheck and ours_StartupInit remain unchanged: one returns TRUE and the other is empty; their native purpose and names remain unknown.
-
-
-### final workflow labels
-
 
 ### Initial evidence
 
@@ -8583,36 +6284,23 @@ ours_StartupCheck and ours_StartupInit remain unchanged: one returns TRUE and th
 // OURS private boundary declarations/prefix view, all measured in native3700.
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- The startup entry at Client.exe 0x3200 uses CS_HREDRAW | CS_VREDRAW only, names de_msg.dll in the initialization message, centers the cursor using the fresh window dimensions without its origin, and leaves the HWND and manager pointer alone on cleanup.
+- The AVP2 startup source is pinned at 589e337b99e89de37529e1d7cc41999ea90f3528, file SHA-256 64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b. The asm in StartClient is unchanged Jupiter text.
+- Client.exe folds the successful hook with DummyPortalTest/SMoveAbstract::IsServer and the empty hook with cm_Ping/df_Term. The same calls occur in Blood II 1.0, 2.0 and the Blood II and Shogo demos.
 
 ## Historical round metadata
 
 # Engine semantic cleanup
 
-
-
 Hypothesis: proven member renames and comment cleanup preserve compiled output. Prediction: all accepted strict facts survive; falsifier: any strict loss or changed code/data/relocation output. Types, declarations and functions remain unchanged.
-
-
-
-
-
-
-### General audit
-
-
-### General audit
 
 ### Deferred audit
 
-
-
 Opaque padding and initialization-only fields in the priority headers retain their placeholders. No function renames, directive changes, context-switch changes, casts or dead code removal proposed in this batch. Broader comment cleanup remains pending.
 
-
-
-
 No unreachable #if 0 blocks were found in the eligible source files. No cast or declaration was removed without independent evidence that every image permits it.
-
 
 No unreachable #if 0 blocks were found in the eligible source files. No cast or declaration was removed without independent evidence that every image permits it.
 
@@ -8650,3 +6338,234 @@ Originals that are known but not used, because the declaration changes the compi
   without the casts `r_ProcessAttachment` no longer matches.
 - `CreateLocalDriver` and `g_bForceRemote` are the originals of `ld_CreateDriver` and `g_CV_ForceRemote`. `LocalDriver.cpp` is
   compiled inside `#pragma optimize("", off)`, which has no record in `syntax_evidence.json`.
+## src/engine/filesystem/de_file.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The tentative Blood II path was C:\proj\DE\win\de_file.cpp. Blood II 2.1 Server.dll has the unit at 0x5105-0x5b6e and Client.exe at 0x187b0-0x1955f.
+- Shogo Linux names BaseFileStream, DosFileStream, RezFileStream, both stream banks and DFindInfo_t. The file names use DOS backslashes. Shogo's df_BuildName, df_GetDirInfo and df_FindClose have no equivalent in Blood II 2.1.
+
+## src/engine/console/concommand.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll 0x3e13-0x4607 establishes the 0x4c-byte ConsoleState. The manager at +0x38 supplies server variable updates, the LASM manager is at +0x44 and its mode flag is at +0x48. The variable and command record sizes are DECommandVar 0x24, DEEngineVar 0x14, DECommandStruct 0xc and DEExtraCommandStruct 0x18.
+
+## src/engine/filesystem/streamsim.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll 0x292ef-0x2966f lies between SoundTrack.cpp and stringmgr.cpp. Both stream Release methods at 0x2956c share their body with RefObj::ShutdownRefObj. SSMemStream::ErrorStatus and GetLen are folded with BaseFileStream::ErrorStatus and RezFileStream::GetPos.
+- The memory stream uses the released DStream interface, a cache of 256 and zero-filled growth. It keeps reading or writing when the requested length is zero, unlike the later source.
+
+## src/engine/modules/bindmgr.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The server bodies are identical back to Blood II 1.0 / SDK 24.2a. bm_SetInstanceHandle also appears in its own error message. bm_GetInstanceHandle links only in Client.exe and repeats the setter's name in its error path. Jupiter's two copies print the getter name.
+
+## src/engine/client/ClientShell.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo Mac lists SetWorldBspTexturePointers through CClientShell::GetClientFileIDInfo as one traceback block for ClientShell.cpp. Blood II places it between ClientMgr.cpp and the collision unit at 0x11990.
+- The g_pServerWorld slot lies between g_pClientMgr and g_pClientShell. sm_ConnectClientToWorld sets it, and neither sibling defines it.
+- Shogo puts static functions before their first user. VC5 emits them after that user. The world flag expression (~flags) & 1 gives the original flag evaluation; !(flags & 1) produces a different byte test.
+
+## src/engine/networking/packet.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Blood II CPacket is 0x5c bytes, with embedded LMessage at +0x08, its back-pointer at packet +0x10 and data at +0x50. The Shogo assertions at Packet.h lines 148 and 166 identify m_ReadWritePos and m_wMaxPacketLen.
+- Shogo Linux lists NumBytesAvailableToWrite in its older packet layout, and Blood II has NumBytesToWrite. The Shogo Mac LMessageImpl constructor calls _CVector<float>; expanding it uses the Client.exe inlining budget in packet consumers.
+
+## src/engine/networking/refobj.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo Linux __vt_6RefObj lists the destructor, AddRef, Release and ShutdownRefObj. Blood II Server.dll uses 0x1a1a3, 0x1a194, 0x1a198 and 0x2956c, respectively. Release calls through the ShutdownRefObj slot. packet_Get establishes SmartPointer construction.
+
+## src/engine/filesystem/server_filemgr.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll 0x20486-0x2089a precedes server_interface.cpp. Blood II uses the hash key as the used-file name and lacks the later sf_OpenFile3.
+
+## src/engine/modules/classbind.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Blood II Server.dll cb_FindClass and cb_IsClassFlagSet are at 0x1571 and 0x15a8. It lacks copies of Jupiter cb_FindVarFull and cb_IsChildClass. cb_LoadModule returns 0, 1, 2 and -1 for the Jupiter CB_* outcomes.
+
+## src/engine/networking/ftserv.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo Linux and Jupiter have fts_SetServerFlags and fts_GetServerFlags, which are absent from both Blood II executables. Shogo Linux places clienthack_FileDesc in this unit; the Blood II client implements it in ftclient.cpp.
+- Blood II initializes the extra transfer state that Jupiter leaves commented out with the note PLH 10/25/99.
+
+## src/engine/networking/lmessage.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The Server.dll unit sits between LASM and LocalDriver. The method order agrees with both retail images and Shogo Linux. Shogo Linux names MaybeResetRead, OLD_ReadString, ic_ReadCompressVector and ic_ReadCompressWorldPosition.
+
+## src/engine/core/dhashtable.h
+
+### Notes from the comment pass of 2026-12-23
+
+- hs_GetNumCollisions is declared here but has no Blood II 2.1 Server.dll body. The tentative location is DE\Shared, consistent with the unit's position between de_mainworld.cpp and DPlayDriver2.cpp.
+
+## src/engine/core/dutil.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The Jupiter port-template copy retains the while(1) loop and __D_UTIL_H__ guard of the older d_util name. Client.exe places du_UpperStrcmp after dtxmgr.cpp. Its du_strupr is unlinked; Server.dll 0x4125 and 0xae5d hold copies from other units.
+
+## src/engine/core/engine_vars.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Both console descriptor tables have 70 rows of 20 bytes in the same order, with the same defaults (Client.exe 0x87828, Server.dll 0x47cf0).
+
+## src/engine/core/gamemath.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll 0xe261 registers the empty destructor and calls the constructor at 0xe28b before gr_SetupTransformation. Shogo Linux symbols include __4Math, _._4Math, g_Math and the eight-byte g_OctantLookup.
+
+## src/engine/core/memorywatch.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Memory statistics precede the model loader in both related client layouts. AVP2-Reconstructed retains ResetWatches, while ShowMemoryWatches follows the Blood II Client body and format strings.
+
+## src/engine/core/bdefs.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Jupiter describes its base-definition source as created 3 November 1995. In both Blood II images this data lies between animtracker.cpp and bindmgr.cpp. The format pointer is at Client.exe 0x850d0 / Server.dll 0x470d0 and the level at 0x8ed90 / 0x4e920. Shogo Linux has the same adjacency.
+
+## src/engine/platform/win32/de_video.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The AVP2 Smacker manager supplies dependency order and two-rectangle clipping. Blood II's original unit name is unresolved; de_video.cpp follows the vid_* diagnostic prefix.
+
+## src/engine/platform/win32/winbind.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Server.dll bm_BindModule at 0x13ab allocates 12 bytes, stores the instance at +0 and BINDTYPE_DLL (1) at +4, and leaves the third member opaque.
+
+## src/engine/rendering/dtxmgr.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The unit contains Client.exe 0x22520, 0x22680 and 0x229b0. Each mip record is 20 bytes. Blood II makes one primary allocation and has no later PFormat, virtual TextureData or skip-image-data mode.
+
+## src/engine/rendering/interface_helpers.h
+
+### Notes from the comment pass of 2026-12-23
+
+- The cis_Init surface record ends with user data at +0x24 and has no later alpha member. The older private header view's LockSurface at +0xdc was from LT2.
+
+## src/engine/rendering/load_pcx.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Blood II places these functions before LocalDriver.cpp. The Jupiter port-template copy is closer to the Blood II read and RLE loop than the Jupiter tools or runtime copies. Blood II allocates one block, copies the palette as read and lacks the later 24-bit plane and TGA paths.
+
+## src/engine/client/clmessagehelper.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The unit lies between ClientShell.cpp and cmoveabstract.cpp. Its world is the current shell's and objects are found through cm_FindObject; it omits server save-game serialization IDs.
+
+## src/engine/client/clmessagehelper.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Client.exe 0x47f6f8 has slots 0x11cb0, 0x11d60, 0x11f70 and 0x121c0 in the LMessageHelper order.
+
+## src/engine/client/cmoveabstract.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Client.exe vtable 0x47f678 is from the unit before collision.cpp. SetObjectChangeFlags, PutObjectInContainer, DoCrush and CheckMaxPos share the empty body at 0x121f0. BreakContainerLinks, MoveAttachments, IsServer and CanOptimizeObject fold into trivial bodies elsewhere (0x6ab40, 0x6c0b0, 0x6ab30).
+- DoTouchNotify calls the C shell callback without resetting the polygon. ShouldPushObject pushes only the moving object on a custom-test move.
+
+## src/engine/client/predict.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The interpolation state spans DObject +0xe0?+0x11b. AVP2 adds velocity, extrapolation, gravity and doubled rotation smoothing that Blood II lacks.
+
+## src/engine/physics/collision.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo Linux keys the static constructor to ReallyClassifyPointsGeneric. The preceding ClipPolyIntoBox region begins at Server.dll 0x1a43. The collision unit covers 0x1c7e–0x3e12 in Server.dll and 0x122b0–0x14f2f in Client.exe.
+- Shogo debug 0x9e35–0x9e56 constructs four stair-step vectors. The last holds the velocity sum at 0x9fbc–0x9fe6.
+
+## src/engine/physics/clippoly.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo debug 0x6cff initializes three buffer pointers before loading the vertex count. At 0x7037 it updates the previous vertex index before the previous distance and inside flag.
+- The squared-radius float conversion is inferred from Shogo Mac 0x56ad8 and the analogous container traversal.
+
+## src/drivers/audio/dsndmgr/dsnderr.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The empty prefix begins at retail RVA 0x1974c and debug RVA 0x41dac. At most four bytes precede the following CRT storage. The debug assertion names line 225.
+
+## src/drivers/audio/softsound/sound.h
+
+### Notes from the comment pass of 2026-12-23
+
+- SoftSnd.dll places the check and update tables at 0x15050/0x15060, 0x15070/0x15080, and 0x15090/0x150a0, corresponding to three including retail units. Debug has a single copy and uses out-of-line accessors at 0x53c0–0x5720 and 0x6d50–0x7090.
+
+## src/drivers/audio/softsound/soundbuffer.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail stream wrapper vtable 0x13150, constructor 0x1a20, and destructor 0x1a40. Debug SoftSnd.dll emits out-of-line lock wrappers and Update in its softsound and sound objects.
+
+## src/drivers/music/imamgr/ImaMgr.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- IMUSIC25 0x35450066 performs the same IMRT25 export lookup sequence as the retail driver's local MusicEngineSimpleInitNT. The retail helper has no MIDI output setup or engine-sharing path.
+
+## src/drivers/music/imamgr/ImaMgr.h
+
+### Notes from the comment pass of 2026-12-23
+
+- The debug assertions in CMotif's inline methods name header lines 265, 283, 289, and 295. Retail replaces MFC CString and CPtrList with character arrays and StdLith CGLinkedList.
+
+## src/drivers/music/imamgr/Section.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Debug ima.dll names Section.cpp in Load's assertions (lines 32 and 33). Debug Load, Term, Play, and Stop are at 0x27c80, 0x27d22, 0x27d63, and 0x27e04. The retail unit covers 0x2b40–0x2cab.
+
+## src/libraries/ltguimgr/CoolFont.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The bitmap scanner uses glyphs 33 through 126. A space advances by half the font height. The .file record in the released April 15, 1999 library names the original path.
+- The shipping CSHELL.DLL 2.1 adds a negative-width guard in DrawFormat, DrawFormatTimed, and DrawSolidFormat. The released April library lacks the guard. OURS: the selector name LTGUIMGR_REV_B2_21.
+
+## src/libraries/ltguimgr/LTGUIListCtrl.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The April 1999 archive shows an out-of-line CMoArray<CLTGUICtrl*>::Insert. The shipping CSHELL.DLL has the insert inlined. The released LTGUICtrl.h gives the vtable layout used by the list.
+
+## src/libraries/stdlith/LithException.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The exception type is initialized to zero (LITH_EXCEPTION). Its BSS RVAs are Server.dll 0x4f718 and Client.exe 0x91cc8.

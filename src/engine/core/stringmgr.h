@@ -1,13 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/stringmgr.h). See docs/licensing.md.
-// stringmgr.h -- engine string manager (HSTRING objects, formatted strings from bound modules).
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: LithTech Jupiter runtime/kernel/toport/src/stringmgr.h (later generation)
-//   -- function names and parameter lists. Back-evolved to the LT1 form: no IStringMgr interface, no
-//   string lookup table (StringTableInit/Term/Lookup), str_GetString present
-//   (Shogo 2.2 debug server.dll) but not linked into Blood II 2.1 (unreferenced, /OPT:REF).
-// Ours: file layout, comments, the exact header location (stringmgr.cpp is C:\proj\DE\win\).
+// Reconstructed source, not original Monolith source.
+// HSTRING management and module string formatting. Original header name unknown.
+// str_GetString appears in Shogo 2.2 debug and has no Blood II 2.1 body.
 
 #ifndef __STRINGMGR_H__
 #define __STRINGMGR_H__

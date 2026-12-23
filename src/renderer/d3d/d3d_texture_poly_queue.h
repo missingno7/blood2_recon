@@ -8,8 +8,8 @@
 #include "r_world_geometry.h"
 #include "struct_bank.h"
 
-// c650: put the poly on its texture's queue for the given queue slot (a new TextureQ_t goes on *ppHead). The native
-// layout keeps the TextureQ_t allocation in line, as an early skip produces (a plain if-block is laid out of line).
+// Queues the polygon by texture. d3d.ren 2.1 RVA 0xc650.
+// Keep the early skip so allocation stays in line for the build to match.
 inline PolyQ_t *r_SortIntoTextureLists(WorldPoly_t *pPoly, TextureQ_t **ppHead, int iQueue)
 {
     SharedTexture *pTexture = pPoly->m_pSurface->m_pTexture;

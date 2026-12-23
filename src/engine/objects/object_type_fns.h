@@ -1,4 +1,4 @@
-// OURS: reconstructed declarations.
+// OURS: object factory callbacks. Original file name unknown.
 #ifndef ENGINE_OBJECT_TYPE_FNS_H
 #define ENGINE_OBJECT_TYPE_FNS_H
 

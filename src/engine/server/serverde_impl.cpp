@@ -1,29 +1,14 @@
-// serverde_impl.cpp -- the server's ServerDE interface: LTServerDE (the ServerDE object handed to the
-// game's object.dll), its PhysicsLT / CommonLT helper objects, and the si_* functions that fill the
-// ServerDE function pointer table. Blood II 2.1 Server.dll 0x211b4..0x25cda (the whole TU) and its
-// Client.exe copy (0x4e3c0..0x55100; the client links the server for local games).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original: C:\proj\DE\MiniServ\serverde_impl.cpp (path in the Shogo 2.2 debug server.dll; the Dreamcast
-//   KISS build names LITH\DE\MiniServ\serverde_impl.cpp). Link position: after server_interface.cpp's
-//   neighbours, before ServerMgr.cpp.
-// Provenance: BINARY_DECOMPILED from Server.dll (statement order cross-checked against the Shogo 2.2
-//   debug build where it has the function). No seed text: the later generations (AVP2 CLTServer,
-//   Jupiter) restructured this file completely; AVP2-Reconstructed / Jupiter only supplied names
-//   (g_DebugMaxDims, g_SphereFindCount, CLTServer method order).
-// Names: Shogo Linux server.dll symbols (LTServerDE, Eng_SPhysicsLT, ServerCommonLT, si_* with their
-//   parameter types, si_RecurseAndFindObjectsInSphere/Cone, si_AnyPointsOnFrontside/Backside,
-//   _FindProp, _SetNumProp, si_SetColorInfoChangeFlag, si_DoObjectRotation, _RecurseAndFindContainers,
-//   w_DoLightLookup, LightTable_t, DRGBColor, w_FindPortal, trk_Reset, du_UpperStrcmp); the ServerDE
-//   members and their prototypes are the released Blood II AppHeaders (server_de.h, physics_lt.h,
-//   common_de.h); RETURN_ERROR function names are the strings in the image. Everything else (struct views,
-//   local names, comments) is OURS.
+// ServerDE, PhysicsLT, and CommonLT game interfaces and their callback table.
+// Original file C:\proj\DE\MiniServ\serverde_impl.cpp, named by Shogo debug assertions.
+// Shogo Linux names the implementations. Public signatures follow the released Blood II headers.
+// AVP2-Reconstructed and Jupiter supplied some names. Local views and other names are OURS.
+// Reconstructed source, not original Monolith source.
 #define __SOUNDTRACK_ISDONE__   // OURS: CSoundTrack::IsDone inline for si_IsSoundDone (servermgr_lt1.h guard)
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <math.h>
-// OURS: include order and GetLMessage call sites inferred. See packet.h for the LT1 accessor.
-// The shared slot types now work without the identity casts discussed in impl_common.h.
+// OURS: include order and GetLMessage call sites. Original spelling uncertain.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "bdefs.h"
 #include "StdLith.h"
@@ -41,7 +26,7 @@
 #include "quat_lt1.h"
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of engine structures; offsets  from this TU's code.
+// OURS: local views of the engine structures used by the server interface.
 // ---------------------------------------------------------------------------------------------
 
 // Light table sample: b, g, r (+ pad), 4 bytes (w_DoLightLookup indexes by 4).
@@ -50,9 +35,7 @@ struct DRGBColor
     DBYTE       b, g, r, a;
 };
 
-// The world's light grid (MainWorld_t +0x2c).
-// de_world_lt1.h has the complete 0x48 LightTable_t. A narrow shared
-// include changes world-loader and light-lookup code.
+// The world's light grid. A shared definition changes world loading and light lookup code.
 typedef struct LightTable_t
 {
     DRGBColor   *m_pData;           // +0x00
@@ -153,8 +136,7 @@ inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
     pRGB->b = (DBYTE)result.z;
 }
 
-// OURS: keep the historical SI names in the Server helper signature.
-// SISurface views a WorldPoly and SITexture views its Surface (de_world_lt1.h).
+// OURS: local polygon and surface views for the server helper.
 struct SITexture
 {
     BYTE        m_Unk_00[0x54];
@@ -252,8 +234,7 @@ struct SIWorldData
 // OURS: use the shared loader views for key frames, nodes and model commands.
 #include "model_views_lt1.h"
 
-// A model instance as this TU reads it (ModelInstance_t, with the tracker's word flags and previous key
-// frame, whose bounds GetModelFrameBox returns).
+// GetModelFrameBox reads the bounds of the tracker's previous frame.
 struct SIModelInstance
 {
     DObject     m_Object;
@@ -283,9 +264,7 @@ struct SIClient                     // Client_t: the user data the game stores
     void        *m_pUserData;       // +0x2a8
 };
 
-// What the server keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h).
-// These offsets belong to LMessageImpl in packet.h.
-// Direct LMessageImpl fields changed si_AnyPointsOnBackside and the Client SendToClient implementation.
+// Message state as used by the server. Direct LMessageImpl fields change compiled callers.
 struct LMessageInfo
 {
     DDWORD      m_MsgType;          // +0x0c MSGTYPE_
@@ -340,8 +319,7 @@ typedef struct PropEntry_t
 #define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (as s_record.cpp)
 #define SIFLAG_CACHING          (1<<4)
 
-// Inline helpers (Shogo Linux ToModel cast; the tracker's current animation index and looping flag;
-// OURS: IsObjectInBsp).
+// Shogo Linux names ToModel. OURS: IsObjectInBsp.
 inline void trk_Loop(AnimTracker *pTracker, DBOOL bLooping)
 {
     if(bLooping)
@@ -455,7 +433,7 @@ public:
 class LTServerDE : public ServerDE
 {
 public:
-    // Inline (Client.exe expands both; Server.dll /O1 keeps them out of line after their first user).
+// Client.exe inlines both. Server.dll retains separate copies.
     static ServerDE*        CreateLTServerDE(CServerMgr *pServerMgr)
     {
         LTServerDE *pRet;
@@ -480,8 +458,7 @@ public:
 
 	virtual HMESSAGEWRITE	StartHMessageWrite();
 
-    // OURS: inline split inferred from the weak Linux virtuals at 0xaeff0
-    // and the message methods at 0xafb30. Local names follow the debug uses.
+// OURS: inline split inferred from Shogo Linux virtuals. Local names follow Shogo debug.
     virtual DRESULT GetClientPing(HCLIENT hClient, float &ping)
     {
         CBaseConn *pConn;
@@ -1172,24 +1149,23 @@ static ObjectList* si_FindNamedObjects(char *pName)
 
 
 // ---------------------------------------------------------------------------------------------
-// OURS: traversal order follows the Shogo Mac and Linux siblings.
 // Sphere and cone searches through the world's fast-node tree.
 // ---------------------------------------------------------------------------------------------
 
-// OURS: Shogo debug 0x5186e, 0x52058 and 0x569bb call the predicate at 0x1fa60.
+// OURS: predicate used by the Shogo debug sphere and cone queries.
 inline BOOL IsServerObject(DObject *pObj)
 {
     return pObj->sd != NULL;
 }
 
-// OURS: names from Shogo Linux, declaration grouping inferred.
+// Names from Shogo Linux. Declaration grouping is OURS.
 static ObjectList   *g_pSphereTouchList;
 static DVector      *g_pSphereTouchPos;
 static float        g_SphereTouchRadius;
 static float        g_SphereTouchRadiusSqr;
 static float        g_SphereTouchRadiusTimes2;
 
-// OURS: Shogo Linux 0x87a1c constructs direction, points, then center.
+// OURS: declaration order follows Shogo Linux.
 static DVector      g_ConeDir;
 static DVector      g_ConePts[5];
 static DVector      g_ConeCenter;
@@ -1301,7 +1277,7 @@ static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
     DLink *pCur;
     DObject *pObj;
     ObjectLink *pLink;
-    float dist, distSqr;    // distSqr: squared-distance local as at Shogo debug 0x518e4.
+    float dist, distSqr;    // Name follows the squared-distance local in Shogo debug.
 
     pStackPos = nodeStack;
 
@@ -1625,7 +1601,7 @@ static DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp)
 		case PT_FLAGS:
 		case PT_LONGINT:
 		{
-            // OURS: Client /O2 native pushes the value dword raw (mov eax,[pEntry+0x58]; push eax); plain *(float*) deref matches, the PROP_FLOAT macro does not.
+// OURS: keep the direct float read for the Client.exe build to match.
             _SetNumProp(pProp, *(float*)pEntry->m_String);
         }
         break;
@@ -2446,7 +2422,7 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     ic_SetupRotationFromMatrix(&nodeRot, &mNode);
 
     quat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);
-    // OURS: sequential composition follows Shogo 2.2 debug 0x54d55+0x376..0x40f.
+// OURS: compose the transforms in the order used by Shogo debug.
     VEC_ADDSCALED(*pPos, *pPos, right, nodePos.x);
     VEC_ADDSCALED(*pPos, *pPos, up, nodePos.y);
     VEC_ADDSCALED(*pPos, *pPos, forward, nodePos.z);
@@ -3025,7 +3001,7 @@ static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinN
 
     // Reinitialize the object's extra data with the new files.
     memset(&theStruct, 0, sizeof(theStruct));
-    // OURS: scale initialization inferred from both builds and the packet write inlining.
+// OURS: original spelling of the scale initialization is unknown.
     theStruct.m_Scale.Init(1.0f, 1.0f, 1.0f);
     theStruct.m_Rotation.m_Spin = 1.0f;
     strncpy(theStruct.m_Filename, pFilename, MAX_CS_FILENAME_LEN);

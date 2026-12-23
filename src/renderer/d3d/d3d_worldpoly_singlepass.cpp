@@ -1,15 +1,7 @@
-// Single-pass (multitexture) world polygons, d3d.ren 2.1 0x37760..0x3da2f: r_SetupLitLMVertices 0x37760,
-// r_SetupLitLMTCoords 0x37830, r_LightVerts 0x378d0, r_DrawLMPoly 0x37b60, r_TransformPoint 0x3b010,
-// r_DrawSPMTFullbrite 0x3b0a0, r_DrawSPMTPanningSkyPoly 0x3c3f0. A lightmapped polygon is built as 36-byte LMVertex
-// (FVF 0x244), transformed, clipped and projected by r_FullSetupPoly; dynamic lighting then recomputes its lightmap
-// coordinates, or rebuilds and clips it again if clipping had moved the vertices. The SDK 24.2a has the pass inside its
-// queue dispatcher (0x32e00), with the LMVertex clippers at 0x31a40..0x32dff.
-// Unit layout (B2): code and constants (.data1 0x591c0..0x5925f) are contiguous and in compile order, so the source
-// order of the helpers, d3d_clipper.h, the LMVertex clippers and the bodies must stay. The inline forms are also fixed
-// by ICL's per-caller inline budget: r_FullSetupPoly reaches r_FullSetupPoly3 through one more inline function so that
-// its out-of-line copy is compiled, and TruncFloatToInt keeps the lightmapped clip expansion heavy enough
-// (measured with mcpcom -mIPOPT_trace=3/8).
-// d3d_ClipLMPolygon has no copy in the image. Shogo Mac build: lm_singlepass.cpp (by code order).
+// Draws world polygons with a base texture and lightmap in one pass.
+// Original file lm_singlepass.cpp is supported by Shogo Mac function order.
+// Keep the order and form of the clipping and setup helpers for the renderer to match.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_polygon_queue.h"
@@ -30,8 +22,7 @@
 
 
 #ifndef D3D_SDK242
-// OURS name and form: truncating float-to-int for the lightmapped colour channels. It compiles to the same instructions
-// as a bare cast; only ICL's inline budget differs, and the image needs the heavier form (see the file header).
+// OURS: explicit truncation keeps the inlining of the lightmapped clippers as in the original.
 inline int TruncFloatToInt(float f)
 {
     return (int)f;
@@ -66,7 +57,7 @@ inline void LMVertex::ClipExtra(LMVertex *pPrev, LMVertex *pCur, LMVertex *pOut,
 #include "ours_d3d_texture_queue.h"
 #endif
 
-// Compile-time LT1/FVF interface constraints, not native code-generation claims.
+// LMVertex layout required by the vertex format.
 typedef char WorldPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];
 typedef char SourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char LightmappedVertexSize[sizeof(LMVertex)==0x24 ? 1 : -1];
@@ -201,9 +192,7 @@ inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, LMVertex *pOut, SPolyVertex
 #include "d3d_clipper.h"
 #endif
 
-// The SDK instantiates the same plane templates on LMVertex as the sky pass does on TLVertex.
-// The retail out-of-line instances are compiler-emitted COMDAT copies, not located native bodies: their only
-// object caller is the unused dispatcher, and the native world passes contain the complete inline expansions.
+// The SDK applies the sky plane templates to LMVertex. Retail inlines its world-pass clippers.
 inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 {
 	LMVertex *pVerts, *pOut;
@@ -215,7 +204,7 @@ inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 #endif
 
 #ifndef D3D_SDK242
-	// B2: the TLVertex dispatcher's order (d3d_clipper.h), measured in both 0x37b60 expansions.
+// Uses the same plane order as the TLVertex dispatcher.
 	pOut = g_pLMClipVerts;
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
@@ -226,34 +215,33 @@ inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 #endif
 
 #ifdef D3D_SDK242
-	if((flags & 1) && !ClipNear((LMVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((LMVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((LMVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((LMVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((LMVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !ClipTop((LMVertex*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((LMVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((LMVertex*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((LMVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((LMVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((LMVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !ClipFar((LMVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 #else
-	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !DoClip(nearZ, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !DoClip(left, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !DoClip(top, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !DoClip(right, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !DoClip(bottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 #endif
-	// OURS. Save the count before publishing either output. Both SDK expansions require
-	// this order for the measured slots. Retail inlines the same operation in all three passes.
+// OURS: keep this output order for both SDK expansions to match.
 	int clippedCount = nVerts;
 	*ppVerts = pVerts;
 	*pnVerts = clippedCount;
@@ -271,9 +259,8 @@ inline int d3d_ClipLMPolygon(uint32 flags, LMVertex **ppVerts, int *pnVerts)
 #endif
 
 #ifndef D3D_SDK242
-// d3d.ren 2.1 0x378d0: add every linked dynamic light to the diffuse colour of the lightmapped vertices. A light adds
-// c - (255 - c) per channel, so colours below 128 darken. The count argument is never read: the loop uses the polygon's
-// own m_nVertices.
+// Adds dynamic light to the diffuse colour. Channels below 128 darken the vertex.
+// d3d.ren 2.1 RVA 0x378d0. The polygon's vertex count overrides the argument.
 inline void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
@@ -336,7 +323,7 @@ inline void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices, int count)
 #endif
 
 #ifndef D3D_SDK242
-// OURS: the first pass's inline step (see the header); the rebuild pass calls the helper directly.
+// OURS: the first pass needs this extra inline step for the renderer to match.
 inline int r_FullSetupPoly(LMVertex **ppVertices, int *pnVertices)
 {
     return r_FullSetupPoly3(ppVertices, pnVertices, &g_ViewParams, 0);
@@ -510,8 +497,7 @@ static inline int r_DrawLMPoly(WorldPoly_t *pPoly)
     return 1;
 }
 
-// BINARY_DECOMPILED, SDK 0x32e00..0x33a9f. The scratch array begins at EBP-0x2a48.
-// Each queue entry is freed here. The retail deferred fullbrite and panning lists are absent.
+// SDK 24.2a queue dispatcher at 0x32e00. Frees each entry here instead of deferring special batches.
 void r_DrawLMPolies()
 {
     LMVertex scratch[300];
@@ -538,8 +524,7 @@ void r_DrawLMPolies()
 #ifndef D3D_SDK242
 #define MAT_USCALE g_TMul[0][0]
 #define MAT_VSCALE g_TMul[0][1]
-// OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan, through the plain world-poly
-// r_FullSetupPoly3 (its clip expansion inlines the shared d3d_clipper.h dispatcher and six clippers).
+// OURS: fullbright base pass at d3d.ren 2.1 RVA 0x3b0a0. FVF 0x1c4, triangle fan.
 int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
@@ -576,9 +561,8 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
     return 1;
 }
 
-// d3d.ren 2.1 0x3c3f0: the panning sky in one pass. Lightmap coordinates come from the world x/z position (offset and
-// scaled), the panning values are printed on every polygon (CPrint left in the release build), the dynamic lights are
-// applied, then as r_DrawLMPoly without the polygon count.
+// d3d.ren 2.1 RVA 0x3c3f0. Uses world X/Z for panning sky lightmap coordinates.
+// The retail build prints the pan values for every polygon.
 int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
 {
     LMVertex localVertices[64];

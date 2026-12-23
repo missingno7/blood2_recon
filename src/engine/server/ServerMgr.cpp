@@ -1,19 +1,8 @@
-// ServerMgr.cpp -- the server manager (C:\proj\DE\MiniServ\ServerMgr.cpp), reconstruction.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
-// Original file: C:\proj\DE\MiniServ\ServerMgr.cpp (Shogo 2.2 debug server.dll source path; Blood II
-//   2.1 attribution by link order).
-// Seeds (all later generations, names/structure are hypotheses unless noted):
-//   AVP2-Reconstructed src/server/servermgr.cpp (LT2.2 lithtech.exe, byte-matched under VC6) --
-//     primary: same explicit-CServerMgr* signatures, same member order, same function order;
-//   Jupiter runtime/server/src/servermgr.cpp (CREATED November 8 1996) -- the server-app functions
-//     (GetNumClients, GetPlayerName, GetPlayerInfo, BootPlayer, InternalGetPlayerName) that AVP2 lacks;
-// Back-evolution to LT1 (each step forced by the Blood II 2.1 code; see docs/seed_pass/managers.md):
-//   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo_t without send times;
-//   no SetupGlobals() in Jupiter places where 2.1 has none and an extra one where it has one;
-//   sm_FinishUpdateFrame / sm_UpdateClientsInWorld without the LT2 change-list / packet-count resets;
-//   RemoveSounds without the m_wChangeFlags test; CSoundData touched flag is bit 0 of m_dwFlags;
-//   AddResources also loads the server binaries (AVP2/Jupiter split it into LoadBinaries).
-// Ours: comments, local names, CSoundTrack::Term's name.
+// Server startup, world lifecycle, object IDs, frame updates, and resource caching.
+// Original file C:\proj\DE\MiniServ\ServerMgr.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/server/servermgr.cpp and Jupiter's server app methods.
+// OURS: the CSoundTrack::Term name.
+// Reconstructed source, not original Monolith source.
 
 #define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
 #include "servermgr_lt1.h"
@@ -29,7 +18,6 @@
 // Server object bank element size (sb_Init in CServerMgr).
 LT1_CHECKSIZE(SObjData, 0x4c)
 
-// Server.dll 0x4f588, next to the timing counters and DLink bank in this unit.
 DDWORD g_ObjectMemory;
 DDWORD g_SphereFindTicks;
 DDWORD g_SphereFindCount;
@@ -42,12 +30,8 @@ float g_IntersectLength;
 // Globals.
 // ----------------------------------------------------------------------- //
 
-// The server's DLink bank. Jupiter: '#ifdef DE_SERVER_COMPILE ObjectBank<LTLink> g_DLinkBank; #endif'
-// here, and 'ObjectBank<LTLink> g_DLinkBank(64, 1024);' in clientmgr.cpp. Blood II 2.1 shows exactly
-// that split: Server.dll defines it in this TU (default ctor sb_Init(&m_Bank, 12, 32), dtor
-// sb_Term2(&m_Bank, 1): 0x25d3a..0x25d70), while Client.exe has no definition here and initialises
-// its bank with sb_Init2(&m_Bank, 12, 64, 1024) in the ClientMgr.cpp TU (0xdf60..0xdfaf).
-// => Server.dll is built with DE_SERVER_COMPILE (Jupiter's macro name; the LT1 name is a hypothesis).
+// Server.dll owns this bank here. Client.exe initializes its bank in ClientMgr.cpp.
+// DE_SERVER_COMPILE is the Jupiter name. The original Blood II macro name is unknown.
 #ifdef DE_SERVER_COMPILE
 ObjectBank<DLink> g_DLinkBank;
 #endif
@@ -60,9 +44,8 @@ CClassMgr *g_pClassMgr = NULL;
 // IDs.
 // ----------------------------------------------------------------------- //
 
-// Native Client55120/105 and Server25cdc/94; shared server event bank lifecycle.
-// AVP2 serverevent.cpp algorithm back-evolved to native LT1 list/bank fields.
-// Exact original definition/header placement unknown; ServerMgr consumed view is used.
+// Server event cleanup. Client.exe 0x55120, Server.dll 0x25cdc.
+// Based on AVP2-Reconstructed serverevent.cpp. Original file name unknown.
 void CServerEvent::DecrementRefCount()
 {
     DLink *pCur, *pNext;
@@ -179,8 +162,7 @@ char *g_CFilenames[NUM_COMPRESSION_TABLES] =
 };
 
 
-// Engine strand: CServerMgr::Init / Term (Server.dll 0x25ee3 / 0x2631a). Statement order from the
-// Blood II code and the Shogo 2.2 debug build's Init (0x5aab0); the AVP2 seed's Init/Term for names.
+// CServerMgr::Init and Term are at Server.dll 0x25ee3 and 0x2631a.
 BOOL CServerMgr::Init()
 {
     DDWORD i;
@@ -499,8 +481,7 @@ void _ServerStringWhine(char *pString, void *pUser)
 
 
 #ifdef DE_CLIENT_COMPILE
-// Local Client-host listen/driver surface; only Client linked copies established.
-// Client.exe 0x55b50, 71 bytes.
+// Used by a locally hosted game. Client.exe 0x55b50.
 BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
 {
     SetupGlobals();
@@ -515,9 +496,8 @@ BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
     return TRUE;
 }
 
-// Client.exe 0x55ba0, 321 bytes (Shogo Mac TransferNetDriver__10CServerMgrFP11CBaseDriver follows Listen): a local
-// game moves the client's driver into the server's net manager (ClientShell.cpp). AVP2 servermgr.cpp and
-// Shogo Mac 0x2140c call CNetMgr::SetMainDriver (0x2147c).
+// Moves the local client's driver to the server's network manager. Client.exe 0x55ba0.
+// Shogo Mac names TransferNetDriver.
 BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
 {
     uint32 index;
@@ -925,8 +905,7 @@ void CServerMgr::RemoveSounds()
 }
 
 
-// CSoundTrack::Term: inline in SoundTrack.h (layouts/servermgr_lt1.h); Server.dll /O1 keeps an
-// out-of-line COMDAT at 0x26c19, Client.exe /O2 inlines it.
+// Inline in SoundTrack.h. The Server.dll copy is at 0x26c19.
 
 
 #define SIFLAG_PLAYINGDEMO      (1<<2)  // m_InternalFlags (as in s_record.cpp; ours: names)
@@ -1097,8 +1076,8 @@ void*       clienthack_GetEffects();        // Client.exe 0x116d0 (S name)
 void        clienthack_Ping(PingReason reason);    // Client.exe 0x117c0 (S name and parameter type)
 
 
-// The world loader's progress callback (Shogo Linux name). Client.exe 0x566f0 keeps the client responsive;
-// in Server.dll the body is empty and the linker folds it with the other empty functions (0x25cdb).
+// Keeps the client responsive while loading. Client.exe 0x566f0, Server.dll 0x25cdb (empty).
+// Name from Shogo Linux.
 void _ServerLoadWorldPing(void *pUser)
 {
 #ifndef DE_SERVER_COMPILE
@@ -1262,8 +1241,7 @@ DRESULT sm_DestroyServerData(CServerMgr *pServerMgr, DObject *pObject)
 	pServerMgr->m_SObjBank.Free(pObject->sd);
     return DE_OK;
 }
-// Jupiter sm_FreeObjectScript (AVP2: sm_FreeObjectOfClass with an inline sm_DeleteObjectOfClass;
-// LT1 calls an out-of-line deleter, 0x23c27).
+// Jupiter names sm_FreeObjectScript. The Blood II deleter is at Server.dll 0x23c27.
 void sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject)
 {
     if(pObject->sd)
@@ -1470,15 +1448,13 @@ DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)
 		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			pInstance = (ModelInstance*)pCur->m_pData;
-        ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)
+        ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // Original Shogo Mac assertion.
 
-        // Original Shogo ELF reads the instance model directly; no model-pointer local here.
         if(pInstance->m_AnimTracker.m_pModel)
             pInstance->m_AnimTracker.m_pModel->m_Flags |= MODELFLAG_CACHED;
 }
 
-    // Client-side objects share the model cache in the client build (Client.exe 0x117e0; absent from
-    // Server.dll). Name (S): clienthack_TouchClientModels (Mac Shogo symbol, called from here).
+// Shares models with client-side objects in Client.exe (0x117e0). Name from Shogo Mac.
 #ifndef DE_SERVER_COMPILE
     clienthack_TouchClientModels();
 #endif
@@ -1536,8 +1512,7 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 }
 DRESULT     LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldName, DBOOL bAllObjects);  // S_Object.cpp 0x1f35a
 DRESULT     CreateTheWorldObject(CServerMgr *pServerMgr);                // S_Object.cpp 0x1ec6f
-void        clienthack_PreLoadWorld(char *pWorldName);  // Client.exe 0x11670 (ClientShell.cpp; OURS: name
-                                                        // -- it hands the name to ClientShellDE::PreLoadWorld)
+void        clienthack_PreLoadWorld(char *pWorldName);  // OURS: name. Client.exe 0x11670 calls ClientShellDE::PreLoadWorld.
 
 
 DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
@@ -1764,7 +1739,7 @@ void CServerMgr::HandleCommandChanges(Client *pClient, BYTE *pCommands, int nCom
 
 
 #ifdef DE_CLIENT_COMPILE
-// Client.exe 0x57790, 121 bytes.
+// Client.exe 0x57790.
 CBaseDriver* CServerMgr::GetLocalDriver()
 {
     uint32 i;
@@ -2146,7 +2121,7 @@ void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)
 
 
 // ----------------------------------------------------------------------- //
-// Visibility queries (visit_pvs.cpp's interface; declarations as in s_client.cpp, OURS).
+// OURS: visibility query declarations.
 // ----------------------------------------------------------------------- //
 
 void        AddServerObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjects);    // 0x2b8cf (S)
@@ -2155,9 +2130,9 @@ void        AddServerObjects(FastNode_t *pNode, DObject** &pObjects, int &nObjec
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 void        VisitPVS(VisitPVSRequest *pRequest);                 // visit_pvs.cpp 0x2b91f (S)
 
-// The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree; as in s_client.cpp).
+// Shogo Linux names Node_t. Layout from FindPointInTree.
 
-// The BSP leaf containing the point (world.h inline; Client.exe expands it here).
+// Returns the leaf containing this point.
 inline Leaf_t* FindPointInTree(Node_t *pRoot, DVector *pPoint)
 {
     Leaf_t *pRet;
@@ -2199,8 +2174,7 @@ void sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj)
 }
 
 
-// LT1: the vis-query callback gets the DObject directly and contains the timer reset (AVP2 splits
-// it into sm_ActivateObject + sm_ResetDeactivateTimer).
+// Resets the object's deactivation timer when the visibility query finds it.
 void sm_ActivateObject(DObject *pObj, void *pUser)
 {
     if(pObj->sd->m_fDeactivationTime > 0.0f)
@@ -2217,7 +2191,7 @@ WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // de_m
 void        SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket);    // S_Net.cpp
 DRESULT     se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);  // server_extradata.cpp
 
-// The engine's cache list entries (CServerMgr::m_CacheList; as in s_client.cpp; OURS: name; members (A)).
+// OURS: cache entry type name. Members follow AVP2-Reconstructed.
 struct CachedFile
 	{
     D_WORD          m_FileType;
@@ -2264,14 +2238,14 @@ DRESULT sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest)
 }
 
 
-// What sm_SendToVisibleClients hands its callbacks (OURS: name; members (A)).
+// Context passed to visibility callbacks. OURS: type name. Members follow AVP2-Reconstructed.
 struct SendToVisibleInfo
 {
-	CServerMgr	*m_pServerMgr;		// 0x00
-	CPacket		*m_pPacket;			// 0x04
-	BOOL		m_bOnlyIfVisible;	// 0x08
-	DBYTE		m_MsgID;			// 0x0c
-	DDWORD		m_Flags;			// 0x10
+	CServerMgr	*m_pServerMgr;
+	CPacket		*m_pPacket;
+	BOOL		m_bOnlyIfVisible;
+	DBYTE		m_MsgID;
+	DDWORD		m_Flags;
 };
 
 void sm_AddObjectsWithClients(FastNode_t *pNode, DObject** &pObjects, int &nObjects);
@@ -2284,7 +2258,7 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 	VisitPVSRequest request;
 	SendToVisibleInfo info;
 	Client *pClient;
-	Leaf_t *pNode; // OURS name; separate FindPointInTree result in original Shogo ELF.
+	Leaf_t *pNode; // OURS: name. Shogo ELF saves the FindPointInTree result here.
 
 	if(pServerMgr->m_Clients.m_nElements)
 	{

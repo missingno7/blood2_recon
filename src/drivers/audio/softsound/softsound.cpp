@@ -1,29 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\softsound.cpp -- the driver entry point SoundDLLSetup and the functions it
-// gives the engine: init/term, master volume, creating sounds from engine file streams (whole
-// WAVE files into a DirectSound buffer, or streamed), destroying them, playing local / ambient /
-// 3D sounds, the per-frame listener update, kill/pause/resume, counts and durations.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   original path : D:\proj\DE\Build\SoftSound\softsound.cpp (debug SoftSnd.dll __FILE__; the
-//                   release softsnd.dll of 1998-10-30 was built from \proj\DE\Build\SoftSound too)
-//   recovered     : every function, statement order, locals and asserts from the unoptimised
-//                   debug SoftSnd.dll of 1998-10-16 (Shogo SMPR alpha patch; assert expressions are
-//                   original text, assert line numbers original, kept with #line).
-//                   The four globals and their constructor arguments come from the
-//                   static initialisers (0x1000..0x1150). dalloc/dfree are the StdLith allocation
-//                   hooks (struct_bank.h) this module has to supply.
-//   ours          : function/variable names except those in assert expressions, comments,
-//                   the source layout between the recovered line numbers.
-//   evidenced     : the table functions are static: both builds place SoundDLLSetup (line 454)
-//                   first and ParseWave (line 128) after the create function (line 195); VC5 emits
-//                   deferred static functions after their first referencing function, and this
-//                   source reproduces exactly that object order.
-//   class         : DEBUG_BUILD_GUIDED
-//   release delta : none known in this file (debug and release agree statement for statement).
-//   matching note : the stream play time keeps its explicit parentheses and casts
-//                   ('((float)n * 1000.0f) / (float)avg'): without them VC5 negates the constant.
-// ---------------------------------------------------------------------------------------------
+// SoftSnd driver entry point and the engine's sound operations.
+// Original file D:\proj\DE\Build\SoftSound\softsound.cpp, named by debug SoftSnd.dll __FILE__.
+// OURS: names outside debug assertions. The #line directives preserve assertion lines.
+// Keep the casts and parentheses in the stream duration calculation for the build to match.
+// Reconstructed source, not original Monolith source.
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>

@@ -1,7 +1,7 @@
-// RECONSTRUCTED SOURCE -- not original Monolith source.
-// Source owner hypothesis: DE Client setupobject.cpp, supported by AVP2-Reconstructed
-// src/client/setupobject.cpp, Shogo Mac symbol/TU evidence, and B2.1 native adjacency.
-// Names/signatures are seed/native-supported; the offset-only views below remain OURS.
+// Reconstructed source, not original Monolith source.
+// Client object setup. Shogo Mac symbols support the file name setupobject.cpp.
+// Based on AVP2-Reconstructed src/client/setupobject.cpp.
+// Callback names follow AVP2. The layout views are OURS.
 #include <stddef.h>
 #include "bdefs.h"
 #include "client_resource_load.h"
@@ -18,7 +18,7 @@
 #include "file_ref.h"
 #include "file_identifier.h"
 
-// Same measured 0x1c input record used by shellnet.cpp and ClientMgr.cpp.
+// The 0x1c-byte input record is shared with shellnet.cpp and ClientMgr.cpp.
 #include "setupobject.h"
 
 #include "de_world.h"
@@ -29,37 +29,24 @@ extern Sprite_t *spr_Create(CClientMgr *, DStream *);
 extern Model *model_Load(DStream *);
 #include "model_views_lt1.h"
 
-// The existing ClientShell.cpp local views, repeated here only for this reconstruction.
 #include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;
 
 
-// BINARY_GUIDED body for Client.exe 0x58d70 / 234 bytes.
-// The AVP2 setupobject.cpp function is a structural seed; its additional dimensions
-// work is absent from this Blood II body and is deliberately omitted here.
+// Client.exe 0x58d70.
 
 
-// BINARY_GUIDED body for Client.exe 0x58b10 / 511 bytes.
-// model_Load at 0x36170 is the reconstructed body. The synchronous
-// load/cache/list/leech path is measured from Blood II; AVP2 setupobject.cpp is
-// used only for structural ancestry, not as the loader-thread implementation.
+// Client.exe 0x58b10. Loads models synchronously through model_Load (0x36170).
 
 
-// BINARY_GUIDED body for Client.exe 0x58970 / 416 bytes. Native error exits first fill
-// CClientMgr's setup-error string, then RETURN_ERROR_PARAM expands to dsi_OnReturnError and
-// the conditional dsi_PrintToConsole call from bdefs.h.
+// Client.exe 0x58970. Records the setup error before reporting it.
 
 
-// Private ordinary-source reconstruction. Include into the private setupobject TU after its
-// record views and LoadModel/LoadSprite/WorldModelExtraInit definitions. No canonical changes.
-// Callback labels follow AVP2 setupobject.cpp's structurally corresponding object-type table;
-// B2.1 confirms the callback addresses/roles by its table and call graph, not these names.
 
 typedef DRESULT (*SetupObjectExtraInitFn)(CClientMgr *, DObject *,
     InternalObjectSetup *, int);
 
-// OURS consumed views: native model skin +128/tracker +12c, sprite tracker +128.
-// The tracker and base object definitions are the established engine ABI.
+// OURS: model and sprite layout views for object setup.
 struct SetupModelInstanceView { DObject m_Object; SharedTexture *m_pSkin; AnimTracker m_AnimTracker; };
 struct SetupSpriteInstanceView { DObject m_Object; SpriteTracker_t m_SpriteTracker; };
 typedef char SetupModelTrackerOffset[(offsetof(SetupModelInstanceView,m_AnimTracker)==0x12c)?1:-1];
@@ -69,8 +56,7 @@ static DRESULT WorldModelExtraInit(CClientMgr *, DObject *, InternalObjectSetup 
 static DRESULT SpriteExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 static DRESULT ContainerExtraInit(CClientMgr *, DObject *, InternalObjectSetup *, int);
 
-// B2.1 Client.exe VA 0x48a1e0: ten native entries indexed by signed DObject::m_ObjectType.
-// The table's source-level name is OURS; its entries and order are static-image measured.
+// OURS table name. Client.exe VA 0x48a1e0, indexed by signed object type.
 static SetupObjectExtraInitFn g_SetupObjectExtraInit[10] =
 {
     0,                      // 0 OT_NORMAL
@@ -85,20 +71,18 @@ static SetupObjectExtraInitFn g_SetupObjectExtraInit[10] =
     ContainerExtraInit      // 9 OT_CONTAINER, Client RVA 0x58eb0
 };
 
-// AVP2 seed label for the B2.1 OT_MODEL callback at Client.exe 0x58d10 / 88 bytes.
+// Client.exe 0x58d10.
 
 
-// AVP2 seed label for the B2.1 OT_SPRITE callback at Client.exe 0x58e60 / 67 bytes.
+// Client.exe 0x58e60.
 
 
-// AVP2 seed label for the B2.1 OT_CONTAINER callback at Client.exe 0x58eb0 / 58 bytes.
+// Client.exe 0x58eb0.
 
 
-// Client.exe 0x58ef0 / 44 bytes. Native dispatcher sign-extends object-type byte +0x6e,
-// invokes a nonnull table entry with the original four args, or returns DE_OK.
+// Client.exe 0x58ef0.
 
 
-// Loading and callback sequence follows seed ownership and native adjacency.
 DRESULT LoadSprite(CClientMgr *pClientMgr, FileRef_t *pRef, Sprite_t **ppSprite)
 {
     const char *pFilename;
@@ -109,8 +93,6 @@ DRESULT LoadSprite(CClientMgr *pClientMgr, FileRef_t *pRef, Sprite_t **ppSprite)
     *ppSprite = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
     pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, TYPECODE_SPRITE);
-    // OURS source reconstruction: native positive identifier branch preserves
-    // the distinct stream-error exit and tail identifier-error exit.
     if (pIdent)
     {
         if (pIdent->m_pData)
@@ -133,7 +115,7 @@ DRESULT LoadSprite(CClientMgr *pClientMgr, FileRef_t *pRef, Sprite_t **ppSprite)
             pSprite = spr_Create(pClientMgr, pStream);
             if (!pSprite)
             {
-                // The native invalid-sprite path reports the error without a stream Release edge.
+                // This failure leaves the sprite stream open.
                 cm_SetupError(pClientMgr, DE_INVALIDSPRITEFILE, (char *)pFilename);
                 RETURN_ERROR_PARAM(1, LoadSprite, DE_INVALIDSPRITEFILE, pFilename);
             }
@@ -163,12 +145,8 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     *ppModel = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
     pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, TYPECODE_MODEL);
-    // OURS source reconstruction: native positive identifier branch preserves
-    // the distinct stream-error exit and tail identifier-error exit.
     if (pIdent)
     {
-        // OURS: native cached result joins the same pModel ownership/result
-        // path as the newly loaded model, like the exact LoadSprite source.
         if (pIdent->m_pData)
         {
             pModel = (Model *)pIdent->m_pData;
@@ -188,22 +166,18 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
             pModel = model_Load(pStream);
             if (!pModel)
             {
-                // No stream Release edge occurs on this native failure path.
+                // This failure leaves the model stream open.
                 cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
                 RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
             }
 
-            // OURS: direct spelling of the released dl_Insert splice. Blood II 2.0
-            // and Shogo 2.2 both read the next link from the manager at +0xa38.
-            // Only the sentinel at +0xa34 is used from this TU's list view.
+            // This is the dl_Insert splice. Blood II 2.0 and Shogo 2.2
+            // read the next link from the manager at +0xa38.
             pModel->m_Link.m_pPrev = &pClientMgr->m_Models;
             pModel->m_Link.m_pNext = pClientMgr->m_Models.m_pNext;
             pModel->m_Link.m_pPrev->m_pNext = pModel->m_Link.m_pNext->m_pPrev = &pModel->m_Link;
             pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
 
-            // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
-            // Genuine create/add boundaries independently occur in original Mac
-            // cm_LoadModelData and native B2 separate Def/UserData/link null guards.
             nexus_AddLeech(&pModel->m_Nexus,
                 nexus_CreateLeech(&g_ClientModelLeechDef, pIdent));
 
@@ -233,12 +207,11 @@ static DRESULT ModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
         if (dResult != DE_OK)
             return dResult;
 
-        // Native Client.exe 0x1000 is trk_Init(AnimTracker*, Model*, DDWORD),
-        // confirmed by manifest mangling, animtracker.cpp, and its measured body.
+        // trk_Init is at Client.exe 0x1000.
         trk_Init(&((SetupModelInstanceView *)pObject)->m_AnimTracker, pModel, 0);
     }
 
-    // Native 0x1f90 is cm_AddSharedTexture(CClientMgr*, FileRef_t*); store even a null result.
+    // cm_AddSharedTexture (Client.exe 0x1f90) can return null.
     ((SetupModelInstanceView *)pObject)->m_pSkin =
         cm_AddSharedTexture(pClientMgr, &pSetup->m_SkinName);
     return DE_OK;
@@ -281,7 +254,7 @@ static DRESULT SpriteExtraInit(CClientMgr *pClientMgr, DObject *pObject,
     DRESULT dResult;
     Sprite_t *pSprite;
 
-    // Three native byte stores precede LoadSprite (descending offsets) and persist on error.
+    // These flags stay set if LoadSprite fails.
     ((unsigned char *)pObject)[0x32] = 0xff;
     ((unsigned char *)pObject)[0x31] = 0xff;
     ((unsigned char *)pObject)[0x30] = 0xff;

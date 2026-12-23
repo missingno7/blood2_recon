@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS client console declarations. Original header name unknown.
+// S marks Shogo names.
 #ifndef ENGINE_CLIENT_CONSOLE_H
 #define ENGINE_CLIENT_CONSOLE_H
 
-// Engine declarations for console.cpp.
 
 #include "basetypes_de.h"
 

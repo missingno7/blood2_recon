@@ -1,13 +1,8 @@
-// Packet.cpp -- packet allocation (free list) and the out-of-line CPacket members.
-// RECONSTRUCTED (Blood II reconstruction, packet strand) -- NOT original Monolith source.
-// Original: C:\proj\DE\NewNet\Packet.cpp (Shogo 2.2 debug server.dll; its ASSERTs: line 36
-//   "g_FreePackets.GetSize() == g_nPacketsAllocated", lines 113 / 146 "(m_ReadWritePos+len) <= m_wMaxPacketLen").
-//   Blood II 2.1 Server.dll: between objectmgr.cpp and PacketCompress.cpp (alphabetical link order), 0x1af58..0x1b1fe.
-// Seed: AVP2-Reconstructed src/kernel/net/packet.cpp (Talon), back-evolved: packet_Get() takes no size
-//   arguments (Init(MAX_PACKET_LEN, MAX_PACKET_LEN)); LT1 member names (debug ASSERTs) and LT1 function names
-//   from the Shogo Linux server.dll symbols (ShutdownRefObj, Append, WriteRaw, SmartPointer<CPacket>).
-//   packet_Term expands the delete loop inline; WriteString's zero byte is a function-scope local.
-// Ours: comments, local names, the placement of the debug ASSERTs (release-neutral in release).
+// Reconstructed source, not original Monolith source.
+// Packet pool and out-of-line CPacket methods.
+// Shogo 2.2 debug asserts in C:\proj\DE\NewNet\Packet.cpp.
+// Based on AVP2-Reconstructed src/kernel/net/packet.cpp.
+// Shogo symbols and assertions supply the names. Assertion placement is OURS.
 
 #include "bdefs.h"
 #include "packet.h"
@@ -119,7 +114,7 @@ void CPacket::ReadRaw(void *pData, D_WORD len)
 
 void CPacket::WriteString(char *pStr)
 {
-    char zero;      // declared at function scope for the match (its own stack slot)
+    char zero;      // This byte needs its own function-scope slot in the compiled body.
 
 	if(pStr)
 	{
@@ -133,9 +128,8 @@ void CPacket::WriteString(char *pStr)
 }
 
 
-// OURS: active byte specialization follows the released Dynarray.h CMoArray<T>::Insert algorithm.
-// Its presence in the original Packet TU is unknown; this is a source-context hypothesis.
-// WriteRaw uses the released Push -> Append -> Insert path below.
+// OURS: byte specialization follows StdLith's Insert algorithm.
+// Its placement in the original packet unit is unknown.
 template<> inline BOOL CMoArray<DBYTE>::Insert(DWORD index, const DBYTE &toInsert)
 {
     DBYTE *pNewArray;

@@ -1,22 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/concommand.cpp). See docs/licensing.md.
-// concommand.cpp -- console variables and commands.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS (Jupiter: runtime/shared/src/concommand.cpp). In Blood II 2.1 the
-//   code (0x3e13..0x4607) precedes conparse.cpp, consistent with alphabetical link order.
-// Seed: AVP2-Reconstructed src/shared/concommand.cpp (Jupiter text) -- names, most statements.
-// Back-evolved to 2.1 (binary-guided): cc_HandleCommand3 has the LT1 LASM console: a leading '#' forces
-//   a console command, '$' toggles LASM mode, and in LASM mode the line goes to a LASM manager created
-//   on demand (lasm code, Server.dll 0x12005); cc_SetConsoleVariable clears the LASM-mode flag and does
-//   not mark a changed value as changed (only new variables reach the callbacks); cc_FindCommand is
-//   not linked into Server.dll (it is in Client.exe).
-// The client build (DE_CLIENT_COMPILE, macro name from the Jupiter seed) prints LASM debug output on
-//   the console; verified against Client.exe (/O2), where cc_UpperStrcmp is inlined (it is an inline
-//   function that /O1 declines to inline in Server.dll).
-// Names: all function names, ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t,
-//   lasm_Create and cc_PrintStringColor agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL,
-//   Shogo symbols).
-// Ours: the LAsmMgr member names, comments.
+// Reconstructed source, not original Monolith source.
+// Console commands, variables and LASM dispatch.
+// Later source and link order suggest the original name concommand.cpp.
+// Shogo Linux names the routines and state types. LASM field names are OURS.
 
 #include "bdefs.h"
 #include <stdarg.h>
@@ -60,8 +47,7 @@ inline int cc_UpperStrcmp(char *pStr1, char *pStr2)
     #define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))
 #endif
 
-// The LASM manager's colored print callback. Only the client build prints (the server build formats
-// the message and drops it: Server.dll 0x3e13).
+// Only the client displays this LASM output. Server.dll 0x3e13 formats and drops it.
 void cc_PrintStringColor(DBYTE r, DBYTE g, DBYTE b, char *pMsg, ...)
 {
     char msg[256];

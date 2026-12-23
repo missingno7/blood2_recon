@@ -1,13 +1,8 @@
-// nexus.cpp -- the LT1 nexus: leeches attached to an engine object are told about its events.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Evidence: Blood II 2.1 Server.dll 0x1a318 / Client.exe 0x41850 is the only function between leech.cpp
-//   (ld_TermLeechBank) and objectmgr.cpp (BaseTerm), the link-order slot of a nexus.cpp; the other nexus
-//   operations are nexus.h inlines (assert path "\Proj\De\Shared\nexus.h"; nexus_CreateLeech/nexus_AddLeech).
-//   Shogo Linux server.dll has the unit as class Nexus (SendMessage__5NexusiPv between the movement code and
-//   objectmgr's BaseInit); LT1 is the C form: released basetypes_de.h struct Nexus ("set in nexus_Init").
-// Seed: AVP2-Reconstructed src/shared/nexus.cpp Nexus::SendMessage (statement shape; singly linked there).
-// Ours: the name nexus_SendMessage (nexus_ prefix of basetypes_de.h + Shogo Linux method name), comments.
+// Notifies an object's leeches of its events.
+// Original file name unknown. Shogo symbols name Nexus::SendMessage and debug asserts name nexus.h.
+// Based on AVP2-Reconstructed src/shared/nexus.cpp. OURS: the nexus_SendMessage spelling.
+// Server.dll 0x1a318, Client.exe 0x41850.
+// Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
 #include "dlink.h"

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Adapted from LithTech Jupiter (runtime/shared/src/bdefs.cpp, "Base definition code body", created 3rd November 1995).
-// See docs/licensing.md. The data of this file stands between animtracker.cpp and bindmgr.cpp in both images: the pointer
-// at Client.exe 0x850d0 / Server.dll 0x470d0 with its text behind it, the level at 0x8ed90 / 0x4e920. Shogo's Linux
-// server.dll has the same two variables side by side.
+// Reconstructed source, not original Monolith source.
+// Shared error string and debug level. Original file name unknown.
+// Adapted from LithTech Jupiter runtime/shared/src/bdefs.cpp. See docs/licensing.md.
 #include "bdefs.h"
 
 

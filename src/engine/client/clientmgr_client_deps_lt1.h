@@ -1,8 +1,7 @@
-// OURS: client-only dependencies of clientmgr_lt1.h. Reconstructed, not original source.
-// AVP2 clientmgr.h brings in motion, netmgr, console, object, world, music and sound
-// declarations. The LT1 manager embeds these subsystems. Its shell holds the server
-// manager by pointer only. Use the actual world definitions for surface registration.
-// Header grouping and order inferred. See clientmgr_lt1.h for the member witnesses.
+// Reconstructed source, not original Monolith source.
+// OURS dependencies for the complete client manager. Original header name unknown.
+// Subsystem grouping follows AVP2 clientmgr.h. Surface registration
+// needs the complete world definitions.
 #ifndef ENGINE_CLIENTMGR_CLIENT_DEPS_LT1_H
 #define ENGINE_CLIENTMGR_CLIENT_DEPS_LT1_H
 
@@ -28,9 +27,8 @@ class SMoveAbstract;
 class CServerMgr;
 class Huffman;
 
-// Intact shared definitions from servermgr_lt1.h. Same provenance tags.
-// servermgr_lt1.h also defines DRecord_t. The shared record header changed
-// exact Client and Server code despite identical fields.
+// Sharing DRecord_t with servermgr_lt1.h changes the compiled code
+// in the client and server even with the same fields.
 typedef struct DRecord_t
 {
     BYTE    m_nRecordType;      // +0x0 (sm_CreateNewID, sm_FindObject, cm_FindObject) (J,A)
@@ -49,11 +47,11 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-    // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
-    // out-of-line SetForce copy, Client.exe 0xf620).
+    // The constructor sets default gravity, as AVP2 MotionState does.
+    // Both manager constructors can call SetForce at Client.exe 0xf620.
     MotionInfo_t();
-    // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an
-    // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) (both).
+    // Name from Shogo. Client.exe inlines this into SetGlobalForce;
+    // Server.dll keeps an out-of-line copy at 0x20fef.
     void        SetForce(DVector *pForce)
 	{
 		m_Force = *pForce;
@@ -90,8 +88,7 @@ typedef struct ObjectMgr_t
     DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),
                                                 //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)
 } ObjectMgr;
-// servermgr_lt1.h also defines FileIDInfo_t. Moving this and DRecord into
-// one header changes exact manager consumers.
+// Moving FileIDInfo_t and DRecord into one header changes the compiled managers.
 typedef struct FileIDInfo_t
 {
     BYTE        m_nChangeFlags;         // +0x0
@@ -104,8 +101,8 @@ typedef struct FileIDInfo_t
 // ClientMgr.cpp supplies the CMusicMgr and SharedTexture definitions.
 #include "musicmgr.h"
 #include "soundmgr.h"
-// The layout of shared_texture.h; including that header changes effects.cpp Rotate_Init.
-// m_pEngineData is a TextureData * (naming the type here changes unrelated functions).
+// Including shared_texture.h changes the compiled Rotate_Init.
+// Declaring the TextureData pointer type also changes unrelated functions.
 struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init(.., 0x24, ..))
 {
     unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits

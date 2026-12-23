@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/parse_world_info.cpp). See docs/licensing.md.
-// parse_world_info.cpp -- world info string parsing: the "AmbientLight r g b" key.
-// Blood II 2.1 Server.dll 0x1b322 (the whole TU; link order PacketCompress.cpp < parse_world_info.cpp <
-// ratetracker.cpp < s_client.cpp).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/parse_world_info): Jupiter tools/shared/engine/parse_world_info.cpp (the
-//   LT1-era tools snapshot, docs/seed_pass/jupiter_legacy.md); same function in AVP2-Reconstructed
-//   src/shared/parse_world_info.cpp. Name ParseAmbientLight: Jupiter / AVP2 (the image has no symbol).
-// LT1 vs the seed: DBOOL / DVector (released basedefs_de.h ConParse, AppHeaders DVector.h VEC_INIT /
-//   VEC_CLAMP); BOOL (int) result (push 1 / pop eax); no ParseLightTableRes in this TU (the
-//   function after it is ratetracker.cpp's).
-// Ours: the edits and comments.
+// Parses AmbientLight from the world info string. Server.dll 0x1b322.
+// Original file name unknown. Jupiter and AVP2-Reconstructed use parse_world_info.cpp.
+// Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
 #include <stdlib.h>

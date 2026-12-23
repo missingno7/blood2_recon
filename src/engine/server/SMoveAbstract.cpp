@@ -1,17 +1,7 @@
-// SMoveAbstract.cpp -- the server's MoveAbstract: how MoveObject talks to the server (change flags,
-// touch/crush notifications, containers, attachments, push priority) and FullMoveObject.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/smoveabstract.cpp with our
-//   back-evolution edits. Original file name: SMoveAbstract.cpp (class name; hypothesis); Blood II 2.1
-//   Server.dll 0x28be6..0x28e5e (after the SLMessageHelper functions, before SoundData.cpp).
-// Names: the 12 SMoveAbstract methods and FullMoveObject (Shogo Linux symbols, vtable order = Server.dll
-//   vtable 0x42bc0).
-// Back-evolved to 2.1 (Server.dll code): C-style ClassDef engine messages (sd->m_pClass->m_EngineMessageFn);
-//   no polygon reset in DoTouchNotify; containers do not set IFLAG_APPLYPHYSICS; attachments are only
-//   offset by the parent's position and always teleported (no rotation); no move counters in
-//   FullMoveObject; LT1 MoveState::SetupBP.
-// Ours: the edits and comments.
+// Adapts object movement to the server's notifications, containers, and attachments.
+// Original file name unknown. AVP2-Reconstructed uses smoveabstract.cpp.
+// Based on AVP2-Reconstructed src/server/smoveabstract.cpp and Shogo Linux symbols.
+// Reconstructed source, not original Monolith source.
 // OURS: infer the inline ServerMgr.h definitions shared with server_interface.cpp.
 #include "servermgr_lt1.h"
 #include "servermgr_inl.h"
@@ -21,7 +11,7 @@
 #include "physics_lt.h"  // OURS: LT1 movement header context as in MoveObject.cpp.
 #include "impl_common.h"  // OURS: original include list uncertain.
 
-extern float g_DebugMaxPos;		// console variable DebugMaxPos (Server.dll 0x4eecc; name from the message)
+extern float g_DebugMaxPos;		// Original console name DebugMaxPos comes from the error message.
 
 
 void SMoveAbstract::SetObjectChangeFlags(DObject *pObj, DDWORD flags)

@@ -1,20 +1,19 @@
 #ifndef SMOVEABSTRACT_LT1_H
 #define SMOVEABSTRACT_LT1_H
 
-// RECONSTRUCTED HEADER -- shared LT1 movement callbacks from servermgr_lt1.h.
+// OURS: shared movement callbacks. Original file name unknown.
 class CServerMgr;
 class DObject;
 
-// SMoveAbstract (SMoveAbstract.cpp, Server.dll 0x28be6..0x28e5e; vtable 0x42bc0, 12 slots named by the
-// Shogo Linux symbols, same order as AVP2; no virtual destructor: Term deletes it with a plain operator
-// delete). Inline constructor. Return types: BOOL where the image returns a full int (sbb/neg, push 1/pop).
+// Shogo Linux names the twelve slots. Server.dll vtable 0x42bc0.
+// The destructor is nonvirtual. Term frees the object directly.
 struct MoveState;
 class SMoveAbstract
 {
 public:
                     SMoveAbstract(CServerMgr *pServerMgr)   {m_pServerMgr = pServerMgr;}
 
-    virtual void    SetObjectChangeFlags(DObject *pObj, DDWORD flags);   // void [Client.exe 0x5d490: result dropped]
+    virtual void    SetObjectChangeFlags(DObject *pObj, DDWORD flags);   // Client.exe 0x5d490 ignores the result.
     virtual CollisionInfo*& GetCollisionInfo();
     virtual void    DoTouchNotify(DObject *pMain, DObject *pTouching, DVector &stopVel, float forceMag);
     virtual void    PutObjectInContainer(DObject *pObj, DObject *pContainer);
@@ -27,7 +26,7 @@ public:
     virtual BOOL    CanOptimizeObject(DObject *pObj);
     virtual char*   GetObjectClassName(DObject *pObj);
 
-    CServerMgr      *m_pServerMgr;  // +0x04
+    CServerMgr      *m_pServerMgr;
 };
 
 #endif

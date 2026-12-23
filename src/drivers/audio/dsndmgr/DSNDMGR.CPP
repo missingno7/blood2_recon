@@ -1,26 +1,10 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\DSNDMGR.CPP -- DirectSound manager: buffers, duplicated play instances, volume/pan/
-// frequency in percent, volume fade effects, the primary buffer, RIFF WAVE parsing.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   original path : C:\proj\DSndMgr\DSNDMGR.CPP (release softsnd.dll error reports; the debug
-//                   SoftSnd.dll of 1998-10-16 has D:\proj\DSndMgr\DSNDMGR.CPP)
-//   recovered     : every function, its statement order, local variables and asserts from the
-//                   unoptimised debug build (assert expressions are original text; the
-//                   assert line numbers and the __LINE__ values of the error reports are original
-//                   line numbers, kept with #line).
-//   ours          : class/method/variable names except those in assert expressions, comments,
-//                   the source layout between the recovered line numbers.
-//   class         : DEBUG_BUILD_GUIDED; functions that are not linked into softsnd.dll (unused by
-//                   softsound) are reconstructed from the debug build only (marked NOT LINKED; no
-//                   release oracle).
-//   original bugs : kept on purpose (docs/GOALS.md section 15): "hr = Call() != DS_OK" stores the
-//                   comparison (0/1), not the HRESULT, so the error reports print code 1 and the
-//                   DSERR_BUFFERLOST retry paths never run; FillFromMemory's 16->8 bit conversion
-//                   advances the source of the second lock region by bytes, not samples;
-//                   CDirectSoundMgrEffectList::RemoveEffects never advances past an effect of
-//                   another type.
-// ---------------------------------------------------------------------------------------------
+// DirectSound buffers, playback instances, fades, primary output, and WAVE parsing.
+// Original file C:\proj\DSndMgr\DSNDMGR.CPP, named in retail SoftSnd.dll errors.
+// Debug SoftSnd.dll uses D:\proj\DSndMgr\DSNDMGR.CPP. Names outside assertions are OURS.
+// The #line directives preserve original diagnostic and assertion line numbers.
+// Original bugs: some HRESULT assignments save a Boolean, bypassing buffer-lost retries.
+// FillFromMemory advances the 16-bit source by bytes. RemoveEffects can stop advancing.
+// Reconstructed source, not original Monolith source.
 #include <stdio.h>
 #include <io.h>
 #include <math.h>
@@ -32,9 +16,8 @@
 static long g_VolumeTable[101];			// percent -> DirectSound volume (hundredths of a dB)
 
 
-// The release build has these two compiled without global optimisation (frame pointer, no
-// register allocation, _CIlog/_CIpow intrinsics kept): a #pragma optimize("g", off) range is the
-// hypothesis that reproduces them (VC5's /Og had known floating point problems).
+// Disabling global optimization here reproduces the release volume conversions.
+// The original pragma spelling is unknown.
 #pragma optimize("g", off)
 
 long PercentToDB(long nPercent)

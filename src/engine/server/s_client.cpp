@@ -1,24 +1,7 @@
-// s_client.cpp -- the server's client handling: connection setup and removal, attachments, client
-// states, putting clients into the world, the per-frame client update (object changes, events, sound
-// tracks, object removes) and the sky. Blood II 2.1 Server.dll 0x1b46b..0x1d5e2 (the whole TU).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_client.cpp is the structural seed
-//   (function set and order, statement structure); most bodies are back-evolved / decompiled to the LT1
-//   form from the Blood II code. Original: C:\proj\DE\MiniServ\s_client.cpp (Shogo 2.2 debug server.dll
-//   ASSERT path); link position between PacketCompress.cpp and s_concommand.cpp.
-// Names: Shogo Linux server.dll symbols (sm_TellClientAboutFogLights, sm_FTOpenFn/CloseFn/CantOpenFileFn,
-//   sm_CanClientEnterWorld, sm_ProcessNagledPackets, WriteEndUpdateInfo, VisibleObjectCallback,
-//   AddVisibleObjects, ShouldSendToClients, FindPointInTree, UpdateMeasure, IsClientInTrouble, LTTimer,
-//   PacketMeasure, VisitPVSRequest + DummyIterateObject/Leaf/PortalTest, pc_CompressPacket, fts_*) and
-//   their parameter types; Blood II strings (console messages, "packet.trc", "Net_G.tbl"/"Net_UG.tbl")
-//   and console variable names (MeasurePackets, SCompressPackets, STracePackets, DelimitPackets,
-//   SendBandwidth, ConnTroubleCount, ForceRemote); the rest from the seed or OURS (marked).
-// LT1 vs Talon (seed): no light animations, no global light, no cache-list helper (the two cache-list
-//   sections are spelled out), no CF_SOUNDINFO; the fog lights and the packet compression tables are
-//   sent to new clients; virtual (demo) clients enter the world at once; the update packets may be
-//   Huffman-compressed and measured (PacketCompress.cpp); the update has no bandwidth throttle (LTTimer
-//   only); ShouldSendToClients skips objects the current PVS visit already added.
-// Ours: the edits, layouts marked OURS, the message ID names marked OURS and all comments.
+// Server-side connections, world entry, and per-frame client updates.
+// Original file C:\proj\DE\MiniServ\s_client.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/server/s_client.cpp. Names also follow Shogo symbols.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 // OURS: expose the LT1 packet accessors used below. The exact set of typed call sites is inferred.
 #define __LMESSAGE_PACKET_ACCESSORS__
@@ -30,7 +13,7 @@
 #include "PacketCompress.h"
 #include "world_node.h"
 
-// LT1 server-to-client packet IDs (values ; names (A) unless marked).
+// Server-to-client packet IDs. Names follow AVP2-Reconstructed unless marked OURS.
 #define SMSG_NETPROTOCOLVERSION	4
 #define SMSG_UNLOADWORLD		5
 #define SMSG_LOADWORLD			6
@@ -50,7 +33,7 @@
 
 #define LT_NET_PROTOCOL_VERSION     5       // (sm_OnNewConnection) (A name)
 
-// Preload list types (SMSG_PRELOADLIST) and the file types of the cache list (A).
+// Preload and cache-list file types, named in AVP2-Reconstructed.
 #define PRELOADTYPE_START		0
 #define PRELOADTYPE_END			1
 #define PRELOADTYPE_MODEL		2
@@ -64,7 +47,7 @@
 #define COMPRESSIONTABLE_END        2
 #define COMPRESSIONTABLE_CHUNKSIZE  0x300
 
-// Client states, putting-into-world stages, flags (values ; names (J) unless marked).
+// Client states, world-entry stages, and flags. Names follow Jupiter unless marked.
 #define CLIENT_CONNECTED			0
 #define CLIENT_PUTTINGINWORLD		2
 #define PUTTINGINTOWORLD_LOADINGWORLD	0
@@ -84,7 +67,7 @@
 #define CF_SENTINFO                 (1<<12)
 #define OBJINFOSOUNDF_CLIENTDONE	(1<<0)
 
-// Unguaranteed update flags (they share the word with the object ID) (A).
+// Unguaranteed update flags share a word with the object ID. Names follow AVP2-Reconstructed.
 #define UUF_ANIMINFO	0x1000
 #define UUF_ROT			0x2000
 #define UUF_POS			0x4000
@@ -93,17 +76,15 @@
 #define UPDATESUB_OBJECTREMOVES     3       // (A)
 #define ID_TIMESTAMP                0xFFFF  // (A)
 
-// CPacket::m_Flags bits set on the finished update packets (OURS: names; the packet code treats
-// the word as general packet flags).
+// OURS: flag names for finished update packets.
 #define PACKETFLAG_UPDATE           (1<<3)
 #define PACKETFLAG_UNGUARANTEED     (1<<4)
 
-// File transfer server (ftserv.cpp; Shogo Linux FTServ_t / FTInitStruct_t / fts_*; members (A)).
+// Shogo Linux names FTServ_t, FTInitStruct_t, and the fts_* functions.
 typedef DStream* (*FTOpenFn)(struct FTServ_t *hServ, char *pFilename);
 typedef void (*FTCloseFn)(struct FTServ_t *hServ, DStream *pStream);
 typedef int (*FTCantOpenFileFn)(struct FTServ_t *hServ, char *pFilename);
-// ftserv.h declares all of this. Including it here changes sm_FlushUpdate, sm_UpdateClientInWorld
-// and three other functions.
+// Keep these declarations local. Including ftserv.h changes the update functions' bytes.
 typedef struct FTInitStruct_t
 {
     FTOpenFn        m_OpenFn;
@@ -125,27 +106,26 @@ int         fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize
 void        fts_FlushAddedFiles(struct FTServ_t *hServ);                            // 0xb138
 void        fts_Update(struct FTServ_t *hServ, float timeDelta);                    // 0xb38e
 
-// The PVS visit (visit_pvs.cpp; Shogo Linux VisitPVSRequest / sm_IterateVisList; member names OURS,
-// 0x20 bytes: the inline constructor fills +0x00..+0x18, VisitPVS uses +0x1c).
+// Shogo Linux names VisitPVSRequest and sm_IterateVisList. Member names are OURS.
 
 
 #include "visit_pvs.h"
 DRESULT     sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);  // 0x284c9 (ServerMgr.cpp; DRESULT)
 extern VisitPVSRequest *g_pVisitPVSRequest;     // Server.dll 0x4f5f8 (visit_pvs.cpp; Shogo Linux name)
 
-// The world BSP (world.h; Shogo Linux Node_t; layout OURS from FindPointInTree).
+// Shogo Linux names Node_t. The layout here follows FindPointInTree.
 
 #include "world_portal.h"
 
-// The engine's cache list entries (CServerMgr::m_CacheList; OURS: name; members (A)).
+// OURS: cache entry type name. Members follow AVP2-Reconstructed.
 typedef struct CachedFile_t
 {
     D_WORD          m_FileType;
     D_WORD          m_FileID;
 } CachedFile;
 
-// What sm_UpdateClientInWorld passes around (Shogo Linux UpdateInfo, an unnamed struct there; members (A)
-// up to m_nPacketsSent, then the measures (OURS)).
+// Shogo Linux names UpdateInfo. Members through m_nPacketsSent follow AVP2-Reconstructed.
+// OURS: the packet measure member names.
 typedef struct
 {
     CServerMgr      *m_pServerMgr;      // +0x00
@@ -173,7 +153,7 @@ void        clienthack_InheritModel(Model *pModel);     // Client.exe 0x116e0 (n
 void        clienthack_UnloadWorld();                   // Client.exe 0x116a0 (name: Mac Shogo symbol)
 #endif
 
-// Console variables (console variable table at Server.dll 0x47d24..; C names OURS from the variable names).
+// OURS: C names taken from the console variable table.
 extern int  g_bForceRemote;           // 0x4ee6c "ForceRemote"
 extern int  g_CV_STracePackets;         // 0x4ee1c "STracePackets"
 extern int  g_CV_DelimitPackets;        // 0x47c24 "DelimitPackets"
@@ -182,13 +162,13 @@ extern int  g_CV_MeasurePackets;        // 0x4ee20 "MeasurePackets"
 extern int  g_CV_ConnTroubleCount;      // 0x47c38 "ConnTroubleCount"
 extern int  g_CV_SendBandwidth;         // 0x4ee30 "SendBandwidth"
 
-// The list of objects sent this update (one of the client's m_SentLists) (A).
+// List of objects sent in this update.
 SentList_t  *g_pCurSentList;
 
 BOOL        sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient);
 DRESULT     sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient);
 #ifdef DE_CLIENT_COMPILE
-extern struct MainWorld_t *g_pServerWorld;    // ClientShell.cpp (AVP2 s_client.h declares it for the server code)
+extern struct MainWorld_t *g_pServerWorld;    // Also declared in AVP2-Reconstructed s_client.h for the server.
 #endif
 void        sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient);
 void        sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient);
@@ -732,7 +712,7 @@ DRESULT sm_AttachClient(CServerMgr *pServerMgr, Client *pParent, Client *pChild)
 }
 
 
-// As in the binary: cPacket never gets a packet here (the writes go through a null packet).
+    // Original bug: this writes through a packet that was never allocated.
 DRESULT sm_DetachClient(CServerMgr *pServerMgr, Client *pClient)
 {
 	CPacketRef cPacket;
@@ -933,8 +913,7 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		SendToClient(pServerMgr, pClient, SMSG_UNLOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 #ifdef DE_CLIENT_COMPILE
-		// A local client inherits the server's world (AVP2 s_client.cpp; Client.exe 0x4718b stores it, Server.dll's
-		// copy of this function has no such store).
+        // The local client inherits the server's world in the Client.exe build.
 		if(pClient->m_ClientFlags & CFLAG_LOCAL)
 			g_pServerWorld = pServerMgr->m_pWorld;
 #endif
@@ -961,7 +940,7 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		SendToClient(pServerMgr, pClient, SMSG_LOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 		// Alrighty.. wait till we get the acknowledgement back.
-		// OURS: original Shogo transition and both surviving descendants set state before stage.
+            // OURS: this transition order is also present in Shogo.
 		pClient->m_State = CLIENT_PUTTINGINWORLD;
 		pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_LOADINGWORLD;
 
@@ -1134,7 +1113,7 @@ inline BOOL ShouldSendToClients(DObject *pObj)
 }
 
 
-// OURS: Shogo Mac WriteUnguaranteedInfo calls ToModel. Body and location inferred.
+// OURS: ToModel's name and use come from Shogo Mac WriteUnguaranteedInfo.
 inline ModelInstance *ToModel(DObject *pObj) { return (ModelInstance*)pObj; }
 
 // Writes the position, rotation and animation of an object that sends them unguaranteed.

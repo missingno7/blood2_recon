@@ -1,8 +1,8 @@
-// Particle systems: r_DrawParticleSystem (d3d.ren 2.1 0xaef0; SDK 24.2a 0xc6f0) sets texture, matrices, colour scale
-// and clip state and calls r_DrawParticleBatch (0xbd00 / 0xd720) for up to 128 quads at a time. 2.0 is byte-identical.
-// Shape guided by AVP2-Reconstructed (0x10008ce0 / 0x10009370) and Jupiter d3d_DrawParticles; names ours unless cited.
-// The batch function is static (register arguments, radius in ST0). The inline budget decides what stays out of line.
-// File name: the Shogo Mac build has the initializer of drawparticles.cpp right after r_DrawParticleSystem.
+// Sets up and draws particle systems in batches of up to 128 quads.
+// Original file drawparticles.cpp, identified by the Shogo Mac initializer.
+// Related source: AVP2-Reconstructed particle drawing and Jupiter d3d_DrawParticles.
+// Retail d3d.ren 0xaef0 and 0xbd00, SDK 24.2a 0xc6f0 and 0xd720. Private names are OURS.
+// Reconstructed source, not original Monolith source.
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -38,19 +38,18 @@ typedef char OursParticleRootOffset[(offsetof(WorldBsp_t,m_RootNode)==0x44)?1:-1
 extern DVector g_GlobalLightScaleOver255;
 extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
 
-// SDK: the texture-load miss at 0xc733 expands from r_SetTexture.
+// SDK 0xc733 inlines the texture-load miss from r_SetTexture.
 #include "d3d_cached_texture.h"
 #include "r_object_transform.h"
 
-// OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).
+// OURS: names for inset UVs and per-batch colour scales.
 DVector g_ParticleColorScale;
 float g_ParticleLeft, g_ParticleTop;
 float g_ParticleRight, g_ParticleBottom;
 
 
-// Mode 1 transforms, culls and clips up to nCount screen-aligned quads and draws them; other modes only walk the list.
-// All quads have the system radius; no per-particle size or alpha. Returns the particle after the last one walked.
-// The clips are written t * range + base to keep the x87 order.
+// Mode 1 draws screen-aligned quads with a common system radius. Other modes only advance the list.
+// Returns the first particle not walked. Keep the interpolation order for the clippers to match.
 static PSParticle_t *r_DrawParticleBatch(DObject *object,
     PSParticle_t *pParticle, int nCount, DMatrix *pMat,
     uint32 nMode, float fRadius)

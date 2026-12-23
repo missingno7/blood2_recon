@@ -1,10 +1,7 @@
-// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
-// Evidence: sibling sprite symbols, measured B2.1 fields and structural AVP2 comparisons.
-// Original header: unknown; OURS shared sprite layout view. Verification: consuming Client.exe TUs.
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Seed evidence: AVP2-Reconstructed sprite declarations are used as structural evidence only;
-// no seed text is copied. Licence status is unclear. Member names below are OURS hypotheses.
-// Layout facts are checked against Client.exe 2.1 sprite functions at 0x63c00..0x63ca0.
+// Reconstructed source, not original Monolith source.
+// Shared sprite layout. Original header name unknown.
+// Shogo symbols supply function names. Member names are OURS.
+// AVP2-Reconstructed sprite declarations provide a layout comparison.
 #ifndef ENGINE_SPRITE_LT1_H
 #define ENGINE_SPRITE_LT1_H
 

@@ -1,25 +1,9 @@
-// ClientShell.cpp -- the client shell: the connection to a (local or remote) server, the world
-// loading / unloading and the per-frame update. Blood II 2.1 Client.exe 0x10380..0x1198f (client only;
-// link order ClientMgr.cpp < ClientShell.cpp < the collision TU at 0x11990).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/client/clientshell.cpp (LT2.2 Talon,
-//   byte-matched VC6 decompilation; structure, most names) back-evolved to LT1 from the Client.exe code.
-// Original file name: ClientShell.cpp (the Mac Shogo client's traceback symbols,
-//   build/sibling_symbols/pef_retail10_2000-11_Shogo.json, list SetWorldBspTexturePointers ..
-//   CClientShell::GetClientFileIDInfo as one block under that name; its ASSERT strings name "ClientShell.cpp").
-// Names: the Mac Shogo client symbols (SetWorldBspTexturePointers, SetPolyTexturePointers, AddAllObjectsToBSP,
-//   RemoveAllObjectsFromBSP, cs_UpdateSurfaceEffects, the CClientShell methods, _CShellLoadWorldPing,
-//   cs_MaybeSetMasterPalette, cs_UnloadWorld, clienthack_PreLoadWorld/UnloadWorld/GetEffects/InheritModel/
-//   Ping/TouchClientModels, om_ObjectCenter/om_ObjectRadius, nexus_CreateLeech/nexus_AddLeech, and the
-//   callees' names / parameter types: r_DeletePalettes, cm_TagUsedTextures, cm_FreeUnusedSharedTextures,
-//   cm_BindUnboundTextures, cm_TermSpriteSurfaces, pd_Update, cm_Ping); the RETURN_ERROR strings.
-// LT1 vs the seed: the shell keeps a list of worlds (m_Worlds; the local game shares the server's world
-//   instead of inheriting it); world models are a DLink list; textures of the main world and the world
-//   models are set per BSP; no vis containers, no world/info CRC checks, no disconnect codes; the frame
-//   counters are explicit Counter objects; surface effects only regenerate the texture coordinates.
-// Static functions: defined first (Mac order); VC5 emits them after their first user.
-// Ours: the edits, the comments, names marked OURS.
+// Reconstructed source, not original Monolith source.
+// Client connection, world loading and frame update.
+// Shogo Mac tracebacks and assertions name the original file ClientShell.cpp.
+// Based on AVP2-Reconstructed src/client/clientshell.cpp.
+// Shogo symbols and error strings give function names. Invented names carry OURS.
+// Client.exe 0x10380-0x1198f.
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientShell / CServerMgr / CNetMgr methods this TU defines or calls)
 #define __CLIENTSHELL_WORLD__       // OURS: TU-context guard (servermgr_lt1.h: the client's view of the world)
@@ -103,10 +87,8 @@ typedef struct RenderContextInit_t
 	MainWorld	*m_pMainWorld;
 } RenderContextInit;
 
-// The local server's world (the client shares it in a local game).
-// Client.exe .bss 0x48f91c (A) name; set by the local server (s_client.cpp sm_ConnectClientToWorld). OURS placement:
-// no sibling defines it and its address (between ClientMgr.obj's g_pClientMgr and this unit's g_pClientShell) fits
-// ClientMgr.cpp equally well.
+// The local client shares the server's world (Client.exe VA 0x48f91c).
+// Its definition could also have been in ClientMgr.cpp.
 MainWorld *g_pServerWorld;
 extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (Shogo Linux name)
 
@@ -804,7 +786,7 @@ void CClientShell::CloseWorlds()
 		pNext = pCur->m_pNext;
 		pWorld = (MainWorld*)pCur->m_pData;
 
-		// OURS: the image computes (~flags) & 1 (not ecx; test cl, 1); !(flags & 1) compiles to a byte test
+        // This form keeps the original complement and flag test.
 		if(~pWorld->m_bLoaded & 1)
 		{
 			if(pWorld->m_pWorldStream)

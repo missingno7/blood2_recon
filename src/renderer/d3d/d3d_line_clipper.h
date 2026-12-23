@@ -1,6 +1,5 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: header name and separation of the line-only consumers. LT1 frustum tests and
-// intersections from d3d_clipper.h; the binary-guided line body below is unchanged.
+// Clips a line against the frustum, using the same plane tests as the polygon clippers.
+// Original file name unknown. OURS: line-only header. Reconstructed source, not original Monolith source.
 #ifndef __D3D_LINE_CLIPPER_H__
 #define __D3D_LINE_CLIPPER_H__
 #include "basetypes_de.h"
@@ -16,9 +15,8 @@
 
 
 
-// Clip a two-vertex line in place against the planes in flags: an end outside a plane is moved onto it (ClipExtra for
-// the other attributes); both outside rejects the line. The order of the branches matches the image (2.1 0x24930 inline,
-// 0x26120 out of line). Name and macro are OURS.
+// ClipExtra interpolates the attributes of clipped endpoints. Two outside reject the line.
+// d3d.ren 2.1 inline at 0x24930, out of line at 0x26120. The name and macro are OURS.
 #define CLIPLINESEGMENT(bit, TEST, DOCLIP) \
 	if(flags & (bit)) \
 	{ \
@@ -49,12 +47,12 @@ inline int ours_ClipLineSegment(TLVertex *pVerts, uint32 flags)
 	TLVertex *pOut;
 	float t;
 
-	CLIPLINESEGMENT(1, NEARTEST, DONEARCLIP)
-	CLIPLINESEGMENT(4, LEFTTEST, DOLEFTCLIP)
-	CLIPLINESEGMENT(8, TOPTEST, DOTOPCLIP)
-	CLIPLINESEGMENT(0x10, RIGHTTEST, DORIGHTCLIP)
-	CLIPLINESEGMENT(0x20, BOTTOMTEST, DOBOTTOMCLIP)
-	CLIPLINESEGMENT(2, FARTEST, DOFARCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_NEAR_INDEX, NEARTEST, DONEARCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_LEFT_INDEX, LEFTTEST, DOLEFTCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_TOP_INDEX, TOPTEST, DOTOPCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_RIGHT_INDEX, RIGHTTEST, DORIGHTCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_BOTTOM_INDEX, BOTTOMTEST, DOBOTTOMCLIP)
+	CLIPLINESEGMENT(1 << CPLANE_FAR_INDEX, FARTEST, DOFARCLIP)
 	return 1;
 }
 

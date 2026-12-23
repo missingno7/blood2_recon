@@ -1,38 +1,10 @@
-// collision.cpp -- world collision of a moving axis-aligned box (CollideWithWorld): the swept box against
-// the mini BSP trees of the world's physics blocks (PBlocks), the stair step, point collision, the
-// box-against-BSP test (DoesBoxIntersectBSP) and the collision responses (also between two objects).
-// Compiled into Server.dll and (the client's local server and client-side movement) Client.exe.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: collision.cpp (file name of the AVP2-Reconstructed / Jupiter descendants; the Shogo Linux
-//   server.dll keys this file's static constructor to ReallyClassifyPointsGeneric). Link position:
-//   Server.dll ClassMgr.cpp < ClipPolyIntoBox's file (0x1a43, not this TU: the Shogo Linux static
-//   constructor is not keyed to it) < collision.cpp (0x1c7e..0x3e12) < concommand.cpp (0x3e13);
-//   Client.exe 0x122b0..0x14f2f.
-// Seed: AVP2-Reconstructed src/shared/collision.cpp (LT2.2 Talon; licence status: see the seeded unit's
-//   seed.json), back-evolved to LithTech 1.0 from the Blood II 2.1 code: the moving box lives in file
-//   globals (g_Pos, g_Offset, the three spheres, g_MovePoints / g_MovePlanes), one PBlock (the one the
-//   start point is in) is collided per movement, no cylinder / sphere physics, no world-model space,
-//   CollideRequest without the world object (the world BSP's m_WorldObjects[bServer]), the pushaway
-//   planes are added together with the push (AddAndPushAway / AddAndMoveBack), the stair step is the
-//   older StairStepCollide2 (a quarter of the box height), pointer parameters.
-// Names: Shogo Linux server.dll symbols (functions, parameter types and the data symbols g_pRequest,
-//   g_pCollideInfo, g_Pos, g_Offset, g_Radius, g_StartSphere, g_EndSphere, g_WholeSphere, g_MovePoints,
-//   g_MovePlanes, g_PushawayPlanes, g_nPushawayPlanes, g_pPBlock, g_ClassifyFns and the profiling
-//   counters); the Linux build expands no inline function, so its calls also show where the source used
-//   the _CVector operators and where it used the VEC_ macros. Locals, macros and comments: the seed (A) or
-//   OURS.
-// Function order (inferred) follows Shogo Linux / Mac / debug; VC5 emits static helpers after their first
-// caller, so several source orders give the same code.
-//
-// Method: CollideWithWorld picks the PBlock (a small BSP) holding the start point, then repeats: SetupBox
-// (box corners and planes for the movement g_Pos[0] -> g_Pos[1]) and ClipBoxIntoTree2, which walks the
-// tree and, when the end box is behind a poly's plane and the start box in front, moves g_Pos[1] out of
-// it (sliding) or back along the movement, until nothing is hit.
+// Swept box and point collisions, stair stepping, and collision response.
+// Original file collision.cpp, named in AVP2-Reconstructed and Jupiter.
+// Shogo Linux groups the unit with ReallyClassifyPointsGeneric.
+// Based on AVP2-Reconstructed src/shared/collision.cpp.
+// Reconstructed source, not original Monolith source.
 
-// OURS: LT1 equivalents of the Jupiter world, collision, objects, intersection and movement
-// includes. AVP2 de_objects.h pulls in packet and tracker support. Use the complete packet
-// interface as in impl_common.cpp and the MoveState inlines as in MoveObject.cpp.
+// OURS: Blood II headers for world, collision, objects, packets, and movement.
 #define __LT1_MOVE_MEMBERS__
 #define __LT1_PACKET_MEMBERS__
 #include "bdefs.h"
@@ -80,7 +52,7 @@ struct SharedTexture;
 #define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
 #define MAX_CREAL							1e37	// (A)
 
-// One node of a PBlock's mini BSP (6 bytes; A).
+// A six-byte node in a physics block's BSP.
 struct PBlockNode
 {
 	D_WORD		m_iNode;		// 0x00 index in WorldBsp::m_Nodes
@@ -115,14 +87,11 @@ struct PushPlane
 // Globals.
 // ------------------------------------------------------------------ //
 
-// The box's bounding spheres at the start and end of the movement, and the one around the whole movement.
-// (Static initializers in the image: these three, g_Pos/g_Offset, g_PushawayPlanes and g_MovePoints have
-// empty ones, then g_MovePlanes -- so one declaration each, in this order.)
+// Bounding spheres for the start box, end box, and whole movement.
 PhysicsSphere g_StartSphere, g_EndSphere, g_WholeSphere;
 
-// The start and end of the box's movement and the box's offset from them (one declaration: Server.dll
-// has one static initializer for both; g_Pos declared first [STRICT]: VC5 then loads g_Offset and adds
-// g_Pos in SetupBox's offset positions).
+// Start and end positions, plus the offset from each position to the box.
+// Keep this declaration order for SetupBox to match.
 static DVector g_Pos[2], g_Offset;
 
 // The planes the box got pushed out of in this movement (reset by CollideWithWorld).
@@ -142,8 +111,6 @@ DPlane g_MovePlanes[6] =
 	DPlane(0.0f, 0.0f, -1.0f, 0.0f)
 };
 
-// AVP2 groups the current movement state after the planes. The Linux zero-initialized
-// pointers are in .data in this order. Their position among the .bss declarations is inferred.
 static float g_Radius;		// of the box's bounding sphere
 
 // The current collision request (CollideWithWorld) and its output.
@@ -277,7 +244,7 @@ ClassifyFn g_ClassifyFns[] =
 	ClassifyPointsGeneric
 };
 
-// Finds the smallest subtree that contains the whole sphere (not used in Blood II 2.1: not linked).
+// Finds the smallest subtree that contains the whole sphere. Unlinked in Blood II 2.1.
 Node* FindMinimumSubtree(Node *pRoot, DVector &center, float radius)
 {
 	Node *pLast;
@@ -350,7 +317,7 @@ BOOL SetupBox()
 	DVector v;
 	DVector *pBoxPts, *pPos;
 	DVector offsetPos[2];
-	DDWORD i;	// unsigned [STRICT: the strength-reduced loop compares with jb]
+	DDWORD i;
 	DVector min, max;
 	CountAdder cntAdd(&g_SetupBoxTicks);
 
@@ -792,8 +759,7 @@ inline void DoStairStep(CollideInfo *pInfo)
 // moves the movement up onto them.  Polies the object moves away from are ignored.
 static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 {
-	// OURS: names and declaration order inferred. Shogo debug 0x9e35..0x9e56
-	// constructs four vectors. The last holds the velocity sum at 0x9fbc..0x9fe6.
+    // OURS: names for the four vectors in the Shogo debug build.
 	D_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;
 	PBlockNode *pBN;
 	DVector min, max, move, vel;
@@ -1040,7 +1006,7 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 
 	// Find the PBlock the start point is in.
 	{
-		// OURS: int[3] represents the observed contiguous 12-byte coordinate region.
+    // OURS: three consecutive grid coordinates.
 		int indices[3];
 
 		pWorld = g_pRequest->m_pWorld;
@@ -1119,11 +1085,8 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 // Collision response.
 // ------------------------------------------------------------------ //
 
-// Computes the velocity change that stops *pObjectVel on the plane with normal *pStopPlane (plus a little
-// into it) and the impact force; FALSE if the object is moving away from the plane.
-// Inline helper immediately before DoObjectCollisionResponse as in AVP2 and Jupiter. Server.dll
-// keeps the out-of-line copy after its first user. LT1 adds the friction zone
-// on every floor and wall (no 0.7071 normal test as in the seed).
+// Returns the velocity change and impact force unless motion is away from the plane.
+// The friction offset applies on both floors and walls.
 inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVector *pStopPlane,
 	DVector *pVelAdd, DVector *pForce)
 {
@@ -1190,8 +1153,8 @@ void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo
 	}
 }
 
-// Sets up the collision info and stopping velocities for two objects hitting each other.  pPlane points
-// from pObj2 to pObj1.  Only the object with the not higher blocking priority has its velocity changed.
+// The plane points from pObj2 to pObj1. Only objects with equal or lower
+// blocking priority than the other object have their velocity changed.
 void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
 	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist)
 {

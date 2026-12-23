@@ -1,8 +1,8 @@
-// SoundBuffer.cpp -- reconstructed LT1 Client sound-buffer loading and lifecycle.
-// Seed: AVP2 src/sound/soundbuffer.cpp and the LT1 SoundData wave parser.
-// Original class/TU ancestry: Shogo Mac CSoundBuffer and CStreamingSoundBuffer methods,
-// soundmgr.h traced layouts, contiguous native family preceding SoundData/SoundInstance.
-// OURS: stream/parser helper spellings, comments and unproved field/local names.
+// Client sound buffer loading, PCM conversion, and streaming.
+// Original file name unknown. Shogo Mac names the two sound buffer classes.
+// Based on AVP2-Reconstructed src/sound/soundbuffer.cpp and the Blood II wave parser.
+// OURS: stream and parser helper names.
+// Reconstructed source, not original Monolith source.
 #define __SOUND_IMPL__
 #define __SOUNDBUFFER_IMPL__
 #include "bdefs.h"
@@ -16,7 +16,7 @@
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "soundmgr.h"
-// OURS ownership hypothesis: native sound-allocation counter at Client490e5c.
+// Sound allocation counter at Client.exe VA 0x490e5c. OURS: placement in this file.
 DDWORD g_dwSoundMemory=0;
 static BOOL soundbuffer_GetWaveInfo(DStream*,void*,DDWORD*,DDWORD*);
 
@@ -252,8 +252,7 @@ DRESULT CSoundBuffer::Reload()
     return LT_OK;
 }
 
-// Reads the format of a RIFF/WAVE file and finds its data chunk (client version of CSoundData::GetWaveInfo;
-// Shogo Mac has it as CSoundBuffer::GetWaveInfo).
+// Reads the RIFF/WAVE format and locates the data chunk. Shogo Mac names CSoundBuffer::GetWaveInfo.
 BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
                              DDWORD *pDataPos, DDWORD *pDataSize)
 {
@@ -329,9 +328,8 @@ DRESULT CSoundBuffer::CopySoundData16to8(DBYTE *pDest, DBYTE *pSource, DDWORD nS
     return LT_OK;
 }
 
-// Shogo Mac has this as CSoundMgr::GetStreamingBufferSize(CStreamingSoundBuffer &); a local function here
-// because the member declaration would change the compiled code of other units.
-// The size is at least what Miles wants and half the minimum stream time, rounded down to a whole block.
+// Shogo Mac declares this as CSoundMgr::GetStreamingBufferSize. Keep it local for other units to match.
+// Uses the larger of the Miles minimum and half the minimum stream time, rounded down to a block.
 static inline DDWORD soundbuffer_GetStreamingBufferSize(CSoundMgr *pSoundMgr, CStreamingSoundBuffer &soundBuffer)
 {
     WAVEFORMATEX *pWaveFormat;
@@ -368,7 +366,7 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     Term();
 
     m_pFileIdent = &fileIdent;
-    m_dwFlags = dwFlags;                    // no SOUNDBUFFERFLAG_TOUCHED here (Client.exe 0x5e170)
+    m_dwFlags = dwFlags;                    // Streaming initialization leaves the touched flag as supplied. Client.exe 0x5e170.
     m_pFileStream = cf_OpenFileIdentifier(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!m_pFileStream)
     {
@@ -381,7 +379,7 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     if (!soundbuffer_GetWaveInfo(m_pFileStream, &m_WaveFormat,
             &m_dwDataStart, &m_dwFileSize))
     {
-        // The stream is released but stays set (as in the original).
+        // The original leaves the released stream pointer set.
         m_pFileStream->Release();
         if (g_DebugLevel >= 2)
             dsi_PrintToConsole("Corrupt sound file %s", m_pFileIdent->m_Filename);

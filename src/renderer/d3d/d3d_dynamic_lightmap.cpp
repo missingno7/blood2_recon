@@ -1,5 +1,5 @@
-// Dynamic lightmap texels use smooth distance attenuation unless FastLight selects the hard-radius path. d3d.ren 2.1 0x361f0.
-// The Shogo Mac build asserts r_LightData in lightmap_light_internal.h.
+// Adds dynamic lights to lightmap texels. FastLight selects the hard-radius path.
+// Shogo Mac asserts in lightmap_light_internal.h. Original file name uncertain.
 #include "r_slots.h"
 #include "d3d_texture_types.h"
 #include "r_dynamic_light.h"
@@ -9,12 +9,11 @@
 #include <string.h>
 #include "r_console_vars.h"
 
-// OURS name: both native initializers and all channel lookups address one
-// contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
+// OURS: names for a 768-word zero, identity, and full-intensity table. The lookup starts at word 255.
 static WORD g_ClampTable[768];
 static int g_SaturateTable[64];
 
-// OURS: helper at B2.1 +0x369d0; it fills the 64-entry 16.16 attenuation LUT.
+// OURS: helper for a 64-entry 16.16 attenuation table. d3d.ren 2.1 RVA 0x369d0.
 void r_InitSaturateTable(float intensity)
 {
 #ifdef D3D_SDK242
@@ -48,10 +47,8 @@ void r_InitClampTable()
     }
 }
 
-// r_LightData writes a polygon's lightmap with the dynamic lights added to the static texels (16-bit 565). The squared
-// distance to the light is stepped with first and second differences; FastLight writes the light's colour inside the
-// radius instead. The name and signature are Shogo's (Shogo takes the texel size from the world, Blood II uses 20
-// units). The channel delta is the high dword of saturation times the signed channel weight (asm: the image has it).
+// Adds dynamic light to RGB 565 lightmaps using 20 world units per texel.
+// Shogo names r_LightData. d3d.ren 2.1 RVA 0x361f0.
 inline int d3d_LightmapFixedMul(int a, int b)
 {
     int nResult;
@@ -64,7 +61,7 @@ inline int d3d_LightmapFixedMul(int a, int b)
     return nResult;
 }
 
-// OURS: whole per-axis helper hypothesis; names and original boundary unconfirmed.
+// OURS: per-axis helper. Original name and boundary unknown.
 inline void d3d_LightmapDiffs(const DVector &origin, const DVector &axis, float &step, float &delta)
 {
     DVector v1, v2;
@@ -90,13 +87,13 @@ int r_LightData(WorldPoly_t *pPoly, void *pData, long pitch,
     WORD *pSrcLine, *pDestLine, *pSrc, *pDest;
     DVector vU, vV, vPos;
     float fMag;
-    float fRowStep, fRowStepDelta, fColStep, fColStepDelta; // OURS: reference-output hypothesis.
+    float fRowStep, fRowStepDelta, fColStep, fColStepDelta; // OURS: intermediate step names.
     float fInitialColumnStep;
     float fRowDist, fCurDist, fRadiusSq, fInvRadiusSq;
     int lightColor[3], lightInvColor[3];
     WORD hardColor;
     int bLit, bFast, sat;
-    int pixelColor[3]; // OURS: native consecutive RGB channel homes.
+    int pixelColor[3]; // OURS: RGB intermediate names.
     uint32 x, y;
 
     bLit = 0;

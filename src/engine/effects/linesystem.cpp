@@ -1,14 +1,8 @@
-// The Client.exe line-system unit (RVA 0x33210..0x33919).
-// This is reconstructed ordinary C++ from the AVP2/Jupiter source family and the target's
-// static instructions; it is not original Monolith source.
-// Original owner is probably the client line-system translation unit (AVP2/Jupiter:
-// src/client/linesystem.cpp and client/src/linesystem.cpp). Shogo Mac names the five public
-// routines and nearby helpers, but attributes them to `DemoMgr.cpp | setupobject.cpp` with low
-// confidence, so neither that exact TU nor the target source path is asserted here.
-// The private views below use native offsets proved by Client.exe 2.1 static disassembly:
-// DObject base size 0x128; bank +0x128; changed +0x12c; circular head +0x130; endpoints +0x174
-// and +0x180; center +0x18c; radius +0x198; LineSystem size 0x19c; LSLine size 0x44.
-// `m_bChanged` is an OURS field label (native code stores 1 to +0x12c after Set/Add).
+// Reconstructed source, not original Monolith source.
+// ClientDE line systems and bounding spheres (Client.exe 0x33210-0x33919).
+// Original file name unknown. Based on AVP2-Reconstructed src/client/linesystem.cpp
+// and related Jupiter client/src/linesystem.cpp.
+// Shogo Mac names the public routines. The m_bChanged field name is OURS.
 
 #include <math.h>
 #include <stddef.h>
@@ -32,7 +26,7 @@ typedef char ls_system_center_offset[(offsetof(LineSystem_t, m_SystemCenter) == 
 typedef char ls_system_radius_offset[(offsetof(LineSystem_t, m_SystemRadius) == 0x198) ? 1 : -1];
 typedef char ls_system_size_check[(sizeof(LineSystem_t) == 0x19c) ? 1 : -1];
 
-// AVP2 helpers, on the LT1 layout. The points are copied member by member (VEC_COPY), not as structures.
+// Copying the point components individually keeps the compiled body.
 inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 {
 	int i;
@@ -83,7 +77,7 @@ inline void linesystem_CalcExtents(LineSystem_t *pSystem)
 }
 
 
-// Target ClientDE callback, RVA 0x33210, public identity from AppHeaders slot +0x2ec.
+// Client.exe 0x33210. Released ClientDE slot +0x2ec.
 HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
 {
     LineSystem_t *pSystem = (LineSystem_t *)hObj;
@@ -97,7 +91,7 @@ HDELINE linesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev)
     return (HDELINE)pLine;
 }
 
-// Target ClientDE callback, RVA 0x33250, public identity from AppHeaders slot +0x2f0.
+// Client.exe 0x33250. Released ClientDE slot +0x2f0.
 void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 {
     if (!hLine || !pFillIn)
@@ -105,7 +99,7 @@ void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
     linesystem_CopyLSLineToDELine((LSLine *)hLine, pFillIn);
 }
 
-// Target ClientDE callback, RVA 0x332b0, public identity from AppHeaders slot +0x2f4.
+// Client.exe 0x332b0. Released ClientDE slot +0x2f4.
 void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
     LSLine *pLine;
@@ -120,7 +114,7 @@ void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
     pLine->m_pSystem->m_bChanged = 1;
 }
 
-// Target ClientDE callback, RVA 0x33590, public identity from AppHeaders slot +0x2f8.
+// Client.exe 0x33590. Released ClientDE slot +0x2f8.
 HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
 {
     LineSystem_t *pSystem = (LineSystem_t *)hObj;
@@ -142,7 +136,7 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
     return (HDELINE)pLine;
 }
 
-// Target ClientDE callback, RVA 0x338e0, public identity from AppHeaders slot +0x2fc.
+// Client.exe 0x338e0. Released ClientDE slot +0x2fc.
 void linesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)
 {
     LineSystem_t *pSystem;

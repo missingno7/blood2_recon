@@ -1,14 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.
-// OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
-// r_InitFrustrum2 follows the Jupiter d3d_InitFrustum2 form.
-// Shared renderer frustum, portal visibility, per-frame lighting and world setup. d3d.ren 2.1
-// 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
-// SDK 24.2a d3d.ren 0x14770-0x14afb (ICL 2.4). One source for both renderers (the Shogo Linux soft.ren and glx.ren keep
-// the same functions in one object: r_CalcLightAdd ... r_DrawCommonTerm; names from those symbols).
-// Seeded unit renderer_avp2: the portal test and the projection cache are the AVP2-Reconstructed common_draw.cpp
-// functions (FUN_1000f458, FUN_1000f6de; the LT2.2 descendants of these LT1 functions), back-evolved to the LT1 data
-// (UserPortal, the LT1 ViewParams_t offsets, the Blood II loop forms); the rest OURS (BINARY_DECOMPILED).
+// Shared renderer frustum, portal visibility, lighting, and frame setup.
+// Original file common_draw.cpp, identified by Shogo renderer symbols.
+// Based in part on AVP2-Reconstructed common_draw.cpp and Jupiter d3d_InitFrustum2.
+// OURS: Blood II field declarations and sky, perspective, and frustum adaptations.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include <math.h>
@@ -27,19 +21,19 @@
 #include "3d_ops.h"
 
 
-LitPoly_t			*g_LitPolyHead;				// d3d 0x10052acc the polys lit this frame
-int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
-StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)
-StructBank		g_LitPolyBank;				// d3d 0x10052a90: LitPolys (8 bytes)
-StructBank		g_DLinkBank;				// d3d 0x10052a74: 12-byte DLinks of the object queues (soft_objectqueues.cpp)
+LitPoly_t			*g_LitPolyHead;				// Polygons lit this frame.
+int				g_nLitPolies;
+StructBank		g_LightLinkBank;
+StructBank		g_LitPolyBank;
+StructBank		g_DLinkBank;				// Links for the renderer object queues.
 
 PanningSkyInfo *g_pPanningSkyInfo;
-RenderContext_t *g_pContext; // slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc_t +0x34.
+RenderContext_t *g_pContext;
 SceneDesc_t *g_pSceneDesc;
 WorldBsp_t *g_pWorldBsp;
 MainWorld *g_pMainWorld;
 WORD g_CurFrameCode;
-WORD g_CurObjectFrameCode; // Shared with tagnodes.cpp at retail D3D 0x52a58.
+WORD g_CurObjectFrameCode;
 
 DVector g_GlobalLightColor;
 DVector g_GlobalLightDir;
@@ -47,11 +41,11 @@ DVector g_GlobalLightScale;
 DVector g_GlobalLightScale255;
 DVector g_GlobalLightScaleOver255;
 FramePackedColor g_GlobalLightScaleColor;
-uint8 g_GlobalAlpha; // observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+uint8 g_GlobalAlpha; // Meaning unknown.
 
 int g_nWorldPoliesDrawn;
 int g_nWorldPoliesProcessed;
-int g_nObjectsDrawn; // individual counter slot observed cleared at 0x10052a08.
+int g_nObjectsDrawn;
 int g_nModelTrisDrawn;
 int g_nParticlesDrawn;
 int g_nLightTests;
@@ -73,7 +67,7 @@ Leaf_t *g_pViewerLeaf;
 ViewParams_t g_ViewParams;
 TLVertex *g_pClipVerts;
 uint32 g_ClipMask;
-uint8 g_CoolFogExtra; // Camera fog adjustment read by d3d_model_core.cpp (d3d 0x11975, soft 0xfea1).
+uint8 g_CoolFogExtra; // Camera fog adjustment used when drawing models.
 
 extern int g_nFramesDrawn;
 
@@ -129,7 +123,7 @@ int r_IsPortalVisible(UserPortal_t *pPortal)
 	aCorners[6].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[6].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[6].z = pPortal->m_Center.z - pPortal->m_Dims.z;
 	aCorners[7].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[7].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[7].z = pPortal->m_Center.z - pPortal->m_Dims.z;
 
-	for(i=0; i < 6; i++)
+	for(i=0; i < NUM_CLIPPLANES; i++)
 	{
 		pPlane = &g_ViewParams.m_ClipPlanes[i];
 		bVisible = 0;
@@ -193,16 +187,15 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 
 
 // Keep this definition order for the deferred Intel inline functions.
-// OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
-// Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
+// OURS: r_InitFrustrum. Blood II D3D 0x158b0, software 0x3dc0; SDK D3D 0x16dd0, software 0x3d60.
 int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
 {
     ViewBoxDef_t box;
-    // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
+    // The legacy scale arguments are ignored.
     DVector scale(1.0f, 1.0f, 1.0f);
-    // float half-angles (widened to double only for sin/cos): SDK 24.2a frame layout of box/scale requires it
+    // Keep the half-angles as floats for the SDK build to match.
     float ax = MATH_HALFPI - xFov * 0.5f;
     float ay = MATH_HALFPI - yFov * 0.5f;
     box.m_NearZ = nearZ;
@@ -214,9 +207,8 @@ int r_InitFrustrum(ViewParams_t *pParams, float sx, float sy, float sz,
     return 1;
 }
 
-// The released LithTech quaternion routine (sdk ltquatbase quat_ConvertToMatrix, the strict d3d.ren
-// 0xac10 body of transform.cpp), expanded inline into r_InitFrustrum2 in B2 (parameter homes at
-// d3d 0x13e00 frame -0x3e0/-0x3dc). OURS: the inline copy's linkage in the original is unknown.
+// Inlined from the released LithTech quat_ConvertToMatrix routine.
+// OURS: original linkage unknown.
 static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
@@ -258,12 +250,8 @@ static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
 }
 
 
-// BINARY_GUIDED, B2 d3d 0x13e00 / soft 0x2340. Seed: Jupiter runtime/render_a common_draw.cpp
-// d3d_InitFrustum2, back-evolved to the LT1 interface (position, quaternion and scale arguments,
-// five frustum points, near and far planes handled after the side planes). The native body is
-// compiled without optimization (every operand reloaded from its home, inline helpers with memory
-// parameter homes, per-use constant packets), which ICL 3.0 reproduces for exactly this function with
-// the LithTech `#pragma optimize("", off)` (as in FullIntersectLine.cpp).
+// Blood II D3D 0x13e00, software 0x2340. Based on Jupiter d3d_InitFrustum2.
+// This function was built without optimization.
 #pragma optimize("", off)
 int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
@@ -402,31 +390,31 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	bottomY = pViewBox->m_COP.y - pViewBox->m_WindowSize[1];
 	normalZ = pViewBox->m_COP.z;
 
-	VEC_SET(pParams->m_CSClipPlanes[0].m_Normal, 0.0f, 0.0f, 1.0f);		// Near Z
-	pParams->m_CSClipPlanes[0].m_Dist = 1.0f;
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_NEAR_INDEX].m_Normal, 0.0f, 0.0f, 1.0f);		// Near Z
+	pParams->m_CSClipPlanes[CPLANE_NEAR_INDEX].m_Dist = 1.0f;
 
-	VEC_SET(pParams->m_CSClipPlanes[1].m_Normal, 0.0f, 0.0f, -1.0f);		// Far Z
-	pParams->m_CSClipPlanes[1].m_Dist = -pParams->m_FarZ;
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_FAR_INDEX].m_Normal, 0.0f, 0.0f, -1.0f);		// Far Z
+	pParams->m_CSClipPlanes[CPLANE_FAR_INDEX].m_Dist = -pParams->m_FarZ;
 
-	VEC_SET(pParams->m_CSClipPlanes[2].m_Normal, normalZ,  0.0f, -leftX);	// Left
-	VEC_SET(pParams->m_CSClipPlanes[4].m_Normal, -normalZ, 0.0f, rightX);	// Right
-	VEC_SET(pParams->m_CSClipPlanes[3].m_Normal, 0.0f,  -normalZ, topY);	// Top
-	VEC_SET(pParams->m_CSClipPlanes[5].m_Normal, 0.0f,  normalZ, -bottomY);	// Bottom
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_LEFT_INDEX].m_Normal, normalZ,  0.0f, -leftX);	// Left
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_RIGHT_INDEX].m_Normal, -normalZ, 0.0f, rightX);	// Right
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_TOP_INDEX].m_Normal, 0.0f,  -normalZ, topY);	// Top
+	VEC_SET(pParams->m_CSClipPlanes[CPLANE_BOTTOM_INDEX].m_Normal, 0.0f,  normalZ, -bottomY);	// Bottom
 
-	VEC_NORM(pParams->m_CSClipPlanes[2].m_Normal);
-	VEC_NORM(pParams->m_CSClipPlanes[3].m_Normal);
-	VEC_NORM(pParams->m_CSClipPlanes[4].m_Normal);
-	VEC_NORM(pParams->m_CSClipPlanes[5].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[CPLANE_LEFT_INDEX].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[CPLANE_TOP_INDEX].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[CPLANE_RIGHT_INDEX].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[CPLANE_BOTTOM_INDEX].m_Normal);
 
-	pParams->m_CSClipPlanes[3].m_Dist = pParams->m_CSClipPlanes[5].m_Dist = 0.0f;
-	pParams->m_CSClipPlanes[2].m_Dist = pParams->m_CSClipPlanes[4].m_Dist = 0.0f;
+	pParams->m_CSClipPlanes[CPLANE_TOP_INDEX].m_Dist = pParams->m_CSClipPlanes[CPLANE_BOTTOM_INDEX].m_Dist = 0.0f;
+	pParams->m_CSClipPlanes[CPLANE_LEFT_INDEX].m_Dist = pParams->m_CSClipPlanes[CPLANE_RIGHT_INDEX].m_Dist = 0.0f;
 
 	// Now setup the world space clipping planes.
 	MAT_COPY(mBackTransform, pParams->m_mInvView);
 	MatTranspose3x3(&mBackTransform);
-	for(i=0; i < 6; i++)
+	for(i=0; i < NUM_CLIPPLANES; i++)
 	{
-		if(i != 0 && i != 1)
+		if(i != CPLANE_NEAR_INDEX && i != CPLANE_FAR_INDEX)
 		{
 			MatVMul_3x3(&pParams->m_ClipPlanes[i].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[i].m_Normal);
 			pParams->m_ClipPlanes[i].m_Dist = VEC_DOT(pParams->m_ClipPlanes[i].m_Normal, *pPos);
@@ -439,20 +427,20 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 	VEC_MULSCALAR(zPlanePos, forwardVec, pViewBox->m_NearZ);
 	VEC_ADD(zPlanePos, zPlanePos, *pPos);
 
-	MatVMul_3x3(&pParams->m_ClipPlanes[0].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[0].m_Normal);
-	pParams->m_ClipPlanes[0].m_Dist = VEC_DOT(pParams->m_ClipPlanes[0].m_Normal, zPlanePos);
+	MatVMul_3x3(&pParams->m_ClipPlanes[CPLANE_NEAR_INDEX].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[CPLANE_NEAR_INDEX].m_Normal);
+	pParams->m_ClipPlanes[CPLANE_NEAR_INDEX].m_Dist = VEC_DOT(pParams->m_ClipPlanes[CPLANE_NEAR_INDEX].m_Normal, zPlanePos);
 
 	VEC_MULSCALAR(zPlanePos, forwardVec, pParams->m_FarZ);
 	VEC_ADD(zPlanePos, zPlanePos, *pPos);
 
-	MatVMul_3x3(&pParams->m_ClipPlanes[1].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[1].m_Normal);
-	pParams->m_ClipPlanes[1].m_Dist = VEC_DOT(pParams->m_ClipPlanes[1].m_Normal, zPlanePos);
+	MatVMul_3x3(&pParams->m_ClipPlanes[CPLANE_FAR_INDEX].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[CPLANE_FAR_INDEX].m_Normal);
+	pParams->m_ClipPlanes[CPLANE_FAR_INDEX].m_Dist = VEC_DOT(pParams->m_ClipPlanes[CPLANE_FAR_INDEX].m_Normal, zPlanePos);
 
 	// The really-close set (PV weapons) moves the near plane to 0.01.
 	memcpy(pParams->m_ReallyCloseClipPlanes, pParams->m_ClipPlanes, sizeof(pParams->m_ClipPlanes));
 	VEC_MULSCALAR(zPlanePos, forwardVec, 0.01f);
 	VEC_ADD(zPlanePos, zPlanePos, *pPos);
-	pParams->m_ReallyCloseClipPlanes[0].m_Dist = VEC_DOT(pParams->m_ClipPlanes[0].m_Normal, zPlanePos);
+	pParams->m_ReallyCloseClipPlanes[CPLANE_NEAR_INDEX].m_Dist = VEC_DOT(pParams->m_ClipPlanes[CPLANE_NEAR_INDEX].m_Normal, zPlanePos);
 
 	r_SetupSkyStuff();
 	return 1;
@@ -461,9 +449,7 @@ int r_InitFrustrum2(ViewParams_t *pParams, ViewBoxDef_t *pViewBox,
 
 #include "d3d_render_context.h"
 
-// ORIGINAL_JUPITER_SOURCE: copied verbatim from
-// mainassets/external/gh_jupiter/Jupiter/Engine/runtime/render_a/src/sys/d3d/common_draw.h
-// SHA-256 b851092feaf7129a0af7c1a03abc2886636b505af543542366a61107fe3f72e6.
+// Taken verbatim from Jupiter's common_draw.h.
 inline void d3d_SetFPState()
 {
 	short control;
@@ -500,7 +486,7 @@ static void r_ResetWorldFrameCode(WorldBsp_t *pWorld)
         pWorld->m_Points[i].m_FrameCode = 0;
     for (i = 0; i < pWorld->m_nPolies; ++i)
         pWorld->m_Polies[i]->m_FrameCode = 0;
-    // Native: the leaf loop is repeated after the poly loop (both inlined copies, d3d 0x13756 / 0x1386e).
+// The leaf loop runs again after the polygon loop.
     for (i = 0; i < pWorld->m_nLeafs; ++i)
         pWorld->m_Leafs[i].m_FrameCode = 0;
 }
@@ -508,16 +494,12 @@ static void r_ResetWorldFrameCode(WorldBsp_t *pWorld)
 #include "lt1_fog_lookup.h"
 
 #ifdef D3D_SDK242
-// OURS. SDK 0x14df6 passes the scene position to the constant-return routine at 0x364f0.
+// OURS: r_FramePosition. The SDK routine at 0x364f0 returns a constant.
 extern int r_FramePosition(DVector *position);
 #endif
 
-// BINARY_GUIDED, B2 d3d 0x135c0 / soft 0x1a40. Statement order follows the native stores. The
-// AVP2-Reconstructed d3d_InitFrame (assets/external/gh_avp2_recon common_draw.cpp) supplies the
-// context-first clear, the VEC_COPY / scale-on-the-global light block and the packed-color reads.
-// CoolFog samples the LT1 FogTable_t of the main world (MainWorld_t +0x08: data, dims,
-// XSizeTimesYSize, min) at the camera in the strict w_GetLightVal trilinear form; native stores
-// (255 - sample) / 4. Field and global names are OURS labels.
+// Blood II D3D 0x135c0, software 0x1a40. CoolFog samples the fog table at the camera.
+// OURS: names for the fog table fields and globals.
 int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 {
 #ifndef RENDERER_D3D
@@ -532,7 +514,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
     ++g_nFramesDrawn;
     g_pClipVerts = pClipScratch;
 #ifdef RENDERER_D3D
-    // OURS. Deferring this view until first use preserves the ICL CoolFog stack layout.
+    // OURS. The D3D build needs this declaration here to match.
     SceneDesc_t *pDesc = pSceneDesc;
 #endif
     g_pSceneDesc = pDesc;
@@ -547,7 +529,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
         g_pMainWorld = pContext->m_pMainWorld;
         g_pWorldBsp = g_pMainWorld->m_pWorldBsp;
         g_pContext = pContext;
-        // Native 0x13642: an unsigned compare of the root node with zero (never taken).
+        // The original unsigned comparison never rejects the root node.
         if ((uint32)g_pWorldBsp->m_RootNode < 0)
             return 0;
 
@@ -584,7 +566,7 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
             &g_pMainWorld->m_FogTable, &pDesc->m_Pos)) / 4);
     }
 
-    g_ClipMask = 0x3f;
+    g_ClipMask = ALL_CLIP_FLAGS;
 
     VEC_COPY(g_GlobalLightColor, pDesc->m_GlobalLightColor);
     VEC_COPY(g_GlobalLightDir, pDesc->m_GlobalLightDir);
@@ -599,7 +581,6 @@ int r_InitFrame(SceneDesc_t *pSceneDesc, TLVertex *pClipScratch)
 
     g_nWorldPoliesProcessed = 0;
     g_nWorldPoliesDrawn = 0;
-    // The clear order is the same in the retail D3D (0x52xxx) and software (0x2183..0x21ce) images.
     g_nParticlesDrawn = 0;
     g_nModelTrisDrawn = 0;
     g_nObjectsDrawn = 0;

@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/src/sys/linux/counter.h). See docs/licensing.md.
-// counter.h -- high-resolution profiling counters.
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seeds: Jupiter runtime/kernel/src/sys/win/counter.h, AVP2-Reconstructed counter.h (names, CSTART_*).
-// LT1 form (Blood II 2.1): no CountPercent; Counter is 8 bytes (m_Data[2] = LARGE_INTEGER).
-// Signatures of cnt_StartCounter/cnt_EndCounter (Counter*): SIBLING_SYMBOL (Shogo Linux server.dll).
-// Ours: layout and comments.
+// Reconstructed source, not original Monolith source.
+// High-resolution counters. Original header name unknown.
+// Shogo Linux names cnt_StartCounter and cnt_EndCounter. Layout is OURS.
 
 #ifndef __COUNTER_H__
 #define __COUNTER_H__

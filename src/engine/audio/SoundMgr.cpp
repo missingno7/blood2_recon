@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/sound/soundmgr.cpp). See docs/licensing.md.
-// SoundMgr.cpp -- the client sound manager (CSoundMgr), Blood II 2.1 Client.exe.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project, engine; NOT original Monolith source.
-// Original file name: SoundMgr.cpp (Shogo Mac traceback TU name, atlas); link order between SoundInstance.cpp
-//   and SoundTrack.cpp: Client.exe 0x60760 (ctor) .. 0x636a1 (CLocalSoundInstance ctor COMDAT). Client only.
-// Seed: AVP2-Reconstructed src/sound/soundmgr.cpp (LT2.2 Talon, byte-matched VC6 decompilation; Talon drives
-//   Miles directly as Blood II does). Jupiter runtime/sound/src/soundmgr.cpp is the same lineage behind the
-//   ILTSoundSys abstraction and is not used here.
-// Names: Shogo Mac (PEF, 2000-11) symbols (see soundmgr.h); the streaming thread routine has no symbol (ours).
-// LT1-vs-seed (Blood II evidence): no g_CV_ForceNoSound / MSS_auto_cleanup / per-type volumes / filters /
-//   instance-per-buffer limit; a streaming thread (CreateThread in Init, stopped in Term, critical section
-//   around instance list changes); streaming sound buffers come from their own bank (CreateBuffer flags);
-//   sample acquisition through GetFree(3D)Sample + Set(3D)Sample; no SW mixer channel reservation; reverb via
-//   AIL_set_3D_provider_preference ("EAX environment selection", "EAX effect volume", "EAX decay time");
-//   GetVolume returns 0 when sound is not initialised; return codes are LT1 DE_* values.
-// Ours: comments, the thread routine's name, member names marked OURS in soundmgr.h.
+// Client sound manager, Miles sample allocation, and the streaming thread.
+// Original file SoundMgr.cpp, named in Shogo Mac tracebacks.
+// Names follow Shogo Mac except where marked OURS.
+// Reconstructed source, not original Monolith source.
 
 #define __LMESSAGE_PACKET_ACCESSORS__
 #include "bdefs.h"

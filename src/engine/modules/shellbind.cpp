@@ -1,19 +1,8 @@
-// shellbind.cpp -- binds a game module's shell interface (ServerShell): looks up Get<Shell>Functions /
-// Get<Shell>Version in a module bound with bindmgr and keeps the create / delete functions.
-// Blood II 2.1 Server.dll 0x28997..0x28a95 (the whole TU).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): decompiled from Server.dll; the text coincides largely with
-//   AVP2-Reconstructed src/shared/shellbind.cpp (same function, same names), so it is stored as edits
-//   against that file (licence hygiene). File name: the seed's (link order fits: between ServerMgr.cpp
-//   and slmessagehelper.cpp).
-// Names: the callers' declarations (dsys_interface.cpp, ClassMgr.cpp: sb_LoadModule, sb_UnloadModule,
-//   sb_GetShellFunctions, __HSCHELLMODULE) so every reference binds to one symbol; the module type is the Shogo Linux
-//   server.dll calls them sb_LoadModule(const char*, const char*, __HSCHELLMODULE**, int, int*),
-//   sb_UnloadModule(__HSCHELLMODULE*) and sb_GetBindModule (slmessagehelper.cpp's caller). Return codes:
-//   dsys_interface.cpp's SB_* values (0, 1, 2) and -1 on success .
-// LT1 vs the seed: typed server shell functions (CreateServerShellFn / DeleteServerShellFn), char*
-//   parameters and the names above (seed: sb_LoadShellModule, sb_GetModule); bm_BindModule's result is
-//   compared with BIND_CANTFINDMODULE (test eax).
+// Reconstructed source, not original Monolith source.
+// Binds a server shell module and looks up its create and delete functions.
+// Original shellbind.cpp name inferred from AVP2-Reconstructed src/shared/shellbind.cpp.
+// Shogo Linux symbols name the __HSCHELLMODULE type and shell binding functions.
+// Server.dll 0x28997-0x28a95.
 #include <stdio.h>
 #include <stdlib.h>
 #include "de_codes.h"
@@ -31,7 +20,6 @@
 typedef void (*GetShellFunctionsFn)(CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);
 typedef int (*GetShellVersionFn)();
 
-// 12 bytes (malloc(0xc)).
 struct __HSCHELLMODULE
 {
     __HBINDMODULE     *m_hModule;

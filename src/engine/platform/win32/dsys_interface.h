@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (tools/shared/engine/dsys_interface.h). See docs/licensing.md.
-// dsys_interface.h -- the engine's system interface (dsi_*) and the client globals (ClientGlob).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: Jupiter tools/shared/engine/dsys_interface.h (the tools' older engine snapshot; the live
-//   runtime/kernel/src/sys/win/dsys_interface.h has the same ClientGlob). Original name/location: the
-//   LT1 file sat next to C:\proj\DE\win\dsys_interface.cpp (hypothesis).
-//   dsys_interface.cpp function with g_ClientGlob at 0x48eda0 (m_bBreakOnError +0x5c dsi_OnReturnError,
-//   m_hMainWnd +0x44, m_hInstance +0x48, m_WndCaption +0x50, m_bClientActive +0x60,
-//   m_bRendererShutdown +0x70, m_KeyDowns +0x274, m_KeyUps +0x404, m_KeyDownReps +0x594,
-//   m_nKeyDowns +0x724, m_bIsConsoleUp +0x728, m_bInputEnabled +0x72c, m_ExitMessage +0x730);
-//   the fields in between keep the seed's order and sizes (not individually verified).
-// Ours: the LT1 types (BOOL/DDWORD/DRESULT), comments, the subset of declarations.
+// Reconstructed source, not original Monolith source.
+// Platform services and Win32 ClientGlob. Original header name unknown.
+// OURS: Blood II types and declaration subset.
 
 #ifndef __DSYS_INTERFACE_H__
 #define __DSYS_INTERFACE_H__
@@ -20,7 +12,7 @@
 	#include <mmsystem.h>
 	#include <setjmp.h>
 
-// SIBLING_SOURCE_GUIDED: platform marker and include closure from Jupiter Tools.
+// Platform marker and includes follow Jupiter Tools.
 #define DSYS_INCLUDED
 
 	#ifdef DE_CLIENT_COMPILE
@@ -73,14 +65,12 @@
 		extern ClientGlob g_ClientGlob;     // Client.exe 0x48eda0
 	#endif
 
-// Jupiter runtime/kernel/src/sys/win/dsys_interface.h brings in the base
-// definitions after ClientGlob. The record above needs only platform types.
+// ClientGlob needs only platform types. Jupiter includes the base definitions here.
 #include "bdefs.h"
 #include "basedefs_de.h"
 
 
-// OURS: older J Tools API order/visibility rederived from genuine source.
-// B-used LT1 signatures retained. Placement and unused API availability are hypotheses.
+// API order follows Jupiter Tools. The original visibility of unused entries is unknown.
 class CClientMgr;
 class CClassMgr;
 int dsi_Init();

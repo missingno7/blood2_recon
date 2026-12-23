@@ -1,7 +1,7 @@
-// Model drawing of d3d.ren and soft.ren (B2 0x10630..0x12c10): per-model lighting, the vertex callbacks, the vertex
-// lists, r_DrawModelObject, the visibility test, r_DrawModel, the shadow helpers and the module init and term.
-// The pose storage that only this unit uses is file-local. SDK builds set up the vertices with templates instead of
-// the retail callbacks. Function and global names are those of Shogo where its builds have them.
+// Lights, poses, and draws models, and manages model and shadow scratch storage.
+// Original file name unknown. Function and global names follow Shogo symbols where available.
+// Retail vertex callbacks and SDK templates feed the same model data.
+// Reconstructed source, not original Monolith source.
 
 // ---- Per-frame model lighting (B2 0x10630..0x10c4e) ----
 #include <math.h>
@@ -110,8 +110,8 @@ inline void r_CallModelHook()
         g_pSceneDesc->m_ModelHookFn(&g_ModelHookData, g_pSceneDesc->m_ModelHookUser);
 }
 
-// B2 +0x10680. CloudMapLight: darkens the directional light where the panning cloud layer covers the sky above the
-// polygon under the model. The cloud map implies g_pPanningSkyInfo; the game does not check it.
+// CloudMapLight darkens the directional light under clouds. The cloud map implies valid panning info.
+// d3d.ren 2.1 RVA 0x10680.
 inline void r_ScaleFromClouds()
 {
     OursModelPlaneHit hitPlane;
@@ -264,8 +264,8 @@ typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams_t, m_ReallyCloseCli
 typedef char OursAssert_ViewPosition[(offsetof(ViewParams_t, m_Pos) == 0x3b4) ? 1 : -1];
 typedef char OursAssert_ViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
-extern uint8 g_CoolFogExtra;                   // B2 +0x52550
-extern uint32 g_CV_DrawGuns;         // B2 +0x52cbc
+extern uint8 g_CoolFogExtra;
+extern uint32 g_CV_DrawGuns;
 
 
 // The callbacks of r_SetupVertexLists: per model, per node transform and per vertex UV.
@@ -295,7 +295,6 @@ extern void TransformStartNormal(void);
 extern void __fastcall TCalcNone(ModelVert_t *, TLVertex *);
 extern void __fastcall TCalcEnvMap(ModelVert_t *, TLVertex *); // target function RVA +0x10de0
 
-// In d3d_model_pose.cpp.
 void model_InterpolateDVertices(Model *model, ModelAnim *animA,
                                     ModelAnim *animB, uint32 frameA,
                                     uint32 frameB, float blend);
@@ -305,9 +304,8 @@ void __fastcall TCalcNone(ModelVert_t *, TLVertex *)
 {
 }
 
-// B2 0x10de0. Environment mapping: rotates the vertex normal by its node's matrix and takes the UVs from its x and y.
-// The names of the two scales are doubtful: tu multiplies by the global at 0x52530 and tv by the one at 0x5252c, which
-// d3d_RenderScene (d3d_draw.cpp) binds as g_EnvVScale and g_EnvUScale. The SDK build pairs them the other way round.
+// Rotates the normal into camera space and uses its X and Y for environment UVs. Retail 0x10de0.
+// Retail U uses the global named g_EnvVScale, and V uses g_EnvUScale. The SDK pairs them by name.
 void __fastcall TCalcEnvMap(ModelVert_t *source, TLVertex *output)
 {
     DVector normal, transformed;
@@ -343,9 +341,8 @@ static void ours_TransformModelRecord(ModelVert_t *source, TLVertex *output, TLV
     vertexCallback(source, output);
 }
 
-// B2 0x10e70. Interpolates the deforming vertices, builds a 16-step colour ramp (ambient plus the directional light),
-// transforms the vertices of the current level of detail and records where each went in g_PseudoIndices; the vertices
-// that lower levels of detail replace point at their replacements. Only 16 of the 32 palette entries are used.
+// Interpolates and transforms vertices, mapping replaced vertices to the current level of detail.
+// Only 16 of the 32 colour ramp entries are used. d3d.ren 2.1 RVA 0x10e70.
 void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback transform,
                         OursModelVertexCallback vertexCallback)
 {
@@ -394,7 +391,6 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
     out = transformOutput;
     source = end + g_LodNum - 1;
 #ifdef RENDERER_SOFT
-    // The soft.ren code forms this cursor in the other order.
     pRemap = pEnd - 1 + g_LodNum;
 #else
     pRemap = pEnd + g_LodNum - 1;
@@ -414,8 +410,8 @@ void r_SetupVertexLists(OursModelBeginCallback begin, OursModelTransformCallback
 #endif
 
 #ifdef D3D_SDK242
-// SDK build (0x10d60, 0x12760, 0x12e60, 0x13440): the same work as r_SetupVertexLists above, with the UV, lighting and
-// transform steps as template policies (OURS names). The environment UVs use two rows of the node matrix.
+// OURS: policy names for SDK transforms, lighting, and UV setup.
+// The environment UV policy uses two rows of the node matrix.
 
 struct OursPlainUV
 {
@@ -559,8 +555,7 @@ static AnimTracker *ours_TrackerFromObject(DObject *object)
 }
 
 
-// Grows the scratch buffers to the size of the current model (Shogo r_SizeAllLists). Returns 0 when an allocation
-// fails; the size of the failing list is cleared (not for the light direction buffers).
+// Shogo names r_SizeAllLists. A failed allocation clears that buffer's size except for light directions.
 static int r_SizeAllLists()
 {
     uint32 i;
@@ -733,7 +728,7 @@ inline void r_SetupVisibleNodes()
 inline void r_TransformLightDirs(DVector *lightDir)
 {
     DVector nodeDir;
-    DVector *pNodeDir = &nodeDir;   // OURS: the node direction's early reference (ICL-LOC-05), native frame order: light direction below it
+    DVector *pNodeDir = &nodeDir;   // OURS: keep this early reference for the model-lighting function to match.
     DMatrix *pPose;
     int *pScratch;
     uint32 i;
@@ -765,9 +760,7 @@ inline void r_TransformLightDirs(DVector *lightDir)
 }
 
 #endif
-// B2 0x11230. Draws one model: picks the level of detail from the camera distance, sets up the lighting, grows the
-// scratch buffers, builds the object transform (with the handedness flipped), poses the nodes, turns the light
-// direction into every node and passes the model to r_DoModelDrawing.
+// d3d.ren 2.1 RVA 0x11230. Chooses the level of detail, poses the model, and sends it to the draw backend.
 static void r_DrawModelObject(ModelInstance_t *pInstance)
 {
     DObject *object = &pInstance->m_Object;
@@ -785,7 +778,7 @@ static void r_DrawModelObject(ModelInstance_t *pInstance)
 #endif
 
 #ifdef RENDERER_SOFT
-    // Soft f770. Mac a0ac..a0bc fetches the model through the published tracker.
+// soft.ren 2.1 RVA 0xf770. Shogo Mac also fetches the model through the tracker.
     g_pTracker = &((ModelInstance_t *)object)->m_AnimTracker;
     g_pModel = g_pTracker->m_pModel;
 #elif defined(D3D_SDK242)
@@ -994,8 +987,7 @@ inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes
     return 1;
 }
 
-// B2 0x12580. Tests the model's bounding sphere against the frustum: the larger radius of its two animations times
-// its largest scale. Sets the clip flags and returns 0 when the model is outside.
+// d3d.ren 2.1 RVA 0x12580. Uses the larger animation radius times the largest object scale.
 static int r_GetModelClipMask(ModelInstance_t *object, uint32 *clipMask)
 {
     ModelAnim *previous = object->m_AnimTracker.m_pPrevAnim;

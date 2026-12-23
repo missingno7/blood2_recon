@@ -1,16 +1,7 @@
-// ---------------------------------------------------------------------------------------------
-// DE\Build\SoftSound\soundbuffer.cpp -- data source of a streamed sound: reads the WAVE data chunk
-// from the engine file stream into the two lock regions of the ring buffer, wrapping around to
-// the start of the data when the sound loops.
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   original path : D:\proj\DE\Build\SoftSound\soundbuffer.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : the three functions, statement order, locals and the assert (original text and
-//                   line) from the unoptimised debug SoftSnd.dll of 1998-10-16.
-//   ours          : names except m_pFileStream, comments, the layout between recovered lines.
-//   class         : DEBUG_BUILD_GUIDED
-// Keep softsound.h included to preserve historical compiler output.
-// ---------------------------------------------------------------------------------------------
+// Reads WAVE data into the two lock regions of a ring buffer, wrapping for looping sounds.
+// Original file D:\proj\DE\Build\SoftSound\soundbuffer.cpp, named by debug SoftSnd.dll __FILE__.
+// OURS: names except m_pFileStream. Keep the softsound.h include for the build to match.
+// Reconstructed source, not original Monolith source.
 #include <assert.h>
 #include "dsndmgr.h"
 #include "dsmstrm.h"

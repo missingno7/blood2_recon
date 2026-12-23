@@ -1,4 +1,7 @@
-// Preserve this statement and declaration order for historical compiler output.
+// Reconstructed source, not original Monolith source.
+// Client world and object packets. Original file name unknown.
+// Based on AVP2-Reconstructed src/client/shellnet.cpp.
+// The statement and declaration order affects the compiled packet handlers.
 #define __SHELLNET_WORLD__          // OURS: servermgr_lt1.h TU-context guard (WorldBsp_t::m_Polies, the fog table)
 #define __PACKET_ACCESSORS__        // OURS: packet.h TU-context guard (CPacket::ReadByte .. WriteByte)
 #include <windows.h>
@@ -1236,9 +1239,8 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// OURS: LT1 header split inferred. Set/Get before lookup follow the light
-// table API in the Johnson tools de_mainworld.h. Shogo Mac emits the
-// sampler immediately after RelightWorldPoints (0xab28c, 0xab358).
+// OURS: fog table accessors. Shogo Mac places the sampler after
+// RelightWorldPoints (0xab28c and 0xab358).
 inline void w_SetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z, DBYTE val)
 {
 	pTable->m_pData[z*pTable->m_XSizeTimesYSize + y*pTable->m_Dims[0] + x] = val;
@@ -1362,7 +1364,7 @@ static DRESULT OnFogLightPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// OURS: declare this helper immediately before its first caller.
+// Declaring this helper earlier changes the compiled packet handler.
 void		model_Destroy(Model *pModel);												// 0x37220
 static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 {

@@ -1,7 +1,6 @@
-// cmoveabstract.h -- the client's MoveAbstract (Mac Shogo name CMoveAbstract; AVP2/Jupiter cmoveabstract.h).
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Class text formerly private to ClientMgr.cpp (its user: cm_Init new / delete); members as there.
+// Reconstructed source, not original Monolith source.
+// Client movement callbacks. Original header name unknown.
+// Shogo Mac names CMoveAbstract. AVP2 and Jupiter have cmoveabstract.h.
 #ifndef __CMOVEABSTRACT_H__
 #define __CMOVEABSTRACT_H__
 

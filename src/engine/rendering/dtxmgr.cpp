@@ -1,10 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Native TU dtxmgr.cpp: Shogo symbol/atlas correspondence and the three retail
-// Client.exe bodies at 0x22520,0x22680,0x229b0. Text/comments are OURS.
-// Seed ancestry: AVP2-Reconstructed src/shared/dtxmgr.cpp, back-evolved to LT1.
-// LT1 uses one allocation, palettized bytes, nibble alpha masks, a 36-byte -2
-// header and 20-byte mip records; no PFormat, virtual TextureData, command string,
-// separate image allocation or descendant skip-image-data mode.
+// Reconstructed source, not original Monolith source.
+// DTX texture loading, allocation and release.
+// Shogo symbols and link order support the original file name dtxmgr.cpp.
+// Based on AVP2-Reconstructed src/shared/dtxmgr.cpp.
+// Version -2 stores a 36-byte header, palettised bytes and 4-bit alpha masks.
 #include "bdefs.h"
 #include "de_memory.h"
 #include "dstream.h"
@@ -20,7 +18,7 @@
 #define DTX_SECTIONSFIXED 8
 #define DTX_ALPHAMIPSALLOCED 16 // OURS name: measured independent mask-allocation bit.
 
-// Names follow the descendant; LT1 layouts follow retail reads and renderer ABI.
+// Layouts follow Blood II and the renderer interface. Names follow AVP2.
 struct DtxHeader {
  DDWORD m_ResType;
  long m_Version;
@@ -53,8 +51,8 @@ struct TextureData_t {
  DDWORD m_CacheFlags; // OURS: r_LoadSystemTexture sets this when it registers the texture.
  TextureMipData m_Mips[1]; // Flexible allocation, target stride 0x14.
 };
-// OURS local name for the on-disk palette block. Header keys and 256 colours,
-// read as 0x408 bytes; pal_GetPalette name/signature from Shogo Linux and Mac.
+// OURS name for the 0x408-byte palette block of keys and 256 colours.
+// Shogo Linux and Mac name pal_GetPalette.
 struct DtxPaletteBlock { DDWORD m_Keys[2]; DEColor_t m_Colors[256]; };
 DEPalette_t *pal_GetPalette(DEPalMgr_t*,DDWORD*,DEColor_t*);
 void dtx_Destroy(TextureData_t*);
@@ -155,7 +153,7 @@ DRESULT dtx_Create(DStream *pStream,DEPalMgr_t *pPalMgr,TextureData_t **ppOut,in
  pData=(DBYTE*)&pRet->m_Mips[hdr.m_nMipmaps];
  pStream->Read(pData,textureDataSize);
  if(hdr.m_IFlags&DTX_ALPHAMASK) {
-  // OURS: Shogo Mac 135ad4-135b04 repeats the flag test to select the alpha pointer here.
+// Shogo Mac 0x135ad4-0x135b04 repeats the flag test before selecting the alpha pointer.
   pAlphaData=(hdr.m_IFlags&DTX_ALPHAMASK)?pData+textureDataSize:DNULL;
   pStream->Read(pAlphaData,alphaDataSize);
  }

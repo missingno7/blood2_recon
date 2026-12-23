@@ -1,12 +1,12 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// Client object setup parameters. Original header name unknown.
 #ifndef ENGINE_SETUPOBJECT_H
 #define ENGINE_SETUPOBJECT_H
 
 #include "file_ref.h"
 #include "basedefs_de.h"
 
-// Shogo type name. The two file references and create-structure pointer
-// occupy +0x00, +0x0c and +0x18 in the LT1 setup calls.
+// InternalObjectSetup_t is named in Shogo symbols.
 typedef struct InternalObjectSetup_t
 {
     FileRef_t m_Filename;                  // +0x00, 0x0c bytes

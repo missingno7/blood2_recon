@@ -1,12 +1,12 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// Shared file identifier layout. Original header name unknown.
 #ifndef ENGINE_FILE_IDENTIFIER_H
 #define ENGINE_FILE_IDENTIFIER_H
 
 #include "dlink.h"
 
-// Tag from Shogo Mac CSoundMgr::CreateBuffer. Member names follow client_filemgr.h
-// in the AVP2 descendant. Native CSoundMgr::CreateBuffer reads +0x00 and +0x18,
-// CSoundMgr::Term reads +0x1c, and _GetOrCopyClientFile reads the tree at +0x10.
+// Shogo Mac CSoundMgr::CreateBuffer names the type.
+// Member names follow AVP2-Reconstructed client_filemgr.h.
 struct FileIdentifier_t {
     void *m_pData;
     DLink m_Link;

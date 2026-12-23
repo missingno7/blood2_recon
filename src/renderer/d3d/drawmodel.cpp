@@ -1,7 +1,7 @@
-// Model triangle drawing (B2 d3d.ren 0x1000..0x8ebf, one ICL -O2 -Qip unit): the triangle templates
-// r_DrawModelTrisBiased and r_DrawModelTrisClipped, the six DoClip instances, r_ProjectWithBias2, the UV and specular
-// callbacks, GetColorShift, r_DrawTheModelTris and shadows. Names are those of Shogo glx.ren; Blood II passes the same UV
-// callback in both slots. Shogo Mac names the file drawmodel.cpp.
+// Draws model triangles and their shadows through indexed, clipped, and depth-biased paths.
+// Original file drawmodel.cpp, named by Shogo Mac. Functions follow Shogo glx.ren names.
+// Blood II uses the same UV callback for both slots. Retail d3d.ren 0x1000-0x8ebf.
+// Reconstructed source, not original Monolith source.
 #ifdef RENDERER_D3D
 #include "r_uv_pair.h"
 #include "r_tl_vertex.h"
@@ -20,8 +20,7 @@
 
 #ifdef RENDERER_D3D
 #ifdef D3D_SDK242
-// OURS policy names: the SDK build passes the UV source (transformed vertex or face) and the specular step as
-// template objects instead of callbacks (SDK 0x1040; Shogo Mac 0x14d36c.. has the two UV setters).
+// OURS: SDK policy names for the UV source and specular step. Shogo Mac names the two UV setters.
 struct OursModelEnv
 {
 	void GetTCoords(TLVertex *out, TLVertex *in, UVPair_t *)
@@ -80,8 +79,7 @@ int g_nCurrentModelTris;
 #define D3D_CLIPPER_SDK_TEMPLATES
 #include "d3d_clipper.h"
 
-// SDK 0x1150 and 0x2bb0 inline the projection: x and y are projected before z is biased, and the whole vector is
-// copied from a temporary (the template of drawsprite.cpp, as Shogo Mac 0x10d24).
+// SDK projection uses the unbiased depth for X and Y, then applies the Z bias.
 #include "r_project_bias.h"
 
 #else
@@ -94,8 +92,7 @@ class TCoord_NoTranslate;
 template<class T, class TC>
 void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords);
 
-// Shogo Mac r_ProjectWithBias: the wrapper the model templates call. It keeps the projection out of line, because
-// ICL inlines into loops and this way sees only the wrapper there.
+// Shogo Mac names this wrapper r_ProjectWithBias. Keep it separate for the projection to stay out of line.
 template<class V>
 inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
 {
@@ -105,8 +102,8 @@ inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
 
 #define MODEL_MAX_VERTS 1500
 
-// Genuine LT 3d_ops.h triangle classification (TEST_TRICLIP / r_GetTriClipStatus), with the LT1 plane tests above.
-// 0 = fully inside, 1 = fully outside, 2 = clipped (outClipMask = remaining planes).
+// Blood II plane tests for TEST_TRICLIP. Result 0 is inside, 1 outside, and 2 crossing.
+// outClipMask contains the crossed planes.
 
 // OURS type name: the SDK code compares a byte.
 #ifdef D3D_SDK242
@@ -150,8 +147,8 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 	}
 }
 
-// OURS macro: draws the batch, then the decal or tint pass. `count` is an expression evaluated at each use, as the
-// code does. The SDK build counts 1,500 vertices for a partly full batch that would overflow with the next fan.
+// OURS: batch and decal macro. count is evaluated each time it is used.
+// The SDK submits 1,500 vertices when the next fan would overflow the batch.
 #define FLUSH_MODEL_VERTS(count) FLUSH_MODEL_BATCH(count, count)
 #define FLUSH_MODEL_BATCH(count, statCount) \
 	{ \
@@ -432,7 +429,7 @@ void r_DrawModelTrisBiased(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UV
 			}
 		}
 
-		// UV cursor first (glx.ren forms pUVs+0x18 before pTri+0xa; B2 updates the triangle cursor first in the tail).
+// Shogo forms the next UV pointer first. Retail advances the triangle cursor first.
 		pUVs += 3;
 		++pTri;
 	}
@@ -551,8 +548,8 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	ModelTri *pTri;
 	uint32 nTris;
 	WORD *pIndex;
-	V *pBase;					// OURS name: g_TransformedVerts (glx.ren)
-	uint8 *pVisible;			// OURS name: g_VisibleNodes (glx.ren)
+	V *pBase;					// Renderer spelling follows Shogo glx.ren.
+	uint8 *pVisible;			// Renderer spelling follows Shogo glx.ren.
 	V **pPseudoIndices;
 #ifdef D3D_SDK242
 // The SDK code recomputes the count at each draw and does not count triangles.
@@ -578,7 +575,7 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 
 #ifdef D3D_SDK242
-	// SDK +0x89 loads visibility before the index buffer at +0x92.
+// Keep the array read order for the SDK indexed path to match.
 	pVisible = g_VisibleNodes;
 #endif
 	pIndex = g_DrawIndexedIndices;
@@ -643,7 +640,7 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 }
 
 // Shogo r_DrawModelTrisUnclipped: the indexed route when indexed drawing is on and possible, else a streamed batch.
-// It must stay a non-inline template: its out-of-line instance (dropped by the linker) puts the 0.7 into the pool.
+// Keep the template out of line for this path to match.
 #ifdef D3D_SDK242
 template<class TC, class S, class V>
 void r_DrawModelTrisUnclipped(int bDecal, TC &coords, S &specular, V &dummy)
@@ -672,7 +669,7 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 		Model *pModel;
 
 #ifdef D3D_SDK242
-		// glx.ren r_DrawModelTrisUnclipped +0x5a..+0xa3 reads both tables before the batch.
+// Shogo glx.ren reads both tables before the batch.
 		pModel = g_pModel;
 		pPseudoIndices = g_PseudoIndices;
 		verts = vertBuffer;
@@ -701,7 +698,7 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 				pVerts[1] = pPseudoIndices[pTri->m_Indices[1]];
 				pVerts[2] = pPseudoIndices[pTri->m_Indices[2]];
 
-				// Native draws only when the projected signed area exceeds the measured 0.7 threshold.
+// The signed projected area must exceed 0.7.
 				if((pVerts[1]->m_Vec.x - pVerts[0]->m_Vec.x) * (pVerts[2]->m_Vec.y - pVerts[0]->m_Vec.y) -
 					(pVerts[1]->m_Vec.y - pVerts[0]->m_Vec.y) * (pVerts[2]->m_Vec.x - pVerts[0]->m_Vec.x) > 0.7f)
 				{
@@ -730,7 +727,7 @@ void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 }
 
 #ifndef D3D_SDK242
-// B2 0x50f0 (Shogo Mac name). Its position before r_DrawTheModelTris preserves the order of the instances.
+// Name from Shogo Mac. d3d.ren 2.1 RVA 0x50f0. Keep it before r_DrawTheModelTris.
 template<class T, class TC>
 void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords)
 {
@@ -871,17 +868,12 @@ void r_DrawTheModelTris(int bDecal, int bEnvMap, int unusedThird)
 
 #ifndef D3D_SDK242
 
-// The dispatcher follows its callers so the clipper instances follow the model templates.
-// The six plane classes: Test and Clip of one frustum plane. The clippers receive the empty object and ignore it.
-// Each Clip is the intersection of d3d_clipper.h; Blood II does not guard the divisor.
-// Clips a polygon against one plane: classify the vertices, then rebuild it from the inside vertices and the
-// intersections (V::ClipExtra interpolates the other vertex members). Returns 0 when nothing is left.
-// B2 0x40a0, 0x4350, 0x4610, 0x48c0, 0x4b70, 0x4e30.
+// Keep the dispatcher after its callers. Plane intersections divide without a zero guard.
+// Retail plane clippers: 0x40a0, 0x4350, 0x4610, 0x48c0, 0x4b70, 0x4e30.
 #include "d3d_clipper.h"
 #endif
 
-// Model shadows, the clipped route (d3d.ren 0x6d10..0x851f, SDK 0x8590..0x97af): projection with a depth bias, the
-// plane classifier and r_DrawModelTrisSolidClipped. The SDK build inlines the helpers that the retail build calls.
+// Clipped model shadows. Retail d3d.ren 0x6d10-0x851f, SDK 0x8590-0x97af.
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
 // B2 0x8520. The shadow projection uses separate reciprocals before and after the depth bias.
@@ -929,8 +921,7 @@ static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, u
     dest->color = alphaDiffuse;
 }
 
-// OURS macro: winding test of a shadow triangle (vertices in the order 2, 1, 0). It is written out at both sites;
-// an inline function is not expanded there.
+// OURS: winding test for corners 2, 1, 0. Keep the macro for it to expand at both call sites.
 #define SHADOW_FACING(a, b, c, bFacing) \
 { \
     rz[0] = 1.0f / (a)->m_Vec.z; \
@@ -956,7 +947,7 @@ void r_DrawModelTrisSolidClipped(uint32 alphaDiffuse)
     TLVertex *v[3];
     uint32 nFaces, clipPlanes;
     int nVerts, i, bFacing;
-    // Float steps match; the original precision is not certain.
+// Original precision unknown.
     float bias, biasStep;
     float rz[3];
     DVector pt0, pt1, pt2;
@@ -1060,7 +1051,7 @@ inline void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float
 }
 
 
-// OURS: the same projection from a transformed vertex; the body below expands it three times.
+// OURS: projection helper for a transformed vertex.
 static inline void ours_ShadowNoClipProject(TLVertex *source, TLVertex *dest, float bias)
 {
     DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;

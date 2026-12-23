@@ -1,8 +1,7 @@
-// Panning sky (cloud-shadow) polygons. r_QueuePanningSkyPoly (0xab60) collects them; r_DrawPanningSkyPolies (0x9430)
-// binds the cloud map and draws each with r_DrawPanningSkyPoly (0x95a0): texture coordinates come from the world x/z
-// position, offset and scaled by the panning info; the polygon is lit and drawn, then queued on g_LMQHead with a copy of
-// its vertices in the vertex queue for the base-texture pass. The panning info is not tested for null when the list is
-// non-empty. Shogo Mac build: drawpanningskypoly.cpp (by code order).
+// Draws panning cloud shadows and queues the base-texture pass.
+// Original file drawpanningskypoly.cpp is supported by Shogo Mac function order.
+// d3d.ren 2.1 queue 0xab60, pass 0x9430, polygon draw 0x95a0.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include "ours_d3d_texture_queue.h"
@@ -37,8 +36,7 @@ typedef char OursPolyQueueMaskOffset[(offsetof(PolyQ_t,m_ClipMask)==0x10)?1:-1];
 typedef char OursPolyQueueNextOffset[(offsetof(PolyQ_t,m_pNext)==0x14)?1:-1];
 
 #ifdef D3D_SDK242
-// OURS. The SDK queue flush writes two offsets and two scales at 0x482d4..0x482e3.
-// Its polygon loop hoists all four values. The shared world-stage globals remain separate.
+// OURS: SDK panning offsets and scales used by the polygon loop.
 struct OursPanningUV { float offset[2], scale[2]; };
 static OursPanningUV s_Pan;
 #define g_SkyPanOffsets s_Pan.offset
@@ -72,20 +70,17 @@ void r_InitSkyPanInfo();
 
 static void r_DrawPanningSkyPoly(WorldPoly_t *poly);
 
-// OURS API label; call-linked to r_DrawPanningSkyPolies at B2 RVA 0x9430.
-// The established texture binder and UV updater own their measured cache and
-// texture-load paths; the flush still drains queued polys when no cloud binds.
+// OURS: pass name. d3d.ren 2.1 RVA 0x9430. Drains the queue even if the cloud map fails to bind.
 void r_DrawPanningSkyPolies()
 {
     PolyQ_t *current, *next;
 
     if(g_PanningSkyPolies)
     {
-        // Native nonempty queue requires the frame panning-info/cloud pointers.
+// A nonempty queue assumes the frame panning info and cloud texture are valid.
         r_SetTexture(g_pPanningSkyInfo->m_pTexture,g_NormalTextureStage);
 #ifdef D3D_SDK242
-        // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
-        // B2 helper's null test.
+// The SDK uses the normal-stage scale divided by the world panning scale, without the retail null guard.
         float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->m_xScale;
         float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->m_zScale;
         g_SkyPanOffsets[0]=g_pPanningSkyInfo->m_xOffset;
@@ -109,8 +104,7 @@ void r_DrawPanningSkyPolies()
     }
 }
 
-// SDK 0xbaf0 shares this loop and the existing queue copy (repne movsd at 0xc3f5).
-// OURS: one polygon body reached from r_DrawPanningSkyPolies at RVA 0x9430 (static: -Qip register entry, no stub).
+// OURS: function name. Called by r_DrawPanningSkyPolies. The SDK copy is at 0xbaf0.
 static void r_DrawPanningSkyPoly(WorldPoly_t *poly)
 {
     TLVertex localVertices[30];
@@ -158,7 +152,7 @@ static void r_DrawPanningSkyPoly(WorldPoly_t *poly)
             polyQueue->m_bRebuildFromPoly=0;
         polyQueue->m_ClipMask=g_ClipMask;
 
-        // The vertex queue test compares unsigned (jbe); the original operand types are unknown.
+// The original queue comparison is unsigned. Operand types unknown.
         if((uint32)(g_VertexQCount+count)>(uint32)g_VertexQSize)
         {
             if(!r_SizeVertexQ(g_VertexQSize+count+1500))
@@ -171,7 +165,7 @@ static void r_DrawPanningSkyPoly(WorldPoly_t *poly)
     }
 }
 
-// OURS API label; B2 r_QueuePanningSkyPoly at RVA 0xab60.
+// OURS: function name. d3d.ren 2.1 RVA 0xab60.
 void r_QueuePanningSkyPoly(WorldPoly_t *poly)
 {
     PolyQ_t *entry=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
@@ -186,7 +180,7 @@ void r_QueuePanningSkyPoly(WorldPoly_t *poly)
 }
 
 #ifndef D3D_SDK242
-// OURS role label, B2 +abc0: texture scale divided by world panning scale.
+// OURS: helper name. d3d.ren 2.1 RVA 0xabc0. Divides texture scale by world panning scale.
 void r_InitSkyPanInfo()
 {
     if (g_pPanningSkyInfo) {

@@ -1,8 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: client_filemgr.cpp; TU range and public names follow Shogo Mac symbol evidence.
-// Seeds: AVP2-Reconstructed/Jupiter are structural evidence; source licence is uncertain.
-// Names and class/member layouts follow Shogo Mac symbols, Blood II callsites, and Client.exe disassembly.
-// OURS: LT1 bodies reconstructed from native calls and field accesses.
+// Reconstructed source, not original Monolith source.
+// Client file trees, transfers and identifier cache.
+// Shogo Mac symbols support the original file name client_filemgr.cpp.
+// Related designs are found in Jupiter and AVP2-Reconstructed.
 #include <windows.h>
 #include "client_filemgr.h"
 #include <string.h>
@@ -20,9 +19,8 @@ static const int NUM_CFM_SERVER_FILES = 100;
 static const int NUM_HASHED_IDENTIFIERS = 200;
 
 
-// The target's file-transfer init payload is 0x1c bytes; callback pointers occupy +0x00..+0x10,
-// CNetMgr* is +0x14, CBaseConn* is +0x18. The target's ftc_Init name evidence spells the type
-// FTCInitStruct_t. Callback field names beyond m_NewFile are sibling-source names.
+// FTCInitStruct_t is named in the ftc_Init symbol. Callback fields after
+// m_NewFile use names from later source.
 #include "ftclient.h"
 
 extern void ftc_ProcessPacket(FTClient_t *hClient, CPacket *pPacket);
@@ -45,8 +43,7 @@ void FormatFilename(const char *pFilename, char *pOut, int outLen)
     }
 }
 
-// Native Client.exe 0x4060, 224 bytes: cf_Init(CClientMgr*). The new-expression runs the implicit
-// ClientFileMgr_t constructor (CStringHolder, then two ObjectBank ctors = sb_Init cache 32), as seed.
+// Client.exe 0x4060.
 ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
 {
     ClientFileMgr_t *pMgr;
@@ -58,14 +55,13 @@ ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
     pMgr->m_hFTClient = 0;
     pMgr->m_Strings.SetAllocSize(0x1000);
 
-    // ObjectBank::Init(64/128, 1024) = sb_Term2(bCheckObjects=1), then sb_Init2 (seed form; native 0x4060).
     pMgr->m_FileIdentifierBank.Init(64, 1024);
     pMgr->m_ServerFileBank.Init(128, 1024);
 
     for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
         dl_TieOff(&pMgr->m_ServerFiles[i]);
 
-    // m_FileTrees is tied off by hand: Client.exe stores prev, then m_pClientMgr, then next.
+    // Tie off the list around the client manager assignment to keep the compiled order.
     pMgr->m_FileTrees.m_pPrev = &pMgr->m_FileTrees;
     pMgr->m_pClientMgr = pClientMgr;
     pMgr->m_FileTrees.m_pNext = &pMgr->m_FileTrees;
@@ -76,7 +72,7 @@ ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
     return pMgr;
 }
 
-// Native Client.exe 0x4140, 160 bytes: cf_Term(ClientFileMgr_t*).
+// Client.exe 0x4140.
 void cf_Term(ClientFileMgr_t *pMgr)
 {
     unsigned long i;
@@ -108,11 +104,10 @@ void cf_Term(ClientFileMgr_t *pMgr)
         }
     }
 
-    // ~ClientFileMgr_t runs ~ObjectBank (sb_Term2) for the ServerFile bank, then the FileIdentifier bank.
     delete pMgr;
 }
 
-// Native Client.exe 0x41e0, 29 bytes: cf_ProcessPacket(ClientFileMgr_t*, CPacket*).
+// Client.exe 0x41e0.
 void cf_ProcessPacket(ClientFileMgr_t *pMgr, CPacket *pPacket)
 {
     if(pMgr)
@@ -131,7 +126,7 @@ static void cf_OnFn10()
 {
 }
 
-// Native Client.exe 0x4200, 143 bytes: cf_OnConnect(ClientFileMgr_t*, CBaseConn*).
+// Client.exe 0x4200.
 void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
 {
     unsigned long i;
@@ -145,7 +140,6 @@ void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
 
     df_OpenTree("c:\\de_cache", &pMgr->m_hCacheTree);
 
-    // Seed store order (m_pNetMgr, m_ConnID, then callbacks) matches native Client.exe 0x4200.
     initStruct.m_pNetMgr = &pMgr->m_pClientMgr->m_NetMgr;
     initStruct.m_ConnID = pConn;
     initStruct.m_NewFile = cf_OnNewFile;
@@ -158,7 +152,7 @@ void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
     ftc_SetUserData1(pMgr->m_hFTClient, pMgr);
 }
 
-// Native Client.exe 0x4290, 277 bytes: cf_OnNewFile(FTClient_t*, char*, unsigned long, unsigned long).
+// Client.exe 0x4290.
 static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
                         unsigned long size, unsigned long fileID)
 {
@@ -228,8 +222,7 @@ static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fil
     return 0;
 }
 
-// Native callback stubs at Client.exe 0x4470/3 and 0x4480/1. They are supporting slots, not part
-// of the six-function 1,319-byte subtotal.
+// Callback stubs at Client.exe 0x4470 and 0x4480.
 static int cf_OnFileDone(FTClient_t *hClient)
 {
     return 0;
@@ -328,7 +321,7 @@ FileEntry *cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName)
     return ic_GetFileList((void **)trees, nTrees, pDirName);
 }
 
-// Native Client.exe 0x4690, 493 bytes: cf_GetFileIdentifier(ClientFileMgr_t*, FileRef_t*, unsigned char).
+// Client.exe 0x4690.
 FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
                                        unsigned char typeCode)
 {
@@ -357,9 +350,8 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
         {
             if(pFile->m_pIdentifier && pFile->m_pIdentifier->m_TypeCode == typeCode)
                 return pFile->m_pIdentifier;
-            // Native cache miss/type mismatch jumps to an unassigned filename
-            // local at4710. This latent historical path is retained; the later
-            // AVP2 assignment and null-name guard are absent from Blood II.
+            // A cache miss or type mismatch leaves pFilename uninitialized.
+            // Blood II takes this path at Client.exe 0x4710.
         }
         else
         {
@@ -393,7 +385,6 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
         pTest = (FileIdentifier_t *)pCur->m_pData;
         if(pTest->m_NameLen == strLen && strcmp(pTest->m_Filename, upperFilename) == 0)
         {
-            // Client.exe compares the type byte exactly; it has no unknown-type wildcard branch.
             if(pTest->m_TypeCode == typeCode)
                 return pTest;
         }

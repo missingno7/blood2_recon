@@ -1,12 +1,8 @@
-// RECONSTRUCTED SOURCE: motion.cpp, Blood II 2.1; not original Monolith source.
-// Ancestry: AVP2-Reconstructed src/shared/motion.cpp, back-evolved to LT1.
-// MotionInfo and DObject offsets reuse the proven LT1 manager view. Function/TU
-// identity follows Shogo symbols and its placement before MoveObject.cpp.
-// Local names/comments are seed-derived unless explicitly marked OURS.
-// OURS: native-guided vector/scalar dataflow from Shogo Windows debug and ELF.
-// Magnitudes: v/a, the clamp's v and vel use the MagSqr method (four out-of-line calls in Shogo debug
-// and in both release images); the q and slopeVel tests are VEC_MAGSQR (inline arithmetic in Shogo
-// debug; release reuses the q value for VEC_NORM's sqrt).
+// Integrates object motion with gravity, friction, and slopes.
+// Original file motion.cpp, supported by Shogo symbols and link order.
+// Based on AVP2-Reconstructed src/shared/motion.cpp.
+// OURS: Blood II vector and scalar choices using Shogo debug and Linux evidence.
+// Reconstructed source, not original Monolith source.
 #include <math.h>
 #include "bdefs.h"
 #include "de_bsp_lt1.h"
@@ -26,16 +22,14 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-    // OURS: declaration from servermgr_lt1.h, original header boundary uncertain.
+// OURS: local MotionInfo declaration. Original header unknown.
     void SetForce(DVector *pForce);
 } MotionInfo;
 
 #include "motion.h"
 
-// One physics step: applies gravity (the MotionInfo force) and friction to the velocity and acceleration and
-// returns the displacement in pInfo->m_Offset.  When standing, the motion is redirected along the ground
-// plane n: velocity into the ground is dropped (all but -10 of it) and gravity only presses down unless the
-// slope is steeper than m_SlideRatio allows.  FALSE: the object stopped and its physics are switched off.
+// Applies force and friction and returns the displacement in m_Offset.
+// While standing, it redirects motion along the ground. FALSE means physics stopped.
 BOOL CalcMotion(MotionInfo *pInfo)
 {
     DVector velocityDelta, accelDelta;
@@ -50,7 +44,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 #define v (*pInfo->m_pVelocity)
 #define a (*pInfo->m_pAcceleration)
 #define dr (pInfo->m_Offset)
-    // OURS: inferred alias used by the two displacement terms.
+// OURS: alias for the two displacement terms.
     const float &dt = pInfo->m_dt;
 
     bFriction = FALSE;

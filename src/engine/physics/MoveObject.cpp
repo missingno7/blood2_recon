@@ -1,36 +1,9 @@
-// MoveObject.cpp -- object movement: MoveObject, collision response between objects (boxes, WorldModels,
-// containers), dimension changes and WorldModel rotation. Compiled into Server.dll and (the client's local
-// server and client-side movement) Client.exe.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\Shared\MoveObject.cpp (ASSERT path in the Shogo 2.2 beta debug server.dll;
-//   MoveObject.h is its header there). Blood II 2.1 Server.dll 0x15b03..0x18505 (link order: model_ops.cpp <
-//   MoveObject.cpp < NetMgr.cpp, whose static initializer is 0x18506).
-// Seed: AVP2-Reconstructed src/shared/moveobject.cpp (LT2.2 Talon; licence status: see the seeded unit's
-//   seed.json), back-evolved to LithTech 1.0: no world tree (objects are found through the BSP's FastNode
-//   tree), C-style DObject / WorldModelInstance_t, CollideRequest without the world object, no sphere physics,
-//   no stair-step restart, CheckIntersectOnMovement decides solidity itself, RotateWorldModel has no
-//   collision switch and does not mark the WorldModel as moving.
-// Statement order and structure: the Shogo 2.2 beta debug server.dll (unoptimized; same file, slightly older:
-//   no collision-info stacking, no bCollision out parameter), then Client.exe (/O2) where it differs.
-// Names: Shogo Linux server.dll symbols (function names and parameter types: DetachObjectStanding,
-//   DetachObjectsStandingOn, SetObjectStanding, RetransformWorldModel, SetObjectBoundingBox,
-//   SetupWorldModelDims, InitialWorldModelRotate, MoveObject, CollideAgainstWorld, DoBoxesIntersect,
-//   DoObjectsIntersect, CollideAgainstObjects, GetMovementBox, MaybeCollide, DoNonsolidCollision,
-//   DoSolidWMCollision, DoSolidBBoxCollision, GetSmallestPushaway, CheckIntersectOnMovement, IsWorldModel,
-//   FindObjectsInMovement, ChangeObjectDimensions, GrowDim, RotateWorldModel, MaybeCollideWorldModel,
-//   RecurseAndCollideWorldModel, IsPhysical, IsServerObject, MoveState::SetupCall/Inherit/SetupBP,
-//   CollideWithWorld, DoesBoxIntersectBSP, DoInterObjectCollisionResponse); locals and the remaining names:
-//   AVP2 (A) or OURS.
-// LT1 vs the seed: the MoveAbstract parameters are typed SMoveAbstract here (the engine strand has no
-//   abstract base class; the calls are virtual either way).
-//   Vector copies are VEC_COPY wherever the image copies member-wise and struct assignments where it uses
-//   movsd (per function). The inline functions are the ones the Shogo Linux build defers as inline
-//   (SetObjectBoundingBox, CollideAgainstWorld, DoObjectsIntersect, DoNonsolidCollision, GetMovementBox,
-//   MaybeCollide, DoSolidWMCollision, DoSolidBBoxCollision, CheckIntersectOnMovement, IsWorldModel); Client.exe
-//   (/O2) inlines them where VC5's budget allows, Server.dll (/O1) keeps out-of-line copies after the first user.
+// Object movement, collision response, dimension changes, and world model rotation.
+// Original file C:\proj\DE\Shared\MoveObject.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/shared/moveobject.cpp and Shogo symbols.
+// Reconstructed source, not original Monolith source.
 
-// OURS: inferred CRT order follows released basedefs_de.h and basetypes_de.h.
-// The two sqrt calls in CollideAgainstObjects depend on this order in VC5 /O1.
+// OURS: the header order follows released headers and keeps CollideAgainstObjects exact.
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -43,13 +16,11 @@
 #include "physics_lt.h"		// OURS: TU-context hypothesis (released AppHeaders PhysicsLT interface; the original include list
 							// is unknown -- this header reproduces the declaration context several functions need)
 
-// OURS: missing transitive memory-interface context hypothesis;
-// Jupiter bdefs.h includes de_memory.h, unlike the reduced LT1 reconstruction.
+// OURS: supplies the memory interface that Jupiter includes through bdefs.h.
 #include "de_memory.h"
 
-// OURS: float specialization body follows the released AppHeaders/DVector.h _CVector<T>::Norm implementation.
-// The TU-local specialization is a code-generation-context hypothesis; whether the original TU had an explicit
-// specialization is unknown. This body is called by MoveObject.cpp vector Norm uses.
+// OURS: float specialization of the released _CVector<T>::Norm for this build.
+// Whether the original had a specialization is unknown.
 template<> inline void _CVector<float>::Norm(float nVal)
 {
     float inv;
@@ -66,8 +37,7 @@ template<> inline void _CVector<float>::Norm(float nVal)
 
 
 // ---------------------------------------------------------------------------------------------
-// Views (OURS) of the world structures this file reads; offsets  from this file's code.
-// The movement code follows the BSP and fast-node links without reading polygons or leaves.
+// OURS: world structure views for the BSP and fast-node links used here.
 // ---------------------------------------------------------------------------------------------
 struct FastNode_t;
 struct Node_t
@@ -119,7 +89,7 @@ void	w_TransformWorldModel(WorldModelInstance_t *pWorldModel, DMatrix *pTransfor
 #define MAX_WM_OBJECTS		32			// OURS: name
 
 // Inline helpers (Shogo Linux names; defined with the object headers there).
-// OURS: original identity conversion helper, Shogo Linux ToWorldModel at 0xa60c4.
+// OURS: identity conversion; Shogo Linux names ToWorldModel at 0xa60c4.
 inline WorldModelInstance_t *ToWorldModel(DObject *pObj)
 {
     return (WorldModelInstance_t*)pObj;
@@ -389,7 +359,6 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 				}
 				else
 				{
-					// Too many...
 					DetachObjectStanding(pObjOn);
 				}
 			}
@@ -863,7 +832,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 	// Object moving into a worldmodel...
 	else
 	{
-		// ASSERT in the original (Shogo Mac 0x6b20c, line 423; Jupiter). StdLithDefs.h maps it to assert.
+    // Shogo Mac and Jupiter have this assertion. StdLithDefs.h maps ASSERT to assert.
 		assert(pTestObj->HasWorldModel());
 
 		VEC_COPY(pos2, destPos);
@@ -927,7 +896,7 @@ inline BOOL DoSolidWMCollision(MoveState *pState, DObject *pTestObj, DVector &st
 				return TRUE;
 			}
 
-			// Mover not blocked... (separate from the return at the end: Shogo Mac 0x6b464 and 0x6b46c, Jupiter)
+        // Shogo Mac and Jupiter use a separate return here.
 			return FALSE;
 		}
 	}
@@ -1405,7 +1374,7 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 {
 	MoveState moveState;
 	DVector vNewPos, vTemp;
-	float fDiff, fOldPos, fLow, fHigh, fHalfFreeRange; // OURS: the name fHalfFreeRange. A separate local, not fDiff (Shogo debug 0x38943).
+	float fDiff, fOldPos, fLow, fHigh, fHalfFreeRange;     // OURS: fHalfFreeRange. Shogo debug 0x38943 uses a separate local.
 	DObject *pObj;
 
 	pObj = pState->m_pObj;
@@ -1556,7 +1525,6 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 				// The position before the rotation (absolute here, not relative).
 				VEC_COPY(startPosInfo[nNumObjectsStanding].m_vRelPos, pObjOn->m_Pos);
 			}
-			// Too many...
 			else
 			DetachObjectStanding(pObjOn);
 		}

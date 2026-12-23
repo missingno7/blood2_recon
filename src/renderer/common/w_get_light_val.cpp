@@ -1,10 +1,7 @@
-// d3d.ren 2.1 0x0fde0
-// Seed: the AVP2 descendant's w_GetLightVal (assets/external/gh_avp2_recon src/client/clientde_impl.cpp,
-// LITHTECH 0x00405980), back-evolved to the B2 form: no endpoint back-up (B2 and SDK clamp the integer
-// coordinates and read the +1 neighbours directly), per-component subtraction instead of the vector
-// operator, the three fractions before the three inverses, an int[3] grid (kept in memory, as in the binary)
-// and the base index summed z, y, x. The sample order and the blend sequence are the seed's.
-// All names in this recovery are OURS or reused interface/layout names.
+// Samples the world light grid. d3d.ren 2.1 RVA 0x0fde0.
+// Original file name unknown. Based on AVP2-Reconstructed w_GetLightVal in src/client/clientde_impl.cpp.
+// Integer grid coordinates are clamped before sampling the adjacent entries.
+// Reconstructed source, not original Monolith source.
 
 #include <math.h>
 #include "r_slots.h"
@@ -14,6 +11,6 @@
 typedef char OursLightTableSize[(sizeof(LightTable_t) == 0x48) ? 1 : -1];
 typedef char OursSpriteRGBSize[(sizeof(DRGBColor) == 4) ? 1 : -1];
 
-// ICL 2.4 needs a definition here for the SDK copy at 0xe510.
+// This definition is needed for the SDK copy at 0xe510.
 #define W_GETLIGHTVAL_OUT_OF_LINE
 #include "lt1_light_grid_sample.h"

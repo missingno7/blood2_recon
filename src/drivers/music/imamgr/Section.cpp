@@ -1,13 +1,7 @@
-//------------------------------------------------------------------------------------------------
-// Section.cpp -- CSection: one IMA section (a LithTech music "song")
-//
-// RECOVERED: original file C:\proj\imamgr\Section.cpp (ASSERT __FILE__ of the May-1998 DEBUG
-// ima.dll, functions 0x27c80 Load / 0x27d22 Term / 0x27d63 Play / 0x27e04 Stop; Load's ASSERTs at
-// lines 32/33); release form from assets/b2.1/ima.dll 0x2b40..0x2cab. The class name CSection is
-// from the debug build's own vtable use only (name OURS like all other names here).
-// Provenance: DEBUG_BUILD_GUIDED. The boundary -> IMA flag tables are recovered values
-// (switch case order from the debug jump tables), the flag names are ours (ImaMgr.h).
-//------------------------------------------------------------------------------------------------
+// Loads, plays, and stops a section, which LithTech treats as one song.
+// Original file C:\proj\imamgr\Section.cpp, named by May 1998 debug ima.dll assertions.
+// OURS: method and flag names. The debug vtable gives the section layout.
+// Reconstructed source, not original Monolith source.
 #include "ImaMgr.h"
 
 

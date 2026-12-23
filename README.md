@@ -189,6 +189,7 @@ function. [docs/WORKFLOW.md](docs/WORKFLOW.md) explains it.
 | How the original game behaves, in detail | [docs/behaviour](docs/behaviour) |
 | How the Direct3D renderer works | [renderer_closure.md](docs/renderer_closure.md) |
 | Code generation of Visual C++ 5 and Intel C++ | [compiler_knowledge.md](docs/compiler_knowledge.md), [vc5_compiler_reference.md](docs/vc5_compiler_reference.md) |
+| Faults of the original programs that the source keeps | [original_defects.md](recon/knowledge/original_defects.md) |
 | Compilers and libraries of the original build | [toolchain.md](docs/toolchain.md) |
 
 ## How names and comments are marked

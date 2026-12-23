@@ -1,5 +1,5 @@
-// IMA notification sink. The three IUnknown methods precede the constructor
-// at 0x2a40. The file name and split are inferred, see link_layout.md.
+// Forwards AudioActive notifications to the music manager.
+// Original file name unknown. OURS: split after IUnknown at constructor 0x2a40.
 #include "ImaMgr.h"
 
 
@@ -31,7 +31,7 @@ STDMETHODIMP_(ULONG) CImaNotifySink::Release()
 	return ret;
 }
 
-// CImaNotifySink: constructor / destructor are out of line in the release (called, not inlined).
+// The retail driver calls the constructor and destructor out of line.
 CImaNotifySink::CImaNotifySink(CImaMgr *pImaMgr)
 {
 	m_pImaMgr = pImaMgr;

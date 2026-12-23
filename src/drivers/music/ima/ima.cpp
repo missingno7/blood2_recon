@@ -1,23 +1,12 @@
-//------------------------------------------------------------------------------------------------
-// ima.cpp -- LithTech music driver for the Microsoft Interactive Music Architecture (ima.dll)
-//
-// RECOVERED: original file C:\proj\de\build\ima\ima.cpp (ASSERT __FILE__ of the May-1998 DirectEngine
-// dev pack DEBUG ima.dll, build/engine_evidence/os_ltdev/image/ima.dll 0x128e..0x208a; ASSERT line
-// numbers 57..485, MusicDLLSetup at line 568). Function order, statement order and local variables
-// from that build; release form (Oct 1998) from assets/b2.1/ima.dll 0x1000..0x19ff (identical in
-// Blood II 2.0, LithTech SDK 24.2a and Shogo 2.x).
-// ORIGINAL names: MusicDLLSetup (export), the string literals. OURS: the ima_* function names (the
-// pattern of the sibling driver cdaudio.dll, whose symbols name its slots cdaudio_Init,
-// cdaudio_CreateSong, ... -- Shogo symbols, cdaudio.dll.nm.txt), globals,
-// locals, comments.
-// Provenance: DEBUG_BUILD_GUIDED for every function; release-only deltas marked "Release delta".
-// Third-party: the IMA engine itself (IMUSIC25/MSYNTH25/IMRT25) stays external (ImaMgr wraps it).
-//------------------------------------------------------------------------------------------------
+// LithTech driver for Microsoft Interactive Music Architecture.
+// Original file C:\proj\de\build\ima\ima.cpp, named by assertions in the May 1998 debug ima.dll.
+// MusicDLLSetup is the original export. OURS: ima_* names modeled on Shogo's CD audio driver.
+// Uses Microsoft's external AudioActive libraries through ImaMgr.
+// Reconstructed source, not original Monolith source.
 #include "client_de.h"
 #include "musicmgr.h"
 #include "ImaMgr.h"
-// OURS: JukeBox.h uses the driver-local Dynarray.h reconstruction for the
-// inline constructor scheduling difference noted there (see Dynarray.h for evidence).
+// OURS: JukeBox uses the driver-local Dynarray.h to keep its inline constructor exact.
 #include "JukeBox.h"
 
 
@@ -253,7 +242,7 @@ static void ima_RemoveList(void *pPlayList)
 }
 
 
-// Release delta: the song is only started when the music is not paused.
+// Starts the song only when music is unpaused.
 static DBOOL ima_PlayList(void *pPlayList, void *pTransition, DBOOL bLoop, DWORD dwBoundaryFlags)
 {
 	CPlayList *pList;
@@ -304,7 +293,7 @@ static DBOOL ima_PlayList(void *pPlayList, void *pTransition, DBOOL bLoop, DWORD
 }
 
 
-// Release delta: the engine is stopped before the current play list / section are forgotten.
+// Stops the engine before clearing the current playlist and section.
 static void ima_Stop(DWORD dwBoundaryFlags)
 {
 	ASSERT(g_ImaMgr.IsInitialized());
@@ -352,7 +341,7 @@ static DBOOL ima_Resume()
 }
 
 
-// Release delta: no motif while the music is paused.
+// Motifs are suppressed while music is paused.
 static DBOOL ima_PlayMotif(char *pszMotifName, DBOOL bLoop)
 {
 	ASSERT(g_ImaMgr.IsInitialized());

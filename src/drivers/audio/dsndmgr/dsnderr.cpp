@@ -1,17 +1,7 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\dsnderr.cpp -- DirectSound error report (debug output / message box / beep / break).
-//
-// PROVENANCE
-//   original path : D:\proj\DSndMgr\dsnderr.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : both functions, the error table (case order = the debug build's case bodies),
-//                   all strings, buffer sizes, the assert at line 225 (debug build); proven by the
-//                   release softsnd.dll (scripts/build_drivers.py).
-//   ours          : names and comments. The empty prefix at 0x1974c (debug 0x41dac) is never
-//                   written. At most four bytes precede the following CRT storage.
-//   class         : DEBUG_BUILD_GUIDED
-//   semantics     : all four switches are off by default and DSoundMgrSetErrorOutput is not linked
-//                   into softsnd.dll, so in the shipping driver every DirectSound error is silent.
-// ---------------------------------------------------------------------------------------------
+// Reports DirectSound errors through debug output, a message box, a beep, or a break.
+// Original file D:\proj\DSndMgr\dsnderr.cpp, named by debug SoftSnd.dll __FILE__.
+// The retail driver leaves all four outputs off. Names are OURS.
+// Reconstructed source, not original Monolith source.
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
@@ -25,7 +15,7 @@ static BOOL	g_bErrBreak = FALSE;
 static char	g_szErrTitle[] = "";
 
 
-// NOT LINKED in softsnd.dll.
+// The retail SoftSnd.dll omits this setter.
 void DSoundMgrSetErrorOutput(BOOL bDebugOutput, BOOL bMessageBox, BOOL bBeep, BOOL bBreak)
 {
 	g_bErrDebugOutput = bDebugOutput;

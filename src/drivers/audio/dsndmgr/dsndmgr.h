@@ -1,23 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\dsndmgr.h -- Monolith "DirectSoundMgr" library (C:\proj\DSndMgr, LithTech 1.0 era),
-// linked into softsnd.dll (Blood II 1.0/2.0/2.1, identical binary 1998-10-30).
-//
-// PROVENANCE (docs/GOALS.md section 7)
-//   recovered : library directory and file names (C:\proj\DSndMgr\DSNDMGR.CPP in the release
-//               build's error reports; D:\proj\DSndMgr\{DSNDMGR.CPP,DSMStrm.cpp,DSMStrmThread.cpp,
-//               dsnderr.cpp} __FILE__ strings of the debug SoftSnd.dll, Shogo SMPR alpha patch,
-//               1998-10-16); the class name CDirectSoundMgrStreamThread and the message box title
-//               "DirectSoundMgr" (strings); member names that occur in assert expressions of the
-//               debug build (m_pDsb, m_pSndMgr, m_pDirSnd, m_pPrimaryDsb, m_pParentBuf, m_pInst,
-//               m_nTime, m_bInitialized, m_pSndBuf, GetBuf(), IsInitialized()); every member offset,
-//               virtual table, inline accessor and statement order (debug build: /Od, unoptimised;
-//               release build: softsnd.dll).
-//   ours      : all other class / member / method names, this header's layout as text, comments.
-//               The header name dsndmgr.h is a hypothesis (the library's own header is not named
-//               by any string).
-//   class     : DEBUG_BUILD_GUIDED
-// Third-party: DirectSound (DSOUND.DLL) interfaces are used through the DirectX SDK headers.
-// ---------------------------------------------------------------------------------------------
+// DirectSound manager types used by the SoftSnd driver.
+// Original file name unknown. Original library name DirectSoundMgr appears in debug strings.
+// Debug SoftSnd.dll names members in its assertions and the stream thread in its logs.
+// OURS: other names and the header layout.
+// Reconstructed source, not original Monolith source.
 #ifndef __DSNDMGR_H__
 #define __DSNDMGR_H__
 
@@ -98,20 +83,20 @@ public:
 
 public:
 	// CBaseListItem base at +0x04: link in CDirectSoundMgr::m_BufferList
-	LPDIRECTSOUNDBUFFER	m_pDsb;				// +0x0C
-	CDirectSoundMgr		*m_pSndMgr;			// +0x10
+	LPDIRECTSOUNDBUFFER	m_pDsb;
+	CDirectSoundMgr		*m_pSndMgr;
 	DWORD				m_dwPlayFlags;		// +0x14 (DSBPLAY_LOOPING)
-	DWORD				m_nOrigFrequency;	// +0x18
-	long				m_nPan;				// +0x1C
-	long				m_nVolume;			// +0x20
-	DWORD				m_nFrequency;		// +0x24
-	DWORD				m_nTime;			// +0x28 play time of the whole buffer, ms
-	DWORD				m_nBufSize;			// +0x2C
-	DSMRestoreFn		m_pRestoreFn;		// +0x30
-	void				*m_pRestoreData;	// +0x34
-	DWORD				m_nOrigBytesPerSec;	// +0x38
-	DWORD				m_nBytesPerSec;		// +0x3C
-	DWORD				m_dwCaps;			// +0x40 DSBCAPS.dwFlags
+	DWORD				m_nOrigFrequency;
+	long				m_nPan;
+	long				m_nVolume;
+	DWORD				m_nFrequency;
+	DWORD				m_nTime;			// Play time of the whole buffer, in milliseconds.
+	DWORD				m_nBufSize;
+	DSMRestoreFn		m_pRestoreFn;
+	void				*m_pRestoreData;
+	DWORD				m_nOrigBytesPerSec;
+	DWORD				m_nBytesPerSec;
+	DWORD				m_dwCaps;			// DirectSound buffer capability flags.
 };
 
 
@@ -121,7 +106,7 @@ class CDirectSoundMgrInstItem : public CBaseListItem
 public:
 	CDirectSoundMgrInstItem	*GetNext()	{ return (CDirectSoundMgrInstItem*)Next(); }
 
-	CDirectSoundMgrInstance	*m_pInst;		// +0x08
+	CDirectSoundMgrInstance	*m_pInst;
 };
 
 
@@ -155,8 +140,8 @@ public:
 
 public:
 	CDirectSoundMgrInstItem		m_Item;			// +0x44 (m_Item.m_pInst at +0x4C)
-	BOOL						m_bAutoFree;	// +0x50
-	CDirectSoundMgrInstBuffer	*m_pParentBuf;	// +0x54
+	BOOL						m_bAutoFree;
+	CDirectSoundMgrInstBuffer	*m_pParentBuf;
 };
 
 
@@ -210,7 +195,7 @@ public:
 	}
 
 public:
-	CDirectSoundMgrInstList		m_InstList;		// +0x58
+	CDirectSoundMgrInstList		m_InstList;
 };
 
 
@@ -236,9 +221,9 @@ public:
 
 public:
 	// CBaseListItem base at +0x04: link in CDirectSoundMgr::m_EffectList
-	DWORD					m_nType;			// +0x0C
-	CDirectSoundMgrBuffer	*m_pBuf;			// +0x10
-	BOOL					m_bStopWhenDone;	// +0x14
+	DWORD					m_nType;
+	CDirectSoundMgrBuffer	*m_pBuf;
+	BOOL					m_bStopWhenDone;
 };
 
 #define DSMEFFECT_VOLUMEFADE	1
@@ -258,10 +243,10 @@ public:
 	virtual BOOL	Finish();
 
 public:
-	long			m_nVolume;			// +0x18
-	long			m_nStartVolume;		// +0x1C
-	DWORD			m_nTime;			// +0x20
-	DWORD			m_nStartTime;		// +0x24
+	long			m_nVolume;
+	long			m_nStartVolume;
+	DWORD			m_nTime;
+	DWORD			m_nStartTime;
 };
 
 
@@ -316,17 +301,17 @@ public:
 	LPDIRECTSOUND	GetDirectSound()				{ return m_pDirSnd; }
 
 public:
-	CDirectSoundMgrBufferList	m_BufferList;		// +0x04
-	CDirectSoundMgrEffectList	m_EffectList;		// +0x0C
-	LPDIRECTSOUND		m_pDirSnd;			// +0x14
-	DSCAPS				m_Caps;				// +0x18
-	BOOL				m_bInitialized;		// +0x78
-	DWORD				m_nLastEffectTime;	// +0x7C
-	DSMRestoreAllFn		m_pRestoreAllFn;	// +0x80
-	LPDIRECTSOUNDBUFFER	m_pPrimaryDsb;		// +0x84
-	DWORD				m_dwCoopLevel;		// +0x88
-	DWORD				m_dwPrimaryFlags;	// +0x8C
-	BOOL				m_bForce8Bit;		// +0x90
+	CDirectSoundMgrBufferList	m_BufferList;
+	CDirectSoundMgrEffectList	m_EffectList;
+	LPDIRECTSOUND		m_pDirSnd;
+	DSCAPS				m_Caps;
+	BOOL				m_bInitialized;
+	DWORD				m_nLastEffectTime;
+	DSMRestoreAllFn		m_pRestoreAllFn;
+	LPDIRECTSOUNDBUFFER	m_pPrimaryDsb;
+	DWORD				m_dwCoopLevel;
+	DWORD				m_dwPrimaryFlags;
+	BOOL				m_bForce8Bit;
 };
 
 

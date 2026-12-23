@@ -1,22 +1,7 @@
-// Client sound manager -- LT1 (Blood II 2.1 Client.exe) layout.
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: AVP2-Reconstructed include/soundmgr.h (Talon layout recovered from lithtech.exe; Jupiter
-//   runtime/sound/src/soundmgr.h). Every AIL call is bracketed by AIL_lock/AIL_unlock, as in Talon.
-// Names: Shogo Mac (PEF, 2000-11) CSoundMgr symbols (Init(InitSoundInfo_t&), Term(int), ReleaseProviderList,
-//   Get3DProviderLists, Set3DProvider, Create/Remove3DSamples, Create/RemoveSWSamples, CreateBuffer(
-//   FileIdentifier_t&, unsigned long), RemoveBuffer, RemoveInstance, FindSoundInstance(HSOUNDDE_t*, int), Update,
-//   SetVolume(unsigned char), CompareSoundInstances, GetVolume(), PlaySound(PlaySoundInfo_t&, FileIdentifier_t&,
-//   unsigned long), Link/GetLink(3D)SampleSoundInstance, GetFreeSWSample, GetFree3DSample(), ReleaseSWSample,
-//   Release3DSample, UpdateStreamingSounds, UntagAllSoundBuffers, RemoveAllUntaggedSoundBuffers, SetListener,
-//   ReacquireDigitalHandle, Pause, Resume, Set/GetReverbProperties, LockThread, UnlockThread,
-//   GetThreadSleepTime); member names from the seed unless marked OURS.
-// Blood II evidence: embedded in CClientMgr at +0x284, 0x644 bytes (clientmgr_lt1.h, GetSoundMgr 0xdfb0);
-//   offsets from the ctor (Client.exe 0x60760), Init (0x60b30), Term (0x61350) and Update (0x621a0).
-// LT1-vs-seed: no ILTClientSoundMgr base (no vtable, InitSoundInfo at +0); StructBank-backed ObjectBanks
-//   incl. a streaming-buffer bank; 128 instance slots; a streaming thread (handle, stop flag, sleep time,
-//   exit timeout, critical section, thread id) between the listener and the update packet; no per-type
-//   volumes; reverb through the EAX provider preferences.
+// Client sound manager, Miles sample pools, and stream thread state.
+// Original file name unknown. Based on AVP2-Reconstructed include/soundmgr.h.
+// Method names follow Shogo Mac. Members follow AVP2-Reconstructed unless marked OURS.
+// Reconstructed source, not original Monolith source.
 #ifndef __SOUNDMGR_H__
 #define __SOUNDMGR_H__
 
@@ -45,11 +30,11 @@
 // 0x118 bytes.
 struct CProvider
 {
-	HPROVIDER	m_hProvider;					// 0x000
-	DDWORD		m_dwProviderID;					// 0x004
-	char		m_szProviderName[_MAX_PATH+1];	// 0x008
-	DDWORD		m_dwCaps;						// 0x110
-	CProvider *	m_pNextProvider;				// 0x114
+	HPROVIDER	m_hProvider;
+	DDWORD		m_dwProviderID;
+	char		m_szProviderName[_MAX_PATH+1];
+	DDWORD		m_dwCaps;
+	CProvider *	m_pNextProvider;
 };
 
 // 0x10 bytes.
@@ -128,13 +113,11 @@ public:
 	DDWORD		GetThreadSleepTime() const
 	{ return m_dwThreadSleepTime; }
 
-	// (S) Mac CSoundMgr::GetLastListenerPosition() const (inline accessor) [clientde_impl ci_SetListener]
+	// Name from Shogo Mac.
 	const DVector	&GetLastListenerPosition() const
 	{ return m_vLastListenerPosition; }
 
-	// OURS: GetListenerFront/GetListenerRight/GetDistanceFactor/GetListenerPosition are inline const CSoundMgr members that
-	// the Shogo Mac traceback table lists (with GetListenerVelocity/Object, UseSWReverb, Use3DReverb); shapes follow
-	// AVP2 soundmgr.h. The Client C3D/Ambient UpdateOutput bodies call them on a per-use GetSoundMgr().
+	// OURS: inline implementations for accessors named in Shogo Mac tracebacks.
 	const DVector	&GetListenerFront() const
 	{ return m_vListenerForward; }
 
@@ -147,8 +130,7 @@ public:
 	const DVector	&GetListenerPosition() const
 	{ return m_vListenerPosition; }
 
-	// OURS hypothesis: Jupiter ILTSoundMgrImpl::CommitChanges() accessor shape; the native Client
-	// UpdateOutput readers sign-extend the DBOOL through this int return [Client.exe 0x5f8d0].
+	// OURS: modeled on Jupiter's accessor. Blood II UpdateOutput uses a signed BOOL result.
 	BOOL		CommitChanges() const
 	{ return m_bCommitChanges; }
 
@@ -173,59 +155,59 @@ private:
 
 public:
 
-	InitSoundInfo	m_InitSoundInfo;		// 0x000
-	BOOL		m_bValid;					// 0x120
-	BOOL		m_bEnabled;					// 0x124
-	CProvider *	m_p3DProviderList;			// 0x128
-	HDIGDRIVER	m_hDigDriver;				// 0x12c
-	BOOL		m_bDigitalHandleReleased;	// 0x130
-	BOOL		m_bReacquireDigitalHandle;	// 0x134
-	CProvider 	m_3DProvider;				// 0x138
-	DBYTE		m_nNum3DSamples;			// 0x250
-	DBYTE		m_nMax3DSamples;			// 0x251
-	CSample *	m_p3DSampleList;			// 0x254
-	DList		m_3DFreeSampleList;			// 0x258
-	DBYTE		m_nNumSWSamples;			// 0x268
-	DBYTE		m_nMaxSWSamples;			// 0x269
-	CSample *	m_pSWSampleList;			// 0x26c
-	DList		m_SWFreeSampleList;			// 0x270
-	ObjectBank<CSoundBuffer>			m_SoundBufferBank;			// 0x280
-	ObjectBank<CStreamingSoundBuffer>	m_StreamingSoundBufferBank;	// 0x2a0
-	DList		m_SoundBufferList;			// 0x2c0
-	ObjectBank<CLocalSoundInstance>		m_LocalSoundInstanceBank;	// 0x2d0
-	ObjectBank<CAmbientSoundInstance>	m_AmbientSoundInstanceBank;	// 0x2f0
-	ObjectBank<C3DSoundInstance>		m_3DSoundInstanceBank;		// 0x310
-	CSoundInstance *	m_SoundInstanceList[SOUNDMGR_MAXSOUNDINSTANCES];	// 0x330
-	DDWORD		m_dwNumSoundInstances;		// 0x530
-	H3DPOBJECT	m_h3DListener;				// 0x534
-	DVector		m_vListenerPosition;		// 0x538
-	DVector		m_vLastListenerPosition;	// 0x544
-	DVector		m_vListenerVelocity;		// 0x550
-	DVector		m_vListenerForward;			// 0x55c
-	DVector		m_vListenerRight;			// 0x568
-	DVector		m_vListenerUp;				// 0x574
-	BOOL		m_bListenerInClient;		// 0x580
-	float		m_fDistanceFactor;			// 0x584
-	DBYTE		m_nNumSoundsHeard;			// 0x588
-	float		m_fMinStreamTime;			// 0x58c (InitSoundInfo name)
-	HANDLE		m_hThread;					// 0x590 OURS: names of the thread members
-	BOOL		m_bStopThread;				// 0x594
-	DDWORD		m_dwThreadSleepTime;		// 0x598 (Mac accessor GetThreadSleepTime)
-	DDWORD		m_dwThreadExitTimeout;		// 0x59c
-	CRITICAL_SECTION	m_CriticalSection;	// 0x5a0
-	DWORD		m_dwThreadID;				// 0x5b8
-	CPacket		m_SoundUpdatePacket;		// 0x5bc
-	BOOL		m_bConvert16to8;			// 0x618
-	BOOL		m_bSWReverb;				// 0x61c
-	BOOL		m_b3DReverb;				// 0x620
-	DDWORD		m_dwReverbAcoustics;		// 0x624
-	float		m_fReverbReflectTime;		// 0x628
-	float		m_fReverbVolume;			// 0x62c
-	float		m_fReverbDecayTime;			// 0x630
-	float		m_fReverbDamping;			// 0x634
-	DDWORD		m_dwCurTime;				// 0x638
-	DDWORD		m_dwCommitTime;				// 0x63c
-	DBOOL		m_bCommitChanges;			// 0x640
+	InitSoundInfo	m_InitSoundInfo;
+	BOOL		m_bValid;
+	BOOL		m_bEnabled;
+	CProvider *	m_p3DProviderList;
+	HDIGDRIVER	m_hDigDriver;
+	BOOL		m_bDigitalHandleReleased;
+	BOOL		m_bReacquireDigitalHandle;
+	CProvider 	m_3DProvider;
+	DBYTE		m_nNum3DSamples;
+	DBYTE		m_nMax3DSamples;
+	CSample *	m_p3DSampleList;
+	DList		m_3DFreeSampleList;
+	DBYTE		m_nNumSWSamples;
+	DBYTE		m_nMaxSWSamples;
+	CSample *	m_pSWSampleList;
+	DList		m_SWFreeSampleList;
+	ObjectBank<CSoundBuffer>			m_SoundBufferBank;
+	ObjectBank<CStreamingSoundBuffer>	m_StreamingSoundBufferBank;
+	DList		m_SoundBufferList;
+	ObjectBank<CLocalSoundInstance>		m_LocalSoundInstanceBank;
+	ObjectBank<CAmbientSoundInstance>	m_AmbientSoundInstanceBank;
+	ObjectBank<C3DSoundInstance>		m_3DSoundInstanceBank;
+	CSoundInstance *	m_SoundInstanceList[SOUNDMGR_MAXSOUNDINSTANCES];
+	DDWORD		m_dwNumSoundInstances;
+	H3DPOBJECT	m_h3DListener;
+	DVector		m_vListenerPosition;
+	DVector		m_vLastListenerPosition;
+	DVector		m_vListenerVelocity;
+	DVector		m_vListenerForward;
+	DVector		m_vListenerRight;
+	DVector		m_vListenerUp;
+	BOOL		m_bListenerInClient;
+	float		m_fDistanceFactor;
+	DBYTE		m_nNumSoundsHeard;
+	float		m_fMinStreamTime;			// Name from InitSoundInfo.
+	HANDLE		m_hThread;					// OURS: streaming thread member names.
+	BOOL		m_bStopThread;
+	DDWORD		m_dwThreadSleepTime;		// Shogo Mac names the GetThreadSleepTime accessor.
+	DDWORD		m_dwThreadExitTimeout;
+	CRITICAL_SECTION	m_CriticalSection;
+	DWORD		m_dwThreadID;
+	CPacket		m_SoundUpdatePacket;
+	BOOL		m_bConvert16to8;
+	BOOL		m_bSWReverb;
+	BOOL		m_b3DReverb;
+	DDWORD		m_dwReverbAcoustics;
+	float		m_fReverbReflectTime;
+	float		m_fReverbVolume;
+	float		m_fReverbDecayTime;
+	float		m_fReverbDamping;
+	DDWORD		m_dwCurTime;
+	DDWORD		m_dwCommitTime;
+	DBOOL		m_bCommitChanges;
 };
 
 #endif  // __SOUNDMGR_H__

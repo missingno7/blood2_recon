@@ -1,17 +1,11 @@
-//------------------------------------------------------------------------------------------------
-// ImaMgr.cpp -- Monolith IMA manager: engine setup, sections (songs), motifs, instruments
-//
-// RECOVERED: original file C:\proj\imamgr\ImaMgr.cpp (ASSERT __FILE__ strings of the May-1998
-// DEBUG ima.dll, build/engine_evidence/os_ltdev/image/ima.dll 0x25e30..0x27100); function order
-// and statement order from that build; release form (Oct 1998, Blood II 2.x / LithTech 1.0 SDK
-// 24.2a, identical bytes) from assets/b2.1/ima.dll 0x1d50..0x2980.
-// OURS: all names (functions, members, globals, locals) unless stated; comments.
-// Provenance per function: DEBUG_BUILD_GUIDED unless marked BINARY_DECOMPILED (release-only code).
-//------------------------------------------------------------------------------------------------
+// Wraps the music engine and manages sections, motifs, and instruments.
+// Original file C:\proj\imamgr\ImaMgr.cpp, named by May 1998 debug ima.dll assertions.
+// OURS: names unless attributed.
+// Reconstructed source, not original Monolith source.
 #include "ImaMgr.h"
 
 
-// Globals (names ours). g_pAAEngine / g_pAASynth were globals in the debug build too.
+// OURS: global names.
 HINSTANCE	g_hIMRTDLL = NULL;						// 0x100106f4
 IAAEngine	*g_pAAEngine = NULL;					// 0x100106f8
 IAASynth	*g_pAASynth = NULL;					// 0x100106fc
@@ -19,10 +13,8 @@ HINSTANCE	g_hIMRTDLLCached = NULL;				// 0x10010700
 
 
 
-// BINARY_DECOMPILED: release-only. The debug build imported IMUSIC25!_MusicEngineSimpleInitNT@12;
-// the release carries this local version of the same algorithm (IMUSIC25 0x35450066 does the same
-// IMRT25 GetProcAddress sequence) without the MIDI-out setup and without engine sharing. The
-// _AllocAAMIDIOut@4 pointer is fetched and checked but never called. Name ours (= the IMA export).
+// The retail driver implements the initialization previously imported from IMUSIC25.
+// It resolves _AllocAAMIDIOut@4 without calling it. OURS: name follows the export.
 HRESULT __stdcall MusicEngineSimpleInitNT(IAAEngine **ppEngine, IAANotifySink *pNotifySink, IAALoader *pLoader)
 {
 	AllocAARealTimeFn	pfnAllocRealTime;
@@ -93,9 +85,7 @@ HRESULT __stdcall MusicEngineSimpleInitNT(IAAEngine **ppEngine, IAANotifySink *p
 }
 
 
-// Release deltas vs the May-1998 debug build: local MusicEngineSimpleInitNT instead of the IMUSIC25
-// import; the SynthesizerSimpleInit result is ignored (debug: release the engine and fail); no
-// SetAADebug(5). The notify sink's constructor is called out of line (not inline in the release).
+// The retail driver ignores the result of SynthesizerSimpleInit.
 BOOL CImaMgr::Init(void *hWnd, BOOL bInitSynth, ImaNotifyFn pfnSectionEnded, ImaNotifyFn pfnMotifEnded)
 {
 	IAANotifySink *pSink;
@@ -252,8 +242,7 @@ void CImaMgr::DestroyAllMotifs()
 }
 
 
-// Release delta: the lookup passes the bare name (GetSection prefixes the data directory itself);
-// the debug build looked up the already prefixed CString path.
+// Pass the bare name because GetSection adds the data directory.
 CSection* CImaMgr::LoadSection(char *pszFileName)
 {
 	char szPath[256];
@@ -334,8 +323,7 @@ BOOL CImaMgr::PlaySection(char *pszFileName, BOOL bLoop, DWORD dwBoundary)
 }
 
 
-// Release delta (BINARY_DECOMPILED): stops the whole engine (IMMEDIATE, or at the section end for
-// IMA_BOUNDARY_SECTION); the debug build stopped only the current section.
+// Stops the engine immediately or at the section boundary, according to the request.
 BOOL CImaMgr::Stop(DWORD dwBoundary)
 {
 	DWORD dwFlags;
@@ -450,8 +438,7 @@ BOOL CImaMgr::OnSectionEnded(IAASection *pAASection)
 }
 
 
-// The debug build traced the name of the started section ("Section:  %s\n"); the release body is
-// just "return TRUE" (an empty loop would survive /O2), so the loop is debug-only (form ours).
+// The retail notification does nothing. The debug build logged the section name.
 BOOL CImaMgr::OnSectionStarted(IAASection *pAASection)
 {
 #ifdef _DEBUG
@@ -515,8 +502,8 @@ BOOL CImaMgr::SetVolume(WORD wVolume)
 }
 
 
-// Finds a loaded motif by name or loads it from the current section's style. Original bug kept:
-// pMotif is returned uninitialised when the list is empty and the style has no such motif.
+// Finds a loaded motif or loads it from the current style.
+// Original bug: if the list is empty and the style has no match, pMotif is uninitialized.
 CMotif* CImaMgr::LoadMotif(char *pszName)
 {
 	GPOS pos;
@@ -605,7 +592,7 @@ BOOL CImaMgr::StopMotif(char *pszName)
 }
 
 
-// Not linked into the release (only the debug build has it, 0x27100).
+// Debug ima.dll only (0x27100).
 BOOL CImaMgr::IsMotifPlaying(char *pszName)
 {
 	CMotif *pMotif;

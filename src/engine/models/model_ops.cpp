@@ -1,6 +1,6 @@
-// LT1 model operations: node transforms, the string list, animation cleanup and the command string.
-// Reconstructed source, not original Monolith. The placement of the model_construct.cpp / model_ops.cpp
-// boundary is ours. Parser and string-list ancestry: AVP2-Reconstructed src/model/model.cpp.
+// Model node transforms, string storage, animation cleanup, and command parsing.
+// Original file name unknown. OURS: split between this file and model_construct.cpp.
+// Parser and string list follow AVP2-Reconstructed src/model/model.cpp. Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
@@ -47,8 +47,8 @@ typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x7
 typedef char AnimNode_size_34[(sizeof(AnimNode_t)==0x34)?1:-1];
 typedef char ModelNodeOpsView_size_38[(sizeof(ModelNodeOpsView)==0x38)?1:-1];
 
-// Genuine name (Shogo Linux quat_ConvertToMatrixTransposed__FPfPA3_f). Body after NOLF's matrix conversion,
-// storing the transpose. Server.dll 0x14e40. Keep it above quat_lt1.h: the order affects the compiler.
+// Name from Shogo Linux. Matrix conversion adapted from NOLF. Server.dll 0x14e40.
+// Keep this above quat_lt1.h for the build to match.
 __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
@@ -118,7 +118,7 @@ static DMatrix *model_RecurseAndCreateTransforms(
     DMatrix *pParentMatrix,
     DMatrix *pOutputMatrices)
 {
-    // Form and static names from the Shogo 2.2 debug server (debug 0x3114b) and Shogo Linux symbols.
+// Static names from Shogo Linux and layout from the Shogo debug pose builder.
     DMatrix localMatrix;
     static DMatrix mTemp;                               // Server 0x4f010
     static NodeKeyFrame_t *pKey1;                  // Server 0x4efe0
@@ -255,7 +255,7 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             DDWORD nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-    // Form from the Shogo 2.2 debug server (debug 0x31556); static names from Shogo Linux.
+// Pose calculation follows Shogo debug 0x31556. Static names from Shogo Linux.
     static NodeTransformFrame *pKey1;
     static NodeTransformFrame *pKey2;
     static float quat[4];
@@ -374,9 +374,8 @@ void model_TermAnimationRecord(ModelAnim_t *pRecord)
     model_DestroyAnimNode((ModelNodeStorageView *)pView->m_RootNode);
 }
 
-// Reads the LOD and indexed-drawing settings from the model's command string. LT1 knows only these five
-// commands. The last command is processed even when cp_Parse returns false.
-// Keep the local declaration order: the code depends on it.
+// Reads five LOD and drawing commands. The last command is used even when cp_Parse returns false.
+// Keep the local declaration order for the function to match.
 void model_ParseCommandString(Model *pModel)
 {
     char *commandPos;

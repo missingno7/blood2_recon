@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/dutil.h). See docs/licensing.md.
+// Reconstructed source, not original Monolith source.
+// Original header name unknown; Jupiter's guard uses the d_util spelling.
 
 // d_util defines lots of useful helper functions.
 
@@ -7,7 +9,6 @@
 #define __D_UTIL_H__
 
 
-    // OURS: no ltbasetypes.h (the LT1 engine has no LT base types header; nothing here needs one)
 
 
 	inline char du_Toupper(const char theChar)

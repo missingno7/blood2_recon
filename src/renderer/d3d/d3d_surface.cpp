@@ -1,14 +1,8 @@
-// Blood II reconstruction -- LT1 renderer surface interface (RenderStruct slots CreateSurface .. SwapBuffers).
-// One source for both renderers: d3d.ren 0x1ed10-0x1f5b0 (ICL -O1 -Qip) and soft.ren 0x4eb0-0x5940
-// (ICL -O2 -Qip, RENDERER_SOFT). OURS: written from the binary, SIBLING_SOURCE_GUIDED by the structure of the
-// LT2.2 Talon d3d_surface unit (AVP2-Reconstructed, DX7) back-evolved to DirectDraw 4 / Direct3DDevice3 and to the
-// LT1 RSurface_t / BlitRequest layouts. Function names follow Talon (d3d_*); the slot identities are the verified
-// LT1 ABI (docs/seed_pass/renderer.md). Statement forms (early returns, block-local DDCOLORKEY, the inline
-// rectangle copy) are the ones Intel C/C++ 2.4 needs to reproduce the ICL-2.4-era builds of this unit (LithTech
-// SDK 24.2a / Blood II 1.0 renderers) byte for byte. See docs/seed_pass/renderer_avp2.md.
-// Blood II 2.1 (ICL 3.0, docs/seed_pass/renderer_phase3.md): ICL 3.0 assigns the frame slots of locals in the order
-// of their first reference, so ReallyBlitToScreen declares its locals first and sets fx.dwSize after both rectangle
-// copies; SwapBuffers flips in the else branch of the primary-surface test (the Flip path shares the epilogue).
+// Creates and blits renderer surfaces and presents the completed frame.
+// Original file name unknown. Based on AVP2-Reconstructed src/d3dren/sys/d3d/d3d_surface.cpp.
+// Retail d3d.ren 0x1ed10-0x1f5b0, soft.ren 0x4eb0-0x5940.
+// Keep the rectangle copies, blit effects setup, and flip branch order for the builds to match.
+// Reconstructed source, not original Monolith source.
 #include <stdio.h>
 #include <string.h>
 #include "r_common.h"

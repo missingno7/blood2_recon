@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// OURS: animation tracker interface. Original file name unknown.
 #ifndef ENGINE_ANIMTRACKER_H
 #define ENGINE_ANIMTRACKER_H
 
-// Engine declarations for animtracker.cpp.
 
 #include "basetypes_de.h"
 

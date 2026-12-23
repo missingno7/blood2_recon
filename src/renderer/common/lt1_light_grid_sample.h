@@ -1,11 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// OURS: header name, the W_GETLIGHTVAL_FN packaging macro and this commentary. The light-grid sample w_GetLightVal
-// (provenance and seed: recon/renderer/common/w_get_light_val.cpp), visible to its callers. Evidence (B2 d3d.ren 2.1):
-// the sprite unit expands it inline in r_DrawSprite (0x30bff..0x31433), while its colour helper's out-of-line copy
-// 0x2e4c0 calls the kept copy 0xfde0 (a copy is compiled with the default heuristic only, and the sample is too large
-// there); the sprite unit's discarded copy leaves its packet at 0x10058f7c, after the clipper copies, so the sprite
-// unit includes this header after d3d_clipper.h.
-// Packaging (OURS): W_GETLIGHTVAL_OUT_OF_LINE (w_get_light_val.cpp) emits the ordinary function for every image.
+// Trilinear sampling of the renderer's packed light grid.
+// Original file name unknown. OURS: header and W_GETLIGHTVAL_FN packaging.
+// Keep this after d3d_clipper.h in the sprite unit for the renderer to match.
+// Reconstructed source, not original Monolith source.
 #ifndef LT1_LIGHT_GRID_SAMPLE_H
 #define LT1_LIGHT_GRID_SAMPLE_H
 
@@ -18,9 +14,7 @@
 	#define W_GETLIGHTVAL_FN inline
 #endif
 
-// BINARY_GUIDED, target API inferred from its two cdecl call sites and the
-// matching AVP2 symbol. It samples eight packed light-grid entries and writes
-// only B/G/R; the caller owns the alpha byte.
+// Samples eight light grid entries and writes B, G, and R. The caller owns alpha.
 W_GETLIGHTVAL_FN void w_GetLightVal(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DVector fSamplePt;

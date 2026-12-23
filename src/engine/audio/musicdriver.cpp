@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/musicdriver.cpp). See docs/licensing.md.
-// RECONSTRUCTED ordinary source, not original Monolith source.
-// MusicDriver.cpp family: Shogo attribution/native adjacency and AVP2 kernel/sys/win/musicdriver.cpp.
-// Native layout reuses the recovered SMusicMgr interface shared with the ima oracle.
+// Loads the music DLL. Original file name uncertain (Shogo MusicDriver.cpp family).
+// Reconstructed source, not original Monolith source.
+// The engine and ima.dll share the SMusicMgr interface.
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>

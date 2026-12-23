@@ -1,13 +1,12 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// VisitPVS boundary is supported by the Shogo symbol/call graph and engine visit_pvs.cpp.
-// Function names come from the same symbols and from the engine copy of this unit; field names are ours.
-// Source is binary-guided own reconstruction with our engine VisitPVS source as structural context.
-// SDK keeps its observed unbounded append behavior; retail includes its measured arena checks.
+// Walks the visible BSP leaves for the renderer. Original file name unknown.
+// Names follow Shogo symbols and the engine's visit_pvs.cpp. Renderer field names are OURS.
+// Retail bounds the scratch arena. The SDK appends without checking capacity.
+// Reconstructed source, not original Monolith source.
 #include "visit_pvs.h"
 #include "r_world.h"
 
 // The fast BSP visibility walker: D3D 0x40860 / recursive continuation 0x40d20.
-// Layout checks validate assumptions without contributing executable code.
+// Compile-time layout checks.
 #include <stddef.h>
 typedef char TagCheckLeafSize[sizeof(Leaf_t) == 0x30 ? 1 : -1];
 typedef char TagCheckNodeSize[sizeof(Node_t) == 0x34 ? 1 : -1];
@@ -197,7 +196,7 @@ void VisitPVS(VisitPVSRequest *pRequest)
             pRequest->m_AddObjects(&pRequest->m_pWorldBsp->m_FastNodes[i], ppObjects, count);
             for (int j = 0; j < (int)count; ++j)
 #ifdef RENDERER_SOFT
-                // Native software fallback ignores the collector-updated array pointer.
+// The software fallback ignores the array pointer returned by the collector.
                 pRequest->m_ObjectCB(objectScratch[j], pRequest->m_pUserData);
 #else
                 pRequest->m_ObjectCB(ppObjects[j], pRequest->m_pUserData);

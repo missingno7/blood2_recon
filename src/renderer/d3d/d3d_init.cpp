@@ -1,20 +1,8 @@
-// Blood II reconstruction -- LT1 Direct3D renderer: device unit, complete (d3d.ren 2.1 0x1bcf0-0x1decb, LithTech SDK
-// 24.2a 0x1a7e0-0x1c991): the caps reader d3d_GetDeviceCaps (static, -Qip register entry), the device creation
-// r_PreInitializeDevice, the RenderStruct slots CreateContext, DeleteContext, RenderCommand, GetInfoFlags, Start3D, End3D,
-// IsIn3D, SetSoftSky; the device release and frame set-up called by common_init; the device helpers
-// EnumAttachedSurfacesCallback, SetDefaultRenderStates, EnumZBufferFormatsCallback, IsConsoleVarString and
-// CheckSpecialCards.
-// OURS: written from the binary; the unit's shape and most names are those of the Talon/Jupiter sys/d3d/d3d_init.cpp
-// (AVP2-Reconstructed is its LT2.2 form: SIBLING_SOURCE_GUIDED); r_PreInitializeDevice follows the AVP2-Reconstructed device
-// creation (FUN_1001acc0) closely enough that its DirectDraw/Direct3D call lines coincide, hence this seeded unit
-// (renderer_avp2, stored as copy ranges). LT1 differences measured: DirectDrawCreate + IDirectDraw4 / IDirect3D3,
-// Direct3D3 device objects (an IDirect3DViewport3 with a black background material, the back buffer's colour control;
-// six COM objects released by r_InternalTermExtra), the caps kept in one global struct, the four LT1 console commands of
-// RenderCommand, no DDERR_SURFACELOST recovery in End3D, DBOOL (char) IsIn3D. Compiled -O2 -Qip (inline strcmp).
-// Version deltas measured on the SDK 24.2a oracle (D3D_SDK242): its RenderContext_t is 0x434 bytes with a member at
-// +0x10 that CreateContext sets to 1, SetDefaultRenderStates has no D3DTSS_TEXCOORDINDEX stage set-up, InitDevice
-// computes the cooperative level in a local and sets the one-pass lightmap stage without validating it
-// (docs/seed_pass/renderer_phase3.md).
+// Direct3D device creation, capabilities, render states, and release.
+// Original file name unknown. Jupiter and AVP2-Reconstructed use d3d_init.cpp.
+// Based in part on AVP2-Reconstructed src/d3dren/sys/d3d/d3d_init.cpp.
+// Names follow the later sources where supported. Other names are OURS.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include "r_console_vars.h"
@@ -25,11 +13,8 @@
 #include <string.h>
 #include <stddef.h>
 
-// The DirectDraw / Direct3D objects of the device, created by r_PreInitializeDevice and released in this order by
-// r_InternalTermExtra (names ours; the Talon release order with LT1's colour control, viewport and material). The colour
-// control is the back buffer's IDirectDrawColorControl (QueryInterface with IID_IDirectDrawColorControl; NULL if the
-// driver has none); the viewport is the one Clear uses (IDirect3DViewport3::Clear); the material is the viewport's
-// black background.
+// OURS: device object names. The viewport uses a black background material.
+// The back buffer supplies colour control when the driver supports it.
 LPDIRECT3DDEVICE3 g_pD3DDevice;
 int g_bZBufferEnable;
 LPDIRECT3D3 g_pDirect3D;
@@ -43,7 +28,7 @@ int g_bZBufferHSR;
 int g_bShadowCapable;
 int g_bPowerVR;
 
-D3DDeviceCaps g_DeviceCaps; // OURS sole storage owner, native zero-initialized BSS +0x530a4.
+D3DDeviceCaps g_DeviceCaps; // OURS: sole definition of the device cache.
 int g_bWantZBufferFormat;
 DDPIXELFORMAT g_ZBufferFormat;
 int g_NormalTextureStage;
@@ -80,7 +65,7 @@ extern int g_CurrentDither;
 extern int g_bBilinearInitted;
 extern int g_CurrentBilinear;
 
-// After the 95-entry console variable table walk at 0x16590 (d3d.ren 2.1 0x1bcf0).
+// Applies refreshed console settings. d3d.ren 2.1 RVA 0x1bcf0.
 void r_ReadExtraConsoleVariables()
 {
     DDCOLORCONTROL colorControl;
@@ -197,7 +182,7 @@ static const char *ours_YesNo(int value)
 
 void d3d_ListDeviceCaps()
 {
-	// The triangle caps are read through a pointer: SDK 24.2a then reloads the raster caps for each test.
+// Keep the triangle-capability pointer for the SDK build to match.
 	D3DPRIMCAPS *pTriCaps = &g_DeviceCaps.m_TriCaps;
 
 	if(g_pDirectDraw)
@@ -250,8 +235,7 @@ void d3d_ListDeviceCaps()
 		ours_YesNo(pTriCaps->dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
 }
 
-// What d3d_GetDeviceCaps reads from the device (0x100530a4-0x1005320b; names and field meanings ours, from the
-// D3DDEVICEDESC / D3DPRIMCAPS bits tested).
+// OURS: names for cached D3DDEVICEDESC and D3DPRIMCAPS fields.
 
 // Read the device's capabilities into g_DeviceCaps (the HEL description for the software rasterizers).
 static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DDeviceCaps *pCaps)
@@ -320,7 +304,7 @@ HRESULT WINAPI d3d_EnumAttachedSurfacesCallback(LPDIRECTDRAWSURFACE4 pSurface, L
 	return DDENUMRET_CANCEL;
 }
 
-// (ours: the device is re-read for every call, as in the binary)
+// OURS: device expression. The original reloads the device for each call.
 #include "d3d_render_states.h"
 
 void r_SetDefaultStates()
@@ -569,12 +553,8 @@ RenderContext_t* d3d_CreateContext(RenderContextInit_t *pInit)
 	return pContext;
 }
 
-// Create the DirectDraw / Direct3D objects for one enumerated device in the mode pInit asks for (d3d_Init tries the
-// requested device, then every device in turn). LT1's DX6 form of the Talon device creation: DirectDrawCreate +
-// IDirectDraw4, cooperative level and display mode, a flipping primary (triple buffered on request) or, windowed, a
-// primary plus an offscreen render target, four cleared frames, the Z buffer in the first format the enumeration
-// offers, the device, an IDirect3DViewport3 with a black background material, the caps, the default render states
-// and the lightmapping mode.
+// Tries the requested adapter and sets up its primary surface, target, Z buffer, and viewport.
+// Windowed mode uses an offscreen render target. Fullscreen can use a triple-buffered flip chain.
 int r_PreInitializeDevice(D3DDeviceNode *pDevice, RenderStructInit_t *pInit)
 	{
 	GUID deviceGuid;

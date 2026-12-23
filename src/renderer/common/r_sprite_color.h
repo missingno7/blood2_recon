@@ -1,12 +1,7 @@
-// B2 0x2e4c0: the sprite colour (static inline: its out-of-line copy takes -Qip register arguments and, compiled with
-// the default heuristic only, calls w_GetLightVal; r_DrawSprite expands both). Lit sprites add the light-grid sample
-// and the dynamic-light add to the object colour scaled by the scene's GlobalLightScale (0x10052a34..3c), clamped to
-// 0..255; FLAG_NOLIGHT gives the scaled object colour unclamped. The third argument (the camera-space position) is
-// not read. The FLAG_NOLIGHT case is tested first: native jumps to it out of line (then-part) and its rounding
-// temporaries take the lowest frame slots (first defined).
+// Lit sprites add grid light and dynamic light to the scene-scaled colour and clamp it to 0-255.
+// FLAG_NOLIGHT uses the scene-scaled colour without clamping. d3d.ren 2.1 RVA 0x2e4c0.
 #ifdef RENDERER_SOFT
-// Mac and Linux software colour helper. 1dde7 and 1de28 use direct
-// byte conversion (fistp qword), unlike the D3D fld/fistp helper.
+// Software rounds directly to a byte. Shogo Mac and Linux use the same path.
 #define SPRITE_CHANNEL(v) ((uint8)(v))
 #else
 #define SPRITE_CHANNEL(v) ((uint8)RoundFloatToInt(v))

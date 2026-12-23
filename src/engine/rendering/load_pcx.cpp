@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/load_pcx.cpp). See docs/licensing.md.
-// load_pcx.cpp -- PCX loading for the client (console background "console.pcx", con_LoadBackground).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (proposed, Jupiter legacy seed pass docs/seed_pass/jupiter_legacy.md): Jupiter
-//   runtime/kernel/toport/src/load_pcx.cpp (statement shapes of the header read, palette read and RLE
-//   loop). Of the Jupiter-family copies it is the closest to Blood II (deltaclass pcx_Create2 vs
-//   Client.exe 0x353c0: toport 0.61, tools/shared/engine 0.46, runtime 0.43 event ratio).
-// Back-evolved to 2.1 (binary-guided, Client.exe 0x353c0 / 0x35550, between the lasm/lithtech TUs and
-//   LocalDriver.cpp in link order): one dalloc'd block instead of new + CMoArray; 8-bit palettized only
-//   (no PFormat, no 24-bit planes, no TGA loader); the palette is copied as read; pcx_Destroy dfree's.
-// Names: pcx_Create / pcx_Destroy / LoadedBitmap / REZ_PCXHDR (seed); the image has no symbols here.
-// Ours: the edits and comments.
+// Reconstructed source, not original Monolith source.
+// Loads 8-bit palettised PCX files, including the console background.
+// Original file name follows Jupiter and the Blood II link order.
+// pcx_Create and pcx_Destroy are at Client.exe 0x353c0 and 0x35550.
 
 #include "bdefs.h"
 #include "de_memory.h"

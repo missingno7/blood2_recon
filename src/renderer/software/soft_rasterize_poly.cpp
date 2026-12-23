@@ -72,12 +72,10 @@ inline void r_CalcSpans(TLVertex *verts,int count,EdgeCoord_t *sideCoords,int *p
     }
 }
 
-// Mac f770, inlined at 14792..14be4. Project the four attributes
-// independently onto the screen-space triangle.
+// Projects the four attributes separately onto the screen-space triangle, as in Shogo Mac 0xf770.
 inline void r_SetupTexInfo(TLVertex *verts,int count,ScanInfo_t *info)
 {
-    // ELF 2aa83 and 2ab9d store the projected and attribute edges in
-    // adjacent pairs. Keep the screen-space x and y for each attribute.
+// Keep the screen X and Y alongside each attribute, as in Shogo Linux.
     DVector screenEdges[2],normal,attributeEdges[2];
     float uOverZ[3],vOverZ[3];
     VEC_SUB(screenEdges[0],verts[1].m_Vec,verts[0].m_Vec);
@@ -145,8 +143,7 @@ inline void r_SetupTextureAxis(DVector &axis,DVector &origin,DVector &normal,flo
            -dx*params.m_fScreenCenterX-dy*params.m_fScreenCenterY;
 }
 
-// Reconstructed from Shogo Linux 0x2af3c. Blood II never calls it: the linker dropped the code, but its two static
-// buffers (16,064 bytes at 0x43f10) and its constants are in the image.
+// Shogo Linux helper at 0x2af3c. Blood II retains its 16,064-byte buffer at 0x43f10, but omits the function.
 void r_RasterizePoly2(WorldPoly_t *poly,TLVertex *verts,int count,WORD color,uint8 alpha,int shift,ScanFunc draw)
 {
     static EdgeCoord_t sideCoords[2000];

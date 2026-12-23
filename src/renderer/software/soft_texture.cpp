@@ -141,10 +141,8 @@ void d3d_FreePaletteTables()
 	dl_InitList(&g_PaletteTables);
 }
 
-// Builds the 32 brightness ramps of a palette (Shogo Linux / Mac name r_CalcRamps). With BrightRamps every ramp is the
-// full colour. This path also takes its green component from the blue byte.
-// SDK 22258 and 22279 mask the components to WORD before shifting.
-// The two RGB arrays follow the 12-byte strides in both the Mac and PE loops.
+// Shogo names r_CalcRamps. BrightRamps uses full colour at every level.
+// Original bug: this path reads the blue byte for green.
 static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
 {
 	Counter cnt;
@@ -227,7 +225,7 @@ static void r_CalcRamps(PaletteTable_t *pTable, RPaletteColor *pColors)
 			*pOut++ = (WORD)(((r << rShift) & rMask) | ((g << gShift) & gMask) | ((int)b >> bShift));
 		}
 
-		// PE 25d8e advances by three from -738. Linux 3bb72 also stops after entry 245.
+// The search stops after palette entry 245 in both Blood II and Shogo Linux.
 		for(i=0; i < 246; i++)
 		{
 			color[i].r += delta[i].r;
@@ -265,8 +263,7 @@ static PaletteTable_t *r_GetPaletteTable(DEPalette_t *pPalette)
 	return pTable;
 }
 
-// OURS: locate the 4x4 tile, then the pixel inside it. The scanline lookup tables
-// below precompute the same X and Y offsets.
+// OURS: finds the 4x4 tile and the texel within it. The scanline tables hold the same offsets.
 #define ours_TileAddress(dest, x, y, shift) \
 	((dest) + (((x) >> 2) << 4) + ((x) & 3) + ((y) & 3) * 4 + (((y) >> 2) << (shift)))
 
@@ -426,8 +423,7 @@ void r_UpdateBrightScale()
 	}
 }
 
-// Shogo's software texture manager initializes its 4-by-4 tile tables
-// and ties off the two lists (Blood II soft.ren 0x25e50).
+// Initializes the 4x4 tile tables and both list sentinels. soft.ren 2.1 RVA 0x25e50.
 int r_InitSoftTMan()
 {
 	for(int x=0; x < 256; ++x)

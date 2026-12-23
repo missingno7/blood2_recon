@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/timemgr.cpp). See docs/licensing.md.
-// Private ordinary-source reconstruction of the missing Win32 time manager.
-// AVP2 source ancestry: assets/external/gh_avp2_recon/src/kernel/sys/win/timemgr.cpp.
-// B2 native code confirms time_GetTime's arithmetic and a static initializer that stores
-// timeGetTime() in a four-byte base. Names g_TimeBase/TimeInit/_g_TimeInit are seed-derived,
-// not independently recovered Blood II symbols. The likely original TU is timemgr.cpp.
+// Reconstructed source, not original Monolith source.
+// Elapsed time from the Win32 multimedia timer.
+// Later source suggests the file name timemgr.cpp and the timer initializer names.
 
 #include <windows.h>
 #include <mmsystem.h>

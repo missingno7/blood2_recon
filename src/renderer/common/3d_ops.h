@@ -7,9 +7,7 @@
 #ifndef __3D_OPS_H__
 #define __3D_OPS_H__
 
-// Blood II reconstruction: LT1 (2.0/2.1 d3d.ren) form of the Jupiter tools/shared/engine 3d_ops.h vertex types.
-// TLVertex includes the texture-coordinate accessors (vertextcoord.h) as the Jupiter tools/shared/engine 3d_ops.h does;
-// the Shogo Mac renderer shows the members TLVertex::SetTCoords, SetTCoordsRaw, TU and TV out of line.
+// Blood II renderer vertex types. Shogo Mac names TLVertex::SetTCoords, SetTCoordsRaw, TU, and TV.
 
 // The formats for the vertices.
 #define BASE_TLVERTEX_FORMAT (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR)
@@ -19,13 +17,21 @@
 #include "r_common.h"
 #include "r_tl_vertex.h"
 
+// The view frustum planes; the clip masks hold one bit per plane.
+#define CPLANE_NEAR_INDEX		0
+#define CPLANE_FAR_INDEX		1
+#define CPLANE_LEFT_INDEX		2
+#define CPLANE_TOP_INDEX		3
+#define CPLANE_RIGHT_INDEX		4
+#define CPLANE_BOTTOM_INDEX		5
+
 // STRUCTURES
 
 // Our internal structure for a D3DTLVERTEX which makes it easier to
 // access the color values.
 
-// Asm version of this useful routine (Johnson Engine tools/shared/engine/3d_ops.h, unchanged). Its repne stosd (F2 AB) is
-// in all four renderers: the node visibility fill of the model body and the software Z clears.
+// Shared DWORD fill, unchanged from the Johnson Engine (Sudden Attack) Tools/shared/engine/3d_ops.h,
+// used for model visibility and software depth clears.
 static inline void DWordClear(void *pDest, uint32 val, int nBlocks)
 {
 	__asm

@@ -15,7 +15,7 @@
 #include "d3d_clipper.h"	// shared inline clippers and d3d_ClipPolygon (inlined into 0x3b0a0)
 #include <stddef.h>
 
-// Compile-time LT1/FVF interface constraints, not native code-generation claims.
+// Vertex layout required by the lightmap vertex format.
 typedef char MaterialSourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char MaterialPolyVertexOffset[offsetof(WorldPoly_t,m_Vertices)==0x44 ? 1 : -1];
 typedef char MaterialLightVertexSize[sizeof(LMVertex)==0x24 ? 1 : -1];
@@ -76,7 +76,7 @@ static void r_SetWorldClipPosition(DVector &out, const DVector &a, const DVector
     }
 }
 
-// The target temporarily selects truncate mode for each packed-channel edge value.
+// Truncates each packed colour channel using the FPU rounding mode.
 static void r_InterpolatePanning(LMVertex &out, const LMVertex &a,
     const LMVertex &b, float t)
 {
@@ -105,7 +105,7 @@ static int r_ClipWorldList(V *&vertices, int &count, V *&output,
 {
     int i;
     ++g_nClipTests;
-    int inside[50]; // Native per-plane classification table; capacity also in polyclip.h.
+    int inside[50]; // Classification flags for each clip plane.
     int insideCount=0;
     for(i=0; i<count; ++i)
     {
@@ -128,24 +128,23 @@ static int r_ClipWorldList(V *&vertices, int &count, V *&output,
     }
     vertices=firstOutput;
     count=(int)(output-firstOutput);
-    // polyclip.h and the target skip a further N-record arena span.
+// Reserve another N records in the clipping arena, as in polyclip.h.
     output+=count;
     return 1;
 }
 
 static int r_ClipPanning(LMVertex *&v, int &n, LMVertex *&out)
 {
-    if((g_ClipMask&0x01) && !r_ClipWorldList(v,n,out,WORLD_CLIP_NEAR,r_IntersectPanning)) return 0;
-    if((g_ClipMask&0x04) && !r_ClipWorldList(v,n,out,WORLD_CLIP_LEFT,r_IntersectPanning)) return 0;
-    if((g_ClipMask&0x08) && !r_ClipWorldList(v,n,out,WORLD_CLIP_TOP,r_IntersectPanning)) return 0;
-    if((g_ClipMask&0x10) && !r_ClipWorldList(v,n,out,WORLD_CLIP_RIGHT,r_IntersectPanning)) return 0;
-    if((g_ClipMask&0x20) && !r_ClipWorldList(v,n,out,WORLD_CLIP_BOTTOM,r_IntersectPanning)) return 0;
-    if((g_ClipMask&0x02) && !r_ClipWorldList(v,n,out,WORLD_CLIP_FAR,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_NEAR_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_NEAR,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_LEFT_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_LEFT,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_TOP_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_TOP,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_RIGHT_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_RIGHT,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_BOTTOM_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_BOTTOM,r_IntersectPanning)) return 0;
+    if((g_ClipMask & (1 << CPLANE_FAR_INDEX)) && !r_ClipWorldList(v,n,out,WORLD_CLIP_FAR,r_IntersectPanning)) return 0;
     return 1;
 }
 
-// OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
-// inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
+// OURS: fullbright pass name. FVF 0x1c4, triangle fan.
 int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
 {
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
@@ -208,8 +207,7 @@ int r_DrawSPMTFullbrite(WorldPoly_t *pPoly)
     return 1;
 }
 
-// OURS role label for 0x3c3f0: single-pass panning/lightmapped pass,
-// FVF 0x244, triangle fan. The B2 body prints the four UV transform values.
+// OURS: single-pass panning helper name. FVF 0x244, triangle fan.
 int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
 {
     int i;
@@ -221,8 +219,7 @@ int r_DrawSPMTPanningSkyPoly(WorldPoly_t *pPoly)
     {
         DVector *position=source->m_pPoint;
         vertices->m_Vec=*position;
-        // Input and output colors are m_Color. The three tables are R,G,B indexed,
-        // while output byte order is B,G,R,A (instruction sequence 0x3c448-0x3c475).
+// The three channel lookups use R, G, and B. Packed output uses B, G, R, A byte order.
         vertices->rgb.b=g_LightScaleMaps[2][source->m_Color[0]];
         vertices->rgb.g=g_LightScaleMaps[1][source->m_Color[1]];
         vertices->rgb.r=g_LightScaleMaps[0][source->m_Color[2]];

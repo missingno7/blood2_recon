@@ -1,16 +1,7 @@
-// cmoveabstract.cpp -- the client's MoveAbstract: how MoveObject talks to the client (touch notification
-// to the client shell, collision info; no change flags, containers, crushing or attachments on the client).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file name: cmoveabstract.cpp (AVP2/Jupiter; Mac Shogo class CMoveAbstract). Blood II 2.1
-//   Client.exe 0x121f0..0x122a7 (after ClientMgr.cpp, before collision.cpp), vtable 0x47f678.
-// Seed: AVP2-Reconstructed src/client/cmoveabstract.cpp. Back-evolved to 2.1 (Client.exe code, slot by slot):
-//   SetObjectChangeFlags / PutObjectInContainer / DoCrush / CheckMaxPos share one empty body (0x121f0,
-//   `ret 8`); BreakContainerLinks and MoveAttachments are empty and IsServer / CanOptimizeObject return 0
-//   (folded by the linker with other trivial bodies: 0x6ab40, 0x6c0b0, 0x6ab30); DoTouchNotify calls the C
-//   ClientShellDE OnTouchNotify (no poly reset); ShouldPushObject only pushes for the moving object of a
-//   custom-test move; GetObjectClassName returns "CLIENT-OBJECT".
-// Ours: comments.
+// Reconstructed source, not original Monolith source.
+// Client movement and collision callbacks (Client.exe 0x121f0-0x122a7).
+// The original cmoveabstract.cpp name follows later source; Shogo Mac names CMoveAbstract.
+// Based on AVP2-Reconstructed src/client/cmoveabstract.cpp.
 #include "bdefs.h"
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"

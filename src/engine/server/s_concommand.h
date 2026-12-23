@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// Server console declarations. Original file name unknown. Reconstructed source, not original Monolith source.
 #ifndef ENGINE_S_CONCOMMAND_H
 #define ENGINE_S_CONCOMMAND_H
 
-// Engine declarations for s_concommand.cpp.
 
 #include "bdefs.h"
 

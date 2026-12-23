@@ -1,6 +1,6 @@
-// Draw translucent queues and walk solid world-model BSPs. Private views and helper names are inferred.
-// d3d.ren 2.1 0x32d40, 0x337a0, 0x35110 and 0x35fa0.
-// File name: LithTech Jupiter and AVP2 have the world model code in drawworldmodel.cpp.
+// Draws translucent world model queues and walks solid world-model BSPs.
+// Original file name unknown. Related source: Jupiter and AVP2-Reconstructed drawworldmodel.cpp.
+// Retail entries 0x32d40, 0x337a0, 0x35110, 0x35fa0. Private views and names are OURS.
 #include "r_slots.h"
 
 static DLink g_SolidWorldModels;
@@ -67,21 +67,18 @@ typedef char TLVertexSizeCheck[(sizeof(TLVertex)==0x20)?1:-1];
 #include "d3d_world_draw_mode.h"
 #include "r_projection.h"
 
-// The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree; the SDK image
-// calls the clippers.
+// Retail inlines the six clippers. The SDK calls them out of line.
 #ifdef D3D_SDK242
 #include "d3d_transform_vertex.h"
 #include "lt1_project_vertex.h"
 #endif
-// Shared external inline functions of the world units (see the headers).
 #include "d3d_worldpoly_verts.h"
 #include "d3d_gouraud_lights.h"
 // The world-poly transform/clip/project helper (lm_dualpass.cpp), inlined here.
 #ifdef D3D_SDK242
 #include "d3d_clipper.h"
 
-// OURS name. Same output snapshot as the SDK panning-sky dispatcher. The tree
-// at 0x2e720+0x865 loads both results before writing either output.
+// OURS: name. Save both output values before writing either one, as in the SDK sky pass.
 inline int r_ClipWorldModelPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
@@ -92,17 +89,17 @@ inline int r_ClipWorldModelPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
 	int count = nVerts;
@@ -112,8 +109,7 @@ inline int r_ClipWorldModelPoly(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	return 1;
 }
 
-// OURS name. This SDK path always sets all six flags before transforming
-// the vertices. The two outputs remain addressable through projection.
+// OURS: name. The SDK tests all six planes and keeps both projection outputs addressable.
 inline int r_SetupClippedWMPoly(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams)
 {
     TLVertex *pVert;
@@ -141,9 +137,8 @@ inline int r_SetupClippedWMPoly(TLVertex **ppVertices, int *pnVertices, ViewPara
 #include "r_full_setup.h"
 #endif
 
-// r_DrawWMPoly: one translucent world-model polygon: copy, light, clip, project, draw. It must stay a separate inline
-// function: written into the tree walk, ICL's inline budget would not take the vertex fetch and the lights. The vertex
-// storage is plain D3DTLVERTEX viewed as TLVertex because the image has no array-constructor call.
+// Draws one translucent world-model polygon. Keep it separate for the tree pass to match.
+// The original uses vertex scratch storage without constructing a TLVertex array.
 inline void r_DrawWMPoly(WorldPoly_t *pPoly)
 {
 #ifdef D3D_SDK242
@@ -226,8 +221,7 @@ inline void r_DrawWMPoly(WorldPoly_t *pPoly)
     }
 }
 
-// d3d.ren 2.1 0x337a0: walk a translucent world model's BSP with a node stack and draw every visible polygon with
-// r_DrawWMPoly, all six clip planes set. The mask argument reaches the body as a constant (the SDK passes 0x3f in edx).
+// d3d.ren 2.1 RVA 0x337a0. Draws visible polygons with all six clip planes selected.
 static void r_RecurseAndDrawWM(Node_t *pNode, uint32 clipMask)
 {
     Node_t *nodeStack[1000];
@@ -273,9 +267,7 @@ static void r_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
     g_ViewParams.m_FullTransform = *pFullTransform;
 }
 #else
-// OURS name and inferred per-object boundary, analogous to Shogo r_DrawSolidWorldModel.
-// SDK 0x2dbb0 saves the view at esp+0x40 and full transform at esp, then passes
-// the original BSP root and all six clip flags to the tree at 0x2e5c5.
+// OURS: per-object helper boundary follows Shogo r_DrawSolidWorldModel. SDK 0x2dbb0 saves both matrices.
 static inline void r_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 {
     ViewParams_t *pParams = &g_ViewParams;
@@ -293,10 +285,8 @@ static inline void r_DrawTranslucentWorldModel(WorldModelInstance_t *object)
 }
 #endif
 
-// Translucent world models: for each, compose the model transform into the view, draw the tree, restore the view and
-// free the link. The name is Shogo's (r_DrawWorldModelList(DLink*, WorldDrawMode)); the mode is not read here. The
-// second matrix product is written out in MatMul's order because the compiled code needs it; the original spelling is
-// unknown.
+// Composes each model's transform into the view, draws the tree, and restores the camera.
+// Shogo names r_DrawWorldModelList. The mode argument is unused. Keep the matrix product order to match.
 static void r_DrawWorldModelList(DLink *pList, WorldDrawMode mode)
 {
 #ifndef D3D_SDK242
@@ -318,7 +308,7 @@ static void r_DrawWorldModelList(DLink *pList, WorldDrawMode mode)
         // MatMul's destination must not alias its inputs. Saved view is required
         // independently for restoring the camera after each instance.
         MatMul(&pParams->m_mView, &savedView, &object->m_Transform);
-        // OURS: direct spelling of the released MatMul equations; original call/macro spelling unproven.
+// OURS: expanded MatMul. Original spelling unknown.
         (pParams->m_FullTransform).m[0][0] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][0];
         (pParams->m_FullTransform).m[1][0] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][0];
         (pParams->m_FullTransform).m[2][0] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][0];
@@ -364,8 +354,7 @@ void r_StartDrawWorld(WorldDrawMode mode);
 void r_EndDrawWorld(WorldDrawMode mode);
 
 #ifdef D3D_SDK242
-// Shogo Mac 0x158f58 and glx.ren 0x2be60. The caller supplies the BSP and model-space
-// viewpoint. The SDK routing copy only contributes the plane tolerance at 0x1004ef98.
+// Shogo Mac 0x158f58, glx.ren 0x2be60. Receives the BSP and model-space viewpoint.
 void r_RecurseAndRouteWorldPolies(WorldBsp_t *pBsp, DVector *pViewPos, uint32 clipMask)
 {
     Node_t *nodeStack[1000];
@@ -373,9 +362,7 @@ void r_RecurseAndRouteWorldPolies(WorldBsp_t *pBsp, DVector *pViewPos, uint32 cl
     Node_t *pNode;
     g_ClipMask = clipMask;
 #else
-// Solid world models: walk the BSP from the view position in model space and route every polygon that faces the viewer
-// to the world-draw functions (g_LightmapFn and the others). It is external and inlined into its single caller; the
-// discarded copy leaves its constants (.data1 0x10059028) in the image.
+// Walks the solid BSP from the model-space viewpoint and routes front-facing polygons.
 void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
 {
     Node_t *nodeStack[1000];
@@ -429,8 +416,7 @@ void r_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)
     }
 }
 
-// B2 d3d.ren 0x35110 (SDK 0x2f2d0): the queued solid world models, each drawn with its transform composed into
-// the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams_t pointer) and the view restored afterwards.
+// Retail d3d.ren 0x35110, SDK 0x2f2d0. Draws solid world models and restores the view after each.
 #ifdef D3D_SDK242
 // SDK operations follow Shogo Mac r_DrawSolidWorldModel at 0x159184.
 static inline void d3d_DrawSolidWorldModel(WorldModelInstance_t *pWorldModel)

@@ -1,7 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: client_filemgr.cpp (Shogo Mac TU name; exact source path inferred from atlas region).
-// Seed: AVP2-Reconstructed used as structural evidence only; declarations and bodies below are ours.
-// Names: Shogo Mac symbols; types/layouts follow Blood II engine headers and measured field offsets.
+// Reconstructed source, not original Monolith source.
+// Client file manager layout. Original header name unknown.
+// Shogo Mac names the client_filemgr.cpp unit and its types and functions.
+// Layout compared with AVP2-Reconstructed include/client_filemgr.h.
 #ifndef ENGINE_CLIENT_FILEMGR_LT1_H
 #define ENGINE_CLIENT_FILEMGR_LT1_H
 #include <windows.h>
@@ -28,13 +28,13 @@ struct ServerFile_t {
     unsigned short m_Unused_22;
     char *m_Filename;
 };
-// OURS: offsets inferred from sibling field layout and the Blood II caller accesses.
+// OURS layout view, based on the client callers and AVP2.
 class CClientMgr;
 struct FTClient_t;
 struct ClientFileMgr_t {
     DLink m_FileTrees;
     CStringHolder m_Strings;
-    ObjectBank<FileIdentifier_t> m_FileIdentifierBank;  // (A) AVP2 seed client_filemgr.cpp ObjectBank members; common ObjectBank = StructBank (0x1c) + NullCS, 0x20 bytes
+    ObjectBank<FileIdentifier_t> m_FileIdentifierBank;  // AVP2 name. ObjectBank occupies 0x20 bytes.
     ObjectBank<ServerFile_t> m_ServerFileBank;
     HDEFILETREE m_hCacheTree;
     DLink m_ServerFiles[100];

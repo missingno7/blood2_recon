@@ -1,4 +1,6 @@
-// OURS: reconstructed LT1 declaration.
+// Reconstructed source, not original Monolith source.
+// Client file-transfer callbacks and API. Original header name unknown.
+// Related source is AVP2-Reconstructed include/ftclient.h. Unknown callback names are OURS.
 #ifndef ENGINE_FTCLIENT_H
 #define ENGINE_FTCLIENT_H
 

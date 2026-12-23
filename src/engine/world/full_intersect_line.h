@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// OURS: world segment query declarations. Original file name unknown.
 #ifndef ENGINE_FULL_INTERSECT_LINE_H
 #define ENGINE_FULL_INTERSECT_LINE_H
 
-// Engine declarations for FullIntersectLine.cpp.
 
 #include "bdefs.h"
 

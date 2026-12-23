@@ -1,22 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/mem/sys/win/de_memory.cpp). See docs/licensing.md.
-// de_memory.cpp -- engine memory manager: dalloc/dfree with allocation counters and failure callbacks.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS (Jupiter: runtime/kernel/mem/src/sys/win/de_memory.cpp). In Blood II
-//   2.1 the code lies between de_mainworld.cpp and dhashtable.cpp, consistent with alphabetical link
-//   order.
-// Seeds: AVP2-Reconstructed src/kernel/mem/sys/win/de_memory.cpp (gh_avp2_recon; a decompilation of
-//   the later Talon engine, itself seeded from Jupiter) -- names, statement structure. Back-evolved to
-//   the 2.1 code: no PlayDemo CountAdder profiling, LT1 types.
-// Globals (Blood II 2.1 Server.dll): g_MemoryUsage 0x4ece8, g_OldNewHandler 0x4ecec,
-//   g_nTotalFrees 0x4ecf0, g_pCleanupHandlers 0x4ecf4, g_nTotalAllocations 0x4ecf8,
-//   g_nAllocations 0x4ecfc, g_MemRefCount 0x4ed00 (names: seed).
-// Not linked into Server.dll 2.1 (unreferenced): dm_HeapCompact, dm_AddCleanupHandler.
-// Function names agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL); the seed calls
-//   dm_AddCleanupHandler dm_AddMemoryFailureCallback.
-// The two functions not linked into Server.dll are linked into Client.exe
-//   (Client.exe 0x1c520 dm_HeapCompact, 0x1c610 dm_AddCleanupHandler).
-// Ours: comments.
+// Reconstructed source, not original Monolith source.
+// Engine allocator, memory counters and cleanup callbacks.
+// The original file name de_memory.cpp is inferred from later source and link order.
+// Shogo Linux supplies the function names.
 
 #include "bdefs.h"
 #include <new.h>
@@ -101,8 +88,7 @@ void dm_Term()
 }
 
 
-// OURS: source-absent LT1 statistics getters identified by Shogo sibling symbols.
-// The counters retain the original observed accounting behavior.
+// Shogo Linux names the statistics accessors.
 DDWORD dm_GetBytesAllocated()
 {
     return g_MemoryUsage;
@@ -195,10 +181,8 @@ void dfree(void *ptr)
 
 
 #ifdef DE_CLIENT_COMPILE
-// The client build routes C++ allocation through the engine allocator: Client.exe operator new
-// 0x1c720 (after dfree); operator delete is identical-code folded with another dfree wrapper at
-// 0x17bf0. Server.dll uses the CRT operators. Same definitions as Jupiter's de_memory.cpp; the
-// DE_CLIENT_COMPILE condition is OURS (the original's switch is unknown).
+// The client uses the engine allocator for C++ objects (Client.exe 0x1c720
+// and 0x17bf0). Server.dll uses the CRT. DE_CLIENT_COMPILE is OURS.
 void* operator new(size_t size)
 {
     return dalloc(size);

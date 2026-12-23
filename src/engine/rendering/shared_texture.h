@@ -1,4 +1,5 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// Shared texture-cache entry. Original header name unknown.
 #ifndef ENGINE_SHARED_TEXTURE_H
 #define ENGINE_SHARED_TEXTURE_H
 
@@ -6,9 +7,8 @@
 
 #define ST_TAGGED (1UL << 0)  // Marked as used during client texture collection.
 
-// Client texture entry (0x24 bytes, the ClientMgr texture bank). Tag bits at
-// +0x00 are set by shellnet and C_Util. The engine buffer at +0x04 and renderer
-// data at +0x08 are independently corroborated by render.cpp and the renderer.
+// The client texture bank allocates each entry as 0x24 bytes.
+// shellnet and C_Util mark used entries through the tag bit.
 struct SharedTexture
 {
     unsigned long m_Flags;                       // +0x00 ST_ (A) tag bits

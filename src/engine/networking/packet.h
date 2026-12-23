@@ -1,24 +1,8 @@
-// packet.h -- engine network packet (LithTech 1.0 / Blood II 2.1 engine).
-//
-// SEED-PASS CANDIDATE HEADER (Blood II reconstruction, packet strand) -- NOT original Monolith source.
-// Original: C:\proj\DE\NewNet\Packet.h (referenced as \Proj\De\NewNet\Packet.h / packet.h by the Shogo 2.2
-//   debug server.dll, Jan 1999, whose ASSERTs at lines 148 and 166 read
-//   "( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen" -> original member names m_ReadWritePos, m_wMaxPacketLen).
-// Seed: AVP2-Reconstructed include/packet.h (community byte-matching reconstruction of LithTech 2.2 "Talon"
-//   lithtech.exe), back-evolved to the LT1 form shown by Blood II 2.1 Server.dll / Client.exe:
-//   - layout identical to Talon at every offset Blood II code touches: vtable 0x00, m_RefCount 0x04,
-//     embedded LMessage implementation 0x08 (its vtable at 0x08, m_pPacket at 0x10), m_Len 0x34,
-//     m_wMaxPacketLen 0x36, m_ReadWritePos 0x38, m_ExtraHeaderBytes 0x3a (=1 in ctor/Init), m_Flags 0x40, m_FreeLink 0x44
-//     (released StdLith CMLLNode), m_Data 0x50 (CMoArray<DBYTE>), sizeof 0x5c (operator new(0x5c) in packet_Get);
-//   - base class RefObj (refobj.h; vtable 0 deleting dtor, 1 AddRef, 2 Release -> slot 3, 3 ShutdownRefObj);
-//   - LT1 names from the unstripped Shogo Linux server.dll (GCC 2.95.2): RefObj, SmartPointer<CPacket>, LMessageImpl,
-//     CPacket::ShutdownRefObj / Append / WriteRaw (out of line) / ReadType<T>(T) / Init(unsigned short, unsigned short),
-//     packet_Init / packet_Term / packet_Get();
-//   - MAX_PACKET_LEN = 1024 (ctor 0x1a156 and packet_Get pass 0x400, 0x400; Talon: 1100);
-//   - GENERATE_ERROR(1, CPacket::WriteType/ReadType, LT_ERROR, "ERROR: Packet write/read overrun!");
-//   - LT1 has no WriteType->WriteTypeImpl double wrapper (not needed by any verified copy).
-// Ours / unknown: the LMessage implementation's class name, the
-//   order of declarations, the line layout (the debug build puts WriteType's ASSERT at line 148).
+// Reconstructed source, not original Monolith source.
+// Network packets and their embedded LMessage interface.
+// Shogo 2.2 debug assertions record C:\Proj\DE\NewNet\Packet.h.
+// Adapted from AVP2-Reconstructed include/packet.h.
+// Shogo symbols supply the packet API names. Declaration order is OURS.
 
 #ifndef __PACKET_H__
 #define __PACKET_H__
@@ -97,10 +81,10 @@ public:
 
 public:
     DDWORD      m_pHelper;          // +0x04 LMessageHelper* (set by SetupPacket)
-    CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)
+    CPacket     *m_pPacket;         // +0x08 Back-pointer to the containing packet.
     DDWORD      m_MsgInfo[5];     // +0x0c..+0x1f (LMessageInfo, serverde_impl.cpp: type, client, sender, object, id)
-    DVector     m_Pos;              // +0x20 position of an instant special effect (MSGTYPE_INSTANTSFX). OURS: member type from the Shogo Mac LMessageImpl constructor, which calls
-                                    //   _CVector<f>::_CVector (its inline expansion costs Client /O2 inline budget in every embedded CPacket)
+    DVector     m_Pos;              // +0x20 Instant effect position. Type from the Shogo Mac constructor.
+    // Its constructor affects inlining throughout the Client.exe packet users.
 };
 
 
@@ -111,7 +95,7 @@ public:
 	CPacket()
 	{
 		m_ExtraHeaderBytes = 1;
-        m_Flags = 0;     // order: AVP2 packet.h; Client.exe inline copy in CSoundMgr::CSoundMgr stores +0x3a first
+        m_Flags = 0;     // AVP2 and Client.exe initialize m_ExtraHeaderBytes first.
 		Init(MAX_PACKET_LEN, MAX_PACKET_LEN);
 	}
 
@@ -119,16 +103,14 @@ public:
 
     void    Init(D_WORD maxSize, D_WORD cacheSize);
 
-    BOOL    Append(CPacket &packet);    // LT1 name (Shogo Linux); Talon: WritePacket. Returns int (Client.exe: eax)
+    BOOL    Append(CPacket &packet);    // Shogo Linux names this Append.
 	char*	ReadString();
     void    ReadRaw(void *pData, D_WORD len);
 	void	WriteString(char *pStr);
-    void    WriteRaw(void *pData, D_WORD len);  // out of line in LT1 (Shogo Linux symbol); Talon: WriteData
+    void    WriteRaw(void *pData, D_WORD len);  // Shogo Linux names this WriteRaw and emits it out of line.
 
-    // Inline helpers. Names: Shogo Linux symbols (GCC -O0 keeps them out of line); existence in LT1:
-    // the Shogo 2.2 debug server.dll (Jan 1999, -Od) has out-of-line copies of SetPacketID, ResetWrite,
-    // NumBytesWritten, NumBytesAvailableToWrite -> NumBytesToWrite, GetPacketID and NumBytesToRead
-    // (0x1d5d0..0x1d7e0, its older packet layout). Bodies: Blood II code / Linux bodies.
+// These inline names follow Shogo Linux. The Shogo 2.2 debug server
+// emits the preceding packet layout's methods at 0x1d5d0-0x1d7e0.
     void    SetPacketID(DBYTE id) { m_Data[0] = id; }
     DBYTE   GetPacketID()       { return m_Data[0] & PACKETID_MASK; }
     void    ResetWrite()        { m_ReadWritePos = 1; m_Len = 1; }
@@ -150,7 +132,7 @@ public:
     int     NumBytesAvailableToWrite() { return NumBytesToWrite(); }
     DBYTE*  GetData()           { return m_Data.GetArray(); }
 #ifdef __LT1_PACKET_MEMBERS__  // OURS: TU-context guard for the full LT1 CPacket inline member set (Shogo
-                                //   Linux CPacket symbols, in their order); TUs that define it define no other guard.
+//   Linux CPacket symbols, in declaration order).
     DDWORD  IsGuaranteed()          { return m_Data[0] & 0x80; }
     void    SetPacketSender(void *pSender) { m_pSender = pSender; }
     void*   GetPacketSender()       { return m_pSender; }

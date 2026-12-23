@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (Jupiter/Engine/runtime/kernel/src/sys/win/input.cpp). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Microsoft 1997 All Rights Reserved
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: input.cpp; LT1 directory and complete native contents are unconfirmed.
-// Seed: pinned AVP2-Reconstructed src/kernel/sys/win/input.cpp; back-evolved to LT1.
-// Region recovery adds the absent binding, lifecycle, tracking and reading algorithms.
-// Shogo Mac names input_Init and input_IsInitted; the Win32 body uses DirectInput.
-// OURS: input_Init's int return type is inferred from the verified full-EAX return bytes; the original declaration type remains uncertain.
-// OURS: callback identity follows seed ancestry and the target DirectInput EnumDevices pointer; native scope is uncertain.
-// Client.exe: input_Init 0x2c940; input_IsInitted 0x2ca70.
+// Reconstructed source, not original Monolith source.
+// Win32 DirectInput devices, bindings and tracking.
+// Original file name input.cpp is inferred from Shogo and later source.
+// Related source: AVP2-Reconstructed src/kernel/sys/win/input.cpp.
 #include "input_lt1.h"
 #include "input_bindings.h"
 #include <stdio.h>
@@ -30,12 +26,12 @@ struct ActionDef {
 };
 ActionDef g_ActionDefHead;
 struct DeviceDef;
-// OURS: AVP2/LT1 callback state view; names and global identity remain hypotheses.
+// OURS: callback state names. The original names and scope are unknown.
 static unsigned long g_nSpecialOffset;
 static GUID g_SpecialGuid;
 
 
-// OURS: measured 0x0c-byte console-variable node; the native class spelling is unknown.
+// The console-variable node is 0x0c bytes.
 struct TriggerAction;
 // Class, member and list names: LithTech Jupiter input.cpp (deleting destructor 0x2c8e0, list head 0x90670).
 class CTriggerActionConsoleVar {
@@ -51,10 +47,7 @@ public:
     float GetFloat();
 };
 
-// OURS: measured Blood II input-device view for the debug/device-list tail.
-// DeviceDef: the recovered region supports the 0x300-byte LT1 layout below.
-// Trigger state names are OURS; native
-// spellings remain uncertain. State fields are constrained by Client oracle accesses.
+// OURS: 0x300-byte Blood II device layout. Trigger state names are OURS.
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
 #define LTNULL 0
 #define MAX_OBJECT_BINDINGS 150
@@ -123,26 +116,22 @@ void *dsi_GetInstanceHandle();
 void *dsi_GetMainWindow();
 static BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 
-// OURS: Jupiter-derived input_ListDevices body; callback declaration is a seed-guided
-// binding hypothesis; its body is recovered below.
+// The callback name follows Jupiter. Original scope unknown.
 void dsi_PrintToConsole(char *format, ...);
 static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 
 // Device bindings use the public basedefs_de.h records.
 
-// OURS: name follows the Jupiter input API. The per-device tracking storage belongs to DeviceDef.
+// Name from Jupiter. Tracking storage belongs to DeviceDef.
 static int input_SetupDeviceFormats(DeviceDef *pDevice);
 
-// OURS: Jupiter/AVP2 family names and loop semantics; offsets and type-byte compare
-// independently match the Blood II listing and device-tail bodies.
 class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
 
-// OURS: AVP2-derived LT1 trigger creation path; Blood II binary match remains the test.
 
 #define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
 #define LTLERP(a,b,t) ((a)+((b)-(a))*(t))
 extern int g_DebugLevel;
-// CV names follow seed ancestry; InputRate DWORD identity at 0x90290 remains provisional.
+// Console variable names follow later source. InputRate at 0x90290 is inferred.
 extern long g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
 struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; CJoystickEffect *m_pNext; };
 static TriggerObject g_TriggerHead;
@@ -174,21 +163,12 @@ static int input_GetDeviceName(unsigned long,char*,unsigned long);
 static int input_IsDeviceEnabled(char*);
 static int input_ShowDeviceObjects(char*);
 
-// OURS: AVP2/LT1 input functions back-evolved against Blood II Client.exe.
-// Seed-derived names and algorithm family are hypotheses; the Blood II listings
-// support the listed field accesses and control flow. DeviceDef, DeviceObject,
-// TrackObjectInfo, DeviceBinding, GameAction and DeviceInput layouts are supplied
-// by the input TU owner; see the handoff for measured offsets and remaining ABI notes.
 
 BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName);
 
-// Reconstructed Blood II input-device bindings.
-// Seed ancestry: AVP2-Reconstructed kernel/sys/win/input.cpp, adapted to the existing LT1 views.
-// DirectInputDevice2 QueryInterface and Poll are supported by Client.exe oracle calls.
 
 
-// OURS: ActionDef offsets, circular sentinel, 100-code limit and 30-byte name
-// copy are measured from Client.exe; body follows the AVP2/Jupiter family.
+// OURS: appends to the circular list of actions, capped at 100 action codes.
 static ActionDef *input_FindAction(const char *pActionName)
 {
     ActionDef *pDef = g_ActionDefHead.m_pNext;
@@ -211,8 +191,7 @@ static DeviceDef *input_FindDeviceByType(unsigned long nType)
     return 0;
 }
 
-// OURS: name is a Jupiter/AVP2 family hypothesis. The source body is supported by
-// the target's type-byte test, skip counter, list-link reads, and return shape.
+// The name follows Jupiter and AVP2.
 static DeviceDef *FindDeviceByTypeWithSkip(unsigned long nType, int nSkipNum)
 {
     DeviceDef *pDevice = g_pDeviceHead;
@@ -250,7 +229,7 @@ static DeviceDef *input_FindDeviceByName(const char *pName)
     return 0;
 }
 
-// OURS: AVP2/LT1 trigger list lookup hypothesis.
+// The trigger lookup name follows AVP2.
 static TriggerObject* input_FindTrigger(DeviceDef *pDef, const char *pName)
 {
 	TriggerObject *pCur;
@@ -424,7 +403,7 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerN
 	if( hResult != DI_OK || !g_bFoundObject )
 		return LTNULL;
 
-	// OURS: the shipping type dispatch and Jupiter descendant preserve -1 for unsupported objects.
+	// Unsupported objects keep the value -1.
 	inputType = -1;
 	if( g_DeviceEnumFindings.dwType & DIDFT_PSHBUTTON )
 		inputType = Input_PushButton;
@@ -487,14 +466,7 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerN
 	return pTrigger;
 }
 
-// OURS: AVP2/LT1 SetupDeviceFormats hypothesis; field view is measured, body is under test.
-// OURS: Blood II Client.exe setup path, back-evolved from the AVP2/LT1 body.
-// The format/property prefix follows that seed. The state tail follows the
-// target listings and corrected TriggerObject field map supplied by the lead.
-// Client data constants: 0x47fa3c = 0.5f; 0x47fa08 = 0.0001f.
-// OURS (Client.exe 0x2d9b0 native evidence, byte-exact): the rate-init stores follow the
-// if/else join, the else branch stores LastSample before State, and the scale uses a
-// float (not double) constant in both sample conversions.
+// Client.exe 0x2d9b0. Sets up the DirectInput format and initializes the rate sampler.
 static int input_SetupDeviceFormats(DeviceDef *pDevice)
 {
     DIOBJECTDATAFORMAT objectFormats[MAX_OBJECT_BINDINGS];
@@ -567,7 +539,7 @@ static int input_SetupDeviceFormats(DeviceDef *pDevice)
     if (prop.dwData == 0)
         return FALSE;
 
-    // Seed the fixed-point state and the rate sampler before Acquire.
+    // Initialize the fixed-point state and rate sampler before Acquire.
     for (pos = pDevice->m_Triggers; pos; ) {
         pTrigger = pDevice->m_Triggers.GetNext(pos);
         if (pTrigger->m_InputType == Input_RelAxis ||
@@ -662,8 +634,7 @@ static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID
     return DIENUM_CONTINUE;
 }
 
-// Lifetime source: Jupiter input.cpp.
-// Native ClearBindings and AddBinding inline this unlink before deallocating the CV node.
+// From Jupiter input.cpp. ClearBindings and AddBinding unlink the node before freeing it.
 inline CTriggerActionConsoleVar::~CTriggerActionConsoleVar()
 {
     m_pTriggerAction = 0;
@@ -683,7 +654,6 @@ inline CTriggerActionConsoleVar::~CTriggerActionConsoleVar()
     }
 }
 
-// Accessors: Jupiter input.cpp.
 inline char *CTriggerActionConsoleVar::GetCommandName() {
  if (m_pTriggerAction == LTNULL) return LTNULL;
  return m_pTriggerAction->m_pAction->m_ActionName;
@@ -691,8 +661,7 @@ inline char *CTriggerActionConsoleVar::GetCommandName() {
 
 inline void CTriggerActionConsoleVar::InitCommandVar() {m_pCommandVar=cc_FindConsoleVar(g_pInputConsoleState,GetCommandName());}
 
-// OURS: null-first like GetCommandName; Client.exe 0x2cf10 inlines it with the null case as the fall-through
-// (fldz, jmp) and the node load after it at all three console-variable sites of input_ReadInput.
+// Client.exe 0x2cf10 inlines this accessor at three console-variable reads.
 inline float CTriggerActionConsoleVar::GetFloat() {
  if (m_pCommandVar == LTNULL) return 0.0f;
  return m_pCommandVar->floatVal;
@@ -703,7 +672,6 @@ inline void CTriggerActionConsoleVar::SetFloat(float val) {
  cc_SetConsoleVariable(g_pInputConsoleState,GetCommandName(),text); }
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 void input_Term(InputMgr_t *pMgr)
 {
 	DeviceDef		*pDef, *pNext;
@@ -796,16 +764,12 @@ void input_ListDevices(InputMgr_t *pMgr)
     g_pDirectInput->EnumDevices(0, ListDevicesEnumCallback, 0, 0);
 }
 
-// OURS: recovered 24-slot interface at Client.exe 0x488430; names follow
-// the AVP2 InputMgr table.
+// OURS: 24-slot Client.exe interface at VA 0x488430. Names follow the AVP2 InputMgr table.
 long input_PlayJoystickEffect(InputMgr_t *pMgr,char *name,float x,float y)
 {
-    return DI_OK; // Seed no-op; retail table points to folded return-zero code.
+    return DI_OK; // The retail interface uses a shared no-op.
 }
 
-// OURS: input_EnableDevice follows the AVP2 seed control flow (GUID copy, mouse/keyboard
-// special names, CreateDevice/QueryInterface/SetCooperativeLevel/SetDataFormat/Acquire); each
-// failure is a separate inline return FALSE as in the Client.exe listing (no shared Failed label).
 BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName)
 {
 	DeviceDef *pDevice;
@@ -882,9 +846,8 @@ BOOL input_EnableDevice(InputMgr_t *pMgr, char *pDeviceName)
 	return TRUE;
 }
 
-// ReadInput recovery from Client.exe 0x2cf10.
-// The target uses integer fixed-point state (scale 10000) and a per-trigger
-// elapsed-time rate accumulator; the AVP2 three-sample float average is not used.
+// Client.exe 0x2cf10. Trigger state uses fixed-point units of 1/10000.
+// Each trigger accumulates elapsed time for its rate calculation.
 void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffsets[3])
 {
 	DeviceDef *pDevice;
@@ -907,7 +870,6 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 	GPOS pos;
 	CTriggerActionConsoleVar *pTrigConVar;
 
-	// OURS: chained assignment; the image stores [2], [1], [0] in that order.
 	axisOffsets[0] = axisOffsets[1] = axisOffsets[2] = 0.0f;
 
 	pTrigConVar = g_lstTriggerActionConsoleVariables;
@@ -921,7 +883,6 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 	pDevice = g_pDeviceHead;
 	while (pDevice != LTNULL) {
 		while (pDevice->m_pDevice != LTNULL) {
-			// OURS: independent disable and polling checks follow the shipping device path.
 			if (pDevice->IsJoystick() && g_CV_JoystickDisable)
 				break;
 			dwFrameDelta = dwTickCount - pDevice->m_dwLastTime;
@@ -981,25 +942,22 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 					pTrigger->m_AccumulatedTime = 0;
 					pTrigger->m_LastSampleTime = pDevice->m_dwLastTime;
 				} else {
-					// OURS: shipping +0x25c skips this rescale on the first sample.
+					// Skip rescaling the first sample.
 					pTrigger->m_Rate =
 						(float)pTrigger->m_AccumulatedTime * pTrigger->m_Rate;
 				}
 
-				// OURS: the image subtracts in each arm after the compare (not before it).
 				if (pTrigger->m_AccumulatedTime < (dwFrameDelta + dwFrameDelta)) {
 					nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
                     nMinimumSampleInterval = (unsigned long)g_CV_InputRate;
 					if (nEventDelta <= nMinimumSampleInterval)
 						nEventDelta = nMinimumSampleInterval;
-					// OURS: shipping +0x2a4 continues with the clamped interval.
 				} else {
 					nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
 				}
 				pTrigger->m_AccumulatedTime += nEventDelta;
 				pTrigger->m_LastSampleTime = data[i].dwTimeStamp;
 
-				// OURS: the shipping relative and absolute paths each finish their rate calculation.
 				if (pTrigger->m_InputType == Input_RelAxis) {
 					nFixedDelta = (long)(data[i].dwData * (unsigned long)10000);
 					pTrigger->m_Rate = (pTrigger->m_Rate + (float)nFixedDelta) /
@@ -1022,12 +980,10 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 				} else {
 					if (pTrigger->m_InputType != Input_Pov &&
 						pTrigger->m_bRateInitialized) {
-						// OURS: minimum as ?: (image: dwFrameDelta preloaded, replaced when the accumulated time is smaller).
 						nAppliedTime = (pTrigger->m_AccumulatedTime < dwFrameDelta) ? pTrigger->m_AccumulatedTime : dwFrameDelta;
 						pTrigger->m_State += (long)
 							(pTrigger->m_Rate * (float)nAppliedTime);
 
-						// OURS: subtract arm first (image: jbe to the reset arm).
 						if (pTrigger->m_AccumulatedTime > nAppliedTime) {
 							pTrigger->m_AccumulatedTime -= nAppliedTime;
 						} else {
@@ -1039,8 +995,7 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 						}
 					}
 
-					// OURS: LTCLAMP (this file's macro) loads m_DataMin first as the image does; the image compares the
-					// pre-centre offset with a double 0.0 (fcomp qword).
+					// This clamp checks the lower bound first.
 					float fCurTriggerState = (float)pTrigger->m_State;
 					fCurTriggerState *= 0.0001f;
 					addAmt = LTCLAMP(fCurTriggerState, pTrigger->m_DataMin, pTrigger->m_DataMax);
@@ -1147,7 +1102,6 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 					data[i].dwData == 0) {
 					pTrigger->m_State = (long)data[i].dwData;
 				}
-				// OURS: shipping +0x9bf..0x9c4 also clears the relative event state.
 				if (pTrigger->m_InputType == Input_RelAxis)
 					pTrigger->m_State = 0;
 			}
@@ -1161,7 +1115,6 @@ void input_ReadInput(InputMgr_t *pMgr, unsigned char *pActionsOn, float axisOffs
 	}
 }
 
-// OURS: AVP2-guided buffer flush; device +0 and next +0x2fc independently measured.
 int input_FlushInputBuffers(InputMgr_t *pMgr)
 {
     int bSuccess = 1;
@@ -1178,7 +1131,6 @@ int input_FlushInputBuffers(InputMgr_t *pMgr)
     return bSuccess;
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 static int input_ClearInput()
 {
 	DeviceDef *pDevice;
@@ -1213,11 +1165,9 @@ void input_AddAction(InputMgr_t *pMgr, const char *pActionName, int code)
     pDef->m_ActionCode = code;
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 int input_ClearBindings( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName )
 {
 	DeviceDef *pDef = input_FindDeviceByName(pDeviceName);
-	// OURS: all native invalid-device/disabled-device/missing-trigger guards join the final failure path.
 	if(pDef && pDef->IsEnabled())
 	{
 		TriggerObject *pTrigger = input_FindTrigger(pDef, pTriggerName);
@@ -1235,7 +1185,6 @@ int input_ClearBindings( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName
 	return FALSE;
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 int input_AddBinding(InputMgr_t *pMgr,
 	char *pDeviceName, char *pTriggerName, char *pActionName,
 	float rangeLow, float rangeHigh)
@@ -1342,7 +1291,6 @@ int input_AddBinding(InputMgr_t *pMgr,
 	return TRUE;
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 int input_ScaleTrigger( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName, float scale, float fRangeScaleMin, float fRangeScaleMax, float fRangeScalePreCenterOffset )
 {
 	DeviceDef		*pDevice;
@@ -1393,7 +1341,6 @@ int input_ScaleTrigger( InputMgr_t *pMgr, char *pDeviceName, char *pTriggerName,
 	return TRUE;
 }
 
-// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
 void input_SaveBindings( FILE *fp )
 {
 	DeviceDef *pDevice;
@@ -1462,7 +1409,7 @@ void input_SaveBindings( FILE *fp )
 	}
 }
 
-// FUNCTION: Client.exe 0x2ee70
+// Client.exe 0x2ee70.
 static void input_FreeDeviceBindings(DeviceBinding *pBindings)
 {
     DeviceBinding *pBinding = pBindings;
@@ -1479,9 +1426,7 @@ static void input_FreeDeviceBindings(DeviceBinding *pBindings)
     }
 }
 
-// FUNCTION: Client.exe 0x2eeb0
-// OURS: declaration and initialization order follow the AVP2 seed (pBindingsHead, then
-// pDevice/pTrigger assignments); the Client.exe body copies only device and trigger names.
+// Client.exe 0x2eeb0. Binding records copy the device and trigger names.
 static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
 {
     DeviceDef *pDevice;
@@ -1546,9 +1491,8 @@ static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
             pTriggerAction = pTriggerAction->m_pNext;
         }
 
-        // OURS: the AVP2 seed keeps this check after the list walk (always false: the loop ends on NULL). The
-        // optimizer deletes the branch, but its extra reference to pTriggerAction decides the callee-saved
-        // colouring (pTriggerAction before pBinding: ebp and ebx as in Client.exe 0x2eeb0).
+        // OURS: AVP2 keeps this check after a loop that exhausts the list.
+        // Removing the check changes the compiled body.
         if (pTriggerAction) {
             input_FreeDeviceBindings(pBindingsHead);
             return LTNULL;
@@ -1562,7 +1506,7 @@ static DeviceBinding *input_GetDeviceBindings(unsigned long nDevice)
     return pBindingsHead;
 }
 
-// FUNCTION: Client.exe 0x2f330
+// Client.exe 0x2f330.
 static BOOL CALLBACK DeviceObjectCountProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
 {
     unsigned long *pCount = (unsigned long *)pvRef;
@@ -1570,7 +1514,7 @@ static BOOL CALLBACK DeviceObjectCountProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOI
     return DIENUM_CONTINUE;
 }
 
-// FUNCTION: Client.exe 0x2f350
+// Client.exe 0x2f350.
 static BOOL CALLBACK EnumTrackObjectProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
 {
     TrackObjectInfo **ppInfo = (TrackObjectInfo **)pvRef;
@@ -1582,7 +1526,7 @@ static BOOL CALLBACK EnumTrackObjectProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID 
     return DIENUM_CONTINUE;
 }
 
-// FUNCTION: Client.exe 0x2f090
+// Client.exe 0x2f090.
 static BOOL input_StartDeviceTrack(InputMgr_t *pMgr, unsigned long nDevices, unsigned long nBufferSize)
 {
     if (nBufferSize > MAX_INPUT_BUFFER_SIZE)
@@ -1694,7 +1638,7 @@ static BOOL input_StartDeviceTrack(InputMgr_t *pMgr, unsigned long nDevices, uns
     return TRUE;
 }
 
-// FUNCTION: Client.exe 0x2f3b0
+// Client.exe 0x2f3b0.
 static BOOL input_TrackDevice(DeviceInput *pInputArray, unsigned long *pnInOut)
 {
     HRESULT hResult;
@@ -1747,8 +1691,7 @@ static BOOL input_TrackDevice(DeviceInput *pInputArray, unsigned long *pnInOut)
                             sizeof(pInputArray[*pnInOut].m_DeviceName) - 1);
 
                     unsigned long nOffset = data[i].dwOfs >> 2;
-                    // OURS: no local pointer to the track object: the image re-reads pDevice->m_pTrackObjects[nOffset] at
-                    // each GUID compare and again for tszName (byte offset kept, base reloaded after the stores).
+            // The compiled body reloads the tracking entry for each GUID and name read.
                     if (nOffset < pDevice->m_nTrackObjects) {
                         if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_XAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_XAXIS;
@@ -1813,7 +1756,7 @@ static int input_EndDeviceTrack()
     return 1;
 }
 
-// FUNCTION: Client.exe 0x2f9c0
+// Client.exe 0x2f9c0.
 static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
 {
     HRESULT hResult;
@@ -1865,7 +1808,7 @@ static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID
     return DIENUM_CONTINUE;
 }
 
-// FUNCTION: Client.exe 0x2f890
+// Client.exe 0x2f890.
 static DeviceObject_t *input_GetDeviceObjects(unsigned long nDeviceFlags)
 {
     HRESULT hResult = DI_OK;
@@ -1931,7 +1874,7 @@ static void input_FreeDeviceObjects(DeviceObject_t *pObjectList)
     }
 }
 
-// FUNCTION: Client.exe 0x2fc10
+// Client.exe 0x2fc10.
 static BOOL input_GetDeviceName(unsigned long nDeviceType, char *pStrBuffer, unsigned long nBufferSize)
 {
     if (!pStrBuffer)
@@ -1953,7 +1896,7 @@ static BOOL input_GetDeviceName(unsigned long nDeviceType, char *pStrBuffer, uns
     return TRUE;
 }
 
-// FUNCTION: Client.exe 0x2fc70
+// Client.exe 0x2fc70.
 static BOOL input_IsDeviceEnabled(char *pDeviceName)
 {
     DeviceDef *pDevice = input_FindDeviceByName(pDeviceName);
@@ -1962,7 +1905,7 @@ static BOOL input_IsDeviceEnabled(char *pDeviceName)
     return pDevice->IsEnabled();
 }
 
-// FUNCTION: Client.exe 0x2fc90
+// Client.exe 0x2fc90.
 static BOOL input_ShowDeviceObjects(char *sDeviceName)
 {
     HRESULT hResult = DI_OK;

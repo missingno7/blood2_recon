@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (libs/lith/baselist.cpp). See docs/licensing.md.
-// Reconstructed for Blood II from the later Jupiter source. This is not the original file.
-// Original file: C:\proj\Lith\BASELIST.CPP (Shogo 2.2 debug server.dll assertion paths / layout).
-// Seed: Jupiter libs/lith/baselist.cpp (later generation).
-// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: class name CBaseList (official LT2 header name) instead of CLTBaseList.
-// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.
+// Intrusive linked list base classes.
+// Original file C:\proj\Lith\BASELIST.CPP, named in Shogo debug assertions.
+// Reconstructed source, not original Monolith source.
 
 /****************************************************************************
 ;

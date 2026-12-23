@@ -1,23 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/server/soundtrack.cpp). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Microsoft 1998 All Rights Reserved
-// SoundTrack.cpp -- server sound tracks (sounds the server keeps and sends to the clients).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/soundtrack.cpp with our
-//   back-evolution edits. Original: C:\proj\DE\MiniServ\SoundTrack.cpp (Shogo 2.2 debug build path
-//   of SoundTrack.h); Blood II 2.1 Server.dll 0x29038..0x292ee (between SoundData.cpp and
-//   stringmgr.cpp in link order).
-// Back-evolved to 2.1 (proven by Server.dll CSoundTrack::Init 0x29038 / Update 0x2922d):
-//   - Init: no m_Unknown5C, pitch shift, user sound type or user data; when the sound is not attached,
-//     pObj is not reset (its stack home is read uninitialised in 2.1, a parameter slot);
-//   - Init: SetSoundTrackChangeFlags takes the server manager (LT1 signature, Linux symbols);
-//   - Update: the position change is collected in a change-flag word and sent once (LT1 form).
-// Ours: the edits and comments.
+// Server sound tracks for sounds shared with clients.
+// Original file name unknown. Shogo debug names the related SoundTrack.h.
+// Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
 #include "interface_helpers.h"
 
-// LT1 spellings of the seed's Talon types (ours).
+// OURS: aliases for the Blood II types used by the adapted code.
 #define LTBOOL      BOOL
 #define LTTRUE      TRUE
 #define LTFALSE     FALSE
@@ -26,8 +16,7 @@
 #define CF_POSITION (1<<1)      // (ours: name; value 2 from Update, Shogo 2.2 debug build ORs 2 the same way)
 
 
-// OURS: TU-local spelling of the duration getter. Shogo debug 0x616fe
-// calls the member at 0x61c00, which returns the float at +0x10.
+// OURS: local form of the duration getter. Shogo debug calls the member at 0x61c00.
 static inline float GetDuration(CSoundData *pData)
 {
 	return pData->m_fDuration;

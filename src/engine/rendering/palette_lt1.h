@@ -1,6 +1,6 @@
-// Native LT1 palette records. Field names are reconstructed descriptive names.
-// Renderer Colour tag and DTX DEColor_t tag preserve existing native API views.
-// Both four-byte records use alpha/red/green/blue order; original tag lineage uncertain.
+// Reconstructed source, not original Monolith source.
+// Four-byte renderer and DTX palette colours in alpha, red, green, blue order.
+// Original header and tag names unknown. Field names are OURS.
 #ifndef ENGINE_PALETTE_LT1_H
 #define ENGINE_PALETTE_LT1_H
 #include "dlink.h"

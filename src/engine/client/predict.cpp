@@ -1,8 +1,7 @@
-// predict.cpp -- LT1 client interpolation; recovered ordinary source, not original Monolith source.
-// Ownership: Shogo pd_* symbol family, native Client 43d20..443ce, and AVP2 src/client/predict.cpp.
-// Back-evolution: LT1 interpolates current position/rotation towards the last server target.
-// AVP2 velocity/extrapolation/gravity and doubled rotation smoothing are later-generation behavior.
-// The prediction state is DObject::cd (Talon name) at +0xe0..+0x11b.
+// Reconstructed source, not original Monolith source.
+// Client position and rotation interpolation (Client.exe 0x43d20-0x443ce).
+// Original file name inferred from AVP2-Reconstructed src/client/predict.cpp.
+// Shogo names the pd_* routines. DObject::cd follows the AVP2 name.
 #define __PREDICT_IMPL__ // OURS: exposes DObject::cd.
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"

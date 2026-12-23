@@ -1,16 +1,10 @@
-// Recovered ordinary source for the native LT1 world BSP line walkers.
-// Original translation-unit attribution remains unresolved.
-// Ancestry: AVP2 / Katana intersect_line.cpp; names IntersectLine,
-// IntersectLineNode and InsideConvex are corroborated by Shogo Linux symbols.
-// RayStack from Shogo Mac __ct__8RayStackFv at 0x556f4. OURS member and local names.
-// Native B2 Client31440/31760 and Server1134d/1158e/11721 establish:
-// overlap +/-0.1 classification, static recursive interpolation storage,
-// original-start reread after hit stores, solid edges rejected below zero,
-// and 400 x32 deferred entries with a nested OUT-leaf pop loop.
-// Actual LT1 VEC_CROSS reverses mathematical argument order; preserve it.
+// BSP segment walks and convex polygon intersection. Original file name unknown.
+// Based on AVP2-Reconstructed src/world/intersect_line.cpp and the related Katana source.
+// Shogo Linux names the walkers and InsideConvex. Shogo Mac names RayStack (0x556f4).
+// OURS: member and local names. Reconstructed source, not original Monolith source.
+// Keep the released VEC_CROSS argument order, which is reversed from the mathematical convention.
 
-// Inferred base dependencies from Jupiter bdefs.h, then the world and
-// object headers as in the AVP2 walker. Only the BSP layer is needed here.
+// The walker needs the BSP layer and its object links.
 #include "bdefs.h"
 #include "dsys.h"
 #include "StdLith.h"

@@ -1,3 +1,5 @@
+// Reconstructed source, not original Monolith source.
+// Console script VM types and callbacks. Original header name unknown.
 #ifndef ENGINE_LASM_H
 #define ENGINE_LASM_H
 

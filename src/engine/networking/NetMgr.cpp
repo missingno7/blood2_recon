@@ -1,14 +1,10 @@
-// NetMgr.cpp -- the network manager (slice), C:\proj\DE\NewNet\NetMgr.cpp.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
-// Original file: C:\proj\DE\NewNet\NetMgr.cpp (Shogo 2.2 debug server.dll path); Blood II 2.1
-//   Server.dll 0x1872a..0x1a0d0 (Client.exe has the same TU, /O2).
-// Member, class and global names: Shogo Linux/Mac symbols and the Shogo 2.2 debug server.dll asserts;
-// packet ID constants and m_ReadyQueue / m_bResend: AVP2-Reconstructed src/kernel/net/netmgr.cpp.
-// The ASSERTs come from a slightly later debug build (Shogo 2.2; compiled out here). Ours: comments, driver factory names.
+// Reconstructed source, not original Monolith source.
+// Network drivers, packet queues and guaranteed delivery.
+// Shogo 2.2 debug records C:\proj\DE\NewNet\NetMgr.cpp.
+// Based on AVP2-Reconstructed src/kernel/net/netmgr.cpp.
+// Shogo symbols and debug assertions supply names. Driver factory names are OURS.
 
-// OURS: header order inferred. bdefs.h declares g_DebugLevel. Client-only bodies follow
-// recon/experiments/opus-structural-1/netmgr_session_candidate.cpp (LT1 and Jupiter evidence).
-// Session local names and conditional placement are reconstruction choices.
+// OURS: header order and client session locals.
 #include <stdlib.h>
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols); the Shogo 2.2 debug NetMgr calls its typed wrappers
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
@@ -17,13 +13,13 @@
 #include "netmgr.h"
 #include "debug_output.h"
 
-extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
-extern int  g_CV_ShowThruput;               // Server.dll 0x4ee84 (A) name
-extern int  g_CV_ConnTroubleCount2;         // Server.dll 0x47c3c (A) name (initialized 70)
-extern float g_CV_LatencySim;               // Server.dll 0x4ee60 (A) name
-extern int  g_CV_AllowTimeout;              // Server.dll 0x47c44 (A) name (initialized 1)
-extern int  g_CV_ShowConnStats;             // Server.dll 0x4ee54 (A) name
-extern float g_CV_DropRate;                // Server.dll 0x4ee64 (A) name
+extern float g_CV_AckTimeout; // Seconds. Both images default to 1.5.
+extern int  g_CV_ShowThruput;               // Server.dll 0x4ee84. Name from AVP2.
+extern int  g_CV_ConnTroubleCount2;         // Server.dll 0x47c3c. Name from AVP2. Default 70.
+extern float g_CV_LatencySim;               // Server.dll 0x4ee60. Name from AVP2.
+extern int  g_CV_AllowTimeout;              // Server.dll 0x47c44. Name from AVP2. Default 1.
+extern int  g_CV_ShowConnStats;             // Server.dll 0x4ee54. Name from AVP2.
+extern float g_CV_DropRate;                // Server.dll 0x4ee64. Name from AVP2.
 extern int  g_CV_SendBandwidth;             // Server.dll 0x4ee30 "SendBandwidth"
 
 // How long a connection waits before piggybacking an ack on an outgoing packet.
@@ -32,7 +28,7 @@ float ACKSEND_PIGGYBACK_TIMEOUT = 0.125f;          // Server.dll 0x48c3c (Shogo 
 // How long a connection waits before sending an ack on its own.
 float ACKSEND_TIMEOUT = 1.0f / 3.0f;          // Server.dll 0x48c40 (Shogo Linux name)
 
-float ACKSEND_FORCETIME = 2.0f;           // Server.dll 0x48c44 (Shogo Linux name) (HandleReceivedPacket: forces an ack)
+float ACKSEND_FORCETIME = 2.0f;           // Server.dll 0x48c44. Name from Shogo Linux.
 
 #define PACKETERR_FRAGMENTED    (1<<3)      // CPacket::m_Flags (A) names; values (ReallySendPacket)
 #define PACKETERR_GROUPED       (1<<4)
@@ -969,7 +965,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 
 BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bMaybeDrop)
 {
-	CPacketRef cPacket;			// unused, but the Shogo 2.2 debug body constructs it (name ours)
+	CPacketRef cPacket;			// Unused local from the Shogo 2.2 debug body. OURS name.
 	float randVal;
 	CQueuedPacket *pQueued;
 	D_WORD calcCRC;
@@ -1109,8 +1105,8 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 }
 
 
-// The NetMgr's own packets (NETMGR_PACKETID): acks with resend requests, forced disconnects, ping replies
-// and packet groups. Returns TRUE if the packet was one of them.
+// Handles NetMgr acknowledgements, forced disconnects, ping replies and packet
+// groups. Returns TRUE when it consumes one.
 BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 {
 	// cPacket is never used; the Shogo 2.2 debug build constructs all three.
@@ -1408,7 +1404,7 @@ void CNetMgr::AddToGroup(CPacket *pGroup, CPacket *pPacket)
 
 void CNetMgr::AddToGroup2(CPacket *pGroup, void *pData, int dataLen)
 {
-	// Unused, but the Shogo 2.2 debug copy constructs it (name ours).
+// Shogo 2.2 debug also constructs this unused packet. The name is OURS.
 	CPacketRef cPacket;
 
 	ASSERT(IsGroupPacket(pGroup));

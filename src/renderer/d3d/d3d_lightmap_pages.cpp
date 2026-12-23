@@ -1,7 +1,7 @@
-// The lightmap pages of a render context: every world polygon's lightmap is packed into 64x64 texture surfaces, found
-// by one occupancy bit per 4x4 texels, and the polygon's vertices get page coordinates (r_AddToLMPage). r_CreateLMPages
-// visits the polygons by leaf when the world has leaf lists. Function names are Shogo's; member and local helper names
-// are ours. d3d.ren 2.1 0x36a60..0x3775f. Shogo Mac build: lightmap_page.cpp (by code order).
+// Packs world lightmaps into texture pages and assigns vertex coordinates.
+// Original file lightmap_page.cpp is supported by Shogo Mac function order.
+// Functions follow Shogo names. Member and local helper names are OURS.
+// d3d.ren 2.1 RVA 0x36a60-0x3775f. Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_lightmap_vertex.h"
 #include "r_dynamic_light.h"
@@ -178,9 +178,8 @@ static uint32 d3d_LightmapBucketSize(uint32 dimension)
     return g_LightmapBucketSizes[3];
 }
 
-// Puts a polygon's lightmap into a free rectangle of a page (making a new page when none fits), converts it to the
-// lightmap texture format and sets the vertices' page texture coordinates. The source lightmap is a width and height
-// byte followed by 16-bit texels. ppPage is passed by every caller but not read.
+// Packs one lightmap and sets the polygon's page coordinates. ppPage is unused.
+// The source stores width and height bytes followed by 16-bit texels.
 int r_AddToLMPage(RenderContext_t *pContext, LMPage_t **ppPage, WorldPoly_t *pPoly)
 {
     (void)ppPage;
@@ -320,8 +319,7 @@ static void r_ClearLMPageInfo(WorldBsp_t *pBsp)
 
 void r_DestroyLMPages(RenderContext_t *pContext);
 
-// d3d.ren 2.1 0x36be0. The visibility walk calls this with each leaf; a polygon that fails to page stops the leaf
-// (the walk cannot report an error).
+// d3d.ren 2.1 RVA 0x36be0. A paging failure stops this leaf because the walker cannot report it.
 void r_LeafCB(Leaf_t *pLeaf, void *pUser)
 {
     for (uint32 i = 0; i < pLeaf->m_nPolies; ++i)
@@ -329,8 +327,7 @@ void r_LeafCB(Leaf_t *pLeaf, void *pUser)
             return;
 }
 
-// d3d.ren 2.1 0x36c30. Pages the main BSP through the visibility walk when it has leaf lists (else polygon by
-// polygon), then every world model's BSP.
+// Pages the main BSP by leaf when possible, then pages each world model. d3d.ren 2.1 RVA 0x36c30.
 int r_CreateLMPages(RenderContext_t *pContext)
 {
     LMPage_t *pCurPage;
@@ -435,13 +432,11 @@ void r_DestroyLMPages(RenderContext_t *pContext)
         r_ClearLMRenderData(((WorldData *)pLink->m_pData)->m_pOriginalBsp);
 }
 
-// r_SetupLitLMVertices (0x37760) and r_SetupLitLMTCoords (0x37830) are static helpers of the
-// single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
+// Single-pass lightmap vertex setup 0x37760 and UV setup 0x37830.
 // SDK 24.2a uses the two-argument lighting function for its panning pass.
 #ifdef D3D_SDK242
 
-// d3d.ren 2.1 0x378d0. Adds every linked dynamic light to the diffuse colour of the world-light vertices. A light's
-// contribution is c - (255 - c) per channel, so colours below 128 darken.
+// d3d.ren 2.1 RVA 0x378d0. Each light adds twice its channel value minus 255.
 void r_LightVerts(WorldPoly_t *pPoly, LMVertex *pVertices)
 {
     LightLink *pLink = pPoly->m_pLightLinks;

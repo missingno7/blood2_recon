@@ -48,6 +48,13 @@ Lines 454–458
 // from the recorded offsets. This is a behavior reconstruction, not a strict match.
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- Shogo groups r_CalcLightAdd through r_DrawCommonTerm in a single object for soft.ren and glx.ren. Blood II places the core at d3d.ren 0x13310–0x135bb and soft.ren 0x1760–0x1a3b, and SDK 24.2a d3d.ren at 0x14770–0x14afb.
+- The AVP2-Reconstructed portal test and projection cache descend from functions identified there as FUN_1000f458 and FUN_1000f6de.
+- The Jupiter FPU helper is from `Jupiter/Engine/runtime/render_a/src/sys/d3d/common_draw.h` (SHA-256 `b851092feaf7129a0af7c1a03abc2886636b505af543542366a61107fe3f72e6`).
+- The two inlined leaf-loop copies follow the polygon loop at d3d.ren 0x13756 and 0x1386e. The unsigned root-node comparison is at 0x13642.
+
 ## src/renderer/common/drawmodel.cpp
 
 Lines 1–10
@@ -87,6 +94,11 @@ Lines 1130–1131
     // SDK software has the same TLVertex/polyclip reference ABI. The six
     // identities are static role mappings; their allocator context remains unproven.
 ```
+
+### Notes from the comment pass of 2026-12-23
+
+- SDK 24.2a texture dimension reads at 0x2a9d0 and 0x2c590 reach the texture node through RTexture_t +0x18. The bind at 0x2aa44 calls 0x248f0.
+- The SDK addresses the two corner-order arrays at 0x33ac0 and 0x33ad0. The corresponding Linux addresses are 0x4c6d8 and 0x4c6e8, and retail D3D VAs 0x1004ea70 and 0x1004ea80.
 
 ## src/renderer/common/lt1_project_vertex.h
 
@@ -175,6 +187,11 @@ Lines 277–286
 // The software visibility driver remains UNPROVEN. Software BSP and complete world-tag/draw
 // wrappers are EXACT_MATCH on both software images after the unchanged all-eight publication gate.
 ```
+
+### Notes from the comment pass of 2026-12-23
+
+- The soft BSP clipping locals Shogo calls `i` and `dot` are at retail RVAs 0x5c630 and 0x5c634 and SDK RVAs 0x58620 and 0x58624. The preceding working copy is at retail 0x5c5d0 and SDK 0x585c0.
+- The software master-palette slot is RenderDLLSetup +0x68. Its shared constant-return body is at retail 0x27c10 and SDK 0x21f80.
 
 ## src/renderer/d3d/d3d_clip.cpp
 
@@ -513,6 +530,10 @@ Lines 9–17
 // unreferenced in the renderer: the original link dropped them (no code in B2.1 d3d.ren).
 ```
 
+### Notes from the comment pass of 2026-12-23
+
+- The unlinked identity-parent variant leaves its constants at retail 0x592b0 and SDK 0x4f190. The single-node renderer copy leaves constants at retail 0x59320 and SDK 0x4f200. The deforming-vertex helper has its own constant data at retail 0x59344.
+
 ## src/renderer/d3d/d3d_model_quat.cpp
 
 Lines 1–7
@@ -576,6 +597,11 @@ Lines 742–743
 // BINARY_DECOMPILED, written-unproven queue drivers. File name OURS.
 // B2.1 2a2f0/98 and2cc90/98; SDK ordered queue calls282d0/2a0f0.
 ```
+
+### Notes from the comment pass of 2026-12-23
+
+- Shogo names the static grid working values in the retail D3D BSS window VA 0x10053718–0x1005373b. The SDK counterpart starts at VA 0x10049708.
+- SDK 0x28494 calls the texture bind at 0x248f0, and the pass loop inlines its bind at 0x29f98. The retail environment-map bind expands at 0x2c68d–0x2c7e6.
 
 ## src/renderer/d3d/d3d_renderer_tables.cpp
 
@@ -643,6 +669,11 @@ Lines 1–7
 // 0x301b0, same order). The solid drawer lies between the tree and the wrapper and only matches at this unit's -O2.
 // This is recovered ordinary source, not original Monolith source.
 ```
+
+### Notes from the comment pass of 2026-12-23
+
+- The SDK tree at 0x2e720 + 0x865 loads both clipping results before committing either output. SDK 0x2dbb0 saves the view matrix at SP + 0x40 and full transform at SP before calling the tree at 0x2e5c5.
+- The SDK routing copy only contributes a plane tolerance at VA 0x1004ef98. Retail's discarded solid walk copy leaves its constants at VA 0x10059028.
 
 ## src/renderer/d3d/d3d_worldpoly_singlepass.cpp
 
@@ -765,3 +796,83 @@ Lines 40–41
 | `ours_ClipLineSegment` | `ClipLineSegment` | d3d_line_clipper.h moves both endpoints against the requested frustum planes. This is a descriptive proposal. |
 | `OURS_BlitUV` | `SetBlitUV` | The helper writes tu and tv to one optimized blit vertex. This is a descriptive proposal. |
 
+## src/renderer/common/r_console_vars.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail D3D console-variable storage RVAs, omitting the common `g_CV_` prefix: CoolFog 0x52bec, FogEnable 0x52bd8, LightMap 0x4e188, FogNearZ 0x52bd4, FogFarZ 0x4e130, DrawFlat 0x52b60, EnvMapAll 0x52c38, FixTJunc 0x52c58, LightmapsOnly 0x52b58, WarbleScale 0x52c50.
+- Additional retail D3D slots: ColorScale 0x52cc0, LightSaturate 0x52c68, FilterOptimized 0x52c5c, WarbleSpeed 0x52c54, EnvPanSpeed 0x4e100, EnvScale 0x52c3c, TripleBuffer 0x52bfc, UseDX6Commands 0x4e11c, InvertHack 0x52bf8, Force1Pass 0x52bf4, MMXRast 0x52be0, RGBRast 0x52be8, RefRast 0x52be4.
+- Other retail D3D slots: SkyFogNearZ 0x52bd0, SkyFogFarZ 0x52bcc, MipmapOffset 0x52ba0, LockPVS 0x52bac, DrawEnable 0x4e150, ShowTextureUpload 0x52b9c, ShowFillInfo 0x52b94, DrawParticles 0x4e17c, DrawLineSystems 0x4e184, ShowSplits 0x52b8c, Wireframe 0x52b78, RenderDebug 0x52b68, ShowPolyCounts 0x52b64, GroupOffsets 0x52c00.
+- The software-mode flag is at retail D3D RVA 0x52c7c and software RVA 0x3bb1c. Other software RVAs: LightMap 0x37178, SoftBrightScale 0x3bb30, BrightRamps 0x3bae4, LightModels 0x37158, RenderDebug 0x3ba08.
+
+## src/renderer/common/r_world.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail D3D world storage RVAs: g_pMainWorld 0x52a60, g_pWorldBsp 0x52a64, g_pSceneDesc 0x52a68, g_pMaxStackPos 0x54fe0, g_pPanningSkyInfo 0x52a70, g_pLMClipVerts 0x54f10 (SDK 0x4af00).
+- Retail world counter RVAs: g_nSkyPortals 0x529f0, g_nVisibleLeaves 0x529f4, g_nWorldPoliesDrawn 0x52a10, g_nWorldPoliesProcessed 0x52a0c, g_TriAreaDrawn 0x529e4.
+
+## src/renderer/d3d/d3d_texture.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail D3D texture state RVAs: g_NormalTextureStage 0x5307c, g_LightmapTextureStage 0x53078, g_nTextureChanges 0x52934, g_bPowerVR 0x5320c, g_nLightTextureUploads 0x529dc, g_nTextureUploadSaves 0x529e0.
+- SDK 24.2a normal stage U and V scales are at RVAs 0x4954c and 0x49548.
+
+## src/renderer/d3d/d3d_device.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail device RVAs: g_DeviceList 0x4e0f0, g_pD3DViewport 0x53228, g_pColorControl 0x52af4, g_pZBuffer 0x52af8.
+- Retail flag RVAs: g_bGouraudFullbriteCapable 0x53220, g_bLightAddPolyCapable 0x53218, g_bZBufferEnable 0x53234, g_bZBufferHSR 0x53214 (SDK 0x49204), g_bLightmapCapable 0x53224, g_bSinglePassLM 0x5321c, g_bShadowCapable 0x53210.
+
+## src/renderer/common/common_stuff.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- The console variable tables use 20-byte entries. Retail table RVAs are 0x4e194 in D3D and 0x37184 in software.
+- Retail D3D state RVAs: g_CloudMapSize 0x52cac, g_CloudMapMask 0x52ca4, g_pLastCloudMap 0x52ca0, g_CV_OldLightSaturate 0x52c64, g_bLightSaturateInitted 0x52c60, g_CV_EnvMapEnable 0x52c34, g_CurrentWarbleScale 0x52b4c.
+
+## src/renderer/common/r_model.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail D3D model RVAs: g_TempWarbleOffset 0x52420 (SDK 0x48414, software 0x3d000), g_ModelWarbleOffset 0x52428 (software 0x3d008), g_ModelWarbleTableDiff 0x5242c, g_ModelWarbleTable 0x524ac.
+- Environment U/V scales are at 0x5252c and 0x52530. U/V offsets are at 0x52538 and 0x52534, respectively.
+- Other retail D3D RVAs: g_nModelTrisDrawn 0x52a04, g_LodNum 0x52410, g_pModel 0x5241c, g_pInstance 0x52418, g_pTracker 0x52414.
+
+## src/renderer/common/lt1_light_grid_sample.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail D3D inlines the grid sample in r_DrawSprite at 0x30bff–0x31433. The colour helper at 0x2e4c0 calls the out-of-line 0xfde0 copy. The inline variant's constants follow the clippers at VA 0x10058f7c.
+
+## src/renderer/common/lt1_object_transform.h
+
+### Notes from the comment pass of 2026-12-23
+
+- The polygrid and line-system constant tables contain the transform's 100000, 0, 1, and -100000 values at VAs 0x10058e5c and 0x10058db0. The retail D3D out-of-line copy is at 0xad10.
+
+## src/renderer/d3d/d3d_texture.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail texture code occupies d3d.ren 0x1f5b0–0x22a00. SDK 24.2a places its counterpart at 0x1e100–0x21470.
+
+## src/renderer/common/transform.cpp
+
+### Notes from the comment pass of 2026-12-23
+
+- Retail software places the quaternion converter and object transform in separate units, with separate constant pools. Retail D3D places the out-of-line converter immediately before its caller in one unit.
+
+## src/renderer/common/r_sprite_transform.h
+
+### Notes from the comment pass of 2026-12-23
+
+- The software polygrid transform at 0x1ae20 uses the 1.0 constant at 0x6418c. In retail D3D the corresponding constant for the shared copy is at 0x58ec0.
+
+## src/renderer/d3d/d3d_gouraud_lights.h
+
+### Notes from the comment pass of 2026-12-23
+
+- Inlined dynamic-light colour helpers leave the constant packets at sky VA 0x10057de0 and Gouraud VA 0x10058d40. The retained copy is in the panning sky region at RVA 0x9000.

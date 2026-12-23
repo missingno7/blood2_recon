@@ -1,6 +1,5 @@
-// LT1 Leech shared native view. Names follow existing Shogo-supported consumers.
-// Native bank allocates 24-byte records; consumed Leech fields occupy first 20 bytes.
-// The unobserved final bank-slot dword has no supported field interpretation.
+// OURS: leech declarations. Original file name unknown.
+// Leech slots are 24 bytes. The last four bytes have an unknown role.
 #ifndef ENGINE_LEECH_LT1_H
 #define ENGINE_LEECH_LT1_H
 #include "struct_bank.h"
@@ -21,8 +20,7 @@ public:
 extern StructBank g_LeechBank;
 extern LeechDef g_BaseLeechDef;
 
-// OURS: the leech-bank half of the LT1 nexus API (Shogo Mac names nexus_CreateLeech / nexus_AddLeech; both expand
-// inline in ClientShell.cpp and setupobject.cpp, bodies byte-verified there). nexus.h holds nexus_Init / nexus_Term.
+// Shogo Mac names nexus_CreateLeech and nexus_AddLeech. Blood II inlines them in the client.
 inline Leech* nexus_CreateLeech(LeechDef *pDef, void *pUserData)
 {
 	Leech *pRet;

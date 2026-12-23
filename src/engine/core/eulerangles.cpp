@@ -1,12 +1,13 @@
+// Reconstructed source, not original Monolith source.
 // Matrix-to-Euler conversion, derived from Ken Shoemake's EulerAngles (1993).
+// Original file name unknown. Shogo Linux and debug builds have both functions.
 #include <math.h>
 #include "eulerangles.h"
 
 static int EulSafe[4] = { 0, 1, 2, 0 };
 static int EulNext[4] = { 1, 2, 0, 1 };
 
-// Both functions follow Shogo's Linux and debug builds. Nothing calls them, so Server.dll holds only the tables above and
-// the constant 0.016.
+// Server.dll retains the lookup tables and the 0.016 constant; the converters are unreferenced.
 void Eul_FromHMatrix(float matrix[4][4], int order, float angles[3])
 {
     unsigned int bits = order;

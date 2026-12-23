@@ -1,8 +1,9 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS surface effect declarations. Original header name unknown.
+// J and S mark names from Jupiter and Shogo.
 #ifndef ENGINE_EFFECTS_H
 #define ENGINE_EFFECTS_H
 
-// Engine declarations for effects.cpp.
 
 #include "bdefs.h"
 

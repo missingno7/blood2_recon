@@ -1,15 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\DSMStrm.cpp -- streaming buffer: ring buffer of m_nBufSize bytes, refilled through the
-// virtual ReadData once at least m_nMinReadSize bytes have been played; pads with silence when the
-// source ends and stops once a whole buffer of silence has been written.
-//
-// PROVENANCE
-//   original path : D:\proj\DSndMgr\DSMStrm.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : functions, statement order, asserts with their line numbers (debug build);
-//                   proven by the release softsnd.dll (scripts/build_drivers.py).
-//   ours          : names except those in assert expressions, comments.
-//   class         : DEBUG_BUILD_GUIDED
-// ---------------------------------------------------------------------------------------------
+// DirectSound streaming ring buffer. Refills after m_nMinReadSize bytes have played.
+// Pads the end with silence and stops after writing a full buffer of silence.
+// Original file D:\proj\DSndMgr\DSMStrm.cpp, named by debug SoftSnd.dll __FILE__.
+// OURS: names outside the debug assertion text.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #include <assert.h>
 #include "dsmstrm.h"

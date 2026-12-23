@@ -1,10 +1,7 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source. OURS private header for the software triangle-gradient units.
-// Class/method names and parameter types: Shogo Linux soft.ren symbols (CGradients::PrepareDeltaInput(const _SWPOINT*,
-// float&, float&, float&, float&), CGradients::SetupDeltas(float, float, const _SWPOINT*, float, float, float, float,
-// float*|long*, ...), CGradientsAffine/CGradientsPerspective::Init(const _SWPOINT*), SetupRoundingModifiers(long*, float,
-// float, float, float)). Field names and the _SWPOINT field names are OURS (binary-derived offsets, Hecker-style
-// gradient semantics). PrepareDeltaInput/SetupDeltas are never emitted in Blood II soft.ren: OURS inline in the class.
-// The third Shogo overload SetupDeltas(..., unsigned long*, long*, long*) has no Blood II caller here and is omitted.
+// Shared triangle gradients and software vertex layout.
+// Original file name unknown. Shogo Linux names the classes, methods, and parameter types.
+// OURS: header, field names, and placement of the inline helpers.
+// Reconstructed source, not original Monolith source.
 #ifndef SOFT_GRADIENTS_H
 #define SOFT_GRADIENTS_H
 #include "r_common.h"
@@ -13,11 +10,11 @@
 // fixed point. The depth is scaled from TLVertex z and the light index selects a palette ramp.
 struct _SWPOINT
 {
-    long x, y;          // +0x00, +0x04
-    float u, v;         // +0x08, +0x0c
-    float oneOverZ;     // +0x10
-    float z;            // +0x14 depth (0..65535)
-    long light;         // +0x18 light-table index (not read by the gradient units)
+    long x, y;
+    float u, v;
+    float oneOverZ;
+    float z;            // Depth from 0 to 65535.
+    long light;         // Index into the palette ramp.
 };
 
 class CGradients
@@ -56,9 +53,9 @@ public:
     ~CGradientsAffine();
     void Init(const _SWPOINT *pPoints);
 
-    long aU[3], aV[3], aZ[3];          // +0x04, +0x10, +0x1c (16.16)
-    long dUdX, dUdY;                   // +0x28
-    long dVdX, dVdY;                   // +0x30
+    long aU[3], aV[3], aZ[3];          // Texture gradient steps in 16.16 fixed point.
+    long dUdX, dUdY;
+    long dVdX, dVdY;
     long dZdX, dZdY;                   // +0x38 (depth)
 };
 
@@ -70,15 +67,15 @@ public:
     void Init(const _SWPOINT *pPoints);
     void SetupRoundingModifiers(long *pModifier, float dUOverZdX, float dUOverZdY, float UOverZ, float OneOverZ);
 
-    float aOneOverZ[3];                // +0x04
-    float aUOverZ[3];                  // +0x10
-    float aVOverZ[3];                  // +0x1c
+    float aOneOverZ[3];
+    float aUOverZ[3];
+    float aVOverZ[3];
     long aZ[3];                        // +0x28 (16.16 depth)
-    float dOneOverZdX, dOneOverZdY;    // +0x34
-    float dUOverZdX, dUOverZdY;        // +0x3c
-    float dVOverZdX, dVOverZdY;        // +0x44
+    float dOneOverZdX, dOneOverZdY;
+    float dUOverZdX, dUOverZdY;
+    float dVOverZdX, dVOverZdY;
     long dZdX, dZdY;                   // +0x4c (16.16 depth)
-    long dUdXModifier, dVdXModifier;   // +0x54
+    long dUdXModifier, dVdXModifier;
 };
 
 #endif

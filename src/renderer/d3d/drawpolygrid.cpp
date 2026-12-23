@@ -1,8 +1,7 @@
-// Poly grids (water, cloth): r_DrawPolyGrid builds a vertex per height sample from the grid's colour table, draws it
-// with the sprite texture and, if there is an environment map, a second time with coordinates from the height slopes.
-// Grids that cross a clip plane are clipped per triangle. Also compiled for soft.ren (no second pass, software
-// rasteriser). From the 2.1 and SDK 24.2a binaries; AVP2-Reconstructed was consulted for ideas only, no text kept.
-// File name: LithTech Jupiter and AVP2 have the poly grid code in drawpolygrid.cpp.
+// Draws height grids with a sprite texture and, in D3D, an optional environment map.
+// Original file drawpolygrid.cpp is supported by Shogo symbols and Jupiter and AVP2 file names.
+// Related source: AVP2-Reconstructed and Jupiter polygrid drawing.
+// Reconstructed source, not original Monolith source.
 
 #include "r_common.h"
 #include "d3d_texture_types.h"
@@ -30,11 +29,9 @@
 static DLink g_SolidPolyGrids, g_TranslucentPolyGrids;
 
 #ifndef SOFT_SDK242
-// d3d.ren 2.1 unit 0x2a180..0x2cd5f, in code and .data1 (0x10058e50..) order: header inline copies, PreFrame and
-// ProcessPolyGrid, the queue drawers, r_DrawPolyGrid (0x2a360 / 0x2a36c), its helpers
-// 0x2c850, 0x2c990, 0x2cad0, r_TransformPoints 0x2cbd0, Term and Init.
+// d3d.ren 2.1: r_DrawPolyGrid 0x2a360, r_TransformPoints 0x2cbd0.
 
-// The current frame of the grid's texture sprite (engine: SpriteTracker_t, engine/effects/sprite_lt1.h).
+// Current frame of the grid's texture sprite.
 struct SpriteEntry_t
 {
     SharedTexture *m_pTex;
@@ -48,42 +45,40 @@ struct SpriteTracker_t
     uint32 m_Flags;
 };
 
-// The renderer's declaration of the engine's PolyGrid_t (engine/objects/de_objects_lt1.h, same member names).
+// Renderer view of the engine's PolyGrid_t.
 struct PolyGrid_t : public DObject
 {
-    char *m_Data;                         // +0x128
-    WORD *m_Indices;                      // +0x12c
-    struct Sprite_t *m_pSprite;           // +0x130
-    SpriteTracker_t m_SpriteTracker;      // +0x134
-    SharedTexture *m_pEnvMap;             // +0x148
-    float m_xPan;                         // +0x14c
-    float m_yPan;                         // +0x150
-    float m_xScale;                       // +0x154
-    float m_yScale;                       // +0x158
-    uint32 m_nTris;                       // +0x15c
-    uint32 m_nIndices;                    // +0x160
-    DLink m_LeafLinks;                    // +0x164
-    uint32 m_Width;                       // +0x170
-    uint32 m_Height;                      // +0x174
-    PGColor m_ColorTable[256];            // +0x178, x y z a = red green blue alpha, 0-255
+    char *m_Data;
+    WORD *m_Indices;
+    struct Sprite_t *m_pSprite;
+    SpriteTracker_t m_SpriteTracker;
+    SharedTexture *m_pEnvMap;
+    float m_xPan;
+    float m_yPan;
+    float m_xScale;
+    float m_yScale;
+    uint32 m_nTris;
+    uint32 m_nIndices;
+    DLink m_LeafLinks;
+    uint32 m_Width;
+    uint32 m_Height;
+    PGColor m_ColorTable[256];            // Red, green, blue, and alpha are in the range 0-255.
 };
 typedef char PGIndexOffset[(offsetof(PolyGrid_t, m_Indices) == 0x12c) ? 1 : -1];
 typedef char PGIndexCountOffset[(offsetof(PolyGrid_t, m_nIndices) == 0x160) ? 1 : -1];
 typedef char PGColorTableOffset[(offsetof(PolyGrid_t, m_ColorTable) == 0x178) ? 1 : -1];
 typedef char PGVertexSize[(sizeof(TLVertex) == 0x20) ? 1 : -1];
 
-// SDK 0x10049708..0x1004972b, B2 .bss 0x10053718..0x1005373b. The names are Shogo's locals. They must stay static:
-// the compiler then knows the grid pointer cannot alias them, and lays them out in first-use order.
-static TLVertex *g_TriVertList;        // 0x10053730
-static uint32 g_TriVertListSize;      // 0x1005372c
-static WORD *g_TriIndexList;             // 0x10053738
-static uint32 g_TriIndexListSize;       // 0x10053734
-static float g_xPan, g_yPan;    // 0x10053718
-static float g_xScale, g_yScale;      // 0x10053720
-static float g_PolyGridAlpha;                    // 0x10053728
+// These names come from Shogo. Keep the variables static for the renderer to match.
+static TLVertex *g_TriVertList;
+static uint32 g_TriVertListSize;
+static WORD *g_TriIndexList;
+static uint32 g_TriIndexListSize;
+static float g_xPan, g_yPan;
+static float g_xScale, g_yScale;
+static float g_PolyGridAlpha;
 
-// The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
-// only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
+// OURS: placement of the shared sphere clip helper. d3d.ren 2.1 RVA 0x2a1c0.
 #ifdef RENDERER_SOFT
 // Soft calls the kept common/setupmodel and transform copies at 0x1b332 / 0x1b4a9.
 #include "r_object_transform.h"
@@ -104,13 +99,11 @@ int r_GetSphereClipMask(DVector *, float, DPlane *, DDWORD *);
 #endif
 #include "r_sprite_transform.h"
 #ifndef D3D_SDK242
-// The triangle classifier of the model shadow unit (0x8610): 0 inside, 1 outside, else crossing (*pOutFlags = the
-// planes still to clip). Name of the kept definition OURS.
+// Classifies a triangle as inside (0), outside (1), or crossing; pOutFlags gives planes still to clip. Name OURS.
 #include "d3d_model_shadow_geometry.h"
 
 #ifdef RENDERER_SOFT
-// LT1 software renderer, Shogo ELF signatures. The existing texture and
-// triangle helpers are shared with other software drawing passes.
+// Shared software texture and triangle routines, named by Shogo ELF.
 extern int r_GetTriClipStatus(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
 extern int d3d_SetTexture(SharedTexture *, int, int);
 extern void d3d_DisableTexture();
@@ -142,7 +135,7 @@ void r_DrawIndexedTris(TLVertex *verts, WORD *indices, int count)
     }
 }
 #else
-// The base texture site calls 0xae40. The environment-map bind expands at 0x2c68d..0x2c7e6.
+// Retail binds the base texture at 0xae40 and inlines the environment texture bind.
 #include "d3d_cached_texture.h"
 
 #endif
@@ -155,8 +148,7 @@ void r_DrawIndexedTris(TLVertex *verts, WORD *indices, int count)
 
 #include "r_triangle_clip.h"
 
-// Projection helpers named by the Shogo Mac r_DrawPolyGrid (0x12dec): r_ProjectPoints for crossing triangles,
-// r_ProjectPointsNoAssert (matrix at view +0x15c) for the indexed batch.
+// Shogo Mac names r_ProjectPoints for crossing triangles and r_ProjectPointsNoAssert for the indexed batch.
 #include "r_texcoord_policy.h"
 
 template<class V, class TC>
@@ -186,12 +178,10 @@ static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float
 static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, char value);
 static void r_SetPGEnvMapCoords(PolyGrid_t *pGrid);
 
-// d3d.ren 2.1 0x2a360. Sphere test against the view planes, texture bind, texture and object scales, grid transform,
-// then one pass per texture: fill the vertices, then either transform all with the full matrix or classify each
-// triangle against the touched planes (inside: index list drawn at the end; crossing: clip, project, draw as a fan).
-// bForceClip forces the clipped path. The index list grows without freeing the old one (a leak in the original).
+// d3d.ren 2.1 RVA 0x2a360. Draws inside triangles in an indexed batch and clips crossing triangles.
+// bForceClip forces per-triangle clipping.
 #ifndef D3D_SDK242
-// OURS: existing homogeneous temporary supplied explicitly; no additional storage.
+// OURS: supplies the homogeneous temporary explicitly.
 static inline float r_ProjectGridPoint(DMatrix *pMat, DVector *pSrc, DVector &temp)
 	{
 		float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
@@ -205,7 +195,7 @@ static inline float r_ProjectGridPoint(DMatrix *pMat, DVector *pSrc, DVector &te
 	}
 // OURS helper name.
 static inline int r_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
-// OURS: actual global indexed-grid projection stage.
+// OURS: projection helper for the indexed grid.
 static inline void r_ProjectGridPoints(TLVertex *pVert, uint32 i)
 {
     // As in the SDK projection template, count down before projecting.
@@ -318,7 +308,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
 #endif
 
 #ifdef RENDERER_SOFT
-    // 0x1b37d..0x1b464: raw pan, reciprocal texture scales, no second pass.
+// Software uses the raw pan and reciprocal texture scales in a single pass.
     g_xPan = pGrid->m_xPan;
     g_yPan = pGrid->m_yPan;
     g_xScale = (g_uMul / pGrid->m_xScale) * pGrid->m_Scale.x;
@@ -329,8 +319,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
 #else
     bEnvMap = 0;
 #ifdef D3D_SDK242
-    // Shogo Linux glx.ren r_DrawPolyGrid +0x271..+0x32b. First apply the reciprocal
-    // texture scales and object scales, then correct for the intervals between samples.
+// Applies texture and object scales first, then corrects for sample spacing, as in Shogo Linux.
     g_xPan = g_NormalTextureUScale * pGrid->m_xPan;
     g_yPan = g_NormalTextureVScale * pGrid->m_yPan;
     g_xScale = (1.0f / pGrid->m_xScale * g_NormalTextureUScale) * pGrid->m_Scale.x;
@@ -341,8 +330,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGrid, ViewParams_t *pParams, int bForceClip)
     pGrid->m_Flags |= FLAG_INTERNAL1;
     bClip = !!(clipFlags & ALL_CLIP_FLAGS);
 #else
-    // The stage-0 UV scale through a row pointer (the global is loaded before the grid terms, 0x2a4f7..); bClip here:
-    // computed right after the UV statics it reorders their .bss layout (native UO..alpha).
+// Keep the stage-0 scale pointer and bClip calculation in this order for the build to match.
     float *pUVScale = g_TMul[0];
     g_xPan = pUVScale[0] * pGrid->m_xPan;
     g_yPan = pUVScale[1] * pGrid->m_yPan;
@@ -397,7 +385,7 @@ DrawPass:
         pVerts = g_TriVertList;
         pVert = pVerts;
         fV = 0.0f;
-        y = pGrid->m_Height;    // read once for both data forms (0x2a776)
+        y = pGrid->m_Height;
         if(pGrid->m_Flags & FLAG_UNSIGNED)
         {
             uint8 *pDataRow, *pData;
@@ -450,11 +438,10 @@ DrawPass:
             r_SetPGEnvMapCoords(pGrid);
 #endif
 
-        // Soft 1b734 emits the no-clip branch first. The source order follows
-        // the Mac grid pass, with the full transform in the else branch.
+// The software branch order follows Shogo Mac so the unclipped path is emitted first.
         if(bForceClip || bClip)
         {
-            // Native grows the index list without freeing the previous one.
+// Original leak: growing the index list leaves the old allocation behind.
             if(pGrid->m_nIndices > g_TriIndexListSize)
             {
                 g_TriIndexList = (WORD *)dalloc(pGrid->m_nIndices * sizeof(WORD));
@@ -468,8 +455,7 @@ DrawPass:
 
             r_TransformPoints(pVerts, nVerts, &mGrid);
 
-            // Row counts kept in locals (computed before the row loop, 0x2ae9c): with them the grid pointer leaves its
-            // register for the whole pass loop, as native.
+// Keep the row counts outside the loop for this pass to match.
             nRowIndices = (pGrid->m_Width*3-3)*2;
             nRowTris = (pGrid->m_Width-1)*2;
             pRow = pGrid->m_Indices;
@@ -500,7 +486,7 @@ DrawPass:
                 pTri = pRow;
                 for(x=nRowTris; x; x--)
                 {
-    // OURS: live destination of the actual clipped triangle copy.
+// OURS: destination for the clipped triangle vertices.
     TLVertex *copy=clipVerts;
                     result = r_GetTriClipStatus(clipFlags, &triFlags,
                         &pVerts[pTri[0]], &pVerts[pTri[1]], &pVerts[pTri[2]]);
@@ -526,7 +512,7 @@ DrawPass:
                             uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; r_ProjectPoint2(pProj,&g_ViewParams); ++pProj; }
 #endif
 #ifdef RENDERER_SOFT
-                            // 0x1d1b8..0x1d32e: sum fan areas and reverse a clockwise polygon.
+// Sum the fan areas and reverse the polygon if clockwise.
                             float area = 0.0f;
                             int k;
                             for(k=0; k<nClip-2; ++k)
@@ -615,9 +601,8 @@ DrawPass:
 #endif
 }
 
-// B2 0x2c850 (unsigned data) / 0x2c990 (signed: colour index biased by 128): one grid vertex from its column x, row z
-// and height sample. -Qip static helpers: grid, vertex and sample in eax/edx/ecx, the column in st0 (the first float
-// argument), the row on the stack; that argument order is fixed by those slots. The specular word is not written.
+// d3d.ren 2.1: unsigned heights at 0x2c850, signed heights at 0x2c990.
+// The signed path biases the colour index by 128. Neither writes specular.
 static void r_SetupVertexPosU(PolyGrid_t *pGrid, TLVertex *pVert, float x, float z, uint8 value)
 {
     pVert->m_Vec.x = x;
@@ -657,9 +642,8 @@ static void r_SetupVertexPos(PolyGrid_t *pGrid, TLVertex *pVert, float x, float 
 }
 
 #ifndef RENDERER_SOFT
-// B2 0x2cad0: the environment-map UVs of the interior vertices from the (signed) height field: the sample plus its
-// left and upper neighbours give the two slope terms, normalised and biased into 0..1. Border vertices keep the base
-// UVs.
+// d3d.ren 2.1 RVA 0x2cad0. The left and upper height differences give the environment-map UVs.
+// Only interior vertices change.
 static void r_SetPGEnvMapCoords(PolyGrid_t *pGrid)
 {
     TLVertex *pVertRow, *pVert;
@@ -706,8 +690,7 @@ void r_DrawTranslucentPolyGrids()
     r_DrawPolyGridList(&g_TranslucentPolyGrids);
 }
 
-// OURS names for ObjectHandler row7; B2 init2cd40/23,term2cd00/53.
-// This source records lifetime/effects, not native individual zero-store order.
+// OURS: handler names. d3d.ren 2.1 Init 0x2cd40, Term 0x2cd00.
 void r_InitPolyGridDraw()
 {
     g_TriVertList = 0;

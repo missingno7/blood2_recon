@@ -1,32 +1,9 @@
-// FullIntersectLine.cpp -- segment intersection against the world BSP, the objects in the BSP's fast
-// nodes and the world models (ServerDE/ClientDE::IntersectSegment).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\Common\World\FullIntersectLine.cpp (Shogo 2.2 debug server.dll paths). Link
-//   position: Server.dll ftserv.cpp < FullIntersectLine.cpp (0xb77f..0xcc06) < game_serialize.cpp
-//   (0xcc07); Client.exe 0x240c0..0x2570f.
-// Seed: AVP2-Reconstructed src/world/fullintersectline.cpp (LT2.2 Talon; Jupiter descendant) --
-//   the optimization pragmas, the globals, the box / sphere tests and USE_THIS_OBJECT. Back-evolved
-//   to LT1: no world tree -- the BSP walk (IntersectLine / IntersectLineNode, intersect_line.cpp)
-//   calls back for every node it crosses and the objects of the node's FastNode are tested there;
-//   world models are collected into a DLink list and tested after the walk; C-style DObject /
-//   WorldModelInstance_t; pointer arguments; one profiling counter.
-// Code generation: frame-pointer code in both images (Client.exe too) = the seed's
-//   '#pragma optimize("", off) / optimize("as", on)'. The Client.exe copy is compiled with /O1 like
-//   the server (manifest per-TU cflags): /O2's intrinsic sqrt (/Oi is not switched off by the pragma)
-//   would replace the image's call to _sqrt in i_IntersectSegment; the TU's functions are not 16-byte
-//   aligned in Client.exe either.
-// Keep helper definition order for historical compiler output.
-// Names: Shogo Linux server.dll symbols (i_IntersectSegment(IntersectQuery*, IntersectInfo_t*,
-//   WorldBsp_t*, int), i_CheckNodeObjectsServer/Client(Node_t*), i_FindIntersectionsHPoly,
-//   i_FindIntersections, i_HandlePossibleIntersection, i_TestWorldModels(), i_FreeLinks(DLink*),
-//   i_BoundingBoxTest, i_QuickSphereTest, IntersectLine, IntersectLineNode, HasWorldModel, ToWorldModel
-//   and the data symbols g_ILineCallback, g_pPostWorldModelTests, g_WorldIntersectionPos/DistSqr,
-//   g_ObjectIntersection*, g_pObjectIntersection, g_bProcessNonSolid, g_pCurQuery, g_V, g_VTimesInvVV,
-//   g_VPTimesInvVV, g_LineLen, g_FindIntersectionsFn, g_hWorldPoly, g_IntersectTicks); the rest from
-//   the seed. OURS: IsServerObject, ILineCallback, IntersectRequest::m_Callback, the DObject view and
-//   comments. Local names: the seed's where it has them (InvVV, VP, testMag); 'counter', 'pBsp' and
-//   'worldHPoly' are reconstructed names; original local spellings remain unknown.
+// Segment intersection against the world BSP, objects, and world models.
+// Original file C:\proj\DE\Common\World\FullIntersectLine.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/world/fullintersectline.cpp and Shogo Linux symbols.
+// OURS: IsServerObject, ILineCallback, the callback field, and the DObject view.
+// Keep the helper definition order for both engine builds to match.
+// Reconstructed source, not original Monolith source.
 
 // For some reason we can't use certain optimizations in this module or
 // else the raycasting is all screwed up.  This module also can't use
@@ -103,8 +80,7 @@ static float g_VPTimesInvVV, g_LineLen;
 
 
 // Get the intersection point and see if it's inside the other dimensions.
-// LT1: one macro for the three axes -- the plane is always built on the x axis (the later
-// generations split it into DO_PLANE_TEST_X/_Y/_Z).
+// Use the x-axis plane for each test by permuting the vector components.
 #define DO_PLANE_TEST(planeCoord, coord0, coord1, coord2, normalDirection) \
     t = (planeCoord - pPoint1->coord0) / (pPoint2->coord0 - pPoint1->coord0);\
     testCoords[0] = pPoint1->coord1 + ((pPoint2->coord1 - pPoint1->coord1) * t);\
@@ -230,8 +206,7 @@ inline BOOL i_QuickSphereTest(DVector *pPoint1, DVector *pPoint2, DObject *pServ
 
 
 // Tries everything it can think of to reject this object intersection.
-// If it does intersect and is closer than the current best intersection
-// then it replaces the current one.  World models are tested later.
+// A nearer hit replaces the current best. World models are tested separately.
 inline void i_HandlePossibleIntersection(DVector *pPoint1, DVector *pPoint2, DObject *pServerObj)
 {
     DVector testPt;

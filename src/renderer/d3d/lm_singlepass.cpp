@@ -1,8 +1,7 @@
-// Single-pass world queue: r_QueueLMSinglePass groups polygons by texture, r_DrawLMPolies draws them (lit, fullbright
-// and panning-sky ones deferred to their own passes) and r_Set/UnsetSinglePassLMStates set the two texture stages.
-// d3d.ren 2.1 0x3da30, 0x3dfe0, 0x3e0a0, 0x3e190 (2.0 alike); SDK 24.2a 0x33aa0, 0x33b60, 0x33c90, its dispatcher
-// (0x32e00) is in d3d_worldpoly_singlepass.cpp. Helper names are OURS.
-// Shogo Mac build: lm_singlepass.cpp (by code order).
+// Queues and draws polygons with both base texture and lightmap in one pass.
+// Original file lm_singlepass.cpp is supported by Shogo Mac function order. Helper names are OURS.
+// Retail entries 0x3da30, 0x3dfe0, 0x3e0a0, 0x3e190. SDK entries 0x33aa0, 0x33b60, 0x33c90.
+// Reconstructed source, not original Monolith source.
 #include "r_common.h"
 #include "d3d_lightmap_vertex.h"
 #include "d3d_panning_sky.h"
@@ -70,9 +69,8 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
 #ifndef D3D_SDK242
 #include "d3d_cached_texture.h"
 
-// OURS: native compares the panning list's address with -1 after the SURF_PANNINGSKY test, so the
-// destination list is selected first (-1 meaning "draw now"). Each loop takes the list address in its
-// initialiser, ahead of the loop's entry test.
+// OURS: select the destination list first. A value of -1 means draw immediately.
+// Keep the list address in the initializer for the loop to match.
 inline PolyQ_t **r_SelectDeferList(PolyQ_t *p, PolyQ_t **ppPanning)
 {
     if (p->m_pPoly->m_pSurface->m_Flags & SURF_PANNINGSKY) return ppPanning;
@@ -181,8 +179,7 @@ void r_DrawLMPolies()
 
 void r_QueueLMSinglePass(WorldPoly_t *poly)
 {
-    // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
-    // neither allocation is checked.
+// Queues the polygon like r_QueueGouraudPoly (0x22a20). Neither allocation is checked.
     SharedTexture *texture=poly->m_pSurface->m_pTexture;
     TextureQ_t *q=texture->m_pQueues[0];
     if (!q)
@@ -204,7 +201,7 @@ void r_QueueLMSinglePass(WorldPoly_t *poly)
 void r_SetSinglePassLMStates()
 {
 #ifdef D3D_SDK242
-    // Measured SDK-only calls at 33b63..33b92; B2 moved these to device setup.
+// The SDK sets these texture stage states here. Retail sets them during device setup.
     g_pD3DDevice->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
     g_pD3DDevice->SetTextureStageState(1,D3DTSS_TEXCOORDINDEX,1);
 #endif

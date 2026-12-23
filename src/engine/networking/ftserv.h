@@ -1,8 +1,9 @@
 // Defines the file transfer server routines.  Basically, you create
 // a file transfer server for each client you want to send files to.
 //
-// RECONSTRUCTED: the Jupiter ftserv.h with the LT1 types. Shogo Linux names FTServ_t, FTInitStruct_t and every routine.
-// Jupiter turned the defines into enums in January 2001.
+// Reconstructed source, not original Monolith source.
+// Adapted from Jupiter ftserv.h; the original header name is inferred.
+// Shogo Linux names FTServ_t, FTInitStruct_t and the routines.
 
 #ifndef __FTSERV_H__
 #define __FTSERV_H__

@@ -1,6 +1,6 @@
-// animtracker.cpp -- LT1 animation tracker (names: Shogo trk_*; layout ancestry: AVP2 animtracker).
-// Reconstructed source, not original Monolith. A tracker blends from the previous key frame to the
-// current one; switching animations blends over g_CV_ModelTransitionMS.
+// Blends model key frames and transitions between animations over g_CV_ModelTransitionMS.
+// Original file animtracker.cpp, supported by Shogo trk_* symbols and the AVP2-Reconstructed source of that name.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "animtracker.h"
 #include "bdefs.h"
@@ -21,15 +21,15 @@ typedef struct AnimKeyFrame_t
 typedef struct ModelAnim_t
 {
     char        *m_pName;
-    DDWORD      m_AnimLength;       // +0x04 (FillPacketFromInfo) ms
-    DVector     m_vDims;            // +0x08
-    void        *m_pDNodes;         // +0x14
+    DDWORD      m_AnimLength;       // Animation length in milliseconds.
+    DVector     m_vDims;
+    void        *m_pDNodes;
     DVector     m_MinBounds, m_MaxBounds;
-    float       m_Radius;           // +0x30
-    struct AnimKeyFrame_t *m_KeyFrames; // +0x34
-    DDWORD      m_nKeyFrames;       // +0x38
-    void        *m_pNodes;          // +0x3c
-    char        m_RootNode[0x34];   // +0x40
+    float       m_Radius;
+    struct AnimKeyFrame_t *m_KeyFrames;
+    DDWORD      m_nKeyFrames;
+    void        *m_pNodes;
+    char        m_RootNode[0x34];
 } ModelAnim;
 typedef struct Model_t
 {
@@ -37,29 +37,29 @@ typedef struct Model_t
     char        *m_pFilename;       // +0x0c (sm_EndCachingFiles) (ours; Jupiter GetFilename())
     DDWORD      m_GeometryMemory, m_AnimationMemory;
     DVector     m_MinBounds, m_MaxBounds;
-    float       m_Radius;           // +0x30 (ModelGetRadius)
+    float       m_Radius;
     Nexus       m_Nexus;            // +0x34 [ClientShell.cpp clienthack_InheritModel: the leech list] (A m_Nexus)
     DDWORD      m_FileID;           // +0x40 (se_LoadModel) (A)
     DDWORD      m_Flags;            // +0x44 (sm_StartCachingFiles, sm_EndCachingFiles) MODELFLAG_ (A)
-    char        m_RootNode[0x38];   // +0x48
+    char        m_RootNode[0x38];
     void        **m_FlatNodeList;   // +0x80; model nodes
-    DDWORD      m_nNodes;           // +0x84
-    void        *m_DNodeList;       // +0x88
+    DDWORD      m_nNodes;
+    void        *m_DNodeList;
     DDWORD      m_nDNodes, m_nNodeDWords;
-    DDWORD      m_nVerts;           // +0x94
+    DDWORD      m_nVerts;
     void        *m_pVerts;          // +0x98; ModelVert_t
     DDWORD      m_nBaseVerts, m_nTris;
     void        *m_pTris;           // +0xa4; ModelTri
     void        *m_pTriUVs;
     float       *m_pSkinCoords;
-    DDWORD      m_nLODs;            // +0xb0
+    DDWORD      m_nLODs;
     float       m_LODStartDistance, m_LODIncrement, m_LODMaxDistance, m_MipmapDistanceAdd;
     WORD        *m_pLODVertStarts;
     DMatrix     *m_pTransforms;
-    DDWORD      m_nTransforms;      // +0xcc
-    char        *m_CommandString;  // +0xd0
-    void        *m_StringList;      // +0xd4
-    float       m_DrawIndexedDistance; // +0xd8
+    DDWORD      m_nTransforms;
+    char        *m_CommandString;
+    void        *m_StringList;
+    float       m_DrawIndexedDistance;
     DDWORD      *m_pStripLengths;
     DDWORD      m_nStrips;
     WORD        *m_pStripIndices;
@@ -77,15 +77,15 @@ typedef struct AnimTracker_t
     Model       *m_pModel;          // +0x14 (sm_EndCachingFiles, FillPacketFromInfo) (Linux GetCurAnim)
     DDWORD      m_CurKey;           // +0x18 (trk_ScanToKeyFrame)
     D_WORD      m_Flags;            // +0x1c (FillPacketFromInfo, se_InitModel: or byte; game_serialize.cpp: 2 bytes; shellnet SwitchModelAnim: and word) AT_ (A)
-    D_WORD      m_InterpolationMS;  // +0x1e; 0xffff when not transitioning
-    ModelAnim   *m_pPrevAnim;       // +0x20
-    struct AnimKeyFrame_t *m_pPrevFrame;     // +0x24
-    DDWORD      m_PrevTime;         // +0x28
-    DDWORD      m_iPrevFrame;       // +0x2c
+    D_WORD      m_InterpolationMS;  // 0xffff when no transition is running.
+    ModelAnim   *m_pPrevAnim;
+    struct AnimKeyFrame_t *m_pPrevFrame;
+    DDWORD      m_PrevTime;
+    DDWORD      m_iPrevFrame;
     ModelAnim   *m_pCurAnim;        // +0x30 (FillPacketFromInfo)
-    struct AnimKeyFrame_t *m_pCurFrame;      // +0x34
-    DDWORD      m_CurTime;          // +0x38 (FillPacketFromInfo) ms into the animation
-    DDWORD      m_iCurFrame;        // +0x3c
+    struct AnimKeyFrame_t *m_pCurFrame;
+    DDWORD      m_CurTime;          // Milliseconds into the animation.
+    DDWORD      m_iCurFrame;
     float       m_Percent;          // +0x40; sizeof 0x44
 } AnimTracker;
 typedef char AnimTracker_size_44[(sizeof(AnimTracker)==0x44)?1:-1];
@@ -166,8 +166,7 @@ DBOOL trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
     if (iAnim >= pTracker->m_pModel->m_nAnims)
         return FALSE;
 
-    // Copies the current frame reference (animation, frame, time, frame index; 16 bytes)
-    // over the previous one (AVP2: m_TimeRef.m_Prev = m_TimeRef.m_Cur).
+// Copies the current frame reference over the previous one.
     memcpy(&pTracker->m_pPrevAnim, &pTracker->m_pCurAnim, 0x10);
     pTracker->m_Percent = 0.0f;
 

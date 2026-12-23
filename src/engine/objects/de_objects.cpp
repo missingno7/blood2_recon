@@ -1,7 +1,7 @@
-// de_objects.cpp -- LT1 object BSP membership and PolyGrid leaf links.
-// LT1 ownership is a hypothesis supported by the contiguous Shogo object symbol family and the
-// later AVP2-Reconstructed src/world/de_nodes.cpp and src/world/de_objects.cpp descendants.
-// The unit-local views below are OURS; their offsets are read from the Client.exe / Server.dll code.
+// Links BSP objects and polygrids into the leaves they touch.
+// Original file name uncertain. Shogo symbols group these object routines together.
+// Related source: AVP2-Reconstructed src/world/de_nodes.cpp and de_objects.cpp.
+// OURS: local layout views. Reconstructed source, not original Monolith source.
 
 #include <string.h>
 #include <stdio.h>
@@ -18,9 +18,7 @@ struct LeafList_t;
 #include "dsys.h"          // Win32 engine interface, via the platform selector.
 #include "bdefs.h"
 #include "servermgr_lt1.h"
-// The unit includes the inline quaternion helpers: Client.exe inlines quat_ConvertToMatrix into
-// obj_SetupWorldModelTransform (0x1ce10), and Server.dll keeps this unit's out-of-line copy at
-// 0x8532 inside its span (sharing the 1.0f constant 0x42334 with the MatVMul_InPlace_H copy 0x8884).
+// Client.exe inlines the quaternion conversion at 0x1ce10. Server.dll keeps a copy at 0x8532.
 #include "quat_lt1.h"
 
 struct FastNode_t
@@ -29,7 +27,7 @@ struct FastNode_t
     struct Node_t   *m_pNode;           // +0x0c
     struct FastNode_t *m_Sides[2];      // +0x10
 };
-// Released client record definitions are required by the protected PolyGrid view.
+// The PolyGrid view uses the released client declarations.
 #include "client_de.h"
 #include "de_objects_lt1.h"
 #include "matrix_ops.h"
@@ -225,8 +223,7 @@ void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoint
 }
 
 
-// Puts the grid into the leaves its transformed bounding box touches (AVP2 de_nodes.cpp
-// w_AddPolyGridToLeaves; the half height 127 is in the native code; Server 0x811b).
+// Links the grid into leaves touched by its transformed bounds, using a half-height of 127. Server.dll 0x811b.
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 {
 	DVector pts[8];
@@ -277,9 +274,8 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 }
 
 
-// Returns the FastNode_t the object was put in, or 0 (Server 0x82f6, Client 0x1cdc3). The return type is
-// void * because naming FastNode_t in the shared servermgr_lt1.h changes the code of other units
-// (owner approved 2026-10-13); Shogo's symbols do not record the return type.
+// Returns the containing FastNode_t or null. Server.dll 0x82f6, Client.exe 0x1cdc3.
+// The return type stays void* because sharing FastNode_t here changes other units. Original type unknown.
 void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
 {
 	FastNode_t *pNode;
@@ -388,9 +384,7 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	MatMul(&pWorldModel->m_BackTransform, &mTemp, &mForward);
 }
 
-// Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.
-// DebugOut (Client.exe 0x1dba0, Server.dll 0x890b), after AVP2-Reconstructed de_objects.cpp; both images
-// format with vsprintf, not _vsnprintf. Which unit of Blood II owns it is uncertain.
+// DebugOut. Client.exe 0x1dba0, Server.dll 0x890b. Original owning file unknown.
 
 void DebugOut(char *pMsg, ...)
 {

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: COPYRIGHT : LithTech Inc., 1996-2000
-// OURS: ordinary reconstruction of native LT1 console command callbacks.
-// Ancestry: assets/external/gh_avp2_recon/src/client/consolecommands.cpp; native Blood II
-// bytes, data and call lifetimes establish target differences. Original target filename/TU
-// attribution remains uncertain.
+// Reconstructed source, not original Monolith source.
+// Client console commands. Original file name unknown.
+// Based on AVP2-Reconstructed src/client/consolecommands.cpp.
 #define __CLIENTSHELL_METHODS__ // This TU calls InitConsole and SendCommandToServer.
 #include <new.h>
 #include <stdio.h>
@@ -21,7 +20,7 @@
 
 
 #include "dsys.h"
-// OURS: partial view of InputMgr_t, only what these commands call.
+// OURS: InputMgr_t view for the console commands.
 #include "file_ref.h"
 #include "client_filemgr.h"
 #include "file_codes.h"
@@ -50,11 +49,9 @@ extern DRESULT cm_StartRenderFromGlobals(CClientMgr *);
 extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 ConsoleState g_ClientConsoleState;
-// The console commands' client manager (AVP2 g_pCommandClientMgr; set by ClientMgr.cpp). Client .bss 0x90044,
-// directly after this unit's g_ClientConsoleState (0x8fff8 + 0x4c) and before de_file's data.
+// The client manager for console commands. AVP2 calls it g_pCommandClientMgr.
 CClientMgr *g_pClientMgr2 = NULL;
 
-// The command table (30 entries, with RCom an alias of RenderCommand) is defined elsewhere.
 extern LTSaveFn g_SaveFns[2];
 extern DECommandStruct g_LTCommandStructs[30];
 #define NUM_SAVEFNS 2
@@ -64,14 +61,12 @@ void _AddSoftSkyTexture(CClientMgr *,int,char *,char *);
 void con_DoWorldCommand(char *pWorldName, char *pRecordFilename);
 
 
-// Command-table entry 0 ("BlastServer", Client 0x86600) points at the shared empty function 0x4480 (also the render
-// callback slot 12, render.cpp). Every sibling consolecommands.cpp (AVP2, Jupiter, NOLF2) defines con_BlastServer
-// first with an #ifdef _DEBUG body, so the release body is empty. LT1 is not static: render.cpp takes its address.
+// Client.exe 0x4480. The debug command is empty in retail; the renderer
+// also takes its address.
 void con_BlastServer(int argc, char *argv[])
 {
 }
 
-// Seed function: con_ModelAdd from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ModelAdd(int argc, char *argv[])
 {
 	if(argc >= 3)
@@ -86,7 +81,6 @@ void con_ModelAdd(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_ModelDirAdd from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ModelDirAdd(int argc, char *argv[])
 {
 	if(argc >= 3)
@@ -101,7 +95,6 @@ void con_ModelDirAdd(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_World from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_World(int argc, char *argv[])
 {
 	if(argc >= 1)
@@ -114,7 +107,7 @@ void con_World(int argc, char *argv[])
 	}
 }
 
-// Target-native body for c_DoWorldCommand (RVA 0x17030); AVP2's later world-not-found branch is not present here.
+// Client.exe 0x17030.
 void con_DoWorldCommand(char *pWorldName, char *pRecordFilename)
 {
     CClientShell *pShell = NULL;
@@ -158,7 +151,6 @@ void con_DoWorldCommand(char *pWorldName, char *pRecordFilename)
     }
 }
 
-// Seed function: con_TimeDemo from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_TimeDemo(int argc, char *argv[])
 {
 	char str[256];
@@ -187,7 +179,6 @@ void con_TimeDemo(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_EnableDevice from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_EnableDevice(int argc, char *argv[])
 {
 	if( argc >= 1 )
@@ -197,7 +188,6 @@ void con_EnableDevice(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_Bind from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_Bind( int argc, char *argv[] )
 {
 	int i;
@@ -217,7 +207,6 @@ void con_Bind( int argc, char *argv[] )
 	}
 }
 
-// Seed function: con_RangeBind from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RangeBind( int argc, char *argv[] )
 {
 	int i, nActions;
@@ -239,8 +228,6 @@ void con_RangeBind( int argc, char *argv[] )
 	}
 }
 
-// Body is ours.
-// AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
 // Client.exe 0x17490 (command table entry "Scale").
 void con_Scale(int argc, char **argv)
 {
@@ -255,7 +242,6 @@ void con_Scale(int argc, char **argv)
     }
 }
 
-// Seed function: con_RangeScale from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RangeScale( int argc, char *argv[] )
 {
 	if( argc >= 5 )
@@ -267,14 +253,14 @@ void con_RangeScale( int argc, char *argv[] )
 	}
 }
 
-// Target command-table handler at RVA 0x17590. InputMgr_t slot +0x58 is parent-owned shared ABI work.
+// Client.exe 0x17590.
 void con_ShowDeviceObjects(int argc, char *argv[])
 {
     if(argc >= 1 && !INPUTEX->ShowDeviceObjects(argv[0]))
         con_Printf(CONRGB(255,255,255), 1, "Error finding device: %s", argv[0]);
 }
 
-// Target command-table handler at RVA 0x175d0. InputMgr_t slot +0x5c is parent-owned shared ABI work.
+// Client.exe 0x175d0.
 void con_ShowInputDevices(int argc, char *argv[])
 {
     (void)argc; (void)argv;
@@ -282,7 +268,6 @@ void con_ShowInputDevices(int argc, char *argv[])
         con_Printf(CONRGB(255,255,255), 1, "Error unable to display input devices");
 }
 
-// Seed function: con_AddAction from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_AddAction(int argc, char *argv[])
 {
 	if(argc >= 2)
@@ -291,7 +276,6 @@ void con_AddAction(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_SSFile from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_SSFile( int argc, char *argv[] )
 {
 	if(argc >= 1)
@@ -300,7 +284,6 @@ void con_SSFile( int argc, char *argv[] )
 	}
 }
 
-// Seed function: con_UpdateServer from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_UpdateServer(int argc, char *argv[])
 {
 	// This is a command because you never really want to save this variable in the config file.
@@ -310,20 +293,17 @@ void con_UpdateServer(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_RenderCommand from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RenderCommand(int argc, char *argv[])
 {
 	if(r_GetRenderStruct())
 		r_GetRenderStruct()->RenderCommand(argc, argv);
 }
 
-// Seed function: con_RestartConsole from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RestartConsole(int argc, char *argv[])
 {
 	g_pClientMgr2->InitConsole();
 }
 
-// Seed function: con_RestartRender from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RestartRender(int argc, char *argv[])
 {
 	char str[245];
@@ -344,7 +324,6 @@ void con_RestartRender(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_ResizeScreen from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ResizeScreen(int argc, char *argv[])
 {
 	uint32 oldScreenWidth, oldScreenHeight;
@@ -375,7 +354,6 @@ void con_ResizeScreen(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_ServerCommand from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ServerCommand(int argc, char *argv[])
 {
 	char tempStr[300], fullCommand[500];
@@ -398,19 +376,16 @@ void con_ServerCommand(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_Quit from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_Quit(int argc, char *argv[])
 {
 	dsi_OnClientShutdown( NULL );
 }
 
-// Seed function: con_ListInputDevices from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ListInputDevices(int argc, char *argv[])
 {
 	INPUTMGR->ListDevices(INPUTMGR);
 }
 
-// Seed function: con_EnvMap from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_EnvMap(int argc, char *argv[])
 {
 	FileRef ref;
@@ -427,8 +402,7 @@ void con_EnvMap(int argc, char *argv[])
 	}
 }
 
-// Command-table handler "RebindTextures" at RVA 0x17960 (19 bytes: test g_pClientMgr2, call 0xfe90).
-// Seed: AVP2-Reconstructed src/client/consolecommands.cpp con_RebindTextures (g_pCommandClientMgr there).
+// Client.exe 0x17960 (command table entry "RebindTextures").
 extern void cm_RebindTextures(CClientMgr *);	// ClientMgr.cpp 0xfe90
 void con_RebindTextures(int argc, char *argv[])
 {
@@ -438,7 +412,7 @@ void con_RebindTextures(int argc, char *argv[])
 	}
 }
 
-// Target command-table handler at RVA 0x17980. Callee name/body evidence is in ClientMgr.cpp and Shogo Mac symbols.
+// Client.exe 0x17980. The callee name comes from Shogo Mac symbols.
 extern void cm_SetMasterPalette(CClientMgr *, char *);
 void con_MasterPalette(int argc, char *argv[])
 {
@@ -451,8 +425,7 @@ void con_MasterPalette(int argc, char *argv[])
     }
 }
 
-// Target command-table handler at RVA 0x179b0. Renderer callback variable name is an explicit scratch hypothesis;
-// absolute target slot 0x4911b0 is proven, but its canonical symbol name is not.
+// Client.exe 0x179b0. The renderer callback's original name is unknown.
 
 void con_SoftSky(int argc, char *argv[])
 {
@@ -473,7 +446,7 @@ void con_SoftSky(int argc, char *argv[])
         r_GetRenderStruct()->SetSoftSky((SharedTexture **)pClientMgr->m_SoftSkyTextures);
 }
 
-// Target helper at RVA 0x17a70; native name is supported by the Shogo Mac sibling symbol.
+// Client.exe 0x17a70. The name comes from Shogo Mac symbols.
 void _AddSoftSkyTexture(CClientMgr *pClientMgr, int nIndex, char *pTexture, char *pSuffix)
 {
     char filename[256];
@@ -487,20 +460,18 @@ void _AddSoftSkyTexture(CClientMgr *pClientMgr, int nIndex, char *pTexture, char
         dsi_PrintToConsole("Unable to find sky texture '%s'", filename);
 }
 
-// Seed function: con_HeapCompact from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_HeapCompact(int argc, char *argv[])
 {
 	dm_HeapCompact();
 }
 
-// Target-native body for SaveModelAdd (RVA 0x17b00). The native string set contains only these two lines.
+// Client.exe 0x17b00.
 void SaveModelAdd(FILE *fp)
 {
     fprintf(fp, "ModelAdd %f %f %f\n", g_ConsoleModelAdd.x, g_ConsoleModelAdd.y, g_ConsoleModelAdd.z);
     fprintf(fp, "ModelDirAdd %f %f %f\n", g_ConsoleModelDirAdd.x, g_ConsoleModelDirAdd.y, g_ConsoleModelDirAdd.z);
 }
 
-// Seed function: con_ListCommands from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ListCommands(int argc, char *argv[])
 {
 	int i;
@@ -511,7 +482,6 @@ void con_ListCommands(int argc, char *argv[])
 	}
 }
 
-// Seed function: con_Set from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_Set(int argc, char *argv[])
 {
 	DECommandVar *pCurVar;
@@ -529,8 +499,7 @@ void con_Set(int argc, char *argv[])
 	}
 }
 
-// Target-native c_InitConsoleCommands (RVA 0x17c00): 30 entries, 2 save functions, three callback slots.
-// OURS allocator-hook name; native callback17bf0 frees throughdfree.
+// Client.exe 0x17c00. The allocator hook name is OURS (Client.exe 0x17bf0).
 void c_ConsoleFree(void *p) { dfree(p); }
 
 void c_InitConsoleCommands()
@@ -555,13 +524,11 @@ void c_InitConsoleCommands()
 
 }
 
-// Seed function: c_TermConsoleCommands from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void c_TermConsoleCommands()
 {
 	cc_TermState(&g_ClientConsoleState);
 }
 
-// Seed function: c_CommandHandler from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void c_CommandHandler(char *pCommand)
 {
 	cc_HandleCommand(&g_ClientConsoleState, pCommand);
@@ -569,7 +536,6 @@ void c_CommandHandler(char *pCommand)
 
 LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
 
-// Native 30-entry registration table; aliases retained, separate-owner handlers remain dependencies.
 DECommandStruct g_LTCommandStructs[30] = {
     {"BlastServer",con_BlastServer,0},
     {"ListInputDevices",con_ListInputDevices,0},

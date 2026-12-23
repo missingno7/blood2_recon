@@ -1,24 +1,14 @@
-// de_world_lt1.h -- LithTech 1.0 world structures (main world, world BSP, nodes, leaves, polies,
-// surfaces, light / fog tables) as Blood II 2.1 loads them.
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// OURS: this header and de_bsp_lt1.h (file names, layout of the declarations, comments).
-// The BSP data is separate from the main world and loader as in AVP2 de_world.h and de_mainworld.h.
-// Names: Shogo Linux server.dll symbols (MainWorld_t, WorldBsp_t, WorldData_t, Node_t, FastNode_t,
-//   LightTable_t, FogTable_t, LoadWorldRequest_t, WorldModelInstance_t, NODE_IN/NODE_OUT,
-//   FASTNODE_IN/FASTNODE_OUT); member names follow the released AppHeaders / Jupiter / AVP2-
-//   Reconstructed where a member has a descendant there (m_Polies, m_Leafs, m_RootNode, m_Sides,
-//   m_TextureNames, O/P/Q, m_PBlockTable ...), otherwise they are ours.
-// Layouts:  from the Blood II 2.1 Server.dll code of de_mainworld.cpp (w_LoadWorldBsp's reads
-//   and allocations, w_DestroyWorldBsp's frees, the memory-use sum: sizeof(WorldBsp_t) = 0x168,
-//   sizeof(Node_t) = 0x34, sizeof(Surface_t) = 0x5c, sizeof(Leaf_t) = 0x30, sizeof(MainWorld_t) = 0xcc);
-//   cross-checked with the Shogo 2.2 debug server.dll and the d_ren LT1 renderer notes.
+// Main world data, light and fog grids, and surface effects.
+// Original file name unknown. OURS: split between this header and the BSP declarations.
+// Related layouts: AVP2-Reconstructed include/de_mainworld.h and de_world.h. Names also follow Shogo.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __DE_WORLD_LT1_H__
 #define __DE_WORLD_LT1_H__
 
 #include <stddef.h>
 
-// Compile-time layout checks (VC5 has no static_assert; same macros as servermgr_lt1.h).
+// Compile-time layout checks.
 #ifndef LT1_CHECKOFFSET
 #define LT1_CHECKOFFSET(type, member, off)     typedef char LT1_check_##type##_##member[(offsetof(type, member) == (off)) ? 1 : -1];
 #define LT1_CHECKSIZE(type, size)     typedef char LT1_checksize_##type[(sizeof(type) == (size)) ? 1 : -1];
@@ -31,11 +21,11 @@
 // Fog table (0x24 bytes at MainWorld_t +0x08).
 typedef struct FogTable_t
 {
-    DBYTE           *m_pData;           // +0x00
-    DDWORD          m_DataSize;         // +0x04
-    int             m_Dims[3];          // +0x08
-    int             m_XSizeTimesYSize;  // +0x14
-    DVector         m_Min;              // +0x18
+    DBYTE           *m_pData;
+    DDWORD          m_DataSize;
+    int             m_Dims[3];
+    int             m_XSizeTimesYSize;
+    DVector         m_Min;
 } FogTable;
 
 // Light table sample (b, g, r, pad).
@@ -47,52 +37,52 @@ typedef struct DRGBColor
 // Light grid (0x48 bytes at MainWorld_t +0x2c).
 typedef struct LightTable_t
 {
-    DRGBColor       *m_pData;           // +0x00
-    DDWORD          m_nData;            // +0x04
-    int             m_Dims[3];          // +0x08
-    int             m_DimsMinus1[3];    // +0x14
-    int             m_XSizeTimesYSize;  // +0x20
-    DVector         m_BlockSize;        // +0x24
-    DVector         m_InvBlockSize;     // +0x30
-    DVector         m_LookupStart;      // +0x3c
+    DRGBColor       *m_pData;
+    DDWORD          m_nData;
+    int             m_Dims[3];
+    int             m_DimsMinus1[3];
+    int             m_XSizeTimesYSize;
+    DVector         m_BlockSize;
+    DVector         m_InvBlockSize;
+    DVector         m_LookupStart;
 } LightTable;
 
 // A surface effect registered by the client shell (released SurfaceEffectDesc's functions + name).
 typedef struct SurfaceEffectReg_t
 {
-    void*           (*InitEffect)(SurfaceData *pSurfaceData, int argc, char **argv);   // +0x00
-    int             (*UpdateEffect)(SurfaceData *pSurfaceData, void *pData);           // +0x04
-    void            (*TermEffect)(void *pData);                                        // +0x08
-    struct SurfaceEffectReg_t *m_pNext;                                                // +0x0c
-    char            m_Name[1];                                                         // +0x10
+    void*           (*InitEffect)(SurfaceData *pSurfaceData, int argc, char **argv);
+    int             (*UpdateEffect)(SurfaceData *pSurfaceData, void *pData);
+    void            (*TermEffect)(void *pData);
+    struct SurfaceEffectReg_t *m_pNext;
+    char            m_Name[1];
 } SurfaceEffectReg;
 
 // An effect running on a surface (0x14 bytes).
 typedef struct SurfaceEffectInst_t
 {
-    WorldBsp        *m_pBsp;            // +0x00
-    Surface_t       *m_pSurface;        // +0x04
+    WorldBsp        *m_pBsp;
+    Surface_t       *m_pSurface;
     void            *m_pData;           // +0x08 what InitEffect returned
-    SurfaceEffectReg *m_pEffect;        // +0x0c
-    struct SurfaceEffectInst_t *m_pNext;    // +0x10
+    SurfaceEffectReg *m_pEffect;
+    struct SurfaceEffectInst_t *m_pNext;
 } SurfaceEffectInst;
 
 // The loaded world (0xcc bytes).
 typedef struct MainWorld_t
 {
-    struct SurfaceEffectInst_t *m_pSurfaceEffects;   // +0x00
-    WorldBsp        *m_pWorldBsp;       // +0x04
-    FogTable        m_FogTable;         // +0x08
-    LightTable      m_LightTable;       // +0x2c
-    DVector         m_ExtentsMin;       // +0x74 world box - 200
-    DVector         m_ExtentsMax;       // +0x80 world box + 200
-    DVector         m_ExtentsDiffInv;   // +0x8c 1 / (max - min)
-    BOOL            m_bLoaded;          // +0x98 (DoStartWorld)
+    struct SurfaceEffectInst_t *m_pSurfaceEffects;
+    WorldBsp        *m_pWorldBsp;
+    FogTable        m_FogTable;
+    LightTable      m_LightTable;
+    DVector         m_ExtentsMin;       // World minimum minus 200 units.
+    DVector         m_ExtentsMax;       // World maximum plus 200 units.
+    DVector         m_ExtentsDiffInv;   // Reciprocal of the expanded box size on each axis.
+    BOOL            m_bLoaded;
     DStream         *m_pWorldStream;    // +0x9c the open world file (DoStartWorld / DoEndWorld)
-    WorldData       **m_WorldModels;    // +0xa0
-    DDWORD          m_nWorldModels;     // +0xa4
-    DList           m_WorldModelList;   // +0xa8
-    char            *m_pInfoString;     // +0xb8
+    WorldData       **m_WorldModels;
+    DDWORD          m_nWorldModels;
+    DList           m_WorldModelList;
+    char            *m_pInfoString;
     DLink           m_ShellLink;        // +0xbc CClientShell::m_Worlds (ClientShell.cpp)
     void            *m_hRenderContext;  // +0xc8 (ClientShell.cpp BindWorlds / UnbindWorlds)
 } MainWorld;

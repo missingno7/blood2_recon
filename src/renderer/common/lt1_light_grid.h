@@ -1,6 +1,4 @@
-// BINARY_GUIDED shared renderer/port ABI. OURS type names, preserved from
-// the existing sampler and both sprite contexts. Engine MainWorld embeds
-// this 0x48-byte table at +0x2c. No sampling edge policy is defined here.
+// OURS: renderer light-grid names. The 0x48-byte table starts at MainWorld +0x2c.
 #ifndef LT1_LIGHT_GRID_H
 #define LT1_LIGHT_GRID_H
 #include "r_common.h"
@@ -18,6 +16,6 @@ typedef char OursPortRGBSize[(sizeof(DRGBColor)==4)?1:-1];
 typedef char OursPortLightTableSize[(sizeof(LightTable_t)==0x48)?1:-1];
 typedef char OursPortLightInvBlock[(offsetof(LightTable_t,m_InvBlockSize)==0x30)?1:-1];
 typedef char OursPortLightStart[(offsetof(LightTable_t,m_LookupStart)==0x3c)?1:-1];
-// Recovered cdecl contract; output alpha is caller-owned and untouched.
+// The sampler writes colour channels only. The caller owns alpha.
 void w_GetLightVal(LightTable_t *, DVector *, DRGBColor *);
 #endif

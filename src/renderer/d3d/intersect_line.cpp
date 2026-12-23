@@ -1,15 +1,14 @@
-// Reconstructed ordinary source for B2 d3d.ren 0xc390 and SDK 24.2a 0xdde0.
-// Shogo Mac IntersectLine (0x55340), Jupiter runtime/world/src/intersect_line.cpp.
-// Node_t/DVector/DPlane layouts come from the
-// verified engine header; visitor is an ordinary void(Node_t*) callback.
+// Renderer BSP segment intersection. Retail 0xc390, SDK 24.2a 0xdde0.
+// Original file name unknown. Shogo Mac names IntersectLine (0x55340).
+// Related source: Jupiter runtime/world/src/intersect_line.cpp. Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "lt1_segment_query.h"
 
-// B2 0xc380 / SDK 24.2a 0xddd0: the hit plane's empty constructor, kept out of line in this unit (mov eax, ecx; ret).
+// The empty hit-plane constructor stays out of line. Retail 0xc380, SDK 0xddd0.
 OursModelPlaneHit::OursModelPlaneHit()
 {
 }
-// OURS state names; native stack record is 32 bytes, 400 entries.
+// OURS: state names. The stack holds 400 entries of 32 bytes each.
 struct SegmentWalkFrame
 {
     Node_t *deferredSide;

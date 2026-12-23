@@ -1,4 +1,4 @@
-// OURS: reconstructed declarations.
+// OURS: client view of the music driver interface. Original file name unknown.
 #ifndef ENGINE_CLIENT_MUSIC_MGR_H
 #define ENGINE_CLIENT_MUSIC_MGR_H
 

@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (Jupiter/Tools/shared/engine/dhashtable.cpp). See docs/licensing.md.
-// dhashtable.cpp -- hash table mapping keys to void pointers.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS (Jupiter: runtime/shared/src/dhashtable.cpp; in Blood II 2.1 the
-//   code lies between de_mainworld.cpp and DPlayDriver2.cpp, consistent with alphabetical link order).
-// Seed: Jupiter Tools/shared/engine/dhashtable.cpp (gh_jupiter; later generation)
-//   -- taken nearly verbatim; the Blood II 2.1 code (Server.dll 0x893d..0x8e5b) shows the same
-//   algorithm. Back-evolved: LT1 types (DLink, DDWORD), the element bank is the released StdLith
-//   ObjectBank<HashElement>(32, 64) (object_bank.h), dalloc/dfree from struct_bank.h.
-// Ours: comment layout; everything that the seed did not name is noted inline.
+// Reconstructed source, not original Monolith source.
+// Hash table mapping keys to pointers.
+// Later source and link order suggest dhashtable.cpp (Server.dll 0x893d-0x8e5b).
 
 #include "bdefs.h"
 #include "dlink.h"
@@ -210,8 +204,8 @@ static int hs_CompareKey_Filename(void *pData1, void *pData2, DDWORD dataLen)
 
 
 
-// Back-evolved: LT1 loop form (early returns). The Jupiter for(;;)/continue/break form compiles to a
-// rotated loop that Blood II 2.1 does not have (0x8e0b).
+// Keep the early returns. The loop in Jupiter compiles differently
+// from Server.dll 0x8e0b.
 static DLink* hs_SeekToNext(MapEntry_t *pMapEntry, DLink *pCur)
 {
 	while(1)

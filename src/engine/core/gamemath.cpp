@@ -1,7 +1,7 @@
-// LT1 GameMath, reconstructed subset. File name follows Jupiter runtime/shared/src.
-// Shogo Linux server.dll __4Math, _._4Math, g_Math, g_OctantLookup (8 bytes).
-// Server.dll 0xe261 registers the empty destructor and calls the constructor
-// at 0xe28b before gr_SetupTransformation. OURS comments and LT1 type mapping.
+// Reconstructed source, not original Monolith source.
+// Octant lookup and Math initialization.
+// The file name follows Jupiter runtime/shared/src/gamemath.cpp.
+// Shogo Linux names the Math methods and globals. Blood II types are OURS.
 #include "bdefs.h"
 #include "gamemath.h"
 
@@ -25,7 +25,7 @@ Math::~Math()
 {
 }
 
-// Reconstructed from Shogo Linux and Jupiter gamemath.cpp. Nothing calls it, so it is in neither image; only its constants are.
+// Shogo Linux and Jupiter have this routine. Only its constants link into Blood II.
 float Math::ATan2(float x, float y)
 {
     float answer;

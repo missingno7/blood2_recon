@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (libs/rezmgr/rezhash.cpp). See docs/licensing.md.
-// Reconstructed for Blood II from the later Jupiter source. This is not the original file.
-// Original file: C:\proj\Rezmgr\REZHASH.CPP (Shogo 2.2 debug server.dll assertion paths / layout).
-// Seed: Jupiter libs/rezmgr/rezhash.cpp (later generation).
-// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: CRezItmHashByName::HashFunc ASSERT form (no NULL return); CRezItmHashByID::Next inline (header).
-// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.
+// REZ lookup tables by name, ID, type, and directory.
+// Original file C:\proj\Rezmgr\REZHASH.CPP, named in Shogo debug assertions.
+// Reconstructed source, not original Monolith source.
 
 
 #include "assert.h"

@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// OURS: server world entry points. Original file name unknown.
 #ifndef ENGINE_SERVER_WORLD_H
 #define ENGINE_SERVER_WORLD_H
 
-// Engine declarations for ServerMgr.cpp.
 
 #include "basedefs_de.h"
 

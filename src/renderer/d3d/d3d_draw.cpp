@@ -1,10 +1,7 @@
-// The draw unit: the world-poly routing set-up of a draw pass (g_LightmapFn and the others), flat polygons, the
-// light-add (screen flash) polygon, Clear, start/end of a world draw, the transform states, d3d_RenderScene (light
-// scale tables, cloud map, object processing, world, statistics) and the queue pools.
-// d3d.ren 2.1 0x16700..0x1a432; SDK 24.2a 0x18f70, 0x190f0, 0x191c0. Function and global names are those of Shogo's GL
-// port of the unit where it has them, otherwise ours. The matrix conversion takes a by-value inline helper as
-// AVP2-Reconstructed does, because the image reads the whole source before writing. Flat polygons leave unused vertex
-// fields unwritten.
+// Sets up and draws world passes, manages polygon queues, and draws the screen flash.
+// Original file name unknown. Based in part on AVP2-Reconstructed sys/d3d/d3d_draw.cpp.
+// Shogo's GL renderer supplies function and global names where available. Other names are OURS.
+// Retail d3d.ren 0x16700-0x1a432. Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_panning_sky.h"
 #include "d3d_polygon_queue.h"
@@ -31,13 +28,12 @@
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free
 
-// (ours: the device is re-read for every call, as in the binary; the d3d_init.cpp macros)
+// OURS: the draw calls reload the current device as in the original.
 #include "d3d_render_states.h"
 #include "d3d_world_draw_mode.h"
 #include "de_codes.h"		// CLEARSCREEN_
 
-// A D3D colour as the draw code builds it (bit fields; ours).
-// OURS: packed-word view of the existing 4-byte bit-field color (RGBColor-style union).
+// OURS: packed-word view of the four-byte bit-field colour.
 union TLColor
 {
     struct { uint32 b:8, g:8, r:8, a:8; };
@@ -47,33 +43,33 @@ union TLColor
 #include "../../engine/rendering/palette_lt1.h"
 
 // Console variables (common_stuff's table; names: glx.ren)
-extern int		g_CV_LightAddPoly;			// 0x1004e120
+extern int		g_CV_LightAddPoly;
 
 // Frame statistics (names: glx.ren)
-extern int		g_nTextureUploads;			// 0x10052930
-extern int		g_nLitPolies;				// 0x10052ac8
-extern int		g_nSkyPolies;				// 0x100529ec
-extern int		g_nHardwareTriangles;		// 0x100529e8
+extern int		g_nTextureUploads;
+extern int		g_nLitPolies;
+extern int		g_nSkyPolies;
+extern int		g_nHardwareTriangles;
 
-// ICL allocates these globals from the bottom up, starting with g_SideAccept at 0x52cd0.
+// Keep the declaration order of these globals for the renderer to match.
 DVector		g_PrevLightScale(5.0f, 5.0f, 5.0f);	// 0x1005305c the light scale the tables were built for
 TLVertex *g_VertexQ;
-int			g_VertexQCount;					// 0x10053054
+int			g_VertexQCount;
 int g_VertexQSize;
 
-StructBank	g_SkyClipperBank;				// 0x10053034
-DECLARE_STRUCTBANK(g_PolyQBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
-StructBank	g_TextureQBank;					// 0x10052ffc
-TextureQ_t		*g_LMQHead;						// 0x10052ff8
-TextureQ_t	*g_GouraudQHead;				// 0x10052ff4
-PolyQ_t		*g_FlatQHead;					// 0x10052ff0
-uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
+StructBank	g_SkyClipperBank;
+DECLARE_STRUCTBANK(g_PolyQBank) // OURS: queue bank declaration. Shogo Linux names g_PolyQBank.
+StructBank	g_TextureQBank;
+TextureQ_t		*g_LMQHead;
+TextureQ_t	*g_GouraudQHead;
+PolyQ_t		*g_FlatQHead;
+uint8		g_LightScaleMaps[3][256];		// Global light scale as three byte lookup tables for red, green, and blue.
 
-int			g_bGouraudFullbrites;			// 0x10052cec
-PolyFn		g_PanningSkyFn;					// 0x10052ce8
-PolyFn		g_LightmapFn;					// 0x10052ce4
-PolyFn		g_FlatFn;						// 0x10052ce0
-PolyFn		g_GouraudFn;					// 0x10052cdc
+int			g_bGouraudFullbrites;
+PolyFn		g_PanningSkyFn;
+PolyFn		g_LightmapFn;
+PolyFn		g_FlatFn;
+PolyFn		g_GouraudFn;
 int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 static int			g_SideAccept[2];				// 0x10052cd0 which poly sides the BSP walk accepts
 
@@ -106,12 +102,10 @@ void	r_QueueLMSinglePass(WorldPoly_t *pPoly);		// 0x1003dfe0
 
 #include "lt1_project_vertex.h"
 
-// The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
-// with all six clippers here (g_nClipTests is incremented six times in 0x17dc0); the SDK calls its external clippers.
+// Retail expands the six shared clippers here. The SDK calls them out of line.
 #include "r_full_setup.h"
 
-// Draw-state helpers (d3d.ren 2.1 0x16700..0x169d2 and 0x190d0; SDK 24.2a 0x17cf0..0x17f8f, 0x18a00, 0x18b10): texture
-// unbind, 2D texture blend states, translucent object states, the TLVertex queue growth and the poly-list release.
+// Draw-state and queue helpers. Retail d3d.ren 0x16700-0x169d2 and 0x190d0.
 void d3d_DisableTexture()
 {
 	if(g_CurTex[g_NormalTextureStage])
@@ -171,11 +165,8 @@ int r_SizeVertexQ(int nVertices)
 	return 1;
 }
 
-// r_QueueFlatPoly (0x169e0) and r_CalcFillInfo (d3d.ren 2.1 0x16a40): the ShowFillInfo mode sums the screen area of
-// each polygon's fan (twice for lightmapped ones) into g_TriAreaDrawn, then queues it flat. Queue allocation is not
-// checked.
-// B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
-// through its -Qip register entry (0x17d65 -> 0x169e4).
+// ShowFillInfo sums fan area, doubling it for lightmapped polygons, and queues each polygon flat.
+// r_QueueFlatPoly 0x169e0, r_CalcFillInfo 0x16a40. Neither checks queue allocation.
 void r_QueueFlatPoly(WorldPoly_t *poly)
 {
  PolyQ_t *entry=(PolyQ_t *)sb_Allocate(&g_PolyQBank);
@@ -191,7 +182,7 @@ float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC);
 
 void r_CalcFillInfo(WorldPoly_t *pPoly)
 {
-    TLVertex localVertices[30];               // target passes 30 to its local array helper.
+    TLVertex localVertices[30];
     int nVertices = pPoly->m_nVertices;
     TLVertex *pVertices = localVertices, *pOut;
     SPolyVertex *pSource;
@@ -200,7 +191,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
 
     pSource = pPoly->m_Vertices;
     pOut = localVertices;
-    // WORD counters (B2 masks them to 16 bits); the doubled area accumulates in a float local (spilled as qword).
+// The vertex counts wrap at 16 bits.
     for(n = (WORD)nVertices; n > 0; --n)
     {
         VEC_COPY(pOut->m_Vec, *pSource->m_pPoint);
@@ -213,7 +204,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
         doubledArea = 0.0f;
         for(i = 0; i < nVertices-2; ++i)
             doubledArea += r_CalcDoubleArea(pVertices, &pVertices[i+1], &pVertices[i+2]);
-        // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
+// Keep the early skip for the retail doubling path to match.
         if(!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
             goto Halve;
         doubledArea += doubledArea;
@@ -224,8 +215,7 @@ Halve:
     }
 }
 
-// OURS name: twice the signed screen area of a fan triangle (B2 0x17d8c, a global function: its in-unit caller uses
-// the -Qip register entry, 0x17d80 is the stack-to-register stub).
+// OURS: name for twice the signed screen area of a fan triangle. d3d.ren 2.1 RVA 0x17d80.
 float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 {
     return pA->m_Vec.x*pB->m_Vec.y - pB->m_Vec.x*pA->m_Vec.y +
@@ -234,8 +224,7 @@ float r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 }
 
 #else
-// The target's call at 0x17d16 passes (fan origin, next, next+1) in EAX/EDX/ECX.
-// It returns the signed doubled 2D area; winding is preserved.
+// Twice the signed 2D triangle area, with the original winding.
 static double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 {
     return (double)pA->m_Vec.x * (double)pB->m_Vec.y - (double)pB->m_Vec.x * (double)pA->m_Vec.y +
@@ -245,7 +234,7 @@ static double r_CalcDoubleArea(TLVertex *pA, TLVertex *pB, TLVertex *pC)
 
 void r_CalcFillInfo(WorldPoly_t *pPoly)
 {
-    TLVertex localVertices[30];               // target passes 30 to its local array helper.
+    TLVertex localVertices[30];
     TLVertex *pVertices = localVertices;
     TLVertex *pClipOut = g_pClipVerts;
     TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
@@ -262,12 +251,12 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
             MatVMul_InPlace(&g_ViewParams.m_mView, &pVertices[i].m_Vec);
         }
 
-        if((g_ClipMask & 1) && !ClipNear((TLVertex *)&unusedNear,pVertices,nVertices,pClipOut)) return;
-        if((g_ClipMask & 4) && !ClipLeft((TLVertex *)&unusedLeft,pVertices,nVertices,pClipOut)) return;
-        if((g_ClipMask & 8) && !ClipTop((TLVertex *)&unusedTop,pVertices,nVertices,pClipOut)) return;
-        if((g_ClipMask & 0x10) && !ClipRight((TLVertex *)&unusedRight,pVertices,nVertices,pClipOut)) return;
-        if((g_ClipMask & 0x20) && !ClipBottom((TLVertex *)&unusedBottom,pVertices,nVertices,pClipOut)) return;
-        if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((TLVertex *)&unusedNear,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((TLVertex *)&unusedLeft,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_TOP_INDEX)) && !ClipTop((TLVertex *)&unusedTop,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((TLVertex *)&unusedRight,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((TLVertex *)&unusedBottom,pVertices,nVertices,pClipOut)) return;
+        if((g_ClipMask & (1 << CPLANE_FAR_INDEX)) && !ClipFar((TLVertex *)&unusedFar,pVertices,nVertices,pClipOut)) return;
 
         for(i=0; i<nVertices; ++i)
             r_ProjectPoint2(pVertices+i, &g_ViewParams);
@@ -291,8 +280,7 @@ void r_CalcFillInfo(WorldPoly_t *pPoly)
 }
 #endif
 
-// Transform/clip/project and draw a flat vertex fan (inlined; its address-taken parameters are the frame
-// homes the clip writes back to).
+// Transforms, clips, and projects a flat fan. Clipping updates the vertex pointer and count.
 inline void r_FinalDrawPoly(TLVertex *pVerts, int nVerts)
 {
     if(r_FullSetupPoly3(&pVerts, &nVerts, &g_ViewParams, 0))
@@ -412,7 +400,7 @@ static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, loc
 }
 #endif
 
-// SIBLING_SYMBOL: Shogo Mac r_DrawFlatPolies calls r_DrawFlatPolyList.
+// Shogo Mac names r_DrawFlatPolies and r_DrawFlatPolyList.
 static void r_DrawFlatPolyList(PolyQ_t *pList)
 	{
 	PolyQ_t *pCur, *pNext;
@@ -873,9 +861,8 @@ void r_DrawInit()
 }
 
 #ifdef D3D_SDK242
-// OURS name and provisional TU with the scene caller. SDK r_InitFrame passes the camera
-// position and ignores the result. The target at 0x364f0 returns 1 unconditionally.
-// Other callbacks share its bytes. The original source identity is uncertain.
+// OURS: name and placement. SDK 0x364f0 returns 1 and ignores the camera position.
+// Original function identity unknown.
 int r_FramePosition(DVector *position)
 {
     return 1;

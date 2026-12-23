@@ -1,7 +1,7 @@
-// The six TLVertex frustum clippers (Jupiter polyclip.h body, LT1 plane tests) and the flag dispatcher d3d_ClipPolygon.
-// Retail inlines them into the draw code; the SDK builds call the plain or template forms. A unit with its own TLVertex
-// defines D3D_CLIPPER_UNIT_TLVERTEX; D3D_CLIPPER_OUT_OF_LINE and D3D_CLIPPOLYGON_OUT_OF_LINE emit the ordinary
-// functions. The header name and macros are OURS.
+// Six frustum clippers for TLVertex and the plane-mask dispatcher.
+// Original file name unknown. Related source: Jupiter polyclip.h.
+// OURS: header and macros to provide the inline and out-of-line forms.
+// Reconstructed source, not original Monolith source.
 #ifndef __D3D_CLIPPER_H__
 #define __D3D_CLIPPER_H__
 
@@ -10,7 +10,7 @@
 class TLVertex;
 
 
-// Retail DoClip follows Johnson Engine Tools/shared/engine/3d_ops.h with LT1 plane math. SDK builds also use plain ClipNear through ClipFar.
+// Retail DoClip follows the Johnson Engine (Sudden Attack) Tools/shared/engine/3d_ops.h with Blood II plane tests. SDK also uses plain clippers.
 #if defined(D3D_CLIPPER_OUT_OF_LINE)
     #define D3D_CLIPPER_BODIES
     #define D3D_CLIPPER_FN
@@ -128,8 +128,7 @@ public:
 	}
 };
 
-// Shogo Mac drawsky.cpp reloads the stored depth for the side coordinate
-// at 0x50b8 (left), 0x51b8 (top), 0x52a8 (right) and 0x53a0 (bottom).
+// Shogo Mac drawsky.cpp rereads stored depth for the side-plane intersections.
 class LeftClip
 {
 public:
@@ -272,14 +271,8 @@ int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut);
 #ifndef D3D_CLIPPER_OUT_OF_LINE
 
 #ifdef D3D_SDK242
-// Clip a polygon against the view-frustum planes selected by a flag mask (d3d.ren 2.1 0x9290 out of line). The order of
-// the planes and the flag bits (1 near, 4 left, 8 top, 0x10 right, 0x20 bottom, 2 far) and the shape (a scratch output
-// cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
-// those of the Talon dispatcher (AVP2-Reconstructed FUN_100264ad, SIBLING_SOURCE_GUIDED: LT2.2 adds a D3D-clipping
-// early-out that LT1 does not have). Names are ours.
-// SDK template shape inferred from Johnson Engine Tools/shared/engine/3d_ops.h r_ClipPoly.
-// Keep the SDK ClipNear..ClipFar symbols. ICL 2.4 instantiates them after the caller
-// of the inline dispatcher. The vertex accessor also determines the first clip call's stack slots.
+// Clip planes in order: near (1), left (4), top (8), right (0x10), bottom (0x20), far (2).
+// OURS: names. The SDK template follows r_ClipPoly in the same Johnson Engine header. Keep the plane symbols and vertex accessor to match.
 #ifdef D3D_CLIPPER_SDK_TEMPLATES
 template<class T>
 #else
@@ -303,17 +296,17 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !ClipNear((T*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !ClipNear((T*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((T*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !ClipLeft((T*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((T*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !ClipTop((T*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((T*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !ClipRight((T*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((T*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !ClipBottom((T*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((T*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !ClipFar((T*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
 	*ppVerts = pVerts;
@@ -325,14 +318,10 @@ inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 #endif
 
 #else
-// Clip a polygon against the view-frustum planes selected by a flag mask (d3d.ren 2.1 0x9290 out of line). The order of
-// the planes and the flag bits (1 near, 4 left, 8 top, 0x10 right, 0x20 bottom, 2 far) and the shape (a scratch output
-// cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
-// those of the Talon dispatcher (AVP2-Reconstructed FUN_100264ad, SIBLING_SOURCE_GUIDED: LT2.2 adds a D3D-clipping
-// early-out that LT1 does not have). Names are ours.
+// Same plane mask and order as the SDK dispatcher. Retail d3d.ren out-of-line copy at 0x9290.
+// OURS: names. Related dispatcher in AVP2-Reconstructed.
 #ifdef R_CLIPPOLY_TEMPLATE
-// r_ClipPoly<TLVertex>, Shogo Mac 0x3d3c and 0x17534. The software renderer's sky, polygon set-up and model units
-// instantiate it. It takes its output buffer from the vertex class before it copies the inputs.
+// Shogo Mac r_ClipPoly<TLVertex> (0x3d3c, 0x17534) gets its output buffer before copying the input.
 #include "r_texcoord_policy.h"
 template<class T>
 inline int r_ClipPoly(uint32 flags, T **ppVerts, int *pnVerts)
@@ -352,17 +341,17 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	int nVerts = *pnVerts;
 	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
 
-	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_NEAR_INDEX)) && !DoClip(nearZ, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_LEFT_INDEX)) && !DoClip(left, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_TOP_INDEX)) && !DoClip(top, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_RIGHT_INDEX)) && !DoClip(right, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_BOTTOM_INDEX)) && !DoClip(bottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+	if((flags & (1 << CPLANE_FAR_INDEX)) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 
 	*ppVerts = pVerts;

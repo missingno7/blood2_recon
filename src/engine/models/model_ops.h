@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// OURS: engine model operations. Original file name unknown.
 #ifndef ENGINE_MODEL_OPS_H
 #define ENGINE_MODEL_OPS_H
 
-// Engine declarations for model_ops.cpp.
 
 #include "bdefs.h"
 

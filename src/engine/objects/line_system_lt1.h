@@ -1,4 +1,4 @@
-// OURS: reconstructed LT1 declaration.
+// OURS: line system layout. Original file name unknown.
 #ifndef ENGINE_LINE_SYSTEM_LT1_H
 #define ENGINE_LINE_SYSTEM_LT1_H
 
@@ -8,8 +8,7 @@
 
 struct LineSystem_t;
 
-// LineSystem_t follows Shogo naming; LSLine_t tag spelling is OURS after the
-// descendant LSLine. Point/prev/next fields and 0x44-byte size are native-measured.
+// Shogo names LineSystem_t. OURS: LSLine_t follows the later LSLine name.
 struct LSLinePoint
 {
     DVector m_Pos;
@@ -27,7 +26,7 @@ typedef struct LineSystem_t
 {
     DObject m_Object;
     StructBank *m_pLineBank;
-    BOOL m_bChanged;       // OURS label; native stores DWORD 1 at +0x12c.
+    BOOL m_bChanged;       // OURS: field name. The original initializes it to 1.
     LSLine m_LineHead;
     DVector m_MinPos, m_MaxPos, m_SystemCenter;
     float m_SystemRadius;

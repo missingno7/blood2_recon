@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/bindmgr.cpp). See docs/licensing.md.
-// bindmgr.cpp -- engine module (DLL) binding, Windows.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\win\bindmgr.cpp (source path recorded in the Shogo 2.2 debug server.dll;
-//   Blood II 2.1 Server.dll functions attributed by layout between functions of that file).
-// Seed: LithTech Jupiter runtime/kernel/src/sys/win/bindmgr.cpp (later generation; provenance
-//   unclear) -- function names and statement structure; back-evolved to the LT1 form shown by the
-//   Blood II 2.1 code (plain LoadLibrary/FreeLibrary/GetProcAddress, malloc/free, no temp files).
-// Targets (Blood II 2.1 Server.dll): bm_BindModule 0x13ab, bm_UnbindModule 0x13da,
-//   bm_SetInstanceHandle 0x13f6 (name also recovered from its own error string),
-//   bm_GetFunctionPointer 0x144c. Identical bodies back to Blood II 1.0 / SDK 24.2a.
-//   Client.exe also links bm_GetInstanceHandle (0x1590, proposed by the Jupiter legacy seed pass).
+// Reconstructed source, not original Monolith source.
+// Windows module loading and symbol lookup.
+// Shogo 2.2 debug records C:\proj\DE\win\bindmgr.cpp.
+// Server.dll: bind 0x13ab, unbind 0x13da, set instance 0x13f6, lookup 0x144c.
 
 #include "bdefs.h"
 #include "bindmgr.h"
@@ -70,9 +62,7 @@ DRESULT bm_SetInstanceHandle(__HBINDMODULE *hModule)
 }
 
 
-// Client.exe only (0x1590; not linked in Server.dll). The LT1 code reports the error under the name
-// bm_SetInstanceHandle (copy-paste in the original, kept by AVP2/Talon; Jupiter's runtime and tools copies
-// print bm_GetInstanceHandle).
+// Client.exe 0x1590. The original error message says bm_SetInstanceHandle.
 DRESULT bm_GetInstanceHandle(__HBINDMODULE *hModule, void **pHandle)
 {
 	WinBind *pBind;

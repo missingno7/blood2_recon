@@ -1,5 +1,5 @@
-// The debug bounding box of a model (d3d.ren 0x26080..0x28440): the box of its animation drawn as twelve lines, clipped
-// with the shared line clipper (d3d_line_clipper.h). The vertical edges are expanded inline, the others call the helper.
+// Draws model debug bounds, shadows, and textured passes.
+// Original file name unknown. Shogo Mac names drawmodel.cpp for r_DoModelDrawing.
 #include "r_slots.h"
 #include "d3d_device.h"
 #include "r_model.h"
@@ -7,7 +7,7 @@
 #include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
-// The SDK locator name of the same clipper.
+// SDK name of the shared line clipper.
 #ifdef D3D_SDK242
 #define ours_ClipLineSegment ours_ModelDebugClipSegment
 #endif
@@ -27,8 +27,7 @@ typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams_t, m_fProjXSca
 
 #include "d3d_disable_texture.h"
 
-// OURS: B2 0x28370. Transforms two points to camera space, clips and projects them and draws one line. The
-// compiler also keeps it out of line.
+// OURS: line helper. d3d.ren 2.1 RVA 0x28370.
 static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVector &b, uint32 color)
 {
     TLVertex vertices[2];
@@ -52,7 +51,7 @@ static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVec
     }
 }
 
-// OURS: the same with the projection written out.
+// OURS: line helper with projection written out.
 static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVector &b, uint32 color)
 {
     TLVertex vertices[2];
@@ -148,16 +147,14 @@ void r_DrawModelBox()
     }
 }
 
-// Model shadows (B2 0x28440) and the render states of the model passes (0x29190). Names are those of Shogo glx.ren
-// and Mac. Both are in one unit so that r_DrawModelShadows keeps its register entry. r_DoModelDrawing is in
-// drawmodel.cpp in the Shogo Mac build (assertion file name).
+// Shogo names the shadow and model pass functions. Retail d3d.ren 0x28440 and 0x29190.
+// Keep them in one unit for the shadow entry to match.
 
 typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams_t) == 0x3cc) ? 1 : -1];
 
-extern float g_DistToModel;                   // B2 +0x1005240c
-extern float g_ModelBoundingRadius;                // B2 +0x10052404
+extern float g_DistToModel;
+extern float g_ModelBoundingRadius;
 
-// In d3d_model_core.cpp and d3d_model_pose.cpp.
 extern void model_CreateTransforms2(Model *pModel, ModelAnim *animA,
                                 ModelAnim *animB, uint32 frameA,
                                 uint32 frameB, float blend,
@@ -167,7 +164,7 @@ extern void r_SetupShadowMatrix(DMatrix *pMat, DPlane *pPlane, DVector *pPoint, 
 extern void r_SetupShadowVertexLists(void);
 extern void r_DrawModelTrisSolidUnclipped(uint32 alphaDiffuse);
 
-// OURS: MatMul of matrix_ops.h with the operands of m[3][2]*m[2][3] swapped, which the retail code requires.
+// OURS: operand order in this MatMul form is needed for the retail build to match.
 static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
 {
     pDest->m[0][0] = pMat1->m[0][0] * pMat2->m[0][0] + pMat1->m[0][1] * pMat2->m[1][0] + pMat1->m[0][2] * pMat2->m[2][0] + pMat1->m[0][3] * pMat2->m[3][0];
@@ -196,7 +193,7 @@ static inline void ours_AuxMatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2
 // B2 0x28440. Casts the shadows of the current model onto the surfaces below it.
 void r_DrawModelShadows(DMatrix *objectTransform)
 {
-    // The order of these locals is that of the frame of the original (SDK and retail differ).
+    // Keep the local declaration order for both versions to match.
 #ifdef D3D_SDK242
     DVector pointVectorsStorage[8];
     DVector projectedCenter;
@@ -226,8 +223,7 @@ void r_DrawModelShadows(DMatrix *objectTransform)
     if (!shadowCount || !shadowsEnabled) return;
 #endif
 
-    // The shadow fades out with distance (at most 110 of 255, none from 1000 units). The last test cannot be true
-    // after the cap; the code has it.
+    // Shadow alpha is capped at 110 and fades to zero by 1000 units. The last alpha test is unreachable.
     {
         float clampedDistance = DMIN(g_DistToModel, 1000.0f);
         float opacity = (1000.0f - clampedDistance) * 0.001f * 255.0f;
@@ -246,8 +242,7 @@ void r_DrawModelShadows(DMatrix *objectTransform)
                 &g_ModelShadowLights[i]) &&
             pointRecordsStorage[acceptedCount].m_Normal.y > 0.7f)
         {
-            // The indices differ on purpose as in the binary: the light is i, the accepted slot acceptedCount. When a light was
-            // skipped, pointVectorsStorage[i] is read before it was written.
+            // Original bug: after a skipped light, the input can be an unwritten slot.
             {
                 pointVectorsStorage[acceptedCount].x = -g_ModelShadowLights[i].x;
                 pointVectorsStorage[acceptedCount].x = 200.0f * pointVectorsStorage[i].x;
@@ -269,7 +264,7 @@ void r_DrawModelShadows(DMatrix *objectTransform)
         g_LodNum = (g_LodNum > (int)g_pModel->m_nLODs ? (int)g_pModel->m_nLODs : g_LodNum);
 
     savedClipMask = g_ClipMask;
-    g_ClipMask = 0x3f;
+    g_ClipMask = ALL_CLIP_FLAGS;
 
     // Shadows are drawn without texture.
     {
@@ -349,12 +344,11 @@ void r_DrawModelShadows(DMatrix *objectTransform)
 
 // ---- The model passes. ----
 
-extern uint32 g_bEnvMap;                             // B2 +0x10052408; measured CoolFog selector
+extern uint32 g_bEnvMap;
 
-extern uint32 g_CV_TextureModels;                        // B2 +0x1004e158; nonzero test
-uint32 g_OldModelFillMode;                              // B2 +0x100536d0; backend GetRenderState output
+extern uint32 g_CV_TextureModels;
+uint32 g_OldModelFillMode;
 
-// In drawmodel.cpp.
 extern void r_DrawTheModelTris(int bDecal, int bEnvMap, int unused);
 
 #include "d3d_cached_texture.h"
@@ -404,8 +398,7 @@ static inline void r_UnsetModelTextureInfo()
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_OldModelFillMode);
 }
 
-// B2 0x29190, Shogo r_DoModelDrawing: draws the model's triangles with its textures, then the shadows and the debug
-// box, according to the hook's flags.
+// Shogo names r_DoModelDrawing. d3d.ren 2.1 RVA 0x29190. The hook flags select texture, shadow, and box passes.
 void r_DoModelDrawing(DMatrix *objectTransform)
 {
     int fullbritePass;

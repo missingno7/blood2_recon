@@ -1,18 +1,8 @@
-// LocalDriver.cpp -- the local (same process) network driver: the client's and the server's
-// CLocalDriver talk to each other directly, without a transport.
-// Blood II 2.1 Server.dll 0x13048..0x1375f (the whole TU), Client.exe 0x35570..0x35dcb.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\NewNet\LocalDriver.cpp (Shogo 2.2 debug server.dll path).
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/kernel/net/localdriver.cpp +
-//   include/localdriver.h (LT2.2 Talon, byte-matched by that project; the same file is built without
-//   optimization there too) back-evolved to LT1; Jupiter's localdriver.cpp is a later rewrite.
-// Names: Shogo's symbols (CPacketHolder, CLocalDriver and its methods, CreateLocalDriver, g_bForceRemote) and the assertions of
-//   its debug server.dll, which quote this file (m_PacketHead, m_nBytesAlloced, m_AllocedLen, m_Data, pDelete, len; lines
-//   87, 93, 286, 287). The other member names are AVP2-Reconstructed's.
-// This file switches optimization off for itself, as FullIntersectLine.cpp does: every function has a frame pointer in both
-//   programs, while a template function from a header (CMoArray::GetArray) is optimized. The pragma's text is reconstructed, its
-//   effect is measured: docs/unit_optimization.md.
-// Differences from the engine of 2001: RecvPacket takes a plain buffer, there is no GetPacketOverhead.
+// Reconstructed source, not original Monolith source.
+// Same-process network driver for a local client and server.
+// Shogo 2.2 debug records C:\proj\DE\NewNet\LocalDriver.cpp and names its packet fields.
+// Based on AVP2-Reconstructed src/kernel/net/localdriver.cpp and include/localdriver.h.
+// The pragma keeps optimization off for this file, as in the original build.
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h declares CNetMgr::NewConnectionNotify / DisconnectNotify
 #include "servermgr_lt1.h"
 
@@ -22,8 +12,7 @@
 #define DISCONNECTREASON_LOCALDRIVER	1
 
 
-// Packet buffer (0x1c bytes (new 0x1c)). Holders are kept on a size-sorted free list and
-// a doubly-linked waiting list.
+// Packet holders sit on a size-sorted free list and a doubly linked waiting list.
 class CPacketHolder
 {
 public:
@@ -40,7 +29,7 @@ public:
 };
 
 
-// 0xa0 bytes (new 0xa0); vtable Server.dll 0x424f8 (CBaseDriver's 26 slots + 4).
+// 0xa0 bytes. The Server.dll vtable at 0x424f8 adds four slots to CBaseDriver.
 class CLocalDriver : public CBaseDriver
 {
 public:
@@ -87,11 +76,10 @@ public:
 };
 
 
-// No optimization in this file, see above.
 #pragma optimize("", off)
 
-// CBaseDriver's inline constructor / destructor (netmgr_lt1.h declares them; defined where they are
-// expanded so that the shared header's declaration context stays as the other TUs need it).
+// Keep these inline definitions local. Putting them in the shared header
+// changes code compiled in other units.
 inline CBaseDriver::CBaseDriver()
 {
 	m_RecvTimeout = 120.0f;

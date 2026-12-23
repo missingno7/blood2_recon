@@ -1,17 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\DSMStrmThread.cpp -- one worker thread updates every streaming buffer.
-//
-// PROVENANCE
-//   original path : D:\proj\DSndMgr\DSMStrmThread.cpp (debug SoftSnd.dll __FILE__)
-//   recovered     : functions, statement order, asserts (lines 97/98), the dprintf messages (strings
-//                   of both builds), the shared static state, from the debug build; proven by the
-//                   release softsnd.dll (scripts/build_drivers.py).
-//   ours          : names (except CDirectSoundMgrStreamThread, InitThreading, TermThreading, Init,
-//                   Term from the dprintf strings), comments.
-//   class         : DEBUG_BUILD_GUIDED
-//   original bug  : Init leaves the (not entered) critical section when the stream fails to
-//                   initialise (kept).
-// ---------------------------------------------------------------------------------------------
+// One worker thread updates all DirectSound streaming buffers.
+// Original file D:\proj\DSndMgr\DSMStrmThread.cpp, named by debug SoftSnd.dll __FILE__.
+// Debug log strings name the stream class and its Init and Term methods. Other names are OURS.
+// Original bug: a failed stream Init leaves the critical section before entering it.
+// Reconstructed source, not original Monolith source.
 #include <assert.h>
 #include "dsmstrm.h"
 #include "dprintf.h"

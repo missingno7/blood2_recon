@@ -1,18 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/text_mgr.cpp). See docs/licensing.md.
-// text_mgr.cpp -- the client's font / text-to-surface manager (ClientDE font functions).
-// Blood II 2.1 Client.exe 0x67090..0x67b72 (the whole TU; client only).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/kernel/sys/win/text_mgr.cpp (= Jupiter
-//   runtime/kernel/src/sys/win/text_mgr.cpp, LT2.2) back-evolved to LT1. File name: the seed's; the link
-//   order fits (visit_pvs.cpp < text_mgr.cpp < timemgr.cpp; the atlas labels the range visit_pvs).
-// Names: the seed's (tmgr_*); tmgr_Init is called by clientde_impl_sys.cpp's cis_Init (Client.exe 0x670d0).
-// LT1 vs the seed: ClientDE (released client_de.h) slots, no Set/GetFontExtraSpace; fonts are malloc'ed;
-//   16-bit only: the text is rasterized straight into the locked 16-bit surface, colours converted to
-//   5-6-5 or 5-5-5 after the renderer's GetBufferFormat (RenderStruct +0xa4) (masks).
-// OURS: the LT1 header split. The dependency
-// order follows Jupiter text_mgr.cpp. The bdefs group ends at nexus.h.
-// clientmgr -> objectmgr -> de_objects supplies world and object types.
+// Reconstructed source, not original Monolith source.
+// ClientDE font management and text rendering onto 16-bit surfaces.
+// Original file name inferred from later source; tmgr_Init is at Client.exe 0x670d0.
+// OURS: header split. The dependency order follows Jupiter.
 // sysclientde_impl -> winclientde_impl supplies load_pcx before interface_helpers.
 #include <windows.h>
 #include <string.h>

@@ -1,21 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: COPYRIGHT : LithTech Inc., 1996-2000
-// ClientMgr.cpp -- the client manager, Blood II 2.1 Client.exe 0xdf60..0x1037f.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
-// Original file name: ClientMgr.cpp (Jupiter/AVP2/Mac Shogo agree; Blood II link order and the
-//   g_DLinkBank(64, 1024) initialiser that Jupiter keeps in clientmgr.cpp locate the TU at 0xdf60).
-// Seeds: Jupiter runtime/client/src/clientmgr.cpp (CREATED November 7 1996; the g_DLinkBank
-//   definition), AVP2-Reconstructed src/client/clientmgr.cpp (bodies), Mac Shogo symbols (order, names).
-// Back-evolution: C ClientShellDE interface (OnEnterWorld(pShell)); r_BindTexture with one argument;
-//   music/console/render glue as LT1 globals; no loader thread, video manager, peer authentication,
-//   debug graphs or default model; the inline CClientMgr constructor (cm_Init) builds the member objects
-//   (MotionInfo, CNetMgr, CSoundMgr, the shared texture bank, SkyDef, the frame rate tracker, DemoMgr).
-// Names: Mac Shogo client symbols (function names and order, callee names: CreateLTClientDE,
-//   dsi_InitClientShellDE, ee_TermSurfaceEffects, FreeModelList, FreeSpriteList, cm_MemoryCleanup,
-//   CLMessageHelper, CMoveAbstract, ModelInheritDestroy, cm_Ping ...); console variable names from the
-//   client's engine variable table (Client.exe 0x878xx: "MaxFPS", "ShowFrameRate", ...).
-// Static functions: defined before their first user (Mac order); VC5 emits them after it.
-// Ours: comments, names marked OURS. ClientMgrEntry (0xed20) is named in Shogo Mac.
+// Reconstructed source, not original Monolith source.
+// Client manager lifecycle, frame update and rendering.
+// Shogo Mac, Jupiter and AVP2-Reconstructed name the original file ClientMgr.cpp.
+// Bodies follow AVP2-Reconstructed src/client/clientmgr.cpp.
+// The link bank comes from Jupiter runtime/client/src/clientmgr.cpp.
+// Shogo Mac names ClientMgrEntry (Client.exe 0xed20). Invented names carry OURS.
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientMgr / CClientShell / DemoMgr methods this TU defines or calls)
 #define __CLIENTMGR_IMPL__          // OURS: TU-context guard (clientmgr_lt1.h: the members with constructors)
@@ -24,10 +14,8 @@
 
 struct FileIdentifier_t;
 
-// The client sound manager (SoundMgr.cpp); soundmgr.h needs clientmgr_lt1.h first.
-// soundmgr.h defines the complete 0x644 CSoundMgr.
-// Including it changes the ClientMgr code, so the members of types this unit does not see
-// are bytes or plain pointers, with the type in the comment.
+// Including soundmgr.h changes the compiled client manager code.
+// This 0x644-byte view uses bytes or plain pointers for private member types.
 class CSoundMgr
 {
 public:
@@ -113,8 +101,7 @@ public:
 #include "dsys.h"
 
 
-// Jupiter clientmgr.cpp: 'ObjectBank<LTLink> g_DLinkBank(64, 1024);' -- Client.exe 0xdf60..0xdfaf
-// (sb_Init2(&m_Bank, 12, 64, 1024); atexit dtor sb_Term2(&m_Bank, 1)).
+// The link bank is at Client.exe 0xdf60-0xdfaf. Jupiter uses the same cache and block sizes.
 ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 
@@ -151,7 +138,7 @@ ObjectBank<DLink> g_DLinkBank(64, 1024);
 
 struct CameraInstance_t;
 
-// The camera object (S type name; OURS: layout from cm_Render).
+// Camera type name from Shogo. The layout here is OURS.
 typedef struct CameraInstance_t
 {
 	DObject		m_Object;			// +0x000
@@ -166,8 +153,7 @@ typedef struct CameraInstance_t
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t; Nexus is the released basetypes_de.h struct).
 #include "leech_lt1.h"
 
-// The client manager instance (Jupiter clientmgr.cpp defines g_pClientMgr). Client .bss 0x8f918, after this
-// unit's g_DLinkBank (0x8f8f8) and before ClientShell's g_pClientShell (0x8f920).
+// Jupiter names g_pClientMgr. Client.exe RVA 0x8f918.
 CClientMgr *g_pClientMgr = NULL;
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
@@ -176,8 +162,8 @@ CClientMgr *g_pClientMgr = NULL;
 
 inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectInfos[pObj->m_ObjectType].m_RadiusFn(pObj);}
 
-// The client's object messages (Mac CLMessageHelper(CClientMgr*)): full class in clmessagehelper.h (vtable
-// Client.exe 0x47f6f8); this TU keeps a context-neutral stand-in, as servermgr_lt1.h does for SLMessageHelper.
+// Client.exe CLMessageHelper vtable is at 0x47f6f8. This local view
+// keeps the declaration context used by the compiled client manager.
 class CLMessageHelper
 {
 public:
@@ -196,7 +182,8 @@ public:
 
 #include "consolecommands.h"
 
-// Console variables (names: the Shogo Linux engine variable table, otherwise OURS after its entries).
+// Console variable names come from the Shogo Linux table where available,
+// otherwise they are OURS after its entries.
 extern int		g_ScreenWidth;					// Client.exe 0x487798 "ScreenWidth" (A) name
 extern int		g_ScreenHeight;					// Client.exe 0x48779c "ScreenHeight" (A) name
 #include "render_hooks.h"
@@ -1651,9 +1638,8 @@ void cm_Ping(CClientMgr *pClientMgr)
 }
 
 
-// Called when a texture is bound (C_Util.cpp, BindSharedTextures). Empty: its call target is the folded empty
-// function 0x20b40. OURS placement: the folded body gives no location and no sibling defines it (AVP2 only
-// declares it); the cm_ prefix puts it with the client manager.
+// Called after texture binding. Client.exe folds this empty body at 0x20b40.
+// File placement is inferred from the cm_ name.
 void cm_OnTextureBound(CClientMgr *pClientMgr)
 {
 }

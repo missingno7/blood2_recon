@@ -1,9 +1,8 @@
-// PacketCompress.cpp -- packet measuring (Huffman statistics) and packet compression.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original: C:\proj\DE\Shared\PacketCompress.cpp; Blood II 2.1 Server.dll 0x1b201..0x1b321 (between
-//   Packet.cpp and the world-info parser; the link order is alphabetical).
-// Shogo Linux symbols supply the function names. Server.dll folds the destructor and
-// EndMeasuring at 0x1b268. Client.exe includes pc_UncompressPacket at 0x42da0.
+// Reconstructed source, not original Monolith source.
+// Packet compression and Huffman statistics.
+// Shogo 2.2 debug supports C:\proj\DE\Shared\PacketCompress.cpp.
+// Shogo Linux symbols name the functions. The destructor and EndMeasuring
+// share their Server.dll body at 0x1b268.
 #include <string.h>
 #include "bdefs.h"
 #include "packet.h"
@@ -112,8 +111,7 @@ BOOL pc_CompressPacket(Huffman *pHuffman, CPacket *pPacket)
 }
 
 #ifdef DE_CLIENT_COMPILE
-// Original TU attribution: C:\\proj\\DE\\Shared\\PacketCompress.cpp (name/path from
-// PacketCompress.h and Shogo Linux symbol). Native body: Client.exe 0x42da0, 146 bytes.
+// Client.exe 0x42da0.
 BOOL pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket)
 {
     DBYTE cData[COMPRESS_BUFFER_SIZE];

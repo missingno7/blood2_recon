@@ -1,5 +1,6 @@
-// Why the server asks the client of the same process to ping the server (clienthack_Ping). The type name is
-// from the Shogo Linux signature clienthack_Ping(PingReason); the value names are OURS.
+// Reconstructed source, not original Monolith source.
+// Reasons to ping the local client during loading. Original header name unknown.
+// Shogo Linux names PingReason in clienthack_Ping. Value names are OURS.
 #ifndef __PINGREASON_H__
 #define __PINGREASON_H__
 

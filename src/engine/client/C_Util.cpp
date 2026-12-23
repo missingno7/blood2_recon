@@ -1,14 +1,8 @@
-// C_Util.cpp -- client manager utilities (slice): error handling, command forwarding, object map.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original source.
-// Original file name: C_Util.cpp (Mac Shogo 2000-11 traceback TU name, SIBLING_SYMBOL); Blood II 2.1
-//   Client.exe 0x1600..0x2970 (link order between bindmgr.cpp and classbind.cpp). Only this slice is
-//   reconstructed. Native remainder recovery retains ordinary LT1 algorithms.
-// Seeds: AVP2-Reconstructed src/client/cutil.cpp (LT2.2, byte-matched; primary), Jupiter
-//   runtime/client/src/clientmgr.cpp / cutil.cpp (structure), Mac/Linux Shogo symbols (names, types).
-// Back-evolution: cm_SetupError is a free function taking the CClientMgr* and does not store the code
-//   (AVP2: CClientMgr::SetupError); C ClientShellDE interface (pShell first argument) instead of the
-//   IClientShell C++ interface; DRecord instead of ObjectMapEntry; no ERROR_ masking change.
-// Ours: comments, local names.
+// Reconstructed source, not original Monolith source.
+// Client manager helpers for errors, updates and the object map.
+// Shogo Mac tracebacks name the original file C_Util.cpp.
+// Based on AVP2-Reconstructed src/client/cutil.cpp, with related Jupiter code.
+// Private views and unwitnessed field names are OURS.
 
 #define __LT1_PACKET_MEMBERS__ // OURS: typed CPacket writes as in S_Net.
 #define __NETMGR_DRIVER_CALLS__ // This TU calls the existing RateTracker::Update API.
@@ -18,7 +12,7 @@
 #include "dlink.h"
 #include "shared_texture.h"
 #include "servermgr_lt1.h"
-// OURS: shared FileRef_t and FileIdentifier_t as in AVP2 cutil.cpp and soundbuffer.h.
+// OURS shared file records follow AVP2 cutil.cpp and soundbuffer.h.
 #include "client_filemgr_lt1.h"
 #include "soundmgr.h"
 #include "cutil_clientmgr_lt1.h"
@@ -27,19 +21,17 @@
 #include "object_type_fns.h"
 
 
-// Native Client0x1600/541B, AVP2 cnet.cpp ancestry back-evolved to LT1.
-// Sound update packet view at ClientMgr+840 is measured; native does not reset it here.
-// OURS: inferred locals and packet view. The native loop writes each command to the packet
-// before storing the byte locally. The saved state is copied from the original int array.
+// Client.exe 0x1600. It writes each command to the packet before saving
+// the command bytes for the next update.
 #define CMSG_UPDATE_UNGUARANTEED 0x25 // target immediate at 0x1791
 #define CMSG_SOUNDUPDATE         0x26 // target immediate at 0x17b9
 #define MAX_UPDATE_COMMANDS      64
 
-extern int g_CV_UpdateRate;       // seed name; Client.exe 2.1 reads low byte at VA 0x48776c
+extern int g_CV_UpdateRate;       // Client.exe reads the low byte at VA 0x48776c. The name follows later source.
 extern int g_CV_ConnTroubleCount3; // target VA 0x487778; static initial value 50
 extern int g_CV_SendBandwidth;    // target VA 0x490258; 0 disables the rate test
 
-// OURS: Mac sibling name and branch sequence at Client 0x1735..0x1777 (header_chain_r6).
+// The name comes from Shogo Mac (Client.exe 0x1735-0x1777).
 inline BOOL IsConnectionFucked(CBaseConn *pConn)
 {
     if(!pConn)
@@ -113,9 +105,6 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 }
 
 
-// Native C_Util remainder; ordinary LT1 source reconstructed from AVP2/Jupiter
-// ancestry and read-only Client.exe 2.1 bodies. The private views use Shogo tags
-// where known. Unconfirmed field and view names remain OURS.
 #include "sprite_lt1.h"
 #include "client_de.h"
 #include "surface_effect_lt1.h"
@@ -124,8 +113,8 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 #include <string.h>
 #include <stddef.h>
 
-// The layout of effects/particle_system.h; including that header changes cm_MoveObject.
-// The list head (a PSParticle, 0x30) is bytes: this unit does not declare that type.
+// Including effects/particle_system.h changes the compiled cm_MoveObject.
+// This view stores the 0x30-byte PSParticle list head as bytes.
 struct ParticleSystem_t : public DObject
 {
     BYTE        m_ParticleHead[0x30]; // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
@@ -206,7 +195,7 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_Flags |= FLAG_WASDRAWN;
         if(s->m_pSprite) {
             spr_UpdateTracker(&s->m_SpriteTracker,ms);
-            // Keep the conditional texture store in this form for historical compiler output.
+// Changing the conditional texture store changes the compiled body.
             if(s->m_SpriteTracker.m_pCurFrame) s->m_pCurTexture=s->m_SpriteTracker.m_pCurFrame->m_pTex;
             else s->m_pCurTexture=NULL;
         }

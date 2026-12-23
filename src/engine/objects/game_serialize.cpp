@@ -1,29 +1,7 @@
-// game_serialize.cpp -- save/load of the server's objects (save games): sm_SaveObjects / sm_RestoreObjects
-// and their per-object helpers. Blood II 2.1 Server.dll 0xcc07..0xe260 (the whole TU: after
-// FullIntersectLine.cpp, before geomroutines.cpp's static initializer at 0xe261) and its Client.exe copy
-// 0x25710..0x2721f (the client links the server for local games).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/server/game_serialize.cpp (LT2.2 Talon,
-//   community byte-matching reconstruction) with our back-evolution edits.
-// Original file name: game_serialize.cpp (AVP2 / Jupiter name; the link position between
-//   FullIntersectLine.cpp and geomroutines.cpp / Huffman.cpp agrees with it alphabetically).
-// Names: Shogo Linux server.dll symbols (sm_SaveObjects, sm_SaveObjectData, sm_SaveAttachments,
-//   sm_SaveInterlinks, sm_RestoreObjects, sm_CreateNextObject, sm_RestoreNextObject, sm_RestoreAttachments,
-//   sm_RestoreInterlinks with their parameter types; GetWordCRC(char*, unsigned short); trk_SetCurTime;
-//   om_ClearSerializeIDs; ToModel / ToWorldModel; the CPacket accessors); RETURN_ERROR strings of the image
-//   (sm_RestoreObjects, RestoreObjects, sm_CreateNextObject, sm_RestoreNextObject, RestoreAttachments,
-//   RestoreInterlinks); the rest from the seed.
-// Statement order: the Shogo Linux bodies (unoptimized GCC: one call per stream operator / inline accessor)
-//   agree with the Blood II 2.1 code; Client.exe (/O2) shows the inline accessors (packet.h) and the
-//   element-wise VEC_COPY / ROT_COPY (Server.dll /O1 would copy whole structs with movsd).
-// LT1 vs the seed (Server.dll code): DStream instead of ILTStream; explicit CServerMgr*; one world BSP
-//   (portal states of m_pWorld->m_pWorldBsp, not of every world model); no m_Flags2 / skins array /
-//   deactivation times; the object saves itself into a CPacket from CServerMgr::GetPacket() (its LMessage),
-//   stored as length + data + GetWordCRC word (no CLTMessage_Stream with a CRC after each item), and a
-//   restore must consume the whole message; models also store their animation tracker (animation index,
-//   time, flags -- the restore writes the time instead of reading it, kept as in the original); the
-//   client reference keeps its flags; no restore-progress globals; the save file version is still 1113.
-// Ours: the edits and comments.
+// Saves and restores server objects, portal state, attachments, and links.
+// Original file game_serialize.cpp, supported by the AVP2 and Jupiter names and Blood II link order.
+// Based on AVP2-Reconstructed src/server/game_serialize.cpp and Shogo Linux symbols.
+// Reconstructed source, not original Monolith source.
 #define __GAME_SERIALIZE__     // OURS: TU-context guard, enables the CPacket accessors in packet.h
 #include <stdio.h>
 #include <string.h>
@@ -34,14 +12,13 @@
 #include "de_memory.h"
 
 
-// A world portal (WorldBsp::m_UserPortals, 0x24 bytes; as s_client.cpp / serverde_impl.cpp view it).
+// World portal record (0x24 bytes).
 #include "world_portal.h"
 #include "objectmgr.h"
 
-// CPacket::m_Flags bit 0: the packet is a save-game message (object references by serialize ID;
-// slmessagehelper.cpp) . Name ours.
+// OURS: flag name. In saved messages object references use serialize IDs.
 
-// The size the object messages may grow to (ours: name; 0x2000).
+// OURS: name for the object message size limit.
 #define SERIALIZE_PACKET_LEN    0x2000
 
 #define INVALID_SERIALIZEID	0xFFFF
@@ -56,8 +33,7 @@ DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, 
 				DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);	// objectmgr.cpp 0x1addb (S)
 
 
-// Object casts (Shogo Linux ToModel / ToWorldModel; inline -- the LT1 header that has them is not
-// reconstructed, serverde_impl.cpp has its own ToModel).
+// Shogo Linux names the ToModel and ToWorldModel casts. Original header unknown.
 inline ModelInstance* ToModel(DObject *pObj)				{return (ModelInstance*)pObj;}
 inline WorldModelInstance_t* ToWorldModel(DObject *pObj)	{return (WorldModelInstance_t*)pObj;}
 
@@ -320,7 +296,7 @@ void sm_SaveObjectData(CServerMgr *pServerMgr, DObject *pObj, DStream *pStream, 
 	STREAM_WRITE(curPos);
 	pStream->SeekTo(curPos);
 
-	// Let the object save its data and store it with its CRC.
+// Writes the object's message as length, payload, and a CRC word.
 	pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_SAVEOBJECT, pPacket->GetLMessage(), (float)dwParam);
 
 	STREAM_WRITE(pPacket->m_Len);
@@ -696,13 +672,13 @@ DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, DObject **
 		}
 	}
 
-	// Restore the model's animation (the original writes the time instead of reading it).
+// Restore the model's animation.
 	if (pObj->m_ObjectType == OT_MODEL)
 	{
 		pModel = ToModel(pObj);
 
 		STREAM_READ(animIndex);
-		STREAM_WRITE(curTime);		// sic (Server.dll / Client.exe call DStream::Write here)
+		STREAM_WRITE(curTime);		// Original bug: this writes the time during restore.
 
 		pTracker = &pModel->m_AnimTracker;
 		trk_SetCurAnim(pTracker, animIndex, FALSE);

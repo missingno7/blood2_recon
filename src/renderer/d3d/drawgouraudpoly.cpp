@@ -1,7 +1,7 @@
-// Vertex-lit (Gouraud) world polygons. r_QueueGouraudPoly groups them by texture (queue slot 1 of the SharedTexture);
-// r_DrawGouraudPolies drains the groups; r_ReallyDrawGouraudPoly builds vertices with the light scale maps, adds the
-// dynamic lights, clips, projects and draws, twice for fullbright textures. A polygon whose texture cannot be bound is
-// drawn flat. d3d.ren 2.1 0x22a20, 0x22ae0; SDK 24.2a 0x213b0, 0x21470. Shogo Mac build: drawgouraudpoly.cpp.
+// Queues and draws vertex-lit world polygons by texture.
+// Original file drawgouraudpoly.cpp, named by Shogo Mac.
+// Retail entries 0x22a20 and 0x22ae0, SDK entries 0x213b0 and 0x21470.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "d3d_polygon_queue.h"
 #include "d3d_texture_types.h"
@@ -32,8 +32,8 @@ typedef char GouraudTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 extern int g_bGouraudFullbrites;
 extern TextureQ_t *g_GouraudQHead;
 
-// B2 +0x22a20, SDK +0x213b0. Gouraud polygons use the second SharedTexture queue slot, apart from the
-// lightmap/base-texture queue of slot 0. Neither bank allocation is checked.
+// Retail 0x22a20, SDK 0x213b0. Gouraud polygons use queue slot 1.
+// Neither bank allocation is checked.
 void r_QueueGouraudPoly(WorldPoly_t *poly)
 {
     SharedTexture *texture = poly->m_pSurface->m_pTexture;
@@ -119,8 +119,7 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
             {
                 float u, v;
 
-                // OURS spelling: B2 loads tv before its scale (tu after its scale); a direct product of the two
-                // operands compiles scale-first.
+// OURS: keep this operand order for the texture coordinate scaling to match.
                 v=pVert->tv;
 #ifdef D3D_SDK242
                 v*=g_NormalTextureVScale;
@@ -175,8 +174,8 @@ void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly)
 }
 
 #ifndef D3D_SDK242
-// Blend states around the queued Gouraud polygons (d3d.ren 2.1 0x240e0 / 0x24130, called by r_EndDrawWorld). In the
-// back-side pass the blend is left as it is. The "InvertHack" variable swaps the stage 0 colour op for drivers that need it.
+// Retail entry 0x240e0, exit 0x24130. The back-side pass keeps its blend state.
+// InvertHack changes the stage 0 colour operation for affected drivers.
 void r_SetGouraudStates(WorldDrawMode mode)
 {
 	if(mode == WORLDDRAW_NORMAL)

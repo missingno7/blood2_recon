@@ -1,13 +1,12 @@
-// OURS: reconstructed declarations.
+// OURS: motion update interface. Original file name unknown.
 #ifndef ENGINE_MOTION_H
 #define ENGINE_MOTION_H
 
-// Engine declarations for motion.cpp.
 
 #include "basedefs_de.h"
 
 struct MotionInfo_t;
 
-BOOL CalcMotion(MotionInfo_t *pInfo);  // motion.cpp 0x15373 (S)
+BOOL CalcMotion(MotionInfo_t *pInfo);  // Server.dll 0x15373. Name from Shogo.
 
 #endif

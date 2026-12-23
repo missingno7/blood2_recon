@@ -1,12 +1,8 @@
-// clmessagehelper.cpp -- CLMessageHelper, the client's LMessageHelper: object references by object ID and
-// formatted HSTRINGs (from the client shell's string resources) for LMessageImpl.
-// Blood II 2.1 Client.exe 0x11c90..0x121e3 (the whole TU; vtable 0x47f6f8).
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Provenance: BINARY_DECOMPILED from Client.exe, shaped after the server's SLMessageHelper (slmessagehelper.cpp):
-//   no save-game serialize IDs on the client; objects come from cm_FindObject; the world is the current
-//   shell's. Names: Mac Shogo CLMessageHelper(CClientMgr*); methods as LMessageHelper. File name: OURS (link
-//   order ClientShell.cpp < this < cmoveabstract.cpp).
+// Reconstructed source, not original Monolith source.
+// Client message helper for object IDs and formatted HSTRINGs.
+// Original file name unknown. Shogo Mac names CLMessageHelper(CClientMgr*).
+// The interface follows the server's SLMessageHelper and the released LMessage.
+// Client.exe 0x11c90-0x121e3; vtable 0x47f6f8.
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <stdarg.h>
 #include "lmessagehelper.h"

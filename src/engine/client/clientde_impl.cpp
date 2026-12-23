@@ -1,31 +1,16 @@
-// clientde_impl.cpp -- the client's ClientDE implementation (LTClientDE and its CommonLT / CPhysicsLT helpers,
-// the ci_ function table, the client tick counters), Blood II 2.1 Client.exe.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project ; NOT original source.
-// Original file name: clientde_impl.cpp (Jupiter / AVP2 file name; Shogo Mac traceback TU). Extent: Client.exe
-//   0x49c0..0xaf94 (link order client_filemgr.cpp (cf_CopyFile ends 0x49b7) < clientde_impl.cpp <
-//   clientde_impl_sys.cpp); original function order (the image order; as AVP2: classes, the ci_ functions
-//   defined before ci_Init, ci_Init, the rest). ci_IntersectSegment and the ctik_ tick functions (Jupiter:
-//   client_ticks.cpp) are the first functions of the object, as in AVP2's clientde_impl.obj.
-// Seeds: AVP2-Reconstructed src/client/clientde_impl.cpp (LT2.2 Talon, byte-matched; class layout, the ci_
-//   function set/order and most bodies) and src/sound/soundmgr.cpp (the LT1 sound ci_ bodies: AVP2's CSoundMgr
-//   ILTSoundMgr methods); Jupiter runtime/client/src/clientde_impl.cpp and client_ticks.cpp (names).
-// Names: Shogo Mac (PEF) / Linux (ELF) symbols: LTClientDE, ClientCommonLT : SharedCommonLT, Eng_CPhysicsLT,
-//   CreateLTClientDE, ps_AddParticle, _RecurseAndFindContainers, ci_Term, cf_OpenFile, cm_Render,
-//   w_GetInfoString, LoadSprite, spr_InitTracker, pg_Init, ps_SetTexture/AddParticles/OptimizeParticles,
-//   trk_*, cm_UpdateModelDims, CSoundMgr::GetLastListenerPosition; the ClientDE / CommonLT / PhysicsLT
-//   members: the released AppHeaders; RETURN_ERROR names: the strings in the image (the original's copy-paste
-//   names are kept, e.g. SPhysicsLT::SetObjectDims, ClientDE::OpenFile in ClientCommonLT::GetPointShade).
-// Back-evolution: LT1 types (DBOOL/DDWORD/char*), SMusicMgr from the LT1 driver interface (musicmgr.h,
-//   recovered from ima.dll), GetMusicMgr() of ClientMgr.cpp; LT1 C function table + C++ LTClientDE; BSP
-//   (FastNode) walks instead of the world tree; one skin per object; Smacker video glue.
-// Ours: comments, the CI* world views, the g_Render member globals' names, g_Ticks_Lighting.
+// Reconstructed source, not original Monolith source.
+// ClientDE function table, client physics and common interfaces, and tick counters.
+// Shogo Mac tracebacks name the original file clientde_impl.cpp.
+// Based on AVP2-Reconstructed src/client/clientde_impl.cpp and src/sound/soundmgr.cpp.
+// Jupiter clientde_impl.cpp and client_ticks.cpp also supply names.
+// CI world views, g_Ticks_Lighting and renderer member global names are OURS.
 
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
-// OURS: include order and GetLMessage call sites inferred. See packet.h for the LT1 accessor.
+// OURS: include order and GetLMessage call sites.
 #define __LT1_PACKET_MEMBERS__   // OURS: full LT1 CPacket interface as in NetMgr.cpp.
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
-// OURS: direct owner of the dsi render API; original LT1 include placement is uncertain.
+// OURS: the original include for the platform render API is unknown.
 #include "dsys.h"
 #include "render_host_lt1.h"
 #include "musicmgr.h"
@@ -249,10 +234,8 @@ DRESULT	ci_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize);
 
 
 // ------------------------------------------------------------------------ //
-// The first functions of the object (Client.exe 0x49c0..0x4c3c): ci_IntersectSegment and the client tick
-// counters (Jupiter keeps the counters in client_ticks.cpp; in 2.1 they sit between ci_IntersectSegment and
-// CreateLTClientDE, so this TU -- as in AVP2, whose clientde_impl.cpp starts with ci_IntersectSegment and
-// the tick counter global).
+// Client.exe 0x49c0-0x4c3c contains ci_IntersectSegment and the tick counters.
+// Jupiter puts the counters in client_ticks.cpp.
 // ------------------------------------------------------------------------ //
 
 BOOL		i_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo,
@@ -351,12 +334,8 @@ void ctik_ShowTickStatus()
 
 
 // ------------------------------------------------------------------------ //
-// The interface objects (Client.exe 0x4c40..0x6e00): LTClientDE (the ClientDE object the client shell
-// gets), its CommonLT / CPhysicsLT helpers, created by CreateLTClientDE. Class names: Shogo Mac / Linux
-// symbols (LTClientDE, ClientCommonLT : SharedCommonLT, Eng_CPhysicsLT); members: the released AppHeaders
-// (client_de.h, common_de.h, physics_lt.h); RETURN_ERROR names: the strings in the image (original
-// copy-paste names kept: SPhysicsLT::SetObjectDims, ClientDE::OpenFile in GetPointShade,
-// CPhysicsLT::MovePushObjects in RotatePushObjects, ClientDE::GetServiceList in FreeServiceList).
+// Client.exe 0x4c40-0x6e00. Shogo symbols name LTClientDE and its helpers.
+// The released ClientDE, CommonLT and PhysicsLT headers supply their slots.
 // ------------------------------------------------------------------------ //
 
 void ci_Init(ClientDE *pClientDE);
@@ -369,8 +348,7 @@ void ci_Init(ClientDE *pClientDE);
 #define FILE_ANYFILE	0		// (A) name
 #define FILE_CLIENTFILE	1		// (A) name
 
-// OURS: views of the world structures (layouts  from this TU's code; serverde_impl.cpp has the
-// same shapes under its own names).
+// OURS: world layouts used here. serverde_impl.cpp has corresponding views.
 struct DRGBColor
 {
 	DBYTE		b, g, r, a;
@@ -508,9 +486,8 @@ struct CIMainWorld
 };
 #define CIWORLD(pWorld)	((CIMainWorld*)(pWorld))
 
-// What the client keeps for an LMessage (LMessageImpl::m_MsgInfo, packet.h; as serverde_impl.cpp).
-// These offsets belong to LMessageImpl in packet.h.
-// Naming these fields in LMessageImpl itself changes w_DoLightLookup.
+// These offsets refer to the embedded LMessageImpl. Naming them there
+// changes the compiled w_DoLightLookup.
 struct LMessageInfo
 {
     DDWORD      m_MsgType;          // +0x0c MSGTYPE_
@@ -872,9 +849,8 @@ DRESULT ClientCommonLT::GetPointStatus(DVector *pPoint)
 		DE_INSIDE : DE_OUTSIDE;
 	}
 
-// Light grid lookup (Shogo Linux name and parameter types, Client.exe 0x5650).
-// OURS: local names and declaration order inferred. The Linux sibling loads both
-// layers before interpolating each along Y and X, then combining them along Z.
+// Shogo Linux names w_DoLightLookup (Client.exe 0x5650). It interpolates
+// each layer along Y and X before combining them along Z.
 inline void w_DoLightLookup(LightTable_t *pTable, DVector *pPos, DRGBColor *pRGB)
 {
     DRGBColor *pBase;
@@ -1757,7 +1733,6 @@ void ci_Shutdown()
 }
 
 
-// OURS: renderer accessors grouped with the existing renderer declarations.
 // The camera uses r_GetRenderStruct twice in Shogo Mac at 0x94fd8 and 0x94fe0.
 #include "render.h"
 extern int		g_CV_ForceClear;						// 0x90284 (A) name
@@ -2350,14 +2325,13 @@ void ci_KillSound(HSOUNDDE hSound)
 
 void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 {
-	// OURS: Shogo Mac 0x9247c..0x92490 constructs forward, up, right.
 	DVector vForward, vUp, vRight;
 	BOOL bTeleport;
 
 	bTeleport = FALSE;
 	if(pPos)
 	{
-		// OURS: single-precision distance result inferred from Mac 0x92538 and retail loads.
+		// Shogo Mac 0x92538 and Blood II use single precision for this distance.
 		float distSqr = VEC_DISTSQR(*pPos, GetSoundMgr()->GetLastListenerPosition());
 		if(distSqr > 1048576.0f)
 			bTeleport = TRUE;
@@ -2370,7 +2344,6 @@ void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 	else
 	{
 		quat_GetVectors((float*)pRot, (float*)&vRight, (float*)&vUp, (float*)&vForward);
-		// OURS: the fourth argument receives the second column (Mac 0x92590 and 0x925b0).
 		GetSoundMgr()->SetListener(bListenerInClient, pPos, &vForward, &vUp, bTeleport);
 	}
 }
@@ -2490,7 +2463,7 @@ DBOOL ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)
 	return ci_IntersectSegment(pQuery, pInfo);
 }
 
-// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
+// The Shogo debug build calls this predicate from 0x569bb (target 0x1fa60).
 inline BOOL IsServerObject(DObject *pObj)
 {
 	return pObj->sd != NULL;
@@ -2504,7 +2477,7 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 	FastNode_t *pNode;
 	DLink *pListHead, *pCur;
 	DObject *pObject;
-	float radiusSqr, negRadius, dist; // OURS: signed center-to-plane distance.
+	float radiusSqr, negRadius, dist; // OURS names. dist is signed centre-to-plane distance.
 	DDWORD i;
 
 	negRadius = -radius;
@@ -2514,7 +2487,7 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 
 	if(g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld)
 	{
-		// Walk the BSP (OURS: explicit node stack, as serverde_impl.cpp's sphere search).
+    // OURS: explicit BSP node stack, as in the server sphere search.
 		pNode = CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp->m_FastRoot;
 		pStackPos = nodeStack;
 		for(;;)
@@ -2641,8 +2614,7 @@ char* ci_GetVarValueString(HCONSOLEVAR hVar)
 }
 
 
-// The global pan textures (sky shadow, fog): RenderStruct members g_Render.m_GlobalPans (GlobalPanInfo and
-// NUM_GLOBALPAN_TYPES: render_host_lt1.h), read by the renderer there.
+// The renderer reads these pan textures for sky shadow and fog.
 SharedTexture*	cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef_t *pRef);	// Client.exe 0x1f90 (A,S) name
 
 DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)
@@ -2888,9 +2860,7 @@ void ci_OffsetGlobalLightScale(DVector *pOffset)
 	g_pClientMgr->m_GlobalLightScale.z = DCLAMP(g_pClientMgr->m_GlobalLightScale.z, 0.0f, 1.0f);
 }
 
-// What cm_AddObjectToClientWorld creates an object from (A InternalObjectSetup; LT1: one skin; 0x1c bytes
-// [ci_CreateObject frame]).
-// setupobject.h holds the shared 0x1c InternalObjectSetup_t.
+// Client object setup uses one skin reference in this 0x1c-byte record.
 typedef struct InternalObjectSetup_t
 {
 	FileRef_t		m_Filename;			// +0x00
@@ -3173,7 +3143,7 @@ DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)
 	wy = -((((float)sy - centerY) / halfHeight) / yScale);
 
 	quat_GetVectors((float*)&pCamera->m_Rotation, (float*)&vRight, (float*)&vUp, (float*)&vForward);
-	// OURS: Mac 0x951cc..0x951e8 clears the result before adding the scaled right vector.
+// Shogo Mac 0x951cc-0x951e8 clears the result before adding the scaled right vector.
 	VEC_INIT(*pOut);
 	VEC_ADDSCALED(*pOut, *pOut, vRight, wx);
 	VEC_ADDSCALED(*pOut, *pOut, vUp, wy);
@@ -3576,9 +3546,8 @@ DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
 }
 
 
-// Walks the BSP down to the leaf the point is in, collecting the client containers it is inside (Shogo Mac
-// name; static, Client.exe 0xab90). Client objects precede the server's in the node lists: the walk goes
-// backwards and stops at the first server object (serverde_impl.cpp's walks forward).
+// _RecurseAndFindContainers (Shogo Mac, Client.exe 0xab90) walks the BSP.
+// It scans node lists backwards and stops when it reaches a server object.
 static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize)
 {
 	DVector localPt;
@@ -3607,7 +3576,6 @@ static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOC
 				{
 					distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Pos);
 					radius = pContainer->m_pWorldData->m_pWorldBsp->m_RootNode->m_Radius;
-					// OURS: float conversion inferred from both Client x87 schedules.
 					if(distSqr < (float)(radius*radius))
 					{
 						MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);
@@ -3731,7 +3699,6 @@ void ci_Term()
 	cis_Term();
 }
 
-// Native renderer/ClientDE console-variable callback; original ClientDE owner.
 HCONSOLEVAR ci_GetConsoleVar(char *pName)
 {
     return (HCONSOLEVAR)cc_FindConsoleVar(&g_ClientConsoleState,pName);

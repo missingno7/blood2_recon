@@ -1,11 +1,8 @@
-// Dual-pass lightmapping, first pass (d3d.ren 2.1 0xc650..0xe2a9; identical in 2.0; SDK 24.2a 0xe110..0xf2b2).
-// r_DrawLMDualPass draws a polygon's lightmap (the page, or the dynamically lit texture; lit polygons that were clipped
-// are rebuilt and clipped again), copies the 32-byte vertices to the vertex queue and queues the polygon by texture for
-// the overlay pass. Shogo Mac names these steps; its function is r_ReallyDrawLMDualPass.
-// Unit layout (ICL 3.0 -O1 -Qip): r_SortIntoTextureLists (c650) and r_FullSetupPoly3 (c840) are inline functions with
-// out-of-line copies; the vertex helpers c740, c780, ca40 and cae0 are static inline with register entries. The source
-// order of helpers and d3d_clipper.h must stay: the order of constants in the image depends on it.
-// Shogo Mac build: lm_dualpass.cpp (by code order).
+// Draws lightmaps, then overlays base textures and deferred fullbright polygons.
+// Original file lm_dualpass.cpp is supported by Shogo Mac function order.
+// Queue and vertex member names are OURS.
+// Keep helper order and the position of d3d_clipper.h for the builds to match.
+// Reconstructed source, not original Monolith source.
 #include "r_slots.h"
 #include "r_console_vars.h"
 #include "ours_lt1_view_params.h"
@@ -45,8 +42,7 @@ typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams_t,m_FullTran
 #endif
 
 #ifdef D3D_SDK242
-// SDK 0xe340+0xd expands the vertex selection from d3d_worldpoly_verts.h.
-// Shogo Mac r_ReallyDrawLMDualPass calls r_GetPolyVertices at 0x15b148.
+// Shogo Mac names this helper r_GetPolyVertices at 0x15b148.
 #include "d3d_worldpoly_verts.h"
 #else
 #include "d3d_poly_vertices.h"
@@ -81,8 +77,7 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
 #include "d3d_texture_poly_queue.h"
 
-// B2 0xc6c0. The SDK expands the cached page bind in both fallback paths.
-// SetTexture at +0x169, +0x1e6, +0x80b and +0x888.
+// d3d.ren 2.1 RVA 0xc6c0. The SDK inlines both cached page binds.
 #include "d3d_cached_lightmap.h"
 
 #ifdef D3D_SDK242
@@ -171,9 +166,7 @@ static inline void r_SetupLitLMVertices(WorldPoly_t *pPoly, TLVertex *pOut, SPol
 // The retail out-of-line copy of r_FullSetupPoly3 is at 0xc840.
 #endif
 #ifdef D3D_SDK242
-// Mac 0x15bbd8 and 0x15bc88 call the translate policy on both paths.
-// The two paths share the success return at 0x15bc9c. SDK 0xe110 is the
-// retained copy called from 0xe340+0x797. Names and packaging are OURS.
+// OURS: policy names. Shogo Mac uses translation on both paths. SDK retains a copy at 0xe110.
 struct TCoord_Translate
 {
     template<class V> static void HandleTCoords(V *v) { v->TranslateTCoords(); }
@@ -229,9 +222,8 @@ inline int r_FullSetupPoly3(TLVertex **ppVertices, int *pnVertices, ViewParams_t
 #include "d3d_clipper.h"
 #endif
 
-// ca40 / cae0: the dynamic lightmap UVs of placed vertices. Both callers pass stage 0, which -Qip propagates into
-// the bodies (absolute g_TMul[0] operands). Native has two identical copies with their own constant
-// packets (ca40 for the clipped path, cae0 for the vertex-buffer path), so these are two helpers (names ours).
+// OURS: separate helpers for the retail clipped path (0xca40) and vertex-buffer path (0xcae0).
+// Both use stage 0 to calculate dynamic lightmap UVs.
 #ifdef D3D_SDK242
 // Shogo Mac 0x15b1d0 and 0x15b43c use Translate and NoTranslate respectively.
 // SDK +0x226/+0x22c load the U then V scales from 0x49544 and 0x49540.
@@ -304,9 +296,7 @@ static inline void SetVertexBufferLightmapUVs(WorldPoly_t *pPoly, TLVertex *pOut
 }
 
 #endif
-// Copies count dwords (Shogo Mac DWordCopy). Written as asm because the image has `repne movsd` (f2 a5) here and in the
-// panning sky (0xaac0), with the operands staged as for an __asm block, while ICL's own block copies are `rep movsd`.
-// Strongly supported, not proven source.
+// Shogo Mac names DWordCopy. The retail copy uses repne movsd; original source spelling unknown.
 #include "dwordcopy.h"
 
 void r_DrawLMDualPass(WorldPoly_t *pPoly)
@@ -381,7 +371,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
                 pQueue->m_bRebuildFromPoly = 0;
             pQueue->m_ClipMask = g_ClipMask;
 
-            // The vertex queue test compares unsigned (jbe); the original operand types are unknown.
+// The original queue comparison is unsigned. Operand types unknown.
             if((uint32)(g_VertexQCount + nVertices) > (uint32)g_VertexQSize)
             {
                 if(!r_SizeVertexQ(g_VertexQSize + nVertices + 1500))
@@ -426,8 +416,7 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
             return;
         }
 
-        // The vertices are in the vertex queue already; a failed clip leaves them as they are (the result is not
-        // tested here).
+// A failed clip leaves the already queued vertices in place.
         r_FullSetupPoly3(&pVertices, &nVertices, &g_ViewParams, 0);
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVertices, nVertices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
@@ -442,12 +431,8 @@ void r_DrawLMDualPass(WorldPoly_t *pPoly)
     }
 }
 
-// Base-texture ("overlay") pass of dual-pass lightmapping. r_DrawLMDualPass has drawn each polygon's lightmap and
-// queued it by texture (g_LMQHead). r_DrawOverlayPolies multiplies the textures over it: fullbright textures are put
-// aside and drawn last with a source-alpha blend. r_DrawOverlayPolyList (0xe680) draws one texture's polygons, from the
-// cached vertex queue, or rebuilt from the polygon and clipped again when clipping had changed the vertices.
-// d3d.ren 2.1 0xe2b0, 0xe680, 0xfb40; 2.0 is byte-identical. Shogo Mac build: lm_dualpass.cpp (by code order).
-// Queue and vertex member names are ours.
+// Overlay pass: do ordinary texture batches first and fullbright batches last with source-alpha blending. Queue and vertex member names are OURS.
+// Retail entries: 0xe2b0, 0xe680, and 0xfb40.
 // The stage-0 texture scale the cached UVs use (B2 g_TMul[0]; SDK the normal-stage pair).
 #ifdef D3D_SDK242
 #define CACHED_USCALE g_NormalTextureUScale
@@ -466,8 +451,7 @@ static int r_CachedFullbrite(SharedTexture *shared,RTexture_t *bound)
 #endif
 }
 
-// Shogo Mac r_FullSetupPoly3 (0x15bb74) branches from 0x15bc00 to the common
-// success return at 0x15bc9c. Clipping failure skips it at 0x15bc50.
+// Shogo Mac r_FullSetupPoly3 (0x15bb74) shares the success return and skips it on clip failure.
 inline int r_FullSetupPoly2(TLVertex **ppVertices, int *pnVertices, ViewParams_t *pParams)
 {
     TLVertex *pVert;
@@ -505,8 +489,7 @@ inline int r_FullSetupPoly2(TLVertex **ppVertices, int *pnVertices, ViewParams_t
 }
 
 #ifndef D3D_SDK242
-// OURS name: the scaled UV pair of a rebuilt vertex. Native stores both through one load of the (address-taken)
-// vertex cursor, tu then tv, which a store sequence written in the caller does not give (it reloads the cursor).
+// OURS: keep this scaled UV helper so the build stores both coordinates through one cursor read.
 inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
 {
     pVert->tu=u;
@@ -514,11 +497,10 @@ inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
 }
 #endif
 
-// B2 0xe680: a static register entry (TextureQ_t* in EAX from 0xe2b0). Its PolyQ_t nodes
-// are returned to the private queue free chain after each drawn or culled polygon.
+// d3d.ren 2.1 RVA 0xe680. Returns each drawn or culled polygon to the free queue.
 static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
 {
-    TLVertex local[80]; // Native no-op array-constructor count is 0x50.
+    TLVertex local[80];
     PolyQ_t *pItem, *pNext;
     for(pItem=pBatch->m_pPolies;pItem;pItem=pNext)
     {
@@ -534,7 +516,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
         r_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
         if(pItem->m_bRebuildFromPoly)
         {
-            // Counted with i-- (native copies the count edx -> eax -> ecx; for(;i;--i) loads it straight into the counter).
+// Keep the post-decrement loop for the compiler output to match.
             for(pVertices=local,i=nSourceVertices;i--;)
             {
                 pVertices->m_Vec.x=pSource->m_pPoint->x;
@@ -585,8 +567,7 @@ static void r_DrawOverlayPolyList(TextureQ_t *pBatch)
     }
 }
 
-// OURS role label for the measured 0xe2b0 caller/driver body (964 mapped bytes).
-// The source name and the state-selector name are descriptive; values and order are native facts.
+// OURS: pass name and state selector. d3d.ren 2.1 RVA 0xe2b0.
 #include "d3d_cached_texture.h"
 
 void r_DrawOverlayPolies()
@@ -632,7 +613,6 @@ void r_DrawOverlayPolies()
     }
 
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_SRCALPHA);
-    // The deferred fullbright batches are walked with the batch cursor (native copies the list into it).
     pBatch=pDeferredFullbrite;
     while(pBatch)
     {
@@ -651,8 +631,7 @@ void r_DrawOverlayPolies()
 }
 
 
-// B2 0xfb40, the last function of this unit: r_EndDrawWorld (d3d_draw.cpp) calls it for the
-// dual-pass lightmap mode; the cached-world batches drain the shared LM queue.
+// d3d.ren 2.1 RVA 0xfb40. Drains the shared lightmap queue at the end of the world pass.
 void r_DrawDualLMPolies()
 {
     if(g_LMQHead)

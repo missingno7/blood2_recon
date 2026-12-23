@@ -1,9 +1,7 @@
-// memorywatch.cpp -- LT1 client memory/scene statistics. Recovered ordinary source.
-// Ancestry: AVP2 src/client/memorywatch.cpp preserves ResetWatches; Shogo symbols identify
-// all three LT1 routines, which precede the model loader in both related client layouts.
-// ShowMemoryWatches is recovered from static native Client code and format strings.
-// OURS: global/query names without prior canonical definitions describe native display categories;
-// their historical spelling/defining TU is uncertain. No new shared header/layout claims.
+// Reconstructed source, not original Monolith source.
+// Client memory and scene statistics. Original file name inferred from AVP2.
+// Related source: AVP2-Reconstructed src/client/memorywatch.cpp.
+// Shogo symbols name the routines. Unwitnessed query and global names are OURS.
 #include "bdefs.h"
 #include "render_host_lt1.h"
 #include "engine_vars.h"
@@ -14,13 +12,13 @@
 extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/lightmap/MP-saved texture memory
 
 extern DDWORD g_nTotalAllocations, g_nTotalFrees;
-extern DDWORD g_ObjectMemory;      // canonical name, native491710
+extern DDWORD g_ObjectMemory;      // Client.exe VA 0x491710.
 extern DDWORD g_ModelGeometryMemory;// Shogo Linux name, Client.exe 0x490e60
 extern DDWORD g_ModelAnimationMemory;// Shogo Linux name, Client.exe 0x490e64
 
-DDWORD cis_GetSurfaceMemory();     // OURS query spelling; native df20 sums surface dimensions/backup
-DDWORD r_GetInternalTextureMemory();// OURS query spelling; native44e30 returns counter490f9c
-DDWORD r_GetRendererTextureMemory();// OURS query spelling; native44e40 returns counter4911a0
+DDWORD cis_GetSurfaceMemory();     // OURS. Client.exe 0xdf20 counts active and backup surface pixels.
+DDWORD r_GetInternalTextureMemory();// OURS. Client.exe 0x44e30 reads the counter at 0x490f9c.
+DDWORD r_GetRendererTextureMemory();// OURS. Client.exe 0x44e40 reads the counter at 0x4911a0.
 
 void mw_ResetWatches()
 {

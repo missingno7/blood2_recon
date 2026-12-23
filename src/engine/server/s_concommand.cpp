@@ -1,18 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/server/s_concommand.cpp). See docs/licensing.md.
-// s_concommand.cpp -- the server's console commands and console state setup.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_concommand.cpp with our
-//   back-evolution edits. Original file name: s_concommand.cpp is the seed's; in Blood II 2.1 Server.dll
-//   the unit lies between s_client.cpp and S_Net.cpp (alphabetical link order), 0x1d5e3..0x1dbd4.
-// Names: sc_Alloc, sc_Free, con_*, sm_NewVar, sm_VarChange, sm_InitConsoleCommands,
-//   sm_TermConsoleCommands, sm_HandleCommand, ServerIntersectSegment, _FindClassInList, BPrint,
-//   sm_SetPortalFlags, SendServerMessage, i_IntersectSegment, GetEngineVars: Shogo Linux symbols.
-// Back-evolved to 2.1 (Server.dll code): the console allocates through sc_Alloc/sc_Free (dalloc/dfree);
-//   PlayDemo / timedemo commands; the class name table is [500][50]; ServerIntersectSegment lives here;
-//   sm_NewVar sends SMSG_CONSOLEVAR through SendServerMessage with a CPacketRef.
-// Ours: the edits, sm_PlayDemo (name of Server.dll 0x1fb7e), comments.
+// Server console commands and console state.
+// Original file name unknown. AVP2-Reconstructed uses s_concommand.cpp.
+// Function names follow Shogo Linux. OURS: sm_PlayDemo (Server.dll 0x1fb7e).
+// Reconstructed source, not original Monolith source.
 #include <stdlib.h>
 #include <string.h>
 #include "servermgr_lt1.h"
@@ -23,7 +14,7 @@
 #include "server_world.h"
 #include "s_net.h"
 
-// LT1 spellings of the seed's Talon types (ours).
+// OURS: aliases for the Blood II types used by the adapted code.
 #define LTRESULT        DRESULT
 #define LTBOOL          BOOL
 #define LTTRUE          TRUE
@@ -51,7 +42,6 @@ static LTRESULT g_CommandStatus;
 
 
 // ------------------------------------------------------------------ //
-// Console allocation (LT1: ConsoleState::Alloc/Free go through dalloc/dfree).
 // ------------------------------------------------------------------ //
 
 void* sc_Alloc(unsigned long size)
@@ -380,7 +370,7 @@ LTRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)
 }
 
 
-// LT1: the server side of ServerDE::IntersectSegment (Shogo Linux: ServerIntersectSegment).
+// ServerDE segment intersection. Shogo Linux names this ServerIntersectSegment.
 DBOOL ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)
 {
 	if (g_pServerMgr && g_pServerMgr->m_pWorld)

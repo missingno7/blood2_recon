@@ -1,13 +1,8 @@
-// clientmgr_lt1.h -- CClientMgr layout (LithTech 1.0, Blood II 2.1 Client.exe).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original
-// Monolith source. Provenance tags follow servermgr_lt1.h:
-//   (fn) offset used by a reconstructed function compiled from this header (Client.exe /O2)
-//   [TRACK]     offset seen through a g_pClientMgr-typed register (scripts/seed_mgr_fields.py)
-//   (A) AVP2-Reconstructed include/clientmgr.h name, (J) Jupiter clientmgr.h name,
-//   (S) original symbol of the Shogo Mac (PEF, 2000-11) / Linux (ELF) sibling builds -- name/type only,
-//   (R) released AppHeaders / RETURN_ERROR string, (ours) placeholder.
-// Original TU of the functions using it: C_Util.cpp ((S): Mac Shogo traceback TU name; Blood II link
-//   order puts it between bindmgr.cpp and classbind.cpp, which "C_Util" sorts into).
+// Reconstructed source, not original Monolith source.
+// Client manager and shell layouts. Original header name unknown.
+// Based on AVP2-Reconstructed include/clientmgr.h and related Jupiter declarations.
+// Names marked A, J and S are from AVP2, Jupiter and Shogo. R means a released
+// header or retail error string. Bracketed functions witness field offsets.
 
 #ifndef __CLIENTMGR_LT1_H__
 #define __CLIENTMGR_LT1_H__
@@ -44,7 +39,7 @@ public:
     // Shogo Mac CClientShell::GetCurWorld.
     struct MainWorld_t* GetCurWorld() { return m_pWorld; }
 #ifdef __CLIENTSHELL_METHODS__      // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp): named member-function
-// Keep these declarations local to preserve historical compiler context.
+// Moving these declarations changes the compiled client code.
                     CClientShell();                     // 0x10380 (S)
     BOOL            Init(CClientMgr *pClientMgr);       // 0x104a0 (S)
     void            Term();                             // 0x104e0 (S)
@@ -126,8 +121,8 @@ public:
 struct SharedTexture;
 
 struct ConsoleState_t;
-struct InputMgr_t                     // (J,A) name: LT1 input driver interface (C function table); slot
-{                                   //   offsets = AVP2 include/input.h, verified by clientde_impl users
+struct InputMgr_t                     // Input driver table name from Jupiter and AVP2.
+{                                   // Slot offsets follow AVP2 include/input.h and Blood II client calls.
     BOOL            (*Init)(InputMgr_t *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)
     void            (*Term)(InputMgr_t *pMgr);                                                        // 0x04 (A)
     BOOL            (*IsInitted)(InputMgr_t *pMgr);                                                   // 0x08 (A)
@@ -155,7 +150,7 @@ struct InputMgr_t                     // (J,A) name: LT1 input driver interface 
     BOOL            (*IsDeviceEnabled)(char *pDeviceName);                                          // 0x54 [clientde_impl]
 };
 
-DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S); keep declaration order for historical compiler output.
+DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // Client.exe 0x1d90 (Shogo name). Declaration order affects compilation.
 #endif
 
 class CClientMgr

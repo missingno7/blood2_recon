@@ -1,12 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original files in Shogo Mac: tagnodes.cpp and soft_tagnodes.cpp.
-// r_ProcessLeaf, r_VLTagPolies and r_TagVisibleLeaves identify both versions.
-// Algorithm seed: none. Traversal and visibility bodies are binary-guided own reconstruction.
-// The queue Insert specialization adapts released StdLith source; ancestry is recorded at its definition.
-// Names: r_TagVisibleLeaves is supported by the Shogo GLX symbol/call graph; r_VLTagPolies is
-// supported by GLX r_TagVisibleLeaves -> r_VLTagPolies(int). The other function, type and global names also come from Shogo's
-// renderers (call graph, sizes and users agree) unless marked OURS; member names follow the engine sources.
-// r_TagVisibleLeaves, d3d.ren 2.1 0x40720
+// BSP traversal, leaf visibility, and object and polygon queues.
+// Original files tagnodes.cpp and soft_tagnodes.cpp, identified by Shogo Mac symbols.
+// The polygon queue adapts the released StdLith CMoArray::Insert.
+// Names follow Shogo renderer symbols unless marked OURS.
+// Reconstructed source, not original Monolith source.
 #include "visit_pvs.h"
 #include "r_world.h"
 #include "r_frame.h"
@@ -17,10 +13,10 @@
 #define ASSERT(exp) // Original release assertions are absent.
 #include "libraries/stdlith/renderer/Dynarray.h" // Renderer CMoArray: measured queue layout +0/+4/+8/+10.
 
-extern Leaf_t *g_pViewerLeaf; // global at d3d.ren RVA 0x52928.
+extern Leaf_t *g_pViewerLeaf;
 
 
-// Renderer view of the attachment record in servermgr_lt1.h.
+// Renderer view of the engine attachment record.
 struct Attachment_t
 {
     DVector m_OffsetPos;
@@ -30,29 +26,23 @@ struct Attachment_t
     Attachment_t *m_pNext;
 };
 
-// UserPortal_t pointer type follows original Shogo Linux/Mac renderer symbols.
-// The callback names are those Shogo's r_VLTagPolies passes; each address is binary-observed.
-// Unit-local helpers are static: native 0x3f370 (attachments callback) starts with the -Qip stack-to-register entry
-// and is never called directly (its callers inline it), the static-function convention of this compiler.
-static void r_ProcessObject(DObject *pObject, void *pUser); // callback target 0x3f370.
-static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser); // callback target 0x3f490.
-extern void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects); // callback target 0x3f3f0.
-extern int r_IsPortalVisible(UserPortal_t *pPortal); // 0x13310; manifest-bound common_draw function.
-void r_DrawBSP(Node_t *pRoot); // target 0x3f824.
-void ShowPVS(Node_t *pRoot); // alternate target 0x3fdd4.
-extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
+// Shogo renderer symbols give the portal type and the r_VLTagPolies callbacks.
+static void r_ProcessObject(DObject *pObject, void *pUser); // d3d.ren 2.1 RVA 0x3f370.
+static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser); // d3d.ren 2.1 RVA 0x3f490.
+extern void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects); // d3d.ren 2.1 RVA 0x3f3f0.
+extern int r_IsPortalVisible(UserPortal_t *pPortal); // d3d.ren 2.1 RVA 0x13310.
+void r_DrawBSP(Node_t *pRoot); // d3d.ren 2.1 RVA 0x3f824.
+void ShowPVS(Node_t *pRoot); // d3d.ren 2.1 RVA 0x3fdd4.
+extern void r_DrawSky(); // d3d.ren 2.1 RVA 0x2e280. Original name uncertain.
 
-extern CMoArray<WorldPoly_t *> g_VisiblePolies; // pointer table at RVA 0x54fd4.
-extern uint32 g_nVisiblePolies; // count at RVA 0x54fd0.
-extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554.
-// Binary float pool constants: 0x593fc = 0.01f; 0x593f8 = 0.0f.
+extern CMoArray<WorldPoly_t *> g_VisiblePolies;
+extern uint32 g_nVisiblePolies;
+extern uint32 g_ClipMask;
 
 typedef void (*PolyFn)(WorldPoly_t *);
 
-// OURS: TU-local specialization records the binary-observed renderer Insert revision.
-// Ancestry: released StdLith CMoArray. The oracle omits the index early-out and
-// stores the inserted element in a shared tail after increasing the count.
-// This leaves the shared header's other instantiations and layout intact.
+// OURS: specialization of the released StdLith Insert for the renderer's polygon queue.
+// This version trusts the caller to supply a valid index.
 template <>
 inline BOOL CMoArray<WorldPoly_t *, DefaultCache>::Insert(DWORD index, WorldPoly_t *const &toInsert)
 {
@@ -101,13 +91,11 @@ inline BOOL CMoArray<WorldPoly_t *, DefaultCache>::Insert(DWORD index, WorldPoly
     return TRUE;
 }
 
-// g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
 extern void r_QueueSkyClipperPoly(WorldPoly_t *pPoly); // D3D 0x2cd60.
 extern void r_ReallyDrawGouraudPoly(WorldPoly_t *pPoly); // D3D 0x22ae0.
 
 static void r_ProcessObject(DObject *pObject, void *pUser)
 {
-    // The opaque second callback argument is passed by the visibility walker, but not read here.
 #ifdef RENDERER_SOFT
     if (!(pObject->m_Flags & FLAG_VISIBLE) || (pObject->m_Flags & FLAG_HARDWAREONLY) ||
         !g_ObjectHandlers[pObject->m_ObjectType].m_ProcessObjectFn)
@@ -156,8 +144,8 @@ void r_AddRenderObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
 #include "r_sphere_clip.h"
 
 #ifdef RENDERER_SOFT
-// BINARY_DECOMPILED: software leaf callback; native request pointers prove retail0x24840 / SDK0x21090.
-// Software has no leaf object-grid walk or polygon queue here; it tags masks and registers sky polygons.
+// Software leaf callback. Retail 0x24840, SDK 0x21090.
+// Tags masks and registers sky polygons.
 static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser)
 {
     pLeaf->m_FrameCode = g_CurFrameCode;
@@ -184,7 +172,6 @@ static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser)
 }
 #else
 // Shogo's glx.ren calls r_AddLeafPolyGrids(Leaf_t *) here.
-// The attachment callback's second argument is not read by its strict body.
 static inline void r_AddLeafPolyGrids(Leaf_t *pLeaf)
 {
     DLink *pHead = &pLeaf->m_LeafLinks;
@@ -238,7 +225,7 @@ static void r_ProcessLeaf(Leaf_t *pLeaf, void *pUser)
 
 #ifdef RENDERER_SOFT
 #include "ours_lt1_view_params.h"
-static DPlane g_BSPClipPlanes[6]; // renderer working copy at retail0x5c5d0 / SDK0x585c0.
+static DPlane g_BSPClipPlanes[6];
 
 
 #endif
@@ -279,7 +266,7 @@ static inline int r_RejectFrontside(DPlane *pPlane)
     return 1;
 }
 
-// The four static locals (D3D 0x54fc0..0x54fcc) are named in Shogo's glx.ren.
+// Shogo glx.ren supplies the names for these four locals.
 void r_DrawBSP(Node_t *pNode)
 {
     static DLink *pListHead, *pCur;
@@ -323,7 +310,7 @@ void r_DrawBSP(Node_t *pNode)
         r_DrawBSP(pNode->m_Sides[1]);
 }
 
-// OURS: ordered world traversal follows the same independent early side branches.
+// OURS: preserve the two independent tests when traversing the BSP.
 void ShowPVS(Node_t *pNode)
 {
     if (pNode->m_Flags & (NF_IN | NF_OUT))
@@ -343,7 +330,7 @@ void ShowPVS(Node_t *pNode)
             {
                 if (g_CurTex[g_NormalTextureStage])
                 {
-                    // Binary-observed: test selected stage, but clear device stage 0.
+        // The original tests the selected stage and clears stage 0.
                     g_pD3DDevice->SetTexture(0, 0);
                     g_CurTex[g_NormalTextureStage] = 0;
                 }
@@ -366,10 +353,8 @@ void ShowPVS(Node_t *pNode)
 #endif
 
 #ifdef RENDERER_SOFT
-// BINARY_DECOMPILED, software only. RenderDLLSetup assigns this slot (+0x68)
-// to the same return-1 body as the default portal callback (retail 0x27c10,
-// SDK 0x21f80). Its signature follows r_slots.h. OURS: grouping the two
-// folded functions here, original source owner unknown.
+// Software shares this no-op with the default portal callback (retail 0x27c10, SDK 0x21f80).
+// OURS: placed here because the original file is unknown.
 int d3d_SetMasterPalette(SharedTexture *)
 {
     return 1;
@@ -382,9 +367,9 @@ static void r_VLTagPolies(int drawWorld)
     memcpy(g_BSPClipPlanes, g_ViewParams.m_ClipPlanes, sizeof(g_BSPClipPlanes));
     if (g_pViewerLeaf && !drawWorld)
     {
-        // Native viewer-leaf distance is replaced by 65000.0f when zero; literal directly measured.
+        // Use 65000.0 when the leaf supplies no visibility distance.
         float distance = 65000.0f;
-        // OURS: stage the leaf value after the fallback so both are live at the test.
+        // OURS: keep this read after the fallback assignment for the build to match.
         float leafDistance = g_pViewerLeaf->m_MaxVisDist;
         if (leafDistance)
             distance = leafDistance;
@@ -405,12 +390,10 @@ static void r_VLTagPolies(int drawWorld)
     VisitPVS(&context);
 }
 
-// BINARY_DECOMPILED: software BSP sphere clipping and ordered traversal.
-// r_DrawBSP(Node_t*,unsigned long) is supported by the Shogo software symbol/call graph.
-// Private helper names are OURS. Shogo names the two statics i and dot, inside r_DrawBSP; retail 0x5c630/+4, SDK 0x58620/+4.
+// Shogo names r_DrawBSP and its two statics i and dot. Private helper names are OURS.
 static int s_SoftClipPlaneIndex;
 static float s_SoftClipDistance;
-extern void r_RouteWorldPoly(WorldPoly_t *); // retail0x15a80 / SDK0x15fc0; Shogo r_RouteWorldPoly family.
+extern void r_RouteWorldPoly(WorldPoly_t *); // Software retail 0x15a80, SDK 0x15fc0. Shogo names the r_RouteWorldPoly family.
 static inline int r_SoftClipNode(Node_t *pNode, uint32 *pMask)
 {
     for (s_SoftClipPlaneIndex = 0; s_SoftClipPlaneIndex < 6; ++s_SoftClipPlaneIndex)
@@ -428,10 +411,8 @@ static inline int r_SoftClipNode(Node_t *pNode, uint32 *pMask)
     }
     return 1;
 }
-// OURS source form of the native scalar first-node expansion observed in r_TagVisibleLeaves.
-// This path keeps clipping state in scalar values. Recursive children use the supported global
-// r_DrawBSP interface below, whose inherited formal stays read-only and whose mutable local
-// is passed to the clip helper. Original Windows helper names/source spelling remain unknown.
+// OURS: first-node expansion keeps the clip mask local before recursing through r_DrawBSP.
+// Original Windows helper names unknown.
 void r_DrawBSP(Node_t *pNode, uint32 inheritedMask);
 static inline void r_ExpandSoftDrawBSP(Node_t *pNode, uint32 inheritedMask)
 {
@@ -583,7 +564,6 @@ static void r_VLTagPolies(int drawWorld)
 #endif
 
 #ifdef RENDERER_SOFT
-// BINARY_DECOMPILED: complete software visibility/tag/draw caller.
 void r_TagVisibleLeaves()
 {
     if (g_pViewerLeaf && g_pWorldBsp->m_LeafListDataSize > 0 && !g_CV_DrawAll)
@@ -602,6 +582,7 @@ void r_TagVisibleLeaves()
 }
 
 #else
+// d3d.ren 2.1 r_TagVisibleLeaves is at RVA 0x40720.
 void r_TagVisibleLeaves()
 {
     if (g_pViewerLeaf && g_pWorldBsp->m_LeafListDataSize > 0 && !g_CV_DrawAll)

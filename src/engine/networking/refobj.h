@@ -1,14 +1,8 @@
-// refobj.h -- reference-counted object base and smart pointer (LithTech 1.0 / Blood II 2.1 engine).
-//
-// SEED-PASS CANDIDATE HEADER (Blood II reconstruction, packet strand) -- NOT original Monolith source.
-// Names: RefObj (AddRef / Release / ShutdownRefObj, virtual destructor) and SmartPointer<CPacket> are original
-//   LT1 symbols of the unstripped Shogo Linux server.dll (GCC 2.95.2, analysis/sibling_symbols.json via
-//   scripts/elfsyms.py: __vt_6RefObj = {~RefObj, AddRef, Release, ShutdownRefObj}); "refobj.h" is listed by
-//   the Shogo 2.2 debug server.dll. Bodies: AVP2-Reconstructed Talon CPacketBase / CPacketRef (same semantics),
-//   verified through Blood II 2.1 Server.dll 0x1a194 AddRef, 0x1a198 Release (tail-calls vtable slot 3),
-//   0x2956c ShutdownRefObj (delete this), 0x1a1a3 deleting destructor, and packet_Get's SmartPointer construction.
-// Engine strand edit: operator= returns T* and the copy assignment exists (Blood II 0xe1c2 / 0xb523).
-// Ours: member names beyond m_RefCount's role, the SmartPointer members other than those Blood II code shows.
+// Reconstructed source, not original Monolith source.
+// Reference-counted objects and their smart pointer.
+// Shogo 2.2 debug names refobj.h; Shogo Linux names RefObj and SmartPointer.
+// Bodies follow AVP2-Reconstructed include/packet.h (CPacketBase and CPacketRef).
+// Unwitnessed member names are OURS.
 
 #ifndef __REFOBJ_H__
 #define __REFOBJ_H__

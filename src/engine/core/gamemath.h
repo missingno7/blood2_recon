@@ -1,4 +1,5 @@
-// LT1 Math declarations, based on Jupiter gamemath.h and Shogo Linux.
+// Reconstructed source, not original Monolith source.
+// Math declarations from Jupiter gamemath.h and Shogo Linux. Original header name unknown.
 #ifndef ENGINE_GAMEMATH_H
 #define ENGINE_GAMEMATH_H
 

@@ -1,18 +1,8 @@
-// OURS: Shogo Mac and Linux packet calls and method order, with LT1 inferences below.
-// lmessage.cpp -- LMessageImpl, the engine's LMessage implementation embedded in every CPacket.
-// Blood II 2.1 Server.dll 0x12a5b..0x13047 (the whole TU; vtable 0x426a0), between the lasm and
-// LocalDriver.cpp TUs in link order.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/shared/lmessage.cpp (Talon's ILTMessage
-//   implementation; file name from there) -- method set and most bodies; the vtable order is the
-//   released AppHeaders lmessage.h (LT1).
-// The methods call the packet directly; after every read MaybeResetRead rewinds a message that was read to
-// its end (unless it is being saved); object references, the world and string resources come from the
-// LMessageHelper.
-// Names: class and methods, MaybeResetRead, OLD_ReadString: Shogo Linux symbols and released lmessage.h;
-// ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names.
-// Method order follows both retail images and Shogo Linux.
+// Reconstructed source, not original Monolith source.
+// LMessageImpl, the message interface embedded in CPacket.
+// The original lmessage.cpp name follows AVP2-Reconstructed src/shared/lmessage.cpp.
+// Shogo Linux symbols and the released lmessage.h supply names and slot order.
+// Server.dll 0x12a5b-0x13047; vtable 0x426a0.
 #define __LMESSAGE_PACKET_ACCESSORS__
 #define __LMESSAGE_IMPL__        // OURS: packet.h message and packet state accessors
 #include <string.h>
@@ -120,7 +110,7 @@ DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)
 		}
 		else
 		{
-			CPacket *pPacket = m_pPacket;	// local needed for the match
+			CPacket *pPacket = m_pPacket;	// Removing the local changes the compiled body.
 			hString = str_CreateString(&pPacket->m_Data[pPacket->m_ReadWritePos]);
 			m_pPacket->m_ReadWritePos += len;
 		}

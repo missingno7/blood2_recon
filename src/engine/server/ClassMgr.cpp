@@ -1,16 +1,7 @@
-// ClassMgr.cpp -- loads the server binaries (object module, server shell) and keeps per-class data.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\MiniServ\ClassMgr.cpp (ASSERT path in the Shogo 2.2 debug server.dll,
-//   functions 0x5feb..0x676f there; RETURN_ERROR names LoadServerBinaries, InitExtraClassData).
-// Seeds: AVP2-Reconstructed src/server/classmgr.cpp (byte-matching decompilation of the later Talon
-//   engine, seeded from Jupiter) and Jupiter runtime/server/src/classmgr.cpp -- names, structure.
-// Back-evolved to Blood II 2.1: LT1 C-style objects (DIRECTENGINE_COMPILE), DE_* codes,
-//   RETURN_ERROR_PARAM; LoadServerBinaries also looks up the "World" class (m_pWorldClass, OURS) and
-//   passes CServerMgr::m_pServerInterface to CreateServerShell; SetupClassFunctions fills all four class
-//   function pointers; CreateStaticObjects passes PRECREATE_NORMAL (a float in LT1); the CClassData
-//   record has no constructor; CClassMgr::FindClassData (seed) is in neither Server.dll nor Client.exe
-//   2.1 and is omitted.
-// Ours: comments; local variable names.
+// Loads the object and server shell modules and keeps per-class data.
+// Original file C:\proj\DE\MiniServ\ClassMgr.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/server/classmgr.cpp and related Jupiter code.
+// Reconstructed source, not original Monolith source.
 
 #include "bdefs.h"
 #include "bindmgr.h"
@@ -191,7 +182,7 @@ static DRESULT InitExtraClassData(CClassMgr *pClassMgr)
             pClassData = &pClassMgr->m_ClassDatas[i];
 
 			sb_Init2(&pClassData->m_ObjectBank, pClass->m_ClassObjectSize, 32, 8);
-            pClassData->m_ClassID = (D_WORD)i;     // order fixed by Client.exe (/O2); /O1 is indifferent
+            pClassData->m_ClassID = (D_WORD)i;     // Keep this initialization order for Client.exe to match.
 			pClassData->m_pClass = pClass;
             pClass->m_pInternal[pClassMgr->m_ClassIndex] = pClassData;
 
@@ -203,7 +194,7 @@ static DRESULT InitExtraClassData(CClassMgr *pClassMgr)
 		}
 	}
 
-    return DE_ERROR;    // sic: returns DE_ERROR on success too (the caller ignores it)
+    return DE_ERROR;    // Also returned on success. The caller ignores it.
 }
 
 

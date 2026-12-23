@@ -1,9 +1,7 @@
-// Blood II reconstruction -- the renderer's side of the LT1 RenderStruct: the full 0x110-byte layout with the 34
-// renderer slots, and the declarations of the slot functions. OURS: layout and slot order verified from both sides
-// (docs/seed_pass/renderer.md A04); slot names are the community / Talon names of that table (STRUCTURAL_ABI, not
-// original symbols); the function signatures are the ones the reconstructed units define (the mangled names must agree
-// across units: engverify binds every symbol to one address). Types of the released AppHeaders (basedefs_de.h: RMode,
-// DLink, DVector) where the interface uses them.
+// The renderer side of RenderStruct, including its 34 function slots.
+// Original file name unknown. OURS: layout and declarations based on the engine and renderer callers.
+// Slot names follow Talon conventions. Types follow the released Blood II headers.
+// Reconstructed source, not original Monolith source.
 #ifndef R_SLOTS_H
 #define R_SLOTS_H
 
@@ -15,11 +13,11 @@ struct RenderContext_t;
 struct RenderContextInit_t;
 struct SceneDesc_t;
 
-// RenderStructInit_t: the mode to set and the main window (Client.exe r_InitRender; A03).
+// Mode and main window supplied by the engine's r_InitRender.
 struct RenderStructInit_t
 {
-	RMode	m_Mode;			// +0x000
-	HWND	m_hWnd;			// +0x1a4
+	RMode	m_Mode;
+	HWND	m_hWnd;
 };
 
 // The slot functions (definitions in the units named in the comments).

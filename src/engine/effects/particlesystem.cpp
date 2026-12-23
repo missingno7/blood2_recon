@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: COPYRIGHT : MONOLITH Inc 1997 All Rights Reserved
-// particlesystem.cpp -- ordinary native LT1 particle-system recovery.
-// Source family: AVP2-Reconstructed src/client/particlesystem.cpp, commit
-// 589e337b99e89de37529e1d7cc41999ea90f3528; Jupiter sibling source and Shogo Mac
-// ps_* names/order corroborate ownership. Native Client.exe0x43180..0x43b7b.
+// Reconstructed source, not original Monolith source.
+// Client particle creation, simulation and bounds.
+// Original file name particlesystem.cpp is inferred from Shogo Mac and later source.
+// Based on AVP2-Reconstructed src/client/particlesystem.cpp.
 
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <windows.h>
@@ -33,7 +33,7 @@ LT1_CHECKSIZE(ParticleSystem_t,0x1c8)
 void ps_UpdateParticleBoundingBox(ParticleSystem*);
 #define VINTERP(dest,v1,v2,t1,t2,t3) (dest).Init((v1).x+((v2).x-(v1).x)*(t1),(v1).y+((v2).y-(v1).y)*(t2),(v1).z+((v2).z-(v1).z)*(t3));
 
-// Stretch the bounding box to fit the vector's position (Talon ignores the particle size).
+// The bounding box uses the particle centre, ignoring its size.
 inline void ps_UpdateBox(ParticleSystem *pSystem, DVector *pPos)
 {
 	if(pPos->x < pSystem->m_MinPos.x)	pSystem->m_MinPos.x = pPos->x;
@@ -64,7 +64,6 @@ inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVecto
 
 	ps_UpdateBox(pSystem, pPos);
 
-	// Particle positions, colors and velocities come from the supplied spawn values.
 	VEC_COPY(pParticle->m_Pos, *pPos);
 	VEC_COPY(pParticle->m_Color, *pColor);
 	VEC_COPY(pParticle->m_Velocity, *pVel);
@@ -82,7 +81,6 @@ inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVecto
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469710
 DRESULT ps_SetTexture(ParticleSystem *pSystem, CClientMgr *pClientMgr, char *pName)
 {
 	FileRef ref;
@@ -124,7 +122,6 @@ DRESULT ps_SetTexture(ParticleSystem *pSystem, CClientMgr *pClientMgr, char *pNa
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469810
 void ps_AddParticles(ParticleSystem *pSystem, DDWORD nParticles,
 					DVector *minOffset, DVector *maxOffset,
 					DVector *minVel, DVector *maxVel,
@@ -155,7 +152,6 @@ void ps_AddParticles(ParticleSystem *pSystem, DDWORD nParticles,
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469b00
 void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 {
 	ClientIntersectQuery iQuery;
@@ -243,7 +239,6 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469ea0
 void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 {
 	DVector halfBox;
@@ -257,7 +252,6 @@ void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469fc0
 void ps_StartUpdatingPositions(ParticleSystem *pSystem)
 {
 	VEC_COPY(pSystem->m_OldCenter, pSystem->m_SystemCenter);
@@ -265,7 +259,6 @@ void ps_StartUpdatingPositions(ParticleSystem *pSystem)
 }
 
 
-// AVP2 seed location (not Blood II native): 0x00469ff0
 BOOL ps_EndUpdatingPositions(ParticleSystem *pSystem)
 {
 	ps_UpdateParticleBoundingBox(pSystem);
@@ -282,7 +275,6 @@ BOOL ps_EndUpdatingPositions(ParticleSystem *pSystem)
 }
 
 
-// AVP2 seed location (not Blood II native): 0x0046a060
 void ps_OptimizeParticles(ParticleSystem *pSystem)
 {
 	PSParticle *pCur;

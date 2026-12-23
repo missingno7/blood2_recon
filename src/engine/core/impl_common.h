@@ -1,4 +1,6 @@
-// Keep these declarations local to preserve historical compiler context.
+// Reconstructed source, not original Monolith source.
+// Shared math and packet declarations. Original header name unknown.
+// Moving these declarations changes compiled callers.
 
 #ifndef __IMPL_COMMON_H__
 #define __IMPL_COMMON_H__
@@ -23,9 +25,9 @@ struct CompRot
 };
 
 struct IC_FileEntry_t;
-BOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);	// int return (serverde_impl.cpp: test eax)
+BOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);	
 void	ic_SetupModelNodeTransform(struct ModelInstance_t *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot);
-DBOOL	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);	// DBOOL: released client_de.h / server_de.h slot type
+DBOOL	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);	// Return type from the released client_de.h and server_de.h slots.
 void	ic_SetupModelNodeTransform2(struct ModelInstance_t *pInstance, DVector *pPos, DRotation *pRot,
 			DVector *pScale, DDWORD iNode, DMatrix *pMat);
 void	ic_SetupTransformationMatrix(DMatrix *pMat, DVector *pPos, DRotation *pRot);
@@ -34,14 +36,14 @@ void	ic_SetupRotationMatrix(DMatrix *pMat, DRotation *pRot);
 void	ic_SetupTranslationFromMatrix(DVector *pPos, DMatrix *pMat);
 void	ic_SetupRotationFromMatrix(DRotation *pRot, DMatrix *pMat);
 void	ic_StartCounter(struct DCounter_t *pCounter);
-DRESULT	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);	// DRESULT: slot type (impl_common.cpp)
+DRESULT	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);	
 DRESULT	ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll);
 void	ic_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRight, DVector *pForward);
 void	ic_RotateAroundAxis(DRotation *pRot, DVector *pAxis, float amount);
 void	ic_EulerRotateX(DRotation *pRot, float amount);
 void	ic_EulerRotateY(DRotation *pRot, float amount);
 void	ic_EulerRotateZ(DRotation *pRot, float amount);
-DBOOL	ic_UpperStrcmp(char *pStr1, char *pStr2);						// DBOOL: slot type (impl_common.cpp)
+DBOOL	ic_UpperStrcmp(char *pStr1, char *pStr2);						
 void	ic_WriteCompressVector(CPacket *pPacket, DVector *pVec);
 void	ic_EncodeCompressWorldPosition(CompWorldPos *pPos, DVector *pVec, struct MainWorld_t *pWorld);     // 0xfddd
 void	ic_ReallyWriteCompressWorldPosition(CPacket *pPacket, CompWorldPos *pPos);                        // 0xfe50

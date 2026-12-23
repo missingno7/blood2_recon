@@ -1,21 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// server_extradata.cpp -- per-object-type extra data of server objects: models (loaded through the
-// server's model table), sprites, world models and containers; backup/restore for object conversion.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/server_extradata.cpp with our
-//   back-evolution edits. Original: server_extradata.cpp (seed name); Blood II 2.1 Server.dll
-//   0x1feec..0x20485 (after the demo TU, before server_filemgr.cpp).
-// Names: se_LoadModel, se_InitModel, se_InitSprite, se_InitWorldModel, BackupExtraData, RestoreExtraData
-//   (their RETURN_ERROR names in 2.1); se_InitContainer, sm_InitExtraData, sm_TermExtraData (Shogo Linux
-//   symbols); se_GetModel (AVP2 name of the find-or-load function; OURS for LT1).
-// Back-evolved to 2.1 (Server.dll code): models load synchronously (model_Load on the opened stream, no
-//   loader thread, no child models, no leeches) and are named with model_AddToStringList; one animation
-//   tracker; the world model is found with w_FindWorldModel; LT1 MoveState::SetupBP; no Term functions.
-//   The Client.exe build (no DE_SERVER_COMPILE) hands each loaded model to clienthack_InheritModel.
-//   Statement forms (separate hElement, a Release in each branch, &pServerMgr->m_FileMgr without a local
-//   in se_InitModel) are what reproduce the Server.dll/Client.exe code.
-// Ours: the edits and comments.
+// Model, sprite, world model, and container data for server objects.
+// Original file name unknown. AVP2-Reconstructed uses server_extradata.cpp.
+// Based on AVP2-Reconstructed src/server/server_extradata.cpp.
+// Blood II error strings and Shogo symbols name the functions. OURS: se_GetModel uses the AVP2 name.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "server_extradata.h"
@@ -38,7 +26,7 @@ void	clienthack_InheritModel(Model *pModel);									// Client.exe 0x116e0 (name
 #endif
 
 
-// Loads a model file and adds it to the server's model table.
+// Loads a model synchronously and adds it to the server's model table.
 DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 {
 	UsedFile *pUsedFile;
@@ -102,7 +90,7 @@ DRESULT se_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 	}
 
 
-// Sets up a model object: its file, skin and animation tracker.
+// Sets up the model file, skin, and tracker. Keep the file manager expression inline to match.
 DRESULT se_InitModel(CServerMgr *pServerMgr, DObject *pObject, ObjectCreateStruct *pStruct)
 {
 	ModelInstance *pInstance;

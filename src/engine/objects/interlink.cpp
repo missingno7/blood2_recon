@@ -1,21 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/server/interlink.cpp). See docs/licensing.md.
-// interlink.cpp -- links between server objects (and from objects to sound tracks) that are broken
-// when either side goes away.
-//
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/interlink.cpp with our back-evolution
-//   edits. Original file name: interlink.cpp (seed; Blood II 2.1 Server.dll 0x110ed..0x1134c between
-//   impl_common.cpp and lasm.cpp in link order). Names: DisconnectLinks, BreakInterLinks,
-//   CreateInterLink, DoesLinkExist (Shogo Linux symbols, with LT1 parameter lists).
-// Back-evolved to 2.1 (Server.dll code): no object-reference link type (no STL list); DisconnectLinks
-//   has no bDisconnectAll and walks the whole list; CreateInterLink always checks for an existing link
-//   and fills the link after both allocations; MID_LINKBROKEN goes through the C ClassDef engine
-//   message function without an object check.
-// Ours: the edits and comments.
+// Links server objects and sound tracks, and breaks links when their targets go away.
+// Original file name unknown. AVP2-Reconstructed uses interlink.cpp.
+// Function names and parameter types follow Shogo Linux.
+// Reconstructed source, not original Monolith source.
 #include "servermgr_lt1.h"
 
-// LT1 spellings of the seed's Talon types (ours).
+// OURS: aliases for the Blood II types used by the adapted code.
 #define LTRESULT        DRESULT
 #define LTBOOL          BOOL
 #define LTTRUE          TRUE

@@ -1,37 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/shared/src/mathlt_impl.cpp). See docs/licensing.md.
-// impl_common.cpp -- helper routines shared by the client and server interface implementations:
-// the shared CommonLT / PhysicsLT implementations, BSP point tests, model node transforms, the
-// transform / rotation helpers, compressed vector / position / rotation packet helpers, model node
-// queries and file lists. Blood II 2.1 Server.dll 0xea5c..0x110ec (the whole TU) and its Client.exe
-// copy (0x27d80..0x2c65f).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: C:\proj\DE\Shared\impl_common.cpp (Shogo 2.2 debug build path; link order
-//   Huffman.cpp < impl_common.cpp < interlink.cpp bounds the TU).
-// Seeds (Jupiter, assets/external/jupiter_jsj2008): runtime/shared/src/mathlt_impl.cpp (CLTMath bodies =
-//   LT1's ic_ transform helpers), runtime/shared/src/impl_common.cpp (file lists, anim index, string free,
-//   random), runtime/shared/src/compress.cpp (CCompress = LT1's compressed vector / rotation helpers),
-//   runtime/shared/src/geomroutines.cpp (perpendicular vector / frame of reference),
-//   runtime/shared/src/shared_iltcommon.cpp and shared_iltphysics.cpp (CommonLT / PhysicsLT bodies).
-// Back-evolution (ours, from the Blood II 2.1 code): free ic_ functions with pointer arguments (the
-//   LT1 ClientDE / ServerDE slot types of the released client_de.h / server_de.h); CommonLT / PhysicsLT
-//   are the released AppHeaders classes (common_de.h, physics_lt.h) and SharedCommonLT (Shogo Linux name);
-//   CPacket ReadType / WriteType templates (packet.h) instead of ILTMessage; LT1 quaternion routines
-//   (quat_lt1.h); the LT1 math templates _CMatrix<T> / _COrientationA<T> (Shogo Linux symbols; bodies from
-//   the Blood II code) used by ic_SetupEuler / ic_RotateAroundAxis.
-// Names: function names and parameter types are Shogo Linux server.dll symbols (same order as in Blood II);
-//   RETURN_ERROR function names are the strings in the image. Struct views, member names marked (ours),
-//   local names and comments are OURS. Local declaration orders follow the Shogo Linux build (GCC -O0
-//   stack layout) where VC5's operand order depends on them (ic_SetupModelNodeTransform, ic_AlignRotation,
-//   ic_WriteYRotation).
-// Packet access goes through the LT1 typed helpers CPacket::ReadByte / ReadWord / ReadFloat / WriteByte /
-//   WriteWord / WriteFloat (Shogo Linux symbols; inline wrappers of ReadType / WriteType): VC5 /O2 limits
-//   the inline expansions per function, and the wrappers reproduce which packet template call Client.exe
-//   leaves out of line (ic_ReallyWriteCompressRotation keeps its first WriteType<DBYTE> call).
+// Reconstructed source, not original Monolith source.
+// Common client and server interface helpers, transforms and packet formats.
+// Shogo 2.2 debug records C:\proj\DE\Shared\impl_common.cpp.
+// Shogo Linux supplies names and signatures. Private layout views are OURS.
+// Keep the typed CPacket wrappers; they affect which calls VC5 inlines.
 
-// OURS: include and declaration order inferred. Use the same LT1 packet interface and
-// base, StdLith, memory and system headers as S_Net.cpp. StdLith supplies Helpers.h.
-// The order affects VC5 operand selection in both the math headers and the TU bodies.
+// OURS: include order follows S_Net.cpp where possible.
+// Changing the order affects operand selection in the math code.
 #define __LT1_PACKET_MEMBERS__
 #include <stddef.h>
 #include <stdio.h>
@@ -53,7 +29,7 @@
 #include "de_file.h"
 #include "counter.h"
 #include "impl_common.h"
-// OURS: math include order inferred from the standalone quaternion helpers.
+// OURS: include order follows the standalone quaternion helpers.
 #include "quat_lt1.h"
 #include "matrix_ops.h"
 #include "stringmgr.h"
@@ -186,7 +162,7 @@ struct IC_FileEntry_t
 typedef struct IC_FileEntry_t IC_FileEntry;
 
 
-// Compile-time layout checks for the shared object and local model views (OURS, VC5 has no static_assert).
+// OURS: compile-time checks for shared object and local model layouts.
 #define IC_CHECKOFFSET(type, member, off) \
     typedef char IC_check_##type##_##member[((DDWORD)&((type*)0)->member == (off)) ? 1 : -1];
 IC_CHECKOFFSET(DObject, m_Pos, 0x38)
@@ -201,15 +177,15 @@ IC_CHECKOFFSET(ModelInstance, m_HiddenNodes, 0x17c)
 void gr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// Server.dll 0xe2c6 (debug-build name, atlas)
 
 
-// OURS: local form of the same object conversion as S_Net. Shogo debug
-// 0x29e1 is used by SharedCommonLT and by the model node helpers below.
+// OURS: local form of the S_Net conversion. Shogo debug 0x29e1
+// is used by SharedCommonLT and the model node helpers.
 inline ModelInstance *ToModel(DObject *pObject)
 {
 	ASSERT(pObject->m_ObjectType == OT_MODEL);
 	return (ModelInstance*)pObject;
 }
 
-// Engine functions used here (OURS: declared locally; the original saw them through the engine headers).
+// OURS: local declarations for engine functions.
 void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2, DDWORD frame1,
 				DDWORD frame2, float percent, DDWORD iNode, DMatrix *pInstanceMat, DMatrix *pMat);	// 0x14f57
 
@@ -286,8 +262,7 @@ DRESULT SharedCommonLT::CreateMessage(LMessage* &pMsg)
 
 // ------------------------------------------------------------------ //
 // PhysicsLT.
-// OURS: object aliases inferred from separate Shogo debug locals at
-// 0x24cdc, 0x24d3e, 0x24e70, 0x2504e and 0x251e3. Local names are ours.
+// OURS aliases follow separate object locals in the Shogo debug functions.
 // ------------------------------------------------------------------ //
 
 DRESULT PhysicsLT::GetFrictionCoefficient(HOBJECT hObj, float &coeff)
@@ -431,12 +406,11 @@ DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pDims)
 // Helpers.
 // ------------------------------------------------------------------ //
 
-// LT1 math templates (OURS: bodies from the Blood II code; class / method names Shogo Linux symbols).
+// OURS math template bodies. Class and method names come from Shogo Linux.
 // ---------------------------------------------------------------------------------------------
 
-// OURS: minimal Math subset. Local and parameter names inferred. Shogo debug
-// SetupRot (0x29430) uses El(row, col), GetRotation (0x29780) uses operator[],
-// and both use Math::Cos and Sin. Flat El is separate in Apply (0x29a20).
+// OURS: minimum math interface used by the matrix helpers.
+// Shogo debug uses Math::Cos and Sin in SetupRot and GetRotation.
 class Math
 {
 public:
@@ -453,8 +427,8 @@ public:
 	void		Apply(_CMatrix<T> &other, _CMatrix<T> &result);
 	void		SetupRot(_CVector<T> vec, T amount);
 
-	// OURS: out-of-class operator body as in LT2 ltmatrix.h. This delays
-	// Apply until after GetRotation as in Server.dll 0x10cd6..0x10edb.
+    // An out-of-class operator keeps Apply after GetRotation in Server.dll
+    // (0x10cd6-0x10edb), as in later ltmatrix.h.
 	_CMatrix<T>	operator*(_CMatrix<T> &other);
 	T&			El(DDWORD row, DDWORD col)	{return m[row][col];}
 	T&			operator[](DDWORD i)	{return m[i>>2][i&3];}
@@ -626,8 +600,7 @@ BOOL ic_FindModelNode(Model *pModel, char *pNodeName, DDWORD *pNodeIndex)
 	return FALSE;
 }
 
-// OURS: the two setup functions use tracker locals as in Shogo debug
-// 0x2599d and 0x25c82. GetAnimIndex also has a tracker at 0x277af.
+// Shogo debug has tracker locals at 0x2599d, 0x25c82 and 0x277af.
 void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot)
 {
 	DMatrix mInstance, mNode;
@@ -838,8 +811,8 @@ DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pR
 
 DRESULT ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll)
 {
-	// OURS: the (pitch, yaw, roll) arguments are used in place as the orientation (both modules pass &pitch as
-	// the _COrientationA object; the Shogo Linux build fills a local orientation instead).
+	// The orientation view uses the three arguments in place. Shogo Linux
+	// fills a separate orientation.
 	COrientation *pOrientation = (COrientation*)&pitch;
 	CMatrix mat;
 
@@ -903,7 +876,8 @@ DBOOL ic_UpperStrcmp(char *pStr1, char *pStr2)
 
 #define SIGN(x)                     ((x)<0 ? -1 : 1)
 
-// Writes a vector in 9 bytes:
+// Writes a vector in 9 bytes.
+// Blood II stores a float, two words and one byte for the order and signs.
 // Range value:		4 bytes
 // Vector vals:		3 bytes
 // Coord A is used as the range and it can be x,y or z.  The Order bits tell which position the Coord A is.
@@ -1068,8 +1042,8 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 }
 
 
-// How close the reconstructed up vector must be to the real one before a rotation is sent in
-// 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).
+// A three-byte rotation is used when the reconstructed up vector
+// is close enough to the original.
 #define ROTATION_COMPRESS_LIMIT 0.999f
 
 // As in AVP2 impl_common.cpp, place each decoder before its first caller.
@@ -1494,7 +1468,7 @@ float ic_Random(float min, float max)
 
 
 // ------------------------------------------------------------------ //
-// Remaining LT1 math template definitions (OURS, from the Blood II code).
+// OURS: math template bodies from the Blood II routines.
 // ------------------------------------------------------------------ //
 
 template<class T>

@@ -1,8 +1,7 @@
-// OURS: reconstructed declarations.
+// Server network declarations. Original file name unknown. Reconstructed source, not original Monolith source.
 #ifndef ENGINE_S_NET_H
 #define ENGINE_S_NET_H
 
-// Engine declarations for S_Net.cpp.
 
 #include "bdefs.h"
 

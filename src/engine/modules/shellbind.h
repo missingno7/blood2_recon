@@ -1,8 +1,8 @@
-// OURS: reconstructed declarations.
+// Reconstructed source, not original Monolith source.
+// OURS shell binding declarations. Original header name unknown.
 #ifndef ENGINE_SHELLBIND_H
 #define ENGINE_SHELLBIND_H
 
-// Engine declarations for shellbind.cpp.
 
 #include "bdefs.h"
 #include "serverobj_de.h"

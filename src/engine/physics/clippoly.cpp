@@ -1,14 +1,8 @@
-// RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Original file: clippoly.cpp (Shogo sibling symbols and retail link-order/collision callers).
-// Seed: AVP2/Jupiter polygon clipping compared structurally; licence unclear; matching seed lines stored only as copy ranges.
-// Names: ClipPolyIntoBox(WorldPoly*) from Shogo; local names and PhysicsSphere view are OURS.
-// LT1 WorldPoly vertex array +0x44 and three stack-buffer sizes from read-only retail disassembly.
-// OURS: Shogo 2.2 debug Server 0x6cff initializes both output pointers
-// and the input pointer before loading the vertex count. At 0x7037 the
-// previous index is updated before distance and the inside flag.
-// The float conversion on the squared radius is inferred from the retail
-// schedule, Mac 0x56ad8 and the LT1 container traversals.
-// The other half of SetupBox / ClipBoxIntoTree2 (collision.cpp): does a world poly touch the moving box?
+// Clips a world polygon against the moving box used by collision.cpp.
+// Original file clippoly.cpp, supported by Shogo symbols and Blood II link order.
+// Related source: AVP2-Reconstructed src/shared/clippoly.cpp and Jupiter.
+// Shogo names ClipPolyIntoBox. The local names and PhysicsSphere view are OURS.
+// Reconstructed source, not original Monolith source.
 #include "bdefs.h"
 #include "counter.h"
 #include "de_world_lt1.h"

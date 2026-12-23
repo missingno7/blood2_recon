@@ -1,28 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Notice of the original file: (c) 1998-1999 Monolith Productions, Inc.  All Rights Reserved
-// S_Net.cpp -- the server's network side: connection notifications, sending to clients, server events,
-// incoming packet dispatch and the packet handlers. Complete for Blood II 2.1 Server.dll 0x1dbd5..0x1ec6f.
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_net.cpp with our back-evolution
-//   edits. Original: C:\proj\DE\MiniServ\S_Net.cpp (Shogo 2.2 debug build path); Blood II 2.1 Server.dll
-//   0x1dbd5..0x1ed46 (between s_concommand.cpp and S_Object.cpp).
-// Names: SendServerMessage, SendToClient, sm_AddOrQueueClientMessage, SendToClientsInWorld,
-//   ProcessIncomingPackets (Shogo Linux symbols); the rest from the seed.
-// Back-evolved to 2.1 (Server.dll code): LT1 message IDs 35..41 (Talon 5..11); one-argument
-//   CNetMgr::GetPacket; CPacketRef (SmartPointer<CPacket>) locals instead of explicit Release; no send
-//   counters; HandleUnknownPacket only tells the server app; server events count the clients; the
-//   update and message handlers first call S_Object.cpp's 0x1fabc. FillPacketFromInfo /
-//   FillSoundTrackPacketFromInfo / FillInPlaysoundMessage: Shogo Linux statement structure (same call
-//   sequence), LT1 bodies from the Server.dll code (no size counting, velocity, pitch, user data; colors
-//   packed two channels per byte; attachments skipped while the packet is full; hidden node list).
-// OURS: include order is a hypothesis. The AVP2 s_net.cpp seed includes the base, server,
-//   object and shared implementation headers. Expose the released StdLith umbrella and
-//   memory API (Jupiter bdefs.h ancestry). Use the server message helper declaration
-//   before ServerMgr.h as documented in lmessagehelper.h. Direct dsys.h use is unproven.
-//   The Shogo debug packet calls support typed wrappers. In Client.exe the leading sound
-//   writes call WriteType out of line. Later inlined sites do not uniquely identify their
-//   source spelling. Packet accessor use and the mix of typed and direct reads are inferred.
-// Ours: the edits and comments.
+// Server network notifications, outgoing events, and incoming packet handlers.
+// Original file C:\proj\DE\MiniServ\S_Net.cpp, named in Shogo debug assertions.
+// Based on AVP2-Reconstructed src/server/s_net.cpp. Names also follow Shogo Linux.
+// OURS: include order. The server message helper declaration goes before ServerMgr.h.
+// Reconstructed source, not original Monolith source.
 #include <string.h>
 #define __LT1_PACKET_MEMBERS__     // OURS: select the full LT1 packet interface already used by NetMgr.cpp.
 #include "bdefs.h"
@@ -34,7 +16,7 @@
 #include "impl_common.h"
 #include "s_concommand.h"
 
-// LT1 client-to-server packet IDs (Talon's plus 30).
+// Client-to-server packet IDs.
 #define CMSG_HELLO              35
 #define CMSG_GOODBYE            36
 #define CMSG_UPDATE             37
@@ -50,7 +32,7 @@
 #define PUTTINGINTOWORLD_LOADEDWORLD	1
 #define PUTTINGINTOWORLD_PRELOADED		3
 
-// Object change flags (LT1 s_object.h; values (FillPacketFromInfo), names AVP2).
+// Object change flag names from AVP2-Reconstructed.
 #define CF_NEWOBJECT		(1<<0)
 #define CF_POSITION			(1<<1)
 #define CF_ROTATION			(1<<2)
@@ -103,9 +85,7 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 }
 
 
-// OURS: inline views from objectmgr.h inferred from Shogo 2.2 debug. ToModel at 0x225d0
-// is called at 0x48b66, 0x49068 and 0x490d2. The other checks follow 0x1fac0, 0x41aa0,
-// 0x41920 and 0x41960. Shogo Linux names ToContainer, ToSprite and ToDynamicLight.
+// OURS: inline casts follow Shogo debug. Shogo Linux names ToContainer, ToSprite, and ToDynamicLight.
 inline ModelInstance *ToModel(DObject *pObject)
 {
 	ASSERT(pObject->m_ObjectType == OT_MODEL);
@@ -138,8 +118,7 @@ inline DynamicLight *ToDynamicLight(DObject *pObject)
 
 // ----------------------------------------------------------------------- //
 // Looks at the flags in pInfo and fills the packet with update data.
-// LT1 form (Server.dll 0x1dc35): no size counting, no velocity, no prediction cap; colors packed
-// into two bytes; the hidden-node list of models; the attachment loop stops when the packet is full.
+// Server.dll 0x1dc35. Packs two color channels per byte and writes only the attachments that fit.
 // ----------------------------------------------------------------------- //
 
 BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo_t *pInfo,
@@ -436,7 +415,7 @@ DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYT
         return DE_OK;
 	}
 
-	// OURS: Shogo 2.2 debug 0x49276 and 0x49285 use dword index locals.
+// OURS: index names. Shogo debug uses two DWORD indices.
 	int guaranteed = (packetFlags & MESSAGE_GUARANTEED) != 0;
 	int fast = (packetFlags & MESSAGE_NAGGLEFAST) != 0;
 	pBuf = &pClient->m_PacketBufs[guaranteed][fast];
@@ -514,8 +493,7 @@ CServerEvent* CreateServerEvent(CServerMgr *pServerMgr, int type)
 
 
 // ----------------------------------------------------------------------- //
-// Fills the packet with the sound track's update info (LT1: no pitch, user type or user data; the
-// position is written at the end, the fade time does not exist yet).
+// Writes the sound track update. Position comes after the file-dependent fields.
 // ----------------------------------------------------------------------- //
 
 void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo_t *pInfo,
@@ -658,8 +636,7 @@ void WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pC
 }
 
 
-// Writes the PlaySound event: the file, the changed file info, and the sound's parameters
-// (LT1: sounds out of range are skipped; no pitch, user type or user data).
+// Writes a PlaySound event for sounds in range, sending only the file fields that changed.
 void FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPacket)
 {
 	PlaySoundInfo *pPlaySoundInfo;
@@ -866,8 +843,7 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
 
 static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
 {
-    // OURS: local names inferred. Shogo 2.2 debug 0x4a535 uses a separate index
-    // for both loops and compares the current command buffer against the previous one.
+// OURS: local names. Shogo debug uses a separate index for each pass.
     DBYTE *pPrevCommands;
     DBYTE changed[256];
     int nChanged;

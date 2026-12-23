@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/kernel/toport/src/load_pcx.h). See docs/licensing.md.
-// load_pcx.h -- PCX loading (LT1 form: one-block LoadedBitmap, 8-bit palettized only).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Seed: Jupiter runtime/kernel/toport/src/load_pcx.h (port template; its comment "LoadedBitmaps are just
-//   malloc()'d into one big block of memory" describes the LT1 layout that Blood II still has).
-//   x0..y1 +4..+0xb, planes +0x41, bytesPerLine +0x42); LoadedBitmap = {width, height, pitch, palette[768],
-//   data} allocated as sizeof(LoadedBitmap)-1 + width*height bytes (0x30f + w*h).
-// Ours: the LT1 LoadedBitmap, types, comments.
+// Reconstructed source, not original Monolith source.
+// 8-bit PCX and in-memory bitmap layouts. Original header name unknown.
+// The Blood II LoadedBitmap layout is OURS.
 
 #ifndef __LOAD_PCX_H__
 #define __LOAD_PCX_H__

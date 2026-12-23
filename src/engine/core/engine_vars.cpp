@@ -1,8 +1,8 @@
-// Shared native engine console descriptors and defaults. Reconstructed ordinary source.
-// AVP2 src/shared/engine_vars.cpp ancestry; exact LT1 filename uncertain.
-// Native Client/Server tables both have 70 rows of 20 bytes with the same order and defaults.
-// Global names use existing consuming declarations or sibling names; unknown names are hypotheses.
-// long pointer casts follow the released console descriptor interface; existing int globals retain ABI spelling.
+// Reconstructed source, not original Monolith source.
+// Shared engine console variables and their defaults.
+// Original file name unknown. Based on AVP2-Reconstructed src/shared/engine_vars.cpp.
+// Names follow Shogo and the console table. The long-pointer casts follow the
+// released descriptor interface, while the stored variables remain int.
 #include "bdefs.h"
 #include "engine_vars.h"
 #include "concommand.h"

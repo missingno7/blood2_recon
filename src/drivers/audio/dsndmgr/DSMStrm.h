@@ -1,11 +1,7 @@
-// ---------------------------------------------------------------------------------------------
-// DSndMgr\DSMStrm.h -- streaming DirectSound buffer (ring buffer refilled from a data source).
-// PROVENANCE: classes and members recovered from the debug SoftSnd.dll (D:\proj\DSndMgr\
-// DSMStrm.cpp, DSMStrmThread.cpp; assert texts give m_pSndMgr, m_pSndBuf, m_bInitialized,
-// IsInitialized(), nStart, nAmount, m_nBufSize, nBufSize, nMinReadSize, pFmt) and the release
-// softsnd.dll; class name CDirectSoundMgrStreamThread from its dprintf strings; the header name and
-// every other name are ours (DEBUG_BUILD_GUIDED).
-// ---------------------------------------------------------------------------------------------
+// DirectSound streaming ring buffers and the shared worker thread.
+// Original file name unknown. Debug SoftSnd.dll names members in its assertions.
+// Debug log strings name CDirectSoundMgrStreamThread. Other names are OURS.
+// Reconstructed source, not original Monolith source.
 #ifndef __DSMSTRM_H__
 #define __DSMSTRM_H__
 
@@ -40,16 +36,16 @@ public:
 	CDirectSoundMgrInstBuffer	*GetBuf()	{ return m_pSndBuf; }
 
 public:
-	CDirectSoundMgr				*m_pSndMgr;			// +0x04
-	CDirectSoundMgrInstBuffer	*m_pSndBuf;			// +0x08
-	DWORD						m_nWritePos;		// +0x0C
-	DWORD						m_nBufSize;			// +0x10
-	DWORD						m_nMinReadSize;		// +0x14
-	BOOL						m_bInitialized;		// +0x18
-	BOOL						m_bPlaying;			// +0x1C
-	DWORD						m_nSilence;			// +0x20 bytes of silence written since the source ended
-	BYTE						m_nSilenceByte;		// +0x24 0 (16 bit) or 0x80 (8 bit)
-	DWORD						m_nLastUpdate;		// +0x28
+	CDirectSoundMgr				*m_pSndMgr;
+	CDirectSoundMgrInstBuffer	*m_pSndBuf;
+	DWORD						m_nWritePos;
+	DWORD						m_nBufSize;
+	DWORD						m_nMinReadSize;
+	BOOL						m_bInitialized;
+	BOOL						m_bPlaying;
+	DWORD						m_nSilence;			// Bytes of silence written since the source ended.
+	BYTE						m_nSilenceByte;		// Silence byte: 0 for 16-bit, 0x80 for 8-bit.
+	DWORD						m_nLastUpdate;
 };
 
 
@@ -60,7 +56,7 @@ class CDirectSoundMgrStreamItem : public CBaseListItem
 public:
 	CDirectSoundMgrStreamItem	*GetNext()	{ return (CDirectSoundMgrStreamItem*)Next(); }
 
-	CDirectSoundMgrStreamThread	*m_pStream;		// +0x08
+	CDirectSoundMgrStreamThread	*m_pStream;
 };
 
 class CDirectSoundMgrStreamList : public CBaseList
@@ -84,7 +80,7 @@ public:
 	void			Term(BOOL bDestroyBuffer);
 
 public:
-	CDirectSoundMgrStreamItem	m_Link;				// +0x2C (m_Link.m_pStream at +0x34)
+	CDirectSoundMgrStreamItem	m_Link;
 
 	static CDirectSoundMgrStreamList	m_StreamList;
 	static DWORD				m_dwThreadId;

@@ -1,5 +1,6 @@
-// RECONSTRUCTED read-only native color conversion datum; OURS name/linkage.
-// Client RVA0x7f644 is float255; CreateColor three native fmul operands share it.
+// Reconstructed source, not original Monolith source.
+// Shared 255.0 colour scale (Client.exe 0x7f644). Original header name unknown.
+// Variable name is OURS. Original linkage unknown.
 #ifndef ENGINE_SURFACE_COLOR_DATA_H
 #define ENGINE_SURFACE_COLOR_DATA_H
 extern const float g_SurfaceFloatColorScale_OURS;

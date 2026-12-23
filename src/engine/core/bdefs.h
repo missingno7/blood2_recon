@@ -1,31 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/shared/src/bdefs.h). See docs/licensing.md.
 // Notice of the original file: COPYRIGHT : Microsoft 1996 All Rights Reserved
-// bdefs.h -- engine-internal base definitions (LithTech 1.0 / DirectEngine, Blood II 2.1 engine).
-//
-// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
-// Location: the Shogo 2.2 debug server.dll records engine sources under C:\proj\DE\Shared\ (and a
-//   bdefs.h exists in the LithTech Jupiter descendant at runtime/shared/src/bdefs.h); the original
-//   LT1 file name/location is a hypothesis.
-// Seed: Jupiter runtime/shared/src/bdefs.h (later generation) -- only the shape
-//   of the error-reporting macros was taken; every expansion below is verified against the code of
-//   Blood II 2.1 Server.dll (e.g. bm_SetInstanceHandle @ rva 0x13f6: dsi_OnReturnError(err);
-//   if (g_DebugLevel >= level) dsi_PrintToConsole(g_ReturnErrString, "fn", "ERR", " "); return err).
-// Ours: this file's layout, comments, and the subset of declarations present (grown on demand).
+// Reconstructed source, not original Monolith source.
+// Engine-internal types and error handling. Original file name unknown.
+// Shogo debug paths put the shared engine sources under C:\proj\DE\Shared\.
 
 #ifndef __BDEFS_H__
 #define __BDEFS_H__
 
 #include <windows.h>
 #include <stdlib.h>
-// The engine compiles the released AppHeaders in their C form (basedefs_de.h: DIRECTENGINE_COMPILE
-// -> COMPILE_WITH_C; BaseClass_t = {vtable slot, m_pFirstAggregate +4, m_hObject +8}, verified by
-// sm_AllocateObjectOfClass, Server.dll 0x19ea).
+// The engine uses the C form of the released headers. Server.dll 0x19ea
+// uses the BaseClass_t vtable and members at +4 and +8.
 #define DIRECTENGINE_COMPILE
 
 #include "basedefs_de.h"        // released Blood II AppHeaders (DRESULT, DE_* codes via de_codes.h)
-// The sized integer types of LithTech, as in ltbasetypes.h / ltinteger.h of NOLF, Katana and Jupiter; that LT1 had this
-// block is inferred (the names leave no trace in the images).
+// Fixed-width integer names follow later LithTech headers. Blood II spelling is unknown.
 typedef unsigned int    uint;
 typedef unsigned char   uint8;
 typedef unsigned short  uint16;
@@ -40,8 +30,7 @@ extern void dsi_OnReturnError(int err);
 extern int  g_DebugLevel;
 extern char *g_ReturnErrString;
 
-// ASSERT: the Shogo 2.2 debug build calls an assert handler (expr, __FILE__, __LINE__); in the release
-// build it expands to nothing. Expansion of the release form is reconstructed.
+// Shogo 2.2 debug passes the expression, file and line to the assert handler.
 #ifndef ASSERT
     #ifdef _DEBUG
         extern void dsi_Assert(char *pExpr, char *pFile, int line);   // OURS: name of the debug handler
@@ -51,9 +40,8 @@ extern char *g_ReturnErrString;
     #endif
 #endif
 
-// LT1 form (back-evolved): RETURN_ERROR stringizes its own arguments. The Jupiter form forwards err
-// through RETURN_ERROR_NO_TOKEN_PASTE, which would stringize the *expanded* code ("60"); Blood II
-// 2.1 prints the code name ("DE_INVALIDPARAMS", string at Server.dll rva 0x47120).
+// Stringize the error argument here to print its source name, as in
+// DE_INVALIDPARAMS at Server.dll 0x47120.
 #define RETURN_ERROR(debugLevel, fnName, err) \
 { \
     dsi_OnReturnError(err);\
@@ -64,8 +52,7 @@ extern char *g_ReturnErrString;
     return (err); \
 }
 
-// RETURN_ERROR_PARAM: as RETURN_ERROR with a parameter string printed in place of " " (verified:
-// LoadServerBinaries, Server.dll 0x1695, prints "BaseClass"/"World").
+// Adds a parameter to the error message (LoadServerBinaries, Server.dll 0x1695).
 #define RETURN_ERROR_PARAM(debugLevel, fnName, err, param) \
 { \
     dsi_OnReturnError(err);\
@@ -76,8 +63,7 @@ extern char *g_ReturnErrString;
     return (err); \
 }
 
-// GENERATE_ERROR (name: Jupiter seed): report without returning (verified: CSBase::ReadFromMessage*,
-// Server.dll 0x4c6d.., which pass an empty string as the parameter and then return a default).
+// Reports an error without returning (CSBase::ReadFromMessage, Server.dll 0x4c6d).
 #define GENERATE_ERROR(debugLevel, fnName, err, param) \
 { \
     dsi_OnReturnError(err);\

@@ -1,7 +1,7 @@
-// Sky visibility and drawing (d3d.ren 2.1 0x2ce30, 0x2e280; identical in 2.0; SDK 24.2a 0x2a260, 0x2a770). Polygons
-// with a sky portal are queued during the world walk; r_CalcSkyExtents clips and projects them to the screen rectangle
-// they cover, and r_DrawSky sets up a sky view limited to that rectangle and draws the sky objects. Vertex attributes
-// other than position are left uninitialised in the extent pass and are not used.
+// Clips sky portals to screen extents and draws sky objects through the resulting view.
+// Original file name unknown. The related Shogo Mac sky code is in drawsky.cpp.
+// Retail d3d.ren 0x2ce30 and 0x2e280. SDK 24.2a 0x2a260 and 0x2a770.
+// Reconstructed source, not original Monolith source.
 
 #include "r_slots.h"
 #include "r_world_geometry.h"
@@ -24,14 +24,12 @@ typedef char OursSkyAssert_SkyPos[(offsetof(ViewParams_t,m_SkyViewPos)==0x3c0)?1
 
 // Each link holds a sky-portal WorldPoly_t.
 DLink g_SkyClipperPolies;
-// Shogo soft.ren 0x58160 reserves 100 vertices next to g_SkyParams.
-// B2 uses a stack buffer but retains all 3200 bytes at 0x53b1c / 0x3bfdc.
+// Shogo software reserves 100 vertices here. Blood II also allocates a separate stack buffer.
 TLVertex g_SkyClipVerts[100];
 ViewParams_t g_SkyParams;
-float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // B2 extents at 0x5374c..0x53740.
+float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY;
 
-// d3d_clipper.h must come here: its discarded copies put their constants at the head of this unit's .data1 (0x58ed0;
-// SDK 0x4ee50..0x4ee77).
+// Keep d3d_clipper.h here for the sky unit's constants to match.
 #ifdef D3D_SDK242
 #define D3D_CLIPPER_SDK_TEMPLATES
 #elif defined(RENDERER_SOFT)
@@ -47,8 +45,7 @@ void r_InitSkyClipperPolies()
     dl_TieOff(&g_SkyClipperPolies);
 }
 
-// Shogo soft.ren and glx.ren name. The software copy at 0x5e60 inserts a bare DLink in the same list
-// that r_CalcSkyExtents drains. There is no separate soft teardown call.
+// Shogo names this helper. The software copy at 0x5e60 queues bare links for r_CalcSkyExtents.
 void r_QueueSkyClipperPoly(WorldPoly_t *pPoly)
 {
     DLink *pLink;
@@ -74,9 +71,8 @@ void r_TermSkyClipperPolies()
 
 #endif
 
-// d3d.ren 2.1 0x2ce30: the screen rectangle of the queued sky-portal polygons (view transform, clip against all six
-// planes, device projection, widen the extents, free the link). Polygons are assumed to have at most 50 vertices.
-// Returns false for a rectangle under 0.9 pixels either way.
+// d3d.ren 2.1 RVA 0x2ce30. Clips and projects portals with at most 50 vertices.
+// Returns false for a rectangle less than 0.9 pixels wide or high.
 int r_CalcSkyExtents()
 {
     TLVertex vertices[50];
@@ -129,8 +125,7 @@ static float r_LerpSkyWindow(float start, float end, float amount)
     return start + (end - start) * amount;
 }
 
-// d3d.ren 2.1 0x2e280: interpolate the view window to the sky rectangle and build the sky view. The divisions are
-// written as divisions (reciprocal locals change the x87 order). Scene values are not checked.
+// d3d.ren 2.1 RVA 0x2e280. Keep the divisions in this form so the sky projection matches.
 void r_DrawSky()
 {
     float width, height;

@@ -1,14 +1,9 @@
-// OURS: expose existing LT1 typed packet members; call forms evidenced by Shogo Mac fts_WriteFileDesc / fts_ProcessPacket.
+// Shogo Mac calls the typed packet methods from fts_WriteFileDesc and fts_ProcessPacket.
 #define __LMESSAGE_PACKET_ACCESSORS__
-// ftserv.cpp -- LT1 server-side file transfer (Blood II Server.dll 0xaee4.., Client.exe 0x23730..).
-//
-// RECONSTRUCTED SOURCE -- back-evolved from the original Jupiter runtime/shared/src/ftserv.cpp to LT1:
-// unit order, function set and LT1 signatures from the Shogo Linux server.dll symbols (fts_FindFileToSend,
-// fts_FindFileByID, fts_RemoveFile, fts_MaybeSendDataBlock, fts_Init .. fts_Update, fts_FileDescLen,
-// fts_WriteFileDesc(FTServ_t*, FTFile_t*, CPacket*), fts_SendFileDesc(FTServ_t*, FTFile_t*, CPacket*));
-// LT1 packets are SmartPointer<CPacket> from packet_Get() with the packet ID in m_Data[0].
-// fts_SetServerFlags / fts_GetServerFlags (Shogo Linux, Jupiter) have no body in either Blood II image:
-// unreferenced, not linked. FTServ_t / FTFile_t layouts and the local CPacketRef names are OURS.
+// Reconstructed source, not original Monolith source.
+// Server side of file transfers (Server.dll 0xaee4, Client.exe 0x23730).
+// The original ftserv.cpp name follows Jupiter runtime/shared/src/ftserv.cpp.
+// Shogo Linux supplies the function names and signatures. Layout views are OURS.
 #include <string.h>
 #include "servermgr_lt1.h"
 #include "ftserv.h"
@@ -63,8 +58,8 @@ struct FTServ_t
 void clienthack_NewFile(D_WORD fileID, DDWORD fileSize, char *pFilename);
 
 #ifndef DE_CLIENT_COMPILE
-// Server.dll: the local-client file hook is empty (fts_AddFile's call target is the folded empty function 0x25cdb);
-// the client's is ftclient.cpp. Shogo Linux keeps the server's file hook (clienthack_FileDesc) in this unit.
+// The server's local-client file hook is empty (Server.dll 0x25cdb).
+// Shogo Linux names it clienthack_FileDesc.
 void clienthack_NewFile(D_WORD fileID, DDWORD fileSize, char *pFilename) {}
 #endif
 
@@ -227,7 +222,6 @@ FTServ_t* fts_Init(FTInitStruct *pStruct, DDWORD flags)
 	pRet->m_State = FTSTATE_NONE;
 	pRet->m_BytesPerSecond = 100000.0f; // Basically, send as fast as possible.
 
-	// Still present in 1998 (native store); Jupiter comments it out "(PLH 10/25/99)".
 	pRet->m_ServerFlags = 0;
 
 	return pRet;
@@ -412,7 +406,6 @@ void fts_StopTransfer(FTServ_t *pServ)
 }
 
 
-// Returns 1/0 natively (Jupiter: bool, unknown id -> false).
 BOOL fts_ProcessPacket(FTServ_t *pServ, CPacket *pPacket)
 {
 	DBYTE packetID;

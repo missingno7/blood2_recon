@@ -1,12 +1,9 @@
-// FTClient.cpp -- native file-transfer client; complete LT1 source reconstruction.
-// Seed: AVP2-Reconstructed src/shared/ftclient.cpp + include/ftclient.h, commit
-// 589e337b99e89de37529e1d7cc41999ea90f3528; descendants are hypotheses, not proof.
-// Native Client.exe 0x232c0..0x23730 follows ErrorLog and precedes separate FTServ.
-// Layout: allocation 0x28, zero ten dwords, copy init seven dwords to +8;
-// current file +0, ID +4, init +8, user data +0x24, global pointer VA0x490308.
-// OURS: comments and unknown callback names; native code/protected callers determine ABI.
-// Keep typed packet wrappers and the guarded block for shared CPacketRef cleanup.
-// Client.exe 0x23489 is the shared destructor path.
+// Reconstructed source, not original Monolith source.
+// Client side of file transfers. Original file name inferred from later source.
+// Based on AVP2-Reconstructed src/shared/ftclient.cpp and include/ftclient.h.
+// OURS: callback names without a Blood II witness.
+// The guarded block and typed packet writes keep the shared CPacketRef
+// cleanup path (Client.exe 0x23489).
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols)
 #include <string.h>
 #include "servermgr_lt1.h"

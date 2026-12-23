@@ -1,7 +1,5 @@
-// r_LightVerts for TLVertex polygons: add the linked dynamic lights to the vertex colours. Shared as an inline
-// function by the world units; the one kept copy is d3d.ren 2.1 0x9000, in the panning-sky unit. Its constants are
-// repeated in units that call it without keeping it (sky .data1 0x10057de0, Gouraud 0x10058d40).
-// Header name is OURS.
+// Adds dynamic lights to TLVertex colours. The retail D3D copy is at 0x9000.
+// OURS: header name. Original file name unknown.
 #ifndef __D3D_GOURAUD_LIGHTS_H__
 #define __D3D_GOURAUD_LIGHTS_H__
 
@@ -11,8 +9,7 @@
 
 #include <math.h>
 
-// A light adds c - (255 - c) per channel, attenuated by distance, so colours below 128 darken. unusedCount is not read:
-// the loop uses the polygon's m_nVertices. Same form as the LMVertex r_LightVerts (d3d_worldpoly_singlepass.cpp).
+// Below 128, a light channel darkens the vertex. Uses the polygon's own vertex count.
 inline void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCount)
 {
     LightLink *pLink = pPoly->m_pLightLinks;
@@ -37,8 +34,7 @@ inline void r_LightVerts(WorldPoly_t *pPoly, TLVertex *pVertices, int unusedCoun
         planeDistance=planeDistance<0.0f ? -planeDistance : planeDistance;
         if(planeDistance>=pLight->m_LightRadius)
             continue;
-        // Squared radius assigned first: the translucent world-model tree (0x337a0), where this body is inlined into a
-        // loop, keeps both values on the x87 stack and pushes them in that order (the out-of-line copy is unaffected).
+// Keep the squared-radius assignment first for the translucent world-model pass to match.
         radiusSquared=pLight->m_LightRadius*pLight->m_LightRadius;
         invRadius=1.0f/pLight->m_LightRadius;
         pVertex=pVertices;

@@ -1,6 +1,8 @@
 // Defines the main motion prediction routines.
 //
-// RECONSTRUCTED: the Jupiter predict.h with the LT1 parameters (Shogo Mac pd_* symbols).
+// Reconstructed source, not original Monolith source.
+// Original header name unknown. Based on Jupiter predict.h.
+// Shogo Mac names the pd_* routines.
 
 #ifndef __PREDICT_H__
 #define __PREDICT_H__

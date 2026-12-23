@@ -1,22 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter through AVP2-Reconstructed (src/kernel/sys/win/counter.cpp). See docs/licensing.md.
-// counter.cpp -- high-resolution profiling counters (QueryPerformanceCounter).
-// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.
-// Original file: name/location OURS (Jupiter: runtime/kernel/src/sys/win/counter.cpp). In Blood II 2.1
-//   the code (0x47bb..0x485e) lies between the collision/console code and CSBase, consistent with
-//   alphabetical link order.
-// Seeds: AVP2-Reconstructed src/kernel/sys/win/counter.cpp and Jupiter counter.cpp -- names and
-//   statements. Back-evolved to 2.1: no g_CountDiv/CountDivSetter (Win2K-era addition), so
-//   EndMicro returns raw ticks; cnt_NumTicksPerSecond only in the client, no CountPercent.
-// StartMicro and StartMS have identical code; the linker folded them (both resolve to 0x47e0).
-// Ours: comments.
+// Reconstructed source, not original Monolith source.
+// Win32 performance counters. EndMicro returns raw ticks.
+// The original counter.cpp name follows later source and link order.
+// Server.dll folds StartMicro and StartMS at 0x47e0.
 
 #include "bdefs.h"
 #include "counter.h"
 
 
-// Client.exe 0x17cb0, the first function of this unit in the client; Server.dll has none (its unit starts with
-// the Counter constructor). Name: Jupiter counter.cpp cnt_NumTicksPerSecond.
+// Client.exe 0x17cb0. Jupiter names this cnt_NumTicksPerSecond.
 #ifdef DE_CLIENT_COMPILE
 unsigned long cnt_NumTicksPerSecond()
 {

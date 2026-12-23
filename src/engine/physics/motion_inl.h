@@ -1,4 +1,4 @@
-// OURS: reconstructed declarations.
+// OURS: inline motion state construction. Original file name unknown.
 #ifndef ENGINE_MOTION_INL_H
 #define ENGINE_MOTION_INL_H
 

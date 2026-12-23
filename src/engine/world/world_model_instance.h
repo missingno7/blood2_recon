@@ -1,14 +1,14 @@
-// OURS: reconstructed LT1 declarations.
+// OURS: world model instance layout. Original file name unknown.
 #ifndef ENGINE_WORLD_MODEL_INSTANCE_H
 #define ENGINE_WORLD_MODEL_INSTANCE_H
 
-// Bank 2 allocates 0x1ac for a DObject, its WorldData pointer and both transforms.
+// Object bank 2 stores a 0x1ac-byte record with the object, BSP data, and both transforms.
 struct WorldModelInstance_t
 {
     DObject     m_Object;
-    WorldData   *m_pWorldData;      // +0x128 (FillPacketFromInfo) (ours)
-    DMatrix     m_Transform;        // +0x12c (MoveObject.cpp RetransformWorldModel) (A)
-    DMatrix     m_BackTransform;    // +0x16c inverse transform (FullIntersectLine.cpp)
+    WorldData   *m_pWorldData;      // OURS: member name.
+    DMatrix     m_Transform;        // World model to world space. Name from AVP2-Reconstructed.
+    DMatrix     m_BackTransform;    // World space to world model.
 };
 
 #endif

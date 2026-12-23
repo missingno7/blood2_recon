@@ -1,11 +1,7 @@
-// de_objects_lt1.h -- LT1 client-object subclasses used by clientde_impl.cpp (layout).
-// RECONSTRUCTED HEADER -- Blood II reconstruction project, lineage-mining pass; NOT original source.
-// Class and member names: AVP2-Reconstructed include/de_objects.h (A). Offsets: Blood II 2.1 Client.exe
-// accessors (ClientDE functions of clientde_impl.cpp, cited per member). DObject (servermgr_lt1.h) is
-// 0x128 bytes; the subclass members follow it directly (the camera rect at +0x128 confirms the size).
-// Original file: de_objects.h (later-generation name; LT1 location unknown).
-// Layout evidence (clientde_impl.cpp 0x4c40..0x6e00, 0xa1b0..0xaf30): PSParticle_t / ParticleSystem_t / PolyGrid_t (Shogo
-// Mac type names; AVP2 members), SpriteObject (name ours), ContainerObject's world data / back transform.
+// Client object layouts for cameras, lights, containers, sprites, particles, and polygrids.
+// Original file name unknown. Related source: AVP2-Reconstructed include/de_objects.h.
+// Particle and polygrid type names follow Shogo Mac. Most member names follow AVP2-Reconstructed.
+// Reconstructed source, not original Monolith source.
 
 #ifndef __DE_OBJECTS_LT1_H__
 #define __DE_OBJECTS_LT1_H__
@@ -19,11 +15,11 @@ public:
     int         m_Bottom;           // +0x134
     float       m_xFov;             // +0x138 [ci_GetCameraFOV]
     float       m_yFov;             // +0x13c
-    int         m_bFullScreen;      // +0x140 [ci_SetCameraRect stores a dword, ci_GetCameraRect reads a byte]
+    int         m_bFullScreen;      // The setter writes a DWORD and the getter reads a byte.
     DVector     m_LightAdd;         // +0x144 [ci_Get/SetCameraLightAdd]
 };
 
-class LightObject : public DObject     // name ours (AVP2 DynamicLight; that tag is a released AppHeaders struct here)
+class LightObject : public DObject     // OURS: the released headers already use the DynamicLight tag.
 {
 public:
     float       m_LightRadius;      // +0x128 [ci_GetLightRadius/SetLightRadius]
@@ -31,7 +27,7 @@ public:
 
 struct CIWorldData;                 // OURS: clientde_impl.cpp's view of WorldData_t (original, transformed BSP)
 
-class ContainerObject : public DObject // name ours (AVP2 ContainerInstance; released AppHeaders tag)
+class ContainerObject : public DObject // OURS: the released headers already use the ContainerInstance tag.
 {
 public:
     struct CIWorldData *m_pWorldData;   // +0x128 [_RecurseAndFindContainers] (A WorldModelInstance; view in clientde_impl.cpp)
@@ -40,10 +36,8 @@ public:
     WORD        m_ContainerCode;    // +0x1ac [ci_GetContainerCode]
 };
 
-// A particle (Mac Shogo PSParticle_t; AVP2 PSParticle): the released DEParticle (velocity, color, next)
-// followed by the engine's members. Offsets [LTClientDE::AddParticle].
-// particle_system.h declares the same PSParticle_t and released DEParticle prefix.
-// Importing the particle declarations here changes ClipBoxIntoTree2 and ci_SetListener.
+// The released DEParticle fields come first. Shogo Mac names PSParticle_t.
+// Including the shared particle declarations changes ClipBoxIntoTree2 and ci_SetListener.
 typedef struct PSParticle_t : public DEParticle
 {
     DVector     m_Pos;              // +0x1c
@@ -51,9 +45,8 @@ typedef struct PSParticle_t : public DEParticle
     PSParticle_t *m_pPrev;   // +0x2c
 } PSParticle;
 
-// The layout of effects/particle_system.h; including that header changes collision code and
-// ci_FitPolyGrid. The tracker (SpriteTracker_t, 0x14) is bytes: this header does not declare it.
-typedef struct ParticleSystem_t : public DObject  // (S) ParticleSystem_t; AVP2 LTParticleSystem
+// Keep the tracker opaque here. The full particle header changes collision code and ci_FitPolyGrid.
+typedef struct ParticleSystem_t : public DObject  // Shogo names ParticleSystem_t.
 {
     PSParticle  m_ParticleHead;     // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
     struct StructBank_t *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
@@ -74,13 +67,13 @@ typedef struct ParticleSystem_t : public DObject  // (S) ParticleSystem_t; AVP2 
     DVector     m_MaxPos;           // +0x1b0 (A)
     float       m_GravityAccel;     // +0x1bc [ci_SetupParticleSystem] (A)
     float       m_ParticleRadius;   // +0x1c0 (A)
-    DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
+    DDWORD      m_PSFlags;          // OURS: name for the PS_ flags.
 } ParticleSystem;
 
 struct Sprite_t;                    // (S) sprite.h types (LoadSprite, spr_InitTracker)
 struct SpriteTracker_t;
 
-typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGrid
+typedef struct PolyGrid_t : public DObject     // Shogo names PolyGrid_t.
 {
     char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
     unsigned short *m_Indices;      // +0x12c (PGTerm)
@@ -98,7 +91,7 @@ typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGri
     PGColor     m_ColorTable[256];  // +0x178 (A)
 } PolyGrid;
 
-class SpriteObject : public DObject    // name ours (A SpriteInstance; that tag is servermgr_lt1.h's server view)
+class SpriteObject : public DObject    // OURS: name. The server view uses SpriteInstance.
 {
 public:
     BYTE        m_SpriteTracker[0x13c - 0x128]; // +0x128 SpriteTracker_t

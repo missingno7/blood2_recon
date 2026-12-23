@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Adapted from LithTech Jupiter (runtime/render_a/src/sys/d3d/3d_ops.h). See docs/licensing.md.
-// Blood II reconstruction -- LT1 renderer object transform setup: d3d_SetupTransformation (quaternion rotation,
-// scale, translation into a DMatrix) and the quaternion-to-matrix routine it calls. d3d.ren 2.1 0xac10/0xad10,
-// soft.ren 2.1 0x95a0/0x1acf0 (ICL 3.0 -O2, no -Qip); LithTech SDK 24.2a d3d.ren 0xc480/0xc580, soft.ren
-// 0x9730/0x19cb0 (ICL 2.4 -O2). SEEDED unit renderer_xform (base Jupiter jsj2008): the bodies are Jupiter's
-// runtime/render_a d3d_SetupTransformation (an inline in 3d_ops.h there) and sdk/inc/ltquatbase.cpp quat_ConvertToMatrix,
-// back-evolved (ours): plain functions with LT1 types (DVector/DMatrix of the released AppHeaders, no const). In LT1
-// the quaternion routine is a plain function of this unit, defined before its caller and not inlined: d3d.ren keeps it
-// directly before d3d_SetupTransformation, both builds call it, and -Qip (dual stack/register entry) breaks it. The
-// file name is ours; the d3d.ren neighbours (0xaaf0..0xae40) are not reconstructed yet. soft.ren has the two in
-// different units (separate constant pools, not adjacent): XFORM_PART 1 = the quaternion routine only, 2 = the
-// transform setup only (manifest objects transform_q / transform_s).
+// Renderer object transforms from quaternion, scale, and translation.
+// Original file name unknown. OURS: transform.cpp and the software split.
+// Adapted from Jupiter runtime/render_a/src/sys/d3d/3d_ops.h and sdk/inc/ltquatbase.cpp.
+// Retail D3D 0xac10 and 0xad10. Retail software 0x95a0 and 0x1acf0.
+// SDK D3D 0xc480 and 0xc580. SDK software 0x9730 and 0x19cb0.
+// Keep the quaternion routine out of line and build without -Qip.
+// Reconstructed source, not original Monolith source.
 #include <windows.h>
 #include "basetypes_de.h"
 
