@@ -1071,13 +1071,15 @@
      "d3d_BlitToScreen3D": "0x23ea0",
      "d3d_Clear": "0x24000",
      "r_PostInitializeDevice": "0x240b0",
-     "d3d_RenderScene": "0x23ec0"
+     "d3d_RenderScene": "0x23ec0",
+     "r_PreInitializeDevice": "0x240d0"
     },
     "soft.ren@sdk24.2a": {
      "d3d_BlitToScreen3D": "0x20710",
      "d3d_Clear": "0x20860",
      "r_PostInitializeDevice": "0x20910",
-     "d3d_RenderScene": "0x20730"
+     "d3d_RenderScene": "0x20730",
+     "r_PreInitializeDevice": "0x20930"
     }
    }
   },
@@ -1098,7 +1100,9 @@
      "d3d_EndOptimized2D": "0x14330",
      "d3d_IsInOptimized2D": "0x14340",
      "d3d_SetSoftSky": "0x14350",
-     "d3d_CreateContext": "0x14390"
+     "d3d_CreateContext": "0x14390",
+     "r_InternalTermExtra": "0x141d0",
+     "r_TermExtra": "0x14210"
     },
     "soft.ren@sdk24.2a": {
      "d3d_DeleteContext": "0x147b0",
@@ -1110,7 +1114,9 @@
      "d3d_EndOptimized2D": "0x14850",
      "d3d_IsInOptimized2D": "0x14860",
      "d3d_SetSoftSky": "0x14880",
-     "d3d_CreateContext": "0x148c0"
+     "d3d_CreateContext": "0x148c0",
+     "r_InternalTermExtra": "0x14700",
+     "r_TermExtra": "0x14740"
     }
    },
    "defines": {
@@ -1182,17 +1188,13 @@
    ],
    "functions": {
     "soft.ren": {
-     "d3d_ProcessModel": "0x15e90",
      "d3d_ProcessWorldModel": "0x21a20",
-     "r_DrawSolidModels": "0x15f10",
      "r_InitWorldModelList": "0x227a0",
      "r_TermWorldModelList": "0x22740",
      "r_RenderWorldModelList": "0x21a80"
     },
     "soft.ren@sdk24.2a": {
-     "d3d_ProcessModel": "0x16360",
      "d3d_ProcessWorldModel": "0x1ee70",
-     "r_DrawSolidModels": "0x163e0",
      "r_TermWorldModelList": "0x1fc70",
      "r_InitWorldModelList": "0x1fcb0"
     }
@@ -1607,19 +1609,12 @@
   {
    "source": "src/renderer/common/project_screen.cpp",
    "modules": [
-    "soft.ren",
-    "d3d.ren@sdk24.2a",
-    "soft.ren@sdk24.2a"
+    "d3d.ren@sdk24.2a"
    ],
    "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT /DD3D_SDK242",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT /DD3D_SDK242"
    },
    "functions": {
-    "soft.ren": {
-     "r_ProjectPoint2": "0x12a30"
-    },
     "d3d.ren@sdk24.2a": {
      "r_ProjectPoint2": "0x22450"
     }
@@ -1743,8 +1738,6 @@
    ],
    "functions": {
     "soft.ren": {
-     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13590",
-     "SLPolygonInit": "0x13600",
      "??0CSLActiveEdgeTable@@QAE@XZ": "0x11030",
      "??1CSLActiveEdgeTable@@UAE@XZ": "0x11040",
      "?Term@CSLActiveEdgeTable@@QAEXXZ": "0x11060",
@@ -1753,8 +1746,6 @@
      "??_GCSLActiveEdgeTable@@UAEPAXI@Z": "0x10ff0"
     },
     "soft.ren@sdk24.2a": {
-     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13b10",
-     "SLPolygonInit": "0x13b90",
      "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0",
      "??_GCSLActiveEdgeTable@@UAEPAXI@Z": "0x125b0",
      "??1CSLActiveEdgeTable@@UAE@XZ": "0x12600",
@@ -2989,42 +2980,30 @@
    "functions": {
     "soft.ren": {
      "r_SetModelTextureInfo": "0x15d30",
-     "r_DoModelDrawing": "0x15de0"
+     "r_DoModelDrawing": "0x15de0",
+     "d3d_ProcessModel": "0x15e90",
+     "r_DrawSolidModels": "0x15f10"
     },
     "soft.ren@sdk24.2a": {
      "r_SetModelTextureInfo": "0x16200",
-     "r_DoModelDrawing": "0x162b0"
+     "r_DoModelDrawing": "0x162b0",
+     "d3d_ProcessModel": "0x16360",
+     "r_DrawSolidModels": "0x163e0"
     }
    },
    "cflags": {
     "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
-   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
-  },
-  {
-   "source": "src/renderer/software/soft_extra.cpp",
-   "modules": [
-    "soft.ren",
-    "soft.ren@sdk24.2a"
-   ],
-   "functions": {
-    "soft.ren": {
-     "r_InternalTermExtra": "0x141d0",
-     "r_TermExtra": "0x14210",
-     "r_PreInitializeDevice": "0x240d0"
-    },
-    "soft.ren@sdk24.2a": {
-     "r_InternalTermExtra": "0x14700",
-     "r_TermExtra": "0x14740",
-     "r_PreInitializeDevice": "0x20930"
-    }
-   },
-   "cflags": {
-    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT",
-    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
-   },
-   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+   "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS.",
+   "defines": {
+    "soft.ren": [
+     "NDEBUG"
+    ],
+    "soft.ren@sdk24.2a": [
+     "NDEBUG"
+    ]
+   }
   },
   {
    "source": "src/renderer/software/soft_model_tris.cpp",
@@ -3147,7 +3126,9 @@
      "re:^\\?\\?_GCSLEdgeTable": "0x11310",
      "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
      "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0",
-     "r_TransformPoint": "0x12aa0"
+     "r_TransformPoint": "0x12aa0",
+     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13590",
+     "r_ProjectPoint2": "0x12a30"
     },
     "soft.ren@sdk24.2a": {
      "??0CSLEdgeTable@@QAE@XZ": "0x128f0",
@@ -3156,7 +3137,8 @@
      "?Term@CSLEdgeTable@@QAEXXZ": "0x12960",
      "?AddEdge@CSLEdgeTable@@QAEHPAVTLVertex@@0PAU_SLPolygon@@MMM@Z": "0x130a0",
      "?SetupTextureIncrements@CSLEdgeTable@@QAEXPAU_SLPolygon@@PAVTLVertex@@HPAUViewParams_t@@MPAM33@Z": "0x134e0",
-     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams_t@@H@Z": "0x12a50"
+     "?AddPolygon@CSLEdgeTable@@QAEHPAUWorldPoly_t@@PAUViewParams_t@@H@Z": "0x12a50",
+     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13b10"
     }
    },
    "cflags": {
@@ -3164,6 +3146,21 @@
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd -Qmem -GX /MT"
    },
    "_doc": "Software renderer unit; names from the Shogo Linux soft.ren symbols, file name OURS."
+  },
+  {
+   "source": "src/renderer/software/soft_polygon_state.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "SLPolygonInit": "0x13600"
+    },
+    "soft.ren@sdk24.2a": {
+     "SLPolygonInit": "0x13b90"
+    }
+   }
   },
   {
    "source": "src/renderer/software/soft_triangles.cpp",

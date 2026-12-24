@@ -26,10 +26,11 @@ soft_polyraster.obj # 0xa0f0
 soft_triangles.obj # 0xa2d0 DrawTriangle through 0xe29f. Four exit callbacks at 0xa0b0 precede both runs.
 d3d_model_core.obj # 0xeb90
 soft_scanline.obj # 0x10ff0
-soft_addpoly.obj # 0x11310
-project_screen.obj # 0x12a30
+soft_stubs.obj # original place unknown; before soft_addpoly the merged empty functions stay in visit_pvs, as in the original
+soft_addpoly.obj # 0x11310 polygon submission and projection
+soft_polygon_state.obj # 0x13600
 soft_render_table.obj # 0x13620
-soft_device.obj # 0x141d0 termination, 0x14280 context
+soft_device.obj # 0x141d0
 soft_rasterize_poly.obj # 0x14780
 soft_spans.obj # 0x14ef0
 soft_trw.obj # 0x15050
@@ -45,12 +46,10 @@ d3d_sky_objects.obj # 0x1d770
 drawsprite.obj # 0x1dc50
 soft_objectqueues.obj # 0x21a20..0x227af world models
 soft_world_poly.obj # 0x227b0
-soft_draw.obj # 0x23ea0
-soft_extra.obj # 0x240d0..0x246ef r_PreInitializeDevice
+soft_draw.obj # 0x23ea0 drawing and device initialization
 tagnodes.obj # 0x246f0
 soft_texture.obj # 0x24f20
 soft_trwc.obj # 0x25f20
 soft_stipple.obj # 0x26820
 soft_stipple_skip.obj # 0x26b70
-soft_stubs.obj # 0x27c00
 visit_pvs.obj # 0x27b90 AddClientObjects, 0x27c10 DummyPortalTest, 0x27c20 VisitPVS

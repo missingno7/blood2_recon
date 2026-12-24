@@ -81,7 +81,7 @@ class NewUnits(unittest.TestCase):
     def test_open_functions_and_link_position(self):
         job = lambda name: ('engine', {}, dict(source='src/%s.cpp' % name), 'Client.exe')
         changed = [('Client.exe', 'src/a.cpp', 'good', 'EXACT_MATCH'), ('Client.exe', 'src/a.cpp', 'copy', 'UNPROVEN'),
-                   ('Server.dll', 'src/a.cpp', 'other', 'UNPROVEN'), ('Client.exe', 'src/old.cpp', 'f', 'UNPROVEN')]
+                   ('Client.exe', 'src/a.cpp', '.text', '?'), ('Server.dll', 'src/a.cpp', 'other', 'UNPROVEN'), ('Client.exe', 'src/old.cpp', 'f', 'UNPROVEN')]
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'scripts/link').mkdir(parents=True)
             (Path(d) / 'scripts/link/Client.exe.order').write_text('# order\nA.obj # 0x1000\n')

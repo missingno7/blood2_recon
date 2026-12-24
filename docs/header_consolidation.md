@@ -28,17 +28,18 @@ lists the rest with what each selects and the strict rows lost without it.
 
 | `why_local` | Engine | Renderer | Meaning |
 |---|---:|---:|---|
-| no eligible defining header | 245 | 170 | The file that defines the thing has no header that this unit could include. |
-| different declaration | 118 | 48 | The header declares it in another way, for example with another record type. |
-| no shared owner | 104 | 35 | Nobody defines it in our source, or several files do. |
-| changes code | 60 | 2 | Using the header's declaration changed an accepted function. The first lost rows are listed. |
-| does not compile | 34 | 13 | The header's version needs types that this unit lacks. |
-| owner is outside include paths | 11 | 26 | The unit does not look for headers in that directory. |
-| file-specific preprocessor switch | 9 | 4 | The declaration belongs to a macro that the file sets for itself. |
-| incompatible with selected set | 2 | 0 | Neutral alone, but not together with the others that were taken. |
+| no eligible defining header | 188 | 167 | The file that defines the thing has no header that this unit could include. |
+| different declaration | 99 | 43 | The header declares it in another way, for example with another record type. |
+| no shared owner | 101 | 35 | Nobody defines it in our source, or several files do. |
+| changes code | 38 | 2 | Using the header's declaration changed an accepted function. The first lost rows are listed. |
+| does not compile | 31 | 12 | The header's version needs types that this unit lacks. |
+| owner is outside include paths | 11 | 25 | The unit does not look for headers in that directory. |
+| file-specific preprocessor switch | 10 | 4 | The declaration belongs to a macro that the file sets for itself. |
+| incompatible with selected set | 1 | 1 | Neutral alone, but not together with the others that were taken. |
 
-The drivers have four such places: three with a different declaration, one that changes code. Measured on 2026-12-23 with `python tools/restore/localdecl.py try all`, one declaration at a time and then all neutral ones together.
-The rows are places, not types: one type in ten units gives ten rows. "Changes code" does not prove that the original had a local copy.
+The drivers have four such places: three with a different declaration, one that changes code. Measured on 2026-12-24 with `python tools/restore/localdecl.py try all`, one declaration at a time and then all neutral ones together.
+The rows are places, not types: one type in ten units gives ten rows. "Changes code" does not prove that the original had a local copy. Two more could go but stay: a prototype in `soft_model.cpp`
+whose only header is about particles, and one in `console.cpp` that stands before a Windows header (the source gate does not let that context change).
 In `clientde_impl_sys.cpp` every single step once lost accepted functions, but replacing all its copies together lost none and gave a
 new exact match.
 

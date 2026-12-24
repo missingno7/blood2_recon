@@ -4,6 +4,10 @@
 #include "d3d_clip_state.h"
 #include "r_console_vars.h"
 #include "soft_spans.h"
+#include "r_object_types.h"
+#include "r_object_queues.h"
+#include "StdLithDefs.h"
+#include "struct_bank.h"
 
 extern float g_DistToModel;
 extern float g_ModelDists[3];
@@ -40,4 +44,34 @@ void r_DoModelDrawing(DMatrix *transform)
         r_DrawModelTrisUnclipped(mode, 0);
     if(g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE)
         g_ViewParams.m_NearZ = 7.0f;
+}
+
+void d3d_ProcessModel(DObject *pObject)
+{
+	ObjectLink *pLink;
+
+	if(g_CV_DrawModels && ((ModelInstance_t *)pObject)->m_AnimTracker.m_pModel)
+	{
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(&g_SolidModels, &pLink->m_Link);
+	}
+}
+
+// Draws each queued model and frees its link. soft.ren 2.1 RVA 0x15f10.
+void r_DrawSolidModels()
+{
+	DLink *pCur, *pNext;
+	ObjectLink *pLink;
+
+	for(pCur=g_SolidModels.m_pNext; pCur != &g_SolidModels; pCur=pNext)
+	{
+		pLink = (ObjectLink*)pCur->m_pData;
+		pNext = pCur->m_pNext;
+		r_DrawModel((ModelInstance_t *)pLink->m_pObject);
+		sb_Free(&g_ObjectDrawBank, pLink);
+	}
+
+	dl_TieOff(&g_SolidModels);
 }

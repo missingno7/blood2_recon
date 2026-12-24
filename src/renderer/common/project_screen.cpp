@@ -1,8 +1,5 @@
-// Projects camera-space vertices and transforms them without the perspective divide.
-// Original file name unknown. Shogo Mac names r_ProjectPoint2.
-// The vertex declaration follows Jupiter 3d_ops.h.
-// r_ProjectPoint2 is at retail D3D 0x0aaf0 and retail software 0x12a30.
-// Reconstructed source, not original Monolith source.
+// Vertex projection and camera-space transform of the SDK Direct3D renderer.
+// File name OURS. Shogo Mac names r_ProjectPoint2; in soft.ren it belongs to soft_addpoly.cpp.
 #include "r_common.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"

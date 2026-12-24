@@ -1,24 +1,6 @@
-// Shogo Mac soft_draw.cpp contains the scanline edge tables.
-// Blood II soft.ren 0x10ff0..0x1361f.
+// Active edge table of the scanline renderer. File name OURS. Shogo Mac puts it before the end of soft_draw.cpp.
+
 #include "soft_scanline.h"
-
-int CSLEdgeTable::Init(int h) {
- height=h;
- edges=new _SLEdgeLink[height];
- edgeCount=0;
- for(int y=0;y<height;++y) {
-  edges[y].next=&edges[y];
-  edges[y].prev=&edges[y];
- }
- nextPolyOrder=0x0fffffff;
- initted=1;
- return 1;
-}
-
-// OURS fields: initialization clears four observed polygon state fields; second argument is unused.
-void SLPolygonInit(_SLPolygon *p, int n) {
- p->active=0; p->link=0; p->edges[0]=0; p->edges[1]=0;
-}
 
 // Mac 0xb300 and 0xb3c8. Insert through the new link's two neighbours.
 inline void slEdgeInsert(_SLEdgeLink *pAfter, _SLEdgeLink *pLink)
@@ -54,7 +36,6 @@ int CSLActiveEdgeTable::Init() {
 }
 
 // Shogo ELF names the edge list. The array holds 3,000 pointers before the span state.
-#include "soft_raster.h"
 _SLEdgeLink *CSLActiveEdgeTable::m_linkArray[3000];
 
 void CSLActiveEdgeTable::RemoveExpired(int y)
@@ -140,4 +121,3 @@ int CSLActiveEdgeTable::Update(CSLEdgeTable *table,int y,int mode)
  AddNewEdges(table,y);
  return 1;
 }
-

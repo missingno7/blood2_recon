@@ -1,14 +1,9 @@
-// Software model and world model queues.
-// Shogo Mac soft_drawparticles.cpp names r_DrawSolidModels. Its soft_tagnodes.cpp has the world model pass.
-// Reconstructed source, not original Monolith source.
-#include "r_slots.h"
-#include "r_console_vars.h"
-#include "r_object_types.h"
+// Queue of the world models. File name OURS. In Shogo Mac the functions stand before the end of soft_tagnodes.cpp.
+
+#include "r_common.h"
 #include "r_object_queues.h"
-#define ASSERT(exp)		// release build
-#include "struct_bank.h"	// released StdLith header (Misc): sb_Allocate
-#include "r_model.h"
-#include "r_dynamic_light.h"
+#define ASSERT(exp)
+#include "struct_bank.h"
 #include "r_world_bsp.h"
 #include "r_world_model.h"
 #include "r_world_geometry.h"
@@ -16,36 +11,6 @@
 #include "matrix_ops.h"
 
 DLink g_worldModelRootNode;
-
-void d3d_ProcessModel(DObject *pObject)
-{
-	ObjectLink *pLink;
-
-	if(g_CV_DrawModels && ((ModelInstance_t *)pObject)->m_AnimTracker.m_pModel)
-	{
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectDrawBank);
-		pLink->m_pObject = pObject;
-		pLink->m_Link.m_pData = pLink;
-		dl_Insert(&g_SolidModels, &pLink->m_Link);
-	}
-}
-
-// Draws each queued model and frees its link. soft.ren 2.1 RVA 0x15f10.
-void r_DrawSolidModels()
-{
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
-
-	for(pCur=g_SolidModels.m_pNext; pCur != &g_SolidModels; pCur=pNext)
-	{
-		pLink = (ObjectLink*)pCur->m_pData;
-		pNext = pCur->m_pNext;
-		r_DrawModel((ModelInstance_t *)pLink->m_pObject);
-		sb_Free(&g_ObjectDrawBank, pLink);
-	}
-
-	dl_TieOff(&g_SolidModels);
-}
 
 void d3d_ProcessWorldModel(DObject *pObject)
 {

@@ -435,11 +435,11 @@ direct  3d_ops common_draw common_init common_stuff d3d_renderer_tables counter 
     soft_light soft_sky d3d_device_enumeration soft_gradients soft_gradients_affine
     soft_gradients_perspective intersect_line d3d_model_quat d3d_model_pose transform_q
     soft_edges soft_edges_perspective soft_edges_perspective_init soft_polyraster soft_triangles
-    d3d_model_core soft_scanline soft_addpoly project_screen soft_render_table soft_device
+    d3d_model_core soft_scanline soft_stubs soft_addpoly soft_polygon_state soft_render_table soft_device
     soft_rasterize_poly soft_spans soft_trw soft_pass soft_model soft_model_tris
     drawobjects d3d_particles setupmodel transform_s d3d_polygrid_queues d3d_sky_objects drawsprite
-    soft_objectqueues soft_world_poly soft_draw soft_extra world_visibility soft_texture soft_trwc
-    soft_stipple soft_stubs renderer_visit_pvs lt1_port_abi soft_state
+    soft_objectqueues soft_world_poly soft_draw world_visibility soft_texture soft_trwc
+    soft_stipple renderer_visit_pvs lt1_port_abi soft_state
 StdLith  struct_bank
 libmmt  floor f_sin f_cos modf
 libcmt  fpinit malloc strncpy free atox vsprintf sprintf toupper llmul lldiv fopen fwrite fclose exsup
@@ -766,7 +766,7 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 | Server.dll | 426 | 423 | 67, StdLith.lib and rezmgr.lib |
 | Client.exe | 507 | 498 | 104, StdLith.lib and rezmgr.lib |
 | d3d.ren | 261 | 261 | 41 and StdLith.lib |
-| soft.ren | 276 | 275 | 52 and StdLith.lib |
+| soft.ren | 276 | 274 | 51 and StdLith.lib |
 
 - ima.dll and softsnd.dll agree, with all members that only dropped code pulls in (19 of LIBCMT in softsnd.dll). This supports their file split.
 - d3d.ren: our library members are all in the original program or belong to the group that ima.dll pulls in as well. That left at most 41
@@ -779,6 +779,27 @@ dropped function that calls `sin`: 189 to 214; one that calls a new import: 189 
 - Client.exe counts 60 marked imports of the Miles library against our 59, with equal import tables: one more Miles function was called
   in code that the linker dropped. No witness names it.
 - The LINK build is 7287 in the originals and 7303 here. Client.exe exports nothing and has no entry for it.
+
+## soft.ren: file borders
+
+Four of our files were interrupted by other files in the original program, which LINK never does with one object. Since 2026-12-24
+every function is in a file whose code is one piece. The exceptions are `soft_triangles.obj`, whose exit callbacks have a section of
+their own, and one merged empty function inside `visit_pvs.obj`.
+
+| Functions | From | To | Witness |
+|---|---|---|---|
+| `CSLEdgeTable::Init`, `r_ProjectPoint2` | `soft_scanline.cpp`, `project_screen.cpp` | `soft_addpoly.cpp` | the projection constant 0x63f48 lies between constants of `AddPolygon` and `AddEdge` |
+| `r_InternalTermExtra`, `r_TermExtra` | `soft_extra.cpp` (gone) | `soft_device.cpp` | 0x141d0 lies directly before the state functions; Shogo for Linux has both in one object |
+| `r_PreInitializeDevice` | `soft_extra.cpp` (gone) | `soft_draw.cpp` | 0x240d0 follows the drawing functions; Shogo for Linux has both in one object |
+| `d3d_ProcessModel`, `r_DrawSolidModels` | `soft_objectqueues.cpp` | `soft_model.cpp` | 0x15e90 follows `r_DoModelDrawing`; Shogo for Mac and for Linux |
+| `SLPolygonInit` | `soft_scanline.cpp` | `soft_polygon_state.cpp` (new) | only Shogo for Linux, which has it in an object of its own. As the end of `soft_addpoly.cpp` it is exact as well |
+
+Refused, because constants, data or functions get another place: scanline with edge table, edge table with `CSLRenderer`, world model
+queue with world polygons, rasterizer with triangles.
+
+The number of objects is now 274, further from the original 276 than before. So two objects are missing: files without code in the
+program, or library members. The place of `soft_stubs.obj` in the link order is not known. It stands where LINK keeps the same copies
+of the empty functions as the original.
 
 ## d3d.ren: joined units
 

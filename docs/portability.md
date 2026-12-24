@@ -83,7 +83,7 @@ Checked and found absent: `volatile`; `.asm` files; registry use in the engine; 
 
 | Place | Assumption | Breaks on | Treatment |
 |---|---|---|---|
-| renderer/software/soft_extra.cpp, soft_polyraster.cpp: g_nShiftTable | log2 table of 1<<14 entries indexed by textureWidth*4: widths must be powers of two below 4096 | any: out of range for larger textures | bounds check or bit scan |
+| renderer/software/soft_draw.cpp, soft_polyraster.cpp: g_nShiftTable | log2 table of 1<<14 entries indexed by textureWidth*4: widths must be powers of two below 4096 | any: out of range for larger textures | bounds check or bit scan |
 | renderer/software/soft_gradients_perspective.cpp, soft_gradients_affine.cpp: FloatToFixed16_16 | 16.16 fixed point returned as long | LP64: 64-bit value in 32-bit arithmetic | int32_t |
 
 ## Signedness and overflow

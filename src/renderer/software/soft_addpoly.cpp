@@ -1,5 +1,6 @@
-// Shogo Mac soft_draw.cpp contains the edge-table setup and polygon submission.
-// Blood II soft.ren 0x114a0..0x12a2f.
+// Edge table of the scanline renderer and polygon submission.
+// File name OURS. Shogo Mac puts these functions before the end of soft_draw.cpp.
+
 #include "soft_scanline.h"
 #include <math.h>
 #include "r_world_geometry.h"
@@ -213,5 +214,20 @@ int CSLEdgeTable::AddEdge(TLVertex *pFirst, TLVertex *pSecond, _SLPolygon *p,
     edge->shade = (int)(shade * 65535.0f);
     edge->polygon = p;
     dl_Insert((DLink *)&edges[Y], (DLink *)edge);
+    return 1;
+}
+
+int CSLEdgeTable::Init(int h)
+{
+    height = h;
+    edges = new _SLEdgeLink[height];
+    edgeCount = 0;
+    for(int y=0; y < height; ++y)
+    {
+        edges[y].next = &edges[y];
+        edges[y].prev = &edges[y];
+    }
+    nextPolyOrder = 0x0fffffff;
+    initted = 1;
     return 1;
 }

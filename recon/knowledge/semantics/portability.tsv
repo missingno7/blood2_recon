@@ -38,7 +38,7 @@ aliasing	libraries/rezmgr/rezmgr.cpp	CRezDir directory read	char buffer read as 
 aliasing	engine/core/dhashtable.cpp	hs_GetCode_2ByteNumber	key bytes read as *(unsigned short*)	CPU alignment/byte order	memcpy
 aliasing	engine/server/serverde_impl.cpp, server/servermgr_lt1.h	property accessors PROP_VEC/FLOAT/BOOL	char m_String[] viewed as DVector, float, DBOOL, DRotation	CC aliasing	union or memcpy
 aliasing	renderer/common/tagnodes.cpp	view clip planes	(float*)&m_ClipPlanes[0] walks planes as floats	CC, layout	index the struct
-shift	renderer/software/soft_extra.cpp, soft_polyraster.cpp	g_nShiftTable	log2 table of 1<<14 entries indexed by textureWidth*4: widths must be powers of two below 4096	any: out of range for larger textures	bounds check or bit scan
+shift	renderer/software/soft_draw.cpp, soft_polyraster.cpp	g_nShiftTable	log2 table of 1<<14 entries indexed by textureWidth*4: widths must be powers of two below 4096	any: out of range for larger textures	bounds check or bit scan
 shift	renderer/software/soft_gradients_perspective.cpp, soft_gradients_affine.cpp	FloatToFixed16_16	16.16 fixed point returned as long	LP64: 64-bit value in 32-bit arithmetic	int32_t
 signed-overflow	engine/core/impl_common.cpp, impl_common.h	ic_UncompressRotation, CompRot	plain char bytes tested with <0 to decode sign	CPU: ARM/PPC char is unsigned, rotations decode wrong (network)	signed char / int8_t
 signed-overflow	engine/core/impl_common.cpp	ic_ReadYRotation	(float)(char)ReadByte expects signed char	CPU: unsigned char	int8_t

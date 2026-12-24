@@ -1,16 +1,52 @@
-// Shogo Mac soft_draw.cpp contains the world-context and software state entry points.
-// The context owns six sky faces. The engine supplies the textures separately.
+// Shutdown, world context and state functions of the software renderer.
+// File name OURS. Shogo Mac puts these functions before the end of soft_draw.cpp.
+
 #include "r_slots.h"
 #include "r_world_bsp.h"
 #include "r_world_geometry.h"
-
-
 #include "d3d_render_context.h"
+#include <stdlib.h>
+#include "soft_scanline.h"
+#include "r_object_queues.h"
+#include "StdLithDefs.h"
+#include "struct_bank.h"
 
 int g_ZPitch;
 uint32 *g_ZBuffer;
 int g_bIn3D, g_bInOptimized2D;
 SharedTexture *g_SoftSkyTextures[6];
+
+extern StructBank g_SLEdgeStructBank, g_SLPolygonStructBank;
+void d3d_FreePaletteTables();
+void r_DrawCommonTerm();
+void r_TermTagNodes();
+
+void r_InternalTermExtra()
+{
+    if(g_ZBuffer)
+    {
+        free(g_ZBuffer);
+        g_ZBuffer = 0;
+    }
+    g_ZPitch = 0;
+    d3d_FreePaletteTables();
+}
+
+void r_TermExtra()
+{
+    r_TermObjectModules();
+    r_DrawCommonTerm();
+    r_TermTagNodes();
+    if(g_pEdgeTable)
+    {
+        g_pEdgeTable->Term();
+        delete g_pEdgeTable;
+        g_pEdgeTable = 0;
+    }
+    sb_Term(&g_DLinkBank);
+    sb_Term(&g_SLEdgeStructBank);
+    sb_Term(&g_SLPolygonStructBank);
+}
 
 void d3d_DeleteContext(RenderContext_t *pContext)
 {

@@ -8,9 +8,9 @@
 #include <stdarg.h>
 #include "musicmgr.h"
 #include "client_console.h"
+#include "concommand.h"
 // What music_InitDriver returns (Jupiter musicdriver_status).
 
-#define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))
 
 static HINSTANCE g_hMusicDLL = NULL;  	// Client.exe data 0x490f58
 static SMusicMgr *g_pMusicMgr = NULL;    	// Client.exe data 0x490f5c

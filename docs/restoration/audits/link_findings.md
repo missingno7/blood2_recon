@@ -69,10 +69,9 @@ were transplanted. A MAP owner identifies our contribution only. See
   g_BitDepth. Kept our Windows name g_SurfaceMemoryCaps. Moved both from
   d3d_globals.cpp into common/common_stuff.cpp beside the shared dimensions.
   Exact TU ownership remains provisional.
-* soft_extra.cpp spans two native runs. r_InternalTermExtra 141d0 and
-  r_TermExtra 14210 precede soft_device, but r_PreInitializeDevice 240d0
-  follows soft_draw and ends at world_visibility 246f0. Look for its
-  original unit. Moving the whole object cannot put both runs in place.
+* soft_extra.cpp spanned two native runs. Since 2026-12-24 r_InternalTermExtra
+  141d0 and r_TermExtra 14210 are in soft_device.cpp and r_PreInitializeDevice
+  240d0 is in soft_draw.cpp.
 
 * Restored common_init.cpp function order. Soft 3f30/4160 and D3D
   15a20/15c30 are d3d_IsNullRenderOn and d3d_GetSurfaceFormat, after

@@ -476,7 +476,8 @@ def new_units(jobs, changed, root=W):
     for job in jobs:
         out.append('NEW UNIT ' + job_key(job))
         out += ['  NOT EXACT %s %s' % (k, status) for mod, source, k, status in changed
-                if (mod, source) == (job[3], job[2]['source']) and status not in STRICT]
+                if (mod, source) == (job[3], job[2]['source']) and status not in STRICT
+                and (k, status) not in (('.text', '?'), ('.text1', '?'))]        # the compiler's own empty sections
         order, obj = Path(root) / 'scripts' / 'link' / (job[3] + '.order'), suites.object_name(job[2]).lower()
         if order.is_file() and obj not in {l.partition('#')[0].strip().lower() for l in order.read_text().splitlines()}:
             out.append('  NO LINK POSITION: add %s to scripts/link/%s.order' % (obj, job[3]))

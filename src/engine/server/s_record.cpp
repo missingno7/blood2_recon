@@ -13,6 +13,7 @@
 #include "s_record.h"
 #include "de_memory.h"
 #include "server_de.h"
+#include "s_net.h"
 
 #define DEMOREC_CLIENTENTER     0
 #define DEMOREC_CLIENTEXIT      1
@@ -24,7 +25,6 @@
 #define DEMO_MAXWORLDNAMELEN    250
 #define DEMO_MAXRECORDLEN       8U
 
-extern ServerPacketHandlerFn g_ServerHandlers[256];             // S_Net.cpp
 DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_WORD *pLen);
 
 

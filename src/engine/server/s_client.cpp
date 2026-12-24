@@ -89,7 +89,6 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
                 Client *pClient, CPacket *pPacket);                             // S_Net.cpp 0x1e362
 #ifndef DE_SERVER_COMPILE
 void        clienthack_InheritModel(Model *pModel);     // Client.exe 0x116e0 (name: Mac Shogo symbol)
-void        clienthack_UnloadWorld();                   // Client.exe 0x116a0 (name: Mac Shogo symbol)
 #endif
 
 // OURS: C names taken from the console variable table.

@@ -172,7 +172,7 @@ src/engine/networking/tcpdriver.cpp	adapted	GPL-2.0-or-later		1	16	41
 src/engine/objects/de_objects.cpp	avp2-reconstructed	GPL-2.0-or-later	src/world/de_nodes.cpp	3	13	23
 src/engine/objects/de_objects_lt1.h	avp2-reconstructed	GPL-2.0-or-later		2	25	24
 src/engine/objects/dobject_lt1.h	project	GPL-2.0-or-later		14	22	14
-src/engine/objects/game_serialize.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/game_serialize.cpp	1	27	60
+src/engine/objects/game_serialize.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/game_serialize.cpp	1	27	61
 src/engine/objects/interlink.cpp	jupiter	GPL-2.0-or-later	src/server/interlink.cpp	6	69	79
 src/engine/objects/leech.cpp	project	GPL-2.0-or-later		0	0	0
 src/engine/objects/leech_lt1.h	project	GPL-2.0-or-later		7	13	13
@@ -257,7 +257,7 @@ src/engine/server/ClassMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/cl
 src/engine/server/ClassMgr.h	jupiter	GPL-2.0-or-later	runtime/server/src/classmgr.h	4	26	41
 src/engine/server/SMoveAbstract.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/smoveabstract.cpp	0	32	45
 src/engine/server/S_Net.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_net.cpp	0	30	48
-src/engine/server/S_Object.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_object.cpp	4	32	45
+src/engine/server/S_Object.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/s_object.cpp	4	33	45
 src/engine/server/ServerMgr.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/servermgr.cpp	2	30	50
 src/engine/server/ServerMgr.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/SoundTrack.cpp	jupiter	GPL-2.0-or-later	src/server/soundtrack.cpp	2	61	63
@@ -269,7 +269,7 @@ src/engine/server/s_concommand.cpp	jupiter	GPL-2.0-or-later	src/server/s_concomm
 src/engine/server/s_concommand.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/s_intersect.cpp	project	GPL-2.0-or-later		0	0	0
 src/engine/server/s_net.h	project	GPL-2.0-or-later		0	6	29
-src/engine/server/s_record.cpp	project	GPL-2.0-or-later		2	9	11
+src/engine/server/s_record.cpp	project	GPL-2.0-or-later		2	9	10
 src/engine/server/s_record.h	project	GPL-2.0-or-later		0	0	0
 src/engine/server/server_extradata.cpp	avp2-reconstructed	GPL-2.0-or-later	src/server/server_extradata.cpp	0	27	25
 src/engine/server/server_extradata.h	adapted	GPL-2.0-or-later		0	33	33
@@ -516,25 +516,25 @@ src/renderer/d3d/ours_d3d_texture_queue.h	adapted	GPL-2.0-or-later		0	11	33
 src/renderer/d3d/r_full_setup.h	project	GPL-2.0-or-later		0	3	9
 src/renderer/d3d/r_tl_vertex.h	jupiter	GPL-2.0-or-later		0	73	0
 src/renderer/software/soft_addpoly.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_device.cpp	project	GPL-2.0-or-later		2	10	22
-src/renderer/software/soft_draw.cpp	project	GPL-2.0-or-later		0	10	17
+src/renderer/software/soft_device.cpp	project	GPL-2.0-or-later		1	8	17
+src/renderer/software/soft_draw.cpp	project	GPL-2.0-or-later		0	11	29
 src/renderer/software/soft_edges.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_edges.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_edges_perspective.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_edges_perspective_init.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_extra.cpp	project	GPL-2.0-or-later		0	9	28
 src/renderer/software/soft_gradients.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_gradients_affine.cpp	project	GPL-2.0-or-later		7	7	7
 src/renderer/software/soft_gradients_perspective.cpp	project	GPL-2.0-or-later		3	3	3
 src/renderer/software/soft_light.cpp	project	GPL-2.0-or-later		0	0	11
-src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_model.cpp	project	GPL-2.0-or-later		5	10	8
 src/renderer/software/soft_model.h	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_model_tris.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_nodes.cpp	project	GPL-2.0-or-later		0	0	0
-src/renderer/software/soft_objectqueues.cpp	project	GPL-2.0-or-later		3	6	5
+src/renderer/software/soft_objectqueues.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_particle_batch.h	project	GPL-2.0-or-later		0	1	1
 src/renderer/software/soft_pass.cpp	project	GPL-2.0-or-later		0	0	0
+src/renderer/software/soft_polygon_state.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_polyraster.cpp	project	GPL-2.0-or-later		0	0	0
 src/renderer/software/soft_polyraster.h	project	GPL-2.0-or-later		0	2	0
 src/renderer/software/soft_raster.h	project	GPL-2.0-or-later		0	6	6

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["improved_non_strict",[]],["unchanged",["S_Object.obj!?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z","s_client.obj!??_H@YGXPAXIHP6EX0@Z@Z","s_client.obj!??_I@YGXPAXIHP6EX0@Z@Z","s_client.obj!?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"]],["regressed",[]],["reference_failures",[]],["structural_mismatches",[]]]}

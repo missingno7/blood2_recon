@@ -26,12 +26,10 @@ struct PropEntry
 	DBYTE		m_Data[1];		// Variable-length value of propLen bytes.
 };
 
-void    FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pPos, DDWORD flags);   // SMoveAbstract.cpp 0x28e08 (S)
 
 BOOL    GetPhysicsVector(CServerMgr *pServerMgr, DObject *pObj, float dt, DVector *pVec);
 static inline void    UpdateServerObjectStuff(CServerMgr *pServerMgr, DObject *pObj);
 void    ServerStringKeyCallback(AnimTracker *pTracker, AnimKeyFrame *pFrame);
-void    AddObjectToRemoveList(CServerMgr *pServerMgr, DObject *pObj);
 static inline void    UpdateObject(CServerMgr *pServerMgr, DObject *pObj);
 
 
